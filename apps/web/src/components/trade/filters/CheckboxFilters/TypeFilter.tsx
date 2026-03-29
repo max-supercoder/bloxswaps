@@ -1,7 +1,7 @@
 import { cn } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
-
+import { motion } from "motion/react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 interface TypeFilterProps {
@@ -86,9 +86,10 @@ function TypeFilter({ isRight = false }: TypeFilterProps) {
           const count = counts[type] || 0;
 
           return (
-            <button
+            <motion.button
               key={type}
               type="button"
+              whileTap={{ scale: 0.93 }}
               className={cn(
                 "relative flex flex-col items-center justify-center gap-1 rounded-lg p-1.5 pt-2.5 pb-2 cursor-pointer transition-all duration-200",
                 "border",
@@ -154,7 +155,7 @@ function TypeFilter({ isRight = false }: TypeFilterProps) {
                   {count > 99 ? "99+" : count}
                 </span>
               )}
-            </button>
+            </motion.button>
           );
         })}
       </div>

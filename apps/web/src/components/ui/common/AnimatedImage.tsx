@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Image, { getImageProps } from "next/image";
 import { useEffect } from "react";
 
@@ -82,7 +83,7 @@ const AnimatedImage = ({
   }, [src, width, height, alt, prefetch, priority, quality]);
 
   return (
-    <div
+    <motion.div
       key={`${src}-${shouldAnimate}`}
       className={`relative ${containerClassName}`}
       {...(shouldAnimate ? animations[animation] : { animate: { opacity: 1 } })}
@@ -105,7 +106,7 @@ const AnimatedImage = ({
         unoptimized={unoptimized}
         width={width}
       />
-    </div>
+    </motion.div>
   );
 };
 

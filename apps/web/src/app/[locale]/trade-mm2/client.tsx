@@ -30,7 +30,7 @@ import { useProductsStore } from "@web/src/stores/products";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
-
+import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -387,32 +387,36 @@ export default function Client() {
         )}
         {isDesktop && (
           // Desktop View
-          <div className="grid grid-cols-[1fr_260px_1fr] gap-2 justify-center h-full px-3">
-            <SendTrade
-              key="trade-send"
-              siteItems={currentItems}
-              userItems={currentUserInventory}
-              onStartInventorySync={startInventoryRequestPolling}
-              userInventoryError={userInventoryError}
-              onRetryUserInventory={onRetryUserInventory}
-              siteItemsError={siteItemsError}
-              onRetrySiteItems={onRetrySiteItems}
-            />
-            <MidFilters
-              key="trade-filters"
-              cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
-              cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
-              startTradeLoading={isCreateTradeLoading}
-              onJoinTradeLobbyModalOpen={() => setJoinTradeLobbyModalOpen(true)}
-              onStartTrade={onStartTrade}
-            />
-            <ReceiveTrade
-              key="trade-receive"
-              items={receiveItems}
-              siteItemsError={siteItemsError}
-              onRetrySiteItems={onRetrySiteItems}
-            />
-          </div>
+          <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-2 justify-center h-full px-3">
+            <AnimatePresence initial={true}>
+              <SendTrade
+                key="trade-send"
+                siteItems={currentItems}
+                userItems={currentUserInventory}
+                onStartInventorySync={startInventoryRequestPolling}
+                userInventoryError={userInventoryError}
+                onRetryUserInventory={onRetryUserInventory}
+                siteItemsError={siteItemsError}
+                onRetrySiteItems={onRetrySiteItems}
+              />
+              <MidFilters
+                key="trade-filters"
+                cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
+                cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
+                startTradeLoading={isCreateTradeLoading}
+                onJoinTradeLobbyModalOpen={() =>
+                  setJoinTradeLobbyModalOpen(true)
+                }
+                onStartTrade={onStartTrade}
+              />
+              <ReceiveTrade
+                key="trade-receive"
+                items={receiveItems}
+                siteItemsError={siteItemsError}
+                onRetrySiteItems={onRetrySiteItems}
+              />
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
 

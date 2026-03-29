@@ -21,7 +21,7 @@ import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
-
+import { motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -306,7 +306,11 @@ export default function LoginModal() {
 
             <Modal.Body className="flex flex-1 flex-col gap-3 p-6">
               {step === "username" ? (
-                <div className="flex flex-col gap-6">
+                <motion.div
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex flex-col gap-6"
+                  initial={{ opacity: 0, y: 10 }}
+                >
                   <span className="text-sm text-slate-300">
                     {t("ENTER_USERNAME")}
                   </span>
@@ -337,11 +341,15 @@ export default function LoginModal() {
                     </TextField>
                     <EnterHint label={t("PRESS_ENTER_TO_CONTINUE")} />
                   </div>
-                </div>
+                </motion.div>
               ) : null}
 
               {step === "confirm-identity" && userIdentity ? (
-                <div className="flex flex-col gap-6">
+                <motion.div
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex flex-col gap-6"
+                  initial={{ opacity: 0, y: 10 }}
+                >
                   <p className="text-center text-sm text-slate-300">
                     {t("IS_THIS_YOUR_ACCOUNT")}
                   </p>
@@ -386,11 +394,15 @@ export default function LoginModal() {
                   </p>
 
                   <EnterHint label={t("PRESS_ENTER_TO_CONFIRM")} />
-                </div>
+                </motion.div>
               ) : null}
 
               {step === "verification" ? (
-                <div className="flex flex-col gap-6">
+                <motion.div
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex flex-col gap-6"
+                  initial={{ opacity: 0, y: 10 }}
+                >
                   <div className="flex flex-col gap-3">
                     <p className="text-sm text-slate-300">
                       {t("VERIFICATION_INSTRUCTIONS")}
@@ -405,13 +417,16 @@ export default function LoginModal() {
                         onKeyUp={() => false}
                       >
                         {passphraseWords.length > 0 ? (
-                          passphraseWords.map((word) => (
-                            <span
+                          passphraseWords.map((word, index) => (
+                            <motion.span
                               key={`${word}-passphrase-word`}
+                              animate={{ opacity: 1, scale: 1 }}
                               className="rounded-md border border-[#fa4257]/20 bg-linear-to-r from-roblox/30 to-roblox/10 px-2.5 py-1 text-sm font-medium text-roblox shadow-sm"
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              transition={{ delay: index * 0.05 }}
                             >
                               {word}
-                            </span>
+                            </motion.span>
                           ))
                         ) : (
                           <div className="flex w-full flex-wrap gap-2">
@@ -488,7 +503,7 @@ export default function LoginModal() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               ) : null}
 
               {displayedError ? (

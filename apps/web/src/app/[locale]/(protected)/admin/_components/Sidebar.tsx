@@ -1,5 +1,30 @@
 import { Button, cn } from "@heroui/react";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+
+// Animation variants
+const sidebarVariants = {
+  expanded: { width: "240px" },
+  collapsed: { width: "70px" },
+};
+
+const textVariants = {
+  expanded: {
+    opacity: 1,
+    display: "block",
+    transition: {
+      delay: 0.1,
+      duration: 0.15,
+    },
+  },
+  collapsed: {
+    opacity: 0,
+    display: "none",
+    transition: {
+      duration: 0.15,
+    },
+  },
+};
 
 interface SidebarItemProps {
   icon: React.ReactNode;
@@ -31,19 +56,22 @@ const SidebarItem = ({
   disabled,
   onClick,
 }: SidebarItemProps) => (
-  <button
-    type="button"
+  <motion.div
     className={cn(
-      "flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative w-full text-left",
+      "flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative",
       isActive && "bg-linear-to-r from-accent/20 to-accent/5 shadow-sm",
       disabled && "opacity-50 cursor-not-allowed",
       !disabled && "hover:bg-[#101010] cursor-pointer",
     )}
     onClick={disabled ? undefined : onClick}
-    disabled={disabled}
   >
     {isActive && (
-      <div className="absolute left-0 top-[10%] h-[80%] w-1 bg-accent rounded-r" />
+      <motion.div
+        animate={{ opacity: 1, x: 0 }}
+        className="absolute left-0 top-[10%] h-[80%] w-1 bg-accent rounded-r"
+        initial={{ opacity: 0, x: -5 }}
+        transition={{ duration: 0.2 }}
+      />
     )}
     <div
       className={`
@@ -57,16 +85,18 @@ const SidebarItem = ({
       )}
     </div>
 
-    <span
-      className={cn(
-        "ml-4 text-sm font-medium overflow-hidden transition-all duration-150",
-        isActive ? "text-white font-semibold" : "text-white/80",
-        collapsed ? "opacity-0 w-0" : "opacity-100",
-      )}
+    <motion.span
+      animate={collapsed ? "collapsed" : "expanded"}
+      className={`
+        ml-4 text-sm font-medium overflow-hidden
+        ${isActive ? "text-white font-semibold" : "text-white/80"}
+      `}
+      initial="expanded"
+      variants={textVariants}
     >
       {label}
-    </span>
-  </button>
+    </motion.span>
+  </motion.div>
 );
 
 export default function Sidebar({
@@ -77,11 +107,18 @@ export default function Sidebar({
   onToggleCollapse,
 }: SidebarProps) {
   return (
-    <div
-      className={cn(
-        "h-full bg-black border-r border-[#1A1A1D]/70 shadow-lg relative shrink-0 transition-[width] duration-300 ease-out",
-        collapsed ? "w-[70px]" : "w-[240px]",
-      )}
+    <motion.div
+      animate={collapsed ? "collapsed" : "expanded"}
+      className="h-full bg-black border-r border-[#1A1A1D]/70 shadow-lg relative shrink-0"
+      initial="expanded"
+      layout="position"
+      transition={{
+        type: "spring",
+        stiffness: 300,
+        damping: 30,
+        duration: 0.3,
+      }}
+      variants={sidebarVariants}
     >
       <div className="flex flex-col h-full relative">
         {/* Navigation items */}
@@ -112,6 +149,6 @@ export default function Sidebar({
           )}
         </Button>
       </div>
-    </div>
+    </motion.div>
   );
 }

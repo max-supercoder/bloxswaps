@@ -2,7 +2,7 @@ import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import Logo from "@web/src/components/ui/icons/Logo";
 import { type MobileCartTab, useCartStore } from "@web/src/stores/cart";
-
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useMemo } from "react";
 import { PiHandTapDuotone } from "react-icons/pi";
@@ -131,9 +131,20 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                   <p className="text-white text-[11px] font-semibold tracking-wide">
                     {t("COMMON.START_TRADE")}
                   </p>
-                  <div className="animate-pulse">
+                  <motion.div
+                    animate={{
+                      scale: [1, 1.2, 1],
+                      opacity: [1, 0.8, 1],
+                      transition: {
+                        duration: 1.5,
+                        repeat: Infinity,
+                        repeatType: "loop",
+                        ease: "easeInOut",
+                      },
+                    }}
+                  >
                     <PiHandTapDuotone className="text-white/80" size={14} />
-                  </div>
+                  </motion.div>
                 </>
               )}
             </button>

@@ -8,6 +8,8 @@ import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
+import { AnimatePresence, motion } from "motion/react";
+import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 interface UserSelectionBarProps {
   onOpenSearch: () => void;
@@ -31,9 +33,15 @@ export default function UserSelectionBar({
   const balance = Number(balanceData?.data?.siteBalance || 0);
 
   return (
-    <>
+    <AnimatePresence>
       {selectedUser && (
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6 animate-fade-in">
+        <motion.div
+          animate="show"
+          className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6"
+          exit="hidden"
+          initial="hidden"
+          variants={ADMIN_ANIMATION_VARIANTS.listItem}
+        >
           <div className="flex flex-wrap items-center gap-4 min-w-0">
             <RobloxAvatar
               alt={selectedUser.username}
@@ -80,8 +88,8 @@ export default function UserSelectionBar({
               <XIcon size={16} />
             </Button>
           </div>
-        </div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 }

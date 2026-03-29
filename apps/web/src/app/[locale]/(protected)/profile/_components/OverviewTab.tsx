@@ -9,10 +9,27 @@ import { usePastTradesQuery } from "@web/src/hooks/user/useTradesQuery";
 import { user } from "@web/src/lib/api/user";
 import { useAuthStore } from "@web/src/stores/auth";
 import { Decimal } from "decimal.js";
-
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 },
+  },
+} as const;
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 16 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", duration: 0.5 },
+  },
+} as const;
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -119,9 +136,14 @@ export default function OverviewTab() {
   }
 
   return (
-    <div className="flex flex-col gap-4 will-change-[opacity]">
+    <motion.div
+      animate="show"
+      className="flex flex-col gap-4 will-change-[opacity]"
+      initial="hidden"
+      variants={containerVariants}
+    >
       {/* Applied Affiliate Code */}
-      <div className="will-change-transform">
+      <motion.div className="will-change-transform" variants={cardVariants}>
         <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
           <div className="flex items-start gap-3">
             <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 shrink-0">
@@ -137,11 +159,14 @@ export default function OverviewTab() {
             </div>
           </div>
         </Card>
-      </div>
+      </motion.div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 will-change-transform">
-        <div className="will-change-transform">
+      <motion.div
+        className="grid grid-cols-1 sm:grid-cols-3 gap-3 will-change-transform"
+        variants={containerVariants}
+      >
+        <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <p className="text-gray-400 text-xs font-medium">
               {t("OVERVIEW.TOTAL_TRADES")}
@@ -154,9 +179,9 @@ export default function OverviewTab() {
               value={totalCompletedTrades}
             />
           </Card>
-        </div>
+        </motion.div>
 
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <p className="text-gray-400 text-xs font-medium">
               {t("OVERVIEW.TOTAL_VALUE_TRADED")}
@@ -171,9 +196,9 @@ export default function OverviewTab() {
               value={totalValueTraded}
             />
           </Card>
-        </div>
+        </motion.div>
 
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <p className="text-gray-400 text-xs font-medium">
               {t("OVERVIEW.TOTAL_INVENTORY_VALUE")}
@@ -188,12 +213,12 @@ export default function OverviewTab() {
               value={totalInventoryValue}
             />
           </Card>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Pie Chart + Legend */}
       {tradeBreakdown.length > 0 && (
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <h3 className="text-white font-medium mb-4">
               {t("OVERVIEW.TRADE_STATUS_BREAKDOWN")}
@@ -266,17 +291,17 @@ export default function OverviewTab() {
               </div>
             </div>
           </Card>
-        </div>
+        </motion.div>
       )}
 
       {/* Empty state */}
       {!totalCompletedTrades && !tradeBreakdown.length && (
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center">
             <p className="text-gray-400">{t("OVERVIEW.NO_TRADES")}</p>
           </Card>
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }

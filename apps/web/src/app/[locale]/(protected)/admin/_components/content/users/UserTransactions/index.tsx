@@ -4,8 +4,19 @@ import { Button, Card, Separator, Spinner } from "@heroui/react";
 import { CurrencyCircleDollarIcon } from "@phosphor-icons/react";
 import { useUserTransactionsQuery } from "@web/src/hooks/admin/useUserTransactionsQuery";
 import { useAdminStore } from "@web/src/stores/admin";
+import { motion } from "motion/react";
 
 import { TransactionsTable } from "./TransactionsTable";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
 
 export default function UserTransactions() {
   const { selectedUser } = useAdminStore();
@@ -21,7 +32,12 @@ export default function UserTransactions() {
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={containerVariants}
+    >
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">
@@ -83,6 +99,6 @@ export default function UserTransactions() {
           </div>
         )}
       </Card>
-    </div>
+    </motion.div>
   );
 }

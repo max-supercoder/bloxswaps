@@ -7,6 +7,7 @@ import { MOST_TRADED_ITEM_DATA } from "@web/src/constants/most-traded-items";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { Link } from "@web/src/i18n/navigation";
+import { motion, type PanInfo } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
@@ -27,10 +28,6 @@ export default function MostTradedSection({
   const dragStartX = useRef(0);
   const scrollStartLeft = useRef(0);
   const dragEndTimestamp = useRef(0);
-  const lastPointerX = useRef(0);
-  const lastPointerTime = useRef(0);
-  const pointerVelocity = useRef(0);
-  const activePointerId = useRef<number | null>(null);
 
   const checkScrollPosition = useCallback(() => {
     if (!scrollRef.current) return;
@@ -75,71 +72,59 @@ export default function MostTradedSection({
     }
   };
 
-  const updateScrollPosition = (clientX: number) => {
-    if (!scrollRef.current) return;
-
-    const element = scrollRef.current;
-    const dragDelta = dragStartX.current - clientX;
-    const maxScroll = element.scrollWidth - element.clientWidth;
-
-    if (isRTL) {
-      const newScrollLeft = scrollStartLeft.current - dragDelta;
-      element.scrollLeft = Math.min(0, Math.max(newScrollLeft, -maxScroll));
-    } else {
-      const newScrollLeft = scrollStartLeft.current + dragDelta;
-      element.scrollLeft = Math.max(0, Math.min(newScrollLeft, maxScroll));
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!scrollRef.current) return;
-
+  const handleDragStart = (
+    e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
     e.preventDefault();
-    activePointerId.current = e.pointerId;
     setIsDragging(true);
-    dragStartX.current = e.clientX;
-    scrollStartLeft.current = scrollRef.current.scrollLeft;
-    lastPointerX.current = e.clientX;
-    lastPointerTime.current = performance.now();
-    pointerVelocity.current = 0;
-    scrollRef.current.style.scrollBehavior = "auto";
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointerId.current !== e.pointerId) return;
-    if (!scrollRef.current) return;
-
-    e.preventDefault();
-    const now = performance.now();
-    const elapsed = now - lastPointerTime.current;
-    if (elapsed > 0) {
-      pointerVelocity.current = (e.clientX - lastPointerX.current) / elapsed;
+    if (scrollRef.current) {
+      scrollRef.current.style.scrollBehavior = "auto";
+      dragStartX.current = info.point.x;
+      scrollStartLeft.current = scrollRef.current.scrollLeft;
     }
-    lastPointerX.current = e.clientX;
-    lastPointerTime.current = now;
-    updateScrollPosition(e.clientX);
   };
 
-  const endPointerDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointerId.current !== e.pointerId) return;
+  const handleDrag = (
+    e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    e.preventDefault();
+    if (scrollRef.current) {
+      const element = scrollRef.current;
+      const dragDelta = dragStartX.current - info.point.x;
+      console.log(dragDelta);
+      const maxScroll = element.scrollWidth - element.clientWidth;
+      if (isRTL) {
+        const newScrollLeft = scrollStartLeft.current - dragDelta;
+        element.scrollLeft = Math.min(0, Math.max(newScrollLeft, -maxScroll));
+      } else {
+        const newScrollLeft = scrollStartLeft.current + dragDelta;
+        element.scrollLeft = Math.max(0, Math.min(newScrollLeft, maxScroll));
+      }
+    }
+  };
 
-    activePointerId.current = null;
+  const handleDragEnd = (
+    e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    e.preventDefault();
     setIsDragging(false);
     dragEndTimestamp.current = Date.now();
 
     if (!scrollRef.current) return;
 
     scrollRef.current.style.scrollBehavior = "smooth";
-    const momentumScroll = pointerVelocity.current * 300;
+
+    // Add momentum based on velocity
+    const velocity = info.velocity.x;
+    const momentumScroll = velocity * 0.3;
+
     scrollRef.current.scrollBy({
       left: isRTL ? momentumScroll : -momentumScroll,
       behavior: "smooth",
     });
-
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
   };
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -213,19 +198,22 @@ export default function MostTradedSection({
             {mapMostTradedItems()}
           </div>
         ) : (
-          <div
+          <motion.div
+            drag="x"
+            dragDirectionLock
+            dragElastic={0}
+            dragMomentum={true}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragTransition={{ power: 1 }}
+            onDragStart={handleDragStart}
+            onDrag={handleDrag}
+            onDragEnd={handleDragEnd}
             className={`flex items-center gap-1 py-2 select-none w-fit overflow-visible ${
               isDragging ? "cursor-grabbing" : "cursor-grab"
             }`}
-            style={{ touchAction: "pan-y" }}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={endPointerDrag}
-            onPointerCancel={endPointerDrag}
-            onPointerLeave={endPointerDrag}
           >
             {mapMostTradedItems()}
-          </div>
+          </motion.div>
         )}
       </ScrollShadow>
       <RadialGlow className="bottom-4 -right-4 w-20 h-20" />

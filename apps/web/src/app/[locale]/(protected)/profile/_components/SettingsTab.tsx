@@ -5,9 +5,26 @@ import { CheckIcon, CopyIcon, EyeIcon, LinkIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { user } from "@web/src/lib/api/user";
 import { useAuthStore } from "@web/src/stores/auth";
-
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 },
+  },
+} as const;
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 16 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", duration: 0.5 },
+  },
+} as const;
 
 export default function SettingsTab() {
   const t = useTranslations("PROFILE.SETTINGS");
@@ -52,9 +69,14 @@ export default function SettingsTab() {
   const isPublic = settings?.publicProfile ?? false;
 
   return (
-    <div className="flex flex-col gap-4 will-change-[opacity]">
+    <motion.div
+      animate="show"
+      className="flex flex-col gap-4 will-change-[opacity]"
+      initial="hidden"
+      variants={containerVariants}
+    >
       {/* Public Profile Toggle */}
-      <div className="will-change-transform">
+      <motion.div className="will-change-transform" variants={cardVariants}>
         <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
           <div className="flex items-center justify-between gap-6">
             <div className="flex items-center gap-3">
@@ -90,11 +112,11 @@ export default function SettingsTab() {
             </Switch>
           </div>
         </Card>
-      </div>
+      </motion.div>
 
       {/* Share Link */}
       {isPublic && shareUrl && (
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <div className="flex items-center gap-2 mb-3">
               <LinkIcon className="h-4 w-4 text-accent" weight="duotone" />
@@ -126,8 +148,8 @@ export default function SettingsTab() {
               </Button>
             </div>
           </Card>
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }

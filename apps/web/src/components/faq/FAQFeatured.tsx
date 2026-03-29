@@ -3,6 +3,7 @@
 import { Card } from "@heroui/react";
 import { ChartBarIcon, InfoIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -103,10 +104,43 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
     },
   ];
 
+  const containerVariants = {
+    hidden: {
+      opacity: 0,
+      height: 0,
+      marginBottom: 0,
+    },
+    visible: {
+      opacity: 1,
+      height: "auto",
+      marginBottom: 48,
+      transition: {
+        opacity: { duration: 0.3 },
+        height: { duration: 0.4 },
+      },
+    },
+    exit: {
+      opacity: 0,
+      height: 0,
+      marginBottom: 0,
+      transition: {
+        opacity: { duration: 0.2 },
+        height: { duration: 0.3 },
+      },
+    },
+  };
+
   return (
-    <>
+    <AnimatePresence>
       {(!searchTerm || searchTerm.length === 0) && (
-        <section className="overflow-hidden animate-fade-in mb-12" dir={dir}>
+        <motion.section
+          animate="visible"
+          className="overflow-hidden"
+          dir={dir}
+          exit="exit"
+          initial="hidden"
+          variants={containerVariants}
+        >
           <div className="mb-5 sm:mb-6 md:mb-8">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
               {t("POPULAR_QUESTIONS_TITLE")}
@@ -126,8 +160,8 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
               />
             ))}
           </div>
-        </section>
+        </motion.section>
       )}
-    </>
+    </AnimatePresence>
   );
 };

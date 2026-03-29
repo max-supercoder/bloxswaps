@@ -15,9 +15,10 @@ import {
   useRescrapePrices,
   useUpdateManualPrice,
 } from "@web/src/hooks/admin/useAdminMutations";
-
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 const PRICE_SPREAD = 0.05;
 const INPUT_CLASSNAME =
@@ -201,319 +202,330 @@ export default function PriceManagement() {
     parseInt(demand, 10) >= 1;
 
   return (
-    <div className="space-y-6">
-      <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-6 shadow-2xl shadow-black/30">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-3">
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={ADMIN_ANIMATION_VARIANTS.container}
+    >
+      <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
+        <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-6 shadow-2xl shadow-black/30">
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 p-2">
+                <SparkleIcon className="text-[#EA384D]" size={20} />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white">
+                  Scrape Prices
+                </h3>
+                <p className="text-sm text-gray-400">
+                  Trigger a fresh scrape of item values. Items with manual
+                  pricing enabled will be skipped.
+                </p>
+              </div>
+            </div>
+
+            <Button
+              className="h-11 border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
+              isPending={rescrapePrices.isPending}
+              onPress={() => rescrapePrices.mutate()}
+            >
+              {({ isPending }) => (
+                <>
+                  {isPending ? null : <ArrowCounterClockwiseIcon size={18} />}
+                  {isPending ? "Rescraping..." : "Rescrape Prices"}
+                </>
+              )}
+            </Button>
+          </div>
+        </Card>
+      </motion.div>
+
+      <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
+        <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-6 shadow-2xl shadow-black/30">
+          <div className="mb-6 flex items-center gap-3">
             <div className="rounded-lg bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 p-2">
-              <SparkleIcon className="text-[#EA384D]" size={20} />
+              <TagIcon className="text-[#EA384D]" size={20} />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-white">
-                Scrape Prices
+                Item Price Management
               </h3>
               <p className="text-sm text-gray-400">
-                Trigger a fresh scrape of item values. Items with manual pricing
-                enabled will be skipped.
+                Override prices or toggle manual pricing per item
               </p>
             </div>
           </div>
 
-          <Button
-            className="h-11 border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
-            isPending={rescrapePrices.isPending}
-            onPress={() => rescrapePrices.mutate()}
-          >
-            {({ isPending }) => (
-              <>
-                {isPending ? null : <ArrowCounterClockwiseIcon size={18} />}
-                {isPending ? "Rescraping..." : "Rescrape Prices"}
-              </>
-            )}
-          </Button>
-        </div>
-      </Card>
-
-      <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-6 shadow-2xl shadow-black/30">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-lg bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 p-2">
-            <TagIcon className="text-[#EA384D]" size={20} />
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold text-white">
-              Item Price Management
-            </h3>
-            <p className="text-sm text-gray-400">
-              Override prices or toggle manual pricing per item
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="space-y-4">
-            <SearchField
-              aria-label="Search items by name, type, or rarity"
-              className="w-full"
-              fullWidth
-              value={search}
-              variant="secondary"
-              onChange={setSearch}
-            >
-              <SearchField.Group className="flex h-11 items-center rounded-md border border-[#1A1A1D]/50 bg-[#060607] transition-colors focus-within:border-accent/70">
-                <SearchField.SearchIcon className="ms-3 h-4 w-4 text-gray-500" />
-                <SearchField.Input
-                  className="min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-gray-500/70 outline-none"
-                  placeholder="Search items by name, type, or rarity..."
-                />
-                {search ? (
-                  <SearchField.ClearButton
-                    aria-label="Clear search"
-                    className="me-2 h-6 w-6 rounded text-gray-400 transition-colors hover:text-white"
-                    onPress={() => setSearch("")}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="space-y-4">
+              <SearchField
+                aria-label="Search items by name, type, or rarity"
+                className="w-full"
+                fullWidth
+                value={search}
+                variant="secondary"
+                onChange={setSearch}
+              >
+                <SearchField.Group className="flex h-11 items-center rounded-md border border-[#1A1A1D]/50 bg-[#060607] transition-colors focus-within:border-accent/70">
+                  <SearchField.SearchIcon className="ms-3 h-4 w-4 text-gray-500" />
+                  <SearchField.Input
+                    className="min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-gray-500/70 outline-none"
+                    placeholder="Search items by name, type, or rarity..."
                   />
-                ) : null}
-              </SearchField.Group>
-            </SearchField>
+                  {search ? (
+                    <SearchField.ClearButton
+                      aria-label="Clear search"
+                      className="me-2 h-6 w-6 rounded text-gray-400 transition-colors hover:text-white"
+                      onPress={() => setSearch("")}
+                    />
+                  ) : null}
+                </SearchField.Group>
+              </SearchField>
 
-            <div className="max-h-[420px] overflow-y-auto rounded-md border border-[#1A1A1D]/40 bg-[#060607] scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#1A1A1D]">
-              {isLoadingItems ? (
-                <div className="flex items-center justify-center py-12">
-                  <Spinner color="current" size="sm" />
-                  <span className="ml-3 text-sm text-gray-400">
-                    Loading items...
-                  </span>
-                </div>
-              ) : filteredItems.length === 0 ? (
-                <div className="py-12 text-center text-sm text-gray-500">
-                  {search ? "No items match your search" : "No items found"}
+              <div className="max-h-[420px] overflow-y-auto rounded-md border border-[#1A1A1D]/40 bg-[#060607] scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#1A1A1D]">
+                {isLoadingItems ? (
+                  <div className="flex items-center justify-center py-12">
+                    <Spinner color="current" size="sm" />
+                    <span className="ml-3 text-sm text-gray-400">
+                      Loading items...
+                    </span>
+                  </div>
+                ) : filteredItems.length === 0 ? (
+                  <div className="py-12 text-center text-sm text-gray-500">
+                    {search ? "No items match your search" : "No items found"}
+                  </div>
+                ) : (
+                  filteredItems.map((item) => (
+                    <button
+                      key={item.id}
+                      className={`flex w-full items-center gap-3 border-b border-[#1A1A1D]/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-[#1A1A1D]/30 ${
+                        selectedItem?.id === item.id
+                          ? "border-l-2 border-l-accent bg-[#1A1A1D]/40"
+                          : ""
+                      }`}
+                      type="button"
+                      onClick={() => handleSelectItem(item)}
+                    >
+                      {item.image ? (
+                        <Image
+                          alt={item.displayName}
+                          className="rounded bg-[#0A0A0B] object-contain"
+                          height={36}
+                          src={item.image}
+                          width={36}
+                        />
+                      ) : null}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-sm font-medium text-white">
+                            {item.displayName}
+                          </span>
+                          {item.manualPrice ? (
+                            <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
+                              MANUAL
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <div className="mt-0.5 flex items-center gap-2">
+                          <span className="text-[11px] text-gray-500">
+                            {item.rarity}
+                          </span>
+                          <span className="text-[11px] text-gray-600">.</span>
+                          <span className="text-[11px] text-gray-500">
+                            {item.type}
+                          </span>
+                          {item.currentPrices ? (
+                            <>
+                              <span className="text-[11px] text-gray-600">
+                                .
+                              </span>
+                              <span className="text-[11px] text-emerald-400">
+                                {Number(item.currentPrices.marketPrice)}
+                              </span>
+                            </>
+                          ) : null}
+                        </div>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              {!selectedItem ? (
+                <div className="flex h-full flex-col items-center justify-center py-16 text-gray-500">
+                  <CurrencyCircleDollarIcon
+                    className="mb-3 opacity-30"
+                    size={48}
+                  />
+                  <p className="text-sm">Select an item to manage its price</p>
                 </div>
               ) : (
-                filteredItems.map((item) => (
-                  <button
-                    key={item.id}
-                    className={`flex w-full items-center gap-3 border-b border-[#1A1A1D]/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-[#1A1A1D]/30 ${
-                      selectedItem?.id === item.id
-                        ? "border-l-2 border-l-accent bg-[#1A1A1D]/40"
-                        : ""
-                    }`}
-                    type="button"
-                    onClick={() => handleSelectItem(item)}
-                  >
-                    {item.image ? (
-                      <Image
-                        alt={item.displayName}
-                        className="rounded bg-[#0A0A0B] object-contain"
-                        height={36}
-                        src={item.image}
-                        width={36}
-                      />
-                    ) : null}
+                <>
+                  <div className="rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
+                    <div className="flex items-center gap-3">
+                      {selectedItem.image ? (
+                        <Image
+                          alt={selectedItem.displayName}
+                          className="rounded bg-[#0A0A0B] object-contain"
+                          height={48}
+                          src={selectedItem.image}
+                          width={48}
+                        />
+                      ) : null}
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-white">
-                          {item.displayName}
-                        </span>
-                        {item.manualPrice ? (
-                          <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
-                            MANUAL
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-0.5 flex items-center gap-2">
-                        <span className="text-[11px] text-gray-500">
-                          {item.rarity}
-                        </span>
-                        <span className="text-[11px] text-gray-600">.</span>
-                        <span className="text-[11px] text-gray-500">
-                          {item.type}
-                        </span>
-                        {item.currentPrices ? (
-                          <>
-                            <span className="text-[11px] text-gray-600">.</span>
-                            <span className="text-[11px] text-emerald-400">
-                              {Number(item.currentPrices.marketPrice)}
-                            </span>
-                          </>
-                        ) : null}
+                      <div>
+                        <h4 className="font-semibold text-white">
+                          {selectedItem.displayName}
+                        </h4>
+                        <p className="text-xs text-gray-400">
+                          {selectedItem.rarity} . {selectedItem.type}
+                          {selectedItem.chroma ? " . Chroma" : ""}
+                        </p>
                       </div>
                     </div>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
 
-          <div className="space-y-5">
-            {!selectedItem ? (
-              <div className="flex h-full flex-col items-center justify-center py-16 text-gray-500">
-                <CurrencyCircleDollarIcon
-                  className="mb-3 opacity-30"
-                  size={48}
-                />
-                <p className="text-sm">Select an item to manage its price</p>
-              </div>
-            ) : (
-              <>
-                <div className="rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
-                  <div className="flex items-center gap-3">
-                    {selectedItem.image ? (
-                      <Image
-                        alt={selectedItem.displayName}
-                        className="rounded bg-[#0A0A0B] object-contain"
-                        height={48}
-                        src={selectedItem.image}
-                        width={48}
-                      />
+                    {selectedItem.currentPrices ? (
+                      <div className="mt-4 grid grid-cols-3 gap-3">
+                        <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
+                          <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
+                            Market
+                          </div>
+                          <div className="text-sm font-medium text-white">
+                            {Number(selectedItem.currentPrices.marketPrice)}
+                          </div>
+                        </div>
+                        <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
+                          <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
+                            Buy
+                          </div>
+                          <div className="text-sm font-medium text-emerald-400">
+                            {Number(selectedItem.currentPrices.buyPrice)}
+                          </div>
+                        </div>
+                        <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
+                          <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
+                            Sell
+                          </div>
+                          <div className="text-sm font-medium text-red-400">
+                            {Number(selectedItem.currentPrices.sellPrice)}
+                          </div>
+                        </div>
+                      </div>
                     ) : null}
+                  </div>
 
-                    <div>
-                      <h4 className="font-semibold text-white">
-                        {selectedItem.displayName}
-                      </h4>
-                      <p className="text-xs text-gray-400">
-                        {selectedItem.rarity} . {selectedItem.type}
-                        {selectedItem.chroma ? " . Chroma" : ""}
-                      </p>
+                  <div className="rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h4 className="text-sm font-medium text-white">
+                          Manual Pricing
+                        </h4>
+                        <p className="mt-0.5 text-xs text-gray-400">
+                          {selectedItem.manualPrice
+                            ? "Scraper will skip this item"
+                            : "Price is updated automatically by scrapes"}
+                        </p>
+                      </div>
+
+                      <Switch
+                        aria-label="Toggle manual pricing"
+                        isDisabled={updateManualPrice.isPending}
+                        isSelected={selectedItem.manualPrice}
+                        size="sm"
+                        onChange={handleToggleManualPrice}
+                      >
+                        {({ isSelected }) => (
+                          <Switch.Control
+                            className={`border border-white/10 bg-[#1A1A1D] transition-colors ${isSelected ? "border-amber-400/40 bg-amber-500" : ""}`}
+                          >
+                            <Switch.Thumb className="bg-white shadow-md" />
+                          </Switch.Control>
+                        )}
+                      </Switch>
                     </div>
                   </div>
 
-                  {selectedItem.currentPrices ? (
-                    <div className="mt-4 grid grid-cols-3 gap-3">
-                      <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
-                        <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
-                          Market
-                        </div>
-                        <div className="text-sm font-medium text-white">
-                          {Number(selectedItem.currentPrices.marketPrice)}
-                        </div>
-                      </div>
-                      <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
-                        <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
-                          Buy
-                        </div>
-                        <div className="text-sm font-medium text-emerald-400">
-                          {Number(selectedItem.currentPrices.buyPrice)}
-                        </div>
-                      </div>
-                      <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
-                        <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
-                          Sell
-                        </div>
-                        <div className="text-sm font-medium text-red-400">
-                          {Number(selectedItem.currentPrices.sellPrice)}
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-4 rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
                     <div>
                       <h4 className="text-sm font-medium text-white">
-                        Manual Pricing
+                        Set New Price
                       </h4>
                       <p className="mt-0.5 text-xs text-gray-400">
-                        {selectedItem.manualPrice
-                          ? "Scraper will skip this item"
-                          : "Price is updated automatically by scrapes"}
+                        Creates a new price record. Buy and sell values
+                        auto-fill from market price but can be overridden.
                       </p>
                     </div>
 
-                    <Switch
-                      aria-label="Toggle manual pricing"
-                      isDisabled={updateManualPrice.isPending}
-                      isSelected={selectedItem.manualPrice}
-                      size="sm"
-                      onChange={handleToggleManualPrice}
-                    >
-                      {({ isSelected }) => (
-                        <Switch.Control
-                          className={`border border-white/10 bg-[#1A1A1D] transition-colors ${isSelected ? "border-amber-400/40 bg-amber-500" : ""}`}
-                        >
-                          <Switch.Thumb className="bg-white shadow-md" />
-                        </Switch.Control>
-                      )}
-                    </Switch>
-                  </div>
-                </div>
-
-                <div className="space-y-4 rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
-                  <div>
-                    <h4 className="text-sm font-medium text-white">
-                      Set New Price
-                    </h4>
-                    <p className="mt-0.5 text-xs text-gray-400">
-                      Creates a new price record. Buy and sell values auto-fill
-                      from market price but can be overridden.
-                    </p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <NumberField
-                      label="Market Price"
-                      min="1"
-                      placeholder="0.00"
-                      step="0.01"
-                      value={marketPrice}
-                      onChange={handleMarketPriceChange}
-                    />
-
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-3">
                       <NumberField
-                        description="Min: 1"
-                        label="Buy Price"
+                        label="Market Price"
                         min="1"
                         placeholder="0.00"
                         step="0.01"
-                        value={buyPrice}
-                        onChange={setBuyPrice}
+                        value={marketPrice}
+                        onChange={handleMarketPriceChange}
                       />
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <NumberField
+                          description="Min: 1"
+                          label="Buy Price"
+                          min="1"
+                          placeholder="0.00"
+                          step="0.01"
+                          value={buyPrice}
+                          onChange={setBuyPrice}
+                        />
+                        <NumberField
+                          description="Min: 2"
+                          label="Sell Price"
+                          min="2"
+                          placeholder="0.00"
+                          step="0.01"
+                          value={sellPrice}
+                          onChange={setSellPrice}
+                        />
+                      </div>
+
                       <NumberField
-                        description="Min: 2"
-                        label="Sell Price"
-                        min="2"
-                        placeholder="0.00"
-                        step="0.01"
-                        value={sellPrice}
-                        onChange={setSellPrice}
+                        description="1-10 scale"
+                        label="Demand"
+                        max="10"
+                        min="1"
+                        placeholder="1"
+                        value={demand}
+                        onChange={setDemand}
                       />
                     </div>
 
-                    <NumberField
-                      description="1-10 scale"
-                      label="Demand"
-                      max="10"
-                      min="1"
-                      placeholder="1"
-                      value={demand}
-                      onChange={setDemand}
-                    />
+                    <Button
+                      className="h-11 w-full border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
+                      isDisabled={!isFormValid}
+                      isPending={createPrice.isPending}
+                      onPress={handleCreatePrice}
+                    >
+                      {({ isPending }) => (
+                        <>
+                          {isPending ? null : (
+                            <CurrencyCircleDollarIcon size={18} />
+                          )}
+                          {isPending ? "Creating..." : "Create Price"}
+                        </>
+                      )}
+                    </Button>
                   </div>
-
-                  <Button
-                    className="h-11 w-full border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
-                    isDisabled={!isFormValid}
-                    isPending={createPrice.isPending}
-                    onPress={handleCreatePrice}
-                  >
-                    {({ isPending }) => (
-                      <>
-                        {isPending ? null : (
-                          <CurrencyCircleDollarIcon size={18} />
-                        )}
-                        {isPending ? "Creating..." : "Create Price"}
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      </Card>
-    </div>
+        </Card>
+      </motion.div>
+    </motion.div>
   );
 }

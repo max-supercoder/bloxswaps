@@ -1,6 +1,7 @@
 import type { Prisma } from "@bloxswaps/database";
 import { Button } from "@heroui/react";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 
 type TradeWithItemDetails = Prisma.TradeGetPayload<{
   include: {
@@ -15,8 +16,15 @@ type TradeWithItemDetails = Prisma.TradeGetPayload<{
 }>;
 
 // Animation variants
-
-//
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
 
 interface RecentTradesProps {
   trades: TradeWithItemDetails[];
@@ -47,7 +55,12 @@ export default function RecentTrades({
   // };
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={containerVariants}
+    >
       <div className="flex justify-between items-center mb-4 flex-col sm:flex-row gap-4 sm:gap-0">
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -155,6 +168,6 @@ export default function RecentTrades({
           </Button>
         </div>
       )} */}
-    </div>
+    </motion.div>
   );
 }

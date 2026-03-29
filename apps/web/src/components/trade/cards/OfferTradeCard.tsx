@@ -8,11 +8,28 @@ import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
+import { AnimatePresence, animate, motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { FaTrash } from "react-icons/fa";
 import { IoMdCart } from "react-icons/io";
+
+const itemVariants = {
+  hidden: { opacity: 0, scale: 0.8, y: 20 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 300, damping: 24 },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.8,
+    y: -20,
+    transition: { duration: 0.2 },
+  },
+} as const;
 
 const useCartItems = (isRight: boolean) => {
   return useCartStore((state) =>
@@ -67,31 +84,19 @@ const Counter = React.memo(function Counter({
   isRight?: boolean;
 }) {
   const nodeRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     const node = nodeRef.current;
     if (!node) return;
 
-    const startValue = Number(node.textContent || 0);
-    const startTime = performance.now();
-    const duration = 300;
+    const animation = animate(Number(node.textContent || 0), value, {
+      duration: 0.3,
+      onUpdate: (latest) => {
+        node.textContent = latest.toFixed(2);
+      },
+    });
 
-    const step = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const current = startValue + (value - startValue) * progress;
-      node.textContent = current.toFixed(2);
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(step);
-      }
-    };
-
-    rafRef.current = requestAnimationFrame(step);
-
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
+    return () => animation.stop();
   }, [value]);
 
   return (
@@ -117,12 +122,17 @@ const CartItemCardWrapper = React.memo(
     isRight?: boolean;
     disabled?: boolean;
   }) => (
-    <div
+    <motion.div
       key={`${item.displayName}-${item.rarity}`}
-      className="h-full w-full animate-fade-scale-in"
+      layout
+      animate="visible"
+      className="h-full w-full"
+      exit="exit"
+      initial="hidden"
+      variants={itemVariants}
     >
       <CartItemCard disabled={disabled} isRight={isRight} item={item} />
-    </div>
+    </motion.div>
   ),
 );
 CartItemCardWrapper.displayName = "CartItemCardWrapper";
@@ -138,10 +148,14 @@ const EmptyState = React.memo(function EmptyState({
   isRight?: boolean;
 }) {
   return (
-    <div
+    <motion.div
+      animate={{ opacity: 1 }}
       className={cn(
-        "flex h-full w-full items-center justify-center relative select-none overflow-hidden animate-fade-in",
+        "flex h-full w-full items-center justify-center relative select-none overflow-hidden",
       )}
+      exit={{ opacity: 0 }}
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
     >
       <div
         className={cn(
@@ -152,12 +166,31 @@ const EmptyState = React.memo(function EmptyState({
         <p className="text-white/25 text-xs">{subtitle}</p>
         <p className="text-white/15 text-[10px]">{body}</p>
       </div>
-      <div
-        className="absolute bottom-[-85px] z-0 animate-fade-scale-in"
+      <motion.div
+        animate={
+          {
+            x: 0,
+            opacity: 0.3,
+            scale: 1,
+            transition: {
+              type: "spring",
+              stiffness: 200,
+              damping: 20,
+              delay: 0.2,
+            },
+          } as const
+        }
+        className="absolute bottom-[-85px] z-0"
+        exit={{
+          x: isRight ? -50 : 50,
+          opacity: 0,
+          scale: 0.8,
+          transition: { duration: 0.2 },
+        }}
+        initial={{ x: isRight ? 50 : -50, opacity: 0, scale: 0.8 }}
         style={{
           right: !isRight ? "-16px" : "auto",
           left: isRight ? "-16px" : "auto",
-          opacity: 0.3,
         }}
       >
         <Image
@@ -169,8 +202,8 @@ const EmptyState = React.memo(function EmptyState({
           src={isRight ? RightTradeMascot : LeftTradeMascot}
           width={268}
         />
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 });
 
@@ -190,14 +223,16 @@ const CartItemsGrid = React.memo(
         disabled && "opacity-50 cursor-not-allowed pointer-events-none",
       )}
     >
-      {items.map((item) => (
-        <CartItemCardWrapper
-          key={`${item.id}-${item.rarity}-cart`}
-          disabled={disabled}
-          isRight={isRight}
-          item={item}
-        />
-      ))}
+      <AnimatePresence mode="popLayout">
+        {items.map((item) => (
+          <CartItemCardWrapper
+            key={`${item.id}-${item.rarity}-cart`}
+            disabled={disabled}
+            isRight={isRight}
+            item={item}
+          />
+        ))}
+      </AnimatePresence>
     </div>
   ),
 );
@@ -375,40 +410,50 @@ export default function OfferTradeCard({
                     offset={10}
                     size={20}
                   >
-                    {isEmpty ? (
-                      <EmptyState
-                        body={body}
-                        isRight={isRight}
-                        subtitle={subtitle}
-                        title={title}
-                      />
-                    ) : (
-                      <CartItemsGrid
-                        disabled={hasActiveTrade}
-                        isRight={isRight}
-                        items={items}
-                      />
-                    )}
+                    <AnimatePresence mode="wait">
+                      {isEmpty ? (
+                        <EmptyState
+                          body={body}
+                          isRight={isRight}
+                          subtitle={subtitle}
+                          title={title}
+                        />
+                      ) : (
+                        <CartItemsGrid
+                          disabled={hasActiveTrade}
+                          isRight={isRight}
+                          items={items}
+                        />
+                      )}
+                    </AnimatePresence>
                   </ScrollShadow>
-                  {items.length > 0 && (
-                    <div className="absolute bottom-1.5 right-1.5 z-10 animate-fade-in">
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        className={cn(
-                          "min-w-7 h-7 w-7 rounded-lg cursor-pointer",
-                          "bg-white/5 text-white/30 hover:text-accent hover:bg-accent/10 border border-white/6 hover:border-accent/20",
-                          "transition-colors",
-                          hasActiveTrade && "opacity-40 cursor-not-allowed",
-                        )}
-                        aria-label={t("PAGES.TRADE.COMMON.CLEAR_CART")}
-                        isDisabled={hasActiveTrade}
-                        onPress={handleClearCart}
+                  <AnimatePresence>
+                    {items.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute bottom-1.5 right-1.5 z-10"
                       >
-                        <FaTrash size={10} />
-                      </Button>
-                    </div>
-                  )}
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          className={cn(
+                            "min-w-7 h-7 w-7 rounded-lg cursor-pointer",
+                            "bg-white/5 text-white/30 hover:text-accent hover:bg-accent/10 border border-white/6 hover:border-accent/20",
+                            "transition-colors",
+                            hasActiveTrade && "opacity-40 cursor-not-allowed",
+                          )}
+                          aria-label={t("PAGES.TRADE.COMMON.CLEAR_CART")}
+                          isDisabled={hasActiveTrade}
+                          onPress={handleClearCart}
+                        >
+                          <FaTrash size={10} />
+                        </Button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </Accordion.Body>
             </Accordion.Panel>

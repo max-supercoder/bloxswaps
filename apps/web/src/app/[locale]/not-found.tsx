@@ -1,9 +1,10 @@
 "use client";
 
-import { Chip } from "@heroui/react";
+import { Button, Chip } from "@heroui/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { Link } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
+import { motion } from "motion/react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { hasLocale, type Locale, useTranslations } from "next-intl";
@@ -40,37 +41,49 @@ export default function NotFound() {
       <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center md:items-start justify-between">
         {/* Left side - content */}
         <div className="md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left md:pr-8 order-2 md:order-1">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8 animate-slide-fade-in">
+          <motion.h1
+            animate={{ y: 0, opacity: 1 }}
+            className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8"
+            initial={{ y: -20, opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
             {t("TITLE")}
-          </h1>
+          </motion.h1>
 
-          <div
-            className="mb-4 animate-fade-scale-in"
-            style={{ animationDelay: "100ms" }}
+          <motion.div
+            animate={{ scale: 1, opacity: 1 }}
+            className="mb-4"
+            initial={{ scale: 0.8, opacity: 0 }}
+            transition={{ delay: 0.1, duration: 0.5 }}
           >
             <Chip className="bg-[#EA384D]/15 text-[#EA384D] before:absolute before:inset-0 before:p-px before:rounded-full befbefore:bg-linear-to-bfore:from-[#EA384D]/50 before:via-[#EA384D]/25 to-[#EA384D]/15 before:-z-10">
               {t("ERROR_CODE")}
             </Chip>
-          </div>
+          </motion.div>
 
-          <p
-            className="text-gray-400 mb-6 animate-slide-fade-in"
-            style={{ animationDelay: "200ms" }}
+          <motion.p
+            animate={{ y: 0, opacity: 1 }}
+            className="text-gray-400 mb-6"
+            initial={{ y: 20, opacity: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
           >
             {t("MESSAGE")}
-          </p>
+          </motion.p>
 
-          <div
-            className="animate-slide-fade-in"
-            style={{ animationDelay: "400ms" }}
+          <motion.div
+            animate={{ y: 0, opacity: 1 }}
+            initial={{ y: 20, opacity: 0 }}
+            transition={{ delay: 0.4, duration: 0.5 }}
           >
-            <Link
-              className="mt-6 inline-flex items-center justify-center rounded-md bg-btn-grad px-8 py-2 text-lg font-medium text-white transition-opacity hover:opacity-90"
-              href="/"
-            >
-              {t("RETURN_TO_HOME")}
+            <Link href="/">
+              <Button
+                className="bg-btn-grad text-white font-medium mt-6 hover:opacity-90 transition-opacity px-8 py-1"
+                size="lg"
+              >
+                {t("RETURN_TO_HOME")}
+              </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
 
         {/* Right side - mascot image */}

@@ -16,7 +16,7 @@ import {
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { useTradeDetailsQuery } from "@web/src/hooks/admin/useTradeDetailsQuery";
-
+import { motion } from "motion/react";
 import { useState } from "react";
 
 import { TradesTable } from "./UserTrades/TradesTable";
@@ -62,7 +62,12 @@ export default function SearchTradeById() {
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-6"
+      initial={{ opacity: 0, y: 12 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+    >
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">
@@ -147,6 +152,6 @@ export default function SearchTradeById() {
           </div>
         )}
       </Card>
-    </div>
+    </motion.div>
   );
 }

@@ -1,5 +1,5 @@
 import { cn } from "@heroui/react";
-
+import { motion } from "motion/react";
 import type React from "react";
 import RadialGlow from "../../../_components/common/RadialGlow";
 
@@ -25,7 +25,12 @@ export default function ErrorState({
     <div className="w-full min-h-dvh flex items-center justify-center px-4 relative overflow-hidden">
       <RadialGlow className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] opacity-10" />
 
-      <div className="relative">
+      <motion.div
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        className="relative"
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
+        transition={{ duration: 0.6, type: "spring" }}
+      >
         <div
           className={cn(
             "relative p-12 rounded-2xl text-center max-w-md mx-auto",
@@ -75,7 +80,7 @@ export default function ErrorState({
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { usePathname } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/utils";
 import { useBlogAlternatesStore } from "@web/src/stores/blogAlternates";
 import { useLocaleStore } from "@web/src/stores/locale";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -144,16 +145,25 @@ export default function MobileLanguageDropdown() {
                     id={item.locale}
                     textValue={item.name}
                   >
-                    <div className="flex w-full items-center gap-2">
-                      <div className="relative h-6 w-6 overflow-hidden rounded-full border border-gray-700/30">
-                        <Image
-                          alt={item.name}
-                          className="h-full w-full object-cover"
-                          src={item.flag}
-                        />
-                      </div>
-                      <span className="text-sm font-medium">{item.name}</span>
-                    </div>
+                    <AnimatePresence initial={false} mode="wait">
+                      <motion.div
+                        key={item.locale}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex w-full items-center gap-2"
+                        exit={{ opacity: 0, y: 5 }}
+                        initial={{ opacity: 0, y: -5 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <div className="relative h-6 w-6 overflow-hidden rounded-full border border-gray-700/30">
+                          <Image
+                            alt={item.name}
+                            className="h-full w-full object-cover"
+                            src={item.flag}
+                          />
+                        </div>
+                        <span className="text-sm font-medium">{item.name}</span>
+                      </motion.div>
+                    </AnimatePresence>
                   </Dropdown.Item>
                 ))}
               </Dropdown.Menu>

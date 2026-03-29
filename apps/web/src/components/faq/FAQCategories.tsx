@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { env } from "@web/env.mts";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 import { FaDiscord } from "react-icons/fa";
@@ -185,126 +186,163 @@ export const FAQCategories = ({
     );
   }, [allFaqItems, searchTerm]);
 
+  const contentVariants = {
+    hidden: {
+      opacity: 1,
+      y: 0,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.4,
+        ease: "easeOut",
+      },
+    },
+    exit: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.3,
+        ease: "easeIn",
+      },
+    },
+  } as const;
+
   const accordionTitleClass =
     "text-base font-medium text-white/90 sm:text-lg md:text-xl";
   const accordionContentClass = "faq-answer text-sm text-zinc-400 sm:text-base";
 
   return (
     <section className="py-8 sm:py-10 md:py-12" dir={dir}>
-      {!searchTerm.trim() ? (
-        <div>
-          <div className="mb-6 sm:mb-8 md:mb-10">
-            <h2 className="mb-2 text-xl font-bold text-white sm:mb-3 sm:text-2xl md:mb-4 md:text-3xl">
-              {t("ALL_QUESTIONS_TITLE")}
-            </h2>
-            <p className="text-sm text-zinc-400 sm:text-base">
-              {t("BROWSE_BY_CATEGORY")}
-            </p>
-          </div>
-
-          <div className="mb-6 sm:mb-8 md:mb-10">
-            <Tabs
-              className="w-full"
-              selectedKey={selectedCategory}
-              variant="secondary"
-              onSelectionChange={(key) =>
-                setSelectedCategory(key as CategoryKey)
-              }
-            >
-              <Tabs.ListContainer className="overflow-x-auto rounded-xl bg-dark-blue-two p-1">
-                <Tabs.List
-                  aria-label={t("BROWSE_BY_CATEGORY")}
-                  className="flex w-max min-w-full gap-2"
-                >
-                  {categories.map((category) => {
-                    const Icon = category.icon;
-
-                    return (
-                      <Tabs.Tab
-                        key={category.key}
-                        className="inline-flex min-w-fit items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-white/75 transition-colors data-[selected=true]:border-accent data-[selected=true]:bg-accent/10 data-[selected=true]:text-accent sm:px-4 sm:text-base"
-                        id={category.key}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {category.label}
-                      </Tabs.Tab>
-                    );
-                  })}
-                </Tabs.List>
-              </Tabs.ListContainer>
-
-              {categories.map((category) => (
-                <Tabs.Panel
-                  key={`${category.key}-panel`}
-                  className="mt-6"
-                  id={category.key}
-                >
-                  <Accordion className="space-y-3 sm:space-y-4" hideSeparator>
-                    {allFaqItems
-                      .filter((item) => item.categoryKey === category.key)
-                      .map((item) => (
-                        <FAQDisclosure
-                          key={`faq-${category.key}-${item.question}`}
-                          answer={item.answer}
-                          answerClassName={accordionContentClass}
-                          question={item.question}
-                          questionClassName={accordionTitleClass}
-                          style={textStyle}
-                        />
-                      ))}
-                  </Accordion>
-                </Tabs.Panel>
-              ))}
-            </Tabs>
-          </div>
-        </div>
-      ) : (
-        <div>
-          <div className="mb-6 sm:mb-8 md:mb-10">
-            <h2 className="mb-2 text-xl font-bold text-white sm:mb-3 sm:text-2xl md:mb-4 md:text-3xl">
-              <span className="flex items-center">
-                <MagnifyingGlassIcon className="me-3 h-5 w-5 text-accent" />
-                {t("SEARCH_RESULTS_TITLE")}
-              </span>
-            </h2>
-            <p className="text-sm text-zinc-400 sm:text-base">
-              {t("SEARCH_RESULTS_COUNT", {
-                count: filteredFaqItems.length,
-                searchTerm,
-              })}
-            </p>
-          </div>
-
-          {filteredFaqItems.length > 0 ? (
-            <Accordion className="space-y-3 sm:space-y-4" hideSeparator>
-              {filteredFaqItems.map((item) => (
-                <FAQDisclosure
-                  key={item.question}
-                  answer={item.answer}
-                  answerClassName={accordionContentClass}
-                  question={item.question}
-                  questionClassName={accordionTitleClass}
-                  style={textStyle}
-                />
-              ))}
-            </Accordion>
-          ) : (
-            <div className="py-8 text-center sm:py-10">
-              <p className="mb-4 text-sm text-zinc-400 sm:text-base">
-                {t("NO_RESULTS_FOUND")}
+      <AnimatePresence mode="wait">
+        {!searchTerm.trim() ? (
+          <motion.div
+            key="categories"
+            animate="visible"
+            exit="exit"
+            initial="hidden"
+            variants={contentVariants}
+          >
+            <div className="mb-6 sm:mb-8 md:mb-10">
+              <h2 className="mb-2 text-xl font-bold text-white sm:mb-3 sm:text-2xl md:mb-4 md:text-3xl">
+                {t("ALL_QUESTIONS_TITLE")}
+              </h2>
+              <p className="text-sm text-zinc-400 sm:text-base">
+                {t("BROWSE_BY_CATEGORY")}
               </p>
-              <Button
-                className="bg-accent/10 text-accent hover:bg-accent/20"
-                variant="ghost"
-                onPress={() => setSearchTerm("")}
-              >
-                <ArrowsClockwiseIcon className="h-4 w-4" />
-                {t("CLEAR_SEARCH_BUTTON_TEXT")}
-              </Button>
             </div>
-          )}
-        </div>
-      )}
+
+            <div className="mb-6 sm:mb-8 md:mb-10">
+              <Tabs
+                className="w-full"
+                selectedKey={selectedCategory}
+                variant="secondary"
+                onSelectionChange={(key) =>
+                  setSelectedCategory(key as CategoryKey)
+                }
+              >
+                <Tabs.ListContainer className="overflow-x-auto rounded-xl bg-dark-blue-two p-1">
+                  <Tabs.List
+                    aria-label={t("BROWSE_BY_CATEGORY")}
+                    className="flex w-max min-w-full gap-2"
+                  >
+                    {categories.map((category) => {
+                      const Icon = category.icon;
+
+                      return (
+                        <Tabs.Tab
+                          key={category.key}
+                          className="inline-flex min-w-fit items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-white/75 transition-colors data-[selected=true]:border-accent data-[selected=true]:bg-accent/10 data-[selected=true]:text-accent sm:px-4 sm:text-base"
+                          id={category.key}
+                        >
+                          <Icon className="h-4 w-4" />
+                          {category.label}
+                        </Tabs.Tab>
+                      );
+                    })}
+                  </Tabs.List>
+                </Tabs.ListContainer>
+
+                {categories.map((category) => (
+                  <Tabs.Panel
+                    key={`${category.key}-panel`}
+                    className="mt-6"
+                    id={category.key}
+                  >
+                    <Accordion className="space-y-3 sm:space-y-4" hideSeparator>
+                      {allFaqItems
+                        .filter((item) => item.categoryKey === category.key)
+                        .map((item) => (
+                          <FAQDisclosure
+                            key={`faq-${category.key}-${item.question}`}
+                            answer={item.answer}
+                            answerClassName={accordionContentClass}
+                            question={item.question}
+                            questionClassName={accordionTitleClass}
+                            style={textStyle}
+                          />
+                        ))}
+                    </Accordion>
+                  </Tabs.Panel>
+                ))}
+              </Tabs>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="search-results"
+            animate="visible"
+            exit="exit"
+            initial="hidden"
+            variants={contentVariants}
+          >
+            <div className="mb-6 sm:mb-8 md:mb-10">
+              <h2 className="mb-2 text-xl font-bold text-white sm:mb-3 sm:text-2xl md:mb-4 md:text-3xl">
+                <span className="flex items-center">
+                  <MagnifyingGlassIcon className="me-3 h-5 w-5 text-accent" />
+                  {t("SEARCH_RESULTS_TITLE")}
+                </span>
+              </h2>
+              <p className="text-sm text-zinc-400 sm:text-base">
+                {t("SEARCH_RESULTS_COUNT", {
+                  count: filteredFaqItems.length,
+                  searchTerm,
+                })}
+              </p>
+            </div>
+
+            {filteredFaqItems.length > 0 ? (
+              <Accordion className="space-y-3 sm:space-y-4" hideSeparator>
+                {filteredFaqItems.map((item) => (
+                  <FAQDisclosure
+                    key={item.question}
+                    answer={item.answer}
+                    answerClassName={accordionContentClass}
+                    question={item.question}
+                    questionClassName={accordionTitleClass}
+                    style={textStyle}
+                  />
+                ))}
+              </Accordion>
+            ) : (
+              <div className="py-8 text-center sm:py-10">
+                <p className="mb-4 text-sm text-zinc-400 sm:text-base">
+                  {t("NO_RESULTS_FOUND")}
+                </p>
+                <Button
+                  className="bg-accent/10 text-accent hover:bg-accent/20"
+                  variant="ghost"
+                  onPress={() => setSearchTerm("")}
+                >
+                  <ArrowsClockwiseIcon className="h-4 w-4" />
+                  {t("CLEAR_SEARCH_BUTTON_TEXT")}
+                </Button>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="relative mt-10 overflow-hidden rounded-xl border border-[#5865F2]/30 bg-linear-to-r from-[#5865F2]/80 to-[#404EED]/80 p-4 sm:mt-12 sm:p-6 md:mt-16">
         <div className="relative z-10 flex flex-col items-center justify-between gap-4 sm:gap-6 md:flex-row">

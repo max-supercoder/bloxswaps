@@ -12,7 +12,7 @@ import {
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
-
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -53,6 +53,26 @@ const PROFILE_TABS = [
 
 type ProfileTab = (typeof PROFILE_TABS)[number]["key"];
 
+const pageVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.05,
+    },
+  },
+} as const;
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", duration: 0.5 },
+  },
+} as const;
+
 function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -81,9 +101,17 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
 
   return (
     <div className="w-full min-h-screen mx-auto px-3 sm:px-6 py-8 mt-10">
-      <div className="flex flex-col gap-5 w-full max-w-5xl mx-auto will-change-[opacity]">
+      <motion.div
+        animate="show"
+        className="flex flex-col gap-5 w-full max-w-5xl mx-auto will-change-[opacity]"
+        initial="hidden"
+        variants={pageVariants}
+      >
         {/* User Header */}
-        <div className="flex items-center gap-4 mb-1 will-change-transform">
+        <motion.div
+          className="flex items-center gap-4 mb-1 will-change-transform"
+          variants={itemVariants}
+        >
           {avatarUrl && (
             <Image
               alt={user?.robloxDisplayName || t("HEADER.AVATAR_ALT")}
@@ -120,10 +148,10 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
               </p>
             )}
           </div>
-        </div>
+        </motion.div>
 
         {/* Tab Navigation */}
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={itemVariants}>
           <Tabs
             className={`w-full${isRTL ? " flex justify-end" : ""}`}
             dir="ltr"
@@ -167,10 +195,10 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
               </Tabs.Panel>
             ))}
           </Tabs>
-        </div>
+        </motion.div>
 
         {/* Tab Content */}
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={itemVariants}>
           {activeTab === "overview" && <OverviewTab />}
           {activeTab === "transactions" && <TransactionsTab />}
           {activeTab === "trade-history" && <TradeHistoryTab />}
@@ -178,8 +206,8 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
             <AffiliateTab affiliateCode={affiliateCode} />
           )}
           {activeTab === "settings" && <SettingsTab />}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

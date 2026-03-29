@@ -6,8 +6,31 @@ import {
   useBanUser,
   useUnbanUser,
 } from "@web/src/hooks/admin/useAdminMutations";
-
+import { motion } from "motion/react";
 import { useState } from "react";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+    },
+  },
+} as const;
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 15 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 180,
+      damping: 20,
+    },
+  },
+} as const;
 
 export default function UserActions() {
   const banUser = useBanUser();
@@ -23,8 +46,13 @@ export default function UserActions() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={containerVariants}
+    >
+      <motion.div variants={cardVariants}>
         <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -103,7 +131,7 @@ export default function UserActions() {
             </div>
           </div>
         </Card>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

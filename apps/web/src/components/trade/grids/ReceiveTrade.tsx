@@ -8,7 +8,7 @@ import { useFilteredItems } from "@web/src/hooks/util/useFilteredItems";
 import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
-
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import React, { useMemo } from "react";
 
@@ -68,8 +68,11 @@ export default function ReceiveTrade({
   );
 
   return (
-    <div
+    <motion.div
       key="ReceiveTradeWrapper"
+      initial={{ opacity: 0, translateX: 100 }}
+      animate={{ opacity: 1, translateX: 0 }}
+      exit={{ opacity: 0, translateX: 100 }}
       className="h-full shrink-0 w-full flex flex-col overflow-hidden"
     >
       {!isMobileOrTablet && (
@@ -88,6 +91,6 @@ export default function ReceiveTrade({
           hasVisibilityFilters: showFavoritesOnly || hideOutOfStock,
         })}
       </div>
-    </div>
+    </motion.div>
   );
 }

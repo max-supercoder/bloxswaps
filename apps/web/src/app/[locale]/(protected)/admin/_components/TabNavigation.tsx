@@ -1,4 +1,5 @@
 import { Tabs } from "@heroui/react";
+import { motion } from "motion/react";
 
 interface TabNavigationProps {
   tabs: Array<{
@@ -19,7 +20,12 @@ export default function TabNavigation({
   disabledKeys,
 }: TabNavigationProps) {
   return (
-    <div className="mb-5">
+    <motion.div
+      animate={{ opacity: 1, y: 0 }}
+      className="mb-5"
+      initial={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.3 }}
+    >
       <Tabs
         className="w-full"
         disabledKeys={disabledKeys}
@@ -47,6 +53,6 @@ export default function TabNavigation({
           </Tabs.Panel>
         ))}
       </Tabs>
-    </div>
+    </motion.div>
   );
 }

@@ -11,7 +11,7 @@ import { useGetAppliedAffiliateCode } from "@web/src/hooks/user/useAffiliateQuer
 import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
-
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 
@@ -19,6 +19,20 @@ interface Props {
   onDrawerClose?: () => void;
   mode?: "compact" | "expanded";
 }
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: -20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.22, ease: "easeIn" },
+  },
+  exit: {
+    opacity: 0,
+    y: -20,
+    transition: { duration: 0.16, ease: "easeIn" },
+  },
+};
 
 function DropdownNav({
   item,
@@ -117,24 +131,34 @@ export default function Navigation({
   }, [baseNavigationItems, mode, isHomePage]);
 
   return (
-    <>
-      {navigationItems.map((item: NavigationItem) => {
+    <AnimatePresence initial={false}>
+      {navigationItems.map((item: NavigationItem, index: number) => {
         const key =
           item.kind === "dropdown"
-            ? `dropdown-${item.name}`
-            : `${item.kind}-${item.kind === "link" ? item.path : item.name}`;
+            ? `dropdown-${item.name}-${index}`
+            : `${item.kind}-${item.kind === "link" ? item.path : item.name}-${index}`;
 
         if (item.kind === "dropdown") {
           return (
-            <li key={key} className="list-none w-fit">
+            <motion.li
+              key={key}
+              className="list-none w-fit"
+              exit="exit"
+              variants={itemVariants}
+            >
               <DropdownNav item={item} onDrawerClose={onDrawerClose} />
-            </li>
+            </motion.li>
           );
         }
 
         if (item.kind === "action") {
           return (
-            <li key={key} className="list-none w-fit">
+            <motion.li
+              key={key}
+              className="list-none w-fit"
+              exit="exit"
+              variants={itemVariants}
+            >
               <Button
                 className={cn(
                   "h-9 min-w-0 rounded-md px-3 text-sm font-medium",
@@ -151,12 +175,17 @@ export default function Navigation({
                   <span>{item.name}</span>
                 </span>
               </Button>
-            </li>
+            </motion.li>
           );
         }
 
         return (
-          <li key={key} className="list-none w-max">
+          <motion.li
+            key={key}
+            className="list-none w-max"
+            exit="exit"
+            variants={itemVariants}
+          >
             <Link
               aria-current={item.isActive ? "page" : undefined}
               className={cn(
@@ -178,9 +207,9 @@ export default function Navigation({
               </span>
               <span>{item.name}</span>
             </Link>
-          </li>
+          </motion.li>
         );
       })}
-    </>
+    </AnimatePresence>
   );
 }

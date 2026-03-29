@@ -174,7 +174,7 @@ export const ADMIN_ANIMATION_VARIANTS = {
       },
     },
   },
-};
+} as const;
 
 // Shared input class name presets (BEM-targeted for HeroUI v3)
 export const ADMIN_INPUT_CLASSNAMES =

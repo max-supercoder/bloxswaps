@@ -19,6 +19,8 @@ import {
   useSubtractBalance,
 } from "@web/src/hooks/admin/useAdminMutations";
 import { useAdminStore } from "@web/src/stores/admin";
+import { motion } from "motion/react";
+import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 const INPUT_CLASSNAME =
   "w-full rounded-md border border-[#1A1A1D]/50 bg-[#060607] px-3 py-2.5 text-sm text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
@@ -29,7 +31,12 @@ export default function BalanceManagement() {
   const subtractBalance = useSubtractBalance();
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={ADMIN_ANIMATION_VARIANTS.container}
+    >
       <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
         <div className="p-6">
           <div className="mb-6">
@@ -109,6 +116,6 @@ export default function BalanceManagement() {
           </div>
         </div>
       </Card>
-    </div>
+    </motion.div>
   );
 }

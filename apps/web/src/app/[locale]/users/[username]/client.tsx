@@ -17,7 +17,7 @@ import { user } from "@web/src/lib/api/user";
 import { fetchRobloxAvatar } from "@web/src/utils/roblox";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
-
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -25,6 +25,23 @@ import RadialGlow from "../../_components/common/RadialGlow";
 import ErrorState from "./_components/ErrorState";
 import InventoryGrid from "./_components/InventoryGrid";
 import StatCard from "./_components/StatCard";
+
+const pageVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.05 },
+  },
+} as const;
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 16 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", duration: 0.5 },
+  },
+} as const;
 
 const ICON_SIZE = 40;
 const ICON_CLASSNAME = "text-accent min-w-[40px]";
@@ -129,9 +146,17 @@ export default function PublicProfileClient({
       <RadialGlow className="absolute -top-20 -left-20 w-80 h-80 opacity-15" />
       <RadialGlow className="absolute top-1/3 -right-32 w-96 h-96 opacity-10" />
 
-      <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto will-change-[opacity] relative z-10">
+      <motion.div
+        animate="show"
+        className="flex flex-col gap-6 w-full max-w-5xl mx-auto will-change-[opacity] relative z-10"
+        initial="hidden"
+        variants={pageVariants}
+      >
         {/* Profile Header */}
-        <div className="flex items-center gap-5 will-change-transform">
+        <motion.div
+          className="flex items-center gap-5 will-change-transform"
+          variants={itemVariants}
+        >
           {avatarUrl && (
             <div className="relative">
               <div className="absolute -inset-1 rounded-xl bg-linear-to-br from-accent/30 via-accent/10 to-transparent blur-sm" />
@@ -168,10 +193,13 @@ export default function PublicProfileClient({
                 </p>
               )}
           </div>
-        </div>
+        </motion.div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 will-change-transform">
+        <motion.div
+          className="grid grid-cols-1 sm:grid-cols-3 gap-4 will-change-transform"
+          variants={itemVariants}
+        >
           <StatCard
             icon={<PackageIcon className={ICON_CLASSNAME} size={ICON_SIZE} />}
             label={t("STATS.TOTAL_INVENTORY_VALUE")}
@@ -215,16 +243,16 @@ export default function PublicProfileClient({
               value={totalValueTraded}
             />
           </StatCard>
-        </div>
+        </motion.div>
 
         {/* Gradient Divider */}
         <div className="w-full h-px bg-linear-to-r from-transparent via-accent/30 to-transparent" />
 
         {/* Inventory Section */}
-        <div className="will-change-transform">
+        <motion.div className="will-change-transform" variants={itemVariants}>
           <InventoryGrid inventory={inventory} />
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

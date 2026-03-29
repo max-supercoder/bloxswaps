@@ -86,8 +86,8 @@ All use `workspace:^` protocol. Web depends on `dto`. API depends on `database`,
 - **State (web):** Zustand for client state, TanStack Query for server state. No Redux.
 - **CMS:** Contentful via `graphql-request`. Types auto-generated — run `pnpm gql:codegen` after schema changes.
 - **Env validation (web):** Uses `@t3-oss/env-nextjs` + Zod for type-safe env vars.
-- **UI (web):** HeroUI v3 compound components — no `HeroUIProvider`, no framer-motion. CSS-first theming via `@heroui/styles`. Use the HeroUI MCP server (`heroui-react`) for component docs.
-- **Animations (web):** CSS keyframes and Tailwind utilities only. framer-motion kept only for drag interactions (`MostTradedSection.tsx`).
+- **UI (web):** HeroUI v3 compound components — no `HeroUIProvider`. CSS-first theming via `@heroui/styles`. Use the HeroUI MCP server (`heroui-react`) for component docs.
+- **Animations (web):** `motion` (formerly framer-motion) for entrance animations, layout transitions, drag interactions, and spring physics. Import from `"motion/react"`. CSS keyframes and Tailwind utilities for simple animations.
 
 ## MCP Servers
 

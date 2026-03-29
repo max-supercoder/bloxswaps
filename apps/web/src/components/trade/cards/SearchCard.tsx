@@ -21,7 +21,7 @@ import {
   type SortOption,
   useProductFiltersStore,
 } from "@web/src/stores/productFilters";
-
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import {
   memo,
@@ -313,7 +313,10 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         {/* Desktop: divider */}
         <div className="hidden min-[912px]:block w-px h-4 bg-white/6 shrink-0 mx-0.5" />
 
-        <div className="hidden min-[912px]:flex justify-end items-center gap-0.5 h-full">
+        <motion.div
+          className="hidden min-[912px]:flex justify-end items-center gap-0.5 h-full"
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+        >
           <MobileFilter
             isDrawerOpened={isOpenFilter}
             isRight={isRight}
@@ -437,7 +440,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             </Tooltip.Trigger>
             <Tooltip.Content>{t("COMMON.REFRESH")}</Tooltip.Content>
           </Tooltip>
-        </div>
+        </motion.div>
 
         {/* Mobile right: individual action buttons */}
         <div className="min-[912px]:hidden flex items-center shrink-0">

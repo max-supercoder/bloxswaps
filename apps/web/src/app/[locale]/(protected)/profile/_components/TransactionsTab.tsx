@@ -21,7 +21,7 @@ import {
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useUserTransactionsQuery } from "@web/src/hooks/user/useTransactionsQuery";
 import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
-
+import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import TransactionTradeDetails from "./TransactionTradeDetails";
@@ -183,14 +183,23 @@ export default function TransactionsTab() {
 
   if (!transactions?.length) {
     return (
-      <div className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center will-change-[opacity]">
+      <motion.div
+        animate={{ opacity: 1 }}
+        className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center will-change-[opacity]"
+        initial={{ opacity: 0 }}
+      >
         <p className="text-gray-400">{t("TRANSACTIONS.EMPTY")}</p>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 will-change-transform">
+    <motion.div
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col gap-4 will-change-transform"
+      initial={{ opacity: 0, y: 12 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="rounded-xl ring-1 ring-white/10 overflow-hidden">
         <Table>
           <Table.ScrollContainer>
@@ -461,6 +470,6 @@ export default function TransactionsTab() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

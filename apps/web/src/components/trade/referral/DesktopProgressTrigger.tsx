@@ -3,15 +3,16 @@
 import { Chip, ProgressBar, Tooltip } from "@heroui/react";
 import { CaretDownIcon, CaretUpIcon, SparkleIcon } from "@phosphor-icons/react";
 import CoinPile from "@web/public/images/coinPile.png";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import React from "react";
 import type { DesktopProgressTriggerProps } from "./types/progress.types";
 
 export const DesktopProgressTrigger = React.forwardRef<
-  HTMLButtonElement,
+  HTMLDivElement,
   DesktopProgressTriggerProps & {
-    onClick?: React.MouseEventHandler<HTMLButtonElement>;
+    onClick?: React.MouseEventHandler<HTMLDivElement>;
   }
 >(
   (
@@ -29,10 +30,11 @@ export const DesktopProgressTrigger = React.forwardRef<
     const t = useTranslations("REFERRAL.PROGRESS");
 
     return (
-      <button
+      <motion.div
         ref={ref}
-        type="button"
-        className="relative cursor-pointer select-none text-left"
+        className="relative cursor-pointer select-none"
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
         onClick={onClick}
       >
         <div className="relative group">
@@ -98,11 +100,20 @@ export const DesktopProgressTrigger = React.forwardRef<
               />
 
               <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
-                <div
-                  className="absolute inset-0 animate-[shimmer_2s_ease-in-out_3s_infinite] bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                <motion.div
+                  animate={{
+                    x: ["-100%", "100%"],
+                  }}
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
                   style={{
                     width: `${overallProgressPercentage}%`,
                     height: "10px",
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    repeatDelay: 3,
+                    ease: "easeInOut",
                   }}
                 />
               </div>
@@ -190,7 +201,7 @@ export const DesktopProgressTrigger = React.forwardRef<
             </div>
           </div>
         </div>
-      </button>
+      </motion.div>
     );
   },
 );

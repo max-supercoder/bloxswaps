@@ -15,7 +15,7 @@ import { useInventoryStore } from "@web/src/stores/inventory";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { Decimal } from "decimal.js";
-
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import React, { useMemo } from "react";
@@ -272,8 +272,11 @@ const SendTrade = function SendTrade({
   );
 
   return (
-    <div
+    <motion.div
       key="SendTradeWrapper"
+      initial={{ opacity: 0, translateX: -100 }}
+      animate={{ opacity: 1, translateX: 0 }}
+      exit={{ opacity: 0, translateX: -100 }}
       className="h-full shrink-0 w-full flex flex-col"
     >
       {!isMobileOrTablet && (
@@ -294,7 +297,7 @@ const SendTrade = function SendTrade({
       ) : (
         <LogInView />
       )}
-    </div>
+    </motion.div>
   );
 };
 
