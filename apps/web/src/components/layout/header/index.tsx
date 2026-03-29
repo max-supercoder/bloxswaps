@@ -155,7 +155,7 @@ export default function SiteHeader() {
       >
         <div
           className={cn(
-            "w-full px-4 md:px-8",
+            "w-full px-4 md:px-8 transition-[padding] duration-300 ease-out",
             isScrolled
               ? "bg-black/45 backdrop-blur-md supports-[backdrop-filter]:bg-black/35"
               : "bg-transparent backdrop-blur-none",
