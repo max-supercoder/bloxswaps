@@ -76,6 +76,23 @@ enum SiteBalanceTransactionReason {
   BONUS // The user is granted the site balance as a trade bonus
 }
 
+enum GiveawayTaskType {
+  YOUTUBE_LIKE
+  YOUTUBE_SUBSCRIBE
+  YOUTUBE_COMMENT
+  YOUTUBE_SECRET
+  INSTAGRAM_FOLLOW
+  INSTAGRAM_LIKE
+  TIKTOK_FOLLOW
+  TIKTOK_LIKE
+  X_LIKE
+  X_FOLLOW
+  X_REPOST
+  DISCORD_JOIN_SERVER
+  EMAIL_SIGNUP // Sign up for email marketing
+  SURVEY // Complete a survey
+}
+
 // =========================================
 // Trade Related Models
 // =========================================
@@ -179,6 +196,7 @@ model User {
   affiliateTrades         AffiliateTrade[]
   ban                     Ban?
   siteBalanceTransactions SiteBalanceTransaction[]
+  giveawayWinners         GiveawayWinner[]
 
   @@map("user")
 }
@@ -247,6 +265,7 @@ model ItemDetails {
   tradeItems        TradeItem[]
   prices            Price[]
   userInventories   UserInventory[]
+  giveawayItems     GiveawayItem[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
@@ -326,6 +345,60 @@ model AffiliateTrade {
 
   @@index([userId, tradeGiveValue])
   @@map("affiliate_trade")
+}
+
+// =========================================
+// Giveaway mdoels
+// =========================================
+
+model Giveaway {
+  id           Int              @id @default(autoincrement())
+  createdAt    DateTime         @default(now()) @map("created_at")
+  startsAt     DateTime         @map("starts_at")
+  endsAt       DateTime         @map("ends_at")
+  winnerCount  Int              @default(1) @map("winner_count") // Number of winners 
+  languageCode String           @map("language_code") // ISO-639 language code
+  tasks        GiveawayTask[]
+  winners      GiveawayWinner[]
+  items        GiveawayItem[]
+
+  @@map("giveaway")
+}
+
+model GiveawayItem {
+  id            Int         @id @default(autoincrement())
+  giveawayId    Int         @map("giveaway_id")
+  giveaway      Giveaway    @relation(fields: [giveawayId], references: [id])
+  itemDetailsId String      @map("item_details_id")
+  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  quantity      Int
+
+  @@unique([giveawayId, itemDetailsId])
+  @@map("giveaway_item")
+}
+
+model GiveawayWinner {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now()) @map("created_at")
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id])
+  giveawayId Int      @map("giveaway_id")
+  giveaway   Giveaway @relation(fields: [giveawayId], references: [id])
+
+  @@unique([giveawayId, userId])
+  @@map("giveaway_winner")
+}
+
+model GiveawayTask {
+  id          Int              @id @default(autoincrement())
+  type        GiveawayTaskType
+  url         String
+  description String
+  entries     Int
+  giveawayId  Int              @map("giveaway_id")
+  giveaway    Giveaway         @relation(fields: [giveawayId], references: [id])
+
+  @@map("giveaway_task")
 }
 
 // =========================================
