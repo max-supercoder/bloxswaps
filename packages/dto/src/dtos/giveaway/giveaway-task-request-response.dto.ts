@@ -5,9 +5,10 @@ import {
   IsNotEmpty,
   IsPositive,
   IsString,
+  IsUrl,
 } from "class-validator";
 
-export class GiveawayTaskRequestDto implements Partial<GiveawayTask> {
+export class GiveawayTaskRequestResponseDto implements Partial<GiveawayTask> {
   @IsNotEmpty()
   @IsEnum(GiveawayTaskType)
   type: GiveawayTaskType;
@@ -19,4 +20,9 @@ export class GiveawayTaskRequestDto implements Partial<GiveawayTask> {
   @IsInt()
   @IsPositive()
   entries: number;
+
+  @IsNotEmpty()
+  @IsString()
+  @IsUrl()
+  url: string;
 }

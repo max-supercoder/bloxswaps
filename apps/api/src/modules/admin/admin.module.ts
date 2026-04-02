@@ -1,10 +1,12 @@
 import { Module } from "@nestjs/common";
+import { GiveawayModule } from "../giveaway/giveaway.module";
 import { ItemModule } from "../item/item.module";
 import { PriceModule } from "../price/price.module";
 import { SettingModule } from "../setting/setting.module";
 import { TradeModule } from "../trade/trade.module";
 import { TransactionModule } from "../transaction/transaction.module";
 import { UserModule } from "../user/user.module";
+import { GiveawayAdminController } from "./giveaway.admin.controller";
 import { ItemAdminController } from "./item.admin.controller";
 import { PriceAdminController } from "./price.admin.controller";
 import { SettingAdminController } from "./setting.admin.controller";
@@ -20,6 +22,7 @@ import { UserAdminController } from "./user.admin.controller";
     SettingModule,
     TransactionModule,
     ItemModule,
+    GiveawayModule,
   ],
   controllers: [
     UserAdminController,
@@ -28,6 +31,7 @@ import { UserAdminController } from "./user.admin.controller";
     SettingAdminController,
     TransactionAdminController,
     ItemAdminController,
+    GiveawayAdminController,
   ],
 })
 export class AdminModule {}

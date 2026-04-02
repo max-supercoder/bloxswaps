@@ -1,7 +1,7 @@
 import type { GiveawayItem } from "@bloxswaps/database";
 import { IsInt, IsNotEmpty, IsPositive, IsString } from "class-validator";
 
-export class GiveawayItemsRequestDto implements Partial<GiveawayItem> {
+export class GiveawayItemsRequestResponseDto implements Partial<GiveawayItem> {
   @IsNotEmpty()
   @IsString()
   itemDetailsId: string;
