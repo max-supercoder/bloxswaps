@@ -18,14 +18,14 @@ export const PROGRESS_GOALS_CONFIG: ProgressGoalConfig[] = [
   },
   {
     amount: 500,
-    reward: 25,
+    reward: 15,
     iconName: "TrendingUp",
     color: "#FFA500",
     gradient: "from-orange-400/20 to-yellow-600/20",
   },
   {
     amount: 1000,
-    reward: 50,
+    reward: 30,
     iconName: "Crown",
     color: "#DAA520",
     gradient: "from-amber-400/20 to-yellow-700/20",
