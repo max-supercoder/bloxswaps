@@ -13,6 +13,10 @@ export class GiveawayService {
         tasks: { create: tasks },
         items: { create: items },
       },
+      include: {
+        tasks: true,
+        items: true,
+      },
     });
   }
 }

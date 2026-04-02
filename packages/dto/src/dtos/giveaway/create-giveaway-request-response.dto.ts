@@ -1,5 +1,5 @@
 import type { Giveaway } from "@bloxswaps/database";
-import { Type } from "class-transformer";
+import { Expose, Type } from "class-transformer";
 import {
   ArrayNotEmpty,
   IsArray,
@@ -15,30 +15,38 @@ import { GiveawayItemsRequestResponseDto } from "./giveaway-items-request-respon
 import { GiveawayTaskRequestResponseDto } from "./giveaway-task-request-response.dto";
 
 export class CreateGiveawayRequestResponseDto implements Partial<Giveaway> {
+  @Expose()
   @IsNotEmpty()
   @IsDate()
+  @Type(() => Date)
   startsAt: Date;
 
+  @Expose()
   @IsNotEmpty()
   @IsDate()
+  @Type(() => Date)
   endsAt: Date;
 
+  @Expose()
   @IsInt()
   @IsPositive()
   winnerCount: number;
 
+  @Expose()
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => GiveawayTaskRequestResponseDto)
   tasks: GiveawayTaskRequestResponseDto[];
 
+  @Expose()
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => GiveawayItemsRequestResponseDto)
   items: GiveawayItemsRequestResponseDto[];
 
+  @Expose()
   @IsNotEmpty()
   @IsString()
   @IsISO6391()
