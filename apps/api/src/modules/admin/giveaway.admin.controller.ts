@@ -1,7 +1,14 @@
-import { CreateGiveawayRequestResponseDto } from "@bloxswaps/dto";
+import {
+  CreateGiveawayRequestDto,
+  GiveawayResponseDto,
+  UpdateGiveawayRequestDto,
+} from "@bloxswaps/dto";
 import {
   Body,
   Controller,
+  Param,
+  ParseIntPipe,
+  Patch,
   Post,
   SerializeOptions,
   ValidationPipe,
@@ -14,11 +21,21 @@ export class GiveawayAdminController {
   constructor(private readonly giveawayService: GiveawayService) {}
 
   @Post()
-  @SerializeOptions({ type: CreateGiveawayRequestResponseDto })
+  @SerializeOptions({ type: GiveawayResponseDto })
   createGiveaway(
     @Body(new ValidationPipe({ transform: true }))
-    args: CreateGiveawayRequestResponseDto,
+    args: CreateGiveawayRequestDto,
   ) {
     return this.giveawayService.createGiveaway(args);
+  }
+
+  @Patch(":giveawayId")
+  @SerializeOptions({ type: GiveawayResponseDto })
+  updateGiveaway(
+    @Param("giveawayId", ParseIntPipe) giveawayId: number,
+    @Body(new ValidationPipe({ transform: true }))
+    args: UpdateGiveawayRequestDto,
+  ) {
+    return this.giveawayService.updateGiveaway(giveawayId, args);
   }
 }

@@ -14,7 +14,7 @@ import {
 import { GiveawayItemsRequestResponseDto } from "./giveaway-items-request-response.dto";
 import { GiveawayTaskRequestResponseDto } from "./giveaway-task-request-response.dto";
 
-export class CreateGiveawayRequestResponseDto implements Partial<Giveaway> {
+export class CreateGiveawayRequestDto implements Partial<Giveaway> {
   @Expose()
   @IsNotEmpty()
   @IsDate()
