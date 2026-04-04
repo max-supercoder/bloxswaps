@@ -197,6 +197,7 @@ model User {
   ban                     Ban?
   siteBalanceTransactions SiteBalanceTransaction[]
   giveawayWinners         GiveawayWinner[]
+  giveawayEntries         GiveawayTaskCompletion[]
 
   @@map("user")
 }
@@ -362,6 +363,7 @@ model Giveaway {
   winners      GiveawayWinner[]
   items        GiveawayItem[]
 
+  @@index([endsAt])
   @@map("giveaway")
 }
 
@@ -386,19 +388,35 @@ model GiveawayWinner {
   giveaway   Giveaway @relation(fields: [giveawayId], references: [id])
 
   @@unique([giveawayId, userId])
+  @@index([userId])
   @@map("giveaway_winner")
 }
 
 model GiveawayTask {
-  id          Int              @id @default(autoincrement())
-  type        GiveawayTaskType
-  url         String
-  description String
-  entries     Int
-  giveawayId  Int              @map("giveaway_id")
-  giveaway    Giveaway         @relation(fields: [giveawayId], references: [id])
+  id              Int                      @id @default(autoincrement())
+  type            GiveawayTaskType
+  url             String
+  description     String
+  entries         Int
+  giveawayId      Int                      @map("giveaway_id")
+  giveaway        Giveaway                 @relation(fields: [giveawayId], references: [id])
+  giveawayEntries GiveawayTaskCompletion[]
 
+  @@index([giveawayId])
   @@map("giveaway_task")
+}
+
+model GiveawayTaskCompletion {
+  id             Int          @id @default(autoincrement())
+  giveawayTaskId Int          @map("giveaway_task_id")
+  giveawayTask   GiveawayTask @relation(fields: [giveawayTaskId], references: [id])
+  userId         String       @map("user_id")
+  user           User         @relation(fields: [userId], references: [id])
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@unique([giveawayTaskId, userId])
+  @@index([userId])
+  @@map("giveaway_entry")
 }
 
 // =========================================
