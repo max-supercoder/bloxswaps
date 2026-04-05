@@ -13,7 +13,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { GiveawayItemsRequestResponseDto } from "./giveaway-items-request-response.dto";
-import { GiveawayTaskRequestResponseDto } from "./giveaway-task-request-response.dto";
+import { GiveawayTaskRequestDto } from "./giveaway-task-request.dto";
 
 export class UpdateGiveawayRequestDto implements Partial<Giveaway> {
   @Expose()
@@ -41,8 +41,8 @@ export class UpdateGiveawayRequestDto implements Partial<Giveaway> {
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
-  @Type(() => GiveawayTaskRequestResponseDto)
-  tasks?: GiveawayTaskRequestResponseDto[];
+  @Type(() => GiveawayTaskRequestDto)
+  tasks?: GiveawayTaskRequestDto[];
 
   @Expose()
   @IsOptional()

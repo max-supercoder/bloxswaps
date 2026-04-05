@@ -9,7 +9,7 @@ import {
   IsUrl,
 } from "class-validator";
 
-export class GiveawayTaskRequestResponseDto implements Partial<GiveawayTask> {
+export class GiveawayTaskRequestDto implements Partial<GiveawayTask> {
   @Expose()
   @IsNotEmpty()
   @IsEnum(GiveawayTaskType)
