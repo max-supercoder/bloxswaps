@@ -197,7 +197,7 @@ model User {
   ban                     Ban?
   siteBalanceTransactions SiteBalanceTransaction[]
   giveawayWinners         GiveawayWinner[]
-  giveawayEntries         GiveawayTaskCompletion[]
+  giveawayTaskCompletions GiveawayTaskCompletion[]
 
   @@map("user")
 }
@@ -393,14 +393,14 @@ model GiveawayWinner {
 }
 
 model GiveawayTask {
-  id              Int                      @id @default(autoincrement())
-  type            GiveawayTaskType
-  url             String
-  description     String
-  entries         Int
-  giveawayId      Int                      @map("giveaway_id")
-  giveaway        Giveaway                 @relation(fields: [giveawayId], references: [id])
-  giveawayEntries GiveawayTaskCompletion[]
+  id                      Int                      @id @default(autoincrement())
+  type                    GiveawayTaskType
+  url                     String
+  description             String
+  entries                 Int
+  giveawayId              Int                      @map("giveaway_id")
+  giveaway                Giveaway                 @relation(fields: [giveawayId], references: [id])
+  giveawayTaskCompletions GiveawayTaskCompletion[]
 
   @@index([giveawayId])
   @@map("giveaway_task")
@@ -416,7 +416,7 @@ model GiveawayTaskCompletion {
 
   @@unique([giveawayTaskId, userId])
   @@index([userId])
-  @@map("giveaway_entry")
+  @@map("giveaway_task_completion")
 }
 
 // =========================================
