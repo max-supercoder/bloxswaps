@@ -3,10 +3,10 @@ assert_lefthook_installed: true
 commit-msg:
   commands:
     commitlint:
-      run: pnpm commitlint --edit {1}
+      run: source $NVM_DIR/nvm.sh && nvm use --silent && pnpm commitlint --edit {1}
 
 pre-commit:
   commands:
     biome-check:
-      run: pnpm biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
+      run: source $NVM_DIR/nvm.sh && nvm use --silent && pnpm biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
       stage_fixed: true
