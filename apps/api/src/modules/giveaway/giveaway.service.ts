@@ -103,6 +103,7 @@ export class GiveawayService {
       include: {
         items: true,
         tasks: {
+          // Filter task completions by user id if we are given one, otherwise don't include in response
           include: userId
             ? {
                 giveawayTaskCompletions: {
