@@ -21,5 +21,5 @@ export class GiveawayTaskResponseDto
       toClassOnly: true,
     },
   )
-  entered?: boolean;
+  completed?: boolean;
 }
