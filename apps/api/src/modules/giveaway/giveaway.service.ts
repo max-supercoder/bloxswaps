@@ -29,7 +29,10 @@ export class GiveawayService {
     { items, tasks, ...data }: UpdateGiveawayRequestDto,
   ) {
     return await this.prisma.giveaway.update({
-      where: { id: giveawayId },
+      where: {
+        id: giveawayId,
+        endsAt: { gt: new Date() }, // Prevent updating already closed giveaways
+      },
       data: {
         ...data,
         tasks: tasks ? { create: tasks } : undefined, // Only create new tasks if update called with a new task, can't delete old tasks because people may already have completed these old tasks and gets messy
