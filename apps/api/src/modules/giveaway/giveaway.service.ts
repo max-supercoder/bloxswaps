@@ -1,16 +1,17 @@
+import { GiveawayTask, User } from "@bloxswaps/database";
 import {
   CreateGiveawayRequestDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class GiveawayService {
   constructor(private readonly prisma: PrismaService) {}
 
-  createGiveaway({ items, tasks, ...data }: CreateGiveawayRequestDto) {
-    return this.prisma.giveaway.create({
+  async createGiveaway({ items, tasks, ...data }: CreateGiveawayRequestDto) {
+    return await this.prisma.giveaway.create({
       data: {
         ...data,
         tasks: { create: tasks },
@@ -23,11 +24,11 @@ export class GiveawayService {
     });
   }
 
-  updateGiveaway(
+  async updateGiveaway(
     giveawayId: number,
     { items, tasks, ...data }: UpdateGiveawayRequestDto,
   ) {
-    return this.prisma.giveaway.update({
+    return await this.prisma.giveaway.update({
       where: { id: giveawayId },
       data: {
         ...data,
@@ -38,6 +39,43 @@ export class GiveawayService {
         tasks: true,
         items: true,
       },
+    });
+  }
+
+  async completeGiveawayTask(
+    giveawayTaskId: GiveawayTask["id"],
+    userId: User["id"],
+  ) {
+    // Check that the giveaway is still active
+    const giveawayTask = await this.prisma.giveawayTask.findFirst({
+      where: {
+        id: giveawayTaskId,
+      },
+      include: {
+        giveaway: true,
+        giveawayTaskCompletions: {
+          where: {
+            userId,
+          },
+        },
+      },
+    });
+
+    // Can't complete a non-existent task
+    if (!giveawayTask)
+      throw new BadRequestException("Giveaway task does not exist");
+
+    // Can't gain new entries when the giveaway has ended
+    if (new Date() > giveawayTask.giveaway.endsAt)
+      throw new BadRequestException("Giveaway has ended");
+
+    // Can't complete a task that has already been completed
+    if (giveawayTask.giveawayTaskCompletions.length)
+      throw new BadRequestException("Task already completed");
+
+    // Otherwise, complete this task
+    return await this.prisma.giveawayTaskCompletion.create({
+      data: { giveawayTaskId, userId },
     });
   }
 }

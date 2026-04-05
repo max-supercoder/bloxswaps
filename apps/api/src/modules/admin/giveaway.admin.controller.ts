@@ -22,20 +22,20 @@ export class GiveawayAdminController {
 
   @Post()
   @SerializeOptions({ type: GiveawayResponseDto })
-  createGiveaway(
+  async createGiveaway(
     @Body(new ValidationPipe({ transform: true }))
     args: CreateGiveawayRequestDto,
   ) {
-    return this.giveawayService.createGiveaway(args);
+    return await this.giveawayService.createGiveaway(args);
   }
 
   @Patch(":giveawayId")
   @SerializeOptions({ type: GiveawayResponseDto })
-  updateGiveaway(
+  async updateGiveaway(
     @Param("giveawayId", ParseIntPipe) giveawayId: number,
     @Body(new ValidationPipe({ transform: true }))
     args: UpdateGiveawayRequestDto,
   ) {
-    return this.giveawayService.updateGiveaway(giveawayId, args);
+    return await this.giveawayService.updateGiveaway(giveawayId, args);
   }
 }
