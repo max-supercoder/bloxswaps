@@ -65,9 +65,15 @@ export class GiveawayService {
     if (!giveawayTask)
       throw new BadRequestException("Giveaway task does not exist");
 
+    const now = new Date();
+
     // Can't gain new entries when the giveaway has ended
-    if (new Date() > giveawayTask.giveaway.endsAt)
+    if (now > giveawayTask.giveaway.endsAt)
       throw new BadRequestException("Giveaway has ended");
+
+    // Can't gain entries to giveaways that haven't started
+    if (now < giveawayTask.giveaway.startsAt)
+      throw new BadRequestException("Giveaway hasn't started");
 
     // Can't complete a task that has already been completed
     if (giveawayTask.giveawayTaskCompletions.length)
@@ -77,5 +83,36 @@ export class GiveawayService {
     return await this.prisma.giveawayTaskCompletion.create({
       data: { giveawayTaskId, userId },
     });
+  }
+
+  async getActiveGiveaways(userId: User["id"] | undefined = undefined) {
+    const now = new Date();
+
+    const giveaways = await this.prisma.giveaway.findMany({
+      where: {
+        endsAt: {
+          gt: now,
+        },
+        startsAt: {
+          lte: now,
+        },
+      },
+      include: {
+        items: true,
+        tasks: {
+          include: userId
+            ? {
+                giveawayTaskCompletions: {
+                  where: {
+                    userId,
+                  },
+                },
+              }
+            : {},
+        },
+      },
+    });
+
+    return giveaways;
   }
 }

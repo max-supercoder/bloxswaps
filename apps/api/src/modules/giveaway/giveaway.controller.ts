@@ -1,12 +1,24 @@
-import { AuthenticatedSession } from "@api/src/common/types/session.types";
-import { Controller, Param, ParseIntPipe, Post, Session } from "@nestjs/common";
+import {
+  AuthenticatedSession,
+  PartialSession,
+} from "@api/src/common/types/session.types";
+import { GiveawayResponseDto } from "@bloxswaps/dto";
+import {
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  SerializeOptions,
+  Session,
+} from "@nestjs/common";
 import { GiveawayService } from "./giveaway.service";
 
 @Controller("/giveaways")
 export class GiveawayController {
   constructor(private readonly giveawayService: GiveawayService) {}
 
-  @Post("tasks/:giveawayTaskId/complete")
+  @Post("tasks/:giveawayTaskId/completions")
   async completeGiveawayTask(
     @Param("giveawayTaskId", ParseIntPipe) giveawayTaskId: number,
     @Session() session: AuthenticatedSession,
@@ -15,5 +27,11 @@ export class GiveawayController {
       giveawayTaskId,
       session.user.id,
     );
+  }
+
+  @Get("active")
+  @SerializeOptions({ type: GiveawayResponseDto })
+  async getActiveGiveaways(@Session() session: PartialSession) {
+    return await this.giveawayService.getActiveGiveaways(session.user.id);
   }
 }

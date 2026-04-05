@@ -1,5 +1,5 @@
 import type { GiveawayTask } from "@bloxswaps/database";
-import { Expose } from "class-transformer";
+import { Expose, Transform } from "class-transformer";
 import { GiveawayTaskRequestDto } from "./giveaway-task-request.dto";
 
 export class GiveawayTaskResponseDto
@@ -8,4 +8,18 @@ export class GiveawayTaskResponseDto
 {
   @Expose()
   id: number;
+
+  giveawayTaskCompletions?: GiveawayTask[];
+
+  @Expose()
+  @Transform(
+    ({ obj }) =>
+      obj.giveawayTaskCompletions
+        ? obj.giveawayTaskCompletions.length > 0
+        : undefined,
+    {
+      toClassOnly: true,
+    },
+  )
+  entered?: boolean;
 }
