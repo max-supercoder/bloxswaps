@@ -270,94 +270,108 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   /**
    * Clear the blocklist for a specific bot
    */
-  async clearBlocklist(botId: string): Promise<void> {
+  async clearBlocklist(
+    botId: string,
+    options?: { unblockBanned?: boolean },
+  ): Promise<void> {
     const cookie = await this.cookieManager.getValidCookie(botId);
     if (!cookie) throw new Error("No valid cookie found for bot");
 
-    // Retry getBlockedUsers up to 3 times
-    let blockedUserIds: number[] = [];
+    const blockedUserIds = await this.getBlockedUserIds(cookie.cookie);
+    this.logger.log(
+      `Found ${blockedUserIds.length} blocked users for bot ${botId}`,
+    );
+    if (blockedUserIds.length === 0) return;
+
+    let userIdsToUnblock = blockedUserIds;
+    if (!options?.unblockBanned) {
+      const bannedIds = await this.userService.getBannedUserIds(
+        blockedUserIds.map(String),
+      );
+      userIdsToUnblock = blockedUserIds.filter(
+        (id) => !bannedIds.has(String(id)),
+      );
+    }
+
+    const results = await this.unblockUsersInBatches(
+      userIdsToUnblock,
+      botId,
+      cookie.cookie,
+    );
+    this.logger.log(
+      `Blocklist cleared for bot ${botId}: ${results.success} unblocked, ${results.failure} failed`,
+    );
+  }
+
+  private async getBlockedUserIds(cookie: string): Promise<number[]> {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const result = await noblox.getBlockedUsers(
           undefined,
           "apis.roblox.com",
-          {
-            session: cookie.cookie,
-          },
+          { session: cookie },
         );
-        blockedUserIds = result.blockedUserIds;
-        this.logger.log(
-          `Found ${blockedUserIds.length} blocked users for bot ${botId}`,
-        );
-        break;
+        return result.blockedUserIds;
       } catch (error) {
-        if (attempt === 3) {
+        if (attempt === 3)
           throw new Error(
             `Failed to get blocked users after 3 attempts: ${error instanceof Error ? error.message : "Unknown error"}`,
           );
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+    throw new Error("Failed to get blocked users");
+  }
+
+  private async unblockUserWithRetry(
+    userId: number,
+    botId: string,
+    cookie: string,
+  ): Promise<boolean> {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await noblox.unblock(userId, "apis.roblox.com", { session: cookie });
+        return true;
+      } catch (error) {
+        if (attempt === 3) {
+          await this.socialErrorService.logError(
+            error,
+            { operation: "Unblock User", botId, userId: userId.toString() },
+            "low",
+          );
+          return false;
         }
         await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
       }
     }
+    return false;
+  }
 
-    if (blockedUserIds.length === 0) return;
-
-    // Fetch all banned IDs in one query so we don't hit the DB once per user
-    const bannedIds = await this.userService.getBannedUserIds(
-      blockedUserIds.map(String),
-    );
-
-    // Process users in batches to avoid overwhelming the API
+  private async unblockUsersInBatches(
+    userIds: number[],
+    botId: string,
+    cookie: string,
+  ): Promise<{ success: number; failure: number }> {
     const BATCH_SIZE = 5;
-    let successCount = 0;
-    let failureCount = 0;
+    let success = 0;
+    let failure = 0;
 
-    for (let i = 0; i < blockedUserIds.length; i += BATCH_SIZE) {
-      const batch = blockedUserIds.slice(i, i + BATCH_SIZE);
+    for (let i = 0; i < userIds.length; i += BATCH_SIZE) {
+      const batch = userIds.slice(i, i + BATCH_SIZE);
+      const results = await Promise.all(
+        batch.map((id) => this.unblockUserWithRetry(id, botId, cookie)),
+      );
 
-      // Process batch in parallel
-      const batchPromises = batch.map(async (userId) => {
-        // Never unblock banned users - their block must persist
-        if (bannedIds.has(String(userId))) return { userId, success: true };
-
-        for (let attempt = 1; attempt <= 3; attempt++) {
-          try {
-            await noblox.unblock(userId, "apis.roblox.com", {
-              session: cookie.cookie,
-            });
-            return { userId, success: true };
-          } catch (error) {
-            if (attempt === 3) {
-              await this.socialErrorService.logError(
-                error,
-                { operation: "Unblock User", botId, userId: userId.toString() },
-                "low",
-              );
-              return { userId, success: false, error };
-            }
-            await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-          }
-        }
-        return { userId, success: false };
-      });
-
-      const batchResults = await Promise.all(batchPromises);
-
-      for (const result of batchResults) {
-        if (result.success) {
-          successCount++;
-        } else {
-          failureCount++;
-        }
+      for (const result of results) {
+        if (result) success++;
+        else failure++;
       }
 
-      if (i + BATCH_SIZE < blockedUserIds.length)
+      if (i + BATCH_SIZE < userIds.length)
         await new Promise((resolve) => setTimeout(resolve, 500));
     }
 
-    this.logger.log(
-      `Blocklist cleared for bot ${botId}: ${successCount} unblocked, ${failureCount} failed`,
-    );
+    return { success, failure };
   }
 
   /**
