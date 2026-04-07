@@ -74,6 +74,7 @@ enum SiteBalanceTransactionReason {
   AFFILIATE // The user claimed their affiliate earnings
   ADMIN // An administrator granted or subtraced this site balance  manually
   BONUS // The user is granted the site balance as a trade bonus
+  GIVEAWAY // The user won a giveaway
 }
 
 enum GiveawayTaskType {
