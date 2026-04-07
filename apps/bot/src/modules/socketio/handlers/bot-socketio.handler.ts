@@ -3,12 +3,14 @@ import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 import { InventoryService } from "../../inventory/inventory.service";
 import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
+import { SocialService } from "../../social/social.service";
 import { TradeService } from "../../trade/trade.service";
 import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
 interface BotIdData {
   botId?: string;
+  unblockBanned?: boolean;
 }
 
 interface BotResponse {
@@ -60,6 +62,7 @@ export class BotSocketIoHandler {
     private readonly inventoryService: InventoryService,
     private readonly gameSessionManager: GameSessionManagerService,
     private readonly robloxBlockQueueService: RobloxBlockQueueService,
+    private readonly socialService: SocialService,
     private readonly wsManager: WebSocketManagerService,
   ) {}
 
@@ -288,6 +291,36 @@ export class BotSocketIoHandler {
           message: `Error clearing lobby: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
       }
+    }
+  };
+
+  clearBlocklist = async (
+    data: BotIdData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      const botId = await this.resolveTargetBotId(data);
+      this.logger.log(`Clear blocklist request received for bot: ${botId}`);
+
+      await this.socialService.clearBlocklist(botId, {
+        unblockBanned: data?.unblockBanned,
+      });
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Blocklist cleared for bot ${botId}`,
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error clearing blocklist for bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error clearing blocklist: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
     }
   };
 }

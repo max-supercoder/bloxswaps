@@ -164,6 +164,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       this.botSocketIoHandler.getLobbyPlayerStatuses,
     );
     socket.on("clearLobby", this.botSocketIoHandler.clearLobby);
+    socket.on("clearBlocklist", this.botSocketIoHandler.clearBlocklist);
 
     this.logger.log(`Registered bot handlers for ${socket.id}`);
   }
