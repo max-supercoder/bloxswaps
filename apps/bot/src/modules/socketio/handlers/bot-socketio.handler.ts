@@ -299,17 +299,23 @@ export class BotSocketIoHandler {
     callback: (data: BotResponse) => void,
   ): Promise<void> => {
     try {
-      const botId = await this.resolveTargetBotId(data);
-      this.logger.log(`Clear blocklist request received for bot: ${botId}`);
-
-      await this.socialService.clearBlocklist(botId, {
-        unblockBanned: data?.unblockBanned,
-      });
+      if (!data?.botId) throw new Error("botId is required");
+      this.logger.log(
+        `Clear blocklist request received for bot: ${data.botId}`,
+      );
 
       if (callback)
         callback({
           success: true,
-          message: `Blocklist cleared for bot ${botId}`,
+          message: `Blocklist clear started for bot ${data.botId}`,
+        });
+      this.socialService
+        .clearBlocklist(data.botId, { unblockBanned: data.unblockBanned })
+        .catch((error) => {
+          this.logger.error(
+            `Error clearing blocklist for bot ${data.botId}:`,
+            error,
+          );
         });
     } catch (error) {
       this.logger.error(
@@ -320,6 +326,42 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error clearing blocklist: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  clearAllBlocklists = async (
+    data: { unblockBanned?: boolean } | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      const lobbyOwners = await this.socialService.getLobbyOwners();
+      const botIds = lobbyOwners.map((owner) => owner.id);
+      this.logger.log(
+        `Clear all blocklists request received for ${botIds.length} bots`,
+      );
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Blocklist clear started for ${botIds.length} bots`,
+        });
+      for (const botId of botIds) {
+        this.socialService
+          .clearBlocklist(botId, { unblockBanned: data?.unblockBanned })
+          .catch((error) => {
+            this.logger.error(
+              `Error clearing blocklist for bot ${botId}:`,
+              error,
+            );
+          });
+      }
+    } catch (error) {
+      this.logger.error(`Error clearing all blocklists:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error clearing blocklists: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
     }
   };
