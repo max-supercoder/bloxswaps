@@ -1,17 +1,22 @@
-import { GiveawayTask, User } from "@bloxswaps/database";
+import { Giveaway, GiveawayTask, User } from "@bloxswaps/database";
 import {
   CreateGiveawayRequestDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
+import { InjectQueue } from "@nestjs/bullmq";
 import { BadRequestException, Injectable } from "@nestjs/common";
+import { Queue } from "bullmq";
 import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class GiveawayService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @InjectQueue("giveaway") private giveawayQueue: Queue,
+  ) {}
 
   async createGiveaway({ items, tasks, ...data }: CreateGiveawayRequestDto) {
-    return await this.prisma.giveaway.create({
+    const giveaway = await this.prisma.giveaway.create({
       data: {
         ...data,
         tasks: { create: tasks },
@@ -22,13 +27,17 @@ export class GiveawayService {
         items: true,
       },
     });
+
+    await this.queueGiveawayDrawJob(giveaway);
+
+    return giveaway;
   }
 
   async updateGiveaway(
     giveawayId: number,
     { items, tasks, ...data }: UpdateGiveawayRequestDto,
   ) {
-    return await this.prisma.giveaway.update({
+    const giveaway = await this.prisma.giveaway.update({
       where: {
         id: giveawayId,
         endsAt: { gt: new Date() }, // Prevent updating already closed giveaways
@@ -43,6 +52,10 @@ export class GiveawayService {
         items: true,
       },
     });
+
+    await this.queueGiveawayDrawJob(giveaway);
+
+    return giveaway;
   }
 
   async completeGiveawayTask(
@@ -118,5 +131,21 @@ export class GiveawayService {
     });
 
     return giveaways;
+  }
+
+  async queueGiveawayDrawJob(giveaway: Giveaway) {
+    const delay = giveaway.endsAt.getTime() - Date.now();
+    const jobId = `draw-${giveaway.id}`;
+    const existingJob = await this.giveawayQueue.getJob(jobId);
+
+    if (existingJob) {
+      await existingJob.changeDelay(delay);
+    } else {
+      await this.giveawayQueue.add(
+        "draw",
+        { giveawayId: giveaway.id },
+        { jobId, delay, removeOnComplete: true },
+      );
+    }
   }
 }

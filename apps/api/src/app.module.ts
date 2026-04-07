@@ -1,5 +1,6 @@
+import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_INTERCEPTOR } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
 import { ResponseInterceptor } from "./common/interceptors/response.interceptor";
@@ -19,6 +20,15 @@ import { TradeModule } from "./modules/trade/trade.module";
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: {
+          url: configService.getOrThrow<string>("REDIS_URL"),
+        },
+      }),
+    }),
     ScheduleModule.forRoot(),
     PrismaModule,
     AuthModule,
