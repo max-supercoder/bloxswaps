@@ -75,7 +75,6 @@ function createScenarioHarness() {
     isAuthenticated: boolean;
     currentTrade: TradeState | null;
     lastActivity: number;
-    autoAcceptEnabled: boolean;
     gameData: null;
   } = {
     botId: "bot-1",
@@ -83,7 +82,6 @@ function createScenarioHarness() {
     isAuthenticated: true,
     currentTrade: null,
     lastActivity: Date.now(),
-    autoAcceptEnabled: true,
     gameData: null,
   };
 

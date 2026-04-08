@@ -22,7 +22,6 @@ interface BotState {
   isAuthenticated: boolean;
   currentTrade: TradeState | null;
   lastActivity: number;
-  autoAcceptEnabled: boolean;
   gameData: GameData | null;
 }
 
@@ -96,7 +95,6 @@ export class GameSessionManagerService implements OnModuleInit {
       isAuthenticated: true,
       currentTrade: null,
       lastActivity: Date.now(),
-      autoAcceptEnabled: true,
       gameData: null,
     };
     this.botStates.set(botId, state);
@@ -156,7 +154,6 @@ export class GameSessionManagerService implements OnModuleInit {
   async sendStateUpdate(
     botId: string,
     updates: {
-      autoAcceptEnabled?: boolean;
       currentBotTradeId?: number | null;
     },
   ): Promise<void> {
@@ -182,7 +179,6 @@ export class GameSessionManagerService implements OnModuleInit {
     const state = this.getBotState(botId);
     if (state) {
       this.sendStateUpdate(botId, {
-        autoAcceptEnabled: state.autoAcceptEnabled,
         currentBotTradeId: state.currentTrade?.tradeId ?? null,
       }).catch((err) => this.logger.error("Failed to send state update", err));
     }
