@@ -93,15 +93,17 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
             error instanceof Error ? error.message : "Unknown error",
           );
         }
-        // Clear in-memory trade state directly — don't rely on Lua round-trip
-        this.gameSessionManager.clearBotTrade(this.context.botId, botTradeId);
-        return this.createSuccessResult(true);
       } else {
         this.logger.log(
           `Bot trade ${botTradeId} was not cancelled: ${cancelResult.reason}`,
         );
-        return this.createSuccessResult(false);
       }
+
+      // Always clear in-memory state — the timeout has expired regardless of
+      // whether we or someone else terminated the DB trade. Guarded by
+      // expectedTradeId so a newer trade that started since is never touched.
+      this.gameSessionManager.clearBotTrade(this.context.botId, botTradeId);
+      return this.createSuccessResult(cancelResult.cancelled);
     } catch (error) {
       const errorMessage =
         error instanceof Error

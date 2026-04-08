@@ -354,7 +354,6 @@ export function createHandlerContextMock(): {
       success: true,
       data: { quantities: {} },
     }),
-    shouldBotAcceptRequests: vi.fn().mockReturnValue(true),
     createBotState: vi.fn(),
     sendBotAction: vi.fn().mockResolvedValue({ success: true }),
   };
