@@ -134,11 +134,6 @@ export class GameSessionManagerService implements OnModuleInit {
     this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
 
-  shouldBotAcceptRequests(botId: string): boolean {
-    const state = this.getBotState(botId);
-    return state?.autoAcceptEnabled === true && !state?.currentTrade;
-  }
-
   async sendBotAction(
     botId: string,
     action: BotAction,
@@ -161,7 +156,6 @@ export class GameSessionManagerService implements OnModuleInit {
   async sendStateUpdate(
     botId: string,
     updates: {
-      shouldAcceptRequests?: boolean;
       autoAcceptEnabled?: boolean;
       currentBotTradeId?: number | null;
     },
@@ -187,10 +181,7 @@ export class GameSessionManagerService implements OnModuleInit {
 
     const state = this.getBotState(botId);
     if (state) {
-      const shouldAccept = this.shouldBotAcceptRequests(botId);
-
       this.sendStateUpdate(botId, {
-        shouldAcceptRequests: shouldAccept,
         autoAcceptEnabled: state.autoAcceptEnabled,
         currentBotTradeId: state.currentTrade?.tradeId ?? null,
       }).catch((err) => this.logger.error("Failed to send state update", err));

@@ -115,10 +115,6 @@ function createScenarioHarness() {
         botState.currentTrade = null;
     },
   );
-  setup.mocks.gameSessionManager.shouldBotAcceptRequests.mockImplementation(
-    () => !botState.currentTrade,
-  );
-
   setup.mocks.botService.database.getBotById.mockResolvedValue({
     id: "bot-1",
     name: "BotOne",

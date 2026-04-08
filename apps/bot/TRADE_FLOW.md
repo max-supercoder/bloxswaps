@@ -7,8 +7,8 @@ Three layers of state that must stay in sync:
 ```
 Lua (Roblox game)  <--WebSocket-->  API (Node.js)  <--Prisma-->  Database
    botState                         BotState (in-memory)          BotTrade / Trade
-   - shouldAcceptRequests           - currentTrade                - status: IN_PROGRESS
-   - currentBotTradeId              - tradeId, userId, items        COMPLETED, CANCELLED
+   - currentBotTradeId              - currentTrade                - status: IN_PROGRESS
+     (nil = accepting requests)     - tradeId, userId, items        COMPLETED, CANCELLED
    - lastTradeSnapshot
 ```
 
@@ -121,8 +121,8 @@ USER (in Roblox)        LUA (bot client)            API (Node.js)               
  │  to bot in-game       │                           │                              │
  │──────────────────────>│                           │                              │
  │                       │  AcceptRequest:FireServer  │                              │
- │                       │  (shouldAcceptRequests=    │                              │
- │                       │   true, auto-accept loop)  │                              │
+ │                       │  (currentBotTradeId=nil,   │                              │
+ │                       │   auto-accept loop)         │                              │
  │                       │                           │                              │
  │  ┌──────────────────────────────────────────┐     │                              │
  │  │ TRADE WINDOW OPENS (both sides empty)    │     │                              │
@@ -156,7 +156,7 @@ USER (in Roblox)        LUA (bot client)            API (Node.js)               
  │                       │                           │                              │
  │                       │                           │  initTradeState              │
  │                       │                           │  ─ sets in-memory state       │
- │                       │  bot_state_update <───────│  ─ shouldAcceptRequests=false │
+ │                       │  bot_state_update <───────│  ─ currentBotTradeId=X        │
  │                       │                           │                              │
  │                       │  add_items_to_trade <─────│  addBotItemsAndNotify        │
  │  ┌──────────────────────────────────────────┐     │                              │
@@ -222,9 +222,9 @@ USER (in Roblox)        LUA (bot client)            API (Node.js)               
  │                       │                           │  informIfMoreTrades           │
  │                       │                           │                              │
  │                       │                           │  clearBotTrade(botId, X)      │
- │                       │  bot_state_update <───────│  shouldAcceptRequests=true    │
+ │                       │  bot_state_update <───────│  currentBotTradeId=null       │
  │                       │                           │                              │
- │                       │  resumes auto-accept loop │                              │
+ │                       │  resumes auto-accept loop │  (Lua: botTradeId=nil)        │
 ```
 
 ### The accept request validation loop
@@ -310,7 +310,7 @@ USER                    LUA                         API                         
  │                       │                           │    sends cancel message       │    parent = CANCELLED
  │                       │                           │                              │
  │                       │                           │  clearBotTrade(botId, X)      │
- │                       │  bot_state_update <───────│  shouldAcceptRequests=true    │
+ │                       │  bot_state_update <───────│  currentBotTradeId=null       │
  │                       │                           │  Discord alert (if needed)    │
 ```
 
