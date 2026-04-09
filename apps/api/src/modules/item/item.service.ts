@@ -1,5 +1,10 @@
 import { ItemDetails } from "@bloxswaps/database";
-import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import {
+  Injectable,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+} from "@nestjs/common";
 import { Subject } from "rxjs";
 import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
@@ -65,6 +70,22 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   getItemQuantityUpdates() {
     return this.itemQuantityUpdates.asObservable();
+  }
+
+  async getItemByInGameName(inGameName: string) {
+    const item = await this.prisma.itemDetails.findFirst({
+      where: { inGameName },
+      include: {
+        prices: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
+      },
+    });
+
+    if (!item) throw new NotFoundException("Item not found");
+
+    return item;
   }
 
   async updateItemManualPrice(

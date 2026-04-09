@@ -31,6 +31,14 @@ export class DataCache<T> {
   }
 
   /**
+   * Timestamp of the last successful cache refresh, or null if the cache has
+   * never been populated.
+   */
+  get lastRefreshedAt(): Date | null {
+    return this.lastRefresh;
+  }
+
+  /**
    * Get the data from the cache, returning a promise to be awaited that contains the data.
    * Will only refresh data if the old data is expired or there is no data currently in the cache.
    * If configured to return stale data while refreshing, will do so.

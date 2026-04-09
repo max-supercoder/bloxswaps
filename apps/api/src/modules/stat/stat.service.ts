@@ -1,18 +1,29 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { startOfDay, subDays, subHours } from "date-fns";
 import { ItemService } from "../item/item.service";
 import { PrismaService } from "../prisma/prisma.service";
-import { HomePageStats } from "./stat.interface";
+import { HomePageStats, TrendingItem } from "./stat.interface";
 
 @Injectable()
 export class StatService {
   private TOP_ITEMS_COUNT = 30;
+  private TRENDING_ITEMS_COUNT = 30;
+  private MIN_MS = 60 * 1000;
   private DAY_MS = 24 * 60 * 60 * 1000;
+
   private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
     async () => this.fetchTopItemIds(),
     this.DAY_MS,
+    true,
+  );
+
+  private trendingItemsCache = new DataCache<TrendingItem[]>(
+    async () => this.fetchTrendingItems(),
+    // Trending items should be updated more frequently, hence a shorter TTL:
+    5 * this.MIN_MS,
     true,
   );
 
@@ -46,11 +57,71 @@ export class StatService {
   }
 
   /**
+   * Aggregates the most traded items in the last 24 hours, then enriches them
+   * with the metadata the trending bar needs (display name, image, latest
+   * price). Two queries: a raw aggregation for ids+volumes and a typed Prisma
+   * fetch for the relations.
+   *
+   * Volumes are zipped onto the items in-memory and re-ordered by volume desc
+   * (Prisma's `IN` lookup does not preserve input order).
+   */
+  private async fetchTrendingItems(): Promise<TrendingItem[]> {
+    const since = subHours(new Date(), 24);
+    const volumeRows = await this.prisma.$queryRaw<
+      { item_details_id: string; volume: number }[]
+    >`
+        SELECT
+            ti.item_details_id,
+            CAST(SUM(ti.quantity) AS INTEGER) AS volume
+        FROM trade_item ti
+        JOIN bot_trade bt ON bt.id = ti.bot_trade_id
+        JOIN trade t ON t.id = bt.trade_id
+        WHERE bt.status = 'COMPLETED'
+          AND t.created_at >= ${since}
+        GROUP BY ti.item_details_id
+        ORDER BY SUM(ti.quantity) DESC
+        LIMIT ${this.TRENDING_ITEMS_COUNT};
+    `;
+
+    if (volumeRows.length === 0) return [];
+
+    const items = await this.itemService.getItemsWithPricesByIds(
+      volumeRows.map((r) => r.item_details_id),
+    );
+    const itemsById = new Map(items.map((item) => [item.id, item]));
+
+    return volumeRows.flatMap(({ item_details_id, volume }) => {
+      const item = itemsById.get(item_details_id);
+      if (!item) return [];
+      return [
+        {
+          id: item.id,
+          displayName: item.displayName,
+          image: item.image,
+          currentPrice: item.prices[0],
+          volume,
+        },
+      ];
+    });
+  }
+
+  /**
    * Get the top traded items with their prices using cache
    */
   async getTopItems() {
     const topItemIds = await this.topItemIdsCache.get();
     return this.itemService.getItemsWithPricesByIds(topItemIds);
+  }
+
+  /**
+   * Get the trending items envelope (cached payload + last refresh timestamp).
+   */
+  async getTrendingItems() {
+    const items = await this.trendingItemsCache.get();
+    return {
+      refreshedAt: this.trendingItemsCache.lastRefreshedAt,
+      items,
+    };
   }
 
   /**
@@ -100,5 +171,91 @@ export class StatService {
    */
   async getHomePageStats(): Promise<HomePageStats> {
     return this.homePageStatsCache.get();
+  }
+
+  /**
+   * Get historical price snapshots for an item over the last N calendar days,
+   * today inclusive.
+   *
+   * `since` is calendar-day-aligned to match `getTradeVolume` so the two
+   * charts cover the same x-axis range when displayed side-by-side on the
+   * item page (graph parity). The result is a sparse list of snapshots - no
+   * zero-fill, since "no snapshot on day X" doesn't mean "price was 0".
+   */
+  async getPriceHistory(itemDetailsId: string, days: number = 30) {
+    const since = startOfDay(subDays(new Date(), days - 1));
+
+    const item = await this.prisma.itemDetails.findUnique({
+      where: { id: itemDetailsId },
+      select: { id: true },
+    });
+    if (!item) throw new NotFoundException("Item not found");
+
+    const rows = await this.prisma.price.findMany({
+      where: {
+        itemDetailsId,
+        createdAt: { gte: since },
+      },
+      orderBy: { createdAt: "asc" },
+      select: {
+        createdAt: true,
+        marketPrice: true,
+        buyPrice: true,
+        sellPrice: true,
+        demand: true,
+      },
+    });
+
+    // Project `createdAt` (storage name) to `timestamp` for the chart
+    // consumer. Distinct from `getTradeVolume.date` because price snapshots
+    // carry meaningful time-of-day (multiple snapshots can land on the same
+    // calendar day, e.g. when an admin manually edits the price), whereas
+    // volume is bucketed to calendar days at 00:00 UTC.
+    return rows.map(({ createdAt, ...rest }) => ({
+      timestamp: createdAt,
+      ...rest,
+    }));
+  }
+
+  /**
+   * Get daily trade volume (buys/sells) for an item over the last N calendar
+   * days, today inclusive. Days with no trades are zero-filled in SQL via
+   * `generate_series` so the response always contains exactly N points.
+   *
+   * `since` is aligned to the start of the calendar day so the bucket count
+   * matches the requested range (e.g. days=7 → 7 buckets, not 8 from a
+   * partial first day).
+   */
+  async getTradeVolume(itemDetailsId: string, days: number = 30) {
+    const since = startOfDay(subDays(new Date(), days - 1));
+
+    const item = await this.prisma.itemDetails.findUnique({
+      where: { id: itemDetailsId },
+      select: { id: true },
+    });
+    if (!item) throw new NotFoundException("Item not found");
+
+    return this.prisma.$queryRaw<{ date: Date; buys: number; sells: number }[]>`
+      WITH volumes AS (
+        SELECT
+          DATE(t.created_at) AS date,
+          SUM(CASE WHEN ti.trade_role = 'APP' THEN ti.quantity ELSE 0 END) AS buys,
+          SUM(CASE WHEN ti.trade_role = 'USER' THEN ti.quantity ELSE 0 END) AS sells
+        FROM trade_item ti
+        JOIN bot_trade bt ON bt.id = ti.bot_trade_id
+        JOIN trade t ON t.id = bt.trade_id
+        WHERE bt.status = 'COMPLETED'
+          AND ti.item_details_id = ${itemDetailsId}
+          AND t.created_at >= ${since}
+        GROUP BY DATE(t.created_at)
+      )
+      SELECT
+        d::date AS date,
+        CAST(COALESCE(v.buys, 0) AS INTEGER) AS buys,
+        CAST(COALESCE(v.sells, 0) AS INTEGER) AS sells
+      FROM generate_series(${since}::date, CURRENT_DATE, '1 day'::interval) AS d
+      LEFT JOIN volumes v ON v.date = d::date
+      ORDER BY d ASC
+    `;
   }
 }
