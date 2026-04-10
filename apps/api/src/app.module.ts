@@ -7,6 +7,7 @@ import { ResponseInterceptor } from "./common/interceptors/response.interceptor"
 import { AdminModule } from "./modules/admin/admin.module";
 import { AffiliateModule } from "./modules/affiliate/affiliate.module";
 import { AuthModule } from "./modules/auth/auth.module";
+import { GiveawayModule } from "./modules/giveaway/giveaway.module";
 import { HealthModule } from "./modules/health/health.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
 import { ItemModule } from "./modules/item/item.module";
@@ -39,6 +40,7 @@ import { TradeModule } from "./modules/trade/trade.module";
     InventoryModule,
     SettingModule,
     AdminModule,
+    GiveawayModule,
     HealthModule,
     StatModule,
     PubSubModule,

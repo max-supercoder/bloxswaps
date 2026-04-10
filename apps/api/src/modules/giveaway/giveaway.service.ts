@@ -7,6 +7,7 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { PrismaService } from "../prisma/prisma.service";
+import { GiveawayDrawJobData } from "./giveaway.types";
 
 @Injectable()
 export class GiveawayService {
@@ -143,7 +144,7 @@ export class GiveawayService {
     } else {
       await this.giveawayQueue.add(
         "draw",
-        { giveawayId: giveaway.id },
+        { giveawayId: giveaway.id } as GiveawayDrawJobData,
         { jobId, delay, removeOnComplete: true },
       );
     }

@@ -3,6 +3,7 @@ import {
   PROXIED_USERNAME_LOOKUP_ENDPOINT,
 } from "@api/src/constants/endpoints.constants";
 import {
+  Prisma,
   SiteBalanceTransactionReason,
   TradeStatus,
   User,
@@ -88,36 +89,42 @@ export class UserService {
     return user;
   }
 
-  async incrementUserBalance(userId: string, siteBalanceDifference: Decimal) {
-    return await this.prisma.$transaction(async (tx) => {
-      const roundedSiteBalanceDifference =
-        siteBalanceDifference.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+  async incrementUserBalance(
+    userId: string,
+    siteBalanceDifference: Decimal,
+    reason: SiteBalanceTransactionReason = SiteBalanceTransactionReason.ADMIN,
+    tx?: Prisma.TransactionClient,
+  ) {
+    const client = tx ?? this.prisma;
+    const roundedSiteBalanceDifference = siteBalanceDifference.toDecimalPlaces(
+      2,
+      Decimal.ROUND_HALF_UP,
+    );
 
-      const user = await tx.user.update({
-        where: {
-          id: userId,
+    const user = await client.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        siteBalance: {
+          increment: roundedSiteBalanceDifference,
         },
-        data: {
-          siteBalance: {
-            increment: roundedSiteBalanceDifference,
-          },
-        },
-      });
-
-      await tx.siteBalanceTransaction.create({
-        data: {
-          userId,
-          amount: roundedSiteBalanceDifference,
-          startingSiteBalance: user.siteBalance.minus(
-            roundedSiteBalanceDifference,
-          ),
-          endingSiteBalance: user.siteBalance,
-          reason: SiteBalanceTransactionReason.ADMIN,
-        },
-      });
-
-      return user;
+      },
     });
+
+    await client.siteBalanceTransaction.create({
+      data: {
+        userId,
+        amount: roundedSiteBalanceDifference,
+        startingSiteBalance: user.siteBalance.minus(
+          roundedSiteBalanceDifference,
+        ),
+        endingSiteBalance: user.siteBalance,
+        reason,
+      },
+    });
+
+    return user;
   }
 
   async incrementUserBalanceByRobloxUsername(
