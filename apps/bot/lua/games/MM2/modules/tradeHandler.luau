@@ -52,7 +52,6 @@ type TradeStatus = {
 
 -- Bot state for auto-accept
 local botState = {
-	shouldAcceptRequests = true,
 	currentBotTradeId = nil :: number?,
 	lastTradeSnapshot = nil :: any?,
 }
@@ -103,10 +102,7 @@ local function waitForBotTradeId(): number?
 		})
 	end
 	-- Proactive orphan cleanup: close the stuck trade window so the user is not left waiting
-	local closed = closeOrphanTrade()
-	if closed then
-		botState.shouldAcceptRequests = true
-	end
+	closeOrphanTrade()
 	return nil
 end
 
@@ -228,8 +224,8 @@ local function startAutoAcceptLoop()
 		while true do
 			task.wait(1)
 
-			-- Use local state instead of polling
-			if botState.shouldAcceptRequests then
+			-- Accept when no active trade — derived from real state, no separate flag to desync
+			if botState.currentBotTradeId == nil then
 				AcceptRequest:FireServer()
 			end
 		end
@@ -239,17 +235,10 @@ end
 -- Handle state updates from server
 local function handleStateUpdate(data)
 	if data.type == "bot_state_update" then
-		local prevAccept = botState.shouldAcceptRequests
-		if data.shouldAcceptRequests ~= nil then
-			botState.shouldAcceptRequests = data.shouldAcceptRequests
-		end
 		-- Assign unconditionally: JSON null becomes Lua nil, which clears the field
 		local prevTradeId = botState.currentBotTradeId
 		botState.currentBotTradeId = data.currentBotTradeId
 		if getgenv().WebSocketModule then
-			if prevAccept ~= botState.shouldAcceptRequests then
-				getgenv().WebSocketModule.logEvent("info", "[TRADE] shouldAcceptRequests: " .. tostring(prevAccept) .. " -> " .. tostring(botState.shouldAcceptRequests))
-			end
 			if prevTradeId ~= botState.currentBotTradeId then
 				getgenv().WebSocketModule.logEvent("info", "[TRADE] currentBotTradeId: " .. tostring(prevTradeId) .. " -> " .. tostring(botState.currentBotTradeId))
 			end
@@ -378,8 +367,6 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 			botState.currentBotTradeId = nil
 		end
 		botState.lastTradeSnapshot = nil
-		-- Local self-heal: re-enable accepts in case the server→Lua state update is lost
-		botState.shouldAcceptRequests = true
 		return
 	end
 
@@ -405,9 +392,7 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 			-- Close the window locally rather than sending an unroutable message.
 			getgenv().WebSocketModule.logEvent("warn", "[TRADE] Orphan trade: accept attempted without botTradeId for userId=" .. userId .. ". Closing trade window.")
 			local closed = closeOrphanTrade()
-			if closed then
-				botState.shouldAcceptRequests = true
-			else
+			if not closed then
 				getgenv().WebSocketModule.logEvent("error", "[TRADE] closeOrphanTrade failed: trade window may still be open for userId=" .. userId)
 			end
 			return
@@ -440,8 +425,6 @@ local function handleTradeDecline()
 		botState.currentBotTradeId = nil
 	end
 	botState.lastTradeSnapshot = nil
-	-- Local self-heal: re-enable accepts in case the server→Lua state update is lost
-	botState.shouldAcceptRequests = true
 end
 
 local function sendTradeRequest(playerName: string): boolean

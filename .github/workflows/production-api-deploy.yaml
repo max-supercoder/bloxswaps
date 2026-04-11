@@ -26,10 +26,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionEcsDeploy
           role-session-name: gh-build-${{ github.run_id }}
@@ -59,7 +59,7 @@ jobs:
 
     steps:
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionEcsDeploy
           role-session-name: gh-deploy-${{ github.run_id }}
