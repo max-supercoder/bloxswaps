@@ -1,11 +1,13 @@
-import { ClassSerializerInterceptor, Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
+import { BullModule } from "@nestjs/bullmq";
+import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_INTERCEPTOR } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
 import { ResponseInterceptor } from "./common/interceptors/response.interceptor";
 import { AdminModule } from "./modules/admin/admin.module";
 import { AffiliateModule } from "./modules/affiliate/affiliate.module";
 import { AuthModule } from "./modules/auth/auth.module";
+import { GiveawayModule } from "./modules/giveaway/giveaway.module";
 import { HealthModule } from "./modules/health/health.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
 import { ItemModule } from "./modules/item/item.module";
@@ -19,6 +21,15 @@ import { TradeModule } from "./modules/trade/trade.module";
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: {
+          url: configService.getOrThrow<string>("REDIS_URL"),
+        },
+      }),
+    }),
     ScheduleModule.forRoot(),
     PrismaModule,
     AuthModule,
@@ -29,13 +40,11 @@ import { TradeModule } from "./modules/trade/trade.module";
     InventoryModule,
     SettingModule,
     AdminModule,
+    GiveawayModule,
     HealthModule,
     StatModule,
     PubSubModule,
   ],
-  providers: [
-    { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
-    { provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor },
-  ],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: ResponseInterceptor }],
 })
 export class AppModule {}
