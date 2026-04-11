@@ -39,3 +39,22 @@ If you make changes to `scripts/seedItemDetails.ts`, recompile it before running
 ```bash
 pnpm build:scripts
 ```
+
+### 4. Backfill historical prices (one-time)
+
+Imports historical price data from mm2values.com (2017–2020) into the `price` table, tagged with `source = MM2VALUES_WAYBACK`. The source CSV is checked in at `scripts/data/mm2values-export.csv`.
+
+Run a dry-run first to see which items match:
+
+```bash
+cd packages/database
+npx tsx scripts/backfillMm2values.ts --dry-run
+```
+
+Then run the actual import:
+
+```bash
+npx tsx scripts/backfillMm2values.ts
+```
+
+The script is idempotent — re-running it skips already-imported records. Items that can't be uniquely matched to the DB are logged and skipped.

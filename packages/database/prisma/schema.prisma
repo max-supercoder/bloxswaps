@@ -69,6 +69,12 @@ enum ItemRarity {
   CHRISTMAS
 }
 
+enum PriceSource {
+  BLOXSWAPS
+  MM2VALUES_WAYBACK
+  ROSKINS_SCRAPE
+}
+
 enum SiteBalanceTransactionReason {
   TRADE // The user is granted the site balance to make up for a trade value deficit
   AFFILIATE // The user claimed their affiliate earnings
@@ -160,6 +166,7 @@ model Price {
   sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // The price we sell the item to the user at. Keep sell price as separate field for manual override
   itemDetailsId String      @map("item_details_id")
   demand        Int?
+  source        PriceSource @default(BLOXSWAPS)
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   tradeItems    TradeItem[]
 
