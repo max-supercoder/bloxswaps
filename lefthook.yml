@@ -1,4 +1,5 @@
 assert_lefthook_installed: true
+shell: bash
 
 commit-msg:
   commands:

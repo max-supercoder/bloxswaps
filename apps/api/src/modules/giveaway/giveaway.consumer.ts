@@ -57,12 +57,12 @@ export class GiveawayConsumer extends WorkerHost {
 
     // Fail the job because this could be due to replication lag, we want to retry
     if (!giveaway)
-      throw new Error(`Giveaway #${giveawayId} not found. Aborting draw.`);
+      throw new Error(`Giveaway ${giveawayId} not found. Aborting draw.`);
 
     // Fail the job because this could be due to clock sync issues, we want to retry
     if (giveaway.endsAt > new Date())
       throw new Error(
-        `Giveaway #${giveawayId} has not ended yet. Aborting draw.`,
+        `Giveaway ${giveawayId} has not ended yet. Aborting draw.`,
       );
 
     const existingWinnersCount = await this.prisma.giveawayWinner.count({
@@ -72,7 +72,7 @@ export class GiveawayConsumer extends WorkerHost {
     // Don't fail the job, here, just quietly succeed and return for idempotency
     if (existingWinnersCount > 0) {
       this.logger.warn(
-        `Giveaway #${giveawayId} already has winners. Aborting draw.`,
+        `Giveaway ${giveawayId} already has winners. Aborting draw.`,
       );
       return;
     }
@@ -80,12 +80,12 @@ export class GiveawayConsumer extends WorkerHost {
     // Get the winners efficiently using A-Res (Efraimidis and Spirakis)
     const winners: { user_id: string }[] = await this.prisma.$queryRaw`
       SELECT
-        ge.user_id,
+        gtc.user_id,
         SUM(gt.entries) as total_weight
-      FROM giveaway_entry ge
-      JOIN giveaway_task gt ON ge.giveaway_task_id = gt.id
+      FROM giveaway_task_completion gtc
+      JOIN giveaway_task gt ON gtc.giveaway_task_id = gt.id
       WHERE gt.giveaway_id = ${giveawayId}
-      GROUP BY ge.user_id
+      GROUP BY gtc.user_id
       ORDER BY -LN(RANDOM()) / SUM(gt.entries) ASC
       LIMIT ${giveaway.winnerCount};
     `;
@@ -93,13 +93,13 @@ export class GiveawayConsumer extends WorkerHost {
     // For logging
     if (winners.length < giveaway.winnerCount)
       this.logger.warn(
-        `Giveaway #${giveawayId} wanted ${giveaway.winnerCount} winners but only had ${winners.length} unique participants.`,
+        `Giveaway ${giveawayId} wanted ${giveaway.winnerCount} winners but only had ${winners.length} unique participants.`,
       );
 
     // No need to fail, this job is complete
     if (winners.length === 0) {
       this.logger.log(
-        `Giveaway #${giveawayId} had no participants. Draw complete.`,
+        `Giveaway ${giveawayId} had no participants. Draw complete.`,
       );
       return;
     }
@@ -136,7 +136,7 @@ export class GiveawayConsumer extends WorkerHost {
     });
 
     this.logger.log(
-      `Successfully drew ${winners.length} winners for Giveaway #${giveawayId}, credited ${roundedTotalValue} each`,
+      `Successfully drew ${winners.length} winners for Giveaway ${giveawayId}, credited ${roundedTotalValue} each`,
     );
   }
 }
