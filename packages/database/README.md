@@ -58,3 +58,31 @@ npx tsx scripts/backfillMm2values.ts
 ```
 
 The script is idempotent — re-running it skips already-imported records. Items that can't be uniquely matched to the DB are logged and skipped.
+
+### 5. Fetch historical prices from roskins.gg (one-time)
+
+Step 1 of a two-step backfill that fills the pre-BloxSwaps historical gap from roskins.gg. This script **only fetches and stores raw JSON on disk** — no database writes. A separate follow-up script normalizes the raw files, fuzzy-matches them to `ItemDetails`, and inserts into the `price` table tagged with `source = ROSKINS_SCRAPE`.
+
+```bash
+cd packages/database
+npx tsx scripts/fetchRoskinsHistory.ts
+```
+
+It hits `roskins.gg/api/items` for the full catalog (~879 MM2 items), then `price-history?range=all` for each one, writing raw responses to `scripts/data/roskins/raw/<code>.json`. Requests are sequential with 500–1500 ms jittered delay and retry/backoff on `429`/`5xx` to avoid rate-limiting. A full run takes ~15–25 min.
+
+Progress is tracked in `scripts/data/roskins/fetch-state.json` — the script is resumable, so it's safe to Ctrl-C and re-run. A post-run `summary.json` reports counts, date coverage, and any failed codes.
+
+Flags:
+- `--limit=N` — fetch only the first N items (smoke-test).
+- `--code=<code>` — fetch a single item (debug / retry a failure).
+- `--force` — ignore checkpoint and re-fetch everything.
+
+Once the fetch is done, consolidate the per-item raw files into a single committable JSON:
+
+```bash
+npx tsx scripts/consolidateRoskinsRaw.ts
+```
+
+This writes `scripts/data/roskins/roskins-history.json` (shape: `{ [code]: { item, history } }` — item metadata from the items list merged with that item's price history). This is the **only** file committed; local fetch scratch lives under `scripts/data/roskins/fetch/` and is gitignored.
+
+Once consolidated and committed, the `scripts/data/roskins/fetch/` directory can be deleted — it's all regeneratable from the API.
