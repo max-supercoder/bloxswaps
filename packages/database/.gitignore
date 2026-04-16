@@ -46,3 +46,6 @@ pnpm-lock.yaml
 # Roskins backfill: local fetch scratch (raw per-item files, state, summary).
 # The committed artifact is scripts/data/roskins/roskins-history.json.
 scripts/data/roskins/fetch/
+
+# Roskins backfill: per-run match report. Regenerated every dry-run.
+scripts/data/roskins/backfill-report.json

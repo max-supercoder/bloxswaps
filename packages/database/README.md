@@ -86,3 +86,36 @@ npx tsx scripts/backfills/consolidateRoskinsRaw.ts
 This writes `scripts/data/roskins/roskins-history.json` (shape: `{ [code]: { item, history } }` — item metadata from the items list merged with that item's price history). This is the **only** file committed; local fetch scratch lives under `scripts/data/roskins/fetch/` and is gitignored.
 
 Once consolidated and committed, the `scripts/data/roskins/fetch/` directory can be deleted — it's all regeneratable from the API.
+
+### 6. Backfill historical prices from roskins.gg (one-time)
+
+Step 2 of the roskins backfill: reads the consolidated `roskins-history.json`, fuzzy-matches each roskins item to an `ItemDetails` row, and inserts the price history into the `price` table tagged with `source = ROSKINS_SCRAPE`. Idempotent (skips price points whose `createdAt` already exists for the item) and only inserts points before the BloxSwaps launch (`2025-05-22`).
+
+Always dry-run first to inspect the match report:
+
+```bash
+cd packages/database
+pnpm tsx scripts/backfills/roskins.ts --dry-run
+```
+
+The match report is written to `scripts/data/roskins/backfill-report.json` — one entry per roskins item with the chosen `ItemDetails` and the matching breakdown (or unmatched reason).
+
+When matches look right:
+
+```bash
+pnpm tsx scripts/backfills/roskins.ts
+```
+
+#### Validating against prod ItemDetails before running on prod
+
+Because `ItemDetails` differs between dev and prod (prod has more items, sometimes different rarities/years), validate matching against a prod-shape DB first. A dedicated `bloxswaps-db-sim` Postgres service (port `5433`) is declared in `compose.dev.yaml` alongside the regular dev DB — `pnpm infra:up` brings it up by default. It sits empty (and effectively idle) until seeded.
+
+```bash
+DATABASE_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public' pnpm exec prisma migrate deploy
+DATABASE_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public' pnpm tsx scripts/seedItemDetailsFromProdCsv.ts
+DATABASE_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public' pnpm tsx scripts/backfills/roskins.ts --dry-run
+```
+
+`seedItemDetailsFromProdCsv.ts` loads `scripts/data/item-details-prod-snapshot-2026-04-14.csv` (a one-off CSV export of the prod `ItemDetails` table) into an empty DB. It refuses to run if `ItemDetails` already has rows, so it's safe against the dev DB by accident.
+
+Once the sim dry-run looks clean, point `DATABASE_URL` at prod and run the real backfill.
