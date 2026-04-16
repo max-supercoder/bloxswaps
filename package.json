@@ -20,6 +20,10 @@
     "start:web": "pnpm --filter @bloxswaps/web start",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
+    "sim": "pnpm --filter @bloxswaps/simulation start",
+    "sim:setup": "pnpm --filter @bloxswaps/simulation run setup",
+    "sim:teardown": "pnpm --filter @bloxswaps/simulation run teardown",
+    "sim:list": "pnpm --filter @bloxswaps/simulation run list",
     "infra:up": "docker compose -f compose.dev.yaml up -d",
     "infra:down": "docker compose -f compose.dev.yaml down",
     "postinstall": "lefthook install || true"
