@@ -44,7 +44,9 @@ pnpm build:scripts
 
 Imports historical price data from mm2values.com (2017–2020) into the `price` table, tagged with `source = MM2VALUES_WAYBACK`. The source CSV is checked in at `scripts/data/mm2values/export.csv`.
 
-Run a dry-run first to see which items match:
+The CSV's `ItemID` column carries the canonical prod `ItemDetails` cuid, so matching is a direct ID lookup — no fuzzy matching. **This means the script only does anything useful against prod or the sim DB** (see step 6); against the dev DB it'll match nothing because dev `ItemDetails` IDs are generated locally during seeding and don't align with prod IDs.
+
+Run a dry-run first to confirm row coverage:
 
 ```bash
 cd packages/database
@@ -57,7 +59,7 @@ Then run the actual import:
 npx tsx scripts/backfills/mm2values.ts
 ```
 
-The script is idempotent — re-running it skips already-imported records. Items that can't be uniquely matched to the DB are logged and skipped.
+The script is idempotent — re-running it skips price points whose `(itemDetailsId, createdAt)` already exists for `MM2VALUES_WAYBACK`. Rows whose ID isn't in the target DB are logged and skipped (probably items that have been deleted or had their ID rotated since the snapshot).
 
 ### 5. Fetch historical prices from roskins.gg (one-time)
 
@@ -111,11 +113,28 @@ pnpm tsx scripts/backfills/roskins.ts
 Because `ItemDetails` differs between dev and prod (prod has more items, sometimes different rarities/years), validate matching against a prod-shape DB first. A dedicated `bloxswaps-db-sim` Postgres service (port `5433`) is declared in `compose.dev.yaml` alongside the regular dev DB — `pnpm infra:up` brings it up by default. It sits empty (and effectively idle) until seeded.
 
 ```bash
-DATABASE_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public' pnpm exec prisma migrate deploy
-DATABASE_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public' pnpm tsx scripts/seedItemDetailsFromProdCsv.ts
-DATABASE_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public' pnpm tsx scripts/backfills/roskins.ts --dry-run
+SIM_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public'
+DATABASE_URL=$SIM_URL pnpm exec prisma migrate deploy
+DATABASE_URL=$SIM_URL pnpm tsx scripts/seedItemDetailsFromProdCsv.ts
+DATABASE_URL=$SIM_URL pnpm tsx scripts/backfills/roskins.ts --dry-run
 ```
 
 `seedItemDetailsFromProdCsv.ts` loads `scripts/data/item-details-prod-snapshot-2026-04-14.csv` (a one-off CSV export of the prod `ItemDetails` table) into an empty DB. It refuses to run if `ItemDetails` already has rows, so it's safe against the dev DB by accident.
 
 Once the sim dry-run looks clean, point `DATABASE_URL` at prod and run the real backfill.
+
+### 7. Local price-data testbed (for feature dev)
+
+The dev DB is intentionally lightweight: it only has the seed `ItemDetails` (no prices, no trades). Any feature that touches `Price` — price analysis, lookup endpoints, charts — needs realistic data to develop against. The sim DB is the right place: it's prod-shape, has ~19k historical price points after both backfills are run, and lives in its own container so you can break it freely.
+
+One-time setup against sim (assumes `pnpm infra:up` has the `bloxswaps-db-sim` container running):
+
+```bash
+SIM_URL='postgresql://postgres:password@localhost:5433/bloxswaps_sim?schema=public'
+DATABASE_URL=$SIM_URL pnpm exec prisma migrate deploy
+DATABASE_URL=$SIM_URL pnpm tsx scripts/seedItemDetailsFromProdCsv.ts
+DATABASE_URL=$SIM_URL pnpm tsx scripts/backfills/roskins.ts
+DATABASE_URL=$SIM_URL pnpm tsx scripts/backfills/mm2values.ts
+```
+
+For ongoing dev work, the easiest thing is to swap `DATABASE_URL` in your `.env` to `$SIM_URL` so every service you start (API, scripts, Prisma Studio) talks to sim without you having to remember a prefix. Flip back when you're done with the price-touching feature.
