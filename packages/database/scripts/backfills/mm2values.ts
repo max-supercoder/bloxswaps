@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import path from "node:path";
-import { ItemRarity, PriceSource, PrismaClient } from "../generated/client";
+import { ItemRarity, PriceSource, PrismaClient } from "../../generated/client";
 
 const prisma = new PrismaClient();
 
@@ -507,7 +507,8 @@ const csvPath = path.join(
   process.cwd(),
   "scripts",
   "data",
-  "mm2values-export.csv",
+  "mm2values",
+  "export.csv",
 );
 const dryRun = process.argv.includes("--dry-run");
 

@@ -42,19 +42,19 @@ pnpm build:scripts
 
 ### 4. Backfill historical prices (one-time)
 
-Imports historical price data from mm2values.com (2017–2020) into the `price` table, tagged with `source = MM2VALUES_WAYBACK`. The source CSV is checked in at `scripts/data/mm2values-export.csv`.
+Imports historical price data from mm2values.com (2017–2020) into the `price` table, tagged with `source = MM2VALUES_WAYBACK`. The source CSV is checked in at `scripts/data/mm2values/export.csv`.
 
 Run a dry-run first to see which items match:
 
 ```bash
 cd packages/database
-npx tsx scripts/backfillMm2values.ts --dry-run
+npx tsx scripts/backfills/mm2values.ts --dry-run
 ```
 
 Then run the actual import:
 
 ```bash
-npx tsx scripts/backfillMm2values.ts
+npx tsx scripts/backfills/mm2values.ts
 ```
 
 The script is idempotent — re-running it skips already-imported records. Items that can't be uniquely matched to the DB are logged and skipped.
@@ -65,12 +65,12 @@ Step 1 of a two-step backfill that fills the pre-BloxSwaps historical gap from r
 
 ```bash
 cd packages/database
-npx tsx scripts/fetchRoskinsHistory.ts
+npx tsx scripts/backfills/fetchRoskinsHistory.ts
 ```
 
-It hits `roskins.gg/api/items` for the full catalog (~879 MM2 items), then `price-history?range=all` for each one, writing raw responses to `scripts/data/roskins/raw/<code>.json`. Requests are sequential with 500–1500 ms jittered delay and retry/backoff on `429`/`5xx` to avoid rate-limiting. A full run takes ~15–25 min.
+It hits `roskins.gg/api/items` for the full catalog (~879 MM2 items), then `price-history?range=all` for each one, writing raw responses to `scripts/data/roskins/fetch/raw/<code>.json`. Requests are sequential with 500–1500 ms jittered delay and retry/backoff on `429`/`5xx` to avoid rate-limiting. A full run takes ~15–25 min.
 
-Progress is tracked in `scripts/data/roskins/fetch-state.json` — the script is resumable, so it's safe to Ctrl-C and re-run. A post-run `summary.json` reports counts, date coverage, and any failed codes.
+Progress is tracked in `scripts/data/roskins/fetch/fetch-state.json` — the script is resumable, so it's safe to Ctrl-C and re-run. A post-run `summary.json` reports counts, date coverage, and any failed codes.
 
 Flags:
 - `--limit=N` — fetch only the first N items (smoke-test).
@@ -80,7 +80,7 @@ Flags:
 Once the fetch is done, consolidate the per-item raw files into a single committable JSON:
 
 ```bash
-npx tsx scripts/consolidateRoskinsRaw.ts
+npx tsx scripts/backfills/consolidateRoskinsRaw.ts
 ```
 
 This writes `scripts/data/roskins/roskins-history.json` (shape: `{ [code]: { item, history } }` — item metadata from the items list merged with that item's price history). This is the **only** file committed; local fetch scratch lives under `scripts/data/roskins/fetch/` and is gitignored.
