@@ -1,8 +1,8 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { replaySequence, sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
 import { buildPartialSequence } from "../trade/event-sequence";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * Scenario: get_inventory_quantities response delayed past the 5s settlement timeout.

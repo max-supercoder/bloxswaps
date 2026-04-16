@@ -1,7 +1,7 @@
-import { Client } from "pg";
 import { execSync } from "node:child_process";
 import path from "node:path";
-import { SIM_DB_NAME, SIM_DATABASE_URL } from "../config";
+import { Client } from "pg";
+import { SIM_DATABASE_URL, SIM_DB_NAME } from "../config";
 
 export async function setupDatabase(): Promise<void> {
   console.log(`[DB] Setting up simulation database: ${SIM_DB_NAME}`);

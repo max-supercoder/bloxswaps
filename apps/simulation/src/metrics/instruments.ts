@@ -1,5 +1,5 @@
-import type { EventManagerService } from "../../../bot/src/modules/websocket/event-manager.service";
 import type { PrismaService } from "../../../bot/src/modules/prisma/prisma.service";
+import type { EventManagerService } from "../../../bot/src/modules/websocket/event-manager.service";
 import type { MetricsCollector } from "./collector";
 
 /**

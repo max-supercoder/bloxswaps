@@ -2,46 +2,34 @@ import { type INestApplication, Logger } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../../bot/src/app.module";
-import type { EventManagerService } from "../../bot/src/modules/websocket/event-manager.service";
-import type { GameSessionManagerService } from "../../bot/src/modules/websocket/game-session-manager.service";
-import type { TradeService } from "../../bot/src/modules/trade/trade.service";
-import type { ItemDetailsCacheService } from "../../bot/src/modules/inventory/item-details-cache.service";
-import type { PrismaService } from "../../bot/src/modules/prisma/prisma.service";
-
-// Import the actual classes for DI tokens
-import { WebSocketGateway } from "../../bot/src/modules/websocket/websocket.gateway";
-import { SocketIoGateway } from "../../bot/src/modules/socketio/socketio.gateway";
-import { PubSubService } from "../../bot/src/modules/pubsub/pubsub.service";
-import { NotificationService } from "../../bot/src/modules/notification/notification.service";
-import { BotService } from "../../bot/src/modules/bot/bot.service";
 import { AdbService } from "../../bot/src/modules/bot/adb.service";
+import { BotService } from "../../bot/src/modules/bot/bot.service";
 import { VipServerService } from "../../bot/src/modules/bot/vip-server.service";
-import { SocialHttpService } from "../../bot/src/modules/social/social-http.service";
+import type { ItemDetailsCacheService } from "../../bot/src/modules/inventory/item-details-cache.service";
+import { ItemDetailsCacheService as ItemDetailsCacheServiceClass } from "../../bot/src/modules/inventory/item-details-cache.service";
+import { NotificationService } from "../../bot/src/modules/notification/notification.service";
+import type { PrismaService } from "../../bot/src/modules/prisma/prisma.service";
+import { PrismaService as PrismaServiceClass } from "../../bot/src/modules/prisma/prisma.service";
+import { PubSubService } from "../../bot/src/modules/pubsub/pubsub.service";
+import { RobloxBlockQueueService } from "../../bot/src/modules/roblox/roblox-block-queue.service";
 import { CookieManagerService } from "../../bot/src/modules/social/cookie-manager.service";
 import { FriendRequestService } from "../../bot/src/modules/social/friend-request.service";
 import { SocialService } from "../../bot/src/modules/social/social.service";
-import { RobloxBlockQueueService } from "../../bot/src/modules/roblox/roblox-block-queue.service";
-import { WebSocketManagerService } from "../../bot/src/modules/websocket/websocket-manager.service";
+import { SocialHttpService } from "../../bot/src/modules/social/social-http.service";
+import { SocketIoGateway } from "../../bot/src/modules/socketio/socketio.gateway";
+import type { TradeService } from "../../bot/src/modules/trade/trade.service";
+import { TradeService as TradeServiceClass } from "../../bot/src/modules/trade/trade.service";
+import type { EventManagerService } from "../../bot/src/modules/websocket/event-manager.service";
+// Re-import for type-only references
+import { EventManagerService as EventManagerServiceClass } from "../../bot/src/modules/websocket/event-manager.service";
+import type { GameSessionManagerService } from "../../bot/src/modules/websocket/game-session-manager.service";
+import { GameSessionManagerService as GameSessionManagerServiceClass } from "../../bot/src/modules/websocket/game-session-manager.service";
+// Import the actual classes for DI tokens
+import { WebSocketGateway } from "../../bot/src/modules/websocket/websocket.gateway";
 import {
+  WebSocketManagerService,
   WebSocketManagerService as WebSocketManagerServiceClass,
 } from "../../bot/src/modules/websocket/websocket-manager.service";
-
-// Re-import for type-only references
-import {
-  EventManagerService as EventManagerServiceClass,
-} from "../../bot/src/modules/websocket/event-manager.service";
-import {
-  GameSessionManagerService as GameSessionManagerServiceClass,
-} from "../../bot/src/modules/websocket/game-session-manager.service";
-import {
-  TradeService as TradeServiceClass,
-} from "../../bot/src/modules/trade/trade.service";
-import {
-  ItemDetailsCacheService as ItemDetailsCacheServiceClass,
-} from "../../bot/src/modules/inventory/item-details-cache.service";
-import {
-  PrismaService as PrismaServiceClass,
-} from "../../bot/src/modules/prisma/prisma.service";
 
 export interface SimulationContext {
   app: INestApplication;
@@ -103,7 +91,11 @@ export async function bootstrapSimulation(): Promise<SimulationContext> {
     .overrideProvider(BotService)
     .useValue({
       database: {
-        getBotById: async (id: string) => ({ id, name: `Bot-${id}`, enabled: true }),
+        getBotById: async (id: string) => ({
+          id,
+          name: `Bot-${id}`,
+          enabled: true,
+        }),
         getAllBots: async () => [],
         getLobbyOwner: async () => [],
         updateLinkCode: async () => {},

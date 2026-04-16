@@ -1,21 +1,24 @@
 // Set DATABASE_URL BEFORE any imports that might use Prisma
 import { SIM_DATABASE_URL } from "./config";
+
 process.env.DATABASE_URL = SIM_DATABASE_URL;
 // Suppress noisy NestJS logs during bootstrap
 process.env.NODE_ENV = "test";
 
 import "reflect-metadata";
 import { Command } from "commander";
+import { bootstrapSimulation } from "./bootstrap";
 import { DEFAULT_CONFIG, type SimConfig } from "./config";
 import { setupDatabase, teardownDatabase } from "./db/setup";
-import { bootstrapSimulation } from "./bootstrap";
-import { runScenario, runAllScenarios, getScenarioNames } from "./runner";
+import { getScenarioNames, runAllScenarios, runScenario } from "./runner";
 
 const program = new Command();
 
 program
   .name("bloxswaps-simulation")
-  .description("Production simulation & stress test for the BloxSwaps trading platform")
+  .description(
+    "Production simulation & stress test for the BloxSwaps trading platform",
+  )
   .version("1.0.0");
 
 program

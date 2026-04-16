@@ -1,8 +1,8 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { replaySequence, sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
 import { buildHappyPathSequence } from "../trade/event-sequence";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * Scenario: User goes to bot-2 (executionOrder=2) before bot-1 (executionOrder=1).
@@ -74,7 +74,10 @@ export async function runOutOfOrderMultiBot(
       }
 
       // Phase 2: Go to CORRECT bot and complete the entire trade
-      const correctSteps = buildHappyPathSequence(trade, ctx.config.stepDelayMs);
+      const correctSteps = buildHappyPathSequence(
+        trade,
+        ctx.config.stepDelayMs,
+      );
       await replaySequence(sim, correctSteps);
     } catch (err) {
       if (ctx.config.verbose) {

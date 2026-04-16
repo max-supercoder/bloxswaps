@@ -1,8 +1,8 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { replaySequence, sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
 import { buildHappyPathSequence } from "../trade/event-sequence";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * Scenario: Same trade_completed fires twice.

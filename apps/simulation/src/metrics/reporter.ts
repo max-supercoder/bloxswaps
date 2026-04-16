@@ -1,5 +1,5 @@
-import type { MetricsCollector } from "./collector";
 import type { ValidationResult } from "../validation/db-invariants";
+import type { MetricsCollector } from "./collector";
 
 export function printMetricsReport(
   scenarioName: string,

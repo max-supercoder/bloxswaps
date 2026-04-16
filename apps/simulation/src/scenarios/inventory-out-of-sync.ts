@@ -1,7 +1,7 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * Scenario: Bot's DB says it has items, but the game inventory shows it doesn't.

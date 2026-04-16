@@ -1,8 +1,8 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { replaySequence, sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
 import { buildPartialSequence } from "../trade/event-sequence";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * Scenario: Clear all in-memory state (simulating API restart),
@@ -101,8 +101,7 @@ export async function runApiRestartRecovery(
 
   // Check recovery notifications
   const recoveryNotifications = sim.notifications.calls.filter(
-    (c) =>
-      c.message.includes("Recovery") || c.message.includes("recovery"),
+    (c) => c.message.includes("Recovery") || c.message.includes("recovery"),
   );
   console.log(
     `  [api-restart-recovery] Recovery notifications: ${recoveryNotifications.length}`,

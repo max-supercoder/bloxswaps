@@ -1,8 +1,8 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { replaySequence, sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
 import { buildPartialSequence } from "../trade/event-sequence";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * HYPOTHESIS: Trade is cancelled, then a late trade_completed arrives
@@ -150,7 +150,9 @@ export async function runCancelThenComplete(
       `  [cancel-then-complete] ItemDetails INVARIANT VIOLATED on ${brokenCount} items, total excess = ${totalDeltaAvailExceedsTotal}`,
     );
   } else {
-    console.log(`  [cancel-then-complete] No ItemDetails invariant violations detected`);
+    console.log(
+      `  [cancel-then-complete] No ItemDetails invariant violations detected`,
+    );
   }
 
   // Also verify bot inventory state — does sum(BotInventory) match totalQuantity?

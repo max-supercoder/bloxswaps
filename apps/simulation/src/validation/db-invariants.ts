@@ -18,7 +18,11 @@ export async function validateDbState(
   // 1. No stuck IN_PROGRESS trades
   const stuckTrades = await prisma.trade.findMany({
     where: { status: "IN_PROGRESS" },
-    select: { id: true, createdAt: true, botTrades: { select: { id: true, status: true, botId: true } } },
+    select: {
+      id: true,
+      createdAt: true,
+      botTrades: { select: { id: true, status: true, botId: true } },
+    },
   });
   results.push({
     name: "No stuck IN_PROGRESS trades",
@@ -183,7 +187,8 @@ export async function validateDbState(
     name: "No orphaned balance transactions",
     passed: orphanedTransactions.length === 0,
     details: orphanedTransactions.map(
-      (t) => `Transaction#${t.id} references non-existent BotTrade#${t.bot_trade_id}`,
+      (t) =>
+        `Transaction#${t.id} references non-existent BotTrade#${t.bot_trade_id}`,
     ),
   });
 

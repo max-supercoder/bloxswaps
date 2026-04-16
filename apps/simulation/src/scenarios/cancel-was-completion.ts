@@ -1,8 +1,8 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { replaySequence, sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
 import { buildPartialSequence } from "../trade/event-sequence";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * Scenario: trade_cancelled fires but items actually moved (trade settled in-game).
@@ -33,10 +33,14 @@ export async function runCancelWasCompletion(
       await replaySequence(sim, partial);
 
       // Get the current trade state to build settled quantities
-      const tradeState = sim.gameSessionManager.getBotState(bt.botId)?.currentTrade;
+      const tradeState = sim.gameSessionManager.getBotState(
+        bt.botId,
+      )?.currentTrade;
       if (!tradeState) {
         if (ctx.config.verbose) {
-          console.log(`  [cancel-was-completion] No trade state for bot ${bt.botId}`);
+          console.log(
+            `  [cancel-was-completion] No trade state for bot ${bt.botId}`,
+          );
         }
         continue;
       }
@@ -47,8 +51,9 @@ export async function runCancelWasCompletion(
         "get_inventory_quantities",
         async (_botId, _action, data) => {
           const quantities: Record<string, number> = {};
-          const requestedItems =
-            (data as any)?.items as Array<{ name: string; category: string }> | undefined;
+          const requestedItems = (data as any)?.items as
+            | Array<{ name: string; category: string }>
+            | undefined;
 
           if (requestedItems && tradeState.gameData?.botInventory) {
             for (const item of requestedItems) {
@@ -64,11 +69,13 @@ export async function runCancelWasCompletion(
 
               // Check if this is a user item (bot should have gained it)
               const isUserItem = tradeState.expectedItems.some(
-                (ei: any) => ei.name === item.name && ei.category === item.category,
+                (ei: any) =>
+                  ei.name === item.name && ei.category === item.category,
               );
               // Check if this is a bot item (bot should have lost it)
               const isBotItem = tradeState.expectedBotItems.some(
-                (ei: any) => ei.name === item.name && ei.category === item.category,
+                (ei: any) =>
+                  ei.name === item.name && ei.category === item.category,
               );
 
               if (isUserItem) {

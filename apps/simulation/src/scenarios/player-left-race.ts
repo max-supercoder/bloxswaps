@@ -1,8 +1,8 @@
+import { createMockWs } from "../mocks/ws-factory";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { replaySequence, sleep } from "../runner";
 import { createSimulatedTrade } from "../trade/create-trade";
 import { buildPartialSequence } from "../trade/event-sequence";
-import { createMockWs } from "../mocks/ws-factory";
 
 /**
  * Scenario: player_left races with trade_accept_requested.
@@ -48,28 +48,32 @@ export async function runPlayerLeftRace(
       // (both enqueue on the same bot's queue — player_left runs first)
       const ws = createMockWs(bt.botId);
 
-      const playerLeftPromise = sim.eventManager.handleEvent(
-        "player_left" as any,
-        {
-          type: "player_left",
-          botId: bt.botId,
-          displayName: trade.user.robloxUsername,
-          username: trade.user.robloxUsername,
-          playerId: Number(trade.user.robloxUserId),
-        } as any,
-        ws,
-      ).catch(() => {});
+      const playerLeftPromise = sim.eventManager
+        .handleEvent(
+          "player_left" as any,
+          {
+            type: "player_left",
+            botId: bt.botId,
+            displayName: trade.user.robloxUsername,
+            username: trade.user.robloxUsername,
+            playerId: Number(trade.user.robloxUserId),
+          } as any,
+          ws,
+        )
+        .catch(() => {});
 
-      const acceptPromise = sim.eventManager.handleEvent(
-        "trade_accept_requested" as any,
-        {
-          type: "trade_accept_requested",
-          botId: bt.botId,
-          botTradeId: bt.id,
-          tradeItems: { userItems, botItems },
-        } as any,
-        ws,
-      ).catch(() => {});
+      const acceptPromise = sim.eventManager
+        .handleEvent(
+          "trade_accept_requested" as any,
+          {
+            type: "trade_accept_requested",
+            botId: bt.botId,
+            botTradeId: bt.id,
+            tradeItems: { userItems, botItems },
+          } as any,
+          ws,
+        )
+        .catch(() => {});
 
       await Promise.all([playerLeftPromise, acceptPromise]);
 

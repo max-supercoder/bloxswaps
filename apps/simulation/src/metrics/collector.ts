@@ -59,7 +59,14 @@ export class MetricsCollector {
   /** Summarize handler metrics by event type */
   summarizeHandlers(): Map<
     string,
-    { count: number; errors: number; p50: number; p95: number; p99: number; max: number }
+    {
+      count: number;
+      errors: number;
+      p50: number;
+      p95: number;
+      p99: number;
+      max: number;
+    }
   > {
     const groups = new Map<string, number[]>();
     const errorCounts = new Map<string, number>();
@@ -70,12 +77,20 @@ export class MetricsCollector {
         errorCounts.set(m.eventType, 0);
       }
       groups.get(m.eventType)!.push(m.durationMs);
-      if (!m.success) errorCounts.set(m.eventType, (errorCounts.get(m.eventType) ?? 0) + 1);
+      if (!m.success)
+        errorCounts.set(m.eventType, (errorCounts.get(m.eventType) ?? 0) + 1);
     }
 
     const result = new Map<
       string,
-      { count: number; errors: number; p50: number; p95: number; p99: number; max: number }
+      {
+        count: number;
+        errors: number;
+        p50: number;
+        p95: number;
+        p99: number;
+        max: number;
+      }
     >();
     for (const [type, durations] of groups) {
       durations.sort((a, b) => a - b);

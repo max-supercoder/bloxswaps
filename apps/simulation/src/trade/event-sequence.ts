@@ -121,13 +121,15 @@ function buildBotTradeSequence(
  */
 export function buildPartialSequence(
   trade: SimulatedTrade,
-  stopBefore: "trade_updated" | "trade_accept_requested" | "trade_completed" | "trade_cancelled",
+  stopBefore:
+    | "trade_updated"
+    | "trade_accept_requested"
+    | "trade_completed"
+    | "trade_cancelled",
   stepDelay = 50,
 ): EventStep[] {
   const fullSequence = buildHappyPathSequence(trade, stepDelay);
-  const stopIndex = fullSequence.findIndex(
-    (s) => s.eventType === stopBefore,
-  );
+  const stopIndex = fullSequence.findIndex((s) => s.eventType === stopBefore);
   if (stopIndex === -1) return fullSequence;
   return fullSequence.slice(0, stopIndex);
 }

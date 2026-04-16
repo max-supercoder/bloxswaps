@@ -1,11 +1,11 @@
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { sleep } from "../runner";
-import { createSimulatedTrade } from "../trade/create-trade";
 import {
   createContentionStats,
   printContentionReport,
   recordFailure,
 } from "../trade/contention-tracker";
+import { createSimulatedTrade } from "../trade/create-trade";
 
 /**
  * Scenario: Many concurrent trades racing for the SAME hot items.
@@ -78,7 +78,9 @@ export async function runHotItemContention(
       recordFailure(stats, err);
       if (config.verbose) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.log(`  [hot-item-contention] Trade ${i} failed: ${msg.slice(0, 100)}`);
+        console.log(
+          `  [hot-item-contention] Trade ${i} failed: ${msg.slice(0, 100)}`,
+        );
       }
     }
   });
@@ -95,7 +97,8 @@ export async function runHotItemContention(
   console.log(`  Final item state:`);
   for (const item of finalItems) {
     const original = itemsWithStock.find((i: any) => i.id === item.id);
-    const consumed = (original?.availableQuantity ?? 0) - item.availableQuantity;
+    const consumed =
+      (original?.availableQuantity ?? 0) - item.availableQuantity;
     console.log(
       `    ${item.inGameName}: ${item.availableQuantity}/${original?.availableQuantity} (consumed ${consumed})`,
     );

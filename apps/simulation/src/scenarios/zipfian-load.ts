@@ -1,11 +1,11 @@
 import type { ScenarioContext, ScenarioResult } from "../runner";
 import { sleep } from "../runner";
-import { createSimulatedTrade } from "../trade/create-trade";
 import {
   createContentionStats,
   printContentionReport,
   recordFailure,
 } from "../trade/contention-tracker";
+import { createSimulatedTrade } from "../trade/create-trade";
 
 /**
  * Scenario: Realistic Zipfian item popularity distribution under concurrent load.
@@ -28,7 +28,7 @@ export async function runZipfianLoad(
   // Build Zipfian weights: item[0] is 10x more popular than item[50]
   // Weight formula: 1 / (rank + 1)^alpha, alpha = 1.0 (standard Zipf)
   const sortedItems = [...seeded.items].sort(() => Math.random() - 0.5);
-  const weights = sortedItems.map((_, i) => 1 / Math.pow(i + 1, 1.0));
+  const weights = sortedItems.map((_, i) => 1 / (i + 1) ** 1.0);
   const totalWeight = weights.reduce((a, b) => a + b, 0);
 
   function pickWeightedItem(): string {

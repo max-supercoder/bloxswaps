@@ -6,32 +6,37 @@ import { truncateAll } from "./db/truncate";
 import { MetricsCollector } from "./metrics/collector";
 import { instrumentHandlers, instrumentPrisma } from "./metrics/instruments";
 import { printMetricsReport, printValidationResults } from "./metrics/reporter";
-import { installBotActionInterceptor, type BotActionInterceptor } from "./mocks/bot-action-interceptor";
-import { validateDbState } from "./validation/db-invariants";
-import { createMockWs } from "./mocks/ws-factory";
-import { createSimulatedTrade, type SimulatedTrade } from "./trade/create-trade";
 import {
-  buildHappyPathSequence,
-  buildPartialSequence,
-  buildCancellationSequence,
-  type EventStep,
-} from "./trade/event-sequence";
-
-// Import scenario runners
-import { runHappyPathAtScale } from "./scenarios/happy-path";
-import { runSlowInventory } from "./scenarios/slow-inventory";
+  type BotActionInterceptor,
+  installBotActionInterceptor,
+} from "./mocks/bot-action-interceptor";
+import { createMockWs } from "./mocks/ws-factory";
 import { runApiRestartRecovery } from "./scenarios/api-restart-recovery";
-import { runPlayerLeftRace } from "./scenarios/player-left-race";
+import { runCancelThenComplete } from "./scenarios/cancel-then-complete";
+import { runCancelWasCompletion } from "./scenarios/cancel-was-completion";
+import { runConcurrentSettlement } from "./scenarios/concurrent-settlement";
+import { runDoubleSettlement } from "./scenarios/double-settlement";
 import { runDroppedTerminal } from "./scenarios/dropped-terminal";
 import { runDuplicateCompletion } from "./scenarios/duplicate-completion";
-import { runOutOfOrderMultiBot } from "./scenarios/out-of-order-multibot";
-import { runCancelWasCompletion } from "./scenarios/cancel-was-completion";
-import { runDoubleSettlement } from "./scenarios/double-settlement";
-import { runInventoryOutOfSync } from "./scenarios/inventory-out-of-sync";
+// Import scenario runners
+import { runHappyPathAtScale } from "./scenarios/happy-path";
 import { runHotItemContention } from "./scenarios/hot-item-contention";
-import { runConcurrentSettlement } from "./scenarios/concurrent-settlement";
+import { runInventoryOutOfSync } from "./scenarios/inventory-out-of-sync";
+import { runOutOfOrderMultiBot } from "./scenarios/out-of-order-multibot";
+import { runPlayerLeftRace } from "./scenarios/player-left-race";
+import { runSlowInventory } from "./scenarios/slow-inventory";
 import { runZipfianLoad } from "./scenarios/zipfian-load";
-import { runCancelThenComplete } from "./scenarios/cancel-then-complete";
+import {
+  createSimulatedTrade,
+  type SimulatedTrade,
+} from "./trade/create-trade";
+import {
+  buildCancellationSequence,
+  buildHappyPathSequence,
+  buildPartialSequence,
+  type EventStep,
+} from "./trade/event-sequence";
+import { validateDbState } from "./validation/db-invariants";
 
 export interface ScenarioContext {
   sim: SimulationContext;
@@ -48,7 +53,10 @@ export interface ScenarioResult {
   tradesCancelled: number;
 }
 
-const SCENARIOS: Record<string, (ctx: ScenarioContext) => Promise<ScenarioResult>> = {
+const SCENARIOS: Record<
+  string,
+  (ctx: ScenarioContext) => Promise<ScenarioResult>
+> = {
   "happy-path": runHappyPathAtScale,
   "slow-inventory": runSlowInventory,
   "api-restart-recovery": runApiRestartRecovery,

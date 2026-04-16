@@ -40,12 +40,7 @@ export function createContentionStats(): ContentionStats {
 }
 
 export function classifyError(err: unknown): {
-  type:
-    | "deadlock"
-    | "serialization"
-    | "timeout"
-    | "unavailable"
-    | "other";
+  type: "deadlock" | "serialization" | "timeout" | "unavailable" | "other";
   message: string;
 } {
   const msg = err instanceof Error ? err.message : String(err);

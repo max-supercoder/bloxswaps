@@ -32,7 +32,12 @@ const ITEM_CATALOG = [
   { name: "Red Luger", type: "Weapons", rarity: "LEGENDARY", market: 45 },
   { name: "Old Glory", type: "Weapons", rarity: "LEGENDARY", market: 50 },
   { name: "Amerilaser", type: "Weapons", rarity: "LEGENDARY", market: 55 },
-  { name: "Elderwood Revolver", type: "Weapons", rarity: "LEGENDARY", market: 20 },
+  {
+    name: "Elderwood Revolver",
+    type: "Weapons",
+    rarity: "LEGENDARY",
+    market: 20,
+  },
   { name: "Nightblade", type: "Weapons", rarity: "LEGENDARY", market: 28 },
   { name: "Hallow Gun", type: "Weapons", rarity: "LEGENDARY", market: 32 },
   // Rare weapons
@@ -63,7 +68,12 @@ const ITEM_CATALOG = [
 export interface SeededData {
   botIds: string[];
   userIds: string[];
-  items: Array<{ id: string; inGameName: string; type: string; marketPrice: number }>;
+  items: Array<{
+    id: string;
+    inGameName: string;
+    type: string;
+    marketPrice: number;
+  }>;
 }
 
 export async function seedData(

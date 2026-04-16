@@ -1,12 +1,12 @@
 import type { ScenarioContext, ScenarioResult } from "../runner";
-import { sleep, replaySequence } from "../runner";
-import { createSimulatedTrade } from "../trade/create-trade";
-import { buildPartialSequence } from "../trade/event-sequence";
+import { replaySequence, sleep } from "../runner";
 import {
   createContentionStats,
   printContentionReport,
   recordFailure,
 } from "../trade/contention-tracker";
+import { createSimulatedTrade } from "../trade/create-trade";
+import { buildPartialSequence } from "../trade/event-sequence";
 
 /**
  * Scenario: Many trades settling (completing) at the same time.
