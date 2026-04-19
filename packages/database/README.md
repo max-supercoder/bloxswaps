@@ -138,3 +138,49 @@ DATABASE_URL=$SIM_URL pnpm tsx scripts/backfills/mm2values.ts
 ```
 
 For ongoing dev work, the easiest thing is to swap `DATABASE_URL` in your `.env` to `$SIM_URL` so every service you start (API, scripts, Prisma Studio) talks to sim without you having to remember a prefix. Flip back when you're done with the price-touching feature.
+
+### 8. Seed synthetic trades (for price prediction & charts)
+
+Seeds Trade → BotTrade → TradeItem chains and recent Price rows shaped to produce every prediction badge outcome. Useful for testing the price-prediction endpoint, price-history charts, and trade-volume charts with realistic data over the last 7 days.
+
+Works against any DB (dev or sim). Creates a dedicated seed user (`seed-user-0`) and seed bot (`seed-bot-0`) so the data is easy to identify and clean up. Re-running the script auto-cleans prior seed data before re-seeding.
+
+```bash
+cd packages/database
+
+# Dry-run (shows item assignments and expected badges, no DB writes):
+pnpm tsx scripts/seedTrades.ts --dry-run
+
+# Seed for real:
+pnpm tsx scripts/seedTrades.ts
+```
+
+Or against the sim DB:
+
+```bash
+DATABASE_URL=$SIM_URL pnpm tsx scripts/seedTrades.ts
+```
+
+The script assigns items to 5 scenarios:
+
+| Scenario | Volume shape | Price shape | Expected badge |
+|---|---|---|---|
+| volume-rising | buys >> sells | flat | RISING |
+| volume-dropping | sells >> buys | flat | DROPPING |
+| price-rising | balanced | +15% over 7 days | RISING |
+| price-dropping | balanced | -15% over 7 days | DROPPING |
+| stable | balanced | flat | STABLE |
+
+After seeding, start the API and verify:
+
+```bash
+# If you seeded the sim DB:
+DATABASE_URL=$SIM_URL pnpm dev:api
+
+# Then test:
+curl localhost:3000/stats/items/<item-id>/price-prediction
+curl localhost:3000/stats/items/<item-id>/price-history?days=7
+curl localhost:3000/stats/items/<item-id>/trade-volume?days=7
+```
+
+The item IDs and expected badges are printed by the script when it runs.
