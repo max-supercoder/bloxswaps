@@ -1,6 +1,7 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
+import { PricePredictionBadge } from "@bloxswaps/dto";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { startOfDay, subDays, subHours } from "date-fns";
 import { ItemService } from "../item/item.service";
@@ -13,6 +14,8 @@ export class StatService {
   private TRENDING_ITEMS_COUNT = 30;
   private MIN_MS = 60 * 1000;
   private DAY_MS = 24 * 60 * 60 * 1000;
+  private VOLUME_IMBALANCE_RATIO = 1.25;
+  private PRICE_CHANGE_RATIO = 1.1;
 
   private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
     async () => this.fetchTopItemIds(),
@@ -257,5 +260,73 @@ export class StatService {
       LEFT JOIN volumes v ON v.date = d::date
       ORDER BY d ASC
     `;
+  }
+
+  /**
+   * Price prediction badge for an item.
+   *
+   * Algorithm (volume-primary, price as tiebreaker):
+   *  1. Sum buys vs sells over the last 7 days.
+   *     - buys > sells * 1.25  →  volume says RISING
+   *     - sells > buys * 1.25  →  volume says DROPPING
+   *     - otherwise            →  volume is inconclusive
+   *  2. If volume is clear, use it directly.
+   *  3. If volume is inconclusive, compare first vs last marketPrice
+   *     over the same 7 days:
+   *     - last > first * 1.10  →  RISING
+   *     - first > last * 1.10  →  DROPPING
+   *     - otherwise            →  STABLE
+   *
+   * Price acts as tiebreaker so that admin/scraper-driven price changes
+   * still surface when trade volume is balanced.
+   */
+  async getPricePrediction(itemDetailsId: string) {
+    const [volume, priceHistory] = await Promise.all([
+      this.getTradeVolume(itemDetailsId, 7),
+      this.getPriceHistory(itemDetailsId, 7),
+    ]);
+
+    const totalBuys = volume.reduce((sum, v) => sum + v.buys, 0);
+    const totalSells = volume.reduce((sum, v) => sum + v.sells, 0);
+
+    if (totalBuys > totalSells * this.VOLUME_IMBALANCE_RATIO) {
+      return {
+        badge: PricePredictionBadge.RISING,
+        reason: "Demand exceeds supply",
+      };
+    }
+
+    if (totalSells > totalBuys * this.VOLUME_IMBALANCE_RATIO) {
+      return {
+        badge: PricePredictionBadge.DROPPING,
+        reason: "Supply exceeds demand",
+      };
+    }
+
+    if (priceHistory.length >= 2) {
+      const firstPrice = Number(priceHistory[0].marketPrice);
+      const lastPrice = Number(
+        priceHistory[priceHistory.length - 1].marketPrice,
+      );
+
+      if (lastPrice > firstPrice * this.PRICE_CHANGE_RATIO) {
+        return {
+          badge: PricePredictionBadge.RISING,
+          reason: "Price trending up",
+        };
+      }
+
+      if (firstPrice > lastPrice * this.PRICE_CHANGE_RATIO) {
+        return {
+          badge: PricePredictionBadge.DROPPING,
+          reason: "Price trending down",
+        };
+      }
+    }
+
+    return {
+      badge: PricePredictionBadge.STABLE,
+      reason: "Balanced trade volume",
+    };
   }
 }

@@ -21,6 +21,7 @@ export * from "./setting/setting-request-response.dto";
 export * from "./stat/days-range-query.dto";
 export * from "./stat/homepage-stats-response.dto";
 export * from "./stat/price-history-response.dto";
+export * from "./stat/price-prediction-response.dto";
 export * from "./stat/trade-volume-response.dto";
 export * from "./stat/trending-items-response.dto";
 export * from "./trade/bot-trade-response";

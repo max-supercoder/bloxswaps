@@ -3,6 +3,7 @@ import {
   HomepageStatsResponseDto,
   ItemDetailsResponseDto,
   PriceHistoryPointDto,
+  PricePredictionResponseDto,
   TradeVolumePointDto,
   TrendingItemsResponseDto,
 } from "@bloxswaps/dto";
@@ -62,5 +63,11 @@ export class StatController {
       itemDetailsId,
       query.days ?? 30,
     );
+  }
+
+  @Get("items/:itemDetailsId/price-prediction")
+  @SerializeOptions({ type: PricePredictionResponseDto })
+  async getPricePrediction(@Param("itemDetailsId") itemDetailsId: string) {
+    return await this.statService.getPricePrediction(itemDetailsId);
   }
 }
