@@ -201,13 +201,11 @@ export class StatService {
   }
 
   /**
-   * Get historical price snapshots for an item over the last N calendar days,
-   * today inclusive.
+   * Price history for the last N days, sliced from the cached full range.
    *
-   * `since` is calendar-day-aligned to match `getTradeVolume` so the two
-   * charts cover the same x-axis range when displayed side-by-side on the
-   * item page (graph parity). The result is a sparse list of snapshots - no
-   * zero-fill, since "no snapshot on day X" doesn't mean "price was 0".
+   * Snapshots are sparse (only recorded when price changes). If no snapshot
+   * falls on the boundary day, the last known price before the window is
+   * prepended — stamped at `since` — so there's always a start-of-window value.
    */
   async getPriceHistory(
     itemDetailsId: string,
@@ -220,7 +218,22 @@ export class StatService {
     );
     const all = await cache.get();
     const since = startOfDay(subDays(new Date(), days - 1));
-    return all.filter((entry) => entry.timestamp >= since);
+    const windowed = all.filter((entry) => entry.timestamp >= since);
+
+    // Forward-fill gap at window start
+    const needsFill =
+      windowed.length === 0 || startOfDay(windowed[0].timestamp) > since;
+
+    if (needsFill) {
+      for (let i = all.length - 1; i >= 0; i--) {
+        if (all[i].timestamp < since) {
+          windowed.unshift({ ...all[i], timestamp: since });
+          break;
+        }
+      }
+    }
+
+    return windowed;
   }
 
   /**
