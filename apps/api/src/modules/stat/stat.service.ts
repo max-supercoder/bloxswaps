@@ -1,12 +1,17 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
-import { PricePredictionBadge } from "@bloxswaps/dto";
+import { MAX_STAT_DAYS, PricePredictionBadge } from "@bloxswaps/dto";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { startOfDay, subDays, subHours } from "date-fns";
 import { ItemService } from "../item/item.service";
 import { PrismaService } from "../prisma/prisma.service";
-import { HomePageStats, TrendingItem } from "./stat.interface";
+import {
+  HomePageStats,
+  PriceHistoryEntry,
+  TradeVolumeEntry,
+  TrendingItem,
+} from "./stat.interface";
 
 @Injectable()
 export class StatService {
@@ -16,6 +21,12 @@ export class StatService {
   private DAY_MS = 24 * 60 * 60 * 1000;
   private VOLUME_IMBALANCE_RATIO = 1.25;
   private PRICE_CHANGE_RATIO = 1.1;
+  private ITEM_STAT_TTL_MS = 15 * this.MIN_MS;
+  private priceHistoryCaches = new Map<
+    string,
+    DataCache<PriceHistoryEntry[]>
+  >();
+  private tradeVolumeCaches = new Map<string, DataCache<TradeVolumeEntry[]>>();
 
   private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
     async () => this.fetchTopItemIds(),
@@ -176,6 +187,19 @@ export class StatService {
     return this.homePageStatsCache.get();
   }
 
+  private getOrCreateCache<T>(
+    map: Map<string, DataCache<T>>,
+    key: string,
+    fetcher: () => Promise<T>,
+  ): DataCache<T> {
+    let cache = map.get(key);
+    if (!cache) {
+      cache = new DataCache(fetcher, this.ITEM_STAT_TTL_MS, true);
+      map.set(key, cache);
+    }
+    return cache;
+  }
+
   /**
    * Get historical price snapshots for an item over the last N calendar days,
    * today inclusive.
@@ -185,8 +209,50 @@ export class StatService {
    * item page (graph parity). The result is a sparse list of snapshots - no
    * zero-fill, since "no snapshot on day X" doesn't mean "price was 0".
    */
-  async getPriceHistory(itemDetailsId: string, days: number = 30) {
+  async getPriceHistory(
+    itemDetailsId: string,
+    days: number = 30,
+  ): Promise<PriceHistoryEntry[]> {
+    const cache = this.getOrCreateCache(
+      this.priceHistoryCaches,
+      itemDetailsId,
+      () => this.fetchPriceHistory(itemDetailsId),
+    );
+    const all = await cache.get();
     const since = startOfDay(subDays(new Date(), days - 1));
+    return all.filter((entry) => entry.timestamp >= since);
+  }
+
+  /**
+   * Get daily trade volume (buys/sells) for an item over the last N calendar
+   * days, today inclusive. Days with no trades are zero-filled in SQL via
+   * `generate_series` so the response always contains exactly N points.
+   *
+   * `since` is aligned to the start of the calendar day so the bucket count
+   * matches the requested range (e.g. days=7 → 7 buckets, not 8 from a
+   * partial first day).
+   */
+  async getTradeVolume(
+    itemDetailsId: string,
+    days: number = 30,
+  ): Promise<TradeVolumeEntry[]> {
+    const cache = this.getOrCreateCache(
+      this.tradeVolumeCaches,
+      itemDetailsId,
+      () => this.fetchTradeVolume(itemDetailsId),
+    );
+    const all = await cache.get();
+    return all.slice(-days);
+  }
+
+  /**
+   * Fetches all price snapshots for an item over the max range.
+   * Sparse list — no zero-fill, since "no snapshot on day X" ≠ "price was 0".
+   */
+  private async fetchPriceHistory(
+    itemDetailsId: string,
+  ): Promise<PriceHistoryEntry[]> {
+    const since = startOfDay(subDays(new Date(), MAX_STAT_DAYS - 1));
 
     const item = await this.prisma.itemDetails.findUnique({
       where: { id: itemDetailsId },
@@ -221,16 +287,13 @@ export class StatService {
   }
 
   /**
-   * Get daily trade volume (buys/sells) for an item over the last N calendar
-   * days, today inclusive. Days with no trades are zero-filled in SQL via
-   * `generate_series` so the response always contains exactly N points.
-   *
-   * `since` is aligned to the start of the calendar day so the bucket count
-   * matches the requested range (e.g. days=7 → 7 buckets, not 8 from a
-   * partial first day).
+   * Fetches daily trade volume (buys/sells) for an item over the max range.
+   * Zero-filled via `generate_series` so the array has exactly MAX_STAT_DAYS entries.
    */
-  async getTradeVolume(itemDetailsId: string, days: number = 30) {
-    const since = startOfDay(subDays(new Date(), days - 1));
+  private async fetchTradeVolume(
+    itemDetailsId: string,
+  ): Promise<TradeVolumeEntry[]> {
+    const since = startOfDay(subDays(new Date(), MAX_STAT_DAYS - 1));
 
     const item = await this.prisma.itemDetails.findUnique({
       where: { id: itemDetailsId },
@@ -238,7 +301,7 @@ export class StatService {
     });
     if (!item) throw new NotFoundException("Item not found");
 
-    return this.prisma.$queryRaw<{ date: Date; buys: number; sells: number }[]>`
+    return this.prisma.$queryRaw<TradeVolumeEntry[]>`
       WITH volumes AS (
         SELECT
           DATE(t.created_at) AS date,

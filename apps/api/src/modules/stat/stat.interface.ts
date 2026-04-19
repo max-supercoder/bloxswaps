@@ -12,3 +12,17 @@ export interface TrendingItem {
   currentPrice: Price | undefined;
   volume: number;
 }
+
+export interface PriceHistoryEntry {
+  timestamp: Price["createdAt"];
+  marketPrice: Price["marketPrice"];
+  buyPrice: Price["buyPrice"];
+  sellPrice: Price["sellPrice"];
+  demand: Price["demand"];
+}
+
+export interface TradeVolumeEntry {
+  date: Date;
+  buys: number;
+  sells: number;
+}

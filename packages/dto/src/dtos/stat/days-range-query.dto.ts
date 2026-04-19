@@ -1,6 +1,8 @@
 import { Type } from "class-transformer";
 import { IsInt, IsOptional, Max, Min } from "class-validator";
 
+export const MAX_STAT_DAYS = 365;
+
 /**
  * Shared query DTO for stat endpoints that accept a `?days=` window.
  * `@Type(() => Number)` performs the string→number coercion for query-string
@@ -11,6 +13,6 @@ export class DaysRangeQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(365)
+  @Max(MAX_STAT_DAYS)
   days?: number;
 }
