@@ -18,7 +18,7 @@ const puppeteer = puppeteerExtra;
 // ─── config ────────────────────────────────────────────────────────────────
 
 const CHROME_EXE       = executablePath();
-const EXTENSION_SOURCE = path.join(__dirname, '../../bot/captcha-extension');
+const EXTENSION_SOURCE = path.join(__dirname, '../captcha-extension');
 const POLL_INTERVAL    = Number(process.env.POLL_INTERVAL) || 300_000;
 const SOLVE_TIMEOUT    = Number(process.env.SOLVE_TIMEOUT) || 180_000;
 const WEBSHARE_API_KEY = process.env.WEBSHARE_API_KEY;
