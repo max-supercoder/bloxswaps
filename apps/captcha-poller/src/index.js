@@ -3,6 +3,8 @@
 // Captcha poller — reads bots from the database instead of accounts.txt.
 // Logic is identical to the working local poller.js.
 
+require('dotenv').config();
+
 const { PrismaClient }                = require('@bloxswaps/database');
 const { ProxyAgent, fetch: undiciFetch } = require('undici');
 const puppeteerExtra                  = require('puppeteer-extra');
