@@ -3,24 +3,40 @@
 // Captcha poller — reads bots from the database instead of accounts.txt.
 // Logic is identical to the working local poller.js.
 
-const { PrismaClient } = require('@bloxswaps/database');
+const { PrismaClient }                = require('@bloxswaps/database');
 const { ProxyAgent, fetch: undiciFetch } = require('undici');
-const puppeteerExtra = require('puppeteer-extra');
-const StealthPlugin  = require('puppeteer-extra-plugin-stealth');
+const puppeteerExtra                  = require('puppeteer-extra');
+const StealthPlugin                   = require('puppeteer-extra-plugin-stealth');
+const { executablePath }              = require('puppeteer');
+const { cpSync, mkdtempSync, readFileSync, writeFileSync } = require('node:fs');
+const { tmpdir }                      = require('node:os');
+const path                            = require('node:path');
+
 puppeteerExtra.use(StealthPlugin());
 const puppeteer = puppeteerExtra;
 
 // ─── config ────────────────────────────────────────────────────────────────
 
-const CHROME_EXE       = process.env.CAPTCHA_CHROME_EXE;
-const EXTENSION_DIR    = process.env.CAPTCHA_EXTENSION_DIR;
-const POLL_INTERVAL    = Number(process.env.POLL_INTERVAL)    || 300_000;
-const SOLVE_TIMEOUT    = Number(process.env.SOLVE_TIMEOUT)    || 180_000;
+const CHROME_EXE       = executablePath();
+const EXTENSION_SOURCE = path.join(__dirname, '../../bot/captcha-extension');
+const POLL_INTERVAL    = Number(process.env.POLL_INTERVAL) || 300_000;
+const SOLVE_TIMEOUT    = Number(process.env.SOLVE_TIMEOUT) || 180_000;
 const WEBSHARE_API_KEY = process.env.WEBSHARE_API_KEY;
+const YESCAPTCHA_KEY   = process.env.YESCAPTCHA_KEY;
 
-if (!CHROME_EXE)       { console.error('CAPTCHA_CHROME_EXE required');    process.exit(1); }
-if (!EXTENSION_DIR)    { console.error('CAPTCHA_EXTENSION_DIR required');  process.exit(1); }
-if (!WEBSHARE_API_KEY) { console.error('WEBSHARE_API_KEY required');       process.exit(1); }
+if (!WEBSHARE_API_KEY) { console.error('WEBSHARE_API_KEY required'); process.exit(1); }
+if (!YESCAPTCHA_KEY)   { console.error('YESCAPTCHA_KEY required');   process.exit(1); }
+
+// Inject YesCaptcha key into a temp copy of the extension
+function buildExtension(key) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'yescaptcha-'));
+  cpSync(EXTENSION_SOURCE, dir, { recursive: true });
+  const configPath = path.join(dir, 'config.js');
+  writeFileSync(configPath, readFileSync(configPath, 'utf8').replace(/clientKey:\s*'[^']*'/, `clientKey: '${key}'`));
+  return dir;
+}
+
+const EXTENSION_DIR = buildExtension(YESCAPTCHA_KEY);
 
 const prisma = new PrismaClient();
 

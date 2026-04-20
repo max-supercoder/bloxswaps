@@ -5,13 +5,15 @@
   "type": "commonjs",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "postinstall": "puppeteer browsers install chrome"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
     "@bloxswaps/database": "workspace:^",
+    "puppeteer": "^24.41.0",
     "puppeteer-extra": "^3.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2",
     "undici": "^6.21.2"
