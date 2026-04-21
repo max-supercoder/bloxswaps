@@ -122,7 +122,7 @@ function describeErr(e) {
 // ─── database ──────────────────────────────────────────────────────────────
 
 async function loadAccounts() {
-  const bots = await prisma.bot.findMany({ where: { enabled: true } });
+  const bots = await prisma.bot.findMany();
   const accounts = [];
   for (const bot of bots) {
     const [cookieRow] = await prisma.botCookie.findMany({
@@ -539,7 +539,7 @@ async function checkAccounts(accounts) {
       checkCaptcha = 0,
       checkFailed = 0;
 
-    for (const { acc, kind } of checks) {
+    for (const { acc, kind, err } of checks) {
       if (kind === "clean") {
         checkClean++;
         acc.status = "clean";
@@ -554,6 +554,7 @@ async function checkAccounts(accounts) {
       } else {
         checkFailed++;
         acc.status = "failed";
+        WARN(`${acc.id}: check failed — ${err || "unknown"}`);
       }
     }
     OK(
