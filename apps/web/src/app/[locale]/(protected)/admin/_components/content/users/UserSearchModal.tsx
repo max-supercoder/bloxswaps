@@ -40,15 +40,14 @@ export default function UserSearchModal({
     queryKey: ["robloxUserSearch", debouncedQuery],
     queryFn: async () => {
       const response = await fetch(
-        `/api/roblox/identity?username=${encodeURIComponent(debouncedQuery)}`,
+        `/api/roblox/search?keyword=${encodeURIComponent(debouncedQuery)}`,
       );
 
       if (!response.ok) {
         return [];
       }
 
-      const data = (await response.json()) as AdminSearchResultRobloxUser;
-      return data.id ? [data] : [];
+      return (await response.json()) as AdminSearchResultRobloxUser[];
     },
     enabled: debouncedQuery.length >= 2,
     staleTime: 30 * 1000,
