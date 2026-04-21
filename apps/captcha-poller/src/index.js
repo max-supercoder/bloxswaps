@@ -1,40 +1,63 @@
-'use strict';
+"use strict";
 
-// Captcha poller — reads bots from the database instead of accounts.txt.
-// Logic is identical to the working local poller.js.
+// ZenRows superproxy uses a non-public-CA cert on its TLS-proxy endpoint.
+// Disable validation before undici loads; only the proxy leg is affected.
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
-require('dotenv').config();
+require("dotenv").config();
 
-const { PrismaClient }                = require('@bloxswaps/database');
-const { ProxyAgent, fetch: undiciFetch } = require('undici');
-const puppeteerExtra                  = require('puppeteer-extra');
-const StealthPlugin                   = require('puppeteer-extra-plugin-stealth');
-const { executablePath }              = require('puppeteer');
-const { cpSync, mkdtempSync, readFileSync, writeFileSync } = require('node:fs');
-const { tmpdir }                      = require('node:os');
-const path                            = require('node:path');
+const { PrismaClient } = require("@bloxswaps/database");
+const { ProxyAgent, fetch: undiciFetch } = require("undici");
+const puppeteerExtra = require("puppeteer-extra");
+const StealthPlugin = require("puppeteer-extra-plugin-stealth");
+const { executablePath } = require("puppeteer");
+const { cpSync, mkdtempSync, readFileSync, writeFileSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const path = require("node:path");
 
 puppeteerExtra.use(StealthPlugin());
 const puppeteer = puppeteerExtra;
 
 // ─── config ────────────────────────────────────────────────────────────────
 
-const CHROME_EXE       = executablePath();
-const EXTENSION_SOURCE = path.join(__dirname, '../captcha-extension');
-const POLL_INTERVAL    = Number(process.env.POLL_INTERVAL) || 300_000;
-const SOLVE_TIMEOUT    = Number(process.env.SOLVE_TIMEOUT) || 180_000;
-const WEBSHARE_API_KEY = process.env.WEBSHARE_API_KEY;
-const YESCAPTCHA_KEY   = process.env.YESCAPTCHA_KEY;
+const CHROME_EXE = executablePath();
+const EXTENSION_SOURCE = path.join(__dirname, "../captcha-extension");
+const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 300_000;
+const SOLVE_TIMEOUT = Number(process.env.SOLVE_TIMEOUT) || 180_000;
+const YESCAPTCHA_KEY = process.env.YESCAPTCHA_KEY;
 
-if (!WEBSHARE_API_KEY) { console.error('WEBSHARE_API_KEY required'); process.exit(1); }
-if (!YESCAPTCHA_KEY)   { console.error('YESCAPTCHA_KEY required');   process.exit(1); }
+const ZENROWS_USER = process.env.ZENROWS_USER;
+const ZENROWS_PASS = process.env.ZENROWS_PASS;
+const ZENROWS_HOST = process.env.ZENROWS_HOST || "superproxy.zenrows.com";
+const ZENROWS_PORT = Number(process.env.ZENROWS_PORT) || 1338;
+const ZENROWS_COUNTRY = process.env.ZENROWS_COUNTRY || "ca";
+const ZENROWS_TTL = process.env.ZENROWS_TTL || "10m";
+
+if (!ZENROWS_USER) {
+  console.error("ZENROWS_USER required");
+  process.exit(1);
+}
+if (!ZENROWS_PASS) {
+  console.error("ZENROWS_PASS required");
+  process.exit(1);
+}
+if (!YESCAPTCHA_KEY) {
+  console.error("YESCAPTCHA_KEY required");
+  process.exit(1);
+}
 
 // Inject YesCaptcha key into a temp copy of the extension
 function buildExtension(key) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'yescaptcha-'));
+  const dir = mkdtempSync(path.join(tmpdir(), "yescaptcha-"));
   cpSync(EXTENSION_SOURCE, dir, { recursive: true });
-  const configPath = path.join(dir, 'config.js');
-  writeFileSync(configPath, readFileSync(configPath, 'utf8').replace(/clientKey:\s*'[^']*'/, `clientKey: '${key}'`));
+  const configPath = path.join(dir, "config.js");
+  writeFileSync(
+    configPath,
+    readFileSync(configPath, "utf8").replace(
+      /clientKey:\s*'[^']*'/,
+      `clientKey: '${key}'`,
+    ),
+  );
   return dir;
 }
 
@@ -45,41 +68,55 @@ const prisma = new PrismaClient();
 // ─── logging ───────────────────────────────────────────────────────────────
 
 const pad = (s, w) => String(s).padEnd(w);
-const ts  = () => {
+const ts = () => {
   const d = new Date();
-  return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+  return [d.getHours(), d.getMinutes(), d.getSeconds()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
 };
 
-const SYS  = (m) => console.log(`  ${ts()}   ${pad('SYS',  6)} ${m}`);
-const INFO = (m) => console.log(`  ${ts()}   ${pad('INFO', 6)} ${m}`);
-const OK   = (m) => console.log(`  ${ts()}    ${pad('OK',   5)} ${m}`);
-const WARN = (m) => console.log(`  ${ts()}   ${pad('WARN', 6)} ${m}`);
-const ERR  = (m) => console.log(`  ${ts()}   ${pad('ERR',  6)} ${m}`);
-const DIV  = ()  => console.log(`  ${ts()}   SYS    ──────────────────────────────────────────────────`);
+const SYS = (m) => console.log(`  ${ts()}   ${pad("SYS", 6)} ${m}`);
+const INFO = (m) => console.log(`  ${ts()}   ${pad("INFO", 6)} ${m}`);
+const OK = (m) => console.log(`  ${ts()}    ${pad("OK", 5)} ${m}`);
+const WARN = (m) => console.log(`  ${ts()}   ${pad("WARN", 6)} ${m}`);
+const ERR = (m) => console.log(`  ${ts()}   ${pad("ERR", 6)} ${m}`);
+const DIV = () =>
+  console.log(
+    `  ${ts()}   SYS    ──────────────────────────────────────────────────`,
+  );
 
-// ─── webshare proxies ──────────────────────────────────────────────────────
+// ─── zenrows ───────────────────────────────────────────────────────────────
 
-let _proxies = [];
-
-async function loadWebshareProxies() {
-  const url = new URL('https://proxy.webshare.io/api/v2/proxy/list/');
-  url.searchParams.set('mode', 'direct');
-  url.searchParams.set('page', '1');
-  url.searchParams.set('page_size', '100');
-  const res  = await fetch(url.href, { headers: { Authorization: `Token ${WEBSHARE_API_KEY}` } });
-  const data = await res.json();
-  _proxies = (data.results || []).filter(p => p.valid);
-  SYS(`Webshare proxies loaded: ${_proxies.length}`);
-  return _proxies;
+function makeSessionId() {
+  return Math.random().toString(36).slice(2, 14);
 }
 
-function getProxy(index) {
-  if (!_proxies.length) return null;
-  return _proxies[index % _proxies.length];
+function getProxy() {
+  const sessionId = makeSessionId();
+  const password = `${ZENROWS_PASS}_country-${ZENROWS_COUNTRY}_ttl-${ZENROWS_TTL}_session-${sessionId}`;
+  return {
+    scheme: "https",
+    proxy_address: ZENROWS_HOST,
+    port: ZENROWS_PORT,
+    username: ZENROWS_USER,
+    password,
+    sessionId,
+  };
 }
 
 function makeProxyAgent(proxy) {
-  return new ProxyAgent(`http://${proxy.username}:${proxy.password}@${proxy.proxy_address}:${proxy.port}`);
+  const user = encodeURIComponent(proxy.username);
+  const pass = encodeURIComponent(proxy.password);
+  return new ProxyAgent(
+    `${proxy.scheme}://${user}:${pass}@${proxy.proxy_address}:${proxy.port}`,
+  );
+}
+
+function describeErr(e) {
+  const parts = [e.message];
+  if (e.cause?.code) parts.push(`cause.code=${e.cause.code}`);
+  if (e.cause?.message) parts.push(`cause.message=${e.cause.message}`);
+  return parts.join(" | ");
 }
 
 // ─── database ──────────────────────────────────────────────────────────────
@@ -88,9 +125,18 @@ async function loadAccounts() {
   const bots = await prisma.bot.findMany({ where: { enabled: true } });
   const accounts = [];
   for (const bot of bots) {
-    const [cookieRow] = await prisma.botCookie.findMany({ where: { botId: bot.id }, take: 1 });
+    const [cookieRow] = await prisma.botCookie.findMany({
+      where: { botId: bot.id },
+      take: 1,
+    });
     if (cookieRow?.cookie) {
-      accounts.push({ id: bot.name, botId: bot.id, cookie: cookieRow.cookie, placeId: bot.placeId, status: 'unknown' });
+      accounts.push({
+        id: bot.name,
+        botId: bot.id,
+        cookie: cookieRow.cookie,
+        placeId: bot.placeId,
+        status: "unknown",
+      });
     }
   }
   return accounts;
@@ -98,41 +144,56 @@ async function loadAccounts() {
 
 // ─── roblox probe ──────────────────────────────────────────────────────────
 
-async function getCsrf(cookie, dispatcher = null) {
-  const init = { method: 'POST', headers: { Cookie: `.ROBLOSECURITY=${cookie}`, 'User-Agent': 'Roblox/WinInet' } };
-  if (dispatcher) init.dispatcher = dispatcher;
-  const res = await undiciFetch('https://auth.roblox.com/v2/logout', init);
-  return res.headers.get('x-csrf-token') || '';
+async function getCsrf(cookie, dispatcher) {
+  if (!dispatcher)
+    throw new Error(
+      "getCsrf: dispatcher required — refusing to leak machine IP to Roblox",
+    );
+  const res = await undiciFetch("https://auth.roblox.com/v2/logout", {
+    method: "POST",
+    headers: {
+      Cookie: `.ROBLOSECURITY=${cookie}`,
+      "User-Agent": "Roblox/WinInet",
+    },
+    dispatcher,
+  });
+  return res.headers.get("x-csrf-token") || "";
 }
 
-async function probeJoin(cookie, placeId, dispatcher = null) {
+async function probeJoin(cookie, placeId, dispatcher) {
+  if (!dispatcher)
+    throw new Error(
+      "probeJoin: dispatcher required — refusing to leak machine IP to Roblox",
+    );
   const csrf = await getCsrf(cookie, dispatcher);
-  const init = {
-    method: 'POST',
+  const res = await undiciFetch("https://gamejoin.roblox.com/v1/join-game", {
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Cookie: `.ROBLOSECURITY=${cookie}`,
-      'X-CSRF-TOKEN': csrf,
-      'User-Agent': 'Roblox/WinInet',
-      Accept: 'application/json',
+      "X-CSRF-TOKEN": csrf,
+      "User-Agent": "Roblox/WinInet",
+      Accept: "application/json",
     },
     body: JSON.stringify({ placeId: Number(placeId), isTeleport: false }),
-    redirect: 'manual',
-  };
-  if (dispatcher) init.dispatcher = dispatcher;
-  const res = await undiciFetch('https://gamejoin.roblox.com/v1/join-game', init);
+    redirect: "manual",
+    dispatcher,
+  });
   const text = await res.text();
   const headers = Object.fromEntries(res.headers.entries());
   return { status: res.status, headers, text };
 }
 
 function classify(result) {
-  if (result.status === 200) return 'clean';
-  if (result.status === 403 &&
-      (result.headers['rblx-challenge-type'] ||
-       result.headers['rblx-challenge-id']   ||
-       result.text.includes('unifiedCaptchaId'))) return 'captcha';
-  return 'failed';
+  if (result.status === 200) return "clean";
+  if (
+    result.status === 403 &&
+    (result.headers["rblx-challenge-type"] ||
+      result.headers["rblx-challenge-id"] ||
+      result.text.includes("unifiedCaptchaId"))
+  )
+    return "captcha";
+  return "failed";
 }
 
 // ─── browser solve (NOVA-style) ────────────────────────────────────────────
@@ -200,23 +261,36 @@ const SOLVE_LISTENER_JS = `
 
 function buildChallengeUrl(challengeId, challengeMetadataB64) {
   let meta = {};
-  try { meta = JSON.parse(Buffer.from(challengeMetadataB64, 'base64').toString('utf8')); } catch {}
+  try {
+    meta = JSON.parse(
+      Buffer.from(challengeMetadataB64, "base64").toString("utf8"),
+    );
+  } catch {}
   const newMeta = {
-    captchaToken: '',
+    captchaToken: "",
     unifiedCaptchaId: meta.unifiedCaptchaId,
-    dataExchangeBlob: meta.dataExchangeBlob || '',
-    actionType: meta.actionType || 'Generic',
-    requestPath: '/v1/join-game',
-    requestMethod: 'POST',
-    sharedParameters: { shouldAnalyze: false, genericChallengeId: challengeId, useContinueMode: false, renderNativeChallenge: false, delayParameters: null },
+    dataExchangeBlob: meta.dataExchangeBlob || "",
+    actionType: meta.actionType || "Generic",
+    requestPath: "/v1/join-game",
+    requestMethod: "POST",
+    sharedParameters: {
+      shouldAnalyze: false,
+      genericChallengeId: challengeId,
+      useContinueMode: false,
+      renderNativeChallenge: false,
+      delayParameters: null,
+    },
   };
   const params = new URLSearchParams([
-    ['generic-challenge-type', 'captcha'],
-    ['app-type', 'windows'],
-    ['generic-challenge-id', challengeId],
-    ['challenge-metadata-json', Buffer.from(JSON.stringify(newMeta)).toString('base64')],
-    ['challenge-type', 'generic'],
-    ['dark-mode', 'false'],
+    ["generic-challenge-type", "captcha"],
+    ["app-type", "windows"],
+    ["generic-challenge-id", challengeId],
+    [
+      "challenge-metadata-json",
+      Buffer.from(JSON.stringify(newMeta)).toString("base64"),
+    ],
+    ["challenge-type", "generic"],
+    ["dark-mode", "false"],
   ]);
   return `https://www.roblox.com/challenge/cdn/hybrid?${params.toString()}`;
 }
@@ -263,25 +337,41 @@ function buildVerifyJS({ challengeId, actionType, placeId, unifiedCaptchaId }) {
   `;
 }
 
-async function solveViaChallengePage(slotId, acc, challenge, proxy = null) {
-  const { 'rblx-challenge-id': challengeId, 'rblx-challenge-type': challengeType, 'rblx-challenge-metadata': challengeMetadataB64 } = challenge.headers;
+async function solveViaChallengePage(slotId, acc, challenge, proxy) {
+  if (!proxy)
+    throw new Error(
+      `[S${slotId}] solveViaChallengePage: proxy required — refusing to launch direct Chrome`,
+    );
 
-  let actionType = 'Generic';
+  const {
+    "rblx-challenge-id": challengeId,
+    "rblx-challenge-type": challengeType,
+    "rblx-challenge-metadata": challengeMetadataB64,
+  } = challenge.headers;
+
+  let actionType = "Generic";
   let unifiedCaptchaId = challengeId;
   try {
-    const inner = JSON.parse(Buffer.from(challengeMetadataB64, 'base64').toString('utf8'));
+    const inner = JSON.parse(
+      Buffer.from(challengeMetadataB64, "base64").toString("utf8"),
+    );
     if (inner?.actionType) actionType = inner.actionType;
     unifiedCaptchaId = inner?.unifiedCaptchaId || challengeId;
   } catch {}
 
-  INFO(`[S${slotId}] challenge ${challengeId} type=${challengeType} action=${actionType}`);
+  INFO(
+    `[S${slotId}] challenge ${challengeId} type=${challengeType} action=${actionType}`,
+  );
 
   const browserArgs = [
     `--disable-extensions-except=${EXTENSION_DIR}`,
     `--load-extension=${EXTENSION_DIR}`,
-    '--no-sandbox', '--disable-setuid-sandbox', '--window-size=900,700',
+    "--no-sandbox",
+    "--disable-setuid-sandbox",
+    "--window-size=900,700",
+    `--proxy-server=${proxy.scheme}://${proxy.proxy_address}:${proxy.port}`,
+    "--ignore-certificate-errors",
   ];
-  if (proxy) browserArgs.push(`--proxy-server=${proxy.proxy_address}:${proxy.port}`);
 
   const browser = await puppeteer.launch({
     executablePath: CHROME_EXE,
@@ -292,14 +382,24 @@ async function solveViaChallengePage(slotId, acc, challenge, proxy = null) {
 
   try {
     const page = await browser.newPage();
-    if (proxy) await page.authenticate({ username: proxy.username, password: proxy.password });
+    await page.authenticate({
+      username: proxy.username,
+      password: proxy.password,
+    });
 
-    await page.setCookie({ name: '.ROBLOSECURITY', value: acc.cookie, domain: '.roblox.com', path: '/', httpOnly: true, secure: true });
+    await page.setCookie({
+      name: ".ROBLOSECURITY",
+      value: acc.cookie,
+      domain: ".roblox.com",
+      path: "/",
+      httpOnly: true,
+      secure: true,
+    });
     await page.evaluateOnNewDocument(SOLVE_LISTENER_JS);
 
     const url = buildChallengeUrl(challengeId, challengeMetadataB64);
     INFO(`[S${slotId}] Navigating to challenge page...`);
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
 
     WARN(`[S${slotId}] Extension solving...`);
     const start = Date.now();
@@ -307,21 +407,41 @@ async function solveViaChallengePage(slotId, acc, challenge, proxy = null) {
     let lastLogged = 0;
 
     while (Date.now() < deadline) {
-      await new Promise(r => setTimeout(r, 1_500));
+      await new Promise((r) => setTimeout(r, 1_500));
       const elapsedSec = Math.floor((Date.now() - start) / 1_000);
       const bucket = Math.floor(elapsedSec / 15) * 15;
-      if (bucket > lastLogged && bucket > 0) { lastLogged = bucket; INFO(`[S${slotId}] ${bucket}s elapsed...`); }
+      if (bucket > lastLogged && bucket > 0) {
+        lastLogged = bucket;
+        INFO(`[S${slotId}] ${bucket}s elapsed...`);
+      }
 
       let state;
-      try { state = await page.evaluate(() => ({ solved: !!window._captcha_solved, token: window._captcha_token || null })); } catch { continue; }
+      try {
+        state = await page.evaluate(() => ({
+          solved: !!window._captcha_solved,
+          token: window._captcha_token || null,
+        }));
+      } catch {
+        continue;
+      }
 
       if (state?.token || state?.solved) {
         const tookS = ((Date.now() - start) / 1000).toFixed(1);
         OK(`[S${slotId}] Token received ${tookS}s`);
         WARN(`[S${slotId}] Force submit...`);
         try {
-          const verify = await page.evaluate(buildVerifyJS({ challengeId, challengeType, actionType, placeId: acc.placeId, unifiedCaptchaId }));
-          INFO(`[S${slotId}] continue=${verify.continueStatus} join=${verify.joinStatus}`);
+          const verify = await page.evaluate(
+            buildVerifyJS({
+              challengeId,
+              challengeType,
+              actionType,
+              placeId: acc.placeId,
+              unifiedCaptchaId,
+            }),
+          );
+          INFO(
+            `[S${slotId}] continue=${verify.continueStatus} join=${verify.joinStatus}`,
+          );
           return verify.joinStatus === 200;
         } catch (e) {
           WARN(`[S${slotId}] verify JS error: ${e.message}`);
@@ -330,7 +450,7 @@ async function solveViaChallengePage(slotId, acc, challenge, proxy = null) {
       }
     }
 
-    throw new Error('solve timeout');
+    throw new Error("solve timeout");
   } finally {
     await browser.close().catch(() => {});
   }
@@ -339,21 +459,41 @@ async function solveViaChallengePage(slotId, acc, challenge, proxy = null) {
 // ─── solve one account ─────────────────────────────────────────────────────
 
 async function solveAccount(acc, slotId) {
-  const proxy      = getProxy(slotId - 1);
-  const dispatcher = proxy ? makeProxyAgent(proxy) : null;
-  WARN(`[S${slotId}] Fetching fresh challenge... (proxy=${proxy ? proxy.proxy_address : 'none'})`);
-  const fresh = await probeJoin(acc.cookie, acc.placeId, dispatcher);
-  const kind  = classify(fresh);
-  if (kind === 'clean')   { OK(`[S${slotId}] Already clean`); return true; }
-  if (kind !== 'captcha') { WARN(`[S${slotId}] Unexpected status=${fresh.status}`); return false; }
+  const proxy = getProxy();
+  if (!proxy)
+    throw new Error(
+      `[S${slotId}] no proxy available — refusing to leak machine IP to Roblox`,
+    );
+  const dispatcher = makeProxyAgent(proxy);
+  WARN(
+    `[S${slotId}] Fetching fresh challenge... (proxy=${proxy.proxy_address} session=${proxy.sessionId})`,
+  );
+
+  let fresh;
+  try {
+    fresh = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+  } catch (e) {
+    ERR(`[S${slotId}] probe error: ${describeErr(e)}`);
+    return false;
+  }
+
+  const kind = classify(fresh);
+  if (kind === "clean") {
+    OK(`[S${slotId}] Already clean`);
+    return true;
+  }
+  if (kind !== "captcha") {
+    WARN(`[S${slotId}] Unexpected status=${fresh.status}`);
+    return false;
+  }
 
   try {
     const ok = await solveViaChallengePage(slotId, acc, fresh, proxy);
     if (ok) OK(`[S${slotId}] ${acc.id}: SOLVED — Captcha cleared!`);
-    else    WARN(`[S${slotId}] Solve failed`);
+    else WARN(`[S${slotId}] Solve failed`);
     return ok;
   } catch (e) {
-    ERR(`[S${slotId}] solve error: ${e.message}`);
+    ERR(`[S${slotId}] solve error: ${describeErr(e)}`);
     return false;
   }
 }
@@ -361,28 +501,27 @@ async function solveAccount(acc, slotId) {
 // ─── main loop ─────────────────────────────────────────────────────────────
 
 async function checkAccounts(accounts) {
-  return Promise.all(accounts.map(async acc => {
-    try {
-      const proxy = getProxy(Math.floor(Math.random() * _proxies.length));
-      const dispatcher = proxy ? makeProxyAgent(proxy) : null;
-      const r = await probeJoin(acc.cookie, acc.placeId, dispatcher);
-      return { acc, kind: classify(r), result: r };
-    } catch (e) {
-      return { acc, kind: 'failed', result: null, err: e.message };
-    }
-  }));
+  return Promise.all(
+    accounts.map(async (acc) => {
+      try {
+        const dispatcher = makeProxyAgent(getProxy());
+        const r = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+        return { acc, kind: classify(r), result: r };
+      } catch (e) {
+        return { acc, kind: "failed", result: null, err: describeErr(e) };
+      }
+    }),
+  );
 }
 
 (async () => {
-  SYS('Bloxswaps Captcha Poller');
+  SYS("Bloxswaps Captcha Poller");
   SYS(`Chrome: ${CHROME_EXE}`);
   SYS(`Extension: ${EXTENSION_DIR}`);
-  SYS('');
-
-  await loadWebshareProxies();
-  if (!_proxies.length) { ERR('No proxies loaded — check WEBSHARE_API_KEY'); process.exit(1); }
-
-  await new Promise(r => setTimeout(r, 1_000));
+  SYS(
+    `Proxy: ZenRows ${ZENROWS_HOST}:${ZENROWS_PORT} (${ZENROWS_COUNTRY}, ttl=${ZENROWS_TTL})`,
+  );
+  SYS("");
 
   const pending = new Map();
   let round = 0;
@@ -396,14 +535,30 @@ async function checkAccounts(accounts) {
     SYS(`Loaded ${accounts.length} bots from database`);
 
     const checks = await checkAccounts(accounts);
-    let checkClean = 0, checkCaptcha = 0, checkFailed = 0;
+    let checkClean = 0,
+      checkCaptcha = 0,
+      checkFailed = 0;
 
     for (const { acc, kind } of checks) {
-      if (kind === 'clean')        { checkClean++;   acc.status = 'clean';   pending.delete(acc.id); }
-      else if (kind === 'captcha') { checkCaptcha++; acc.status = 'captcha'; if (!pending.has(acc.id)) { WARN(`${acc.id}: CAPTCHA → waiting for slot`); pending.set(acc.id, { acc }); } }
-      else                         { checkFailed++;  acc.status = 'failed'; }
+      if (kind === "clean") {
+        checkClean++;
+        acc.status = "clean";
+        pending.delete(acc.id);
+      } else if (kind === "captcha") {
+        checkCaptcha++;
+        acc.status = "captcha";
+        if (!pending.has(acc.id)) {
+          WARN(`${acc.id}: CAPTCHA → waiting for slot`);
+          pending.set(acc.id, { acc });
+        }
+      } else {
+        checkFailed++;
+        acc.status = "failed";
+      }
     }
-    OK(`Check done: Clean=${checkClean} Captcha=${checkCaptcha} Failed=${checkFailed}`);
+    OK(
+      `Check done: Clean=${checkClean} Captcha=${checkCaptcha} Failed=${checkFailed}`,
+    );
 
     const toSolve = [...pending.values()];
     let solved = 0;
@@ -414,12 +569,21 @@ async function checkAccounts(accounts) {
         i++;
         INFO(`[S${i}] Chrome -> ${acc.id}`);
         const ok = await solveAccount(acc, i);
-        if (ok) { solved++; acc.status = 'clean'; pending.delete(acc.id); }
+        if (ok) {
+          solved++;
+          acc.status = "clean";
+          pending.delete(acc.id);
+        }
       }
     }
 
-    OK(`Round #${round}: Clean=${checkClean} Solved=${solved} Captcha=${checkCaptcha - solved} Failed=${checkFailed}`);
+    OK(
+      `Round #${round}: Clean=${checkClean} Solved=${solved} Captcha=${checkCaptcha - solved} Failed=${checkFailed}`,
+    );
     INFO(`Waiting ${POLL_INTERVAL / 1000}s...`);
-    await new Promise(r => setTimeout(r, POLL_INTERVAL));
+    await new Promise((r) => setTimeout(r, POLL_INTERVAL));
   }
-})().catch(e => { ERR(`fatal: ${e.message}`); process.exit(1); });
+})().catch((e) => {
+  ERR(`fatal: ${e.message}`);
+  process.exit(1);
+});
