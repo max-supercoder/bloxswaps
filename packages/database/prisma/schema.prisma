@@ -131,6 +131,7 @@ model BotTrade {
 
   @@index([tradeId, status, executionOrder])
   @@index([botId, status])
+  @@index([status])
   @@map("bot_trade")
 }
 
