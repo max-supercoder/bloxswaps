@@ -3,12 +3,14 @@ import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 import { InventoryService } from "../../inventory/inventory.service";
 import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
+import { SocialService } from "../../social/social.service";
 import { TradeService } from "../../trade/trade.service";
 import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
 interface BotIdData {
   botId?: string;
+  unblockBanned?: boolean;
 }
 
 interface BotResponse {
@@ -60,6 +62,7 @@ export class BotSocketIoHandler {
     private readonly inventoryService: InventoryService,
     private readonly gameSessionManager: GameSessionManagerService,
     private readonly robloxBlockQueueService: RobloxBlockQueueService,
+    private readonly socialService: SocialService,
     private readonly wsManager: WebSocketManagerService,
   ) {}
 
@@ -288,6 +291,78 @@ export class BotSocketIoHandler {
           message: `Error clearing lobby: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
       }
+    }
+  };
+
+  clearBlocklist = async (
+    data: BotIdData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      this.logger.log(
+        `Clear blocklist request received for bot: ${data.botId}`,
+      );
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Blocklist clear started for bot ${data.botId}`,
+        });
+      this.socialService
+        .clearBlocklist(data.botId, { unblockBanned: data.unblockBanned })
+        .catch((error) => {
+          this.logger.error(
+            `Error clearing blocklist for bot ${data.botId}:`,
+            error,
+          );
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error clearing blocklist for bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error clearing blocklist: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  clearAllBlocklists = async (
+    data: { unblockBanned?: boolean } | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      const lobbyOwners = await this.socialService.getLobbyOwners();
+      const botIds = lobbyOwners.map((owner) => owner.id);
+      this.logger.log(
+        `Clear all blocklists request received for ${botIds.length} bots`,
+      );
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Blocklist clear started for ${botIds.length} bots`,
+        });
+      for (const botId of botIds) {
+        this.socialService
+          .clearBlocklist(botId, { unblockBanned: data?.unblockBanned })
+          .catch((error) => {
+            this.logger.error(
+              `Error clearing blocklist for bot ${botId}:`,
+              error,
+            );
+          });
+      }
+    } catch (error) {
+      this.logger.error(`Error clearing all blocklists:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error clearing blocklists: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
     }
   };
 }

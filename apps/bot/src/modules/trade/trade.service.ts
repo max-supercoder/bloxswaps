@@ -115,7 +115,7 @@ export class TradeService {
    * Mark current bot's trade as completed; if all botTrades completed, complete parent trade
    */
   async completeBotTrade(botTradeId: number, botId: string) {
-    const { shouldCompleteParent, parentTradeId } =
+    const { shouldCompleteParent, parentTradeId, botTradePromoted } =
       await this.prisma.$transaction(async (tx) => {
         // Load items for this botTrade
         const botTrade = await tx.botTrade.findFirst({
@@ -194,13 +194,25 @@ export class TradeService {
         return {
           shouldCompleteParent: incompleteBotTradesCount === 0,
           parentTradeId: parent.id,
+          // False on duplicate trade_completed (status guard matched 0 rows).
+          botTradePromoted: updated.count > 0,
         };
       });
+
+    // Skip side-effects on duplicate events — settleTradeItemQuantitiesOnComplete is not idempotent.
+    if (!botTradePromoted) return { success: true };
 
     if (shouldCompleteParent) {
       await this.updateTradeStatus({
         id: parentTradeId,
         status: TradeStatus.COMPLETED,
+      });
+    } else {
+      // Recovery (CANCELLED parent + late completion): promote only if still
+      // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.
+      await this.prisma.trade.updateMany({
+        where: { id: parentTradeId, status: TradeStatus.CANCELLED },
+        data: { status: TradeStatus.PARTIALLY_COMPLETED },
       });
     }
 

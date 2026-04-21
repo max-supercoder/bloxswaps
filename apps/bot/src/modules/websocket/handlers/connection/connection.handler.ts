@@ -303,8 +303,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       this.ctx.gameSessionManager.createBotState(botId);
 
       // Initialize bot state and notify Lua bot:
-      // - autoAcceptEnabled is true by default
-      // - no active trade yet, so shouldAcceptRequests will be true
+      // - no active trade yet (currentBotTradeId = nil), so Lua will auto-accept
       this.ctx.gameSessionManager.updateBotStateAndNotify(botId, {
         isConnected: true,
         isAuthenticated: true,

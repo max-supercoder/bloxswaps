@@ -1,7 +1,7 @@
 variable "github_org" {
   type        = string
   description = "The GitHub organisation"
-  default     = "BloxswapsV2"
+  default     = "Bloxswaps"
 }
 
 variable "github_repo" {

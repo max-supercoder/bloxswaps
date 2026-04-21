@@ -7,8 +7,8 @@ Three layers of state that must stay in sync:
 ```
 Lua (Roblox game)  <--WebSocket-->  API (Node.js)  <--Prisma-->  Database
    botState                         BotState (in-memory)          BotTrade / Trade
-   - shouldAcceptRequests           - currentTrade                - status: IN_PROGRESS
-   - currentBotTradeId              - tradeId, userId, items        COMPLETED, CANCELLED
+   - currentBotTradeId              - currentTrade                - status: IN_PROGRESS
+     (nil = accepting requests)     - tradeId, userId, items        COMPLETED, CANCELLED
    - lastTradeSnapshot
 ```
 
@@ -121,8 +121,8 @@ USER (in Roblox)        LUA (bot client)            API (Node.js)               
  │  to bot in-game       │                           │                              │
  │──────────────────────>│                           │                              │
  │                       │  AcceptRequest:FireServer  │                              │
- │                       │  (shouldAcceptRequests=    │                              │
- │                       │   true, auto-accept loop)  │                              │
+ │                       │  (currentBotTradeId=nil,   │                              │
+ │                       │   auto-accept loop)         │                              │
  │                       │                           │                              │
  │  ┌──────────────────────────────────────────┐     │                              │
  │  │ TRADE WINDOW OPENS (both sides empty)    │     │                              │
@@ -156,7 +156,7 @@ USER (in Roblox)        LUA (bot client)            API (Node.js)               
  │                       │                           │                              │
  │                       │                           │  initTradeState              │
  │                       │                           │  ─ sets in-memory state       │
- │                       │  bot_state_update <───────│  ─ shouldAcceptRequests=false │
+ │                       │  bot_state_update <───────│  ─ currentBotTradeId=X        │
  │                       │                           │                              │
  │                       │  add_items_to_trade <─────│  addBotItemsAndNotify        │
  │  ┌──────────────────────────────────────────┐     │                              │
@@ -222,9 +222,9 @@ USER (in Roblox)        LUA (bot client)            API (Node.js)               
  │                       │                           │  informIfMoreTrades           │
  │                       │                           │                              │
  │                       │                           │  clearBotTrade(botId, X)      │
- │                       │  bot_state_update <───────│  shouldAcceptRequests=true    │
+ │                       │  bot_state_update <───────│  currentBotTradeId=null       │
  │                       │                           │                              │
- │                       │  resumes auto-accept loop │                              │
+ │                       │  resumes auto-accept loop │  (Lua: botTradeId=nil)        │
 ```
 
 ### The accept request validation loop
@@ -310,7 +310,7 @@ USER                    LUA                         API                         
  │                       │                           │    sends cancel message       │    parent = CANCELLED
  │                       │                           │                              │
  │                       │                           │  clearBotTrade(botId, X)      │
- │                       │  bot_state_update <───────│  shouldAcceptRequests=true    │
+ │                       │  bot_state_update <───────│  currentBotTradeId=null       │
  │                       │                           │  Discord alert (if needed)    │
 ```
 
@@ -338,9 +338,11 @@ Verification is **bot-only** using **quantity deltas** — it never fetches the 
 
 **No races:** Everything runs synchronously inside the queue. The handler either completes or cancels the trade — never both, never concurrently with other handlers for the same bot. Rejection paths fire-and-forget the Lua decline and chat messages (best-effort UX), but always await DB mutations (`cancelEntireTrade`) before returning — so the next queued handler sees committed state. No TOCTOU windows.
 
-**No balance duplication:** `completeBotTrade` uses `updateMany({ where: { status: { not: COMPLETED } } })`. If it already ran, a second call matches 0 rows and skips balance settlement.
+**No duplicate side effects:** `completeBotTrade` uses `updateMany({ where: { status: { not: COMPLETED } } })` and surfaces the result as `botTradePromoted = updated.count > 0`. On a duplicate event, `botTradePromoted` is `false` and the post-transaction block returns early — skipping balance settlement, parent-status recompute, and `settleTradeItemQuantitiesOnComplete` in one shot. (Earlier code only gated balance settlement; inventory and parent-status side effects ran unconditionally.)
 
-**No free items:** If verification times out, the trade is cancelled and a Discord alert fires. If items actually moved but verification couldn't detect it (game unresponsive), the `trade_completed` event from Lua (if it arrives) will still process — the queue is released, and `completeBotTrade` can promote CANCELLED → COMPLETED.
+**No free items:** If verification times out, the trade is cancelled and a Discord alert fires. If items actually moved but verification couldn't detect it (game unresponsive), the `trade_completed` event from Lua (if it arrives) will still process — the queue is released, and `completeBotTrade` can promote CANCELLED → COMPLETED. When that promotion happens for a single bot trade in a multi-bot parent, the parent is atomically advanced via `updateMany WHERE status = CANCELLED` from CANCELLED → PARTIALLY_COMPLETED. The CAS-style guard means a parent that has already been advanced to COMPLETED or PARTIALLY_COMPLETED by another concurrent handler is never demoted.
+
+**Inventory invariant on the recovery path:** `settleTradeItemQuantitiesOnComplete` decrements `totalQuantity` and clamps `availableQuantity = LEAST(availableQuantity, totalQuantity - decQty)` in a single atomic statement. On the normal path the clamp is a no-op (availability was already reserved at trade creation). On the recovery path — where `releaseReservedItems` had restored availability before the late completion — the clamp restores the `available <= total` invariant. APP-role decrements are now published to the `item:quantity` channel so web clients see the corrected availability (previously only USER-role increments were published).
 
 **When `trade_completed` never arrives:** This is the one case where items move without DB tracking. The Discord alert on verification timeout/failure is the safety net for manual recovery.
 

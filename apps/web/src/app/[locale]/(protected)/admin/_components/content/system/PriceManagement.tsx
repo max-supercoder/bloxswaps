@@ -136,6 +136,20 @@ export default function PriceManagement() {
     setSellPrice(String(sell));
   };
 
+  const handleBuyPriceChange = (value: string) => {
+    setBuyPrice(value);
+    const num = parseFloat(value);
+    if (!Number.isNaN(num) && num > 0)
+      setSellPrice(String(Math.max(2, +(num * (1 + PRICE_SPREAD)).toFixed(2))));
+  };
+
+  const handleSellPriceChange = (value: string) => {
+    setSellPrice(value);
+    const num = parseFloat(value);
+    if (!Number.isNaN(num) && num > 0)
+      setBuyPrice(String(Math.max(1, +(num / (1 + PRICE_SPREAD)).toFixed(2))));
+  };
+
   const handleToggleManualPrice = (checked: boolean) => {
     if (!selectedItem) return;
 
@@ -480,7 +494,7 @@ export default function PriceManagement() {
                           placeholder="0.00"
                           step="0.01"
                           value={buyPrice}
-                          onChange={setBuyPrice}
+                          onChange={handleBuyPriceChange}
                         />
                         <NumberField
                           description="Min: 2"
@@ -489,7 +503,7 @@ export default function PriceManagement() {
                           placeholder="0.00"
                           step="0.01"
                           value={sellPrice}
-                          onChange={setSellPrice}
+                          onChange={handleSellPriceChange}
                         />
                       </div>
 

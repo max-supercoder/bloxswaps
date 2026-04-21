@@ -819,6 +819,8 @@ export class InventoryService {
           );
         }
 
+        const itemsToPublish: ItemQuantityMessage[] = [];
+
         // 1) Handle APP decrements (botInventory + itemDetails)
         for (const [itemDetailsId, decQty] of decByItem) {
           // --- botInventory: decrement if possible, then delete if it hits 0
@@ -844,26 +846,35 @@ export class InventoryService {
             where: { botId, itemDetailsId, quantity: 0 },
           });
 
-          // --- itemDetails: only decrement totalQuantity
-          // availableQuantity was already decremented when the trade was created
-          const updated = await tx.itemDetails.updateManyAndReturn({
-            where: {
-              id: itemDetailsId,
-              totalQuantity: { gte: decQty },
-            },
-            data: {
-              totalQuantity: { decrement: decQty },
-            },
-          });
+          // Decrement totalQuantity and clamp availableQuantity in one atomic
+          // statement. LEAST is a no-op on the normal path (available already
+          // reserved) and restores the invariant on the recovery path where
+          // releaseReservedItems restored availability before the promotion.
+          const rows = await tx.$queryRaw<
+            { id: string; available_quantity: number }[]
+          >`
+            UPDATE item_details
+            SET
+              total_quantity = total_quantity - ${decQty}::int,
+              available_quantity = LEAST(available_quantity, total_quantity - ${decQty}::int)
+            WHERE id = ${itemDetailsId} AND total_quantity >= ${decQty}::int
+            RETURNING id, available_quantity
+          `;
 
-          if (updated.length === 0) {
+          if (rows.length === 0) {
             throw new Error(
               `Invariant failed: itemDetails insufficient totalQuantity for itemDetailsId=${itemDetailsId}, needed=${decQty}`,
             );
           }
-        }
 
-        const itemsToPublish: ItemQuantityMessage[] = [];
+          // Publish the APP-role decrement so web clients see the new
+          // availability. Previously only USER-role increments were published,
+          // which meant APP decrements were silently applied.
+          itemsToPublish.push({
+            itemDetailsId: rows[0].id,
+            availableQuantity: rows[0].available_quantity,
+          });
+        }
 
         // 2) Handle USER increments (botInventory + itemDetails)
         for (const [itemDetailsId, incQty] of incByItem) {

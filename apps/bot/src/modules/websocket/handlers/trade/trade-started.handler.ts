@@ -342,7 +342,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         }),
       );
       // Silent clear — setBotTrade below sends the correct notification.
-      // Using clearBotTrade here would briefly broadcast shouldAcceptRequests: true.
       this.ctx.gameSessionManager.updateBotState(botId, { currentTrade: null });
     }
 

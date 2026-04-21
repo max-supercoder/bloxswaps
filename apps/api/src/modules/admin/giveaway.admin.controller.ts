@@ -1,0 +1,43 @@
+import { Role } from "@bloxswaps/database";
+import {
+  CreateGiveawayRequestDto,
+  GiveawayResponseDto,
+  UpdateGiveawayRequestDto,
+} from "@bloxswaps/dto";
+import {
+  Body,
+  Controller,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  SerializeOptions,
+  ValidationPipe,
+} from "@nestjs/common";
+import { Roles } from "../auth/role.decorator";
+import { GiveawayService } from "../giveaway/giveaway.service";
+
+@Controller("admin/giveaways")
+@Roles(Role.ADMIN)
+export class GiveawayAdminController {
+  constructor(private readonly giveawayService: GiveawayService) {}
+
+  @Post()
+  @SerializeOptions({ type: GiveawayResponseDto })
+  async createGiveaway(
+    @Body(new ValidationPipe({ transform: true }))
+    args: CreateGiveawayRequestDto,
+  ) {
+    return await this.giveawayService.createGiveaway(args);
+  }
+
+  @Patch(":giveawayId")
+  @SerializeOptions({ type: GiveawayResponseDto })
+  async updateGiveaway(
+    @Param("giveawayId", ParseIntPipe) giveawayId: number,
+    @Body(new ValidationPipe({ transform: true }))
+    args: UpdateGiveawayRequestDto,
+  ) {
+    return await this.giveawayService.updateGiveaway(giveawayId, args);
+  }
+}

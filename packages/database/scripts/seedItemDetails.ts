@@ -35,7 +35,7 @@ function getItemRarity(item: Item): ItemRarity {
 async function main() {
   // Read JSON file
   const rawData = fs.readFileSync(
-    path.join(process.cwd(), "data", "item-details-seed.json"),
+    path.join(__dirname, "data", "item-details-seed.json"),
     "utf8",
   );
   const jsonData = JSON.parse(rawData);
