@@ -12,6 +12,7 @@ import {
   SerializeOptions,
   Session,
 } from "@nestjs/common";
+import { Public } from "../auth/public.decorator";
 import { GiveawayService } from "./giveaway.service";
 
 @Controller("/giveaways")
@@ -30,8 +31,9 @@ export class GiveawayController {
   }
 
   @Get("active")
+  @Public()
   @SerializeOptions({ type: GiveawayResponseDto })
   async getActiveGiveaways(@Session() session: PartialSession) {
-    return await this.giveawayService.getActiveGiveaways(session.user.id);
+    return await this.giveawayService.getActiveGiveaways(session.user?.id);
   }
 }
