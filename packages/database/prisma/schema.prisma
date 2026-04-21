@@ -171,15 +171,6 @@ model Price {
 // User Management Models  
 // =========================================
 
-model Session {
-  id        String   @id
-  sid       String   @unique
-  data      String
-  expiresAt DateTime @map("expires_at")
-
-  @@map("session")
-}
-
 model User {
   id                      String                   @id @default(cuid())
   createdAt               DateTime                 @default(now()) @map("created_at")

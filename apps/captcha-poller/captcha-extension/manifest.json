@@ -19,39 +19,20 @@
   "content_scripts": [
     {
       "all_frames": true,
-      "js": [
-        "content/captcha_manager.js"
-      ],
-      "css": [
-        "content/index.css"
-      ],
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
+      "js": ["content/captcha_manager.js"],
+      "css": ["content/index.css"],
+      "matches": ["http://*/*", "https://*/*"],
       "run_at": "document_end"
     },
     {
       "all_frames": false,
-      "js": [
-        "content/context_responder.js"
-      ],
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
+      "js": ["content/context_responder.js"],
+      "matches": ["http://*/*", "https://*/*"],
       "run_at": "document_start"
     }
   ],
-  "permissions": [
-    "storage",
-    "contextMenus",
-    "alarms",
-    "management"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "permissions": ["storage", "contextMenus", "alarms", "management"],
+  "host_permissions": ["<all_urls>"],
   "web_accessible_resources": [
     {
       "resources": [
@@ -59,10 +40,7 @@
         "content/workStatus.js",
         "content/recaptchaProtocol.js"
       ],
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ]
+      "matches": ["http://*/*", "https://*/*"]
     }
   ]
 }
