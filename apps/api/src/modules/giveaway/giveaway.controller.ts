@@ -34,6 +34,6 @@ export class GiveawayController {
   @Public()
   @SerializeOptions({ type: GiveawayResponseDto })
   async getActiveGiveaways(@Session() session: PartialSession) {
-    return await this.giveawayService.getActiveGiveaways(session.user.id);
+    return await this.giveawayService.getActiveGiveaways(session.user?.id);
   }
 }
