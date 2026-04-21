@@ -79,6 +79,9 @@ importers:
       class-transformer:
         specifier: ^0.5.1
         version: 0.5.1
+      connect-redis:
+        specifier: ^9.0.0
+        version: 9.0.0(express-session@1.18.1)(redis@5.11.0)
       date-fns:
         specifier: ^4.1.0
         version: 4.1.0
@@ -88,6 +91,9 @@ importers:
       express-session:
         specifier: ^1.18.1
         version: 1.18.1
+      redis:
+        specifier: ^5.11.0
+        version: 5.11.0
       reflect-metadata:
         specifier: ~0.2.2
         version: 0.2.2
@@ -4300,6 +4306,13 @@ packages:
   concat-stream@1.6.2:
     resolution: {integrity: sha512-27HBghJxjiZtIk3Ycvn/4kbJk/1uZuJFfuPEns6LaEvpvG1f0hTea8lilrouyo9mVc2GWdcEZ8OLoGmSADlrCw==}
     engines: {'0': node >= 0.8}
+
+  connect-redis@9.0.0:
+    resolution: {integrity: sha512-QwzyvUePTMvEzG1hy45gZYw3X3YHrjmEdSkayURlcZft7hqadQ3X39wYkmCqblK2rGlw+XItELYt6GnyG6DEIQ==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      express-session: '>=1'
+      redis: '>=5'
 
   consola@3.4.0:
     resolution: {integrity: sha512-EiPU8G6dQG0GFHNR8ljnZFki/8a+cQwEQ+7wpxdChl02Q8HXlwEZWD5lqAF8vC2sEC3Tehr8hy7vErz88LHyUA==}
@@ -12236,6 +12249,11 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 2.3.8
       typedarray: 0.0.6
+
+  connect-redis@9.0.0(express-session@1.18.1)(redis@5.11.0):
+    dependencies:
+      express-session: 1.18.1
+      redis: 5.11.0
 
   consola@3.4.0: {}
 
