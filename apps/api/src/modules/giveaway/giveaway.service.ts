@@ -13,7 +13,7 @@ import { GiveawayDrawJobData } from "./giveaway.types";
 export class GiveawayService {
   constructor(
     private readonly prisma: PrismaService,
-    @InjectQueue("giveaway") private giveawayQueue: Queue,
+    @InjectQueue("giveaway") private readonly giveawayQueue: Queue,
   ) {}
 
   async createGiveaway({ items, tasks, ...data }: CreateGiveawayRequestDto) {

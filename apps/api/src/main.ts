@@ -5,7 +5,10 @@ import { RedisStore } from "connect-redis";
 import session from "express-session";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
-import { SESSION_COOKIE_NAME, SESSION_TTL } from "./constants/auth.constants";
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_TTL,
+} from "./modules/auth/auth.constants";
 import { RedisService } from "./modules/redis/redis.service";
 
 async function bootstrap() {

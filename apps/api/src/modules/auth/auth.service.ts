@@ -2,7 +2,7 @@ import {
   PASSPHRASE_LENGTH,
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
-} from "@api/src/constants/auth.constants";
+} from "@api/src/modules/auth/auth.constants";
 import { User } from "@bloxswaps/database";
 import {
   Injectable,

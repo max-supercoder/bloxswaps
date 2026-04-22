@@ -1,4 +1,13 @@
 import {
+  INVENTORY_VERIFY_THRESHOLD,
+  TRADE_CANCELLATION_COOLDOWN,
+  TRADE_CANCELLATION_MAX_SECONDS,
+  TRADE_CANCELLATION_STEP_SECONDS,
+  TRADE_CANCELLATION_WINDOW_SECONDS,
+  TRADE_TRANSACTION_TIMEOUT_MS,
+  TRADE_VALIDITY_TIMEOUT_MS,
+} from "@api/src/modules/trade/trade.constants";
+import {
   Bot,
   BotTradeStatus,
   ItemDetails,
@@ -16,6 +25,7 @@ import {
   TradeItemRequestDto,
   TradeResponseDto,
 } from "@bloxswaps/dto";
+import { InjectQueue } from "@nestjs/bullmq";
 import {
   BadRequestException,
   Injectable,
@@ -23,39 +33,33 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { differenceInSeconds, subSeconds } from "date-fns";
+import { Queue } from "bullmq";
+import { differenceInSeconds, subMilliseconds, subSeconds } from "date-fns";
 import Decimal from "decimal.js";
-import {
-  Allocation,
-  ExpiredTrade,
-  ItemInput,
-  PricedItemDetails,
-  TradeMap,
-  TradeMapEntry,
-} from "src/common/types/trade.types";
-import {
-  INVENTORY_VERIFY_THRESHOLD,
-  TRADE_CANCELLATION_COOLDOWN,
-  TRADE_CANCELLATION_MAX_SECONDS,
-  TRADE_CANCELLATION_STEP_SECONDS,
-  TRADE_CANCELLATION_WINDOW_SECONDS,
-  TRADE_TRANSACTION_TIMEOUT_MS,
-  TRADE_VALIDITY_TIMEOUT,
-} from "src/constants/trade.constants";
 import { BotService } from "../bot/bot.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { SettingService } from "../setting/setting.service";
 import { UserService } from "../user/user.service";
+import {
+  Allocation,
+  ExpiredTrade,
+  ItemInput,
+  PricedItemDetails,
+  TradeCleanupJobData,
+  TradeMap,
+  TradeMapEntry,
+} from "./trade.types";
 
 @Injectable()
 export class TradeService {
   constructor(
-    private prisma: PrismaService,
-    private pubSub: PubSubService,
-    private userService: UserService,
-    private settingService: SettingService,
-    private botService: BotService,
+    private readonly prisma: PrismaService,
+    private readonly pubSub: PubSubService,
+    private readonly userService: UserService,
+    private readonly settingService: SettingService,
+    private readonly botService: BotService,
+    @InjectQueue("trade") private readonly tradeQueue: Queue,
   ) {}
 
   /**
@@ -474,15 +478,17 @@ export class TradeService {
       { timeout: TRADE_TRANSACTION_TIMEOUT_MS },
     );
 
-    // Publish updated quantities after transaction commits
-    await Promise.all(
-      tradeMap.receiveItems.map((item) =>
+    await Promise.all([
+      // Publish updated quantities after transaction commits
+      ...tradeMap.receiveItems.map((item) =>
         this.pubSub.publish("item:quantity", {
           itemDetailsId: item.id,
           availableQuantity: item.itemDetails.availableQuantity - item.quantity,
         }),
       ),
-    );
+      // Add a cleanup job for this newly created trade,
+      this.queueTradeCleanupJob(trade.id),
+    ]);
 
     return trade;
   }
@@ -496,7 +502,7 @@ export class TradeService {
         userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
-          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+          gt: subMilliseconds(new Date(), TRADE_VALIDITY_TIMEOUT_MS),
         },
       },
     });
@@ -741,6 +747,7 @@ export class TradeService {
 
     await this.prisma.trade.updateManyAndReturn({
       where: {
+        status: TradeStatus.IN_PROGRESS,
         id: {
           in: trades.map((trade) => trade.id),
         },
@@ -767,7 +774,7 @@ export class TradeService {
         userId: userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
-          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+          gt: subMilliseconds(new Date(), TRADE_VALIDITY_TIMEOUT_MS),
         },
       },
       include: {
@@ -870,7 +877,7 @@ export class TradeService {
         userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
-          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+          gt: subMilliseconds(new Date(), TRADE_VALIDITY_TIMEOUT_MS),
         },
       },
       include: {
@@ -938,5 +945,17 @@ export class TradeService {
         );
       }
     }
+  }
+
+  private async queueTradeCleanupJob(tradeId: Trade["id"]) {
+    const jobId = `cleanup-${tradeId}`;
+
+    await this.tradeQueue.add(
+      "cleanup",
+      {
+        tradeId: tradeId,
+      } as TradeCleanupJobData,
+      { delay: TRADE_VALIDITY_TIMEOUT_MS, jobId, removeOnComplete: true },
+    );
   }
 }

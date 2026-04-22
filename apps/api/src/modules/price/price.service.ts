@@ -1,7 +1,7 @@
 import {
   MIN_BUY_PRICE,
   MIN_SELL_PRICE,
-} from "@api/src/constants/price.constants";
+} from "@api/src/modules/price/price.constants";
 import { Prisma } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import Decimal from "decimal.js";

@@ -1,4 +1,4 @@
-import { AuthenticatedSession } from "@api/src/common/types/session.types";
+import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   PublicProfileResponseDto,
   UpdatePublicProfileRequestDto,

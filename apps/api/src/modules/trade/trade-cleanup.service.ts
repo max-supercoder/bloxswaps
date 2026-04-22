@@ -1,7 +1,7 @@
 import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
-  TRADE_VALIDITY_TIMEOUT,
-} from "@api/src/constants/trade.constants";
+  TRADE_VALIDITY_TIMEOUT_MS,
+} from "@api/src/modules/trade/trade.constants";
 import {
   BotTradeStatus,
   TradeCancelReason,
@@ -9,10 +9,10 @@ import {
 } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
-import { subSeconds } from "date-fns";
-import { ExpiredTrade } from "src/common/types/trade.types";
+import { subMilliseconds } from "date-fns";
 import { PrismaService } from "../prisma/prisma.service";
 import { TradeService } from "./trade.service";
+import { ExpiredTrade } from "./trade.types";
 
 @Injectable()
 export class TradeCleanupService {
@@ -31,7 +31,7 @@ export class TradeCleanupService {
       where: {
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
-          lte: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+          lte: subMilliseconds(new Date(), TRADE_VALIDITY_TIMEOUT_MS),
         },
       },
       include: {
