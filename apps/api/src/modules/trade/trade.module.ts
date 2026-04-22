@@ -7,7 +7,6 @@ import { UserModule } from "../user/user.module";
 import { TradeConsumer } from "./trade.consumer";
 import { TradeController } from "./trade.controller";
 import { TradeService } from "./trade.service";
-import { TradeCleanupService } from "./trade-cleanup.service";
 
 @Module({
   imports: [
@@ -20,7 +19,7 @@ import { TradeCleanupService } from "./trade-cleanup.service";
     PubSubModule,
   ],
   exports: [TradeService],
-  providers: [TradeService, TradeCleanupService, TradeConsumer],
+  providers: [TradeService, TradeConsumer],
   controllers: [TradeController],
 })
 export class TradeModule {}
