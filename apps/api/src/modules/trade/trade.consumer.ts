@@ -78,7 +78,5 @@ export class TradeConsumer extends WorkerHost {
     await this.tradeService.freeItemAvailibility(
       this.tradeService.getUncompletedAppItems(trade),
     );
-
-    console.log("Cleaned up trade!!");
   }
 }
