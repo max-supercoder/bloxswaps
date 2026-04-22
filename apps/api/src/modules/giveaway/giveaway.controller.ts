@@ -1,7 +1,7 @@
 import {
   AuthenticatedSession,
   PartialSession,
-} from "@api/src/common/types/session.types";
+} from "@api/src/modules/auth/auth.types";
 import { GiveawayResponseDto } from "@bloxswaps/dto";
 import {
   Controller,

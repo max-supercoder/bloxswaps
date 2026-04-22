@@ -10,9 +10,9 @@ import {
 import { Injectable } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { subSeconds } from "date-fns";
-import { ExpiredTrade } from "src/common/types/trade.types";
 import { PrismaService } from "../prisma/prisma.service";
 import { TradeService } from "./trade.service";
+import { ExpiredTrade } from "./trade.types";
 
 @Injectable()
 export class TradeCleanupService {
