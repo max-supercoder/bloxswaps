@@ -2,7 +2,7 @@ import { DataCache } from "@api/src/common/utils/data-cache";
 import {
   SETTINGS_CACHE_TTL,
   settingsSchema,
-} from "@api/src/constants/settings.constants";
+} from "@api/src/modules/setting/settings.constants";
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { Settings } from "./settings.types";

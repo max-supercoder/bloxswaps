@@ -1,4 +1,4 @@
-import { CLEANUP_TRADE_JOB_CONCURRENCY } from "@api/src/constants/trade.constants";
+import { CLEANUP_TRADE_JOB_CONCURRENCY } from "@api/src/modules/trade/trade.constants";
 import {
   BotTradeStatus,
   TradeCancelReason,

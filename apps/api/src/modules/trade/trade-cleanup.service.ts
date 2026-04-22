@@ -1,7 +1,7 @@
 import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
   TRADE_VALIDITY_TIMEOUT_MS,
-} from "@api/src/constants/trade.constants";
+} from "@api/src/modules/trade/trade.constants";
 import {
   BotTradeStatus,
   TradeCancelReason,
