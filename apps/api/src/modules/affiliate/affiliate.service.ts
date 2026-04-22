@@ -62,28 +62,23 @@ export class AffiliateService {
     if (affiliateCode.ownerUserId === applierUserId)
       throw new BadRequestException("Cannot apply own affiliate code");
 
-    try {
-      return (
-        await this.prisma.user.update({
-          where: {
-            id: applierUserId,
-            appliedAffiliateCodeId: null,
-          },
-          data: {
-            appliedAffiliateCode: {
-              connect: {
-                id: affiliateCode.id,
-              },
+    return (
+      await this.prisma.user.update({
+        where: {
+          id: applierUserId,
+        },
+        data: {
+          appliedAffiliateCode: {
+            connect: {
+              id: affiliateCode.id,
             },
           },
-          select: {
-            appliedAffiliateCode: true,
-          },
-        })
-      ).appliedAffiliateCode;
-    } catch {
-      throw new BadRequestException("An affiliate code is already applied");
-    }
+        },
+        select: {
+          appliedAffiliateCode: true,
+        },
+      })
+    ).appliedAffiliateCode;
   }
 
   /**
