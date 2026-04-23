@@ -379,23 +379,25 @@ export class TradeService {
         // Atomically decrement availableQuantity for every receive item in a
         // single round-trip. Rows that would go negative are not updated, so
         // the returned count tells us items failed the availability guard.
-        const receiveItemValues = tradeMap.receiveItems.map(
-          (item) => Prisma.sql`(${item.id}::text, ${item.quantity}::int)`,
-        );
-
-        const decrementedRows = await tx.$queryRaw<{ id: string }[]>`
-          UPDATE item_details i
-          SET available_quantity = i.available_quantity - v.qty
-          FROM (VALUES ${Prisma.join(receiveItemValues)}) AS v(id, qty)
-          WHERE i.id = v.id
-            AND i.available_quantity >= v.qty
-          RETURNING i.id
-        `;
-
-        if (decrementedRows.length !== tradeMap.receiveItems.length) {
-          throw new BadRequestException(
-            "One or more items are no longer available in the requested quantity",
+        if (tradeMap.receiveItems.length) {
+          const receiveItemValues = tradeMap.receiveItems.map(
+            (item) => Prisma.sql`(${item.id}::text, ${item.quantity}::int)`,
           );
+
+          const decrementedRows = await tx.$queryRaw<{ id: string }[]>`
+            UPDATE item_details i
+            SET available_quantity = i.available_quantity - v.qty
+            FROM (VALUES ${Prisma.join(receiveItemValues)}) AS v(id, qty)
+            WHERE i.id = v.id
+              AND i.available_quantity >= v.qty
+            RETURNING i.id
+          `;
+
+          if (decrementedRows.length !== tradeMap.receiveItems.length) {
+            throw new BadRequestException(
+              "One or more items are no longer available in the requested quantity",
+            );
+          }
         }
 
         // Create bot trades
