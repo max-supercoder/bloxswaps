@@ -378,7 +378,7 @@ export class TradeService {
 
         // Atomically decrement availableQuantity for every receive item in a
         // single round-trip. Rows that would go negative are not updated, so
-        // the returned count tells us which item failed the availability guard.
+        // the returned count tells us items failed the availability guard.
         const receiveItemValues = tradeMap.receiveItems.map(
           (item) => Prisma.sql`(${item.id}::text, ${item.quantity}::int)`,
         );
