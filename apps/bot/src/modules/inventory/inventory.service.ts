@@ -10,10 +10,7 @@ import {
 import { ItemQuantityMessage } from "@bloxswaps/pubsub";
 import { Injectable, Logger } from "@nestjs/common";
 import type { z } from "zod";
-import {
-  INVENTORY_BATCH_SIZE,
-  INVENTORY_DETAILS_BATCH_SIZE,
-} from "../../constants/trade.constants";
+import { INVENTORY_DETAILS_BATCH_SIZE } from "../../constants/trade.constants";
 import {
   BotInventorySchema,
   ItemDetailsSchema,
@@ -25,11 +22,8 @@ import { ThumbnailService } from "../social/thumbnail.service";
 import type { IncomingItemDetails } from "../websocket/schemas/inventory";
 import { QuantityCalculatorService } from "./quantity-calculator.service";
 
-// Helper types
-type ReceivedItem = {
+type ReceivedItem = Pick<ItemDetails, "type" | "inGameName"> & {
   quantity: number;
-  type: string;
-  inGameName: string;
 };
 
 @Injectable()
@@ -215,13 +209,8 @@ export class InventoryService {
     >,
   ) {
     const affectedItemDetailsIds = new Set<string>();
-    const upsertOperations: Array<{
-      botId: string;
-      itemDetailsId: string;
-      quantity: number;
-    }> = [];
+    const pairs: Array<{ itemDetailsId: string; quantity: number }> = [];
 
-    // Process all items
     for (const [key, item] of receivedItemsMap.entries()) {
       const itemDetails = itemDetailsMap.get(key);
 
@@ -233,38 +222,24 @@ export class InventoryService {
       }
 
       affectedItemDetailsIds.add(itemDetails.id);
-      upsertOperations.push({
-        botId,
-        itemDetailsId: itemDetails.id,
-        quantity: item.quantity,
-      });
+      pairs.push({ itemDetailsId: itemDetails.id, quantity: item.quantity });
     }
 
-    // Execute upserts in batches
-    for (let i = 0; i < upsertOperations.length; i += INVENTORY_BATCH_SIZE) {
-      const batch = upsertOperations.slice(i, i + INVENTORY_BATCH_SIZE);
+    if (pairs.length === 0) return affectedItemDetailsIds;
 
-      await this.prisma.$transaction(async (tx) => {
-        const batchPromises = batch.map((operation) =>
-          tx.botInventory.upsert({
-            where: {
-              botId_itemDetailsId: {
-                botId: operation.botId,
-                itemDetailsId: operation.itemDetailsId,
-              },
-            },
-            update: { quantity: operation.quantity },
-            create: {
-              botId: operation.botId,
-              itemDetailsId: operation.itemDetailsId,
-              quantity: operation.quantity,
-            },
-          }),
-        );
+    // Deterministic lock order across concurrent syncs for the same bot.
+    pairs.sort((a, b) => a.itemDetailsId.localeCompare(b.itemDetailsId));
 
-        await Promise.all(batchPromises);
-      });
-    }
+    const itemIds = pairs.map((p) => p.itemDetailsId);
+    const quantities = pairs.map((p) => p.quantity);
+
+    await this.prisma.$executeRaw`
+      INSERT INTO bot_inventory (bot_id, item_details_id, quantity)
+      SELECT ${botId}, item_id, qty
+      FROM UNNEST(${itemIds}::text[], ${quantities}::int[]) AS t(item_id, qty)
+      ON CONFLICT (bot_id, item_details_id) DO UPDATE
+      SET quantity = EXCLUDED.quantity
+    `;
 
     return affectedItemDetailsIds;
   }
