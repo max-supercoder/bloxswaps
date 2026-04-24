@@ -901,51 +901,52 @@ export class InventoryService {
     tx: Prisma.TransactionClient,
     botTradeId: BotTrade["id"],
   ): Promise<{ itemDetailsId: string; availableQuantity: number }[]> {
-    try {
-      // use the prisma client for the read operation
-      const botTrade = await this.prisma.botTrade.findUnique({
-        where: { id: botTradeId },
-        select: {
-          items: {
-            select: { itemDetailsId: true, quantity: true, tradeRole: true },
-          },
+    const botTrade = await tx.botTrade.findUnique({
+      where: { id: botTradeId },
+      select: {
+        items: {
+          select: { itemDetailsId: true, quantity: true, tradeRole: true },
         },
-      });
-      if (!botTrade) return [];
+      },
+    });
+    if (!botTrade) return [];
 
-      const releaseByItem = new Map<string, number>();
+    const releaseByItem = new Map<string, number>();
 
-      for (const it of botTrade.items) {
-        if (!it.itemDetailsId || it.quantity <= 0) continue;
-        if (it.tradeRole !== "APP") continue; // only APP stock was reserved
-        releaseByItem.set(
-          it.itemDetailsId,
-          (releaseByItem.get(it.itemDetailsId) ?? 0) + it.quantity,
-        );
-      }
-
-      if (releaseByItem.size === 0) return []; // all the items were USER role
-
-      const updatedItems: {
-        itemDetailsId: string;
-        availableQuantity: number;
-      }[] = [];
-
-      for (const [itemDetailsId, qty] of releaseByItem) {
-        const updated = await tx.itemDetails.update({
-          where: { id: itemDetailsId },
-          data: { availableQuantity: { increment: qty } },
-        });
-        updatedItems.push({
-          itemDetailsId: updated.id,
-          availableQuantity: updated.availableQuantity,
-        });
-      }
-
-      return updatedItems;
-    } catch (e) {
-      this.logger.error("Error releasing reservation:", e);
-      return [];
+    for (const it of botTrade.items) {
+      if (!it.itemDetailsId || it.quantity <= 0) continue;
+      if (it.tradeRole !== "APP") continue; // only APP stock was reserved
+      releaseByItem.set(
+        it.itemDetailsId,
+        (releaseByItem.get(it.itemDetailsId) ?? 0) + it.quantity,
+      );
     }
+
+    if (releaseByItem.size === 0) return []; // all the items were USER role
+
+    // Deterministic lock order across concurrent cancels/settlements.
+    const sortedReleases = [...releaseByItem.entries()].sort(([a], [b]) =>
+      a.localeCompare(b),
+    );
+
+    const updatedItems: {
+      itemDetailsId: string;
+      availableQuantity: number;
+    }[] = [];
+
+    // Errors must propagate so the caller's $transaction rolls back;
+    // swallowing would leave bot_trade CANCELLED with stock never released.
+    for (const [itemDetailsId, qty] of sortedReleases) {
+      const updated = await tx.itemDetails.update({
+        where: { id: itemDetailsId },
+        data: { availableQuantity: { increment: qty } },
+      });
+      updatedItems.push({
+        itemDetailsId: updated.id,
+        availableQuantity: updated.availableQuantity,
+      });
+    }
+
+    return updatedItems;
   }
 }
