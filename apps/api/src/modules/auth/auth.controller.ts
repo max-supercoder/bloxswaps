@@ -1,5 +1,4 @@
-import { PartialSession } from "@api/src/common/types/session.types";
-import { SESSION_COOKIE_NAME } from "@api/src/constants/auth.constants";
+import { SESSION_COOKIE_NAME } from "@api/src/modules/auth/auth.constants";
 import { RobloxUsernameRequestDto, SessionResponseDto } from "@bloxswaps/dto";
 import {
   BadRequestException,
@@ -14,6 +13,7 @@ import {
 } from "@nestjs/common";
 import type { Response } from "express";
 import { AuthService } from "./auth.service";
+import { PartialSession } from "./auth.types";
 import { Public } from "./public.decorator";
 
 @Controller("auth")

@@ -5,9 +5,9 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider      = "prisma-client-js"
-  output        = "../generated/client"
-  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  provider        = "prisma-client-js"
+  output          = "../generated/client"
+  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -131,6 +131,7 @@ model BotTrade {
 
   @@index([tradeId, status, executionOrder])
   @@index([botId, status])
+  @@index([status])
   @@map("bot_trade")
 }
 
@@ -169,15 +170,6 @@ model Price {
 // =========================================
 // User Management Models  
 // =========================================
-
-model Session {
-  id        String   @id
-  sid       String   @unique
-  data      String
-  expiresAt DateTime @map("expires_at")
-
-  @@map("session")
-}
 
 model User {
   id                      String                   @id @default(cuid())

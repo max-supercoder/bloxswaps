@@ -1,16 +1,15 @@
 import { ClassSerializerInterceptor } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { PrismaSessionStore } from "@quixo3/prisma-session-store";
-import * as session from "express-session";
+import { RedisStore } from "connect-redis";
+import session from "express-session";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
 import {
-  SESSION_CHECK_PERIOD,
   SESSION_COOKIE_NAME,
   SESSION_TTL,
-} from "./constants/auth.constants";
-import { PrismaService } from "./modules/prisma/prisma.service";
+} from "./modules/auth/auth.constants";
+import { RedisService } from "./modules/redis/redis.service";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -53,9 +52,9 @@ async function bootstrap() {
         domain:
           process.env.NODE_ENV === "production" ? ".bloxswaps.com" : undefined,
       },
-      store: new PrismaSessionStore(app.get(PrismaService), {
-        dbRecordIdIsSessionId: true,
-        checkPeriod: SESSION_CHECK_PERIOD,
+      store: new RedisStore({
+        client: app.get(RedisService).client,
+        prefix: "session:",
       }),
     }),
   );

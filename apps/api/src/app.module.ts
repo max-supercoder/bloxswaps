@@ -14,6 +14,7 @@ import { ItemModule } from "./modules/item/item.module";
 import { PriceModule } from "./modules/price/price.module";
 import { PrismaModule } from "./modules/prisma/prisma.module";
 import { PubSubModule } from "./modules/pubsub/pubsub.module";
+import { RedisModule } from "./modules/redis/redis.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { StatModule } from "./modules/stat/stat.module";
 import { TradeModule } from "./modules/trade/trade.module";
@@ -31,6 +32,7 @@ import { TradeModule } from "./modules/trade/trade.module";
       }),
     }),
     ScheduleModule.forRoot(),
+    RedisModule,
     PrismaModule,
     AuthModule,
     AffiliateModule,

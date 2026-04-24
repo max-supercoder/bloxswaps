@@ -1,3 +1,4 @@
+import { Role } from "@bloxswaps/database";
 import {
   CreateGiveawayRequestDto,
   GiveawayResponseDto,
@@ -13,10 +14,11 @@ import {
   SerializeOptions,
   ValidationPipe,
 } from "@nestjs/common";
+import { Roles } from "../auth/role.decorator";
 import { GiveawayService } from "../giveaway/giveaway.service";
 
 @Controller("admin/giveaways")
-// @Roles(Role.ADMIN)
+@Roles(Role.ADMIN)
 export class GiveawayAdminController {
   constructor(private readonly giveawayService: GiveawayService) {}
 
