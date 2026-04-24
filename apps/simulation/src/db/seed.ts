@@ -1,6 +1,26 @@
+import path from "node:path";
 import type { PrismaClient } from "@bloxswaps/database";
 import Decimal from "decimal.js";
 import type { SimConfig } from "../config";
+
+type SnapshotItem = {
+  id: string;
+  displayName: string;
+  type: string;
+  rarity: string;
+  currentPrices?: { marketPrice?: string | number };
+};
+let snapshotCache: SnapshotItem[] | null = null;
+function loadItemSnapshot(): SnapshotItem[] {
+  if (snapshotCache) return snapshotCache;
+  try {
+    const raw = require(path.join(__dirname, "items-snapshot.json"));
+    snapshotCache = Array.isArray(raw?.data) ? raw.data : [];
+  } catch {
+    snapshotCache = [];
+  }
+  return snapshotCache ?? [];
+}
 
 const ITEM_CATALOG = [
   // Godly weapons
@@ -97,12 +117,33 @@ export async function seedData(
   }
   console.log(`[SEED] Created ${botIds.length} bots`);
 
-  // 2. Create items with prices
-  const itemCount = Math.min(config.itemCount, ITEM_CATALOG.length);
+  // 2. Create items with prices. When config.itemCount exceeds the curated
+  // catalog, pull filler items from the prod API snapshot (items-snapshot.json)
+  // so scale benchmarks run at realistic catalog sizes (prod is ~400-800
+  // items per bot).
+  const itemCount = config.itemCount;
+  const snapshot = loadItemSnapshot();
   const items: SeededData["items"] = [];
+  const usedKeys = new Set<string>();
 
   for (let i = 0; i < itemCount; i++) {
-    const cat = ITEM_CATALOG[i];
+    let cat: { name: string; type: string; rarity: string; market: number };
+    if (i < ITEM_CATALOG.length) {
+      cat = { ...ITEM_CATALOG[i] };
+    } else {
+      const snap = snapshot[i - ITEM_CATALOG.length];
+      if (!snap) break; // ran out of items in snapshot
+      const market = Number(snap.currentPrices?.marketPrice ?? 10) || 10;
+      cat = {
+        name: snap.displayName,
+        type: snap.type,
+        rarity: snap.rarity,
+        market,
+      };
+    }
+    const key = `${cat.name}:${cat.type}`;
+    if (usedKeys.has(key)) continue; // dedupe against (inGameName, type) unique
+    usedKeys.add(key);
     const item = await prisma.itemDetails.create({
       data: {
         inGameName: cat.name,
@@ -139,13 +180,20 @@ export async function seedData(
   }
   console.log(`[SEED] Created ${items.length} items with prices`);
 
-  // 3. Distribute items across bots (each bot gets 5-15 items, qty 2-8)
+  // 3. Distribute items across bots. If catalog is small (<=50) bots get
+  // 5-15 items each (original behaviour for small-scale scenarios). For
+  // larger catalogs bots get most of the catalog — matches prod where a
+  // bot holds ~400-800 distinct items.
   let totalBotInventory = 0;
+  const smallCatalog = items.length <= 50;
   for (const botId of botIds) {
-    const itemsForBot = Math.min(
-      5 + Math.floor(Math.random() * 11),
-      items.length,
-    );
+    const itemsForBot = smallCatalog
+      ? Math.min(5 + Math.floor(Math.random() * 11), items.length)
+      : Math.min(
+          Math.floor(items.length * 0.7) +
+            Math.floor(Math.random() * Math.floor(items.length * 0.2)),
+          items.length,
+        );
     const shuffled = [...items].sort(() => Math.random() - 0.5);
 
     for (let i = 0; i < itemsForBot; i++) {

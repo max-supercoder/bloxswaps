@@ -29,6 +29,7 @@ program
   .option("-c, --concurrency <count>", "Concurrent trades per batch", "13")
   .option("-d, --delay <ms>", "Delay between event steps (ms)", "50")
   .option("-b, --bots <count>", "Number of simulated bots", "13")
+  .option("-i, --items <count>", "Number of items to seed in catalog", "50")
   .option("--keep-db", "Keep the database after simulation")
   .option("-v, --verbose", "Verbose logging")
   .action(async (opts) => {
@@ -38,6 +39,7 @@ program
       concurrency: Number.parseInt(opts.concurrency, 10),
       stepDelayMs: Number.parseInt(opts.delay, 10),
       botCount: Number.parseInt(opts.bots, 10),
+      itemCount: Number.parseInt(opts.items, 10),
       keepDb: opts.keepDb ?? false,
       verbose: opts.verbose ?? false,
     };

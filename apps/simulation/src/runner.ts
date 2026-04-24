@@ -24,6 +24,7 @@ import { runHotItemContention } from "./scenarios/hot-item-contention";
 import { runInventoryOutOfSync } from "./scenarios/inventory-out-of-sync";
 import { runOutOfOrderMultiBot } from "./scenarios/out-of-order-multibot";
 import { runPlayerLeftRace } from "./scenarios/player-left-race";
+import { runRecalcScaleBench } from "./scenarios/recalc-scale-bench";
 import { runSlowInventory } from "./scenarios/slow-inventory";
 import { runZipfianLoad } from "./scenarios/zipfian-load";
 import {
@@ -71,6 +72,7 @@ const SCENARIOS: Record<
   "concurrent-settlement": runConcurrentSettlement,
   "zipfian-load": runZipfianLoad,
   "cancel-then-complete": runCancelThenComplete,
+  "recalc-scale-bench": runRecalcScaleBench,
 };
 
 export function getScenarioNames(): string[] {
