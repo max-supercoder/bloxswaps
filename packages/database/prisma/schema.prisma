@@ -75,6 +75,14 @@ enum PriceSource {
   ROSKINS_SCRAPE
 }
 
+enum ItemGroupType {
+  SET            // Official MM2 sets (not admin-editable)
+  CHROMA         // Base + chroma variant
+  COLOR_VARIANT  // Same item in different colors
+  YEARLY_VARIANT // Same theme across years
+  CUSTOM         // Admin-created
+}
+
 enum SiteBalanceTransactionReason {
   TRADE // The user is granted the site balance to make up for a trade value deficit
   AFFILIATE // The user claimed their affiliate earnings
@@ -267,9 +275,33 @@ model ItemDetails {
   prices            Price[]
   userInventories   UserInventory[]
   giveawayItems     GiveawayItem[]
+  groupMemberships  ItemGroupMembership[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
+}
+
+model ItemGroup {
+  id       String              @id @default(cuid())
+  name     String              @unique
+  type     ItemGroupType
+  isPublic Boolean             @default(true) @map("is_public")
+  items    ItemGroupMembership[]
+
+  @@map("item_group")
+}
+
+model ItemGroupMembership {
+  id            String      @id @default(cuid())
+  itemDetailsId String      @map("item_details_id")
+  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  groupId       String      @map("group_id")
+  group         ItemGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([itemDetailsId, groupId])
+  @@index([itemDetailsId])
+  @@index([groupId])
+  @@map("item_group_membership")
 }
 
 // =========================================

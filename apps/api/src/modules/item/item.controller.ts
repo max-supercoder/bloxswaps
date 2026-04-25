@@ -22,10 +22,9 @@ export class ItemController {
     return this.itemsService.getItemQuantityUpdates();
   }
 
-  @Get(":inGameName")
+  @Get(":itemDetailsId/related")
   @Public()
-  @SerializeOptions({ type: ItemDetailsResponseDto })
-  async getItemByInGameName(@Param("inGameName") inGameName: string) {
-    return await this.itemsService.getItemByInGameName(inGameName);
+  async getRelatedItems(@Param("itemDetailsId") itemDetailsId: string) {
+    return await this.itemsService.getRelatedItems(itemDetailsId);
   }
 }

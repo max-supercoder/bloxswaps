@@ -8,6 +8,7 @@ import { TransactionModule } from "../transaction/transaction.module";
 import { UserModule } from "../user/user.module";
 import { GiveawayAdminController } from "./giveaway.admin.controller";
 import { ItemAdminController } from "./item.admin.controller";
+import { ItemGroupAdminController } from "./item-group.admin.controller";
 import { PriceAdminController } from "./price.admin.controller";
 import { SettingAdminController } from "./setting.admin.controller";
 import { TradeAdminController } from "./trade.admin.controller";
@@ -31,6 +32,7 @@ import { UserAdminController } from "./user.admin.controller";
     SettingAdminController,
     TransactionAdminController,
     ItemAdminController,
+    ItemGroupAdminController,
     GiveawayAdminController,
   ],
 })

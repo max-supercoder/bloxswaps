@@ -139,7 +139,45 @@ DATABASE_URL=$SIM_URL pnpm tsx scripts/backfills/mm2values.ts
 
 For ongoing dev work, the easiest thing is to swap `DATABASE_URL` in your `.env` to `$SIM_URL` so every service you start (API, scripts, Prisma Studio) talks to sim without you having to remember a prefix. Flip back when you're done with the price-touching feature.
 
-### 8. Seed synthetic trades (for price prediction & charts)
+### 8. Seed item groups (related items)
+
+Populates the `item_group` and `item_group_membership` tables with two categories of groups:
+
+**Phase A — Official MM2 Sets** (88 groups): Hardcoded from [supremevalues.com/mm2/sets](https://supremevalues.com/mm2/sets). Includes all Chroma, Small, Collectible, and semantic Bulk tier sets. Members are specified by `inGameName` — note that Supreme Values display names often differ from our internal names (e.g. "Corrupt" = `Sorry`, "Soul" = `WraithGun`, "Alienbeam" = `UFOKnife`, "Old Glory" = `AmericaSword`).
+
+**Phase B — Pattern-based groups** (112 groups): Auto-detected from item naming conventions:
+- **CHROMA** — pairs a base item with its `{Base}Chroma` or `Chroma{Base}` variant
+- **COLOR_VARIANT** — groups items sharing a base name with color suffix/prefix (Blue, Bronze, Gold, Silver, Red, Green, Purple, Orange)
+- **YEARLY_VARIANT** — groups items matching `{Base}_G_{Year}` or `{Base}_K_{Year}` across years
+
+Items can belong to multiple groups (many-to-many). Official SET groups are protected from admin modification/deletion.
+
+```bash
+cd packages/database
+
+# Dry-run (shows groups and unmatched members, no DB writes):
+pnpm tsx scripts/backfills/itemGroups.ts --dry-run
+
+# Seed for real:
+pnpm tsx scripts/backfills/itemGroups.ts
+```
+
+The script is idempotent — groups are upserted by name, memberships use `skipDuplicates`. Re-running is safe.
+
+After seeding, verify related items via the API:
+
+```bash
+curl localhost:3000/items/<item-details-id>/related
+```
+
+Admin CRUD for item groups (consumed by the admin panel UI):
+
+- `GET /admin/item-groups` — list all groups
+- `POST /admin/item-groups` — create a custom group; body: `{ name, type, isPublic, itemIds }`
+- `PATCH /admin/item-groups/:id` — update; body: `{ name?, isPublic?, addItemIds?, removeItemIds? }`
+- `DELETE /admin/item-groups/:id` — delete (SET groups are protected)
+
+### 9. Seed synthetic trades (for price prediction & charts)
 
 Seeds Trade → BotTrade → TradeItem chains and recent Price rows shaped to produce every prediction badge outcome. Useful for testing the price-prediction endpoint, price-history charts, and trade-volume charts with realistic data over the last 7 days.
 
