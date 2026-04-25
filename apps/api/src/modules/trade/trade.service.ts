@@ -4,6 +4,7 @@ import {
   TRADE_CANCELLATION_MAX_SECONDS,
   TRADE_CANCELLATION_STEP_SECONDS,
   TRADE_CANCELLATION_WINDOW_SECONDS,
+  TRADE_CLEANUP_JOB_BACKOFF_MS,
   TRADE_TRANSACTION_TIMEOUT_MS,
   TRADE_VALIDITY_TIMEOUT_MS,
 } from "@api/src/modules/trade/trade.constants";
@@ -954,7 +955,13 @@ export class TradeService {
       {
         tradeId: tradeId,
       } as TradeCleanupJobData,
-      { delay: TRADE_VALIDITY_TIMEOUT_MS, jobId, removeOnComplete: true },
+      {
+        jobId,
+        delay: TRADE_VALIDITY_TIMEOUT_MS,
+        backoff: TRADE_CLEANUP_JOB_BACKOFF_MS,
+        attempts: Number.MAX_SAFE_INTEGER, // Unlimited attempts, we want to keep trying until we have cleaned up this trade
+        removeOnComplete: true,
+      },
     );
   }
 }
