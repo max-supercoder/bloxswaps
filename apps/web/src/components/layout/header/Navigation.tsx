@@ -62,7 +62,7 @@ function DropdownNav({
         <CaretDownIcon size={14} weight="bold" className="text-white/50" />
       </Button>
       <Dropdown.Popover
-        className="rounded-lg border border-white/6 bg-[#0c0f18] p-1"
+        className="rounded-lg border border-white/6 bg-overlay p-1"
         placement="bottom start"
       >
         <Dropdown.Menu aria-label={item.name} className="min-w-[180px]">

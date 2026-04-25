@@ -111,7 +111,7 @@ function RequestUserInventoryStepper() {
 
   return (
     <div className="h-full w-full flex items-center justify-center px-4 pb-20 lg:p-4">
-      <Card className="w-full h-full max-w-5xl border border-white/10 bg-[#0c0f18]">
+      <Card className="w-full h-full max-w-5xl border border-white/10 bg-overlay">
         <Card.Header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center justify-start gap-3 w-full">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-roblox/40 bg-roblox/15 text-roblox">
@@ -458,7 +458,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             <p className="text-white/60 text-sm mb-5">{error.message}</p>
             {onRetry && (
               <Button
-                className="bg-linear-to-r from-[#D31027] to-[#EA384D] text-white font-medium px-6 rounded-lg border border-white/10"
+                className="bg-linear-to-r from-[#D31027] to-accent text-white font-medium px-6 rounded-lg border border-white/10"
                 onPress={onRetry}
               >
                 <ArrowClockwiseIcon size={16} />
@@ -524,7 +524,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       ) : null}
       {isLocked && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40 animate-fade-in">
-          <div className="p-6 rounded-lg text-center border border-white/8 bg-[#0c0f18] max-w-xs mx-4 animate-fade-scale-in">
+          <div className="p-6 rounded-lg text-center border border-white/8 bg-overlay max-w-xs mx-4 animate-fade-scale-in">
             <h3 className="text-lg font-semibold text-white mb-1.5">
               {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS")}
             </h3>

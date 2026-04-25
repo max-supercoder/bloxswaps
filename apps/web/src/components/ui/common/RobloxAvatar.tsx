@@ -22,7 +22,7 @@ export default function RobloxAvatar({
       {src ? (
         <Avatar.Image alt={alt} className={imageClassName} src={src} />
       ) : null}
-      <Avatar.Fallback className="bg-[#1A1D26] text-roblox">
+      <Avatar.Fallback className="bg-surface text-roblox">
         {fallback ?? <SiRoblox className="h-4 w-4" />}
       </Avatar.Fallback>
     </Avatar>

@@ -131,7 +131,7 @@ export default function UserSection() {
                           className="w-6 h-6 my-auto"
                           fallback={
                             !avatarUrl ? (
-                              <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
+                              <div className="w-6 h-6 rounded-full bg-surface flex items-center justify-center">
                                 <SiRoblox className="h-4 w-4 text-roblox" />
                               </div>
                             ) : (
@@ -159,7 +159,7 @@ export default function UserSection() {
                             className="w-10 h-10"
                             fallback={
                               !avatarUrl ? (
-                                <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
+                                <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center">
                                   <SiRoblox className="h-5 w-5 text-roblox" />
                                 </div>
                               ) : (

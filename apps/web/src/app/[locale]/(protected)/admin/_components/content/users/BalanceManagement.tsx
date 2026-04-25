@@ -23,7 +23,7 @@ import { motion } from "motion/react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 const INPUT_CLASSNAME =
-  "w-full rounded-md border border-[#1A1A1D]/50 bg-[#060607] px-3 py-2.5 text-sm text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
+  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-sm text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
 
 export default function BalanceManagement() {
   const { balanceAmount, setBalanceAmount } = useAdminStore();
@@ -37,12 +37,12 @@ export default function BalanceManagement() {
       initial="hidden"
       variants={ADMIN_ANIMATION_VARIANTS.container}
     >
-      <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
+      <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-border/50 shadow-2xl shadow-black/25">
         <div className="p-6">
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                <WalletIcon className="text-[#EA384D] text-xl" size={24} />
+              <div className="p-2 bg-linear-to-r from-accent/20 to-[#D31027]/20 rounded-lg">
+                <WalletIcon className="text-accent text-xl" size={24} />
               </div>
               <div>
                 <h3 className="text-white text-lg font-bold">

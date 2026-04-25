@@ -2,11 +2,11 @@
 
 import { Button, Card, Separator, Spinner } from "@heroui/react";
 import { CurrencyCircleDollarIcon } from "@phosphor-icons/react";
+import { TransactionsTable } from "@web/src/components/transactions/TransactionsTable";
 import { useUserTransactionsQuery } from "@web/src/hooks/admin/useUserTransactionsQuery";
 import { useAdminStore } from "@web/src/stores/admin";
 import { motion } from "motion/react";
-
-import { TransactionsTable } from "./TransactionsTable";
+import { TransactionTradeDetails } from "./TransactionTradeDetails";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -38,7 +38,7 @@ export default function UserTransactions() {
       initial="hidden"
       variants={containerVariants}
     >
-      <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
+      <Card className="bg-overlay p-5 border border-border/50">
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">
             Transaction History
@@ -51,7 +51,7 @@ export default function UserTransactions() {
 
         <div className="flex items-center gap-3">
           <Button
-            className="bg-linear-to-r from-[#EA384D] to-[#D31027] rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
+            className="bg-linear-to-r from-accent to-[#D31027] rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
             isPending={isFetching}
             variant="primary"
             onPress={handleFetchTransactions}
@@ -65,16 +65,26 @@ export default function UserTransactions() {
           )}
         </div>
 
-        <Separator className="my-5 bg-[#1A1A1D]/50" />
+        <Separator className="my-5 bg-surface/50" />
 
         {isFetching ? (
           <div className="flex justify-center items-center py-12">
             <Spinner color="danger" size="lg" />
           </div>
         ) : transactions && transactions.length > 0 ? (
-          <TransactionsTable transactions={transactions} />
+          <TransactionsTable
+            renderTradeDetails={({ tradeId, botTradeId }) =>
+              tradeId ? (
+                <TransactionTradeDetails
+                  botTradeId={botTradeId}
+                  tradeId={tradeId}
+                />
+              ) : null
+            }
+            transactions={transactions}
+          />
         ) : isFetched ? (
-          <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
+          <div className="text-center py-14 px-6 bg-background rounded-md border border-border/30">
             <CurrencyCircleDollarIcon
               className="mx-auto text-gray-500 mb-3"
               size={32}
@@ -85,7 +95,7 @@ export default function UserTransactions() {
             </p>
           </div>
         ) : (
-          <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
+          <div className="text-center py-14 px-6 bg-background rounded-md border border-border/30">
             <CurrencyCircleDollarIcon
               className="mx-auto text-gray-500 mb-3"
               size={32}

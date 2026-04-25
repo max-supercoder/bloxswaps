@@ -29,8 +29,8 @@ export default function TradingManagement() {
 
   return (
     <div className="space-y-6">
-      <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-5">
-        <div className="mb-6 border-b border-[#1A1A1D]/50 pb-3">
+      <Card className="border border-border/50 bg-overlay p-5">
+        <div className="mb-6 border-b border-border/50 pb-3">
           <h3 className="mb-1 text-base font-semibold text-white">
             Trading Controls
           </h3>
@@ -40,12 +40,12 @@ export default function TradingManagement() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-md border border-[#1A1A1D]/30 bg-[#0F0F11] p-5 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]">
+          <div className="rounded-md border border-border/30 bg-overlay p-5 transition-all hover:border-border/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]">
             <h4 className="mb-4 text-sm font-medium text-white">
               Trading Status
             </h4>
 
-            <div className="mb-5 flex items-center rounded-md bg-[#060607] p-4">
+            <div className="mb-5 flex items-center rounded-md bg-background p-4">
               {isLoadingSettings ? (
                 <>
                   <Spinner color="current" size="sm" />
@@ -86,14 +86,14 @@ export default function TradingManagement() {
                   placement="center"
                   size="md"
                 >
-                  <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-[#1A1A1D]/50 bg-[#0A0A0B] shadow-xl">
+                  <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-border/50 bg-overlay shadow-xl">
                     {({ close }) => (
                       <>
                         <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-                        <Modal.Header className="flex items-center gap-3 border-b border-[#1A1A1D]/50 px-6 py-4">
-                          <div className="rounded-[12px] bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 p-2">
+                        <Modal.Header className="flex items-center gap-3 border-b border-border/50 px-6 py-4">
+                          <div className="rounded-[12px] bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
                             <WarningCircleIcon
-                              className="text-[#EA384D]"
+                              className="text-accent"
                               size={24}
                             />
                           </div>
@@ -108,7 +108,7 @@ export default function TradingManagement() {
                           </div>
                         </Modal.Header>
                         <Modal.Body className="px-6 py-6">
-                          <div className="space-y-3 rounded-[12px] border border-[#1A1A1D]/40 bg-[#060607] p-4 text-sm text-gray-300">
+                          <div className="space-y-3 rounded-[12px] border border-border/40 bg-background p-4 text-sm text-gray-300">
                             <p>
                               {tradingEnabled
                                 ? "Disabling trading will prevent all users from creating new trades on the platform."
@@ -126,7 +126,7 @@ export default function TradingManagement() {
                             </p>
                           </div>
                         </Modal.Body>
-                        <Modal.Footer className="flex justify-end gap-2 border-t border-[#1A1A1D]/50 px-6 py-4">
+                        <Modal.Footer className="flex justify-end gap-2 border-t border-border/50 px-6 py-4">
                           <Button
                             className="h-10 rounded-[12px] bg-transparent px-4 text-gray-300"
                             isDisabled={toggleTrading.isPending}

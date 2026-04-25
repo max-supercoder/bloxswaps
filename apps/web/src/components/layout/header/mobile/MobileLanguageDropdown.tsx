@@ -66,12 +66,12 @@ export default function MobileLanguageDropdown() {
         {t("LANGUAGE")}
       </p>
 
-      <div className="rounded-xl border border-white/10 bg-[#0A0E17]/80 p-1.5">
+      <div className="rounded-xl border border-white/10 bg-overlay/80 p-1.5">
         {isEnglishOnly ? (
           <div className="space-y-2">
             <Button
               isDisabled
-              className="flex h-12 w-full items-center justify-between rounded-lg border border-white/5 bg-[#1A1D26]/80 px-3 text-white/90 opacity-70"
+              className="flex h-12 w-full items-center justify-between rounded-lg border border-white/5 bg-surface/80 px-3 text-white/90 opacity-70"
               variant="ghost"
             >
               <span className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export default function MobileLanguageDropdown() {
         ) : (
           <Dropdown>
             <Button
-              className="flex h-12 w-full items-center justify-between rounded-lg border border-white/5 bg-[#1A1D26]/80 px-3 text-white/90 transition-colors hover:border-accent/20 hover:bg-[#1A1D26]"
+              className="flex h-12 w-full items-center justify-between rounded-lg border border-white/5 bg-surface/80 px-3 text-white/90 transition-colors hover:border-accent/20 hover:bg-surface"
               variant="ghost"
             >
               <span className="flex items-center gap-2">

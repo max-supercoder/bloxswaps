@@ -97,7 +97,7 @@ const LoginButton = React.memo(function LoginButton() {
   return (
     <Button
       aria-label="sign in via roblox"
-      className="w-full max-w-md py-4 bg-linear-to-r from-[#D31027] to-[#EA384D] border border-white/10 rounded-lg justify-center items-center flex gap-2 hover:brightness-110 transition-colors"
+      className="w-full max-w-md py-4 bg-linear-to-r from-[#D31027] to-accent border border-white/10 rounded-lg justify-center items-center flex gap-2 hover:brightness-110 transition-colors"
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />

@@ -1091,6 +1091,7 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "No transactions yet.",
+      "NO_MATCHES": "No transactions match the selected filters.",
       "TABLE_ARIA": "Transactions table",
       "COLUMNS": {
         "ID": "ID",

@@ -137,7 +137,7 @@ function GridQuantityControls({
   }
 
   return (
-    <div className="bg-[#0c0f18] rounded-lg w-[90%] flex items-center h-7 border border-white/8">
+    <div className="bg-overlay rounded-lg w-[90%] flex items-center h-7 border border-border">
       <Button
         isIconOnly
         className="h-full w-7 rounded-l-lg rounded-r-none flex items-center justify-center min-w-0 p-0 hover:bg-white/10 transition-colors"

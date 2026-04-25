@@ -37,7 +37,7 @@ export default function RarityFilterItem({
         <Checkbox.Control
           className={cn(
             "size-4 shrink-0 rounded border border-white/15 transition-colors",
-            isSelected ? "border-[#EA384D]/60 bg-[#EA384D]" : "bg-transparent",
+            isSelected ? "border-accent/60 bg-accent" : "bg-transparent",
           )}
         >
           <Checkbox.Indicator className="text-white" />

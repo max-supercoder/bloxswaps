@@ -33,12 +33,14 @@ export default function TradeHistoryTab() {
     return (
       <motion.div
         animate={{ opacity: 1 }}
-        className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center will-change-[opacity]"
+        className="p-8 bg-surface-secondary/40 border-t border-white/5 rounded-xl text-center backdrop-blur-sm will-change-[opacity]"
         initial={{ opacity: 0 }}
       >
-        <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
-        <p className="text-gray-400">No trades found</p>
-        <p className="text-xs text-gray-500 mt-1">No trade history available</p>
+        <ChartBarIcon className="mx-auto text-foreground/40 mb-3" size={32} />
+        <p className="text-foreground/60">No trades found</p>
+        <p className="text-xs text-foreground/40 mt-1">
+          No trade history available
+        </p>
       </motion.div>
     );
   }
@@ -48,7 +50,7 @@ export default function TradeHistoryTab() {
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col gap-4 will-change-transform"
+      className="will-change-transform"
       initial={{ opacity: 0, y: 12 }}
       transition={{ duration: 0.3 }}
     >

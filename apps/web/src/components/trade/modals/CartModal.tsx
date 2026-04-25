@@ -114,7 +114,7 @@ const ItemGrid = memo(function ItemGrid({
             className="flex items-center p-2.5 rounded-xl bg-white/3 hover:bg-white/5 border border-white/6 mb-2 transition-colors"
           >
             {/* Item Image */}
-            <div className="w-10 h-10 bg-[#0a0d15] rounded-lg overflow-hidden flex items-center justify-center border border-white/5">
+            <div className="w-10 h-10 bg-overlay rounded-lg overflow-hidden flex items-center justify-center border border-white/5">
               {item.image ? (
                 <Image
                   alt={item.displayName || "Item"}
@@ -494,7 +494,7 @@ const CartModal = function CartModal({
     hasActiveTrade,
   ]);
 
-  const modalClassName = "bg-[#06080D]";
+  const modalClassName = "bg-background";
 
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
@@ -530,7 +530,7 @@ const CartModal = function CartModal({
           <Modal.Dialog
             className={cn(
               modalClassName,
-              "relative h-full w-full bg-[#06080D]",
+              "relative h-full w-full bg-background",
             )}
           >
             <Modal.Header className="px-4 pt-6 pb-3">
@@ -704,7 +704,7 @@ const CartModal = function CartModal({
                     variant="opaque"
                   >
                     <Modal.Container placement="center" size="xs">
-                      <Modal.Dialog className="relative rounded-[14px] border border-white/6 bg-[#0e111b]/95 shadow-xl">
+                      <Modal.Dialog className="relative rounded-[14px] border border-white/6 bg-overlay/95 shadow-xl">
                         <Modal.CloseTrigger className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
                         <Modal.Body className="p-4">
                           <TooltipContent
@@ -738,7 +738,7 @@ const CartModal = function CartModal({
                   className={cn(
                     "w-full py-3 flex justify-center items-center gap-1.5 text-white col-span-2 rounded-[12px] text-sm font-semibold border border-white/10 transition-all",
                     isAuthenticated
-                      ? "bg-linear-to-r from-[#D31027] to-[#EA384D] hover:shadow-[0_8px_30px_rgba(211,16,39,0.3)]"
+                      ? "bg-linear-to-r from-[#D31027] to-accent hover:shadow-[0_8px_30px_rgba(211,16,39,0.3)]"
                       : "bg-white/10",
                     (isDisabled || isCooldownActive) &&
                       "opacity-50 cursor-not-allowed",

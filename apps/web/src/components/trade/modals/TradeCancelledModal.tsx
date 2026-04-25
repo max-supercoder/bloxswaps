@@ -45,7 +45,7 @@ export default function TradeCancelledModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="w-full min-[786px]:w-[440px] overflow-hidden rounded-[14px] border border-white/8 bg-[#0c0f18] shadow-xl flex flex-col"
+            className="w-full min-[786px]:w-[440px] overflow-hidden rounded-[14px] border border-white/8 bg-overlay shadow-xl flex flex-col"
           >
             {/* Header */}
             <div className="flex items-start gap-3 px-6 pt-6 pb-4">

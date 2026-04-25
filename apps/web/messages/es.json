@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Cómo funciona",
     "CLICK": "Hacer clic",
     "ENGLISH_ONLY_TOOLTIP": "Esta página sólo está disponible en inglés",
+    "LANGUAGE": "Idioma",
+    "CHANGE": "Cambiar",
     "LOADING": "Cargando",
     "SUCCESS": "Éxito",
     "ERROR": "Error",
@@ -935,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Perfil",
     "LOGOUT": "Cerrar sesión",
-    "START_TRADING": "Comenzar a Intercambiar"
+    "START_TRADING": "Comenzar a Intercambiar",
+    "BALANCE": "Saldo"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps es una plataforma confiable para todas tus necesidades de intercambio con transacciones seguras y un soporte al cliente excepcional.",
@@ -1088,6 +1091,7 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Aún no hay transacciones.",
+      "NO_MATCHES": "No hay transacciones que coincidan con los filtros seleccionados.",
       "TABLE_ARIA": "Tabla de transacciones",
       "COLUMNS": {
         "ID": "ID",

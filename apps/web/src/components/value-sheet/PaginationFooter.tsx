@@ -37,7 +37,7 @@ export default function PaginationFooter(props: Props) {
   const selectValueClassName = "text-white";
   const selectIndicatorClassName = "text-white/60";
   const selectPopoverClassName =
-    "border border-[#FFFFFF12] bg-[#0B0F17] text-white";
+    "border border-[#FFFFFF12] bg-overlay text-white";
   const listBoxClassName = "text-white";
 
   return (

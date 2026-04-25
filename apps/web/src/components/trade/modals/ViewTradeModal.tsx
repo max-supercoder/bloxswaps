@@ -72,17 +72,17 @@ const ViewTradeModal = ({
         variant="opaque"
       >
         <Modal.Container placement="center" scroll="inside" size="md">
-          <Modal.Dialog className="relative mx-auto w-full max-w-md overflow-hidden rounded-[14px] border border-[#EA384D]/20 bg-[#0C0E15] text-white shadow-2xl">
-            <Modal.Header className="flex items-center justify-between border-b border-[#323951] px-6 py-4">
+          <Modal.Dialog className="relative mx-auto w-full max-w-md overflow-hidden rounded-[14px] border border-accent/20 bg-overlay text-white shadow-2xl">
+            <Modal.Header className="flex items-center justify-between border-b border-border px-6 py-4">
               <h3 className="flex items-center gap-2 text-xl font-bold text-white">
                 {t("PAGES.TRADE.VIEW_TRADE.TITLE")}
               </h3>
-              <Modal.CloseTrigger className="shrink-0 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/60 transition-colors hover:bg-[#1A1D26] hover:text-white" />
+              <Modal.CloseTrigger className="shrink-0 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/60 transition-colors hover:bg-surface hover:text-white" />
             </Modal.Header>
 
             <Modal.Body className="w-full overflow-x-hidden px-0 pb-2">
               {/* Main Stats Card */}
-              <div className="bg-linear-to-r from-[#161A26]/90 to-[#1A1D26]/80 px-4 py-4 border-b border-[#323951]/50">
+              <div className="bg-linear-to-r from-[#161A26]/90 to-[#1A1D26]/80 px-4 py-4 border-b border-border/50">
                 <div className="flex justify-between items-center mb-4">
                   <div className="flex flex-col">
                     <span className="text-xs text-gray-400">
@@ -113,7 +113,7 @@ const ViewTradeModal = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 bg-[#0C0E15]/50 rounded-lg p-3 gap-2">
+                <div className="grid grid-cols-3 bg-overlay/50 rounded-lg p-3 gap-2">
                   <div className="flex flex-col items-center">
                     <span className="text-xs text-emerald-500 font-medium">
                       {t("PAGES.TRADE.COMMON.SEND")}
@@ -124,7 +124,7 @@ const ViewTradeModal = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-center border-x border-[#323951]">
+                  <div className="flex flex-col items-center border-x border-border">
                     <span className="text-xs text-white font-medium">
                       {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
                         abbreviated: String(false),
@@ -141,16 +141,13 @@ const ViewTradeModal = ({
                           size={14}
                         />
                       ) : (
-                        <IoArrowDown
-                          className="text-[#EA384D] ml-0.5"
-                          size={14}
-                        />
+                        <IoArrowDown className="text-accent ml-0.5" size={14} />
                       )}
                     </div>
                   </div>
 
                   <div className="flex flex-col items-center">
-                    <span className="text-xs text-[#EA384D] font-medium">
+                    <span className="text-xs text-accent font-medium">
                       {t("PAGES.TRADE.COMMON.RECEIVE")}
                     </span>
                     <div className="flex items-center mt-1">
@@ -161,8 +158,8 @@ const ViewTradeModal = ({
                 </div>
 
                 {Number(amountNeeded) > 0 && (
-                  <div className="mt-3 px-3 py-2 bg-[#EA384D]/10 border border-[#EA384D]/20 rounded-md flex items-center justify-between">
-                    <span className="text-sm text-[#EA384D]">
+                  <div className="mt-3 px-3 py-2 bg-accent/10 border border-accent/20 rounded-md flex items-center justify-between">
+                    <span className="text-sm text-accent">
                       {t(
                         "PAGES.TRADE.TRADE_CALCULATIONS.ADDITIONAL_COINS_NEEDED",
                       )}
@@ -180,17 +177,17 @@ const ViewTradeModal = ({
               {/* Items Sections */}
               <div className="px-4 py-3">
                 {/* Send Items Section */}
-                <div className="mb-3 bg-[#161A26]/50 rounded-lg overflow-hidden">
+                <div className="mb-3 bg-surface/50 rounded-lg overflow-hidden">
                   <button
                     type="button"
-                    className="flex items-center justify-between p-2 border-b border-[#323951]/50 cursor-pointer"
+                    className="flex items-center justify-between p-2 border-b border-border/50 cursor-pointer"
                     onClick={() => setShowSendItems(!showSendItems)}
                   >
                     <div className="flex items-center">
                       <h4 className="text-emerald-500 font-medium text-sm">
                         {t("PAGES.TRADE.COMMON.YOU_PROVIDE").toUpperCase()}
                       </h4>
-                      <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
+                      <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-overlay/70">
                         {t("COMMON.ITEM", {
                           count: sendItems.reduce(
                             (acc, item) => acc + item.selectedQuantity,
@@ -223,7 +220,7 @@ const ViewTradeModal = ({
                         </div>
                       )}
                       {sortedSendItems.length > 5 && (
-                        <div className="min-w-10 flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
+                        <div className="min-w-10 flex items-center justify-center text-gray-400 font-medium rounded-md bg-overlay/70">
                           +{sortedSendItems.length - 5}
                         </div>
                       )}
@@ -248,17 +245,17 @@ const ViewTradeModal = ({
                 </div>
 
                 {/* Receive Items Section */}
-                <div className="mb-3 bg-[#161A26]/50 rounded-lg overflow-hidden">
+                <div className="mb-3 bg-surface/50 rounded-lg overflow-hidden">
                   <button
                     type="button"
-                    className="flex items-center justify-between p-2 border-b border-[#323951]/50 cursor-pointer"
+                    className="flex items-center justify-between p-2 border-b border-border/50 cursor-pointer"
                     onClick={() => setShowReceiveItems(!showReceiveItems)}
                   >
                     <div className="flex items-center">
-                      <h4 className="text-[#EA384D] font-medium text-sm">
+                      <h4 className="text-accent font-medium text-sm">
                         {t("PAGES.TRADE.COMMON.YOU_RECEIVE").toUpperCase()}
                       </h4>
-                      <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
+                      <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-overlay/70">
                         {t("COMMON.ITEM", {
                           count: receiveItems.reduce(
                             (acc, item) => acc + item.selectedQuantity,
@@ -291,7 +288,7 @@ const ViewTradeModal = ({
                         </div>
                       )}
                       {sortedReceiveItems.length > 5 && (
-                        <div className="min-w-10 flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
+                        <div className="min-w-10 flex items-center justify-center text-gray-400 font-medium rounded-md bg-overlay/70">
                           +{sortedReceiveItems.length - 5}
                         </div>
                       )}
@@ -338,7 +335,7 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
   );
 
   return (
-    <div className="min-w-10 w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
+    <div className="min-w-10 w-10 h-10 bg-overlay rounded-md overflow-hidden flex flex-col items-center justify-center relative">
       {item.image ? (
         <Image
           unoptimized
@@ -349,12 +346,12 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
           width={64}
         />
       ) : (
-        <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D] text-xs">
+        <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-accent text-xs">
           {item.displayName?.charAt(0) || "?"}
         </div>
       )}
       {item.selectedQuantity && item.selectedQuantity > 1 && (
-        <span className="absolute bottom-0 right-0 bg-[#0C0E15]/80 text-[10px] px-1 rounded-tl text-white">
+        <span className="absolute bottom-0 right-0 bg-overlay/80 text-[10px] px-1 rounded-tl text-white">
           {item.selectedQuantity}
         </span>
       )}
@@ -376,9 +373,9 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
   );
 
   return (
-    <div className="flex items-center p-2 rounded-lg bg-[#1A1D26]/80 hover:bg-[#1A1D26] border border-[#323951]/50 transition-all">
+    <div className="flex items-center p-2 rounded-lg bg-surface/80 hover:bg-surface border border-border/50 transition-all">
       {/* Item Image */}
-      <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
+      <div className="w-10 h-10 bg-overlay rounded-md overflow-hidden flex items-center justify-center">
         {item.image ? (
           <Image
             unoptimized
@@ -389,7 +386,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
             width={64}
           />
         ) : (
-          <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
+          <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-accent">
             {item.displayName?.charAt(0) || "?"}
           </div>
         )}
@@ -417,7 +414,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
       {/* Item Price */}
       <div className="text-right ml-2">
         <p
-          className={`font-bold text-xs ${type === "send" ? "text-emerald-500" : "text-[#EA384D]"}`}
+          className={`font-bold text-xs ${type === "send" ? "text-emerald-500" : "text-accent"}`}
         >
           {type === "send" && item.currentPrices?.buyPrice && (
             <span className="flex items-center gap-1">

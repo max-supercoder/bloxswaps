@@ -196,7 +196,34 @@ const tradeKeys = {
 - Dark mode via `dark:` prefix (class strategy, always dark). Set `class="dark"` on `<html>`.
 - Opacity shorthand: `text-white/60`, `bg-black/90`.
 - For long class strings, extract a React component — not `@apply`.
-- Use `cn()` helper for conditional classes.
+- Use `cn()` from `@heroui/react` for conditional or composed class names — never template literals with ternaries.
+
+```tsx
+// ✅ cn() for conditional classes
+import { cn } from "@heroui/react";
+
+<Row
+  className={cn(
+    "transition-colors hover:bg-white/[0.03]",
+    expandable && "cursor-pointer",
+    isRelative && "bg-white/[0.015]",
+  )}
+/>
+
+<span
+  className={cn(
+    "w-0.5 h-5 rounded-full",
+    isMain && "bg-blue-500",
+    isRelative && "bg-white/20",
+  )}
+/>
+
+// Prefer flat `cond && "class"` over nested ternaries. If the default case
+// has no class at all, omit it — absence of a bg class means transparent.
+
+// ❌ Don't inline conditionals in template literals
+<Row className={`transition-colors ${expandable ? "cursor-pointer" : ""} ${isRelative ? "bg-white/[0.015]" : ""}`} />
+```
 - `motion` (formerly framer-motion) for entrance animations, layout transitions, drag interactions, and spring physics. Import from `"motion/react"`. CSS keyframes and Tailwind utilities for simple animations (e.g. pulse, spin).
 
 ## Types

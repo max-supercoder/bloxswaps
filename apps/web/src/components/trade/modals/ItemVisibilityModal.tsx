@@ -74,7 +74,7 @@ export default function ItemVisibilityModal({
         variant="opaque"
       >
         <Modal.Container placement="center" size="xs">
-          <Modal.Dialog className="my-auto overflow-hidden rounded-[14px] border border-white/8 bg-[#0c0f18]">
+          <Modal.Dialog className="my-auto overflow-hidden rounded-[14px] border border-white/8 bg-overlay">
             <Modal.CloseTrigger className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-white/30 transition-colors hover:text-white/60" />
             <Modal.Header className="flex items-center gap-2.5 border-b border-white/5 px-5 pb-3 pt-4">
               <div className="rounded-lg border border-white/6 bg-white/5 p-1.5">

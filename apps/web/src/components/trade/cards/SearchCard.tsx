@@ -269,7 +269,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
   return (
     <>
-      <div className="w-full px-2 justify-between items-center gap-1 flex h-10 min-[912px]:h-10 border-b border-white/5 min-[912px]:border-t min-[912px]:border-accent/8 min-[912px]:bg-[#0c0f18]">
+      <div className="w-full px-2 justify-between items-center gap-1 flex h-10 min-[912px]:h-10 border-b border-white/5 min-[912px]:border-t min-[912px]:border-accent/8 min-[912px]:bg-overlay">
         {/* Mobile left: sort icon + view tabs */}
         <div className="min-[912px]:hidden flex items-center h-full min-w-0 flex-1">
           <button
@@ -355,7 +355,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               </p>
             </Dropdown.Trigger>
             <Dropdown.Popover
-              className="min-w-[175px] rounded-lg border border-white/6 bg-[#0c0f18] p-1"
+              className="min-w-[175px] rounded-lg border border-white/6 bg-overlay p-1"
               placement="bottom start"
             >
               <Dropdown.Menu

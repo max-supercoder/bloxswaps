@@ -181,7 +181,7 @@ export default async function HeroSection({ stats }: { stats: HomepageStats }) {
                 "before:-z-10", // Gradient background (inner layer) - inset creates the border
                 "after:absolute after:inset-px", // 2px = border thickness
                 "after:rounded-md after:bg-white after:inset-shadow-2xs/5",
-                "after:-bg-linear-[94deg] after:from-[#D31027] via-[#EA384D] after:to-[#EA384D] ",
+                "after:-bg-linear-[94deg] after:from-[#D31027] via-accent after:to-accent ",
                 "after:-z-5",
                 "rounded-md",
 
@@ -208,7 +208,7 @@ export default async function HeroSection({ stats }: { stats: HomepageStats }) {
       {/* <div
         className={cn(
           "absolute bottom-0 left-0 rotate-180 w-full h-24 z-0",
-          " bg-[#06080D]",
+          " bg-background",
           "mask-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C100%20C480%2C0%20960%2C0%201440%2C100%20L1440%2C0%20L0%2C0%20Z%22%20fill%3D%22black%22%2F%3E%3C%2Fsvg%3E')] ",
           "mask-size-[100%%_100%%] ",
           "mask-no-repeat",

@@ -19,7 +19,7 @@ export default function TermsOfServicePage() {
       <div className="absolute inset-0 bg-custom-radial opacity-50 z-0" />
       <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-primary to-transparent z-0" />
       <div className="absolute top-0 left-0 w-full h-full bg-[url('/images/shadowed-bg.png')] bg-cover opacity-40" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] rounded-full bg-gradient-to-r from-[#EA384D]/5 via-transparent to-[#EA384D]/5 blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] rounded-full bg-gradient-to-r from-accent/5 via-transparent to-accent/5 blur-3xl" />
 
       {/* Content container */}
       <section className="relative z-10 container mx-auto px-4 py-12 sm:py-16 md:py-20 max-w-4xl">
@@ -32,7 +32,7 @@ export default function TermsOfServicePage() {
           </p>
         </div>
 
-        <div className="bg-dark-blue-two rounded-xl border border-[#EA384D]/10 p-6 sm:p-8 md:p-10 backdrop-blur-sm text-white/90 shadow-lg">
+        <div className="bg-dark-blue-two rounded-xl border border-accent/10 p-6 sm:p-8 md:p-10 backdrop-blur-sm text-white/90 shadow-lg">
           <p className="mb-6 text-zinc-300">
             Welcome to Bloxswaps. By accessing or using our website, you agree
             to comply with and be bound by the following Terms of Service. If
@@ -176,7 +176,7 @@ export default function TermsOfServicePage() {
               <p className="text-zinc-300">
                 For questions or concerns, contact us at:{" "}
                 <a
-                  className="text-[#EA384D] hover:text-[#EA384D]/80 hover:underline transition-all"
+                  className="text-accent hover:text-accent/80 hover:underline transition-all"
                   href="mailto:Support@bloxswaps.com"
                 >
                   Support@bloxswaps.com

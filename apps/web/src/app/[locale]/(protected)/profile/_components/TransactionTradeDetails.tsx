@@ -29,9 +29,9 @@ export default function TransactionTradeDetails({
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center py-6 bg-[#060607]">
+      <div className="flex justify-center items-center py-6 bg-white/[0.02]">
         <Spinner color="danger" size="sm" />
-        <span className="ml-2 text-gray-400 text-xs">
+        <span className="ml-2 text-foreground/60 text-xs">
           {t("TRANSACTION_DETAILS.LOADING")}
         </span>
       </div>
@@ -40,7 +40,7 @@ export default function TransactionTradeDetails({
 
   if (isError) {
     return (
-      <div className="flex items-center justify-center gap-2 py-6 bg-[#060607] text-red-400">
+      <div className="flex items-center justify-center gap-2 py-6 bg-white/[0.02] text-danger">
         <WarningIcon size={16} />
         <span className="text-xs">
           {t("TRANSACTION_DETAILS.FAILED", {
@@ -56,7 +56,7 @@ export default function TransactionTradeDetails({
 
   if (!trade) {
     return (
-      <div className="flex items-center justify-center py-6 bg-[#060607] text-gray-500">
+      <div className="flex items-center justify-center py-6 bg-white/[0.02] text-foreground/40">
         <span className="text-xs">{t("TRANSACTION_DETAILS.NOT_FOUND")}</span>
       </div>
     );

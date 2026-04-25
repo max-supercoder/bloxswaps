@@ -343,7 +343,7 @@ export default function Client() {
   }
 
   return (
-    <div className="w-full h-dvh relative overflow-hidden bg-[#080b12] flex flex-col">
+    <div className="w-full h-dvh relative overflow-hidden bg-background flex flex-col">
       {/* Subtle accent ambient glow */}
       <div
         className="absolute inset-0 pointer-events-none z-0"

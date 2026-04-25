@@ -11,7 +11,7 @@ export default function TradePageLoader() {
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      className="relative h-dvh w-full overflow-hidden bg-[#080b12] flex items-center justify-center"
+      className="relative h-dvh w-full overflow-hidden bg-background flex items-center justify-center"
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}
       transition={{ duration: 0.2, ease: "easeOut" }}

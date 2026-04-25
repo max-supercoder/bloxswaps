@@ -23,8 +23,8 @@ export function buildTransactionGrouping<T extends GroupableTransaction>(
   transactions: T[],
   selectedReasons: Set<string>,
 ) {
-  const seenGroupKeys = new Set<string>();
   const primaryTxIds = new Set<number>();
+  const primaryTxIdByGroup = new Map<string, number>();
   const relativeCountByGroup = new Map<string, number>();
 
   for (const transaction of transactions) {
@@ -39,8 +39,8 @@ export function buildTransactionGrouping<T extends GroupableTransaction>(
 
     const groupKey = getTransactionGroupKey(transaction);
 
-    if (!seenGroupKeys.has(groupKey)) {
-      seenGroupKeys.add(groupKey);
+    if (!primaryTxIdByGroup.has(groupKey)) {
+      primaryTxIdByGroup.set(groupKey, transaction.id);
       primaryTxIds.add(transaction.id);
       continue;
     }
@@ -53,6 +53,7 @@ export function buildTransactionGrouping<T extends GroupableTransaction>(
 
   return {
     primaryTxIds,
+    primaryTxIdByGroup,
     relativeCountByGroup,
   };
 }

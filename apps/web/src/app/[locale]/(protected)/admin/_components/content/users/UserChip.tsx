@@ -59,14 +59,14 @@ export default function UserChip({
     >
       <div
         className={`
-        inline-flex items-center gap-2 rounded-full border border-[#EA384D]/30
-        bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 text-white
+        inline-flex items-center gap-2 rounded-full border border-accent/30
+        bg-linear-to-r from-accent/10 to-[#D31027]/10 text-white
         ${chipSizes[size]}
       `}
       >
         <RobloxAvatar
           alt={username}
-          className={`${avatarSizes[size]} border border-[#EA384D]/20`}
+          className={`${avatarSizes[size]} border border-accent/20`}
           fallback={
             <UserIcon size={size === "sm" ? 12 : size === "md" ? 16 : 20} />
           }
@@ -81,7 +81,7 @@ export default function UserChip({
         {isRemovable && onRemove ? (
           <button
             aria-label="Remove user"
-            className="ml-1 cursor-pointer rounded-full p-0.5 transition-colors hover:bg-[#EA384D]/20"
+            className="ml-1 cursor-pointer rounded-full p-0.5 transition-colors hover:bg-accent/20"
             onClick={onRemove}
             type="button"
           >

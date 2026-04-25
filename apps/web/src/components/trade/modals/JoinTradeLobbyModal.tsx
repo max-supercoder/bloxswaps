@@ -79,9 +79,9 @@ function StepIndicator({
             isCompleted
               ? "bg-emerald-500/20 text-emerald-400"
               : isFailed
-                ? "bg-[#EA384D]/20 text-[#EA384D]"
+                ? "bg-accent/20 text-accent"
                 : isActive
-                  ? "bg-[#EA384D]/20 text-[#EA384D]"
+                  ? "bg-accent/20 text-accent"
                   : "bg-white/6 text-white/30",
           )}
         >
@@ -102,7 +102,7 @@ function StepIndicator({
               : isCompleted
                 ? "text-emerald-400/70"
                 : isFailed
-                  ? "text-[#EA384D]/70"
+                  ? "text-accent/70"
                   : "text-white/30",
           )}
         >
@@ -219,7 +219,7 @@ const CancelTradePopOver = function CancelTradePopOver({
           {t("COMMON.CANCEL_TRADE")}
         </Button>
       </Popover.Trigger>
-      <Popover.Content className="rounded-[14px] border border-white/8 bg-[#0c0f18] px-4 py-3">
+      <Popover.Content className="rounded-[14px] border border-white/8 bg-overlay px-4 py-3">
         <Popover.Dialog className="flex flex-col gap-2.5">
           <p className="text-white/90 text-sm font-semibold">
             {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE")}
@@ -250,7 +250,7 @@ const CancelTradePopOver = function CancelTradePopOver({
               {t("COMMON.CANCEL")}
             </Button>
             <Button
-              className="h-10 rounded-[12px] bg-[#EA384D] px-4 text-xs font-semibold text-white"
+              className="h-10 rounded-[12px] bg-accent px-4 text-xs font-semibold text-white"
               isPending={isCancelTradeLoading}
               variant="primary"
               onPress={() => {
@@ -334,7 +334,7 @@ const AddBotWarningPopover = function AddBotWarningPopover({
         </Button>
       </Popover.Trigger>
       <Popover.Content
-        className="max-w-[300px] rounded-[14px] border border-white/8 bg-[#0c0f18] px-4 py-3"
+        className="max-w-[300px] rounded-[14px] border border-white/8 bg-overlay px-4 py-3"
         placement="top"
       >
         <Popover.Dialog className="flex flex-col gap-2.5">
@@ -384,7 +384,7 @@ const AddBotWarningPopover = function AddBotWarningPopover({
               className={cn(
                 "size-3.5 shrink-0 rounded border border-white/15 transition-colors",
                 dontShowAgain
-                  ? "border-transparent bg-linear-to-r from-[#D31027] to-[#EA384D]"
+                  ? "border-transparent bg-linear-to-r from-[#D31027] to-accent"
                   : "bg-transparent",
               )}
             >
@@ -634,7 +634,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       isDrawerOpened={isModalOpen}
       onClose={handleClose}
     >
-      <div className="flex max-h-[85dvh] w-full min-[786px]:w-[440px] flex-col overflow-hidden rounded-[14px] border border-white/8 bg-[#0c0f18] shadow-xl">
+      <div className="flex max-h-[85dvh] w-full min-[786px]:w-[440px] flex-col overflow-hidden rounded-[14px] border border-white/8 bg-overlay shadow-xl">
         {/* Header */}
         <div className="px-6 pt-6 pb-4">
           <div className="flex items-start justify-between gap-3">

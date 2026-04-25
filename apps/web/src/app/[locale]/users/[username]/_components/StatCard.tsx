@@ -23,7 +23,7 @@ export default function StatCard({
       {icon}
       <div>
         <div className="text-white text-2xl font-bold">{children}</div>
-        <p className="text-[#CEDDFF]/40 text-sm">{label}</p>
+        <p className="text-foreground/40 text-sm">{label}</p>
       </div>
     </div>
   );

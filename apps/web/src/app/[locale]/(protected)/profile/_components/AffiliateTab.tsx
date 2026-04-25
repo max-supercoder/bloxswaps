@@ -50,9 +50,9 @@ function StatCard({
   label: string;
 }) {
   return (
-    <Card className="rounded-xl border-t border-white/5 bg-[#1F2937]/40 p-5 backdrop-blur-sm">
+    <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-5 backdrop-blur-sm">
       <div className="flex flex-col">
-        <p className="text-xs font-medium text-gray-400">{label}</p>
+        <p className="text-xs font-medium text-foreground/60">{label}</p>
         {children}
       </div>
     </Card>
@@ -228,16 +228,16 @@ export default function AffiliateTab({
     >
       {user?.appliedCode ? (
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="rounded-xl border-t border-white/5 bg-[#1F2937]/40 p-4 backdrop-blur-sm">
+          <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-4 backdrop-blur-sm">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-accent/20 bg-accent/10">
                 <LinkSimpleIcon className="h-4 w-4 text-accent" />
               </div>
               <div>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-foreground/60">
                   {tProfile("OVERVIEW.APPLIED_AFFILIATE_CODE")}
                 </p>
-                <p className="font-mono font-medium text-white">
+                <p className="font-mono font-medium text-foreground">
                   {user.appliedCode}
                 </p>
               </div>
@@ -253,7 +253,7 @@ export default function AffiliateTab({
         <motion.div className="will-change-transform" variants={cardVariants}>
           <StatCard label={t("STATS.TOTAL_TRADES")}>
             <AnimatedNumber
-              className="mt-1 text-2xl font-bold text-white"
+              className="mt-1 text-2xl font-bold text-foreground"
               decimals={0}
               duration={1.2}
               prefix=""
@@ -269,12 +269,10 @@ export default function AffiliateTab({
         <motion.div className="will-change-transform" variants={cardVariants}>
           <StatCard label={t("STATS.TOTAL_PROFIT")}>
             <AnimatedNumber
-              className="mt-1 text-2xl font-bold text-white"
+              className="mt-1 text-2xl font-bold text-foreground"
               decimals={2}
               duration={1.2}
-              prefix={
-                <CoinIcon className="me-1 inline h-5 w-5 text-[#EA384D]" />
-              }
+              prefix={<CoinIcon className="me-1 inline h-5 w-5 text-accent" />}
               value={
                 stats?.totalProfit
                   ? new Decimal(stats.totalProfit).toNumber()
@@ -285,26 +283,26 @@ export default function AffiliateTab({
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="relative rounded-xl border-t border-white/5 bg-[#1F2937]/40 p-5 backdrop-blur-sm">
+          <Card className="relative rounded-xl border-t border-white/5 bg-surface-secondary/40 p-5 backdrop-blur-sm">
             <div className="flex flex-col">
-              <p className="text-xs font-medium text-gray-400">
+              <p className="text-xs font-medium text-foreground/60">
                 {t("STATS.UNCLAIMED_PROFIT")}
               </p>
               <div className="mt-1 flex items-center gap-2">
                 <div className="w-[140px]">
                   <AnimatedNumber
-                    className="flex items-center text-2xl font-bold text-white"
+                    className="flex items-center text-2xl font-bold text-foreground"
                     decimals={2}
                     duration={1.2}
                     prefix={
-                      <CoinIcon className="me-1 inline h-5 w-5 text-[#EA384D]" />
+                      <CoinIcon className="me-1 inline h-5 w-5 text-accent" />
                     }
                     value={unclaimedProfit}
                   />
                 </div>
               </div>
               <Button
-                className="absolute bottom-2 end-2 h-6 w-24 bg-[#EA384D] px-3 text-xs font-medium text-white hover:bg-[#EA384D]/80"
+                className="absolute bottom-2 end-2 h-6 w-24 bg-accent px-3 text-xs font-medium text-accent-foreground hover:bg-accent/80"
                 isDisabled={unclaimedProfit <= 0 || isClaiming}
                 isPending={isClaiming}
                 size="sm"
@@ -318,32 +316,32 @@ export default function AffiliateTab({
       </motion.div>
 
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <Card className="rounded-xl border-t border-white/5 bg-[#1F2937]/40 p-3 backdrop-blur-sm sm:p-5">
+        <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-3 sm:p-5 backdrop-blur-sm">
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-medium text-white">
+              <h2 className="text-lg font-medium text-foreground">
                 {hasExistingCode
                   ? t("REFERRAL_LINK.TITLE_EXISTING")
                   : t("REFERRAL_LINK.TITLE_CREATE")}
               </h2>
               {hasUnsavedChanges ? (
-                <div className="flex items-center gap-1 text-xs text-roblox">
+                <div className="flex items-center gap-1 text-xs text-accent">
                   <WarningCircleIcon className="h-3 w-3" />
                   <span>{t("REFERRAL_LINK.STATUS.UNSAVED_CHANGES")}</span>
                 </div>
               ) : null}
             </div>
 
-            <details className="rounded-lg border border-slate-700 bg-slate-800/30 p-3">
-              <summary className="cursor-pointer list-none text-sm font-medium text-white">
+            <details className="rounded-lg border border-border bg-white/5 p-3">
+              <summary className="cursor-pointer list-none text-sm font-medium text-foreground">
                 {t("REFERRAL_LINK.GUIDELINES.TITLE")}
               </summary>
-              <ul className="mt-3 space-y-1.5 text-xs text-slate-300">
+              <ul className="mt-3 space-y-1.5 text-xs text-foreground/80">
                 <li>{t("REFERRAL_LINK.GUIDELINES.MAX_LENGTH")}</li>
                 <li>{t("REFERRAL_LINK.GUIDELINES.ALPHANUMERIC_ONLY")}</li>
                 <li>{t("REFERRAL_LINK.GUIDELINES.NO_SPECIAL_CHARS")}</li>
                 {!hasExistingCode ? (
-                  <li className="pt-1 font-medium text-yellow-300">
+                  <li className="pt-1 font-medium text-warning">
                     {t("REFERRAL_LINK.GUIDELINES.CANNOT_EDIT_WARNING")}
                   </li>
                 ) : null}
@@ -351,14 +349,14 @@ export default function AffiliateTab({
             </details>
 
             {hasExistingCode ? (
-              <div className="rounded-lg border border-slate-700 bg-slate-800/30 p-3">
+              <div className="rounded-lg border border-border bg-white/5 p-3">
                 <div className="flex items-start gap-2">
                   <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <div className="text-sm">
-                    <p className="mb-1 font-medium text-white">
+                    <p className="mb-1 font-medium text-foreground">
                       {t("CODE_LOCKED_NOTICE.TITLE")}
                     </p>
-                    <p className="text-xs leading-relaxed text-slate-300">
+                    <p className="text-xs leading-relaxed text-foreground/80">
                       {t("CODE_LOCKED_NOTICE.DESCRIPTION")}
                     </p>
                   </div>
@@ -371,21 +369,21 @@ export default function AffiliateTab({
                 className={cn(
                   "flex min-h-12 items-center overflow-hidden rounded-xl border bg-dark/80 shadow-xl backdrop-blur-xl transition-colors",
                   validationError && isEditing
-                    ? "border-roblox/40"
+                    ? "border-accent/40"
                     : isCodeValid && isEditing
                       ? "border-green-500/40"
                       : isEditing
                         ? "border-accent/40"
-                        : "border-slate-700",
+                        : "border-border",
                 )}
               >
-                <span className="border-e border-slate-700 px-2 py-2 text-xs font-mono text-slate-500 sm:px-3 sm:text-sm">
+                <span className="border-e border-border px-2 py-2 text-xs font-mono text-foreground/40 sm:px-3 sm:text-sm">
                   bloxswaps.com{locale === "en" ? "" : `/${locale}`}
                   /trade-mm2?ref=
                 </span>
                 <input
                   aria-label={t("REFERRAL_LINK.INPUT.ARIA_LABEL")}
-                  className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-xs text-white/90 outline-none placeholder:text-slate-500 sm:text-sm"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-xs text-foreground/90 outline-none placeholder:text-foreground/40 sm:text-sm"
                   maxLength={25}
                   pattern="[a-zA-Z0-9]+"
                   placeholder={t("REFERRAL_LINK.INPUT.PLACEHOLDER")}
@@ -402,7 +400,7 @@ export default function AffiliateTab({
                         ? t("REFERRAL_LINK.COPY.COPIED_ARIA")
                         : t("REFERRAL_LINK.COPY.COPY_ARIA")
                     }
-                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 text-slate-400 transition-colors hover:bg-accent/10 hover:text-accent"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 text-foreground/60 transition-colors hover:bg-accent/10 hover:text-accent"
                     title={
                       isCopied
                         ? t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")
@@ -414,7 +412,7 @@ export default function AffiliateTab({
                     }}
                   >
                     {isCopied ? (
-                      <CheckIcon className="h-4 w-4 text-green-500" />
+                      <CheckIcon className="h-4 w-4 text-success" />
                     ) : (
                       <CopyIcon className="h-4 w-4" />
                     )}
@@ -430,10 +428,10 @@ export default function AffiliateTab({
                       className={cn(
                         "flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 transition-colors",
                         canSave
-                          ? "text-green-500 hover:bg-accent/20"
+                          ? "text-success hover:bg-accent/20"
                           : isEditing
-                            ? "text-red-400 hover:bg-slate-800/50"
-                            : "text-slate-400 hover:bg-accent/10 hover:text-accent",
+                            ? "text-danger hover:bg-white/5"
+                            : "text-foreground/60 hover:bg-accent/10 hover:text-accent",
                         isUpdating && "cursor-not-allowed opacity-50",
                       )}
                       disabled={isUpdating}
@@ -480,15 +478,15 @@ export default function AffiliateTab({
                   className={cn(
                     "text-xs",
                     validationError && isEditing
-                      ? "text-roblox"
-                      : "text-slate-400",
+                      ? "text-accent"
+                      : "text-foreground/60",
                   )}
                 >
                   {validationError && isEditing
                     ? validationError
                     : inputDescription}
                 </p>
-                <span className="shrink-0 text-xs text-slate-500">
+                <span className="shrink-0 text-xs text-foreground/40">
                   {referralCode.length}/25
                 </span>
               </div>
@@ -508,34 +506,34 @@ export default function AffiliateTab({
           }}
         >
           <Modal.Container className="max-w-md" placement="center" size="sm">
-            <Modal.Dialog className="relative overflow-hidden rounded-[14px] border border-slate-800 bg-gradient-to-bl from-black to-dark shadow-xl">
-              <Modal.CloseTrigger className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition-colors hover:text-white" />
-              <Modal.Header className="flex items-start gap-3 border-b border-slate-700 px-6 py-4 pr-16">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-accent/30 bg-linear-to-br from-accent/20 to-roblox/20">
+            <Modal.Dialog className="relative overflow-hidden rounded-[14px] border border-border bg-gradient-to-bl from-black to-dark shadow-xl">
+              <Modal.CloseTrigger className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-xl text-foreground/60 transition-colors hover:text-foreground" />
+              <Modal.Header className="flex items-start gap-3 border-b border-border px-6 py-4 pr-16">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-accent/30 bg-linear-to-br from-accent/20 to-accent/30">
                   <LockIcon className="h-5 w-5 text-accent" />
                 </div>
                 <div>
-                  <Modal.Heading className="text-lg font-semibold text-white">
+                  <Modal.Heading className="text-lg font-semibold text-foreground">
                     {t("CONFIRMATION_MODAL.TITLE")}
                   </Modal.Heading>
-                  <p className="text-sm font-normal text-slate-400">
+                  <p className="text-sm font-normal text-foreground/60">
                     {t("CONFIRMATION_MODAL.SUBTITLE")}
                   </p>
                 </div>
               </Modal.Header>
               <Modal.Body className="space-y-4 px-6 py-6">
-                <div className="rounded-lg border border-slate-700 bg-slate-800/30 p-4">
+                <div className="rounded-lg border border-border bg-white/5 p-4">
                   <div className="mb-3 flex items-center gap-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/30 bg-accent/20">
                       <LinkSimpleIcon className="h-4 w-4 text-accent" />
                     </div>
                     <div>
-                      <h4 className="font-medium text-white">
+                      <h4 className="font-medium text-foreground">
                         {t("CONFIRMATION_MODAL.REFERRAL_CODE_SECTION")}
                       </h4>
-                      <p className="text-sm text-slate-300">
+                      <p className="text-sm text-foreground/80">
                         bloxswaps.com/r/
-                        <span className="font-mono text-white">
+                        <span className="font-mono text-foreground">
                           {referralCode}
                         </span>
                       </p>
@@ -543,26 +541,26 @@ export default function AffiliateTab({
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-slate-700 bg-slate-800/50 p-4">
-                  <h4 className="mb-2 flex items-center gap-2 font-medium text-white">
-                    <WarningIcon className="h-4 w-4 text-roblox" />
+                <div className="rounded-lg border border-border bg-white/5 p-4">
+                  <h4 className="mb-2 flex items-center gap-2 font-medium text-foreground">
+                    <WarningIcon className="h-4 w-4 text-accent" />
                     {t("CONFIRMATION_MODAL.NOTICE_SECTION")}
                   </h4>
-                  <p className="text-sm leading-relaxed text-slate-300">
+                  <p className="text-sm leading-relaxed text-foreground/80">
                     {t("CONFIRMATION_MODAL.NOTICE_TEXT")}
                   </p>
                 </div>
               </Modal.Body>
-              <Modal.Footer className="border-t border-slate-700 px-6 py-4">
+              <Modal.Footer className="border-t border-border px-6 py-4">
                 <Button
-                  className="border-slate-700 text-slate-300 hover:bg-slate-800/50"
+                  className="border-border text-foreground/80 hover:bg-white/5"
                   variant="secondary"
                   onPress={() => setShowSaveConfirmation(false)}
                 >
                   {t("CONFIRMATION_MODAL.CANCEL_BUTTON")}
                 </Button>
                 <Button
-                  className="bg-linear-to-r from-accent to-roblox text-white hover:from-accent/90 hover:to-roblox/90"
+                  className="bg-linear-to-r from-accent to-accent/80 text-accent-foreground hover:from-accent/90 hover:to-accent/70"
                   isPending={isUpdating}
                   variant="primary"
                   onPress={confirmSave}

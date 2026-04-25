@@ -16,7 +16,7 @@ export const FAQHero = ({ searchTerm, setSearchTerm }: FAQHeroProps) => {
     <section className="relative py-10 sm:py-12 md:py-16 lg:py-24">
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center max-w-3xl mx-auto">
-          <Chip className="mb-3 sm:mb-4 bg-[#EA384D]/10 text-[#EA384D] font-medium text-xs sm:text-sm">
+          <Chip className="mb-3 sm:mb-4 bg-accent/10 text-accent font-medium text-xs sm:text-sm">
             {t("CHIP_TEXT")}
           </Chip>
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4 md:mb-6 tracking-tight">

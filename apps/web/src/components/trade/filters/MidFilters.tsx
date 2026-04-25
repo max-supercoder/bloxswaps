@@ -89,7 +89,7 @@ function MidFilters({
               aria-label="start trade"
               className={cn(
                 "w-full rounded-lg justify-center items-center flex transition-colors",
-                "bg-linear-to-r from-[#D31027] to-[#EA384D]",
+                "bg-linear-to-r from-[#D31027] to-accent",
                 "border border-white/10",
                 "hover:brightness-110",
                 isCooldownActive && "opacity-60 saturate-75 cursor-not-allowed",
@@ -194,7 +194,7 @@ function MidFilters({
             </PopoverTrigger>
             <PopoverContent
               placement="top"
-              className="rounded-lg border border-white/10 bg-[#0c0f18] p-3 shadow-xl"
+              className="rounded-lg border border-white/10 bg-overlay p-3 shadow-xl"
             >
               <div className="flex flex-col gap-2">
                 <p className="text-white/60 text-xs text-center">
@@ -210,7 +210,7 @@ function MidFilters({
                   </Button>
                   <Button
                     size="sm"
-                    className="flex-1 bg-linear-to-r from-[#D31027] to-[#EA384D] border border-white/10 text-white text-xs"
+                    className="flex-1 bg-linear-to-r from-[#D31027] to-accent border border-white/10 text-white text-xs"
                     onPress={handleResetAll}
                   >
                     {t("COMMON.CONFIRM")}

@@ -23,7 +23,7 @@ export function TransactionTradeDetails({
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center py-8 bg-[#060607]">
+      <div className="flex justify-center items-center py-8 bg-background">
         <Spinner color="danger" size="sm" />
         <span className="ml-2 text-gray-400 text-xs">
           Loading trade details...
@@ -34,7 +34,7 @@ export function TransactionTradeDetails({
 
   if (isError) {
     return (
-      <div className="flex items-center justify-center gap-2 py-8 bg-[#060607] text-red-400">
+      <div className="flex items-center justify-center gap-2 py-8 bg-background text-red-400">
         <WarningIcon size={16} />
         <span className="text-xs">
           Failed to load trade details: {error?.message || "Unknown error"}
@@ -45,7 +45,7 @@ export function TransactionTradeDetails({
 
   if (!trade) {
     return (
-      <div className="flex items-center justify-center py-8 bg-[#060607] text-gray-500">
+      <div className="flex items-center justify-center py-8 bg-background text-gray-500">
         <span className="text-xs">Trade not found</span>
       </div>
     );

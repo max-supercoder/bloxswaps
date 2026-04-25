@@ -17,13 +17,11 @@ import {
   tableFooterClassName,
   tableFooterControlsClassName,
   tableFooterLayoutClassName,
-  tableHeaderColumnClassName,
   tableMetaMutedClassName,
   tableMetaTextClassName,
   tableSelectItemClassName,
   tableSelectPopoverClassName,
   tableSelectTriggerClassName,
-  tableSurfaceClassName,
 } from "@web/src/components/ui/table/table-styles";
 import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { useTranslations } from "next-intl";
@@ -136,16 +134,12 @@ export function TradesTable({ trades }: TradesTableProps) {
       ALL_STATUSES.map((status) => ({
         key: status,
         label: tTable(`STATUSES.${status}`),
-        accentClassName: getTradeStatusColor(status).text.replace(
-          "text-",
-          "bg-",
-        ),
       })),
     [tTable],
   );
 
   return (
-    <Table className={tableSurfaceClassName} variant="primary">
+    <Table variant="primary">
       <Table.ScrollContainer>
         <Table.Content
           aria-label={tTable("TABLE_ARIA")}
@@ -153,11 +147,11 @@ export function TradesTable({ trades }: TradesTableProps) {
           onSortChange={handleSortChange}
         >
           <Table.Header>
-            <Table.Column className={`w-10 ${tableHeaderColumnClassName}`} />
-            <Table.Column isRowHeader className={tableHeaderColumnClassName}>
+            <Table.Column className="w-10" />
+            <Table.Column isRowHeader>
               {tTable("COLUMNS.TRADE_ID")}
             </Table.Column>
-            <Table.Column className={tableHeaderColumnClassName}>
+            <Table.Column>
               <TableFilterPopover
                 label={tTable("COLUMNS.STATUS")}
                 options={statusOptions}
@@ -166,33 +160,21 @@ export function TradesTable({ trades }: TradesTableProps) {
                 onToggle={toggleStatus}
               />
             </Table.Column>
-            <Table.Column className={tableHeaderColumnClassName}>
-              {tTable("COLUMNS.REASON")}
-            </Table.Column>
-            <Table.Column
-              allowsSorting
-              className={tableHeaderColumnClassName}
-              id="updatedAt"
-            >
+            <Table.Column>{tTable("COLUMNS.REASON")}</Table.Column>
+            <Table.Column allowsSorting id="updatedAt">
               {({ sortDirection }) => (
                 <TableSortableColumnHeader sortDirection={sortDirection}>
                   {tTable("COLUMNS.UPDATED")}
                 </TableSortableColumnHeader>
               )}
             </Table.Column>
-            <Table.Column
-              className={`${tableHeaderColumnClassName} text-right`}
-            >
+            <Table.Column className="text-right">
               {tTable("COLUMNS.USER_ITEMS_VALUE")}
             </Table.Column>
-            <Table.Column
-              className={`${tableHeaderColumnClassName} text-right`}
-            >
+            <Table.Column className="text-right">
               {tTable("COLUMNS.APP_ITEMS_VALUE")}
             </Table.Column>
-            <Table.Column
-              className={`${tableHeaderColumnClassName} text-center`}
-            >
+            <Table.Column className="text-center">
               {tTable("COLUMNS.BOT_TRADES")}
             </Table.Column>
           </Table.Header>

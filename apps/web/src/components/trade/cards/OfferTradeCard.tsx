@@ -353,7 +353,7 @@ export default function OfferTradeCard({
     <div className="w-full overflow-hidden">
       <div className="w-full pt-2 px-4 min-[912px]:px-0">
         <Accordion
-          className="rounded-lg border border-white/6 bg-[#0c0f18] min-[912px]:rounded-b-none"
+          className="rounded-lg border border-white/6 bg-overlay min-[912px]:rounded-b-none"
           defaultExpandedKeys={[`${title}-${isRight}`]}
           hideSeparator
           style={{ paddingLeft: 0, paddingRight: 0 }}

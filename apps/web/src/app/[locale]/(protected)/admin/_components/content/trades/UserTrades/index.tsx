@@ -33,7 +33,7 @@ export default function UserTrades() {
       initial="hidden"
       variants={containerVariants}
     >
-      <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
+      <Card className="bg-overlay p-5 border border-border/50">
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">Trade History</h3>
           <p className="text-xs text-gray-400">
@@ -43,7 +43,7 @@ export default function UserTrades() {
 
         <div className="flex items-center gap-3">
           <Button
-            className="bg-linear-to-r from-[#EA384D] to-[#D31027] rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
+            className="bg-linear-to-r from-accent to-[#D31027] rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
             isPending={isFetching}
             variant="primary"
             onPress={handleFetchTrades}
@@ -57,7 +57,7 @@ export default function UserTrades() {
           )}
         </div>
 
-        <Separator className="my-5 bg-[#1A1A1D]/50" />
+        <Separator className="my-5 bg-surface/50" />
 
         {isFetching ? (
           <div className="flex justify-center items-center py-12">
@@ -66,7 +66,7 @@ export default function UserTrades() {
         ) : trades && trades.length > 0 ? (
           <TradesTable trades={trades} />
         ) : isFetched ? (
-          <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
+          <div className="text-center py-14 px-6 bg-background rounded-md border border-border/30">
             <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
             <p className="text-gray-400 mb-1">No trades found</p>
             <p className="text-xs text-gray-500">
@@ -74,7 +74,7 @@ export default function UserTrades() {
             </p>
           </div>
         ) : (
-          <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
+          <div className="text-center py-14 px-6 bg-background rounded-md border border-border/30">
             <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
             <p className="text-gray-400 mb-1">
               Click &quot;Fetch Trades&quot; to load trade history

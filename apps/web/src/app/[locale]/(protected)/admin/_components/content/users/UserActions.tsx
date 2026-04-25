@@ -53,15 +53,12 @@ export default function UserActions() {
       variants={containerVariants}
     >
       <motion.div variants={cardVariants}>
-        <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
+        <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-border/50 shadow-2xl shadow-black/25">
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                  <ShieldCheckIcon
-                    className="text-[#EA384D] text-xl"
-                    size={24}
-                  />
+                <div className="p-2 bg-linear-to-r from-accent/20 to-[#D31027]/20 rounded-lg">
+                  <ShieldCheckIcon className="text-accent text-xl" size={24} />
                 </div>
                 <div>
                   <h3 className="text-white text-lg font-bold">User Actions</h3>
@@ -77,7 +74,7 @@ export default function UserActions() {
                 <Label className="text-xs font-bold text-white">
                   Ban Reason
                 </Label>
-                <InputGroup className="rounded-md border border-[#1A1A1D]/50 bg-[#060607] shadow-lg shadow-black/10 transition-colors focus-within:border-accent/70">
+                <InputGroup className="rounded-md border border-border/50 bg-background shadow-lg shadow-black/10 transition-colors focus-within:border-accent/70">
                   <InputGroup.TextArea
                     className="min-h-24 w-full resize-none bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-gray-500/70 outline-none"
                     placeholder="Provide an optional reason for the ban"
@@ -86,9 +83,9 @@ export default function UserActions() {
                   />
                 </InputGroup>
               </TextField>
-              <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-4 text-sm text-gray-300 space-y-2">
+              <div className="bg-background border border-border/40 rounded-md p-4 text-sm text-gray-300 space-y-2">
                 <div className="flex items-center gap-2 text-white font-semibold">
-                  <ShieldCheckIcon className="text-[#EA384D]" size={16} />
+                  <ShieldCheckIcon className="text-accent" size={16} />
                   <span>Moderation Notes</span>
                 </div>
                 <p className="text-xs text-gray-400">

@@ -72,7 +72,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
             isCooldownActive ? "ring-white/15" : "ring-accent animate-pulse"
           }`}
         />
-        <div className="mb-1 w-full rounded-lg h-full overflow-visible relative border border-white/8 bg-linear-to-r from-[#D31027] to-[#EA384D]">
+        <div className="mb-1 w-full rounded-lg h-full overflow-visible relative border border-white/8 bg-linear-to-r from-[#D31027] to-accent">
           <div className="grid grid-cols-3 w-full h-full py-1.5 px-3">
             <button
               className="relative flex flex-col items-start text-xs justify-center w-full bg-transparent p-0 text-start cursor-pointer"

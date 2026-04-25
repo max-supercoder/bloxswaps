@@ -68,7 +68,7 @@ export default function MobileNav({ onDrawerClose }: Props) {
         {t("COMMON.NAVIGATION")}
       </p>
 
-      <div className="rounded-xl border border-white/10 bg-[#0A0E17]/80 p-1.5">
+      <div className="rounded-xl border border-white/10 bg-overlay/80 p-1.5">
         <div className="flex flex-col gap-1">
           {navigationItems.flatMap((item: NavigationItem) => {
             if (item.kind === "dropdown") {

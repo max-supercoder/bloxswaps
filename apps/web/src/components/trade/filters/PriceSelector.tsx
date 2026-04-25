@@ -237,13 +237,13 @@ export default function PriceSelector({
               <Slider.Track className="h-[5px] w-full overflow-visible rounded-full border-x-0 bg-white/10 px-0">
                 {({ state }) => (
                   <>
-                    <Slider.Fill className="w-full rounded-full bg-linear-to-r from-[#D31027] to-[#EA384D] transition-transform" />
+                    <Slider.Fill className="w-full rounded-full bg-linear-to-r from-[#D31027] to-accent transition-transform" />
                     {state.values.map((_, index) => (
                       <Slider.Thumb
                         key={
                           index === 0 ? "price-thumb-min" : "price-thumb-max"
                         }
-                        className="relative h-auto w-auto rounded-full bg-transparent p-0.5 shadow-none before:pointer-events-none before:absolute before:-inset-1 before:rounded-full before:bg-[#EA384D]/20 before:opacity-0 before:blur-md before:transition-opacity before:content-[''] after:relative after:z-10 after:block after:h-3.5 after:w-3.5 after:rounded-full after:border-2 after:border-white/20 after:bg-linear-to-br after:from-[#EA384D] after:to-[#D31027] after:shadow-[0_0_12px_rgba(234,56,77,0.3)] after:transition-transform after:content-[''] data-[dragging=true]:cursor-grabbing data-[dragging=true]:before:opacity-100 data-[dragging=true]:after:scale-125 data-[focus-visible=true]:ring-0"
+                        className="relative h-auto w-auto rounded-full bg-transparent p-0.5 shadow-none before:pointer-events-none before:absolute before:-inset-1 before:rounded-full before:bg-accent/20 before:opacity-0 before:blur-md before:transition-opacity before:content-[''] after:relative after:z-10 after:block after:h-3.5 after:w-3.5 after:rounded-full after:border-2 after:border-white/20 after:bg-linear-to-br after:from-accent after:to-[#D31027] after:shadow-[0_0_12px_rgba(234,56,77,0.3)] after:transition-transform after:content-[''] data-[dragging=true]:cursor-grabbing data-[dragging=true]:before:opacity-100 data-[dragging=true]:after:scale-125 data-[focus-visible=true]:ring-0"
                         index={index}
                       />
                     ))}

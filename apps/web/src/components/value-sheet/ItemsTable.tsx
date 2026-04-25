@@ -188,7 +188,7 @@ export default function ItemsTable({ items }: Props) {
                                 }}
                               >
                                 <Chip
-                                  className="bg-[#0B0F17]/70 text-white"
+                                  className="bg-overlay/70 text-white"
                                   size="sm"
                                   style={{ border: "1px solid transparent" }}
                                   variant="soft"

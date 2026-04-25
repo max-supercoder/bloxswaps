@@ -78,7 +78,7 @@ export default function MobileFilter({
                     </p>
                   </Button>
                 </div>
-                <Separator className="mt-2.5 w-full border-[#323951]" />
+                <Separator className="mt-2.5 w-full border-border" />
               </div>
               <div className="flex-1 overflow-y-auto px-4 pb-4">
                 <PriceSelector

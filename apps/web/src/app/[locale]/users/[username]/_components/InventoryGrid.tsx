@@ -100,11 +100,11 @@ export default function InventoryGrid({
   }, [inventory, debouncedSearch, sortBy]);
 
   const selectTriggerClassName =
-    "flex h-8 min-h-8 items-center rounded-md border border-[#1A1A1D]/50 bg-[#0A0A0B] text-white transition-colors data-[hover=true]:border-accent/70 data-[focus-visible=true]:ring-0";
+    "flex h-8 min-h-8 items-center rounded-md border border-border/50 bg-overlay text-white transition-colors data-[hover=true]:border-accent/70 data-[focus-visible=true]:ring-0";
   const selectValueClassName = "text-xs text-white";
   const selectIndicatorClassName = "text-white/60";
   const selectPopoverClassName =
-    "border border-[#1A1A1D]/50 bg-[#0A0A0B] text-white";
+    "border border-border/50 bg-overlay text-white";
   const listBoxClassName = "text-white";
 
   return (
@@ -127,7 +127,7 @@ export default function InventoryGrid({
               value={searchQuery}
               onChange={handleSearchChange}
             >
-              <SearchField.Group className="flex h-8 items-center rounded-md border border-[#1A1A1D]/50 bg-[#0A0A0B] transition-colors focus-within:border-accent/70">
+              <SearchField.Group className="flex h-8 items-center rounded-md border border-border/50 bg-overlay transition-colors focus-within:border-accent/70">
                 <SearchField.SearchIcon className="ms-3 h-3.5 w-3.5 text-gray-400" />
                 <SearchField.Input
                   className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-white outline-none placeholder:text-white/40"
@@ -198,12 +198,12 @@ export default function InventoryGrid({
             useWindowScroll
           />
         ) : (
-          <Card className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center">
+          <Card className="p-8 bg-overlay border border-border/50 rounded-xl text-center">
             <p className="text-gray-400">No items match your search</p>
           </Card>
         )
       ) : (
-        <Card className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center">
+        <Card className="p-8 bg-overlay border border-border/50 rounded-xl text-center">
           <p className="text-gray-400">{t("NO_INVENTORY")}</p>
         </Card>
       )}

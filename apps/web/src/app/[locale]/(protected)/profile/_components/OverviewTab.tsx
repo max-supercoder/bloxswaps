@@ -50,21 +50,23 @@ function CustomTooltip({
 }: CustomTooltipProps) {
   const data = active ? payload?.[0] : undefined;
   if (!data) return null;
-  const config = statusConfig[data.name] || {
+  const config = statusConfig[data.name] ?? {
     label: data.name,
-    color: "#6b7280",
+    color: "var(--muted)",
   };
 
   return (
-    <div className="bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-lg px-3 py-2 shadow-xl">
+    <div className="bg-overlay border border-white/6 rounded-lg px-3 py-2 shadow-xl">
       <div className="flex items-center gap-2">
         <div
           className="w-2.5 h-2.5 rounded-full"
           style={{ backgroundColor: config.color }}
         />
-        <span className="text-white text-sm font-medium">{config.label}</span>
+        <span className="text-foreground text-sm font-medium">
+          {config.label}
+        </span>
       </div>
-      <p className="text-gray-400 text-xs mt-1">
+      <p className="text-foreground/60 text-xs mt-1">
         {data.value} {tradesLabel} ({data.payload.percentage})
       </p>
     </div>
@@ -95,15 +97,21 @@ export default function OverviewTab() {
 
   const statusConfig = useMemo(
     () => ({
-      COMPLETED: { label: t("OVERVIEW.STATUS.COMPLETED"), color: "#22c55e" },
-      CANCELLED: { label: t("OVERVIEW.STATUS.CANCELLED"), color: "#ef4444" },
+      COMPLETED: {
+        label: t("OVERVIEW.STATUS.COMPLETED"),
+        color: "var(--success)",
+      },
+      CANCELLED: {
+        label: t("OVERVIEW.STATUS.CANCELLED"),
+        color: "var(--danger)",
+      },
       PARTIALLY_COMPLETED: {
         label: t("OVERVIEW.STATUS.PARTIALLY_COMPLETED"),
-        color: "#f97316",
+        color: "var(--warning)",
       },
       IN_PROGRESS: {
         label: t("OVERVIEW.STATUS.IN_PROGRESS"),
-        color: "#3b82f6",
+        color: "var(--accent)",
       },
     }),
     [t],
@@ -144,16 +152,16 @@ export default function OverviewTab() {
     >
       {/* Applied Affiliate Code */}
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
+        <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
           <div className="flex items-start gap-3">
             <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 shrink-0">
               <LinkSimpleIcon className="h-4 w-4 text-accent" />
             </div>
             <div>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-foreground/60">
                 {t("OVERVIEW.APPLIED_AFFILIATE_CODE")}
               </p>
-              <p className="text-white font-medium font-mono">
+              <p className="text-foreground font-medium font-mono">
                 {authUser?.appliedCode || t("OVERVIEW.NO_CODE_APPLIED")}
               </p>
             </div>
@@ -167,12 +175,12 @@ export default function OverviewTab() {
         variants={containerVariants}
       >
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">
+          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
+            <p className="text-foreground/60 text-xs font-medium">
               {t("OVERVIEW.TOTAL_TRADES")}
             </p>
             <AnimatedNumber
-              className="text-2xl font-bold text-white mt-1"
+              className="text-2xl font-bold text-foreground mt-1"
               decimals={0}
               duration={1}
               prefix=""
@@ -182,34 +190,30 @@ export default function OverviewTab() {
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">
+          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
+            <p className="text-foreground/60 text-xs font-medium">
               {t("OVERVIEW.TOTAL_VALUE_TRADED")}
             </p>
             <AnimatedNumber
-              className="text-2xl font-bold text-white mt-1"
+              className="text-2xl font-bold text-foreground mt-1"
               decimals={2}
               duration={1}
-              prefix={
-                <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
-              }
+              prefix={<CoinIcon className="h-5 w-5 text-accent inline me-1" />}
               value={totalValueTraded}
             />
           </Card>
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">
+          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
+            <p className="text-foreground/60 text-xs font-medium">
               {t("OVERVIEW.TOTAL_INVENTORY_VALUE")}
             </p>
             <AnimatedNumber
-              className="text-2xl font-bold text-white mt-1"
+              className="text-2xl font-bold text-foreground mt-1"
               decimals={2}
               duration={1}
-              prefix={
-                <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
-              }
+              prefix={<CoinIcon className="h-5 w-5 text-accent inline me-1" />}
               value={totalInventoryValue}
             />
           </Card>
@@ -219,8 +223,8 @@ export default function OverviewTab() {
       {/* Pie Chart + Legend */}
       {tradeBreakdown.length > 0 && (
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <h3 className="text-white font-medium mb-4">
+          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
+            <h3 className="text-foreground font-medium mb-4">
               {t("OVERVIEW.TRADE_STATUS_BREAKDOWN")}
             </h3>
             <div className="flex flex-col md:flex-row items-center gap-6">
@@ -241,7 +245,9 @@ export default function OverviewTab() {
                       {tradeBreakdown.map((entry) => (
                         <Cell
                           key={entry.name}
-                          fill={statusConfig[entry.name]?.color || "#6b7280"}
+                          fill={
+                            statusConfig[entry.name]?.color ?? "var(--muted)"
+                          }
                         />
                       ))}
                     </Pie>
@@ -259,9 +265,9 @@ export default function OverviewTab() {
 
               <div className="flex flex-col gap-2.5 w-full md:w-1/2">
                 {tradeBreakdown.map((entry) => {
-                  const config = statusConfig[entry.name] || {
+                  const config = statusConfig[entry.name] ?? {
                     label: entry.name,
-                    color: "#6b7280",
+                    color: "var(--muted)",
                   };
                   return (
                     <div
@@ -273,15 +279,15 @@ export default function OverviewTab() {
                           className="w-3 h-3 rounded-full"
                           style={{ backgroundColor: config.color }}
                         />
-                        <span className="text-sm text-gray-300">
+                        <span className="text-sm text-foreground/80">
                           {config.label}
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-sm text-white font-medium">
+                        <span className="text-sm text-foreground font-medium">
                           {entry.value}
                         </span>
-                        <span className="text-xs text-gray-500 w-12 text-right">
+                        <span className="text-xs text-foreground/40 w-12 text-right">
                           {entry.percentage}
                         </span>
                       </div>
@@ -297,8 +303,8 @@ export default function OverviewTab() {
       {/* Empty state */}
       {!totalCompletedTrades && !tradeBreakdown.length && (
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center">
-            <p className="text-gray-400">{t("OVERVIEW.NO_TRADES")}</p>
+          <Card className="p-8 bg-surface-secondary/40 border-t border-white/5 rounded-xl text-center backdrop-blur-sm">
+            <p className="text-foreground/60">{t("OVERVIEW.NO_TRADES")}</p>
           </Card>
         </motion.div>
       )}

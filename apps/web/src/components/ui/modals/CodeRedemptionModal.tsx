@@ -50,7 +50,7 @@ export default function CodeRedemptionModal({
               />
               <div className="flex w-full flex-col items-center justify-start gap-4">
                 <h1 className="inline-flex items-center justify-center bg-btn-grad bg-clip-text text-3xl font-bold uppercase text-transparent">
-                  <SparkleIcon className="mr-1 h-5 w-5 text-[#EA384D]" />
+                  <SparkleIcon className="mr-1 h-5 w-5 text-accent" />
                   {t("TITLE")}
                 </h1>
                 <p className="text-center text-sm font-medium text-gray-400">
@@ -67,7 +67,7 @@ export default function CodeRedemptionModal({
                   />
                 </InputGroup>
                 <Button
-                  className="h-10 w-full rounded-md border border-[#EA384D]/20 bg-btn-grad text-sm font-medium text-white"
+                  className="h-10 w-full rounded-md border border-accent/20 bg-btn-grad text-sm font-medium text-white"
                   onPress={onSubmit}
                 >
                   {t("CLAIM_BUTTON")}

@@ -22,7 +22,7 @@ import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 const PRICE_SPREAD = 0.05;
 const INPUT_CLASSNAME =
-  "w-full rounded-md border border-[#1A1A1D]/50 bg-[#060607] px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
+  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
 
 function calcBuySell(market: number) {
   const half = PRICE_SPREAD / 2;
@@ -223,11 +223,11 @@ export default function PriceManagement() {
       variants={ADMIN_ANIMATION_VARIANTS.container}
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-6 shadow-2xl shadow-black/30">
+        <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 p-2">
-                <SparkleIcon className="text-[#EA384D]" size={20} />
+              <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+                <SparkleIcon className="text-accent" size={20} />
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-white">
@@ -257,10 +257,10 @@ export default function PriceManagement() {
       </motion.div>
 
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-6 shadow-2xl shadow-black/30">
+        <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
           <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-lg bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 p-2">
-              <TagIcon className="text-[#EA384D]" size={20} />
+            <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+              <TagIcon className="text-accent" size={20} />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-white">
@@ -282,7 +282,7 @@ export default function PriceManagement() {
                 variant="secondary"
                 onChange={setSearch}
               >
-                <SearchField.Group className="flex h-11 items-center rounded-md border border-[#1A1A1D]/50 bg-[#060607] transition-colors focus-within:border-accent/70">
+                <SearchField.Group className="flex h-11 items-center rounded-md border border-border/50 bg-background transition-colors focus-within:border-accent/70">
                   <SearchField.SearchIcon className="ms-3 h-4 w-4 text-gray-500" />
                   <SearchField.Input
                     className="min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-gray-500/70 outline-none"
@@ -298,7 +298,7 @@ export default function PriceManagement() {
                 </SearchField.Group>
               </SearchField>
 
-              <div className="max-h-[420px] overflow-y-auto rounded-md border border-[#1A1A1D]/40 bg-[#060607] scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#1A1A1D]">
+              <div className="max-h-[420px] overflow-y-auto rounded-md border border-border/40 bg-background scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#1A1A1D]">
                 {isLoadingItems ? (
                   <div className="flex items-center justify-center py-12">
                     <Spinner color="current" size="sm" />
@@ -314,9 +314,9 @@ export default function PriceManagement() {
                   filteredItems.map((item) => (
                     <button
                       key={item.id}
-                      className={`flex w-full items-center gap-3 border-b border-[#1A1A1D]/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-[#1A1A1D]/30 ${
+                      className={`flex w-full items-center gap-3 border-b border-border/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-surface/30 ${
                         selectedItem?.id === item.id
-                          ? "border-l-2 border-l-accent bg-[#1A1A1D]/40"
+                          ? "border-l-2 border-l-accent bg-surface/40"
                           : ""
                       }`}
                       type="button"
@@ -325,7 +325,7 @@ export default function PriceManagement() {
                       {item.image ? (
                         <Image
                           alt={item.displayName}
-                          className="rounded bg-[#0A0A0B] object-contain"
+                          className="rounded bg-overlay object-contain"
                           height={36}
                           src={item.image}
                           width={36}
@@ -381,12 +381,12 @@ export default function PriceManagement() {
                 </div>
               ) : (
                 <>
-                  <div className="rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
+                  <div className="rounded-md border border-border/40 bg-background p-4">
                     <div className="flex items-center gap-3">
                       {selectedItem.image ? (
                         <Image
                           alt={selectedItem.displayName}
-                          className="rounded bg-[#0A0A0B] object-contain"
+                          className="rounded bg-overlay object-contain"
                           height={48}
                           src={selectedItem.image}
                           width={48}
@@ -406,7 +406,7 @@ export default function PriceManagement() {
 
                     {selectedItem.currentPrices ? (
                       <div className="mt-4 grid grid-cols-3 gap-3">
-                        <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
+                        <div className="rounded bg-overlay p-2.5 text-center">
                           <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
                             Market
                           </div>
@@ -414,7 +414,7 @@ export default function PriceManagement() {
                             {Number(selectedItem.currentPrices.marketPrice)}
                           </div>
                         </div>
-                        <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
+                        <div className="rounded bg-overlay p-2.5 text-center">
                           <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
                             Buy
                           </div>
@@ -422,7 +422,7 @@ export default function PriceManagement() {
                             {Number(selectedItem.currentPrices.buyPrice)}
                           </div>
                         </div>
-                        <div className="rounded bg-[#0A0A0B] p-2.5 text-center">
+                        <div className="rounded bg-overlay p-2.5 text-center">
                           <div className="mb-1 text-[10px] uppercase tracking-wider text-gray-500">
                             Sell
                           </div>
@@ -434,7 +434,7 @@ export default function PriceManagement() {
                     ) : null}
                   </div>
 
-                  <div className="rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
+                  <div className="rounded-md border border-border/40 bg-background p-4">
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <h4 className="text-sm font-medium text-white">
@@ -456,7 +456,7 @@ export default function PriceManagement() {
                       >
                         {({ isSelected }) => (
                           <Switch.Control
-                            className={`border border-white/10 bg-[#1A1A1D] transition-colors ${isSelected ? "border-amber-400/40 bg-amber-500" : ""}`}
+                            className={`border border-white/10 bg-surface transition-colors ${isSelected ? "border-amber-400/40 bg-amber-500" : ""}`}
                           >
                             <Switch.Thumb className="bg-white shadow-md" />
                           </Switch.Control>
@@ -465,7 +465,7 @@ export default function PriceManagement() {
                     </div>
                   </div>
 
-                  <div className="space-y-4 rounded-md border border-[#1A1A1D]/40 bg-[#060607] p-4">
+                  <div className="space-y-4 rounded-md border border-border/40 bg-background p-4">
                     <div>
                       <h4 className="text-sm font-medium text-white">
                         Set New Price

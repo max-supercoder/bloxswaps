@@ -10,8 +10,7 @@ import { SiRoblox } from "react-icons/si";
 import RobloxAvatar from "../../../ui/common/RobloxAvatar";
 import CoinIcon from "../../../ui/icons/CoinIcon";
 
-const shellClassName =
-  "rounded-xl border border-white/10 bg-[#0A0E17]/80 p-1.5";
+const shellClassName = "rounded-xl border border-white/10 bg-overlay/80 p-1.5";
 
 export default function MobileUserSection() {
   const user = useAuthStore((s) => s.user);
@@ -61,7 +60,7 @@ export default function MobileUserSection() {
   return (
     <div className="w-full space-y-2">
       <div className={shellClassName}>
-        <div className="flex items-center gap-3 rounded-lg bg-[#1A1D26]/70 px-3 py-3">
+        <div className="flex items-center gap-3 rounded-lg bg-surface/70 px-3 py-3">
           <Link
             className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg border border-transparent transition-colors hover:border-accent/20 hover:bg-accent/5"
             href="/profile"
@@ -72,7 +71,7 @@ export default function MobileUserSection() {
               className="h-10 w-10 shrink-0 border-2 border-accent/20 shadow-lg shadow-accent/5"
               fallback={
                 !avatarUrl ? (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1A1D26]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface">
                     <SiRoblox className="h-5 w-5 text-roblox" />
                   </div>
                 ) : (
@@ -100,7 +99,7 @@ export default function MobileUserSection() {
             <Popover.Trigger>
               <Button
                 aria-label={t("HEADER.LOGOUT")}
-                className="h-10 w-10 rounded-lg border border-white/5 bg-[#1A1D26]/80 text-red-500 transition-all hover:border-red-500/20 hover:bg-[#1A1D26] hover:text-red-400"
+                className="h-10 w-10 rounded-lg border border-white/5 bg-surface/80 text-red-500 transition-all hover:border-red-500/20 hover:bg-surface hover:text-red-400"
                 isIconOnly
                 variant="ghost"
               >
@@ -108,7 +107,7 @@ export default function MobileUserSection() {
               </Button>
             </Popover.Trigger>
             <Popover.Content
-              className="z-50 overflow-hidden rounded-xl border border-red-500/20 bg-[#171b2d] p-3 shadow-xl"
+              className="z-50 overflow-hidden rounded-xl border border-red-500/20 bg-surface p-3 shadow-xl"
               offset={8}
               placement="bottom end"
             >
@@ -121,7 +120,7 @@ export default function MobileUserSection() {
                 </p>
                 <div className="flex gap-2">
                   <Button
-                    className="flex-1 rounded-lg border border-white/10 bg-transparent p-2 text-white hover:border-white/20 hover:bg-[#1A1D26]"
+                    className="flex-1 rounded-lg border border-white/10 bg-transparent p-2 text-white hover:border-white/20 hover:bg-surface"
                     size="sm"
                     onPress={() => setIsLogoutOpen(false)}
                   >

@@ -74,7 +74,7 @@ const CartReplacementModal = () => {
     const price = getItemPrice(item, priceSide);
     return (
       <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#141823]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-surface">
           {item.image ? (
             <Image
               unoptimized
@@ -126,7 +126,7 @@ const CartReplacementModal = () => {
           placement="center"
           size="md"
         >
-          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-[#1E2435] bg-[#0C0E15] text-white shadow-xl">
+          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-border bg-overlay text-white shadow-xl">
             <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
             <Modal.Header className="flex flex-col items-start gap-1 px-6 py-4">
               <Modal.Heading className="text-lg font-semibold">
@@ -139,7 +139,7 @@ const CartReplacementModal = () => {
                 <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
                   {incomingLabel}
                 </p>
-                <div className="rounded-[12px] border border-[#1E2435] bg-[#101523] p-3">
+                <div className="rounded-[12px] border border-border bg-surface p-3">
                   {renderItemPreview(newItem, side)}
                 </div>
               </div>
@@ -156,8 +156,8 @@ const CartReplacementModal = () => {
                         key={item.id}
                         className={`w-full rounded-[12px] border p-3 text-start transition-colors ${
                           isSelected
-                            ? "border-[#EA384D] bg-[#191F30]"
-                            : "border-[#1E2435] bg-[#101523] hover:border-[#293147]"
+                            ? "border-accent bg-surface-secondary"
+                            : "border-border bg-surface hover:border-[#293147]"
                         }`}
                         type="button"
                         onClick={() => setSelectedItemId(item.id)}
@@ -176,7 +176,7 @@ const CartReplacementModal = () => {
                 </div>
               </div>
             </Modal.Body>
-            <Modal.Footer className="flex justify-end gap-2 border-t border-[#1E2435] px-6 py-4">
+            <Modal.Footer className="flex justify-end gap-2 border-t border-border px-6 py-4">
               <Button
                 className="h-10 rounded-[12px] bg-transparent px-4 text-gray-300"
                 variant="ghost"

@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Wie es funktioniert",
     "CLICK": "Klicken",
     "ENGLISH_ONLY_TOOLTIP": "Diese Seite ist nur auf Englisch verfügbar",
+    "LANGUAGE": "Sprache",
+    "CHANGE": "Ändern",
     "LOADING": "Laden",
     "SUCCESS": "Erfolg",
     "ERROR": "Fehler",
@@ -824,6 +826,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "NEUESTE BEITRÄGE AUS UNSEREM <accent>BLOG</accent>",
+        "SUBTITLE": "Tipps, Anleitungen und Updates, die Ihnen helfen, smarter zu handeln.",
+        "READ_ARTICLE": "Artikel lesen",
+        "VIEW_ALL": "Alle Artikel anzeigen"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "JETZT UPGRADEN",
         "HEADING_LINE_2": "IHR BESTAND",
@@ -929,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Abmelden",
-    "START_TRADING": "Handel starten"
+    "START_TRADING": "Handel starten",
+    "BALANCE": "Saldo"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps ist eine vertrauenswürdige Plattform für all Ihre Handelsbedürfnisse mit sicheren Transaktionen und außergewöhnlichem Kundensupport.",
@@ -1082,6 +1091,7 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Noch keine Transaktionen.",
+      "NO_MATCHES": "Es wurden keine Transaktionen gefunden, die den ausgewählten Filtern entsprechen.",
       "TABLE_ARIA": "Transaktionstabelle",
       "COLUMNS": {
         "ID": "ID",

@@ -96,7 +96,7 @@ const videoParams = Object.entries(youtubeEmbedParamsMap)
 
 const VideoPlayer = memo(() => {
   return (
-    <div className="bg-[#131522] flex justify-center items-center relative aspect-video w-xs sm:w-xl md:w-3xl p-2 rounded-xl shrink-0 z-10 pointer-events-none">
+    <div className="bg-surface flex justify-center items-center relative aspect-video w-xs sm:w-xl md:w-3xl p-2 rounded-xl shrink-0 z-10 pointer-events-none">
       <YouTubeEmbed
         style="position: absolute; inset: 0rem; margin: 1rem; max-width: 100%;"
         videoid="VkbpQqy6n1s"
@@ -335,7 +335,7 @@ const Footer = () => {
               </div>
             </div>
 
-            <p className="font-normal text-sm leading-[140%] text-[#CEDDFF]/66">
+            <p className="font-normal text-sm leading-[140%] text-foreground/66">
               {card.description}
             </p>
           </div>

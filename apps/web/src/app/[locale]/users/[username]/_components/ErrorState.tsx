@@ -74,7 +74,7 @@ export default function ErrorState({
               <h2 className="text-xl font-bold text-white tracking-tight">
                 {title}
               </h2>
-              <p className="text-[#CEDDFF]/50 text-sm leading-relaxed max-w-xs">
+              <p className="text-foreground/50 text-sm leading-relaxed max-w-xs">
                 {description}
               </p>
             </div>

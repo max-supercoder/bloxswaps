@@ -61,7 +61,7 @@ export default function InventoryRequestModal({
       isDrawerOpened={isOpen}
       onClose={() => onClose(false)}
     >
-      <div className="flex max-h-[85dvh] w-full min-[786px]:w-[440px] flex-col overflow-hidden rounded-[14px] border border-white/8 bg-[#0c0f18] shadow-xl">
+      <div className="flex max-h-[85dvh] w-full min-[786px]:w-[440px] flex-col overflow-hidden rounded-[14px] border border-white/8 bg-overlay shadow-xl">
         {/* Header */}
         <div className="px-6 pt-6 pb-4">
           <p className="text-white/90 text-sm font-semibold">
@@ -79,7 +79,7 @@ export default function InventoryRequestModal({
           {/* Step 1 — Add Bot */}
           <div className="overflow-hidden rounded-[12px] border border-white/6">
             <div className="flex items-center justify-between px-3 py-2 border-b border-white/6 bg-white/2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#EA384D]">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
                 {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TITLE")}
               </span>
             </div>

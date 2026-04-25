@@ -100,7 +100,7 @@ export default function LanguageDropdown() {
             {languageButtonContent}
           </Dropdown.Trigger>
           <Dropdown.Popover
-            className="min-w-[160px] rounded-lg border border-white/6 bg-[#0c0f18] p-1"
+            className="min-w-[160px] rounded-lg border border-white/6 bg-overlay p-1"
             placement="bottom start"
           >
             <Dropdown.Menu

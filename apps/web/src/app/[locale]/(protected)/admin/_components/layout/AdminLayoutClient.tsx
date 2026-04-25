@@ -122,8 +122,8 @@ export default function AdminLayoutClient({
   };
 
   return (
-    <div dir="ltr" className="min-h-screen bg-[#06080D]">
-      <div className="flex flex-col md:flex-row min-h-screen bg-[#030304] overflow-hidden">
+    <div dir="ltr" className="min-h-screen bg-background">
+      <div className="flex flex-col md:flex-row min-h-screen bg-background overflow-hidden">
         {/* Floating draggable button for mobile */}
         <motion.div
           ref={constraintsRef}
@@ -161,7 +161,7 @@ export default function AdminLayoutClient({
           className={`
             ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
             md:translate-x-0 fixed z-40 transition-transform duration-300 ease-in-out
-            h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
+            h-screen bg-overlay border-r border-border/30
           `}
           style={{ zIndex: Z_INDEX.SIDEBAR }}
         >

@@ -164,7 +164,7 @@ export default function PublicProfileClient({
                 alt={t("HEADER.AVATAR_ALT", {
                   name: profile.robloxDisplayName || username,
                 })}
-                className="rounded-xl border-2 border-[#1A1A1D]/60 relative"
+                className="rounded-xl border-2 border-border/60 relative"
                 height={64}
                 src={avatarUrl}
                 width={64}

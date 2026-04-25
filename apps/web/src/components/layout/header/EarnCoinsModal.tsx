@@ -25,10 +25,10 @@ export default function EarnCoinsModal({ trigger }: EarnCoinsModalProps) {
       <Modal.Trigger>{trigger}</Modal.Trigger>
       <Modal.Backdrop className="bg-black/60 backdrop-blur-sm" variant="opaque">
         <Modal.Container
-          className="mx-auto w-full max-w-[360px]"
+          className="mx-auto w-full max-w-[420px]"
           placement="center"
         >
-          <Modal.Dialog className="relative overflow-hidden rounded-[14px] border border-white/8 bg-[#0c0f18] p-0 shadow-none">
+          <Modal.Dialog className="relative overflow-hidden rounded-[14px] border border-white/8 bg-overlay p-0 shadow-none">
             <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
             {/* Header */}
             <div className="px-5 pb-3 pt-5">

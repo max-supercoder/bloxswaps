@@ -82,7 +82,7 @@ function BotTradeCard({
 
   return (
     <div
-      className={`bg-[#0A0A0B] rounded-md p-3 border ${isHighlighted ? "border-blue-500 ring-2 ring-blue-500/30" : "border-[#1A1A1D]/30 opacity-60"}`}
+      className={`bg-overlay rounded-md p-3 border ${isHighlighted ? "border-blue-500 ring-2 ring-blue-500/30" : "border-border/30 opacity-60"}`}
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
@@ -113,7 +113,7 @@ function BotTradeCard({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="bg-[#060607] rounded-md p-2">
+        <div className="bg-background rounded-md p-2">
           <div className="text-xs text-red-400 mb-2 font-medium flex items-center">
             <ArrowCircleUpIcon className="mr-1.5" size={14} />
             {t("BOT_TRADE.USER_GAVE")}
@@ -131,7 +131,7 @@ function BotTradeCard({
           )}
         </div>
 
-        <div className="bg-[#060607] rounded-md p-2">
+        <div className="bg-background rounded-md p-2">
           <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
             <ArrowCircleDownIcon className="mr-1.5" size={14} />
             {t("BOT_TRADE.USER_RECEIVED")}
@@ -182,7 +182,7 @@ export function BotTradeDetails({
 
   if (!hasHighlight) {
     return (
-      <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
+      <div className="space-y-3 p-4 bg-background rounded-lg">
         {sorted.map((botTrade) => (
           <BotTradeCard
             key={`${botTrade.bot.id}-${botTrade.executionOrder}`}
@@ -196,7 +196,7 @@ export function BotTradeDetails({
   }
 
   return (
-    <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
+    <div className="space-y-3 p-4 bg-background rounded-lg">
       {highlightedTrade && (
         <BotTradeCard
           botTrade={highlightedTrade}

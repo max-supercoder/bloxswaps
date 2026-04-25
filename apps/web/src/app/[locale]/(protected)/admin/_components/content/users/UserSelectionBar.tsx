@@ -37,7 +37,7 @@ export default function UserSelectionBar({
       {selectedUser && (
         <motion.div
           animate="show"
-          className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6"
+          className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-border/50 rounded-lg mb-6"
           exit="hidden"
           initial="hidden"
           variants={ADMIN_ANIMATION_VARIANTS.listItem}
@@ -72,7 +72,7 @@ export default function UserSelectionBar({
 
           <div className="flex items-center gap-2 shrink-0">
             <Button
-              className="bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 border border-[#EA384D]/30 text-white hover:border-[#EA384D]/50"
+              className="bg-linear-to-r from-accent/10 to-[#D31027]/10 border border-accent/30 text-white hover:border-accent/50"
               size="sm"
               onPress={onOpenSearch}
             >
@@ -81,7 +81,7 @@ export default function UserSelectionBar({
             </Button>
             <Button
               isIconOnly
-              className="border border-[#1A1A1D]/50 text-gray-400 hover:text-white hover:border-[#1A1A1D]"
+              className="border border-border/50 text-gray-400 hover:text-white hover:border-border"
               size="sm"
               onPress={clearSelectedUser}
             >
