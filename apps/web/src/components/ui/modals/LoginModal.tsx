@@ -45,9 +45,9 @@ const PASSPHRASE_SKELETON_KEYS = Array.from(
 function EnterHint({ label }: { label: string }) {
   return (
     <div className="hidden justify-end lg:flex">
-      <div className="flex items-center gap-1 text-xs text-slate-400">
+      <div className="flex items-center gap-1 text-xs text-white/60">
         <span>{label}</span>
-        <Kbd className="border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-[#fa4257]">
+        <Kbd className="border border-border bg-default px-2 py-0.5 text-accent">
           <Kbd.Abbr keyValue="enter" />
         </Kbd>
       </div>
@@ -289,19 +289,19 @@ export default function LoginModal() {
         }}
       >
         <Modal.Container size="lg" placement="center">
-          <Modal.Dialog className="w-full max-w-md overflow-hidden rounded-[14px] border border-slate-800 bg-gradient-to-bl from-black to-dark p-0 shadow-xl">
-            <Modal.Header className="relative flex min-h-[73px] items-center justify-center border-b border-slate-700 px-6 py-4">
+          <Modal.Dialog className="w-full max-w-md overflow-hidden rounded-[14px] border border-border bg-overlay p-0 shadow-xl">
+            <Modal.Header className="relative flex min-h-[73px] items-center justify-center border-b border-border px-6 py-4">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute start-6 top-1/2 h-10 w-10 -translate-y-1/2"
               />
               <div className="flex items-center justify-center gap-2 text-center">
-                <SiRoblox className="h-6 w-6 text-[#fa4257]" />
+                <SiRoblox className="h-6 w-6 text-accent" />
                 <Modal.Heading className="text-lg font-bold text-white">
                   {t("TITLE")}
                 </Modal.Heading>
               </div>
-              <Modal.CloseTrigger className="absolute end-6 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-[12px] text-slate-400 transition-colors hover:bg-white/5 hover:text-white" />
+              <Modal.CloseTrigger className="absolute end-6 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-[12px] text-white/60 transition-colors hover:bg-white/5 hover:text-white" />
             </Modal.Header>
 
             <Modal.Body className="flex flex-1 flex-col gap-3 p-6">
@@ -311,7 +311,7 @@ export default function LoginModal() {
                   className="flex flex-col gap-6"
                   initial={{ opacity: 0, y: 10 }}
                 >
-                  <span className="text-sm text-slate-300">
+                  <span className="text-sm text-white/80">
                     {t("ENTER_USERNAME")}
                   </span>
 
@@ -320,13 +320,13 @@ export default function LoginModal() {
                       <Label className="text-sm font-medium text-white">
                         {t("ROBLOX_USERNAME")}
                       </Label>
-                      <InputGroup className="h-12 min-h-12 overflow-hidden rounded-lg border border-slate-700 bg-black/30 shadow-none transition-colors focus-within:border-[#fa4257] focus-within:ring-1 focus-within:ring-[#fa4257]">
-                        <InputGroup.Prefix className="pl-3 pr-2 text-slate-400">
+                      <InputGroup className="h-12 min-h-12 overflow-hidden rounded-lg border border-border bg-default shadow-none transition-colors focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
+                        <InputGroup.Prefix className="pl-3 pr-2 text-white/60">
                           <SiRoblox className="h-5 w-5" />
                         </InputGroup.Prefix>
                         <InputGroup.Input
                           autoComplete="off"
-                          className="h-12 w-full bg-transparent py-3 pr-4 text-white placeholder:text-slate-500 outline-none"
+                          className="h-12 w-full bg-transparent py-3 pr-4 text-white placeholder:text-white/40 outline-none"
                           id="roblox-username"
                           placeholder={t("USERNAME_PLACEHOLDER")}
                           type="text"
@@ -350,17 +350,17 @@ export default function LoginModal() {
                   className="flex flex-col gap-6"
                   initial={{ opacity: 0, y: 10 }}
                 >
-                  <p className="text-center text-sm text-slate-300">
+                  <p className="text-center text-sm text-white/80">
                     {t("IS_THIS_YOUR_ACCOUNT")}
                   </p>
 
-                  <div className="flex flex-col items-center gap-4 rounded-lg border border-slate-700 bg-slate-800/30 p-6">
+                  <div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-default p-6">
                     <RobloxAvatar
                       alt={userIdentity.displayName || userIdentity.username}
-                      className="h-24 w-24 border-4 border-[#fa4257]/20"
+                      className="h-24 w-24 border-4 border-accent/20"
                       fallback={
-                        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#1A1D26]">
-                          <SiRoblox className="h-12 w-12 text-[#fa4257]" />
+                        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-surface">
+                          <SiRoblox className="h-12 w-12 text-accent" />
                         </div>
                       }
                       src={userIdentity.avatarUrl}
@@ -370,18 +370,18 @@ export default function LoginModal() {
                       <h3 className="text-lg font-bold text-white">
                         {userIdentity.displayName}
                       </h3>
-                      <p className="text-sm text-slate-400">
+                      <p className="text-sm text-white/60">
                         @{userIdentity.username}
                       </p>
                       {userIdentity.userId ? (
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-white/40">
                           ID: {userIdentity.userId}
                         </p>
                       ) : null}
                     </div>
 
                     <Button
-                      className="mt-2 h-10 rounded-[12px] border border-slate-700 bg-transparent text-slate-300 hover:bg-slate-800/50"
+                      className="mt-2 h-10 rounded-[12px] border border-border bg-transparent text-white/80 hover:bg-default"
                       onPress={openRobloxProfile}
                     >
                       <span>{t("VIEW_ROBLOX_PROFILE")}</span>
@@ -389,7 +389,7 @@ export default function LoginModal() {
                     </Button>
                   </div>
 
-                  <p className="mt-2 text-center text-sm text-slate-300">
+                  <p className="mt-2 text-center text-sm text-white/80">
                     {t("CONFIRM_ACCOUNT_MESSAGE")}
                   </p>
 
@@ -404,13 +404,13 @@ export default function LoginModal() {
                   initial={{ opacity: 0, y: 10 }}
                 >
                   <div className="flex flex-col gap-3">
-                    <p className="text-sm text-slate-300">
+                    <p className="text-sm text-white/80">
                       {t("VERIFICATION_INSTRUCTIONS")}
                     </p>
 
                     <div className="relative">
                       <button
-                        className="flex cursor-pointer flex-wrap gap-2 rounded-md border border-slate-700 bg-slate-800/50 p-4"
+                        className="flex cursor-pointer flex-wrap gap-2 rounded-md border border-border bg-default p-4"
                         tabIndex={0}
                         type="button"
                         onClick={copyPassphraseToClipboard}
@@ -421,7 +421,7 @@ export default function LoginModal() {
                             <motion.span
                               key={`${word}-passphrase-word`}
                               animate={{ opacity: 1, scale: 1 }}
-                              className="rounded-md border border-[#fa4257]/20 bg-linear-to-r from-roblox/30 to-roblox/10 px-2.5 py-1 text-sm font-medium text-roblox shadow-sm"
+                              className="rounded-md border border-accent/20 bg-linear-to-r from-roblox/30 to-roblox/10 px-2.5 py-1 text-sm font-medium text-roblox shadow-sm"
                               initial={{ opacity: 0, scale: 0.8 }}
                               transition={{ delay: index * 0.05 }}
                             >
@@ -433,7 +433,7 @@ export default function LoginModal() {
                             {PASSPHRASE_SKELETON_KEYS.map((key) => (
                               <div
                                 key={key}
-                                className="h-8 w-16 animate-pulse rounded-md bg-slate-700/30"
+                                className="h-8 w-16 animate-pulse rounded-md bg-default"
                               />
                             ))}
                           </div>
@@ -456,7 +456,7 @@ export default function LoginModal() {
 
                     <div className="flex justify-center">
                       <Button
-                        className="h-10 gap-2 rounded-[12px] border border-slate-700 bg-transparent py-1 text-slate-300 hover:bg-slate-800/50"
+                        className="h-10 gap-2 rounded-[12px] border border-border bg-transparent py-1 text-white/80 hover:bg-default"
                         isPending={refreshingPassphrase}
                         size="sm"
                         onPress={refreshPassphrase}
@@ -476,10 +476,10 @@ export default function LoginModal() {
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <p className="text-sm font-medium text-slate-300">
+                    <p className="text-sm font-medium text-white/80">
                       {t("INSTRUCTIONS")}
                     </p>
-                    <ol className="ml-1 list-inside list-decimal space-y-2 text-sm text-slate-300">
+                    <ol className="ml-1 list-inside list-decimal space-y-2 text-sm text-white/80">
                       <li>{t("STEP_1")}</li>
                       <li>{t("STEP_2")}</li>
                       <li>{t("STEP_3")}</li>
@@ -487,7 +487,7 @@ export default function LoginModal() {
                     </ol>
 
                     <Button
-                      className="mt-2 h-10 rounded-[12px] border border-slate-700 bg-transparent text-slate-300 hover:bg-slate-800/50"
+                      className="mt-2 h-10 rounded-[12px] border border-border bg-transparent text-white/80 hover:bg-default"
                       onPress={openRobloxProfile}
                     >
                       <span>{t("OPEN_ROBLOX_PROFILE")}</span>
@@ -495,9 +495,9 @@ export default function LoginModal() {
                     </Button>
 
                     <div className="hidden justify-center lg:flex">
-                      <div className="flex items-center gap-1 text-xs text-slate-400">
+                      <div className="flex items-center gap-1 text-xs text-white/60">
                         <span>{t("PRESS_ENTER_TO_VERIFY")}</span>
-                        <Kbd className="border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-[#fa4257]">
+                        <Kbd className="border border-border bg-default px-2 py-0.5 text-accent">
                           <Kbd.Abbr keyValue="enter" />
                         </Kbd>
                       </div>
@@ -507,17 +507,17 @@ export default function LoginModal() {
               ) : null}
 
               {displayedError ? (
-                <p className="mt-2 px-1 text-sm text-[#fa4257]">
+                <p className="mt-2 px-1 text-sm text-accent">
                   {displayedError}
                 </p>
               ) : null}
             </Modal.Body>
 
-            <Modal.Footer className="flex flex-col gap-2 border-t border-slate-700 px-6 py-4">
+            <Modal.Footer className="flex flex-col gap-2 border-t border-border px-6 py-4">
               {step === "username" ? (
                 <Button
                   fullWidth
-                  className="h-10 rounded-[12px] border border-[#fa4257] bg-btn-grad font-semibold text-white"
+                  className="h-10 rounded-[12px] border border-accent bg-btn-grad font-semibold text-white"
                   isPending={isLoading || fetchingIdentity}
                   onPress={handleUsernameSubmit}
                 >
@@ -550,7 +550,7 @@ export default function LoginModal() {
                   </Button>
                   <Button
                     fullWidth
-                    className="h-10 rounded-[12px] text-slate-300"
+                    className="h-10 rounded-[12px] text-white/80"
                     variant="tertiary"
                     onPress={() => {
                       setStep("username");
@@ -582,7 +582,7 @@ export default function LoginModal() {
                   </Button>
                   <Button
                     fullWidth
-                    className="h-10 rounded-[12px] text-slate-300"
+                    className="h-10 rounded-[12px] text-white/80"
                     variant="tertiary"
                     onPress={() => setStep("confirm-identity")}
                   >

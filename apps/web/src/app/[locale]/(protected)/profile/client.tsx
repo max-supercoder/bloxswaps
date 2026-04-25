@@ -12,6 +12,7 @@ import {
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "motion/react";
+import type { Route } from "next";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -131,7 +132,8 @@ function ProfileContent({
       }
 
       const query = params.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, {
+      const target = (query ? `${pathname}?${query}` : pathname) as Route;
+      router.replace(target, {
         scroll: false,
       });
     },
@@ -161,7 +163,7 @@ function ProfileContent({
           {avatarUrl && (
             <Image
               alt={user?.robloxDisplayName || t("HEADER.AVATAR_ALT")}
-              className="rounded-xl border-2 border-[#1A1A1D]/60"
+              className="rounded-xl border-2 border-border"
               height={56}
               src={avatarUrl}
               width={56}
@@ -169,7 +171,7 @@ function ProfileContent({
           )}
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-white">
+              <h1 className="text-2xl font-bold text-foreground">
                 {user?.robloxDisplayName ||
                   user?.robloxUsername ||
                   t("HEADER.TITLE_FALLBACK")}
@@ -186,7 +188,7 @@ function ProfileContent({
               </a>
             </div>
             {user?.appliedCode && (
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-foreground/60 mt-0.5">
                 {t("HEADER.APPLIED_CODE_LABEL")}{" "}
                 <span className="text-accent font-medium">
                   {user.appliedCode}
@@ -213,7 +215,7 @@ function ProfileContent({
                 {renderedTabs.map((tab) => (
                   <Tabs.Tab
                     key={tab.key}
-                    className="relative -mb-px rounded-none border-b-2 border-transparent px-4 py-1.5 text-sm text-gray-300 transition-[color,border-color,opacity] duration-200 data-[selected=true]:border-accent data-[selected=true]:font-medium data-[selected=true]:text-white"
+                    className="relative -mb-px rounded-none border-b-2 border-transparent px-4 py-1.5 text-sm text-foreground/70 transition-[color,border-color,opacity] duration-200 data-[selected=true]:border-accent data-[selected=true]:font-medium data-[selected=true]:text-foreground"
                     id={tab.key}
                   >
                     <div
