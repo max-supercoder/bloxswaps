@@ -7,6 +7,7 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { PrismaService } from "../prisma/prisma.service";
+import { GIVEAWAY_DRAW_JOB_BACKOFF_MS } from "./giveaway.constants";
 import { GiveawayDrawJobData } from "./giveaway.types";
 
 @Injectable()
@@ -145,7 +146,13 @@ export class GiveawayService {
       await this.giveawayQueue.add(
         "draw",
         { giveawayId: giveaway.id } as GiveawayDrawJobData,
-        { jobId, delay, removeOnComplete: true },
+        {
+          jobId,
+          delay,
+          backoff: GIVEAWAY_DRAW_JOB_BACKOFF_MS,
+          attempts: Number.MAX_SAFE_INTEGER,
+          removeOnComplete: true,
+        },
       );
     }
   }
