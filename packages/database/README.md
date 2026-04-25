@@ -222,3 +222,24 @@ curl localhost:3000/stats/items/<item-id>/trade-volume?days=7
 ```
 
 The item IDs and expected badges are printed by the script when it runs.
+
+## Deploying value sheets to prod
+
+Migrations apply automatically via CI/CD. The scripts below are **one-time backfills** that need to be run manually against the prod DB after deploy. Always validate against the sim DB first (see steps 5–7 above) before pointing at prod.
+
+Run order:
+
+```bash
+cd packages/database
+
+# 1. Backfill MM2Values historical prices (2017–2020 snapshots)
+DATABASE_URL=<prod-url> pnpm tsx scripts/backfills/mm2values.ts
+
+# 2. Backfill roskins.gg historical prices (pre-launch through 2025-05-21)
+DATABASE_URL=<prod-url> pnpm tsx scripts/backfills/roskins.ts
+
+# 3. Seed item groups (88 official sets + ~112 pattern-based groups)
+DATABASE_URL=<prod-url> pnpm tsx scripts/backfills/itemGroups.ts
+```
+
+All three scripts are **idempotent** — safe to re-run. They skip rows that already exist (price points by `(itemDetailsId, createdAt, source)`, group memberships by `(itemDetailsId, groupId)`).
