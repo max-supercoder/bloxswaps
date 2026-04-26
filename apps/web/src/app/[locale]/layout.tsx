@@ -3,7 +3,6 @@ import { cn } from "@heroui/react";
 import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
 import { env } from "@web/env.mts";
 import Providers from "@web/src/app/[locale]/providers";
-import ThemeApplier from "@web/src/components/design/ThemeApplier";
 import { ContentLayout } from "@web/src/components/layout/ContentLayout";
 import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
 import { routing } from "@web/src/i18n/routing";
@@ -129,7 +128,6 @@ export default async function Layout({
           >
             Skip to content
           </a>
-          <ThemeApplier />
           <Providers
             locale={
               isEnglishOnly && locale !== "en"
