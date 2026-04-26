@@ -7,6 +7,7 @@ import {
   SignOutIcon,
   UserIcon,
 } from "@phosphor-icons/react";
+import GlareSweep from "@web/src/components/ui/common/GlareSweep";
 import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { AnimatePresence, motion } from "motion/react";
@@ -62,10 +63,13 @@ export default function UserSection() {
   const loginButton = (
     <Button
       aria-label={t("START_TRADING")}
-      className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+      className="relative px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex overflow-hidden"
       onPress={openLoginModal}
     >
-      <p className="text-white text-sm font-semibold">{t("START_TRADING")}</p>
+      <GlareSweep />
+      <p className="relative text-white text-sm font-semibold">
+        {t("START_TRADING")}
+      </p>
     </Button>
   );
 

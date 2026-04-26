@@ -504,6 +504,23 @@
   }
 }
 
+/* Periodic shine sweep across CTA buttons. The gradient lives on a 250%-sized
+   background; sliding the position from off-left (-100%) to off-right (100%)
+   sweeps a bright band across the element. The 0–60% idle keeps the shine
+   off-screen between sweeps so it reads as a deliberate flash, not a constant
+   shimmer. */
+@keyframes glare-sweep {
+
+  0%,
+  60% {
+    background-position: -100% -100%;
+  }
+
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
 

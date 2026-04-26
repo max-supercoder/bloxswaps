@@ -9,6 +9,7 @@ import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
+import GlareSweep from "@web/src/components/ui/common/GlareSweep";
 import Logo from "@web/src/components/ui/icons/Logo";
 import { useCartStore } from "@web/src/stores/cart";
 import { useFavoritesStore } from "@web/src/stores/favorites";
@@ -87,16 +88,23 @@ function MidFilters({
             <Button
               aria-label="start trade"
               className={cn(
-                "w-full rounded-lg justify-center items-center flex transition-colors",
-                "bg-linear-to-r from-[#D31027] to-accent",
-                "border border-white/10",
-                "hover:brightness-110",
+                "w-full rounded-md justify-center items-center flex transition-all",
+                // Outer gradient border ring (mirrors HeroSection CTA)
+                "before:absolute before:inset-0 before:rounded-md before:-z-10",
+                "before:bg-linear-to-tl/srgb before:from-[#D31027] before:via-[#D31027] before:via-50% before:to-[#f87f8d] before:shadow-lg",
+                // Inner gradient fill
+                "after:absolute after:inset-px after:rounded-md after:-z-5",
+                "after:bg-linear-[94deg] after:from-[#D31027] after:to-accent after:inset-shadow-2xs/5",
+                "relative z-10",
+                "text-white font-bold text-sm tracking-wide cursor-pointer",
+                "hover:before:opacity-75",
                 isCooldownActive && "opacity-60 saturate-75 cursor-not-allowed",
               )}
               isDisabled={isCooldownActive}
               isPending={startTradeLoading}
               onPress={onStartTrade}
             >
+              <GlareSweep />
               <AnimatePresence mode="wait">
                 {!startTradeLoading && (
                   <>

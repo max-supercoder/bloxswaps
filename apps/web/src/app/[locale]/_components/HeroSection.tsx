@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import WeaponsImage from "@web/public/images/homepage/Weapons.png";
 import CountUp from "@web/src/components/ui/common/Count";
+import GlareSweep from "@web/src/components/ui/common/GlareSweep";
 import { Link } from "@web/src/i18n/navigation";
 import type { HomepageStats } from "@web/src/lib/api/stats";
 import Image from "next/image";
@@ -192,6 +193,7 @@ export default async function HeroSection({ stats }: { stats: HomepageStats }) {
                 "hover:before:opacity-75 transition-all max-w-[250px]",
               )}
             >
+              <GlareSweep />
               <SiRoblox className="me-2 -translate-y-0.5" size={21} />
               {t("CTA_BUTTON")}
             </Link>
