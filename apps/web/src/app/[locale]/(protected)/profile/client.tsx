@@ -1,63 +1,25 @@
 "use client";
 
-import { Tabs } from "@heroui/react";
-import {
-  ArrowSquareOutIcon,
-  ChartBarIcon,
-  ChartPieIcon,
-  ClockCounterClockwiseIcon,
-  GearIcon,
-  UsersIcon,
-} from "@phosphor-icons/react";
-import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "motion/react";
 import type { Route } from "next";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Suspense, useCallback, useMemo } from "react";
+import { Suspense } from "react";
 import AffiliateTab from "./_components/AffiliateTab";
 import OverviewTab from "./_components/OverviewTab";
+import ProfileSidebar, {
+  isProfileTab,
+  type ProfileTab,
+} from "./_components/ProfileSidebar";
+import ProfileTabsMobile from "./_components/ProfileTabsMobile";
 import SettingsTab from "./_components/SettingsTab";
 import TradeHistoryTab from "./_components/TradeHistoryTab";
 import TransactionsTab from "./_components/TransactionsTab";
 
-const PROFILE_TABS = [
-  {
-    key: "overview",
-    titleKey: "TABS.OVERVIEW",
-    icon: <ChartPieIcon size={16} weight="duotone" />,
-  },
-  {
-    key: "transactions",
-    titleKey: "TABS.TRANSACTIONS",
-    icon: <ClockCounterClockwiseIcon size={16} weight="duotone" />,
-  },
-  {
-    key: "trade-history",
-    titleKey: "TABS.TRADE_HISTORY",
-    icon: <ChartBarIcon size={16} weight="duotone" />,
-  },
-  {
-    key: "affiliate",
-    titleKey: "TABS.AFFILIATE",
-    icon: <UsersIcon size={16} weight="duotone" />,
-  },
-  {
-    key: "settings",
-    titleKey: "TABS.SETTINGS",
-    icon: <GearIcon size={16} weight="duotone" />,
-  },
-] as const;
-
-type ProfileTab = (typeof PROFILE_TABS)[number]["key"];
-
-const PROFILE_TAB_KEYS = new Set<string>(PROFILE_TABS.map((t) => t.key));
-
-function isProfileTab(value: string): value is ProfileTab {
-  return PROFILE_TAB_KEYS.has(value);
-}
+export type { ProfileTab } from "./_components/ProfileSidebar";
 
 function renderProfileTabContent(tab: ProfileTab, affiliateCode: string) {
   switch (tab) {
@@ -107,45 +69,30 @@ function ProfileContent({
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("PROFILE");
-  const isRTL = useIsRTL();
   const { user, avatarUrl } = useAuthStore();
-  const renderedTabs = useMemo(
-    () => (isRTL ? [...PROFILE_TABS].reverse() : PROFILE_TABS),
-    [isRTL],
-  );
 
-  const activeTab = useMemo(() => {
-    const tab = searchParams.get("tab");
-    return tab && isProfileTab(tab) ? tab : initialTab;
-  }, [initialTab, searchParams]);
+  const tabParam = searchParams.get("tab");
+  const activeTab: ProfileTab =
+    tabParam && isProfileTab(tabParam) ? tabParam : initialTab;
 
-  const handleTabChange = useCallback(
-    (key: string) => {
-      if (!isProfileTab(key) || key === activeTab) return;
+  function handleTabChange(key: ProfileTab) {
+    if (key === activeTab) return;
 
-      const params = new URLSearchParams(searchParams.toString());
-
-      if (key === "overview") {
-        params.delete("tab");
-      } else {
-        params.set("tab", key);
-      }
-
-      const query = params.toString();
-      const target = (query ? `${pathname}?${query}` : pathname) as Route;
-      router.replace(target, {
-        scroll: false,
-      });
-    },
-    [activeTab, pathname, router, searchParams],
-  );
-
-  const robloxProfileUrl = useMemo(() => {
-    if (user?.robloxUserId) {
-      return `https://www.roblox.com/users/${user.robloxUserId}/profile`;
+    const params = new URLSearchParams(searchParams.toString());
+    if (key === "overview") {
+      params.delete("tab");
+    } else {
+      params.set("tab", key);
     }
-    return "https://www.roblox.com/my/profile";
-  }, [user?.robloxUserId]);
+
+    const query = params.toString();
+    const target = (query ? `${pathname}?${query}` : pathname) as Route;
+    router.replace(target, { scroll: false });
+  }
+
+  const robloxProfileUrl = user?.robloxUserId
+    ? `https://www.roblox.com/users/${user.robloxUserId}/profile`
+    : "https://www.roblox.com/my/profile";
 
   return (
     <div className="w-full min-h-screen mx-auto px-3 sm:px-6 py-8 mt-10">
@@ -165,6 +112,7 @@ function ProfileContent({
               alt={user?.robloxDisplayName || t("HEADER.AVATAR_ALT")}
               className="rounded-xl border-2 border-border"
               height={56}
+              priority
               src={avatarUrl}
               width={56}
             />
@@ -198,44 +146,32 @@ function ProfileContent({
           </div>
         </motion.div>
 
-        {/* Tab Navigation */}
-        <motion.div className="will-change-transform" variants={itemVariants}>
-          <Tabs
-            className={`w-full${isRTL ? " flex justify-end" : ""}`}
-            dir="ltr"
-            selectedKey={activeTab}
-            variant="secondary"
-            onSelectionChange={(key) => handleTabChange(key as string)}
-          >
-            <Tabs.ListContainer className="rounded-md border-none p-1">
-              <Tabs.List
-                aria-label={t("TAB_ARIA")}
-                className="flex w-full gap-2"
-              >
-                {renderedTabs.map((tab) => (
-                  <Tabs.Tab
-                    key={tab.key}
-                    className="relative -mb-px rounded-none border-b-2 border-transparent px-4 py-1.5 text-sm text-foreground/70 transition-[color,border-color,opacity] duration-200 data-[selected=true]:border-accent data-[selected=true]:font-medium data-[selected=true]:text-foreground"
-                    id={tab.key}
-                  >
-                    <div
-                      className={`flex items-center gap-1.5${isRTL ? " flex-row-reverse" : ""}`}
-                    >
-                      {tab.icon}
-                      <span className="hidden sm:inline">
-                        {t(tab.titleKey)}
-                      </span>
-                    </div>
-                  </Tabs.Tab>
-                ))}
-              </Tabs.List>
-            </Tabs.ListContainer>
-            {renderedTabs.map((tab) => (
-              <Tabs.Panel key={tab.key} className="pt-5" id={tab.key}>
-                {renderProfileTabContent(tab.key, affiliateCode)}
-              </Tabs.Panel>
-            ))}
-          </Tabs>
+        {/* Mobile nav strip (hidden on md+) */}
+        <ProfileTabsMobile
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+        />
+
+        {/* Sidebar + Content */}
+        <motion.div
+          className="flex flex-col gap-4 md:flex-row md:gap-6 will-change-transform"
+          variants={itemVariants}
+        >
+          <aside className="hidden md:block">
+            {/* top-24 = global header height + breathing room. Promote to a CSS variable
+                if a third sticky region is added that needs the same offset. */}
+            <div className="sticky top-24">
+              <ProfileSidebar
+                activeTab={activeTab}
+                ariaLabel={t("SIDEBAR.NAV_ARIA")}
+                onTabChange={handleTabChange}
+              />
+            </div>
+          </aside>
+
+          <main className="min-w-0 flex-1">
+            {renderProfileTabContent(activeTab, affiliateCode)}
+          </main>
         </motion.div>
       </motion.div>
     </div>

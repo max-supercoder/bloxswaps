@@ -1058,6 +1058,10 @@
   },
   "PROFILE": {
     "TAB_ARIA": "Secciones del perfil",
+    "SIDEBAR": {
+      "OPEN_NAV": "Abrir navegación por perfiles",
+      "NAV_ARIA": "Secciones del perfil"
+    },
     "TABS": {
       "OVERVIEW": "Descripción general",
       "TRANSACTIONS": "Transacciones",
