@@ -1,21 +1,27 @@
 import { TradeStatus } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
+import { PrismaService } from "../prisma/prisma.service";
 import { TRADE_VALIDITY_TIMEOUT_MS } from "./trade.constants";
 import { TradeStepContext } from "./trade.types";
 import { TradeStep } from "./trade-step";
 
+@Injectable()
 export class OngoingTradeCheckStep extends TradeStep<
   CreateTradeRequestDto,
   CreateTradeRequestDto
 > {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
   async execute(
     input: CreateTradeRequestDto,
-    { prisma, session }: TradeStepContext,
+    { session }: TradeStepContext,
   ): Promise<CreateTradeRequestDto> {
     //  Get any in-progress trades that aren't waiting to be cleaned up
-    const trade = await prisma.trade.findFirst({
+    const trade = await this.prisma.trade.findFirst({
       where: {
         userId: session.user.id,
         status: TradeStatus.IN_PROGRESS,

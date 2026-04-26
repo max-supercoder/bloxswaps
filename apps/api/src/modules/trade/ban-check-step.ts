@@ -1,17 +1,23 @@
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
-import { ForbiddenException } from "@nestjs/common";
+import { ForbiddenException, Injectable } from "@nestjs/common";
+import { UserService } from "../user/user.service";
 import { TradeStepContext } from "./trade.types";
 import { TradeStep } from "./trade-step";
 
+@Injectable()
 export class BanCheckStep extends TradeStep<
   CreateTradeRequestDto,
   CreateTradeRequestDto
 > {
+  constructor(private readonly userService: UserService) {
+    super();
+  }
+
   async execute(
     input: CreateTradeRequestDto,
-    { userService, session }: TradeStepContext,
+    { session }: TradeStepContext,
   ): Promise<CreateTradeRequestDto> {
-    if (await userService.userIsBanned(session.user.id))
+    if (await this.userService.userIsBanned(session.user.id))
       throw new ForbiddenException(
         "You are banned from trading for misconduct",
       );

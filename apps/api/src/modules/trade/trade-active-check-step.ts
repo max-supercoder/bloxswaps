@@ -1,20 +1,26 @@
 import { Role } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
-import { ServiceUnavailableException } from "@nestjs/common";
+import { Injectable, ServiceUnavailableException } from "@nestjs/common";
+import { SettingService } from "../setting/setting.service";
 import { TradeStepContext } from "./trade.types";
 import { TradeStep } from "./trade-step";
 
+@Injectable()
 export class TradeActiveCheckStep extends TradeStep<
   CreateTradeRequestDto,
   CreateTradeRequestDto
 > {
+  constructor(private readonly settingService: SettingService) {
+    super();
+  }
+
   async execute(
     input: CreateTradeRequestDto,
-    { settingService, session }: TradeStepContext,
+    { session }: TradeStepContext,
   ): Promise<CreateTradeRequestDto> {
     if (
       !session.user.roles.includes(Role.ADMIN) &&
-      !(await settingService.getSetting("trade.active"))
+      !(await this.settingService.getSetting("trade.active"))
     )
       throw new ServiceUnavailableException(
         "Trading is currently unavailable. Please try again later.",

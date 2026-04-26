@@ -1,9 +1,10 @@
 import { TradeRole } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { TradeStepContext } from "./trade.types";
 import { TradeStep } from "./trade-step";
 
+@Injectable()
 export class ValidateItemCountsStep extends TradeStep<
   CreateTradeRequestDto,
   CreateTradeRequestDto
@@ -12,18 +13,18 @@ export class ValidateItemCountsStep extends TradeStep<
     input: CreateTradeRequestDto,
     _: TradeStepContext,
   ): CreateTradeRequestDto {
-    // Can't have any duplicate items
-    const itemDetailsIds = new Set(
-      input.items.map((item) => item.itemDetailsId),
-    );
+    const { items } = input;
 
-    if (itemDetailsIds.size !== input.items.length)
+    // Can't have any duplicate items
+    const itemDetailsIds = new Set(items.map((item) => item.itemDetailsId));
+
+    if (itemDetailsIds.size !== items.length)
       throw new BadRequestException("Trade cannot contain duplicate items");
 
     // Must specify the right numbers of each type of item
     const roleCounts = { [TradeRole.APP]: 0, [TradeRole.USER]: 0 };
 
-    input.items.forEach((item) => {
+    items.forEach((item) => {
       roleCounts[item.tradeRole] += 1;
     });
 
