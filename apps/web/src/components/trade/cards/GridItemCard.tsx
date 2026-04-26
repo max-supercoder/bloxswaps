@@ -197,7 +197,7 @@ function GridItemDetails({
   }, [price]);
 
   return (
-    <div className="flex-1 flex flex-col justify-start w-full mt-0">
+    <div className="flex flex-col justify-start w-full shrink-0">
       {/* Type at top */}
       <p
         className="text-[10px] font-semibold truncate uppercase tracking-wide"
@@ -418,7 +418,7 @@ const GridItemCard = ({
         </button>
 
         <button
-          className={`h-full w-full text-start flex flex-col relative overflow-hidden ${
+          className={`h-full w-full text-start relative overflow-hidden ${
             disabled || isOverstock || isOutOfStock
               ? "cursor-not-allowed opacity-70"
               : "cursor-pointer"
@@ -431,23 +431,22 @@ const GridItemCard = ({
             toggleFavorite(favSide, item.id);
           }}
         >
-          <div className="h-full w-full flex flex-col p-1.5">
-            {/* Image section - centered and larger */}
-            <div className="flex justify-center items-center grow-0 mb-0.5 w-full">
-              <div className="relative w-16 h-16">
-                <Image
-                  alt={item.displayName}
-                  className="object-contain"
-                  height={200}
-                  quality={70}
-                  sizes="64px"
-                  src={item.image || fallbackImage}
-                  width={200}
-                />
-              </div>
-            </div>
+          {/* Image area — sits above the details strip. Insets (not padding)
+              because <Image fill> ignores padding and fills the parent box. */}
+          <div className="absolute inset-x-2 top-2 bottom-10">
+            <Image
+              alt={item.displayName}
+              className="object-contain"
+              fill
+              quality={70}
+              sizes="(max-width: 768px) 25vw, (max-width: 1280px) 16vw, 12vw"
+              src={item.image || fallbackImage}
+            />
+          </div>
 
-            {/* Item details component */}
+          {/* Details strip at bottom — soft gradient fades into the image so
+              the image stays readable behind the text. */}
+          <div className="absolute inset-x-0 bottom-0 px-1.5 pb-1 pt-3 bg-linear-to-t from-black/75 via-black/40 to-transparent">
             <GridItemDetails
               name={item.displayName}
               price={itemPrice}

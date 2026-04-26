@@ -56,7 +56,7 @@ const GridList = React.forwardRef<
   <div
     ref={ref}
     {...props}
-    className="grid grid-cols-4 xs:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 2xl:grid-cols-8 auto-rows-[8rem] gap-0.5"
+    className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] [&>*]:aspect-square gap-0.5"
   />
 ));
 GridList.displayName = "GridList";

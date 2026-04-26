@@ -250,51 +250,52 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return () => clearTimeout(timer);
   }, [items, overscanCount]);
 
-  // Grid configuration - defines CSS classes without hardcoded column counts
-  const gridConfig = useMemo(() => {
-    if (deviceType === "mobile") {
-      return { cssClasses: "grid-cols-3 xs:grid-cols-4" };
-    }
-    if (deviceType === "tablet") {
-      return { cssClasses: "grid-cols-6 md:grid-cols-7" };
-    }
-    // For desktop with mobile layout
-    return {
-      cssClasses:
-        "grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7",
-    };
-  }, [deviceType]);
+  // Auto-fill grid: column count adapts to container width based on a min cell
+  // size, the same approach SkinsMonkey uses. Cell minimums sized to keep cards
+  // ~120-160px on every viewport.
+  const gridColumns =
+    "grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] xs:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]";
 
   const gridRef = useRef<HTMLDivElement>(null);
   const [columnCount, setColumnCount] = useState(4);
+  // Square-card row height: matches the rendered cell width so cards stay 1:1
+  // regardless of viewport. Set as a CSS var so VirtuosoGrid's listClassName
+  // can consume it via tailwind arbitrary value.
+  const [cellSize, setCellSize] = useState<number | null>(null);
 
-  const calculateColumnCount = useCallback(() => {
+  const measureGrid = useCallback(() => {
     if (!gridRef.current) return;
-    const gridElement = gridRef.current.querySelector(".grid");
+    const gridElement = gridRef.current.querySelector<HTMLElement>(".grid");
     if (!gridElement) return;
-    const gridTemplateColumns =
-      window.getComputedStyle(gridElement).gridTemplateColumns;
-    if (gridTemplateColumns && gridTemplateColumns !== "none") {
-      const newColumnCount = gridTemplateColumns.split(" ").length;
-      if (newColumnCount !== columnCount && newColumnCount > 0) {
-        setColumnCount(newColumnCount);
-      }
-    }
-  }, [columnCount]);
+    const cs = window.getComputedStyle(gridElement);
+    const tracks = cs.gridTemplateColumns
+      .split(" ")
+      .map((t) => Number.parseFloat(t))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    if (tracks.length === 0) return;
+
+    const newColumnCount = tracks.length;
+    setColumnCount((prev) => (prev === newColumnCount ? prev : newColumnCount));
+
+    const newCellSize = Math.round(tracks[0]);
+    setCellSize((prev) =>
+      prev !== null && Math.abs(prev - newCellSize) < 1 ? prev : newCellSize,
+    );
+  }, []);
 
   useEffect(() => {
-    calculateColumnCount();
+    measureGrid();
     let rafId: number;
     const handleResize = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(calculateColumnCount);
+      rafId = requestAnimationFrame(measureGrid);
     };
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(rafId);
     };
-  }, [calculateColumnCount]);
+  }, [measureGrid]);
 
   // Memoize the renderItem function to prevent re-renders
   const resolveItemAtIndex = useCallback(
@@ -424,13 +425,10 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return customFirstItem ? items.length + 1 : items.length;
   }, [items.length, customFirstItem, isRight]);
 
-  // Use the CSS classes from gridConfig
-  const gridColumns = gridConfig.cssClasses;
-
-  // Dynamic grid row height - force mobile layout for all devices
-  const gridRowHeight = useMemo(() => {
-    return "[grid-auto-rows:8rem]";
-  }, []);
+  // Square cells: row height tracks the measured column width via a CSS var.
+  // Falls back to 8rem until the first measurement so the initial paint is
+  // never zero-height.
+  const gridRowHeight = "[grid-auto-rows:var(--card-size,8rem)]";
 
   const isEmpty = items.length === 0;
   const hasActiveFilters =
@@ -485,7 +483,15 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       ) : isEmptyUserInventory ? (
         <RequestUserInventoryStepper />
       ) : items.length > 0 ? (
-        <div ref={gridRef} className="h-full w-full">
+        <div
+          ref={gridRef}
+          className="h-full w-full"
+          style={
+            cellSize !== null
+              ? ({ "--card-size": `${cellSize}px` } as React.CSSProperties)
+              : undefined
+          }
+        >
           <VirtuosoGrid
             className={`h-full ${className} ${isLocked ? "pointer-events-none opacity-70" : ""}`}
             components={{
