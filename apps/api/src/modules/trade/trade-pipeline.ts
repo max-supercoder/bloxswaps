@@ -1,3 +1,4 @@
+import { TradeStepContext } from "./trade.types";
 import { TradeStep } from "./trade-step";
 
 export class TradePipeline<In, Out> {
@@ -15,11 +16,11 @@ export class TradePipeline<In, Out> {
     return new TradePipeline([...this.tradeSteps, tradeStep]);
   }
 
-  async execute(input: In): Promise<Awaited<Out>> {
+  async execute(input: In, context: TradeStepContext): Promise<Awaited<Out>> {
     let result: unknown = input;
 
     for (const step of this.tradeSteps) {
-      result = await step.execute(result);
+      result = await step.execute(result, context);
     }
 
     return result as Awaited<Out>;
