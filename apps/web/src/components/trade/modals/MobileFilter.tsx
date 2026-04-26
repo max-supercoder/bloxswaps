@@ -50,13 +50,13 @@ export default function MobileFilter({
         }}
       >
         <Modal.Container scroll="inside" size="full">
-          <Modal.Dialog className="relative max-h-dvh border-transparent outline-none">
-            <div className="z-50 bg-dark w-full h-dvh flex flex-col overflow-hidden">
+          <Modal.Dialog className="relative max-h-dvh rounded-none border-transparent bg-dark outline-none">
+            <div className="z-50 w-full h-dvh flex flex-col overflow-hidden">
               <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
                 <p className="text-white text-lg font-bold ">
                   {t("PAGES.TRADE.FILTERS.TITLE")}
                 </p>
-                <Modal.CloseTrigger className="flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/70 transition-colors hover:bg-white/5 hover:text-white" />
+                <Modal.CloseTrigger className="static flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/70 transition-colors hover:bg-white/5 hover:text-white" />
               </div>
               <div className="flex flex-col mt-4 w-full p-4 pb-0">
                 <div className="flex w-full justify-between items-center">

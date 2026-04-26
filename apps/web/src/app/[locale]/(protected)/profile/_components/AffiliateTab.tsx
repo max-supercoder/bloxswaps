@@ -506,22 +506,22 @@ export default function AffiliateTab({
           }}
         >
           <Modal.Container className="max-w-md" placement="center" size="sm">
-            <Modal.Dialog className="relative overflow-hidden rounded-[14px] border border-border bg-gradient-to-bl from-black to-dark shadow-xl">
-              <Modal.CloseTrigger className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-xl text-foreground/60 transition-colors hover:text-foreground" />
-              <Modal.Header className="flex items-start gap-3 border-b border-border px-6 py-4 pr-16">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-accent/30 bg-linear-to-br from-accent/20 to-accent/30">
+            <Modal.Dialog className="bg-gradient-to-bl from-black to-dark">
+              <Modal.CloseTrigger />
+              <Modal.Header className="flex-row items-start gap-3 pr-10">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-linear-to-br from-accent/20 to-accent/30">
                   <LockIcon className="h-5 w-5 text-accent" />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <Modal.Heading className="text-lg font-semibold text-foreground">
                     {t("CONFIRMATION_MODAL.TITLE")}
                   </Modal.Heading>
-                  <p className="text-sm font-normal text-foreground/60">
+                  <p className="text-sm leading-5 text-muted">
                     {t("CONFIRMATION_MODAL.SUBTITLE")}
                   </p>
                 </div>
               </Modal.Header>
-              <Modal.Body className="space-y-4 px-6 py-6">
+              <Modal.Body className="space-y-4">
                 <div className="rounded-lg border border-border bg-white/5 p-4">
                   <div className="mb-3 flex items-center gap-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/30 bg-accent/20">
@@ -551,7 +551,7 @@ export default function AffiliateTab({
                   </p>
                 </div>
               </Modal.Body>
-              <Modal.Footer className="border-t border-border px-6 py-4">
+              <Modal.Footer>
                 <Button
                   className="border-border text-foreground/80 hover:bg-white/5"
                   variant="secondary"

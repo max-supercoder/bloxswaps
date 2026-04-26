@@ -70,23 +70,23 @@ export default function UserSearchModal({
           placement="center"
           size="md"
         >
-          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-border/50 bg-overlay shadow-xl">
-            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-            <Modal.Header className="flex items-center gap-3 border-b border-border/50 px-6 py-4">
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header className="flex-row items-center gap-3 pr-10">
               <div className="rounded-[12px] bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
                 <MagnifyingGlassIcon className="text-roblox" size={24} />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <Modal.Heading className="text-lg font-bold text-white">
                   User Search
                 </Modal.Heading>
-                <p className="text-sm text-gray-400">
+                <p className="text-sm leading-5 text-muted">
                   Search for any user on Roblox
                 </p>
               </div>
             </Modal.Header>
 
-            <Modal.Body className="space-y-4 px-6 py-6">
+            <Modal.Body className="space-y-4">
               <SearchField
                 aria-label="Search Roblox users"
                 className="w-full"

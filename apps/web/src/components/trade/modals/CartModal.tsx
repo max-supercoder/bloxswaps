@@ -494,8 +494,6 @@ const CartModal = function CartModal({
     hasActiveTrade,
   ]);
 
-  const modalClassName = "bg-background";
-
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
   // UI enhancement for tab switching without animations
@@ -527,14 +525,10 @@ const CartModal = function CartModal({
         variant="transparent"
       >
         <Modal.Container size="full">
-          <Modal.Dialog
-            className={cn(
-              modalClassName,
-              "relative h-full w-full bg-background",
-            )}
-          >
-            <Modal.Header className="px-4 pt-6 pb-3">
-              <div className="flex items-center gap-2">
+          <Modal.Dialog className="relative h-full w-full rounded-none bg-background">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <div className="flex items-center gap-2 pr-10">
                 <Modal.Heading className="text-white/90 font-semibold">
                   {t("PAGES.TRADE.COMMON.CART")}
                 </Modal.Heading>
@@ -560,10 +554,9 @@ const CartModal = function CartModal({
                     </span>
                   </div>
                 )}
-                <Modal.CloseTrigger className="ms-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-3xl text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
               </div>
             </Modal.Header>
-            <Modal.Body className="h-full w-full flex flex-col px-4 pb-4">
+            <Modal.Body className="h-full w-full flex flex-col">
               <div className="grow flex flex-col overflow-hidden">
                 <div
                   className="w-full min-h-8 flex rounded-xl p-1 mb-1 border border-white/6"
@@ -704,9 +697,9 @@ const CartModal = function CartModal({
                     variant="opaque"
                   >
                     <Modal.Container placement="center" size="xs">
-                      <Modal.Dialog className="relative rounded-[14px] border border-white/6 bg-overlay/95 shadow-xl">
-                        <Modal.CloseTrigger className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-                        <Modal.Body className="p-4">
+                      <Modal.Dialog>
+                        <Modal.CloseTrigger />
+                        <Modal.Body>
                           <TooltipContent
                             amountNeeded={amountNeeded}
                             giveItemsValue={giveItemsValue}

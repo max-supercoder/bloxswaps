@@ -126,15 +126,13 @@ const CartReplacementModal = () => {
           placement="center"
           size="md"
         >
-          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-border bg-overlay text-white shadow-xl">
-            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-            <Modal.Header className="flex flex-col items-start gap-1 px-6 py-4">
-              <Modal.Heading className="text-lg font-semibold">
-                {tCartLimit("TITLE")}
-              </Modal.Heading>
-              <p className="text-xs text-gray-400">{description}</p>
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header className="pr-10">
+              <Modal.Heading>{tCartLimit("TITLE")}</Modal.Heading>
+              <p className="text-sm leading-5 text-muted">{description}</p>
             </Modal.Header>
-            <Modal.Body className="space-y-4 px-6 pb-6">
+            <Modal.Body className="space-y-4">
               <div>
                 <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
                   {incomingLabel}
@@ -176,19 +174,11 @@ const CartReplacementModal = () => {
                 </div>
               </div>
             </Modal.Body>
-            <Modal.Footer className="flex justify-end gap-2 border-t border-border px-6 py-4">
-              <Button
-                className="h-10 rounded-[12px] bg-transparent px-4 text-gray-300"
-                variant="ghost"
-                onPress={handleClose}
-              >
+            <Modal.Footer className="justify-end gap-2">
+              <Button variant="ghost" onPress={handleClose}>
                 {tCommon("CANCEL")}
               </Button>
-              <Button
-                className="h-10 rounded-[12px] bg-btn-grad px-4 text-white"
-                isDisabled={!selectedItemId}
-                onPress={handleReplace}
-              >
+              <Button isDisabled={!selectedItemId} onPress={handleReplace}>
                 {replaceButtonLabel}
               </Button>
             </Modal.Footer>

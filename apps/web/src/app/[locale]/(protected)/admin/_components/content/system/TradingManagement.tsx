@@ -86,28 +86,28 @@ export default function TradingManagement() {
                   placement="center"
                   size="md"
                 >
-                  <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-border/50 bg-overlay shadow-xl">
+                  <Modal.Dialog>
                     {({ close }) => (
                       <>
-                        <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-                        <Modal.Header className="flex items-center gap-3 border-b border-border/50 px-6 py-4">
+                        <Modal.CloseTrigger />
+                        <Modal.Header className="flex-row items-center gap-3 pr-10">
                           <div className="rounded-[12px] bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
                             <WarningCircleIcon
                               className="text-accent"
                               size={24}
                             />
                           </div>
-                          <div>
-                            <h3 className="text-lg font-bold text-white">
+                          <div className="min-w-0 flex-1">
+                            <Modal.Heading className="text-lg font-bold text-white">
                               Confirm Trading Status Change
-                            </h3>
-                            <p className="text-sm font-normal text-gray-400">
+                            </Modal.Heading>
+                            <p className="text-sm leading-5 text-muted">
                               You are about to{" "}
                               {tradingEnabled ? "disable" : "enable"} trading
                             </p>
                           </div>
                         </Modal.Header>
-                        <Modal.Body className="px-6 py-6">
+                        <Modal.Body>
                           <div className="space-y-3 rounded-[12px] border border-border/40 bg-background p-4 text-sm text-gray-300">
                             <p>
                               {tradingEnabled
@@ -126,7 +126,7 @@ export default function TradingManagement() {
                             </p>
                           </div>
                         </Modal.Body>
-                        <Modal.Footer className="flex justify-end gap-2 border-t border-border/50 px-6 py-4">
+                        <Modal.Footer className="justify-end gap-2">
                           <Button
                             className="h-10 rounded-[12px] bg-transparent px-4 text-gray-300"
                             isDisabled={toggleTrading.isPending}

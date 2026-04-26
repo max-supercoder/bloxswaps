@@ -72,12 +72,10 @@ const ViewTradeModal = ({
         variant="opaque"
       >
         <Modal.Container placement="center" scroll="inside" size="md">
-          <Modal.Dialog className="relative mx-auto w-full max-w-md overflow-hidden rounded-[14px] border border-accent/20 bg-overlay text-white shadow-2xl">
-            <Modal.Header className="flex items-center justify-between border-b border-border px-6 py-4">
-              <h3 className="flex items-center gap-2 text-xl font-bold text-white">
-                {t("PAGES.TRADE.VIEW_TRADE.TITLE")}
-              </h3>
-              <Modal.CloseTrigger className="shrink-0 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/60 transition-colors hover:bg-surface hover:text-white" />
+          <Modal.Dialog className="mx-auto w-full max-w-md text-white">
+            <Modal.CloseTrigger />
+            <Modal.Header className="pr-10">
+              <Modal.Heading>{t("PAGES.TRADE.VIEW_TRADE.TITLE")}</Modal.Heading>
             </Modal.Header>
 
             <Modal.Body className="w-full overflow-x-hidden px-0 pb-2">

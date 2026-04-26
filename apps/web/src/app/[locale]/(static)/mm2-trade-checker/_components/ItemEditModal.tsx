@@ -45,14 +45,14 @@ export default function ItemEditModal({
           placement="center"
           size="sm"
         >
-          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-white/10 bg-[#0F1219] shadow-xl">
-            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-            <Modal.Header className="px-6 py-4">
+          <Modal.Dialog className="bg-[#0F1219]">
+            <Modal.CloseTrigger />
+            <Modal.Header className="pr-10">
               <Modal.Heading className="text-lg font-bold text-white">
                 {t("EDIT_MODAL.TITLE")}
               </Modal.Heading>
             </Modal.Header>
-            <Modal.Body className="px-6 pb-6">
+            <Modal.Body>
               <ItemEditContent
                 item={item}
                 quantity={quantity}

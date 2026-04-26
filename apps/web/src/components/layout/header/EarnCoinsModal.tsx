@@ -28,20 +28,16 @@ export default function EarnCoinsModal({ trigger }: EarnCoinsModalProps) {
           className="mx-auto w-full max-w-[420px]"
           placement="center"
         >
-          <Modal.Dialog className="relative overflow-hidden rounded-[14px] border border-white/8 bg-overlay p-0 shadow-none">
-            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-            {/* Header */}
-            <div className="px-5 pb-3 pt-5">
-              <p className="text-sm font-semibold text-white/90">
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header className="pr-10">
+              <Modal.Heading className="text-sm font-semibold text-white/90">
                 {t("TITLE")}
-              </p>
-              <p className="mt-0.5 text-xs text-white/30">{t("SUBTITLE")}</p>
-            </div>
+              </Modal.Heading>
+              <p className="text-xs text-white/30">{t("SUBTITLE")}</p>
+            </Modal.Header>
 
-            <div className="h-px w-full bg-white/5" />
-
-            {/* Clean row-based list */}
-            <div className="px-3 py-2">
+            <Modal.Body className="px-3">
               {/* Discord */}
               <a
                 className="group flex cursor-pointer items-center gap-3 rounded-[12px] px-2 py-2.5 transition-colors hover:bg-white/4"
@@ -148,9 +144,7 @@ export default function EarnCoinsModal({ trigger }: EarnCoinsModalProps) {
                   size={13}
                 />
               </a>
-            </div>
-
-            <div className="h-1" />
+            </Modal.Body>
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>

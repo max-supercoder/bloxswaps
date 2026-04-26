@@ -26,7 +26,7 @@ export default function SearchModal({
         className="bg-black/70"
       >
         <Modal.Container placement="top" size="full">
-          <Modal.Dialog className="bg-linear-to-b from-[#0a0d15] to-transparent shadow-none">
+          <Modal.Dialog className="rounded-none border-0 bg-linear-to-b from-[#0a0d15] to-transparent shadow-none">
             <Modal.Body className="px-3 pt-3 pb-10">
               <SearchField
                 aria-label={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}

@@ -4,6 +4,7 @@ import {
   Checkbox,
   cn,
   Label,
+  Modal,
   Popover,
   ScrollShadow,
   toast,
@@ -20,7 +21,6 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
-import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
 import {
   getCancellationCooldownRemainingFromHistory,
   getNextCancellationCooldownFromHistory,
@@ -622,180 +622,172 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   const canGoNext = viewedIndex < decoratedSteps.length - 1;
 
   return (
-    <ModalContainer
-      hideCloseButton
-      backdrop="opaque"
-      classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
-      isDismissable={false}
-      isDrawerOpened={isModalOpen}
-      onClose={handleClose}
-    >
-      <div className="flex max-h-[85dvh] w-full min-[786px]:w-[440px] flex-col overflow-hidden rounded-[14px] border border-white/8 bg-overlay shadow-xl">
-        {/* Header */}
-        <div className="px-6 pt-6 pb-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-white/90 text-sm font-semibold">
-                {t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
-              </p>
-              <p className="text-white/30 text-xs mt-0.5">
-                {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION")}
-              </p>
-            </div>
-            {/* Trade ID chip */}
-            {activeTrade?.id && (
-              <button
-                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] border border-white/6 bg-white/4 px-2 py-1 transition-colors hover:bg-white/6"
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(activeTrade.id);
-                  toast.success("Copied!");
-                }}
-              >
-                <span className="text-[10px] font-mono text-white/40 max-w-20 truncate">
-                  {activeTrade.id}
-                </span>
-                <CopyIcon className="text-white/25" size={11} />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Stepper */}
-        {decoratedSteps.length > 1 && (
-          <>
-            <div className="w-full h-px bg-white/5" />
-            <ScrollShadow
-              hideScrollBar={false}
-              className="flex items-center px-6 py-3"
-              orientation="horizontal"
-            >
-              {decoratedSteps.map((step, index) => {
-                const isCompleted = step.status === BotTradeStatus.COMPLETED;
-                const isFailed = step.status === BotTradeStatus.CANCELLED;
-                const isActive = step.executionOrder === activeExecutionOrder;
-                const isViewed = index === viewedIndex;
-
-                return (
-                  <StepIndicator
-                    key={`step-${step.executionOrder}`}
-                    index={index}
-                    isActive={isActive}
-                    isCompleted={isCompleted}
-                    isFailed={isFailed}
-                    isViewed={isViewed}
-                    onClick={() => setViewedIndex(index)}
-                    step={step}
-                    total={decoratedSteps.length}
-                  />
-                );
-              })}
-            </ScrollShadow>
-          </>
-        )}
-
-        <div className="w-full h-px bg-white/5" />
-
-        {/* Content — paginated, one step at a time */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
-          {viewedStep ? (
-            <StepContent step={viewedStep} noItemsText={noItemsText} />
-          ) : (
-            <p className="text-white/25 text-xs text-center py-8">
-              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_STEPS_FOUND")}
-            </p>
-          )}
-        </div>
-
-        {/* Pagination arrows (only if multiple steps) */}
-        {decoratedSteps.length > 1 && (
-          <>
-            <div className="w-full h-px bg-white/5" />
-            <div className="flex items-center justify-between px-6 py-3">
-              <button
-                className={cn(
-                  "flex items-center gap-1 text-[11px] transition-colors",
-                  canGoPrev
-                    ? "text-white/50 hover:text-white/80 cursor-pointer"
-                    : "text-white/15 cursor-default",
-                )}
-                disabled={!canGoPrev}
-                type="button"
-                onClick={() => canGoPrev && setViewedIndex((i) => i - 1)}
-              >
-                <CaretLeftIcon size={12} />
-                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.PREV")}</span>
-              </button>
-              <span className="text-[11px] text-white/25">
-                {viewedIndex + 1} / {decoratedSteps.length}
-              </span>
-              <button
-                className={cn(
-                  "flex items-center gap-1 text-[11px] transition-colors",
-                  canGoNext
-                    ? "text-white/50 hover:text-white/80 cursor-pointer"
-                    : "text-white/15 cursor-default",
-                )}
-                disabled={!canGoNext}
-                type="button"
-                onClick={() => canGoNext && setViewedIndex((i) => i + 1)}
-              >
-                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.NEXT")}</span>
-                <CaretRightIcon size={12} />
-              </button>
-            </div>
-          </>
-        )}
-
-        <div className="w-full h-px bg-white/5" />
-
-        {/* Footer — unified action bar */}
-        <div className="flex items-center justify-between gap-2 px-6 py-4">
-          <CancelTradePopOver
-            isCancelTradeLoading={isCancelTradeLoading}
-            isPredictingCooldown={isPredictingCooldown}
-            onCancelTrade={handleCancelTrade}
-            predictedCooldownSeconds={predictedCooldownSeconds}
-          />
-
-          <div className="flex items-center gap-2">
-            {/* Join Lobby */}
-            <Button
-              aria-label="Join Private Lobby"
-              className={cn(
-                "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
-                viewedStep?.joinUrl
-                  ? "bg-btn-grad text-white shadow-sm"
-                  : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+    <Modal>
+      <Modal.Backdrop
+        isDismissable={false}
+        isOpen={isModalOpen}
+        variant="opaque"
+        onOpenChange={(open) => {
+          if (!open) handleClose();
+        }}
+      >
+        <Modal.Container size="md">
+          <Modal.Dialog className="sm:max-w-[440px]">
+            <Modal.Header className="flex-row items-start justify-between gap-3">
+              <div>
+                <Modal.Heading>
+                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
+                </Modal.Heading>
+                <p className="text-sm leading-5 text-muted">
+                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION")}
+                </p>
+              </div>
+              {/* Trade ID chip */}
+              {activeTrade?.id && (
+                <button
+                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] border border-white/6 bg-white/4 px-2 py-1 transition-colors hover:bg-white/6"
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(activeTrade.id);
+                    toast.success("Copied!");
+                  }}
+                >
+                  <span className="text-[10px] font-mono text-white/40 max-w-20 truncate">
+                    {activeTrade.id}
+                  </span>
+                  <CopyIcon className="text-white/25" size={11} />
+                </button>
               )}
-              isDisabled={!viewedStep?.joinUrl}
-              onPress={() => {
-                if (viewedStep?.joinUrl) {
-                  window.open(viewedStep.joinUrl, "_blank");
-                  handleClose();
-                }
-              }}
-            >
-              <span className="flex items-center gap-1.5">
-                <LinkSimpleIcon size={14} />
-                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}</span>
-              </span>
-            </Button>
-            {/* Add Bot */}
-            <AddBotWarningPopover
-              isDisabled={!isViewingActiveStep || !viewedStep?.addUrl}
-              botName={viewedStep?.bot.name}
-              onConfirm={() => {
-                if (viewedStep?.addUrl) {
-                  window.open(viewedStep.addUrl, "_blank");
-                  handleClose();
-                }
-              }}
-            />
-          </div>
-        </div>
-      </div>
-    </ModalContainer>
+            </Modal.Header>
+
+            <Modal.Body>
+              {/* Stepper */}
+              {decoratedSteps.length > 1 && (
+                <ScrollShadow
+                  hideScrollBar={false}
+                  className="-mx-6 -mt-4 flex items-center border-b border-border px-6 py-3"
+                  orientation="horizontal"
+                >
+                  {decoratedSteps.map((step, index) => {
+                    const isCompleted =
+                      step.status === BotTradeStatus.COMPLETED;
+                    const isFailed = step.status === BotTradeStatus.CANCELLED;
+                    const isActive =
+                      step.executionOrder === activeExecutionOrder;
+                    const isViewed = index === viewedIndex;
+
+                    return (
+                      <StepIndicator
+                        key={`step-${step.executionOrder}`}
+                        index={index}
+                        isActive={isActive}
+                        isCompleted={isCompleted}
+                        isFailed={isFailed}
+                        isViewed={isViewed}
+                        onClick={() => setViewedIndex(index)}
+                        step={step}
+                        total={decoratedSteps.length}
+                      />
+                    );
+                  })}
+                </ScrollShadow>
+              )}
+
+              {/* Content — paginated, one step at a time */}
+              {viewedStep ? (
+                <StepContent step={viewedStep} noItemsText={noItemsText} />
+              ) : (
+                <p className="text-white/25 text-xs text-center py-8">
+                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_STEPS_FOUND")}
+                </p>
+              )}
+
+              {/* Pagination arrows (only if multiple steps) */}
+              {decoratedSteps.length > 1 && (
+                <div className="-mx-6 -mb-4 flex items-center justify-between border-t border-border px-6 py-3">
+                  <button
+                    className={cn(
+                      "flex items-center gap-1 text-[11px] transition-colors",
+                      canGoPrev
+                        ? "text-white/50 hover:text-white/80 cursor-pointer"
+                        : "text-white/15 cursor-default",
+                    )}
+                    disabled={!canGoPrev}
+                    type="button"
+                    onClick={() => canGoPrev && setViewedIndex((i) => i - 1)}
+                  >
+                    <CaretLeftIcon size={12} />
+                    <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.PREV")}</span>
+                  </button>
+                  <span className="text-[11px] text-white/25">
+                    {viewedIndex + 1} / {decoratedSteps.length}
+                  </span>
+                  <button
+                    className={cn(
+                      "flex items-center gap-1 text-[11px] transition-colors",
+                      canGoNext
+                        ? "text-white/50 hover:text-white/80 cursor-pointer"
+                        : "text-white/15 cursor-default",
+                    )}
+                    disabled={!canGoNext}
+                    type="button"
+                    onClick={() => canGoNext && setViewedIndex((i) => i + 1)}
+                  >
+                    <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.NEXT")}</span>
+                    <CaretRightIcon size={12} />
+                  </button>
+                </div>
+              )}
+            </Modal.Body>
+
+            <Modal.Footer className="justify-between">
+              <CancelTradePopOver
+                isCancelTradeLoading={isCancelTradeLoading}
+                isPredictingCooldown={isPredictingCooldown}
+                onCancelTrade={handleCancelTrade}
+                predictedCooldownSeconds={predictedCooldownSeconds}
+              />
+
+              <div className="flex items-center gap-2">
+                {/* Join Lobby */}
+                <Button
+                  aria-label="Join Private Lobby"
+                  className={cn(
+                    "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
+                    viewedStep?.joinUrl
+                      ? "bg-btn-grad text-white shadow-sm"
+                      : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+                  )}
+                  isDisabled={!viewedStep?.joinUrl}
+                  onPress={() => {
+                    if (viewedStep?.joinUrl) {
+                      window.open(viewedStep.joinUrl, "_blank");
+                      handleClose();
+                    }
+                  }}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <LinkSimpleIcon size={14} />
+                    <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}</span>
+                  </span>
+                </Button>
+                {/* Add Bot */}
+                <AddBotWarningPopover
+                  isDisabled={!isViewingActiveStep || !viewedStep?.addUrl}
+                  botName={viewedStep?.bot.name}
+                  onConfirm={() => {
+                    if (viewedStep?.addUrl) {
+                      window.open(viewedStep.addUrl, "_blank");
+                      handleClose();
+                    }
+                  }}
+                />
+              </div>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
   );
 };
 

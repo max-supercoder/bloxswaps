@@ -288,23 +288,19 @@ export default function LoginModal() {
           }
         }}
       >
-        <Modal.Container size="lg" placement="center">
-          <Modal.Dialog className="w-full max-w-md overflow-hidden rounded-[14px] border border-border bg-linear-to-bl from-black to-dark p-0 shadow-xl">
-            <Modal.Header className="relative flex min-h-[73px] items-center justify-center border-b border-border px-6 py-4">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute start-6 top-1/2 h-10 w-10 -translate-y-1/2"
-              />
+        <Modal.Container size="md" placement="center">
+          <Modal.Dialog className="w-full max-w-md bg-linear-to-bl from-black to-dark">
+            <Modal.CloseTrigger />
+            <Modal.Header className="items-center justify-center pr-10">
               <div className="flex items-center justify-center gap-2 text-center">
                 <SiRoblox className="h-6 w-6 text-accent" />
                 <Modal.Heading className="text-lg font-bold text-white">
                   {t("TITLE")}
                 </Modal.Heading>
               </div>
-              <Modal.CloseTrigger className="absolute end-6 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-[12px] text-white/60 transition-colors hover:bg-white/5 hover:text-white" />
             </Modal.Header>
 
-            <Modal.Body className="flex flex-1 flex-col gap-3 p-6">
+            <Modal.Body className="flex flex-1 flex-col gap-3">
               {step === "username" ? (
                 <motion.div
                   animate={{ opacity: 1, y: 0 }}
@@ -320,7 +316,7 @@ export default function LoginModal() {
                       <Label className="text-sm font-medium text-white">
                         {t("ROBLOX_USERNAME")}
                       </Label>
-                      <InputGroup className="h-12 min-h-12 overflow-hidden rounded-lg border border-border bg-default shadow-none transition-colors focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
+                      <InputGroup className="h-12 min-h-12 overflow-hidden rounded-lg border border-border bg-white/5 shadow-none transition-colors focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
                         <InputGroup.Prefix className="pl-3 pr-2 text-white/60">
                           <SiRoblox className="h-5 w-5" />
                         </InputGroup.Prefix>
@@ -354,7 +350,7 @@ export default function LoginModal() {
                     {t("IS_THIS_YOUR_ACCOUNT")}
                   </p>
 
-                  <div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-default p-6">
+                  <div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-white/5 p-6">
                     <RobloxAvatar
                       alt={userIdentity.displayName || userIdentity.username}
                       className="h-24 w-24 border-4 border-accent/20"
@@ -381,7 +377,7 @@ export default function LoginModal() {
                     </div>
 
                     <Button
-                      className="mt-2 h-10 rounded-[12px] border border-border bg-transparent text-white/80 hover:bg-default"
+                      className="mt-2 h-10 rounded-[12px] border border-border bg-black/30 text-white/80 hover:bg-black/50"
                       onPress={openRobloxProfile}
                     >
                       <span>{t("VIEW_ROBLOX_PROFILE")}</span>
@@ -410,7 +406,7 @@ export default function LoginModal() {
 
                     <div className="relative">
                       <button
-                        className="flex cursor-pointer flex-wrap gap-2 rounded-md border border-border bg-default p-4"
+                        className="flex cursor-pointer flex-wrap gap-2 rounded-md border border-border bg-white/5 p-4"
                         tabIndex={0}
                         type="button"
                         onClick={copyPassphraseToClipboard}
@@ -513,7 +509,7 @@ export default function LoginModal() {
               ) : null}
             </Modal.Body>
 
-            <Modal.Footer className="flex flex-col gap-2 border-t border-border px-6 py-4">
+            <Modal.Footer className="flex flex-col gap-2">
               {step === "username" ? (
                 <Button
                   fullWidth

@@ -31,9 +31,9 @@ export default function ViewModal({
         }}
       >
         <Modal.Container className="w-full max-w-md" placement="center">
-          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-white/8 bg-zinc-950 shadow-xl">
-            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-            <div className="flex flex-col gap-4 px-6 py-6">
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Body>
               <div className="flex flex-col gap-0 overflow-hidden rounded-[12px] bg-zinc-950">
                 {views.map((view, index) => (
                   <Button
@@ -58,13 +58,12 @@ export default function ViewModal({
                   </Button>
                 ))}
               </div>
-              <Button
-                className="h-10 rounded-[12px] bg-zinc-950 px-4"
-                onPress={onClose}
-              >
+            </Modal.Body>
+            <Modal.Footer>
+              <Button fullWidth variant="ghost" onPress={onClose}>
                 Close
               </Button>
-            </div>
+            </Modal.Footer>
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>

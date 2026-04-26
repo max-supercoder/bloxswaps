@@ -39,7 +39,7 @@ export default function SortModal({
           placement="bottom"
           size="lg"
         >
-          <Modal.Dialog className="relative mt-auto border-transparent bg-transparent shadow-none outline-none">
+          <Modal.Dialog className="relative mt-auto rounded-none border-transparent bg-transparent shadow-none outline-none">
             <div className="bg-overlay border border-white/6 h-fit w-full self-stretch flex-col justify-center items-center flex rounded-lg overflow-hidden">
               {sortOptions.map((option, index) => (
                 <SortModalItem

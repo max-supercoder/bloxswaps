@@ -249,12 +249,12 @@ export default function CreatorProgressPopover() {
                 size="full"
               >
                 <Modal.Dialog className="relative max-h-[85vh] rounded-t-2xl border-t border-yellow-500/20 bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 shadow-2xl backdrop-blur-sm">
-                  <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-                  <Modal.Header className="p-4 pb-2">
+                  <Modal.CloseTrigger />
+                  <Modal.Header className="pr-10">
                     <ProgressHeader />
                   </Modal.Header>
 
-                  <Modal.Body className="px-4 pb-6">
+                  <Modal.Body>
                     <div className="space-y-3">
                       <h4 className="text-white font-semibold text-sm mb-3">
                         {t("TRADING_GOALS")}

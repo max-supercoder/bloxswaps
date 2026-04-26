@@ -67,9 +67,9 @@ export default function ItemSearchModal({
           scroll="inside"
           size="lg"
         >
-          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-white/10 bg-[#0F1219] shadow-xl">
-            <Modal.CloseTrigger className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-            <Modal.Header className="flex flex-col gap-2 px-6 py-4 pr-16">
+          <Modal.Dialog className="bg-[#0F1219]">
+            <Modal.CloseTrigger />
+            <Modal.Header className="gap-3 pr-10">
               <Modal.Heading className="text-lg font-bold text-white">
                 {t("SEARCH_MODAL.TITLE")}
               </Modal.Heading>
@@ -91,7 +91,7 @@ export default function ItemSearchModal({
                 </SearchField.Group>
               </SearchField>
             </Modal.Header>
-            <Modal.Body className="px-6 pb-6">
+            <Modal.Body>
               {filtered.length === 0 ? (
                 <p className="py-8 text-center text-sm text-white/40">
                   {t("SEARCH_MODAL.NO_RESULTS")}

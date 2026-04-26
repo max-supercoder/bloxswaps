@@ -1,5 +1,5 @@
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
-import { Button, cn } from "@heroui/react";
+import { Button, cn, Modal } from "@heroui/react";
 import {
   ArrowSquareOutIcon,
   ArrowsClockwiseIcon,
@@ -7,7 +7,6 @@ import {
   UserPlusIcon,
 } from "@phosphor-icons/react";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
-import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
@@ -56,149 +55,136 @@ export default function InventoryRequestModal({
   }, [onClose]);
 
   return (
-    <ModalContainer
-      classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
-      isDrawerOpened={isOpen}
-      onClose={() => onClose(false)}
-    >
-      <div className="flex max-h-[85dvh] w-full min-[786px]:w-[440px] flex-col overflow-hidden rounded-[14px] border border-white/8 bg-overlay shadow-xl">
-        {/* Header */}
-        <div className="px-6 pt-6 pb-4">
-          <p className="text-white/90 text-sm font-semibold">
-            {t("PAGES.TRADE.INVENTORY_REQUEST.TITLE")}
-          </p>
-          <p className="text-white/30 text-xs mt-0.5">
-            {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY")}
-          </p>
-        </div>
+    <Modal>
+      <Modal.Backdrop
+        isOpen={isOpen}
+        variant="blur"
+        onOpenChange={(open) => {
+          if (!open) onClose(false);
+        }}
+      >
+        <Modal.Container size="md">
+          <Modal.Dialog className="rounded-[14px] border border-border shadow-xl">
+            <Modal.CloseTrigger />
+            <Modal.Header className="pr-10">
+              <Modal.Heading>
+                {t("PAGES.TRADE.INVENTORY_REQUEST.TITLE")}
+              </Modal.Heading>
+              <p className="text-sm leading-5 text-muted">
+                {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY")}
+              </p>
+            </Modal.Header>
 
-        <div className="w-full h-px bg-white/5" />
+            <Modal.Body className="space-y-3">
+              {/* Step 1 — Add Bot */}
+              <div className="overflow-hidden rounded-[12px] border border-white/6">
+                <div className="flex items-center justify-between border-b border-white/6 bg-white/2 px-3 py-2">
+                  <span className="text-[10px] font-semibold tracking-wider uppercase text-accent">
+                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TITLE")}
+                  </span>
+                </div>
 
-        {/* Content */}
-        <div className="flex-1 min-h-0 space-y-3 overflow-y-auto px-6 py-4">
-          {/* Step 1 — Add Bot */}
-          <div className="overflow-hidden rounded-[12px] border border-white/6">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-white/6 bg-white/2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
-                {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TITLE")}
-              </span>
-            </div>
+                <div className="space-y-3 p-3">
+                  <button
+                    type="button"
+                    className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-white/6 bg-white/2 p-2.5 transition-colors hover:bg-white/4"
+                    onClick={handleViewBotProfile}
+                  >
+                    <RobloxAvatar
+                      alt={botName}
+                      className="h-10 w-10 shrink-0 ring-1 ring-white/10"
+                      src={botAvatar}
+                    />
+                    <div className="min-w-0 flex-1 text-left">
+                      <p className="truncate text-sm font-semibold text-white/90">
+                        {botName}
+                      </p>
+                      <p className="text-[11px] text-white/30">
+                        {t(
+                          "PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_NAME",
+                        )}
+                      </p>
+                    </div>
+                    {botProfileLink && (
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[12px] bg-white/4">
+                        <ArrowSquareOutIcon
+                          className="text-white/40"
+                          size={14}
+                        />
+                      </div>
+                    )}
+                  </button>
 
-            <div className="p-3 space-y-3">
-              {/* Bot card */}
-              <button
-                type="button"
-                className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-white/6 bg-white/2 p-2.5 transition-colors hover:bg-white/4"
-                onClick={handleViewBotProfile}
-              >
-                <RobloxAvatar
-                  alt={botName}
-                  className="h-10 w-10 shrink-0 ring-1 ring-white/10"
-                  src={botAvatar}
-                />
-                <div className="flex-1 min-w-0 text-left">
-                  <p className="text-white/90 text-sm font-semibold truncate">
-                    {botName}
-                  </p>
-                  <p className="text-white/30 text-[11px]">
-                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_NAME")}
+                  <p className="text-[11px] leading-snug text-white/30">
+                    {t(
+                      "PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION",
+                    )}
                   </p>
                 </div>
-                {botProfileLink && (
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[12px] bg-white/4">
-                    <ArrowSquareOutIcon className="text-white/40" size={14} />
-                  </div>
-                )}
-              </button>
+              </div>
 
-              <p className="text-white/30 text-[11px] leading-snug">
-                {t(
-                  "PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION",
-                )}
-              </p>
-            </div>
-          </div>
+              {/* Step 2 — Refresh */}
+              <div className="overflow-hidden rounded-[12px] border border-white/6">
+                <div className="flex items-center justify-between border-b border-white/6 bg-white/2 px-3 py-2">
+                  <span className="text-[10px] font-semibold tracking-wider uppercase text-emerald-500">
+                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.TITLE")}
+                  </span>
+                </div>
 
-          {/* Step 2 — Refresh */}
-          <div className="overflow-hidden rounded-[12px] border border-white/6">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-white/6 bg-white/2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-500">
-                {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.TITLE")}
-              </span>
-            </div>
+                <div className="space-y-2.5 p-3">
+                  <p className="text-xs leading-snug text-white/40">
+                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY")}
+                  </p>
+                  <p className="text-xs leading-snug text-white/40">
+                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY_2")}
+                  </p>
 
-            <div className="p-3 space-y-2.5">
-              <p className="text-white/40 text-xs leading-snug">
-                {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY")}
-              </p>
-              <p className="text-white/40 text-xs leading-snug">
-                {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY_2")}
-              </p>
-
-              <Button
-                className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs font-semibold text-white/70 transition-colors hover:bg-white/6"
-                variant="ghost"
-                onPress={handleRefreshPage}
-              >
-                <span className="flex items-center gap-1.5">
-                  <ArrowsClockwiseIcon size={14} />
-                  <span>
+                  <Button variant="ghost" onPress={handleRefreshPage}>
+                    <ArrowsClockwiseIcon size={14} />
                     {t(
                       "PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY",
                     )}
-                  </span>
-                </span>
+                  </Button>
+                </div>
+              </div>
+            </Modal.Body>
+
+            <Modal.Footer className="justify-between">
+              <Button
+                slot="close"
+                variant="ghost"
+                onPress={() => onClose(false)}
+              >
+                {t("COMMON.CLOSE")}
               </Button>
-            </div>
-          </div>
-        </div>
 
-        <div className="w-full h-px bg-white/5" />
-
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-2 px-6 py-4">
-          <Button
-            className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs font-semibold text-white/60 transition-colors hover:bg-white/6"
-            variant="ghost"
-            onPress={() => onClose(false)}
-          >
-            {t("COMMON.CLOSE")}
-          </Button>
-
-          <div className="flex items-center gap-2">
-            <Button
-              className={cn(
-                "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
-                joinLobbyLink
-                  ? "bg-btn-grad text-white shadow-sm"
-                  : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
-              )}
-              isDisabled={!joinLobbyLink}
-              onPress={handleJoinLobby}
-            >
-              <span className="flex items-center gap-1.5">
-                <LinkSimpleIcon size={14} />
-                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}</span>
-              </span>
-            </Button>
-            <Button
-              className={cn(
-                "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
-                botProfileLink
-                  ? "bg-white/6 border border-white/8 text-white/70 hover:bg-white/10"
-                  : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
-              )}
-              isDisabled={!botProfileLink}
-              onPress={handleViewBotProfile}
-            >
-              <span className="flex items-center gap-1.5">
-                <UserPlusIcon size={14} />
-                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.ADD_BOT")}</span>
-              </span>
-            </Button>
-          </div>
-        </div>
-      </div>
-    </ModalContainer>
+              <div className="flex items-center gap-2">
+                <Button
+                  className={cn(
+                    !joinLobbyLink && "cursor-not-allowed opacity-50",
+                  )}
+                  isDisabled={!joinLobbyLink}
+                  onPress={handleJoinLobby}
+                >
+                  <LinkSimpleIcon size={14} />
+                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}
+                </Button>
+                <Button
+                  className={cn(
+                    !botProfileLink && "cursor-not-allowed opacity-50",
+                  )}
+                  isDisabled={!botProfileLink}
+                  variant="secondary"
+                  onPress={handleViewBotProfile}
+                >
+                  <UserPlusIcon size={14} />
+                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.ADD_BOT")}
+                </Button>
+              </div>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
   );
 }
