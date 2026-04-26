@@ -2,8 +2,8 @@
 
 import type { SiteBalanceTransaction } from "@bloxswaps/database";
 import type { SortDescriptor } from "@heroui/react";
-import { cn, ListBox, Pagination, Select, Table, toast } from "@heroui/react";
-import { ArrowRightIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { cn, ListBox, Pagination, Select, Table } from "@heroui/react";
+import { CaretRightIcon } from "@phosphor-icons/react";
 import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
@@ -61,7 +61,6 @@ export function TransactionsTable({
     new Set(ALL_REASONS),
   );
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
-  const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
 
   const toggleExpand = (
     txId: SiteBalanceTransaction["id"],
@@ -92,7 +91,7 @@ export function TransactionsTable({
     });
   };
 
-  const { primaryTxIds, primaryTxIdByGroup, relativeCountByGroup } = useMemo(
+  const { primaryTxIds, primaryTxIdByGroup } = useMemo(
     () => buildTransactionGrouping(transactions, selectedReasons),
     [transactions, selectedReasons],
   );
@@ -153,26 +152,6 @@ export function TransactionsTable({
     }
   };
 
-  const copyTradeId = async (tradeId: string) => {
-    if (!navigator.clipboard) return;
-
-    try {
-      await navigator.clipboard.writeText(tradeId);
-      toast.success(t("COPY_SUCCESS_TITLE"), {
-        description: t("COPY_SUCCESS_DESC"),
-      });
-      setCopiedTradeId(tradeId);
-      window.setTimeout(() => {
-        setCopiedTradeId((current) => (current === tradeId ? null : current));
-      }, 1500);
-    } catch (error) {
-      console.error("Failed to copy trade ID:", error);
-      toast.danger(t("COPY_FAILED_TITLE"), {
-        description: t("COPY_FAILED_DESC"),
-      });
-    }
-  };
-
   const reasonOptions = useMemo(
     () => ALL_REASONS.map((reason) => ({ key: reason, label: reason })),
     [],
@@ -185,14 +164,10 @@ export function TransactionsTable({
       const reasonColors = getTransactionReasonColor(tx.reason);
       const amountColor = getTransactionAmountColor(tx.amount);
       const tradeId = tx.tradeId;
-      const groupKey = getTransactionGroupKey(tx);
       const isMainTrade = !!tradeId && primaryTxIds.has(tx.id);
       const isRelativeTrade = !!tradeId && !primaryTxIds.has(tx.id);
       const expandable = isMainTrade;
       const isExpanded = expandedRows.has(String(tx.id));
-      const relativeCount = tradeId
-        ? (relativeCountByGroup.get(groupKey) ?? 0)
-        : 0;
 
       rows.push(
         <Table.Row
@@ -268,52 +243,6 @@ export function TransactionsTable({
               {Number.parseFloat(String(tx.endingSiteBalance)).toFixed(2)}
             </span>
           </Table.Cell>
-          <Table.Cell>
-            {isMainTrade && tradeId ? (
-              <div className="flex items-center gap-1.5">
-                <button
-                  className="cursor-copy font-mono text-xs text-accent/80 transition-colors hover:text-accent"
-                  title={
-                    copiedTradeId === tradeId
-                      ? t("COPY_SUCCESS_TITLE")
-                      : tradeId
-                  }
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void copyTradeId(tradeId);
-                  }}
-                >
-                  {tradeId.slice(0, 8)}...
-                </button>
-                {tx.botTradeId != null && (
-                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-white/60">
-                    {t("RELATED_BOT", {
-                      id: String(tx.botTradeId),
-                    })}
-                  </span>
-                )}
-                {relativeCount > 0 && (
-                  <span className="text-[10px] font-medium text-white/40">
-                    {t("RELATED_COUNT", { count: relativeCount })}
-                  </span>
-                )}
-              </div>
-            ) : isRelativeTrade ? (
-              <div className="flex items-center gap-1.5 text-white/40">
-                <ArrowRightIcon size={12} weight="bold" />
-                <span className="text-xs font-mono">
-                  {tx.botTradeId != null
-                    ? t("RELATED_BOT", { id: String(tx.botTradeId) })
-                    : tradeId
-                      ? tradeId.slice(0, 8)
-                      : t("RELATED_NONE")}
-                </span>
-              </div>
-            ) : (
-              <span className="text-xs text-white/40">{t("RELATED_NONE")}</span>
-            )}
-          </Table.Cell>
         </Table.Row>,
       );
 
@@ -323,7 +252,7 @@ export function TransactionsTable({
             key={`${tx.id}-expanded`}
             className={tableExpandedRowClassName}
           >
-            <Table.Cell className="p-0" colSpan={7}>
+            <Table.Cell className="p-0" colSpan={6}>
               {renderTradeDetails({
                 botTradeId: tx.botTradeId,
                 tradeId: tx.tradeId,
@@ -366,7 +295,6 @@ export function TransactionsTable({
             </Table.Column>
             <Table.Column>{t("COLUMNS.STARTING")}</Table.Column>
             <Table.Column>{t("COLUMNS.ENDING")}</Table.Column>
-            <Table.Column>{t("COLUMNS.RELATED")}</Table.Column>
           </Table.Header>
           <Table.Body
             renderEmptyState={() => (
