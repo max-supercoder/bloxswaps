@@ -1,6 +1,6 @@
 "use client";
 
-import { cn, Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
+import { cn, Popover, PopoverContent } from "@heroui/react";
 import { CheckIcon, FunnelIcon } from "@phosphor-icons/react";
 
 interface TableFilterOption {
@@ -29,33 +29,29 @@ export function TableFilterPopover({
 
   return (
     <Popover>
-      <PopoverTrigger>
-        <button
+      <button
+        className={cn(
+          "group -my-1 -ml-2 inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-inherit transition-all hover:bg-white/[0.05]",
+          isFiltered &&
+            "bg-white/[0.05] text-white ring-1 ring-inset ring-white/10",
+        )}
+        type="button"
+      >
+        <span className="text-xs font-semibold tracking-[0.01em]">{label}</span>
+        <span
+          aria-hidden={!isFiltered}
           className={cn(
-            "group -my-1 -ml-2 inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-inherit transition-all hover:bg-white/[0.05]",
-            isFiltered &&
-              "bg-white/[0.05] text-white ring-1 ring-inset ring-white/10",
+            "rounded-full border border-accent/20 bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold text-accent",
+            !isFiltered && "invisible",
           )}
-          type="button"
         >
-          <span className="text-xs font-semibold tracking-[0.01em]">
-            {label}
-          </span>
-          <span
-            aria-hidden={!isFiltered}
-            className={cn(
-              "rounded-full border border-accent/20 bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold text-accent",
-              !isFiltered && "invisible",
-            )}
-          >
-            {selectedCount}
-          </span>
-          <FunnelIcon
-            className="opacity-55 transition-opacity group-hover:opacity-80"
-            size={11}
-          />
-        </button>
-      </PopoverTrigger>
+          {selectedCount}
+        </span>
+        <FunnelIcon
+          className="opacity-55 transition-opacity group-hover:opacity-80"
+          size={11}
+        />
+      </button>
       <PopoverContent
         className="w-64 rounded-[22px] border border-border bg-overlay/95 p-0 text-foreground shadow-[0_28px_80px_-32px_rgba(0,0,0,0.95)] backdrop-blur-xl"
         placement="bottom start"

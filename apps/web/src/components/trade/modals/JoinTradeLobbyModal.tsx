@@ -210,15 +210,13 @@ const CancelTradePopOver = function CancelTradePopOver({
 
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Popover.Trigger>
-        <Button
-          className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs font-semibold text-white/60 transition-colors hover:bg-white/6"
-          isPending={isCancelTradeLoading}
-          variant="ghost"
-        >
-          {t("COMMON.CANCEL_TRADE")}
-        </Button>
-      </Popover.Trigger>
+      <Button
+        className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs font-semibold text-white/60 transition-colors hover:bg-white/6"
+        isPending={isCancelTradeLoading}
+        variant="ghost"
+      >
+        {t("COMMON.CANCEL_TRADE")}
+      </Button>
       <Popover.Content className="rounded-[14px] border border-white/8 bg-overlay px-4 py-3">
         <Popover.Dialog className="flex flex-col gap-2.5">
           <p className="text-white/90 text-sm font-semibold">
@@ -324,15 +322,13 @@ const AddBotWarningPopover = function AddBotWarningPopover({
 
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Popover.Trigger>
-        <Button
-          aria-label={addBotLabel}
-          className={buttonClassName}
-          isDisabled={isDisabled}
-        >
-          {buttonContent}
-        </Button>
-      </Popover.Trigger>
+      <Button
+        aria-label={addBotLabel}
+        className={buttonClassName}
+        isDisabled={isDisabled}
+      >
+        {buttonContent}
+      </Button>
       <Popover.Content
         className="max-w-[300px] rounded-[14px] border border-white/8 bg-overlay px-4 py-3"
         placement="top"

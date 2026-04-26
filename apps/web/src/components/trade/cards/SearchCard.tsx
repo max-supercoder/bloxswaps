@@ -350,7 +350,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               className="max-w-48 min-w-7 h-7 w-fit px-1.5 bg-transparent rounded-lg flex items-center gap-1 text-white/35 hover:text-white/60 transition-colors cursor-pointer"
             >
               <SelectedIcon size={12} />
-              <p className="text-[11px] font-medium">
+              <p className="text-[11px] font-medium whitespace-nowrap">
                 {selectedSortOptionLabel}
               </p>
             </Dropdown.Trigger>
@@ -390,16 +390,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
           {/* Desktop item visibility */}
           <Tooltip delay={400}>
-            <Tooltip.Trigger>
-              <button
-                type="button"
-                aria-label="item visibility settings"
-                className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
-                onClick={() => setVisibilityOpen(true)}
-              >
-                <GearIcon size={13} strokeWidth={1.5} />
-              </button>
-            </Tooltip.Trigger>
+            <button
+              type="button"
+              aria-label="item visibility settings"
+              className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
+              onClick={() => setVisibilityOpen(true)}
+            >
+              <GearIcon size={13} strokeWidth={1.5} />
+            </button>
             <Tooltip.Content>
               {t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")}
             </Tooltip.Content>
@@ -407,19 +405,17 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
           {/* Desktop pin filters */}
           <Tooltip delay={400}>
-            <Tooltip.Trigger>
-              <button
-                type="button"
-                aria-label="pin filters"
-                className={`hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer ${isPinned ? "text-accent" : "text-white/20 hover:text-white/50"}`}
-                onClick={handleTogglePin}
-              >
-                <PushPinIcon
-                  className="h-3 w-3"
-                  weight={isPinned ? "fill" : "regular"}
-                />
-              </button>
-            </Tooltip.Trigger>
+            <button
+              type="button"
+              aria-label="pin filters"
+              className={`hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer ${isPinned ? "text-accent" : "text-white/20 hover:text-white/50"}`}
+              onClick={handleTogglePin}
+            >
+              <PushPinIcon
+                className="h-3 w-3"
+                weight={isPinned ? "fill" : "regular"}
+              />
+            </button>
             <Tooltip.Content>
               {t("PAGES.TRADE.SEARCH_CARD.PIN_FILTERS")}
             </Tooltip.Content>
@@ -427,18 +423,16 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
           {/* Desktop reset */}
           <Tooltip delay={400}>
-            <Tooltip.Trigger>
-              <button
-                type="button"
-                aria-label="reset"
-                className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
-                onClick={handleReloadItems}
-              >
-                <ArrowsClockwiseIcon
-                  className={`h-3 w-3 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`}
-                />
-              </button>
-            </Tooltip.Trigger>
+            <button
+              type="button"
+              aria-label="reset"
+              className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
+              onClick={handleReloadItems}
+            >
+              <ArrowsClockwiseIcon
+                className={`h-3 w-3 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`}
+              />
+            </button>
             <Tooltip.Content>{t("COMMON.REFRESH")}</Tooltip.Content>
           </Tooltip>
         </motion.div>

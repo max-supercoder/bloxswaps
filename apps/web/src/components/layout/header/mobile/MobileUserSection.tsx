@@ -96,16 +96,14 @@ export default function MobileUserSection() {
           </Link>
 
           <Popover isOpen={isLogoutOpen} onOpenChange={setIsLogoutOpen}>
-            <Popover.Trigger>
-              <Button
-                aria-label={t("HEADER.LOGOUT")}
-                className="h-10 w-10 rounded-lg border border-white/5 bg-surface/80 text-red-500 transition-all hover:border-red-500/20 hover:bg-surface hover:text-red-400"
-                isIconOnly
-                variant="ghost"
-              >
-                <SignOutIcon className="h-5 w-5" />
-              </Button>
-            </Popover.Trigger>
+            <Button
+              aria-label={t("HEADER.LOGOUT")}
+              className="h-10 w-10 rounded-lg border border-white/5 bg-surface/80 text-red-500 transition-all hover:border-red-500/20 hover:bg-surface hover:text-red-400"
+              isIconOnly
+              variant="ghost"
+            >
+              <SignOutIcon className="h-5 w-5" />
+            </Button>
             <Popover.Content
               className="z-50 overflow-hidden rounded-xl border border-red-500/20 bg-surface p-3 shadow-xl"
               offset={8}

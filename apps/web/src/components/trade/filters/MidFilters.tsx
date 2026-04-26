@@ -3,7 +3,6 @@ import {
   cn,
   Popover,
   PopoverContent,
-  PopoverTrigger,
   ScrollShadow,
 } from "@heroui/react";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
@@ -186,12 +185,10 @@ function MidFilters({
             isOpen={isResetPopoverOpen}
             onOpenChange={setIsResetPopoverOpen}
           >
-            <PopoverTrigger>
-              <Button className="rounded-lg flex justify-center items-center mb-4 w-full bg-white/5 border border-white/8 text-white/60 hover:text-white hover:bg-white/8 transition-all text-xs font-medium tracking-wide">
-                <ArrowCounterClockwiseIcon size={13} />
-                {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
-              </Button>
-            </PopoverTrigger>
+            <Button className="rounded-lg flex justify-center items-center mb-4 w-full bg-white/5 border border-white/8 text-white/60 hover:text-white hover:bg-white/8 transition-all text-xs font-medium tracking-wide">
+              <ArrowCounterClockwiseIcon size={13} />
+              {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
+            </Button>
             <PopoverContent
               placement="top"
               className="rounded-lg border border-white/10 bg-overlay p-3 shadow-xl"
