@@ -130,7 +130,7 @@ const CartReplacementModal = () => {
             <Modal.CloseTrigger />
             <Modal.Header className="pr-10">
               <Modal.Heading>{tCartLimit("TITLE")}</Modal.Heading>
-              <p className="text-sm leading-5 text-muted">{description}</p>
+              <p className="text-xs text-gray-400">{description}</p>
             </Modal.Header>
             <Modal.Body className="space-y-4">
               <div>

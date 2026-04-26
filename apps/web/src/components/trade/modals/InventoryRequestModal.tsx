@@ -70,7 +70,7 @@ export default function InventoryRequestModal({
               <Modal.Heading>
                 {t("PAGES.TRADE.INVENTORY_REQUEST.TITLE")}
               </Modal.Heading>
-              <p className="text-sm leading-5 text-muted">
+              <p className="text-white/30 text-xs mt-0.5">
                 {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY")}
               </p>
             </Modal.Header>

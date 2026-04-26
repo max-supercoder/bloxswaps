@@ -130,7 +130,7 @@ export default function TradeCompletedModal() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 }}
-                className="text-sm leading-5 text-muted"
+                className="text-white/60 text-xs mt-1"
               >
                 {t("COMPLETED.DESCRIPTION")}
               </motion.p>

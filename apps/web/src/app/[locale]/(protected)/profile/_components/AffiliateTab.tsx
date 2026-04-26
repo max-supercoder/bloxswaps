@@ -516,7 +516,7 @@ export default function AffiliateTab({
                   <Modal.Heading className="text-lg font-semibold text-foreground">
                     {t("CONFIRMATION_MODAL.TITLE")}
                   </Modal.Heading>
-                  <p className="text-sm leading-5 text-muted">
+                  <p className="text-sm font-normal text-foreground/60">
                     {t("CONFIRMATION_MODAL.SUBTITLE")}
                   </p>
                 </div>

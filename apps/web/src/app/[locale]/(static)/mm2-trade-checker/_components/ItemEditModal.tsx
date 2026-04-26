@@ -40,11 +40,7 @@ export default function ItemEditModal({
         onOpenChange={onOpenChange}
         variant="blur"
       >
-        <Modal.Container
-          className="w-full max-w-sm"
-          placement="center"
-          size="sm"
-        >
+        <Modal.Container placement="center" size="md">
           <Modal.Dialog className="bg-[#0F1219]">
             <Modal.CloseTrigger />
             <Modal.Header className="pr-10">

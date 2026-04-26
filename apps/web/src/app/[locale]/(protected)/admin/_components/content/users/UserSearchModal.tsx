@@ -80,7 +80,7 @@ export default function UserSearchModal({
                 <Modal.Heading className="text-lg font-bold text-white">
                   User Search
                 </Modal.Heading>
-                <p className="text-sm leading-5 text-muted">
+                <p className="text-sm text-gray-400">
                   Search for any user on Roblox
                 </p>
               </div>

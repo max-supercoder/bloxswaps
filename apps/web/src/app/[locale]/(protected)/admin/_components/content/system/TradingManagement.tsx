@@ -101,7 +101,7 @@ export default function TradingManagement() {
                             <Modal.Heading className="text-lg font-bold text-white">
                               Confirm Trading Status Change
                             </Modal.Heading>
-                            <p className="text-sm leading-5 text-muted">
+                            <p className="text-sm font-normal text-gray-400">
                               You are about to{" "}
                               {tradingEnabled ? "disable" : "enable"} trading
                             </p>

@@ -47,14 +47,16 @@ export default function CodeRedemptionModal({
               containerClassName="h-64 w-64 hidden lg:block !absolute -bottom-20 -right-[100px] z-0"
               src={Corrupt.src}
             />
-            <Modal.Header className="relative z-10 items-center pr-10">
+            <Modal.Header className="relative z-10 mx-auto w-full max-w-sm items-center pr-10">
               <h1 className="inline-flex items-center justify-center bg-btn-grad bg-clip-text text-3xl font-bold uppercase text-transparent">
                 <SparkleIcon className="mr-1 h-5 w-5 text-accent" />
                 {t("TITLE")}
               </h1>
-              <p className="text-sm leading-5 text-muted">{t("DESCRIPTION")}</p>
+              <p className="text-center text-sm font-medium text-gray-400">
+                {t("DESCRIPTION")}
+              </p>
             </Modal.Header>
-            <Modal.Body className="relative z-10 flex flex-col items-center gap-6">
+            <Modal.Body className="relative z-10 mx-auto flex w-full max-w-sm flex-col items-center gap-6">
               <InputGroup className="w-full rounded-md bg-white/5 px-1 shadow-sm shadow-black/50">
                 <InputGroup.Input
                   className="h-12 border-none bg-black/50 text-center text-white placeholder:text-white/50"

@@ -638,7 +638,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
                 <Modal.Heading>
                   {t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
                 </Modal.Heading>
-                <p className="text-sm leading-5 text-muted">
+                <p className="text-white/30 text-xs mt-0.5">
                   {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION")}
                 </p>
               </div>

@@ -438,6 +438,10 @@
     @apply border-b border-border px-6 py-5;
   }
 
+  .modal__heading {
+    @apply text-sm font-semibold text-white/90;
+  }
+
   .modal__body {
     @apply px-6 py-4;
   }
@@ -457,6 +461,12 @@
      (Header/Body/Footer can create stacking contexts via gradients/borders). */
   .modal__close-trigger {
     @apply -top-4 -right-4 z-20 size-9 rounded-lg;
+  }
+
+  /* Full-screen dialogs (size="full") fill the viewport, so a corner-straddling
+     close button would sit off-screen. Pin it inside the top-right corner. */
+  .modal__dialog--full .modal__close-trigger {
+    @apply top-4 right-4;
   }
 }
 
