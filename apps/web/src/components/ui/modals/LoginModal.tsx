@@ -289,7 +289,7 @@ export default function LoginModal() {
         }}
       >
         <Modal.Container size="lg" placement="center">
-          <Modal.Dialog className="w-full max-w-md overflow-hidden rounded-[14px] border border-border bg-overlay p-0 shadow-xl">
+          <Modal.Dialog className="w-full max-w-md overflow-hidden rounded-[14px] border border-border bg-linear-to-bl from-black to-dark p-0 shadow-xl">
             <Modal.Header className="relative flex min-h-[73px] items-center justify-center border-b border-border px-6 py-4">
               <div
                 aria-hidden="true"
