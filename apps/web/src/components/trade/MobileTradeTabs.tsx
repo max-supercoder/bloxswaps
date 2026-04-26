@@ -113,7 +113,7 @@ const MobileTradeTabs = ({
           <Button
             className={`w-full z-1 font-semibold text-sm tracking-wide ${buttonStyles.offer}`}
             size="sm"
-            variant="tertiary"
+            variant="ghost"
             onPress={() => handleTabChange("you-offer")}
           >
             {t("PAGES.TRADE.COMMON.YOUR_OFFER")}
@@ -121,7 +121,7 @@ const MobileTradeTabs = ({
           <Button
             className={`w-full z-1 font-semibold text-sm tracking-wide ${buttonStyles.receive}`}
             size="sm"
-            variant="tertiary"
+            variant="ghost"
             onPress={() => handleTabChange("you-receive")}
           >
             {t("PAGES.TRADE.COMMON.YOU_RECEIVE")}

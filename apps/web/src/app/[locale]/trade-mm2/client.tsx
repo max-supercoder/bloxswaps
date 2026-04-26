@@ -387,7 +387,7 @@ export default function Client() {
         )}
         {isDesktop && (
           // Desktop View
-          <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-2 justify-center h-full px-3">
+          <motion.div className="grid grid-cols-[minmax(0,1fr)_260px_minmax(0,1fr)] gap-2 justify-center h-full px-3">
             <AnimatePresence initial={true}>
               <SendTrade
                 key="trade-send"
