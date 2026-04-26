@@ -11,7 +11,7 @@ export class ValidateItemCountsStep extends TradeStep<
   execute(
     input: CreateTradeRequestDto,
     _: TradeStepContext,
-  ): CreateTradeRequestDto | Promise<CreateTradeRequestDto> {
+  ): CreateTradeRequestDto {
     // Can't have any duplicate items
     const itemDetailsIds = new Set(
       input.items.map((item) => item.itemDetailsId),

@@ -4,6 +4,7 @@ import { Job } from "bullmq";
 import { AuthenticatedSession } from "../auth/auth.types";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
+import { UserService } from "../user/user.service";
 
 export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
   include: { prices: true };
@@ -21,6 +22,7 @@ export interface TradeStepContext {
   session: AuthenticatedSession;
   prisma: PrismaService;
   redis: RedisService;
+  userService: UserService;
 }
 
 export interface TradeCleanupJobData {
