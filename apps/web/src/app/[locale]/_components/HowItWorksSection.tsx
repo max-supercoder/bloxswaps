@@ -116,7 +116,7 @@ const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
     <div
       className={cn(
         "flex flex-col w-4 h-full justify-start relative",
-        isRTL ? "translate-x-0.5" : "-translate-x-0.5",
+        isRTL ? "translate-x-1" : "-translate-x-1",
       )}
     >
       {PROGRESS_CHECKPOINTS.map((percentage) => {
@@ -140,7 +140,7 @@ const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
             }}
             className={
               cn(
-                isActive ? "text-accent" : "text-[#1F222A]",
+                isActive ? "text-accent" : "text-default",
                 "transition-colors delay-75",
               ) ?? ""
             }
@@ -161,13 +161,16 @@ const HowItWorksStepsProgressBar = (props: { progress: number }) => {
         className={cn(
           "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
           isRTL && "scale-x-[-1]",
-          "[&_.progress-bar__track]:drop-shadow-md [&_.progress-bar__track]:border [&_.progress-bar__track]:border-default [&_.progress-bar__track]:bg-default-100 [&_.progress-bar__track]:bg-[#8A95AC2E]",
-          "[&_.progress-bar__indicator]:bg-accent [&_.progress-bar__indicator]:transition-all [&_.progress-bar__indicator]:duration-[10ms] [&_.progress-bar__indicator]:ease-linear",
-          "[&_.progress-bar__label]:hidden [&_.progress-bar__value]:hidden",
+          "[&_.progress-bar__track]:drop-shadow-md [&_.progress-bar__track]:border [&_.progress-bar__track]:border-default [&_.progress-bar__track]:bg-default",
+          "[&_.progress-bar__fill]:bg-accent [&_.progress-bar__fill]:transition-all [&_.progress-bar__fill]:duration-[10ms] [&_.progress-bar__fill]:ease-linear",
         )}
         aria-label={t("VIDEO_PROGRESS_ARIA")}
         value={props.progress}
-      />
+      >
+        <ProgressBar.Track>
+          <ProgressBar.Fill />
+        </ProgressBar.Track>
+      </ProgressBar>
     </div>
   );
 };
