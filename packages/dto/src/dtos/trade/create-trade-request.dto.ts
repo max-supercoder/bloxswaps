@@ -1,38 +1,12 @@
-import { Expose, Type } from "class-transformer";
-import {
-  ArrayMaxSize,
-  IsArray,
-  IsDefined,
-  ValidateIf,
-  ValidateNested,
-} from "class-validator";
-import { TradeItemRequestDto } from "./trade-item-request.dto";
+import { Expose } from "class-transformer";
+import { ArrayMaxSize, ArrayMinSize, IsArray } from "class-validator";
+import type { TradeItemRequestDto } from "./trade-item-request.dto";
 
 @Expose()
-export class CreateTradeDto {
-  @ValidateIf((o) => !o.giveItems?.length && !o.receiveItems?.length)
-  @IsDefined({ message: "At least one item is required in a trade" })
-  protected readonly hasOneItem?: undefined;
-
-  //The items the user gives us
+export class CreateTradeRequestDto {
   @Expose()
-  @IsDefined()
   @IsArray()
-  @Type(() => TradeItemRequestDto)
-  @ArrayMaxSize(4, {
-    message: "A maximum of 4 items can be given in a trade",
-  })
-  @ValidateNested({ each: true })
-  giveItems: TradeItemRequestDto[];
-
-  // The items the user receives
-  @Expose()
-  @IsDefined()
-  @IsArray()
-  @Type(() => TradeItemRequestDto)
-  @ArrayMaxSize(4, {
-    message: "A maximum of 4 items can be received in a trade",
-  })
-  @ValidateNested({ each: true })
-  receiveItems: TradeItemRequestDto[];
+  @ArrayMinSize(1, { message: "At least one item is required in a trade" })
+  @ArrayMaxSize(8, { message: "A maximum of 8 items can be traded at once" })
+  items: TradeItemRequestDto[];
 }
