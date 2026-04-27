@@ -1,5 +1,5 @@
 "use client";
-import { Button, NumberInput } from "@heroui/react";
+import { Button } from "@heroui/react";
 import {
   MinusIcon,
   PlusIcon,
@@ -137,39 +137,35 @@ function GridQuantityControls({
   }
 
   return (
-    <div className="bg-[#0c0f18] rounded-lg w-[90%] flex items-center h-7 border border-white/8">
+    <div className="bg-overlay rounded-lg w-[90%] flex items-center h-7 border border-border">
       <Button
         isIconOnly
         className="h-full w-7 rounded-l-lg rounded-r-none flex items-center justify-center min-w-0 p-0 hover:bg-white/10 transition-colors"
         isDisabled={disabled}
-        variant="light"
+        variant="tertiary"
         onPress={onDecrease}
       >
         <MinusIcon className="h-3 w-3" weight="bold" />
       </Button>
-      <NumberInput
-        isDisabled={disabled}
+      <input
+        className="z-10 h-full min-w-0 flex-1 bg-transparent text-center text-[16px] text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        disabled={disabled}
+        max={maxQuantity}
+        min={0}
+        type="number"
         value={quantity}
-        hideStepper
-        minValue={0}
-        maxValue={maxQuantity}
-        classNames={{
-          base: "flex-1 flex items-center justify-center z-10 min-w-0 w-full h-full",
-          innerWrapper: "w-full h-full",
-          input:
-            "w-full h-full !leading-0 text-[16px] !ring-0 !outline-0 text-center",
-          inputWrapper: "w-full p-0 h-full !ring-0 !outline-0 min-h-full p-0",
-          mainWrapper: "h-full items-center justify-center",
+        onChange={(event) => {
+          const nextValue = Number.parseInt(event.target.value, 10);
+          onValueChange(Number.isFinite(nextValue) ? nextValue : 0);
         }}
         onFocusCapture={putCursorAtEnd}
-        onValueChange={onValueChange}
       />
 
       <Button
         isIconOnly
         className="h-full w-7 rounded-l-none rounded-r-lg flex items-center justify-center min-w-0 p-0 hover:bg-white/10 transition-colors"
         isDisabled={disabled}
-        variant="light"
+        variant="tertiary"
         onPress={onIncrease}
       >
         <PlusIcon className="h-3 w-3" weight="bold" />
@@ -201,7 +197,7 @@ function GridItemDetails({
   }, [price]);
 
   return (
-    <div className="flex-1 flex flex-col justify-start w-full mt-0">
+    <div className="flex flex-col justify-start w-full shrink-0">
       {/* Type at top */}
       <p
         className="text-[10px] font-semibold truncate uppercase tracking-wide"
@@ -394,7 +390,7 @@ const GridItemCard = ({
         {/* Rainbow static border for chroma items */}
         {item.chroma && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-0.5"
+            className="absolute bottom-0 left-0 right-0 h-0.5 z-10"
             style={{ background: CHROMA_BORDER }}
           />
         )}
@@ -422,7 +418,7 @@ const GridItemCard = ({
         </button>
 
         <button
-          className={`h-full w-full text-start flex flex-col relative overflow-hidden ${
+          className={`h-full w-full text-start relative overflow-hidden ${
             disabled || isOverstock || isOutOfStock
               ? "cursor-not-allowed opacity-70"
               : "cursor-pointer"
@@ -435,23 +431,22 @@ const GridItemCard = ({
             toggleFavorite(favSide, item.id);
           }}
         >
-          <div className="h-full w-full flex flex-col p-1.5">
-            {/* Image section - centered and larger */}
-            <div className="flex justify-center items-center grow-0 mb-0.5 w-full">
-              <div className="relative w-16 h-16">
-                <Image
-                  alt={item.displayName}
-                  className="object-contain"
-                  height={200}
-                  quality={70}
-                  sizes="64px"
-                  src={item.image || fallbackImage}
-                  width={200}
-                />
-              </div>
-            </div>
+          {/* Image area — sits above the details strip. Insets (not padding)
+              because <Image fill> ignores padding and fills the parent box. */}
+          <div className="absolute inset-x-4 top-4 bottom-12">
+            <Image
+              alt={item.displayName}
+              className="object-contain"
+              fill
+              quality={70}
+              sizes="(max-width: 768px) 25vw, (max-width: 1280px) 16vw, 12vw"
+              src={item.image || fallbackImage}
+            />
+          </div>
 
-            {/* Item details component */}
+          {/* Details strip at bottom — soft gradient fades into the image so
+              the image stays readable behind the text. */}
+          <div className="absolute inset-x-0 bottom-0 px-1.5 pb-1 pt-3 bg-linear-to-t from-black/75 via-black/40 to-transparent">
             <GridItemDetails
               name={item.displayName}
               price={itemPrice}

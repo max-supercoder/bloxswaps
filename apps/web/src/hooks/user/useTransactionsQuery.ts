@@ -10,5 +10,6 @@ export const useUserTransactionsQuery = () => {
   return useQuery({
     queryKey: transactionKeys.user(),
     queryFn: transactions.getUserTransactions,
+    staleTime: 5 * 60 * 1000,
   });
 };

@@ -1,34 +1,41 @@
-import env from "@web/env.mjs";
 import type {
-  InventoryItem,
-  InventoryRequestApiResponse,
-  InventoryRequestPollApiResponse,
-  ItemResponseApiResponse,
-  UserInventoryApiResponse,
-} from "../../@types/api.responses";
-import { api } from "./instance";
+  InventoryRequestBotResponseDto,
+  InventoryRequestResponseDto,
+} from "@bloxswaps/dto";
+import env from "@web/env.mts";
+import type { InventoryItem } from "../../@types/api.responses";
+import { api, isNotFound } from "./instance";
 
 export const inventory = {
   getItems: async () => {
-    const response = await api.get<ItemResponseApiResponse>("/items");
+    const response = await api.get<ApiResponse<InventoryItem[]>>("/items");
     return response.data.data ?? [];
   },
   get: async () => {
-    const response = await api.get<UserInventoryApiResponse>("/inventory");
+    const response = await api.get<ApiResponse<InventoryItem[]>>("/inventory");
     return response.data.data;
   },
   request: async () => {
     const response =
-      await api.post<InventoryRequestApiResponse>("/inventory/request");
+      await api.post<ApiResponse<InventoryRequestBotResponseDto>>(
+        "/inventory/request",
+      );
     return response.data.data;
   },
-  getRequest: async () => {
-    const response =
-      await api.get<InventoryRequestApiResponse>("/inventory/request");
-    return response.data.data;
+  getRequest: async (): Promise<InventoryRequestBotResponseDto | null> => {
+    try {
+      const response =
+        await api.get<ApiResponse<InventoryRequestBotResponseDto>>(
+          "/inventory/request",
+        );
+      return response.data.data;
+    } catch (error) {
+      if (isNotFound(error)) return null;
+      throw error;
+    }
   },
   getRequestById: async (requestId: string) => {
-    const response = await api.get<InventoryRequestPollApiResponse>(
+    const response = await api.get<ApiResponse<InventoryRequestResponseDto>>(
       `/inventory/request/${requestId}`,
     );
     return response.data.data;
@@ -47,6 +54,6 @@ export async function getSiteItemsCached(
     throw new Error(`Failed to fetch items: ${res.status} ${res.statusText}`);
   }
 
-  const json = (await res.json()) as ItemResponseApiResponse;
+  const json = (await res.json()) as ApiResponse<InventoryItem[]>;
   return json.data ?? [];
 }

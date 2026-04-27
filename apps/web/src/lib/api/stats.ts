@@ -2,7 +2,7 @@ import type {
   HomepageStatsResponseDto,
   ItemDetailsResponseDto,
 } from "@bloxswaps/dto";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import { api, handleError } from "./instance";
 
 export const stats = {

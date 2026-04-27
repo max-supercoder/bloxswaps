@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { getLocalStorage } from "./storage";
 
 interface PreferencesState {
   hideAddBotWarning: boolean;
@@ -20,7 +21,7 @@ export const usePreferencesStore = create<
     }),
     {
       name: "preferences",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getLocalStorage),
     },
   ),
 );

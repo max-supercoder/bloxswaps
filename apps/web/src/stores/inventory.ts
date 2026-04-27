@@ -3,8 +3,8 @@ import type { InventoryItem } from "@web/src/@types/api.responses";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { InventoryViewMode } from "../hooks/inventory/useSendInventorySync";
+import { getLocalStorage } from "./storage";
 
-// State
 interface InventoryState {
   siteInventory: InventoryItem[];
   userInventory: InventoryItem[];
@@ -12,7 +12,6 @@ interface InventoryState {
   inventoryRequest: InventoryRequestBotResponseDto | null;
 }
 
-// Actions
 interface InventoryActions {
   setInventoryRequest: (request: InventoryRequestBotResponseDto | null) => void;
   setSiteInventory: (inventory: InventoryItem[]) => void;
@@ -28,13 +27,11 @@ interface InventoryActions {
 export const useInventoryStore = create<InventoryState & InventoryActions>()(
   persist(
     (set) => ({
-      // Initial State
       siteInventory: [],
       userInventory: [],
       sendTradeActiveTab: InventoryViewMode.SITE,
       inventoryRequest: null,
 
-      // Actions
       setInventoryRequest: (request) => set({ inventoryRequest: request }),
       setSiteInventory: (inventory) => set({ siteInventory: inventory }),
       setUserInventory: (inventory) => set({ userInventory: inventory }),
@@ -54,7 +51,7 @@ export const useInventoryStore = create<InventoryState & InventoryActions>()(
     }),
     {
       name: "inventory",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getLocalStorage),
       partialize: (state) => ({ sendTradeActiveTab: state.sendTradeActiveTab }),
     },
   ),

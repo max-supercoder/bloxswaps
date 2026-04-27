@@ -12,10 +12,10 @@ export default async function ExpandedFAQsSEOSection() {
             <h2 className="font-semibold text-white">
               {t("WHAT_IS_BLOXSWAPS.TITLE")}
             </h2>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("WHAT_IS_BLOXSWAPS.PARAGRAPH_1")}
             </p>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("WHAT_IS_BLOXSWAPS.PARAGRAPH_2")}
             </p>
           </div>
@@ -24,10 +24,10 @@ export default async function ExpandedFAQsSEOSection() {
             <h2 className="font-semibold text-white">
               {t("HOW_CAN_I_USE_BLOXSWAPS.TITLE")}
             </h2>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("HOW_CAN_I_USE_BLOXSWAPS.INTRO")}
             </p>
-            <ol className="list-decimal list-inside space-y-4 text-[#9BAFD4]">
+            <ol className="list-decimal list-inside space-y-4 text-foreground/70">
               <li>
                 {t.rich("HOW_CAN_I_USE_BLOXSWAPS.STEPS.1", {
                   tradePageLink: (chunks) => (
@@ -45,7 +45,7 @@ export default async function ExpandedFAQsSEOSection() {
               <li>{t("HOW_CAN_I_USE_BLOXSWAPS.STEPS.7")}</li>
               <li>{t("HOW_CAN_I_USE_BLOXSWAPS.STEPS.8")}</li>
             </ol>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("HOW_CAN_I_USE_BLOXSWAPS.OUTRO")}
             </p>
           </div>
@@ -54,19 +54,19 @@ export default async function ExpandedFAQsSEOSection() {
             <h2 className="font-semibold text-white">
               {t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.TITLE")}
             </h2>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.PARAGRAPH_1")}
             </p>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.INTRO")}
             </p>
-            <ol className="list-decimal list-inside space-y-4 text-[#9BAFD4]">
+            <ol className="list-decimal list-inside space-y-4 text-foreground/70">
               <li>{t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.STEPS.1")}</li>
               <li>{t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.STEPS.2")}</li>
               <li>{t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.STEPS.3")}</li>
               <li>{t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.STEPS.4")}</li>
             </ol>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.OUTRO")}
             </p>
           </div>
@@ -75,7 +75,7 @@ export default async function ExpandedFAQsSEOSection() {
             <h2 className="font-semibold text-white">
               {t("IS_BLOXSWAPS_SAFE.TITLE")}
             </h2>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("IS_BLOXSWAPS_SAFE.PARAGRAPH_1")}
             </p>
           </div>
@@ -84,7 +84,7 @@ export default async function ExpandedFAQsSEOSection() {
             <h2 className="font-semibold text-white">
               {t("TRADE_HELP.TITLE")}
             </h2>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("TRADE_HELP.PARAGRAPH_1")}
             </p>
           </div>
@@ -93,10 +93,10 @@ export default async function ExpandedFAQsSEOSection() {
             <h2 className="font-semibold text-white">
               {t("VALUE_LIST.TITLE")}
             </h2>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("VALUE_LIST.PARAGRAPH_1")}
             </p>
-            <p className="font-normal text-[#9BAFD4]">
+            <p className="font-normal text-foreground/70">
               {t("VALUE_LIST.PARAGRAPH_2")}
             </p>
           </div>

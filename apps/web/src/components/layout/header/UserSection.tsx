@@ -1,29 +1,22 @@
 "use client";
 
-import {
-  Avatar,
-  Button,
-  Divider,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  useDisclosure,
-} from "@heroui/react";
+import { Button, Popover, Separator } from "@heroui/react";
 import {
   CaretDownIcon,
   ShieldIcon,
   SignOutIcon,
   UserIcon,
 } from "@phosphor-icons/react";
+import GlareSweep from "@web/src/components/ui/common/GlareSweep";
 import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo } from "react";
+import { useState } from "react";
 import { SiRoblox } from "react-icons/si";
+import RobloxAvatar from "../../ui/common/RobloxAvatar";
 import Balance from "./Balance";
 
-// Animation variants with more robust configurations
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -34,7 +27,7 @@ const containerVariants = {
       delayChildren: 0.05,
     },
   },
-};
+} as const;
 
 const itemVariants = {
   hidden: { opacity: 0 },
@@ -42,7 +35,7 @@ const itemVariants = {
     opacity: 1,
     transition: { duration: 0.15, ease: "easeOut" },
   },
-};
+} as const;
 
 export default function UserSection() {
   const {
@@ -52,43 +45,35 @@ export default function UserSection() {
     isInitialized,
     user,
     avatarUrl,
+    _hasHydrated,
   } = useAuthStore();
   const isUserLoading = storeLoading && !user;
 
-  const { onClose: closeLogout } = useDisclosure();
-  const {
-    isOpen: isUserMenuOpen,
-    onOpen: openUserMenu,
-    onClose: closeUserMenu,
-  } = useDisclosure();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const t = useTranslations("HEADER");
   const locale = useLocale();
-
-  const showRealUsername = useMemo(() => {
-    if (!user) return false;
-    return user.robloxUsername;
-  }, [user]);
-
-  const handleLogout = useCallback(async () => {
+  const showRealUsername = Boolean(user?.robloxUsername);
+  const handleLogout = async () => {
     try {
       await logout();
-      closeLogout();
-      closeUserMenu();
-    } catch (_error) {
-      // Error handled by auth store
-    }
-  }, [logout, closeLogout, closeUserMenu]);
+      setIsUserMenuOpen(false);
+    } catch {}
+  };
 
   const loginButton = (
     <Button
       aria-label={t("START_TRADING")}
-      className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+      className="relative px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex overflow-hidden"
       onPress={openLoginModal}
     >
-      <p className="text-white text-sm font-semibold">{t("START_TRADING")}</p>
+      <GlareSweep />
+      <p className="relative text-white text-sm font-semibold">
+        {t("START_TRADING")}
+      </p>
     </Button>
   );
 
+  if (!_hasHydrated) return null;
   if (!storeLoading && isInitialized && !user) return loginButton;
 
   return (
@@ -98,28 +83,18 @@ export default function UserSection() {
           <motion.div
             key="loading"
             animate={{ opacity: 1 }}
-            className="flex items-center h-full w-full opacity-100"
+            className="flex items-center h-full w-full"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            onAnimationComplete={() => {
-              // Ensure final opacity is set
-              const element = document.querySelector("[data-loading-skeleton]");
-              if (element) {
-                (element as HTMLElement).style.opacity = "1";
-              }
-            }}
           >
-            <div data-loading-skeleton className="flex items-center gap-3">
-              {/* Balance skeleton - hidden on mobile, visible on lg screens */}
+            <div className="flex items-center gap-3">
               <div className="hidden lg:block me-4">
                 <div className="w-20 h-8 bg-slate-800/60 rounded-md animate-pulse" />
               </div>
 
-              {/* Avatar skeleton */}
               <div className="w-6 h-6 rounded-full bg-slate-800/60 animate-pulse" />
 
-              {/* Username skeleton */}
               <div className="w-24 h-4 bg-slate-800/60 rounded animate-pulse" />
             </div>
           </motion.div>
@@ -127,90 +102,40 @@ export default function UserSection() {
           <motion.div
             key="content"
             animate={{ opacity: 1 }}
-            className="flex items-center h-full w-full opacity-100"
+            className="flex items-center h-full w-full"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onAnimationComplete={() => {
-              // Ensure final opacity is set
-              const element = document.querySelector("[data-content-section]");
-              if (element) {
-                (element as HTMLElement).style.opacity = "1";
-              }
-            }}
           >
-            <div
-              data-content-section
-              className="flex items-center h-full w-full"
-            >
+            <div className="flex items-center h-full w-full">
               {!isUserLoading && (
-                <div className="hidden lg:block me-4 opacity-100">
+                <div className="hidden lg:block me-4">
                   <Balance />
                 </div>
               )}
 
               <motion.div
                 animate="visible"
-                className="flex items-center h-full opacity-100"
+                className="flex items-center h-full"
                 initial="hidden"
                 variants={containerVariants}
-                onAnimationComplete={() => {
-                  // Ensure final opacity is set
-                  const element = document.querySelector("[data-user-menu]");
-                  if (element) {
-                    (element as HTMLElement).style.opacity = "1";
-                  }
-                }}
               >
-                <div data-user-menu className="opacity-100">
+                <div>
                   <Popover
-                    classNames={{
-                      content:
-                        "bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2",
-                      backdrop: "bg-black/50",
-                    }}
                     isOpen={isUserMenuOpen}
-                    motionProps={{
-                      variants: {
-                        enter: {
-                          y: 0,
-                          opacity: 1,
-                          scale: 1,
-                          transition: {
-                            duration: 0.15,
-                            ease: "easeOut",
-                          },
-                        },
-                        exit: {
-                          y: -5,
-                          opacity: 0,
-                          scale: 0.98,
-                          transition: {
-                            duration: 0.1,
-                            ease: "easeIn",
-                          },
-                        },
-                      },
-                      initial: "exit",
-                      animate: "enter",
-                      exit: "exit",
-                    }}
-                    placement="bottom-end"
-                    onOpenChange={(open) =>
-                      open ? openUserMenu() : closeUserMenu()
-                    }
+                    onOpenChange={setIsUserMenuOpen}
                   >
-                    <PopoverTrigger>
+                    <Popover.Trigger>
                       <motion.div
-                        className="flex items-center h-full cursor-pointer hover:opacity-90 opacity-100"
+                        className="flex items-center h-full cursor-pointer hover:opacity-90"
                         variants={itemVariants}
                       >
-                        <Avatar
+                        <RobloxAvatar
                           alt={user?.robloxUsername || "User avatar"}
                           className="w-6 h-6 my-auto"
                           fallback={
                             !avatarUrl ? (
-                              <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
+                              <div className="w-6 h-6 rounded-full bg-surface flex items-center justify-center">
                                 <SiRoblox className="h-4 w-4 text-roblox" />
                               </div>
                             ) : (
@@ -226,71 +151,70 @@ export default function UserSection() {
                         )}
                         <CaretDownIcon className="h-4 w-4 ms-1" />
                       </motion.div>
-                    </PopoverTrigger>
-                    <PopoverContent className="bg-[#1A1D26]/40 backdrop-blur-sm">
-                      <div className="flex flex-col items-center relative z-10 p-1 w-full">
-                        <div className="flex items-center justify-start gap-3 pb-2 w-full">
-                          <Avatar
-                            alt={user?.robloxUsername || "User avatar"}
-                            className="w-10 h-10"
-                            fallback={
-                              !avatarUrl ? (
-                                <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                                  <SiRoblox className="h-5 w-5 text-roblox" />
-                                </div>
-                              ) : (
-                                <SiRoblox className="h-5 w-5" />
-                              )
-                            }
-                            src={avatarUrl}
-                          />
-                          <div className="flex flex-col">
-                            <p className="text-white text-sm font-semibold">
-                              {user?.robloxDisplayName || user?.robloxUsername}
-                            </p>
-                            <p className="text-slate-400 text-xs">
-                              @{user?.robloxUsername}
-                            </p>
-                          </div>
-                        </div>
-
-                        <Divider className="w-full" />
-
-                        <div className="flex flex-col gap-1 mt-1 w-full">
-                          {/* Profile option */}
-                          <Button
-                            as={Link}
-                            className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
-                            href="/profile"
-                            locale={locale}
-                            onPress={closeUserMenu}
-                          >
-                            <UserIcon className="h-3.5 w-3.5" />
-                            <span>{t("VIEW_ROBLOX_PROFILE")}</span>
-                          </Button>
-
-                          {user?.roles?.length ? (
-                            <Button
-                              as="a"
-                              className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
-                              href="/admin"
-                            >
-                              <ShieldIcon className="h-3.5 w-3.5" />
-                              <span>Admin Panel</span>
-                            </Button>
-                          ) : null}
-
-                          {/* Logout option */}
-                          <Button
-                            className="flex items-center justify-start gap-2 text-roblox hover:text-roblox/80 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
-                            onPress={handleLogout}
-                          >
-                            <SignOutIcon className="h-3.5 w-3.5" />
-                            <span>{t("LOGOUT")}</span>
-                          </Button>
+                    </Popover.Trigger>
+                    <Popover.Content
+                      className="z-50 w-60 overflow-hidden rounded-2xl border border-border bg-overlay/95 p-1.5 shadow-[0_28px_80px_-32px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+                      placement="bottom end"
+                    >
+                      <div className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
+                        <RobloxAvatar
+                          alt={user?.robloxUsername || "User avatar"}
+                          className="h-9 w-9 shrink-0 ring-1 ring-white/10"
+                          fallback={
+                            !avatarUrl ? (
+                              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface">
+                                <SiRoblox className="h-4 w-4 text-roblox" />
+                              </div>
+                            ) : (
+                              <SiRoblox className="h-4 w-4" />
+                            )
+                          }
+                          src={avatarUrl}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {user?.robloxDisplayName || user?.robloxUsername}
+                          </p>
+                          <p className="truncate text-xs text-foreground/50">
+                            @{user?.robloxUsername}
+                          </p>
                         </div>
                       </div>
-                    </PopoverContent>
+
+                      <Separator className="my-1.5 bg-white/5" />
+
+                      <div className="flex flex-col gap-0.5">
+                        <Link
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground/80 no-underline transition-colors hover:bg-white/5 hover:text-foreground"
+                          href="/profile"
+                          locale={locale}
+                          onClick={() => setIsUserMenuOpen(false)}
+                        >
+                          <UserIcon className="h-4 w-4 text-foreground/60" />
+                          <span>{t("VIEW_ROBLOX_PROFILE")}</span>
+                        </Link>
+
+                        {user?.roles?.length ? (
+                          <Link
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-amber-300 no-underline transition-colors hover:bg-white/5 hover:text-amber-200"
+                            href="/admin"
+                            onClick={() => setIsUserMenuOpen(false)}
+                          >
+                            <ShieldIcon className="h-4 w-4" />
+                            <span>Admin Panel</span>
+                          </Link>
+                        ) : null}
+
+                        <Button
+                          className="flex h-auto min-h-0 w-full items-center justify-start gap-2.5 rounded-xl bg-transparent px-3 py-2 text-sm text-roblox transition-colors hover:bg-roblox/10 hover:text-roblox"
+                          variant="ghost"
+                          onPress={handleLogout}
+                        >
+                          <SignOutIcon className="h-4 w-4" />
+                          <span>{t("LOGOUT")}</span>
+                        </Button>
+                      </div>
+                    </Popover.Content>
                   </Popover>
                 </div>
               </motion.div>

@@ -1,10 +1,4 @@
-import {
-  Accordion,
-  AccordionItem,
-  Button,
-  cn,
-  ScrollShadow,
-} from "@heroui/react";
+import { Accordion, Button, cn, ScrollShadow } from "@heroui/react";
 import LeftTradeMascot from "@web/public/images/offer-trade-bg.png";
 import RightTradeMascot from "@web/public/images/receive-trade-bg.png";
 import CartItemCard from "@web/src/components/trade/cards/CartItemCard";
@@ -14,7 +8,7 @@ import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
-import { AnimatePresence, animate, motion } from "framer-motion";
+import { AnimatePresence, animate, motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
@@ -35,7 +29,7 @@ const itemVariants = {
     y: -20,
     transition: { duration: 0.2 },
   },
-};
+} as const;
 
 const useCartItems = (isRight: boolean) => {
   return useCartStore((state) =>
@@ -173,17 +167,19 @@ const EmptyState = React.memo(function EmptyState({
         <p className="text-white/15 text-[10px]">{body}</p>
       </div>
       <motion.div
-        animate={{
-          x: 0,
-          opacity: 0.3,
-          scale: 1,
-          transition: {
-            type: "spring",
-            stiffness: 200,
-            damping: 20,
-            delay: 0.2,
-          },
-        }}
+        animate={
+          {
+            x: 0,
+            opacity: 0.3,
+            scale: 1,
+            transition: {
+              type: "spring",
+              stiffness: 200,
+              damping: 20,
+              delay: 0.2,
+            },
+          } as const
+        }
         className="absolute bottom-[-85px] z-0"
         exit={{
           x: isRight ? -50 : 50,
@@ -260,7 +256,7 @@ const CartHeader = React.memo(
       )}
     >
       {totalQuantity > 0 && (
-        <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent text-white text-[10px] font-bold">
+        <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent text-white text-[10px] font-bold leading-none tabular-nums">
           {totalQuantity}
         </div>
       )}
@@ -306,10 +302,14 @@ export default function OfferTradeCard({
   body: string;
   isRight?: boolean;
 }) {
-  const { sendTradeActiveTab, setSendTradeActiveTab } = useInventoryStore();
+  const sendTradeActiveTab = useInventoryStore((s) => s.sendTradeActiveTab);
+  const setSendTradeActiveTab = useInventoryStore(
+    (s) => s.setSendTradeActiveTab,
+  );
   const t = useTranslations();
-  const { activeTrade } = useTradeStore();
-  const { siteInventory, userInventory } = useInventoryStore();
+  const activeTrade = useTradeStore((s) => s.activeTrade);
+  const siteInventory = useInventoryStore((s) => s.siteInventory);
+  const userInventory = useInventoryStore((s) => s.userInventory);
 
   const hasActiveTrade = !!activeTrade;
 
@@ -353,113 +353,115 @@ export default function OfferTradeCard({
     <div className="w-full overflow-hidden">
       <div className="w-full pt-2 px-4 min-[912px]:px-0">
         <Accordion
-          isCompact
-          className="px-0"
+          className="rounded-lg border border-white/6 bg-overlay min-[912px]:rounded-b-none"
           defaultExpandedKeys={[`${title}-${isRight}`]}
+          hideSeparator
           style={{ paddingLeft: 0, paddingRight: 0 }}
         >
-          <AccordionItem
-            key={`${title}-${isRight}`}
-            aria-label={title}
-            classNames={{
-              base: cn(
-                "rounded-lg min-[912px]:rounded-b-none px-0 relative overflow-hidden",
-                "border border-white/6 bg-[#0c0f18]",
-              ),
-              title: "px-0",
-              trigger: cn(
-                "px-3 py-0 h-10 border-b border-accent/10",
-                isRight ? "flex-row" : "flex-row-reverse",
-              ),
-              content: "p-0",
-            }}
-            HeadingComponent="div"
-            title={
-              <div
+          <Accordion.Item
+            id={`${title}-${isRight}`}
+            className="relative overflow-hidden"
+          >
+            <Accordion.Heading>
+              <Accordion.Trigger
+                aria-label={title}
                 className={cn(
-                  "w-full flex justify-between items-center",
-                  isRight ? "flex-row-reverse" : "flex-row",
+                  "flex h-10 items-center border-b border-accent/10 px-3",
+                  isRight ? "flex-row" : "flex-row-reverse",
                 )}
               >
-                <span className="text-white/80 text-sm font-semibold tracking-wide">
-                  {title}
-                </span>
-                {headerContent}
-              </div>
-            }
-          >
-            {/* Subtle dot grid pattern — fades outward so mascots stay clear */}
-            <div
-              className="absolute inset-0 pointer-events-none z-0"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)",
-                backgroundSize: "20px 20px",
-                maskImage:
-                  "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
-                WebkitMaskImage:
-                  "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
-              }}
-            />
-            {/* Side accent glow */}
-            <div
-              className={cn(
-                "absolute top-0 bottom-0 w-px z-0",
-                isRight ? "right-0" : "left-0",
-                "bg-linear-to-b from-transparent via-accent/20 to-transparent",
-              )}
-            />
-            <ScrollShadow
-              hideScrollBar
-              className="h-[168px] relative z-1"
-              offset={10}
-              size={20}
-            >
-              <AnimatePresence mode="wait">
-                {isEmpty ? (
-                  <EmptyState
-                    body={body}
-                    isRight={isRight}
-                    subtitle={subtitle}
-                    title={title}
-                  />
-                ) : (
-                  <CartItemsGrid
-                    disabled={hasActiveTrade}
-                    isRight={isRight}
-                    items={items}
-                  />
-                )}
-              </AnimatePresence>
-            </ScrollShadow>
-            <AnimatePresence>
-              {items.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute bottom-1.5 right-1.5 z-10"
+                <div
+                  className={cn(
+                    "flex w-full items-center justify-between",
+                    isRight ? "flex-row-reverse" : "flex-row",
+                  )}
                 >
-                  <Button
-                    isIconOnly
-                    size="sm"
+                  <span className="text-white/80 text-sm font-semibold tracking-wide">
+                    {title}
+                  </span>
+                  {headerContent}
+                </div>
+                <Accordion.Indicator className="hidden" />
+              </Accordion.Trigger>
+            </Accordion.Heading>
+            <Accordion.Panel>
+              <Accordion.Body className="p-0">
+                <div className="relative overflow-hidden">
+                  {/* Subtle dot grid pattern — fades outward so mascots stay clear */}
+                  <div
+                    className="absolute inset-0 pointer-events-none z-0"
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)",
+                      backgroundSize: "20px 20px",
+                      maskImage:
+                        "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
+                      WebkitMaskImage:
+                        "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
+                    }}
+                  />
+                  {/* Side accent glow */}
+                  <div
                     className={cn(
-                      "min-w-7 h-7 w-7 rounded-lg cursor-pointer",
-                      "bg-white/5 text-white/30 hover:text-accent hover:bg-accent/10 border border-white/6 hover:border-accent/20",
-                      "transition-colors",
-                      hasActiveTrade && "opacity-40 cursor-not-allowed",
+                      "absolute top-0 bottom-0 w-px z-0",
+                      isRight ? "right-0" : "left-0",
+                      "bg-linear-to-b from-transparent via-accent/20 to-transparent",
                     )}
-                    aria-label={t("PAGES.TRADE.COMMON.CLEAR_CART")}
-                    isDisabled={hasActiveTrade}
-                    onPress={handleClearCart}
+                  />
+                  <ScrollShadow
+                    hideScrollBar
+                    className="h-[168px] relative z-1"
+                    offset={10}
+                    size={20}
                   >
-                    <FaTrash size={10} />
-                  </Button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </AccordionItem>
+                    <AnimatePresence mode="wait">
+                      {isEmpty ? (
+                        <EmptyState
+                          body={body}
+                          isRight={isRight}
+                          subtitle={subtitle}
+                          title={title}
+                        />
+                      ) : (
+                        <CartItemsGrid
+                          disabled={hasActiveTrade}
+                          isRight={isRight}
+                          items={items}
+                        />
+                      )}
+                    </AnimatePresence>
+                  </ScrollShadow>
+                  <AnimatePresence>
+                    {items.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute bottom-1.5 right-1.5 z-10"
+                      >
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          className={cn(
+                            "min-w-7 h-7 w-7 rounded-lg cursor-pointer",
+                            "bg-white/5 text-white/30 hover:text-accent hover:bg-accent/10 border border-white/6 hover:border-accent/20",
+                            "transition-colors",
+                            hasActiveTrade && "opacity-40 cursor-not-allowed",
+                          )}
+                          aria-label={t("PAGES.TRADE.COMMON.CLEAR_CART")}
+                          isDisabled={hasActiveTrade}
+                          onPress={handleClearCart}
+                        >
+                          <FaTrash size={10} />
+                        </Button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </Accordion.Body>
+            </Accordion.Panel>
+          </Accordion.Item>
         </Accordion>
       </div>
 

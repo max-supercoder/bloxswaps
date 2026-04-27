@@ -1,0 +1,139 @@
+# Coding Style
+
+All generated code must match Ben's conventions — derived from the existing codebase.
+
+## General
+
+- Minimal code. No abstractions until repetition forces it.
+- No comments on obvious code. One-line comment only when there's a gotcha or non-obvious intent.
+- Constants go in a dedicated `constants/` file with a one-line comment if the value isn't self-explanatory.
+
+```ts
+// THe number of seconds that a trade has to execute once created - set to 5 minutes
+export const TRADE_VALIDITY_TIMEOUT = 5 * 60;
+```
+
+## NestJS Modules
+
+- One file per concern: `*.module.ts`, `*.controller.ts`, `*.service.ts`.
+- Controllers are thin — validate input, call service, return result. No business logic.
+- Services own all logic. Constructor injection via `private readonly`.
+- Modules explicitly import/export what they need — no barrel-file magic.
+
+```ts
+@Controller("admin/items")
+@Roles(Role.ADMIN)
+export class ItemAdminController {
+  constructor(private readonly itemService: ItemService) {}
+
+  @Patch(":itemDetailsId/manual-price")
+  updateItemManualPrice(
+    @Param("itemDetailsId") itemDetailsId: string,
+    @Body(new ValidationPipe()) args: UpdateItemManualPriceRequestDto,
+  ) {
+    this.itemService.updateItemManualPrice(itemDetailsId, args.manualPrice);
+  }
+}
+```
+
+## DTOs
+
+- One DTO per file. File name matches the class: `create-price-request.dto.ts` → `CreatePriceRequestDto`.
+- Derive field types from Prisma models (`Price["buyPrice"]`, `ItemDetails["manualPrice"]`) — don't duplicate types.
+- Use `class-validator` decorators for validation. Stack them vertically, one per line.
+- Export from `packages/dto/src/dtos/index.ts`.
+
+```ts
+export class CreatePriceRequestDto implements Partial<Price> {
+  @IsString()
+  @IsNotEmpty()
+  itemDetailsId: Price["itemDetailsId"];
+
+  @IsNotEmpty()
+  @DecimalTransform()
+  @MinDecimal(1)
+  marketPrice: Price["marketPrice"];
+}
+```
+
+## Services
+
+- Small, focused methods. One Prisma call per method when possible.
+- `async` only when actually awaiting something.
+- Destructure input args at the call site, not inside the method body.
+
+```ts
+@Injectable()
+export class PriceService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  clampPrices(prices: Prices): Prices {
+    return {
+      buyPrice: Decimal.max(prices.buyPrice.toDP(2), MIN_BUY_PRICE),
+      sellPrice: Decimal.max(prices.sellPrice.toDP(2), MIN_SELL_PRICE),
+      marketPrice: prices.marketPrice.toDP(2),
+    };
+  }
+
+  async createPrice(data: Prisma.PriceUncheckedCreateInput) {
+    return this.prisma.price.create({ data });
+  }
+}
+```
+
+## Guards & Decorators
+
+- Keep decorators tiny — one file, one export, no logic beyond metadata or a single check.
+- Guards return `boolean` from `canActivate`. No side effects.
+
+```ts
+export const ROLES_KEY = "roles";
+export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
+```
+
+## Database Queries
+
+- Use `groupBy` + `_count` over `findMany` + manual counting.
+- Use `updateMany` when the where clause might match zero rows — avoids throwing on missing records.
+- Parallelize independent queries with `Promise.all`.
+- Keep Prisma `select` blocks tight — only fetch what you need.
+
+```ts
+// ✅ groupBy instead of fetching all rows and counting
+const loadCounts = await client.botTrade.groupBy({
+  by: ["botId"],
+  where: { status: BotTradeStatus.IN_PROGRESS },
+  _count: { botId: true },
+});
+const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
+```
+
+## Types
+
+- Use `Pick<Model, "field">` or `Model["field"]` to derive from Prisma types — don't redeclare.
+- Interfaces for shapes, type aliases for unions/picks.
+- `type` keyword with `import type` when the import is types-only.
+
+```ts
+export type Prices = Pick<Price, "buyPrice" | "sellPrice" | "marketPrice">;
+```
+
+## Naming
+
+- Files/dirs: `kebab-case` — `price.admin.controller.ts`, `trade-cleanup.service.ts`
+- Classes: `PascalCase` — `PriceService`, `CreatePriceRequestDto`
+- Variables/functions: `camelCase`
+- Constants: `UPPER_SNAKE_CASE` — `TRADE_VALIDITY_TIMEOUT`, `MIN_BUY_PRICE`
+- NestJS controller routes: lowercase, plural nouns — `admin/prices`, `admin/items`
+
+## Error Handling
+
+- Throw on failure. Never return `null` or `false` to signal errors.
+- Guard clauses at the top, happy path at the bottom.
+- Silent skips (backoff, already in progress) use bare `return` — they aren't errors.
+
+## Formatting
+
+- Biome handles formatting. Don't fight it.
+- Trailing commas on multiline args/params.
+- `import type` for type-only imports.

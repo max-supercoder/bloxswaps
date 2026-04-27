@@ -1,14 +1,14 @@
 import type { BotTradeResponseDto } from "@bloxswaps/dto";
-import { Avatar, Chip } from "@heroui/react";
+import { Chip } from "@heroui/react";
 import { ArrowCircleDownIcon, ArrowCircleUpIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
+import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { inventory } from "@web/src/lib/api/inventory";
+import { useSiteItemsMap } from "@web/src/hooks/inventory/useSiteItemsMap";
+import type { SiteItemMeta } from "@web/src/lib/cache/site-items-store";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { getBotTradeStatusColor } from "./utils";
 
 interface BotTradeDetailsProps {
@@ -16,32 +16,30 @@ interface BotTradeDetailsProps {
   highlightBotTradeId?: number | null;
 }
 
-const EMPTY_ITEMS: InventoryItem[] = [];
-
 function ItemRow({
   item,
   itemsMap,
 }: {
   item: BotTradeResponseDto["items"][number];
-  itemsMap: Map<string, InventoryItem>;
+  itemsMap: ReadonlyMap<string, SiteItemMeta>;
 }) {
   const itemDetails = itemsMap.get(item.itemDetailsId);
   const price =
     item.tradeRole === "APP" ? item.price?.sellPrice : item.price?.buyPrice;
+  const baseName = itemDetails?.displayName || item.itemDetailsId;
+  const displayName = itemDetails?.chroma ? `Chroma ${baseName}` : baseName;
 
   return (
     <li className="flex items-center gap-2 py-1">
       <Image
-        alt={itemDetails?.displayName || item.itemDetailsId}
+        alt={displayName}
         className="rounded shrink-0"
         height={32}
         src={itemDetails?.image || "/images/roblox-placeholder.png"}
         width={32}
       />
       <div className="flex flex-col flex-1 min-w-0">
-        <span className="text-white text-xs truncate">
-          {itemDetails?.displayName || item.itemDetailsId}
-        </span>
+        <span className="text-white text-xs truncate">{displayName}</span>
         {itemDetails?.rarity && (
           <span
             className="text-[10px]"
@@ -69,7 +67,7 @@ function BotTradeCard({
 }: {
   botTrade: BotTradeResponseDto;
   isHighlighted: boolean;
-  itemsMap: Map<string, InventoryItem>;
+  itemsMap: ReadonlyMap<string, SiteItemMeta>;
 }) {
   const t = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const userItems = (botTrade.items ?? []).filter(
@@ -81,11 +79,11 @@ function BotTradeCard({
 
   return (
     <div
-      className={`bg-[#0A0A0B] rounded-md p-3 border ${isHighlighted ? "border-blue-500 ring-2 ring-blue-500/30" : "border-[#1A1A1D]/30 opacity-60"}`}
+      className={`bg-overlay rounded-md p-3 border ${isHighlighted ? "border-blue-500 ring-2 ring-blue-500/30" : "border-border/30 opacity-60"}`}
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <Avatar
+          <RobloxAvatar
             alt={botTrade.bot.name}
             className="w-8 h-8"
             src={botTrade.bot.image || "/images/roblox-placeholder.png"}
@@ -105,18 +103,14 @@ function BotTradeCard({
               {t("BOT_TRADE.THIS_TRANSACTION")}
             </span>
           )}
-          <Chip
-            color={getBotTradeStatusColor(botTrade.status)}
-            size="sm"
-            variant="flat"
-          >
+          <Chip color={getBotTradeStatusColor(botTrade.status)} size="sm">
             {t(`STATUSES.${botTrade.status}`)}
           </Chip>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="bg-[#060607] rounded-md p-2">
+      <div className="flex flex-col gap-3">
+        <div className="bg-background rounded-md p-2">
           <div className="text-xs text-red-400 mb-2 font-medium flex items-center">
             <ArrowCircleUpIcon className="mr-1.5" size={14} />
             {t("BOT_TRADE.USER_GAVE")}
@@ -134,7 +128,7 @@ function BotTradeCard({
           )}
         </div>
 
-        <div className="bg-[#060607] rounded-md p-2">
+        <div className="bg-background rounded-md p-2">
           <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
             <ArrowCircleDownIcon className="mr-1.5" size={14} />
             {t("BOT_TRADE.USER_RECEIVED")}
@@ -162,15 +156,7 @@ export function BotTradeDetails({
 }: BotTradeDetailsProps) {
   const t = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const [showAll, setShowAll] = useState(false);
-  const { data: items = EMPTY_ITEMS } = useQuery({
-    queryKey: ["trade-details", "site-items"],
-    queryFn: inventory.getItems,
-    staleTime: 1000 * 60 * 5,
-  });
-  const itemsMap = useMemo(
-    () => new Map(items.map((item) => [item.id, item])),
-    [items],
-  );
+  const itemsMap = useSiteItemsMap();
 
   const sorted = botTrades
     .slice()
@@ -185,7 +171,7 @@ export function BotTradeDetails({
 
   if (!hasHighlight) {
     return (
-      <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
+      <div className="space-y-3 p-4 bg-background rounded-lg">
         {sorted.map((botTrade) => (
           <BotTradeCard
             key={`${botTrade.bot.id}-${botTrade.executionOrder}`}
@@ -199,7 +185,7 @@ export function BotTradeDetails({
   }
 
   return (
-    <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
+    <div className="space-y-3 p-4 bg-background rounded-lg">
       {highlightedTrade && (
         <BotTradeCard
           botTrade={highlightedTrade}

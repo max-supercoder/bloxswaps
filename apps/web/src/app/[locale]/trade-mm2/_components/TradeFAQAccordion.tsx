@@ -1,15 +1,14 @@
 "use client";
 
-import { Accordion, AccordionItem } from "@heroui/react";
+import { Accordion } from "@heroui/react";
 
 import type { AnswerBlock, TradeFaqItem } from "./tradeFaqContent";
 
-const accordionItemClass =
-  "py-3 sm:py-4 px-4 sm:px-6 mb-3 sm:mb-4 bg-dark-blue-two rounded-lg border border-grey/20";
+const accordionItemClass = "rounded-lg border border-grey/20 bg-dark-blue-two";
 const accordionTitleClass =
-  "text-white/90 text-base sm:text-lg md:text-xl font-medium";
+  "text-base font-medium text-white/90 sm:text-lg md:text-xl";
 const accordionContentClass =
-  "space-y-3 sm:space-y-4 text-sm sm:text-base text-zinc-300 leading-relaxed";
+  "space-y-3 pt-3 text-sm leading-relaxed text-zinc-300 sm:space-y-4 sm:pt-4 sm:text-base";
 
 const listClassNames = {
   unordered: "list-disc list-inside space-y-2 pl-1",
@@ -41,20 +40,32 @@ const renderBlock = (block: AnswerBlock, index: number) => {
 
 export default function TradeFAQAccordion({ items }: TradeFAQAccordionProps) {
   return (
-    <Accordion className="p-0" showDivider={false} keepContentMounted>
+    <Accordion className="space-y-3 sm:space-y-4" hideSeparator>
       {items.map((item) => (
-        <AccordionItem
+        <Accordion.Item
           key={`trade-faq-${item.question}`}
-          aria-label={item.question}
+          id={`trade-faq-${item.question}`}
           className={accordionItemClass}
-          title={<p className={accordionTitleClass}>{item.question}</p>}
         >
-          <div className={accordionContentClass}>
-            {item.blocks.map((block, blockIndex) =>
-              renderBlock(block, blockIndex),
-            )}
-          </div>
-        </AccordionItem>
+          <Accordion.Heading>
+            <Accordion.Trigger
+              aria-label={item.question}
+              className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4"
+            >
+              <p className={accordionTitleClass}>{item.question}</p>
+              <Accordion.Indicator className="text-white/40" />
+            </Accordion.Trigger>
+          </Accordion.Heading>
+          <Accordion.Panel>
+            <Accordion.Body className="px-4 pb-3 sm:px-6 sm:pb-4">
+              <div className={accordionContentClass}>
+                {item.blocks.map((block, blockIndex) =>
+                  renderBlock(block, blockIndex),
+                )}
+              </div>
+            </Accordion.Body>
+          </Accordion.Panel>
+        </Accordion.Item>
       ))}
     </Accordion>
   );

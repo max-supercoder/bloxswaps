@@ -1,7 +1,7 @@
 "use client";
 
-import { HeroUIProvider, ToastProvider } from "@heroui/react";
-import { IconContext, XIcon } from "@phosphor-icons/react";
+import { Toast } from "@heroui/react";
+import { IconContext } from "@phosphor-icons/react";
 import {
   hydrate,
   QueryClient,
@@ -18,7 +18,7 @@ import {
   NextIntlClientProvider,
 } from "next-intl";
 import { GoogleAnalytics } from "nextjs-google-analytics";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 const LoginModalNoSSR = dynamic(
   () => import("@web/src/components/ui/modals/LoginModal"),
@@ -38,9 +38,6 @@ export default function Providers({
   locale,
   messages,
 }: ProvidersProps) {
-  const [isMobile, setIsMobile] = useState(false);
-
-  // Memoize the QueryClient to prevent unnecessary re-creations
   const queryClient = useMemo(
     () =>
       new QueryClient({
@@ -53,14 +50,6 @@ export default function Providers({
       }),
     [],
   );
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
 
   useEffect(() => {
     hydrate(queryClient, {});
@@ -83,24 +72,10 @@ export default function Providers({
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
         >
           <IconContext.Provider value={{ weight: "duotone" }}>
-            <HeroUIProvider reducedMotion={isMobile ? "always" : "user"}>
-              <ToastProvider
-                placement="bottom-right"
-                toastOffset={isMobile ? 69 : 0}
-                toastProps={{
-                  classNames: {
-                    closeButton:
-                      "opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto",
-                    content: "pr-2",
-                  },
-                  closeIcon: <XIcon className="h-7 w-7" weight="duotone" />,
-                  shouldShowTimeoutProgress: true,
-                }}
-              />
-              <LocalizedToasts />
-              {children}
-              <LoginModalNoSSR />
-            </HeroUIProvider>
+            <Toast.Provider placement="bottom end" />
+            <LocalizedToasts />
+            {children}
+            <LoginModalNoSSR />
           </IconContext.Provider>
         </NextIntlClientProvider>
       </QueryClientProvider>

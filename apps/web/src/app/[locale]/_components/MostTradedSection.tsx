@@ -7,7 +7,7 @@ import { MOST_TRADED_ITEM_DATA } from "@web/src/constants/most-traded-items";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { Link } from "@web/src/i18n/navigation";
-import { motion, type PanInfo } from "framer-motion";
+import { motion, type PanInfo } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
@@ -93,7 +93,6 @@ export default function MostTradedSection({
     if (scrollRef.current) {
       const element = scrollRef.current;
       const dragDelta = dragStartX.current - info.point.x;
-      console.log(dragDelta);
       const maxScroll = element.scrollWidth - element.clientWidth;
       if (isRTL) {
         const newScrollLeft = scrollStartLeft.current - dragDelta;
@@ -190,7 +189,7 @@ export default function MostTradedSection({
       <ScrollShadow
         ref={scrollRef}
         size={10}
-        className="max-w-full max-h-36 mt-6 lg:scrollbar-hide overflow-x-auto"
+        className="max-w-full max-h-36 mt-6 scrollbar-hide overflow-x-auto"
         orientation="horizontal"
       >
         {isMobile ? (

@@ -1,8 +1,7 @@
-@source "../../../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 @import 'tailwindcss';
+@import '@heroui/styles';
 
-@plugin '../../plugins/hero.mjs';
-@plugin '../../plugins/forms.mjs';
+@plugin '../../plugins/forms.mts';
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark &));
@@ -11,35 +10,346 @@
 @custom-variant 4xl (@media (min-width: 160rem));
 @custom-variant 5xl (@media (min-width: 240rem));
 
+/* ── Theme color tokens registered via @property so they tween between [data-theme] swaps.
+   Without this the browser treats CSS custom properties as opaque strings and snaps. */
+@property --background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(13.40% 0.013 263);
+}
+
+@property --foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --overlay {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(16.80% 0.014 263);
+}
+
+@property --overlay-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(20.70% 0.014 263);
+}
+
+@property --surface-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --surface-secondary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(23.50% 0.015 263);
+}
+
+@property --surface-secondary-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --surface-tertiary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(26.00% 0.017 263);
+}
+
+@property --surface-tertiary-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --default {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(27.00% 0.018 263);
+}
+
+@property --default-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --field-background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(20.70% 0.014 263);
+}
+
+@property --field-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --field-placeholder {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(70.50% 0.014 263);
+}
+
+@property --border {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(21.00% 0.014 263);
+}
+
+@property --separator {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(23.50% 0.015 263);
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(61.94% 0.2122 20.10);
+}
+
+@property --accent-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0 0);
+}
+
+@property --accent-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(32.00% 0.1000 20.10);
+}
+
+@property --accent-soft-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0 0);
+}
+
+@property --success {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(73.29% 0.1972 150.81);
+}
+
+@property --success-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(20.70% 0.014 263);
+}
+
+@property --warning {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(82.03% 0.1414 76.34);
+}
+
+@property --warning-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(20.70% 0.014 263);
+}
+
+@property --danger {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(59.40% 0.1967 24.63);
+}
+
+@property --danger-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0 0);
+}
+
+@property --segment {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(35.80% 0.020 263);
+}
+
+@property --segment-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+@property --muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(70.50% 0.014 263);
+}
+
+@property --scrollbar {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(70.50% 0.014 263);
+}
+
+@property --focus {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(61.94% 0.2122 20.10);
+}
+
+@property --link {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.11% 0.003 263);
+}
+
+/* Tween every registered theme token when [data-theme] swaps. Curve mirrors the
+   slide-fade-in keyframe used elsewhere. */
+:root {
+  transition:
+    --background 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --overlay 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --overlay-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --surface 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --surface-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --surface-secondary 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --surface-secondary-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --surface-tertiary 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --surface-tertiary-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --default 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --default-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --field-background 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --field-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --field-placeholder 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --border 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --separator 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --accent 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --accent-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --accent-soft 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --accent-soft-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --success 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --success-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --warning 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --warning-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --danger 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --danger-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --segment 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --segment-foreground 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --muted 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --scrollbar 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --focus 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    --link 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Brand */
+  --accent: oklch(61.94% 0.2122 20.10);
+  --accent-foreground: oklch(99.11% 0 0);
+  /* Soft brand wash — low-emphasis "secondary brand" surface so red can stay punctuation */
+  --accent-soft: oklch(32.00% 0.1000 20.10);
+  --accent-soft-foreground: oklch(99.11% 0 0);
+
+  /* Base — anchored on the legacy palette (#06080d, #0e111b, #151824, #23283a, #323a51).
+     Hue 263 (cool blue), chroma 0.013-0.018 to keep the visible blue cast; same depth
+     ladder as the live site. L values are the precise oklch lightness of each hex —
+     production renders these hex values directly, so we mirror them exactly. */
+  --background: oklch(13.40% 0.013 263);
+  /* ≈ #06080d */
+  --foreground: oklch(99.11% 0.003 263);
+
+  /* Overlay — recessed panel fill used by trade panels & modals. Matches live #0c0f18 / #0e111b */
+  --overlay: oklch(16.80% 0.014 263);
+  /* ≈ #0c0f18 */
+  --overlay-foreground: var(--foreground);
+
+  /* Surfaces — non-overlay components (cards, accordions). Maps to the legacy input/card greys */
+  --surface: oklch(20.70% 0.014 263);
+  /* ≈ #151824 */
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(23.50% 0.015 263);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: oklch(26.00% 0.017 263);
+  --surface-tertiary-foreground: var(--foreground);
+
+  /* Default — fill for default-variant controls (close buttons, "Reset Filters" style buttons).
+     Maps to legacy --color-blueGrey (#23283a). */
+  --default: oklch(27.00% 0.018 263);
+  /* ≈ #23283a */
+  --default-foreground: var(--foreground);
+
+  /* Form fields — sit at --surface so inputs read elevated against --overlay panels */
+  --field-background: var(--surface);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--muted);
+  --field-border: transparent;
+
+  /* Status — hues chosen so success/warning/danger don't visually echo the brand */
+  --success: oklch(73.29% 0.1972 150.81);
+  --success-foreground: oklch(20.70% 0.014 263);
+  --warning: oklch(82.03% 0.1414 76.34);
+  --warning-foreground: oklch(20.70% 0.014 263);
+  --danger: oklch(59.40% 0.1967 24.63);
+  --danger-foreground: oklch(99.11% 0 0);
+
+  /* Component tokens */
+  --segment: oklch(35.80% 0.020 263);
+  /* ≈ #323a51 */
+  --segment-foreground: var(--foreground);
+
+  /* Misc */
+  --muted: oklch(70.50% 0.014 263);
+  --scrollbar: oklch(70.50% 0.014 263);
+  --border: oklch(21.00% 0.014 263);
+  --separator: oklch(23.50% 0.015 263);
+  --focus: var(--accent);
+  --link: var(--foreground);
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  /* Shadows — none on dark surfaces; overlay gets a 1px inner edge for definition */
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+  --field-shadow: 0 0 0 0 transparent inset;
+}
+
+/* ── App-specific tokens (not part of HeroUI) ── */
 @theme {
-  --font-sans:
-    var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-primary:
-    var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-rubik: var(--font-rubik), sans-serif;
+  --font-sans: var(--font-rubik),
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --font-primary: var(--font-rubik),
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --font-rubik: var(--font-rubik),
+    sans-serif;
 
   --breakpoint-xs: 23.4375rem;
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
   --breakpoint-5xl: 240rem;
 
-  --color-primary-50: #ffedf0;
-  --color-primary-100: #ffdbf1;
-  --color-primary-200: #ffb3c0;
-  --color-primary-300: #ff8a9b;
-  --color-primary-400: #f75e73;
-  --color-primary-500: #ea384d;
-  --color-primary-600: #cf3345;
-  --color-primary-700: #ab2a38;
-  --color-primary-800: #88222d;
-  --color-primary-900: #6e1c25;
-  --color-primary: #06080d;
-
   --color-black: #06080d;
   --color-dark: #0f121c;
-  --color-accent: #ea384d;
   --color-roblox: #fa4257;
   --color-darkBlue: #0e111b;
   --color-dark-blue-two: #11141e;
@@ -49,29 +359,25 @@
   --color-grey: #323a51;
   --color-discord: #5865F2;
 
-  --background-image-custom-radial: radial-gradient(
-    47.97% 135.63% at 82.56% 100%,
-    rgba(234, 56, 77, 0.15) 0%,
-    rgba(10, 11, 18, 0) 100%
-  );
-  --background-image-grad-1: linear-gradient(
-    101deg,
-    #161720 0.08%,
-    rgba(22, 23, 32, 0.55) 50%,
-    #161720 99.92%
-  );
-  --background-image-dark-red: linear-gradient(
-    95deg,
-    rgba(234, 56, 77, 0.15) 0.03%,
-    rgba(211, 16, 39, 0.15) 99.97%
-  );
+  --background-image-custom-radial: radial-gradient(47.97% 135.63% at 82.56% 100%,
+      rgba(234, 56, 77, 0.15) 0%,
+      rgba(10, 11, 18, 0) 100%);
+  --background-image-grad-1: linear-gradient(101deg,
+      #161720 0.08%,
+      rgba(22, 23, 32, 0.55) 50%,
+      #161720 99.92%);
+  --background-image-dark-red: linear-gradient(95deg,
+      rgba(234, 56, 77, 0.15) 0.03%,
+      rgba(211, 16, 39, 0.15) 99.97%);
   --background-image-bright-red: linear-gradient(270deg, #ea384d 0%, rgba(9, 11, 18, 0) 67%);
-  --background-image-btn-grad: linear-gradient(to right, #ea384d, #d31027);
+  --background-image-btn-grad: linear-gradient(to right,
+      var(--accent),
+      oklch(from var(--accent) calc(l - 0.08) c h));
   --background-image-solid-grad: linear-gradient(to left, transparent, #323951 100%);
   --shadow-custom: 0px 7px 18.1px 0px rgba(0, 0, 0, 0.15);
   --shadow-custom-light: 0px 8px 13.1px 0px rgba(0, 0, 0, 0.1);
-  --shadow-input:
-    0px 8px 25px -5px rgba(0, 0, 0, 0.1), 0px 10px 10px -5px rgba(0, 0, 0, 0.04),
+  --shadow-input: 0px 8px 25px -5px rgba(0, 0, 0, 0.1),
+    0px 10px 10px -5px rgba(0, 0, 0, 0.04),
     0px 2px 0px 0px #323a51 inset;
 }
 
@@ -87,6 +393,7 @@
   }
 }
 
+/* ── Animation utilities ── */
 @utility animate-fade-in {
   animation: fade-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
@@ -99,75 +406,135 @@
   animation: slide-fade-in 400ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
-@utility animate-grid-pop-in {
-  animation: grid-pop-in 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@utility no-spinners {
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/* ── HeroUI v3 design-system overrides ──
+   Token-level adjustments per the v3 docs' "Customize Components" pattern
+   (BEM class overrides in @layer components):
+   • Buttons: HeroUI hard-codes rounded-3xl on .button — tighten to project
+     radius across the brand.
+   • Modals: prod separates header/body/footer with full-width hairlines.
+     v3's default p-6 dialog padding inset the dividers, so we move padding
+     onto each section, draw hairlines on the section edges, and zero out
+     v3's sibling top-margins. */
+@layer components {
+  .button {
+    @apply rounded-lg;
+  }
+
+  .modal__dialog {
+    @apply overflow-visible p-0;
+  }
+
+  .modal__header {
+    @apply border-b border-border px-6 py-5;
+  }
+
+  .modal__heading {
+    @apply text-sm font-semibold text-white/90;
+  }
+
+  .modal__body {
+    @apply px-6 py-4;
+  }
+
+  .modal__footer {
+    @apply border-t border-border px-6 py-4;
+  }
+
+  .modal__header+.modal__body,
+  .modal__body+.modal__footer,
+  .modal__header+.modal__footer {
+    @apply mt-0;
+  }
+
+  /* Center the close trigger ON the dialog's top-right corner so the X icon
+     sits exactly over the corner point. z-20 keeps it above sibling sections
+     (Header/Body/Footer can create stacking contexts via gradients/borders). */
+  .modal__close-trigger {
+    @apply -top-4 -right-4 z-20 size-9 rounded-lg;
+  }
+
+  /* Full-screen dialogs (size="full") fill the viewport, so a corner-straddling
+     close button would sit off-screen. Pin it inside the top-right corner. */
+  .modal__dialog--full .modal__close-trigger {
+    @apply top-4 right-4;
+  }
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes fade-scale-in {
-  from { opacity: 0; transform: scale(0.92); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes slide-fade-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes grid-pop-in {
   from {
     opacity: 0;
-    transform: scale(0.93);
+    transform: scale(0.92);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
   }
 }
 
+@keyframes slide-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Periodic shine sweep across CTA buttons. The gradient lives on a 250%-sized
+   background; sliding the position from off-left (-100%) to off-right (100%)
+   sweeps a bright band across the element. The 0–60% idle keeps the shine
+   off-screen between sweeps so it reads as a deliberate flash, not a constant
+   shimmer. */
+@keyframes glare-sweep {
+
+  0%,
+  60% {
+    background-position: -100% -100%;
+  }
+
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .animate-fade-scale-in,
-  .animate-slide-fade-in {
-    animation: none !important;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Theme swaps snap instead of tweening when reduced motion is requested. */
+  :root {
+    transition: none !important;
   }
 }
-
-@utility no-spinners {
-  &::-webkit-outer-spin-button,
-  &::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    appearance: none;
-    margin: 0;
-  }
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.dotted-pattern-circular-grid-bg::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url('/svg/patterns/dotted-pattern-circular-grid.svg');
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-}
-.lines-grid-diamonds-bg {
-  background-image: url('/svg/patterns/lines-grid-diamonds.svg');
-  background-repeat: repeat;
-  background-size: cover;
-  background-position: center;
-}
-
-/* .hero-right-image {
-  background-image: url('/images/homepage/hero-right-image.png');
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
-} */
-
