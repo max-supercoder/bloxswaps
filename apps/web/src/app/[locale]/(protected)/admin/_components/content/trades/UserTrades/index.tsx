@@ -2,11 +2,10 @@
 
 import { Button, Card, Separator, Spinner } from "@heroui/react";
 import { ChartBarIcon } from "@phosphor-icons/react";
+import { TradesTable } from "@web/src/components/trades/TradesTable";
 import { useUserTradesQuery } from "@web/src/hooks/admin/useUserTradesQuery";
 import { useAdminStore } from "@web/src/stores/admin";
 import { motion } from "motion/react";
-
-import { TradesTable } from "./TradesTable";
 
 const containerVariants = {
   hidden: { opacity: 0 },

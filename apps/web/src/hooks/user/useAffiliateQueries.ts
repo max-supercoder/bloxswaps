@@ -36,6 +36,20 @@ export const useUpdateAffiliateCode = () => {
   });
 };
 
+export const useApplyAffiliateCode = () => {
+  const queryClient = useQueryClient();
+  const setAppliedCode = useAuthStore((s) => s.setAppliedCode);
+  return useMutation({
+    mutationFn: affiliate.applyAffiliateCode,
+    onSuccess: (data) => {
+      if (data?.code) {
+        setAppliedCode(data.code);
+        queryClient.setQueryData(affiliateKeys.appliedCode(), data);
+      }
+    },
+  });
+};
+
 export const useAffiliateProgressQuery = () => {
   const { isAuthenticated } = useAuthStore();
 

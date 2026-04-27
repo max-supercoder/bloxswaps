@@ -2,6 +2,7 @@
 
 import { Button, Card, cn, Modal, toast } from "@heroui/react";
 import {
+  ArrowRightIcon,
   CheckIcon,
   CopyIcon,
   LinkSimpleIcon,
@@ -15,6 +16,7 @@ import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import {
   useAffiliateStats,
+  useApplyAffiliateCode,
   useClaimAffiliate,
   useUpdateAffiliateCode,
 } from "@web/src/hooks/user/useAffiliateQueries";
@@ -65,7 +67,6 @@ export default function AffiliateTab({
   affiliateCode: string;
 }) {
   const t = useTranslations("AFFILIATE");
-  const tProfile = useTranslations("PROFILE");
   const locale = useLocale();
   const { data: stats } = useAffiliateStats();
   const { updateUserBalance } = useUserBalance();
@@ -74,6 +75,10 @@ export default function AffiliateTab({
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isPending: isUpdating } =
     useUpdateAffiliateCode();
+  const { mutate: applyCode, isPending: isApplying } = useApplyAffiliateCode();
+  const [appliedCodeInput, setAppliedCodeInput] = useState("");
+  const [appliedCodeError, setAppliedCodeError] = useState<string | null>(null);
+  const hasAppliedCode = Boolean(user?.appliedCode);
 
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -219,6 +224,37 @@ export default function AffiliateTab({
     ? new Decimal(stats.totalUnclaimedProfit).toNumber()
     : 0;
 
+  const handleApplyCode = () => {
+    const trimmed = appliedCodeInput.trim();
+    const error = validateCode(trimmed);
+    if (error) {
+      setAppliedCodeError(error);
+      return;
+    }
+    setAppliedCodeError(null);
+    applyCode(trimmed, {
+      onSuccess: () => {
+        setAppliedCodeInput("");
+        toast.success(t("TOASTS.APPLY_SUCCESS.TITLE"), {
+          description: t("TOASTS.APPLY_SUCCESS.DESCRIPTION"),
+        });
+      },
+      onError: (err: unknown) => {
+        toast.danger(t("TOASTS.APPLY_ERROR.TITLE"), {
+          description:
+            err instanceof Error
+              ? err.message
+              : t("TOASTS.APPLY_ERROR.DESCRIPTION"),
+        });
+      },
+    });
+  };
+
+  const handleAppliedCodeChange = (value: string) => {
+    setAppliedCodeInput(value);
+    if (appliedCodeError) setAppliedCodeError(null);
+  };
+
   return (
     <motion.div
       animate="show"
@@ -226,25 +262,90 @@ export default function AffiliateTab({
       initial="hidden"
       variants={containerVariants}
     >
-      {user?.appliedCode ? (
-        <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-4 backdrop-blur-sm">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-accent/20 bg-accent/10">
+      <motion.div className="will-change-transform" variants={cardVariants}>
+        <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-4 backdrop-blur-sm">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent/10">
+              {hasAppliedCode ? (
                 <LinkSimpleIcon className="h-4 w-4 text-accent" />
-              </div>
-              <div>
-                <p className="text-xs text-foreground/60">
-                  {tProfile("OVERVIEW.APPLIED_AFFILIATE_CODE")}
-                </p>
-                <p className="font-mono font-medium text-foreground">
-                  {user.appliedCode}
-                </p>
-              </div>
+              ) : (
+                <PencilSimpleIcon className="h-4 w-4 text-accent" />
+              )}
             </div>
-          </Card>
-        </motion.div>
-      ) : null}
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-foreground/60">
+                {t("APPLIED_CODE.TITLE")}
+              </p>
+              {hasAppliedCode ? (
+                <>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <p className="truncate font-mono font-medium text-foreground">
+                      {user?.appliedCode}
+                    </p>
+                    <LockIcon className="h-3.5 w-3.5 shrink-0 text-foreground/40" />
+                  </div>
+                  <p className="mt-1 text-xs text-foreground/50">
+                    {t("APPLIED_CODE.DESCRIPTION_LOCKED")}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <div
+                      className={cn(
+                        "flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border bg-dark/80 transition-colors",
+                        appliedCodeError
+                          ? "border-danger/50"
+                          : "border-border focus-within:border-accent/60",
+                      )}
+                    >
+                      <input
+                        aria-label={t("APPLIED_CODE.TITLE")}
+                        autoComplete="off"
+                        className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-foreground/90 outline-none placeholder:text-foreground/40"
+                        disabled={isApplying}
+                        maxLength={25}
+                        pattern="[a-zA-Z0-9]+"
+                        placeholder={t("APPLIED_CODE.PLACEHOLDER")}
+                        spellCheck={false}
+                        type="text"
+                        value={appliedCodeInput}
+                        onChange={(event) =>
+                          handleAppliedCodeChange(event.target.value)
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && !isApplying) {
+                            event.preventDefault();
+                            handleApplyCode();
+                          }
+                        }}
+                      />
+                    </div>
+                    <Button
+                      className="h-10 shrink-0 gap-1.5 bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent/80"
+                      isDisabled={!appliedCodeInput.trim() || isApplying}
+                      isPending={isApplying}
+                      size="sm"
+                      onPress={handleApplyCode}
+                    >
+                      <span>{t("APPLIED_CODE.APPLY_BUTTON")}</span>
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-1.5 text-xs",
+                      appliedCodeError ? "text-danger" : "text-foreground/50",
+                    )}
+                  >
+                    {appliedCodeError ?? t("APPLIED_CODE.DESCRIPTION_EMPTY")}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        </Card>
+      </motion.div>
 
       <motion.div
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"

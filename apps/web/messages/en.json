@@ -1033,6 +1033,15 @@
       "TITLE": "Code Locked",
       "DESCRIPTION": "Your affiliate code is active and cannot be modified. You can copy your link to share with others."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Applied Affiliate Code",
+      "DESCRIPTION_EMPTY": "Enter another user's affiliate code to give them credit for your trades.",
+      "DESCRIPTION_LOCKED": "You're crediting trades to this affiliate. Applied codes can't be changed.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Apply",
+      "APPLY_TOOLTIP": "Apply this affiliate code",
+      "EMPTY_LABEL": "No code applied"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "Cannot Edit Code",
@@ -1045,6 +1054,14 @@
       "CREATE_ERROR": {
         "TITLE": "Error",
         "DESCRIPTION": "Failed to create affiliate code"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Code applied",
+        "DESCRIPTION": "Your trades will now credit this affiliate."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Couldn't apply code",
+        "DESCRIPTION": "Failed to apply affiliate code"
       },
       "CLAIM_SUCCESS": {
         "TITLE": "Success",
@@ -1152,6 +1169,7 @@
       "COPY_FAILED_TITLE": "Copy failed",
       "COPY_FAILED_DESC": "Unable to copy trade ID.",
       "EMPTY_VALUE": "-",
+      "NO_MATCHES": "No trades match the current filters",
       "SHOWING_RANGE": "Showing {start, number} - {end, number} of {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Rows per page",

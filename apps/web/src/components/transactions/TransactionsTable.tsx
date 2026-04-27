@@ -2,7 +2,14 @@
 
 import type { SiteBalanceTransaction } from "@bloxswaps/database";
 import type { SortDescriptor } from "@heroui/react";
-import { cn, ListBox, Pagination, Select, Table } from "@heroui/react";
+import {
+  cn,
+  ListBox,
+  Pagination,
+  ScrollShadow,
+  Select,
+  Table,
+} from "@heroui/react";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
@@ -268,9 +275,15 @@ export function TransactionsTable({
 
   return (
     <Table variant="primary">
-      <Table.ScrollContainer className="min-h-[480px]">
+      <ScrollShadow
+        className="min-h-[480px] w-full"
+        hideScrollBar
+        orientation="horizontal"
+        size={30}
+      >
         <Table.Content
           aria-label={t("TABLE_ARIA")}
+          className="min-w-[720px]"
           sortDescriptor={sortDescriptor}
           onSortChange={handleSortChange}
         >
@@ -306,7 +319,7 @@ export function TransactionsTable({
             {buildRows()}
           </Table.Body>
         </Table.Content>
-      </Table.ScrollContainer>
+      </ScrollShadow>
       <Table.Footer className={tableFooterClassName}>
         <div className={tableFooterLayoutClassName}>
           <div className={tableMetaTextClassName}>

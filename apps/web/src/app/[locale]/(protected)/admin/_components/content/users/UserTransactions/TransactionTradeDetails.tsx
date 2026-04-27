@@ -2,8 +2,8 @@
 
 import { Spinner } from "@heroui/react";
 import { WarningIcon } from "@phosphor-icons/react";
+import { BotTradeDetails } from "@web/src/components/trades/BotTradeDetails";
 import { useTradeDetailsQuery } from "@web/src/hooks/admin/useTradeDetailsQuery";
-import { BotTradeDetails } from "../../trades/UserTrades/BotTradeDetails";
 
 interface TransactionTradeDetailsProps {
   tradeId: string;

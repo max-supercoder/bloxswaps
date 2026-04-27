@@ -2,12 +2,16 @@
 
 import type { TradeCancelReason } from "@bloxswaps/database";
 import type { SortDescriptor } from "@heroui/react";
-import { ListBox, Pagination, Select, Table, toast } from "@heroui/react";
 import {
-  CaretDownIcon,
-  CaretRightIcon,
-  PackageIcon,
-} from "@phosphor-icons/react";
+  cn,
+  ListBox,
+  Pagination,
+  ScrollShadow,
+  Select,
+  Table,
+  toast,
+} from "@heroui/react";
+import { CaretRightIcon, PackageIcon } from "@phosphor-icons/react";
 import type { TradeResponseDto } from "@web/src/@types/api.responses";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";
@@ -140,9 +144,15 @@ export function TradesTable({ trades }: TradesTableProps) {
 
   return (
     <Table variant="primary">
-      <Table.ScrollContainer>
+      <ScrollShadow
+        className="min-h-[480px] w-full"
+        hideScrollBar
+        orientation="horizontal"
+        size={30}
+      >
         <Table.Content
           aria-label={tTable("TABLE_ARIA")}
+          className="min-w-[960px]"
           sortDescriptor={sortDescriptor}
           onSortChange={handleSortChange}
         >
@@ -178,7 +188,13 @@ export function TradesTable({ trades }: TradesTableProps) {
               {tTable("COLUMNS.BOT_TRADES")}
             </Table.Column>
           </Table.Header>
-          <Table.Body>
+          <Table.Body
+            renderEmptyState={() => (
+              <div className="flex min-h-[320px] items-center justify-center px-6 text-sm text-foreground/60">
+                {tTable("NO_MATCHES")}
+              </div>
+            )}
+          >
             {pagedTrades.flatMap((trade) => {
               const isExpanded = expandedRows.has(trade.id);
               const statusColors = getTradeStatusColor(trade.status);
@@ -186,24 +202,24 @@ export function TradesTable({ trades }: TradesTableProps) {
               const rows = [
                 <Table.Row
                   key={trade.id}
-                  className="cursor-pointer transition-colors hover:bg-white/[0.03]"
-                  onClick={() => toggleExpand(trade.id)}
+                  aria-expanded={isExpanded}
+                  className={cn(
+                    "group/row cursor-pointer select-none transition-colors hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/30",
+                  )}
+                  id={trade.id}
+                  onAction={() => toggleExpand(trade.id)}
                 >
                   <Table.Cell>
-                    <button
-                      className="flex h-full w-full cursor-pointer items-center justify-center text-white/38 transition-colors hover:text-white/72"
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        toggleExpand(trade.id);
-                      }}
-                    >
-                      {isExpanded ? (
-                        <CaretDownIcon size={16} />
-                      ) : (
-                        <CaretRightIcon size={16} />
-                      )}
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-0.5 h-5 rounded-full shrink-0 bg-blue-500" />
+                      <CaretRightIcon
+                        className={cn(
+                          "text-white/40 transition-all group-hover/row:text-white/80",
+                          isExpanded && "rotate-90 text-white/80",
+                        )}
+                        size={16}
+                      />
+                    </div>
                   </Table.Cell>
                   <Table.Cell>
                     <button
@@ -224,13 +240,18 @@ export function TradesTable({ trades }: TradesTableProps) {
                   </Table.Cell>
                   <Table.Cell>
                     <span
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusColors.bg} ${statusColors.border} ${statusColors.text}`}
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
+                        statusColors.bg,
+                        statusColors.border,
+                        statusColors.text,
+                      )}
                     >
                       {tTable(`STATUSES.${trade.status}`)}
                     </span>
                   </Table.Cell>
                   <Table.Cell>
-                    <span className="text-xs text-white/52">
+                    <span className="text-xs text-white/60">
                       {trade.cancelReason
                         ? t(
                             `CANCEL_REASONS.${trade.cancelReason satisfies TradeCancelReason}.TITLE`,
@@ -239,12 +260,12 @@ export function TradesTable({ trades }: TradesTableProps) {
                     </span>
                   </Table.Cell>
                   <Table.Cell>
-                    <span className="text-xs text-white/52">
+                    <span className="text-xs text-white/60 tabular-nums">
                       {formatDate(trade.updatedAt ?? trade.createdAt)}
                     </span>
                   </Table.Cell>
                   <Table.Cell className="text-right">
-                    <span className="text-xs text-white/78">
+                    <span className="text-xs text-white/80 font-mono tabular-nums">
                       {trade.userItemsValue != null
                         ? Number(trade.userItemsValue).toLocaleString(
                             undefined,
@@ -256,7 +277,7 @@ export function TradesTable({ trades }: TradesTableProps) {
                     </span>
                   </Table.Cell>
                   <Table.Cell className="text-right">
-                    <span className="text-xs text-white/78">
+                    <span className="text-xs text-white/80 font-mono tabular-nums">
                       {trade.appItemsValue != null
                         ? Number(trade.appItemsValue).toLocaleString(
                             undefined,
@@ -268,9 +289,11 @@ export function TradesTable({ trades }: TradesTableProps) {
                     </span>
                   </Table.Cell>
                   <Table.Cell className="text-center">
-                    <div className="flex items-center justify-center gap-1 text-white/72">
+                    <div className="flex items-center justify-center gap-1 text-white/70">
                       <PackageIcon className="text-white/30" size={14} />
-                      <span className="text-xs">{trade.botTrades.length}</span>
+                      <span className="text-xs tabular-nums">
+                        {trade.botTrades.length}
+                      </span>
                     </div>
                   </Table.Cell>
                 </Table.Row>,
@@ -293,7 +316,7 @@ export function TradesTable({ trades }: TradesTableProps) {
             })}
           </Table.Body>
         </Table.Content>
-      </Table.ScrollContainer>
+      </ScrollShadow>
       <Table.Footer className={tableFooterClassName}>
         <div className={tableFooterLayoutClassName}>
           <div className={tableMetaTextClassName}>

@@ -3,9 +3,9 @@
 import { Spinner } from "@heroui/react";
 import { WarningIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import { BotTradeDetails } from "@web/src/components/trades/BotTradeDetails";
 import { trades } from "@web/src/lib/api/trades";
 import { useTranslations } from "next-intl";
-import { BotTradeDetails } from "../../admin/_components/content/trades/UserTrades/BotTradeDetails";
 
 interface TransactionTradeDetailsProps {
   tradeId: string;

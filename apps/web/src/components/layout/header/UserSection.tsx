@@ -153,67 +153,66 @@ export default function UserSection() {
                       </motion.div>
                     </Popover.Trigger>
                     <Popover.Content
-                      className="z-50 overflow-hidden rounded-xl border border-roblox/20 bg-darkBlue p-2 backdrop-blur-sm shadow-xl"
+                      className="z-50 w-60 overflow-hidden rounded-2xl border border-border bg-overlay/95 p-1.5 shadow-[0_28px_80px_-32px_rgba(0,0,0,0.95)] backdrop-blur-xl"
                       placement="bottom end"
                     >
-                      <div className="flex flex-col items-center relative z-10 p-1 w-full">
-                        <div className="flex items-center justify-start gap-3 pb-2 w-full">
-                          <RobloxAvatar
-                            alt={user?.robloxUsername || "User avatar"}
-                            className="w-10 h-10"
-                            fallback={
-                              !avatarUrl ? (
-                                <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center">
-                                  <SiRoblox className="h-5 w-5 text-roblox" />
-                                </div>
-                              ) : (
-                                <SiRoblox className="h-5 w-5" />
-                              )
-                            }
-                            src={avatarUrl}
-                          />
-                          <div className="flex flex-col">
-                            <p className="text-white text-sm font-semibold">
-                              {user?.robloxDisplayName || user?.robloxUsername}
-                            </p>
-                            <p className="text-slate-400 text-xs">
-                              @{user?.robloxUsername}
-                            </p>
-                          </div>
+                      <div className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
+                        <RobloxAvatar
+                          alt={user?.robloxUsername || "User avatar"}
+                          className="h-9 w-9 shrink-0 ring-1 ring-white/10"
+                          fallback={
+                            !avatarUrl ? (
+                              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface">
+                                <SiRoblox className="h-4 w-4 text-roblox" />
+                              </div>
+                            ) : (
+                              <SiRoblox className="h-4 w-4" />
+                            )
+                          }
+                          src={avatarUrl}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {user?.robloxDisplayName || user?.robloxUsername}
+                          </p>
+                          <p className="truncate text-xs text-foreground/50">
+                            @{user?.robloxUsername}
+                          </p>
                         </div>
+                      </div>
 
-                        <Separator className="w-full" />
+                      <Separator className="my-1.5 bg-white/5" />
 
-                        <div className="flex flex-col gap-1 mt-1 w-full">
+                      <div className="flex flex-col gap-0.5">
+                        <Link
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground/80 no-underline transition-colors hover:bg-white/5 hover:text-foreground"
+                          href="/profile"
+                          locale={locale}
+                          onClick={() => setIsUserMenuOpen(false)}
+                        >
+                          <UserIcon className="h-4 w-4 text-foreground/60" />
+                          <span>{t("VIEW_ROBLOX_PROFILE")}</span>
+                        </Link>
+
+                        {user?.roles?.length ? (
                           <Link
-                            className="flex w-full items-center justify-start gap-2 rounded-md px-3 py-2.5 text-xs text-slate-300 no-underline transition-colors hover:bg-white/5 hover:text-white"
-                            href="/profile"
-                            locale={locale}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-amber-300 no-underline transition-colors hover:bg-white/5 hover:text-amber-200"
+                            href="/admin"
                             onClick={() => setIsUserMenuOpen(false)}
                           >
-                            <UserIcon className="h-3.5 w-3.5" />
-                            <span>{t("VIEW_ROBLOX_PROFILE")}</span>
+                            <ShieldIcon className="h-4 w-4" />
+                            <span>Admin Panel</span>
                           </Link>
+                        ) : null}
 
-                          {user?.roles?.length ? (
-                            <Link
-                              className="flex w-full items-center justify-start gap-2 rounded-md px-3 py-2.5 text-xs text-amber-400 no-underline transition-colors hover:bg-white/5 hover:text-amber-300"
-                              href="/admin"
-                            >
-                              <ShieldIcon className="h-3.5 w-3.5" />
-                              <span>Admin Panel</span>
-                            </Link>
-                          ) : null}
-
-                          <Button
-                            className="flex h-auto min-h-0 w-full items-center justify-start gap-2 rounded-md bg-transparent px-3 py-2.5 text-xs text-roblox transition-colors hover:bg-white/5 hover:text-roblox/80"
-                            variant="ghost"
-                            onPress={handleLogout}
-                          >
-                            <SignOutIcon className="h-3.5 w-3.5" />
-                            <span>{t("LOGOUT")}</span>
-                          </Button>
-                        </div>
+                        <Button
+                          className="flex h-auto min-h-0 w-full items-center justify-start gap-2.5 rounded-xl bg-transparent px-3 py-2 text-sm text-roblox transition-colors hover:bg-roblox/10 hover:text-roblox"
+                          variant="ghost"
+                          onPress={handleLogout}
+                        >
+                          <SignOutIcon className="h-4 w-4" />
+                          <span>{t("LOGOUT")}</span>
+                        </Button>
                       </div>
                     </Popover.Content>
                   </Popover>
