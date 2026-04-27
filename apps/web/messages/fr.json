@@ -1113,6 +1113,7 @@
     "TRANSACTIONS": {
       "EMPTY": "Aucune transaction pour le moment.",
       "NO_MATCHES": "Aucune transaction ne correspond aux filtres sélectionnés.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Tableau des transactions",
       "COLUMNS": {
         "ID": "ID",

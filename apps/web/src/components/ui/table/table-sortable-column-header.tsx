@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@heroui/react";
-import { CaretUpIcon } from "@phosphor-icons/react";
+import { CaretUpDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 interface TableSortableColumnHeaderProps {
@@ -24,7 +24,13 @@ export function TableSortableColumnHeader({
           )}
           weight="bold"
         />
-      ) : null}
+      ) : (
+        <CaretUpDownIcon
+          aria-hidden
+          className="size-3 shrink-0 text-foreground/30"
+          weight="bold"
+        />
+      )}
     </span>
   );
 }

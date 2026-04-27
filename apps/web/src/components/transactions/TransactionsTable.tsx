@@ -30,6 +30,7 @@ import {
   ALL_REASONS,
   formatTransactionAmount,
   formatTransactionDate,
+  formatTransactionDateRelative,
   getTransactionAmountColor,
   getTransactionReasonColor,
 } from "./utils";
@@ -42,6 +43,7 @@ interface RenderTradeDetailsArgs {
 interface TransactionsTableProps {
   transactions: TransactionResponseDto[];
   renderTradeDetails: (args: RenderTradeDetailsArgs) => ReactNode;
+  initialTradeIdSearch?: string;
 }
 
 const flatTableClassName = "border-0 bg-transparent shadow-none";
@@ -59,11 +61,12 @@ const flatColumnResizerClassName =
 export function TransactionsTable({
   transactions,
   renderTradeDetails,
+  initialTradeIdSearch = "",
 }: TransactionsTableProps) {
   const t = useTranslations("PROFILE.TRANSACTIONS");
   const locale = useLocale();
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState<number>(PAGE_SIZE_OPTIONS[0]);
   const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
     column: "createdAt",
     direction: "descending",
@@ -71,8 +74,14 @@ export function TransactionsTable({
   const [selectedReasons, setSelectedReasons] = useState<Set<string>>(
     new Set(ALL_REASONS),
   );
-  const [tradeIdSearch, setTradeIdSearch] = useState("");
+  const [tradeIdSearch, setTradeIdSearch] = useState(initialTradeIdSearch);
   const [activeTx, setActiveTx] = useState<TransactionResponseDto | null>(null);
+
+  const isMonoType = useMemo(() => {
+    if (transactions.length === 0) return false;
+    const first = transactions[0]?.reason;
+    return transactions.every((tx) => tx.reason === first);
+  }, [transactions]);
 
   const toggleReason = (reason: string, checked: boolean) => {
     setSelectedReasons((prev) => {
@@ -200,22 +209,24 @@ export function TransactionsTable({
           onSortChange={handleSortChange}
         >
           <Table.Header className={flatHeaderClassName}>
-            <Table.Column
-              className={flatColumnClassName}
-              defaultWidth="1fr"
-              id="type"
-              isRowHeader
-              minWidth={130}
-            >
-              {t("COLUMNS.TYPE")}
-              <Table.ColumnResizer className={flatColumnResizerClassName} />
-            </Table.Column>
+            {!isMonoType && (
+              <Table.Column
+                className={flatColumnClassName}
+                defaultWidth="1fr"
+                id="type"
+                minWidth={130}
+              >
+                {t("COLUMNS.TYPE")}
+                <Table.ColumnResizer className={flatColumnResizerClassName} />
+              </Table.Column>
+            )}
             <Table.Column
               allowsSorting
               className={flatColumnClassName}
               defaultWidth="2fr"
               id="createdAt"
-              minWidth={170}
+              isRowHeader
+              minWidth={150}
             >
               {({ sortDirection }) => (
                 <>
@@ -233,15 +244,6 @@ export function TransactionsTable({
               minWidth={130}
             >
               {t("COLUMNS.AMOUNT")}
-              <Table.ColumnResizer className={flatColumnResizerClassName} />
-            </Table.Column>
-            <Table.Column
-              className={cn(flatColumnClassName, "text-right")}
-              defaultWidth="1fr"
-              id="actions"
-              minWidth={130}
-            >
-              <span className="sr-only">{t("SHOW_DETAILS")}</span>
             </Table.Column>
           </Table.Header>
           <Table.Body
@@ -262,20 +264,25 @@ export function TransactionsTable({
                   id={String(tx.id)}
                   onAction={() => setActiveTx(tx)}
                 >
+                  {!isMonoType && (
+                    <Table.Cell className={flatCellClassName}>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                          reasonColors.bg,
+                          reasonColors.text,
+                        )}
+                      >
+                        {tx.reason}
+                      </span>
+                    </Table.Cell>
+                  )}
                   <Table.Cell className={flatCellClassName}>
                     <span
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                        reasonColors.bg,
-                        reasonColors.text,
-                      )}
+                      className="text-xs text-foreground/70 tabular-nums"
+                      title={formatTransactionDate(tx.createdAt, locale)}
                     >
-                      {tx.reason}
-                    </span>
-                  </Table.Cell>
-                  <Table.Cell className={flatCellClassName}>
-                    <span className="text-xs text-foreground/70 tabular-nums">
-                      {formatTransactionDate(tx.createdAt, locale)}
+                      {formatTransactionDateRelative(tx.createdAt, locale)}
                     </span>
                   </Table.Cell>
                   <Table.Cell className={flatCellClassName}>
@@ -290,12 +297,6 @@ export function TransactionsTable({
                         {formatTransactionAmount(tx.amount)}
                       </span>
                     </div>
-                  </Table.Cell>
-                  <Table.Cell className={cn(flatCellClassName, "text-right")}>
-                    <span className="inline-flex items-center gap-1 text-xs text-foreground/50 transition-colors group-hover/row:text-accent">
-                      <span>{t("SHOW_DETAILS")}</span>
-                      <CaretRightIcon size={12} />
-                    </span>
                   </Table.Cell>
                 </Table.Row>
               );
@@ -343,8 +344,11 @@ export function TransactionsTable({
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-foreground/60 tabular-nums">
-                    {formatTransactionDate(tx.createdAt, locale)}
+                  <span
+                    className="text-xs text-foreground/60 tabular-nums"
+                    title={formatTransactionDate(tx.createdAt, locale)}
+                  >
+                    {formatTransactionDateRelative(tx.createdAt, locale)}
                   </span>
                   <CaretRightIcon
                     className="text-foreground/40 transition-colors group-hover:text-accent"
@@ -376,14 +380,10 @@ export function TransactionsTable({
             <Select
               aria-label={t("ROWS_PER_PAGE_ARIA")}
               className="w-full sm:w-36"
-              value={String(pageSize)}
+              value={pageSize}
               onChange={(value) => {
-                const selectedValue = Array.isArray(value) ? value[0] : value;
-                const parsed = Number.parseInt(
-                  String(selectedValue ?? pageSize),
-                  10,
-                );
-                handlePageSizeChange(Number.isFinite(parsed) ? parsed : 10);
+                const next = Array.isArray(value) ? value[0] : value;
+                if (typeof next === "number") handlePageSizeChange(next);
               }}
             >
               <Select.Trigger className={tableSelectTriggerClassName}>
@@ -396,7 +396,7 @@ export function TransactionsTable({
                     <ListBox.Item
                       key={n}
                       className={tableSelectItemClassName}
-                      id={String(n)}
+                      id={n}
                       textValue={t("ROWS_LABEL", { count: n })}
                     >
                       {t("ROWS_LABEL", {

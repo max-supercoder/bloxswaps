@@ -1114,6 +1114,7 @@
     "TRANSACTIONS": {
       "EMPTY": "لا توجد معاملات بعد.",
       "NO_MATCHES": "لا توجد معاملات تتطابق مع المرشحات المحددة.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "جدول المعاملات",
       "COLUMNS": {
         "ID": "المعرّف",

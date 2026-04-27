@@ -1113,6 +1113,7 @@
     "TRANSACTIONS": {
       "EMPTY": "Сделок пока нет.",
       "NO_MATCHES": "Ни одна сделка не соответствует выбранным фильтрам.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Таблица транзакций",
       "COLUMNS": {
         "ID": "ID",

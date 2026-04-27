@@ -5,6 +5,31 @@ export const ALL_REASONS = Object.values(SiteBalanceTransactionReason);
 export const formatTransactionDate = (date: Date | string, locale: string) =>
   new Date(date).toLocaleString(locale);
 
+const RELATIVE_TIME_DIVISIONS = [
+  { amount: 60, unit: "second" as const },
+  { amount: 60, unit: "minute" as const },
+  { amount: 24, unit: "hour" as const },
+  { amount: 7, unit: "day" as const },
+  { amount: 4.34524, unit: "week" as const },
+  { amount: 12, unit: "month" as const },
+  { amount: Number.POSITIVE_INFINITY, unit: "year" as const },
+];
+
+export const formatTransactionDateRelative = (
+  date: Date | string,
+  locale: string,
+) => {
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  let duration = (new Date(date).getTime() - Date.now()) / 1000;
+  for (const division of RELATIVE_TIME_DIVISIONS) {
+    if (Math.abs(duration) < division.amount) {
+      return formatter.format(Math.round(duration), division.unit);
+    }
+    duration /= division.amount;
+  }
+  return new Date(date).toLocaleDateString(locale);
+};
+
 export const formatTransactionAmount = (
   amount: string | number | { toString(): string },
 ) => {

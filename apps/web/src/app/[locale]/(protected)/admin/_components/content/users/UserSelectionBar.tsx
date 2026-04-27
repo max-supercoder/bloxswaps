@@ -37,7 +37,7 @@ export default function UserSelectionBar({
       {selectedUser && (
         <motion.div
           animate="show"
-          className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-border/50 rounded-lg mb-6"
+          className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 backdrop-blur-sm border border-border/50 rounded-lg mb-6"
           exit="hidden"
           initial="hidden"
           variants={ADMIN_ANIMATION_VARIANTS.listItem}
