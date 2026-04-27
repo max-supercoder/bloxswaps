@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, InputGroup, Label, TextField } from "@heroui/react";
+import { Button, Card, cn, InputGroup, Label, TextField } from "@heroui/react";
 import { ProhibitIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import {
   useBanUser,
@@ -72,12 +72,12 @@ export default function UserActions() {
             <div className="grid gap-4 md:grid-cols-2">
               <TextField className="space-y-1.5">
                 <Label className="text-xs font-bold text-white">
-                  Ban Reason
+                  Reason (required for ban)
                 </Label>
                 <InputGroup className="rounded-md border border-border/50 bg-background shadow-lg shadow-black/10 transition-colors focus-within:border-accent/70">
                   <InputGroup.TextArea
                     className="min-h-24 w-full resize-none bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-gray-500/70 outline-none"
-                    placeholder="Provide an optional reason for the ban"
+                    placeholder="Describe why this user is being banned"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />
@@ -94,26 +94,22 @@ export default function UserActions() {
                 </p>
                 <p className="text-xs text-gray-500">
                   Reasons help the team keep track of enforcement history but
-                  are not required.
+                  are not required to submit.
                 </p>
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <Button
-                className="bg-linear-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
-                isPending={banUser.isPending}
-                onPress={handleBan}
-              >
-                {({ isPending }) => (
-                  <>
-                    {isPending ? null : <ProhibitIcon size={18} />}
-                    {isPending ? "Banning..." : "Ban User"}
-                  </>
+                aria-busy={unbanUser.isPending}
+                aria-label="Unban user"
+                className={cn(
+                  "h-11 font-medium",
+                  "bg-linear-to-r from-emerald-600 to-emerald-500 text-white",
+                  "border border-emerald-400/30 shadow-lg",
+                  "hover:shadow-emerald-600/30 transition-all",
                 )}
-              </Button>
-              <Button
-                className="bg-linear-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
+                isDisabled={banUser.isPending}
                 isPending={unbanUser.isPending}
                 variant="primary"
                 onPress={handleUnban}
@@ -122,6 +118,28 @@ export default function UserActions() {
                   <>
                     {isPending ? null : <ShieldCheckIcon size={18} />}
                     {isPending ? "Unbanning..." : "Unban User"}
+                  </>
+                )}
+              </Button>
+              <Button
+                aria-busy={banUser.isPending}
+                aria-label="Ban user"
+                className={cn(
+                  "h-11 font-medium",
+                  "bg-transparent text-red-300",
+                  "border border-red-500/40",
+                  "hover:bg-red-500/10 hover:text-red-200 hover:border-red-500/60",
+                  "transition-all",
+                )}
+                isDisabled={unbanUser.isPending}
+                isPending={banUser.isPending}
+                variant="ghost"
+                onPress={handleBan}
+              >
+                {({ isPending }) => (
+                  <>
+                    {isPending ? null : <ProhibitIcon size={18} />}
+                    {isPending ? "Banning..." : "Ban User"}
                   </>
                 )}
               </Button>
