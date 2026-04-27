@@ -93,7 +93,6 @@ export default function MostTradedSection({
     if (scrollRef.current) {
       const element = scrollRef.current;
       const dragDelta = dragStartX.current - info.point.x;
-      console.log(dragDelta);
       const maxScroll = element.scrollWidth - element.clientWidth;
       if (isRTL) {
         const newScrollLeft = scrollStartLeft.current - dragDelta;
@@ -190,7 +189,7 @@ export default function MostTradedSection({
       <ScrollShadow
         ref={scrollRef}
         size={10}
-        className="max-w-full max-h-36 mt-6 lg:scrollbar-hide overflow-x-auto"
+        className="max-w-full max-h-36 mt-6 scrollbar-hide overflow-x-auto"
         orientation="horizontal"
       >
         {isMobile ? (
