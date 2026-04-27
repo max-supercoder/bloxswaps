@@ -1,12 +1,14 @@
-import { ItemDetails } from "@bloxswaps/database";
+import { ItemDetails, TradeRole } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
 import { BadRequestException, Injectable } from "@nestjs/common";
+import { Decimal } from "@prisma/client/runtime/library";
 import { PrismaService } from "../../prisma/prisma.service";
 import { TradeStep } from "../trade.step";
 import {
   EnrichedTradeInput,
   PricedItemDetails,
   TradeStepContext,
+  TradeValues,
 } from "../trade.types";
 
 @Injectable()
@@ -28,8 +30,9 @@ export class EnrichInputStep extends TradeStep<
 
     const items = this.buildEnrichedItems(input.items, detailsById);
     this.checkAllItemsPriced(itemsWithPrice);
+    const values = this.getTradeValues(items);
 
-    return { items };
+    return { items, values };
   }
 
   /**
@@ -83,5 +86,29 @@ export class EnrichInputStep extends TradeStep<
           (item) => `No price exists for ${item.displayName} (${item.type})`,
         ),
       });
+  }
+
+  /**
+   * Calculate trade position values
+   */
+  private getTradeValues(items: EnrichedTradeInput["items"]): TradeValues {
+    const itemValues = {
+      [TradeRole.APP]: new Decimal(0),
+      [TradeRole.USER]: new Decimal(0),
+    };
+
+    items.forEach((item) => {
+      const priceField =
+        item.tradeRole === TradeRole.USER ? "buyPrice" : "sellPrice";
+      itemValues[item.tradeRole] = itemValues[item.tradeRole].plus(
+        item.itemDetails.prices[0][priceField].times(item.quantity),
+      );
+    });
+
+    return {
+      netValue: itemValues[TradeRole.USER].minus(itemValues[TradeRole.APP]),
+      userItemsValue: itemValues[TradeRole.USER],
+      appItemsValue: itemValues[TradeRole.APP],
+    };
   }
 }
