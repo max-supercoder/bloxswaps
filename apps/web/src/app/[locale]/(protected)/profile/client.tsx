@@ -1,10 +1,7 @@
 "use client";
 
-import { ArrowSquareOutIcon } from "@phosphor-icons/react";
-import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "motion/react";
 import type { Route } from "next";
-import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
@@ -69,7 +66,6 @@ function ProfileContent({
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("PROFILE");
-  const { user, avatarUrl } = useAuthStore();
 
   const tabParam = searchParams.get("tab");
   const activeTab: ProfileTab =
@@ -90,10 +86,6 @@ function ProfileContent({
     router.replace(target, { scroll: false });
   }
 
-  const robloxProfileUrl = user?.robloxUserId
-    ? `https://www.roblox.com/users/${user.robloxUserId}/profile`
-    : "https://www.roblox.com/my/profile";
-
   return (
     <div className="w-full min-h-screen px-4 md:px-8 sm:px-16 xl:px-56 2xl:px-72 py-8 mt-10">
       <motion.div
@@ -102,50 +94,6 @@ function ProfileContent({
         initial="hidden"
         variants={pageVariants}
       >
-        {/* User Header */}
-        <motion.div
-          className="flex items-center gap-4 mb-1 will-change-transform"
-          variants={itemVariants}
-        >
-          {avatarUrl && (
-            <Image
-              alt={user?.robloxDisplayName || t("HEADER.AVATAR_ALT")}
-              className="rounded-xl border-2 border-border"
-              height={56}
-              priority
-              src={avatarUrl}
-              width={56}
-            />
-          )}
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-foreground">
-                {user?.robloxDisplayName ||
-                  user?.robloxUsername ||
-                  t("HEADER.TITLE_FALLBACK")}
-              </h1>
-              <a
-                aria-label={t("HEADER.OPEN_ROBLOX_PROFILE_ARIA")}
-                className="inline-flex items-center justify-center h-7 w-7 min-w-7 rounded-md bg-accent/10 border border-accent/30 text-accent hover:bg-accent-soft-hover transition-colors"
-                href={robloxProfileUrl}
-                rel="noreferrer"
-                target="_blank"
-                title={t("HEADER.OPEN_ROBLOX_PROFILE_TITLE")}
-              >
-                <ArrowSquareOutIcon size={14} />
-              </a>
-            </div>
-            {user?.appliedCode && (
-              <p className="text-xs text-foreground/60 mt-0.5">
-                {t("HEADER.APPLIED_CODE_LABEL")}{" "}
-                <span className="text-accent font-medium">
-                  {user.appliedCode}
-                </span>
-              </p>
-            )}
-          </div>
-        </motion.div>
-
         {/* Mobile nav strip (hidden on md+) */}
         <ProfileTabsMobile
           activeTab={activeTab}
