@@ -1033,6 +1033,15 @@
       "TITLE": "Código bloqueado",
       "DESCRIPTION": "Su código de afiliado está activo y no puede modificarse. Puedes copiar tu enlace para compartirlo con otros."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Código de afiliado aplicado",
+      "DESCRIPTION_EMPTY": "Introduce el código de afiliado de otro usuario para que se le atribuyan tus operaciones.",
+      "DESCRIPTION_APPLIED": "Estás atribuyendo las operaciones a este afiliado. Edita y vuelve a aplicar para cambiarlo.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Aplicar",
+      "APPLY_TOOLTIP": "Aplica este código de afiliado",
+      "EMPTY_LABEL": "No se ha aplicado ningún código"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "No se puede editar el código",
@@ -1045,6 +1054,14 @@
       "CREATE_ERROR": {
         "TITLE": "Error",
         "DESCRIPTION": "Error al crear código de afiliado"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Código aplicado",
+        "DESCRIPTION": "Tus operaciones se acreditarán ahora a este afiliado."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "No se ha podido aplicar el código",
+        "DESCRIPTION": "No se ha podido aplicar el código de afiliado"
       },
       "CLAIM_SUCCESS": {
         "TITLE": "Éxito",
@@ -1102,16 +1119,23 @@
         "DATE": "Fecha",
         "AMOUNT": "Importe",
         "REASON": "Motivo",
+        "TYPE": "Tipo",
         "STARTING": "Inicio",
         "ENDING": "Final",
         "RELATED": "Relacionado"
       },
       "FILTER_BY_REASON": "Filtrar por motivo",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Pega el ID de la operación completo o parcial",
+      "SEARCH_TRADE_ID_TITLE": "Buscar por ID de operación",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
       "RELATED_COUNT": "{count, plural, one {# relacionada} other {# relacionadas}}",
       "HIDE_RELATED": "Ocultar relacionadas",
       "OTHER_COUNT": "{count, plural, one {# más} other {# más}}",
+      "SHOW_DETAILS": "Mostrar detalles",
+      "HIDE_DETAILS": "Ocultar detalles",
+      "MODAL_TITLE": "Detalles de la transacción",
+      "MODAL_TRADE_DETAILS": "Operación vinculada",
       "COPY_SUCCESS_TITLE": "¡Copiado!",
       "COPY_SUCCESS_DESC": "ID del intercambio copiado al portapapeles.",
       "COPY_FAILED_TITLE": "Error al copiar",
@@ -1152,6 +1176,11 @@
       "COPY_FAILED_TITLE": "Error al copiar.",
       "COPY_FAILED_DESC": "No se puede copiar el ID de la operación.",
       "EMPTY_VALUE": "-",
+      "NO_MATCHES": "No hay operaciones que coincidan con los filtros actuales",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Buscar por ID de intercambio, artículo, rareza...",
+      "SEARCH_TRADE_ID_TITLE": "Buscar operaciones",
+      "SHOW_DETAILS": "Mostrar detalles",
+      "HIDE_DETAILS": "Ocultar detalles",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",

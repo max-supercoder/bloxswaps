@@ -1033,6 +1033,15 @@
       "TITLE": "الرمز مؤمّن",
       "DESCRIPTION": "رمز الشريك الخاص بك نشط ولا يمكن تعديله. يمكنك نسخ رابطك لمشاركته مع الآخرين."
     },
+    "APPLIED_CODE": {
+      "TITLE": "الكود التابع التطبيقي",
+      "DESCRIPTION_EMPTY": "أدخل الرمز التابع لمستخدم آخر لمنحهم الفضل في صفقاتك.",
+      "DESCRIPTION_APPLIED": "أنت تنسب الصفقات إلى هذا التابع. عدّل وأعد تقديم الطلب لتغييره.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "تطبيق",
+      "APPLY_TOOLTIP": "تطبيق هذا الرمز التابع",
+      "EMPTY_LABEL": "لم يتم تطبيق أي كود"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "لا يمكن تعديل الرمز",
@@ -1045,6 +1054,14 @@
       "CREATE_ERROR": {
         "TITLE": "خطأ",
         "DESCRIPTION": "فشل في إنشاء رمز الشريك"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "الكود المطبق",
+        "DESCRIPTION": "ستُضاف صفقاتك الآن إلى هذا التابع."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "تعذر تطبيق الكود",
+        "DESCRIPTION": "فشل تطبيق الرمز التابع"
       },
       "CLAIM_SUCCESS": {
         "TITLE": "نجاح",
@@ -1103,16 +1120,23 @@
         "DATE": "التاريخ",
         "AMOUNT": "المبلغ",
         "REASON": "السبب",
+        "TYPE": "اكتب",
         "STARTING": "البداية",
         "ENDING": "النهاية",
         "RELATED": "ذو صلة"
       },
       "FILTER_BY_REASON": "تصفية حسب السبب",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "الصق معرّف التداول الكامل أو الجزئي",
+      "SEARCH_TRADE_ID_TITLE": "البحث بمعرف التداول",
       "RELATED_BOT": "بوت #{id}",
       "RELATED_NONE": "-",
       "RELATED_COUNT": "{count, plural, one {# مرتبطة} other {# مرتبطة}}",
       "HIDE_RELATED": "إخفاء المرتبط",
       "OTHER_COUNT": "{count, plural, one {# أخرى} other {# أخرى}}",
+      "SHOW_DETAILS": "إظهار التفاصيل",
+      "HIDE_DETAILS": "إخفاء التفاصيل",
+      "MODAL_TITLE": "تفاصيل المعاملة",
+      "MODAL_TRADE_DETAILS": "التداول المرتبط",
       "COPY_SUCCESS_TITLE": "تم النسخ",
       "COPY_SUCCESS_DESC": "تم نسخ معرّف التداول إلى الحافظة.",
       "COPY_FAILED_TITLE": "فشل النسخ",
@@ -1153,6 +1177,11 @@
       "COPY_FAILED_TITLE": "فشل النسخ",
       "COPY_FAILED_DESC": "غير قادر على نسخ معرّف التريد.",
       "EMPTY_VALUE": "-",
+      "NO_MATCHES": "لا توجد صفقات تتطابق مع الفلاتر الحالية",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "البحث حسب معرّف التداول، الصنف، الندرة..",
+      "SEARCH_TRADE_ID_TITLE": "بحث الصفقات",
+      "SHOW_DETAILS": "إظهار التفاصيل",
+      "HIDE_DETAILS": "إخفاء التفاصيل",
       "SHOWING_RANGE": "إظهار {start} - {end} من {total}",
       "SHOWING_TOTAL": "({total} إجمالاً)",
       "ROWS_PER_PAGE_ARIA": "الصفوف في كل صفحة",

@@ -1033,6 +1033,15 @@
       "TITLE": "Код заблокирован",
       "DESCRIPTION": "Ваш партнерский код активен и не может быть изменен. Вы можете скопировать свою ссылку, чтобы поделиться ею с другими."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Применяемый партнерский код",
+      "DESCRIPTION_EMPTY": "Введите партнерский код другого пользователя, чтобы предоставить ему кредит за ваши сделки.",
+      "DESCRIPTION_APPLIED": "Вы приписываете сделки этому партнеру. Отредактируйте и подайте заявку заново, чтобы изменить это.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Примените",
+      "APPLY_TOOLTIP": "Примените этот партнерский код",
+      "EMPTY_LABEL": "Код не применяется"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "Невозможно редактировать код",
@@ -1045,6 +1054,14 @@
       "CREATE_ERROR": {
         "TITLE": "Ошибка",
         "DESCRIPTION": "Не удалось создать партнерский код"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Применяемый код",
+        "DESCRIPTION": "Теперь ваши сделки будут засчитываться этому партнеру."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Не удалось применить код",
+        "DESCRIPTION": "Не удалось применить партнерский код"
       },
       "CLAIM_SUCCESS": {
         "TITLE": "Успех",
@@ -1102,16 +1119,23 @@
         "DATE": "Дата",
         "AMOUNT": "Сумма",
         "REASON": "Причина",
+        "TYPE": "Тип",
         "STARTING": "Начало",
         "ENDING": "Окончание",
         "RELATED": "Похожие"
       },
       "FILTER_BY_REASON": "Фильтр по причине",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Вставьте полный или частичный идентификатор сделки",
+      "SEARCH_TRADE_ID_TITLE": "Поиск по идентификатору сделки",
       "RELATED_BOT": "Бот #{id}",
       "RELATED_NONE": "-",
       "RELATED_COUNT": "{count, plural, one {# связанная} other {# связанных}}",
       "HIDE_RELATED": "Скрыть связанные",
       "OTHER_COUNT": "{count, plural, one {# другая} other {# других}}",
+      "SHOW_DETAILS": "Показать детали",
+      "HIDE_DETAILS": "Скрыть детали",
+      "MODAL_TITLE": "Детали сделки",
+      "MODAL_TRADE_DETAILS": "Связанная торговля",
       "COPY_SUCCESS_TITLE": "Скопировано!",
       "COPY_SUCCESS_DESC": "Торговый идентификатор скопирован в буфер обмена.",
       "COPY_FAILED_TITLE": "Копирование не удалось",
@@ -1152,6 +1176,11 @@
       "COPY_FAILED_TITLE": "Копирование не удалось",
       "COPY_FAILED_DESC": "Невозможно скопировать торговый идентификатор.",
       "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Ни одна сделка не соответствует текущим фильтрам",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Поиск по идентификатору сделки, предмету, редкости..",
+      "SEARCH_TRADE_ID_TITLE": "Поиск сделок",
+      "SHOW_DETAILS": "Показать детали",
+      "HIDE_DETAILS": "Скрыть детали",
       "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
       "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
