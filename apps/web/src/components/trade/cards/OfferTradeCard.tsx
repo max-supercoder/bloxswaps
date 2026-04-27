@@ -256,7 +256,7 @@ const CartHeader = React.memo(
       )}
     >
       {totalQuantity > 0 && (
-        <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent text-white text-[10px] font-bold">
+        <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent text-white text-[10px] font-bold leading-none tabular-nums">
           {totalQuantity}
         </div>
       )}
