@@ -45,7 +45,7 @@ import { useMemo, useState } from "react";
 import { BotTradeDetails } from "./BotTradeDetails";
 import { ALL_STATUSES, formatDate, getTradeStatusColor } from "./utils";
 
-const MAX_VISIBLE_ITEMS = 3;
+const MAX_VISIBLE_ITEMS = 4;
 
 type TradeItem = TradeResponseDto["botTrades"][number]["items"][number];
 
@@ -79,10 +79,10 @@ function TradeItemIcon({
       <Tooltip.Trigger className="relative inline-flex shrink-0">
         <Image
           alt={itemDetails?.displayName || item.itemDetailsId}
-          className="h-6 w-6 shrink-0 rounded-md bg-white/[0.03] object-contain p-0.5"
-          height={24}
+          className="h-8 w-8 shrink-0 rounded-md bg-white/[0.03] object-contain p-0.5"
+          height={32}
           src={itemDetails?.image || fallbackImage}
-          width={24}
+          width={32}
         />
         {item.quantity > 1 ? (
           <span className="-bottom-1 -right-1 absolute rounded-full bg-black/80 px-1 font-mono text-[9px] font-semibold text-foreground/90 leading-tight">
@@ -143,7 +143,7 @@ function TradeItemsCluster({
         />
       ))}
       {overflow > 0 ? (
-        <span className="inline-flex h-6 shrink-0 items-center justify-center rounded-md bg-white/[0.05] px-1.5 text-[10px] font-semibold text-foreground/70">
+        <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-white/[0.05] px-1.5 text-[10px] font-semibold text-foreground/70">
           +{overflow}
         </span>
       ) : null}
@@ -163,7 +163,7 @@ const flatColumnClassName =
 const flatRowClassName =
   "group/row cursor-pointer select-none border-b border-white/[0.04] bg-transparent transition-colors hover:bg-white/[0.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/20 data-[hovered=true]:bg-white/[0.02]";
 const flatCellClassName =
-  "bg-transparent! rounded-none! px-3 py-3 align-middle";
+  "bg-transparent! rounded-none! px-3 py-4 align-middle";
 const flatColumnResizerClassName =
   "bg-white/[0.06] hover:bg-accent/60 data-[resizing=true]:bg-accent";
 
@@ -358,7 +358,7 @@ export function TradesTable({ trades }: TradesTableProps) {
         <Table.ResizableContainer className="hidden min-h-[560px] w-full md:block">
           <Table.Content
             aria-label={tTable("TABLE_ARIA")}
-            className="min-w-[640px]"
+            className="min-w-[760px]"
             sortDescriptor={sortDescriptor}
             onSortChange={handleSortChange}
           >
