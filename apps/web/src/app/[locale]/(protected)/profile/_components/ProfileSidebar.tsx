@@ -56,10 +56,7 @@ export default function ProfileSidebar({
   return (
     <nav
       aria-label={ariaLabel}
-      className={cn(
-        "flex w-60 shrink-0 flex-col gap-1 rounded-lg border border-border bg-surface/40 p-2",
-        className,
-      )}
+      className={cn("flex w-60 shrink-0 flex-col gap-0.5", className)}
     >
       {PROFILE_TABS.map(({ key, titleKey, Icon }) => (
         <SidebarItem
@@ -92,10 +89,10 @@ function SidebarItem({
       type="button"
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "relative flex w-full items-center gap-3 rounded-md px-3 py-3.5 text-sm transition-colors md:py-2.5",
+        "relative flex w-full items-center gap-3 rounded-md px-3 py-3 text-sm transition-colors md:py-2.5",
         isActive
-          ? "bg-overlay font-medium text-foreground"
-          : "text-muted hover:bg-overlay hover:text-foreground",
+          ? "text-foreground"
+          : "text-foreground/60 hover:bg-white/[0.03] hover:text-foreground",
       )}
       onClick={onClick}
     >
@@ -103,14 +100,14 @@ function SidebarItem({
         <motion.span
           layoutId="profile-active-bar"
           className={cn(
-            "absolute top-1.5 bottom-1.5 w-[3px] rounded-full bg-accent",
+            "absolute top-1.5 bottom-1.5 w-[2px] rounded-full bg-accent",
             isRTL ? "right-0" : "left-0",
           )}
           transition={{ duration: 0.18, ease: "easeOut" }}
         />
       )}
       <Icon
-        className={isActive ? "text-accent" : "text-muted"}
+        className={isActive ? "text-accent" : "text-foreground/50"}
         size={18}
         weight="duotone"
       />

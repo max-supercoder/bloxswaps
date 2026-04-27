@@ -2,23 +2,18 @@
 
 import type { SiteBalanceTransaction } from "@bloxswaps/database";
 import type { SortDescriptor } from "@heroui/react";
+import { cn, ListBox, Modal, Pagination, Select, Table } from "@heroui/react";
 import {
-  cn,
-  ListBox,
-  Pagination,
-  ScrollShadow,
-  Select,
-  Table,
-} from "@heroui/react";
-import { CaretRightIcon } from "@phosphor-icons/react";
+  CaretRightIcon,
+  MagnifyingGlassIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";
-import { TableSearchPopover } from "@web/src/components/ui/table/table-search-popover";
 import { TableSortableColumnHeader } from "@web/src/components/ui/table/table-sortable-column-header";
 import {
-  tableExpandedRowClassName,
   tableFooterClassName,
   tableFooterControlsClassName,
   tableFooterLayoutClassName,
@@ -28,10 +23,6 @@ import {
   tableSelectPopoverClassName,
   tableSelectTriggerClassName,
 } from "@web/src/components/ui/table/table-styles";
-import {
-  buildTransactionGrouping,
-  getTransactionGroupKey,
-} from "@web/src/components/ui/table/transaction-grouping";
 import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
@@ -53,6 +44,18 @@ interface TransactionsTableProps {
   renderTradeDetails: (args: RenderTradeDetailsArgs) => ReactNode;
 }
 
+const flatTableClassName = "border-0 bg-transparent shadow-none";
+const flatHeaderClassName =
+  "border-b border-white/[0.06] bg-transparent [&>tr]:bg-transparent";
+const flatColumnClassName =
+  "px-3 py-2 text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40";
+const flatRowClassName =
+  "group/row cursor-pointer select-none border-b border-white/[0.04] bg-transparent transition-colors hover:bg-white/[0.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/20 data-[hovered=true]:bg-white/[0.02]";
+const flatCellClassName =
+  "bg-transparent! rounded-none! px-3 py-3 align-middle";
+const flatColumnResizerClassName =
+  "bg-white/[0.06] hover:bg-accent/60 data-[resizing=true]:bg-accent";
+
 export function TransactionsTable({
   transactions,
   renderTradeDetails,
@@ -69,24 +72,7 @@ export function TransactionsTable({
     new Set(ALL_REASONS),
   );
   const [tradeIdSearch, setTradeIdSearch] = useState("");
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
-
-  const toggleExpand = (
-    txId: SiteBalanceTransaction["id"],
-    tradeId: SiteBalanceTransaction["tradeId"],
-  ) => {
-    if (!tradeId) return;
-    const key = String(txId);
-    setExpandedRows((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
-      return next;
-    });
-  };
+  const [activeTx, setActiveTx] = useState<TransactionResponseDto | null>(null);
 
   const toggleReason = (reason: string, checked: boolean) => {
     setSelectedReasons((prev) => {
@@ -98,12 +84,8 @@ export function TransactionsTable({
       }
       return next;
     });
+    setPage(1);
   };
-
-  const { primaryTxIds, primaryTxIdByGroup } = useMemo(
-    () => buildTransactionGrouping(transactions, selectedReasons),
-    [transactions, selectedReasons],
-  );
 
   const filteredTransactions = useMemo(() => {
     const search = tradeIdSearch.trim().toLowerCase();
@@ -113,23 +95,9 @@ export function TransactionsTable({
         if (!tx.tradeId) return false;
         if (!tx.tradeId.toLowerCase().includes(search)) return false;
       }
-      if (tx.tradeId && !primaryTxIds.has(tx.id)) {
-        const groupKey = getTransactionGroupKey(tx);
-        const primaryId = primaryTxIdByGroup.get(groupKey);
-        if (primaryId == null || !expandedRows.has(String(primaryId))) {
-          return false;
-        }
-      }
       return true;
     });
-  }, [
-    transactions,
-    selectedReasons,
-    tradeIdSearch,
-    primaryTxIds,
-    primaryTxIdByGroup,
-    expandedRows,
-  ]);
+  }, [transactions, selectedReasons, tradeIdSearch]);
 
   const sortedTransactions = useMemo(() => {
     return [...filteredTransactions].sort((a, b) => {
@@ -172,160 +140,109 @@ export function TransactionsTable({
     [],
   );
 
-  const buildRows = () => {
-    const rows: React.ReactElement[] = [];
-
-    for (const tx of pagedTransactions) {
-      const reasonColors = getTransactionReasonColor(tx.reason);
-      const amountColor = getTransactionAmountColor(tx.amount);
-      const tradeId = tx.tradeId;
-      const isMainTrade = !!tradeId && primaryTxIds.has(tx.id);
-      const isRelativeTrade = !!tradeId && !primaryTxIds.has(tx.id);
-      const expandable = isMainTrade;
-      const isExpanded = expandedRows.has(String(tx.id));
-
-      rows.push(
-        <Table.Row
-          key={tx.id}
-          aria-expanded={expandable ? isExpanded : undefined}
-          className={cn(
-            "group/row transition-colors hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/30",
-            expandable && "cursor-pointer select-none",
-            isRelativeTrade && "bg-white/[0.015]",
-          )}
-          id={String(tx.id)}
-          onAction={expandable ? () => toggleExpand(tx.id, tradeId) : undefined}
-        >
-          <Table.Cell>
-            <div className="flex items-center gap-1.5">
-              <span
-                className={cn(
-                  "w-0.5 h-5 rounded-full shrink-0",
-                  isMainTrade && "bg-blue-500",
-                  isRelativeTrade && "bg-white/20",
-                )}
-              />
-              {isMainTrade ? (
-                <CaretRightIcon
-                  className={cn(
-                    "text-white/40 transition-all group-hover/row:text-white/80",
-                    isExpanded && "rotate-90 text-white/80",
-                  )}
-                  size={16}
-                />
-              ) : (
-                <span className="w-4" />
-              )}
-            </div>
-          </Table.Cell>
-          <Table.Cell>
-            <span className="text-xs text-white/60 tabular-nums">
-              {formatTransactionDate(tx.createdAt, locale)}
-            </span>
-          </Table.Cell>
-          <Table.Cell>
-            <div className="flex items-center gap-1">
-              <CoinIcon className="w-4 h-4" />
-              <span
-                className={cn(
-                  "font-mono text-sm font-medium tabular-nums",
-                  amountColor,
-                )}
-              >
-                {formatTransactionAmount(tx.amount)}
-              </span>
-            </div>
-          </Table.Cell>
-          <Table.Cell>
-            <span
-              className={cn(
-                "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
-                reasonColors.bg,
-                reasonColors.border,
-                reasonColors.text,
-              )}
-            >
-              {tx.reason}
-            </span>
-          </Table.Cell>
-          <Table.Cell>
-            <span className="text-xs text-white/60 font-mono tabular-nums">
-              {Number.parseFloat(String(tx.startingSiteBalance)).toFixed(2)}
-            </span>
-          </Table.Cell>
-          <Table.Cell>
-            <span className="text-xs text-white/60 font-mono tabular-nums">
-              {Number.parseFloat(String(tx.endingSiteBalance)).toFixed(2)}
-            </span>
-          </Table.Cell>
-        </Table.Row>,
-      );
-
-      if (isExpanded && tx.tradeId) {
-        rows.push(
-          <Table.Row
-            key={`${tx.id}-expanded`}
-            className={tableExpandedRowClassName}
-          >
-            <Table.Cell className="p-0" colSpan={6}>
-              {renderTradeDetails({
-                botTradeId: tx.botTradeId,
-                tradeId: tx.tradeId,
-              })}
-            </Table.Cell>
-          </Table.Row>,
-        );
-      }
-    }
-
-    return rows;
-  };
+  const activeReasonColors = activeTx
+    ? getTransactionReasonColor(activeTx.reason)
+    : null;
+  const activeAmountColor = activeTx
+    ? getTransactionAmountColor(activeTx.amount)
+    : "";
 
   return (
-    <Table variant="primary">
-      <ScrollShadow
-        className="min-h-[480px] w-full"
-        orientation="horizontal"
-        size={30}
-      >
+    <Table className={flatTableClassName} variant="primary">
+      <div className="flex flex-col gap-3 px-1 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-sm font-semibold text-foreground">
+          {t("TABLE_ARIA")}
+        </h2>
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+          <TableFilterPopover
+            label={t("COLUMNS.TYPE")}
+            options={reasonOptions}
+            selectedKeys={selectedReasons}
+            title={t("FILTER_BY_REASON")}
+            onToggle={toggleReason}
+          />
+          <div className="flex h-9 min-w-0 items-center gap-2 rounded-lg border border-transparent bg-white/[0.03] px-3 transition-colors focus-within:border-white/15 hover:bg-white/[0.05] sm:w-72">
+            <MagnifyingGlassIcon
+              className="shrink-0 text-foreground/50"
+              size={14}
+            />
+            <input
+              aria-label={t("SEARCH_TRADE_ID_TITLE")}
+              autoComplete="off"
+              className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground/90 outline-none placeholder:text-foreground/40"
+              placeholder={t("SEARCH_TRADE_ID_PLACEHOLDER")}
+              spellCheck={false}
+              type="text"
+              value={tradeIdSearch}
+              onChange={(event) => {
+                setTradeIdSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+            {tradeIdSearch ? (
+              <button
+                aria-label="Clear search"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-foreground/50 transition-colors hover:bg-white/10 hover:text-foreground"
+                type="button"
+                onClick={() => setTradeIdSearch("")}
+              >
+                <XIcon size={12} weight="bold" />
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      <Table.ResizableContainer className="min-h-[560px] w-full">
         <Table.Content
           aria-label={t("TABLE_ARIA")}
-          className="min-w-[720px]"
+          className="min-w-[640px]"
           sortDescriptor={sortDescriptor}
           onSortChange={handleSortChange}
         >
-          <Table.Header>
-            <Table.Column className="w-10">
-              <TableSearchPopover
-                ariaLabel={t("SEARCH_TRADE_ID_TITLE")}
-                placeholder={t("SEARCH_TRADE_ID_PLACEHOLDER")}
-                title={t("SEARCH_TRADE_ID_TITLE")}
-                value={tradeIdSearch}
-                onChange={(value) => {
-                  setTradeIdSearch(value);
-                  setPage(1);
-                }}
-              />
+          <Table.Header className={flatHeaderClassName}>
+            <Table.Column
+              className={flatColumnClassName}
+              defaultWidth="1fr"
+              id="type"
+              isRowHeader
+              minWidth={130}
+            >
+              {t("COLUMNS.TYPE")}
+              <Table.ColumnResizer className={flatColumnResizerClassName} />
             </Table.Column>
-            <Table.Column isRowHeader allowsSorting id="createdAt">
+            <Table.Column
+              allowsSorting
+              className={flatColumnClassName}
+              defaultWidth="2fr"
+              id="createdAt"
+              minWidth={170}
+            >
               {({ sortDirection }) => (
-                <TableSortableColumnHeader sortDirection={sortDirection}>
-                  {t("COLUMNS.DATE")}
-                </TableSortableColumnHeader>
+                <>
+                  <TableSortableColumnHeader sortDirection={sortDirection}>
+                    {t("COLUMNS.DATE")}
+                  </TableSortableColumnHeader>
+                  <Table.ColumnResizer className={flatColumnResizerClassName} />
+                </>
               )}
             </Table.Column>
-            <Table.Column>{t("COLUMNS.AMOUNT")}</Table.Column>
-            <Table.Column>
-              <TableFilterPopover
-                label={t("COLUMNS.REASON")}
-                options={reasonOptions}
-                selectedKeys={selectedReasons}
-                title={t("FILTER_BY_REASON")}
-                onToggle={toggleReason}
-              />
+            <Table.Column
+              className={flatColumnClassName}
+              defaultWidth="1.5fr"
+              id="amount"
+              minWidth={130}
+            >
+              {t("COLUMNS.AMOUNT")}
+              <Table.ColumnResizer className={flatColumnResizerClassName} />
             </Table.Column>
-            <Table.Column>{t("COLUMNS.STARTING")}</Table.Column>
-            <Table.Column>{t("COLUMNS.ENDING")}</Table.Column>
+            <Table.Column
+              className={cn(flatColumnClassName, "text-right")}
+              defaultWidth="1fr"
+              id="actions"
+              minWidth={130}
+            >
+              <span className="sr-only">{t("SHOW_DETAILS")}</span>
+            </Table.Column>
           </Table.Header>
           <Table.Body
             renderEmptyState={() => (
@@ -334,10 +251,58 @@ export function TransactionsTable({
               </div>
             )}
           >
-            {buildRows()}
+            {pagedTransactions.map((tx) => {
+              const reasonColors = getTransactionReasonColor(tx.reason);
+              const amountColor = getTransactionAmountColor(tx.amount);
+
+              return (
+                <Table.Row
+                  key={tx.id}
+                  className={flatRowClassName}
+                  id={String(tx.id)}
+                  onAction={() => setActiveTx(tx)}
+                >
+                  <Table.Cell className={flatCellClassName}>
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                        reasonColors.bg,
+                        reasonColors.text,
+                      )}
+                    >
+                      {tx.reason}
+                    </span>
+                  </Table.Cell>
+                  <Table.Cell className={flatCellClassName}>
+                    <span className="text-xs text-foreground/70 tabular-nums">
+                      {formatTransactionDate(tx.createdAt, locale)}
+                    </span>
+                  </Table.Cell>
+                  <Table.Cell className={flatCellClassName}>
+                    <div className="flex items-center gap-1">
+                      <CoinIcon className="h-4 w-4" />
+                      <span
+                        className={cn(
+                          "font-mono text-sm font-medium tabular-nums",
+                          amountColor,
+                        )}
+                      >
+                        {formatTransactionAmount(tx.amount)}
+                      </span>
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell className={cn(flatCellClassName, "text-right")}>
+                    <span className="inline-flex items-center gap-1 text-xs text-foreground/50 transition-colors group-hover/row:text-accent">
+                      <span>{t("SHOW_DETAILS")}</span>
+                      <CaretRightIcon size={12} />
+                    </span>
+                  </Table.Cell>
+                </Table.Row>
+              );
+            })}
           </Table.Body>
         </Table.Content>
-      </ScrollShadow>
+      </Table.ResizableContainer>
       <Table.Footer className={tableFooterClassName}>
         <div className={tableFooterLayoutClassName}>
           <div className={tableMetaTextClassName}>
@@ -430,6 +395,117 @@ export function TransactionsTable({
           </div>
         </div>
       </Table.Footer>
+      <Modal>
+        <Modal.Backdrop
+          isOpen={!!activeTx}
+          variant="blur"
+          onOpenChange={(open) => {
+            if (!open) setActiveTx(null);
+          }}
+        >
+          <Modal.Container scroll="inside" size="lg">
+            <Modal.Dialog className="bg-overlay/95 border border-white/10 shadow-2xl">
+              <Modal.CloseTrigger />
+              <Modal.Header className="pr-10">
+                <Modal.Heading>{t("MODAL_TITLE")}</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body className="px-5 pb-5">
+                {activeTx && activeReasonColors ? (
+                  <>
+                    <div className="flex flex-col">
+                      {[
+                        {
+                          label: t("COLUMNS.TYPE"),
+                          value: (
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                                activeReasonColors.bg,
+                                activeReasonColors.text,
+                              )}
+                            >
+                              {activeTx.reason}
+                            </span>
+                          ),
+                        },
+                        {
+                          label: t("COLUMNS.DATE"),
+                          value: (
+                            <span className="text-xs text-foreground/80 tabular-nums">
+                              {formatTransactionDate(
+                                activeTx.createdAt,
+                                locale,
+                              )}
+                            </span>
+                          ),
+                        },
+                        {
+                          label: t("COLUMNS.AMOUNT"),
+                          value: (
+                            <span className="inline-flex items-center gap-1">
+                              <CoinIcon className="h-4 w-4" />
+                              <span
+                                className={cn(
+                                  "font-mono text-sm font-medium tabular-nums",
+                                  activeAmountColor,
+                                )}
+                              >
+                                {formatTransactionAmount(activeTx.amount)}
+                              </span>
+                            </span>
+                          ),
+                        },
+                        {
+                          label: t("COLUMNS.STARTING"),
+                          value: (
+                            <span className="font-mono text-xs text-foreground/70 tabular-nums">
+                              {Number.parseFloat(
+                                String(activeTx.startingSiteBalance),
+                              ).toFixed(2)}
+                            </span>
+                          ),
+                        },
+                        {
+                          label: t("COLUMNS.ENDING"),
+                          value: (
+                            <span className="font-mono text-xs text-foreground/70 tabular-nums">
+                              {Number.parseFloat(
+                                String(activeTx.endingSiteBalance),
+                              ).toFixed(2)}
+                            </span>
+                          ),
+                        },
+                      ].map(({ label, value }) => (
+                        <div
+                          key={label}
+                          className="flex items-center justify-between py-3 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-white/[0.04]"
+                        >
+                          <span className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
+                            {label}
+                          </span>
+                          <div>{value}</div>
+                        </div>
+                      ))}
+                    </div>
+                    {activeTx.tradeId ? (
+                      <div className="mt-2 pt-4">
+                        <div className="h-px bg-linear-to-r from-transparent via-white/[0.08] to-transparent" />
+                        <p className="mt-4 mb-3 text-[11px] uppercase tracking-[0.08em] text-foreground/40">
+                          {t("MODAL_TRADE_DETAILS")}
+                        </p>
+                        {renderTradeDetails({
+                          botTradeId: activeTx.botTradeId,
+                          tradeId: activeTx.tradeId,
+                        })}
+                      </div>
+                    ) : null}
+                  </>
+                ) : null}
+              </Modal.Body>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
     </Table>
   );
 }

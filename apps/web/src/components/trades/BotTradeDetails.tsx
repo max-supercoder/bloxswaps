@@ -112,7 +112,7 @@ function BotTradeCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="flex flex-col gap-3">
         <div className="bg-background rounded-md p-2">
           <div className="text-xs text-red-400 mb-2 font-medium flex items-center">
             <ArrowCircleUpIcon className="mr-1.5" size={14} />

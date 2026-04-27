@@ -95,10 +95,10 @@ function ProfileContent({
     : "https://www.roblox.com/my/profile";
 
   return (
-    <div className="w-full min-h-screen mx-auto px-3 sm:px-6 py-8 mt-10">
+    <div className="w-full min-h-screen px-4 md:px-8 sm:px-16 xl:px-56 2xl:px-72 py-8 mt-10">
       <motion.div
         animate="show"
-        className="flex flex-col gap-5 w-full max-w-5xl mx-auto will-change-[opacity]"
+        className="flex flex-col gap-5 w-full will-change-[opacity]"
         initial="hidden"
         variants={pageVariants}
       >

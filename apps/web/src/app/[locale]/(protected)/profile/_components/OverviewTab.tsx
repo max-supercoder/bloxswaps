@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, Spinner } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 import { LinkSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
@@ -146,27 +146,25 @@ export default function OverviewTab() {
   return (
     <motion.div
       animate="show"
-      className="flex flex-col gap-4 will-change-[opacity]"
+      className="flex flex-col gap-6 will-change-[opacity]"
       initial="hidden"
       variants={containerVariants}
     >
       {/* Applied Affiliate Code */}
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
-          <div className="flex items-start gap-3">
-            <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 shrink-0">
-              <LinkSimpleIcon className="h-4 w-4 text-accent" />
-            </div>
-            <div>
-              <p className="text-xs text-foreground/60">
-                {t("OVERVIEW.APPLIED_AFFILIATE_CODE")}
-              </p>
-              <p className="text-foreground font-medium font-mono">
-                {authUser?.appliedCode || t("OVERVIEW.NO_CODE_APPLIED")}
-              </p>
-            </div>
+        <div className="flex items-center gap-3 rounded-xl bg-white/[0.02] p-4">
+          <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-accent/10 shrink-0">
+            <LinkSimpleIcon className="h-4 w-4 text-accent" />
           </div>
-        </Card>
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
+              {t("OVERVIEW.APPLIED_AFFILIATE_CODE")}
+            </p>
+            <p className="text-foreground font-medium font-mono mt-0.5">
+              {authUser?.appliedCode || t("OVERVIEW.NO_CODE_APPLIED")}
+            </p>
+          </div>
+        </div>
       </motion.div>
 
       {/* Stat Cards */}
@@ -175,58 +173,58 @@ export default function OverviewTab() {
         variants={containerVariants}
       >
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
-            <p className="text-foreground/60 text-xs font-medium">
+          <div className="rounded-xl bg-white/[0.02] p-5">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
               {t("OVERVIEW.TOTAL_TRADES")}
             </p>
             <AnimatedNumber
-              className="text-2xl font-bold text-foreground mt-1"
+              className="text-2xl font-bold text-foreground mt-1.5"
               decimals={0}
               duration={1}
               prefix=""
               value={totalCompletedTrades}
             />
-          </Card>
+          </div>
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
-            <p className="text-foreground/60 text-xs font-medium">
+          <div className="rounded-xl bg-white/[0.02] p-5">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
               {t("OVERVIEW.TOTAL_VALUE_TRADED")}
             </p>
             <AnimatedNumber
-              className="text-2xl font-bold text-foreground mt-1"
+              className="text-2xl font-bold text-foreground mt-1.5"
               decimals={2}
               duration={1}
               prefix={<CoinIcon className="h-5 w-5 text-accent inline me-1" />}
               value={totalValueTraded}
             />
-          </Card>
+          </div>
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
-            <p className="text-foreground/60 text-xs font-medium">
+          <div className="rounded-xl bg-white/[0.02] p-5">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
               {t("OVERVIEW.TOTAL_INVENTORY_VALUE")}
             </p>
             <AnimatedNumber
-              className="text-2xl font-bold text-foreground mt-1"
+              className="text-2xl font-bold text-foreground mt-1.5"
               decimals={2}
               duration={1}
               prefix={<CoinIcon className="h-5 w-5 text-accent inline me-1" />}
               value={totalInventoryValue}
             />
-          </Card>
+          </div>
         </motion.div>
       </motion.div>
 
       {/* Pie Chart + Legend */}
       {tradeBreakdown.length > 0 && (
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-surface-secondary/40 rounded-xl border-t border-white/5 backdrop-blur-sm">
-            <h3 className="text-foreground font-medium mb-4">
+          <div className="border-t border-white/[0.06] pt-6">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40 mb-4">
               {t("OVERVIEW.TRADE_STATUS_BREAKDOWN")}
-            </h3>
+            </p>
             <div className="flex flex-col md:flex-row items-center gap-6">
               <div className="w-full md:w-1/2 h-[220px]">
                 <ResponsiveContainer height="100%" width="100%">
@@ -263,7 +261,7 @@ export default function OverviewTab() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="flex flex-col gap-2.5 w-full md:w-1/2">
+              <div className="flex flex-col w-full md:w-1/2">
                 {tradeBreakdown.map((entry) => {
                   const config = statusConfig[entry.name] ?? {
                     label: entry.name,
@@ -272,11 +270,11 @@ export default function OverviewTab() {
                   return (
                     <div
                       key={entry.name}
-                      className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/5"
+                      className="flex items-center justify-between px-2 py-2.5 border-b border-white/[0.04] last:border-b-0"
                     >
                       <div className="flex items-center gap-2.5">
                         <div
-                          className="w-3 h-3 rounded-full"
+                          className="w-2.5 h-2.5 rounded-full"
                           style={{ backgroundColor: config.color }}
                         />
                         <span className="text-sm text-foreground/80">
@@ -296,16 +294,16 @@ export default function OverviewTab() {
                 })}
               </div>
             </div>
-          </Card>
+          </div>
         </motion.div>
       )}
 
       {/* Empty state */}
       {!totalCompletedTrades && !tradeBreakdown.length && (
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-8 bg-surface-secondary/40 border-t border-white/5 rounded-xl text-center backdrop-blur-sm">
+          <div className="rounded-xl bg-white/[0.02] p-8 text-center">
             <p className="text-foreground/60">{t("OVERVIEW.NO_TRADES")}</p>
-          </Card>
+          </div>
         </motion.div>
       )}
     </motion.div>

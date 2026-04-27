@@ -5,20 +5,31 @@ import type { SortDescriptor } from "@heroui/react";
 import {
   cn,
   ListBox,
+  Modal,
   Pagination,
-  ScrollShadow,
   Select,
   Table,
+  Tooltip,
   toast,
 } from "@heroui/react";
-import { CaretRightIcon, PackageIcon } from "@phosphor-icons/react";
-import type { TradeResponseDto } from "@web/src/@types/api.responses";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  CopyIcon,
+  MagnifyingGlassIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
+import fallbackImage from "@web/public/images/fallbackItemImage.png";
+import type {
+  InventoryItem,
+  TradeResponseDto,
+} from "@web/src/@types/api.responses";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";
-import { TableSearchPopover } from "@web/src/components/ui/table/table-search-popover";
 import { TableSortableColumnHeader } from "@web/src/components/ui/table/table-sortable-column-header";
 import {
-  tableExpandedRowClassName,
   tableFooterClassName,
   tableFooterControlsClassName,
   tableFooterLayoutClassName,
@@ -28,20 +39,137 @@ import {
   tableSelectPopoverClassName,
   tableSelectTriggerClassName,
 } from "@web/src/components/ui/table/table-styles";
+import { inventory } from "@web/src/lib/api/inventory";
 import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { BotTradeDetails } from "./BotTradeDetails";
 import { ALL_STATUSES, formatDate, getTradeStatusColor } from "./utils";
 
+const EMPTY_ITEMS: InventoryItem[] = [];
+const MAX_VISIBLE_ITEMS = 3;
+
+type TradeItem = TradeResponseDto["botTrades"][number]["items"][number];
+
+function formatTooltipPrice(
+  value: TradeItem["price"][keyof TradeItem["price"]],
+) {
+  if (value == null) return null;
+  return Number(value).toLocaleString(undefined, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+}
+
+function TradeItemIcon({
+  item,
+  itemDetails,
+}: {
+  item: TradeItem;
+  itemDetails: InventoryItem | undefined;
+}) {
+  const baseName = itemDetails?.displayName || "Unknown item";
+  const name = itemDetails?.chroma ? `Chroma ${baseName}` : baseName;
+  const rawPrice =
+    item.tradeRole === "USER"
+      ? (item.price?.buyPrice ?? item.price?.sellPrice)
+      : (item.price?.sellPrice ?? item.price?.buyPrice);
+  const price = formatTooltipPrice(rawPrice);
+
+  return (
+    <Tooltip delay={200}>
+      <Tooltip.Trigger className="relative inline-flex shrink-0">
+        <Image
+          alt={itemDetails?.displayName || item.itemDetailsId}
+          className="h-6 w-6 shrink-0 rounded-md bg-white/[0.03] object-contain p-0.5"
+          height={24}
+          src={itemDetails?.image || fallbackImage}
+          width={24}
+        />
+        {item.quantity > 1 ? (
+          <span className="-bottom-1 -right-1 absolute rounded-full bg-black/80 px-1 font-mono text-[9px] font-semibold text-foreground/90 leading-tight">
+            x{item.quantity}
+          </span>
+        ) : null}
+      </Tooltip.Trigger>
+      <Tooltip.Content className="whitespace-nowrap rounded-lg border border-white/10 bg-overlay/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+        <div className="flex flex-col gap-0.5 whitespace-nowrap">
+          <span className="whitespace-nowrap text-xs font-medium text-foreground">
+            {name}
+            {item.quantity > 1 ? (
+              <span className="ml-1 text-foreground/60">× {item.quantity}</span>
+            ) : null}
+          </span>
+          {price ? (
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground/60">
+              <CoinIcon className="h-3 w-3" />
+              {price}
+            </span>
+          ) : null}
+        </div>
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
+
+function TradeItemsCluster({
+  items,
+  itemsMap,
+}: {
+  items: TradeItem[];
+  itemsMap: Map<string, InventoryItem>;
+}) {
+  if (items.length === 0) {
+    return <span className="text-[11px] text-foreground/30 italic">—</span>;
+  }
+
+  const visible = items.slice(0, MAX_VISIBLE_ITEMS);
+  const overflow = items.length - visible.length;
+
+  return (
+    <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+      {visible.map((item) => (
+        <TradeItemIcon
+          key={item.id}
+          item={item}
+          itemDetails={itemsMap.get(item.itemDetailsId)}
+        />
+      ))}
+      {overflow > 0 ? (
+        <span className="inline-flex h-6 shrink-0 items-center justify-center rounded-md bg-white/[0.05] px-1.5 text-[10px] font-semibold text-foreground/70">
+          +{overflow}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 interface TradesTableProps {
   trades: TradeResponseDto[];
 }
 
+const flatTableClassName = "border-0 bg-transparent shadow-none";
+const flatHeaderClassName =
+  "border-b border-white/[0.06] bg-transparent [&>tr]:bg-transparent";
+const flatColumnClassName =
+  "px-3 py-2 text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40";
+const flatRowClassName =
+  "group/row cursor-pointer select-none border-b border-white/[0.04] bg-transparent transition-colors hover:bg-white/[0.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/20 data-[hovered=true]:bg-white/[0.02]";
+const flatCellClassName =
+  "bg-transparent! rounded-none! px-3 py-3 align-middle";
+const flatColumnResizerClassName =
+  "bg-white/[0.06] hover:bg-accent/60 data-[resizing=true]:bg-accent";
+
+const formatItemValue = (value: TradeResponseDto["userItemsValue"]) =>
+  value != null
+    ? Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })
+    : null;
+
 export function TradesTable({ trades }: TradesTableProps) {
   const t = useTranslations("PAGES.TRADE.TRADE_RESULT");
   const tTable = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+  const [activeTrade, setActiveTrade] = useState<TradeResponseDto | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
@@ -64,6 +192,7 @@ export function TradesTable({ trades }: TradesTableProps) {
       }
       return next;
     });
+    setPage(1);
   };
 
   const filteredTrades = useMemo(() => {
@@ -96,18 +225,6 @@ export function TradesTable({ trades }: TradesTableProps) {
     const start = (page - 1) * pageSize;
     return sortedTrades.slice(start, start + pageSize);
   }, [sortedTrades, page, pageSize]);
-
-  const toggleExpand = (tradeId: string) => {
-    setExpandedRows((prev) => {
-      const next = new Set(prev);
-      if (next.has(tradeId)) {
-        next.delete(tradeId);
-      } else {
-        next.add(tradeId);
-      }
-      return next;
-    });
-  };
 
   const handlePageSizeChange = (size: number) => {
     setPageSize(size);
@@ -149,278 +266,431 @@ export function TradesTable({ trades }: TradesTableProps) {
     [tTable],
   );
 
+  const { data: siteItems = EMPTY_ITEMS } = useQuery({
+    queryKey: ["trade-details", "site-items"],
+    queryFn: inventory.getItems,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const itemsMap = useMemo(
+    () => new Map(siteItems.map((item) => [item.id, item])),
+    [siteItems],
+  );
+
+  const activeStatusColors = activeTrade
+    ? getTradeStatusColor(activeTrade.status)
+    : null;
+  const activeUserItemsValue = activeTrade
+    ? formatItemValue(activeTrade.userItemsValue)
+    : null;
+  const activeAppItemsValue = activeTrade
+    ? formatItemValue(activeTrade.appItemsValue)
+    : null;
+
   return (
-    <Table variant="primary">
-      <ScrollShadow
-        className="min-h-[480px] w-full"
-        orientation="horizontal"
-        size={30}
-      >
-        <Table.Content
-          aria-label={tTable("TABLE_ARIA")}
-          className="min-w-[960px]"
-          sortDescriptor={sortDescriptor}
-          onSortChange={handleSortChange}
-        >
-          <Table.Header>
-            <Table.Column className="w-10" />
-            <Table.Column isRowHeader>
-              <TableSearchPopover
-                label={tTable("COLUMNS.TRADE_ID")}
+    <>
+      <Table className={flatTableClassName} variant="primary">
+        <div className="flex flex-col gap-3 px-1 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-sm font-semibold text-foreground">
+            {tTable("TABLE_ARIA")}
+          </h2>
+          <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+            <TableFilterPopover
+              label={tTable("COLUMNS.STATUS")}
+              options={statusOptions}
+              selectedKeys={selectedStatuses}
+              title={tTable("FILTER_BY_STATUS")}
+              onToggle={toggleStatus}
+            />
+            <div className="flex h-9 min-w-0 items-center gap-2 rounded-lg border border-transparent bg-white/[0.03] px-3 transition-colors focus-within:border-white/15 hover:bg-white/[0.05] sm:w-72">
+              <MagnifyingGlassIcon
+                className="shrink-0 text-foreground/50"
+                size={14}
+              />
+              <input
+                aria-label={tTable("SEARCH_TRADE_ID_TITLE")}
+                autoComplete="off"
+                className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground/90 outline-none placeholder:text-foreground/40"
                 placeholder={tTable("SEARCH_TRADE_ID_PLACEHOLDER")}
-                title={tTable("SEARCH_TRADE_ID_TITLE")}
+                spellCheck={false}
+                type="text"
                 value={tradeIdSearch}
-                onChange={(value) => {
-                  setTradeIdSearch(value);
+                onChange={(event) => {
+                  setTradeIdSearch(event.target.value);
                   setPage(1);
                 }}
               />
-            </Table.Column>
-            <Table.Column>
-              <TableFilterPopover
-                label={tTable("COLUMNS.STATUS")}
-                options={statusOptions}
-                selectedKeys={selectedStatuses}
-                title={tTable("FILTER_BY_STATUS")}
-                onToggle={toggleStatus}
-              />
-            </Table.Column>
-            <Table.Column>{tTable("COLUMNS.REASON")}</Table.Column>
-            <Table.Column allowsSorting id="updatedAt">
-              {({ sortDirection }) => (
-                <TableSortableColumnHeader sortDirection={sortDirection}>
-                  {tTable("COLUMNS.UPDATED")}
-                </TableSortableColumnHeader>
-              )}
-            </Table.Column>
-            <Table.Column className="text-right">
-              {tTable("COLUMNS.USER_ITEMS_VALUE")}
-            </Table.Column>
-            <Table.Column className="text-right">
-              {tTable("COLUMNS.APP_ITEMS_VALUE")}
-            </Table.Column>
-            <Table.Column className="text-center">
-              {tTable("COLUMNS.BOT_TRADES")}
-            </Table.Column>
-          </Table.Header>
-          <Table.Body
-            renderEmptyState={() => (
-              <div className="flex min-h-[320px] items-center justify-center px-6 text-sm text-foreground/60">
-                {tTable("NO_MATCHES")}
-              </div>
-            )}
-          >
-            {pagedTrades.flatMap((trade) => {
-              const isExpanded = expandedRows.has(trade.id);
-              const statusColors = getTradeStatusColor(trade.status);
-
-              const rows = [
-                <Table.Row
-                  key={trade.id}
-                  aria-expanded={isExpanded}
-                  className={cn(
-                    "group/row cursor-pointer select-none transition-colors hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/30",
-                  )}
-                  id={trade.id}
-                  onAction={() => toggleExpand(trade.id)}
+              {tradeIdSearch ? (
+                <button
+                  aria-label="Clear search"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-foreground/50 transition-colors hover:bg-white/10 hover:text-foreground"
+                  type="button"
+                  onClick={() => setTradeIdSearch("")}
                 >
-                  <Table.Cell>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-0.5 h-5 rounded-full shrink-0 bg-blue-500" />
-                      <CaretRightIcon
-                        className={cn(
-                          "text-white/40 transition-all group-hover/row:text-white/80",
-                          isExpanded && "rotate-90 text-white/80",
-                        )}
-                        size={16}
-                      />
-                    </div>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <button
-                      className="cursor-copy font-mono text-xs text-accent/80 transition-colors hover:text-accent"
-                      title={
-                        copiedTradeId === trade.id
-                          ? tTable("COPY_SUCCESS_TITLE")
-                          : trade.id
-                      }
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        void copyTradeId(trade.id);
-                      }}
-                    >
-                      {trade.id.slice(0, 12)}...
-                    </button>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
-                        statusColors.bg,
-                        statusColors.border,
-                        statusColors.text,
-                      )}
-                    >
-                      {tTable(`STATUSES.${trade.status}`)}
-                    </span>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <span className="text-xs text-white/60">
-                      {trade.cancelReason
-                        ? t(
-                            `CANCEL_REASONS.${trade.cancelReason satisfies TradeCancelReason}.TITLE`,
-                          )
-                        : tTable("EMPTY_VALUE")}
-                    </span>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <span className="text-xs text-white/60 tabular-nums">
-                      {formatDate(trade.updatedAt ?? trade.createdAt)}
-                    </span>
-                  </Table.Cell>
-                  <Table.Cell className="text-right">
-                    <span className="text-xs text-white/80 font-mono tabular-nums">
-                      {trade.userItemsValue != null
-                        ? Number(trade.userItemsValue).toLocaleString(
-                            undefined,
-                            {
-                              maximumFractionDigits: 2,
-                            },
-                          )
-                        : tTable("EMPTY_VALUE")}
-                    </span>
-                  </Table.Cell>
-                  <Table.Cell className="text-right">
-                    <span className="text-xs text-white/80 font-mono tabular-nums">
-                      {trade.appItemsValue != null
-                        ? Number(trade.appItemsValue).toLocaleString(
-                            undefined,
-                            {
-                              maximumFractionDigits: 2,
-                            },
-                          )
-                        : tTable("EMPTY_VALUE")}
-                    </span>
-                  </Table.Cell>
-                  <Table.Cell className="text-center">
-                    <div className="flex items-center justify-center gap-1 text-white/70">
-                      <PackageIcon className="text-white/30" size={14} />
-                      <span className="text-xs tabular-nums">
-                        {trade.botTrades.length}
-                      </span>
-                    </div>
-                  </Table.Cell>
-                </Table.Row>,
-              ];
-
-              if (isExpanded) {
-                rows.push(
-                  <Table.Row
-                    key={`${trade.id}-expanded`}
-                    className={tableExpandedRowClassName}
-                  >
-                    <Table.Cell className="p-0" colSpan={8}>
-                      <BotTradeDetails botTrades={trade.botTrades} />
-                    </Table.Cell>
-                  </Table.Row>,
-                );
-              }
-
-              return rows;
-            })}
-          </Table.Body>
-        </Table.Content>
-      </ScrollShadow>
-      <Table.Footer className={tableFooterClassName}>
-        <div className={tableFooterLayoutClassName}>
-          <div className={tableMetaTextClassName}>
-            {tTable("SHOWING_RANGE", {
-              start: (page - 1) * pageSize + 1,
-              end: Math.min(page * pageSize, sortedTrades.length),
-              total: sortedTrades.length,
-            })}
-            {sortedTrades.length !== trades.length && (
-              <span className={tableMetaMutedClassName}>
-                {tTable("SHOWING_TOTAL", {
-                  total: trades.length,
-                })}
-              </span>
-            )}
-          </div>
-          <div className={tableFooterControlsClassName}>
-            <Select
-              aria-label={tTable("ROWS_PER_PAGE_ARIA")}
-              className="w-full sm:w-36"
-              value={String(pageSize)}
-              onChange={(value) => {
-                const selectedValue = Array.isArray(value) ? value[0] : value;
-                const parsed = parseInt(String(selectedValue ?? pageSize), 10);
-                handlePageSizeChange(Number.isFinite(parsed) ? parsed : 10);
-              }}
-            >
-              <Select.Trigger className={tableSelectTriggerClassName}>
-                <Select.Value className="text-white/82" />
-                <Select.Indicator className="text-white/62" />
-              </Select.Trigger>
-              <Select.Popover className={tableSelectPopoverClassName}>
-                <ListBox className="p-1">
-                  {PAGE_SIZE_OPTIONS.map((n) => (
-                    <ListBox.Item
-                      key={n}
-                      className={tableSelectItemClassName}
-                      id={String(n)}
-                      textValue={tTable("ROWS_LABEL", { count: n })}
-                    >
-                      {tTable("ROWS_LABEL", {
-                        count: n,
-                      })}
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
-            <Pagination size="sm">
-              <Pagination.Content>
-                <Pagination.Item>
-                  <Pagination.Previous
-                    isDisabled={page === 1}
-                    onPress={() => setPage((p) => Math.max(1, p - 1))}
-                  >
-                    <Pagination.PreviousIcon />
-                    <span>{tTable("PREVIOUS")}</span>
-                  </Pagination.Previous>
-                </Pagination.Item>
-                {pageNumbers.map((entry) =>
-                  entry.type === "ellipsis" ? (
-                    <Pagination.Item key={entry.key}>
-                      <Pagination.Ellipsis />
-                    </Pagination.Item>
-                  ) : (
-                    <Pagination.Item key={entry.value}>
-                      <Pagination.Link
-                        isActive={entry.value === page}
-                        onPress={() => setPage(entry.value)}
-                      >
-                        {entry.value}
-                      </Pagination.Link>
-                    </Pagination.Item>
-                  ),
-                )}
-                <Pagination.Item>
-                  <Pagination.Next
-                    isDisabled={page === pageCount}
-                    onPress={() => setPage((p) => Math.min(pageCount, p + 1))}
-                  >
-                    <span>{tTable("NEXT")}</span>
-                    <Pagination.NextIcon />
-                  </Pagination.Next>
-                </Pagination.Item>
-              </Pagination.Content>
-            </Pagination>
+                  <XIcon size={12} weight="bold" />
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
-      </Table.Footer>
-    </Table>
+        <Table.ResizableContainer className="min-h-[560px] w-full">
+          <Table.Content
+            aria-label={tTable("TABLE_ARIA")}
+            className="min-w-[640px]"
+            sortDescriptor={sortDescriptor}
+            onSortChange={handleSortChange}
+          >
+            <Table.Header className={flatHeaderClassName}>
+              <Table.Column
+                className={flatColumnClassName}
+                defaultWidth="3fr"
+                id="details"
+                isRowHeader
+                minWidth={220}
+              >
+                Details
+                <Table.ColumnResizer className={flatColumnResizerClassName} />
+              </Table.Column>
+              <Table.Column
+                className={flatColumnClassName}
+                defaultWidth="1fr"
+                id="status"
+                minWidth={100}
+              >
+                {tTable("COLUMNS.STATUS")}
+                <Table.ColumnResizer className={flatColumnResizerClassName} />
+              </Table.Column>
+              <Table.Column
+                allowsSorting
+                className={flatColumnClassName}
+                defaultWidth="1.5fr"
+                id="updatedAt"
+                minWidth={150}
+              >
+                {({ sortDirection }) => (
+                  <>
+                    <TableSortableColumnHeader sortDirection={sortDirection}>
+                      {tTable("COLUMNS.UPDATED")}
+                    </TableSortableColumnHeader>
+                    <Table.ColumnResizer
+                      className={flatColumnResizerClassName}
+                    />
+                  </>
+                )}
+              </Table.Column>
+              <Table.Column
+                className={cn(flatColumnClassName, "text-right")}
+                defaultWidth="1fr"
+                id="actions"
+                minWidth={120}
+              >
+                <span className="sr-only">Details</span>
+              </Table.Column>
+            </Table.Header>
+            <Table.Body
+              renderEmptyState={() => (
+                <div className="flex min-h-[320px] items-center justify-center px-6 text-sm text-foreground/60">
+                  {tTable("NO_MATCHES")}
+                </div>
+              )}
+            >
+              {pagedTrades.map((trade) => {
+                const statusColors = getTradeStatusColor(trade.status);
+                const allItems = trade.botTrades.flatMap((bt) => bt.items);
+                const userItems = allItems.filter(
+                  (item) => item.tradeRole === "USER",
+                );
+                const appItems = allItems.filter(
+                  (item) => item.tradeRole === "APP",
+                );
+
+                return (
+                  <Table.Row
+                    key={trade.id}
+                    className={flatRowClassName}
+                    id={trade.id}
+                    onAction={() => setActiveTrade(trade)}
+                  >
+                    <Table.Cell className={flatCellClassName}>
+                      <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+                        <TradeItemsCluster
+                          items={userItems}
+                          itemsMap={itemsMap}
+                        />
+                        <ArrowRightIcon
+                          className="shrink-0 text-foreground/40"
+                          size={14}
+                        />
+                        <TradeItemsCluster
+                          items={appItems}
+                          itemsMap={itemsMap}
+                        />
+                      </div>
+                    </Table.Cell>
+                    <Table.Cell className={flatCellClassName}>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                          statusColors.bg,
+                          statusColors.text,
+                        )}
+                      >
+                        {tTable(`STATUSES.${trade.status}`)}
+                      </span>
+                    </Table.Cell>
+                    <Table.Cell className={flatCellClassName}>
+                      <span className="text-xs text-foreground/60 tabular-nums">
+                        {formatDate(trade.updatedAt ?? trade.createdAt)}
+                      </span>
+                    </Table.Cell>
+                    <Table.Cell className={cn(flatCellClassName, "text-right")}>
+                      <button
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-foreground/60 transition-colors hover:bg-white/[0.04] hover:text-foreground group-hover/row:text-accent"
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setActiveTrade(trade);
+                        }}
+                      >
+                        {tTable("SHOW_DETAILS")}
+                      </button>
+                    </Table.Cell>
+                  </Table.Row>
+                );
+              })}
+            </Table.Body>
+          </Table.Content>
+        </Table.ResizableContainer>
+        <Table.Footer className={tableFooterClassName}>
+          <div className={tableFooterLayoutClassName}>
+            <div className={tableMetaTextClassName}>
+              {tTable("SHOWING_RANGE", {
+                start: (page - 1) * pageSize + 1,
+                end: Math.min(page * pageSize, sortedTrades.length),
+                total: sortedTrades.length,
+              })}
+              {sortedTrades.length !== trades.length && (
+                <span className={tableMetaMutedClassName}>
+                  {tTable("SHOWING_TOTAL", {
+                    total: trades.length,
+                  })}
+                </span>
+              )}
+            </div>
+            <div className={tableFooterControlsClassName}>
+              <Select
+                aria-label={tTable("ROWS_PER_PAGE_ARIA")}
+                className="w-full sm:w-36"
+                value={String(pageSize)}
+                onChange={(value) => {
+                  const selectedValue = Array.isArray(value) ? value[0] : value;
+                  const parsed = parseInt(
+                    String(selectedValue ?? pageSize),
+                    10,
+                  );
+                  handlePageSizeChange(Number.isFinite(parsed) ? parsed : 10);
+                }}
+              >
+                <Select.Trigger className={tableSelectTriggerClassName}>
+                  <Select.Value className="text-foreground/80" />
+                  <Select.Indicator className="text-foreground/60" />
+                </Select.Trigger>
+                <Select.Popover className={tableSelectPopoverClassName}>
+                  <ListBox className="p-1">
+                    {PAGE_SIZE_OPTIONS.map((n) => (
+                      <ListBox.Item
+                        key={n}
+                        className={tableSelectItemClassName}
+                        id={String(n)}
+                        textValue={tTable("ROWS_LABEL", { count: n })}
+                      >
+                        {tTable("ROWS_LABEL", {
+                          count: n,
+                        })}
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+              </Select>
+              <Pagination size="sm">
+                <Pagination.Content>
+                  <Pagination.Item>
+                    <Pagination.Previous
+                      isDisabled={page === 1}
+                      onPress={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      <Pagination.PreviousIcon />
+                      <span>{tTable("PREVIOUS")}</span>
+                    </Pagination.Previous>
+                  </Pagination.Item>
+                  {pageNumbers.map((entry) =>
+                    entry.type === "ellipsis" ? (
+                      <Pagination.Item key={entry.key}>
+                        <Pagination.Ellipsis />
+                      </Pagination.Item>
+                    ) : (
+                      <Pagination.Item key={entry.value}>
+                        <Pagination.Link
+                          isActive={entry.value === page}
+                          onPress={() => setPage(entry.value)}
+                        >
+                          {entry.value}
+                        </Pagination.Link>
+                      </Pagination.Item>
+                    ),
+                  )}
+                  <Pagination.Item>
+                    <Pagination.Next
+                      isDisabled={page === pageCount}
+                      onPress={() => setPage((p) => Math.min(pageCount, p + 1))}
+                    >
+                      <span>{tTable("NEXT")}</span>
+                      <Pagination.NextIcon />
+                    </Pagination.Next>
+                  </Pagination.Item>
+                </Pagination.Content>
+              </Pagination>
+            </div>
+          </div>
+        </Table.Footer>
+      </Table>
+
+      <Modal>
+        <Modal.Backdrop
+          isOpen={!!activeTrade}
+          variant="blur"
+          onOpenChange={(open) => {
+            if (!open) setActiveTrade(null);
+          }}
+        >
+          <Modal.Container scroll="inside" size="lg">
+            <Modal.Dialog className="border border-white/10 bg-overlay/95 shadow-2xl">
+              <Modal.CloseTrigger />
+              {activeTrade && activeStatusColors ? (
+                <>
+                  <Modal.Header className="pr-10">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-foreground/40">
+                        Trade
+                      </p>
+                      <Modal.Heading className="text-lg font-semibold text-foreground">
+                        Trade details
+                      </Modal.Heading>
+                    </div>
+                  </Modal.Header>
+                  <Modal.Body className="space-y-5 px-4 pb-4">
+                    <div className="flex items-center gap-2 border-b border-white/[0.04] pb-3">
+                      <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                        ID
+                      </span>
+                      <code className="min-w-0 flex-1 truncate font-mono text-xs text-foreground/80">
+                        {activeTrade.id}
+                      </code>
+                      <button
+                        aria-label={tTable("COPY_SUCCESS_TITLE")}
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-foreground/50 transition-colors hover:bg-white/10 hover:text-foreground"
+                        type="button"
+                        onClick={() => void copyTradeId(activeTrade.id)}
+                      >
+                        {copiedTradeId === activeTrade.id ? (
+                          <CheckIcon
+                            className="text-success"
+                            size={12}
+                            weight="bold"
+                          />
+                        ) : (
+                          <CopyIcon size={12} />
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col">
+                      <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                          {tTable("COLUMNS.STATUS")}
+                        </span>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                            activeStatusColors.bg,
+                            activeStatusColors.text,
+                          )}
+                        >
+                          {tTable(`STATUSES.${activeTrade.status}`)}
+                        </span>
+                      </div>
+
+                      {activeTrade.cancelReason ? (
+                        <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                            {tTable("COLUMNS.REASON")}
+                          </span>
+                          <span className="truncate text-right text-xs text-foreground/80">
+                            {t(
+                              `CANCEL_REASONS.${activeTrade.cancelReason satisfies TradeCancelReason}.TITLE`,
+                            )}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                          {tTable("COLUMNS.UPDATED")}
+                        </span>
+                        <span className="text-xs text-foreground/80 tabular-nums">
+                          {formatDate(
+                            activeTrade.updatedAt ?? activeTrade.createdAt,
+                          )}
+                        </span>
+                      </div>
+
+                      {activeTrade.createdAt ? (
+                        <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                            Created
+                          </span>
+                          <span className="text-xs text-foreground/80 tabular-nums">
+                            {formatDate(activeTrade.createdAt)}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                          {tTable("COLUMNS.USER_ITEMS_VALUE")}
+                        </span>
+                        <span className="font-mono text-xs text-foreground/80 tabular-nums">
+                          {activeUserItemsValue ?? tTable("EMPTY_VALUE")}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                          {tTable("COLUMNS.APP_ITEMS_VALUE")}
+                        </span>
+                        <span className="font-mono text-xs text-foreground/80 tabular-nums">
+                          {activeAppItemsValue ?? tTable("EMPTY_VALUE")}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                          {tTable("COLUMNS.BOT_TRADES")}
+                        </span>
+                        <span className="text-xs text-foreground/80 tabular-nums">
+                          {activeTrade.botTrades.length}
+                        </span>
+                      </div>
+                    </div>
+
+                    <BotTradeDetails botTrades={activeTrade.botTrades} />
+                  </Modal.Body>
+                </>
+              ) : null}
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    </>
   );
 }

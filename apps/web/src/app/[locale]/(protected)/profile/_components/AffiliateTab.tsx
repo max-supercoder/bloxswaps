@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, cn, Modal, toast } from "@heroui/react";
+import { Button, cn, Modal, toast } from "@heroui/react";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -52,12 +52,14 @@ function StatCard({
   label: string;
 }) {
   return (
-    <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-5 backdrop-blur-sm">
+    <div className="rounded-xl bg-white/[0.02] p-5">
       <div className="flex flex-col">
-        <p className="text-xs font-medium text-foreground/60">{label}</p>
+        <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
+          {label}
+        </p>
         {children}
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -273,22 +275,22 @@ export default function AffiliateTab({
       variants={containerVariants}
     >
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-4 backdrop-blur-sm">
+        <div className="rounded-xl bg-white/[0.02] p-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent/10">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10">
               <LinkSimpleIcon className="h-4 w-4 text-accent" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-foreground/60">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
                 {t("APPLIED_CODE.TITLE")}
               </p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div
                   className={cn(
-                    "flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border bg-dark/80 transition-colors",
+                    "flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border bg-white/[0.02] transition-colors",
                     appliedCodeError
                       ? "border-danger/50"
-                      : "border-border focus-within:border-accent/60",
+                      : "border-white/[0.06] focus-within:border-accent/60",
                   )}
                 >
                   <input
@@ -337,7 +339,7 @@ export default function AffiliateTab({
               </p>
             </div>
           </div>
-        </Card>
+        </div>
       </motion.div>
 
       <motion.div
@@ -377,9 +379,9 @@ export default function AffiliateTab({
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="relative rounded-xl border-t border-white/5 bg-surface-secondary/40 p-5 backdrop-blur-sm">
+          <div className="relative rounded-xl bg-white/[0.02] p-5">
             <div className="flex flex-col">
-              <p className="text-xs font-medium text-foreground/60">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
                 {t("STATS.UNCLAIMED_PROFIT")}
               </p>
               <div className="mt-1 flex items-center gap-2">
@@ -405,19 +407,19 @@ export default function AffiliateTab({
                 {t("STATS.CLAIM_BUTTON")}
               </Button>
             </div>
-          </Card>
+          </div>
         </motion.div>
       </motion.div>
 
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-3 sm:p-5 backdrop-blur-sm">
+        <div className="rounded-xl bg-white/[0.02] p-3 sm:p-5">
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-medium text-foreground">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
                 {hasExistingCode
                   ? t("REFERRAL_LINK.TITLE_EXISTING")
                   : t("REFERRAL_LINK.TITLE_CREATE")}
-              </h2>
+              </p>
               {hasUnsavedChanges ? (
                 <div className="flex items-center gap-1 text-xs text-accent">
                   <WarningCircleIcon className="h-3 w-3" />
@@ -426,7 +428,7 @@ export default function AffiliateTab({
               ) : null}
             </div>
 
-            <details className="rounded-lg border border-border bg-white/5 p-3">
+            <details className="rounded-lg border border-white/[0.06] p-3">
               <summary className="cursor-pointer list-none text-sm font-medium text-foreground">
                 {t("REFERRAL_LINK.GUIDELINES.TITLE")}
               </summary>
@@ -443,7 +445,7 @@ export default function AffiliateTab({
             </details>
 
             {hasExistingCode ? (
-              <div className="rounded-lg border border-border bg-white/5 p-3">
+              <div className="rounded-lg border border-white/[0.06] p-3">
                 <div className="flex items-start gap-2">
                   <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <div className="text-sm">
@@ -461,17 +463,17 @@ export default function AffiliateTab({
             <div className="space-y-2">
               <div
                 className={cn(
-                  "flex min-h-12 items-center overflow-hidden rounded-xl border bg-dark/80 shadow-xl backdrop-blur-xl transition-colors",
+                  "flex min-h-12 items-center overflow-hidden rounded-xl border bg-white/[0.02] transition-colors",
                   validationError && isEditing
                     ? "border-accent/40"
                     : isCodeValid && isEditing
                       ? "border-green-500/40"
                       : isEditing
                         ? "border-accent/40"
-                        : "border-border",
+                        : "border-white/[0.06]",
                 )}
               >
-                <span className="border-e border-border px-2 py-2 text-xs font-mono text-foreground/40 sm:px-3 sm:text-sm">
+                <span className="border-e border-white/[0.06] px-2 py-2 text-xs font-mono text-foreground/40 sm:px-3 sm:text-sm">
                   bloxswaps.com{locale === "en" ? "" : `/${locale}`}
                   /trade-mm2?ref=
                 </span>
@@ -586,7 +588,7 @@ export default function AffiliateTab({
               </div>
             </div>
           </div>
-        </Card>
+        </div>
       </motion.div>
 
       <Modal>

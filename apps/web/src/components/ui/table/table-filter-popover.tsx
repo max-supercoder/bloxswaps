@@ -1,7 +1,7 @@
 "use client";
 
 import { cn, Popover } from "@heroui/react";
-import { CheckIcon, FunnelIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 
 interface TableFilterOption {
   key: string;
@@ -32,27 +32,20 @@ export function TableFilterPopover({
       <Popover.Trigger>
         <button
           className={cn(
-            "group -my-1 -ml-2 inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-inherit transition-all hover:bg-white/[0.05]",
-            isFiltered &&
-              "bg-white/[0.05] text-white ring-1 ring-inset ring-white/10",
+            "group inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-foreground/70 transition-colors hover:text-foreground data-[pressed=true]:text-foreground",
+            isFiltered && "text-foreground",
           )}
           type="button"
         >
-          <span className="text-xs font-semibold tracking-[0.01em]">
-            {label}
-          </span>
-          <span
-            aria-hidden={!isFiltered}
-            className={cn(
-              "rounded-full border border-accent/20 bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold text-accent",
-              !isFiltered && "invisible",
-            )}
-          >
-            {selectedCount}
-          </span>
-          <FunnelIcon
-            className="opacity-55 transition-opacity group-hover:opacity-80"
-            size={11}
+          <span className="text-xs font-medium tracking-[0.01em]">{label}</span>
+          {isFiltered ? (
+            <span className="rounded-full bg-accent/15 px-1.5 text-[10px] font-semibold text-accent leading-[18px]">
+              {selectedCount}
+            </span>
+          ) : null}
+          <CaretDownIcon
+            className="text-foreground/40 transition-transform group-data-[pressed=true]:rotate-180"
+            size={12}
           />
         </button>
       </Popover.Trigger>

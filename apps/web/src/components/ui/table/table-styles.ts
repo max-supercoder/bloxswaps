@@ -13,7 +13,7 @@ export const tableMetaTextClassName = "text-xs text-foreground/60";
 export const tableMetaMutedClassName = "ml-1 text-foreground/40";
 
 export const tableSelectTriggerClassName =
-  "h-10 rounded-xl border border-white/10 bg-white/5 px-3 text-foreground/80 shadow-none transition-colors data-[hover=true]:border-white/15 data-[hover=true]:bg-white/5 data-[focus-visible=true]:ring-0 data-[focus=true]:border-white/20";
+  "h-9 rounded-lg border-0 bg-transparent px-3 text-foreground/70 shadow-none transition-colors data-[hover=true]:bg-white/[0.05] data-[hover=true]:text-foreground data-[focus-visible=true]:ring-0";
 
 export const tableSelectPopoverClassName =
   "rounded-2xl border border-border bg-overlay/95 p-1 text-foreground shadow-[0_28px_80px_-32px_rgba(0,0,0,0.95)] backdrop-blur-xl";
