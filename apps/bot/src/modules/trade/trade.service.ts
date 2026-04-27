@@ -431,6 +431,32 @@ export class TradeService {
   }
 
   /**
+   * Whether a user currently has an IN_PROGRESS trade or a pending
+   * (uncompleted) inventory request. Used to gate friend request acceptance.
+   */
+  async hasActiveTradeOrInventoryRequest(
+    robloxUserId: string,
+  ): Promise<boolean> {
+    const [trade, inventoryRequest] = await Promise.all([
+      this.prisma.trade.findFirst({
+        where: {
+          status: TradeStatus.IN_PROGRESS,
+          user: { robloxUserId },
+        },
+        select: { id: true },
+      }),
+      this.prisma.inventoryRequest.findFirst({
+        where: {
+          completedAt: null,
+          user: { robloxUserId },
+        },
+        select: { id: true },
+      }),
+    ]);
+    return trade !== null || inventoryRequest !== null;
+  }
+
+  /**
    * Get trade details for a specific user
    * @param robloxUsername - The Roblox username of the user to get the trade for
    * @returns The trade with all relations if found, otherwise null
