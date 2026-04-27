@@ -272,12 +272,13 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       .split(" ")
       .map((t) => Number.parseFloat(t))
       .filter((n) => Number.isFinite(n) && n > 0);
-    if (tracks.length === 0) return;
+    const firstTrack = tracks[0];
+    if (firstTrack === undefined) return;
 
     const newColumnCount = tracks.length;
     setColumnCount((prev) => (prev === newColumnCount ? prev : newColumnCount));
 
-    const newCellSize = Math.round(tracks[0]);
+    const newCellSize = Math.round(firstTrack);
     setCellSize((prev) =>
       prev !== null && Math.abs(prev - newCellSize) < 1 ? prev : newCellSize,
     );

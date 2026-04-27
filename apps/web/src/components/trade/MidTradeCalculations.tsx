@@ -1,5 +1,5 @@
 import { Tooltip } from "@heroui/react";
-import { Question as QuestionIcon } from "@phosphor-icons/react";
+import { QuestionIcon } from "@phosphor-icons/react";
 import Logo3D from "@web/public/images/tradeArrows.png";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
@@ -18,6 +18,12 @@ interface TooltipContentProps {
   siteBalanceAfterTrade: Decimal;
 }
 
+function getNetValueColor(value: Decimal): string {
+  if (value.isPositive()) return "text-green-400";
+  if (value.isNegative()) return "text-red-400";
+  return "text-gray-400";
+}
+
 const TooltipContent = ({
   siteBalance,
   amountNeeded,
@@ -28,11 +34,7 @@ const TooltipContent = ({
 }: TooltipContentProps) => {
   const t = useTranslations();
   const isTradeEligible = amountNeeded.isZero();
-  const netValueColor = netTradeValue.isPositive()
-    ? "text-green-400"
-    : netTradeValue.isNegative()
-      ? "text-red-400"
-      : "text-gray-400";
+  const netValueColor = getNetValueColor(netTradeValue);
 
   return (
     <div className="flex flex-col gap-2 p-3 text-xs text-white/80 rounded-lg w-64">
@@ -130,43 +132,31 @@ export default function MidTradeCalculation() {
 
   return (
     <Tooltip delay={0}>
-      <Tooltip.Trigger
-        render={(props) => (
-          <button
-            {...props}
-            type="button"
-            className="flex h-full w-full cursor-pointer items-center justify-between rounded-lg border border-white/6 bg-white/2 px-4 py-2.5 text-start transition-colors hover:border-white/10"
-          >
-            <div className="flex items-center gap-3">
-              <div className="inline-flex flex-col items-start gap-0.5">
-                <AnimatedNumber
-                  className="flex gap-2"
-                  prefix={<CoinIcon />}
-                  value={displayValue.toNumber()}
-                />
-                <div className="inline-flex items-center gap-1.5">
-                  <p className="text-xs leading-3 font-medium text-white/50">
-                    {labelText}
-                  </p>
-                  <QuestionIcon
-                    className="text-white/30"
-                    height={12}
-                    width={12}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <Image
-              alt="logo-3d"
-              className="opacity-80"
-              height={36}
-              src={Logo3D}
-              width={36}
+      <Tooltip.Trigger className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-white/6 bg-white/2 px-4 py-2.5 text-start transition-colors hover:border-white/10">
+        <div className="flex items-center gap-3">
+          <div className="inline-flex flex-col items-start gap-0.5">
+            <AnimatedNumber
+              className="flex gap-2"
+              prefix={<CoinIcon />}
+              value={displayValue.toNumber()}
             />
-          </button>
-        )}
-      />
+            <div className="inline-flex items-center gap-1.5">
+              <p className="text-xs leading-3 font-medium text-white/50">
+                {labelText}
+              </p>
+              <QuestionIcon className="text-white/30" height={12} width={12} />
+            </div>
+          </div>
+        </div>
+
+        <Image
+          alt="logo-3d"
+          className="opacity-80"
+          height={36}
+          src={Logo3D}
+          width={36}
+        />
+      </Tooltip.Trigger>
       <Tooltip.Content placement="bottom" showArrow>
         <Tooltip.Arrow />
         <TooltipContent
