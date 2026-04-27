@@ -36,16 +36,14 @@ function CooldownCircle({
   return (
     <div
       className={cn(
-        "relative inline-flex items-center justify-center shrink-0",
+        "relative inline-flex shrink-0 items-center justify-center",
         className,
       )}
       style={{ height: size, width: size }}
     >
-      <div className="absolute inset-0 rounded-full bg-accent/30 ring-1 ring-accent/60 shadow-[0_1px_4px_rgba(0,0,0,0.45)]" />
-
       <svg
         aria-label={`${safeValue} seconds remaining`}
-        className="relative z-10 -rotate-90"
+        className="-rotate-90"
         height={size}
         role="img"
         viewBox={`0 0 ${size} ${size}`}
@@ -56,25 +54,27 @@ function CooldownCircle({
           cy={size / 2}
           fill="transparent"
           r={radius}
-          stroke="rgba(234, 56, 77, 0.35)"
+          stroke="currentColor"
           strokeWidth={strokeWidth}
+          className="text-white/20"
         />
         <circle
           cx={size / 2}
           cy={size / 2}
           fill="transparent"
           r={radius}
-          stroke="#FFFFFF"
+          stroke="currentColor"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
           strokeWidth={strokeWidth}
+          className="text-white"
         />
       </svg>
 
       <span
         className={cn(
-          "absolute inset-0 z-20 flex items-center justify-center text-[8px] leading-none font-semibold text-white tabular-nums",
+          "absolute inset-0 flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums text-white",
           valueClassName,
         )}
       >

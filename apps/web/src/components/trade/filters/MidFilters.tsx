@@ -6,9 +6,9 @@ import {
   ScrollShadow,
 } from "@heroui/react";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
-import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
+import { BorderGlow } from "@web/src/components/ui/common/BorderGlow";
 import GlareSweep from "@web/src/components/ui/common/GlareSweep";
 import Logo from "@web/src/components/ui/icons/Logo";
 import { useCartStore } from "@web/src/stores/cart";
@@ -21,6 +21,11 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { ImEnter } from "react-icons/im";
 import MidTradeCalculation from "../MidTradeCalculations";
 import TypeFilter from "./CheckboxFilters/TypeFilter";
+
+function formatCooldownLabel(seconds: number) {
+  const safe = Math.max(0, Math.ceil(seconds));
+  return `${safe} ${safe === 1 ? "second" : "seconds"} left`;
+}
 
 interface IMidFilters {
   startTradeLoading: boolean;
@@ -105,27 +110,29 @@ function MidFilters({
               onPress={onStartTrade}
             >
               {!isCooldownActive && <GlareSweep />}
+              {isCooldownActive ? (
+                <BorderGlow
+                  progress={
+                    (cancelCooldownRemainingSeconds ?? 0) /
+                    Math.max(
+                      cancelCooldownInitialSeconds ??
+                        cancelCooldownRemainingSeconds ??
+                        1,
+                      1,
+                    )
+                  }
+                />
+              ) : null}
               <AnimatePresence mode="wait">
                 {!startTradeLoading && (
                   <>
-                    {isCooldownActive ? (
-                      <CooldownCircle
-                        className="mr-1.5"
-                        seconds={cancelCooldownRemainingSeconds ?? 0}
-                        size={40}
-                        strokeWidth={3.5}
-                        totalSeconds={
-                          cancelCooldownInitialSeconds ??
-                          cancelCooldownRemainingSeconds ??
-                          1
-                        }
-                        valueClassName="text-[11px]"
-                      />
-                    ) : (
-                      <Logo />
-                    )}
+                    {!isCooldownActive && <Logo />}
                     <div className="text-white text-sm leading-4 font-bold tracking-wide">
-                      {t("COMMON.START_TRADE")}
+                      {isCooldownActive
+                        ? formatCooldownLabel(
+                            cancelCooldownRemainingSeconds ?? 0,
+                          )
+                        : t("COMMON.START_TRADE")}
                     </div>
                   </>
                 )}
