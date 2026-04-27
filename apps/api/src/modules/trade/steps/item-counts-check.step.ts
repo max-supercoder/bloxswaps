@@ -5,7 +5,7 @@ import { TradeStep } from "../trade.step";
 import { TradeStepContext } from "../trade.types";
 
 @Injectable()
-export class ValidateItemCountsStep extends TradeStep<
+export class ItemCountsCheckStep extends TradeStep<
   CreateTradeRequestDto,
   CreateTradeRequestDto
 > {
