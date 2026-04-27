@@ -230,12 +230,14 @@ export default function PriceManagement() {
                 <SparkleIcon className="text-accent" size={20} />
               </div>
               <div>
+                {/* TODO i18n */}
                 <h3 className="text-lg font-semibold text-white">
                   Scrape Prices
                 </h3>
+                {/* TODO i18n */}
                 <p className="text-sm text-gray-400">
-                  Trigger a fresh scrape of item values. Items with manual
-                  pricing enabled will be skipped.
+                  Refresh market values for every item. Items with their price
+                  locked (see below) are skipped.
                 </p>
               </div>
             </div>
@@ -338,8 +340,9 @@ export default function PriceManagement() {
                             {item.displayName}
                           </span>
                           {item.manualPrice ? (
+                            // TODO i18n
                             <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
-                              MANUAL
+                              LOCKED
                             </span>
                           ) : null}
                         </div>
@@ -437,18 +440,24 @@ export default function PriceManagement() {
                   <div className="rounded-md border border-border/40 bg-background p-4">
                     <div className="flex items-center justify-between gap-4">
                       <div>
+                        <div className="mb-1 inline-flex items-center gap-1.5 rounded bg-overlay px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          {/* TODO i18n */}
+                          <span>Step 1</span>
+                        </div>
+                        {/* TODO i18n */}
                         <h4 className="text-sm font-medium text-white">
-                          Manual Pricing
+                          Lock price from auto-scrapes
                         </h4>
+                        {/* TODO i18n */}
                         <p className="mt-0.5 text-xs text-gray-400">
                           {selectedItem.manualPrice
-                            ? "Scraper will skip this item"
-                            : "Price is updated automatically by scrapes"}
+                            ? "Locked. This item's price stays exactly as you set it - auto-scrapes skip it."
+                            : "Unlocked. The next auto-scrape will overwrite this item's price."}
                         </p>
                       </div>
 
                       <Switch
-                        aria-label="Toggle manual pricing"
+                        aria-label="Lock price from auto-scrapes"
                         isDisabled={updateManualPrice.isPending}
                         isSelected={selectedItem.manualPrice}
                         size="sm"
@@ -467,13 +476,28 @@ export default function PriceManagement() {
 
                   <div className="space-y-4 rounded-md border border-border/40 bg-background p-4">
                     <div>
+                      <div className="mb-1 inline-flex items-center gap-1.5 rounded bg-overlay px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                        {/* TODO i18n */}
+                        <span>Step 2</span>
+                      </div>
+                      {/* TODO i18n */}
                       <h4 className="text-sm font-medium text-white">
-                        Set New Price
+                        Set new price values
                       </h4>
+                      {/* TODO i18n */}
                       <p className="mt-0.5 text-xs text-gray-400">
-                        Creates a new price record. Buy and sell values
-                        auto-fill from market price but can be overridden.
+                        Saves a new price record for this item. Buy and sell
+                        auto-fill from market price - edit either to recompute
+                        the other.
                       </p>
+                      {!selectedItem.manualPrice ? (
+                        <p className="mt-2 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
+                          {/* TODO i18n */}
+                          Price is unlocked. The next auto-scrape will overwrite
+                          these values - turn on "Lock price" above to keep
+                          them.
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="space-y-3">
