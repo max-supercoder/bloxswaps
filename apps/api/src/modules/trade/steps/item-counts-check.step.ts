@@ -1,8 +1,8 @@
 import { TradeRole } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { TradeStepContext } from "./trade.types";
-import { TradeStep } from "./trade-step";
+import { TradeStep } from "../trade.step";
+import { TradeStepContext } from "../trade.types";
 
 @Injectable()
 export class ValidateItemCountsStep extends TradeStep<

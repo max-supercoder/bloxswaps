@@ -1,5 +1,5 @@
+import { TradeStep } from "./trade.step";
 import { TradeStepContext } from "./trade.types";
-import { TradeStep } from "./trade-step";
 
 export class TradePipeline<In, Out> {
   private constructor(

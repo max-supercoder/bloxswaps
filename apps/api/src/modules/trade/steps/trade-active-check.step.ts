@@ -1,9 +1,9 @@
 import { Role } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
-import { SettingService } from "../setting/setting.service";
-import { TradeStepContext } from "./trade.types";
-import { TradeStep } from "./trade-step";
+import { SettingService } from "../../setting/setting.service";
+import { TradeStep } from "../trade.step";
+import { TradeStepContext } from "../trade.types";
 
 @Injectable()
 export class TradeActiveCheckStep extends TradeStep<

@@ -1,8 +1,8 @@
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
 import { ForbiddenException, Injectable } from "@nestjs/common";
-import { UserService } from "../user/user.service";
-import { TradeStepContext } from "./trade.types";
-import { TradeStep } from "./trade-step";
+import { UserService } from "../../user/user.service";
+import { TradeStep } from "../trade.step";
+import { TradeStepContext } from "../trade.types";
 
 @Injectable()
 export class BanCheckStep extends TradeStep<

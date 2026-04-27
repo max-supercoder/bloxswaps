@@ -7,15 +7,15 @@ import {
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { differenceInSeconds, subSeconds } from "date-fns";
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from "../../prisma/prisma.service";
 import {
   TRADE_CANCELLATION_EXTRA_SECONDS_PER_CANCELLATION,
   TRADE_CANCELLATION_LOOKBACK_SECONDS,
   TRADE_CANCELLATION_MAX_COOLDOWN_SECONDS,
   TRADE_CANCELLATION_MIN_COOLDOWN_SECONDS,
-} from "./trade.constants";
-import { TradeStepContext } from "./trade.types";
-import { TradeStep } from "./trade-step";
+} from "../trade.constants";
+import { TradeStep } from "../trade.step";
+import { TradeStepContext } from "../trade.types";
 
 @Injectable()
 export class CooldownCheckStep extends TradeStep<
