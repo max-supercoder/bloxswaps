@@ -14,6 +14,7 @@ import {
 } from "@heroui/react";
 import {
   ArrowRightIcon,
+  CaretRightIcon,
   CheckIcon,
   CopyIcon,
   MagnifyingGlassIcon,
@@ -116,19 +117,28 @@ function TradeItemIcon({
 function TradeItemsCluster({
   items,
   itemsMap,
+  maxVisible = MAX_VISIBLE_ITEMS,
+  wrap = false,
 }: {
   items: TradeItem[];
   itemsMap: Map<string, InventoryItem>;
+  maxVisible?: number;
+  wrap?: boolean;
 }) {
   if (items.length === 0) {
     return <span className="text-[11px] text-foreground/30 italic">—</span>;
   }
 
-  const visible = items.slice(0, MAX_VISIBLE_ITEMS);
+  const visible = items.slice(0, maxVisible);
   const overflow = items.length - visible.length;
 
   return (
-    <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+    <div
+      className={cn(
+        "flex shrink-0 items-center gap-1",
+        wrap ? "flex-wrap" : "whitespace-nowrap",
+      )}
+    >
       {visible.map((item) => (
         <TradeItemIcon
           key={item.id}
@@ -333,7 +343,7 @@ export function TradesTable({ trades }: TradesTableProps) {
             </div>
           </div>
         </div>
-        <Table.ResizableContainer className="min-h-[560px] w-full">
+        <Table.ResizableContainer className="hidden min-h-[560px] w-full md:block">
           <Table.Content
             aria-label={tTable("TABLE_ARIA")}
             className="min-w-[640px]"
@@ -461,6 +471,73 @@ export function TradesTable({ trades }: TradesTableProps) {
             </Table.Body>
           </Table.Content>
         </Table.ResizableContainer>
+        <div className="flex flex-col md:hidden">
+          {pagedTrades.length === 0 ? (
+            <div className="flex min-h-[320px] items-center justify-center px-6 text-sm text-foreground/60">
+              {tTable("NO_MATCHES")}
+            </div>
+          ) : (
+            pagedTrades.map((trade) => {
+              const statusColors = getTradeStatusColor(trade.status);
+              const allItems = trade.botTrades.flatMap((bt) => bt.items);
+              const userItems = allItems.filter(
+                (item) => item.tradeRole === "USER",
+              );
+              const appItems = allItems.filter(
+                (item) => item.tradeRole === "APP",
+              );
+
+              return (
+                <button
+                  key={trade.id}
+                  className="group/row flex w-full flex-col gap-2 border-b border-white/[0.04] px-1 py-3 text-left transition-colors hover:bg-white/[0.02]"
+                  type="button"
+                  onClick={() => setActiveTrade(trade)}
+                >
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <TradeItemsCluster
+                      items={userItems}
+                      itemsMap={itemsMap}
+                      maxVisible={2}
+                      wrap
+                    />
+                    <ArrowRightIcon
+                      className="shrink-0 text-foreground/40"
+                      size={14}
+                    />
+                    <TradeItemsCluster
+                      items={appItems}
+                      itemsMap={itemsMap}
+                      maxVisible={2}
+                      wrap
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-white/[0.04] pt-2">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                        statusColors.bg,
+                        statusColors.text,
+                      )}
+                    >
+                      {tTable(`STATUSES.${trade.status}`)}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-foreground/60 tabular-nums">
+                        {formatDate(trade.updatedAt ?? trade.createdAt)}
+                      </span>
+                      <CaretRightIcon
+                        className="text-foreground/40 transition-colors group-hover/row:text-accent"
+                        size={12}
+                        weight="bold"
+                      />
+                    </div>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
         <Table.Footer className={tableFooterClassName}>
           <div className={tableFooterLayoutClassName}>
             <div className={tableMetaTextClassName}>

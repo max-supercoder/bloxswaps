@@ -192,7 +192,7 @@ export function TransactionsTable({
           </div>
         </div>
       </div>
-      <Table.ResizableContainer className="min-h-[560px] w-full">
+      <Table.ResizableContainer className="hidden min-h-[560px] w-full md:block">
         <Table.Content
           aria-label={t("TABLE_ARIA")}
           className="min-w-[640px]"
@@ -303,6 +303,59 @@ export function TransactionsTable({
           </Table.Body>
         </Table.Content>
       </Table.ResizableContainer>
+      <div className="flex min-h-[320px] flex-col md:hidden">
+        {pagedTransactions.length === 0 ? (
+          <div className="flex min-h-[320px] flex-1 items-center justify-center px-6 text-sm text-foreground/60">
+            {t("NO_MATCHES")}
+          </div>
+        ) : (
+          pagedTransactions.map((tx) => {
+            const reasonColors = getTransactionReasonColor(tx.reason);
+            const amountColor = getTransactionAmountColor(tx.amount);
+
+            return (
+              <button
+                key={tx.id}
+                className="group flex w-full flex-col gap-2 border-b border-white/[0.04] py-3 text-left transition-colors hover:bg-white/[0.02]"
+                type="button"
+                onClick={() => setActiveTx(tx)}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                      reasonColors.bg,
+                      reasonColors.text,
+                    )}
+                  >
+                    {tx.reason}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <CoinIcon className="h-4 w-4" />
+                    <span
+                      className={cn(
+                        "font-mono text-sm font-medium tabular-nums",
+                        amountColor,
+                      )}
+                    >
+                      {formatTransactionAmount(tx.amount)}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-foreground/60 tabular-nums">
+                    {formatTransactionDate(tx.createdAt, locale)}
+                  </span>
+                  <CaretRightIcon
+                    className="text-foreground/40 transition-colors group-hover:text-accent"
+                    size={12}
+                  />
+                </div>
+              </button>
+            );
+          })
+        )}
+      </div>
       <Table.Footer className={tableFooterClassName}>
         <div className={tableFooterLayoutClassName}>
           <div className={tableMetaTextClassName}>

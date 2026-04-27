@@ -29,20 +29,20 @@ function ItemRow({
   const itemDetails = itemsMap.get(item.itemDetailsId);
   const price =
     item.tradeRole === "APP" ? item.price?.sellPrice : item.price?.buyPrice;
+  const baseName = itemDetails?.displayName || item.itemDetailsId;
+  const displayName = itemDetails?.chroma ? `Chroma ${baseName}` : baseName;
 
   return (
     <li className="flex items-center gap-2 py-1">
       <Image
-        alt={itemDetails?.displayName || item.itemDetailsId}
+        alt={displayName}
         className="rounded shrink-0"
         height={32}
         src={itemDetails?.image || "/images/roblox-placeholder.png"}
         width={32}
       />
       <div className="flex flex-col flex-1 min-w-0">
-        <span className="text-white text-xs truncate">
-          {itemDetails?.displayName || item.itemDetailsId}
-        </span>
+        <span className="text-white text-xs truncate">{displayName}</span>
         {itemDetails?.rarity && (
           <span
             className="text-[10px]"
