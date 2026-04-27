@@ -81,104 +81,62 @@ export class QuantityCalculatorService {
   }
 
   /**
-   * Calculate and update quantities for a specific item
-   * @param itemDetailsId Item ID to update
-   * @returns Updated quantities
-   */
-  async updateItemQuantities(itemDetailsId: string) {
-    return await this.prisma.$transaction(async (tx) => {
-      const [totalQuantity, availableQuantity] = await Promise.all([
-        this.calculateTotalQuantity(itemDetailsId, tx),
-        this.calculateAvailableQuantity(itemDetailsId, tx),
-      ]);
-
-      // Validation: Ensure quantities are non-negative
-      if (totalQuantity < 0)
-        throw new Error(`Total quantity cannot be negative: ${totalQuantity}`);
-
-      if (availableQuantity < 0)
-        throw new Error(
-          `Available quantity cannot be negative: ${availableQuantity}`,
-        );
-
-      // Validation: Available quantity should never exceed total quantity
-      if (availableQuantity > totalQuantity)
-        throw new Error(
-          `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`,
-        );
-
-      await tx.itemDetails.update({
-        where: { id: itemDetailsId },
-        data: {
-          totalQuantity,
-          availableQuantity,
-        },
-      });
-
-      return { totalQuantity, availableQuantity };
-    });
-  }
-
-  /**
-   * Calculate and update quantities for multiple items
-   * @param itemDetailsIds Array of item IDs to update
-   * @returns Array of updated quantities
+   * Recompute totalQuantity and availableQuantity for the given items from
+   * ground truth (bot_inventory sum, in-progress APP trade_item sum).
+   *
+   * Single atomic UPDATE — reading and writing in one statement holds the
+   * item_details row lock across the subquery evaluation, so a concurrent
+   * per-trade writer cannot slip between our read and write and get
+   * clobbered (overstock race the old loop-in-transaction version had).
    */
   async updateMultipleItemQuantities(itemDetailsIds: string[]) {
-    // Process items in batches to avoid overwhelming the connection pool
-    const BATCH_SIZE = 10;
-    const results: Array<{
-      itemId: string;
-      totalQuantity: number;
-      availableQuantity: number;
-    }> = [];
+    if (itemDetailsIds.length === 0) return [];
 
-    for (let i = 0; i < itemDetailsIds.length; i += BATCH_SIZE) {
-      const batch = itemDetailsIds.slice(i, i + BATCH_SIZE);
+    // Deterministic lock order across concurrent recalcs.
+    const sortedIds = [...itemDetailsIds].sort((a, b) => a.localeCompare(b));
 
-      // Process each batch in a single transaction
-      const batchResults = await this.prisma.$transaction(async (tx) => {
-        const batchPromises = batch.map(async (itemId) => {
-          const [totalQuantity, availableQuantity] = await Promise.all([
-            this.calculateTotalQuantity(itemId, tx),
-            this.calculateAvailableQuantity(itemId, tx),
-          ]);
+    const rows = await this.prisma.$queryRaw<
+      { id: string; total_quantity: number; available_quantity: number }[]
+    >`
+      UPDATE item_details AS d
+      SET
+        total_quantity = sub.total_qty,
+        available_quantity = sub.available_qty
+      FROM (
+        SELECT
+          d.id AS id,
+          COALESCE(bot_totals.total, 0)::int AS total_qty,
+          GREATEST(
+            0,
+            COALESCE(bot_totals.total, 0) - COALESCE(reserved.total, 0)
+          )::int AS available_qty
+        FROM item_details d
+        LEFT JOIN (
+          SELECT bi.item_details_id, SUM(bi.quantity)::int AS total
+          FROM bot_inventory bi
+          JOIN bot b ON b.id = bi.bot_id AND b.enabled = true
+          WHERE bi.item_details_id = ANY(${sortedIds}::text[])
+          GROUP BY bi.item_details_id
+        ) bot_totals ON bot_totals.item_details_id = d.id
+        LEFT JOIN (
+          SELECT ti.item_details_id, SUM(ti.quantity)::int AS total
+          FROM trade_item ti
+          JOIN bot_trade bt ON bt.id = ti.bot_trade_id AND bt.status = 'IN_PROGRESS'
+          JOIN trade t ON t.id = bt.trade_id AND t.status = 'IN_PROGRESS'
+          WHERE ti.item_details_id = ANY(${sortedIds}::text[]) AND ti.trade_role = 'APP'
+          GROUP BY ti.item_details_id
+        ) reserved ON reserved.item_details_id = d.id
+        WHERE d.id = ANY(${sortedIds}::text[])
+      ) sub
+      WHERE d.id = sub.id
+      RETURNING d.id, d.total_quantity, d.available_quantity
+    `;
 
-          // Validation: Ensure quantities are non-negative
-          if (totalQuantity < 0)
-            throw new Error(
-              `Total quantity cannot be negative: ${totalQuantity}`,
-            );
-
-          if (availableQuantity < 0)
-            throw new Error(
-              `Available quantity cannot be negative: ${availableQuantity}`,
-            );
-
-          // Validation: Available quantity should never exceed total quantity
-          if (availableQuantity > totalQuantity)
-            throw new Error(
-              `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`,
-            );
-
-          await tx.itemDetails.update({
-            where: { id: itemId },
-            data: {
-              totalQuantity,
-              availableQuantity,
-            },
-          });
-
-          return { itemId, totalQuantity, availableQuantity };
-        });
-
-        return Promise.all(batchPromises);
-      });
-
-      results.push(...batchResults);
-    }
-
-    return results;
+    return rows.map((r) => ({
+      itemId: r.id,
+      totalQuantity: r.total_quantity,
+      availableQuantity: r.available_quantity,
+    }));
   }
 
   /**

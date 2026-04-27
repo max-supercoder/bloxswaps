@@ -1,4 +1,4 @@
-import { AuthenticatedSession } from "@api/src/common/types/session.types";
+import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   AffiliateCodeRequestDto,
   AffiliateCodeResponseDto,
@@ -9,6 +9,7 @@ import {
   Body,
   Controller,
   Get,
+  Patch,
   Post,
   SerializeOptions,
   Session,
@@ -62,7 +63,7 @@ export class AffiliateController {
     return await this.affiliateService.getAppliedAffiliateCode(session.user.id);
   }
 
-  @Post("codes/applied")
+  @Patch("codes/applied")
   @SerializeOptions({ type: AffiliateCodeResponseDto })
   async applyAffiliateCode(
     @Body(new ValidationPipe()) args: AffiliateCodeRequestDto,

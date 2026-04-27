@@ -1,11 +1,11 @@
-import { Settings } from "@api/src/common/types/settings.types";
 import { DataCache } from "@api/src/common/utils/data-cache";
 import {
   SETTINGS_CACHE_TTL,
   settingsSchema,
-} from "@api/src/constants/settings.constants";
+} from "@api/src/modules/setting/settings.constants";
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { Settings } from "./settings.types";
 
 @Injectable()
 export class SettingService implements OnModuleInit {
@@ -25,17 +25,16 @@ export class SettingService implements OnModuleInit {
     const overridenSettings = await this.prisma.setting.findMany();
     // Try to parse settings from the database using normal JSON parsing. Then, update the cache based on this
     // normal JSON parsing, or simply just use the string if the value cannot be parsed.
-    const objectifiedOverridenSettings = overridenSettings.reduce(
-      (accumulator, { key, value }) => {
-        try {
-          accumulator[key] = JSON.parse(value);
-        } catch {
-          accumulator[key] = value;
-        }
-        return accumulator;
-      },
-      {},
-    );
+    const objectifiedOverridenSettings = overridenSettings.reduce<
+      Record<string, unknown>
+    >((accumulator, { key, value }) => {
+      try {
+        accumulator[key] = JSON.parse(value);
+      } catch {
+        accumulator[key] = value;
+      }
+      return accumulator;
+    }, {});
     // Only store config values that are known keys - ignore others, we won't have any use for them in code
     // Additionally, if settings in the DB have been incorrectly manually edited, they will not be parsed correctly, so won't be
     // included in the cache, or their default value will be used instead for safety.

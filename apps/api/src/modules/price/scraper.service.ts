@@ -1,10 +1,10 @@
 import { ITEM_ENDPOINT_DETAILS } from "@api/src/constants/endpoints.constants";
-import { PRICE_SPREAD } from "@api/src/constants/price.constants";
+import { PRICE_SPREAD } from "@api/src/modules/price/price.constants";
 import {
   PAGE_SCRAPE_DELAY,
   PAGE_SCRAPE_RETRIES,
   USER_AGENTS,
-} from "@api/src/constants/scraper.constants";
+} from "@api/src/modules/price/scraper.constants";
 import { ItemRarity } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";

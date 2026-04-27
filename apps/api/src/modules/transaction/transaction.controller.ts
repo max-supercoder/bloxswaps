@@ -1,4 +1,4 @@
-import { AuthenticatedSession } from "@api/src/common/types/session.types";
+import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import { TransactionResponseDto } from "@bloxswaps/dto";
 import { Controller, Get, SerializeOptions, Session } from "@nestjs/common";
 import { TransactionService } from "./transaction.service";

@@ -1,4 +1,15 @@
 import {
+  INVENTORY_VERIFY_THRESHOLD,
+  SLOW_TRADE_TX_LOG_THRESHOLD_MS,
+  TRADE_CANCELLATION_COOLDOWN,
+  TRADE_CANCELLATION_MAX_SECONDS,
+  TRADE_CANCELLATION_STEP_SECONDS,
+  TRADE_CANCELLATION_WINDOW_SECONDS,
+  TRADE_CLEANUP_JOB_BACKOFF_MS,
+  TRADE_TRANSACTION_TIMEOUT_MS,
+  TRADE_VALIDITY_TIMEOUT_MS,
+} from "@api/src/modules/trade/trade.constants";
+import {
   Bot,
   BotTradeStatus,
   ItemDetails,
@@ -16,46 +27,44 @@ import {
   TradeItemRequestDto,
   TradeResponseDto,
 } from "@bloxswaps/dto";
+import { InjectQueue } from "@nestjs/bullmq";
 import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { differenceInSeconds, subSeconds } from "date-fns";
+import { Queue } from "bullmq";
+import { differenceInSeconds, subMilliseconds, subSeconds } from "date-fns";
 import Decimal from "decimal.js";
-import {
-  Allocation,
-  ExpiredTrade,
-  ItemInput,
-  PricedItemDetails,
-  TradeMap,
-  TradeMapEntry,
-} from "src/common/types/trade.types";
-import {
-  INVENTORY_VERIFY_THRESHOLD,
-  TRADE_CANCELLATION_COOLDOWN,
-  TRADE_CANCELLATION_MAX_SECONDS,
-  TRADE_CANCELLATION_STEP_SECONDS,
-  TRADE_CANCELLATION_WINDOW_SECONDS,
-  TRADE_TRANSACTION_TIMEOUT_MS,
-  TRADE_VALIDITY_TIMEOUT,
-} from "src/constants/trade.constants";
 import { BotService } from "../bot/bot.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { SettingService } from "../setting/setting.service";
 import { UserService } from "../user/user.service";
+import {
+  Allocation,
+  ExpiredTrade,
+  ItemInput,
+  PricedItemDetails,
+  TradeCleanupJobData,
+  TradeMap,
+  TradeMapEntry,
+} from "./trade.types";
 
 @Injectable()
 export class TradeService {
+  private readonly logger = new Logger(TradeService.name);
+
   constructor(
-    private prisma: PrismaService,
-    private pubSub: PubSubService,
-    private userService: UserService,
-    private settingService: SettingService,
-    private botService: BotService,
+    private readonly prisma: PrismaService,
+    private readonly pubSub: PubSubService,
+    private readonly userService: UserService,
+    private readonly settingService: SettingService,
+    private readonly botService: BotService,
+    @InjectQueue("trade") private readonly tradeQueue: Queue,
   ) {}
 
   /**
@@ -252,14 +261,13 @@ export class TradeService {
    * Queries from bot_trade first (small set) to avoid scanning the large set from trade_item joined to bot_trade for active bot trades.
    */
   private async getInProgressReservationsByBotAndItem(
-    tx: Prisma.TransactionClient,
     itemDetailsIds: string[],
   ) {
     if (itemDetailsIds.length === 0) {
       return new Map<string, Map<string, number>>();
     }
 
-    const inProgressBotTrades = await tx.botTrade.findMany({
+    const inProgressBotTrades = await this.prisma.botTrade.findMany({
       where: { status: BotTradeStatus.IN_PROGRESS },
       select: {
         botId: true,
@@ -326,132 +334,109 @@ export class TradeService {
   ) {
     const netValue = giveItemsValue.minus(receiveItemsValue);
 
-    // Execute transaction - bot load query and allocation are inside
-    // to prevent concurrent trades from seeing stale bot state
+    // TO-DO: Fix bot available quantity allocation race condition
+    const receiveItemDetailsIds = [
+      ...new Set(tradeMap.receiveItems.map((item) => item.itemDetails.id)),
+    ];
+
+    const [botsByLoad, reservationsByBot, botInventories] = await Promise.all([
+      this.botService.getBotsOrderedByLoad(),
+      this.getInProgressReservationsByBotAndItem(receiveItemDetailsIds),
+      this.prisma.botInventory.findMany({
+        where: { itemDetailsId: { in: receiveItemDetailsIds } },
+        select: { botId: true, itemDetailsId: true, quantity: true },
+      }),
+    ]);
+
+    if (botsByLoad.length === 0)
+      throw new InternalServerErrorException("No bots available to trade with");
+
+    const botsWithInventory = botsByLoad.map((bot) => ({
+      ...bot,
+      inventories: botInventories.filter((inv) => inv.botId === bot.id),
+    }));
+
+    const botsWithEffectiveInventory = this.applyReservationsToBotInventories(
+      botsWithInventory,
+      reservationsByBot,
+    );
+
+    // Choose the least loaded bot to give the items to
+    const giveBot = botsByLoad[0];
+    // Allocate the receive items to the bots by load, prioritizing the give bot
+    const allocation = this.allocateReceiveItems(
+      tradeMap.receiveItems,
+      botsWithEffectiveInventory,
+      giveBot.id,
+    );
+
+    const botIdsInTrade = Object.keys(allocation).filter(
+      (botId) => allocation[botId].appItems.length > 0 || botId === giveBot.id,
+    );
+
+    // Prepare per-bot items
+    const perBotItems = new Map<string, ItemInput[]>();
+
+    for (const botId of botIdsInTrade) {
+      perBotItems.set(botId, []);
+    }
+
+    // Add USER-give items to giveBot
+    const userItems: ItemInput[] = tradeMap.giveItems.map((item) =>
+      this.mapTradeMapEntryToTradeItem(item, TradeRole.USER),
+    );
+    const giveBotItems = perBotItems.get(giveBot.id);
+    if (giveBotItems) giveBotItems.push(...userItems);
+
+    // Add APP (what we give to the user) items per allocation
+    for (const [botId, { appItems }] of Object.entries(allocation)) {
+      const arr = perBotItems.get(botId);
+      if (!arr) continue;
+      for (const ai of appItems) {
+        arr.push({
+          quantity: ai.quantity,
+          tradeRole: TradeRole.APP,
+          itemDetailsId: ai.itemDetailsId,
+          priceId: ai.priceId,
+        });
+      }
+    }
+
+    // Create BotTrades in execution order (giveBot first)
+    const orderedBotIds = [
+      giveBot.id,
+      ...botIdsInTrade.filter((id) => id !== giveBot.id),
+    ];
+    let order = 1;
+    const botTrades: Prisma.BotTradeCreateWithoutTradeInput[] = [];
+    for (const botId of orderedBotIds) {
+      const items = perBotItems.get(botId) || [];
+      if (items.length === 0) continue;
+
+      const botTrade: Prisma.BotTradeCreateWithoutTradeInput = {
+        executionOrder: order++,
+        bot: { connect: { id: botId } },
+        items: {
+          create: items.map<Prisma.TradeItemCreateWithoutBotTradeInput>(
+            (i) => ({
+              quantity: i.quantity,
+              tradeRole: i.tradeRole,
+              itemDetails: { connect: { id: i.itemDetailsId } },
+              price: { connect: { id: i.priceId } },
+            }),
+          ),
+        },
+      };
+      botTrades.push(botTrade);
+    }
+
+    const txStart = performance.now();
+    let createMs = 0;
+    let updateMs = 0;
     const trade = await this.prisma.$transaction(
       async (tx) => {
-        const receiveItemDetailsIds = [
-          ...new Set(tradeMap.receiveItems.map((item) => item.itemDetails.id)),
-        ];
-
-        const [botsByLoad, reservationsByBot, botInventories] =
-          await Promise.all([
-            this.botService.getBotsOrderedByLoad(tx),
-            this.getInProgressReservationsByBotAndItem(
-              tx,
-              receiveItemDetailsIds,
-            ),
-            tx.botInventory.findMany({
-              where: { itemDetailsId: { in: receiveItemDetailsIds } },
-              select: { botId: true, itemDetailsId: true, quantity: true },
-            }),
-          ]);
-
-        if (botsByLoad.length === 0)
-          throw new InternalServerErrorException(
-            "No bots available to trade with",
-          );
-
-        const botsWithInventory = botsByLoad.map((bot) => ({
-          ...bot,
-          inventories: botInventories.filter((inv) => inv.botId === bot.id),
-        }));
-
-        const botsWithEffectiveInventory =
-          this.applyReservationsToBotInventories(
-            botsWithInventory,
-            reservationsByBot,
-          );
-
-        // Choose the least loaded bot to give the items to
-        const giveBot = botsByLoad[0];
-        // Allocate the receive items to the bots by load, prioritizing the give bot
-        const allocation = this.allocateReceiveItems(
-          tradeMap.receiveItems,
-          botsWithEffectiveInventory,
-          giveBot.id,
-        );
-        // Decrement availableQuantity for APP items, ensuring it doesn't go negative
-        for (const item of tradeMap.receiveItems) {
-          const updated = await tx.itemDetails.updateMany({
-            where: {
-              id: item.id,
-              availableQuantity: { gte: item.quantity },
-            },
-            data: { availableQuantity: { decrement: item.quantity } },
-          });
-
-          if (updated.count === 0) {
-            throw new BadRequestException(
-              `${item.itemDetails.displayName} (${item.itemDetails.type}) is no longer available in the requested quantity`,
-            );
-          }
-        }
-
-        // Create bot trades
-        const botIdsInTrade = Object.keys(allocation).filter(
-          (botId) =>
-            allocation[botId].appItems.length > 0 || botId === giveBot.id,
-        );
-
-        // Prepare per-bot items
-
-        const perBotItems = new Map<string, ItemInput[]>();
-
-        for (const botId of botIdsInTrade) {
-          perBotItems.set(botId, []);
-        }
-
-        // Add USER-give items to giveBot
-        const userItems: ItemInput[] = tradeMap.giveItems.map((item) =>
-          this.mapTradeMapEntryToTradeItem(item, TradeRole.USER),
-        );
-        const giveBotItems = perBotItems.get(giveBot.id);
-        if (giveBotItems) giveBotItems.push(...userItems);
-
-        // Add APP (what we give to the user) items per allocation
-        for (const [botId, { appItems }] of Object.entries(allocation)) {
-          const arr = perBotItems.get(botId);
-          if (!arr) continue;
-          for (const ai of appItems) {
-            arr.push({
-              quantity: ai.quantity,
-              tradeRole: TradeRole.APP,
-              itemDetailsId: ai.itemDetailsId,
-              priceId: ai.priceId,
-            });
-          }
-        }
-
-        // Create BotTrades in execution order (giveBot first)
-        const orderedBotIds = [
-          giveBot.id,
-          ...botIdsInTrade.filter((id) => id !== giveBot.id),
-        ];
-        let order = 1;
-        const botTrades: Prisma.BotTradeCreateWithoutTradeInput[] = [];
-        for (const botId of orderedBotIds) {
-          const items = perBotItems.get(botId) || [];
-          if (items.length === 0) continue;
-
-          const botTrade: Prisma.BotTradeCreateWithoutTradeInput = {
-            executionOrder: order++,
-            bot: { connect: { id: botId } },
-            items: {
-              create: items.map<Prisma.TradeItemCreateWithoutBotTradeInput>(
-                (i) => ({
-                  quantity: i.quantity,
-                  tradeRole: i.tradeRole,
-                  itemDetails: { connect: { id: i.itemDetailsId } },
-                  price: { connect: { id: i.priceId } },
-                }),
-              ),
-            },
-          };
-          botTrades.push(botTrade);
-        }
-
-        return await tx.trade.create({
+        const createStart = performance.now();
+        const createdTrade = await tx.trade.create({
           data: {
             user: { connect: { id: userId } },
             userItemsValue: giveItemsValue,
@@ -470,19 +455,57 @@ export class TradeService {
             },
           },
         });
+        createMs = performance.now() - createStart;
+
+        // Atomically decrement availableQuantity last so row locks on
+        // item_details are held for the shortest possible window before COMMIT.
+        // Rows that would go negative are not updated, so the returned count
+        // tells us items failed the availability guard.
+        if (tradeMap.receiveItems.length) {
+          const receiveItemValues = tradeMap.receiveItems.map(
+            (item) => Prisma.sql`(${item.id}::text, ${item.quantity}::int)`,
+          );
+
+          const updateStart = performance.now();
+          const decrementedRows = await tx.$queryRaw<{ id: string }[]>`
+            UPDATE item_details i
+            SET available_quantity = i.available_quantity - v.qty
+            FROM (VALUES ${Prisma.join(receiveItemValues)}) AS v(id, qty)
+            WHERE i.id = v.id
+              AND i.available_quantity >= v.qty
+            RETURNING i.id
+          `;
+          updateMs = performance.now() - updateStart;
+
+          if (decrementedRows.length !== tradeMap.receiveItems.length) {
+            throw new BadRequestException(
+              "One or more items are no longer available in the requested quantity",
+            );
+          }
+        }
+
+        return createdTrade;
       },
       { timeout: TRADE_TRANSACTION_TIMEOUT_MS },
     );
+    const totalMs = performance.now() - txStart;
+    if (totalMs > SLOW_TRADE_TX_LOG_THRESHOLD_MS) {
+      this.logger.warn(
+        `slow trade tx total=${totalMs.toFixed(1)}ms create=${createMs.toFixed(1)}ms update=${updateMs.toFixed(1)}ms tradeId=${trade.id} botTrades=${botTrades.length} receiveItems=${tradeMap.receiveItems.length}`,
+      );
+    }
 
-    // Publish updated quantities after transaction commits
-    await Promise.all(
-      tradeMap.receiveItems.map((item) =>
+    await Promise.all([
+      // Publish updated quantities after transaction commits
+      ...tradeMap.receiveItems.map((item) =>
         this.pubSub.publish("item:quantity", {
           itemDetailsId: item.id,
           availableQuantity: item.itemDetails.availableQuantity - item.quantity,
         }),
       ),
-    );
+      // Add a cleanup job for this newly created trade,
+      this.queueTradeCleanupJob(trade.id),
+    ]);
 
     return trade;
   }
@@ -496,7 +519,7 @@ export class TradeService {
         userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
-          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+          gt: subMilliseconds(new Date(), TRADE_VALIDITY_TIMEOUT_MS),
         },
       },
     });
@@ -741,6 +764,7 @@ export class TradeService {
 
     await this.prisma.trade.updateManyAndReturn({
       where: {
+        status: TradeStatus.IN_PROGRESS,
         id: {
           in: trades.map((trade) => trade.id),
         },
@@ -767,7 +791,7 @@ export class TradeService {
         userId: userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
-          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+          gt: subMilliseconds(new Date(), TRADE_VALIDITY_TIMEOUT_MS),
         },
       },
       include: {
@@ -870,7 +894,7 @@ export class TradeService {
         userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
-          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+          gt: subMilliseconds(new Date(), TRADE_VALIDITY_TIMEOUT_MS),
         },
       },
       include: {
@@ -938,5 +962,23 @@ export class TradeService {
         );
       }
     }
+  }
+
+  private async queueTradeCleanupJob(tradeId: Trade["id"]) {
+    const jobId = `cleanup-${tradeId}`;
+
+    await this.tradeQueue.add(
+      "cleanup",
+      {
+        tradeId: tradeId,
+      } as TradeCleanupJobData,
+      {
+        jobId,
+        delay: TRADE_VALIDITY_TIMEOUT_MS,
+        backoff: TRADE_CLEANUP_JOB_BACKOFF_MS,
+        attempts: Number.MAX_SAFE_INTEGER, // Unlimited attempts, we want to keep trying until we have cleaned up this trade
+        removeOnComplete: true,
+      },
+    );
   }
 }

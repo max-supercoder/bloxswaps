@@ -10,10 +10,7 @@ import {
 import { ItemQuantityMessage } from "@bloxswaps/pubsub";
 import { Injectable, Logger } from "@nestjs/common";
 import type { z } from "zod";
-import {
-  INVENTORY_BATCH_SIZE,
-  INVENTORY_DETAILS_BATCH_SIZE,
-} from "../../constants/trade.constants";
+import { INVENTORY_DETAILS_BATCH_SIZE } from "../../constants/trade.constants";
 import {
   BotInventorySchema,
   ItemDetailsSchema,
@@ -25,11 +22,8 @@ import { ThumbnailService } from "../social/thumbnail.service";
 import type { IncomingItemDetails } from "../websocket/schemas/inventory";
 import { QuantityCalculatorService } from "./quantity-calculator.service";
 
-// Helper types
-type ReceivedItem = {
+type ReceivedItem = Pick<ItemDetails, "type" | "inGameName"> & {
   quantity: number;
-  type: string;
-  inGameName: string;
 };
 
 @Injectable()
@@ -215,13 +209,8 @@ export class InventoryService {
     >,
   ) {
     const affectedItemDetailsIds = new Set<string>();
-    const upsertOperations: Array<{
-      botId: string;
-      itemDetailsId: string;
-      quantity: number;
-    }> = [];
+    const pairs: Array<{ itemDetailsId: string; quantity: number }> = [];
 
-    // Process all items
     for (const [key, item] of receivedItemsMap.entries()) {
       const itemDetails = itemDetailsMap.get(key);
 
@@ -233,38 +222,24 @@ export class InventoryService {
       }
 
       affectedItemDetailsIds.add(itemDetails.id);
-      upsertOperations.push({
-        botId,
-        itemDetailsId: itemDetails.id,
-        quantity: item.quantity,
-      });
+      pairs.push({ itemDetailsId: itemDetails.id, quantity: item.quantity });
     }
 
-    // Execute upserts in batches
-    for (let i = 0; i < upsertOperations.length; i += INVENTORY_BATCH_SIZE) {
-      const batch = upsertOperations.slice(i, i + INVENTORY_BATCH_SIZE);
+    if (pairs.length === 0) return affectedItemDetailsIds;
 
-      await this.prisma.$transaction(async (tx) => {
-        const batchPromises = batch.map((operation) =>
-          tx.botInventory.upsert({
-            where: {
-              botId_itemDetailsId: {
-                botId: operation.botId,
-                itemDetailsId: operation.itemDetailsId,
-              },
-            },
-            update: { quantity: operation.quantity },
-            create: {
-              botId: operation.botId,
-              itemDetailsId: operation.itemDetailsId,
-              quantity: operation.quantity,
-            },
-          }),
-        );
+    // Deterministic lock order across concurrent syncs for the same bot.
+    pairs.sort((a, b) => a.itemDetailsId.localeCompare(b.itemDetailsId));
 
-        await Promise.all(batchPromises);
-      });
-    }
+    const itemIds = pairs.map((p) => p.itemDetailsId);
+    const quantities = pairs.map((p) => p.quantity);
+
+    await this.prisma.$executeRaw`
+      INSERT INTO bot_inventory (bot_id, item_details_id, quantity)
+      SELECT ${botId}, item_id, qty
+      FROM UNNEST(${itemIds}::text[], ${quantities}::int[]) AS t(item_id, qty)
+      ON CONFLICT (bot_id, item_details_id) DO UPDATE
+      SET quantity = EXCLUDED.quantity
+    `;
 
     return affectedItemDetailsIds;
   }
@@ -775,55 +750,54 @@ export class InventoryService {
   }
 
   async settleTradeItemQuantitiesOnComplete(botTradeId: BotTrade["id"]) {
-    try {
-      const updatedItems = await this.prisma.$transaction(async (tx) => {
-        const botTrade = await tx.botTrade.findUnique({
-          where: { id: botTradeId },
+    // Read outside tx: bot_trade is immutable once COMPLETED.
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      select: {
+        id: true,
+        botId: true,
+        items: {
           select: {
-            id: true,
-            botId: true,
-            items: {
-              select: {
-                itemDetailsId: true,
-                quantity: true,
-                tradeRole: true,
-              },
-            },
+            itemDetailsId: true,
+            quantity: true,
+            tradeRole: true,
           },
-        });
+        },
+      },
+    });
 
-        if (!botTrade) {
-          throw new Error(`No bot trade found for botTradeId=${botTradeId}`);
-        }
+    if (!botTrade)
+      throw new Error(`No bot trade found for botTradeId=${botTradeId}`);
 
-        const botId = botTrade.botId;
-        const items = botTrade.items;
+    const botId = botTrade.botId;
+    const items = botTrade.items;
 
-        // Aggregate quantities per itemDetailsId to reduce queries
-        const decByItem = new Map<string, number>(); // APP -> decrement
-        const incByItem = new Map<string, number>(); // non-APP -> increment
+    const decByItem = new Map<string, number>(); // APP -> decrement
+    const incByItem = new Map<string, number>(); // non-APP -> increment
 
-        for (const it of items) {
-          if (!it.itemDetailsId || it.quantity <= 0) continue;
+    for (const it of items) {
+      if (!it.itemDetailsId || it.quantity <= 0) continue;
 
-          const map = it.tradeRole === "APP" ? decByItem : incByItem;
-          map.set(
-            it.itemDetailsId,
-            (map.get(it.itemDetailsId) ?? 0) + it.quantity,
-          );
-        }
+      const map = it.tradeRole === "APP" ? decByItem : incByItem;
+      map.set(it.itemDetailsId, (map.get(it.itemDetailsId) ?? 0) + it.quantity);
+    }
 
-        if (decByItem.size === 0 && incByItem.size === 0) {
-          throw new Error(
-            `No valid items to process for botTradeId=${botTradeId}`,
-          );
-        }
+    if (decByItem.size === 0 && incByItem.size === 0)
+      throw new Error(`No valid items to process for botTradeId=${botTradeId}`);
 
-        const itemsToPublish: ItemQuantityMessage[] = [];
+    // Single sorted pass over dec ∪ inc for deterministic lock order.
+    const sortedItemIds = [
+      ...new Set([...decByItem.keys(), ...incByItem.keys()]),
+    ].sort((a, b) => a.localeCompare(b));
 
-        // 1) Handle APP decrements (botInventory + itemDetails)
-        for (const [itemDetailsId, decQty] of decByItem) {
-          // --- botInventory: decrement if possible, then delete if it hits 0
+    const updatedItems = await this.prisma.$transaction(async (tx) => {
+      const itemsToPublish: ItemQuantityMessage[] = [];
+
+      for (const itemDetailsId of sortedItemIds) {
+        const decQty = decByItem.get(itemDetailsId);
+        const incQty = incByItem.get(itemDetailsId);
+
+        if (decQty !== undefined) {
           const invDec = await tx.botInventory.updateMany({
             where: {
               botId,
@@ -835,21 +809,17 @@ export class InventoryService {
             },
           });
 
-          if (invDec.count === 0) {
+          if (invDec.count === 0)
             throw new Error(
               `Invariant failed: botInventory insufficient for botId=${botId}, itemDetailsId=${itemDetailsId}, needed=${decQty}`,
             );
-          }
 
-          // Clean up zero rows
           await tx.botInventory.deleteMany({
             where: { botId, itemDetailsId, quantity: 0 },
           });
 
-          // Decrement totalQuantity and clamp availableQuantity in one atomic
-          // statement. LEAST is a no-op on the normal path (available already
-          // reserved) and restores the invariant on the recovery path where
-          // releaseReservedItems restored availability before the promotion.
+          // LEAST restores the invariant on the recovery path where
+          // releaseReservedItems already incremented available before promotion.
           const rows = await tx.$queryRaw<
             { id: string; available_quantity: number }[]
           >`
@@ -861,23 +831,18 @@ export class InventoryService {
             RETURNING id, available_quantity
           `;
 
-          if (rows.length === 0) {
+          if (rows.length === 0)
             throw new Error(
               `Invariant failed: itemDetails insufficient totalQuantity for itemDetailsId=${itemDetailsId}, needed=${decQty}`,
             );
-          }
 
-          // Publish the APP-role decrement so web clients see the new
-          // availability. Previously only USER-role increments were published,
-          // which meant APP decrements were silently applied.
           itemsToPublish.push({
             itemDetailsId: rows[0].id,
             availableQuantity: rows[0].available_quantity,
           });
         }
 
-        // 2) Handle USER increments (botInventory + itemDetails)
-        for (const [itemDetailsId, incQty] of incByItem) {
+        if (incQty !== undefined) {
           await tx.botInventory.upsert({
             where: { botId_itemDetailsId: { botId, itemDetailsId } },
             update: { quantity: { increment: incQty } },
@@ -897,68 +862,66 @@ export class InventoryService {
             availableQuantity: updated.availableQuantity,
           });
         }
+      }
 
-        return itemsToPublish;
-      });
+      return itemsToPublish;
+    });
 
-      // Publish updated quantities after transaction commits
-      await Promise.all(
-        updatedItems.map((item) => this.pubSub.publish("item:quantity", item)),
-      );
-    } catch (error) {
-      this.logger.error("Error revalidating trade items:", error);
-    }
+    await Promise.all(
+      updatedItems.map((item) => this.pubSub.publish("item:quantity", item)),
+    );
   }
 
   async releaseReservedItems(
     tx: Prisma.TransactionClient,
     botTradeId: BotTrade["id"],
   ): Promise<{ itemDetailsId: string; availableQuantity: number }[]> {
-    try {
-      // use the prisma client for the read operation
-      const botTrade = await this.prisma.botTrade.findUnique({
-        where: { id: botTradeId },
-        select: {
-          items: {
-            select: { itemDetailsId: true, quantity: true, tradeRole: true },
-          },
+    const botTrade = await tx.botTrade.findUnique({
+      where: { id: botTradeId },
+      select: {
+        items: {
+          select: { itemDetailsId: true, quantity: true, tradeRole: true },
         },
-      });
-      if (!botTrade) return [];
+      },
+    });
+    if (!botTrade) return [];
 
-      const releaseByItem = new Map<string, number>();
+    const releaseByItem = new Map<string, number>();
 
-      for (const it of botTrade.items) {
-        if (!it.itemDetailsId || it.quantity <= 0) continue;
-        if (it.tradeRole !== "APP") continue; // only APP stock was reserved
-        releaseByItem.set(
-          it.itemDetailsId,
-          (releaseByItem.get(it.itemDetailsId) ?? 0) + it.quantity,
-        );
-      }
-
-      if (releaseByItem.size === 0) return []; // all the items were USER role
-
-      const updatedItems: {
-        itemDetailsId: string;
-        availableQuantity: number;
-      }[] = [];
-
-      for (const [itemDetailsId, qty] of releaseByItem) {
-        const updated = await tx.itemDetails.update({
-          where: { id: itemDetailsId },
-          data: { availableQuantity: { increment: qty } },
-        });
-        updatedItems.push({
-          itemDetailsId: updated.id,
-          availableQuantity: updated.availableQuantity,
-        });
-      }
-
-      return updatedItems;
-    } catch (e) {
-      this.logger.error("Error releasing reservation:", e);
-      return [];
+    for (const it of botTrade.items) {
+      if (!it.itemDetailsId || it.quantity <= 0) continue;
+      if (it.tradeRole !== "APP") continue; // only APP stock was reserved
+      releaseByItem.set(
+        it.itemDetailsId,
+        (releaseByItem.get(it.itemDetailsId) ?? 0) + it.quantity,
+      );
     }
+
+    if (releaseByItem.size === 0) return []; // all the items were USER role
+
+    // Deterministic lock order across concurrent cancels/settlements.
+    const sortedReleases = [...releaseByItem.entries()].sort(([a], [b]) =>
+      a.localeCompare(b),
+    );
+
+    const updatedItems: {
+      itemDetailsId: string;
+      availableQuantity: number;
+    }[] = [];
+
+    // Errors must propagate so the caller's $transaction rolls back;
+    // swallowing would leave bot_trade CANCELLED with stock never released.
+    for (const [itemDetailsId, qty] of sortedReleases) {
+      const updated = await tx.itemDetails.update({
+        where: { id: itemDetailsId },
+        data: { availableQuantity: { increment: qty } },
+      });
+      updatedItems.push({
+        itemDetailsId: updated.id,
+        availableQuantity: updated.availableQuantity,
+      });
+    }
+
+    return updatedItems;
   }
 }
