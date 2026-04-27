@@ -32,12 +32,21 @@ interface LobbyPlayerStatus {
   isWrongLobby: boolean;
 }
 
+interface CurrentTradeStatus {
+  botTradeId: number;
+  robloxUserId: string;
+  robloxUsername: string;
+  startedAt?: number;
+  elapsedSeconds?: number;
+}
+
 interface LobbyPlayersResponse extends BotResponse {
   botId?: string;
   totalPlayers?: number;
   idlePlayers?: number;
   delayedBlocks?: number;
   players?: LobbyPlayerStatus[];
+  currentTrade?: CurrentTradeStatus;
 }
 
 interface ClearLobbyResponse extends BotResponse {
@@ -207,6 +216,20 @@ export class BotSocketIoHandler {
         (player) => player.hasDelayedBlock,
       ).length;
 
+      const tradeState =
+        this.gameSessionManager.getBotState(botId)?.currentTrade;
+      const currentTrade: CurrentTradeStatus | undefined = tradeState
+        ? {
+            botTradeId: tradeState.tradeId,
+            robloxUserId: tradeState.robloxUserId,
+            robloxUsername: tradeState.robloxUsername,
+            startedAt: tradeState.startedAt,
+            elapsedSeconds: tradeState.startedAt
+              ? Math.floor((Date.now() - tradeState.startedAt) / 1000)
+              : undefined,
+          }
+        : undefined;
+
       if (callback) {
         callback({
           success: true,
@@ -216,6 +239,7 @@ export class BotSocketIoHandler {
           totalPlayers: players.length,
           idlePlayers,
           delayedBlocks,
+          currentTrade,
         });
       }
     } catch (error) {

@@ -61,6 +61,21 @@ export class UserService {
     return user !== null;
   }
 
+  async banByRobloxUserId(robloxUserId: string, reason: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({
+      where: { robloxUserId },
+      select: { id: true },
+    });
+    // Silent skip — non-registered impersonators have no User row to FK against
+    if (!user) return;
+    // No-op on existing ban — preserve any prior reason set by an admin
+    await this.prisma.ban.upsert({
+      where: { userId: user.id },
+      update: {},
+      create: { user: { connect: { id: user.id } }, reason },
+    });
+  }
+
   async isBanned(robloxUserId: string): Promise<boolean> {
     const ban = await this.prisma.ban.findFirst({
       where: {
