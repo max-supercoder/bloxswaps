@@ -15,11 +15,10 @@ import {
   MagnifyingGlassIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
+import { TradesTable } from "@web/src/components/trades/TradesTable";
 import { useTradeDetailsQuery } from "@web/src/hooks/admin/useTradeDetailsQuery";
 import { motion } from "motion/react";
 import { useState } from "react";
-
-import { TradesTable } from "./UserTrades/TradesTable";
 
 export default function SearchTradeById() {
   const [inputValue, setInputValue] = useState("");

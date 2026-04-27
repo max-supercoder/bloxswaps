@@ -15,6 +15,7 @@ import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";
+import { TableSearchPopover } from "@web/src/components/ui/table/table-search-popover";
 import { TableSortableColumnHeader } from "@web/src/components/ui/table/table-sortable-column-header";
 import {
   tableExpandedRowClassName,
@@ -67,6 +68,7 @@ export function TransactionsTable({
   const [selectedReasons, setSelectedReasons] = useState<Set<string>>(
     new Set(ALL_REASONS),
   );
+  const [tradeIdSearch, setTradeIdSearch] = useState("");
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
 
   const toggleExpand = (
@@ -104,8 +106,13 @@ export function TransactionsTable({
   );
 
   const filteredTransactions = useMemo(() => {
+    const search = tradeIdSearch.trim().toLowerCase();
     return transactions.filter((tx) => {
       if (!selectedReasons.has(tx.reason)) return false;
+      if (search) {
+        if (!tx.tradeId) return false;
+        if (!tx.tradeId.toLowerCase().includes(search)) return false;
+      }
       if (tx.tradeId && !primaryTxIds.has(tx.id)) {
         const groupKey = getTransactionGroupKey(tx);
         const primaryId = primaryTxIdByGroup.get(groupKey);
@@ -118,6 +125,7 @@ export function TransactionsTable({
   }, [
     transactions,
     selectedReasons,
+    tradeIdSearch,
     primaryTxIds,
     primaryTxIdByGroup,
     expandedRows,
@@ -277,7 +285,6 @@ export function TransactionsTable({
     <Table variant="primary">
       <ScrollShadow
         className="min-h-[480px] w-full"
-        hideScrollBar
         orientation="horizontal"
         size={30}
       >
@@ -288,7 +295,18 @@ export function TransactionsTable({
           onSortChange={handleSortChange}
         >
           <Table.Header>
-            <Table.Column className="w-10" />
+            <Table.Column className="w-10">
+              <TableSearchPopover
+                ariaLabel={t("SEARCH_TRADE_ID_TITLE")}
+                placeholder={t("SEARCH_TRADE_ID_PLACEHOLDER")}
+                title={t("SEARCH_TRADE_ID_TITLE")}
+                value={tradeIdSearch}
+                onChange={(value) => {
+                  setTradeIdSearch(value);
+                  setPage(1);
+                }}
+              />
+            </Table.Column>
             <Table.Column isRowHeader allowsSorting id="createdAt">
               {({ sortDirection }) => (
                 <TableSortableColumnHeader sortDirection={sortDirection}>

@@ -76,9 +76,19 @@ export default function AffiliateTab({
   const { mutate: updateCode, isPending: isUpdating } =
     useUpdateAffiliateCode();
   const { mutate: applyCode, isPending: isApplying } = useApplyAffiliateCode();
-  const [appliedCodeInput, setAppliedCodeInput] = useState("");
+  const [appliedCodeInput, setAppliedCodeInput] = useState(
+    user?.appliedCode ?? "",
+  );
   const [appliedCodeError, setAppliedCodeError] = useState<string | null>(null);
   const hasAppliedCode = Boolean(user?.appliedCode);
+  const trimmedAppliedInput = appliedCodeInput.trim();
+  const canApply =
+    trimmedAppliedInput.length > 0 && trimmedAppliedInput !== user?.appliedCode;
+
+  useEffect(() => {
+    setAppliedCodeInput(user?.appliedCode ?? "");
+    setAppliedCodeError(null);
+  }, [user?.appliedCode]);
 
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -266,82 +276,65 @@ export default function AffiliateTab({
         <Card className="rounded-xl border-t border-white/5 bg-surface-secondary/40 p-4 backdrop-blur-sm">
           <div className="flex items-start gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent/10">
-              {hasAppliedCode ? (
-                <LinkSimpleIcon className="h-4 w-4 text-accent" />
-              ) : (
-                <PencilSimpleIcon className="h-4 w-4 text-accent" />
-              )}
+              <LinkSimpleIcon className="h-4 w-4 text-accent" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs text-foreground/60">
                 {t("APPLIED_CODE.TITLE")}
               </p>
-              {hasAppliedCode ? (
-                <>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <p className="truncate font-mono font-medium text-foreground">
-                      {user?.appliedCode}
-                    </p>
-                    <LockIcon className="h-3.5 w-3.5 shrink-0 text-foreground/40" />
-                  </div>
-                  <p className="mt-1 text-xs text-foreground/50">
-                    {t("APPLIED_CODE.DESCRIPTION_LOCKED")}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <div
-                      className={cn(
-                        "flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border bg-dark/80 transition-colors",
-                        appliedCodeError
-                          ? "border-danger/50"
-                          : "border-border focus-within:border-accent/60",
-                      )}
-                    >
-                      <input
-                        aria-label={t("APPLIED_CODE.TITLE")}
-                        autoComplete="off"
-                        className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-foreground/90 outline-none placeholder:text-foreground/40"
-                        disabled={isApplying}
-                        maxLength={25}
-                        pattern="[a-zA-Z0-9]+"
-                        placeholder={t("APPLIED_CODE.PLACEHOLDER")}
-                        spellCheck={false}
-                        type="text"
-                        value={appliedCodeInput}
-                        onChange={(event) =>
-                          handleAppliedCodeChange(event.target.value)
-                        }
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" && !isApplying) {
-                            event.preventDefault();
-                            handleApplyCode();
-                          }
-                        }}
-                      />
-                    </div>
-                    <Button
-                      className="h-10 shrink-0 gap-1.5 bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent/80"
-                      isDisabled={!appliedCodeInput.trim() || isApplying}
-                      isPending={isApplying}
-                      size="sm"
-                      onPress={handleApplyCode}
-                    >
-                      <span>{t("APPLIED_CODE.APPLY_BUTTON")}</span>
-                      <ArrowRightIcon className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <p
-                    className={cn(
-                      "mt-1.5 text-xs",
-                      appliedCodeError ? "text-danger" : "text-foreground/50",
-                    )}
-                  >
-                    {appliedCodeError ?? t("APPLIED_CODE.DESCRIPTION_EMPTY")}
-                  </p>
-                </>
-              )}
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div
+                  className={cn(
+                    "flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border bg-dark/80 transition-colors",
+                    appliedCodeError
+                      ? "border-danger/50"
+                      : "border-border focus-within:border-accent/60",
+                  )}
+                >
+                  <input
+                    aria-label={t("APPLIED_CODE.TITLE")}
+                    autoComplete="off"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-foreground/90 outline-none placeholder:text-foreground/40"
+                    disabled={isApplying}
+                    maxLength={25}
+                    pattern="[a-zA-Z0-9]+"
+                    placeholder={t("APPLIED_CODE.PLACEHOLDER")}
+                    spellCheck={false}
+                    type="text"
+                    value={appliedCodeInput}
+                    onChange={(event) =>
+                      handleAppliedCodeChange(event.target.value)
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && canApply && !isApplying) {
+                        event.preventDefault();
+                        handleApplyCode();
+                      }
+                    }}
+                  />
+                </div>
+                <Button
+                  className="h-10 shrink-0 gap-1.5 bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent/80"
+                  isDisabled={!canApply || isApplying}
+                  isPending={isApplying}
+                  size="sm"
+                  onPress={handleApplyCode}
+                >
+                  <span>{t("APPLIED_CODE.APPLY_BUTTON")}</span>
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Button>
+              </div>
+              <p
+                className={cn(
+                  "mt-1.5 text-xs",
+                  appliedCodeError ? "text-danger" : "text-foreground/50",
+                )}
+              >
+                {appliedCodeError ??
+                  (hasAppliedCode
+                    ? t("APPLIED_CODE.DESCRIPTION_APPLIED")
+                    : t("APPLIED_CODE.DESCRIPTION_EMPTY"))}
+              </p>
             </div>
           </div>
         </Card>

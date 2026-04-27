@@ -15,6 +15,7 @@ import { CaretRightIcon, PackageIcon } from "@phosphor-icons/react";
 import type { TradeResponseDto } from "@web/src/@types/api.responses";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";
+import { TableSearchPopover } from "@web/src/components/ui/table/table-search-popover";
 import { TableSortableColumnHeader } from "@web/src/components/ui/table/table-sortable-column-header";
 import {
   tableExpandedRowClassName,
@@ -50,6 +51,7 @@ export function TradesTable({ trades }: TradesTableProps) {
   const [selectedStatuses, setSelectedStatuses] = useState<Set<string>>(
     new Set(ALL_STATUSES),
   );
+  const [tradeIdSearch, setTradeIdSearch] = useState("");
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
 
   const toggleStatus = (status: string, checked: boolean) => {
@@ -65,8 +67,13 @@ export function TradesTable({ trades }: TradesTableProps) {
   };
 
   const filteredTrades = useMemo(() => {
-    return trades.filter((tx) => selectedStatuses.has(tx.status));
-  }, [trades, selectedStatuses]);
+    const search = tradeIdSearch.trim().toLowerCase();
+    return trades.filter((tx) => {
+      if (!selectedStatuses.has(tx.status)) return false;
+      if (search && !tx.id.toLowerCase().includes(search)) return false;
+      return true;
+    });
+  }, [trades, selectedStatuses, tradeIdSearch]);
 
   const sortedTrades = useMemo(() => {
     return [...filteredTrades].sort((a, b) => {
@@ -146,7 +153,6 @@ export function TradesTable({ trades }: TradesTableProps) {
     <Table variant="primary">
       <ScrollShadow
         className="min-h-[480px] w-full"
-        hideScrollBar
         orientation="horizontal"
         size={30}
       >
@@ -159,7 +165,16 @@ export function TradesTable({ trades }: TradesTableProps) {
           <Table.Header>
             <Table.Column className="w-10" />
             <Table.Column isRowHeader>
-              {tTable("COLUMNS.TRADE_ID")}
+              <TableSearchPopover
+                label={tTable("COLUMNS.TRADE_ID")}
+                placeholder={tTable("SEARCH_TRADE_ID_PLACEHOLDER")}
+                title={tTable("SEARCH_TRADE_ID_TITLE")}
+                value={tradeIdSearch}
+                onChange={(value) => {
+                  setTradeIdSearch(value);
+                  setPage(1);
+                }}
+              />
             </Table.Column>
             <Table.Column>
               <TableFilterPopover
