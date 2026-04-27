@@ -358,7 +358,7 @@ export function TradesTable({ trades }: TradesTableProps) {
         <Table.ResizableContainer className="hidden min-h-[560px] w-full md:block">
           <Table.Content
             aria-label={tTable("TABLE_ARIA")}
-            className="min-w-[760px]"
+            className="min-w-[900px]"
             sortDescriptor={sortDescriptor}
             onSortChange={handleSortChange}
           >
@@ -380,6 +380,15 @@ export function TradesTable({ trades }: TradesTableProps) {
                 minWidth={100}
               >
                 {tTable("COLUMNS.STATUS")}
+                <Table.ColumnResizer className={flatColumnResizerClassName} />
+              </Table.Column>
+              <Table.Column
+                className={flatColumnClassName}
+                defaultWidth="1.5fr"
+                id="reason"
+                minWidth={140}
+              >
+                {tTable("COLUMNS.REASON")}
                 <Table.ColumnResizer className={flatColumnResizerClassName} />
               </Table.Column>
               <Table.Column
@@ -459,6 +468,17 @@ export function TradesTable({ trades }: TradesTableProps) {
                       >
                         {tTable(`STATUSES.${trade.status}`)}
                       </span>
+                    </Table.Cell>
+                    <Table.Cell className={flatCellClassName}>
+                      {trade.cancelReason ? (
+                        <span className="truncate text-xs text-foreground/70">
+                          {t(
+                            `CANCEL_REASONS.${trade.cancelReason satisfies TradeCancelReason}.TITLE`,
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-foreground/30">—</span>
+                      )}
                     </Table.Cell>
                     <Table.Cell className={flatCellClassName}>
                       <span className="text-xs text-foreground/60 tabular-nums">

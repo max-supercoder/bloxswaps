@@ -430,8 +430,12 @@
     @apply rounded-lg;
   }
 
+  /* max-h-full bounds the dialog to the container's viewport height so
+     `scroll="inside"` works — without it, overflow-visible lets the body
+     grow past the viewport instead of scrolling. The close trigger still
+     straddles the corner thanks to overflow-visible. */
   .modal__dialog {
-    @apply overflow-visible p-0;
+    @apply overflow-visible p-0 max-h-full;
   }
 
   .modal__header {
