@@ -433,7 +433,7 @@ const GridItemCard = ({
         >
           {/* Image area — sits above the details strip. Insets (not padding)
               because <Image fill> ignores padding and fills the parent box. */}
-          <div className="absolute inset-x-2 top-2 bottom-10">
+          <div className="absolute inset-x-4 top-4 bottom-12">
             <Image
               alt={item.displayName}
               className="object-contain"

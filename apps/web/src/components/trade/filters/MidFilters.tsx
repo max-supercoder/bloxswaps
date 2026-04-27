@@ -104,21 +104,22 @@ function MidFilters({
               isPending={startTradeLoading}
               onPress={onStartTrade}
             >
-              <GlareSweep />
+              {!isCooldownActive && <GlareSweep />}
               <AnimatePresence mode="wait">
                 {!startTradeLoading && (
                   <>
                     {isCooldownActive ? (
                       <CooldownCircle
-                        className="mr-1"
+                        className="mr-1.5"
                         seconds={cancelCooldownRemainingSeconds ?? 0}
-                        size={30}
-                        strokeWidth={3}
+                        size={40}
+                        strokeWidth={3.5}
                         totalSeconds={
                           cancelCooldownInitialSeconds ??
                           cancelCooldownRemainingSeconds ??
                           1
                         }
+                        valueClassName="text-[11px]"
                       />
                     ) : (
                       <Logo />

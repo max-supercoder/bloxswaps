@@ -47,7 +47,7 @@ export default function SearchModal({
                 <SearchField.Group className="h-12 border-0 bg-transparent px-3 shadow-none">
                   <SearchField.SearchIcon className="text-white/25" />
                   <SearchField.Input
-                    className="flex-1 bg-transparent text-sm text-white/80 placeholder:text-white/50 caret-white/40"
+                    className="flex-1 bg-transparent text-base text-white/80 placeholder:text-white/50 caret-white/40 md:text-sm"
                     enterKeyHint="search"
                     placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
                   />
