@@ -1,6 +1,12 @@
 import { cn } from "@heroui/react";
 import { memo } from "react";
 
+function formatSeconds(value: number) {
+  if (value >= 3600) return `${Math.ceil(value / 3600)}h`;
+  if (value >= 60) return `${Math.ceil(value / 60)}m`;
+  return `${value}`;
+}
+
 interface CooldownCircleProps {
   seconds: number;
   totalSeconds: number;
@@ -24,6 +30,8 @@ function CooldownCircle({
   const circumference = 2 * Math.PI * radius;
   const progress = safeValue / safeTotal;
   const strokeDashoffset = circumference * (1 - progress);
+
+  const display = formatSeconds(safeValue);
 
   return (
     <div
@@ -70,7 +78,7 @@ function CooldownCircle({
           valueClassName,
         )}
       >
-        {safeValue}
+        {display}
       </span>
     </div>
   );

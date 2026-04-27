@@ -1,7 +1,12 @@
 "use client";
 
 import { Chip, ProgressBar, Tooltip } from "@heroui/react";
-import { CaretDownIcon, CaretUpIcon, SparkleIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon,
+  CaretUpIcon,
+  CheckIcon,
+  SparkleIcon,
+} from "@phosphor-icons/react";
 import CoinPile from "@web/public/images/coinPile.png";
 import { motion } from "motion/react";
 import Image from "next/image";
@@ -95,28 +100,24 @@ export const DesktopProgressTrigger = React.forwardRef<
             <div className="relative z-10 mb-2">
               <ProgressBar
                 aria-label={t("ARIA_LABELS.CREATOR_CODE_PROGRESS")}
-                className="relative [&_[data-slot=progress-bar-track]]:h-2.5 [&_[data-slot=progress-bar-track]]:rounded-full [&_[data-slot=progress-bar-track]]:bg-gradient-to-r [&_[data-slot=progress-bar-track]]:from-gray-800/50 [&_[data-slot=progress-bar-track]]:to-gray-700/50 [&_[data-slot=progress-bar-track]]:shadow-inner [&_[data-slot=progress-bar-fill]]:relative [&_[data-slot=progress-bar-fill]]:overflow-hidden [&_[data-slot=progress-bar-fill]]:rounded-full [&_[data-slot=progress-bar-fill]]:bg-gradient-to-r [&_[data-slot=progress-bar-fill]]:from-yellow-400 [&_[data-slot=progress-bar-fill]]:via-amber-500 [&_[data-slot=progress-bar-fill]]:to-yellow-600"
+                className="relative"
                 value={overallProgressPercentage}
-              />
-
-              <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
-                <motion.div
-                  animate={{
-                    x: ["-100%", "100%"],
-                  }}
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                  style={{
-                    width: `${overallProgressPercentage}%`,
-                    height: "10px",
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    repeatDelay: 3,
-                    ease: "easeInOut",
-                  }}
-                />
-              </div>
+              >
+                <ProgressBar.Track className="h-2.5 overflow-hidden rounded-full bg-gradient-to-r from-gray-800/50 to-gray-700/50 shadow-inner">
+                  <ProgressBar.Fill className="relative overflow-hidden rounded-full bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-600">
+                    <motion.div
+                      animate={{ x: ["-100%", "200%"] }}
+                      className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                      transition={{
+                        duration: 2,
+                        repeat: Number.POSITIVE_INFINITY,
+                        repeatDelay: 3,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  </ProgressBar.Fill>
+                </ProgressBar.Track>
+              </ProgressBar>
 
               <div className="absolute inset-0 flex items-center">
                 {checkpoints.map((checkpoint) => (
@@ -138,9 +139,11 @@ export const DesktopProgressTrigger = React.forwardRef<
                           style={{ marginLeft: "-10px" }}
                         >
                           {checkpoint.isCompleted ? (
-                            <span className="text-[10px] font-bold text-black">
-                              âœ“
-                            </span>
+                            <CheckIcon
+                              className="text-black"
+                              size={10}
+                              weight="bold"
+                            />
                           ) : (
                             <div
                               style={{
@@ -174,7 +177,7 @@ export const DesktopProgressTrigger = React.forwardRef<
                           </div>
                           {checkpoint.isCompleted ? (
                             <div className="mt-0.5 text-[10px] text-green-400">
-                              âœ“ {t("STATUS.COMPLETE")}
+                              ✓ {t("STATUS.COMPLETE")}
                             </div>
                           ) : null}
                         </div>

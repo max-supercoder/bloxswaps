@@ -64,8 +64,11 @@ export function getCancellationCooldownRemainingFromHistory(
     TRADE_CANCELLATION_COOLDOWN +
       Math.max(0, cancellationCount - 1) * TRADE_CANCELLATION_STEP_SECONDS,
   );
-  const elapsedSeconds = Math.floor(
-    (nowTimestamp - latestCancellationTimestamp) / 1000,
+  // Clamp to 0 so client/server clock skew (updatedAt in the future)
+  // can't inflate the remaining cooldown past cooldownSeconds.
+  const elapsedSeconds = Math.max(
+    0,
+    Math.floor((nowTimestamp - latestCancellationTimestamp) / 1000),
   );
   return Math.max(0, cooldownSeconds - elapsedSeconds);
 }
