@@ -1,15 +1,14 @@
 import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import { Chip } from "@heroui/react";
 import { ArrowCircleDownIcon, ArrowCircleUpIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { inventory } from "@web/src/lib/api/inventory";
+import { useSiteItemsMap } from "@web/src/hooks/inventory/useSiteItemsMap";
+import type { SiteItemMeta } from "@web/src/lib/cache/site-items-store";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { getBotTradeStatusColor } from "./utils";
 
 interface BotTradeDetailsProps {
@@ -17,14 +16,12 @@ interface BotTradeDetailsProps {
   highlightBotTradeId?: number | null;
 }
 
-const EMPTY_ITEMS: InventoryItem[] = [];
-
 function ItemRow({
   item,
   itemsMap,
 }: {
   item: BotTradeResponseDto["items"][number];
-  itemsMap: Map<string, InventoryItem>;
+  itemsMap: ReadonlyMap<string, SiteItemMeta>;
 }) {
   const itemDetails = itemsMap.get(item.itemDetailsId);
   const price =
@@ -70,7 +67,7 @@ function BotTradeCard({
 }: {
   botTrade: BotTradeResponseDto;
   isHighlighted: boolean;
-  itemsMap: Map<string, InventoryItem>;
+  itemsMap: ReadonlyMap<string, SiteItemMeta>;
 }) {
   const t = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const userItems = (botTrade.items ?? []).filter(
@@ -159,15 +156,7 @@ export function BotTradeDetails({
 }: BotTradeDetailsProps) {
   const t = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const [showAll, setShowAll] = useState(false);
-  const { data: items = EMPTY_ITEMS } = useQuery({
-    queryKey: ["trade-details", "site-items"],
-    queryFn: inventory.getItems,
-    staleTime: 1000 * 60 * 5,
-  });
-  const itemsMap = useMemo(
-    () => new Map(items.map((item) => [item.id, item])),
-    [items],
-  );
+  const itemsMap = useSiteItemsMap();
 
   const sorted = botTrades
     .slice()

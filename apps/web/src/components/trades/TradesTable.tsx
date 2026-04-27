@@ -20,12 +20,8 @@ import {
   MagnifyingGlassIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import type {
-  InventoryItem,
-  TradeResponseDto,
-} from "@web/src/@types/api.responses";
+import type { TradeResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";
@@ -40,7 +36,8 @@ import {
   tableSelectPopoverClassName,
   tableSelectTriggerClassName,
 } from "@web/src/components/ui/table/table-styles";
-import { inventory } from "@web/src/lib/api/inventory";
+import { useSiteItemsMap } from "@web/src/hooks/inventory/useSiteItemsMap";
+import type { SiteItemMeta } from "@web/src/lib/cache/site-items-store";
 import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -48,7 +45,6 @@ import { useMemo, useState } from "react";
 import { BotTradeDetails } from "./BotTradeDetails";
 import { ALL_STATUSES, formatDate, getTradeStatusColor } from "./utils";
 
-const EMPTY_ITEMS: InventoryItem[] = [];
 const MAX_VISIBLE_ITEMS = 3;
 
 type TradeItem = TradeResponseDto["botTrades"][number]["items"][number];
@@ -68,7 +64,7 @@ function TradeItemIcon({
   itemDetails,
 }: {
   item: TradeItem;
-  itemDetails: InventoryItem | undefined;
+  itemDetails: SiteItemMeta | undefined;
 }) {
   const baseName = itemDetails?.displayName || "Unknown item";
   const name = itemDetails?.chroma ? `Chroma ${baseName}` : baseName;
@@ -121,7 +117,7 @@ function TradeItemsCluster({
   wrap = false,
 }: {
   items: TradeItem[];
-  itemsMap: Map<string, InventoryItem>;
+  itemsMap: ReadonlyMap<string, SiteItemMeta>;
   maxVisible?: number;
   wrap?: boolean;
 }) {
@@ -191,6 +187,7 @@ export function TradesTable({ trades }: TradesTableProps) {
   );
   const [tradeIdSearch, setTradeIdSearch] = useState("");
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
+  const itemsMap = useSiteItemsMap();
 
   const toggleStatus = (status: string, checked: boolean) => {
     setSelectedStatuses((prev) => {
@@ -205,14 +202,40 @@ export function TradesTable({ trades }: TradesTableProps) {
     setPage(1);
   };
 
+  const tradeHaystacks = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const trade of trades) {
+      const parts: string[] = [trade.id.toLowerCase()];
+      for (const botTrade of trade.botTrades) {
+        for (const item of botTrade.items) {
+          const details = itemsMap.get(item.itemDetailsId);
+          if (!details?.displayName) continue;
+          const name = details.chroma
+            ? `Chroma ${details.displayName}`
+            : details.displayName;
+          parts.push(name.toLowerCase());
+          if (details.rarity) parts.push(details.rarity.toLowerCase());
+          if (details.type) parts.push(details.type.toLowerCase());
+        }
+      }
+      map.set(trade.id, parts.join(" "));
+    }
+    return map;
+  }, [trades, itemsMap]);
+
   const filteredTrades = useMemo(() => {
-    const search = tradeIdSearch.trim().toLowerCase();
+    const tokens = tradeIdSearch
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     return trades.filter((tx) => {
       if (!selectedStatuses.has(tx.status)) return false;
-      if (search && !tx.id.toLowerCase().includes(search)) return false;
-      return true;
+      if (tokens.length === 0) return true;
+      const haystack = tradeHaystacks.get(tx.id) ?? tx.id.toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
     });
-  }, [trades, selectedStatuses, tradeIdSearch]);
+  }, [trades, selectedStatuses, tradeIdSearch, tradeHaystacks]);
 
   const sortedTrades = useMemo(() => {
     return [...filteredTrades].sort((a, b) => {
@@ -274,17 +297,6 @@ export function TradesTable({ trades }: TradesTableProps) {
         label: tTable(`STATUSES.${status}`),
       })),
     [tTable],
-  );
-
-  const { data: siteItems = EMPTY_ITEMS } = useQuery({
-    queryKey: ["trade-details", "site-items"],
-    queryFn: inventory.getItems,
-    staleTime: 1000 * 60 * 5,
-  });
-
-  const itemsMap = useMemo(
-    () => new Map(siteItems.map((item) => [item.id, item])),
-    [siteItems],
   );
 
   const activeStatusColors = activeTrade
