@@ -1,12 +1,17 @@
 import type { TradeResponseDto } from "@bloxswaps/dto";
 import type { CreateTradeRequest } from "../../hooks/trade/useTrade";
-import { api } from "./instance";
+import { api, isNotFound } from "./instance";
 
 export const trades = {
-  getActive: async () => {
-    const response =
-      await api.get<ApiResponse<TradeResponseDto>>("/trades/active");
-    return response.data.data;
+  getActive: async (): Promise<TradeResponseDto | null> => {
+    try {
+      const response =
+        await api.get<ApiResponse<TradeResponseDto>>("/trades/active");
+      return response.data.data;
+    } catch (error) {
+      if (isNotFound(error)) return null;
+      throw error;
+    }
   },
   getById: async (tradeId: string) => {
     const response = await api.get<ApiResponse<TradeResponseDto>>(

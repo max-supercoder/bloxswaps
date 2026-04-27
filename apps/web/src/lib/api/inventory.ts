@@ -4,7 +4,7 @@ import type {
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import type { InventoryItem } from "../../@types/api.responses";
-import { api } from "./instance";
+import { api, isNotFound } from "./instance";
 
 export const inventory = {
   getItems: async () => {
@@ -22,12 +22,17 @@ export const inventory = {
       );
     return response.data.data;
   },
-  getRequest: async () => {
-    const response =
-      await api.get<ApiResponse<InventoryRequestBotResponseDto>>(
-        "/inventory/request",
-      );
-    return response.data.data;
+  getRequest: async (): Promise<InventoryRequestBotResponseDto | null> => {
+    try {
+      const response =
+        await api.get<ApiResponse<InventoryRequestBotResponseDto>>(
+          "/inventory/request",
+        );
+      return response.data.data;
+    } catch (error) {
+      if (isNotFound(error)) return null;
+      throw error;
+    }
   },
   getRequestById: async (requestId: string) => {
     const response = await api.get<ApiResponse<InventoryRequestResponseDto>>(
