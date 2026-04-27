@@ -31,6 +31,7 @@ export interface TradeState {
   userId: string; // this refers to the user id in the database
   robloxUserId: string;
   robloxUsername: string;
+  startedAt?: number; // ms epoch — stamped by setBotTrade on first set, preserved across updates
   cancellationReason?: TradeCancelReason;
   acceptRequestedAt?: number;
   botItemsAdded: boolean;
