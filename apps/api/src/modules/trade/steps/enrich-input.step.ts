@@ -1,7 +1,7 @@
 import { ItemDetails, TradeRole } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { Decimal } from "@prisma/client/runtime/library";
+import Decimal from "decimal.js";
 import { PrismaService } from "../../prisma/prisma.service";
 import { TradeStep } from "../trade.step";
 import {
@@ -68,9 +68,9 @@ export class EnrichInputStep extends TradeStep<
     });
 
     if (missing.length)
-      throw new BadRequestException({
-        message: missing.map((id) => `Item not found: ${id}`),
-      });
+      throw new BadRequestException(
+        missing.map((id) => `Item not found: ${id}`),
+      );
 
     return enriched;
   }
@@ -81,11 +81,11 @@ export class EnrichInputStep extends TradeStep<
   private checkAllItemsPriced(itemDetails: PricedItemDetails[]) {
     const unpriced = itemDetails.filter((item) => !item.prices.length);
     if (unpriced.length)
-      throw new BadRequestException({
-        message: unpriced.map(
+      throw new BadRequestException(
+        unpriced.map(
           (item) => `No price exists for ${item.displayName} (${item.type})`,
         ),
-      });
+      );
   }
 
   /**
