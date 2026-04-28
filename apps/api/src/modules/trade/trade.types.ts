@@ -1,7 +1,7 @@
 import type { Prisma, Trade } from "@bloxswaps/database";
 import { TradeItemRequestDto } from "@bloxswaps/dto";
-import { Decimal } from "@prisma/client/runtime/library";
 import { Job } from "bullmq";
+import Decimal from "decimal.js";
 import { AuthenticatedSession } from "../auth/auth.types";
 
 export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
