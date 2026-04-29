@@ -45,3 +45,18 @@ export type BotAllocationItem = z.infer<typeof botAllocationItemSchema>;
 export type BotAllocation = z.infer<typeof botAllocationSchema>;
 
 export type RedisAllocationResult = z.infer<typeof redisAllocationResultSchema>;
+
+export type SuccessfulRedisAllocationResult = Extract<
+  RedisAllocationResult,
+  { success: true }
+>;
+
+export type FailedRedisAllocationResult = Extract<
+  RedisAllocationResult,
+  { success: false }
+>;
+
+export type RedisAllocationInput = {
+  appItems: EnrichedTradeInput["items"];
+  userItems: EnrichedTradeInput["items"];
+};

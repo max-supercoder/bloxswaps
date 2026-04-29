@@ -9,7 +9,10 @@ import {
   RedisArgument,
 } from "redis";
 import { redisAllocationResultSchema } from "../trade/trade.schemas";
-import { RedisAllocationResult } from "../trade/trade.types";
+import {
+  RedisAllocationInput,
+  RedisAllocationResult,
+} from "../trade/trade.types";
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -40,7 +43,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
         allocateTrade: defineScript({
           NUMBER_OF_KEYS: 0,
           SCRIPT: allocateTradeLua,
-          parseCommand(parser: CommandParser, payload: RedisArgument) {
+          parseCommand(parser: CommandParser, payload: RedisAllocationInput) {
             parser.push(payload);
           },
           transformReply(reply: string): RedisAllocationResult {
