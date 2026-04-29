@@ -15,7 +15,7 @@ export const botAllocationSchema = z.object({
 export const redisAllocationResultSchema = z.discriminatedUnion("success", [
   z.object({
     success: z.literal(true),
-    allocations: z.record(z.string(), botAllocationSchema),
+    allocation: z.record(z.string(), botAllocationSchema),
   }),
   z.object({
     success: z.literal(false),

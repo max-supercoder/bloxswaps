@@ -131,5 +131,5 @@ end
 -- Return the JSON of our committed allocation
 return cjson.encode({
 	success = true,
-	allocations = botAllocations,
+	allocation = botAllocations,
 })

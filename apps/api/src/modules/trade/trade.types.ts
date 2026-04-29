@@ -37,7 +37,7 @@ export interface EnrichedTradeInput {
 }
 
 export interface PersistTradeInput extends EnrichedTradeInput {
-  allocation: SuccessfulRedisAllocationResult;
+  allocation: SuccessfulRedisAllocationResult["allocation"];
 }
 
 export type TradeCleanupJob = Job<TradeCleanupJobData, void, "cleanup">;

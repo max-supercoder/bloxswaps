@@ -52,7 +52,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
           SCRIPT: deallocateTradeLua,
           parseCommand(
             parser: CommandParser,
-            payload: SuccessfulRedisAllocationResult,
+            payload: SuccessfulRedisAllocationResult["allocation"],
           ) {
             parser.push(JSON.stringify(payload));
           },

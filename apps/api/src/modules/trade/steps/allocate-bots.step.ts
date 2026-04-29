@@ -21,13 +21,14 @@ export class AllocateBotsStep extends TradeStep<
     input: EnrichedTradeInput,
     _: TradeStepContext,
   ): Promise<PersistTradeInput> {
-    const allocation = await this.redis.client.allocateTrade({
+    const allocationResult = await this.redis.client.allocateTrade({
       userItems: input.items.filter((i) => i.tradeRole === TradeRole.USER),
       appItems: input.items.filter((i) => i.tradeRole === TradeRole.APP),
     });
 
-    if (!allocation.success) throw new BadRequestException(allocation.error);
+    if (!allocationResult.success)
+      throw new BadRequestException(allocationResult.error);
 
-    return { ...input, allocation };
+    return { ...input, allocation: allocationResult.allocation };
   }
 }
