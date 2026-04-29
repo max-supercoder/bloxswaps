@@ -1,16 +1,64 @@
+import fs from "node:fs";
+import path from "node:path";
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { createClient } from "redis";
-
-type RedisClient = ReturnType<typeof createClient>;
+import {
+  CommandParser,
+  createClient,
+  defineScript,
+  RedisArgument,
+} from "redis";
+import { redisAllocationResultSchema } from "../trade/trade.schemas";
+import { RedisAllocationResult } from "../trade/trade.types";
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
-  readonly client: RedisClient;
+  readonly client: ReturnType<typeof this.makeRedisClient>;
 
-  constructor(configService: ConfigService) {
-    this.client = createClient({
-      url: configService.getOrThrow<string>("REDIS_URL"),
+  constructor(private readonly configService: ConfigService) {
+    this.client = this.makeRedisClient();
+  }
+
+  private makeRedisClient() {
+    const allocateScriptPath = path.join(
+      __dirname,
+      "../trade/scripts",
+      "allocate_trade.lua",
+    );
+    const deallocateScriptPath = path.join(
+      __dirname,
+      "../trade/scripts",
+      "deallocate_trade.lua",
+    );
+
+    const allocateTradeLua = fs.readFileSync(allocateScriptPath, "utf8");
+    const deallocateTradeLua = fs.readFileSync(deallocateScriptPath, "utf8");
+
+    return createClient({
+      url: this.configService.getOrThrow<string>("REDIS_URL"),
+      scripts: {
+        allocateTrade: defineScript({
+          NUMBER_OF_KEYS: 0,
+          SCRIPT: allocateTradeLua,
+          parseCommand(parser: CommandParser, payload: RedisArgument) {
+            parser.push(payload);
+          },
+          transformReply(reply: string): RedisAllocationResult {
+            const rawJson = JSON.parse(reply);
+            return redisAllocationResultSchema.parse(rawJson);
+          },
+        }),
+        deallocateTrade: defineScript({
+          NUMBER_OF_KEYS: 0,
+          SCRIPT: deallocateTradeLua,
+          parseCommand(parser: CommandParser, payload: RedisArgument) {
+            parser.push(payload);
+          },
+          transformReply(reply: string | number): boolean {
+            return !!reply;
+          },
+        }),
+      },
     });
   }
 

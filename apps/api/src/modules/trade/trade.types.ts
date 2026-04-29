@@ -2,7 +2,13 @@ import type { Prisma, Trade } from "@bloxswaps/database";
 import { TradeItemRequestDto } from "@bloxswaps/dto";
 import { Job } from "bullmq";
 import Decimal from "decimal.js";
+import { z } from "zod";
 import { AuthenticatedSession } from "../auth/auth.types";
+import {
+  botAllocationItemSchema,
+  botAllocationSchema,
+  redisAllocationResultSchema,
+} from "./trade.schemas";
 
 export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
   include: { prices: true };
@@ -33,3 +39,9 @@ export interface TradeCleanupJobData {
 export type TradeCleanupJob = Job<TradeCleanupJobData, void, "cleanup">;
 
 export type TradeJob = TradeCleanupJob;
+
+export type BotAllocationItem = z.infer<typeof botAllocationItemSchema>;
+
+export type BotAllocation = z.infer<typeof botAllocationSchema>;
+
+export type RedisAllocationResult = z.infer<typeof redisAllocationResultSchema>;
