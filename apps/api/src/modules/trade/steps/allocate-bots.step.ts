@@ -4,14 +4,14 @@ import { RedisService } from "../../redis/redis.service";
 import { TradeStep } from "../trade.step";
 import {
   EnrichedTradeInput,
-  SuccessfulRedisAllocationResult,
+  PersistTradeInput,
   TradeStepContext,
 } from "../trade.types";
 
 @Injectable()
 export class AllocateBotsStep extends TradeStep<
   EnrichedTradeInput,
-  EnrichedTradeInput & { allocation: SuccessfulRedisAllocationResult }
+  PersistTradeInput
 > {
   constructor(private readonly redis: RedisService) {
     super();
@@ -20,9 +20,7 @@ export class AllocateBotsStep extends TradeStep<
   async execute(
     input: EnrichedTradeInput,
     _: TradeStepContext,
-  ): Promise<
-    EnrichedTradeInput & { allocation: SuccessfulRedisAllocationResult }
-  > {
+  ): Promise<PersistTradeInput> {
     const allocation = await this.redis.client.allocateTrade({
       userItems: input.items.filter((i) => i.tradeRole === TradeRole.USER),
       appItems: input.items.filter((i) => i.tradeRole === TradeRole.APP),

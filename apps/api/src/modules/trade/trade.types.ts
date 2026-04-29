@@ -18,6 +18,14 @@ export type ExpiredTrade = Prisma.TradeGetPayload<{
   include: { botTrades: { include: { items: true } } };
 }>;
 
+export interface TradeStepContext {
+  session: AuthenticatedSession;
+}
+
+export interface TradeCleanupJobData {
+  tradeId: Trade["id"];
+}
+
 export interface TradeValues {
   netValue: Decimal;
   userItemsValue: Decimal;
@@ -28,12 +36,8 @@ export interface EnrichedTradeInput {
   values: TradeValues;
 }
 
-export interface TradeStepContext {
-  session: AuthenticatedSession;
-}
-
-export interface TradeCleanupJobData {
-  tradeId: Trade["id"];
+export interface PersistTradeInput extends EnrichedTradeInput {
+  allocation: SuccessfulRedisAllocationResult;
 }
 
 export type TradeCleanupJob = Job<TradeCleanupJobData, void, "cleanup">;
@@ -60,3 +64,11 @@ export type RedisAllocationInput = {
   appItems: EnrichedTradeInput["items"];
   userItems: EnrichedTradeInput["items"];
 };
+
+export type CreatedTrade = Prisma.TradeGetPayload<{
+  include: {
+    botTrades: {
+      include: { items: { include: { price: true } }; bot: true };
+    };
+  };
+}>;

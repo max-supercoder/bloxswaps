@@ -2,16 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import {
-  CommandParser,
-  createClient,
-  defineScript,
-  RedisArgument,
-} from "redis";
+import { CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "../trade/trade.schemas";
 import {
   RedisAllocationInput,
   RedisAllocationResult,
+  SuccessfulRedisAllocationResult,
 } from "../trade/trade.types";
 
 @Injectable()
@@ -44,7 +40,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
           NUMBER_OF_KEYS: 0,
           SCRIPT: allocateTradeLua,
           parseCommand(parser: CommandParser, payload: RedisAllocationInput) {
-            parser.push(payload);
+            parser.push(JSON.stringify(payload));
           },
           transformReply(reply: string): RedisAllocationResult {
             const rawJson = JSON.parse(reply);
@@ -54,8 +50,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
         deallocateTrade: defineScript({
           NUMBER_OF_KEYS: 0,
           SCRIPT: deallocateTradeLua,
-          parseCommand(parser: CommandParser, payload: RedisArgument) {
-            parser.push(payload);
+          parseCommand(
+            parser: CommandParser,
+            payload: SuccessfulRedisAllocationResult,
+          ) {
+            parser.push(JSON.stringify(payload));
           },
           transformReply(reply: string | number): boolean {
             return !!reply;
