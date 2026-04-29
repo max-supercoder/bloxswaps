@@ -1,6 +1,11 @@
-import { Expose } from "class-transformer";
-import { ArrayMaxSize, ArrayMinSize, IsArray } from "class-validator";
-import type { TradeItemRequestDto } from "./trade-item-request.dto";
+import { Expose, Type } from "class-transformer";
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  ValidateNested,
+} from "class-validator";
+import { TradeItemRequestDto } from "./trade-item-request.dto";
 
 @Expose()
 export class CreateTradeRequestDto {
@@ -8,5 +13,7 @@ export class CreateTradeRequestDto {
   @IsArray()
   @ArrayMinSize(1, { message: "At least one item is required in a trade" })
   @ArrayMaxSize(8, { message: "A maximum of 8 items can be traded at once" })
+  @ValidateNested({ each: true })
+  @Type(() => TradeItemRequestDto)
   items: TradeItemRequestDto[];
 }

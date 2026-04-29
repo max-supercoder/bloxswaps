@@ -2,7 +2,7 @@
   "name": "@bloxswaps/api",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/src/main",
+  "main": "dist/main",
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",

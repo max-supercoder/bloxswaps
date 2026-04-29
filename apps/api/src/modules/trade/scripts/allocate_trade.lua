@@ -94,9 +94,9 @@ initBotIfNeeded(firstAllocatedBotId)
 -- cause us to exceed our stock limit.
 for _, item in ipairs(request.userItems) do
 	local registeredBotInventories =
-		redis.call("HMGET", "item:" .. item.itemDetailsId .. ":inventory", table.unpack(registeredBots))
+		redis.call("HMGET", "item:" .. item.itemDetailsId .. ":inventory", unpack(registeredBots))
 	local registeredBotInProgressUserItems =
-		redis.call("HMGET", "item:" .. item.itemDetailsId .. ":in_progress_user", table.unpack(registeredBots))
+		redis.call("HMGET", "item:" .. item.itemDetailsId .. ":in_progress_user", unpack(registeredBots))
 
 	local totalFutureInventory = 0
 	for i = 1, #registeredBots do
