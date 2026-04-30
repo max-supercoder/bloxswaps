@@ -6,6 +6,8 @@ import {
 } from "@bloxswaps/database";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { PrismaService } from "../prisma/prisma.service";
+import { RedisService } from "../redis/redis.service";
+import { TradeService } from "./trade.service";
 import { TradeCleanupJob, TradeJob } from "./trade.types";
 
 // Concurrency here effectively limits this cleanup job to taking up 5 connections in the DB connection pool at any given time
@@ -13,7 +15,8 @@ import { TradeCleanupJob, TradeJob } from "./trade.types";
 export class TradeConsumer extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,
-    // private readonly tradeService: TradeService,
+    private readonly redis: RedisService,
+    private readonly tradeService: TradeService,
   ) {
     super();
   }
@@ -73,9 +76,9 @@ export class TradeConsumer extends WorkerHost {
       data: { status: BotTradeStatus.CANCELLED },
     });
 
-    // Free up untraded app items - returning them to the available pool
-    // await this.tradeService.freeItemAvailibility(
-    //   this.tradeService.getUncompletedAppItems(trade),
-    // );
+    // Deallocate trade
+    await this.redis.client.deallocateTrade(
+      this.tradeService.tradeToDeallocationPayload(trade),
+    );
   }
 }

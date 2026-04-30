@@ -13,6 +13,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
 import { AuthenticatedSession } from "../auth/auth.types";
 import { PrismaService } from "../prisma/prisma.service";
+import { RedisService } from "../redis/redis.service";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
 import { BalanceCheckStep } from "./steps/balance-check.step";
 import { BanCheckStep } from "./steps/ban-check.step";
@@ -24,7 +25,11 @@ import { PersistTradeStep } from "./steps/persist-trade.step";
 import { TradeActiveCheckStep } from "./steps/trade-active-check.step";
 import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradePipeline } from "./trade.pipeline";
-import { CreatedTrade, ExpiredTrade } from "./trade.types";
+import {
+  CreatedTrade,
+  ExpiredTrade,
+  SuccessfulRedisAllocationResult,
+} from "./trade.types";
 
 @Injectable()
 export class TradeService {
@@ -35,6 +40,7 @@ export class TradeService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
     private readonly banCheckStep: BanCheckStep,
     private readonly tradeActiveCheckStep: TradeActiveCheckStep,
     private readonly itemCountsCheckStep: ItemCountsCheckStep,
@@ -78,36 +84,64 @@ export class TradeService {
       );
   }
 
-  async cancelTrades(
-    trades: Prisma.TradeGetPayload<{
+  async cancelTrade(
+    trade: Prisma.TradeGetPayload<{
       include: { botTrades: { include: { items: true } } };
-    }>[],
+    }>,
     status: TradeStatus = TradeStatus.CANCELLED,
   ) {
-    // Cancel trades
-    await this.prisma.botTrade.updateMany({
-      where: {
-        id: {
-          in: trades.flatMap((trade) => trade.botTrades.map((bt) => bt.id)),
+    await Promise.all([
+      // Cancel bot trades
+      this.prisma.botTrade.updateMany({
+        where: {
+          id: {
+            in: trade.botTrades.map((bt) => bt.id),
+          },
+          status: BotTradeStatus.IN_PROGRESS,
         },
-        status: BotTradeStatus.IN_PROGRESS,
-      },
-      data: { status: BotTradeStatus.CANCELLED },
-    });
+        data: { status: BotTradeStatus.CANCELLED },
+      }),
+      // Cancel trade, updateMany for race-safe
+      this.prisma.trade.updateMany({
+        where: {
+          status: TradeStatus.IN_PROGRESS,
+          id: trade.id,
+        },
+        data: {
+          status,
+          updatedAt: new Date(),
+          cancelReason: TradeCancelReason.USER_CANCELLED,
+        },
+      }),
+    ]);
 
-    await this.prisma.trade.updateManyAndReturn({
-      where: {
-        status: TradeStatus.IN_PROGRESS,
-        id: {
-          in: trades.map((trade) => trade.id),
-        },
-      },
-      data: {
-        status,
-        updatedAt: new Date(),
-        cancelReason: TradeCancelReason.USER_CANCELLED,
-      },
-    });
+    // Deallocate trade items
+    await this.redis.client.deallocateTrade(
+      this.tradeToDeallocationPayload(trade),
+    );
+  }
+
+  tradeToDeallocationPayload(
+    trade: ExpiredTrade,
+  ): SuccessfulRedisAllocationResult["allocation"] {
+    const deallocationPayload: SuccessfulRedisAllocationResult["allocation"] =
+      {};
+
+    for (const botTrade of trade.botTrades) {
+      // We don't want to deallocate items from bot trades that have already been completed
+      if (botTrade.status === BotTradeStatus.IN_PROGRESS) {
+        deallocationPayload[botTrade.botId] = {
+          executionOrder: botTrade.executionOrder, // Required by the TS type, even though Lua ignores it for rollback
+          items: botTrade.items.map((item) => ({
+            itemDetailsId: item.itemDetailsId,
+            quantity: item.quantity,
+            tradeRole: item.tradeRole,
+          })),
+        };
+      }
+    }
+
+    return deallocationPayload;
   }
 
   /**
@@ -129,15 +163,19 @@ export class TradeService {
       },
     });
 
-    const hasCompletedBotTrades = ongoingTrades.some((trade) =>
-      trade.botTrades.some((bt) => bt.status === BotTradeStatus.COMPLETED),
-    );
+    await Promise.all(
+      ongoingTrades.map((ongoingTrade) => {
+        const hasCompletedBotTrades = ongoingTrade.botTrades.some(
+          (bt) => bt.status === BotTradeStatus.COMPLETED,
+        );
 
-    await this.cancelTrades(
-      ongoingTrades,
-      hasCompletedBotTrades
-        ? TradeStatus.PARTIALLY_COMPLETED
-        : TradeStatus.CANCELLED,
+        return this.cancelTrade(
+          ongoingTrade,
+          hasCompletedBotTrades
+            ? TradeStatus.PARTIALLY_COMPLETED
+            : TradeStatus.CANCELLED,
+        );
+      }),
     );
   }
 
