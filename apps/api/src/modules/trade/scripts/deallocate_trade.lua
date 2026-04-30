@@ -6,9 +6,9 @@ for botId, botAllocation in pairs(allocation) do
 	-- Reverse the in_progress item reservations
 	for _, item in ipairs(botAllocation.items) do
 		if item.tradeRole == "APP" then
-			redis.call("HINCRBY", "item:" .. item.itemDetailsId .. ":in_progress_app", botId, -item.quantity)
+			redis.call("HINCRBY", "bot:" .. botId .. ":in_progress_app", item.itemDetailsId, -item.quantity)
 		elseif item.tradeRole == "USER" then
-			redis.call("HINCRBY", "item:" .. item.itemDetailsId .. ":in_progress_user", botId, -item.quantity)
+			redis.call("HINCRBY", "bot:" .. botId .. ":in_progress_user", item.itemDetailsId, -item.quantity)
 		end
 	end
 

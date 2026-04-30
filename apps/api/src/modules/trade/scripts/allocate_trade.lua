@@ -52,10 +52,10 @@ for _, item in ipairs(request["appItems"]) do
 			break
 		end
 		-- The number of this item that the bot currently holds in its inventory
-		local botInventory = tonumber(redis.call("HGET", "item:" .. item.itemDetailsId .. ":inventory", botId) or "0")
+		local botInventory = tonumber(redis.call("HGET", "bot:" .. botId .. ":inventory", item.itemDetailsId) or "0")
 		-- The number of this item that the bot has promised to give in other in progress trades
 		local botInProgressApp =
-			tonumber(redis.call("HGET", "item:" .. item.itemDetailsId .. ":in_progress_app", botId) or "0")
+			tonumber(redis.call("HGET", "bot:" .. botId .. ":in_progress_app", item.itemDetailsId) or "0")
 		-- The net number of this item that the bot can give right now
 		local botAvailable = botInventory - botInProgressApp
 
@@ -93,16 +93,16 @@ initBotIfNeeded(firstAllocatedBotId)
 -- plus the quantity of this item promised to us in progress trades plus the quantity we are receiving of the item in this trade won't
 -- cause us to exceed our stock limit.
 for _, item in ipairs(request.userItems) do
-	local registeredBotInventories =
-		redis.call("HMGET", "item:" .. item.itemDetailsId .. ":inventory", unpack(registeredBots))
-	local registeredBotInProgressUserItems =
-		redis.call("HMGET", "item:" .. item.itemDetailsId .. ":in_progress_user", unpack(registeredBots))
-
 	local totalFutureInventory = 0
+
+	-- Iterate through registered bots to calculate total future inventory
 	for i = 1, #registeredBots do
-		totalFutureInventory = totalFutureInventory
-			+ tonumber(registeredBotInventories[i] or "0")
-			+ tonumber(registeredBotInProgressUserItems[i] or "0")
+		local botId = registeredBots[i]
+		local botInventory = tonumber(redis.call("HGET", "bot:" .. botId .. ":inventory", item.itemDetailsId) or "0")
+		local botInProgressUserItems =
+			tonumber(redis.call("HGET", "bot:" .. botId .. ":in_progress_user", item.itemDetailsId) or "0")
+
+		totalFutureInventory = totalFutureInventory + botInventory + botInProgressUserItems
 	end
 
 	if (totalFutureInventory + item.quantity) > item.itemDetails.stockLimit then
@@ -120,9 +120,9 @@ end
 for botId, allocData in pairs(botAllocations) do
 	for _, item in ipairs(allocData.items) do
 		if item.tradeRole == "APP" then
-			redis.call("HINCRBY", "item:" .. item.itemDetailsId .. ":in_progress_app", botId, item.quantity)
+			redis.call("HINCRBY", "bot:" .. botId .. ":in_progress_app", item.itemDetailsId, item.quantity)
 		else
-			redis.call("HINCRBY", "item:" .. item.itemDetailsId .. ":in_progress_user", botId, item.quantity)
+			redis.call("HINCRBY", "bot:" .. botId .. ":in_progress_user", item.itemDetailsId, item.quantity)
 		end
 	end
 	redis.call("ZINCRBY", "bots:load", 1, botId)
