@@ -9,6 +9,7 @@ export * from "./giveaway/update-giveaway-request.dto";
 export * from "./inventory/inventory-item-details-response.dto";
 export * from "./inventory/inventory-request-bot-response.dto";
 export * from "./inventory/inventory-request-response.dto";
+export * from "./item/item-details-quantity-response.dto";
 export * from "./item/item-details-response.dto";
 export * from "./item/item-quantity-message.dto";
 export * from "./item/update-item-manual-price-request.dto";
