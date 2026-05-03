@@ -14,7 +14,7 @@ export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
   include: { prices: true };
 }>;
 
-export type ExpiredTrade = Prisma.TradeGetPayload<{
+export type TradeWithBotTrades = Prisma.TradeGetPayload<{
   include: { botTrades: { include: { items: true } } };
 }>;
 

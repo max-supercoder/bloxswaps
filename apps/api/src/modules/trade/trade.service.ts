@@ -1,7 +1,6 @@
 import { TRADE_VALIDITY_TIMEOUT_MS } from "@api/src/modules/trade/trade.constants";
 import {
   BotTradeStatus,
-  Prisma,
   Trade,
   TradeCancelReason,
   TradeRole,
@@ -12,6 +11,7 @@ import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
 import { AuthenticatedSession } from "../auth/auth.types";
+import { ItemService } from "../item/item.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
@@ -22,14 +22,16 @@ import { EnrichInputStep } from "./steps/enrich-input.step";
 import { ItemCountsCheckStep } from "./steps/item-counts-check.step";
 import { OngoingTradeCheckStep } from "./steps/ongoing-trade-check.step";
 import { PersistTradeStep } from "./steps/persist-trade.step";
+import { PublishQuantityStep } from "./steps/publish-quantity.step";
 import { TradeActiveCheckStep } from "./steps/trade-active-check.step";
 import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradePipeline } from "./trade.pipeline";
 import {
   CreatedTrade,
-  ExpiredTrade,
   SuccessfulRedisAllocationResult,
+  TradeWithBotTrades,
 } from "./trade.types";
+import { TradeUtilsService } from "./trade-utils.service";
 
 @Injectable()
 export class TradeService {
@@ -41,6 +43,7 @@ export class TradeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly itemService: ItemService,
     private readonly banCheckStep: BanCheckStep,
     private readonly tradeActiveCheckStep: TradeActiveCheckStep,
     private readonly itemCountsCheckStep: ItemCountsCheckStep,
@@ -51,6 +54,8 @@ export class TradeService {
     private readonly userInventoryCheckStep: UserInventoryCheckStep,
     private readonly allocateBotsStep: AllocateBotsStep,
     private readonly persistTradeStep: PersistTradeStep,
+    private readonly publishQuantityStep: PublishQuantityStep,
+    private readonly tradeUtils: TradeUtilsService,
   ) {
     this.tradePipeline = TradePipeline.create<CreateTradeRequestDto>()
       .addStep(this.banCheckStep)
@@ -62,7 +67,8 @@ export class TradeService {
       .addStep(this.balanceCheckStep)
       .addStep(this.userInventoryCheckStep)
       .addStep(this.allocateBotsStep)
-      .addStep(this.persistTradeStep);
+      .addStep(this.persistTradeStep)
+      .addStep(this.publishQuantityStep);
   }
 
   createTrade(
@@ -76,7 +82,7 @@ export class TradeService {
    * Get all the items that must be returned to the available pool from a trade
    * Consists of all APP items from bot trades that didn't complete
    */
-  getUncompletedAppItems(trade: ExpiredTrade) {
+  getUncompletedAppItems(trade: TradeWithBotTrades) {
     return trade.botTrades
       .filter((botTrade) => botTrade.status !== BotTradeStatus.COMPLETED)
       .flatMap((botTrade) =>
@@ -85,9 +91,7 @@ export class TradeService {
   }
 
   async cancelTrade(
-    trade: Prisma.TradeGetPayload<{
-      include: { botTrades: { include: { items: true } } };
-    }>,
+    trade: TradeWithBotTrades,
     status: TradeStatus = TradeStatus.CANCELLED,
   ) {
     await Promise.all([
@@ -119,10 +123,14 @@ export class TradeService {
     await this.redis.client.deallocateTrade(
       this.tradeToDeallocationPayload(trade),
     );
+
+    await this.itemService.publishItemQuantities(
+      this.tradeUtils.getTradeItemDetailsIds(trade),
+    );
   }
 
   tradeToDeallocationPayload(
-    trade: ExpiredTrade,
+    trade: TradeWithBotTrades,
   ): SuccessfulRedisAllocationResult["allocation"] {
     const deallocationPayload: SuccessfulRedisAllocationResult["allocation"] =
       {};

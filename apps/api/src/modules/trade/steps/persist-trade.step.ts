@@ -13,7 +13,7 @@ import {
 @Injectable()
 export class PersistTradeStep extends TradeStep<
   PersistTradeInput,
-  CreatedTrade
+  PersistTradeInput & { trade: CreatedTrade }
 > {
   private readonly logger = new Logger(PersistTradeStep.name);
 
@@ -25,9 +25,11 @@ export class PersistTradeStep extends TradeStep<
   }
 
   async execute(
-    { allocation, values, items }: PersistTradeInput,
+    input: PersistTradeInput,
     { session }: TradeStepContext,
-  ): Promise<CreatedTrade> {
+  ): Promise<PersistTradeInput & { trade: CreatedTrade }> {
+    const { allocation, values, items } = input;
+
     // For O(1) access
     const priceIdByItemDetailsId = new Map(
       items.map((i) => [i.itemDetailsId, i.itemDetails.prices[0].id]),
@@ -55,7 +57,7 @@ export class PersistTradeStep extends TradeStep<
         },
       });
 
-      return trade;
+      return { ...input, trade };
     } catch (error) {
       // If the write, fails we need to undo the allocation that we already committed in Redis to free up items for other users
       try {

@@ -5,10 +5,12 @@ import {
   TradeStatus,
 } from "@bloxswaps/database";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { ItemService } from "../item/item.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 import { TradeService } from "./trade.service";
 import { TradeCleanupJob, TradeJob } from "./trade.types";
+import { TradeUtilsService } from "./trade-utils.service";
 
 // Concurrency here effectively limits this cleanup job to taking up 5 connections in the DB connection pool at any given time
 @Processor("trade", { concurrency: CLEANUP_TRADE_JOB_CONCURRENCY })
@@ -17,6 +19,8 @@ export class TradeConsumer extends WorkerHost {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly tradeService: TradeService,
+    private readonly itemService: ItemService,
+    private readonly tradeUtils: TradeUtilsService,
   ) {
     super();
   }
@@ -79,6 +83,10 @@ export class TradeConsumer extends WorkerHost {
     // Deallocate trade
     await this.redis.client.deallocateTrade(
       this.tradeService.tradeToDeallocationPayload(trade),
+    );
+
+    await this.itemService.publishItemQuantities(
+      this.tradeUtils.getTradeItemDetailsIds(trade),
     );
   }
 }
