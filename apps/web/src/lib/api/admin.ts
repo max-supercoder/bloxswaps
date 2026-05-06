@@ -1,9 +1,8 @@
-import type { TradeResponseDto, UserBalanceResponseDto } from "@bloxswaps/dto";
 import type {
-  ApiResponse,
-  TradeHistoryResponse,
-  UserTransactionsApiResponse,
-} from "@web/src/@types/api.responses";
+  TradeResponseDto,
+  TransactionResponseDto,
+  UserBalanceResponseDto,
+} from "@bloxswaps/dto";
 import { api, handleError } from "./instance";
 
 const incrementUserBalance = async (
@@ -17,7 +16,7 @@ const incrementUserBalance = async (
         siteBalanceIncrement,
       },
     );
-    return data;
+    return data.data;
   } catch (error) {
     throw handleError(error, "Failed to increment user balance");
   }
@@ -28,7 +27,7 @@ const getUserBalance = async (robloxUsername: string) => {
     const { data } = await api.get<ApiResponse<UserBalanceResponseDto>>(
       `/admin/users/${robloxUsername}/balance`,
     );
-    return data;
+    return data.data;
   } catch (error) {
     throw handleError(error, "Failed to get user balance");
   }
@@ -61,7 +60,7 @@ const rescrapePrices = async () => {
 
 const fetchUserTrades = async (robloxUsername: string) => {
   try {
-    const { data } = await api.get<TradeHistoryResponse>(
+    const { data } = await api.get<ApiResponse<TradeResponseDto[]>>(
       `/admin/trades/user/${robloxUsername}`,
     );
     return data.data;
@@ -72,7 +71,7 @@ const fetchUserTrades = async (robloxUsername: string) => {
 
 const fetchUserTransactions = async (robloxUsername: string) => {
   try {
-    const { data } = await api.get<UserTransactionsApiResponse>(
+    const { data } = await api.get<ApiResponse<TransactionResponseDto[]>>(
       `/admin/transactions/user/${robloxUsername}`,
     );
     return data.data;
@@ -98,7 +97,7 @@ const getSettings = async () => {
       await api.get<ApiResponse<{ "trade.active": boolean }>>(
         "/admin/settings",
       );
-    return data;
+    return data.data;
   } catch (error) {
     throw handleError(error, "Failed to fetch settings");
   }

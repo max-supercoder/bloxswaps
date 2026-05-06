@@ -477,6 +477,7 @@ model SiteBalanceTransaction {
   reason              SiteBalanceTransactionReason
   createdAt           DateTime                     @default(now()) @map("created_at")
 
+  @@unique([botTradeId, reason])
   @@index([userId, createdAt(sort: Desc)])
   @@map("site_balance_transaction")
 }

@@ -145,7 +145,7 @@ export function ItemSection({
               <div
                 // biome-ignore lint/suspicious/noArrayIndexKey: static filler elements with fixed order
                 key={`filler-${tradeRole}-${items.length}-${i}`}
-                className="h-full w-full bg-[#0c0f18] border border-dashed border-white/6 flex items-center justify-center"
+                className="h-full w-full bg-overlay border border-dashed border-white/6 flex items-center justify-center"
               >
                 <svg
                   className="w-4 h-4 text-white/8"

@@ -1,5 +1,5 @@
 import type { Href } from "@web/data/Navigation";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
@@ -241,7 +241,7 @@ export default async function CategoryPage({
           <div className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20 mt-8">
             <span>
               {t("POSTS_SECTION.TITLE_PREFIX")}{" "}
-              <span className="text-primary-500">{category.title}</span>
+              <span className="text-accent">{category.title}</span>
             </span>
           </div>
 

@@ -1,17 +1,9 @@
 "use client";
 
-import {
-  Autocomplete,
-  AutocompleteItem,
-  Avatar,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-  Spinner,
-} from "@heroui/react";
-import { MagnifyingGlassIcon, SmileyXEyesIcon } from "@phosphor-icons/react";
+import { Modal, SearchField, Spinner } from "@heroui/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import { useAdminStore } from "@web/src/stores/admin";
 import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { useEffect, useState } from "react";
@@ -29,7 +21,6 @@ export default function UserSearchModal({
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
-  // Reset search when modal closes
   useEffect(() => {
     if (!isOpen) {
       setSearchQuery("");
@@ -37,81 +28,30 @@ export default function UserSearchModal({
     }
   }, [isOpen]);
 
-  // Debounce the search query
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedQuery(searchQuery);
+      setDebouncedQuery(searchQuery.trim());
     }, 300);
+
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // TanStack Query for Roblox user search
-  const { data: searchResults = [], isFetching: isSearching } = useQuery({
+  const { data: searchResults = [], isFetching } = useQuery({
     queryKey: ["robloxUserSearch", debouncedQuery],
     queryFn: async () => {
       const response = await fetch(
-        `/api/roblox/identity?username=${encodeURIComponent(debouncedQuery)}`,
+        `/api/roblox/search?keyword=${encodeURIComponent(debouncedQuery)}`,
       );
-      const data = await response.json();
-      return [data] as AdminSearchResultRobloxUser[];
+
+      if (!response.ok) {
+        return [];
+      }
+
+      return (await response.json()) as AdminSearchResultRobloxUser[];
     },
     enabled: debouncedQuery.length >= 2,
     staleTime: 30 * 1000,
   });
-
-  // Input styles
-  const inputStyles = {
-    base: "w-full",
-    label: "text-white text-xs font-bold mb-1.5",
-    inputWrapper: [
-      "bg-[#060607]",
-      "border-[#1A1A1D]/50 border-1",
-      "data-[hover=true]:border-[#1A1A1D]/80",
-      "group-data-[focus=true]:border-accent/70",
-      "h-10",
-      "rounded-md",
-      "shadow-lg",
-      "shadow-black/10",
-    ],
-    input: [
-      "text-white",
-      "placeholder:text-gray-500/70",
-      "text-xs",
-      "border-none",
-      "text-[16px]",
-    ],
-    description: "text-xs text-gray-400 mt-1.5",
-    errorMessage: "text-tiny text-danger mt-1",
-  };
-
-  // Check if a search is pending (debounce hasn't caught up yet)
-  const isSearchPending = searchQuery !== debouncedQuery;
-
-  const EmptyContent = () => {
-    if (isSearching || isSearchPending)
-      return (
-        <div className="w-full flex items-center justify-center text-accent gap-2">
-          <Spinner className="" color="current" />
-          Searching...
-        </div>
-      );
-
-    if (!searchQuery.length)
-      return (
-        <p className="text-gray-600 flex flex-col items-center justify-center text-center">
-          <MagnifyingGlassIcon size={40} />
-          Start by searching the Roblox username/display name
-        </p>
-      );
-
-    if (searchQuery.length && searchResults.length === 0)
-      return (
-        <p className="text-gray-600 flex flex-col items-center justify-center text-center">
-          <SmileyXEyesIcon size={40} />
-          No results found with this name
-        </p>
-      );
-  };
 
   const handleUserSelect = (user: AdminSearchResultRobloxUser) => {
     setSelectedUser(user);
@@ -119,91 +59,105 @@ export default function UserSearchModal({
   };
 
   return (
-    <Modal
-      backdrop="opaque"
-      classNames={{
-        base: "bg-[#0A0A0B] border border-[#1A1A1D]/50",
-        backdrop: "bg-black/80",
-        header: "border-b border-[#1A1A1D]/50",
-      }}
-      isOpen={isOpen}
-      placement="center"
-      size="md"
-      onOpenChange={onOpenChange}
-    >
-      <ModalContent>
-        <ModalHeader className="flex items-center gap-3">
-          <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-            <MagnifyingGlassIcon className="text-roblox text-xl" size={24} />
-          </div>
-          <div>
-            <h3 className="text-white text-lg font-bold">User Search</h3>
-            <p className="text-sm text-gray-400 font-normal">
-              Search for any user on Roblox
-            </p>
-          </div>
-        </ModalHeader>
-        <ModalBody className="py-6">
-          <Autocomplete
-            classNames={{
-              base: "w-full",
-              listbox: "bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl",
-              popoverContent:
-                "bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl",
-            }}
-            defaultItems={searchResults}
-            inputProps={{
-              classNames: inputStyles,
-            }}
-            // isLoading={isSearching || isSearchPending}
-            listboxProps={{
-              emptyContent: <EmptyContent />,
-            }}
-            items={searchResults}
-            placeholder="Start searching for a user..."
-            startContent={
-              <MagnifyingGlassIcon
-                className="text-[#EA384D] text-xl"
-                size={24}
-              />
-            }
-            onInputChange={setSearchQuery}
-            onSelectionChange={(key) => {
-              if (key) {
-                const user = searchResults.find(
-                  (u) => `${u.id}-${u.username}` === key.toString(),
-                );
-                if (user) {
-                  handleUserSelect(user);
-                }
-              }
-            }}
-          >
-            {(item) => (
-              <AutocompleteItem
-                key={`${item.id}-${item.username}`}
-                startContent={
-                  <Avatar
-                    alt={item.username}
-                    className="w-8 h-8"
-                    src={item.avatarUrl || "/images/roblox-placeholder.png"}
-                  />
-                }
-                textValue={item.username}
+    <Modal>
+      <Modal.Backdrop
+        isOpen={isOpen}
+        variant="opaque"
+        onOpenChange={onOpenChange}
+      >
+        <Modal.Container
+          className="w-full max-w-md"
+          placement="center"
+          size="md"
+        >
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header className="flex-row items-center gap-3 pr-10">
+              <div className="rounded-[12px] bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+                <MagnifyingGlassIcon className="text-roblox" size={24} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <Modal.Heading className="text-lg font-bold text-white">
+                  User Search
+                </Modal.Heading>
+                <p className="text-sm text-gray-400">
+                  Search for any user on Roblox
+                </p>
+              </div>
+            </Modal.Header>
+
+            <Modal.Body className="space-y-4">
+              <SearchField
+                aria-label="Search Roblox users"
+                className="w-full"
+                fullWidth
+                value={searchQuery}
+                variant="secondary"
+                onChange={setSearchQuery}
               >
-                <div className="flex flex-col">
-                  <span className="font-bold text-white">
-                    {item.displayName}
-                  </span>
-                  <span className="text-xs text-gray-400">
-                    @{item.username}
-                  </span>
-                </div>
-              </AutocompleteItem>
-            )}
-          </Autocomplete>
-        </ModalBody>
-      </ModalContent>
+                <SearchField.Group className="flex h-11 items-center rounded-[12px] border border-border/50 bg-background transition-colors focus-within:border-accent/70">
+                  <SearchField.SearchIcon className="ms-3 h-4 w-4 text-accent" />
+                  <SearchField.Input
+                    className="min-w-0 flex-1 bg-transparent px-3 text-sm text-white placeholder:text-gray-500/70 outline-none"
+                    placeholder="Start searching for a user..."
+                  />
+                  {searchQuery ? (
+                    <SearchField.ClearButton
+                      aria-label="Clear search"
+                      className="me-2 h-6 w-6 rounded text-gray-400 transition-colors hover:text-white"
+                      onPress={() => setSearchQuery("")}
+                    />
+                  ) : null}
+                </SearchField.Group>
+              </SearchField>
+
+              <div className="max-h-80 overflow-y-auto rounded-[12px] border border-border/40 bg-background">
+                {debouncedQuery.length < 2 ? (
+                  <div className="px-4 py-8 text-center text-sm text-gray-500">
+                    Enter at least 2 characters to search.
+                  </div>
+                ) : isFetching ? (
+                  <div className="flex items-center justify-center gap-3 px-4 py-8 text-sm text-gray-400">
+                    <Spinner color="current" size="sm" />
+                    Searching Roblox...
+                  </div>
+                ) : searchResults.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-sm text-gray-500">
+                    No matching users found.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#1A1A1D]/30">
+                    {searchResults.map((user) => (
+                      <button
+                        key={`${user.id}-${user.username}`}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface/30"
+                        type="button"
+                        onClick={() => handleUserSelect(user)}
+                      >
+                        <RobloxAvatar
+                          alt={user.username}
+                          className="h-8 w-8"
+                          src={
+                            user.avatarUrl || "/images/roblox-placeholder.png"
+                          }
+                        />
+                        <div className="min-w-0">
+                          <div className="truncate font-bold text-white">
+                            {user.displayName}
+                          </div>
+                          <div className="truncate text-xs text-gray-400">
+                            @{user.username}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Modal.Body>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 }

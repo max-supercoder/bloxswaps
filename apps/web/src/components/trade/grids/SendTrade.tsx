@@ -1,7 +1,6 @@
 "use client";
 
-import { Button } from "@heroui/react";
-import { cn } from "@heroui/theme";
+import { Button, cn } from "@heroui/react";
 import Logo from "@web/public/svg/Logo.svg";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import OfferTradeCard from "@web/src/components/trade/cards/OfferTradeCard";
@@ -16,7 +15,7 @@ import { useInventoryStore } from "@web/src/stores/inventory";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { Decimal } from "decimal.js";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import React, { useMemo } from "react";
@@ -98,7 +97,7 @@ const LoginButton = React.memo(function LoginButton() {
   return (
     <Button
       aria-label="sign in via roblox"
-      className="w-full max-w-md py-4 bg-linear-to-r from-[#D31027] to-[#EA384D] border border-white/10 rounded-lg justify-center items-center flex gap-2 hover:brightness-110 transition-colors"
+      className="w-full max-w-md py-4 bg-linear-to-r from-[#D31027] to-accent border border-white/10 rounded-lg justify-center items-center flex gap-2 hover:brightness-110 transition-colors"
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />

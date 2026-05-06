@@ -1,5 +1,6 @@
 import {
   INVENTORY_VERIFY_THRESHOLD,
+  SLOW_TRADE_TX_LOG_THRESHOLD_MS,
   TRADE_CANCELLATION_COOLDOWN,
   TRADE_CANCELLATION_MAX_SECONDS,
   TRADE_CANCELLATION_STEP_SECONDS,
@@ -31,6 +32,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
@@ -54,6 +56,8 @@ import {
 
 @Injectable()
 export class TradeService {
+  private readonly logger = new Logger(TradeService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly pubSub: PubSubService,
@@ -426,8 +430,12 @@ export class TradeService {
       botTrades.push(botTrade);
     }
 
+    const txStart = performance.now();
+    let createMs = 0;
+    let updateMs = 0;
     const trade = await this.prisma.$transaction(
       async (tx) => {
+        const createStart = performance.now();
         const createdTrade = await tx.trade.create({
           data: {
             user: { connect: { id: userId } },
@@ -447,6 +455,7 @@ export class TradeService {
             },
           },
         });
+        createMs = performance.now() - createStart;
 
         // Atomically decrement availableQuantity last so row locks on
         // item_details are held for the shortest possible window before COMMIT.
@@ -457,6 +466,7 @@ export class TradeService {
             (item) => Prisma.sql`(${item.id}::text, ${item.quantity}::int)`,
           );
 
+          const updateStart = performance.now();
           const decrementedRows = await tx.$queryRaw<{ id: string }[]>`
             UPDATE item_details i
             SET available_quantity = i.available_quantity - v.qty
@@ -465,6 +475,7 @@ export class TradeService {
               AND i.available_quantity >= v.qty
             RETURNING i.id
           `;
+          updateMs = performance.now() - updateStart;
 
           if (decrementedRows.length !== tradeMap.receiveItems.length) {
             throw new BadRequestException(
@@ -477,6 +488,12 @@ export class TradeService {
       },
       { timeout: TRADE_TRANSACTION_TIMEOUT_MS },
     );
+    const totalMs = performance.now() - txStart;
+    if (totalMs > SLOW_TRADE_TX_LOG_THRESHOLD_MS) {
+      this.logger.warn(
+        `slow trade tx total=${totalMs.toFixed(1)}ms create=${createMs.toFixed(1)}ms update=${updateMs.toFixed(1)}ms tradeId=${trade.id} botTrades=${botTrades.length} receiveItems=${tradeMap.receiveItems.length}`,
+      );
+    }
 
     await Promise.all([
       // Publish updated quantities after transaction commits

@@ -1,166 +1,131 @@
 "use client";
 
-import {
-  Avatar,
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  useDisclosure,
-} from "@heroui/react";
+import { Button, Popover } from "@heroui/react";
 import { ArrowRightIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { useState } from "react";
 import { SiRoblox } from "react-icons/si";
+import RobloxAvatar from "../../../ui/common/RobloxAvatar";
 import CoinIcon from "../../../ui/icons/CoinIcon";
 
+const shellClassName = "rounded-xl border border-white/10 bg-overlay/80 p-1.5";
+
 export default function MobileUserSection() {
-  const {
-    user,
-    isAuthenticated,
-    logout,
-    isLoading,
-    openLoginModal,
-    siteBalance,
-    avatarUrl,
-  } = useAuthStore();
-  const {
-    isOpen: isLogoutOpen,
-    onOpen: openLogout,
-    onClose: closeLogout,
-  } = useDisclosure();
+  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const logout = useAuthStore((s) => s.logout);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const openLoginModal = useAuthStore((s) => s.openLoginModal);
+  const siteBalance = useAuthStore((s) => s.siteBalance);
+  const avatarUrl = useAuthStore((s) => s.avatarUrl);
+  const hasHydrated = useAuthStore((s) => s._hasHydrated);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const t = useTranslations();
   const locale = useLocale();
-
-  const handleLogout = useCallback(async () => {
+  const handleLogout = async () => {
     try {
       await logout();
-      closeLogout();
-    } catch (_error) {
-      // Error handled by auth store
-    }
-  }, [logout, closeLogout]);
+      setIsLogoutOpen(false);
+    } catch {}
+  };
+
+  if (!hasHydrated) return null;
 
   if (!isAuthenticated) {
     return (
-      <div className="w-full p-4 bg-linear-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10">
-        <div className="flex items-center justify-center">
-          <Button
-            aria-label="start-trade"
-            className="w-full py-3 px-4 bg-linear-to-b from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 border border-accent/20 rounded-lg shadow-lg shadow-accent/5 flex items-center justify-center gap-2"
-            size="lg"
-            onPress={() => {
-              openLoginModal();
-            }}
-          >
-            <SiRoblox className="h-5 w-5" />
-            <span className="text-white font-semibold">
-              Sign in with Roblox
-            </span>
-          </Button>
-        </div>
+      <div className={shellClassName}>
+        <Button
+          aria-label="start-trade"
+          className="h-12 w-full justify-center gap-2 rounded-lg bg-btn-grad px-4 font-semibold text-white shadow-sm shadow-accent/10"
+          fullWidth
+          onPress={openLoginModal}
+        >
+          <SiRoblox className="h-5 w-5" />
+          <span>Sign in with Roblox</span>
+        </Button>
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="w-full p-4 bg-linear-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-slate-800/60 animate-pulse" />
-          <div className="flex-1">
-            <div className="w-28 h-4 bg-slate-800/60 rounded animate-pulse mb-2" />
-            <div className="w-20 h-3 bg-slate-800/40 rounded animate-pulse" />
-          </div>
-        </div>
+      <div className={shellClassName}>
+        <div className="h-12 animate-pulse rounded-lg bg-white/5" />
       </div>
     );
   }
 
   return (
-    <div className="w-full">
-      <div className="p-4 bg-linear-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10">
-        <div className="flex justify-between items-center gap-4">
+    <div className="w-full space-y-2">
+      <div className={shellClassName}>
+        <div className="flex items-center gap-3 rounded-lg bg-surface/70 px-3 py-3">
           <Link
-            className="group text-white flex-1 min-w-0 p-2 rounded-lg border border-transparent hover:border-accent/20 hover:bg-accent/5 transition-colors"
+            className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg border border-transparent transition-colors hover:border-accent/20 hover:bg-accent/5"
             href="/profile"
             locale={locale}
           >
-            <div className="flex items-center gap-2 justify-start">
-              <Avatar
-                alt={user?.robloxUsername || "User avatar"}
-                className="w-8 h-8 border-2 border-accent/20 shadow-lg shadow-accent/5 shrink-0"
-                fallback={
-                  !avatarUrl ? (
-                    <div className="w-12 h-12 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                      <SiRoblox className="h-6 w-6 text-roblox" />
-                    </div>
-                  ) : (
-                    <SiRoblox className="h-6 w-6" />
-                  )
-                }
-                src={avatarUrl}
-              />
-              <div className="min-w-0 flex-1">
-                <h3 className="text-white font-semibold text-sm truncate">
-                  {user?.robloxDisplayName || user?.robloxUsername}
-                </h3>
-                <p className="text-gray-400 text-xs truncate">
-                  @{user?.robloxUsername}
-                </p>
-                <p className="text-accent text-[11px] mt-0.5 inline-flex items-center gap-1">
-                  <UserIcon className="h-3 w-3" />
-                  {t("HEADER.VIEW_ROBLOX_PROFILE")}
-                  <ArrowRightIcon className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-                </p>
-              </div>
+            <RobloxAvatar
+              alt={user?.robloxUsername || "User avatar"}
+              className="h-10 w-10 shrink-0 border-2 border-accent/20 shadow-lg shadow-accent/5"
+              fallback={
+                !avatarUrl ? (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface">
+                    <SiRoblox className="h-5 w-5 text-roblox" />
+                  </div>
+                ) : (
+                  <SiRoblox className="h-5 w-5" />
+                )
+              }
+              src={avatarUrl}
+            />
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-sm font-semibold text-white">
+                {user?.robloxDisplayName || user?.robloxUsername}
+              </h3>
+              <p className="truncate text-xs text-gray-400">
+                @{user?.robloxUsername}
+              </p>
+              <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-accent">
+                <UserIcon className="h-3 w-3" />
+                {t("HEADER.VIEW_ROBLOX_PROFILE")}
+                <ArrowRightIcon className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+              </p>
             </div>
           </Link>
 
-          <Popover
-            showArrow
-            backdrop="opaque"
-            classNames={{
-              content:
-                "bg-[#171b2d] border border-red-500/20 rounded-xl overflow-hidden shadow-xl",
-              base: "z-50",
-              arrow: "border-red-500/20",
-            }}
-            isOpen={isLogoutOpen}
-            offset={8}
-            placement="bottom-end"
-            onOpenChange={(open) => (open ? openLogout() : closeLogout())}
-          >
-            <PopoverTrigger>
-              <Button
-                className="h-auto flex items-center justify-center gap-2 bg-[#1A1D26]/80 hover:bg-[#1A1D26] text-red-500 hover:text-red-400 p-3 rounded-lg border border-white/5 hover:border-red-500/20 transition-all duration-300"
-                startContent={<SignOutIcon className="h-5 w-5" />}
-              >
-                <span className="text-xs font-medium">
-                  {t("HEADER.LOGOUT")}
-                </span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="p-3">
+          <Popover isOpen={isLogoutOpen} onOpenChange={setIsLogoutOpen}>
+            <Button
+              aria-label={t("HEADER.LOGOUT")}
+              className="h-10 w-10 rounded-lg border border-white/5 bg-surface/80 text-red-500 transition-all hover:border-red-500/20 hover:bg-surface hover:text-red-400"
+              isIconOnly
+              variant="ghost"
+            >
+              <SignOutIcon className="h-5 w-5" />
+            </Button>
+            <Popover.Content
+              className="z-50 overflow-hidden rounded-xl border border-red-500/20 bg-surface p-3 shadow-xl"
+              offset={8}
+              placement="bottom end"
+            >
               <div className="text-center">
-                <h4 className="text-white font-medium mb-2">
+                <h4 className="mb-2 font-medium text-white">
                   {t("HEADER.LOGOUT")}
                 </h4>
-                <p className="text-gray-400 text-sm mb-3">
+                <p className="mb-3 text-sm text-gray-400">
                   Are you sure you want to logout?
                 </p>
                 <div className="flex gap-2">
                   <Button
-                    className="flex-1 bg-transparent hover:bg-[#1A1D26] text-white border border-white/10 hover:border-white/20 p-2 rounded-lg"
+                    className="flex-1 rounded-lg border border-white/10 bg-transparent p-2 text-white hover:border-white/20 hover:bg-surface"
                     size="sm"
-                    onPress={closeLogout}
+                    onPress={() => setIsLogoutOpen(false)}
                   >
                     Cancel
                   </Button>
                   <Button
-                    className="flex-1 bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 hover:border-red-500/40 p-2 rounded-lg"
+                    className="flex-1 rounded-lg border border-red-500/30 bg-red-500/20 p-2 text-red-400 hover:border-red-500/40 hover:bg-red-500/30"
                     size="sm"
                     onPress={handleLogout}
                   >
@@ -168,18 +133,16 @@ export default function MobileUserSection() {
                   </Button>
                 </div>
               </div>
-            </PopoverContent>
+            </Popover.Content>
           </Popover>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-2">
-          <div className="flex items-center justify-between bg-linear-to-r from-accent/5 to-transparent p-3 rounded-lg">
-            <div className="flex items-center gap-2">
-              <span className="text-white text-sm font-medium">
-                {t("HEADER.BALANCE")}
-              </span>
-            </div>
-            <span className="text-white text-sm font-bold flex items-center gap-2">
+        <div className="mt-2 rounded-lg bg-linear-to-r from-accent/5 to-transparent px-3 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-medium text-white">
+              {t("HEADER.BALANCE")}
+            </span>
+            <span className="flex items-center gap-2 text-sm font-bold text-white">
               <CoinIcon />
               {siteBalance}
             </span>

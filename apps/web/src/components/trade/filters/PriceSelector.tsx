@@ -1,10 +1,9 @@
 import {
   Accordion,
-  AccordionItem,
-  cn,
-  Divider,
-  Input,
+  InputGroup,
+  Separator,
   Slider,
+  TextField,
 } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTranslations } from "next-intl";
@@ -29,34 +28,15 @@ export default function PriceSelector({
   isRight = false,
 }: PriceSelectorProps) {
   const t = useTranslations();
-  // Local state for UI control, initialized simply
   const [value, setValue] = useState<number[]>([lowestPrice, highestPrice]);
-
-  // Ref for debounce timer
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-  // Track whether the user is actively dragging/interacting to prevent external resets
   const isInteractingRef = useRef(false);
-
-  // Store access: select the specific filter price object and the setter
-  const setFilters = useCallback(
-    useProductFiltersStore((state) => state.setFilters),
-    [],
-  );
-  const storePriceFilter = useProductFiltersStore(
-    useCallback(
-      (state) =>
-        isRight ? state.filters.receive.price : state.filters.send.price,
-      [isRight],
-    ),
+  const setFilters = useProductFiltersStore((state) => state.setFilters);
+  const storePriceFilter = useProductFiltersStore((state) =>
+    isRight ? state.filters.receive.price : state.filters.send.price,
   );
 
-  // --- State Synchronization ---
-
-  // Sync local state FROM store changes (e.g., after resetFilters).
-  // When bounds change (items update), clamp existing values instead of resetting.
-  // Never runs `value` as a dependency to avoid feedback loops during slider drag.
   useEffect(() => {
-    // Skip syncing while the user is actively dragging
     if (isInteractingRef.current) return;
 
     const storeMin = storePriceFilter.min ?? lowestPrice;
@@ -73,24 +53,20 @@ export default function PriceSelector({
       if (prev[0] === finalMin && prev[1] === finalMax) return prev;
       return [finalMin, finalMax];
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storePriceFilter.min, storePriceFilter.max, lowestPrice, highestPrice]);
 
-  // Debounced function to update the Zustand store
   const updateStore = useCallback(
     (newValue: number[]) => {
-      // Ensure values are numbers and properly ordered/clamped before sending
-      const min = Math.max(1, newValue[0] ?? lowestPrice);
-      const max = Math.max(1, newValue[1] ?? highestPrice);
-      const clampedMin = Math.max(min, lowestPrice);
-      const clampedMax = Math.min(Math.max(min, max), highestPrice); // Ensure max <= highestPrice
+      const min = Math.max(lowestPrice, newValue[0] ?? lowestPrice);
+      const max = Math.max(lowestPrice, newValue[1] ?? highestPrice);
+      const clampedMin = Math.min(min, highestPrice);
+      const clampedMax = Math.min(Math.max(min, max), highestPrice);
 
       const currentFilters = useProductFiltersStore.getState().filters;
       const targetFilter = isRight
         ? currentFilters.receive
         : currentFilters.send;
 
-      // Update store only if values actually changed
       if (
         targetFilter.price.min !== clampedMin ||
         targetFilter.price.max !== clampedMax
@@ -110,44 +86,36 @@ export default function PriceSelector({
         setFilters(newFilters);
       }
     },
-    [isRight, highestPrice, lowestPrice, setFilters],
+    [highestPrice, isRight, lowestPrice, setFilters],
   );
 
-  // --- User Input Handlers ---
-
-  // Handle slider changes -> Update local state immediately, debounce store update
   const handleChange = useCallback(
     (sliderValue: number | number[]) => {
       if (!Array.isArray(sliderValue)) return;
       isInteractingRef.current = true;
 
-      // Clamp incoming slider values, providing defaults
-      const newMin = Math.max(1, sliderValue[0] ?? lowestPrice, lowestPrice);
+      const newMin = Math.max(lowestPrice, sliderValue[0] ?? lowestPrice);
       const newMax = Math.min(sliderValue[1] ?? highestPrice, highestPrice);
-      // Ensure min <= max
-      const finalValue = [Math.min(newMin, newMax - 1), newMax];
+      const finalValue = [Math.min(newMin, newMax), Math.max(newMin, newMax)];
 
       setValue(finalValue);
 
-      // Debounce store update
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         isInteractingRef.current = false;
         updateStore(finalValue);
-      }, 150); // Debounce for slider
+      }, 150);
     },
-    [updateStore, highestPrice, lowestPrice], // Depend on highestPrice for clamping
+    [highestPrice, lowestPrice, updateStore],
   );
 
-  // Handle input changes -> Update local state immediately, debounce store update
   const handleInputChange = useCallback(
     (type: "min" | "max") => (event: ChangeEvent<HTMLInputElement>) => {
       isInteractingRef.current = true;
       const inputVal = Number.isNaN(parseFloat(event.target.value))
-        ? 1
+        ? lowestPrice
         : parseFloat(event.target.value);
 
-      // Use current LOCAL state for comparison/clamping, providing defaults
       const currentMin = value[0] ?? lowestPrice;
       const currentMax = value[1] ?? highestPrice;
 
@@ -155,33 +123,26 @@ export default function PriceSelector({
       let newMax = currentMax;
 
       if (type === "min") {
-        // Clamp new min: >= lowestPrice, <= currentMax, <= highestPrice
         newMin = Math.max(
           lowestPrice,
           Math.min(inputVal, currentMax, highestPrice),
         );
       } else {
-        // type === 'max'
-        // Clamp new max: >= currentMin, <= highestPrice
         newMax = Math.min(highestPrice, Math.max(inputVal, currentMin));
       }
 
-      // Ensure the updatedValue array contains numbers
       const updatedValue: number[] = [newMin, newMax];
       setValue(updatedValue);
 
-      // Debounce store update
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         isInteractingRef.current = false;
-        // Pass the guaranteed number array
         updateStore(updatedValue);
-      }, 300); // Longer debounce for inputs
+      }, 300);
     },
-    [value, updateStore, highestPrice, lowestPrice],
+    [value, highestPrice, lowestPrice, updateStore],
   );
 
-  // Clean up debounce timer on unmount
   useEffect(() => {
     return () => {
       if (debounceTimerRef.current) {
@@ -190,117 +151,109 @@ export default function PriceSelector({
     };
   }, []);
 
-  // --- Render ---
   return (
-    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={["1"]}>
-      <AccordionItem
-        key="1"
-        aria-label="Price"
-        className="mt-5 rounded-lg shadow-none!"
-        classNames={{
-          heading: "font-semibold text-xs leading-4",
-          trigger:
-            "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
-          indicator: "data-[open=true]:-rotate-90 transition text-white/30",
-          content: "py-0 text-left flex flex-col gap-2.5",
-          title: "text-white/80 text-[13px] font-semibold tracking-wide",
-          base: "py-2.5 mt-5 w-full rounded-lg px-4 bg-transparent! shadow-none!",
-        }}
-        HeadingComponent="div"
-        title={t("PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE")}
-      >
-        <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
-          <Input
-            classNames={{
-              base: "rounded-lg text-white/80 h-7 flex-1 min-w-0",
-              input:
-                "outline-none! border-none! ring-0! placeholder:text-white/50 h-7 px-1! text-xs no-spinners caret-white/50",
-              innerWrapper: "h-full",
-              inputWrapper:
-                "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
-            }}
-            id="min-input"
-            max={highestPrice}
-            min={lowestPrice}
-            placeholder="1"
-            startContent={
-              <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage
-                  alt="coin"
-                  height={16}
-                  src="/images/coin.png"
-                  width={16}
-                />
-              </div>
-            }
-            step={1}
-            type="number"
-            value={Math.round(value[0] ?? 1).toString()}
-            onChange={handleInputChange("min")}
-          />
-          <Divider className="bg-white/15 w-full max-w-2 h-0.5" />
-          <Input
-            classNames={{
-              base: "rounded-lg text-white/80 h-7 flex-1 min-w-0",
-              input:
-                "outline-none! border-none! ring-0! placeholder:text-white/50 h-7 px-1! text-xs no-spinners caret-white/50",
-              innerWrapper: "h-full",
-              inputWrapper:
-                "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
-            }}
-            id="max-input"
-            max={highestPrice}
-            min={lowestPrice}
-            placeholder="1"
-            startContent={
-              <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage
-                  alt="coin"
-                  height={16}
-                  src="/images/coin.png"
-                  width={16}
-                />
-              </div>
-            }
-            step={1}
-            type="number"
-            value={Math.round(value[1] ?? 1).toString()}
-            onChange={handleInputChange("max")}
-          />
-        </div>
-
-        <Slider
-          className="w-full transition-all"
-          classNames={{
-            trackWrapper: "w-full p-0",
-            track: "w-full px-0 h-[5px] bg-white/10 rounded-full border-x-0",
-            filler:
-              "w-full bg-linear-to-r from-[#D31027] to-[#EA384D] transition-transform rounded-full",
-          }}
-          isDisabled={highestPrice === 0}
-          maxValue={highestPrice}
-          minValue={lowestPrice}
-          renderThumb={({ index, ...props }) => (
-            <div
-              {...props}
-              className="group relative p-0.5 top-1/2 rounded-full cursor-grab data-[dragging=true]:cursor-grabbing"
-            >
-              <div className="absolute -inset-1 rounded-full bg-[#EA384D]/20 blur-md opacity-0 group-data-[dragging=true]:opacity-100 transition-opacity" />
-              <span
-                className={cn(
-                  "block w-3.5 h-3.5 rounded-full border-2 border-white/20 shadow-lg transition-transform group-data-[dragging=true]:scale-125 relative z-10",
-                  "bg-linear-to-br from-[#EA384D] to-[#D31027]",
-                  "shadow-[0_0_12px_rgba(234,56,77,0.3)]",
-                )}
-              />
+    <Accordion
+      className="mt-3 w-full"
+      defaultExpandedKeys={["price"]}
+      hideSeparator
+    >
+      <Accordion.Item id="price" className="rounded-lg bg-transparent">
+        <Accordion.Heading>
+          <Accordion.Trigger className="px-0 py-2.5 text-[13px] font-semibold tracking-wide text-white/80 hover:bg-transparent! data-[hovered=true]:bg-transparent! data-[pressed=true]:bg-transparent!">
+            {t("PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE")}
+            <Accordion.Indicator className="text-white/30" />
+          </Accordion.Trigger>
+        </Accordion.Heading>
+        <Accordion.Panel className="overflow-visible">
+          <Accordion.Body className="overflow-visible px-0 pt-2.5 pb-2.5">
+            <div className="flex w-full max-w-full items-center justify-between gap-2">
+              <TextField
+                aria-label="Minimum price"
+                className="min-w-0 flex-1"
+                name={`${isRight ? "receive" : "send"}-min-price`}
+              >
+                <InputGroup className="h-7 min-h-7 rounded-lg border border-white/6 bg-white/4 shadow-none transition-colors focus-within:border-white/10">
+                  <InputGroup.Prefix className="pl-2 pr-1 text-white/80">
+                    <AnimatedImage
+                      alt="coin"
+                      height={16}
+                      src="/images/coin.png"
+                      width={16}
+                    />
+                  </InputGroup.Prefix>
+                  <InputGroup.Input
+                    className="w-full min-w-0 bg-transparent px-1 py-0 text-xs text-white/80 caret-white/50 outline-none placeholder:text-white/50 no-spinners"
+                    id="min-input"
+                    max={highestPrice}
+                    min={lowestPrice}
+                    placeholder="1"
+                    step={1}
+                    type="number"
+                    value={Math.round(value[0] ?? 1).toString()}
+                    onChange={handleInputChange("min")}
+                  />
+                </InputGroup>
+              </TextField>
+              <Separator className="bg-white/15 w-full max-w-2 h-0.5" />
+              <TextField
+                aria-label="Maximum price"
+                className="min-w-0 flex-1"
+                name={`${isRight ? "receive" : "send"}-max-price`}
+              >
+                <InputGroup className="h-7 min-h-7 rounded-lg border border-white/6 bg-white/4 shadow-none transition-colors focus-within:border-white/10">
+                  <InputGroup.Prefix className="pl-2 pr-1 text-white/80">
+                    <AnimatedImage
+                      alt="coin"
+                      height={16}
+                      src="/images/coin.png"
+                      width={16}
+                    />
+                  </InputGroup.Prefix>
+                  <InputGroup.Input
+                    className="w-full min-w-0 bg-transparent px-1 py-0 text-xs text-white/80 caret-white/50 outline-none placeholder:text-white/50 no-spinners"
+                    id="max-input"
+                    max={highestPrice}
+                    min={lowestPrice}
+                    placeholder="1"
+                    step={1}
+                    type="number"
+                    value={Math.round(value[1] ?? 1).toString()}
+                    onChange={handleInputChange("max")}
+                  />
+                </InputGroup>
+              </TextField>
             </div>
-          )}
-          showTooltip={false}
-          step={1}
-          value={value}
-          onChange={handleChange}
-        />
-      </AccordionItem>
+
+            <Slider
+              aria-label={t("PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE")}
+              className="mt-2.5 w-full overflow-visible transition-all"
+              isDisabled={highestPrice === 0}
+              maxValue={highestPrice}
+              minValue={lowestPrice}
+              step={1}
+              value={value}
+              onChange={handleChange}
+            >
+              <Slider.Track className="h-[5px] w-full overflow-visible rounded-full border-x-0 bg-white/10 px-0">
+                {({ state }) => (
+                  <>
+                    <Slider.Fill className="w-full rounded-full bg-linear-to-r from-[#D31027] to-accent transition-transform" />
+                    {state.values.map((_, index) => (
+                      <Slider.Thumb
+                        key={
+                          index === 0 ? "price-thumb-min" : "price-thumb-max"
+                        }
+                        className="relative h-auto w-auto rounded-full bg-transparent p-0.5 shadow-none before:pointer-events-none before:absolute before:-inset-1 before:rounded-full before:bg-accent/20 before:opacity-0 before:blur-md before:transition-opacity before:content-[''] after:relative after:z-10 after:block after:h-3.5 after:w-3.5 after:rounded-full after:border-2 after:border-white/20 after:bg-linear-to-br after:from-accent after:to-[#D31027] after:shadow-[0_0_12px_rgba(234,56,77,0.3)] after:transition-transform after:content-[''] data-[dragging=true]:cursor-grabbing data-[dragging=true]:before:opacity-100 data-[dragging=true]:after:scale-125 data-[focus-visible=true]:ring-0"
+                        index={index}
+                      />
+                    ))}
+                  </>
+                )}
+              </Slider.Track>
+            </Slider>
+          </Accordion.Body>
+        </Accordion.Panel>
+      </Accordion.Item>
     </Accordion>
   );
 }

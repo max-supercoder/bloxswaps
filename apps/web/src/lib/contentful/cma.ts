@@ -1,4 +1,4 @@
-import { env } from "../../../env.mjs";
+import { env } from "../../../env.mts";
 import type { CmaEntry } from "./translate-blog.types";
 
 const CMA_BASE = "https://api.contentful.com";

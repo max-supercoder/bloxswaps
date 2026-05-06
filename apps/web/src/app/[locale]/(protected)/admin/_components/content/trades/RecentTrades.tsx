@@ -1,7 +1,7 @@
 import type { Prisma } from "@bloxswaps/database";
 import { Button } from "@heroui/react";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 type TradeWithItemDetails = Prisma.TradeGetPayload<{
   include: {
@@ -25,18 +25,6 @@ const containerVariants = {
     },
   },
 };
-
-// const itemVariants = {
-//   hidden: { opacity: 0, y: 20 },
-//   show: {
-//     opacity: 1,
-//     y: 0,
-//     transition: {
-//       type: "spring",
-//       duration: 0.5,
-//     },
-//   },
-// };
 
 interface RecentTradesProps {
   trades: TradeWithItemDetails[];
@@ -83,16 +71,18 @@ export default function RecentTrades({
           </p>
         </div>
         <Button
-          className="bg-linear-to-r from-[#EA384D] to-[#D31027] w-full sm:w-auto"
-          endContent={!isLoading && <ArrowsClockwiseIcon size={16} />}
-          isLoading={isLoading}
-          radius="sm"
+          className="bg-linear-to-r from-accent to-[#D31027] w-full sm:w-auto"
+          isPending={isLoading}
           size="sm"
-          spinner={<ArrowsClockwiseIcon className="animate-spin" size={16} />}
-          variant="shadow"
+          variant="primary"
           onPress={onRefresh}
         >
-          Refresh
+          {({ isPending }) => (
+            <>
+              {isPending ? null : <ArrowsClockwiseIcon size={16} />}
+              Refresh
+            </>
+          )}
         </Button>
       </div>
 
@@ -102,10 +92,9 @@ export default function RecentTrades({
             const statusColors = getStatusColors(trade.status);
             const botTrades = trade.botTrades || [];
             return (
-              <motion.div
+              <div
                 key={trade.id}
-                className="bg-[#0A0A0B] rounded-md p-4 shadow-md border border-[#1A1A1D]/30"
-                variants={itemVariants}
+                className="bg-overlay rounded-md p-4 shadow-md border border-border/30"
               >
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-3">
                   <div className="flex flex-col">
@@ -113,7 +102,7 @@ export default function RecentTrades({
                       <span className="text-white font-medium tracking-wide break-all">
                         {trade.id}
                       </span>
-                      <div className="ml-3 h-1.5 w-1.5 rounded-full bg-[#1A1A1D]" />
+                      <div className="ml-3 h-1.5 w-1.5 rounded-full bg-surface" />
                       <span className="text-sm text-gray-400 ml-3">
                         {formatDate(trade.createdAt.toISOString())}
                       </span>
@@ -126,9 +115,9 @@ export default function RecentTrades({
                     {trade.status}
                   </div>
                 </div>
-                <Divider className="my-3 bg-[#1A1A1D]/30" />
+                <Separator className="my-3 bg-surface/30" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                  <div className="bg-[#060607] rounded-md p-3">
+                  <div className="bg-background rounded-md p-3">
                     <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
                       <ArrowCircleUpIcon className="mr-1.5" size={14} /> Given Items
                     </div>
@@ -146,7 +135,7 @@ export default function RecentTrades({
                       <span className="text-xs text-gray-500 italic">No items given</span>
                     )}
                   </div>
-                  <div className="bg-[#060607] rounded-md p-3">
+                  <div className="bg-background rounded-md p-3">
                     <div className="text-xs text-red-400 mb-2 font-medium flex items-center">
                       <ArrowCircleDownIcon className="mr-1.5" size={14} /> Received Items
                     </div>
@@ -165,16 +154,16 @@ export default function RecentTrades({
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
       ) : (
-        <div className="text-center py-16 px-6 bg-[#0A0A0B] rounded-lg border border-[#1A1A1D]/30">
+        <div className="text-center py-16 px-6 bg-overlay rounded-lg border border-border/30">
           <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
           <p className="text-gray-400 mb-2">No recent trades found</p>
           <p className="text-xs text-gray-500 mb-4">Click Refresh to load recent platform trades</p>
-          <Button className="bg-[#0F0F11] text-white" size="sm" onPress={onRefresh}>
+          <Button className="bg-overlay text-white" size="sm" onPress={onRefresh}>
             Load Trades
           </Button>
         </div>

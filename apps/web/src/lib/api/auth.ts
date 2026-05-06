@@ -1,20 +1,28 @@
-import type { RobloxUsernameRequestDto } from "@bloxswaps/dto";
 import type {
-  LoginApiResponse,
-  PassphraseApiResponse,
-  SessionApiResponse,
-} from "../../@types/api.responses";
+  RobloxUsernameRequestDto,
+  SessionResponseDto,
+  UserResponseDto,
+} from "@bloxswaps/dto";
 import { api } from "./instance";
+
+type PassphraseResponse = {
+  passphrase: string;
+};
+
+type LoginResponse = {
+  user: UserResponseDto;
+};
 
 export const auth = {
   getSession: async () => {
-    const response = await api.get<SessionApiResponse>("/auth/session");
+    const response =
+      await api.get<ApiResponse<SessionResponseDto>>("/auth/session");
     return response.data.data;
   },
 
   getPassphrase: async (robloxUsername: string) => {
     const body: RobloxUsernameRequestDto = { robloxUsername };
-    const response = await api.post<PassphraseApiResponse>(
+    const response = await api.post<ApiResponse<PassphraseResponse>>(
       "/auth/passphrase",
       body,
     );
@@ -23,7 +31,10 @@ export const auth = {
 
   login: async (robloxUsername: string) => {
     const body: RobloxUsernameRequestDto = { robloxUsername };
-    const response = await api.post<LoginApiResponse>("/auth/login", body);
+    const response = await api.post<ApiResponse<LoginResponse>>(
+      "/auth/login",
+      body,
+    );
     return response.data.data;
   },
 

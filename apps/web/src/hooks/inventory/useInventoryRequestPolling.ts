@@ -1,4 +1,4 @@
-import { addToast } from "@heroui/react";
+import { toast } from "@heroui/react";
 import { useCallback, useEffect, useRef } from "react";
 import { apiService } from "../../lib/api";
 import { useInventoryStore } from "../../stores/inventory";
@@ -51,10 +51,8 @@ export const useInventoryRequestPolling = () => {
           // to react accordingly, such as closing the inventory request modal.
           setInventoryRequest(null);
 
-          addToast({
-            title: "Inventory request completed",
+          toast.success("Inventory request completed", {
             description: "Your inventory has been updated",
-            color: "success",
           });
           setSendTradeActiveTab(InventoryViewMode.USER);
           const userInventoryResponseData =

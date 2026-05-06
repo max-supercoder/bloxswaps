@@ -22,5 +22,8 @@ export const TRADE_CANCELLATION_MAX_SECONDS = 10 * 60;
 // The number of MS before the DB transaction to create a trade times out
 export const TRADE_TRANSACTION_TIMEOUT_MS = 10000;
 
+// Trades whose create transaction exceeds this duration are logged for diagnostics
+export const SLOW_TRADE_TX_LOG_THRESHOLD_MS = 1000;
+
 // Maximum number of trade cleanup jobs to run at any given time
 export const CLEANUP_TRADE_JOB_CONCURRENCY = 3;

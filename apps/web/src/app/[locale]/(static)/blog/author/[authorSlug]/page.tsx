@@ -1,5 +1,5 @@
 import type { Href } from "@web/data/Navigation";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { permanentRedirect } from "@web/src/i18n/navigation";
@@ -226,7 +226,7 @@ export default async function AuthorPage({
               {/* Avatar + social icons */}
               <div className="shrink-0 flex flex-col items-center gap-3">
                 {author.profileImage?.url ? (
-                  <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-primary-500/30">
+                  <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-accent/30">
                     <Image
                       alt={
                         author.profileImage.title ||
@@ -240,9 +240,9 @@ export default async function AuthorPage({
                     />
                   </div>
                 ) : (
-                  <div className="w-28 h-28 rounded-full bg-primary-500/10 border-4 border-primary-500/30 flex items-center justify-center">
+                  <div className="w-28 h-28 rounded-full bg-accent/10 border-4 border-accent/30 flex items-center justify-center">
                     <svg
-                      className="w-12 h-12 text-primary-500/50"
+                      className="w-12 h-12 text-accent/50"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -305,7 +305,7 @@ export default async function AuthorPage({
                           rel="noopener noreferrer"
                           target="_blank"
                           aria-label={label}
-                          className="text-white/40 hover:text-primary-400 transition-colors duration-200"
+                          className="text-white/40 hover:text-accent-hover transition-colors duration-200"
                         >
                           <Icon className="w-5 h-5" />
                         </a>
@@ -337,7 +337,7 @@ export default async function AuthorPage({
           {/* Posts section heading */}
           <div className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
             {tAuthorPage("POSTS_SECTION.TITLE_PREFIX")}{" "}
-            <span className="text-primary-500">{author.name}</span>
+            <span className="text-accent">{author.name}</span>
           </div>
 
           {/* Posts grid */}

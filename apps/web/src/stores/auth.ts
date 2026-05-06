@@ -1,10 +1,6 @@
 import { isAxiosError } from "axios";
 import { create } from "zustand";
-import {
-  createJSONStorage,
-  persist,
-  type StateStorage,
-} from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { AuthUser } from "../@types/auth";
 import { deleteAuthCookie } from "../app/actions";
 import { apiService } from "../lib/api";
@@ -13,6 +9,7 @@ import { auth } from "../lib/api/auth";
 import { user as userApi } from "../lib/api/user";
 import { fetchRobloxAvatar } from "../utils/roblox";
 import { useInventoryStore } from "./inventory";
+import { getSessionStorage } from "./storage";
 
 interface AuthState {
   user: AuthUser | null;
@@ -25,9 +22,9 @@ interface AuthState {
   passphrase: string | null;
   isPassphraseLoading: boolean;
   isInitialized: boolean;
+  _hasHydrated: boolean;
 }
 
-// Actions
 interface AuthActions {
   openLoginModal: () => void;
   closeLoginModal: () => void;
@@ -50,16 +47,9 @@ interface AuthActions {
   }) => Promise<boolean>;
 }
 
-const createNoopStorage = (): StateStorage => ({
-  getItem: () => null,
-  setItem: () => {},
-  removeItem: () => {},
-});
-
 export const useAuthStore = create<AuthState & AuthActions>()(
   persist(
     (set, get) => ({
-      // Initial State
       user: null,
       siteBalance: 0,
       avatarUrl: undefined,
@@ -70,19 +60,19 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       passphrase: null,
       isPassphraseLoading: false,
       isInitialized: false,
+      _hasHydrated: false,
 
-      // Actions
       openLoginModal: () => set({ isLoginModalOpen: true }),
       closeLoginModal: () => set({ isLoginModalOpen: false }),
 
-      setUser: async (user) => {
+      setUser: (user) => {
         if (user) {
           const robloxUsername = user.robloxUsername;
 
           if (user.robloxUserId) {
             get()
               .fetchAvatar()
-              .catch(() => {}); //silently fail
+              .catch(() => {});
           }
 
           const userWithExtras: AuthUser = {
@@ -104,10 +94,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
 
       setLoading: (isLoading: boolean) => set({ isLoading }),
-      setInitialized: (isInitialized: boolean) => set({ isInitialized }),
-      setAppliedCode: (code: string) => {
+      setAppliedCode: (code: string | null) => {
         set((state) => ({
-          user: state.user ? { ...state.user, appliedCode: code } : null,
+          user: state.user
+            ? { ...state.user, appliedCode: code ?? undefined }
+            : null,
         }));
       },
 
@@ -151,7 +142,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             robloxDisplayName: userData.robloxDisplayName || username,
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
-            // siteBalance: balance ?? new Decimal(0),
             appliedCode: appliedCode ? appliedCode.code : undefined,
           };
           set({
@@ -220,8 +210,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           }
 
           return avatarUrl;
-        } catch (_error) {
-          // Silent fail
+        } catch {
         } finally {
           set({ isLoading: false });
         }
@@ -293,9 +282,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     }),
     {
       name: "auth",
-      storage: createJSONStorage(() =>
-        typeof window !== "undefined" ? sessionStorage : createNoopStorage(),
-      ),
+      storage: createJSONStorage(getSessionStorage),
       partialize: ({ isAuthenticated, user, siteBalance, avatarUrl }) => ({
         user,
         isAuthenticated,
@@ -305,3 +292,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     },
   ),
 );
+
+const unsub = useAuthStore.persist.onFinishHydration(() => {
+  useAuthStore.setState({ _hasHydrated: true });
+  unsub();
+});
+
+if (useAuthStore.persist.hasHydrated()) {
+  useAuthStore.setState({ _hasHydrated: true });
+}

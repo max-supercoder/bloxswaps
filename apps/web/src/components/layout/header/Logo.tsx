@@ -3,20 +3,20 @@
 import Logo3D from "@web/public/images/tradeArrows.png";
 import { Link as LocaleLink } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 
 const logoAnimation = {
   initial: { scale: 1.2, rotate: 0, x: "50%", opacity: 0 },
   animate: { scale: 1, rotate: 360, x: 0, opacity: 1 },
   transition: { duration: 0.5, ease: "easeOut" },
-};
+} as const;
 
 const textAnimation = {
   initial: { opacity: 0, x: -20 },
   animate: { opacity: 1, x: 0 },
   transition: { delay: 0.3, duration: 0.2 },
-};
+} as const;
 
 export default function Logo() {
   const { isAuthenticated } = useAuthStore();

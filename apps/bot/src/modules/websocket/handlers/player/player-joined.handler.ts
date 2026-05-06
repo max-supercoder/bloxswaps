@@ -80,8 +80,20 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           `**Source:** player_joined`,
         IMPERSONATION_ALERTS_WEBHOOK,
       );
-      if (isHighConfidence)
+      if (isHighConfidence) {
+        void this.ctx.userService
+          .banByRobloxUserId(
+            playerId.toString(),
+            `Impersonation detected via player_joined (${method})`,
+          )
+          .catch((error) =>
+            this.log("error", "Failed to ban impersonator", {
+              playerId: String(playerId),
+              error,
+            }),
+          );
         return this.robloxBlockQueueService.blockUserOnAllBots(playerId, true);
+      }
       if (!user)
         return this.robloxBlockQueueService.blockUserImmediately(
           playerId,

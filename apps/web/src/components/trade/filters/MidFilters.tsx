@@ -3,24 +3,29 @@ import {
   cn,
   Popover,
   PopoverContent,
-  PopoverTrigger,
   ScrollShadow,
 } from "@heroui/react";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
-import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
+import { BorderGlow } from "@web/src/components/ui/common/BorderGlow";
+import GlareSweep from "@web/src/components/ui/common/GlareSweep";
 import Logo from "@web/src/components/ui/icons/Logo";
 import { useCartStore } from "@web/src/stores/cart";
 import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTradeStore } from "@web/src/stores/trade";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useMemo, useState } from "react";
 import { ImEnter } from "react-icons/im";
 import MidTradeCalculation from "../MidTradeCalculations";
 import TypeFilter from "./CheckboxFilters/TypeFilter";
+
+function formatCooldownLabel(seconds: number) {
+  const safe = Math.max(0, Math.ceil(seconds));
+  return `${safe} ${safe === 1 ? "second" : "seconds"} left`;
+}
 
 interface IMidFilters {
   startTradeLoading: boolean;
@@ -88,36 +93,46 @@ function MidFilters({
             <Button
               aria-label="start trade"
               className={cn(
-                "w-full rounded-lg justify-center items-center flex transition-colors",
-                "bg-linear-to-r from-[#D31027] to-[#EA384D]",
-                "border border-white/10",
-                "hover:brightness-110",
+                "w-full rounded-md justify-center items-center flex transition-all",
+                // Outer gradient border ring (mirrors HeroSection CTA)
+                "before:absolute before:inset-0 before:rounded-md before:-z-10",
+                "before:bg-linear-to-tl/srgb before:from-[#D31027] before:via-[#D31027] before:via-50% before:to-[#f87f8d] before:shadow-lg",
+                // Inner gradient fill
+                "after:absolute after:inset-px after:rounded-md after:-z-5",
+                "after:bg-linear-[94deg] after:from-[#D31027] after:to-accent after:inset-shadow-2xs/5",
+                "relative z-10",
+                "text-white font-bold text-sm tracking-wide cursor-pointer",
+                "hover:before:opacity-75",
                 isCooldownActive && "opacity-60 saturate-75 cursor-not-allowed",
               )}
               isDisabled={isCooldownActive}
-              isLoading={startTradeLoading}
+              isPending={startTradeLoading}
               onPress={onStartTrade}
             >
+              {!isCooldownActive && <GlareSweep />}
+              {isCooldownActive ? (
+                <BorderGlow
+                  progress={
+                    (cancelCooldownRemainingSeconds ?? 0) /
+                    Math.max(
+                      cancelCooldownInitialSeconds ??
+                        cancelCooldownRemainingSeconds ??
+                        1,
+                      1,
+                    )
+                  }
+                />
+              ) : null}
               <AnimatePresence mode="wait">
                 {!startTradeLoading && (
                   <>
-                    {isCooldownActive ? (
-                      <CooldownCircle
-                        className="mr-1"
-                        seconds={cancelCooldownRemainingSeconds ?? 0}
-                        size={30}
-                        strokeWidth={3}
-                        totalSeconds={
-                          cancelCooldownInitialSeconds ??
-                          cancelCooldownRemainingSeconds ??
-                          1
-                        }
-                      />
-                    ) : (
-                      <Logo />
-                    )}
+                    {!isCooldownActive && <Logo />}
                     <div className="text-white text-sm leading-4 font-bold tracking-wide">
-                      {t("COMMON.START_TRADE")}
+                      {isCooldownActive
+                        ? formatCooldownLabel(
+                            cancelCooldownRemainingSeconds ?? 0,
+                          )
+                        : t("COMMON.START_TRADE")}
                     </div>
                   </>
                 )}
@@ -185,19 +200,15 @@ function MidFilters({
           <Popover
             isOpen={isResetPopoverOpen}
             onOpenChange={setIsResetPopoverOpen}
-            placement="top"
-            classNames={{
-              content:
-                "bg-[#0c0f18] border border-white/10 shadow-xl rounded-lg p-3",
-            }}
           >
-            <PopoverTrigger>
-              <Button className="rounded-lg flex justify-center items-center mb-4 w-full bg-white/5 border border-white/8 text-white/60 hover:text-white hover:bg-white/8 transition-all text-xs font-medium tracking-wide">
-                <ArrowCounterClockwiseIcon size={13} />
-                {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent>
+            <Button className="rounded-lg flex justify-center items-center mb-4 w-full bg-white/5 border border-white/8 text-white/60 hover:text-white hover:bg-white/8 transition-all text-xs font-medium tracking-wide">
+              <ArrowCounterClockwiseIcon size={13} />
+              {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
+            </Button>
+            <PopoverContent
+              placement="top"
+              className="rounded-lg border border-white/10 bg-overlay p-3 shadow-xl"
+            >
               <div className="flex flex-col gap-2">
                 <p className="text-white/60 text-xs text-center">
                   {t("PAGES.TRADE.FILTERS.RESET_ALL_WARNING")}
@@ -212,7 +223,7 @@ function MidFilters({
                   </Button>
                   <Button
                     size="sm"
-                    className="flex-1 bg-linear-to-r from-[#D31027] to-[#EA384D] border border-white/10 text-white text-xs"
+                    className="flex-1 bg-linear-to-r from-[#D31027] to-accent border border-white/10 text-white text-xs"
                     onPress={handleResetAll}
                   >
                     {t("COMMON.CONFIRM")}

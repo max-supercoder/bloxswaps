@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@heroui/react";
+import { Chip, Table } from "@heroui/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import Image from "next/image";
@@ -94,7 +86,7 @@ export default function ItemsTable({ items }: Props) {
                         <Chip
                           className="bg-white/10 text-white/70 text-[11px]"
                           size="sm"
-                          variant="flat"
+                          variant="soft"
                         >
                           {t("COL_DEMAND")}{" "}
                           <span className="text-white font-medium">
@@ -111,142 +103,141 @@ export default function ItemsTable({ items }: Props) {
         </div>
       ) : (
         <div className="block rounded-xl ring-1 ring-white/10 overflow-x-auto">
-          <Table
-            removeWrapper
-            aria-label="Item values table"
-            classNames={{
-              table: "min-w-full",
-              tr: "rounded-none",
-              th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
-              thead: "rounded-none [&>tr]:first:rounded-none",
-            }}
-          >
-            <TableHeader>
-              <TableColumn className="w-14">{t("COL_ITEM")}</TableColumn>
-              <TableColumn>{t("COL_NAME")}</TableColumn>
-              <TableColumn className="hidden md:table-cell">
-                {t("COL_TYPE")}
-              </TableColumn>
-              <TableColumn className="hidden lg:table-cell">
-                {t("COL_RARITY")}
-              </TableColumn>
-              <TableColumn className="text-center">
-                {t("COL_DEMAND")}
-              </TableColumn>
-              <TableColumn className="text-right">
-                {t("COL_MARKET")}
-              </TableColumn>
-            </TableHeader>
-            <TableBody
-              emptyContent={
-                <div className="py-10 text-center text-white/60">
-                  {t("EMPTY")}
-                </div>
-              }
-            >
-              {items.map((i) => {
-                const color = rarityHex(i.rarity, i.chroma);
-                const gradient = i.chroma
-                  ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
-                  : `linear-gradient(90deg, ${hexToRgba(color, 0.6)}, ${hexToRgba(color, 0.1)})`;
-                const demand = i.currentPrices?.demand;
-                const hasDemand =
-                  typeof demand === "number" && !Number.isNaN(demand);
-                return (
-                  <TableRow key={i.id} className="hover:bg-white/5">
-                    <TableCell>
-                      <div className="h-10 w-10 relative overflow-hidden rounded-md bg-white/5">
-                        {i.image ? (
-                          <Image
-                            fill
-                            alt={i.displayName}
-                            className="object-cover"
-                            sizes="40px"
-                            src={i.image}
-                          />
-                        ) : (
-                          <div className="h-full w-full grid place-items-center text-white/40 text-xs">
-                            N/A
-                          </div>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span className="text-white font-medium">
-                          {i.displayName}
-                        </span>
-                        {i.chroma && (
-                          <Chip
-                            className="bg-white/10 text-white/70"
-                            size="sm"
-                            variant="flat"
-                          >
-                            {t("CHROMA")}
-                          </Chip>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <span className="text-white/80">{i.type || "-"}</span>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      {i.chroma ? (
-                        <div
-                          className="inline-flex rounded-xl bg-opacity-50 p-px"
-                          style={{
-                            background:
-                              "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)",
-                          }}
-                        >
-                          <Chip
-                            className="text-white bg-[#0B0F17]/70"
-                            size="sm"
-                            style={{ border: "1px solid transparent" }}
-                            variant="flat"
-                          >
-                            {i.rarity || "-"}
-                          </Chip>
-                        </div>
-                      ) : (
-                        <Chip
-                          className="text-white ring-1"
-                          size="sm"
-                          style={
-                            {
-                              background: gradient,
-                              "--tw-ring-color": hexToRgba(color, 5),
-                            } as React.CSSProperties
-                          }
-                          variant="flat"
-                        >
-                          {i.rarity || "-"}
-                        </Chip>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {hasDemand ? (
-                        <Chip
-                          className="bg-white/10 text-white/80"
-                          size="sm"
-                          variant="flat"
-                        >
-                          {demand}
-                        </Chip>
-                      ) : (
-                        <span className="text-white/60">-</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <span className="text-white">
-                        {formatValue(i.currentPrices?.marketPrice)}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          {items.length === 0 ? (
+            <div className="py-10 text-center text-white/60">{t("EMPTY")}</div>
+          ) : (
+            <Table className="w-full" variant="secondary">
+              <Table.ScrollContainer className="w-full">
+                <Table.Content aria-label="Item values table">
+                  <Table.Header>
+                    <Table.Column className="w-14 bg-white/5 text-white/80">
+                      {t("COL_ITEM")}
+                    </Table.Column>
+                    <Table.Column className="bg-white/5 text-white/80">
+                      {t("COL_NAME")}
+                    </Table.Column>
+                    <Table.Column className="hidden bg-white/5 text-white/80 md:table-cell">
+                      {t("COL_TYPE")}
+                    </Table.Column>
+                    <Table.Column className="hidden bg-white/5 text-white/80 lg:table-cell">
+                      {t("COL_RARITY")}
+                    </Table.Column>
+                    <Table.Column className="bg-white/5 text-center text-white/80">
+                      {t("COL_DEMAND")}
+                    </Table.Column>
+                    <Table.Column className="bg-white/5 text-right text-white/80">
+                      {t("COL_MARKET")}
+                    </Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {items.map((i) => {
+                      const color = rarityHex(i.rarity, i.chroma);
+                      const gradient = i.chroma
+                        ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
+                        : `linear-gradient(90deg, ${hexToRgba(color, 0.6)}, ${hexToRgba(color, 0.1)})`;
+                      const demand = i.currentPrices?.demand;
+                      const hasDemand =
+                        typeof demand === "number" && !Number.isNaN(demand);
+                      return (
+                        <Table.Row key={i.id} className="hover:bg-white/5">
+                          <Table.Cell>
+                            <div className="relative h-10 w-10 overflow-hidden rounded-md bg-white/5">
+                              {i.image ? (
+                                <Image
+                                  fill
+                                  alt={i.displayName}
+                                  className="object-cover"
+                                  sizes="40px"
+                                  src={i.image}
+                                />
+                              ) : (
+                                <div className="grid h-full w-full place-items-center text-xs text-white/40">
+                                  N/A
+                                </div>
+                              )}
+                            </div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-white">
+                                {i.displayName}
+                              </span>
+                              {i.chroma && (
+                                <Chip
+                                  className="bg-white/10 text-white/70"
+                                  size="sm"
+                                  variant="soft"
+                                >
+                                  {t("CHROMA")}
+                                </Chip>
+                              )}
+                            </div>
+                          </Table.Cell>
+                          <Table.Cell className="hidden md:table-cell">
+                            <span className="text-white/80">
+                              {i.type || "-"}
+                            </span>
+                          </Table.Cell>
+                          <Table.Cell className="hidden lg:table-cell">
+                            {i.chroma ? (
+                              <div
+                                className="inline-flex rounded-xl bg-opacity-50 p-px"
+                                style={{
+                                  background:
+                                    "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)",
+                                }}
+                              >
+                                <Chip
+                                  className="bg-overlay/70 text-white"
+                                  size="sm"
+                                  style={{ border: "1px solid transparent" }}
+                                  variant="soft"
+                                >
+                                  {i.rarity || "-"}
+                                </Chip>
+                              </div>
+                            ) : (
+                              <Chip
+                                className="text-white ring-1"
+                                size="sm"
+                                style={
+                                  {
+                                    background: gradient,
+                                    "--tw-ring-color": hexToRgba(color, 5),
+                                  } as React.CSSProperties
+                                }
+                                variant="soft"
+                              >
+                                {i.rarity || "-"}
+                              </Chip>
+                            )}
+                          </Table.Cell>
+                          <Table.Cell className="text-center">
+                            {hasDemand ? (
+                              <Chip
+                                className="bg-white/10 text-white/80"
+                                size="sm"
+                                variant="soft"
+                              >
+                                {demand}
+                              </Chip>
+                            ) : (
+                              <span className="text-white/60">-</span>
+                            )}
+                          </Table.Cell>
+                          <Table.Cell className="text-right">
+                            <span className="text-white">
+                              {formatValue(i.currentPrices?.marketPrice)}
+                            </span>
+                          </Table.Cell>
+                        </Table.Row>
+                      );
+                    })}
+                  </Table.Body>
+                </Table.Content>
+              </Table.ScrollContainer>
+            </Table>
+          )}
         </div>
       )}
     </>
