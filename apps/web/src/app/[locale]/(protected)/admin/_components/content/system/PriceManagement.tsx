@@ -28,8 +28,8 @@ function calcBuySell(market: number) {
   const half = PRICE_SPREAD / 2;
 
   return {
-    buy: Math.max(1, +(market * (1 - half)).toFixed(2)),
-    sell: Math.max(2, +(market * (1 + half)).toFixed(2)),
+    buy: +(market * (1 - half)).toFixed(2),
+    sell: +(market * (1 + half)).toFixed(2),
   };
 }
 
@@ -140,14 +140,14 @@ export default function PriceManagement() {
     setBuyPrice(value);
     const num = parseFloat(value);
     if (!Number.isNaN(num) && num > 0)
-      setSellPrice(String(Math.max(2, +(num * (1 + PRICE_SPREAD)).toFixed(2))));
+      setSellPrice(String(+(num * (1 + PRICE_SPREAD)).toFixed(2)));
   };
 
   const handleSellPriceChange = (value: string) => {
     setSellPrice(value);
     const num = parseFloat(value);
     if (!Number.isNaN(num) && num > 0)
-      setBuyPrice(String(Math.max(1, +(num / (1 + PRICE_SPREAD)).toFixed(2))));
+      setBuyPrice(String(+(num / (1 + PRICE_SPREAD)).toFixed(2)));
   };
 
   const handleToggleManualPrice = (checked: boolean) => {
@@ -184,10 +184,17 @@ export default function PriceManagement() {
     }
 
     if (
-      parsedMarketPrice < 1 ||
-      parsedBuyPrice < 1 ||
-      parsedSellPrice < 2 ||
-      parsedDemand < 1
+      parsedMarketPrice <= 0 ||
+      parsedBuyPrice <= 0 ||
+      parsedSellPrice <= 0 ||
+      parsedDemand <= 0
+    ) {
+      return;
+    }
+
+    if (
+      parsedBuyPrice > parsedMarketPrice ||
+      parsedMarketPrice > parsedSellPrice
     ) {
       return;
     }
@@ -210,10 +217,12 @@ export default function PriceManagement() {
 
   const isFormValid =
     selectedItem != null &&
-    parseFloat(marketPrice) >= 1 &&
-    parseFloat(buyPrice) >= 1 &&
-    parseFloat(sellPrice) >= 2 &&
-    parseInt(demand, 10) >= 1;
+    parseFloat(marketPrice) > 0 &&
+    parseFloat(buyPrice) > 0 &&
+    parseFloat(sellPrice) > 0 &&
+    parseFloat(buyPrice) <= parseFloat(marketPrice) &&
+    parseFloat(marketPrice) <= parseFloat(sellPrice) &&
+    parseInt(demand, 10) > 0;
 
   return (
     <motion.div
@@ -503,7 +512,6 @@ export default function PriceManagement() {
                     <div className="space-y-3">
                       <NumberField
                         label="Market Price"
-                        min="1"
                         placeholder="0.00"
                         step="0.01"
                         value={marketPrice}
@@ -512,18 +520,14 @@ export default function PriceManagement() {
 
                       <div className="grid grid-cols-2 gap-3">
                         <NumberField
-                          description="Min: 1"
                           label="Buy Price"
-                          min="1"
                           placeholder="0.00"
                           step="0.01"
                           value={buyPrice}
                           onChange={handleBuyPriceChange}
                         />
                         <NumberField
-                          description="Min: 2"
                           label="Sell Price"
-                          min="2"
                           placeholder="0.00"
                           step="0.01"
                           value={sellPrice}
@@ -532,10 +536,7 @@ export default function PriceManagement() {
                       </div>
 
                       <NumberField
-                        description="1-10 scale"
                         label="Demand"
-                        max="10"
-                        min="1"
                         placeholder="1"
                         value={demand}
                         onChange={setDemand}
