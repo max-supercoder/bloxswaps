@@ -1,6 +1,7 @@
 import type { Price } from "@bloxswaps/database";
 import { IsInt, IsNotEmpty, IsPositive, IsString } from "class-validator";
 import { DecimalTransform } from "../../decorators/decimal-transform.decorator";
+import { MinDecimal } from "../../decorators/min-decimal.decorator";
 
 export class CreatePriceRequestDto implements Partial<Price> {
   @IsString()
@@ -9,14 +10,17 @@ export class CreatePriceRequestDto implements Partial<Price> {
 
   @IsNotEmpty()
   @DecimalTransform()
+  @MinDecimal(0)
   marketPrice: Price["marketPrice"];
 
   @IsNotEmpty()
   @DecimalTransform()
+  @MinDecimal(0)
   buyPrice: Price["buyPrice"];
 
   @IsNotEmpty()
   @DecimalTransform()
+  @MinDecimal(0)
   sellPrice: Price["sellPrice"];
 
   @IsInt()
