@@ -158,6 +158,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
           await this.robloxBlockQueueService.blockUserImmediately(
             player.userId,
             botId,
+            { isImpersonator: true },
           );
         }
       }

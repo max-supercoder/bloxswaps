@@ -333,9 +333,17 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   async blockUserImmediately(
     userId: number,
     botId: string,
-    maxRetries = 3,
-    permanent = false,
+    options: {
+      maxRetries?: number;
+      permanent?: boolean;
+      isImpersonator?: boolean;
+    } = {},
   ) {
+    const {
+      maxRetries = 3,
+      permanent = false,
+      isImpersonator = false,
+    } = options;
     this.removeQueuedBlockRequest(userId, botId);
     this.removeQueuedUnblockRequest(userId, botId);
 
@@ -375,7 +383,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           );
           if (attempt < maxRetries) {
             await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-          } else {
+          } else if (isImpersonator) {
             void this.notificationService.sendDiscordNotification(
               `**Impersonator Block Failed**\n` +
                 `**Player ID:** ${userId}\n` +
