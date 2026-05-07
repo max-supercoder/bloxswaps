@@ -24,16 +24,6 @@ import {
   ADMIN_INPUT_CLASSNAMES,
 } from "../../constants";
 
-const PRICE_SPREAD = 0.05;
-
-function calcBuySell(market: number) {
-  const half = PRICE_SPREAD / 2;
-  return {
-    buy: Math.max(1, +(market * (1 - half)).toFixed(2)),
-    sell: Math.max(2, +(market * (1 + half)).toFixed(2)),
-  };
-}
-
 export default function PriceManagement() {
   const rescrapePrices = useRescrapePrices();
   const updateManualPrice = useUpdateManualPrice();
@@ -65,44 +55,11 @@ export default function PriceManagement() {
 
   const handleSelectItem = (item: InventoryItem) => {
     setSelectedItem(item);
-    // Pre-fill form with current prices
     const cp = item.currentPrices;
-    if (cp) {
-      setMarketPrice(String(cp.marketPrice ?? ""));
-      const derived = calcBuySell(Number(cp.marketPrice ?? 0));
-      setBuyPrice(String(cp.buyPrice ?? derived.buy));
-      setSellPrice(String(cp.sellPrice ?? derived.sell));
-      setDemand(String(cp.demand ?? ""));
-    } else {
-      setMarketPrice("");
-      setBuyPrice("");
-      setSellPrice("");
-      setDemand("");
-    }
-  };
-
-  const handleMarketPriceChange = (value: string) => {
-    setMarketPrice(value);
-    const num = parseFloat(value);
-    if (!Number.isNaN(num) && num > 0) {
-      const { buy, sell } = calcBuySell(num);
-      setBuyPrice(String(buy));
-      setSellPrice(String(sell));
-    }
-  };
-
-  const handleBuyPriceChange = (value: string) => {
-    setBuyPrice(value);
-    const num = parseFloat(value);
-    if (!Number.isNaN(num) && num > 0)
-      setSellPrice(String(Math.max(2, +(num * (1 + PRICE_SPREAD)).toFixed(2))));
-  };
-
-  const handleSellPriceChange = (value: string) => {
-    setSellPrice(value);
-    const num = parseFloat(value);
-    if (!Number.isNaN(num) && num > 0)
-      setBuyPrice(String(Math.max(1, +(num / (1 + PRICE_SPREAD)).toFixed(2))));
+    setMarketPrice(cp?.marketPrice != null ? String(cp.marketPrice) : "");
+    setBuyPrice(cp?.buyPrice != null ? String(cp.buyPrice) : "");
+    setSellPrice(cp?.sellPrice != null ? String(cp.sellPrice) : "");
+    setDemand(cp?.demand != null ? String(cp.demand) : "");
   };
 
   const handleToggleManualPrice = (checked: boolean) => {
@@ -407,8 +364,8 @@ export default function PriceManagement() {
                         Set New Price
                       </h4>
                       <p className="text-xs text-gray-400 mt-0.5">
-                        Creates a new price record. Buy/sell auto-calculate from
-                        market price but can be overridden.
+                        Creates a new price record. Each field is set
+                        independently.
                       </p>
                     </div>
 
@@ -421,9 +378,7 @@ export default function PriceManagement() {
                         step="0.01"
                         type="number"
                         value={marketPrice}
-                        onChange={(e) =>
-                          handleMarketPriceChange(e.target.value)
-                        }
+                        onChange={(e) => setMarketPrice(e.target.value)}
                       />
 
                       <div className="grid grid-cols-2 gap-3">
@@ -436,7 +391,7 @@ export default function PriceManagement() {
                           step="0.01"
                           type="number"
                           value={buyPrice}
-                          onChange={(e) => handleBuyPriceChange(e.target.value)}
+                          onChange={(e) => setBuyPrice(e.target.value)}
                         />
                         <Input
                           classNames={inputStyles}
@@ -447,9 +402,7 @@ export default function PriceManagement() {
                           step="0.01"
                           type="number"
                           value={sellPrice}
-                          onChange={(e) =>
-                            handleSellPriceChange(e.target.value)
-                          }
+                          onChange={(e) => setSellPrice(e.target.value)}
                         />
                       </div>
 
