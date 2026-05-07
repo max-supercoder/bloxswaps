@@ -23,6 +23,16 @@ import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 const INPUT_CLASSNAME =
   "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
 
+const PRICE_SPREAD = 0.05;
+
+function calcBuySell(market: number) {
+  const half = PRICE_SPREAD / 2;
+  return {
+    buy: +(market * (1 - half)).toFixed(2),
+    sell: +(market * (1 + half)).toFixed(2),
+  };
+}
+
 interface NumberFieldProps {
   description?: string;
   label: string;
@@ -113,6 +123,24 @@ export default function PriceManagement() {
     );
   };
 
+  const handleMarketPriceChange = (value: string) => {
+    setMarketPrice(value);
+    const num = parseFloat(value);
+    if (!Number.isNaN(num) && num > 0) {
+      const { buy, sell } = calcBuySell(num);
+      setBuyPrice(String(buy));
+      setSellPrice(String(sell));
+    }
+  };
+
+  const handleBuyPriceChange = (value: string) => {
+    setBuyPrice(value);
+    const num = parseFloat(value);
+    if (!Number.isNaN(num) && num > 0) {
+      setSellPrice(String(+(num * (1 + PRICE_SPREAD)).toFixed(2)));
+    }
+  };
+
   const handleToggleManualPrice = (checked: boolean) => {
     if (!selectedItem) return;
 
@@ -155,13 +183,6 @@ export default function PriceManagement() {
       return;
     }
 
-    if (
-      parsedBuyPrice > parsedMarketPrice ||
-      parsedMarketPrice > parsedSellPrice
-    ) {
-      return;
-    }
-
     createPrice.mutate(
       {
         itemDetailsId: selectedItem.id,
@@ -183,8 +204,6 @@ export default function PriceManagement() {
     parseFloat(marketPrice) > 0 &&
     parseFloat(buyPrice) > 0 &&
     parseFloat(sellPrice) > 0 &&
-    parseFloat(buyPrice) <= parseFloat(marketPrice) &&
-    parseFloat(marketPrice) <= parseFloat(sellPrice) &&
     parseInt(demand, 10) > 0;
 
   return (
@@ -458,8 +477,9 @@ export default function PriceManagement() {
                       </h4>
                       {/* TODO i18n */}
                       <p className="mt-0.5 text-xs text-gray-400">
-                        Saves a new price record for this item. Each field is
-                        set independently.
+                        Saves a new price record for this item. Editing market
+                        updates buy & sell; editing buy updates sell. Edit sell
+                        last to keep it independent.
                       </p>
                       {!selectedItem.manualPrice ? (
                         <p className="mt-2 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
@@ -477,7 +497,7 @@ export default function PriceManagement() {
                         placeholder="0.00"
                         step="0.01"
                         value={marketPrice}
-                        onChange={setMarketPrice}
+                        onChange={handleMarketPriceChange}
                       />
 
                       <div className="grid grid-cols-2 gap-3">
@@ -486,7 +506,7 @@ export default function PriceManagement() {
                           placeholder="0.00"
                           step="0.01"
                           value={buyPrice}
-                          onChange={setBuyPrice}
+                          onChange={handleBuyPriceChange}
                         />
                         <NumberField
                           label="Sell Price"
