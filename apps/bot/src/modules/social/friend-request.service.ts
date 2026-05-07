@@ -372,38 +372,15 @@ export class FriendRequestService {
   }
 
   /**
-   * Stop the refresh interval
-   */
-  stopRefreshInterval(): void {
-    if (this.refreshIntervalRef) {
-      clearInterval(this.refreshIntervalRef);
-      this.refreshIntervalRef = null;
-    }
-  }
-
-  /**
-   * Get the number of active listeners
-   * @returns Number of active listeners
-   */
-  getActiveListenerCount(): number {
-    return this.activeListeners.size;
-  }
-
-  /**
-   * Get all active listener IDs
-   * @returns Array of owner IDs with active listeners
-   */
-  getActiveListenerIds(): string[] {
-    return Array.from(this.activeListeners.keys());
-  }
-
-  /**
    * Clean up all listeners
    */
   cleanupAllListeners(): void {
     for (const [ownerId] of this.activeListeners) {
       this.cleanupListener(ownerId);
     }
-    this.stopRefreshInterval();
+    if (this.refreshIntervalRef) {
+      clearInterval(this.refreshIntervalRef);
+      this.refreshIntervalRef = null;
+    }
   }
 }

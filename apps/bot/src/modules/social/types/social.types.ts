@@ -34,6 +34,9 @@ export interface CacheConfig {
 export interface ConcurrencyConfig {
   maxParallel: number;
   thumbnailBatchSize: number;
+  cleanupMaxParallel: number;
+  unblockBatchSize: number;
+  unblockBatchDelayMs: number;
 }
 
 export interface SocialsConfig {

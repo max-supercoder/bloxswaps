@@ -234,66 +234,6 @@ export class SocialErrorService {
     }
   }
 
-  /**
-   * Format error message for display
-   * @param operation Operation that failed
-   * @param error The error that occurred
-   * @param context Additional context
-   * @returns Formatted error message
-   */
-  formatErrorMessage(
-    operation: string,
-    error: unknown,
-    context: ErrorContext = {},
-  ): string {
-    const message = error instanceof Error ? error.message : String(error);
-    const botInfo = context.botId ? ` (Bot: ${context.botId})` : "";
-    const userInfo = context.userId ? ` (User: ${context.userId})` : "";
-    const attemptInfo =
-      context.attempt && context.maxAttempts
-        ? ` (Attempt ${context.attempt}/${context.maxAttempts})`
-        : "";
-
-    return `${operation} failed${botInfo}${userInfo}${attemptInfo}: ${message}`;
-  }
-
-  /**
-   * Get error statistics
-   * @returns Error tracking statistics
-   */
-  getErrorStats() {
-    const totalErrors = Array.from(this.errorCounts.values()).reduce(
-      (sum, count) => sum + count,
-      0,
-    );
-    const uniqueErrors = this.errorCounts.size;
-    const mostFrequentError = Array.from(this.errorCounts.entries()).sort(
-      ([, a], [, b]) => b - a,
-    )[0];
-
-    return {
-      totalErrors,
-      uniqueErrors,
-      mostFrequentError: mostFrequentError
-        ? {
-            type: mostFrequentError[0],
-            count: mostFrequentError[1],
-          }
-        : null,
-      recentErrors: Array.from(this.lastErrors.entries())
-        .sort(([, a], [, b]) => b.getTime() - a.getTime())
-        .slice(0, 10)
-        .map(([type, time]) => ({
-          type,
-          time,
-          count: this.errorCounts.get(type) || 0,
-        })),
-    };
-  }
-
-  /**
-   * Clear error tracking data
-   */
   clearErrorTracking(): void {
     this.errorCounts.clear();
     this.lastErrors.clear();

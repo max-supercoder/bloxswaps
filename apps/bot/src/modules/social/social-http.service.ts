@@ -260,24 +260,4 @@ export class SocialHttpService {
       throw error;
     }
   }
-
-  /**
-   * Get request statistics (for monitoring)
-   * @returns Basic statistics about HTTP requests
-   */
-  getStats() {
-    return {
-      service: "SocialHttpService",
-      endpoints: {
-        thumbnails: ROBLOX_ENDPOINTS.thumbnails,
-        assetThumbnails: ROBLOX_ENDPOINTS.assetThumbnails,
-        privateServers: ROBLOX_ENDPOINTS.privateServers,
-      },
-      config: {
-        maxRetries: SOCIALS_CONFIG.retry.maxAttempts,
-        initialDelay: SOCIALS_CONFIG.retry.initialDelay,
-        thumbnailBatchSize: SOCIALS_CONFIG.concurrency.thumbnailBatchSize,
-      },
-    };
-  }
 }
