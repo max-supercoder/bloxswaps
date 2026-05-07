@@ -33,6 +33,10 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   concurrency: {
     maxParallel: 3,
     thumbnailBatchSize: 15,
+    // Cleanup gets ~half of maxParallel so live trading isn't affected
+    cleanupMaxParallel: 1,
+    unblockBatchSize: 2,
+    unblockBatchDelayMs: 1500,
   },
 } as const;
 

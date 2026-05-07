@@ -33,19 +33,6 @@ export class CookieManagerService {
    * @param owner Owner ID
    * @returns Next cookie in rotation or null if none available
    */
-  getNextCookie(owner: string): CookieInfo | null {
-    const cookies = this.ownerCookies.get(owner);
-    if (!cookies || cookies.length === 0) return null;
-
-    const currentIndex = this.currentIndexes.get(owner) || 0;
-    const cookie = cookies[currentIndex];
-
-    // Move to next cookie for next call
-    this.currentIndexes.set(owner, (currentIndex + 1) % cookies.length);
-
-    return cookie;
-  }
-
   /**
    * Remove a failed cookie from rotation
    * @param owner Owner ID
@@ -139,20 +126,5 @@ export class CookieManagerService {
     this.validCookieCache.delete(owner);
     this.ownerCookies.delete(owner);
     this.currentIndexes.delete(owner);
-  }
-
-  /**
-   * Get cache statistics
-   * @returns Cache statistics
-   */
-  getCacheStats() {
-    return {
-      validCookieCache: this.validCookieCache.getStats(),
-      ownersWithCookies: this.ownerCookies.size,
-      totalCookiesInRotation: Array.from(this.ownerCookies.values()).reduce(
-        (total, cookies) => total + cookies.length,
-        0,
-      ),
-    };
   }
 }
