@@ -430,6 +430,9 @@ importers:
 
   packages/nest:
     dependencies:
+      '@bloxswaps/pubsub':
+        specifier: workspace:^
+        version: link:../pubsub
       '@bloxswaps/redis':
         specifier: workspace:^
         version: file:packages/redis(typescript@5.8.3)

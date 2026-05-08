@@ -26,6 +26,7 @@
     "typescript": "catalog:"
   },
   "dependencies": {
+    "@bloxswaps/pubsub": "workspace:^",
     "@bloxswaps/redis": "workspace:^"
   }
 }
