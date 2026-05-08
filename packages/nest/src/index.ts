@@ -1,5 +1,5 @@
-export * from "./item/common-item.service";
-export * from "./item/item.types";
+export * from "./item-quantity/item-quantity.service";
+export * from "./item-quantity/item-quantity.types";
 export * from "./prisma/prisma.module";
 export * from "./prisma/prisma.service";
 export * from "./pubsub/pubsub.constants";
