@@ -1,3 +1,7 @@
+export * from "./item/common-item.service";
+export * from "./item/item.types";
+export * from "./prisma/prisma.module";
+export * from "./prisma/prisma.service";
 export * from "./pubsub/pubsub.constants";
 export * from "./pubsub/pubsub.module";
 export * from "./pubsub/pubsub.service";

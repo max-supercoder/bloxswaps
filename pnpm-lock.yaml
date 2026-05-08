@@ -430,12 +430,15 @@ importers:
 
   packages/nest:
     dependencies:
+      '@bloxswaps/database':
+        specifier: workspace:^
+        version: link:../database
       '@bloxswaps/pubsub':
         specifier: workspace:^
         version: link:../pubsub
       '@bloxswaps/redis':
         specifier: workspace:^
-        version: file:packages/redis(typescript@5.8.3)
+        version: link:../redis
     devDependencies:
       '@nestjs/common':
         specifier: ^11.0.7
@@ -861,9 +864,6 @@ packages:
 
   '@bloxswaps/dto@file:packages/dto':
     resolution: {directory: packages/dto, type: directory}
-
-  '@bloxswaps/redis@file:packages/redis':
-    resolution: {directory: packages/redis, type: directory}
 
   '@clack/core@0.3.5':
     resolution: {integrity: sha512-5cfhQNH+1VQ2xLQlmzXMqUoiaH0lRBq9/CLW9lTyMbuKLC3+xEK01tHVvyut++mLOn5urSHmkm6I0Lg9MaJSTQ==}
@@ -8195,16 +8195,6 @@ snapshots:
       decimal.js: 10.5.0
       reflect-metadata: 0.2.2
     transitivePeerDependencies:
-      - prisma
-      - typescript
-
-  '@bloxswaps/redis@file:packages/redis(typescript@5.8.3)':
-    dependencies:
-      '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
-      redis: 5.11.0
-      zod: 4.3.6
-    transitivePeerDependencies:
-      - '@node-rs/xxhash'
       - prisma
       - typescript
 
