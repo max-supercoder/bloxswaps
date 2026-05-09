@@ -36,7 +36,7 @@ export async function flushPromises(): Promise<void> {
   await new Promise<void>((resolve) => setImmediate(resolve));
 }
 
-export function makeTradeItem(overrides: Partial<TradeItem> = {}): TradeItem {
+function makeTradeItem(overrides: Partial<TradeItem> = {}): TradeItem {
   return {
     name: "Seer",
     quantity: 1,
