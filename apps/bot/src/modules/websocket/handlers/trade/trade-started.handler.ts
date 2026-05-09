@@ -1,7 +1,6 @@
 import {
   type Bot,
   BotTradeStatus,
-  type Prisma,
   TradeCancelReason,
   TradeRole,
 } from "@bloxswaps/database";
@@ -19,12 +18,6 @@ import { performFraudCheck } from "../../utils/fraud-detection";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
-
-type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
-  include: {
-    itemDetails: true;
-  };
-}>;
 
 type BotTradeFromTrade = TradeWithAllRelations["botTrades"][number];
 
@@ -77,13 +70,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       currentBotTradeId: botTrade.id,
     });
 
-    const expectedUserItems = botTrade.items
-      .filter((item) => item.tradeRole === TradeRole.USER)
-      .map((item) => ({
-        name: item.itemDetails.inGameName,
-        quantity: item.quantity,
-        category: item.itemDetails.type,
-      }));
+    const expectedUserItems = this.toTradeItems(botTrade.items, TradeRole.USER);
     await this.assertUserInventory(
       botId,
       userTrade,
@@ -356,20 +343,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       botItemsAdded: false,
       userItems: [],
       botItems: [],
-      expectedItems: botTrade.items
-        .filter((item) => item.tradeRole === TradeRole.USER)
-        .map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
-      expectedBotItems: botTrade.items
-        .filter((item) => item.tradeRole === TradeRole.APP)
-        .map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
+      expectedItems: this.toTradeItems(botTrade.items, TradeRole.USER),
+      expectedBotItems: this.toTradeItems(botTrade.items, TradeRole.APP),
       gameData: mergedGameData,
     };
 
@@ -404,7 +379,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     bot: Bot,
     userTrade: TradeWithAllRelations,
     botTradeId: number,
-    botItemsToReceive: TradeItemWithDetails[],
+    botItemsToReceive: BotTradeFromTrade["items"],
     message: TradeStartedMessage,
   ): Promise<InventoryItem[] | undefined> {
     const { botId, username } = message;
@@ -497,18 +472,14 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   private async addBotItemsAndNotify(
     bot: Bot,
     botId: string,
-    botItemsToReceive: TradeItemWithDetails[],
+    botItemsToReceive: BotTradeFromTrade["items"],
     tradeState: TradeState,
     message: TradeStartedMessage,
   ): Promise<void> {
     const { username } = message;
 
     if (botItemsToReceive.length > 0) {
-      const botItems = botItemsToReceive.map((item) => ({
-        name: item.itemDetails.inGameName,
-        quantity: item.quantity,
-        category: item.itemDetails.type,
-      }));
+      const botItems = this.toTradeItems(botItemsToReceive);
 
       if (!tradeState.botItemsAdded)
         await Promise.all([
@@ -641,7 +612,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   }
 
   private buildMissingItemDiagnostics(
-    botMissingItems: TradeItemWithDetails[],
+    botMissingItems: BotTradeFromTrade["items"],
     botInventory: InventoryItem[],
     botInventoryDebug?: GameData["botInventoryDebug"],
   ): MissingItemDiagnostic[] {
@@ -906,7 +877,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   private async handleBotMissingItems(
     bot: Bot,
     userTrade: TradeWithAllRelations,
-    missingItems: TradeItemWithDetails[],
+    missingItems: BotTradeFromTrade["items"],
     botInventorySnapshot?: InventoryItem[],
   ): Promise<void> {
     const missingItemsText = missingItems
@@ -924,13 +895,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       robloxUserId: userTrade.user.robloxUserId,
       robloxUsername: userTrade.user.robloxUsername,
       missingItemsCount: missingItems.length,
-      missingItems: this.formatTradeItems(
-        missingItems.map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
-      ),
+      missingItems: this.formatTradeItems(this.toTradeItems(missingItems)),
       missingItemsText,
     });
 
