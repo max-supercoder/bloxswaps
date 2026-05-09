@@ -1,12 +1,11 @@
 "use client";
 
-import { Button, Card, Spinner, Switch } from "@heroui/react";
-import { cn } from "@heroui/theme";
-import { CheckIcon, CopyIcon, EyeIcon, LinkIcon } from "@phosphor-icons/react";
+import { Button, cn, Spinner, Switch } from "@heroui/react";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { user } from "@web/src/lib/api/user";
 import { useAuthStore } from "@web/src/stores/auth";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -16,7 +15,7 @@ const containerVariants = {
     opacity: 1,
     transition: { staggerChildren: 0.1 },
   },
-};
+} as const;
 
 const cardVariants = {
   hidden: { opacity: 0, y: 16 },
@@ -25,7 +24,7 @@ const cardVariants = {
     y: 0,
     transition: { type: "spring", duration: 0.5 },
   },
-};
+} as const;
 
 export default function SettingsTab() {
   const t = useTranslations("PROFILE.SETTINGS");
@@ -76,81 +75,73 @@ export default function SettingsTab() {
       initial="hidden"
       variants={containerVariants}
     >
-      {/* Public Profile Toggle */}
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-          <div className="flex items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 shrink-0">
-                <EyeIcon className="h-4 w-4 text-accent" weight="duotone" />
-              </div>
-              <div>
-                <h3 className="text-white font-medium">
-                  {t("PUBLIC_PROFILE")}
-                </h3>
-                <p className="text-gray-400 text-sm mt-0.5">
-                  {t("PUBLIC_PROFILE_DESCRIPTION")}
-                </p>
-              </div>
+        <div className="rounded-xl bg-white/[0.02] p-5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                {t("PUBLIC_PROFILE")}
+              </p>
+              <p className="mt-1 text-sm text-foreground/70">
+                {t("PUBLIC_PROFILE_DESCRIPTION")}
+              </p>
             </div>
             <Switch
-              classNames={{
-                wrapper: cn(
-                  "bg-[#1A1A2E] border-2 border-white/10",
-                  "group-data-[selected=true]:bg-accent group-data-[selected=true]:border-accent/50",
-                ),
-                thumb: cn(
-                  "bg-white/60 shadow-md",
-                  "group-data-[selected=true]:bg-white",
-                ),
-              }}
+              className="items-center"
               isDisabled={mutation.isPending}
               isSelected={isPublic}
               size="lg"
-              onValueChange={(value) => mutation.mutate(value)}
-            />
+              onChange={(value) => mutation.mutate(value)}
+            >
+              {({ isSelected }) => (
+                <Switch.Control
+                  className={cn(
+                    "border border-white/10 bg-white/[0.03] transition-colors",
+                    isSelected && "border-accent bg-accent",
+                  )}
+                >
+                  <Switch.Thumb className="bg-foreground shadow-sm" />
+                </Switch.Control>
+              )}
+            </Switch>
           </div>
-        </Card>
-      </motion.div>
 
-      {/* Share Link */}
-      {isPublic && shareUrl && (
-        <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <div className="flex items-center gap-2 mb-3">
-              <LinkIcon className="h-4 w-4 text-accent" weight="duotone" />
-              <p className="text-gray-400 text-xs font-medium">
-                {t("SHARE_LINK")}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex-1 bg-black/20 border border-slate-700 rounded-lg px-4 py-2.5 font-mono text-sm text-white/70 truncate">
-                {shareUrl}
-              </div>
-              <Button
-                className={cn(
-                  "min-w-[110px] font-medium",
-                  copied
-                    ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-400"
-                    : "bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20",
-                )}
-                size="sm"
-                startContent={
-                  copied ? (
-                    <CheckIcon size={14} weight="bold" />
-                  ) : (
-                    <CopyIcon size={14} />
-                  )
-                }
-                variant="flat"
-                onPress={handleCopy}
+          <AnimatePresence initial={false}>
+            {isPublic && shareUrl ? (
+              <motion.div
+                animate={{ height: "auto", opacity: 1 }}
+                className="overflow-hidden"
+                exit={{ height: 0, opacity: 0 }}
+                initial={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
               >
-                {copied ? t("LINK_COPIED") : t("COPY_LINK")}
-              </Button>
-            </div>
-          </Card>
-        </motion.div>
-      )}
+                <div className="mt-4 flex items-center gap-2 border-t border-white/[0.04] pt-4">
+                  <div className="min-w-0 flex-1 truncate rounded-lg border border-white/[0.06] bg-dark/60 px-3 py-2 font-mono text-xs text-foreground/70">
+                    {shareUrl}
+                  </div>
+                  <Button
+                    aria-label={copied ? t("LINK_COPIED") : t("COPY_LINK")}
+                    className={cn(
+                      "h-9 gap-1.5 rounded-lg bg-transparent px-3 text-xs text-foreground/60 transition-colors hover:bg-white/[0.04] hover:text-foreground",
+                      copied && "text-success hover:text-success",
+                    )}
+                    size="sm"
+                    variant="ghost"
+                    onPress={handleCopy}
+                  >
+                    {copied ? (
+                      <CheckIcon size={14} weight="bold" />
+                    ) : (
+                      <CopyIcon size={14} />
+                    )}
+                    {copied ? t("LINK_COPIED") : t("COPY_LINK")}
+                  </Button>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+      </motion.div>
     </motion.div>
   );
 }

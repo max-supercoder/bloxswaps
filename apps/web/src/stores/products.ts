@@ -89,13 +89,22 @@ export const useProductsStore = create<ProductsState & ProductsActions>(
       }),
     updateItemQuantity: (itemDetailsId, availableQuantity) =>
       set((state) => {
-        const updateItem = (item: InventoryItem) =>
-          item.id === itemDetailsId ? { ...item, availableQuantity } : item;
-        return {
-          allItems: state.allItems.map(updateItem),
-          allSendItems: state.allSendItems.map(updateItem),
-          allReceiveItems: state.allReceiveItems.map(updateItem),
-        };
+        const result: Partial<ProductsState> = {};
+        for (const key of [
+          "allItems",
+          "allSendItems",
+          "allReceiveItems",
+        ] as const) {
+          const arr = state[key];
+          const idx = arr.findIndex((item) => item.id === itemDetailsId);
+          if (idx !== -1) {
+            const existing = arr[idx] as InventoryItem;
+            const updated = [...arr];
+            updated[idx] = { ...existing, availableQuantity };
+            result[key] = updated;
+          }
+        }
+        return Object.keys(result).length > 0 ? result : state;
       }),
     batchUpdateQuantities: (updates) =>
       set((state) => {

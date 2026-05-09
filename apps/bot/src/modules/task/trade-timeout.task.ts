@@ -1,4 +1,5 @@
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
+import type { PrismaService } from "@bloxswaps/nest";
 import { Logger } from "@nestjs/common";
 import {
   type TaskResult,
@@ -7,7 +8,6 @@ import {
 } from "../../common/types/task.types";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
-import type { PrismaService } from "../prisma/prisma.service";
 import type { TradeService } from "../trade/trade.service";
 import type { GameSessionManagerService } from "../websocket/game-session-manager.service";
 import { BaseTask } from "./base.task";

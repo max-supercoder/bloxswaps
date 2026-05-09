@@ -10,7 +10,7 @@ import {
 } from "@contentful/rich-text-types";
 // Use SSR-compatible icon variant to avoid React context on the server
 import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import Image from "next/image";
 import { default as Link, default as NextLink } from "next/link";
 import type React from "react";
@@ -73,12 +73,10 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
     ),
     [MARKS.ITALIC]: (text) => <em className="italic text-white/90">{text}</em>,
     [MARKS.UNDERLINE]: (text) => (
-      <u className="underline text-white/90 decoration-primary-500/50">
-        {text}
-      </u>
+      <u className="underline text-white/90 decoration-accent/50">{text}</u>
     ),
     [MARKS.CODE]: (text) => (
-      <code className="bg-blueGrey/30 text-primary-300 p-1.5 rounded text-sm font-mono">
+      <code className="bg-blueGrey/30 text-accent-hover p-1.5 rounded text-sm font-mono">
         {text}
       </code>
     ),
@@ -91,7 +89,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       if (isInternal) {
         return (
           <Link
-            className="text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium hover:underline"
+            className="text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline"
             href={uri}
             rel="dofollow"
           >
@@ -102,7 +100,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       }
       return (
         <NextLink
-          className="text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium hover:underline"
+          className="text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline"
           href={uri}
           rel="noopener noreferrer"
           target="_blank"
@@ -187,7 +185,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       <li className="list-item my-2 [&>p]:inline [&>p]:m-0">{children}</li>
     ),
     [BLOCKS.QUOTE]: (_node, children) => (
-      <blockquote className="border-l-4 border-primary-500/70 pl-4 my-6 py-2 bg-blueGrey/10 italic text-white/75 rounded-r">
+      <blockquote className="border-l-4 border-accent/70 pl-4 my-6 py-2 bg-blueGrey/10 italic text-white/75 rounded-r">
         {children}
       </blockquote>
     ),

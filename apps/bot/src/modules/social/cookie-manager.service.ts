@@ -1,5 +1,5 @@
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
-import { BotDatabaseService } from "../bot/bot-database.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
 import type { CookieInfo } from "./types/social.types";
@@ -16,7 +16,7 @@ export class CookieManagerService {
     SOCIALS_CONFIG.cache.validCookies,
   );
 
-  constructor(private readonly botDatabaseService: BotDatabaseService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Add or update cookies for an owner
@@ -33,19 +33,6 @@ export class CookieManagerService {
    * @param owner Owner ID
    * @returns Next cookie in rotation or null if none available
    */
-  getNextCookie(owner: string): CookieInfo | null {
-    const cookies = this.ownerCookies.get(owner);
-    if (!cookies || cookies.length === 0) return null;
-
-    const currentIndex = this.currentIndexes.get(owner) || 0;
-    const cookie = cookies[currentIndex];
-
-    // Move to next cookie for next call
-    this.currentIndexes.set(owner, (currentIndex + 1) % cookies.length);
-
-    return cookie;
-  }
-
   /**
    * Remove a failed cookie from rotation
    * @param owner Owner ID
@@ -87,7 +74,10 @@ export class CookieManagerService {
     if (cached) return cached;
 
     // Get all cookies from database
-    const cookies = await this.botDatabaseService.getBotCookies(lobbyOwnerId);
+    const cookies = await this.prisma.botCookie.findMany({
+      where: { botId: lobbyOwnerId },
+      select: { id: true, cookie: true, botId: true },
+    });
 
     if (cookies.length > 0) {
       // Add valid cookies to rotation
@@ -139,20 +129,5 @@ export class CookieManagerService {
     this.validCookieCache.delete(owner);
     this.ownerCookies.delete(owner);
     this.currentIndexes.delete(owner);
-  }
-
-  /**
-   * Get cache statistics
-   * @returns Cache statistics
-   */
-  getCacheStats() {
-    return {
-      validCookieCache: this.validCookieCache.getStats(),
-      ownersWithCookies: this.ownerCookies.size,
-      totalCookiesInRotation: Array.from(this.ownerCookies.values()).reduce(
-        (total, cookies) => total + cookies.length,
-        0,
-      ),
-    };
   }
 }

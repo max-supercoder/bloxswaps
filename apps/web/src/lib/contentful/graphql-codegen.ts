@@ -1,6 +1,6 @@
 import type { CodegenConfig } from "@graphql-codegen/cli";
 import { loadEnvConfig } from "@next/env";
-import env from "../../../env.mjs";
+import env from "../../../env.mts";
 
 // Load environment variables from .env files
 const projectDir = process.cwd();

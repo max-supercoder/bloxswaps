@@ -8,7 +8,7 @@ import { useFilteredItems } from "@web/src/hooks/util/useFilteredItems";
 import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import React, { useMemo } from "react";
 

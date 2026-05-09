@@ -23,11 +23,11 @@ export function AdminCard({
   return (
     <div
       className={`
-        bg-[#0A0A0B]
+        bg-overlay
         ${paddingClasses[padding]}
         rounded-lg
         border
-        border-[#1A1A1D]/30
+        border-border/30
         ${className}
       `}
     >

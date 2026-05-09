@@ -66,7 +66,7 @@ export default function TranslateDashboard({ blogs }: { blogs: Blog[] }) {
                 type="button"
                 onClick={() => handleTranslate(blog.id)}
                 disabled={statuses[blog.id] === "loading"}
-                className="rounded-lg bg-primary-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {statuses[blog.id] === "loading"
                   ? "Translating..."

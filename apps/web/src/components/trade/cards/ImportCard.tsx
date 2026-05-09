@@ -1,7 +1,6 @@
 // eslint-disable-next-line unused-imports/no-unused-imports
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
-import { addToast } from "@heroui/react";
-import { cn } from "@heroui/theme";
+import { cn, toast } from "@heroui/react";
 import RightTradeMascot from "@web/public/images/receive-trade-bg.png";
 import InventoryRequestModal from "@web/src/components/trade/modals/InventoryRequestModal";
 import RobloxImport from "@web/src/components/ui/icons/svgs/import.svg";
@@ -47,12 +46,10 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
       }
     },
     (error) => {
-      addToast({
-        title: "Failed to make inventory request",
+      toast.danger("Failed to make inventory request", {
         description: isAxiosError(error)
           ? error.response?.data.message
           : error.message,
-        color: "danger",
       });
     },
   );

@@ -1,4 +1,4 @@
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
@@ -219,7 +219,7 @@ export default async function BlogIndexPage({
               <div className="max-w-4xl mx-auto text-center mt-4">
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
                   {tBlog("HEADINGS.MAIN_TITLE_PART_1")}{" "}
-                  <span className="text-primary-500">
+                  <span className="text-accent">
                     {tBlog("HEADINGS.MAIN_TITLE_PART_2")}
                   </span>
                 </h1>
@@ -235,7 +235,9 @@ export default async function BlogIndexPage({
               <p className="text-xl text-white/70 mb-4">
                 {tBlog("NO_POSTS.MESSAGE")}
               </p>
-              <p className="text-primary-400">{tBlog("NO_POSTS.CHECK_BACK")}</p>
+              <p className="text-accent-hover">
+                {tBlog("NO_POSTS.CHECK_BACK")}
+              </p>
             </div>
           ) : (
             <div className="flex flex-col space-y-16">
@@ -244,11 +246,11 @@ export default async function BlogIndexPage({
                 <div className="w-full max-w-6xl mx-auto">
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
                     {tBlog("HEADINGS.LATEST_POST_TITLE_PART_1")}{" "}
-                    <span className="text-primary-500">
+                    <span className="text-accent">
                       {tBlog("HEADINGS.LATEST_POST_TITLE_PART_2")}
                     </span>
                   </h2>
-                  <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-primary-500/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
+                  <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-accent/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
                       {/* Featured image */}
                       <div className="relative h-64 md:h-full">
@@ -284,7 +286,7 @@ export default async function BlogIndexPage({
                           "title" in featuredPost.category &&
                           featuredPost.category.title && (
                             <div className="mb-4">
-                              <span className="px-3 py-1 bg-primary-500/20 text-primary-400 text-xs uppercase tracking-wider rounded-full font-medium">
+                              <span className="px-3 py-1 bg-accent/20 text-accent-hover text-xs uppercase tracking-wider rounded-full font-medium">
                                 {featuredPost.category.title}
                               </span>
                             </div>
@@ -295,7 +297,7 @@ export default async function BlogIndexPage({
                           {featuredPost.sys.firstPublishedAt && (
                             <p className="flex items-center mr-4">
                               <svg
-                                className="w-4 h-4 mr-2 text-primary-500"
+                                className="w-4 h-4 mr-2 text-accent"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -327,7 +329,7 @@ export default async function BlogIndexPage({
                           {featuredPost.author?.name && (
                             <p className="flex items-center">
                               {featuredPost.author.profileImage?.url && (
-                                <span className="w-6 h-6 rounded-full overflow-hidden border border-primary-500/30 mr-2 shrink-0">
+                                <span className="w-6 h-6 rounded-full overflow-hidden border border-accent/30 mr-2 shrink-0">
                                   <Image
                                     alt={featuredPost.author.name}
                                     className="object-cover w-full h-full"
@@ -349,7 +351,7 @@ export default async function BlogIndexPage({
                           className="block group"
                           href={`/${localePrefix}blog/${featuredPost.slug}`}
                         >
-                          <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300">
+                          <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-accent-hover transition-colors duration-300">
                             {featuredPost.title}
                           </h3>
 
@@ -360,7 +362,7 @@ export default async function BlogIndexPage({
                           )}
 
                           <div className="mt-auto">
-                            <span className="inline-flex items-center text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300">
+                            <span className="inline-flex items-center text-accent font-medium group-hover:text-accent-hover transition-all duration-300">
                               {tBlog("POST_CARD.READ_ARTICLE")}
                               <svg
                                 className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
@@ -392,7 +394,7 @@ export default async function BlogIndexPage({
                     {isFirstPage
                       ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_1")
                       : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_1")}{" "}
-                    <span className="text-primary-500">
+                    <span className="text-accent">
                       {isFirstPage
                         ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_2")
                         : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_2")}
@@ -427,7 +429,7 @@ export default async function BlogIndexPage({
 
                               <div className="absolute inset-0 flex flex-col justify-end p-6 text-center">
                                 {post.sys.firstPublishedAt && (
-                                  <p className="text-xs text-primary-400 mb-2 font-medium">
+                                  <p className="text-xs text-accent-hover mb-2 font-medium">
                                     <time
                                       dateTime={String(
                                         post.sys.firstPublishedAt,
@@ -444,11 +446,11 @@ export default async function BlogIndexPage({
                                   </p>
                                 )}
 
-                                <h3 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300 leading-tight">
+                                <h3 className="text-lg font-bold mb-3 text-white group-hover:text-accent-hover transition-colors duration-300 leading-tight">
                                   {post.title}
                                 </h3>
 
-                                <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-xs font-medium">
+                                <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-accent/30 text-white group-hover:bg-accent transition-all duration-300 text-xs font-medium">
                                   {tBlog("POST_CARD.READ_ARTICLE")}
                                 </div>
                               </div>
@@ -467,7 +469,7 @@ export default async function BlogIndexPage({
                   {safePage > 1 ? (
                     <Link
                       href={blogHref(safePage - 1)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-primary-500/40 hover:text-primary-400 transition-all duration-200 text-sm font-medium"
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
                     >
                       <svg
                         className="w-4 h-4"
@@ -512,7 +514,7 @@ export default async function BlogIndexPage({
                   {safePage < totalPages ? (
                     <Link
                       href={blogHref(safePage + 1)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-primary-500/40 hover:text-primary-400 transition-all duration-200 text-sm font-medium"
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
                     >
                       {tBlog("PAGINATION.NEXT")}
                       <svg

@@ -1,6 +1,6 @@
 import { Button, cn } from "@heroui/react";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 // Animation variants
 const sidebarVariants = {
@@ -61,7 +61,7 @@ const SidebarItem = ({
       "flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative",
       isActive && "bg-linear-to-r from-accent/20 to-accent/5 shadow-sm",
       disabled && "opacity-50 cursor-not-allowed",
-      !disabled && "hover:bg-[#101010] cursor-pointer",
+      !disabled && "hover:bg-overlay cursor-pointer",
     )}
     onClick={disabled ? undefined : onClick}
   >
@@ -109,7 +109,7 @@ export default function Sidebar({
   return (
     <motion.div
       animate={collapsed ? "collapsed" : "expanded"}
-      className="h-full bg-black border-r border-[#1A1A1D]/70 shadow-lg relative shrink-0"
+      className="h-full bg-black border-r border-border/70 shadow-lg relative shrink-0"
       initial="expanded"
       layout="position"
       transition={{

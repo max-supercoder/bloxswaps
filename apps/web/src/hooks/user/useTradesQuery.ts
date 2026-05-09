@@ -10,5 +10,6 @@ export const usePastTradesQuery = () => {
   return useQuery({
     queryKey: tradeKeys.past(),
     queryFn: trades.getPastTrades,
+    staleTime: 5 * 60 * 1000,
   });
 };

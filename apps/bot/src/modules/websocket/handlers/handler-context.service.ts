@@ -1,3 +1,4 @@
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 import { InventoryService } from "../../inventory/inventory.service";
@@ -19,5 +20,6 @@ export class HandlerContext {
     readonly socialService: SocialService,
     readonly notificationService: NotificationService,
     readonly itemDetailsCache: ItemDetailsCacheService,
+    readonly prisma: PrismaService,
   ) {}
 }
