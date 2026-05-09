@@ -1,5 +1,5 @@
 import { TradeCancelReason } from "@bloxswaps/database";
-import type { TradeResponseDto } from "@web/src/@types/api.responses";
+import type { TradeResponseDto } from "@bloxswaps/dto";
 
 export const TRADE_CANCELLATION_COOLDOWN = 60;
 export const TRADE_CANCELLATION_WINDOW_SECONDS = 30 * 60;

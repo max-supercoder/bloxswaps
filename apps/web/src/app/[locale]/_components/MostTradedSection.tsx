@@ -1,7 +1,6 @@
 "use client";
 import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
 import { Button, ScrollShadow } from "@heroui/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
 import { MOST_TRADED_ITEM_DATA } from "@web/src/constants/most-traded-items";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
@@ -144,12 +143,7 @@ export default function MostTradedSection({
         onClickCapture={handleCardClick}
         prefetch={false}
       >
-        <GridItemCard
-          isRight
-          quantity={0}
-          onClick={() => {}}
-          item={item as unknown as InventoryItem}
-        />
+        <GridItemCard isRight quantity={0} onClick={() => {}} item={item} />
       </Link>
     ));
   };

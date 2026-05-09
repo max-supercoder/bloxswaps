@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { Button, Card, SearchField, Spinner, Switch } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
@@ -8,7 +9,6 @@ import {
   TagIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useAdminItemsQuery } from "@web/src/hooks/admin/useAdminItemsQuery";
 import {
   useCreatePrice,
@@ -83,7 +83,8 @@ export default function PriceManagement() {
   const { data: items, isPending: isLoadingItems } = useAdminItemsQuery();
 
   const [search, setSearch] = useState("");
-  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
+  const [selectedItem, setSelectedItem] =
+    useState<ItemDetailsQuantityResponseDto | null>(null);
   const [marketPrice, setMarketPrice] = useState("");
   const [buyPrice, setBuyPrice] = useState("");
   const [sellPrice, setSellPrice] = useState("");
@@ -103,7 +104,7 @@ export default function PriceManagement() {
     );
   }, [items, search]);
 
-  const handleSelectItem = (item: InventoryItem) => {
+  const handleSelectItem = (item: ItemDetailsQuantityResponseDto) => {
     setSelectedItem(item);
 
     const currentPrices = item.currentPrices;

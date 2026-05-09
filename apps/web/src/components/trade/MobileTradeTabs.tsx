@@ -1,5 +1,8 @@
+import type {
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
 import { Button } from "@heroui/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
 import SendTrade from "@web/src/components/trade/grids/SendTrade";
 import type { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
@@ -19,9 +22,9 @@ import SearchCard from "./cards/SearchCard";
 
 interface MobileTradeTabsProps {
   onStartInventorySync: () => void;
-  siteItems?: InventoryItem[];
-  receiveItems?: InventoryItem[];
-  userItems?: InventoryItem[];
+  siteItems?: ItemDetailsQuantityResponseDto[];
+  receiveItems?: ItemDetailsQuantityResponseDto[];
+  userItems?: InventoryItemDetailsResponseDto[];
   userInventoryError?: Error | null;
   onRetryUserInventory?: () => void;
   siteItemsError?: Error | null;
