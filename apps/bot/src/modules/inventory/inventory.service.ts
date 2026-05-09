@@ -7,6 +7,7 @@ import {
   TradeRole,
   TradeStatus,
 } from "@bloxswaps/database";
+import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import { ItemQuantityMessage } from "@bloxswaps/pubsub";
 import { Injectable, Logger } from "@nestjs/common";
 import type { z } from "zod";
@@ -16,8 +17,6 @@ import {
   ItemDetailsSchema,
   ItemsMapSchema,
 } from "../../schemas";
-import { PrismaService } from "../prisma/prisma.service";
-import { PubSubService } from "../pubsub/pubsub.service";
 import { ThumbnailService } from "../social/thumbnail.service";
 import type { IncomingItemDetails } from "../websocket/schemas/inventory";
 import { QuantityCalculatorService } from "./quantity-calculator.service";

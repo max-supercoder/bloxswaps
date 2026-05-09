@@ -6,6 +6,7 @@ import {
   TradeRole,
   TradeStatus,
 } from "@bloxswaps/database";
+import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
@@ -18,8 +19,6 @@ import {
 } from "../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { InventoryService } from "../inventory/inventory.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { PubSubService } from "../pubsub/pubsub.service";
 import type {
   BotTradeWithAllRelations,
   TradeCompleteData,

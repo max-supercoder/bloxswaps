@@ -1,6 +1,5 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { BotModule } from "../bot/bot.module";
-import { PrismaModule } from "../prisma/prisma.module";
 import { RobloxModule } from "../roblox/roblox.module";
 import { TradeModule } from "../trade/trade.module";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
@@ -18,7 +17,6 @@ import { ThumbnailService } from "./thumbnail.service";
     forwardRef(() => BotModule),
     forwardRef(() => TradeModule),
     forwardRef(() => RobloxModule),
-    PrismaModule,
   ],
   providers: [
     SocialService,

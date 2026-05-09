@@ -1,6 +1,6 @@
 import type { Bot, BotCookie } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
 
 /**
  * Service for database operations related to bot management

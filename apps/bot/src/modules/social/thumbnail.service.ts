@@ -1,5 +1,5 @@
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
 import { DEFAULTS } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
 import { SocialErrorService } from "./social-error.service";

@@ -1,5 +1,5 @@
+import { PrismaService } from "@bloxswaps/nest";
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
 import { TaskManagerService } from "../task/task-manager.service";
 import { TradeTimeoutTask } from "../task/trade-timeout.task";
 import type { GameSessionManagerService } from "../websocket/game-session-manager.service";
