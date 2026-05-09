@@ -14,10 +14,6 @@ export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
   include: { prices: true };
 }>;
 
-export type TradeWithBotTrades = Prisma.TradeGetPayload<{
-  include: { botTrades: { include: { items: true } } };
-}>;
-
 export interface TradeStepContext {
   session: AuthenticatedSession;
 }
@@ -68,7 +64,10 @@ export type RedisAllocationInput = {
 export type CreatedTrade = Prisma.TradeGetPayload<{
   include: {
     botTrades: {
-      include: { items: { include: { price: true } }; bot: true };
+      include: {
+        items: { include: { price: true; itemDetails: true } };
+        bot: true;
+      };
     };
   };
 }>;

@@ -8,5 +8,6 @@ export * from "./pubsub/pubsub.service";
 export * from "./redis/redis.constants";
 export * from "./redis/redis.module";
 export * from "./redis/redis.service";
+export * from "./trade/trade-utils.service";
 export * from "./trade-cancellation/trade-cancellation.service";
 export * from "./trade-cancellation/trade-cancellation.types";

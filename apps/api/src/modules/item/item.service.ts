@@ -42,29 +42,6 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     this.itemQuantityUpdates.complete();
   }
 
-  /**
-   * Refresh the quantities cache and broadcast updated availability for the given items.
-   * Uses forceRefresh so the read is guaranteed to start after the caller's Redis mutations
-   * landed — a deduped refresh could ride a concurrent fetch and miss the caller's changes.
-   */
-  async publishItemQuantities(itemDetailsIds: string[]) {
-    if (itemDetailsIds.length === 0) return;
-
-    const updatedQuantities = await this.quantitiesCache.forceRefresh();
-
-    await Promise.all(
-      itemDetailsIds.map((itemDetailsId) =>
-        this.pubSub.publish("item:quantity", {
-          itemDetailsId,
-          ...(updatedQuantities[itemDetailsId] ?? {
-            appAvailableQuantity: 0,
-            userAvailableQuantity: 0,
-          }),
-        }),
-      ),
-    );
-  }
-
   async getItemsWithPrices() {
     // Get cached itemDetails and quantities
     const items = await this.itemDetailsCache.get();

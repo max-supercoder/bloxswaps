@@ -6,9 +6,9 @@ import {
 import type { SuccessfulRedisAllocationResult } from "@bloxswaps/redis";
 import { Injectable } from "@nestjs/common";
 import { ItemQuantityService } from "../item-quantity/item-quantity.service";
-import type { ItemQuantitySource } from "../item-quantity/item-quantity.types";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
+import { TradeUtilsService } from "../trade/trade-utils.service";
 import type {
   CancelTradeOptions,
   TradeWithBotTrades,
@@ -20,6 +20,7 @@ export class TradeCancellationService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly itemQuantityService: ItemQuantityService,
+    private readonly tradeUtils: TradeUtilsService,
   ) {}
 
   /**
@@ -28,40 +29,43 @@ export class TradeCancellationService {
    *   2. Reverse redis allocation reservations for any still-in-progress bot trades.
    *   3. Publish updated quantity events for the items the trade touched.
    *
-   * `items` must include every itemDetails the trade touched (caller fetches these
-   * however they want — directly or via cache).
+   * The trade must be loaded with bot trades, items, and itemDetails so we can
+   * derive the affected items for the publish step without an extra fetch.
    */
   async cancelTrade(
     trade: TradeWithBotTrades,
-    items: ItemQuantitySource[],
     {
       status = TradeStatus.CANCELLED,
       reason = TradeCancelReason.USER_CANCELLED,
     }: CancelTradeOptions = {},
   ): Promise<void> {
-    await Promise.all([
-      this.prisma.botTrade.updateMany({
-        where: {
-          id: { in: trade.botTrades.map((bt) => bt.id) },
-          status: BotTradeStatus.IN_PROGRESS,
-        },
-        data: { status: BotTradeStatus.CANCELLED },
-      }),
-      this.prisma.trade.updateMany({
-        where: {
-          status: TradeStatus.IN_PROGRESS,
-          id: trade.id,
-        },
-        data: {
-          status,
-          updatedAt: new Date(),
-          cancelReason: reason,
-        },
-      }),
-    ]);
+    // Race-safe: if another caller already flipped the trade out of IN_PROGRESS,
+    // count is 0 and we skip the side effects to avoid double-deallocating in redis.
+    const { count } = await this.prisma.trade.updateMany({
+      where: {
+        status: TradeStatus.IN_PROGRESS,
+        id: trade.id,
+      },
+      data: {
+        status,
+        updatedAt: new Date(),
+        cancelReason: reason,
+      },
+    });
+    if (count === 0) return;
+
+    await this.prisma.botTrade.updateMany({
+      where: {
+        id: { in: trade.botTrades.map((bt) => bt.id) },
+        status: BotTradeStatus.IN_PROGRESS,
+      },
+      data: { status: BotTradeStatus.CANCELLED },
+    });
 
     await this.redis.deallocateTrade(this.tradeToDeallocationPayload(trade));
-    await this.itemQuantityService.publishQuantities(items);
+    await this.itemQuantityService.publishQuantities(
+      this.tradeUtils.getTradeItemDetails(trade),
+    );
   }
 
   /**

@@ -51,7 +51,10 @@ export class PersistTradeStep extends TradeStep<
         },
         include: {
           botTrades: {
-            include: { items: { include: { price: true } }, bot: true },
+            include: {
+              items: { include: { price: true, itemDetails: true } },
+              bot: true,
+            },
           },
         },
       });

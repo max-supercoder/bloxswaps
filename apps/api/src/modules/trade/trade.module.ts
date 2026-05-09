@@ -1,3 +1,8 @@
+import {
+  ItemQuantityService,
+  TradeCancellationService,
+  TradeUtilsService,
+} from "@bloxswaps/nest";
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { BotModule } from "../bot/bot.module";
@@ -18,7 +23,6 @@ import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradeConsumer } from "./trade.consumer";
 import { TradeController } from "./trade.controller";
 import { TradeService } from "./trade.service";
-import { TradeUtilsService } from "./trade-utils.service";
 
 @Module({
   imports: [
@@ -46,6 +50,8 @@ import { TradeUtilsService } from "./trade-utils.service";
     PersistTradeStep,
     PublishQuantityStep,
     TradeUtilsService,
+    TradeCancellationService,
+    ItemQuantityService,
   ],
   controllers: [TradeController],
 })

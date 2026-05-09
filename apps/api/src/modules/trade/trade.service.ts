@@ -2,17 +2,19 @@ import { TRADE_VALIDITY_TIMEOUT_MS } from "@api/src/modules/trade/trade.constant
 import {
   BotTradeStatus,
   Trade,
-  TradeCancelReason,
   TradeRole,
   TradeStatus,
   User,
 } from "@bloxswaps/database";
 import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
-import { PrismaService, RedisService } from "@bloxswaps/nest";
+import {
+  PrismaService,
+  TradeCancellationService,
+  type TradeWithBotTrades,
+} from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
 import { AuthenticatedSession } from "../auth/auth.types";
-import { ItemService } from "../item/item.service";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
 import { BalanceCheckStep } from "./steps/balance-check.step";
 import { BanCheckStep } from "./steps/ban-check.step";
@@ -25,12 +27,7 @@ import { PublishQuantityStep } from "./steps/publish-quantity.step";
 import { TradeActiveCheckStep } from "./steps/trade-active-check.step";
 import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradePipeline } from "./trade.pipeline";
-import {
-  CreatedTrade,
-  SuccessfulRedisAllocationResult,
-  TradeWithBotTrades,
-} from "./trade.types";
-import { TradeUtilsService } from "./trade-utils.service";
+import { CreatedTrade } from "./trade.types";
 
 @Injectable()
 export class TradeService {
@@ -41,8 +38,7 @@ export class TradeService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly redis: RedisService,
-    private readonly itemService: ItemService,
+    private readonly tradeCancellation: TradeCancellationService,
     private readonly banCheckStep: BanCheckStep,
     private readonly tradeActiveCheckStep: TradeActiveCheckStep,
     private readonly itemCountsCheckStep: ItemCountsCheckStep,
@@ -54,7 +50,6 @@ export class TradeService {
     private readonly allocateBotsStep: AllocateBotsStep,
     private readonly persistTradeStep: PersistTradeStep,
     private readonly publishQuantityStep: PublishQuantityStep,
-    private readonly tradeUtils: TradeUtilsService,
   ) {
     this.tradePipeline = TradePipeline.create<CreateTradeRequestDto>()
       .addStep(this.banCheckStep)
@@ -89,66 +84,6 @@ export class TradeService {
       );
   }
 
-  async cancelTrade(
-    trade: TradeWithBotTrades,
-    status: TradeStatus = TradeStatus.CANCELLED,
-  ) {
-    await Promise.all([
-      // Cancel bot trades
-      this.prisma.botTrade.updateMany({
-        where: {
-          id: {
-            in: trade.botTrades.map((bt) => bt.id),
-          },
-          status: BotTradeStatus.IN_PROGRESS,
-        },
-        data: { status: BotTradeStatus.CANCELLED },
-      }),
-      // Cancel trade, updateMany for race-safe
-      this.prisma.trade.updateMany({
-        where: {
-          status: TradeStatus.IN_PROGRESS,
-          id: trade.id,
-        },
-        data: {
-          status,
-          updatedAt: new Date(),
-          cancelReason: TradeCancelReason.USER_CANCELLED,
-        },
-      }),
-    ]);
-
-    // Deallocate trade items
-    await this.redis.deallocateTrade(this.tradeToDeallocationPayload(trade));
-
-    await this.itemService.publishItemQuantities(
-      this.tradeUtils.getTradeItemDetailsIds(trade),
-    );
-  }
-
-  tradeToDeallocationPayload(
-    trade: TradeWithBotTrades,
-  ): SuccessfulRedisAllocationResult["allocation"] {
-    const deallocationPayload: SuccessfulRedisAllocationResult["allocation"] =
-      {};
-
-    for (const botTrade of trade.botTrades) {
-      // We don't want to deallocate items from bot trades that have already been completed
-      if (botTrade.status === BotTradeStatus.IN_PROGRESS) {
-        deallocationPayload[botTrade.botId] = {
-          executionOrder: botTrade.executionOrder, // Required by the TS type, even though Lua ignores it for rollback
-          items: botTrade.items.map((item) => ({
-            itemDetailsId: item.itemDetailsId,
-            quantity: item.quantity,
-            tradeRole: item.tradeRole,
-          })),
-        };
-      }
-    }
-
-    return deallocationPayload;
-  }
-
   /**
    * Cancel all ongoing trades for a given user
    */
@@ -163,7 +98,7 @@ export class TradeService {
       },
       include: {
         botTrades: {
-          include: { items: true },
+          include: { items: { include: { itemDetails: true } } },
         },
       },
     });
@@ -174,12 +109,11 @@ export class TradeService {
           (bt) => bt.status === BotTradeStatus.COMPLETED,
         );
 
-        return this.cancelTrade(
-          ongoingTrade,
-          hasCompletedBotTrades
+        return this.tradeCancellation.cancelTrade(ongoingTrade, {
+          status: hasCompletedBotTrades
             ? TradeStatus.PARTIALLY_COMPLETED
             : TradeStatus.CANCELLED,
-        );
+        });
       }),
     );
   }

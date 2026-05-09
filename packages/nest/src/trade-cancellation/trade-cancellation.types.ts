@@ -5,7 +5,13 @@ import type {
 } from "@bloxswaps/database";
 
 export type TradeWithBotTrades = Prisma.TradeGetPayload<{
-  include: { botTrades: { include: { items: true } } };
+  include: {
+    botTrades: {
+      include: {
+        items: { include: { itemDetails: true } };
+      };
+    };
+  };
 }>;
 
 export interface CancelTradeOptions {
