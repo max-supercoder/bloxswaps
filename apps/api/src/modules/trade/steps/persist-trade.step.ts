@@ -1,7 +1,7 @@
 import { Prisma } from "@bloxswaps/database";
+import { RedisService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
-import { RedisService } from "../../redis/redis.service";
 import { TradeStep } from "../trade.step";
 import {
   CreatedTrade,
@@ -61,7 +61,7 @@ export class PersistTradeStep extends TradeStep<
     } catch (error) {
       // If the write, fails we need to undo the allocation that we already committed in Redis to free up items for other users
       try {
-        await this.redis.client.deallocateTrade(allocation);
+        await this.redis.deallocateTrade(allocation);
       } catch (deallocateError) {
         this.logger.error("Redis trade deallocation failed", {
           deallocateError,

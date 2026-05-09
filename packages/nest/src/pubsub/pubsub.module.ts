@@ -1,6 +1,7 @@
 import {
   type DynamicModule,
   type FactoryProvider,
+  Global,
   Module,
   type ModuleMetadata,
 } from "@nestjs/common";
@@ -14,11 +15,13 @@ export interface PubSubModuleOptions {
 export interface PubSubModuleAsyncOptions
   extends Pick<ModuleMetadata, "imports"> {
   useFactory: (
-    ...args: unknown[]
+    // biome-ignore lint/suspicious/noExplicitAny: Nest DI factory args are typed by the inject array at runtime
+    ...args: any[]
   ) => Promise<PubSubModuleOptions> | PubSubModuleOptions;
   inject?: FactoryProvider["inject"];
 }
 
+@Global()
 @Module({})
 export class PubSubModule {
   static forRoot(options: PubSubModuleOptions): DynamicModule {
@@ -39,7 +42,8 @@ export class PubSubModule {
       providers: [
         {
           provide: PUBSUB_REDIS_URL,
-          useFactory: async (...args: unknown[]) => {
+          // biome-ignore lint/suspicious/noExplicitAny: Nest DI factory args are typed by the inject array at runtime
+          useFactory: async (...args: any[]) => {
             const { url } = await options.useFactory(...args);
             return url;
           },

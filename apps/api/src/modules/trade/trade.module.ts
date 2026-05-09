@@ -2,8 +2,6 @@ import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { BotModule } from "../bot/bot.module";
 import { ItemModule } from "../item/item.module";
-import { PubSubModule } from "../pubsub/pubsub.module";
-import { RedisModule } from "../redis/redis.module";
 import { SettingModule } from "../setting/setting.module";
 import { UserModule } from "../user/user.module";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
@@ -31,8 +29,6 @@ import { TradeUtilsService } from "./trade-utils.service";
     ItemModule,
     SettingModule,
     BotModule,
-    PubSubModule,
-    RedisModule,
   ],
   exports: [TradeService],
   providers: [

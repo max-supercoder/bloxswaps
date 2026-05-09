@@ -1,10 +1,9 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { ItemDetails } from "@bloxswaps/database";
+import { ItemQuantityService, PubSubService } from "@bloxswaps/nest";
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { Subject } from "rxjs";
 import { PrismaService } from "../prisma/prisma.service";
-import { PubSubService } from "../pubsub/pubsub.service";
-import { RedisService } from "../redis/redis.service";
 import { ITEM_DETAILS_CACHE_TTL, QUANTITIES_CACHE_TTL } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
 
@@ -26,7 +25,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pubSub: PubSubService,
-    private readonly redis: RedisService,
+    private readonly itemQuantityService: ItemQuantityService,
   ) {}
 
   async onModuleInit() {
@@ -100,92 +99,8 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   async fetchQuantities() {
-    const [registeredBotsArray, liveBotsArray] = await Promise.all([
-      this.redis.client.sMembers("bots:registered"),
-      this.redis.client.sMembers("bots:live"),
-    ]);
-
-    const liveBotsSet = new Set(liveBotsArray);
-
-    // Fire the 60-Command Redis Pipeline
-    const promises: Promise<Record<string, string>>[] = [];
-    for (const botId of registeredBotsArray) {
-      promises.push(this.redis.client.hGetAll(`bot:${botId}:inventory`));
-      promises.push(this.redis.client.hGetAll(`bot:${botId}:in_progress_app`));
-      promises.push(this.redis.client.hGetAll(`bot:${botId}:in_progress_user`));
-    }
-
-    const results = await Promise.all(promises);
-
-    // Structure the Redis data by Bot ID in memory
-    const botData: Record<
-      string,
-      {
-        inventory: Record<string, string>;
-        inProgressApp: Record<string, string>;
-        inProgressUser: Record<string, string>;
-      }
-    > = {};
-
-    let resultIndex = 0;
-    for (const botId of registeredBotsArray) {
-      botData[botId] = {
-        inventory: results[resultIndex++],
-        inProgressApp: results[resultIndex++],
-        inProgressUser: results[resultIndex++],
-      };
-    }
-
-    // Get the base items so we know what to calculate
     const items = await this.itemDetailsCache.get();
-
-    // Calculate the final quantities map
-    const quantitiesMap: Record<
-      string,
-      { appAvailableQuantity: number; userAvailableQuantity: number }
-    > = {};
-
-    for (const item of items) {
-      // The total quantity of this item available to users from live bots (not promised in in-progress trades)
-      let appAvailableQuantity = 0;
-      // The total quantity of this item that is held as inventory in all (live and non-live bots)
-      // and is promised to the app in in-progress trades
-      let totalInventoryAndInProgressUser = 0;
-
-      for (const botId of registeredBotsArray) {
-        const inventory = parseInt(
-          botData[botId].inventory[item.id] || "0",
-          10,
-        );
-        const inProgressApp = parseInt(
-          botData[botId].inProgressApp[item.id] || "0",
-          10,
-        );
-        const inProgressUser = parseInt(
-          botData[botId].inProgressUser[item.id] || "0",
-          10,
-        );
-
-        // Items are only available to the user if they are in a live bot's inventory
-        // If they are available, add them to the total available of this item
-        if (liveBotsSet.has(botId)) {
-          const available = inventory - inProgressApp;
-          if (available > 0) appAvailableQuantity += available;
-        }
-        // We don't need a bot to be live for the items to count in our inventory
-        totalInventoryAndInProgressUser += inventory + inProgressUser;
-      }
-
-      quantitiesMap[item.id] = {
-        appAvailableQuantity,
-        userAvailableQuantity: Math.max(
-          0,
-          item.stockLimit - totalInventoryAndInProgressUser,
-        ),
-      };
-    }
-
-    return quantitiesMap;
+    return this.itemQuantityService.getQuantities(items);
   }
 
   async getItemsWithPricesByIds(itemIds: ItemDetails["id"][]) {

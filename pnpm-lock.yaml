@@ -40,6 +40,9 @@ importers:
       '@bloxswaps/dto':
         specifier: workspace:^
         version: link:../../packages/dto
+      '@bloxswaps/nest':
+        specifier: workspace:^
+        version: link:../../packages/nest
       '@bloxswaps/pubsub':
         specifier: workspace:^
         version: link:../../packages/pubsub

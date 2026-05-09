@@ -1,6 +1,6 @@
 import { TradeRole } from "@bloxswaps/database";
+import { RedisService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { RedisService } from "../../redis/redis.service";
 import { TradeStep } from "../trade.step";
 import {
   EnrichedTradeInput,
@@ -21,7 +21,7 @@ export class AllocateBotsStep extends TradeStep<
     input: EnrichedTradeInput,
     _: TradeStepContext,
   ): Promise<PersistTradeInput> {
-    const allocationResult = await this.redis.client.allocateTrade({
+    const allocationResult = await this.redis.allocateTrade({
       userItems: input.items.filter((i) => i.tradeRole === TradeRole.USER),
       appItems: input.items.filter((i) => i.tradeRole === TradeRole.APP),
     });

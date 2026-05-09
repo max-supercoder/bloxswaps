@@ -15,7 +15,8 @@ export interface RedisModuleOptions {
 export interface RedisModuleAsyncOptions
   extends Pick<ModuleMetadata, "imports"> {
   useFactory: (
-    ...args: unknown[]
+    // biome-ignore lint/suspicious/noExplicitAny: Nest DI factory args are typed by the inject array at runtime
+    ...args: any[]
   ) => Promise<RedisModuleOptions> | RedisModuleOptions;
   inject?: FactoryProvider["inject"];
 }
@@ -38,7 +39,8 @@ export class RedisModule {
       providers: [
         {
           provide: REDIS_URL,
-          useFactory: async (...args: unknown[]) => {
+          // biome-ignore lint/suspicious/noExplicitAny: Nest DI factory args are typed by the inject array at runtime
+          useFactory: async (...args: any[]) => {
             const { url } = await options.useFactory(...args);
             return url;
           },

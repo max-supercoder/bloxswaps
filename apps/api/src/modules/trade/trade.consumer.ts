@@ -4,10 +4,10 @@ import {
   TradeCancelReason,
   TradeStatus,
 } from "@bloxswaps/database";
+import { RedisService } from "@bloxswaps/nest";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { ItemService } from "../item/item.service";
 import { PrismaService } from "../prisma/prisma.service";
-import { RedisService } from "../redis/redis.service";
 import { TradeService } from "./trade.service";
 import { TradeCleanupJob, TradeJob } from "./trade.types";
 import { TradeUtilsService } from "./trade-utils.service";
@@ -81,7 +81,7 @@ export class TradeConsumer extends WorkerHost {
     });
 
     // Deallocate trade
-    await this.redis.client.deallocateTrade(
+    await this.redis.deallocateTrade(
       this.tradeService.tradeToDeallocationPayload(trade),
     );
 

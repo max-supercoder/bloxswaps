@@ -1,3 +1,4 @@
+import { PubSubModule, RedisModule } from "@bloxswaps/nest";
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
@@ -13,8 +14,6 @@ import { InventoryModule } from "./modules/inventory/inventory.module";
 import { ItemModule } from "./modules/item/item.module";
 import { PriceModule } from "./modules/price/price.module";
 import { PrismaModule } from "./modules/prisma/prisma.module";
-import { PubSubModule } from "./modules/pubsub/pubsub.module";
-import { RedisModule } from "./modules/redis/redis.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { StatModule } from "./modules/stat/stat.module";
 import { TradeModule } from "./modules/trade/trade.module";
@@ -22,6 +21,7 @@ import { TradeModule } from "./modules/trade/trade.module";
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    ScheduleModule.forRoot(),
     BullModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -31,8 +31,20 @@ import { TradeModule } from "./modules/trade/trade.module";
         },
       }),
     }),
-    ScheduleModule.forRoot(),
-    RedisModule,
+    RedisModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        url: configService.getOrThrow<string>("REDIS_URL"),
+      }),
+      inject: [ConfigService],
+    }),
+    PubSubModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        url: configService.getOrThrow<string>("REDIS_URL"),
+      }),
+      inject: [ConfigService],
+    }),
     PrismaModule,
     AuthModule,
     AffiliateModule,
@@ -45,7 +57,6 @@ import { TradeModule } from "./modules/trade/trade.module";
     GiveawayModule,
     HealthModule,
     StatModule,
-    PubSubModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: ResponseInterceptor }],
 })

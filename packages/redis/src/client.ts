@@ -48,6 +48,15 @@ export class RedisClient {
     await this.client.quit();
   }
 
+  /**
+   * Escape hatch for third-party libraries that need a raw node-redis client
+   * (e.g. connect-redis session stores). Prefer the high-level methods on this
+   * class for application code.
+   */
+  getClient(): ReturnType<typeof this.makeClient> {
+    return this.client;
+  }
+
   async allocateTrade(
     input: RedisAllocationInput,
   ): Promise<RedisAllocationResult> {
