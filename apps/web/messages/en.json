@@ -694,16 +694,21 @@
     },
     "VALUE_SHEET": {
       "TITLE": "MM2 Value List",
-      "SUBTITLE": "Live values, availability, and market insights for all items.",
+      "SUBTITLE": "Live MM2 prices, demand, and supply, refreshed hourly.",
       "SEO": {
         "TITLE": "MM2 Value List - Complete Item List",
         "DESC": "Check current values for all MM2 items. Updated prices for knives, guns, and pets. Use accurate values to make fair trades and grow your collection."
       },
       "FILTERS": {
+        "TRIGGER": "Filters",
+        "EXPAND": "Show filters",
+        "COLLAPSE": "Hide filters",
         "SEARCH_PLACEHOLDER": "Search by name...",
         "RARITY": "Rarity",
         "TYPE": "Type",
-        "SORT": "Sort"
+        "PRICE": "Price",
+        "SORT": "Sort",
+        "RESET": "Clear filters"
       },
       "SORT": {
         "MARKET_DESC": "Market Value: High → Low",
@@ -721,6 +726,7 @@
         "COL_DEMAND": "Demand",
         "COL_MARKET": "Market Value",
         "EMPTY": "No items to display.",
+        "EMPTY_FILTERED": "No items match these filters.",
         "CHROMA": "CHROMA"
       }
     },

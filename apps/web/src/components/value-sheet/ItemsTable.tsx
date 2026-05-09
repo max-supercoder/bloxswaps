@@ -1,243 +1,411 @@
 "use client";
 
-import { Chip, Table } from "@heroui/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
+import { cn, Table } from "@heroui/react";
+import {
+  ArrowCounterClockwiseIcon,
+  ArrowDownIcon,
+  ArrowUpIcon,
+} from "@phosphor-icons/react";
+import type {
+  SortDir,
+  SortKey,
+} from "@web/src/components/value-sheet/SidebarFilters";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import type React from "react";
 import { formatValue, hexToRgba, rarityHex } from "./utils";
 
 type Props = {
-  items: InventoryItem[];
+  items: ItemDetailsResponseDto[];
+  sort: SortKey;
+  dir: SortDir;
+  hasActiveFilters: boolean;
+  onSortChange: (s: SortKey) => void;
+  onDirChange: (d: SortDir) => void;
+  onResetFilters: () => void;
 };
 
-export default function ItemsTable({ items }: Props) {
+function EmptyState({
+  hasActiveFilters,
+  onResetFilters,
+}: {
+  hasActiveFilters: boolean;
+  onResetFilters: () => void;
+}) {
+  const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
+  const tFilters = useTranslations("PAGES.VALUE_SHEET.FILTERS");
+  return (
+    <div className="flex min-h-[640px] w-full flex-col items-center justify-center gap-4 px-4 text-center">
+      <div className="text-5xl" aria-hidden="true">
+        {hasActiveFilters ? "🔍" : "📦"}
+      </div>
+      <p className="max-w-sm text-sm font-medium text-white/70">
+        {t(hasActiveFilters ? "EMPTY_FILTERED" : "EMPTY")}
+      </p>
+      {hasActiveFilters && (
+        <button
+          type="button"
+          onClick={onResetFilters}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/8 bg-white/5 px-3.5 py-2 text-xs font-medium tracking-wide text-white/70 transition-colors hover:border-white/15 hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <ArrowCounterClockwiseIcon size={13} />
+          {tFilters("RESET")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+const SORT_DEFAULTS: Record<SortKey, SortDir> = {
+  market: "desc",
+  demand: "desc",
+  name: "asc",
+};
+
+function SortIndicator({ active, dir }: { active: boolean; dir: SortDir }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      fill="none"
+      className={cn(
+        "transition-opacity",
+        active ? "text-white opacity-100" : "text-white/30 opacity-60",
+      )}
+    >
+      <path
+        d="M3 4l2-2 2 2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity={!active || dir === "asc" ? 1 : 0.25}
+      />
+      <path
+        d="M3 6l2 2 2-2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity={!active || dir === "desc" ? 1 : 0.25}
+      />
+    </svg>
+  );
+}
+
+export default function ItemsTable({
+  items,
+  sort,
+  dir,
+  hasActiveFilters,
+  onSortChange,
+  onDirChange,
+  onResetFilters,
+}: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
   const device = useDeviceType();
-  const isMobileOrTablet = device === "mobile" || device === "tablet";
+  const isMobile = device === "mobile";
+
+  const handleSortClick = (key: SortKey) => {
+    if (sort === key) {
+      onDirChange(dir === "asc" ? "desc" : "asc");
+    } else {
+      onSortChange(key);
+      onDirChange(SORT_DEFAULTS[key]);
+    }
+  };
+
+  const sortOptions: { key: SortKey; label: string }[] = [
+    { key: "market", label: t("COL_MARKET") },
+    { key: "demand", label: t("COL_DEMAND") },
+    { key: "name", label: t("COL_NAME") },
+  ];
+
   return (
     <>
-      {/* Desktop/Tablets: Table view */}
+      {isMobile ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex h-9 items-center gap-1 rounded-lg border border-white/8 bg-white/5 p-0.5">
+            {sortOptions.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onSortChange(key)}
+                className={cn(
+                  "flex-1 rounded-md px-2 py-1 text-xs cursor-pointer transition-colors",
+                  sort === key
+                    ? "bg-white/10 font-medium text-white"
+                    : "text-white/60 hover:text-white/80",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+            <div className="mx-0.5 h-4 w-px shrink-0 bg-white/10" />
+            <button
+              type="button"
+              onClick={() => onDirChange(dir === "asc" ? "desc" : "asc")}
+              aria-label={dir === "asc" ? "Ascending" : "Descending"}
+              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white"
+            >
+              {dir === "asc" ? (
+                <ArrowUpIcon size={14} weight="bold" />
+              ) : (
+                <ArrowDownIcon size={14} weight="bold" />
+              )}
+            </button>
+          </div>
 
-      {/* Mobile: Card list */}
-      {isMobileOrTablet ? (
-        <div className="rounded-xl ring-1 ring-white/10">
-          {items.length === 0 ? (
-            <div className="py-10 text-center text-white/60">{t("EMPTY")}</div>
-          ) : (
-            <ul className="divide-y divide-white/10">
-              {items.map((i) => {
-                const rarityColor = rarityHex(i.rarity, false);
-                const demand = i.currentPrices?.demand;
-                const hasDemand =
-                  typeof demand === "number" && !Number.isNaN(demand);
-                return (
-                  <li
-                    key={i.id}
-                    className="flex items-center justify-between gap-3 p-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {/* Ring wrapper around thumbnail to indicate rarity/chroma */}
-
-                      <div
-                        className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
-                        style={{
-                          background: i.chroma
-                            ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
-                            : hexToRgba(rarityColor, 0.7),
-                        }}
-                        title={i.chroma ? "Chroma" : i.rarity || "Common"}
-                      >
-                        <div className="bg-black/90 rounded-l-none pl-px shrink-0">
-                          <div className="h-10 w-10 relative overflow-hidden rounded-l-none shrink">
-                            {i.image ? (
-                              <Image
-                                fill
-                                unoptimized
-                                alt={i.displayName}
-                                className="object-cover shrink"
-                                loading="lazy"
-                                sizes="40px"
-                                src={i.image}
-                              />
-                            ) : (
-                              <div className="h-full w-full grid place-items-center text-white/40 text-xs">
-                                N/A
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-white font-medium truncate flex items-center gap-1">
-                          {i.displayName}
-                        </div>
-                        <div className="text-white/60 text-xs truncate">
-                          {i.type || "-"}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-white font-semibold">
-                        {formatValue(i.currentPrices?.marketPrice)}
-                      </div>
-                      <div className="mt-1 flex justify-end">
-                        <Chip
-                          className="bg-white/10 text-white/70 text-[11px]"
-                          size="sm"
-                          variant="soft"
+          <div className="rounded-md overflow-hidden min-h-[640px]">
+            {items.length === 0 ? (
+              <EmptyState
+                hasActiveFilters={hasActiveFilters}
+                onResetFilters={onResetFilters}
+              />
+            ) : (
+              <ul className="divide-y divide-white/10">
+                {items.map((i) => {
+                  const rarityColor = rarityHex(i.rarity, false);
+                  const demand = i.currentPrices?.demand;
+                  const hasDemand =
+                    typeof demand === "number" && !Number.isNaN(demand);
+                  return (
+                    <li
+                      key={i.id}
+                      className="flex items-center justify-between gap-2.5 px-3 py-2"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
+                          style={{
+                            background: i.chroma
+                              ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
+                              : hexToRgba(rarityColor, 0.7),
+                          }}
+                          title={i.chroma ? "Chroma" : i.rarity || "Common"}
                         >
-                          {t("COL_DEMAND")}{" "}
-                          <span className="text-white font-medium">
-                            {hasDemand ? demand : "-"}
-                          </span>
-                        </Chip>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      ) : (
-        <div className="block rounded-xl ring-1 ring-white/10 overflow-x-auto">
-          {items.length === 0 ? (
-            <div className="py-10 text-center text-white/60">{t("EMPTY")}</div>
-          ) : (
-            <Table className="w-full" variant="secondary">
-              <Table.ScrollContainer className="w-full">
-                <Table.Content aria-label="Item values table">
-                  <Table.Header>
-                    <Table.Column className="w-14 bg-white/5 text-white/80">
-                      {t("COL_ITEM")}
-                    </Table.Column>
-                    <Table.Column className="bg-white/5 text-white/80">
-                      {t("COL_NAME")}
-                    </Table.Column>
-                    <Table.Column className="hidden bg-white/5 text-white/80 md:table-cell">
-                      {t("COL_TYPE")}
-                    </Table.Column>
-                    <Table.Column className="hidden bg-white/5 text-white/80 lg:table-cell">
-                      {t("COL_RARITY")}
-                    </Table.Column>
-                    <Table.Column className="bg-white/5 text-center text-white/80">
-                      {t("COL_DEMAND")}
-                    </Table.Column>
-                    <Table.Column className="bg-white/5 text-right text-white/80">
-                      {t("COL_MARKET")}
-                    </Table.Column>
-                  </Table.Header>
-                  <Table.Body>
-                    {items.map((i) => {
-                      const color = rarityHex(i.rarity, i.chroma);
-                      const gradient = i.chroma
-                        ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
-                        : `linear-gradient(90deg, ${hexToRgba(color, 0.6)}, ${hexToRgba(color, 0.1)})`;
-                      const demand = i.currentPrices?.demand;
-                      const hasDemand =
-                        typeof demand === "number" && !Number.isNaN(demand);
-                      return (
-                        <Table.Row key={i.id} className="hover:bg-white/5">
-                          <Table.Cell>
-                            <div className="relative h-10 w-10 overflow-hidden rounded-md bg-white/5">
+                          <div className="bg-black/90 rounded-l-none pl-px shrink-0">
+                            <div className="h-11 w-11 relative overflow-hidden rounded-l-none shrink">
                               {i.image ? (
                                 <Image
                                   fill
+                                  unoptimized
                                   alt={i.displayName}
-                                  className="object-cover"
-                                  sizes="40px"
+                                  className="object-cover shrink"
+                                  loading="lazy"
+                                  sizes="44px"
                                   src={i.image}
                                 />
                               ) : (
-                                <div className="grid h-full w-full place-items-center text-xs text-white/40">
+                                <div className="h-full w-full grid place-items-center text-white/40 text-[10px]">
                                   N/A
                                 </div>
                               )}
                             </div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-white">
-                                {i.displayName}
-                              </span>
-                              {i.chroma && (
-                                <Chip
-                                  className="bg-white/10 text-white/70"
-                                  size="sm"
-                                  variant="soft"
-                                >
-                                  {t("CHROMA")}
-                                </Chip>
-                              )}
-                            </div>
-                          </Table.Cell>
-                          <Table.Cell className="hidden md:table-cell">
-                            <span className="text-white/80">
+                          </div>
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-white text-sm font-medium truncate leading-tight">
+                            {i.chroma
+                              ? `Chroma ${i.displayName}`
+                              : i.displayName}
+                          </div>
+                          <div className="text-white/60 text-[11px] truncate leading-tight">
+                            {i.type || "-"}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 flex items-center gap-2">
+                        <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
+                          {t("COL_DEMAND")}
+                        </span>
+                        <span className="text-white text-xs font-medium tabular-nums">
+                          {hasDemand ? demand : "-"}
+                        </span>
+                        <span className="text-white text-sm font-semibold tabular-nums ms-2">
+                          {formatValue(i.currentPrices?.marketPrice)}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="w-full rounded-xl">
+          <EmptyState
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={onResetFilters}
+          />
+        </div>
+      ) : (
+        <div className="w-full min-h-[640px] rounded-xl overflow-clip">
+          <Table className="w-full" variant="secondary">
+            <Table.ResizableContainer className="w-full flex overflow-clip">
+              <Table.Content
+                aria-label="Item values table"
+                className="min-w-[640px] w-full shrink-0 grow-1"
+              >
+                <Table.Header>
+                  <Table.Column
+                    id="item"
+                    defaultWidth={64}
+                    minWidth={56}
+                    maxWidth={120}
+                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
+                    {t("COL_ITEM")}
+                    <Table.ColumnResizer />
+                  </Table.Column>
+                  <Table.Column
+                    id="name"
+                    isRowHeader
+                    defaultWidth="2fr"
+                    minWidth={160}
+                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSortClick("name")}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors -mx-1 px-1",
+                        sort === "name" ? "text-white" : "hover:text-white/80",
+                      )}
+                    >
+                      {t("COL_NAME")}
+                      <SortIndicator active={sort === "name"} dir={dir} />
+                    </button>
+                    <Table.ColumnResizer />
+                  </Table.Column>
+                  <Table.Column
+                    id="rarity"
+                    defaultWidth="1fr"
+                    minWidth={120}
+                    className="hidden bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 lg:table-cell py-2"
+                  >
+                    {t("COL_RARITY")}
+                    <Table.ColumnResizer />
+                  </Table.Column>
+                  <Table.Column
+                    id="demand"
+                    defaultWidth="1fr"
+                    minWidth={100}
+                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSortClick("demand")}
+                      className={cn(
+                        "inline-flex items-center justify-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
+                        sort === "demand"
+                          ? "text-white"
+                          : "hover:text-white/80",
+                      )}
+                    >
+                      {t("COL_DEMAND")}
+                      <SortIndicator active={sort === "demand"} dir={dir} />
+                    </button>
+                    <Table.ColumnResizer />
+                  </Table.Column>
+                  <Table.Column
+                    id="market"
+                    defaultWidth="1fr"
+                    minWidth={120}
+                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSortClick("market")}
+                      className={cn(
+                        "inline-flex items-center justify-end gap-1.5 uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
+                        sort === "market"
+                          ? "text-white"
+                          : "hover:text-white/80",
+                      )}
+                    >
+                      {t("COL_MARKET")}
+                      <SortIndicator active={sort === "market"} dir={dir} />
+                    </button>
+                  </Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {items.map((i) => {
+                    const color = rarityHex(i.rarity, i.chroma);
+                    const demand = i.currentPrices?.demand;
+                    const hasDemand =
+                      typeof demand === "number" && !Number.isNaN(demand);
+                    return (
+                      <Table.Row key={i.id} className="hover:bg-white/[0.03]">
+                        <Table.Cell className="py-2">
+                          <div className="relative h-11 w-11 overflow-hidden rounded-md bg-white/5">
+                            {i.image ? (
+                              <Image
+                                fill
+                                alt={i.displayName}
+                                className="object-cover"
+                                sizes="44px"
+                                src={i.image}
+                              />
+                            ) : (
+                              <div className="grid h-full w-full place-items-center text-[10px] text-white/40">
+                                N/A
+                              </div>
+                            )}
+                          </div>
+                        </Table.Cell>
+                        <Table.Cell className="py-2">
+                          <div className="flex flex-col leading-tight">
+                            <span className="text-sm font-medium text-white">
+                              {i.chroma
+                                ? `Chroma ${i.displayName}`
+                                : i.displayName}
+                            </span>
+                            <span className="text-[11px] text-white/50">
                               {i.type || "-"}
                             </span>
-                          </Table.Cell>
-                          <Table.Cell className="hidden lg:table-cell">
-                            {i.chroma ? (
-                              <div
-                                className="inline-flex rounded-xl bg-opacity-50 p-px"
-                                style={{
-                                  background:
-                                    "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)",
-                                }}
-                              >
-                                <Chip
-                                  className="bg-overlay/70 text-white"
-                                  size="sm"
-                                  style={{ border: "1px solid transparent" }}
-                                  variant="soft"
-                                >
-                                  {i.rarity || "-"}
-                                </Chip>
-                              </div>
-                            ) : (
-                              <Chip
-                                className="text-white ring-1"
-                                size="sm"
-                                style={
-                                  {
-                                    background: gradient,
-                                    "--tw-ring-color": hexToRgba(color, 5),
-                                  } as React.CSSProperties
-                                }
-                                variant="soft"
-                              >
-                                {i.rarity || "-"}
-                              </Chip>
-                            )}
-                          </Table.Cell>
-                          <Table.Cell className="text-center">
-                            {hasDemand ? (
-                              <Chip
-                                className="bg-white/10 text-white/80"
-                                size="sm"
-                                variant="soft"
-                              >
-                                {demand}
-                              </Chip>
-                            ) : (
-                              <span className="text-white/60">-</span>
-                            )}
-                          </Table.Cell>
-                          <Table.Cell className="text-right">
-                            <span className="text-white">
-                              {formatValue(i.currentPrices?.marketPrice)}
+                          </div>
+                        </Table.Cell>
+                        <Table.Cell className="hidden lg:table-cell py-2">
+                          <div className="flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 shrink-0 rounded-[3px]"
+                              style={{
+                                background: i.chroma
+                                  ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
+                                  : `linear-gradient(135deg, ${color}, ${color}dd)`,
+                                boxShadow: i.chroma
+                                  ? "0 0 6px rgba(254,2,211,0.3)"
+                                  : `0 0 6px ${hexToRgba(color, 0.25)}`,
+                              }}
+                            />
+                            <span className="text-xs text-white/70">
+                              {i.rarity || "-"}
                             </span>
-                          </Table.Cell>
-                        </Table.Row>
-                      );
-                    })}
-                  </Table.Body>
-                </Table.Content>
-              </Table.ScrollContainer>
-            </Table>
-          )}
+                          </div>
+                        </Table.Cell>
+                        <Table.Cell className="text-center py-2">
+                          <span className="text-sm text-white/80 tabular-nums">
+                            {hasDemand ? demand : "-"}
+                          </span>
+                        </Table.Cell>
+                        <Table.Cell className="text-right py-2">
+                          <span className="text-sm font-semibold text-white tabular-nums">
+                            {formatValue(i.currentPrices?.marketPrice)}
+                          </span>
+                        </Table.Cell>
+                      </Table.Row>
+                    );
+                  })}
+                </Table.Body>
+              </Table.Content>
+            </Table.ResizableContainer>
+          </Table>
         </div>
       )}
     </>

@@ -1,62 +1,94 @@
 "use client";
 
-import type { InventoryItem } from "@web/src/@types/api.responses";
-import FiltersBar, {
-  type SortDir,
-  type SortKey,
-} from "@web/src/components/value-sheet/FiltersBar";
+import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
+import { cn, Drawer } from "@heroui/react";
+import { CaretDoubleRightIcon } from "@phosphor-icons/react";
+import FilterBar from "@web/src/components/value-sheet/FilterBar";
 import ItemsTable from "@web/src/components/value-sheet/ItemsTable";
 import PageHeader from "@web/src/components/value-sheet/PageHeader";
 import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";
+import SidebarFilters, {
+  type SortDir,
+  type SortKey,
+} from "@web/src/components/value-sheet/SidebarFilters";
 import type { Locale } from "@web/src/i18n/utils";
 import Decimal from "decimal.js";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "use-debounce";
 
 type Props = {
-  items: InventoryItem[];
+  items: ItemDetailsResponseDto[];
 };
 
 export default function Client({ items }: Props) {
   const [query, setQuery] = useState("");
   const [selectedRarities, setSelectedRarities] = useState<string[]>([]);
-  const [type, setType] = useState<string | null>(null);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>(() => "market");
   const [dir, setDir] = useState<SortDir>(() => "desc");
   const [debouncedQuery] = useDebounce(query, 300);
 
   const locale = useLocale() as Locale;
+  const tFilters = useTranslations("PAGES.VALUE_SHEET.FILTERS");
 
-  const types = useMemo(
-    () => Array.from(new Set(items.map((i) => i.type).filter(Boolean))).sort(),
-    [items],
-  );
-  const rarities = useMemo(
-    () =>
-      Array.from(new Set(items.map((i) => i.rarity).filter(Boolean))).sort(),
-    [items],
-  );
+  const priceBounds = useMemo<[number, number]>(() => {
+    if (items.length === 0) return [0, 0];
+    let lo = Number.POSITIVE_INFINITY;
+    let hi = 0;
+    for (const item of items) {
+      const raw = item.currentPrices?.marketPrice;
+      if (raw === null || raw === undefined) continue;
+      const n = new Decimal(raw).toNumber();
+      if (!Number.isFinite(n)) continue;
+      if (n < lo) lo = n;
+      if (n > hi) hi = n;
+    }
+    if (!Number.isFinite(lo)) lo = 0;
+    return [Math.floor(lo), Math.ceil(hi)];
+  }, [items]);
+
+  const [priceRange, setPriceRange] = useState<[number, number]>(priceBounds);
+  useEffect(() => {
+    setPriceRange(priceBounds);
+  }, [priceBounds]);
 
   const filtered = useMemo(() => {
     let out = items;
     if (debouncedQuery.trim()) {
       const q = debouncedQuery.toLowerCase();
-      out = out.filter((i) => i.displayName.toLowerCase().includes(q));
+      out = out.filter((i) => {
+        const name = i.displayName.toLowerCase();
+        return i.chroma ? `chroma ${name}`.includes(q) : name.includes(q);
+      });
     }
     if (selectedRarities.length) {
       const raritySet = new Set(selectedRarities.map((r) => r.toLowerCase()));
-      out = out.filter((i) => raritySet.has((i.rarity || "").toLowerCase()));
+      const chromaSelected = raritySet.has("chroma");
+      out = out.filter((i) => {
+        if (i.chroma) return chromaSelected;
+        return raritySet.has((i.rarity || "").toLowerCase());
+      });
     }
-    if (type) {
-      out = out.filter(
-        (i) => (i.type || "").toLowerCase() === type.toLowerCase(),
-      );
+    if (selectedTypes.length) {
+      const typeSet = new Set(selectedTypes.map((t) => t.toLowerCase()));
+      out = out.filter((i) => typeSet.has((i.type || "").toLowerCase()));
+    }
+    if (
+      priceBounds[1] > priceBounds[0] &&
+      (priceRange[0] > priceBounds[0] || priceRange[1] < priceBounds[1])
+    ) {
+      out = out.filter((i) => {
+        const raw = i.currentPrices?.marketPrice;
+        if (raw === null || raw === undefined) return false;
+        const n = new Decimal(raw).toNumber();
+        return n >= priceRange[0] && n <= priceRange[1];
+      });
     }
 
-    const marketValue = (i: InventoryItem) =>
+    const marketValue = (i: ItemDetailsResponseDto) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
-    const demandValue = (i: InventoryItem) => {
+    const demandValue = (i: ItemDetailsResponseDto) => {
       const value = i.currentPrices?.demand;
       return typeof value === "number" && !Number.isNaN(value) ? value : null;
     };
@@ -83,12 +115,23 @@ export default function Client({ items }: Props) {
     });
 
     return out;
-  }, [items, debouncedQuery, selectedRarities, type, sort, dir]);
+  }, [
+    items,
+    debouncedQuery,
+    selectedRarities,
+    selectedTypes,
+    sort,
+    dir,
+    priceBounds[0],
+    priceBounds[1],
+    priceRange[0],
+    priceRange[1],
+  ]);
 
   // Pagination
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(50);
-  const prevFilteredRef = useRef<InventoryItem[]>(filtered);
+  const [pageSize, setPageSize] = useState(10);
+  const prevFilteredRef = useRef<ItemDetailsResponseDto[]>(filtered);
 
   useEffect(() => {
     if (prevFilteredRef.current !== filtered) {
@@ -110,42 +153,146 @@ export default function Client({ items }: Props) {
     return filtered.slice(start, start + pageSize);
   }, [filtered, page, pageSize]);
 
+  const handleReset = () => {
+    setQuery("");
+    setSelectedRarities([]);
+    setSelectedTypes([]);
+    setPriceRange(priceBounds);
+    setSort("market");
+    setDir("desc");
+  };
+
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  useEffect(() => {
+    setDrawerMounted(true);
+  }, []);
+
+  const priceFilterActive =
+    priceBounds[1] > priceBounds[0] &&
+    (priceRange[0] > priceBounds[0] || priceRange[1] < priceBounds[1]);
+  const filterCount =
+    (query ? 1 : 0) +
+    selectedRarities.length +
+    selectedTypes.length +
+    (priceFilterActive ? 1 : 0);
+
+  const filterProps = {
+    items,
+    query,
+    selectedRarities,
+    selectedTypes,
+    priceRange,
+    priceBounds,
+    onQueryChange: setQuery,
+    onRarityChange: setSelectedRarities,
+    onTypesChange: setSelectedTypes,
+    onPriceChange: setPriceRange,
+  };
+
   return (
-    <div className="px-4 sm:px-6 lg:px-16 py-4 sm:py-6 mx-auto max-w-480">
-      <PageHeader locale={locale} />
-
-      <div className="flex flex-col gap-6 mt-2">
-        <FiltersBar
-          dir={dir}
-          query={query}
-          rarities={rarities}
-          selectedRarities={selectedRarities}
-          selectedType={type}
-          sort={sort}
-          types={types}
-          onDirChange={setDir}
-          onQueryChange={setQuery}
-          onRarityChange={setSelectedRarities}
-          onSortChange={setSort}
-          onTypeChange={setType}
-        />
-
-        <ItemsTable items={paged} />
-
-        <PaginationFooter
-          filteredCount={filtered.length}
-          page={page}
-          pageCount={pageCount}
-          pagedCount={paged.length}
-          pageSize={pageSize}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            // Reset to first page for UX clarity when size changes
-            setPage(1);
-          }}
-        />
+    <div className="px-4 sm:px-6 lg:px-12 py-3 sm:py-4 mx-auto max-w-480">
+      <div className="flex flex-col gap-3 xl:gap-4">
+        <div className="pb-3 border-b border-separator">
+          <PageHeader locale={locale} />
+        </div>
+        <div
+          className="flex flex-col gap-3 xl:grid xl:grid-cols-[var(--sb-w)_minmax(0,1fr)] xl:items-stretch xl:transition-[grid-template-columns] xl:duration-200 xl:ease-[cubic-bezier(0.25,1,0.5,1)] xl:will-change-[grid-template-columns] motion-reduce:xl:transition-none"
+          style={
+            {
+              "--sb-w": isSidebarCollapsed ? "0rem" : "18rem",
+            } as React.CSSProperties
+          }
+        >
+          <div
+            className={cn(
+              "hidden xl:block xl:overflow-hidden xl:pe-4 xl:border-e xl:border-separator xl:transition-opacity xl:duration-200 xl:ease-[cubic-bezier(0.25,1,0.5,1)] xl:[contain:layout_paint] motion-reduce:xl:transition-none",
+              isSidebarCollapsed
+                ? "xl:opacity-0 xl:pointer-events-none"
+                : "xl:opacity-100",
+            )}
+            aria-hidden={isSidebarCollapsed}
+          >
+            <SidebarFilters {...filterProps} />
+          </div>
+          <div className="relative flex flex-col gap-3 min-w-0 [contain:layout_paint]">
+            <button
+              type="button"
+              aria-label={
+                isSidebarCollapsed ? tFilters("EXPAND") : tFilters("COLLAPSE")
+              }
+              className="hidden xl:inline-flex absolute top-1/2 -start-[10px] -translate-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-overlay border border-white/10 text-white/50 hover:text-white hover:bg-surface hover:border-white/20 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent will-change-transform"
+              onClick={() => setIsSidebarCollapsed((c) => !c)}
+            >
+              <CaretDoubleRightIcon
+                size={14}
+                className={cn(
+                  "transition-transform duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] motion-reduce:transition-none",
+                  isSidebarCollapsed
+                    ? "rtl:rotate-180"
+                    : "rotate-180 rtl:rotate-0",
+                )}
+              />
+            </button>
+            <FilterBar
+              query={query}
+              selectedTypes={selectedTypes}
+              selectedRarities={selectedRarities}
+              priceRange={priceRange}
+              priceBounds={priceBounds}
+              filterCount={filterCount}
+              onQueryChange={setQuery}
+              onTypesChange={setSelectedTypes}
+              onRarityChange={setSelectedRarities}
+              onPriceChange={setPriceRange}
+              onOpenFilters={() => setIsFiltersOpen(true)}
+            />
+            <ItemsTable
+              items={paged}
+              sort={sort}
+              dir={dir}
+              hasActiveFilters={filterCount > 0}
+              onSortChange={setSort}
+              onDirChange={setDir}
+              onResetFilters={handleReset}
+            />
+            <PaginationFooter
+              filteredCount={filtered.length}
+              page={page}
+              pageCount={pageCount}
+              pagedCount={paged.length}
+              pageSize={pageSize}
+              pageSizeOptions={[10]}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          </div>
+        </div>
       </div>
+
+      {drawerMounted && (
+        <Drawer.Backdrop
+          className="xl:hidden"
+          isOpen={isFiltersOpen}
+          onOpenChange={setIsFiltersOpen}
+        >
+          <Drawer.Content placement="right">
+            <Drawer.Dialog className="relative bg-overlay w-full max-w-sm border-s border-white/8">
+              <span
+                aria-hidden="true"
+                className="absolute start-2 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-white/15"
+              />
+              <Drawer.Body className="px-4 py-4 overflow-y-auto">
+                <SidebarFilters {...filterProps} />
+              </Drawer.Body>
+            </Drawer.Dialog>
+          </Drawer.Content>
+        </Drawer.Backdrop>
+      )}
     </div>
   );
 }
