@@ -18,6 +18,7 @@ import { ItemCountsCheckStep } from "./steps/item-counts-check.step";
 import { OngoingTradeCheckStep } from "./steps/ongoing-trade-check.step";
 import { PersistTradeStep } from "./steps/persist-trade.step";
 import { PublishQuantityStep } from "./steps/publish-quantity.step";
+import { ScheduleCleanupStep } from "./steps/schedule-cleanup.step";
 import { TradeActiveCheckStep } from "./steps/trade-active-check.step";
 import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradeConsumer } from "./trade.consumer";
@@ -48,6 +49,7 @@ import { TradeService } from "./trade.service";
     UserInventoryCheckStep,
     AllocateBotsStep,
     PersistTradeStep,
+    ScheduleCleanupStep,
     PublishQuantityStep,
     TradeUtilsService,
     TradeCancellationService,

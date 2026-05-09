@@ -24,6 +24,7 @@ import { ItemCountsCheckStep } from "./steps/item-counts-check.step";
 import { OngoingTradeCheckStep } from "./steps/ongoing-trade-check.step";
 import { PersistTradeStep } from "./steps/persist-trade.step";
 import { PublishQuantityStep } from "./steps/publish-quantity.step";
+import { ScheduleCleanupStep } from "./steps/schedule-cleanup.step";
 import { TradeActiveCheckStep } from "./steps/trade-active-check.step";
 import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradePipeline } from "./trade.pipeline";
@@ -49,6 +50,7 @@ export class TradeService {
     private readonly userInventoryCheckStep: UserInventoryCheckStep,
     private readonly allocateBotsStep: AllocateBotsStep,
     private readonly persistTradeStep: PersistTradeStep,
+    private readonly scheduleCleanupStep: ScheduleCleanupStep,
     private readonly publishQuantityStep: PublishQuantityStep,
   ) {
     this.tradePipeline = TradePipeline.create<CreateTradeRequestDto>()
@@ -62,6 +64,7 @@ export class TradeService {
       .addStep(this.userInventoryCheckStep)
       .addStep(this.allocateBotsStep)
       .addStep(this.persistTradeStep)
+      .addStep(this.scheduleCleanupStep)
       .addStep(this.publishQuantityStep);
   }
 
