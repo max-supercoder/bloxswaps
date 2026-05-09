@@ -1,10 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import { type Bot, type ItemDetails, TradeRole } from "@bloxswaps/database";
+import {
+  type Bot,
+  type BotTrade,
+  type ItemDetails,
+  type TradeItem,
+  TradeRole,
+} from "@bloxswaps/database";
 import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
-  BotAllocationItem,
   BotInventoriesSnapshot,
   RedisAllocationInput,
   RedisAllocationResult,
@@ -94,12 +99,12 @@ export class RedisClient {
    * Net effect on availableQuantity is zero — caller does not need to publish.
    */
   async settleBotTrade(
-    botId: Bot["id"],
-    items: BotAllocationItem[],
+    botTrade: BotTrade & { items: TradeItem[] },
   ): Promise<void> {
+    const { botId } = botTrade;
     const multi = this.client.multi();
     const inventoryKey = `bot:${botId}:inventory`;
-    for (const item of items) {
+    for (const item of botTrade.items) {
       if (item.tradeRole === TradeRole.APP) {
         multi.hIncrBy(inventoryKey, item.itemDetailsId, -item.quantity);
         multi.hIncrBy(

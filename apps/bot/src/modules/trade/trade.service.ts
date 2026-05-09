@@ -267,32 +267,23 @@ export class TradeService {
     }
 
     // Net-zero on availableQuantity, so no quantity publish needed.
-    this.redis
-      .settleBotTrade(
+    this.redis.settleBotTrade(botTrade).catch((error: unknown) => {
+      this.logger.error(`Failed to settle bot trade in redis`, {
         botId,
-        botTrade.items.map((item) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity,
-          tradeRole: item.tradeRole,
-        })),
-      )
-      .catch((error: unknown) => {
-        this.logger.error(`Failed to settle bot trade in redis`, {
-          botId,
-          tradeId: botTradeId,
-          error,
-        });
-        sendDiscordNotification(
-          [
-            `**WARNING: Redis Settle Failed**`,
-            `- **Bot ID:** ${botId}`,
-            `- **Bot Trade ID:** ${botTradeId}`,
-            `- **Parent Trade ID:** ${parent.id}`,
-            `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
-          ].join("\n"),
-          TRADE_INTEGRITY_WEBHOOK,
-        );
+        tradeId: botTradeId,
+        error,
       });
+      sendDiscordNotification(
+        [
+          `**WARNING: Redis Settle Failed**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Bot Trade ID:** ${botTradeId}`,
+          `- **Parent Trade ID:** ${parent.id}`,
+          `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
+      );
+    });
 
     return { success: true };
   }
