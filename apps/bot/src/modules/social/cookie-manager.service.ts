@@ -1,5 +1,5 @@
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
-import { BotDatabaseService } from "../bot/bot-database.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
 import type { CookieInfo } from "./types/social.types";
@@ -16,7 +16,7 @@ export class CookieManagerService {
     SOCIALS_CONFIG.cache.validCookies,
   );
 
-  constructor(private readonly botDatabaseService: BotDatabaseService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Add or update cookies for an owner
@@ -74,7 +74,10 @@ export class CookieManagerService {
     if (cached) return cached;
 
     // Get all cookies from database
-    const cookies = await this.botDatabaseService.getBotCookies(lobbyOwnerId);
+    const cookies = await this.prisma.botCookie.findMany({
+      where: { botId: lobbyOwnerId },
+      select: { id: true, cookie: true, botId: true },
+    });
 
     if (cookies.length > 0) {
       // Add valid cookies to rotation

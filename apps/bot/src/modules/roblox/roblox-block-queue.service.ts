@@ -1,4 +1,5 @@
 import type { Bot } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import {
   Injectable,
   Logger,
@@ -15,7 +16,6 @@ import {
   UNBLOCK_SCHEDULER_INTERVAL,
 } from "../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
-import { BotDatabaseService } from "../bot/bot-database.service";
 import { NotificationService } from "../notification/notification.service";
 import { CookieManagerService } from "../social/cookie-manager.service";
 import { RobloxUnblockTask } from "../task/roblox-unblock.task";
@@ -79,7 +79,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     private readonly taskManager: TaskManagerService,
     private readonly notificationService: NotificationService,
     private readonly cookieManager: CookieManagerService,
-    private readonly botDatabase: BotDatabaseService,
+    private readonly prisma: PrismaService,
   ) {}
 
   /**
@@ -265,7 +265,9 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     if (isAdmin) return;
 
     try {
-      const lobbyOwners = await this.botDatabase.getLobbyOwner();
+      const lobbyOwners = await this.prisma.bot.findMany({
+        where: { lobbyOwner: true },
+      });
       for (const owner of lobbyOwners) {
         let blocked = false;
         try {

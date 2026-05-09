@@ -104,7 +104,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
   private async resolveTradeContext(botId: string, messageBotTradeId: number) {
     const botState = this.ctx.gameSessionManager.getBotState(botId);
-    const bot = await this.ctx.botService.database.getBotById(botId);
+    const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
     if (!botState?.currentTrade || !bot) {
       await this.rejectTrade(botId, {
         targetUserId: botState?.currentTrade?.robloxUserId,

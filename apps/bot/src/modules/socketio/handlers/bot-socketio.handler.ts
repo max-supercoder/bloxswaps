@@ -1,4 +1,5 @@
 import { BotTradeStatus } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 import { InventoryService } from "../../inventory/inventory.service";
@@ -73,6 +74,7 @@ export class BotSocketIoHandler {
     private readonly robloxBlockQueueService: RobloxBlockQueueService,
     private readonly socialService: SocialService,
     private readonly wsManager: WebSocketManagerService,
+    private readonly prisma: PrismaService,
   ) {}
 
   private async resolveTargetBotId(
@@ -162,7 +164,9 @@ export class BotSocketIoHandler {
           const [userTrade, recentRequest, isBot] = await Promise.all([
             this.tradeService.getUserTrade(player.username),
             this.inventoryService.recentInventoryRequest(player.username),
-            this.botService.database.getBotById(player.userId.toString()),
+            this.prisma.bot.findUnique({
+              where: { id: player.userId.toString() },
+            }),
           ]);
 
           const hasTrade = Boolean(userTrade);
@@ -275,7 +279,9 @@ export class BotSocketIoHandler {
         const [userTrade, recentRequest, isBot] = await Promise.all([
           this.tradeService.getUserTrade(player.username),
           this.inventoryService.recentInventoryRequest(player.username),
-          this.botService.database.getBotById(player.userId.toString()),
+          this.prisma.bot.findUnique({
+            where: { id: player.userId.toString() },
+          }),
         ]);
 
         if (isBot) {

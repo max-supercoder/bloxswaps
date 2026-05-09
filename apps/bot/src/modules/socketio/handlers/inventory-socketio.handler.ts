@@ -1,5 +1,5 @@
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
-import { BotService } from "../../bot/bot.service";
 import { AutomatedSyncService } from "../../inventory/automated-sync.service";
 import { InventoryService } from "../../inventory/inventory.service";
 import { QuantityCalculatorService } from "../../inventory/quantity-calculator.service";
@@ -71,7 +71,7 @@ export class InventorySocketIoHandler {
   private readonly logger = new Logger(InventorySocketIoHandler.name);
 
   constructor(
-    private readonly botService: BotService,
+    private readonly prisma: PrismaService,
     private readonly inventoryService: InventoryService,
     private readonly quantityCalculator: QuantityCalculatorService,
     private readonly automatedSync: AutomatedSyncService,
@@ -122,7 +122,9 @@ export class InventorySocketIoHandler {
         `Sync bot inventory request received for bot: ${data.botId}`,
       );
 
-      const bot = await this.botService.database.getBotById(data.botId);
+      const bot = await this.prisma.bot.findUnique({
+        where: { id: data.botId },
+      });
       if (!bot) {
         if (callback) {
           callback({
@@ -186,7 +188,9 @@ export class InventorySocketIoHandler {
 
       for (const [botId] of connectedBots) {
         try {
-          const bot = await this.botService.database.getBotById(botId);
+          const bot = await this.prisma.bot.findUnique({
+            where: { id: botId },
+          });
           if (!bot) {
             results.push({
               botId,

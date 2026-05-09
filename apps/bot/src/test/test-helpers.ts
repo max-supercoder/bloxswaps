@@ -320,13 +320,13 @@ export function createHandlerContextMock(): {
     inventoryService: Record<string, ReturnType<typeof vi.fn>>;
     userService: Record<string, ReturnType<typeof vi.fn>>;
     botService: {
-      database: Record<string, ReturnType<typeof vi.fn>>;
       handleConnection: ReturnType<typeof vi.fn>;
       handleDisconnection: ReturnType<typeof vi.fn>;
     };
     socialService: Record<string, ReturnType<typeof vi.fn>>;
     notificationService: Record<string, ReturnType<typeof vi.fn>>;
     itemDetailsCache: Record<string, ReturnType<typeof vi.fn>>;
+    prisma: { bot: Record<string, ReturnType<typeof vi.fn>> };
   };
 } {
   const gameSessionManager = {
@@ -378,11 +378,14 @@ export function createHandlerContextMock(): {
   const userService = {};
 
   const botService = {
-    database: {
-      getBotById: vi.fn(),
-    },
     handleConnection: vi.fn(),
     handleDisconnection: vi.fn(),
+  };
+
+  const prisma = {
+    bot: {
+      findUnique: vi.fn(),
+    },
   };
 
   const socialService = {
@@ -407,6 +410,7 @@ export function createHandlerContextMock(): {
     socialService,
     notificationService,
     itemDetailsCache,
+    prisma,
   } as unknown as HandlerContext;
 
   return {
@@ -420,6 +424,7 @@ export function createHandlerContextMock(): {
       socialService,
       notificationService,
       itemDetailsCache,
+      prisma,
     },
   };
 }

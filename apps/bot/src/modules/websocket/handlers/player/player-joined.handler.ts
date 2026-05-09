@@ -34,7 +34,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       playerId: String(playerId),
     });
 
-    const bot = await this.ctx.botService.database.getBotById(botId);
+    const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
     void this.ctx.notificationService.sendDiscordNotification(
       `**Player Joined**\n` +
         `**Player:** ${username} (${displayName})\n` +
@@ -52,9 +52,9 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     const isLikelyImpersonator =
       usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
 
-    const isBot = await this.ctx.botService.database.getBotById(
-      playerId.toString(),
-    );
+    const isBot = await this.ctx.prisma.bot.findUnique({
+      where: { id: playerId.toString() },
+    });
     const isBanned = await this.ctx.userService.isBanned(playerId.toString());
     const hasNoTradeOrInventoryRequest = !userTrade && !recentRequestId;
 
@@ -68,7 +68,9 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           ? "pattern+editdist"
           : "editdist"
         : "pattern";
-      const bot = await this.ctx.botService.database.getBotById(botId);
+      const bot = await this.ctx.prisma.bot.findUnique({
+        where: { id: botId },
+      });
       void this.ctx.notificationService.sendDiscordNotification(
         `**Impersonator Detected**\n` +
           `**Username:** ${username}\n` +

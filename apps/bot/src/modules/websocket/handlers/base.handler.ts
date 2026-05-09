@@ -137,9 +137,9 @@ export abstract class BaseEventHandler<
       parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
 
     if (nextPending) {
-      const nextBot = await this.ctx.botService.database.getBotById(
-        nextPending.botId,
-      );
+      const nextBot = await this.ctx.prisma.bot.findUnique({
+        where: { id: nextPending.botId },
+      });
       const nextBotName = nextBot?.name || "the next bot";
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,

@@ -152,7 +152,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     botTrade: BotTradeFromTrade;
   }> {
     const { botId, username } = message;
-    const bot = await this.ctx.botService.database.getBotById(botId);
+    const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
 
     const userTrade = await this.ctx.tradeService.getUserTrade(username);
@@ -270,9 +270,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
     if (!nextPending || nextPending.botId === botId) return;
 
-    const nextBot = await this.ctx.botService.database.getBotById(
-      nextPending.botId,
-    );
+    const nextBot = await this.ctx.prisma.bot.findUnique({
+      where: { id: nextPending.botId },
+    });
     this.log(
       "warn",
       "Execution order mismatch",

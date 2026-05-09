@@ -22,7 +22,7 @@ describe("TradeAcceptRequestedHandler", () => {
     const setup = createHandlerContextMock();
     const handler = new TradeAcceptRequestedHandler(setup.ctx);
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
@@ -45,7 +45,7 @@ describe("TradeAcceptRequestedHandler", () => {
     const setup = createHandlerContextMock();
     const handler = new TradeAcceptRequestedHandler(setup.ctx);
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
@@ -75,7 +75,7 @@ describe("TradeAcceptRequestedHandler", () => {
       ],
     });
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
@@ -120,7 +120,7 @@ describe("TradeAcceptRequestedHandler", () => {
       ],
     });
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
@@ -167,7 +167,7 @@ describe("TradeAcceptRequestedHandler", () => {
     });
     botTrade.trade.user.siteBalance = new Decimal(1000);
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
@@ -213,7 +213,7 @@ describe("TradeAcceptRequestedHandler", () => {
     });
     const botTrade = makeBotTrade({ id: 123 });
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
@@ -261,7 +261,7 @@ describe("TradeAcceptRequestedHandler", () => {
     });
     botTrade.trade.user.siteBalance = new Decimal(0);
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
@@ -326,7 +326,7 @@ describe("TradeAcceptRequestedHandler", () => {
     });
     botTrade.trade.user.siteBalance = new Decimal(1000);
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
+    setup.mocks.prisma.bot.findUnique.mockResolvedValue({
       id: "bot-1",
       name: "BotOne",
     });
