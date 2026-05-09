@@ -1,9 +1,12 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { ItemDetails } from "@bloxswaps/database";
-import { ItemQuantityService, PubSubService } from "@bloxswaps/nest";
+import {
+  ItemQuantityService,
+  PrismaService,
+  PubSubService,
+} from "@bloxswaps/nest";
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { Subject } from "rxjs";
-import { PrismaService } from "../prisma/prisma.service";
 import { ITEM_DETAILS_CACHE_TTL, QUANTITIES_CACHE_TTL } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
 

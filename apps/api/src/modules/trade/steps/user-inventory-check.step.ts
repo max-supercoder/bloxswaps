@@ -1,7 +1,7 @@
 import { TradeRole, User } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import Decimal from "decimal.js";
-import { PrismaService } from "../../prisma/prisma.service";
 import { UserService } from "../../user/user.service";
 import { INVENTORY_VERIFY_THRESHOLD } from "../trade.constants";
 import { TradeStep } from "../trade.step";

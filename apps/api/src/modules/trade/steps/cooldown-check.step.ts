@@ -5,9 +5,9 @@ import {
   User,
 } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { differenceInSeconds, subSeconds } from "date-fns";
-import { PrismaService } from "../../prisma/prisma.service";
 import {
   TRADE_CANCELLATION_EXTRA_SECONDS_PER_CANCELLATION,
   TRADE_CANCELLATION_LOOKBACK_SECONDS,

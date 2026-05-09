@@ -1,4 +1,4 @@
-import { PubSubModule, RedisModule } from "@bloxswaps/nest";
+import { PrismaModule, PubSubModule, RedisModule } from "@bloxswaps/nest";
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
@@ -13,7 +13,6 @@ import { HealthModule } from "./modules/health/health.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
 import { ItemModule } from "./modules/item/item.module";
 import { PriceModule } from "./modules/price/price.module";
-import { PrismaModule } from "./modules/prisma/prisma.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { StatModule } from "./modules/stat/stat.module";
 import { TradeModule } from "./modules/trade/trade.module";

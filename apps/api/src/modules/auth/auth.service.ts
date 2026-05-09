@@ -4,13 +4,13 @@ import {
   PASSPHRASE_WORDS,
 } from "@api/src/modules/auth/auth.constants";
 import { User } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import {
   Injectable,
   InternalServerErrorException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { addMilliseconds } from "date-fns";
-import { PrismaService } from "../prisma/prisma.service";
 import { UserService } from "../user/user.service";
 
 @Injectable()

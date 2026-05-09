@@ -1,7 +1,6 @@
 import { Prisma } from "@bloxswaps/database";
-import { RedisService } from "@bloxswaps/nest";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
 import { TradeStep } from "../trade.step";
 import {
   CreatedTrade,

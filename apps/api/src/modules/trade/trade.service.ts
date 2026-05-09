@@ -8,12 +8,11 @@ import {
   User,
 } from "@bloxswaps/database";
 import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
-import { RedisService } from "@bloxswaps/nest";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
 import { AuthenticatedSession } from "../auth/auth.types";
 import { ItemService } from "../item/item.service";
-import { PrismaService } from "../prisma/prisma.service";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
 import { BalanceCheckStep } from "./steps/balance-check.step";
 import { BanCheckStep } from "./steps/ban-check.step";

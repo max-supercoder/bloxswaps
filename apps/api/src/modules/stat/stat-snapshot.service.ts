@@ -1,8 +1,8 @@
 import { Role } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import Decimal from "decimal.js";
-import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class StatSnapshotService {

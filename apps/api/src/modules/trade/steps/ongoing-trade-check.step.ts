@@ -1,8 +1,8 @@
 import { TradeStatus, User } from "@bloxswaps/database";
 import { CreateTradeRequestDto } from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
-import { PrismaService } from "../../prisma/prisma.service";
 import { TRADE_VALIDITY_TIMEOUT_MS } from "../trade.constants";
 import { TradeStep } from "../trade.step";
 import { TradeStepContext } from "../trade.types";
