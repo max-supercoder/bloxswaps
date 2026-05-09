@@ -290,6 +290,28 @@ export function makePlayerLeftMessage(
   };
 }
 
+type QuantityEntry = { name: string; category: string; quantity: number };
+
+export function makeQuantities(
+  entries: QuantityEntry[],
+): Record<string, number> {
+  const quantities: Record<string, number> = {};
+  for (const e of entries) {
+    quantities[`${e.name}:${e.category}`] = e.quantity;
+  }
+  return quantities;
+}
+
+export function mockBotInventoryQuantities(
+  gameSessionManager: Record<string, ReturnType<typeof vi.fn>>,
+  quantities: Record<string, number>,
+): void {
+  gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
+    success: true,
+    data: { quantities },
+  });
+}
+
 export function makeOnConnectMessage(
   overrides: Partial<OnConnectMessage> = {},
 ): OnConnectMessage {
