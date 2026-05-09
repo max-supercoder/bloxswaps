@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { TradeRole } from "@bloxswaps/database";
+import { type Bot, type ItemDetails, TradeRole } from "@bloxswaps/database";
 import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
+  BotAllocationItem,
   BotInventoriesSnapshot,
   RedisAllocationInput,
   RedisAllocationResult,
@@ -81,6 +82,82 @@ export class RedisClient {
         multi.hIncrBy(key, item.itemDetailsId, -item.quantity);
       }
       multi.zIncrBy("bots:load", -1, botId);
+    }
+    await multi.exec();
+  }
+
+  /**
+   * Settle a single bot's leg of a trade: items physically moved between bot and user.
+   * APP items leave the bot's inventory and free the in-progress-app reservation;
+   * USER items enter the bot's inventory and free the in-progress-user reservation.
+   *
+   * Net effect on availableQuantity is zero — caller does not need to publish.
+   */
+  async settleBotTrade(
+    botId: Bot["id"],
+    items: BotAllocationItem[],
+  ): Promise<void> {
+    const multi = this.client.multi();
+    const inventoryKey = `bot:${botId}:inventory`;
+    for (const item of items) {
+      if (item.tradeRole === TradeRole.APP) {
+        multi.hIncrBy(inventoryKey, item.itemDetailsId, -item.quantity);
+        multi.hIncrBy(
+          `bot:${botId}:in_progress_app`,
+          item.itemDetailsId,
+          -item.quantity,
+        );
+      } else {
+        multi.hIncrBy(inventoryKey, item.itemDetailsId, item.quantity);
+        multi.hIncrBy(
+          `bot:${botId}:in_progress_user`,
+          item.itemDetailsId,
+          -item.quantity,
+        );
+      }
+    }
+    multi.zIncrBy("bots:load", -1, botId);
+    await multi.exec();
+  }
+
+  /**
+   * Replace the bot's inventory hash with the given snapshot via diff-and-apply
+   * inside a single multi/exec, so the hash is never temporarily empty —
+   * stock-limit reads racing the sync window never see a zeroed bot.
+   */
+  async syncBotInventory(
+    botId: Bot["id"],
+    items: Record<ItemDetails["id"], number>,
+  ): Promise<void> {
+    const key = `bot:${botId}:inventory`;
+    const existingFields = await this.client.hKeys(key);
+    const newFields = new Set(Object.keys(items));
+    const fieldsToDelete = existingFields.filter((f) => !newFields.has(f));
+
+    const entries = Object.entries(items);
+    if (entries.length === 0 && fieldsToDelete.length === 0) return;
+
+    const multi = this.client.multi();
+    if (entries.length > 0) {
+      const payload: Record<ItemDetails["id"], string> = {};
+      for (const [field, qty] of entries) payload[field] = qty.toString();
+      multi.hSet(key, payload);
+    }
+    if (fieldsToDelete.length > 0) multi.hDel(key, fieldsToDelete);
+    await multi.exec();
+  }
+
+  /**
+   * Dead-man switch: replace bots:live with the given set and refresh its TTL
+   * in a single multi/exec. Caller refreshes on a shorter cadence than ttlSeconds;
+   * if the caller crashes the set expires and live inventory drops to zero.
+   */
+  async setBotsLive(botIds: Bot["id"][], ttlSeconds: number): Promise<void> {
+    const multi = this.client.multi();
+    multi.del("bots:live");
+    if (botIds.length > 0) {
+      multi.sAdd("bots:live", botIds);
+      multi.expire("bots:live", ttlSeconds);
     }
     await multi.exec();
   }
