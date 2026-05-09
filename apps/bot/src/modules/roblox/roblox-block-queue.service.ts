@@ -15,9 +15,9 @@ import {
   UNBLOCK_SCHEDULER_INTERVAL,
 } from "../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
+import { BotDatabaseService } from "../bot/bot-database.service";
 import { NotificationService } from "../notification/notification.service";
 import { CookieManagerService } from "../social/cookie-manager.service";
-import { SocialDatabaseService } from "../social/social-database.service";
 import { RobloxUnblockTask } from "../task/roblox-unblock.task";
 import { TaskManagerService } from "../task/task-manager.service";
 import { UserService } from "../user/user.service";
@@ -79,7 +79,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     private readonly taskManager: TaskManagerService,
     private readonly notificationService: NotificationService,
     private readonly cookieManager: CookieManagerService,
-    private readonly socialDatabase: SocialDatabaseService,
+    private readonly botDatabase: BotDatabaseService,
   ) {}
 
   /**
@@ -265,7 +265,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     if (isAdmin) return;
 
     try {
-      const lobbyOwners = await this.socialDatabase.getLobbyOwners();
+      const lobbyOwners = await this.botDatabase.getLobbyOwner();
       for (const owner of lobbyOwners) {
         let blocked = false;
         try {
@@ -333,9 +333,17 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   async blockUserImmediately(
     userId: number,
     botId: string,
-    maxRetries = 3,
-    permanent = false,
+    options: {
+      maxRetries?: number;
+      permanent?: boolean;
+      isImpersonator?: boolean;
+    } = {},
   ) {
+    const {
+      maxRetries = 3,
+      permanent = false,
+      isImpersonator = false,
+    } = options;
     this.removeQueuedBlockRequest(userId, botId);
     this.removeQueuedUnblockRequest(userId, botId);
 
@@ -375,7 +383,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           );
           if (attempt < maxRetries) {
             await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-          } else {
+          } else if (isImpersonator) {
             void this.notificationService.sendDiscordNotification(
               `**Impersonator Block Failed**\n` +
                 `**Player ID:** ${userId}\n` +

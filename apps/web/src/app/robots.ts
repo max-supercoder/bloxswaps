@@ -1,5 +1,5 @@
 // app/robots.ts
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {

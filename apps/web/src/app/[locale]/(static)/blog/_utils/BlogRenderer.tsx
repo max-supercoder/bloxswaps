@@ -100,7 +100,7 @@ function TableOfContents({
         {headings.map((heading) => (
           <li key={heading.id} className={`${getPaddingClass(heading.level)}`}>
             <a
-              className="text-white/70 hover:text-primary-400 transition-colors block py-1 text-sm font-medium"
+              className="text-white/70 hover:text-accent-hover transition-colors block py-1 text-sm font-medium"
               href={`#${heading.id}`}
             >
               {heading.text}

@@ -1,20 +1,18 @@
-import { addToast } from "@heroui/react";
+import type { UserBalanceResponseDto } from "@bloxswaps/dto";
+import { toast } from "@heroui/react";
 import { useMutation } from "@tanstack/react-query";
-import type { UserBalanceApiResponse } from "@web/src/@types/api.responses";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
 
 const onError = (error: unknown) => {
   console.error(error);
-  addToast({
-    title: error instanceof Error ? error.name : "Action Failed",
+  toast.danger(error instanceof Error ? error.name : "Action Failed", {
     description: error instanceof Error ? error.message : "Unknown error",
-    color: "danger",
   });
 };
 
 type OnBalanceUpdateSuccessParams = {
-  updatedSiteBalance: UserBalanceApiResponse["data"]["siteBalance"];
+  updatedSiteBalance: UserBalanceResponseDto["siteBalance"];
   setBalanceAmount: (string) => void;
   selectedUserName: string;
 };
@@ -25,10 +23,8 @@ const onBalanceUpdateSuccess = ({
   selectedUserName,
 }: OnBalanceUpdateSuccessParams) => {
   setBalanceAmount("0");
-  addToast({
-    title: "Balance updated",
+  toast.success("Balance updated", {
     description: ` ${selectedUserName}'s balance is now ${updatedSiteBalance} coins`,
-    color: "success",
   });
 };
 
@@ -43,7 +39,7 @@ export function useAddBalance() {
       onBalanceUpdateSuccess({
         selectedUserName: selectedUser?.username,
         setBalanceAmount: setBalanceAmount,
-        updatedSiteBalance: data.data.siteBalance,
+        updatedSiteBalance: data.siteBalance,
       });
     },
     onError,
@@ -62,7 +58,7 @@ export function useSubtractBalance() {
       onBalanceUpdateSuccess({
         selectedUserName: selectedUser?.username,
         setBalanceAmount: setBalanceAmount,
-        updatedSiteBalance: data.data.siteBalance,
+        updatedSiteBalance: data.siteBalance,
       });
     },
     onError,
@@ -78,10 +74,8 @@ export function useBanUser() {
       return admin.banUser(selectedUser.username, reason);
     },
     onSuccess: () => {
-      addToast({
-        title: "Action successful",
+      toast.success("Action successful", {
         description: "User has been banned.",
-        color: "success",
       });
     },
     onError,
@@ -97,10 +91,8 @@ export function useUnbanUser() {
       return admin.unbanUser(selectedUser.username);
     },
     onSuccess: () => {
-      addToast({
-        title: "Action successful",
+      toast.success("Action successful", {
         description: "User has been unbanned.",
-        color: "success",
       });
     },
     onError,
@@ -111,11 +103,9 @@ export function useRescrapePrices() {
   return useMutation({
     mutationFn: () => admin.rescrapePrices(),
     onSuccess: () => {
-      addToast({
-        title: "Action successful",
+      toast.success("Action successful", {
         description:
           "Prices are going be rescraped and refreshed within a few minutes",
-        color: "success",
       });
     },
     onError,
@@ -132,12 +122,10 @@ export function useUpdateManualPrice() {
       manualPrice: boolean;
     }) => admin.updateItemManualPrice(itemDetailsId, manualPrice),
     onSuccess: (_, { manualPrice }) => {
-      addToast({
-        title: "Manual price updated",
+      toast.success("Manual price updated", {
         description: manualPrice
           ? "Item will no longer be updated by scrapes"
           : "Item will be updated by the next scrape",
-        color: "success",
       });
     },
     onError,
@@ -154,10 +142,8 @@ export function useCreatePrice() {
       demand: number;
     }) => admin.createPrice(data),
     onSuccess: () => {
-      addToast({
-        title: "Price created",
+      toast.success("Price created", {
         description: "New price has been set for this item",
-        color: "success",
       });
     },
     onError,
@@ -169,12 +155,10 @@ export function useToggleTradingStatus() {
     mutationFn: (active: boolean) =>
       admin.updateSettings({ "trade.active": active }),
     onSuccess: (_, active) => {
-      addToast({
-        title: "Trading status updated",
+      toast.success("Trading status updated", {
         description: active
           ? "Trading has been enabled"
           : "Trading has been disabled",
-        color: "success",
       });
     },
     onError,

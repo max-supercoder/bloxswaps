@@ -1,4 +1,4 @@
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
 import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";

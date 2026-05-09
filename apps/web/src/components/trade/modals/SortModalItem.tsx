@@ -1,4 +1,4 @@
-import { Button, Divider } from "@heroui/react";
+import { Button, Separator } from "@heroui/react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { CheckCircleIcon } from "@phosphor-icons/react";
 
@@ -18,11 +18,12 @@ export default function SortModalItem({
   return (
     <div className="w-full">
       <Button
-        className={`w-full gap-1.5 flex justify-between rounded-none items-center p-4 transition-colors ${
+        className={`flex w-full items-center justify-between rounded-none p-4 transition-colors ${
           isSelected
             ? "bg-white/5 text-white"
             : "bg-transparent text-white/50 hover:text-white/80"
         }`}
+        variant="ghost"
         onPress={onPress}
       >
         <div className="flex items-center justify-center gap-2.5">
@@ -37,7 +38,7 @@ export default function SortModalItem({
           <CheckCircleIcon className="h-4 w-4 text-accent" weight="fill" />
         )}
       </Button>
-      {!hideDivider && <Divider className="border-white/5" />}
+      {!hideDivider && <Separator className="border-white/5" />}
     </div>
   );
 }

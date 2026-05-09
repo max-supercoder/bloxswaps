@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
 import { DEFAULTS } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
-import { SocialDatabaseService } from "./social-database.service";
 import { SocialErrorService } from "./social-error.service";
 import { SocialHttpService } from "./social-http.service";
 
@@ -30,7 +30,7 @@ export class ThumbnailService {
 
   constructor(
     private readonly httpService: SocialHttpService,
-    private readonly databaseService: SocialDatabaseService,
+    private readonly prisma: PrismaService,
     private readonly errorService: SocialErrorService,
   ) {}
 
@@ -160,10 +160,20 @@ export class ThumbnailService {
         };
       }
 
-      const success = await this.databaseService.updateBotImage(
-        botId,
-        imageUrl,
-      );
+      let success = true;
+      try {
+        await this.prisma.bot.update({
+          where: { id: botId },
+          data: { image: imageUrl },
+        });
+      } catch (error) {
+        success = false;
+        await this.errorService.logError(
+          error,
+          { operation: "Update Bot Image", botId },
+          "medium",
+        );
+      }
 
       return {
         botId,
@@ -218,21 +228,27 @@ export class ThumbnailService {
         }
       }
 
-      // Update database in batch
-      const successCount =
-        await this.databaseService.updateBotImagesBatch(updates);
-
-      // Create results for successful updates
-      let successIndex = 0;
       for (const { botId, imageUrl } of updates) {
-        const success = successIndex < successCount;
+        let success = true;
+        try {
+          await this.prisma.bot.update({
+            where: { id: botId },
+            data: { image: imageUrl },
+          });
+        } catch (error) {
+          success = false;
+          await this.errorService.logError(
+            error,
+            { operation: "Update Bot Image", botId },
+            "medium",
+          );
+        }
         results.push({
           botId,
           success,
           imageUrl: success ? imageUrl : undefined,
           error: success ? undefined : "Failed to update database",
         });
-        if (success) successIndex++;
       }
     } catch (error) {
       await this.errorService.logError(
@@ -289,31 +305,5 @@ export class ThumbnailService {
         );
       }
     }
-  }
-
-  /**
-   * Get cache statistics
-   * @returns Cache statistics
-   */
-  getCacheStats() {
-    return {
-      avatarCache: this.avatarCache.getStats(),
-    };
-  }
-
-  /**
-   * Get service statistics
-   * @returns Service statistics
-   */
-  getStats() {
-    return {
-      service: "ThumbnailService",
-      caches: this.getCacheStats(),
-      config: {
-        cacheTTL: THUMBNAIL_CACHE_TTL,
-        defaultAvatarSize: DEFAULTS.thumbnailSize,
-        defaultAssetSize: DEFAULTS.assetThumbnailSize,
-      },
-    };
   }
 }

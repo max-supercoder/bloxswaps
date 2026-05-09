@@ -143,11 +143,24 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
             `**Source:** lobby_check`,
           IMPERSONATION_ALERTS_WEBHOOK,
         );
-        if (match.isCloseToBotName)
+        if (match.isCloseToBotName) {
+          void this.ctx.userService
+            .banByRobloxUserId(
+              player.userId.toString(),
+              `Impersonation detected via lobby_check (${method})`,
+            )
+            .catch((error) =>
+              this.logger.error("Failed to ban impersonator", {
+                playerId: String(player.userId),
+                error,
+              }),
+            );
           await this.robloxBlockQueueService.blockUserImmediately(
             player.userId,
             botId,
+            { isImpersonator: true },
           );
+        }
       }
     }
   }

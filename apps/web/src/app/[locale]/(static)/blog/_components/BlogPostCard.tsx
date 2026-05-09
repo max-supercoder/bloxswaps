@@ -33,7 +33,7 @@ export default function BlogPostCard({
 }: BlogPostCardProps) {
   return (
     <Link className="block group" href={href} locale={locale}>
-      <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
+      <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-accent/20 group-hover:-translate-y-1">
         {imageUrl && (
           <div
             className={`relative w-full overflow-hidden ${imageContainerClass}`}
@@ -48,7 +48,7 @@ export default function BlogPostCard({
             <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
             {badge && (
               <div className="absolute top-3 left-3 z-10">
-                <span className="px-2 py-1 bg-primary-500/90 text-white text-xs uppercase tracking-wider rounded-full font-medium">
+                <span className="px-2 py-1 bg-accent/90 text-white text-xs uppercase tracking-wider rounded-full font-medium">
                   {badge}
                 </span>
               </div>
@@ -57,7 +57,7 @@ export default function BlogPostCard({
         )}
         <div className="grow p-5 flex flex-col">
           {date && (
-            <p className="text-xs text-primary-400 mb-2 font-medium">
+            <p className="text-xs text-accent-hover mb-2 font-medium">
               <time dateTime={date}>
                 {new Date(date).toLocaleDateString(locale, {
                   year: "numeric",
@@ -67,7 +67,7 @@ export default function BlogPostCard({
               </time>
             </p>
           )}
-          <h3 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300">
+          <h3 className="text-lg font-bold mb-3 text-white group-hover:text-accent-hover transition-colors duration-300">
             {title}
           </h3>
           {showDescription && description && (
@@ -76,7 +76,7 @@ export default function BlogPostCard({
             </p>
           )}
           <div className="mt-auto pt-3">
-            <span className="text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300 flex items-center text-sm">
+            <span className="text-accent font-medium group-hover:text-accent-hover transition-all duration-300 flex items-center text-sm">
               {readMoreLabel}
               <svg
                 className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"

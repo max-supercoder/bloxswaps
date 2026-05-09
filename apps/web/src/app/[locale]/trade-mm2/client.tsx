@@ -1,6 +1,6 @@
 "use client";
 import { BotTradeStatus, Role } from "@bloxswaps/database";
-import { addToast, useDisclosure } from "@heroui/react";
+import { toast, useOverlayState } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 
@@ -30,7 +30,7 @@ import { useProductsStore } from "@web/src/stores/products";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -150,15 +150,11 @@ export default function Client() {
 
   const {
     isOpen: isJoinTradeLobbyModalOpen,
-    onOpen: onJoinTradeLobbyModalOpen,
-    onClose: onJoinTradeLobbyModalClose,
-  } = useDisclosure();
+    setOpen: setJoinTradeLobbyModalOpen,
+  } = useOverlayState();
 
-  const {
-    isOpen: isCartModalOpen,
-    onOpen: onCartModalOpen,
-    onClose: onCartModalClose,
-  } = useDisclosure();
+  const { isOpen: isCartModalOpen, setOpen: setCartModalOpen } =
+    useOverlayState();
 
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
@@ -281,10 +277,8 @@ export default function Client() {
     useCreateTrade(
       async (responseData) => {
         // On success
-        addToast({
-          title: t("PAGES.TRADE.CREATE.SUCCESS.TITLE"),
+        toast.success(t("PAGES.TRADE.CREATE.SUCCESS.TITLE"), {
           description: t("PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION"),
-          color: "success",
         });
         const currentStep = responseData.botTrades
           .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
@@ -294,7 +288,7 @@ export default function Client() {
         setActiveTrade(responseData);
         setCurrentStep(currentStep ?? null);
         startTradePolling();
-        onJoinTradeLobbyModalOpen();
+        setJoinTradeLobbyModalOpen(true);
       },
       (error) => {
         // On error
@@ -304,16 +298,12 @@ export default function Client() {
           const errorMessage = Array.isArray(error.response?.data.message)
             ? error.response?.data.message.join("\n")
             : error.response?.data.message;
-          addToast({
-            title: t("PAGES.TRADE.CREATE.ERROR.TITLE"),
+          toast.danger(t("PAGES.TRADE.CREATE.ERROR.TITLE"), {
             description: errorMessage,
-            color: "danger",
           });
         } else {
-          addToast({
-            title: t("PAGES.TRADE.CREATE.ERROR.GENERIC.TITLE"),
+          toast.danger(t("PAGES.TRADE.CREATE.ERROR.GENERIC.TITLE"), {
             description: error.message,
-            color: "danger",
           });
         }
       },
@@ -353,7 +343,7 @@ export default function Client() {
   }
 
   return (
-    <div className="w-full h-dvh relative overflow-hidden bg-[#080b12] flex flex-col">
+    <div className="w-full h-dvh relative overflow-hidden bg-background flex flex-col">
       {/* Subtle accent ambient glow */}
       <div
         className="absolute inset-0 pointer-events-none z-0"
@@ -381,7 +371,7 @@ export default function Client() {
               <MobileStartTradeButton
                 cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
                 cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
-                openCartModal={onCartModalOpen}
+                openCartModal={() => setCartModalOpen(true)}
               />
             )}
             {isCartModalOpen && (
@@ -389,8 +379,7 @@ export default function Client() {
                 cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
                 cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
                 isOpen={isCartModalOpen}
-                onClose={onCartModalClose}
-                onOpenChange={onCartModalOpen}
+                onClose={() => setCartModalOpen(false)}
                 onStartTrade={onStartTrade}
               />
             )}
@@ -398,7 +387,7 @@ export default function Client() {
         )}
         {isDesktop && (
           // Desktop View
-          <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-2 justify-center h-full px-3">
+          <motion.div className="grid grid-cols-[minmax(0,1fr)_260px_minmax(0,1fr)] gap-2 justify-center h-full px-3">
             <AnimatePresence initial={true}>
               <SendTrade
                 key="trade-send"
@@ -415,7 +404,9 @@ export default function Client() {
                 cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
                 cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
                 startTradeLoading={isCreateTradeLoading}
-                onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
+                onJoinTradeLobbyModalOpen={() =>
+                  setJoinTradeLobbyModalOpen(true)
+                }
                 onStartTrade={onStartTrade}
               />
               <ReceiveTrade
@@ -438,8 +429,7 @@ export default function Client() {
       <JoinTradeLobbyModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onCancelCooldownResolved={handleCancelCooldownResolved}
-        onClose={onJoinTradeLobbyModalClose}
-        onOpenChange={onJoinTradeLobbyModalOpen}
+        onClose={() => setJoinTradeLobbyModalOpen(false)}
       />
 
       {/* Post-trade result modals */}

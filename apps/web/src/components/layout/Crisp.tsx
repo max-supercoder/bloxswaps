@@ -1,6 +1,6 @@
 "use client";
 
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import { Crisp } from "crisp-sdk-web";
 import { useEffect } from "react";
 

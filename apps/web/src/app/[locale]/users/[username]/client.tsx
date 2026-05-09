@@ -17,7 +17,7 @@ import { user } from "@web/src/lib/api/user";
 import { fetchRobloxAvatar } from "@web/src/utils/roblox";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -32,7 +32,7 @@ const pageVariants = {
     opacity: 1,
     transition: { staggerChildren: 0.1, delayChildren: 0.05 },
   },
-};
+} as const;
 
 const itemVariants = {
   hidden: { opacity: 0, y: 16 },
@@ -41,7 +41,7 @@ const itemVariants = {
     y: 0,
     transition: { type: "spring", duration: 0.5 },
   },
-};
+} as const;
 
 const ICON_SIZE = 40;
 const ICON_CLASSNAME = "text-accent min-w-[40px]";
@@ -164,7 +164,7 @@ export default function PublicProfileClient({
                 alt={t("HEADER.AVATAR_ALT", {
                   name: profile.robloxDisplayName || username,
                 })}
-                className="rounded-xl border-2 border-[#1A1A1D]/60 relative"
+                className="rounded-xl border-2 border-border/60 relative"
                 height={64}
                 src={avatarUrl}
                 width={64}

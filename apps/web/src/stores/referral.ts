@@ -3,13 +3,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { apiService } from "../lib/api";
 import { useAuthStore } from "./auth";
+import { getLocalStorage } from "./storage";
 
 interface ReferralState {
   isModalOpen: boolean;
   code: string;
   isLoading: boolean;
   error: string | null;
-  // Progress tracking for animations
   previousProgress: number;
   lastCheckpoint: number;
   lastProgressUpdate: number;
@@ -20,7 +20,6 @@ interface ReferralActions {
   closeModal: () => void;
   setCode: (code: string) => void;
   submitCode: () => Promise<void>;
-  // Progress tracking actions
   updateProgress: (currentProgress: number) => {
     progressGained: number;
     checkpointReached: number | null;
@@ -63,9 +62,7 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
         try {
           await apiService.affiliate.applyAffiliateCode(code);
           set({ isLoading: false, isModalOpen: false, code: "" });
-          // set the code in the user store
           useAuthStore.getState().setAppliedCode(code);
-          // Potentially add a success toast here
         } catch (error: unknown) {
           set({
             isLoading: false,
@@ -82,7 +79,6 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
         const { previousProgress, lastCheckpoint } = get();
         const progressGained = Math.max(0, currentProgress - previousProgress);
 
-        // Check if a checkpoint was reached
         const checkpoints = [100, 500, 1000];
         let checkpointReached: number | null = null;
 
@@ -97,7 +93,6 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
           }
         }
 
-        // Update the store
         set({
           previousProgress: currentProgress,
           lastCheckpoint: checkpointReached || lastCheckpoint,
@@ -120,9 +115,8 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
     }),
     {
       name: "referral-storage",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getLocalStorage),
       partialize: (state) => ({
-        // Only persist progress-related data
         previousProgress: state.previousProgress,
         lastCheckpoint: state.lastCheckpoint,
         lastProgressUpdate: state.lastProgressUpdate,

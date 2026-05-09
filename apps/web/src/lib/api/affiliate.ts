@@ -51,7 +51,7 @@ export const affiliate = {
   },
   applyAffiliateCode: async (code: string) => {
     try {
-      const response = await api.post<{ data: AffiliateCodeRequestDto }>(
+      const response = await api.patch<{ data: AffiliateCodeRequestDto }>(
         "/affiliate/codes/applied",
         {
           code,

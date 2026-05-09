@@ -1,6 +1,6 @@
 "use client";
 import Clarity from "@microsoft/clarity";
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import { useEffect } from "react";
 
 export default function MicrosoftClarity() {

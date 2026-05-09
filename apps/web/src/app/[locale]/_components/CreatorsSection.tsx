@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@heroui/theme";
+import { cn } from "@heroui/react";
 import LogoLoop, {
   type LogoItem,
 } from "@web/src/components/ui/common/LogoLoop";
