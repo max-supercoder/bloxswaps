@@ -4,7 +4,7 @@ import {
   TradeStatus,
 } from "@bloxswaps/database";
 import type { TradeResponseDto } from "@bloxswaps/dto";
-import { addToast } from "@heroui/react";
+import { toast } from "@heroui/react";
 import { useCallback, useEffect, useRef } from "react";
 import { getItems } from "../../app/actions";
 import { apiService } from "../../lib/api";
@@ -108,10 +108,8 @@ export const useTradePolling = () => {
         }
       } catch (error) {
         console.error("Error during post-trade updates:", error);
-        addToast({
-          title: "Update Error",
+        toast.danger("Update Error", {
           description: "Failed to update inventory or balance after trade.",
-          color: "danger",
         });
       }
     },

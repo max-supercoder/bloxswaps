@@ -1,3 +1,5 @@
+import type { Bot } from "@bloxswaps/database";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import {
   Injectable,
   Logger,
@@ -9,12 +11,14 @@ import type { BotWebSocket } from "../../common/types/connection.types";
 import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
-import { QuantityCalculatorService } from "../inventory/quantity-calculator.service";
 import { NotificationService } from "../notification/notification.service";
 import { AdbService } from "./adb.service";
-import { BotDatabaseService } from "./bot-database.service";
 import { MessagingService } from "./messaging.service";
 import { VipServerService } from "./vip-server.service";
+
+// Live-set TTL outlasts the periodic refresh cadence — if the bot process dies
+// the set expires within BOTS_LIVE_TTL_SECONDS and live inventory drops to zero.
+const BOTS_LIVE_TTL_SECONDS = 90;
 
 /**
  * Bot Manager Service - Handles bot connections and reconnections
@@ -24,7 +28,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(BotService.name);
 
   // Active bot connections
-  private readonly activeBots = new Map<string, BotWebSocket>();
+  private readonly activeBots = new Map<Bot["id"], BotWebSocket>();
 
   // Simple reconnection tracking
   private readonly reconnecting = new Set<string>();
@@ -39,12 +43,12 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private checkIntervalRef: ReturnType<typeof setInterval> | null = null;
 
   constructor(
-    private readonly dbService: BotDatabaseService,
+    private readonly prisma: PrismaService,
     private readonly adbService: AdbService,
     private readonly messagingService: MessagingService,
     readonly _notificationService: NotificationService,
     private readonly vipServerService: VipServerService,
-    private readonly quantityCalculator: QuantityCalculatorService,
+    private readonly redis: RedisService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -60,13 +64,6 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.checkIntervalRef = null;
     }
     this.logger.log("Bot manager shut down");
-  }
-
-  /**
-   * Public accessor for database service
-   */
-  get database(): BotDatabaseService {
-    return this.dbService;
   }
 
   /**
@@ -116,6 +113,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.logger.log(
         `[HANDLE_CONNECTION] Active bots count: ${this.activeBots.size}`,
       );
+      this.syncLiveSet();
     } else {
       // If no WebSocket is provided but we're being told the bot is connected,
       // we need to wait for the WebSocket connection to be established
@@ -132,9 +130,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   handleDisconnection(botId: string): void {
     if (this.activeBots.has(botId)) this.activeBots.delete(botId);
     this.logger.log(`Bot ${botId} disconnected`);
+    this.syncLiveSet();
 
-    this.dbService
-      .getBotById(botId)
+    this.prisma.bot
+      .findUnique({ where: { id: botId } })
       .then((bot) => {
         if (!bot?.enabled) return;
         this._notificationService.sendBotNotification(
@@ -150,11 +149,21 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
+   * Push the current activeBots snapshot to redis bots:live. Fire-and-forget —
+   * a transient redis failure here is corrected by the next periodic refresh.
+   */
+  private syncLiveSet(): void {
+    this.redis
+      .setBotsLive([...this.activeBots.keys()], BOTS_LIVE_TTL_SECONDS)
+      .catch((err) => this.logger.error("Failed to sync bots:live:", err));
+  }
+
+  /**
    * Start all bots from database
    */
   private async startAllBots(): Promise<void> {
     try {
-      const bots = await this.dbService.getAllBots();
+      const bots = await this.prisma.bot.findMany({ where: { enabled: true } });
       this.logger.log(`Found ${bots.length} bots in database`);
 
       // Process bots with a delay between each
@@ -187,11 +196,17 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Check all bots and reconnect if needed
+   * Check all bots and reconnect if needed.
+   * Also refreshes the bots:registered + bots:live redis sets — colocated with
+   * the reconnect loop so we share the 30s cadence the live-set TTL depends on.
    */
   private async checkBots(): Promise<void> {
     try {
-      const bots = await this.dbService.getAllBots();
+      this.refreshBotPresence().catch((err) =>
+        this.logger.error("Failed to refresh bot presence in redis:", err),
+      );
+
+      const bots = await this.prisma.bot.findMany({ where: { enabled: true } });
 
       for (const bot of bots) {
         // Skip if already connected
@@ -208,6 +223,17 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       this.logger.error("Error checking bots:", error);
     }
+  }
+
+  // Registered set is permanent — counts disabled bots' inventories toward
+  // stock-limit checks, so we SADD every bot id (no enabled filter).
+  private async refreshBotPresence(): Promise<void> {
+    const rows = await this.prisma.bot.findMany({ select: { id: true } });
+    await this.redis.getClient().sAdd(
+      "bots:registered",
+      rows.map((r) => r.id),
+    );
+    this.syncLiveSet();
   }
 
   /**
@@ -233,17 +259,14 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         `Bot ${botId} exceeded max reconnect attempts (${this.maxReconnectAttempts}), disabling bot`,
       );
 
-      await this.dbService.disableBot(botId);
+      await this.prisma.bot.update({
+        where: { id: botId },
+        data: { enabled: false },
+      });
       this.clearReconnectState(botId);
 
-      const syncResult =
-        await this.quantityCalculator.updateAllItemQuantities();
-      this.logger.log(
-        `Inventory sync after disabling bot ${botId}: ${syncResult.itemsProcessed} items processed`,
-      );
-
       this._notificationService.sendDiscordNotification(
-        `Bot ${botId} has been disabled after ${this.maxReconnectAttempts} failed reconnect attempts. Inventory quantities have been recalculated.`,
+        `Bot ${botId} has been disabled after ${this.maxReconnectAttempts} failed reconnect attempts.`,
       );
 
       return;
@@ -284,8 +307,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.reconnectAttempts.delete(botId);
       this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
 
-      this.dbService
-        .getBotById(botId)
+      this.prisma.bot
+        .findUnique({ where: { id: botId } })
         .then((bot) => {
           if (!bot) return;
           this._notificationService.sendBotNotification(
@@ -330,7 +353,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * @returns True if the bot was successfully reconnected, false otherwise
    */
   private async initializeBot(botId: string): Promise<void> {
-    const bot = await this.dbService.getBotById(botId);
+    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found in database`);
 
     const attempts = this.reconnectAttempts.get(botId) || 0;
@@ -350,7 +373,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     if (!connected)
       throw new Error(`Failed to connect to ADB device for bot ${bot.name}`);
 
-    const cookies = await this.dbService.getBotCookies(bot.id);
+    const cookies = await this.prisma.botCookie.findMany({
+      where: { botId: bot.id },
+      select: { cookie: true },
+    });
     const cookie = cookies[0]?.cookie;
     const activeLinkCode = linkCode;
 
@@ -391,7 +417,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   async resetVipServer(botId: string): Promise<{ joinCode: string }> {
-    const bot = await this.dbService.getBotById(botId);
+    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
 
     const validationResult = validateBotConnection(bot);
@@ -399,7 +425,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       throw new Error(`Bot validation failed: ${validationResult.errors}`);
 
     const { placeId } = validationResult.data;
-    const cookies = await this.dbService.getBotCookies(botId);
+    const cookies = await this.prisma.botCookie.findMany({
+      where: { botId },
+      select: { cookie: true },
+    });
     const cookie = cookies[0]?.cookie;
     if (!cookie) throw new Error(`No cookie found for bot ${bot.name}`);
 
@@ -413,7 +442,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       vipServerId,
       cookie,
     );
-    await this.dbService.updateLinkCode(botId, joinCode);
+    await this.prisma.bot.update({
+      where: { id: botId },
+      data: { linkCode: joinCode },
+    });
     return { joinCode };
   }
 

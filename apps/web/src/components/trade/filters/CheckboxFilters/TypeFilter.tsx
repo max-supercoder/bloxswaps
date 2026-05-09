@@ -1,7 +1,7 @@
 import { cn } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 interface TypeFilterProps {

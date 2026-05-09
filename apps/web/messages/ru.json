@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Как это работает",
     "CLICK": "Клик",
     "ENGLISH_ONLY_TOOLTIP": "Эта страница доступна только на английском языке",
+    "LANGUAGE": "Язык",
+    "CHANGE": "Изменить",
     "LOADING": "Загрузка",
     "SUCCESS": "Успех",
     "ERROR": "Ошибка",
@@ -824,6 +826,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "ПОСЛЕДНИЕ НОВОСТИ ИЗ НАШЕГО <accent>БЛОГА[[[P1]]",
+        "SUBTITLE": "Советы, руководства и обновления, которые помогут вам торговать умнее.",
+        "READ_ARTICLE": "Читать статью",
+        "VIEW_ALL": "Посмотреть все статьи"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "НАЧАТЬ ОБНОВЛЕНИЕ",
         "HEADING_LINE_2": "ВАШИ ЗАПАСЫ",
@@ -929,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Профиль",
     "LOGOUT": "Выйти",
-    "START_TRADING": "Начать торговлю"
+    "START_TRADING": "Начать торговлю",
+    "BALANCE": "Баланс"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps - это надежная платформа для всех ваших торговых нужд с безопасными транзакциями и исключительной поддержкой клиентов.",
@@ -1024,6 +1033,15 @@
       "TITLE": "Код заблокирован",
       "DESCRIPTION": "Ваш партнерский код активен и не может быть изменен. Вы можете скопировать свою ссылку, чтобы поделиться ею с другими."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Применяемый партнерский код",
+      "DESCRIPTION_EMPTY": "Введите партнерский код другого пользователя, чтобы предоставить ему кредит за ваши сделки.",
+      "DESCRIPTION_APPLIED": "Вы приписываете сделки этому партнеру. Отредактируйте и подайте заявку заново, чтобы изменить это.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Примените",
+      "APPLY_TOOLTIP": "Примените этот партнерский код",
+      "EMPTY_LABEL": "Код не применяется"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "Невозможно редактировать код",
@@ -1037,6 +1055,14 @@
         "TITLE": "Ошибка",
         "DESCRIPTION": "Не удалось создать партнерский код"
       },
+      "APPLY_SUCCESS": {
+        "TITLE": "Применяемый код",
+        "DESCRIPTION": "Теперь ваши сделки будут засчитываться этому партнеру."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Не удалось применить код",
+        "DESCRIPTION": "Не удалось применить партнерский код"
+      },
       "CLAIM_SUCCESS": {
         "TITLE": "Успех",
         "DESCRIPTION": "Партнерский доход успешно заявлен!"
@@ -1049,6 +1075,10 @@
   },
   "PROFILE": {
     "TAB_ARIA": "Разделы профиля",
+    "SIDEBAR": {
+      "OPEN_NAV": "Навигация по открытому профилю",
+      "NAV_ARIA": "Разделы профиля"
+    },
     "TABS": {
       "OVERVIEW": "Обзор",
       "TRANSACTIONS": "Сделки",
@@ -1082,23 +1112,41 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Сделок пока нет.",
+      "NO_MATCHES": "Ни одна сделка не соответствует выбранным фильтрам.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Таблица транзакций",
       "COLUMNS": {
         "ID": "ID",
         "DATE": "Дата",
         "AMOUNT": "Сумма",
         "REASON": "Причина",
+        "TYPE": "Тип",
         "STARTING": "Начало",
         "ENDING": "Окончание",
         "RELATED": "Похожие"
       },
       "FILTER_BY_REASON": "Фильтр по причине",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Вставьте полный или частичный идентификатор сделки",
+      "SEARCH_TRADE_ID_TITLE": "Поиск по идентификатору сделки",
       "RELATED_BOT": "Бот #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# связанная} other {# связанных}}",
+      "HIDE_RELATED": "Скрыть связанные",
+      "OTHER_COUNT": "{count, plural, one {# другая} other {# других}}",
+      "SHOW_DETAILS": "Показать детали",
+      "HIDE_DETAILS": "Скрыть детали",
+      "MODAL_TITLE": "Детали сделки",
+      "MODAL_TRADE_DETAILS": "Связанная торговля",
+      "COPY_SUCCESS_TITLE": "Скопировано!",
+      "COPY_SUCCESS_DESC": "Торговый идентификатор скопирован в буфер обмена.",
+      "COPY_FAILED_TITLE": "Копирование не удалось",
+      "COPY_FAILED_DESC": "Невозможно скопировать торговый идентификатор.",
       "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
       "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
-      "ROWS_LABEL": "{count, number} рядов"
+      "ROWS_LABEL": "{count, number} рядов",
+      "PREVIOUS": "Предыдущая",
+      "NEXT": "Следующая"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Загрузка информации о сделке...",
@@ -1107,6 +1155,7 @@
       "NOT_FOUND": "Торговля не найдена"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Таблица истории сделок",
       "COLUMNS": {
         "TRADE_ID": "Торговый идентификатор",
         "STATUS": "Статус",
@@ -1127,10 +1176,18 @@
       "COPY_SUCCESS_DESC": "Торговый идентификатор скопирован в буфер обмена.",
       "COPY_FAILED_TITLE": "Копирование не удалось",
       "COPY_FAILED_DESC": "Невозможно скопировать торговый идентификатор.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Ни одна сделка не соответствует текущим фильтрам",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Поиск по идентификатору сделки, предмету, редкости..",
+      "SEARCH_TRADE_ID_TITLE": "Поиск сделок",
+      "SHOW_DETAILS": "Показать детали",
+      "HIDE_DETAILS": "Скрыть детали",
       "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
       "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
       "ROWS_LABEL": "{count, number} рядов",
+      "PREVIOUS": "Предыдущая",
+      "NEXT": "Следующая",
       "BOT_TRADE": {
         "USER_GAVE": "Пользователь дал",
         "USER_RECEIVED": "Пользователь получен",

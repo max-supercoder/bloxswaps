@@ -1,5 +1,5 @@
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
 
 interface CachedItemDetails {
   inGameName: string;

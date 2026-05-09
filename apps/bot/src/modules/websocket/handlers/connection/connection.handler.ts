@@ -85,7 +85,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         players.map(async (player) => {
           const [{ userTrade, recentRequestId }, bot] = await Promise.all([
             this.getPlayerTradeStatus(player.username),
-            this.ctx.botService.database.getBotById(player.userId.toString()),
+            this.ctx.prisma.bot.findUnique({
+              where: { id: player.userId.toString() },
+            }),
           ]);
 
           return {
@@ -132,7 +134,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
             ? "pattern+editdist"
             : "editdist"
           : "pattern";
-        const bot = await this.ctx.botService.database.getBotById(botId);
+        const bot = await this.ctx.prisma.bot.findUnique({
+          where: { id: botId },
+        });
         void this.ctx.notificationService.sendDiscordNotification(
           `**Impersonator Detected**\n` +
             `**Username:** ${player.username}\n` +
@@ -143,11 +147,24 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
             `**Source:** lobby_check`,
           IMPERSONATION_ALERTS_WEBHOOK,
         );
-        if (match.isCloseToBotName)
+        if (match.isCloseToBotName) {
+          void this.ctx.userService
+            .banByRobloxUserId(
+              player.userId.toString(),
+              `Impersonation detected via lobby_check (${method})`,
+            )
+            .catch((error) =>
+              this.logger.error("Failed to ban impersonator", {
+                playerId: String(player.userId),
+                error,
+              }),
+            );
           await this.robloxBlockQueueService.blockUserImmediately(
             player.userId,
             botId,
+            { isImpersonator: true },
           );
+        }
       }
     }
   }
@@ -279,7 +296,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       }
 
       // Get bot manager and validate bot
-      const bot = await this.ctx.botService.database.getBotById(botId);
+      const bot = await this.ctx.prisma.bot.findUnique({
+        where: { id: botId },
+      });
 
       if (!bot) {
         this.log("info", "Bot not found in database", { botId });
@@ -370,7 +389,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
       const syncTask = new InventorySyncTask(
         botId,
-        this.ctx.botService.database,
+        this.ctx.prisma,
         this.ctx.gameSessionManager,
         this.ctx.inventoryService,
       );
@@ -390,7 +409,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
             const retryTask = InventorySyncTask.createRetryTask(
               botId,
               0,
-              this.ctx.botService.database,
+              this.ctx.prisma,
               this.ctx.gameSessionManager,
               this.ctx.inventoryService,
             );

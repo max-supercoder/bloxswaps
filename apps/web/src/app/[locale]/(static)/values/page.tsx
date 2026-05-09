@@ -1,4 +1,4 @@
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import Client from "@web/src/app/[locale]/(static)/values/client";
 import JsonLd from "@web/src/components/JsonLd";

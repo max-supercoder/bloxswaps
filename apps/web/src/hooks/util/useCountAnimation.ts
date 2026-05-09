@@ -1,4 +1,4 @@
-import { useMotionValue, useSpring } from "framer-motion";
+import { useMotionValue, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
 
 export const useCountAnimation = (endValue: number) => {

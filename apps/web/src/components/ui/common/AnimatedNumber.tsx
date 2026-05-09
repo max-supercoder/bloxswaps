@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@heroui/theme";
+import { cn } from "@heroui/react";
 import type { CountUp, CountUpOptions } from "countup.js";
-import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 interface AnimatedNumberProps {
@@ -30,7 +30,7 @@ export default function AnimatedNumber({
   scaleUpOnChange = false,
   glowOnChange = false,
   showChangeIndicator = false,
-  changeIndicatorDuration = 0.8,
+  changeIndicatorDuration = 0.4,
   indicatorDirection = "up",
   prefix = "$",
   suffix = "",
@@ -190,12 +190,18 @@ export default function AnimatedNumber({
     animate: {
       opacity: 1,
       y: 35 * yMovement,
-      transition: { duration: changeIndicatorDuration, ease: "easeOut" },
+      transition: {
+        duration: changeIndicatorDuration,
+        ease: "easeOut" as const,
+      },
     },
     exit: {
       opacity: 0,
       y: 50 * yMovement,
-      transition: { duration: changeIndicatorDuration * 0.5, ease: "easeIn" },
+      transition: {
+        duration: changeIndicatorDuration * 0.5,
+        ease: "easeIn" as const,
+      },
     },
   };
 

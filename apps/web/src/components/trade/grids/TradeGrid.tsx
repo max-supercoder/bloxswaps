@@ -2,15 +2,14 @@
 
 import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
-import { addToast, Button, Card, CardBody, CardHeader } from "@heroui/react";
-import { cn } from "@heroui/theme";
+import { Button, Card, cn, toast } from "@heroui/react";
 import { YouTubeEmbed } from "@next/third-parties/google";
 import {
   ArrowClockwiseIcon,
   ArrowSquareOutIcon,
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
@@ -49,7 +48,8 @@ const TABLET_OVERSCAN = 16;
 
 function RequestUserInventoryStepper() {
   const t = useTranslations();
-  const { inventoryRequest, setInventoryRequest } = useInventoryStore();
+  const inventoryRequest = useInventoryStore((s) => s.inventoryRequest);
+  const setInventoryRequest = useInventoryStore((s) => s.setInventoryRequest);
   const { startPolling } = useInventoryRequestPolling();
   const isMobile = useIsMobile();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(
@@ -88,12 +88,10 @@ function RequestUserInventoryStepper() {
   );
 
   const handleError = useCallback((error: Error) => {
-    addToast({
-      title: "Failed to make inventory request",
+    toast.danger("Failed to make inventory request", {
       description: isAxiosError(error)
         ? error.response?.data.message
         : error.message,
-      color: "danger",
     });
   }, []);
 
@@ -113,8 +111,8 @@ function RequestUserInventoryStepper() {
 
   return (
     <div className="h-full w-full flex items-center justify-center px-4 pb-20 lg:p-4">
-      <Card className="w-full h-full max-w-5xl border border-white/10 bg-[#0c0f18]">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="w-full h-full max-w-5xl border border-white/10 bg-overlay">
+        <Card.Header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center justify-start gap-3 w-full">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-roblox/40 bg-roblox/15 text-roblox">
               <MobileLogo showSiteName={false} />
@@ -125,9 +123,9 @@ function RequestUserInventoryStepper() {
               </h3>
             </div>
           </div>
-        </CardHeader>
+        </Card.Header>
 
-        <CardBody className="w-full h-full px-4">
+        <Card.Content className="w-full h-full px-4">
           <div className="flex flex-col gap-4 h-full w-full">
             <div className="flex flex-col w-full h-full items-center gap-3 space-y-4">
               <div className="flex items-center gap-3">
@@ -161,20 +159,17 @@ function RequestUserInventoryStepper() {
               <div className="flex self-center lg:self-end gap-2 w-full max-w-xs">
                 <Button
                   isDisabled={!profileLink}
-                  variant="bordered"
-                  fullWidth
                   className="border-white/20 bg-white/5 text-white min-w-fit"
-                  startContent={
-                    <ArrowSquareOutIcon size={16} className="shrink-0" />
-                  }
+                  fullWidth
                   onPress={() => openLink(profileLink)}
                 >
+                  <ArrowSquareOutIcon size={16} className="shrink-0" />
                   {t("LOGIN_MODAL.OPEN_ROBLOX_PROFILE")}
                 </Button>
                 <Button
                   className="bg-btn-grad border border-roblox/70 text-white shadow-[0_12px_45px_rgba(215,3,8,0.35)]"
                   fullWidth
-                  isLoading={isPending}
+                  isPending={isPending}
                   onPress={handleRequestInventory}
                 >
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
@@ -182,7 +177,7 @@ function RequestUserInventoryStepper() {
               </div>
             </div>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );
@@ -255,51 +250,53 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return () => clearTimeout(timer);
   }, [items, overscanCount]);
 
-  // Grid configuration - defines CSS classes without hardcoded column counts
-  const gridConfig = useMemo(() => {
-    if (deviceType === "mobile") {
-      return { cssClasses: "grid-cols-3 xs:grid-cols-4" };
-    }
-    if (deviceType === "tablet") {
-      return { cssClasses: "grid-cols-6 md:grid-cols-7" };
-    }
-    // For desktop with mobile layout
-    return {
-      cssClasses:
-        "grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7",
-    };
-  }, [deviceType]);
+  // Auto-fill grid: column count adapts to container width based on a min cell
+  // size, the same approach SkinsMonkey uses. Cell minimums sized to keep cards
+  // ~120-160px on every viewport.
+  const gridColumns =
+    "grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] xs:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]";
 
   const gridRef = useRef<HTMLDivElement>(null);
   const [columnCount, setColumnCount] = useState(4);
+  // Square-card row height: matches the rendered cell width so cards stay 1:1
+  // regardless of viewport. Set as a CSS var so VirtuosoGrid's listClassName
+  // can consume it via tailwind arbitrary value.
+  const [cellSize, setCellSize] = useState<number | null>(null);
 
-  const calculateColumnCount = useCallback(() => {
+  const measureGrid = useCallback(() => {
     if (!gridRef.current) return;
-    const gridElement = gridRef.current.querySelector(".grid");
+    const gridElement = gridRef.current.querySelector<HTMLElement>(".grid");
     if (!gridElement) return;
-    const gridTemplateColumns =
-      window.getComputedStyle(gridElement).gridTemplateColumns;
-    if (gridTemplateColumns && gridTemplateColumns !== "none") {
-      const newColumnCount = gridTemplateColumns.split(" ").length;
-      if (newColumnCount !== columnCount && newColumnCount > 0) {
-        setColumnCount(newColumnCount);
-      }
-    }
-  }, [columnCount]);
+    const cs = window.getComputedStyle(gridElement);
+    const tracks = cs.gridTemplateColumns
+      .split(" ")
+      .map((t) => Number.parseFloat(t))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const firstTrack = tracks[0];
+    if (firstTrack === undefined) return;
+
+    const newColumnCount = tracks.length;
+    setColumnCount((prev) => (prev === newColumnCount ? prev : newColumnCount));
+
+    const newCellSize = Math.round(firstTrack);
+    setCellSize((prev) =>
+      prev !== null && Math.abs(prev - newCellSize) < 1 ? prev : newCellSize,
+    );
+  }, []);
 
   useEffect(() => {
-    calculateColumnCount();
+    measureGrid();
     let rafId: number;
     const handleResize = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(calculateColumnCount);
+      rafId = requestAnimationFrame(measureGrid);
     };
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(rafId);
     };
-  }, [calculateColumnCount]);
+  }, [measureGrid]);
 
   // Memoize the renderItem function to prevent re-renders
   const resolveItemAtIndex = useCallback(
@@ -429,13 +426,10 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return customFirstItem ? items.length + 1 : items.length;
   }, [items.length, customFirstItem, isRight]);
 
-  // Use the CSS classes from gridConfig
-  const gridColumns = gridConfig.cssClasses;
-
-  // Dynamic grid row height - force mobile layout for all devices
-  const gridRowHeight = useMemo(() => {
-    return "[grid-auto-rows:8rem]";
-  }, []);
+  // Square cells: row height tracks the measured column width via a CSS var.
+  // Falls back to 8rem until the first measurement so the initial paint is
+  // never zero-height.
+  const gridRowHeight = "[grid-auto-rows:var(--card-size,8rem)]";
 
   const isEmpty = items.length === 0;
   const hasActiveFilters =
@@ -463,10 +457,10 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             <p className="text-white/60 text-sm mb-5">{error.message}</p>
             {onRetry && (
               <Button
-                className="bg-linear-to-r from-[#D31027] to-[#EA384D] text-white font-medium px-6 rounded-lg border border-white/10"
+                className="bg-linear-to-r from-[#D31027] to-accent text-white font-medium px-6 rounded-lg border border-white/10"
                 onPress={onRetry}
-                startContent={<ArrowClockwiseIcon size={16} />}
               >
+                <ArrowClockwiseIcon size={16} />
                 {t("PAGES.TRADE.TRADE_GRID.TRY_AGAIN")}
               </Button>
             )}
@@ -490,7 +484,15 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       ) : isEmptyUserInventory ? (
         <RequestUserInventoryStepper />
       ) : items.length > 0 ? (
-        <div ref={gridRef} className="h-full w-full">
+        <div
+          ref={gridRef}
+          className="h-full w-full"
+          style={
+            cellSize !== null
+              ? ({ "--card-size": `${cellSize}px` } as React.CSSProperties)
+              : undefined
+          }
+        >
           <VirtuosoGrid
             className={`h-full ${className} ${isLocked ? "pointer-events-none opacity-70" : ""}`}
             components={{
@@ -529,7 +531,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       ) : null}
       {isLocked && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40 animate-fade-in">
-          <div className="p-6 rounded-lg text-center border border-white/8 bg-[#0c0f18] max-w-xs mx-4 animate-fade-scale-in">
+          <div className="p-6 rounded-lg text-center border border-white/8 bg-overlay max-w-xs mx-4 animate-fade-scale-in">
             <h3 className="text-lg font-semibold text-white mb-1.5">
               {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS")}
             </h3>

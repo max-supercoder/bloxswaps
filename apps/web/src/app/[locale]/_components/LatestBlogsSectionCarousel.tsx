@@ -98,7 +98,7 @@ export default function LatestBlogsSectionCarousel({
               >
                 <article className="transition-transform duration-300 group-hover:-translate-y-1">
                   {/* Image */}
-                  <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-white/10 group-hover:border-primary-500/30 transition-colors duration-300 mb-4 bg-white/5">
+                  <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-white/10 group-hover:border-accent/30 transition-colors duration-300 mb-4 bg-white/5">
                     {post.image?.url ? (
                       <Image
                         fill
@@ -133,7 +133,7 @@ export default function LatestBlogsSectionCarousel({
                   </div>
 
                   {/* Title */}
-                  <h3 className="font-bold text-white text-base leading-snug line-clamp-2 group-hover:text-primary-400 transition-colors duration-300 mb-2">
+                  <h3 className="font-bold text-white text-base leading-snug line-clamp-2 group-hover:text-accent-hover transition-colors duration-300 mb-2">
                     {post.title}
                   </h3>
 

@@ -1,20 +1,10 @@
-import {
-  Button,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-  Input,
-  Tooltip,
-  useDisclosure,
-} from "@heroui/react";
+import { Dropdown, SearchField, Tooltip, useOverlayState } from "@heroui/react";
 import {
   ArrowsClockwiseIcon,
   FunnelIcon,
   MagnifyingGlassIcon,
   PushPinIcon,
   SortAscendingIcon,
-  XIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import ItemVisibilityModal from "@web/src/components/trade/modals/ItemVisibilityModal";
@@ -31,10 +21,9 @@ import {
   type SortOption,
   useProductFiltersStore,
 } from "@web/src/stores/productFilters";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import {
-  type ChangeEvent,
   memo,
   useCallback,
   useEffect,
@@ -61,39 +50,22 @@ interface SearchInputProps {
 const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
   const t = useTranslations();
   return (
-    <Input
-      classNames={{
-        base: "h-full w-full max-h-full justify-start items-center gap-2 flex",
-        mainWrapper: "h-full w-full",
-        innerWrapper: "max-h-[36px]",
-        inputWrapper:
-          "h-full w-full bg-transparent! !shadow-none p-0 rounded-none",
-        input:
-          "h-full text-xs placeholder:text-xs px-1 placeholder:leading-3 leading-3 placeholder:text-white/30 text-white/80",
-      }}
-      endContent={
-        searchText && (
-          <Button
-            isIconOnly
-            size="sm"
-            className="min-w-5 w-5 h-5 bg-transparent! text-white/30 hover:text-white/60"
-            onPress={() => handleSearchChange("")}
-          >
-            <XIcon height={12} width={12} />
-          </Button>
-        )
-      }
-      placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
-      startContent={
-        <div className="h-6 w-6 ml-0.5 flex items-center justify-center text-white/30">
-          <MagnifyingGlassIcon height={13} width={13} />
-        </div>
-      }
+    <SearchField
+      aria-label={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
+      className="h-full w-full"
       value={searchText}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => {
-        handleSearchChange(e.target.value);
-      }}
-    />
+      variant="secondary"
+      onChange={handleSearchChange}
+    >
+      <SearchField.Group className="h-full border-0 bg-transparent px-0 shadow-none">
+        <SearchField.SearchIcon className="ml-0.5 text-white/30" />
+        <SearchField.Input
+          className="px-1 text-xs leading-3 text-white/80 placeholder:text-xs placeholder:leading-3 placeholder:text-white/30"
+          placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
+        />
+        <SearchField.ClearButton className="h-5 w-5 min-w-5 bg-transparent! text-white/30 hover:text-white/60" />
+      </SearchField.Group>
+    </SearchField>
   );
 };
 
@@ -108,34 +80,20 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const { siteInventory, userInventory } = useInventoryStore();
+  const siteInventory = useInventoryStore((s) => s.siteInventory);
+  const userInventory = useInventoryStore((s) => s.userInventory);
   const queryClient = useQueryClient();
   const t = useTranslations();
-  const {
-    isOpen: isOpenFilter,
-    onOpen: onOpenFilter,
-    onClose: onCloseFilter,
-  } = useDisclosure();
-  const {
-    isOpen: isOpenSort,
-    onOpenChange: onOpenChangeSort,
-    onOpen: onOpenSort,
-    onClose: onCloseSort,
-  } = useDisclosure();
+  const { isOpen: isOpenFilter, setOpen: setFilterOpen } = useOverlayState();
+  const { isOpen: isOpenSort, setOpen: setSortOpen } = useOverlayState();
 
   // Search modal for mobile
-  const {
-    isOpen: isSearchModalOpen,
-    onOpen: onOpenSearchModal,
-    onClose: onCloseSearchModal,
-  } = useDisclosure();
+  const { isOpen: isSearchModalOpen, setOpen: setSearchModalOpen } =
+    useOverlayState();
 
   // Item visibility modal (gear icon)
-  const {
-    isOpen: isVisibilityOpen,
-    onOpenChange: onVisibilityOpenChange,
-    onOpen: onOpenVisibility,
-  } = useDisclosure();
+  const { isOpen: isVisibilityOpen, setOpen: setVisibilityOpen } =
+    useOverlayState();
 
   useSendInventorySync({ activeTab: activeTab, siteInventory, userInventory });
 
@@ -311,14 +269,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
   return (
     <>
-      <div className="w-full px-2 justify-between items-center gap-1 flex h-10 min-[912px]:h-10 border-b border-white/5 min-[912px]:border-t min-[912px]:border-accent/8 min-[912px]:bg-[#0c0f18]">
+      <div className="w-full px-2 justify-between items-center gap-1 flex h-10 min-[912px]:h-10 border-b border-white/5 min-[912px]:border-t min-[912px]:border-accent/8 min-[912px]:bg-overlay">
         {/* Mobile left: sort icon + view tabs */}
         <div className="min-[912px]:hidden flex items-center h-full min-w-0 flex-1">
           <button
             type="button"
             aria-label="sort"
             className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer shrink-0"
-            onClick={onOpenSort}
+            onClick={() => setSortOpen(true)}
           >
             <SelectedIcon size={14} />
           </button>
@@ -363,7 +321,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           <MobileFilter
             isDrawerOpened={isOpenFilter}
             isRight={isRight}
-            onClose={onCloseFilter}
+            onClose={() => setFilterOpen(false)}
           />
 
           {!isRight && (
@@ -386,75 +344,67 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           )}
 
           {/* Desktop sort */}
-          <Dropdown
-            shouldCloseOnScroll
-            classNames={{
-              base: "min-[912px]:block",
-              content:
-                "p-1 rounded-lg bg-[#0c0f18] border border-white/6 w-full min-w-[175px]",
-              trigger: "hidden min-[912px]:flex justify-between items-center",
-            }}
-            shouldBlockScroll={false}
-          >
-            <DropdownTrigger>
-              <Button
-                aria-label="sort"
-                className="max-w-48 min-w-7 h-7 w-fit px-1.5 bg-transparent! rounded-lg items-center gap-1 text-white/35 hover:text-white/60 transition-colors cursor-pointer"
-                startContent={<SelectedIcon size={12} />}
-              >
-                <p className="text-[11px] font-medium">
-                  {selectedSortOptionLabel}
-                </p>
-              </Button>
-            </DropdownTrigger>
-            <DropdownMenu
-              disallowEmptySelection
-              aria-label="Sort options"
-              selectedKeys={[sortBy.id]}
-              selectionMode="single"
-              variant="flat"
+          <Dropdown>
+            <Dropdown.Trigger
+              aria-label="sort"
+              className="max-w-48 min-w-7 h-7 w-fit px-1.5 bg-transparent rounded-lg flex items-center gap-1 text-white/35 hover:text-white/60 transition-colors cursor-pointer"
             >
-              {SORT_OPTIONS.map((option) => {
-                const ItemIcon = option.icon ?? SortAscendingIcon;
-                const label = t(option.labelKey);
-                return (
-                  <DropdownItem
-                    key={option.id}
-                    aria-label={label}
-                    onPress={() => updateSortOption(option)}
-                  >
-                    <div className="flex items-center justify-start gap-2">
-                      <ItemIcon size={13} className="text-white/40" />
-                      <p className="text-white/80 text-xs font-medium">
-                        {label}
-                      </p>
-                    </div>
-                  </DropdownItem>
-                );
-              })}
-            </DropdownMenu>
+              <SelectedIcon size={12} />
+              <p className="text-[11px] font-medium whitespace-nowrap">
+                {selectedSortOptionLabel}
+              </p>
+            </Dropdown.Trigger>
+            <Dropdown.Popover
+              className="min-w-[175px] rounded-lg border border-white/6 bg-overlay p-1"
+              placement="bottom start"
+            >
+              <Dropdown.Menu
+                aria-label="Sort options"
+                selectedKeys={[sortBy.id]}
+                selectionMode="single"
+              >
+                {SORT_OPTIONS.map((option) => {
+                  const ItemIcon = option.icon ?? SortAscendingIcon;
+                  const label = t(option.labelKey);
+                  return (
+                    <Dropdown.Item
+                      key={option.id}
+                      aria-label={label}
+                      className="rounded-md px-2 py-1.5 text-white/80 transition-colors hover:bg-white/5"
+                      id={option.id}
+                      textValue={label}
+                      onPress={() => updateSortOption(option)}
+                    >
+                      <div className="flex items-center justify-start gap-2">
+                        <ItemIcon size={13} className="text-white/40" />
+                        <p className="text-xs font-medium text-white/80">
+                          {label}
+                        </p>
+                      </div>
+                    </Dropdown.Item>
+                  );
+                })}
+              </Dropdown.Menu>
+            </Dropdown.Popover>
           </Dropdown>
 
           {/* Desktop item visibility */}
-          <Tooltip
-            content={t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")}
-            delay={400}
-          >
+          <Tooltip delay={400}>
             <button
               type="button"
               aria-label="item visibility settings"
               className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
-              onClick={onOpenVisibility}
+              onClick={() => setVisibilityOpen(true)}
             >
               <GearIcon size={13} strokeWidth={1.5} />
             </button>
+            <Tooltip.Content>
+              {t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")}
+            </Tooltip.Content>
           </Tooltip>
 
           {/* Desktop pin filters */}
-          <Tooltip
-            content={t("PAGES.TRADE.SEARCH_CARD.PIN_FILTERS")}
-            delay={400}
-          >
+          <Tooltip delay={400}>
             <button
               type="button"
               aria-label="pin filters"
@@ -466,10 +416,13 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 weight={isPinned ? "fill" : "regular"}
               />
             </button>
+            <Tooltip.Content>
+              {t("PAGES.TRADE.SEARCH_CARD.PIN_FILTERS")}
+            </Tooltip.Content>
           </Tooltip>
 
           {/* Desktop reset */}
-          <Tooltip content={t("COMMON.REFRESH")} delay={400}>
+          <Tooltip delay={400}>
             <button
               type="button"
               aria-label="reset"
@@ -480,6 +433,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 className={`h-3 w-3 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`}
               />
             </button>
+            <Tooltip.Content>{t("COMMON.REFRESH")}</Tooltip.Content>
           </Tooltip>
         </motion.div>
 
@@ -489,7 +443,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             type="button"
             aria-label="item visibility settings"
             className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
-            onClick={onOpenVisibility}
+            onClick={() => setVisibilityOpen(true)}
           >
             <GearIcon size={14} strokeWidth={1.5} />
           </button>
@@ -516,7 +470,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             type="button"
             aria-label="filter"
             className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
-            onClick={onOpenFilter}
+            onClick={() => setFilterOpen(true)}
           >
             <FunnelIcon size={14} />
           </button>
@@ -524,7 +478,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             type="button"
             aria-label="search"
             className="h-10 w-9 flex items-center justify-center text-accent/50 active:text-accent transition-colors cursor-pointer"
-            onClick={onOpenSearchModal}
+            onClick={() => setSearchModalOpen(true)}
           >
             <MagnifyingGlassIcon size={14} />
           </button>
@@ -536,22 +490,22 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         isOpen={isSearchModalOpen}
         search={displayedSearchQuery}
         setSearch={handleSearchChange}
-        onClose={onCloseSearchModal}
-        onOpenChange={onOpenSearchModal}
+        onClose={() => setSearchModalOpen(false)}
+        onOpenChange={setSearchModalOpen}
       />
 
       <SortModal
         isDrawerOpened={isOpenSort}
         selectedSortId={sortBy.id}
         sortOptions={SORT_OPTIONS}
-        onClose={onCloseSort}
-        onOpenChange={onOpenChangeSort}
+        onClose={() => setSortOpen(false)}
+        onOpenChange={setSortOpen}
         onSortChange={updateSortOption}
       />
 
       <ItemVisibilityModal
         isOpen={isVisibilityOpen}
-        onOpenChange={onVisibilityOpenChange}
+        onOpenChange={(isOpen) => setVisibilityOpen(isOpen)}
         isRight={!!isRight}
       />
     </>

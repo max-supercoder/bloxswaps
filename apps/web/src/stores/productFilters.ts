@@ -11,6 +11,7 @@ import Decimal from "decimal.js";
 import type { MessageKeys, Messages } from "next-intl";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { getLocalStorage } from "./storage";
 
 export interface Filter {
   rarity: string[];
@@ -202,9 +203,9 @@ export const useProductFiltersStore = create<
         },
       },
 
-      setFilters: (filters) => set(() => ({ filters })),
-      setHideOutOfStock: (hide) => set(() => ({ hideOutOfStock: hide })),
-      setHideOverstock: (hide) => set(() => ({ hideOverstock: hide })),
+      setFilters: (filters) => set({ filters }),
+      setHideOutOfStock: (hide) => set({ hideOutOfStock: hide }),
+      setHideOverstock: (hide) => set({ hideOverstock: hide }),
       setPinFilters: (side, pin) =>
         set((state) => ({
           pinFilters: {
@@ -242,7 +243,6 @@ export const useProductFiltersStore = create<
               send: side === "USER" ? resetState : state.filters.send,
               receive: side === "APP" ? resetState : state.filters.receive,
             },
-            // Reset visibility toggles to defaults
             ...(side === "APP" ? { hideOutOfStock: true } : {}),
             ...(side === "USER" ? { hideOverstock: false } : {}),
           };
@@ -277,14 +277,8 @@ export const useProductFiltersStore = create<
             },
           },
         })),
-      setSendLowestPrice: (price) =>
-        set(() => ({
-          sendLowestPrice: price,
-        })),
-      setReceiveLowestPrice: (price) =>
-        set(() => ({
-          receiveLowestPrice: price,
-        })),
+      setSendLowestPrice: (price) => set({ sendLowestPrice: price }),
+      setReceiveLowestPrice: (price) => set({ receiveLowestPrice: price }),
       isFiltered: (side: TradeRole) => {
         const currentState = get();
         const resetState = {
@@ -315,7 +309,7 @@ export const useProductFiltersStore = create<
     }),
     {
       name: "product-filters",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getLocalStorage),
       partialize: (state) => ({
         pinFilters: state.pinFilters,
         hideOutOfStock: state.hideOutOfStock,

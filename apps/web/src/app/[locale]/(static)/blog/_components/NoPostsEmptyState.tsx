@@ -16,7 +16,7 @@ export default function NoPostsEmptyState({
     <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
       <p className="text-xl text-white/70 mb-4">{message}</p>
       <Link
-        className="text-primary-400 hover:text-primary-300 transition-colors flex items-center"
+        className="text-accent-hover hover:text-accent-hover transition-colors flex items-center"
         href={backHref}
       >
         <svg

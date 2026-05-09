@@ -66,8 +66,30 @@ export function useDeviceType(): DeviceType | undefined {
   return currentDeviceType;
 }
 
-// For backward compatibility
+// True when the primary input is touch (pointer: coarse) or the viewport is
+// narrower than the mobile breakpoint. Use this for *interaction* decisions
+// (tap vs hover, popovers, on-screen stepper). Use useDeviceType when you
+// need a layout breakpoint.
 export function useIsMobile(): boolean {
-  const deviceType = useDeviceType();
-  return deviceType === "mobile" || deviceType === "tablet";
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const widthQuery = window.matchMedia(
+      `(max-width: ${BREAKPOINTS.MOBILE - 1}px)`,
+    );
+    const pointerQuery = window.matchMedia("(pointer: coarse)");
+
+    const check = () => setIsMobile(widthQuery.matches || pointerQuery.matches);
+
+    check();
+    widthQuery.addEventListener("change", check);
+    pointerQuery.addEventListener("change", check);
+
+    return () => {
+      widthQuery.removeEventListener("change", check);
+      pointerQuery.removeEventListener("change", check);
+    };
+  }, []);
+
+  return isMobile;
 }

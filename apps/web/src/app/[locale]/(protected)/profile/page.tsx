@@ -7,6 +7,8 @@ import { getSession, getUserAffiliateCode } from "../../../actions";
 import ErrorPage from "../../error";
 import ProfileClient from "./client";
 
+type ProfileTab = Parameters<typeof ProfileClient>[0]["initialTab"];
+
 export const generateMetadata = async () => {
   return generateSEO({
     title: "Profile - BloxSwaps",
@@ -21,10 +23,35 @@ export const generateMetadata = async () => {
 
 interface PageProps {
   params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{
+    tab?: string | string[];
+  }>;
 }
 
-export default async function ProfilePage({ params }: PageProps) {
+const PROFILE_TAB_KEYS = new Set<ProfileTab>([
+  "overview",
+  "transactions",
+  "trade-history",
+  "affiliate",
+  "settings",
+]);
+
+function resolveInitialProfileTab(
+  tab: string | string[] | undefined,
+): ProfileTab {
+  const value = Array.isArray(tab) ? tab[0] : tab;
+
+  if (value && PROFILE_TAB_KEYS.has(value as ProfileTab)) {
+    return value as ProfileTab;
+  }
+
+  return "overview";
+}
+
+export default async function ProfilePage({ params, searchParams }: PageProps) {
   const { locale } = await params;
+  const query = await searchParams;
+  const initialTab = resolveInitialProfileTab(query.tab);
   try {
     const session = await getSession();
     if (!session?.user) {
@@ -47,7 +74,12 @@ export default async function ProfilePage({ params }: PageProps) {
 
   try {
     const affiliateCode = await getUserAffiliateCode();
-    return <ProfileClient affiliateCode={affiliateCode || ""} />;
+    return (
+      <ProfileClient
+        affiliateCode={affiliateCode || ""}
+        initialTab={initialTab}
+      />
+    );
   } catch (error) {
     if (isAxiosError(error)) {
       return (
@@ -57,6 +89,6 @@ export default async function ProfilePage({ params }: PageProps) {
         />
       );
     }
-    return <ProfileClient affiliateCode="" />;
+    return <ProfileClient affiliateCode="" initialTab={initialTab} />;
   }
 }

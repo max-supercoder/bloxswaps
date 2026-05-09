@@ -59,6 +59,10 @@ local botState = {
 -- Attempt to close a stuck orphan trade window with bounded retries and verification
 local ORPHAN_CLOSE_MAX_RETRIES = 3
 local ORPHAN_CLOSE_RETRY_DELAY = 0.3
+-- Watchdog: how long a trade window can stay open without API setting currentBotTradeId
+-- before we treat it as orphan and close it. Must exceed the worst-case legit handshake
+-- (queue + fast guards), which we've observed up to ~12s under load.
+local ORPHAN_WATCHDOG_SECONDS = 15
 
 local function closeOrphanTrade(): boolean
 	for attempt = 1, ORPHAN_CLOSE_MAX_RETRIES do
@@ -218,15 +222,40 @@ local function getUserInventoryFromGame(player: Player): any?
 	return formattedInventory
 end
 
--- Auto-accept trade requests (Bot checks with API before accepting)
+-- Auto-accept trade requests. Gate on the live Roblox trade window via
+-- GetTradeStatus rather than botState.currentBotTradeId, so a stale API flag
+-- can't pin the bot in a busy state when no trade is actually open.
+-- Also acts as a watchdog: if a trade window stays open for ORPHAN_WATCHDOG_SECONDS
+-- without the API ever setting currentBotTradeId, treat it as an orphan and close it.
 local function startAutoAcceptLoop()
 	task.spawn(function()
+		local orphanWatchSince: number? = nil
 		while true do
 			task.wait(1)
 
-			-- Accept when no active trade — derived from real state, no separate flag to desync
-			if botState.currentBotTradeId == nil then
+			local ok, _, ts = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+			if not ok then continue end
+
+			local hasOpenTrade = ts and ts.Player1 ~= nil
+			if not hasOpenTrade then
+				orphanWatchSince = nil
 				AcceptRequest:FireServer()
+				continue
+			end
+
+			if botState.currentBotTradeId ~= nil then
+				orphanWatchSince = nil
+				continue
+			end
+
+			if orphanWatchSince == nil then
+				orphanWatchSince = os.clock()
+			elseif os.clock() - orphanWatchSince >= ORPHAN_WATCHDOG_SECONDS then
+				if getgenv().WebSocketModule then
+					getgenv().WebSocketModule.logEvent("warn", "[TRADE] Auto-accept watchdog: orphan trade window detected, closing")
+				end
+				closeOrphanTrade()
+				orphanWatchSince = nil
 			end
 		end
 	end)

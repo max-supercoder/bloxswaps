@@ -1,7 +1,6 @@
 "use client";
 
 import type { Document } from "@contentful/rich-text-types";
-import { Button } from "@heroui/react";
 import { ContentfulRichText } from "./RichText";
 
 interface CtaButtonProps {
@@ -23,11 +22,9 @@ export function CtaButton({ url, content }: CtaButtonProps) {
 
   return (
     <div className="my-6 flex justify-center">
-      <Button
-        as="a"
+      <a
+        className="inline-flex items-center justify-center rounded-md bg-btn-grad px-8 py-3 text-lg font-semibold text-white transition-opacity duration-200 shadow-lg hover:opacity-90 hover:shadow-xl"
         href={url}
-        className="bg-btn-grad text-white font-semibold px-8 py-3 text-lg hover:opacity-90 transition-opacity duration-200 shadow-lg hover:shadow-xl"
-        size="lg"
         {...(isExternal
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
@@ -45,7 +42,7 @@ export function CtaButton({ url, content }: CtaButtonProps) {
         ) : (
           "Click Here"
         )}
-      </Button>
+      </a>
     </div>
   );
 }

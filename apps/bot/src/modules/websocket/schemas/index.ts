@@ -36,7 +36,7 @@ import {
 import { UserStatusSchema } from "./user";
 
 // Union type for all valid message schemas
-export const MessageSchema = z.discriminatedUnion("type", [
+const MessageSchema = z.discriminatedUnion("type", [
   OnConnectSchema,
   CheckTradeStatusSchema,
   UpdateTradeStatusSchema,

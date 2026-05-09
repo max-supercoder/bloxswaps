@@ -1,6 +1,6 @@
 "use client";
 
-import { addToast } from "@heroui/react";
+import { toast } from "@heroui/react";
 import {
   LOCALIZED_TOAST_EVENT,
   type LocalizedToastDetail,
@@ -17,12 +17,10 @@ export default function LocalizedToasts() {
         e as CustomEvent<LocalizedToastDetail>
       ).detail;
 
-      addToast({
-        title: t(titleKey as never, values as never),
+      toast[color](t(titleKey as never, values as never), {
         description: descriptionKey
           ? t(descriptionKey as never, values as never)
           : undefined,
-        color,
       });
     }
 
