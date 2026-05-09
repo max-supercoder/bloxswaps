@@ -36,8 +36,6 @@ type MissingItemDiagnostic = {
   expectedName: string;
   expectedType: string;
   expectedQuantity: number;
-  availableQuantity: number;
-  totalQuantity: number;
   snapshotAvailableQuantity: number;
   snapshotTotalQuantity: number;
   rawKeyMatches: InventoryDebugEntry[];
@@ -694,8 +692,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         expectedName,
         expectedType,
         expectedQuantity: item.quantity,
-        availableQuantity: item.itemDetails.availableQuantity,
-        totalQuantity: item.itemDetails.totalQuantity,
         snapshotAvailableQuantity,
         snapshotTotalQuantity,
         rawKeyMatches,
@@ -771,7 +767,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const maxItems = 5;
     diagnostics.slice(0, maxItems).forEach((diagnostic) => {
       lines.push(
-        `- ${diagnostic.expectedName} (${diagnostic.expectedType}) need ${diagnostic.expectedQuantity}, db available ${diagnostic.availableQuantity}, db total ${diagnostic.totalQuantity}, snapshot available ${diagnostic.snapshotAvailableQuantity}`,
+        `- ${diagnostic.expectedName} (${diagnostic.expectedType}) need ${diagnostic.expectedQuantity}, snapshot available ${diagnostic.snapshotAvailableQuantity}`,
       );
       lines.push(
         `  rawKeys: ${this.formatDebugEntryList(diagnostic.rawKeyMatches, 2)}`,

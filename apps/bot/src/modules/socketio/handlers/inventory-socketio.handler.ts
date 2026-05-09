@@ -1,8 +1,6 @@
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
-import { AutomatedSyncService } from "../../inventory/automated-sync.service";
 import { InventoryService } from "../../inventory/inventory.service";
-import { QuantityCalculatorService } from "../../inventory/quantity-calculator.service";
 import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { createBotActionRequest } from "../../websocket/utils/communication";
 import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
@@ -13,10 +11,6 @@ interface BotIdData {
 
 interface UserIdData {
   userId: string;
-}
-
-interface ToggleSyncData {
-  enabled: boolean;
 }
 
 interface TriggerItemDetailsSyncData {
@@ -44,18 +38,6 @@ interface SyncAllResponse {
   totalBots: number;
 }
 
-interface SyncQuantityResponse {
-  success: boolean;
-  message: string;
-  itemsProcessed: number;
-}
-
-interface ToggleSyncResponse {
-  success: boolean;
-  enabled: boolean;
-  message: string;
-}
-
 interface TriggerItemDetailsSyncResponse {
   success: boolean;
   data?: unknown;
@@ -73,8 +55,6 @@ export class InventorySocketIoHandler {
   constructor(
     private readonly prisma: PrismaService,
     private readonly inventoryService: InventoryService,
-    private readonly quantityCalculator: QuantityCalculatorService,
-    private readonly automatedSync: AutomatedSyncService,
     private readonly wsManager: WebSocketManagerService,
     private readonly gameSessionManager: GameSessionManagerService,
   ) {}
@@ -253,45 +233,6 @@ export class InventorySocketIoHandler {
   };
 
   /**
-   * Sync available quantity for all items
-   */
-  syncAvailableQuantity = async (
-    callback: (data: SyncQuantityResponse) => void,
-  ): Promise<void> => {
-    try {
-      this.logger.log("Sync available quantity request received");
-      const result = await this.quantityCalculator.updateAllItemQuantities();
-
-      if (result.success) {
-        this.logger.log(
-          `Available quantity sync successful: ${result.itemsProcessed} items processed`,
-        );
-      } else {
-        this.logger.error(`Available quantity sync failed: ${result.error}`);
-      }
-
-      if (callback) {
-        callback({
-          success: result.success,
-          message: result.success
-            ? `${result.itemsProcessed} items processed`
-            : result.error || "Unknown error",
-          itemsProcessed: result.itemsProcessed,
-        });
-      }
-    } catch (error) {
-      this.logger.error("Error syncing available quantity:", error);
-      if (callback) {
-        callback({
-          success: false,
-          message: error instanceof Error ? error.message : "Unknown error",
-          itemsProcessed: 0,
-        });
-      }
-    }
-  };
-
-  /**
    * Get user inventory
    */
   getUserInventory = async (
@@ -317,69 +258,6 @@ export class InventorySocketIoHandler {
         callback({
           success: false,
           data: null,
-        });
-      }
-    }
-  };
-
-  /**
-   * Get automated sync status
-   */
-  getAutomatedSyncStatus = async (
-    callback: (data: SuccessDataResponse) => void,
-  ): Promise<void> => {
-    try {
-      const status = this.automatedSync.getStatus();
-
-      if (callback) {
-        callback({
-          success: true,
-          data: status,
-        });
-      }
-    } catch (error) {
-      this.logger.error("Error getting automated sync status:", error);
-      if (callback) {
-        callback({
-          success: false,
-          data: null,
-        });
-      }
-    }
-  };
-
-  /**
-   * Toggle automated sync
-   */
-  toggleAutomatedSync = async (
-    data: ToggleSyncData,
-    callback: (data: ToggleSyncResponse) => void,
-  ): Promise<void> => {
-    try {
-      this.logger.log(
-        `Toggle automated sync request received: ${data.enabled}`,
-      );
-
-      if (data.enabled) {
-        this.automatedSync.start();
-      } else {
-        this.automatedSync.stop();
-      }
-
-      if (callback) {
-        callback({
-          success: true,
-          enabled: data.enabled,
-          message: `Automated sync ${data.enabled ? "started" : "stopped"}`,
-        });
-      }
-    } catch (error) {
-      this.logger.error("Error toggling automated sync:", error);
-      if (callback) {
-        callback({
-          success: false,
-          enabled: data.enabled,
-          message: error instanceof Error ? error.message : "Unknown error",
         });
       }
     }
