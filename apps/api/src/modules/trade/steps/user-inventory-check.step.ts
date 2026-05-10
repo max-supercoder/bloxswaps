@@ -27,9 +27,7 @@ export class UserInventoryCheckStep extends TradeStep<
       input.values.appItemsValue.lessThan(
         Decimal(INVENTORY_VERIFY_THRESHOLD),
       ) ||
-      input.values.userItemsValue.greaterThan(
-        Decimal(INVENTORY_VERIFY_THRESHOLD),
-      )
+      input.values.userItemsValue.lessThan(Decimal(INVENTORY_VERIFY_THRESHOLD))
     )
       return input;
 
