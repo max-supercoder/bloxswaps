@@ -12,7 +12,7 @@ import {
   RedisService,
   TradeCancellationService,
 } from "@bloxswaps/nest";
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
@@ -56,10 +56,14 @@ function isTransientPrismaError(error: unknown): boolean {
 }
 
 @Injectable()
-export class TradeService {
+export class TradeService implements OnModuleInit {
   private readonly logger = new Logger(TradeService.name);
 
   private readonly tradeStatusLocks = new Map<string, Promise<void>>();
+
+  // Users known to have crossed the highest PROGRESS_GOALS threshold.
+  // Members skip the per-trade aggregate + goal check — no more bonuses possible.
+  private readonly maxedAffiliateUserIds = new Set<string>();
 
   private readonly tradeInclude = {
     botTrades: {
@@ -101,6 +105,19 @@ export class TradeService {
     private readonly redis: RedisService,
     private readonly tradeCancellationService: TradeCancellationService,
   ) {}
+
+  async onModuleInit() {
+    const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1].amount;
+    const rows = await this.prisma.$queryRaw<{ user_id: string }[]>`
+      SELECT user_id FROM affiliate_trade
+      GROUP BY user_id
+      HAVING SUM(trade_give_value) >= ${maxGoal}
+    `;
+    for (const { user_id } of rows) this.maxedAffiliateUserIds.add(user_id);
+    this.logger.log(
+      `Loaded ${this.maxedAffiliateUserIds.size} maxed affiliate users into cache`,
+    );
+  }
 
   private async acquireTradeLock(tradeId: string): Promise<() => void> {
     let release: (() => void) | undefined;
@@ -497,43 +514,38 @@ export class TradeService {
       });
 
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
+        const user = trade.user;
+
+        const totalProfit =
+          userItems?.reduce((total, item) => {
+            const buyPrice = new Decimal(item.price.buyPrice);
+            const sellPrice = new Decimal(item.price.sellPrice);
+            const marketPrice = new Decimal(item.price.marketPrice);
+            let profit = marketPrice.minus(buyPrice).times(item.quantity);
+            if (profit.isNegative()) {
+              const averagePrice = buyPrice.plus(sellPrice).div(2);
+              profit = averagePrice.minus(buyPrice).times(item.quantity);
+            }
+            return total.plus(profit);
+          }, new Decimal(0)) || new Decimal(0);
+
+        const givenItemsValue =
+          userItems?.reduce((total, item) => {
+            const itemValue = new Decimal(item.price.buyPrice).times(
+              item.quantity,
+            );
+            return total.plus(itemValue);
+          }, new Decimal(0)) || new Decimal(0);
+
+        let nowMaxed = false;
+
         await this.prisma.$transaction(async (tx) => {
-          // Get user and calculate balance changes
-          const user = trade.user;
-
-          // Calculate profit per item as (marketPrice - buyPrice) * quantity for given items only
-          const totalProfit =
-            userItems?.reduce((total, item) => {
-              const buyPrice = new Decimal(item.price.buyPrice);
-              const sellPrice = new Decimal(item.price.sellPrice);
-              const marketPrice = new Decimal(item.price.marketPrice);
-              let profit = marketPrice.minus(buyPrice).times(item.quantity);
-              if (profit.isNegative()) {
-                // (buyPrice + sellPrice) / 2
-                const averagePrice = buyPrice.plus(sellPrice).div(2);
-                profit = averagePrice.minus(buyPrice).times(item.quantity);
-              }
-              return total.plus(profit);
-            }, new Decimal(0)) || new Decimal(0);
-
-          const givenItemsValue =
-            userItems?.reduce((total, item) => {
-              const itemValue = new Decimal(item.price.buyPrice).times(
-                item.quantity,
-              );
-              return total.plus(itemValue);
-            }, new Decimal(0)) || new Decimal(0);
-
-          if (trade.user.appliedAffiliateCode) {
+          if (!this.maxedAffiliateUserIds.has(user.id)) {
             const previousTotalTradeValue =
               (
                 await tx.affiliateTrade.aggregate({
-                  _sum: {
-                    tradeGiveValue: true,
-                  },
-                  where: {
-                    userId: user.id,
-                  },
+                  _sum: { tradeGiveValue: true },
+                  where: { userId: user.id },
                 })
               )._sum.tradeGiveValue || new Decimal(0);
 
@@ -548,11 +560,7 @@ export class TradeService {
                 const { siteBalance: endingSiteBalance } = await tx.user.update(
                   {
                     where: { id: user.id },
-                    data: {
-                      siteBalance: {
-                        increment: goal.reward,
-                      },
-                    },
+                    data: { siteBalance: { increment: goal.reward } },
                   },
                 );
 
@@ -572,6 +580,10 @@ export class TradeService {
                 );
               }
             }
+
+            const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
+            if (newTotalTradeValue.greaterThanOrEqualTo(maxGoal.amount))
+              nowMaxed = true;
           }
 
           await this.handleAffiliateCalculations(
@@ -581,12 +593,13 @@ export class TradeService {
             givenItemsValue,
           );
 
-          // Update the trade status
           await tx.trade.update({
             where: { id },
             data: { status, cancelReason: resolvedReason },
           });
         });
+
+        if (nowMaxed) this.maxedAffiliateUserIds.add(user.id);
       }
 
       return { success: true };
