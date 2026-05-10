@@ -1,6 +1,10 @@
 "use client";
 
-import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
+import type {
+  InventoryItemDetailsResponseDto,
+  InventoryRequestBotResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
 import { Button, Card, cn, toast } from "@heroui/react";
 import { YouTubeEmbed } from "@next/third-parties/google";
@@ -10,7 +14,6 @@ import {
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
 import env from "@web/env.mts";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
 import { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
@@ -30,8 +33,12 @@ import GridItemCard from "../cards/GridItemCard";
 import ResetFiltersButton from "../filters/ResetFiltersButton";
 import CustomScroller from "./CustomScroller";
 
+type DisplayItem =
+  | ItemDetailsQuantityResponseDto
+  | InventoryItemDetailsResponseDto;
+
 interface TradeGridProps {
-  data: InventoryItem[];
+  data: DisplayItem[];
   isRight?: boolean;
   animateItems?: boolean;
   className?: string;
@@ -322,26 +329,28 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
       if (dataIndex >= items.length || !itemData) return null;
 
-      const totalQuantity = itemData.totalQuantity;
-      const stockLimit = itemData.stockLimit;
-      const availableQuantity = itemData.availableQuantity;
-      const userQuantity = itemData.userQuantity;
-
-      const allSkinsQuantity = Math.max(0, stockLimit - totalQuantity);
+      const appAvailableQuantity =
+        "appAvailableQuantity" in itemData ? itemData.appAvailableQuantity : 0;
+      const userAvailableQuantity =
+        "userAvailableQuantity" in itemData
+          ? itemData.userAvailableQuantity
+          : 0;
+      const userQuantity =
+        "userQuantity" in itemData ? itemData.userQuantity : 0;
 
       const isOverstock =
-        (totalQuantity >= stockLimit || !itemData.currentPrices
+        (userAvailableQuantity === 0 || !itemData.currentPrices
           ? true
           : new Decimal(itemData.currentPrices.buyPrice).equals(0)) && !isRight;
 
-      const isOutOfStock = isRight && itemData.availableQuantity === 0;
+      const isOutOfStock = isRight && appAvailableQuantity === 0;
 
       const userSideQuantity =
         sendTradeActiveTab === InventoryViewMode.USER
           ? userQuantity
-          : allSkinsQuantity;
+          : userAvailableQuantity;
 
-      const shownQuantity = isRight ? availableQuantity : userSideQuantity;
+      const shownQuantity = isRight ? appAvailableQuantity : userSideQuantity;
 
       const row = Math.floor(index / columnCount);
       const col = index % columnCount;

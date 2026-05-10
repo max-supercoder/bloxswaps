@@ -1,8 +1,11 @@
 "use client";
 
+import type {
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
 import { Button, cn } from "@heroui/react";
 import Logo from "@web/public/svg/Logo.svg";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import OfferTradeCard from "@web/src/components/trade/cards/OfferTradeCard";
 import TradeGrid from "@web/src/components/trade/grids/TradeGrid";
 import RobloxIcon from "@web/src/components/ui/icons/svgs/roblox.svg";
@@ -155,8 +158,8 @@ const TradeView = React.memo(function TradeView({
   onRetrySiteItems,
 }: {
   onStartInventorySync: () => void;
-  siteItems?: InventoryItem[];
-  userItems?: InventoryItem[];
+  siteItems?: ItemDetailsQuantityResponseDto[];
+  userItems?: InventoryItemDetailsResponseDto[];
   userInventoryError?: Error | null;
   onRetryUserInventory?: () => void;
   siteItemsError?: Error | null;
@@ -201,8 +204,10 @@ const TradeView = React.memo(function TradeView({
     }
     if (hideOverstock) {
       result = result.filter((item) => {
+        const userAvailable =
+          "userAvailableQuantity" in item ? item.userAvailableQuantity : 0;
         const isOverstock =
-          item.totalQuantity >= item.stockLimit ||
+          userAvailable === 0 ||
           !item.currentPrices ||
           new Decimal(item.currentPrices.buyPrice).equals(0);
         return !isOverstock;
@@ -250,8 +255,8 @@ const SendTrade = function SendTrade({
   onRetrySiteItems,
 }: {
   onStartInventorySync: () => void;
-  siteItems?: InventoryItem[];
-  userItems?: InventoryItem[];
+  siteItems?: ItemDetailsQuantityResponseDto[];
+  userItems?: InventoryItemDetailsResponseDto[];
   userInventoryError?: Error | null;
   onRetryUserInventory?: () => void;
   siteItemsError?: Error | null;

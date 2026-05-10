@@ -1,4 +1,4 @@
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { clear, createStore, get, getMany, setMany } from "idb-keyval";
 
 const STORE_NAME = "bloxswaps-site-items";
@@ -9,7 +9,7 @@ const store =
   typeof window === "undefined" ? null : createStore(STORE_NAME, "items");
 
 export type SiteItemMeta = Pick<
-  InventoryItem,
+  ItemDetailsQuantityResponseDto,
   "id" | "displayName" | "image" | "chroma" | "rarity" | "type"
 >;
 
@@ -19,7 +19,7 @@ interface CacheMeta {
   ids: string[];
 }
 
-function pickMeta(item: InventoryItem): SiteItemMeta {
+function pickMeta(item: ItemDetailsQuantityResponseDto): SiteItemMeta {
   return {
     id: item.id,
     displayName: item.displayName,
@@ -43,7 +43,9 @@ export async function readSiteItemsMap(): Promise<Map<string, SiteItemMeta>> {
   return map;
 }
 
-export async function writeSiteItemsMap(items: InventoryItem[]): Promise<void> {
+export async function writeSiteItemsMap(
+  items: ItemDetailsQuantityResponseDto[],
+): Promise<void> {
   if (!store) return;
   const entries: [string, SiteItemMeta][] = items.map((item) => [
     item.id,

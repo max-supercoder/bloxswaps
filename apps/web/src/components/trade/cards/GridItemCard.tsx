@@ -1,4 +1,9 @@
 "use client";
+import type {
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+  ItemDetailsResponseDto,
+} from "@bloxswaps/dto";
 import { Button } from "@heroui/react";
 import {
   MinusIcon,
@@ -7,8 +12,15 @@ import {
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+
+// Accepts the wider union since this card renders for both sides and also for
+// the homepage MostTradedSection (plain ItemDetailsResponseDto).
+type DisplayItem =
+  | ItemDetailsQuantityResponseDto
+  | InventoryItemDetailsResponseDto
+  | ItemDetailsResponseDto;
+
 import HeartIcon from "@web/src/components/ui/icons/HeartIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import { useCartStore } from "@web/src/stores/cart";
@@ -234,11 +246,11 @@ const GridItemCard = ({
   isOverstock = false,
   isOutOfStock = false,
 }: {
-  item: InventoryItem;
+  item: DisplayItem;
   isRight: boolean;
   quantity: number;
   isInCart?: boolean;
-  onClick?: (item: InventoryItem) => void;
+  onClick?: (item: DisplayItem) => void;
   disabled?: boolean;
   isOverstock?: boolean;
   isOutOfStock?: boolean;
@@ -290,18 +302,16 @@ const GridItemCard = ({
     return selectedItems.find((itm) => itm.id === item.id);
   }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
 
+  const itemAppQuantity =
+    "appAvailableQuantity" in item ? item.appAvailableQuantity : undefined;
+  const itemUserQuantity =
+    "userQuantity" in item ? item.userQuantity : undefined;
+
   const isSelected = !!selectedItem;
   const selectedMaxQuantity = useMemo(() => {
-    if (selectedItem?.maxQuantity) {
-      return selectedItem.maxQuantity;
-    }
-    return isRight ? item.availableQuantity : item.userQuantity;
-  }, [
-    isRight,
-    item.availableQuantity,
-    item.userQuantity,
-    selectedItem?.maxQuantity,
-  ]);
+    if (selectedItem?.maxQuantity) return selectedItem.maxQuantity;
+    return (isRight ? itemAppQuantity : itemUserQuantity) ?? 0;
+  }, [isRight, itemAppQuantity, itemUserQuantity, selectedItem?.maxQuantity]);
 
   const handleReduceQty = useCallback(() => {
     if (hasActiveTrade) return;
@@ -336,24 +346,25 @@ const GridItemCard = ({
   const handleClick = useCallback(() => {
     if (hasActiveTrade || disabled || isOverstock || isOutOfStock) return;
 
-    if (!onClick) {
-      if (isSelected) {
-        return handleIncreaseQty();
-      }
-
-      if (isRight && !isInCart && !isSelected) {
-        addReceiveItem(item);
-      } else if (!isRight && !isInCart && !isSelected) {
-        addSendItem(item);
-      }
-
-      if (isRight && isInCart) {
-        removeItemFromSelectedReceiveItems(item);
-      } else if (!isRight && isInCart) {
-        removeItemFromSelectedSendItems(item);
-      }
-    } else {
+    if (onClick) {
       onClick(item);
+      return;
+    }
+
+    if (isSelected) return handleIncreaseQty();
+
+    if (isRight && !isInCart) {
+      if ("appAvailableQuantity" in item && "userAvailableQuantity" in item) {
+        addReceiveItem(item);
+      }
+    } else if (!isRight && !isInCart) {
+      if ("userQuantity" in item) addSendItem(item);
+    }
+
+    if (isRight && isInCart) {
+      removeItemFromSelectedReceiveItems(item);
+    } else if (!isRight && isInCart) {
+      removeItemFromSelectedSendItems(item);
     }
   }, [
     onClick,

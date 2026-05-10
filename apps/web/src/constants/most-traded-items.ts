@@ -1,8 +1,8 @@
 export const MOST_TRADED_ITEM_DATA = [
   {
     id: "cmj8e3mkv00rcfozo4dgeegf9",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-afed12ca0d0d8dace6ea46a85c360c20/250/250/Model/Png/noFilter",
     displayName: "Corrupt",
@@ -19,8 +19,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m8v00chfozoa4s2k6h4",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-c41fa77993571245b90e67b9593685a6/250/250/Model/Png/noFilter",
     displayName: "Harvester",
@@ -37,8 +37,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mhh00mmfozopzx684k6",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-3a4d534d9c77ab9f646354a5c100dff9/250/250/Model/Png/noFilter",
     displayName: "Icepiercer",
@@ -55,8 +55,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m5x008sfozoa5fyqai6",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-c8cf4759a9b26708fc728acb7f534940/250/250/Image/Png/noFilter",
     displayName: "Traveler's Gun",
@@ -73,8 +73,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mcu00hbfozoduvjziyy",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-1f579f6a04d8bf6aedcade5513710bf5/250/250/Model/Png/noFilter",
     displayName: "Gingerscope",
@@ -91,8 +91,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m1l0036fozoo7erntiz",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-68e0a4ad7c9ffd1f9ce24bf57b5d982b/250/250/Model/Png/noFilter",
     displayName: "Traveler's Axe",
@@ -109,8 +109,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mh600m5fozotnvpnlua",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-1570ef29e19d65eb664ca1012eb71ff1/250/250/Image/Png/noFilter",
     displayName: "Raygun",
@@ -127,8 +127,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m680099fozobcxgftcm",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-e8543203b6e6b91e998e566c81756a87/250/250/Image/Png/noFilter",
     displayName: "Sunrise",
@@ -145,8 +145,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mg900l2fozodfi2s2r4",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-f676cdc1bb9587bc53f4e590282db3ff/250/250/Image/Png/noFilter",
     displayName: "Turkey",
@@ -163,8 +163,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mb700f9fozokd2yxxwh",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-739f9f30f9fa44ea05d1222d5cb1a8ee/250/250/Decal/Png/noFilter",
     displayName: "Snow Dagger",
@@ -181,8 +181,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mfz00ksfozo975v0q6h",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-2f351b083b62865c499291e60e929cd1/250/250/Image/Png/noFilter",
     displayName: "Sunset",
@@ -199,8 +199,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mlr00sjfozozj6eocbp",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-50bb023f54e8dbae44aa4b02d61ce050/250/250/Image/Png/noFilter",
     displayName: "Evergun",
@@ -217,8 +217,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m9t00defozo748jfnkt",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-0e7d5b63792528083835037b41ddc9ca/250/250/Model/Png/noFilter",
     displayName: "Constellation",
@@ -235,8 +235,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3md600hmfozow7alwttv",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-abb1dae8788d59b3e0798998c89c2837/250/250/Image/Png/noFilter",
     displayName: "Evergreen",
@@ -253,8 +253,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m9600cnfozoqkg7jdfc",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-a2972d51d69adb3a54c016bbd7a1144a/250/250/Image/Png/noFilter",
     displayName: "Watergun",
@@ -271,8 +271,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3miq00ojfozo4f6t8gg6",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-0318376693903817da4f87955c69399e/250/250/Model/Png/noFilter",
     displayName: "Celestial",
@@ -289,8 +289,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m1a002ofozof89p6cce",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-9cbea2c8ebc04ee130b4a0b7836f08be/250/250/Model/Png/noFilter",
     displayName: "Vampire's Gun",
@@ -307,8 +307,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m7900a4fozoga9xnnrf",
-    availableQuantity: 16,
-    totalQuantity: 16,
+    appAvailableQuantity: 16,
+    userAvailableQuantity: 16,
     image:
       "https://tr.rbxcdn.com/180DAY-572a09b9bef9e75ca6a85667d449659b/250/250/Model/Png/noFilter",
     displayName: "Turtle",
@@ -325,8 +325,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3miq00oafozo98hlt71j",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-6f2e3fb56ab3a8b299dcd7f305fe49c9/250/250/Model/Png/noFilter",
     displayName: "Bauble",
@@ -343,8 +343,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m0y0028fozo2ovxc3c0",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-f8b3e376fcd3f626f62fcfdbe7865245/250/250/Model/Png/noFilter",
     displayName: "Darkshot",
@@ -361,8 +361,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mfa00jqfozoz8kxiw40",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-cd815fa5340b58d5400f041c310f6d81/250/250/Model/Png/noFilter",
     displayName: "Darksword",
@@ -379,8 +379,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3mj200oxfozoc5ogxoj6",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-3955f7b96488b7e58204b8aeded819fb/250/250/Model/Png/noFilter",
     displayName: "Blossom",
@@ -397,8 +397,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m0n001qfozo1if7qa6o",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-633d304afb04769f4f377f5dae886565/250/250/Model/Png/noFilter",
     displayName: "Sakura",
@@ -415,8 +415,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3m4z007ifozokstgpyy9",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-28356b66a70790177164a73b49bf6f86/250/250/Model/Png/noFilter",
     displayName: "Vampire's Axe",
@@ -433,8 +433,8 @@ export const MOST_TRADED_ITEM_DATA = [
   },
   {
     id: "cmj8e3ma600e3fozohg6v7sna",
-    availableQuantity: 0,
-    totalQuantity: 0,
+    appAvailableQuantity: 0,
+    userAvailableQuantity: 0,
     image:
       "https://tr.rbxcdn.com/180DAY-743702f9a3183d83ac5ce6c1a17a4078/250/250/Image/Png/noFilter",
     displayName: "Alienbeam",

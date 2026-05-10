@@ -1,4 +1,4 @@
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import Client from "@web/src/app/[locale]/(static)/mm2-trade-checker/client";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
@@ -56,7 +56,7 @@ export const generateMetadata = async ({
 };
 
 export default async function TradeCheckerPage() {
-  let items: InventoryItem[] = [];
+  let items: ItemDetailsQuantityResponseDto[] = [];
   try {
     items = await getSiteItemsCached(3600);
   } catch (e) {

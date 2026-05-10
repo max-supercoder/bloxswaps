@@ -65,7 +65,8 @@ export const useTradePolling = () => {
       // Optimization: Filter only once
       setAllReceiveItems(
         siteInventoryResponse.filter(
-          (item) => item.availableQuantity > 0 && item.currentPrices.sellPrice,
+          (item) =>
+            item.appAvailableQuantity > 0 && item.currentPrices.sellPrice,
         ),
       );
     } catch (error) {

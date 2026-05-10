@@ -1,18 +1,23 @@
 import type {
+  InventoryItemDetailsResponseDto,
   InventoryRequestBotResponseDto,
   InventoryRequestResponseDto,
+  ItemDetailsQuantityResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
-import type { InventoryItem } from "../../@types/api.responses";
 import { api, isNotFound } from "./instance";
 
 export const inventory = {
   getItems: async () => {
-    const response = await api.get<ApiResponse<InventoryItem[]>>("/items");
+    const response =
+      await api.get<ApiResponse<ItemDetailsQuantityResponseDto[]>>("/items");
     return response.data.data ?? [];
   },
   get: async () => {
-    const response = await api.get<ApiResponse<InventoryItem[]>>("/inventory");
+    const response =
+      await api.get<ApiResponse<InventoryItemDetailsResponseDto[]>>(
+        "/inventory",
+      );
     return response.data.data;
   },
   request: async () => {
@@ -44,7 +49,7 @@ export const inventory = {
 
 export async function getSiteItemsCached(
   revalidateSeconds = 3600,
-): Promise<InventoryItem[]> {
+): Promise<ItemDetailsQuantityResponseDto[]> {
   const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/items`, {
     next: { revalidate: revalidateSeconds },
     cache: "force-cache",
@@ -54,6 +59,8 @@ export async function getSiteItemsCached(
     throw new Error(`Failed to fetch items: ${res.status} ${res.statusText}`);
   }
 
-  const json = (await res.json()) as ApiResponse<InventoryItem[]>;
+  const json = (await res.json()) as ApiResponse<
+    ItemDetailsQuantityResponseDto[]
+  >;
   return json.data ?? [];
 }

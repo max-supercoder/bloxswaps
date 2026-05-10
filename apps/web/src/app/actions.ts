@@ -2,11 +2,12 @@
 
 import type {
   AffiliateCodeResponseDto,
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
   SessionResponseDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import axios from "axios";
 import { cookies } from "next/headers";
 
@@ -31,13 +32,19 @@ axios.interceptors.request.use(async (req) => {
   };
 });
 
-export async function getItems(): Promise<InventoryItem[]> {
-  const { data } = await axios.get<ApiResponse<InventoryItem[]>>("items");
+export async function getItems(): Promise<ItemDetailsQuantityResponseDto[]> {
+  const { data } =
+    await axios.get<ApiResponse<ItemDetailsQuantityResponseDto[]>>("items");
   return data.data;
 }
 
-export async function getUserItems(): Promise<InventoryItem[]> {
-  const { data } = await axios.get<ApiResponse<InventoryItem[]>>("inventory");
+export async function getUserItems(): Promise<
+  InventoryItemDetailsResponseDto[]
+> {
+  const { data } =
+    await axios.get<ApiResponse<InventoryItemDetailsResponseDto[]>>(
+      "inventory",
+    );
   return data.data;
 }
 
