@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Fonctionnement",
     "CLICK": "Cliquer",
     "ENGLISH_ONLY_TOOLTIP": "Cette page n'est disponible qu'en anglais",
+    "LANGUAGE": "Langue",
+    "CHANGE": "Modifier",
     "LOADING": "Chargement",
     "SUCCESS": "Succès",
     "ERROR": "Erreur",
@@ -196,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Limite de surstock atteinte",
-          "DESCRIPTION": "Vous ne pouvez avoir que {stockLimit}x{displayName} dans votre panier."
+          "DESCRIPTION": "Vous ne pouvez avoir que {availableQuantity}x{displayName} dans votre panier."
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Élément déjà ajouté",
@@ -824,6 +826,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "DERNIÈRES NOUVELLES DE NOTRE <accent>BLOG</accent>",
+        "SUBTITLE": "Conseils, guides et mises à jour pour vous aider à trader plus intelligemment.",
+        "READ_ARTICLE": "Lire l'article",
+        "VIEW_ALL": "Voir tous les articles"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "COMMENCE UPGRADE",
         "HEADING_LINE_2": "VOTRE INVENTAIRE",
@@ -929,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Déconnexion",
-    "START_TRADING": "Commencer Échange"
+    "START_TRADING": "Commencer Échange",
+    "BALANCE": "Solde"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps est une plateforme de confiance pour vos échanges avec transactions sécurisées et support client exceptionnel.",
@@ -1024,6 +1033,15 @@
       "TITLE": "Code verrouillé",
       "DESCRIPTION": "Votre code d'affiliation est actif et ne peut être modifié. Vous pouvez copier votre lien pour le partager avec d'autres."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Code d'affiliation appliqué",
+      "DESCRIPTION_EMPTY": "Saisissez le code d'affiliation d'un autre utilisateur pour lui attribuer le mérite de vos transactions.",
+      "DESCRIPTION_APPLIED": "Vous attribuez les transactions à cet affilié. Modifiez et réappliquez pour changer cela.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Appliquer",
+      "APPLY_TOOLTIP": "Utilisez ce code d'affiliation",
+      "EMPTY_LABEL": "Aucun code appliqué"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "Impossible de modifier le code",
@@ -1037,6 +1055,14 @@
         "TITLE": "Erreur",
         "DESCRIPTION": "Échec de la création du code d'affiliation"
       },
+      "APPLY_SUCCESS": {
+        "TITLE": "Code appliqué",
+        "DESCRIPTION": "Vos transactions seront désormais créditées à cet affilié."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Impossible d'appliquer le code",
+        "DESCRIPTION": "Échec de l'application du code d'affiliation"
+      },
       "CLAIM_SUCCESS": {
         "TITLE": "Succès",
         "DESCRIPTION": "Revenu d'affiliation revendiqué avec succès !"
@@ -1049,6 +1075,10 @@
   },
   "PROFILE": {
     "TAB_ARIA": "Sections du profil",
+    "SIDEBAR": {
+      "OPEN_NAV": "Ouvrir la navigation dans le profil",
+      "NAV_ARIA": "Sections du profil"
+    },
     "TABS": {
       "OVERVIEW": "Présentation",
       "TRANSACTIONS": "Transactions",
@@ -1082,23 +1112,41 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Aucune transaction pour le moment.",
+      "NO_MATCHES": "Aucune transaction ne correspond aux filtres sélectionnés.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Tableau des transactions",
       "COLUMNS": {
         "ID": "ID",
         "DATE": "Date",
         "AMOUNT": "Montant",
         "REASON": "Raison",
+        "TYPE": "Type",
         "STARTING": "Début",
         "ENDING": "Fin",
         "RELATED": "Connexes"
       },
       "FILTER_BY_REASON": "Filtrer par motif",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Coller l'identifiant de transaction complet ou partiel",
+      "SEARCH_TRADE_ID_TITLE": "Recherche par identifiant de transaction",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# associée} other {# associées}}",
+      "HIDE_RELATED": "Masquer les associées",
+      "OTHER_COUNT": "{count, plural, one {# autre} other {# autres}}",
+      "SHOW_DETAILS": "Afficher les détails",
+      "HIDE_DETAILS": "Masquer les détails",
+      "MODAL_TITLE": "Détails de la transaction",
+      "MODAL_TRADE_DETAILS": "Transaction liée",
+      "COPY_SUCCESS_TITLE": "Copié !",
+      "COPY_SUCCESS_DESC": "L'identifiant de l'échange a été copié dans le presse-papiers.",
+      "COPY_FAILED_TITLE": "Échec de la copie",
+      "COPY_FAILED_DESC": "Impossible de copier l'identifiant de l'échange.",
       "SHOWING_RANGE": "Affichage de {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Lignes par page",
-      "ROWS_LABEL": "{count, number} lignes"
+      "ROWS_LABEL": "{count, number} lignes",
+      "PREVIOUS": "Précédent",
+      "NEXT": "Suivant"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Chargement des détails de la transaction...",
@@ -1107,6 +1155,7 @@
       "NOT_FOUND": "Transaction introuvable"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tableau de l'historique des échanges",
       "COLUMNS": {
         "TRADE_ID": "Identifiant de transaction",
         "STATUS": "Statut",
@@ -1127,10 +1176,18 @@
       "COPY_SUCCESS_DESC": "Identifiant de transaction copié dans le presse-papiers.",
       "COPY_FAILED_TITLE": "Échec de la copie",
       "COPY_FAILED_DESC": "Impossible de copier l'identifiant de transaction.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Aucune transaction ne correspond aux filtres actuels",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Recherche par ID de transaction, objet, rareté…",
+      "SEARCH_TRADE_ID_TITLE": "Rechercher des transactions",
+      "SHOW_DETAILS": "Afficher les détails",
+      "HIDE_DETAILS": "Masquer les détails",
       "SHOWING_RANGE": "Affichage de {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Lignes par page",
       "ROWS_LABEL": "{count, number} lignes",
+      "PREVIOUS": "Précédent",
+      "NEXT": "Suivant",
       "BOT_TRADE": {
         "USER_GAVE": "Utilisateur Gave",
         "USER_RECEIVED": "Utilisateur reçu",

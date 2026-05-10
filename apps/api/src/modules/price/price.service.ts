@@ -3,9 +3,9 @@ import {
   MIN_SELL_PRICE,
 } from "@api/src/modules/price/price.constants";
 import { Prisma } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import Decimal from "decimal.js";
-import { PrismaService } from "../prisma/prisma.service";
 import { Prices } from "./price.interface";
 
 @Injectable()

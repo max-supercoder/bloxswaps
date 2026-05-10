@@ -1,8 +1,8 @@
 import { SiteBalanceTransactionReason } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import Decimal from "decimal.js";
-import { PrismaService } from "../prisma/prisma.service";
 import { UserService } from "../user/user.service";
 import { GiveawayDrawJob, GiveawayJob } from "./giveaway.types";
 

@@ -1,10 +1,11 @@
-import { cn } from "@heroui/theme";
+import { cn } from "@heroui/react";
 import CTACharacter from "@web/public/images/homepage/cta-character.png";
 import CTAGingerscope from "@web/public/images/homepage/cta-gingerscope.png";
 import CTAGingerscopeBehindCharacter from "@web/public/images/homepage/cta-gingerscope-2.png";
+import GlareSweep from "@web/src/components/ui/common/GlareSweep";
 import { Link } from "@web/src/i18n/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
+import { getLocale, getTranslations } from "next-intl/server";
 import { SiRoblox } from "react-icons/si";
 import RadialGlow from "./common/RadialGlow";
 
@@ -112,6 +113,9 @@ export default async function CTASection() {
                 "hover:before:opacity-75 transition-all",
               )}
             >
+              {/* White button on red banner — use a red-tinted glare so the
+                  shine reads against the white surface. */}
+              <GlareSweep color="211,16,39" opacity={0.35} />
               <SiRoblox className="me-2 -translate-y-0.5" size={21} />
               {t("CTA_BUTTON")}
             </Link>
@@ -129,7 +133,10 @@ export default async function CTASection() {
           src={CTAGingerscope}
           alt={t("IMAGES.GINGERSCOPE_BACKGROUND_ALT")}
           fill
-          className={cn("absolute mix-blend-overlay pointer-events-none select-none object-cover rounded-[18px]", isRTL && "scale-x-[-1]")}
+          className={cn(
+            "absolute mix-blend-overlay pointer-events-none select-none object-cover rounded-[18px]",
+            isRTL && "scale-x-[-1]",
+          )}
           aria-hidden="true"
         />
 

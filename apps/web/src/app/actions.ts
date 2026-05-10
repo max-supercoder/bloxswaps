@@ -1,15 +1,13 @@
-// Server actions file for authenticated API requests
 "use server";
 
-import type { AffiliateCodeResponseDto } from "@bloxswaps/dto";
-import env from "@web/env.mjs";
 import type {
-  InventoryItem,
-  ItemResponseApiResponse,
-  SessionApiResponse,
-  UserBalanceApiResponse,
-  UserInventoryApiResponse,
-} from "@web/src/@types/api.responses";
+  AffiliateCodeResponseDto,
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+  SessionResponseDto,
+  UserBalanceResponseDto,
+} from "@bloxswaps/dto";
+import env from "@web/env.mts";
 import axios from "axios";
 import { cookies } from "next/headers";
 
@@ -34,18 +32,25 @@ axios.interceptors.request.use(async (req) => {
   };
 });
 
-export async function getItems(): Promise<InventoryItem[]> {
-  const { data } = await axios.get<ItemResponseApiResponse>("items");
+export async function getItems(): Promise<ItemDetailsQuantityResponseDto[]> {
+  const { data } =
+    await axios.get<ApiResponse<ItemDetailsQuantityResponseDto[]>>("items");
   return data.data;
 }
 
-export async function getUserItems(): Promise<InventoryItem[]> {
-  const { data } = await axios.get<UserInventoryApiResponse>("inventory");
+export async function getUserItems(): Promise<
+  InventoryItemDetailsResponseDto[]
+> {
+  const { data } =
+    await axios.get<ApiResponse<InventoryItemDetailsResponseDto[]>>(
+      "inventory",
+    );
   return data.data;
 }
 
 export async function getSession() {
-  const { data } = await axios.get<SessionApiResponse>("auth/session");
+  const { data } =
+    await axios.get<ApiResponse<SessionResponseDto>>("auth/session");
   return data.data;
 }
 
@@ -86,6 +91,7 @@ export async function getUserAppliedCode() {
 }
 
 export async function getUserBalance() {
-  const { data } = await axios.get<UserBalanceApiResponse>("user/balance");
+  const { data } =
+    await axios.get<ApiResponse<UserBalanceResponseDto>>("user/balance");
   return data.data.siteBalance;
 }

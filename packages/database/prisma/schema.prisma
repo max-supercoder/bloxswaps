@@ -5,9 +5,9 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider        = "prisma-client-js"
-  output          = "../generated/client"
-  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
+  provider      = "prisma-client-js"
+  output        = "../generated/client"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -242,24 +242,22 @@ model Ban {
 // =========================================
 
 model ItemDetails {
-  id                String          @id @default(cuid())
-  inGameName        String          @map("in_game_name")
-  displayName       String          @map("display_name")
-  rarity            ItemRarity
-  assetId           String          @map("asset_id")
-  totalQuantity     Int             @default(0) @map("total_quantity") // Total quantity across all bots
-  availableQuantity Int             @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
-  type              String
-  image             String
-  chroma            Boolean         @default(false)
-  year              Int?
-  stockLimit        Int             @map("stock_limit")
-  manualPrice       Boolean         @default(false) @map("manual_price")
-  botInventories    BotInventory[]
-  tradeItems        TradeItem[]
-  prices            Price[]
-  userInventories   UserInventory[]
-  giveawayItems     GiveawayItem[]
+  id              String          @id @default(cuid())
+  inGameName      String          @map("in_game_name")
+  displayName     String          @map("display_name")
+  rarity          ItemRarity
+  assetId         String          @map("asset_id")
+  type            String
+  image           String
+  chroma          Boolean         @default(false)
+  year            Int?
+  stockLimit      Int             @map("stock_limit")
+  manualPrice     Boolean         @default(false) @map("manual_price")
+  botInventories  BotInventory[]
+  tradeItems      TradeItem[]
+  prices          Price[]
+  userInventories UserInventory[]
+  giveawayItems   GiveawayItem[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
@@ -438,6 +436,7 @@ model SiteBalanceTransaction {
   reason              SiteBalanceTransactionReason
   createdAt           DateTime                     @default(now()) @map("created_at")
 
+  @@unique([botTradeId, reason])
   @@index([userId, createdAt(sort: Desc)])
   @@map("site_balance_transaction")
 }

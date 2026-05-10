@@ -5,18 +5,20 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { apiService } from "../../lib/api";
 import { useAuthStore } from "../../stores/auth";
-import { type SelectableItem, useCartStore } from "../../stores/cart";
+import {
+  type SelectableReceiveItem,
+  type SelectableSendItem,
+  useCartStore,
+} from "../../stores/cart";
+import { useInventoryStore } from "../../stores/inventory";
 import { useProductsStore } from "../../stores/products";
 import { useTradeStore } from "../../stores/trade";
-
-export interface ActiveTradeItem extends SelectableItem {
-  tradeRole: TradeRole;
-}
 
 export const useActiveTradeQuery = () => {
   const { isAuthenticated } = useAuthStore();
   const { setActiveTrade, setCurrentStep } = useTradeStore();
   const allItems = useProductsStore((state) => state.allItems);
+  const userInventory = useInventoryStore((state) => state.userInventory);
   const setSelectedReceiveItems = useCartStore(
     (state) => state.setSelectedReceiveItems,
   );
@@ -25,26 +27,43 @@ export const useActiveTradeQuery = () => {
   );
 
   const parseTradeItems = useCallback(
-    (items: BotTradeResponseDto["items"]): ActiveTradeItem[] => {
-      if (!items || items.length === 0) return [];
-      const allItemsMap = new Map(allItems.map((item) => [item.id, item]));
-      return items
-        .map((item) => {
-          const itemDetails = allItemsMap.get(item.itemDetailsId);
-          if (!itemDetails) {
-            return undefined;
-          }
-          return {
-            ...itemDetails,
+    (items: BotTradeResponseDto["items"]) => {
+      if (!items || items.length === 0) {
+        return { sendItems: [], receiveItems: [] };
+      }
+      const catalogById = new Map(allItems.map((item) => [item.id, item]));
+      const ownedById = new Map(
+        userInventory.map((item) => [item.id, item.userQuantity]),
+      );
+
+      const sendItems: SelectableSendItem[] = [];
+      const receiveItems: SelectableReceiveItem[] = [];
+      for (const item of items) {
+        const details = catalogById.get(item.itemDetailsId);
+        if (!details) continue;
+        if (item.tradeRole === TradeRole.USER) {
+          const userQuantity = ownedById.get(item.itemDetailsId);
+          const cap =
+            userQuantity !== undefined
+              ? Math.min(userQuantity, details.userAvailableQuantity)
+              : details.userAvailableQuantity;
+          sendItems.push({
+            ...details,
+            userQuantity,
             selectedQuantity: item.quantity,
-            maxQuantity:
-              itemDetails.userQuantity ?? itemDetails.availableQuantity ?? 0,
-            tradeRole: item.tradeRole,
-          };
-        })
-        .filter((item): item is ActiveTradeItem => !!item);
+            maxQuantity: cap,
+          });
+        } else {
+          receiveItems.push({
+            ...details,
+            selectedQuantity: item.quantity,
+            maxQuantity: details.appAvailableQuantity,
+          });
+        }
+      }
+      return { sendItems, receiveItems };
     },
-    [allItems],
+    [allItems, userInventory],
   );
 
   // This query only recovers an active trade on page load.
@@ -76,13 +95,11 @@ export const useActiveTradeQuery = () => {
     }
 
     const botTrades = data.botTrades;
-    const tradeItems = parseTradeItems(botTrades.flatMap((bt) => bt.items));
-    setSelectedSendItems(
-      tradeItems.filter((item) => item.tradeRole === TradeRole.USER),
+    const { sendItems, receiveItems } = parseTradeItems(
+      botTrades.flatMap((bt) => bt.items),
     );
-    setSelectedReceiveItems(
-      tradeItems.filter((item) => item.tradeRole === TradeRole.APP),
-    );
+    setSelectedSendItems(sendItems);
+    setSelectedReceiveItems(receiveItems);
     hasHydrated.current = true;
     setActiveTrade(data);
     const currentStep = botTrades

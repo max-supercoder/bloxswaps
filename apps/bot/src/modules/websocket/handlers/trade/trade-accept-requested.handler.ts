@@ -43,22 +43,10 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       robloxUserId: tradeState.robloxUserId,
       robloxUsername: tradeState.robloxUsername,
       expectedUserItems: this.formatTradeItems(
-        botTrade.items
-          .filter((item) => item.tradeRole === TradeRole.USER)
-          .map((item) => ({
-            name: item.itemDetails.inGameName,
-            quantity: item.quantity,
-            category: item.itemDetails.type,
-          })),
+        this.toTradeItems(botTrade.items, TradeRole.USER),
       ),
       expectedBotItems: this.formatTradeItems(
-        botTrade.items
-          .filter((item) => item.tradeRole === TradeRole.APP)
-          .map((item) => ({
-            name: item.itemDetails.inGameName,
-            quantity: item.quantity,
-            category: item.itemDetails.type,
-          })),
+        this.toTradeItems(botTrade.items, TradeRole.APP),
       ),
     });
     if (
@@ -104,7 +92,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
   private async resolveTradeContext(botId: string, messageBotTradeId: number) {
     const botState = this.ctx.gameSessionManager.getBotState(botId);
-    const bot = await this.ctx.botService.database.getBotById(botId);
+    const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
     if (!botState?.currentTrade || !bot) {
       await this.rejectTrade(botId, {
         targetUserId: botState?.currentTrade?.robloxUserId,
@@ -269,11 +257,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       botTradeId: tradeState.tradeId,
       robloxUsername: tradeState.robloxUsername,
       expectedBotItems: this.formatTradeItems(
-        expectedBotItems.map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
+        this.toTradeItems(expectedBotItems),
       ),
       observedBotItems: this.formatTradeItems(botItems),
     });

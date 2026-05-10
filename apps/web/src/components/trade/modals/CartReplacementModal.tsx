@@ -1,11 +1,4 @@
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-} from "@heroui/react";
+import { Button, Modal } from "@heroui/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
 import Image from "next/image";
@@ -81,7 +74,7 @@ const CartReplacementModal = () => {
     const price = getItemPrice(item, priceSide);
     return (
       <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#141823]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-surface">
           {item.image ? (
             <Image
               unoptimized
@@ -118,81 +111,80 @@ const CartReplacementModal = () => {
   };
 
   return (
-    <Modal
-      backdrop="opaque"
-      isOpen={isOpen}
-      placement="center"
-      size="md"
-      onOpenChange={(open) => {
-        if (!open) {
-          handleClose();
-        }
-      }}
-    >
-      <ModalContent className="border border-[#1E2435] bg-[#0C0E15] text-white">
-        <ModalHeader className="flex flex-col items-start gap-1">
-          <p className="text-lg font-semibold">{tCartLimit("TITLE")}</p>
-          <p className="text-xs text-gray-400">{description}</p>
-        </ModalHeader>
-        <ModalBody className="space-y-4">
-          <div>
-            <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
-              {incomingLabel}
-            </p>
-            <div className="rounded-lg border border-[#1E2435] bg-[#101523] p-3">
-              {renderItemPreview(newItem, side)}
-            </div>
-          </div>
+    <Modal>
+      <Modal.Backdrop
+        isOpen={isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            handleClose();
+          }
+        }}
+        variant="opaque"
+      >
+        <Modal.Container
+          className="w-full max-w-md"
+          placement="center"
+          size="md"
+        >
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header className="pr-10">
+              <Modal.Heading>{tCartLimit("TITLE")}</Modal.Heading>
+              <p className="text-xs text-gray-400">{description}</p>
+            </Modal.Header>
+            <Modal.Body className="space-y-4">
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
+                  {incomingLabel}
+                </p>
+                <div className="rounded-[12px] border border-border bg-surface p-3">
+                  {renderItemPreview(newItem, side)}
+                </div>
+              </div>
 
-          <div>
-            <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
-              {replacePromptLabel}
-            </p>
-            <div className="space-y-2">
-              {items.map((item) => {
-                const isSelected = selectedItemId === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    className={`w-full rounded-lg border p-3 text-start transition-colors ${
-                      isSelected
-                        ? "border-[#EA384D] bg-[#191F30]"
-                        : "border-[#1E2435] bg-[#101523] hover:border-[#293147]"
-                    }`}
-                    type="button"
-                    onClick={() => setSelectedItemId(item.id)}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      {renderItemPreview(item, side)}
-                      {item.selectedQuantity > 1 && (
-                        <span className="text-xs font-medium text-gray-400">
-                          x{item.selectedQuantity}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </ModalBody>
-        <ModalFooter className="flex justify-end gap-2">
-          <Button
-            className="bg-transparent text-gray-300"
-            variant="flat"
-            onPress={handleClose}
-          >
-            {tCommon("CANCEL")}
-          </Button>
-          <Button
-            className="bg-btn-grad text-white"
-            isDisabled={!selectedItemId}
-            onPress={handleReplace}
-          >
-            {replaceButtonLabel}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
+                  {replacePromptLabel}
+                </p>
+                <div className="space-y-2">
+                  {items.map((item) => {
+                    const isSelected = selectedItemId === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        className={`w-full rounded-[12px] border p-3 text-start transition-colors ${
+                          isSelected
+                            ? "border-accent bg-surface-secondary"
+                            : "border-border bg-surface hover:border-[#293147]"
+                        }`}
+                        type="button"
+                        onClick={() => setSelectedItemId(item.id)}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          {renderItemPreview(item, side)}
+                          {item.selectedQuantity > 1 && (
+                            <span className="text-xs font-medium text-gray-400">
+                              x{item.selectedQuantity}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </Modal.Body>
+            <Modal.Footer className="justify-end gap-2">
+              <Button variant="ghost" onPress={handleClose}>
+                {tCommon("CANCEL")}
+              </Button>
+              <Button isDisabled={!selectedItemId} onPress={handleReplace}>
+                {replaceButtonLabel}
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 };

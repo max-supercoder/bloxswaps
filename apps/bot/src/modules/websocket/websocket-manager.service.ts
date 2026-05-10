@@ -1,8 +1,8 @@
 import type { Bot } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import * as WebSocket from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
-import { BotService } from "../bot/bot.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
 import { Resolvable } from "./resolvable";
 
@@ -22,7 +22,7 @@ export class WebSocketManagerService {
 
   constructor(
     private readonly botCommunicationManager: BotCommunicationManagerService,
-    private readonly botService: BotService,
+    private readonly prisma: PrismaService,
   ) {}
 
   // Register a new WebSocket connection
@@ -62,7 +62,7 @@ export class WebSocketManagerService {
   } | null> {
     try {
       // Get all MM2 bots from the database
-      const bots = await this.botService.database.getAllBots();
+      const bots = await this.prisma.bot.findMany({ where: { enabled: true } });
       const botIds = bots.map((bot: Bot) => bot.id);
 
       // Find the first available MM2 bot among active connections

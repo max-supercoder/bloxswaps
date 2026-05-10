@@ -1,26 +1,29 @@
-import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type {
+  InventoryItemDetailsResponseDto,
+  InventoryRequestBotResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
+import type { ItemQuantityUpdate } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { InventoryViewMode } from "../hooks/inventory/useSendInventorySync";
+import { getLocalStorage } from "./storage";
 
-// State
 interface InventoryState {
-  siteInventory: InventoryItem[];
-  userInventory: InventoryItem[];
+  siteInventory: ItemDetailsQuantityResponseDto[];
+  userInventory: InventoryItemDetailsResponseDto[];
   sendTradeActiveTab: InventoryViewMode;
   inventoryRequest: InventoryRequestBotResponseDto | null;
 }
 
-// Actions
 interface InventoryActions {
   setInventoryRequest: (request: InventoryRequestBotResponseDto | null) => void;
-  setSiteInventory: (inventory: InventoryItem[]) => void;
-  setUserInventory: (inventory: InventoryItem[]) => void;
+  setSiteInventory: (inventory: ItemDetailsQuantityResponseDto[]) => void;
+  setUserInventory: (inventory: InventoryItemDetailsResponseDto[]) => void;
   setSendTradeActiveTab: (tab: InventoryViewMode) => void;
   updateItemQuantity: (
     itemDetailsId: string,
-    availableQuantity: number,
+    quantities: ItemQuantityUpdate,
   ) => void;
   resetUserState: () => void;
 }
@@ -28,21 +31,19 @@ interface InventoryActions {
 export const useInventoryStore = create<InventoryState & InventoryActions>()(
   persist(
     (set) => ({
-      // Initial State
       siteInventory: [],
       userInventory: [],
       sendTradeActiveTab: InventoryViewMode.SITE,
       inventoryRequest: null,
 
-      // Actions
       setInventoryRequest: (request) => set({ inventoryRequest: request }),
       setSiteInventory: (inventory) => set({ siteInventory: inventory }),
       setUserInventory: (inventory) => set({ userInventory: inventory }),
       setSendTradeActiveTab: (tab) => set({ sendTradeActiveTab: tab }),
-      updateItemQuantity: (itemDetailsId, availableQuantity) =>
+      updateItemQuantity: (itemDetailsId, quantities) =>
         set((state) => ({
           siteInventory: state.siteInventory.map((item) =>
-            item.id === itemDetailsId ? { ...item, availableQuantity } : item,
+            item.id === itemDetailsId ? { ...item, ...quantities } : item,
           ),
         })),
       resetUserState: () =>
@@ -54,7 +55,7 @@ export const useInventoryStore = create<InventoryState & InventoryActions>()(
     }),
     {
       name: "inventory",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getLocalStorage),
       partialize: (state) => ({ sendTradeActiveTab: state.sendTradeActiveTab }),
     },
   ),

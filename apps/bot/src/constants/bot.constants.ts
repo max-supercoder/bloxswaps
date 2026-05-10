@@ -8,10 +8,10 @@ export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
 export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 
 // Active trade timeout constants (prevents bot hostage)
-export const MAX_TRADE_TIMEOUT = 120;
-export const BASE_TRADE_TIMEOUT = 20;
-export const SECONDS_PER_USER_ITEM = 8;
-export const SECONDS_PER_50_INVENTORY_ITEMS = 5;
+const MAX_TRADE_TIMEOUT = 120;
+const BASE_TRADE_TIMEOUT = 20;
+const SECONDS_PER_USER_ITEM = 8;
+const SECONDS_PER_50_INVENTORY_ITEMS = 5;
 
 export function calculateTradeTimeout(
   userItemCount: number,

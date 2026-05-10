@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Wie es funktioniert",
     "CLICK": "Klicken",
     "ENGLISH_ONLY_TOOLTIP": "Diese Seite ist nur auf Englisch verfügbar",
+    "LANGUAGE": "Sprache",
+    "CHANGE": "Ändern",
     "LOADING": "Laden",
     "SUCCESS": "Erfolg",
     "ERROR": "Fehler",
@@ -196,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Überbestandsgrenze erreicht",
-          "DESCRIPTION": "Sie können nur {stockLimit}x{displayName} in Ihrem Warenkorb haben."
+          "DESCRIPTION": "Sie können nur {availableQuantity}x{displayName} in Ihrem Warenkorb haben."
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Artikel bereits hinzugefügt",
@@ -824,6 +826,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "NEUESTE BEITRÄGE AUS UNSEREM <accent>BLOG</accent>",
+        "SUBTITLE": "Tipps, Anleitungen und Updates, die Ihnen helfen, smarter zu handeln.",
+        "READ_ARTICLE": "Artikel lesen",
+        "VIEW_ALL": "Alle Artikel anzeigen"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "JETZT UPGRADEN",
         "HEADING_LINE_2": "IHR BESTAND",
@@ -929,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Abmelden",
-    "START_TRADING": "Handel starten"
+    "START_TRADING": "Handel starten",
+    "BALANCE": "Saldo"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps ist eine vertrauenswürdige Plattform für all Ihre Handelsbedürfnisse mit sicheren Transaktionen und außergewöhnlichem Kundensupport.",
@@ -1024,6 +1033,15 @@
       "TITLE": "Code Gesperrt",
       "DESCRIPTION": "Ihr Partnercode ist aktiv und kann nicht geändert werden. Sie können Ihren Link kopieren und mit anderen teilen."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Angewandter Affiliate-Code",
+      "DESCRIPTION_EMPTY": "Geben Sie den Partnercode eines anderen Nutzers ein, damit dieser für Ihre Trades eine Gutschrift erhält.",
+      "DESCRIPTION_APPLIED": "Sie schreiben diesem Partner Trades gut. Bearbeiten Sie den Text und wenden Sie ihn erneut an, um dies zu ändern.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Anwenden",
+      "APPLY_TOOLTIP": "Wenden Sie diesen Partnercode an",
+      "EMPTY_LABEL": "Kein Code angewendet"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "Code kann nicht bearbeitet werden",
@@ -1037,6 +1055,14 @@
         "TITLE": "Fehler",
         "DESCRIPTION": "Partnercode konnte nicht erstellt werden"
       },
+      "APPLY_SUCCESS": {
+        "TITLE": "Code angewendet",
+        "DESCRIPTION": "Ihre Trades werden nun diesem Partner gutgeschrieben."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Code konnte nicht angewendet werden",
+        "DESCRIPTION": "Affiliate-Code konnte nicht angewendet werden"
+      },
       "CLAIM_SUCCESS": {
         "TITLE": "Erfolg",
         "DESCRIPTION": "Partnereinkommen erfolgreich beantragt!"
@@ -1049,6 +1075,10 @@
   },
   "PROFILE": {
     "TAB_ARIA": "Profilabschnitte",
+    "SIDEBAR": {
+      "OPEN_NAV": "Profilnavigation öffnen",
+      "NAV_ARIA": "Profilabschnitte"
+    },
     "TABS": {
       "OVERVIEW": "Übersicht",
       "TRANSACTIONS": "Transaktionen",
@@ -1082,23 +1112,41 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Noch keine Transaktionen.",
+      "NO_MATCHES": "Es wurden keine Transaktionen gefunden, die den ausgewählten Filtern entsprechen.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Transaktionstabelle",
       "COLUMNS": {
         "ID": "ID",
         "DATE": "Datum",
         "AMOUNT": "Betrag",
         "REASON": "Grund",
+        "TYPE": "Typ",
         "STARTING": "Start",
         "ENDING": "Ende",
         "RELATED": "Verwandte Themen"
       },
       "FILTER_BY_REASON": "Nach Grund filtern",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Geben Sie die vollständige oder teilweise Handels-ID ein",
+      "SEARCH_TRADE_ID_TITLE": "Suche nach Handels-ID",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# verknüpft} other {# verknüpft}}",
+      "HIDE_RELATED": "Verknüpfte ausblenden",
+      "OTHER_COUNT": "{count, plural, one {# weitere} other {# weitere}}",
+      "SHOW_DETAILS": "Details anzeigen",
+      "HIDE_DETAILS": "Details ausblenden",
+      "MODAL_TITLE": "Transaktionsdetails",
+      "MODAL_TRADE_DETAILS": "Verbundener Handel",
+      "COPY_SUCCESS_TITLE": "Kopiert!",
+      "COPY_SUCCESS_DESC": "Handels-ID in die Zwischenablage kopiert.",
+      "COPY_FAILED_TITLE": "Kopie fehlgeschlagen",
+      "COPY_FAILED_DESC": "Die Handels-ID kann nicht kopiert werden.",
       "SHOWING_RANGE": "Anzeige von {start, number} – {end, number} von {total, number}",
       "SHOWING_TOTAL": "({total, number} insgesamt)",
       "ROWS_PER_PAGE_ARIA": "Zeilen pro Seite",
-      "ROWS_LABEL": "{count, number} Zeilen"
+      "ROWS_LABEL": "{count, number} Zeilen",
+      "PREVIOUS": "Zurück",
+      "NEXT": "Weiter"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Handelsdetails werden geladen...",
@@ -1107,6 +1155,7 @@
       "NOT_FOUND": "Handel nicht gefunden"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabelle des Handelsverlaufs",
       "COLUMNS": {
         "TRADE_ID": "Handels-ID",
         "STATUS": "Status",
@@ -1127,10 +1176,18 @@
       "COPY_SUCCESS_DESC": "Handels-ID in die Zwischenablage kopiert.",
       "COPY_FAILED_TITLE": "Kopie fehlgeschlagen",
       "COPY_FAILED_DESC": "Die Handels-ID kann nicht kopiert werden.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Es gibt keine Trades, die den aktuellen Filtern entsprechen",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Suche nach Handels-ID, Gegenstand, Seltenheit…",
+      "SEARCH_TRADE_ID_TITLE": "Trades suchen",
+      "SHOW_DETAILS": "Details anzeigen",
+      "HIDE_DETAILS": "Details ausblenden",
       "SHOWING_RANGE": "Anzeige von {start, number} – {end, number} von {total, number}",
       "SHOWING_TOTAL": "({total, number} insgesamt)",
       "ROWS_PER_PAGE_ARIA": "Zeilen pro Seite",
       "ROWS_LABEL": "{count, number} Zeilen",
+      "PREVIOUS": "Zurück",
+      "NEXT": "Weiter",
       "BOT_TRADE": {
         "USER_GAVE": "Benutzer Gave",
         "USER_RECEIVED": "Benutzer erhalten",

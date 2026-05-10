@@ -1,9 +1,9 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ItemService } from "../item/item.service";
-import { PrismaService } from "../prisma/prisma.service";
 import { HomePageStats } from "./stat.interface";
 
 @Injectable()

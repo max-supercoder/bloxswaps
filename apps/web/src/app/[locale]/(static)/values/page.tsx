@@ -1,5 +1,5 @@
-import { env } from "@web/env.mjs";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import { env } from "@web/env.mts";
 import Client from "@web/src/app/[locale]/(static)/values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
@@ -39,7 +39,7 @@ export const generateMetadata = async () => {
 };
 
 export default async function ValueSheetPage() {
-  let items: InventoryItem[] = [];
+  let items: ItemDetailsQuantityResponseDto[] = [];
   try {
     items = await getSiteItemsCached(3600);
   } catch (e) {

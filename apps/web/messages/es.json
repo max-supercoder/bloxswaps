@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Cómo funciona",
     "CLICK": "Hacer clic",
     "ENGLISH_ONLY_TOOLTIP": "Esta página sólo está disponible en inglés",
+    "LANGUAGE": "Idioma",
+    "CHANGE": "Cambiar",
     "LOADING": "Cargando",
     "SUCCESS": "Éxito",
     "ERROR": "Error",
@@ -196,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Se ha alcanzado el límite de exceso de existencias.",
-          "DESCRIPTION": "Solo puede tener {stockLimit}x{displayName} en su carrito."
+          "DESCRIPTION": "Solo puede tener {availableQuantity}x{displayName} en su carrito."
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Elemento ya añadido.",
@@ -935,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Perfil",
     "LOGOUT": "Cerrar sesión",
-    "START_TRADING": "Comenzar a Intercambiar"
+    "START_TRADING": "Comenzar a Intercambiar",
+    "BALANCE": "Saldo"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps es una plataforma confiable para todas tus necesidades de intercambio con transacciones seguras y un soporte al cliente excepcional.",
@@ -1030,6 +1033,15 @@
       "TITLE": "Código bloqueado",
       "DESCRIPTION": "Su código de afiliado está activo y no puede modificarse. Puedes copiar tu enlace para compartirlo con otros."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Código de afiliado aplicado",
+      "DESCRIPTION_EMPTY": "Introduce el código de afiliado de otro usuario para que se le atribuyan tus operaciones.",
+      "DESCRIPTION_APPLIED": "Estás atribuyendo las operaciones a este afiliado. Edita y vuelve a aplicar para cambiarlo.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Aplicar",
+      "APPLY_TOOLTIP": "Aplica este código de afiliado",
+      "EMPTY_LABEL": "No se ha aplicado ningún código"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "No se puede editar el código",
@@ -1043,6 +1055,14 @@
         "TITLE": "Error",
         "DESCRIPTION": "Error al crear código de afiliado"
       },
+      "APPLY_SUCCESS": {
+        "TITLE": "Código aplicado",
+        "DESCRIPTION": "Tus operaciones se acreditarán ahora a este afiliado."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "No se ha podido aplicar el código",
+        "DESCRIPTION": "No se ha podido aplicar el código de afiliado"
+      },
       "CLAIM_SUCCESS": {
         "TITLE": "Éxito",
         "DESCRIPTION": "¡Ingresos de afiliación reclamados con éxito!"
@@ -1055,6 +1075,10 @@
   },
   "PROFILE": {
     "TAB_ARIA": "Secciones del perfil",
+    "SIDEBAR": {
+      "OPEN_NAV": "Abrir navegación por perfiles",
+      "NAV_ARIA": "Secciones del perfil"
+    },
     "TABS": {
       "OVERVIEW": "Descripción general",
       "TRANSACTIONS": "Transacciones",
@@ -1088,23 +1112,41 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Aún no hay transacciones.",
+      "NO_MATCHES": "No hay transacciones que coincidan con los filtros seleccionados.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Tabla de transacciones",
       "COLUMNS": {
         "ID": "ID",
         "DATE": "Fecha",
         "AMOUNT": "Importe",
         "REASON": "Motivo",
+        "TYPE": "Tipo",
         "STARTING": "Inicio",
         "ENDING": "Final",
         "RELATED": "Relacionado"
       },
       "FILTER_BY_REASON": "Filtrar por motivo",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Pega el ID de la operación completo o parcial",
+      "SEARCH_TRADE_ID_TITLE": "Buscar por ID de operación",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# relacionada} other {# relacionadas}}",
+      "HIDE_RELATED": "Ocultar relacionadas",
+      "OTHER_COUNT": "{count, plural, one {# más} other {# más}}",
+      "SHOW_DETAILS": "Mostrar detalles",
+      "HIDE_DETAILS": "Ocultar detalles",
+      "MODAL_TITLE": "Detalles de la transacción",
+      "MODAL_TRADE_DETAILS": "Operación vinculada",
+      "COPY_SUCCESS_TITLE": "¡Copiado!",
+      "COPY_SUCCESS_DESC": "ID del intercambio copiado al portapapeles.",
+      "COPY_FAILED_TITLE": "Error al copiar",
+      "COPY_FAILED_DESC": "No se pudo copiar el ID del intercambio.",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",
-      "ROWS_LABEL": "{count, number} filas"
+      "ROWS_LABEL": "{count, number} filas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Siguiente"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Cargando detalles de la operación...",
@@ -1113,6 +1155,7 @@
       "NOT_FOUND": "Operación no encontrada."
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabla del historial de intercambios",
       "COLUMNS": {
         "TRADE_ID": "ID de operación",
         "STATUS": "Estado",
@@ -1133,10 +1176,18 @@
       "COPY_SUCCESS_DESC": "ID de operación copiado al portapapeles.",
       "COPY_FAILED_TITLE": "Error al copiar.",
       "COPY_FAILED_DESC": "No se puede copiar el ID de la operación.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "No hay operaciones que coincidan con los filtros actuales",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Buscar por ID de intercambio, artículo, rareza...",
+      "SEARCH_TRADE_ID_TITLE": "Buscar operaciones",
+      "SHOW_DETAILS": "Mostrar detalles",
+      "HIDE_DETAILS": "Ocultar detalles",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",
       "ROWS_LABEL": "{count, number} filas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Siguiente",
       "BOT_TRADE": {
         "USER_GAVE": "Usuario Gave",
         "USER_RECEIVED": "Usuario recibido",

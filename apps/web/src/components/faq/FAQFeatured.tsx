@@ -1,9 +1,9 @@
 "use client";
 
-import { Card, CardBody } from "@heroui/react";
+import { Card } from "@heroui/react";
 import { ChartBarIcon, InfoIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -52,7 +52,7 @@ const FeaturedQuestion = ({
         <WatermarkIcon type={iconType} />
       </div>
 
-      <CardBody className="p-4 sm:p-5 md:p-6 relative z-10">
+      <Card.Content className="p-4 sm:p-5 md:p-6 relative z-10">
         <div
           style={{
             direction: dir,
@@ -66,7 +66,7 @@ const FeaturedQuestion = ({
             {content}
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 };
@@ -104,7 +104,6 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
     },
   ];
 
-  // Animation variants
   const containerVariants = {
     hidden: {
       opacity: 0,

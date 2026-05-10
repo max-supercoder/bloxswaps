@@ -47,4 +47,4 @@ EXPOSE 3000
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 # Run
-CMD ["node", "dist/src/main"]
+CMD ["node", "dist/main"]

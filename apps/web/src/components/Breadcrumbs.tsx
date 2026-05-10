@@ -47,7 +47,7 @@ export function Breadcrumbs({
                 <span className="text-white/60">{item.label}</span>
               ) : (
                 <Link
-                  className="text-primary-400 hover:text-primary-300 transition-colors"
+                  className="text-accent-hover hover:text-accent-hover transition-colors"
                   href={item.href}
                 >
                   {item.label}

@@ -1,17 +1,34 @@
 "use client";
+import { TradeRole } from "@bloxswaps/database";
 import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
 import { Button, ScrollShadow } from "@heroui/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
-import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
+import GridItemCard, {
+  type TradeCardItem,
+} from "@web/src/components/trade/cards/GridItemCard";
 import { MOST_TRADED_ITEM_DATA } from "@web/src/constants/most-traded-items";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { Link } from "@web/src/i18n/navigation";
-import { motion, type PanInfo } from "framer-motion";
+import { motion, type PanInfo } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import RadialGlow from "./common/RadialGlow";
+
+function toTradeCardItem(item: ItemDetailsResponseDto): TradeCardItem {
+  return {
+    id: item.id,
+    displayName: item.displayName,
+    type: item.type,
+    rarity: item.rarity,
+    chroma: item.chroma,
+    image: item.image ?? null,
+    price: item.currentPrices?.sellPrice?.toString() || "0",
+    badgeQuantity: 0,
+    maxQuantity: 0,
+    state: "available",
+  };
+}
 
 export default function MostTradedSection({
   items,
@@ -93,7 +110,6 @@ export default function MostTradedSection({
     if (scrollRef.current) {
       const element = scrollRef.current;
       const dragDelta = dragStartX.current - info.point.x;
-      console.log(dragDelta);
       const maxScroll = element.scrollWidth - element.clientWidth;
       if (isRTL) {
         const newScrollLeft = scrollStartLeft.current - dragDelta;
@@ -144,13 +160,9 @@ export default function MostTradedSection({
         className="w-28 h-32 shrink-0"
         onClickCapture={handleCardClick}
         prefetch={false}
+        rel="nofollow"
       >
-        <GridItemCard
-          isRight
-          quantity={0}
-          onClick={() => {}}
-          item={item as unknown as InventoryItem}
-        />
+        <GridItemCard item={toTradeCardItem(item)} tradeRole={TradeRole.APP} />
       </Link>
     ));
   };
@@ -190,7 +202,7 @@ export default function MostTradedSection({
       <ScrollShadow
         ref={scrollRef}
         size={10}
-        className="max-w-full max-h-36 mt-6 lg:scrollbar-hide overflow-x-auto"
+        className="max-w-full max-h-36 mt-6 overflow-x-auto overflow-y-clip [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         orientation="horizontal"
       >
         {isMobile ? (

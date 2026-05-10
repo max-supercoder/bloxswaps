@@ -1,16 +1,15 @@
 "use client";
 
 import { TradeRole, TradeStatus } from "@bloxswaps/database";
-import { Button } from "@heroui/react";
+import { Button, Modal } from "@heroui/react";
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeResultStore } from "@web/src/stores/tradeResult";
 import Decimal from "decimal.js";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import CoinIcon from "../../ui/icons/CoinIcon";
-import ModalContainer from "../../ui/modals/ModalContainer";
 import { formatNumber } from "./shared";
 import { ItemSection, type TradeItemWithMeta } from "./TradeItems";
 
@@ -83,26 +82,18 @@ export default function TradeCompletedModal() {
   const isNetPositive = netValue >= 0;
 
   return (
-    <ModalContainer
-      backdrop="blur"
-      classes="flex justify-center items-center relative max-w-max"
-      hideCloseButton
-      isDismissable
-      isDrawerOpened={isOpen}
-      onClose={clearTradeResult}
-      onOpenChange={clearTradeResult}
-    >
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="w-full min-[786px]:w-[440px] bg-[#0c0f18] border border-white/8 rounded-xl overflow-hidden flex flex-col max-h-[85dvh]"
-          >
-            {/* Success Header */}
-            <div className="relative px-5 pt-6 pb-4 flex flex-col items-center text-center overflow-hidden">
+    <Modal>
+      <Modal.Backdrop
+        isOpen={isOpen}
+        variant="blur"
+        onOpenChange={(open) => {
+          if (!open) clearTradeResult();
+        }}
+      >
+        <Modal.Container size="md">
+          <Modal.Dialog className="sm:max-w-[440px]">
+            <Modal.CloseTrigger />
+            <Modal.Header className="relative items-center overflow-hidden text-center">
               {/* Emerald glow */}
               <motion.div
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-emerald-500/10 blur-3xl"
@@ -128,14 +119,13 @@ export default function TradeCompletedModal() {
                 />
               </motion.div>
 
-              <motion.p
+              <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="text-white/90 text-sm font-semibold"
               >
-                {t("COMPLETED.TITLE")}
-              </motion.p>
+                <Modal.Heading>{t("COMPLETED.TITLE")}</Modal.Heading>
+              </motion.div>
               <motion.p
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -144,18 +134,15 @@ export default function TradeCompletedModal() {
               >
                 {t("COMPLETED.DESCRIPTION")}
               </motion.p>
-            </div>
+            </Modal.Header>
 
-            <div className="w-full h-px bg-white/5" />
-
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 min-h-0 space-y-3">
+            <Modal.Body className="space-y-3">
               {/* Value Summary */}
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="grid grid-cols-3 bg-white/2 rounded-lg border border-white/6 p-3 gap-2"
+                className="grid grid-cols-3 gap-2 rounded-[12px] border border-white/6 bg-white/2 p-3"
               >
                 <div className="flex flex-col items-center">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-500">
@@ -227,23 +214,21 @@ export default function TradeCompletedModal() {
                   emptyLabel={t("COMPLETED.NO_ITEMS")}
                 />
               </motion.div>
-            </div>
+            </Modal.Body>
 
-            <div className="w-full h-px bg-white/5" />
-
-            {/* Footer */}
-            <div className="px-5 py-3">
+            <Modal.Footer>
               <Button
-                className="w-full h-10 bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-semibold rounded-lg transition-colors"
-                variant="solid"
-                onPress={clearTradeResult}
+                fullWidth
+                slot="close"
+                variant="primary"
+                className="bg-emerald-500 text-white hover:bg-emerald-400"
               >
                 {t("COMPLETED.DONE")}
               </Button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </ModalContainer>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
   );
 }

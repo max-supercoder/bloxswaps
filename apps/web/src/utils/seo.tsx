@@ -1,5 +1,5 @@
 import type { Href } from "@web/data/Navigation";
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import { routing } from "@web/src/i18n/routing";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";

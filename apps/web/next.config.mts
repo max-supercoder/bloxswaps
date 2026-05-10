@@ -17,6 +17,9 @@ const config = new Config({
     optimizePackageImports: ["@heroui/react", "@phosphor-icons/react"],
   },
   images: {
+    // Bypass /_next/image — serve origin URLs directly. Cost over fidelity.
+    // Re-enable by removing this line; the tuning below is preserved.
+    unoptimized: true,
     qualities: [100, 70, 75],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 200, 256, 384],

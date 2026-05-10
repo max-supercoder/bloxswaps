@@ -115,7 +115,11 @@ export class GameSessionManagerService implements OnModuleInit {
       user: tradeState.robloxUsername,
       cancellationReason: tradeState.cancellationReason,
     });
-    this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
+    const stamped: TradeState = {
+      ...tradeState,
+      startedAt: tradeState.startedAt ?? Date.now(),
+    };
+    this.updateBotStateAndNotify(botId, { currentTrade: stamped });
   }
 
   clearBotTrade(botId: string, expectedTradeId?: number): void {

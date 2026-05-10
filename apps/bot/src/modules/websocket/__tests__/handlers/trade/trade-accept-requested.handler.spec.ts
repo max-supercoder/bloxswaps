@@ -1,9 +1,4 @@
-import {
-  BotTradeStatus,
-  TradeCancelReason,
-  TradeRole,
-  TradeStatus,
-} from "@bloxswaps/database";
+import { TradeCancelReason, TradeRole, TradeStatus } from "@bloxswaps/database";
 import { Decimal } from "decimal.js";
 import { describe, expect, it } from "vitest";
 import { MESSAGE_TYPES } from "../../../../../constants/messaging.constants";
@@ -17,18 +12,37 @@ import {
 } from "../../../../../test/test-helpers";
 import { TradeAcceptRequestedHandler } from "../../../handlers/trade/trade-accept-requested.handler";
 
+type ArrangeOptions = {
+  tradeState: ReturnType<typeof makeTradeState> | null;
+  botTrade?: ReturnType<typeof makeBotTrade>;
+  parentTrade?: ReturnType<typeof makeUserTrade> | null;
+};
+
+function arrangeAccept({ tradeState, botTrade, parentTrade }: ArrangeOptions) {
+  const setup = createHandlerContextMock();
+  const handler = new TradeAcceptRequestedHandler(setup.ctx);
+
+  setup.mocks.prisma.bot.findUnique.mockResolvedValue({
+    id: "bot-1",
+    name: "BotOne",
+  });
+  setup.mocks.gameSessionManager.getBotState.mockReturnValue({
+    currentTrade: tradeState,
+  });
+
+  if (botTrade !== undefined) {
+    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
+  }
+  if (parentTrade !== undefined) {
+    setup.mocks.tradeService.getTradeById.mockResolvedValue(parentTrade);
+  }
+
+  return { setup, handler };
+}
+
 describe("TradeAcceptRequestedHandler", () => {
   it("rejects when there is no active trade context", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
-    });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: null,
-    });
+    const { setup, handler } = arrangeAccept({ tradeState: null });
 
     await expect(handler.handle(makeTradeAcceptMessage())).rejects.toThrow(
       "No active trade found for bot bot-1",
@@ -42,15 +56,8 @@ describe("TradeAcceptRequestedHandler", () => {
   });
 
   it("throws on a stale botTradeId without declining the live trade", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
-    });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: makeTradeState({ tradeId: 123 }),
+    const { setup, handler } = arrangeAccept({
+      tradeState: makeTradeState({ tradeId: 123 }),
     });
 
     await expect(
@@ -62,8 +69,6 @@ describe("TradeAcceptRequestedHandler", () => {
   });
 
   it("prompts for missing user items instead of accepting", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
     const tradeState = makeTradeState({
       tradeId: 123,
       robloxUsername: "TraderOne",
@@ -74,18 +79,11 @@ describe("TradeAcceptRequestedHandler", () => {
         makeBotTradeItem({ name: "Seer", quantity: 2, role: TradeRole.USER }),
       ],
     });
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler } = arrangeAccept({
+      tradeState,
+      botTrade,
+      parentTrade: makeUserTrade({ botTrades: [botTrade] }),
     });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: tradeState,
-    });
-    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.tradeService.getTradeById.mockResolvedValue(
-      makeUserTrade({ botTrades: [botTrade] }),
-    );
 
     await handler.handle(
       makeTradeAcceptMessage({
@@ -107,8 +105,6 @@ describe("TradeAcceptRequestedHandler", () => {
   });
 
   it("prompts for extra user items instead of accepting", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
     const tradeState = makeTradeState({
       tradeId: 123,
       robloxUsername: "TraderOne",
@@ -119,18 +115,11 @@ describe("TradeAcceptRequestedHandler", () => {
         makeBotTradeItem({ name: "Seer", quantity: 1, role: TradeRole.USER }),
       ],
     });
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler } = arrangeAccept({
+      tradeState,
+      botTrade,
+      parentTrade: makeUserTrade({ botTrades: [botTrade] }),
     });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: tradeState,
-    });
-    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.tradeService.getTradeById.mockResolvedValue(
-      makeUserTrade({ botTrades: [botTrade] }),
-    );
 
     await handler.handle(
       makeTradeAcceptMessage({
@@ -152,8 +141,6 @@ describe("TradeAcceptRequestedHandler", () => {
   });
 
   it("cancels when observed bot items do not match expected bot items", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
     const tradeState = makeTradeState({
       tradeId: 123,
       robloxUsername: "TraderOne",
@@ -166,18 +153,11 @@ describe("TradeAcceptRequestedHandler", () => {
       ],
     });
     botTrade.trade.user.siteBalance = new Decimal(1000);
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler } = arrangeAccept({
+      tradeState,
+      botTrade,
+      parentTrade: makeUserTrade({ botTrades: [botTrade] }),
     });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: tradeState,
-    });
-    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.tradeService.getTradeById.mockResolvedValue(
-      makeUserTrade({ botTrades: [botTrade] }),
-    );
 
     await expect(
       handler.handle(
@@ -205,23 +185,16 @@ describe("TradeAcceptRequestedHandler", () => {
   });
 
   it("rejects when the parent trade is no longer active", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
     const tradeState = makeTradeState({
       tradeId: 123,
       robloxUsername: "TraderOne",
     });
     const botTrade = makeBotTrade({ id: 123 });
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler } = arrangeAccept({
+      tradeState,
+      botTrade,
+      parentTrade: null,
     });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: tradeState,
-    });
-    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.tradeService.getTradeById.mockResolvedValue(null);
 
     await expect(
       handler.handle(makeTradeAcceptMessage({ botTradeId: 123 })),
@@ -237,8 +210,6 @@ describe("TradeAcceptRequestedHandler", () => {
   });
 
   it("rejects fraudulent accepts before confirming the trade", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
     const tradeState = makeTradeState({
       tradeId: 123,
       robloxUsername: "TraderOne",
@@ -260,16 +231,11 @@ describe("TradeAcceptRequestedHandler", () => {
       botTrades: [botTrade],
     });
     botTrade.trade.user.siteBalance = new Decimal(0);
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler } = arrangeAccept({
+      tradeState,
+      botTrade,
+      parentTrade,
     });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: tradeState,
-    });
-    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.tradeService.getTradeById.mockResolvedValue(parentTrade);
 
     await expect(
       handler.handle(
@@ -294,8 +260,6 @@ describe("TradeAcceptRequestedHandler", () => {
   });
 
   it("accepts when ids and items match", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeAcceptRequestedHandler(setup.ctx);
     const tradeState = makeTradeState({
       tradeId: 123,
       robloxUsername: "TraderOne",
@@ -325,16 +289,11 @@ describe("TradeAcceptRequestedHandler", () => {
       botTrades: [botTrade],
     });
     botTrade.trade.user.siteBalance = new Decimal(1000);
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler } = arrangeAccept({
+      tradeState,
+      botTrade,
+      parentTrade,
     });
-    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
-      currentTrade: tradeState,
-    });
-    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.tradeService.getTradeById.mockResolvedValue(parentTrade);
 
     await handler.handle(
       makeTradeAcceptMessage({

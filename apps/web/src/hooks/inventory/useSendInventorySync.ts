@@ -1,5 +1,8 @@
 "use client";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type {
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
 import { useProductsStore } from "@web/src/stores/products";
 import { useEffect } from "react";
 
@@ -9,9 +12,9 @@ export enum InventoryViewMode {
 }
 
 interface UseSendInventorySyncProps {
-  activeTab: number; // Assuming ViewMode enum maps to numbers
-  siteInventory: InventoryItem[] | undefined | null;
-  userInventory: InventoryItem[] | undefined | null;
+  activeTab: number;
+  siteInventory: ItemDetailsQuantityResponseDto[] | undefined | null;
+  userInventory: InventoryItemDetailsResponseDto[] | undefined | null;
 }
 
 /**
@@ -23,17 +26,13 @@ export function useSendInventorySync({
   siteInventory,
   userInventory,
 }: UseSendInventorySyncProps): void {
-  // Get only the necessary setter from the store
   const setAllSendItems = useProductsStore((state) => state.setAllSendItems);
 
   useEffect(() => {
-    // Update send items based on the active tab and available inventories
     if (activeTab === InventoryViewMode.SITE && siteInventory) {
       setAllSendItems(siteInventory);
     } else if (activeTab === InventoryViewMode.USER && userInventory) {
       setAllSendItems(userInventory);
     }
   }, [activeTab, setAllSendItems, siteInventory, userInventory]);
-
-  // This hook performs an effect and doesn't return anything.
 }

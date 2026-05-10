@@ -8,44 +8,56 @@ import {
   makeBotTradeItem,
   makeTradeCompletedMessage,
   makeTradeState,
+  mockBotInventoryQuantities,
 } from "../../../../../test/test-helpers";
 import { TradeCompletedHandler } from "../../../handlers/trade/trade-completed.handler";
 
+type ArrangeOptions = {
+  spyRecoveryHelpers?: boolean;
+};
+
+function arrangeCompleted(opts: ArrangeOptions = {}) {
+  const setup = createHandlerContextMock();
+  const blockQueue = { addDelayedBlock: vi.fn() };
+  const timeoutService = { cancelTradeTimeout: vi.fn() };
+  const handler = new TradeCompletedHandler(
+    setup.ctx,
+    blockQueue as never,
+    timeoutService as never,
+  );
+
+  if (opts.spyRecoveryHelpers) {
+    vi.spyOn(handler, "fetchAndUpdateUserInventory").mockResolvedValue(
+      undefined,
+    );
+    // biome-ignore lint/suspicious/noExplicitAny: protected method on base handler
+    vi.spyOn(handler as any, "informIfMoreTrades").mockResolvedValue(undefined);
+  }
+
+  return { setup, handler, blockQueue, timeoutService };
+}
+
 describe("TradeCompletedHandler", () => {
   it("completes the active trade when botTradeId matches in-memory state", async () => {
-    const setup = createHandlerContextMock();
-    const tradeTimeoutService = {
-      cancelTradeTimeout: vi.fn(),
-    };
     const currentTrade = makeTradeState({ tradeId: 123 });
     const botTrade = makeBotTrade({ id: 123 });
-    const exactHandler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      tradeTimeoutService as never,
-    );
-
-    vi.spyOn(exactHandler, "fetchAndUpdateUserInventory").mockResolvedValue(
-      undefined,
-    );
-    vi.spyOn(exactHandler as any, "informIfMoreTrades").mockResolvedValue(
-      undefined,
-    );
+    const { setup, handler, timeoutService } = arrangeCompleted({
+      spyRecoveryHelpers: true,
+    });
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade,
     });
     setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
-      success: true,
-      data: { quantities: { "Seer:Weapons": 1 } },
+    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
+      "Seer:Weapons": 1,
     });
 
-    await exactHandler.handle(
+    await handler.handle(
       makeTradeCompletedMessage({ botTradeId: 123, userId: "1001" }),
     );
 
-    expect(tradeTimeoutService.cancelTradeTimeout).toHaveBeenCalledWith(123);
+    expect(timeoutService.cancelTradeTimeout).toHaveBeenCalledWith(123);
     expect(setup.mocks.tradeService.completeBotTrade).toHaveBeenCalledWith(
       123,
       "bot-1",
@@ -57,22 +69,14 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("waits for DB completion before informing the user about follow-up trades", async () => {
-    const setup = createHandlerContextMock();
-    const tradeTimeoutService = {
-      cancelTradeTimeout: vi.fn(),
-    };
     const completeGate = deferred<void>();
     const currentTrade = makeTradeState({ tradeId: 123 });
     const botTrade = makeBotTrade({ id: 123 });
-    const handler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      tradeTimeoutService as never,
-    );
+    const { setup, handler } = arrangeCompleted();
     const informSpy = vi
+      // biome-ignore lint/suspicious/noExplicitAny: protected method on base handler
       .spyOn(handler as any, "informIfMoreTrades")
       .mockResolvedValue(undefined);
-
     vi.spyOn(handler, "fetchAndUpdateUserInventory").mockResolvedValue(
       undefined,
     );
@@ -81,9 +85,8 @@ describe("TradeCompletedHandler", () => {
       currentTrade,
     });
     setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
-      success: true,
-      data: { quantities: { "Seer:Weapons": 1 } },
+    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
+      "Seer:Weapons": 1,
     });
     setup.mocks.tradeService.completeBotTrade.mockImplementation(async () => {
       await completeGate.promise;
@@ -111,12 +114,6 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("recovers a single verified candidate trade by userId and items", async () => {
-    const setup = createHandlerContextMock();
-    const recoveryHandler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      { cancelTradeTimeout: vi.fn() } as never,
-    );
     const candidate = makeBotTrade({
       id: 456,
       status: BotTradeStatus.CANCELLED,
@@ -130,24 +127,17 @@ describe("TradeCompletedHandler", () => {
         botItems: [],
       },
     });
-
-    vi.spyOn(recoveryHandler, "fetchAndUpdateUserInventory").mockResolvedValue(
-      undefined,
-    );
-    vi.spyOn(recoveryHandler as any, "informIfMoreTrades").mockResolvedValue(
-      undefined,
-    );
+    const { setup, handler } = arrangeCompleted({ spyRecoveryHelpers: true });
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: null,
     });
     setup.mocks.tradeService.getBotTradesByUser.mockResolvedValue([candidate]);
-    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
-      success: true,
-      data: { quantities: { "Seer:Weapons": 1 } },
+    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
+      "Seer:Weapons": 1,
     });
 
-    await recoveryHandler.handle(message);
+    await handler.handle(message);
 
     expect(setup.mocks.tradeService.completeBotTrade).toHaveBeenCalledWith(
       456,
@@ -166,34 +156,21 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("recovers the trade directly from botTradeId when in-memory state is missing", async () => {
-    const setup = createHandlerContextMock();
-    const recoveryHandler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      { cancelTradeTimeout: vi.fn() } as never,
-    );
     const candidate = makeBotTrade({
       id: 456,
       status: BotTradeStatus.IN_PROGRESS,
     });
-
-    vi.spyOn(recoveryHandler, "fetchAndUpdateUserInventory").mockResolvedValue(
-      undefined,
-    );
-    vi.spyOn(recoveryHandler as any, "informIfMoreTrades").mockResolvedValue(
-      undefined,
-    );
+    const { setup, handler } = arrangeCompleted({ spyRecoveryHelpers: true });
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: null,
     });
     setup.mocks.tradeService.getBotTradeById.mockResolvedValue(candidate);
-    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
-      success: true,
-      data: { quantities: { "Seer:Weapons": 1 } },
+    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
+      "Seer:Weapons": 1,
     });
 
-    await recoveryHandler.handle(
+    await handler.handle(
       makeTradeCompletedMessage({ botTradeId: 456, userId: "1001" }),
     );
 
@@ -214,16 +191,11 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("skips an already completed recovered trade", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      { cancelTradeTimeout: vi.fn() } as never,
-    );
     const completedTrade = makeBotTrade({
       id: 456,
       status: BotTradeStatus.COMPLETED,
     });
+    const { setup, handler } = arrangeCompleted();
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: null,
@@ -248,12 +220,6 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("alerts and throws when recovery is ambiguous", async () => {
-    const setup = createHandlerContextMock();
-    const ambiguousHandler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      { cancelTradeTimeout: vi.fn() } as never,
-    );
     const matchingItems = [
       makeBotTradeItem({ name: "Seer", quantity: 1 }),
       makeBotTradeItem({
@@ -270,6 +236,7 @@ describe("TradeCompletedHandler", () => {
         botItems: [{ name: "Laser", quantity: 1, category: "Weapons" }],
       },
     });
+    const { setup, handler } = arrangeCompleted();
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: null,
@@ -279,7 +246,7 @@ describe("TradeCompletedHandler", () => {
       makeBotTrade({ id: 789, items: matchingItems }),
     ]);
 
-    await expect(ambiguousHandler.handle(message)).rejects.toThrow(
+    await expect(handler.handle(message)).rejects.toThrow(
       "trade_completed with no matching DB record",
     );
 
@@ -294,17 +261,12 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("alerts and throws when botTradeId resolves to a different user", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      { cancelTradeTimeout: vi.fn() } as never,
-    );
     const candidate = makeBotTrade({
       id: 456,
       robloxUserId: "9999",
       robloxUsername: "OtherTrader",
     });
+    const { setup, handler } = arrangeCompleted();
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: null,
@@ -332,12 +294,6 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("recovers the older trade when the completion snapshot user conflicts with the active trade", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      { cancelTradeTimeout: vi.fn() } as never,
-    );
     const activeTrade = makeTradeState({
       tradeId: 2769052,
       robloxUserId: "3425473937",
@@ -360,11 +316,7 @@ describe("TradeCompletedHandler", () => {
         }),
       ],
     });
-
-    vi.spyOn(handler, "fetchAndUpdateUserInventory").mockResolvedValue(
-      undefined,
-    );
-    vi.spyOn(handler as any, "informIfMoreTrades").mockResolvedValue(undefined);
+    const { setup, handler } = arrangeCompleted({ spyRecoveryHelpers: true });
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: activeTrade,
@@ -386,9 +338,8 @@ describe("TradeCompletedHandler", () => {
         ],
       }),
     );
-    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
-      success: true,
-      data: { quantities: { "Icewing:Weapons": 4 } },
+    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
+      "Icewing:Weapons": 4,
     });
 
     await handler.handle(
@@ -414,12 +365,6 @@ describe("TradeCompletedHandler", () => {
   });
 
   it("blocks suspicious completion when expected inventory movement is missing", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeCompletedHandler(
-      setup.ctx,
-      { addDelayedBlock: vi.fn() } as never,
-      { cancelTradeTimeout: vi.fn() } as never,
-    );
     const tradeState = makeTradeState({
       tradeId: 123,
       gameData: {
@@ -443,7 +388,7 @@ describe("TradeCompletedHandler", () => {
         }),
       ],
     });
-
+    const { setup, handler } = arrangeCompleted();
     vi.spyOn(handler, "fetchAndUpdateUserInventory").mockResolvedValue(
       undefined,
     );
@@ -452,9 +397,8 @@ describe("TradeCompletedHandler", () => {
       currentTrade: tradeState,
     });
     setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
-    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
-      success: true,
-      data: { quantities: { "Latte_K_2023:Weapons": 1 } },
+    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
+      "Latte_K_2023:Weapons": 1,
     });
 
     await expect(

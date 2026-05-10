@@ -1,8 +1,8 @@
 "use client";
 
-import { Card, Input, Select, SelectItem } from "@heroui/react";
-import { CubeIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type { InventoryItemDetailsResponseDto } from "@bloxswaps/dto";
+import { Card, ListBox, SearchField, Select } from "@heroui/react";
+import { CubeIcon } from "@phosphor-icons/react";
 import { Decimal } from "decimal.js";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useMemo, useRef, useState } from "react";
@@ -24,7 +24,10 @@ const SORT_OPTIONS: { id: SortId; label: string }[] = [
   { id: "qty_high", label: "Quantity: High to Low" },
 ];
 
-function sortItems(items: InventoryItem[], sortId: SortId): InventoryItem[] {
+function sortItems(
+  items: InventoryItemDetailsResponseDto[],
+  sortId: SortId,
+): InventoryItemDetailsResponseDto[] {
   return [...items].sort((a, b) => {
     switch (sortId) {
       case "price_high": {
@@ -56,7 +59,7 @@ const GridList = React.forwardRef<
   <div
     ref={ref}
     {...props}
-    className="grid grid-cols-4 xs:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 2xl:grid-cols-8 auto-rows-[8rem] gap-0.5"
+    className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] [&>*]:aspect-square gap-0.5"
   />
 ));
 GridList.displayName = "GridList";
@@ -68,7 +71,7 @@ const GridItem: React.FC<React.HTMLAttributes<HTMLDivElement>> = (props) => (
 export default function InventoryGrid({
   inventory,
 }: {
-  inventory: InventoryItem[];
+  inventory: InventoryItemDetailsResponseDto[];
 }) {
   const t = useTranslations("PUBLIC_PROFILE");
   const [searchQuery, setSearchQuery] = useState("");
@@ -99,6 +102,14 @@ export default function InventoryGrid({
     return sortItems(filtered, sortBy);
   }, [inventory, debouncedSearch, sortBy]);
 
+  const selectTriggerClassName =
+    "flex h-8 min-h-8 items-center rounded-md border border-border/50 bg-overlay text-white transition-colors data-[hover=true]:border-accent/70 data-[focus-visible=true]:ring-0";
+  const selectValueClassName = "text-xs text-white";
+  const selectIndicatorClassName = "text-white/60";
+  const selectPopoverClassName =
+    "border border-border/50 bg-overlay text-white";
+  const listBoxClassName = "text-white";
+
   return (
     <>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3">
@@ -113,37 +124,61 @@ export default function InventoryGrid({
 
         {inventory.length > 0 && (
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <Input
-              classNames={{
-                base: "max-w-[200px]",
-                inputWrapper:
-                  "bg-[#0A0A0B] border border-[#1A1A1D]/50 h-8 min-h-8",
-                input: "text-xs text-white",
-              }}
-              placeholder="Search items..."
-              size="sm"
-              startContent={
-                <MagnifyingGlassIcon className="text-gray-400" size={14} />
-              }
+            <SearchField
+              aria-label="Search items"
+              className="w-full max-w-[200px]"
               value={searchQuery}
-              onValueChange={handleSearchChange}
-            />
+              onChange={handleSearchChange}
+            >
+              <SearchField.Group className="flex h-8 items-center rounded-md border border-border/50 bg-overlay transition-colors focus-within:border-accent/70">
+                <SearchField.SearchIcon className="ms-3 h-3.5 w-3.5 text-gray-400" />
+                <SearchField.Input
+                  className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-white outline-none placeholder:text-white/40"
+                  placeholder="Search items..."
+                />
+                {searchQuery ? (
+                  <SearchField.ClearButton
+                    aria-label="Clear search"
+                    className="me-2 h-6 w-6 rounded text-white/50 transition-colors hover:text-white"
+                    onPress={() => handleSearchChange("")}
+                  />
+                ) : null}
+              </SearchField.Group>
+            </SearchField>
             <Select
-              classNames={{
-                base: "max-w-[180px]",
-                trigger: "bg-[#0A0A0B] border border-[#1A1A1D]/50 h-8 min-h-8",
-                value: "text-xs text-white",
-              }}
-              selectedKeys={[sortBy]}
-              size="sm"
-              onSelectionChange={(keys) => {
-                const key = Array.from(keys)[0] as SortId;
-                if (key) setSortBy(key);
+              aria-label="Sort inventory"
+              className="w-full max-w-[180px]"
+              fullWidth
+              value={sortBy}
+              selectionMode="single"
+              variant="secondary"
+              onChange={(value) => {
+                const nextKey = Array.isArray(value) ? value[0] : value;
+                if (
+                  typeof nextKey === "string" &&
+                  SORT_OPTIONS.some((opt) => opt.id === nextKey)
+                ) {
+                  setSortBy(nextKey as SortId);
+                }
               }}
             >
-              {SORT_OPTIONS.map((opt) => (
-                <SelectItem key={opt.id}>{opt.label}</SelectItem>
-              ))}
+              <Select.Trigger className={selectTriggerClassName}>
+                <Select.Value className={selectValueClassName} />
+                <Select.Indicator className={selectIndicatorClassName} />
+              </Select.Trigger>
+              <Select.Popover className={selectPopoverClassName}>
+                <ListBox className={listBoxClassName}>
+                  {SORT_OPTIONS.map((opt) => (
+                    <ListBox.Item
+                      key={opt.id}
+                      id={opt.id}
+                      textValue={opt.label}
+                    >
+                      {opt.label}
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
             </Select>
           </div>
         )}
@@ -166,12 +201,12 @@ export default function InventoryGrid({
             useWindowScroll
           />
         ) : (
-          <Card className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center">
+          <Card className="p-8 bg-overlay border border-border/50 rounded-xl text-center">
             <p className="text-gray-400">No items match your search</p>
           </Card>
         )
       ) : (
-        <Card className="p-8 bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-xl text-center">
+        <Card className="p-8 bg-overlay border border-border/50 rounded-xl text-center">
           <p className="text-gray-400">{t("NO_INVENTORY")}</p>
         </Card>
       )}

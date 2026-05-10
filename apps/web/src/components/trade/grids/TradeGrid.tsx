@@ -1,24 +1,29 @@
 "use client";
 
-import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
+import { TradeRole } from "@bloxswaps/database";
+import type {
+  InventoryItemDetailsResponseDto,
+  InventoryRequestBotResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
-import { addToast, Button, Card, CardBody, CardHeader } from "@heroui/react";
-import { cn } from "@heroui/theme";
+import { Button, Card, cn, toast } from "@heroui/react";
 import { YouTubeEmbed } from "@next/third-parties/google";
 import {
   ArrowClockwiseIcon,
   ArrowSquareOutIcon,
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
-import env from "@web/env.mjs";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import env from "@web/env.mts";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
 import { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useDeviceType, useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
+import { useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
+import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
@@ -27,13 +32,17 @@ import type React from "react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ScrollerProps, VirtuosoGrid } from "react-virtuoso";
 import MobileLogo from "../../layout/header/mobile/MobileLogo";
-import GridItemCard from "../cards/GridItemCard";
+import GridItemCard, { type TradeCardItem } from "../cards/GridItemCard";
 import ResetFiltersButton from "../filters/ResetFiltersButton";
 import CustomScroller from "./CustomScroller";
 
+type DisplayItem =
+  | ItemDetailsQuantityResponseDto
+  | InventoryItemDetailsResponseDto;
+
 interface TradeGridProps {
-  data: InventoryItem[];
-  isRight?: boolean;
+  data: DisplayItem[];
+  role: TradeRole;
   animateItems?: boolean;
   className?: string;
   customFirstItem?: React.ReactNode;
@@ -43,13 +52,64 @@ interface TradeGridProps {
   hasVisibilityFilters?: boolean;
 }
 
+function projectAppItem(item: ItemDetailsQuantityResponseDto): TradeCardItem {
+  const sellPrice = item.currentPrices?.sellPrice?.toString() || "0";
+  return {
+    id: item.id,
+    displayName: item.displayName,
+    type: item.type,
+    rarity: item.rarity,
+    chroma: item.chroma,
+    image: item.image ?? null,
+    price: sellPrice,
+    badgeQuantity: item.appAvailableQuantity,
+    maxQuantity: item.appAvailableQuantity,
+    state: item.appAvailableQuantity === 0 ? "out-of-stock" : "available",
+  };
+}
+
+function projectUserItem(
+  item: DisplayItem,
+  sendTab: InventoryViewMode,
+  catalogEntry: ItemDetailsQuantityResponseDto | undefined,
+): TradeCardItem {
+  const buyPrice = item.currentPrices?.buyPrice?.toString() || "0";
+  const userQuantity = "userQuantity" in item ? item.userQuantity : 0;
+  const userAvailableQuantity =
+    catalogEntry?.userAvailableQuantity ??
+    ("userAvailableQuantity" in item ? item.userAvailableQuantity : 0);
+  // My Skins tab shows the user's owned count; All Skins shows the deposit
+  // headroom remaining for that item.
+  const badgeQuantity =
+    sendTab === InventoryViewMode.USER ? userQuantity : userAvailableQuantity;
+
+  const noPrice =
+    !item.currentPrices || new Decimal(item.currentPrices.buyPrice).equals(0);
+  const state =
+    noPrice || userAvailableQuantity === 0 ? "overstock" : "available";
+
+  return {
+    id: item.id,
+    displayName: item.displayName,
+    type: item.type,
+    rarity: item.rarity,
+    chroma: item.chroma,
+    image: item.image ?? null,
+    price: buyPrice,
+    badgeQuantity,
+    maxQuantity: userAvailableQuantity,
+    state,
+  };
+}
+
 const DESKTOP_OVERSCAN = 20;
 const MOBILE_OVERSCAN = 14;
 const TABLET_OVERSCAN = 16;
 
 function RequestUserInventoryStepper() {
   const t = useTranslations();
-  const { inventoryRequest, setInventoryRequest } = useInventoryStore();
+  const inventoryRequest = useInventoryStore((s) => s.inventoryRequest);
+  const setInventoryRequest = useInventoryStore((s) => s.setInventoryRequest);
   const { startPolling } = useInventoryRequestPolling();
   const isMobile = useIsMobile();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(
@@ -88,12 +148,10 @@ function RequestUserInventoryStepper() {
   );
 
   const handleError = useCallback((error: Error) => {
-    addToast({
-      title: "Failed to make inventory request",
+    toast.danger("Failed to make inventory request", {
       description: isAxiosError(error)
         ? error.response?.data.message
         : error.message,
-      color: "danger",
     });
   }, []);
 
@@ -113,8 +171,8 @@ function RequestUserInventoryStepper() {
 
   return (
     <div className="h-full w-full flex items-center justify-center px-4 pb-20 lg:p-4">
-      <Card className="w-full h-full max-w-5xl border border-white/10 bg-[#0c0f18]">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="w-full h-full max-w-5xl border border-white/10 bg-overlay">
+        <Card.Header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center justify-start gap-3 w-full">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-roblox/40 bg-roblox/15 text-roblox">
               <MobileLogo showSiteName={false} />
@@ -125,9 +183,9 @@ function RequestUserInventoryStepper() {
               </h3>
             </div>
           </div>
-        </CardHeader>
+        </Card.Header>
 
-        <CardBody className="w-full h-full px-4">
+        <Card.Content className="w-full h-full px-4">
           <div className="flex flex-col gap-4 h-full w-full">
             <div className="flex flex-col w-full h-full items-center gap-3 space-y-4">
               <div className="flex items-center gap-3">
@@ -161,20 +219,17 @@ function RequestUserInventoryStepper() {
               <div className="flex self-center lg:self-end gap-2 w-full max-w-xs">
                 <Button
                   isDisabled={!profileLink}
-                  variant="bordered"
-                  fullWidth
                   className="border-white/20 bg-white/5 text-white min-w-fit"
-                  startContent={
-                    <ArrowSquareOutIcon size={16} className="shrink-0" />
-                  }
+                  fullWidth
                   onPress={() => openLink(profileLink)}
                 >
+                  <ArrowSquareOutIcon size={16} className="shrink-0" />
                   {t("LOGIN_MODAL.OPEN_ROBLOX_PROFILE")}
                 </Button>
                 <Button
                   className="bg-btn-grad border border-roblox/70 text-white shadow-[0_12px_45px_rgba(215,3,8,0.35)]"
                   fullWidth
-                  isLoading={isPending}
+                  isPending={isPending}
                   onPress={handleRequestInventory}
                 >
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
@@ -182,23 +237,16 @@ function RequestUserInventoryStepper() {
               </div>
             </div>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );
 }
 
-/**
- * Trade Grid
- * @param data - The data to display in the grid
- * @param isRight - Whether the grid is on the right side
- * @param animateItems - Whether to animate the items
- * @param className - The className to apply to the grid
- */
 function TradeGrid(props: TradeGridProps): React.ReactNode {
   const {
     data,
-    isRight = false,
+    role,
     animateItems = false,
     className = "",
     customFirstItem,
@@ -211,13 +259,38 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const sendTradeActiveTab = useInventoryStore(
     (state) => state.sendTradeActiveTab,
   );
+  const allItems = useProductsStore((state) => state.allItems);
   const isFiltered = useProductFiltersStore((state) => state.isFiltered);
+  const selectedSendItems = useCartStore((state) => state.selectedSendItems);
+  const selectedReceiveItems = useCartStore(
+    (state) => state.selectedReceiveItems,
+  );
+  const addSendItem = useCartStore((state) => state.addSendItem);
+  const addReceiveItem = useCartStore((state) => state.addReceiveItem);
+  const removeFromSendItems = useCartStore(
+    (state) => state.removeItemFromSelectedSendItems,
+  );
+  const removeFromReceiveItems = useCartStore(
+    (state) => state.removeItemFromSelectedReceiveItems,
+  );
+  const setItemQuantity = useCartStore((state) => state.setItemQuantity);
   const deviceType = useDeviceType();
   const t = useTranslations();
   const isRTL = useIsRTL();
-  const isLocked = !!activeTrade; // Lock the grid if there's an active trade
+  const isLocked = !!activeTrade;
 
   const items = data;
+
+  const catalogById = useMemo(
+    () => new Map(allItems.map((item) => [item.id, item] as const)),
+    [allItems],
+  );
+
+  const selectedQuantityById = useMemo(() => {
+    const source =
+      role === TradeRole.APP ? selectedReceiveItems : selectedSendItems;
+    return new Map(source.map((it) => [it.id, it.selectedQuantity] as const));
+  }, [role, selectedReceiveItems, selectedSendItems]);
 
   // Use ref to ensure animation only happens on initial mount
   const hasAnimated = useRef(false);
@@ -255,63 +328,65 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return () => clearTimeout(timer);
   }, [items, overscanCount]);
 
-  // Grid configuration - defines CSS classes without hardcoded column counts
-  const gridConfig = useMemo(() => {
-    if (deviceType === "mobile") {
-      return { cssClasses: "grid-cols-3 xs:grid-cols-4" };
-    }
-    if (deviceType === "tablet") {
-      return { cssClasses: "grid-cols-6 md:grid-cols-7" };
-    }
-    // For desktop with mobile layout
-    return {
-      cssClasses:
-        "grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7",
-    };
-  }, [deviceType]);
+  // Auto-fill grid: column count adapts to container width based on a min cell
+  // size, the same approach SkinsMonkey uses. Cell minimums sized to keep cards
+  // ~120-160px on every viewport.
+  const gridColumns =
+    "grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] xs:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]";
 
   const gridRef = useRef<HTMLDivElement>(null);
   const [columnCount, setColumnCount] = useState(4);
+  // Square-card row height: matches the rendered cell width so cards stay 1:1
+  // regardless of viewport. Set as a CSS var so VirtuosoGrid's listClassName
+  // can consume it via tailwind arbitrary value.
+  const [cellSize, setCellSize] = useState<number | null>(null);
 
-  const calculateColumnCount = useCallback(() => {
+  const measureGrid = useCallback(() => {
     if (!gridRef.current) return;
-    const gridElement = gridRef.current.querySelector(".grid");
+    const gridElement = gridRef.current.querySelector<HTMLElement>(".grid");
     if (!gridElement) return;
-    const gridTemplateColumns =
-      window.getComputedStyle(gridElement).gridTemplateColumns;
-    if (gridTemplateColumns && gridTemplateColumns !== "none") {
-      const newColumnCount = gridTemplateColumns.split(" ").length;
-      if (newColumnCount !== columnCount && newColumnCount > 0) {
-        setColumnCount(newColumnCount);
-      }
-    }
-  }, [columnCount]);
+    const cs = window.getComputedStyle(gridElement);
+    const tracks = cs.gridTemplateColumns
+      .split(" ")
+      .map((t) => Number.parseFloat(t))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const firstTrack = tracks[0];
+    if (firstTrack === undefined) return;
+
+    const newColumnCount = tracks.length;
+    setColumnCount((prev) => (prev === newColumnCount ? prev : newColumnCount));
+
+    const newCellSize = Math.round(firstTrack);
+    setCellSize((prev) =>
+      prev !== null && Math.abs(prev - newCellSize) < 1 ? prev : newCellSize,
+    );
+  }, []);
 
   useEffect(() => {
-    calculateColumnCount();
+    measureGrid();
     let rafId: number;
     const handleResize = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(calculateColumnCount);
+      rafId = requestAnimationFrame(measureGrid);
     };
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(rafId);
     };
-  }, [calculateColumnCount]);
+  }, [measureGrid]);
 
-  // Memoize the renderItem function to prevent re-renders
   const resolveItemAtIndex = useCallback(
     (index: number) => {
-      const hasFirstItem = !isRight || (customFirstItem && index === 0);
+      const hasFirstItem =
+        role === TradeRole.USER || (customFirstItem && index === 0);
       const isCustomFirst = !!customFirstItem && index === 0;
       const dataIndex = hasFirstItem && index > 0 ? index - 1 : index;
       const itemData = items[dataIndex];
 
       return { hasFirstItem, dataIndex, itemData, isCustomFirst };
     },
-    [customFirstItem, isRight, items],
+    [customFirstItem, role, items],
   );
 
   const renderItem = useCallback(
@@ -319,32 +394,44 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       const { hasFirstItem, dataIndex, itemData, isCustomFirst } =
         resolveItemAtIndex(index);
 
-      if (isCustomFirst) {
-        return customFirstItem;
-      }
-
+      if (isCustomFirst) return customFirstItem;
       if (dataIndex >= items.length || !itemData) return null;
 
-      const totalQuantity = itemData.totalQuantity;
-      const stockLimit = itemData.stockLimit;
-      const availableQuantity = itemData.availableQuantity;
-      const userQuantity = itemData.userQuantity;
+      const catalogEntry = catalogById.get(itemData.id);
+      const cardItem =
+        role === TradeRole.APP
+          ? projectAppItem(itemData as ItemDetailsQuantityResponseDto)
+          : projectUserItem(itemData, sendTradeActiveTab, catalogEntry);
 
-      const allSkinsQuantity = Math.max(0, stockLimit - totalQuantity);
+      const cartSide = role === TradeRole.APP ? "receive" : "send";
 
-      const isOverstock =
-        (totalQuantity >= stockLimit || !itemData.currentPrices
-          ? true
-          : new Decimal(itemData.currentPrices.buyPrice).equals(0)) && !isRight;
+      const onAdd = () => {
+        if (role === TradeRole.APP) {
+          addReceiveItem(itemData as ItemDetailsQuantityResponseDto);
+          return;
+        }
+        // Both tabs route through the site catalog: it carries the
+        // userAvailableQuantity cap. When sourced from My Skins we also pass
+        // userQuantity through so the cart can guard against sending more
+        // than the user owns.
+        const entry =
+          catalogEntry ?? (itemData as ItemDetailsQuantityResponseDto);
+        const userQuantity =
+          "userQuantity" in itemData ? itemData.userQuantity : undefined;
+        addSendItem(
+          userQuantity !== undefined ? { ...entry, userQuantity } : entry,
+        );
+      };
 
-      const isOutOfStock = isRight && itemData.availableQuantity === 0;
+      const onRemove = () => {
+        const target = { id: itemData.id };
+        if (role === TradeRole.APP) removeFromReceiveItems(target);
+        else removeFromSendItems(target);
+      };
 
-      const userSideQuantity =
-        sendTradeActiveTab === InventoryViewMode.USER
-          ? userQuantity
-          : allSkinsQuantity;
-
-      const shownQuantity = isRight ? availableQuantity : userSideQuantity;
+      const onSetQuantity = (quantity: number) => {
+        setItemQuantity(cartSide, itemData, quantity);
+      };
 
       const row = Math.floor(index / columnCount);
       const col = index % columnCount;
@@ -386,12 +473,13 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           data-row={row}
         >
           <GridItemCard
-            key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
-            isOverstock={isOverstock}
-            isOutOfStock={isOutOfStock}
-            isRight={isRight}
-            item={itemData}
-            quantity={shownQuantity}
+            disabled={isLocked}
+            item={cardItem}
+            tradeRole={role}
+            selectedQuantity={selectedQuantityById.get(itemData.id)}
+            onAdd={onAdd}
+            onRemove={onRemove}
+            onSetQuantity={onSetQuantity}
           />
         </div>
       );
@@ -399,49 +487,48 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     [
       customFirstItem,
       resolveItemAtIndex,
-      isRight,
+      role,
       isRTL,
+      isLocked,
       sendTradeActiveTab,
+      selectedQuantityById,
+      catalogById,
+      addSendItem,
+      addReceiveItem,
+      removeFromSendItems,
+      removeFromReceiveItems,
+      setItemQuantity,
       columnCount,
       items.length,
     ],
   );
 
-  // Use a simple div for the scroller
   const ScrollerComponent = useCallback(
-    (props: ScrollerProps) => {
-      return (
-        <CustomScroller
-          className="scrollbar-default"
-          {...props}
-          isRight={isRight}
-        />
-      );
-    },
-    [isRight],
+    (props: ScrollerProps) => (
+      <CustomScroller
+        className="scrollbar-default"
+        {...props}
+        isRight={role === TradeRole.APP}
+      />
+    ),
+    [role],
   );
 
-  // Adjust total count for mobile layout first item
+  // USER side always reserves a slot for the mobile import card.
   const totalCount = useMemo(() => {
-    if (!isRight) {
-      return items.length + 1; // Add one for the mobile import card
-    }
+    if (role === TradeRole.USER) return items.length + 1;
     return customFirstItem ? items.length + 1 : items.length;
-  }, [items.length, customFirstItem, isRight]);
+  }, [items.length, customFirstItem, role]);
 
-  // Use the CSS classes from gridConfig
-  const gridColumns = gridConfig.cssClasses;
-
-  // Dynamic grid row height - force mobile layout for all devices
-  const gridRowHeight = useMemo(() => {
-    return "[grid-auto-rows:8rem]";
-  }, []);
+  // Square cells: row height tracks the measured column width via a CSS var.
+  // Falls back to 8rem until the first measurement so the initial paint is
+  // never zero-height.
+  const gridRowHeight = "[grid-auto-rows:var(--card-size,8rem)]";
 
   const isEmpty = items.length === 0;
-  const hasActiveFilters =
-    isFiltered(isRight ? "APP" : "USER") || hasVisibilityFilters;
+  const hasActiveFilters = isFiltered(role) || hasVisibilityFilters;
   const isEmptyUserInventory =
-    !isRight &&
+    role === TradeRole.USER &&
     sendTradeActiveTab === InventoryViewMode.USER &&
     isEmpty &&
     !hasActiveFilters;
@@ -463,10 +550,10 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             <p className="text-white/60 text-sm mb-5">{error.message}</p>
             {onRetry && (
               <Button
-                className="bg-linear-to-r from-[#D31027] to-[#EA384D] text-white font-medium px-6 rounded-lg border border-white/10"
+                className="bg-linear-to-r from-[#D31027] to-accent text-white font-medium px-6 rounded-lg border border-white/10"
                 onPress={onRetry}
-                startContent={<ArrowClockwiseIcon size={16} />}
               >
+                <ArrowClockwiseIcon size={16} />
                 {t("PAGES.TRADE.TRADE_GRID.TRY_AGAIN")}
               </Button>
             )}
@@ -484,13 +571,21 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             <p className="text-white/60 text-sm mb-5">
               {t("PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS")}
             </p>
-            <ResetFiltersButton side={isRight ? "APP" : "USER"} />
+            <ResetFiltersButton side={role} />
           </div>
         </div>
       ) : isEmptyUserInventory ? (
         <RequestUserInventoryStepper />
       ) : items.length > 0 ? (
-        <div ref={gridRef} className="h-full w-full">
+        <div
+          ref={gridRef}
+          className="h-full w-full"
+          style={
+            cellSize !== null
+              ? ({ "--card-size": `${cellSize}px` } as React.CSSProperties)
+              : undefined
+          }
+        >
           <VirtuosoGrid
             className={`h-full ${className} ${isLocked ? "pointer-events-none opacity-70" : ""}`}
             components={{
@@ -508,9 +603,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             computeItemKey={(index) => {
               const { dataIndex, isCustomFirst, itemData } =
                 resolveItemAtIndex(index);
-              if (isCustomFirst) return `custom-first-${isRight ? "r" : "l"}`;
+              if (isCustomFirst) return `custom-first-${role}`;
               return itemData
-                ? `${itemData.id}-${isRight ? "r" : "l"}`
+                ? `${itemData.id}-${role}`
                 : `fallback-${dataIndex}`;
             }}
             itemClassName={`h-full w-full ${isLocked ? "pointer-events-none opacity-70" : ""}`}
@@ -529,7 +624,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       ) : null}
       {isLocked && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40 animate-fade-in">
-          <div className="p-6 rounded-lg text-center border border-white/8 bg-[#0c0f18] max-w-xs mx-4 animate-fade-scale-in">
+          <div className="p-6 rounded-lg text-center border border-white/8 bg-overlay max-w-xs mx-4 animate-fade-scale-in">
             <h3 className="text-lg font-semibold text-white mb-1.5">
               {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS")}
             </h3>
