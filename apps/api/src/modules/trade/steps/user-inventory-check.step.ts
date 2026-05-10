@@ -24,7 +24,12 @@ export class UserInventoryCheckStep extends TradeStep<
     { session }: TradeStepContext,
   ): Promise<EnrichedTradeInput> {
     if (
-      input.values.appItemsValue.lessThan(Decimal(INVENTORY_VERIFY_THRESHOLD))
+      input.values.appItemsValue.lessThan(
+        Decimal(INVENTORY_VERIFY_THRESHOLD),
+      ) ||
+      input.values.userItemsValue.greaterThan(
+        Decimal(INVENTORY_VERIFY_THRESHOLD),
+      )
     )
       return input;
 
