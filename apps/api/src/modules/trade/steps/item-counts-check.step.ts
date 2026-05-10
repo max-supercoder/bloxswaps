@@ -15,6 +15,9 @@ export class ItemCountsCheckStep extends TradeStep<
   ): CreateTradeRequestDto {
     const { items } = input;
 
+    if (!items.length)
+      throw new BadRequestException("Trade must have at least one item");
+
     // Can't have any duplicate items
     const itemDetailsIds = new Set(items.map((item) => item.itemDetailsId));
 
@@ -28,10 +31,6 @@ export class ItemCountsCheckStep extends TradeStep<
       roleCounts[item.tradeRole] += 1;
     });
 
-    if (roleCounts[TradeRole.USER] < 1)
-      throw new BadRequestException(
-        "You must give at least 1 item in your trade",
-      );
     if (roleCounts[TradeRole.USER] > 4)
       throw new BadRequestException(
         "You can only give a maximum of 4 distinct items in your trade",
