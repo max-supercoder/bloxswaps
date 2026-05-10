@@ -25,9 +25,6 @@ export class ItemDetailsResponseDto implements Partial<ItemDetails> {
   type: ItemDetails["type"];
 
   @Expose()
-  stockLimit: ItemDetails["stockLimit"];
-
-  @Expose()
   manualPrice: ItemDetails["manualPrice"];
 
   @Expose()
