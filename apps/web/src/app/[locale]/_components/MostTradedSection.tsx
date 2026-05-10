@@ -160,6 +160,7 @@ export default function MostTradedSection({
         className="w-28 h-32 shrink-0"
         onClickCapture={handleCardClick}
         prefetch={false}
+        rel="nofollow"
       >
         <GridItemCard item={toTradeCardItem(item)} tradeRole={TradeRole.APP} />
       </Link>
@@ -201,7 +202,7 @@ export default function MostTradedSection({
       <ScrollShadow
         ref={scrollRef}
         size={10}
-        className="max-w-full max-h-36 mt-6 scrollbar-hide overflow-x-auto"
+        className="max-w-full max-h-36 mt-6 overflow-x-auto overflow-y-clip [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         orientation="horizontal"
       >
         {isMobile ? (
