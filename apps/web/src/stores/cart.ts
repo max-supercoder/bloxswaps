@@ -1,3 +1,4 @@
+import { TradeRole } from "@bloxswaps/database";
 import type {
   ItemDetailsQuantityResponseDto,
   ItemQuantityMessageDto,
@@ -5,6 +6,7 @@ import type {
 import type { Messages } from "@web/src/@types/i18n";
 import { ITEM_QUANTITY_UPDATE } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { dispatchLocalizedToast } from "@web/src/lib/toast-events";
+import { useTradeStore } from "@web/src/stores/trade";
 import { create } from "zustand";
 
 type CartToastMessages = Messages["PAGES"]["TRADE"]["CART_TOASTS"];
@@ -361,6 +363,17 @@ function clampReceiveItemQuantity(
   itemDetailsId: string,
   appAvailableQuantity: number,
 ) {
+  // The user's own APP reservation just dropped the count for this item — leave
+  // their cart alone; useActiveTradeQuery rebuilds it from the trade items.
+  const activeTrade = useTradeStore.getState().activeTrade;
+  const isOwnReservation = activeTrade?.botTrades.some((bt) =>
+    bt.items.some(
+      (it) =>
+        it.itemDetailsId === itemDetailsId && it.tradeRole === TradeRole.APP,
+    ),
+  );
+  if (isOwnReservation) return;
+
   useCartStore.setState((state) => {
     const existing = state.selectedReceiveItems.find(
       (item) => item.id === itemDetailsId,
