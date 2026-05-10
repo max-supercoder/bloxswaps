@@ -1,5 +1,6 @@
 "use client";
 
+import { TradeRole } from "@bloxswaps/database";
 import type {
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
@@ -204,12 +205,11 @@ const TradeView = React.memo(function TradeView({
     }
     if (hideOverstock) {
       result = result.filter((item) => {
-        const userAvailable =
-          "userAvailableQuantity" in item ? item.userAvailableQuantity : 0;
+        const hasUserAvailable = "userAvailableQuantity" in item;
         const isOverstock =
-          userAvailable === 0 ||
           !item.currentPrices ||
-          new Decimal(item.currentPrices.buyPrice).equals(0);
+          new Decimal(item.currentPrices.buyPrice).equals(0) ||
+          (hasUserAvailable && item.userAvailableQuantity === 0);
         return !isOverstock;
       });
     }
@@ -236,6 +236,7 @@ const TradeView = React.memo(function TradeView({
       {React.createElement(TradeGrid, {
         customFirstItem,
         data: finalData,
+        role: TradeRole.USER,
         usedKey: "send-trade-desktop",
         error: activeError,
         onRetry: activeRetry,

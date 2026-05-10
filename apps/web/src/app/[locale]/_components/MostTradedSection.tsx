@@ -1,7 +1,10 @@
 "use client";
+import { TradeRole } from "@bloxswaps/database";
 import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
 import { Button, ScrollShadow } from "@heroui/react";
-import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
+import GridItemCard, {
+  type TradeCardItem,
+} from "@web/src/components/trade/cards/GridItemCard";
 import { MOST_TRADED_ITEM_DATA } from "@web/src/constants/most-traded-items";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
@@ -11,6 +14,21 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import RadialGlow from "./common/RadialGlow";
+
+function toTradeCardItem(item: ItemDetailsResponseDto): TradeCardItem {
+  return {
+    id: item.id,
+    displayName: item.displayName,
+    type: item.type,
+    rarity: item.rarity,
+    chroma: item.chroma,
+    image: item.image ?? null,
+    price: item.currentPrices?.sellPrice?.toString() || "0",
+    badgeQuantity: 0,
+    maxQuantity: 0,
+    state: "available",
+  };
+}
 
 export default function MostTradedSection({
   items,
@@ -143,7 +161,7 @@ export default function MostTradedSection({
         onClickCapture={handleCardClick}
         prefetch={false}
       >
-        <GridItemCard isRight quantity={0} onClick={() => {}} item={item} />
+        <GridItemCard item={toTradeCardItem(item)} tradeRole={TradeRole.APP} />
       </Link>
     ));
   };

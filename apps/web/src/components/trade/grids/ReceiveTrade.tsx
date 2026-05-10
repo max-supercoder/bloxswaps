@@ -1,5 +1,6 @@
 "use client";
 
+import { TradeRole } from "@bloxswaps/database";
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import OfferTradeCard from "@web/src/components/trade/cards/OfferTradeCard";
 import TradeGrid from "@web/src/components/trade/grids/TradeGrid";
@@ -84,7 +85,7 @@ export default function ReceiveTrade({
         {React.createElement(TradeGrid, {
           animateItems: true,
           data: finalData,
-          isRight: true,
+          role: TradeRole.APP,
           usedKey: `receive-trade-${deviceType}`,
           error: siteItemsError,
           onRetry: onRetrySiteItems,
