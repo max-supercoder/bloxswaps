@@ -198,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Osiągnięto limit zapasów",
-          "DESCRIPTION": "W koszyku może znajdować się tylko [[[P1]] x {displayName}"
+          "DESCRIPTION": "W koszyku może znajdować się tylko {displayName} x {displayName}"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Element już dodany",
@@ -214,7 +214,7 @@
         },
         "QUANTITY_ADJUSTED": {
           "TITLE": "Dostosowano ilość w koszyku",
-          "DESCRIPTION": "[[[P1]] zmniejszono do [[[P0]] (ograniczone zapasy)"
+          "DESCRIPTION": "{displayName} zmniejszono do {displayName} (ograniczone zapasy)"
         }
       },
       "COOLDOWN_BANNER": {

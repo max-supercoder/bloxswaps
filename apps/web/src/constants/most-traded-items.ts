@@ -9,7 +9,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "UNIQUE",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "853.88",
       marketPrice: "825",
@@ -27,7 +26,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "ANCIENT",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "465.75",
       marketPrice: "450",
@@ -45,7 +43,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "ANCIENT",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "336.38",
       marketPrice: "325",
@@ -63,7 +60,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "134550",
       marketPrice: "130000",
@@ -81,7 +77,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "ANCIENT",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "19147.5",
       marketPrice: "18500",
@@ -99,7 +94,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "ANCIENT",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "9056.25",
       marketPrice: "8750",
@@ -117,7 +111,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "8538.75",
       marketPrice: "8250",
@@ -135,7 +128,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "7555.5",
       marketPrice: "7300",
@@ -153,7 +145,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "1759.5",
       marketPrice: "1700",
@@ -171,7 +162,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: true,
     rarity: "GODLY",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "4450.5",
       marketPrice: "4300",
@@ -189,7 +179,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: true,
     rarity: "GODLY",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "4243.5",
       marketPrice: "4100",
@@ -207,7 +196,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "3829.5",
       marketPrice: "3700",
@@ -225,7 +213,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "3622.5",
       marketPrice: "3500",
@@ -243,7 +230,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "2898",
       marketPrice: "2800",
@@ -261,7 +247,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "2846.25",
       marketPrice: "2750",
@@ -279,7 +264,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "ANCIENT",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "1966.5",
       marketPrice: "1900",
@@ -297,7 +281,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "1863",
       marketPrice: "1800",
@@ -315,7 +298,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "UNCOMMON",
     type: "Knife",
-    stockLimit: 10,
     currentPrices: {
       sellPrice: "1811.25",
       marketPrice: "1",
@@ -333,7 +315,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "1112.63",
       marketPrice: "1075",
@@ -351,7 +332,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "1014.3",
       marketPrice: "980",
@@ -369,7 +349,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "993.6",
       marketPrice: "960",
@@ -387,7 +366,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "936.68",
       marketPrice: "905",
@@ -405,7 +383,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "926.33",
       marketPrice: "895",
@@ -423,7 +400,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: false,
     rarity: "ANCIENT",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "802.13",
       marketPrice: "775",
@@ -441,7 +417,6 @@ export const MOST_TRADED_ITEM_DATA = [
     chroma: true,
     rarity: "GODLY",
     type: "Knife",
-    stockLimit: 189,
     currentPrices: {
       sellPrice: "14231.25",
       marketPrice: "13750",

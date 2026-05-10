@@ -1,5 +1,4 @@
 import type {
-  InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
   ItemQuantityMessageDto,
 } from "@bloxswaps/dto";
@@ -24,7 +23,12 @@ function dispatchCartToast(
   });
 }
 
-export interface SelectableSendItem extends InventoryItemDetailsResponseDto {
+// Both sides use the same site DTO — caps come from userAvailableQuantity
+// (deposit) and appAvailableQuantity (withdraw). userQuantity is set only
+// when the item was added from the user's inventory snapshot (My Skins),
+// driving the MAX_ITEMS guard against sending more than they own.
+export interface SelectableSendItem extends ItemDetailsQuantityResponseDto {
+  userQuantity?: number;
   maxQuantity: number;
   selectedQuantity: number;
 }
@@ -52,11 +56,11 @@ interface CartState {
 }
 
 // Wider input type — cart's identity-only operations (remove, find, set qty)
-// only need `id` plus optional fields used to compute clamps. Concrete adds
-// (addSendItem / addReceiveItem) require the strict per-side DTO.
-type CartItemInput = { id: string } & Partial<
-  InventoryItemDetailsResponseDto & ItemDetailsQuantityResponseDto
->;
+// only need `id` plus optional cap fields.
+type CartItemInput = {
+  id: string;
+  userQuantity?: number;
+} & Partial<ItemDetailsQuantityResponseDto>;
 
 interface CartActions {
   setSelectedSendItems: (items: SelectableSendItem[]) => void;
@@ -74,7 +78,9 @@ interface CartActions {
   reduceReceiveItemQuantity: (item: CartItemInput) => void;
   increaseReceiveItemQuantity: (item: CartItemInput) => void;
   increaseSendItemQuantity: (item: CartItemInput) => void;
-  addSendItem: (item: InventoryItemDetailsResponseDto) => void;
+  addSendItem: (
+    item: ItemDetailsQuantityResponseDto & { userQuantity?: number },
+  ) => void;
   addReceiveItem: (item: ItemDetailsQuantityResponseDto) => void;
   setMobileCartTab: (tab: MobileCartTab) => void;
   closeReplacementPrompt: () => void;
@@ -82,10 +88,16 @@ interface CartActions {
 }
 
 const createSendSelectable = (
-  item: InventoryItemDetailsResponseDto,
+  item: ItemDetailsQuantityResponseDto & { userQuantity?: number },
 ): SelectableSendItem => ({
   ...item,
-  maxQuantity: item.userQuantity,
+  // Cap the +/- input at the tighter of "what the user owns" and
+  // "what the site will accept". userQuantity is only set when sourced
+  // from the inventory snapshot.
+  maxQuantity:
+    item.userQuantity !== undefined
+      ? Math.min(item.userQuantity, item.userAvailableQuantity)
+      : item.userAvailableQuantity,
   selectedQuantity: 1,
 });
 
@@ -120,20 +132,30 @@ function applySendQuantityChange(
     return { selectedSendItems: items.filter((_, i) => i !== index) };
   }
 
-  const maxQuantity = item.userQuantity ?? existingItem.userQuantity;
-
-  if (normalizedQuantity > maxQuantity) {
-    dispatchCartToast("MAX_ITEMS", "danger");
-    return state;
-  }
-
-  if (normalizedQuantity > existingItem.stockLimit) {
+  // Stock-limit check first — when the site's deposit headroom is hit, that's
+  // the binding constraint regardless of how many the user owns.
+  const availableQuantity =
+    item.userAvailableQuantity ?? existingItem.userAvailableQuantity;
+  if (normalizedQuantity > availableQuantity) {
     dispatchCartToast("OVERSTOCK_LIMIT", "danger", {
-      stockLimit: existingItem.stockLimit,
+      availableQuantity,
       displayName: existingItem.displayName,
     });
     return state;
   }
+
+  // Ownership check — only enforceable when we know the user's owned count
+  // (My Skins flow). All Skins additions skip this; backend re-validates.
+  const ownedQuantity = item.userQuantity ?? existingItem.userQuantity;
+  if (ownedQuantity !== undefined && normalizedQuantity > ownedQuantity) {
+    dispatchCartToast("MAX_ITEMS", "danger");
+    return state;
+  }
+
+  const maxQuantity =
+    ownedQuantity !== undefined
+      ? Math.min(ownedQuantity, availableQuantity)
+      : availableQuantity;
 
   if (
     normalizedQuantity === existingItem.selectedQuantity &&

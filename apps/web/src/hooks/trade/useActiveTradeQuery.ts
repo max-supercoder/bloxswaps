@@ -31,25 +31,29 @@ export const useActiveTradeQuery = () => {
       if (!items || items.length === 0) {
         return { sendItems: [], receiveItems: [] };
       }
-      const siteItemsMap = new Map(allItems.map((item) => [item.id, item]));
-      const userItemsMap = new Map(
-        userInventory.map((item) => [item.id, item]),
+      const catalogById = new Map(allItems.map((item) => [item.id, item]));
+      const ownedById = new Map(
+        userInventory.map((item) => [item.id, item.userQuantity]),
       );
 
       const sendItems: SelectableSendItem[] = [];
       const receiveItems: SelectableReceiveItem[] = [];
       for (const item of items) {
+        const details = catalogById.get(item.itemDetailsId);
+        if (!details) continue;
         if (item.tradeRole === TradeRole.USER) {
-          const details = userItemsMap.get(item.itemDetailsId);
-          if (!details) continue;
+          const userQuantity = ownedById.get(item.itemDetailsId);
+          const cap =
+            userQuantity !== undefined
+              ? Math.min(userQuantity, details.userAvailableQuantity)
+              : details.userAvailableQuantity;
           sendItems.push({
             ...details,
+            userQuantity,
             selectedQuantity: item.quantity,
-            maxQuantity: details.userQuantity,
+            maxQuantity: cap,
           });
         } else {
-          const details = siteItemsMap.get(item.itemDetailsId);
-          if (!details) continue;
           receiveItems.push({
             ...details,
             selectedQuantity: item.quantity,

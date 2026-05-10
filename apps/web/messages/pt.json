@@ -198,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Limite de excesso de stock atingido",
-          "DESCRIPTION": "Só pode ter {stockLimit}x[{displayName} no seu carrinho"
+          "DESCRIPTION": "Só pode ter {availableQuantity}x{displayName} no seu carrinho"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Item já adicionado",
@@ -323,7 +323,7 @@
         "YOU_RECEIVE": "VOCÊ RECEBE",
         "ADD_BOT": "Adicionar Bot",
         "JOIN_LOBBY": "Junte-se ao lobby",
-        "STEP": "Passo [[[P0]]",
+        "STEP": "Passo {displayName}",
         "NO_STEPS_FOUND": "Não foram encontradas etapas de negociação.",
         "PREV": "Anterior",
         "NEXT": "Próximo"

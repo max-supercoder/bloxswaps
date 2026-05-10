@@ -198,23 +198,23 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Достигнут лимит запасов",
-          "DESCRIPTION": "В вашей корзине может быть только {stockLimit}x[[[P0]]"
+          "DESCRIPTION": "В вашей корзине может быть только {availableQuantity}x{displayName}"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Пункт уже добавлен",
-          "DESCRIPTION": "[[[P0]] уже в вашем предложении"
+          "DESCRIPTION": "{displayName} уже в вашем предложении"
         },
         "ALREADY_IN_RECEIVE": {
           "TITLE": "Пункт уже добавлен",
-          "DESCRIPTION": "[[[P0]] уже в вашем списке получателей"
+          "DESCRIPTION": "{displayName} уже в вашем списке получателей"
         },
         "REMOVED_OUT_OF_STOCK": {
           "TITLE": "Товар удален из корзины",
-          "DESCRIPTION": "[[[P0]] теперь нет в наличии"
+          "DESCRIPTION": "{displayName} теперь нет в наличии"
         },
         "QUANTITY_ADJUSTED": {
           "TITLE": "Количество в корзине скорректировано",
-          "DESCRIPTION": "[[[P1]] снижен до [[[P0]] (ограниченный запас)"
+          "DESCRIPTION": "{displayName} снижен до {displayName} (ограниченный запас)"
         }
       },
       "COOLDOWN_BANNER": {
@@ -323,7 +323,7 @@
         "YOU_RECEIVE": "ВЫ ПОЛУЧАЕТЕ",
         "ADD_BOT": "Добавить бота",
         "JOIN_LOBBY": "Присоединиться к лобби",
-        "STEP": "Шаг [[[P0]]",
+        "STEP": "Шаг {displayName}",
         "NO_STEPS_FOUND": "Торговые шаги не найдены.",
         "PREV": "Prev",
         "NEXT": "Далее"
@@ -827,7 +827,7 @@
         }
       },
       "LATEST_BLOGS_SECTION": {
-        "HEADING": "ПОСЛЕДНИЕ НОВОСТИ ИЗ НАШЕГО <accent>БЛОГА[[[P1]]",
+        "HEADING": "ПОСЛЕДНИЕ НОВОСТИ ИЗ НАШЕГО <accent>БЛОГА{displayName}",
         "SUBTITLE": "Советы, руководства и обновления, которые помогут вам торговать умнее.",
         "READ_ARTICLE": "Читать статью",
         "VIEW_ALL": "Посмотреть все статьи"
@@ -1219,12 +1219,12 @@
       "TOTAL_VALUE_TRADED": "Общая стоимость сделок"
     },
     "HEADER": {
-      "AVATAR_ALT": "аватар [[[P0]]",
+      "AVATAR_ALT": "аватар {displayName}",
       "OPEN_ROBLOX_PROFILE": "Посмотреть профиль Roblox"
     },
     "SEO": {
       "TITLE": "{username}'s Profile - BloxSwaps",
-      "DESCRIPTION": "Посмотреть инвентарь, торговую статистику и профиль [[[P0]] в MM2 на BloxSwaps."
+      "DESCRIPTION": "Посмотреть инвентарь, торговую статистику и профиль {displayName} в MM2 на BloxSwaps."
     }
   }
 }

@@ -198,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Overstock limit reached",
-          "DESCRIPTION": "You can only have {stockLimit}x{displayName} in your cart"
+          "DESCRIPTION": "You can only have {availableQuantity}x{displayName} in your cart"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Item already added",
