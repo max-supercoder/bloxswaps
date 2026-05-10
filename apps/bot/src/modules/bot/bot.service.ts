@@ -1,4 +1,4 @@
-import type { Bot } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import {
   Injectable,
@@ -113,7 +113,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.logger.log(
         `[HANDLE_CONNECTION] Active bots count: ${this.activeBots.size}`,
       );
-      this.syncLiveSet();
+      this.syncRedisLiveSet();
+      this.initRedisBotLoad(botId);
     } else {
       // If no WebSocket is provided but we're being told the bot is connected,
       // we need to wait for the WebSocket connection to be established
@@ -130,7 +131,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   handleDisconnection(botId: string): void {
     if (this.activeBots.has(botId)) this.activeBots.delete(botId);
     this.logger.log(`Bot ${botId} disconnected`);
-    this.syncLiveSet();
+    this.syncRedisLiveSet();
 
     this.prisma.bot
       .findUnique({ where: { id: botId } })
@@ -152,10 +153,23 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * Push the current activeBots snapshot to redis bots:live. Fire-and-forget —
    * a transient redis failure here is corrected by the next periodic refresh.
    */
-  private syncLiveSet(): void {
+  private syncRedisLiveSet(): void {
     this.redis
       .setBotsLive([...this.activeBots.keys()], BOTS_LIVE_TTL_SECONDS)
       .catch((err) => this.logger.error("Failed to sync bots:live:", err));
+  }
+
+  private initRedisBotLoad(botId: Bot["id"]): void {
+    this.prisma.botTrade
+      .count({ where: { botId, status: BotTradeStatus.IN_PROGRESS } })
+      .then((load) =>
+        this.redis
+          .getClient()
+          .zAdd("bots:load", { score: load, value: botId }, { NX: true }),
+      )
+      .catch((err) =>
+        this.logger.error(`Failed to seed initial load for ${botId}:`, err),
+      );
   }
 
   /**
@@ -202,7 +216,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    */
   private async checkBots(): Promise<void> {
     try {
-      this.refreshBotPresence().catch((err) =>
+      this.refreshRedisBotPresence().catch((err) =>
         this.logger.error("Failed to refresh bot presence in redis:", err),
       );
 
@@ -227,13 +241,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
   // Registered set is permanent — counts disabled bots' inventories toward
   // stock-limit checks, so we SADD every bot id (no enabled filter).
-  private async refreshBotPresence(): Promise<void> {
+  private async refreshRedisBotPresence(): Promise<void> {
     const rows = await this.prisma.bot.findMany({ select: { id: true } });
     await this.redis.getClient().sAdd(
       "bots:registered",
       rows.map((r) => r.id),
     );
-    this.syncLiveSet();
+    this.syncRedisLiveSet();
   }
 
   /**
