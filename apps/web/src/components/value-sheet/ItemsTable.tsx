@@ -1,7 +1,7 @@
 "use client";
 
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { Chip, Table } from "@heroui/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -9,7 +9,7 @@ import type React from "react";
 import { formatValue, hexToRgba, rarityHex } from "./utils";
 
 type Props = {
-  items: InventoryItem[];
+  items: ItemDetailsQuantityResponseDto[];
 };
 
 export default function ItemsTable({ items }: Props) {

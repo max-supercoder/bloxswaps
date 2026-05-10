@@ -1,8 +1,11 @@
 "use client";
-import { BotTradeStatus, Role } from "@bloxswaps/database";
+import { BotTradeStatus, Role, TradeRole } from "@bloxswaps/database";
+import type {
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
 import { toast, useOverlayState } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 
 import MobileStartTradeButton from "@web/src/components/trade/MobileStartTradeButton";
 import TradeTabs from "@web/src/components/trade/MobileTradeTabs";
@@ -48,7 +51,8 @@ const SendTrade = dynamic(
 const MidFilters = dynamic(
   () => import("@web/src/components/trade/filters/MidFilters"),
 );
-const EMPTY_ITEMS: InventoryItem[] = [];
+const EMPTY_SITE_ITEMS: ItemDetailsQuantityResponseDto[] = [];
+const EMPTY_USER_ITEMS: InventoryItemDetailsResponseDto[] = [];
 
 export default function Client() {
   const t = useTranslations();
@@ -83,11 +87,11 @@ export default function Client() {
   });
 
   const siteItems = useMemo(
-    () => siteItemsQuery.data ?? EMPTY_ITEMS,
+    () => siteItemsQuery.data ?? EMPTY_SITE_ITEMS,
     [siteItemsQuery.data],
   );
   const fetchedUserInventory = useMemo(
-    () => userInventoryQuery.data ?? EMPTY_ITEMS,
+    () => userInventoryQuery.data ?? EMPTY_USER_ITEMS,
     [userInventoryQuery.data],
   );
 
@@ -137,7 +141,9 @@ export default function Client() {
     setAllItems(siteItems);
     setAllReceiveItems(
       siteItems
-        .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
+        .filter((item) =>
+          hideOutOfStock ? item.appAvailableQuantity > 0 : true,
+        )
         .filter((item) => item.currentPrices?.sellPrice),
     );
   }, [
@@ -255,7 +261,7 @@ export default function Client() {
       ? allReceiveItems
       : currentItems
           .filter((item) =>
-            hideOutOfStock ? item.availableQuantity > 0 : true,
+            hideOutOfStock ? item.appAvailableQuantity > 0 : true,
           )
           .filter((item) => item.currentPrices?.sellPrice);
 
@@ -314,14 +320,18 @@ export default function Client() {
 
     if (isAuthenticated) {
       createTrade({
-        giveItems: selectedSendItems.map((item) => ({
-          id: item.id,
-          quantity: item.selectedQuantity,
-        })),
-        receiveItems: selectedReceiveItems.map((item) => ({
-          id: item.id,
-          quantity: item.selectedQuantity,
-        })),
+        items: [
+          ...selectedSendItems.map((item) => ({
+            itemDetailsId: item.id,
+            quantity: item.selectedQuantity,
+            tradeRole: TradeRole.USER,
+          })),
+          ...selectedReceiveItems.map((item) => ({
+            itemDetailsId: item.id,
+            quantity: item.selectedQuantity,
+            tradeRole: TradeRole.APP,
+          })),
+        ],
       });
     } else {
       openLoginModal();

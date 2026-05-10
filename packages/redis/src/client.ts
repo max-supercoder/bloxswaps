@@ -1,0 +1,212 @@
+import fs from "node:fs";
+import path from "node:path";
+import {
+  type Bot,
+  type BotTrade,
+  type ItemDetails,
+  type TradeItem,
+  TradeRole,
+} from "@bloxswaps/database";
+import { type CommandParser, createClient, defineScript } from "redis";
+import { redisAllocationResultSchema } from "./schemas";
+import type {
+  BotInventoriesSnapshot,
+  RedisAllocationInput,
+  RedisAllocationResult,
+  SuccessfulRedisAllocationResult,
+} from "./types";
+
+export class RedisClient {
+  private static readonly ALLOCATE_TRADE_SCRIPT = fs.readFileSync(
+    path.join(__dirname, "scripts", "allocate_trade.lua"),
+    "utf8",
+  );
+
+  private readonly client: ReturnType<typeof this.makeClient>;
+
+  constructor(url: string) {
+    this.client = this.makeClient(url);
+  }
+
+  private makeClient(url: string) {
+    return createClient({
+      url,
+      scripts: {
+        allocateTrade: defineScript({
+          NUMBER_OF_KEYS: 0,
+          SCRIPT: RedisClient.ALLOCATE_TRADE_SCRIPT,
+          parseCommand(parser: CommandParser, payload: RedisAllocationInput) {
+            parser.push(JSON.stringify(payload));
+          },
+          transformReply(reply: string): RedisAllocationResult {
+            return redisAllocationResultSchema.parse(JSON.parse(reply));
+          },
+        }),
+      },
+    });
+  }
+
+  async connect(): Promise<void> {
+    await this.client.connect();
+  }
+
+  async disconnect(): Promise<void> {
+    await this.client.quit();
+  }
+
+  /**
+   * Escape hatch for third-party libraries that need a raw node-redis client
+   * (e.g. connect-redis session stores). Prefer the high-level methods on this
+   * class for application code.
+   */
+  getClient(): ReturnType<typeof this.makeClient> {
+    return this.client;
+  }
+
+  async allocateTrade(
+    input: RedisAllocationInput,
+  ): Promise<RedisAllocationResult> {
+    return this.client.allocateTrade(input);
+  }
+
+  /**
+   * Reverse the in-progress reservations and bot load increments from a successful
+   * allocation. Pure writes, so a multi/exec gives us atomicity without needing a Lua
+   * round-trip.
+   */
+  async deallocateTrade(
+    allocation: SuccessfulRedisAllocationResult["allocation"],
+  ): Promise<void> {
+    const multi = this.client.multi();
+    for (const [botId, botAllocation] of Object.entries(allocation)) {
+      for (const item of botAllocation.items) {
+        const key =
+          item.tradeRole === TradeRole.APP
+            ? `bot:${botId}:in_progress_app`
+            : `bot:${botId}:in_progress_user`;
+        multi.hIncrBy(key, item.itemDetailsId, -item.quantity);
+      }
+      multi.zIncrBy("bots:load", -1, botId);
+    }
+    await multi.exec();
+  }
+
+  /**
+   * Settle a single bot's leg of a trade: items physically moved between bot and user.
+   * APP items leave the bot's inventory and free the in-progress-app reservation;
+   * USER items enter the bot's inventory and free the in-progress-user reservation.
+   *
+   * Net effect on availableQuantity is zero — caller does not need to publish.
+   */
+  async settleBotTrade(
+    botTrade: BotTrade & { items: TradeItem[] },
+  ): Promise<void> {
+    const { botId } = botTrade;
+    const multi = this.client.multi();
+    const inventoryKey = `bot:${botId}:inventory`;
+    for (const item of botTrade.items) {
+      if (item.tradeRole === TradeRole.APP) {
+        multi.hIncrBy(inventoryKey, item.itemDetailsId, -item.quantity);
+        multi.hIncrBy(
+          `bot:${botId}:in_progress_app`,
+          item.itemDetailsId,
+          -item.quantity,
+        );
+      } else {
+        multi.hIncrBy(inventoryKey, item.itemDetailsId, item.quantity);
+        multi.hIncrBy(
+          `bot:${botId}:in_progress_user`,
+          item.itemDetailsId,
+          -item.quantity,
+        );
+      }
+    }
+    multi.zIncrBy("bots:load", -1, botId);
+    await multi.exec();
+  }
+
+  /**
+   * Replace the bot's inventory hash with the given snapshot via diff-and-apply
+   * inside a single multi/exec, so the hash is never temporarily empty —
+   * stock-limit reads racing the sync window never see a zeroed bot.
+   */
+  async syncBotInventory(
+    botId: Bot["id"],
+    items: Record<ItemDetails["id"], number>,
+  ): Promise<void> {
+    const key = `bot:${botId}:inventory`;
+    const existingFields = await this.client.hKeys(key);
+    const newFields = new Set(Object.keys(items));
+    const fieldsToDelete = existingFields.filter((f) => !newFields.has(f));
+
+    const entries = Object.entries(items);
+    if (entries.length === 0 && fieldsToDelete.length === 0) return;
+
+    const multi = this.client.multi();
+    if (entries.length > 0) {
+      const payload: Record<ItemDetails["id"], string> = {};
+      for (const [field, qty] of entries) payload[field] = qty.toString();
+      multi.hSet(key, payload);
+    }
+    if (fieldsToDelete.length > 0) multi.hDel(key, fieldsToDelete);
+    await multi.exec();
+  }
+
+  /**
+   * Dead-man switch: replace bots:live with the given set and refresh its TTL
+   * in a single multi/exec. Caller refreshes on a shorter cadence than ttlSeconds;
+   * if the caller crashes the set expires and live inventory drops to zero.
+   */
+  async setBotsLive(botIds: Bot["id"][], ttlSeconds: number): Promise<void> {
+    const multi = this.client.multi();
+    multi.del("bots:live");
+    if (botIds.length > 0) {
+      multi.sAdd("bots:live", botIds);
+      multi.expire("bots:live", ttlSeconds);
+    }
+    await multi.exec();
+  }
+
+  /**
+   * Snapshot every registered bot's inventory and in-progress reservations,
+   * along with whether each bot is currently live.
+   *
+   * Returns the raw numbers — projection (e.g. into available quantities with
+   * stock-limit math) is the caller's responsibility.
+   */
+  async fetchBotInventories(): Promise<BotInventoriesSnapshot> {
+    const [registeredBots, liveBots] = await Promise.all([
+      this.client.sMembers("bots:registered"),
+      this.client.sMembers("bots:live"),
+    ]);
+    const liveBotsSet = new Set(liveBots);
+
+    const promises: Promise<Record<string, string>>[] = [];
+    for (const botId of registeredBots) {
+      promises.push(this.client.hGetAll(`bot:${botId}:inventory`));
+      promises.push(this.client.hGetAll(`bot:${botId}:in_progress_app`));
+      promises.push(this.client.hGetAll(`bot:${botId}:in_progress_user`));
+    }
+    const results = await Promise.all(promises);
+
+    const snapshot: BotInventoriesSnapshot = {};
+    let i = 0;
+    for (const botId of registeredBots) {
+      snapshot[botId] = {
+        inventory: this.parseHash(results[i++]),
+        inProgressApp: this.parseHash(results[i++]),
+        inProgressUser: this.parseHash(results[i++]),
+        isLive: liveBotsSet.has(botId),
+      };
+    }
+    return snapshot;
+  }
+
+  private parseHash(hash: Record<string, string>): Record<string, number> {
+    const result: Record<string, number> = {};
+    for (const [key, value] of Object.entries(hash)) {
+      result[key] = parseInt(value, 10) || 0;
+    }
+    return result;
+  }
+}

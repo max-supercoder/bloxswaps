@@ -1,8 +1,8 @@
 "use client";
 
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { Button } from "@heroui/react";
 import { TrashIcon } from "@phosphor-icons/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -13,7 +13,7 @@ import TradeResult, { getTradeResult } from "./_components/TradeResult";
 import type { TradeSlotItem } from "./_components/TradeSlot";
 
 type Props = {
-  items: InventoryItem[];
+  items: ItemDetailsQuantityResponseDto[];
 };
 
 const EMPTY_SLOTS: (TradeSlotItem | null)[] = [null, null, null, null];
@@ -64,7 +64,7 @@ export default function Client({ items }: Props) {
     setIsEditOpen(true);
   };
 
-  const handleSelectItem = (item: InventoryItem) => {
+  const handleSelectItem = (item: ItemDetailsQuantityResponseDto) => {
     const setter = activeSide === "your" ? setYourOffer : setTheirOffer;
     setter((prev) => {
       const next = [...prev];

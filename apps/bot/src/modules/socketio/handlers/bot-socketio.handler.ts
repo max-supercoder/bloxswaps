@@ -1,4 +1,5 @@
 import { BotTradeStatus } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 import { InventoryService } from "../../inventory/inventory.service";
@@ -73,6 +74,7 @@ export class BotSocketIoHandler {
     private readonly robloxBlockQueueService: RobloxBlockQueueService,
     private readonly socialService: SocialService,
     private readonly wsManager: WebSocketManagerService,
+    private readonly prisma: PrismaService,
   ) {}
 
   private async resolveTargetBotId(
@@ -84,6 +86,35 @@ export class BotSocketIoHandler {
     if (!availableBot) throw new Error("No connected bot available");
 
     return availableBot.botId;
+  }
+
+  private async resolvePlayerLobbyState(
+    player: { userId: number; username: string },
+    botId: string,
+  ) {
+    const [userTrade, recentRequest, bot] = await Promise.all([
+      this.tradeService.getUserTrade(player.username),
+      this.inventoryService.recentInventoryRequest(player.username),
+      this.prisma.bot.findUnique({ where: { id: player.userId.toString() } }),
+    ]);
+
+    return {
+      userTrade,
+      hasRecentInventoryRequest: Boolean(recentRequest.recentRequestId),
+      isBot: Boolean(bot),
+      hasDelayedBlock: this.robloxBlockQueueService.hasDelayedBlock(
+        player.userId,
+        botId,
+      ),
+      hasPendingBlock: this.robloxBlockQueueService.hasPendingBlock(
+        player.userId,
+        botId,
+      ),
+      isBlocked: this.robloxBlockQueueService.isUserBlocked(
+        player.userId,
+        botId,
+      ),
+    };
   }
 
   restartBot = async (
@@ -159,11 +190,14 @@ export class BotSocketIoHandler {
 
       const players = await Promise.all(
         lobbyPlayers.map(async (player): Promise<LobbyPlayerStatus> => {
-          const [userTrade, recentRequest, isBot] = await Promise.all([
-            this.tradeService.getUserTrade(player.username),
-            this.inventoryService.recentInventoryRequest(player.username),
-            this.botService.database.getBotById(player.userId.toString()),
-          ]);
+          const {
+            userTrade,
+            hasRecentInventoryRequest,
+            isBot,
+            hasDelayedBlock,
+            hasPendingBlock,
+            isBlocked,
+          } = await this.resolvePlayerLobbyState(player, botId);
 
           const hasTrade = Boolean(userTrade);
           const isWrongLobby =
@@ -172,21 +206,6 @@ export class BotSocketIoHandler {
               (bt) =>
                 bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
             );
-          const hasRecentInventoryRequest = Boolean(
-            recentRequest.recentRequestId,
-          );
-          const hasDelayedBlock = this.robloxBlockQueueService.hasDelayedBlock(
-            player.userId,
-            botId,
-          );
-          const hasPendingBlock = this.robloxBlockQueueService.hasPendingBlock(
-            player.userId,
-            botId,
-          );
-          const isBlocked = this.robloxBlockQueueService.isUserBlocked(
-            player.userId,
-            botId,
-          );
           const isIdle =
             !isBot &&
             !hasTrade &&
@@ -199,7 +218,7 @@ export class BotSocketIoHandler {
             userId: player.userId,
             username: player.username,
             displayName: player.displayName,
-            isBot: Boolean(isBot),
+            isBot,
             hasTrade,
             hasRecentInventoryRequest,
             hasDelayedBlock,
@@ -272,18 +291,15 @@ export class BotSocketIoHandler {
       let skippedTradeOrRequest = 0;
 
       for (const player of lobbyPlayers) {
-        const [userTrade, recentRequest, isBot] = await Promise.all([
-          this.tradeService.getUserTrade(player.username),
-          this.inventoryService.recentInventoryRequest(player.username),
-          this.botService.database.getBotById(player.userId.toString()),
-        ]);
+        const { userTrade, hasRecentInventoryRequest, isBot } =
+          await this.resolvePlayerLobbyState(player, botId);
 
         if (isBot) {
           skippedBots += 1;
           continue;
         }
 
-        if (userTrade || recentRequest.recentRequestId) {
+        if (userTrade || hasRecentInventoryRequest) {
           skippedTradeOrRequest += 1;
           continue;
         }

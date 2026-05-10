@@ -2,16 +2,21 @@ import { describe, expect, it, vi } from "vitest";
 import { flushPromises, makeTradeState } from "../../../test/test-helpers";
 import { GameSessionManagerService } from "../game-session-manager.service";
 
+function createService() {
+  const wsManager = {
+    sendMessage: vi.fn().mockResolvedValue(undefined),
+  };
+  const service = new GameSessionManagerService(
+    wsManager as never,
+    {} as never,
+    { setGameSessionManager: vi.fn() } as never,
+  );
+  return { service, wsManager };
+}
+
 describe("GameSessionManagerService", () => {
   it("clears the active trade when no expected trade id is provided", async () => {
-    const wsManager = {
-      sendMessage: vi.fn().mockResolvedValue(undefined),
-    };
-    const service = new GameSessionManagerService(
-      wsManager as never,
-      {} as never,
-      { setGameSessionManager: vi.fn() } as never,
-    );
+    const { service, wsManager } = createService();
 
     service.createBotState("bot-1");
     service.setBotTrade("bot-1", makeTradeState({ tradeId: 123 }));
@@ -33,14 +38,7 @@ describe("GameSessionManagerService", () => {
   });
 
   it("only clears the active trade when the expected trade id matches", async () => {
-    const wsManager = {
-      sendMessage: vi.fn().mockResolvedValue(undefined),
-    };
-    const service = new GameSessionManagerService(
-      wsManager as never,
-      {} as never,
-      { setGameSessionManager: vi.fn() } as never,
-    );
+    const { service, wsManager } = createService();
 
     service.createBotState("bot-1");
     service.setBotTrade("bot-1", makeTradeState({ tradeId: 123 }));

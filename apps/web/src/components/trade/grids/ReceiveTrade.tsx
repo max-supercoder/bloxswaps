@@ -1,6 +1,7 @@
 "use client";
 
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import { TradeRole } from "@bloxswaps/database";
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import OfferTradeCard from "@web/src/components/trade/cards/OfferTradeCard";
 import TradeGrid from "@web/src/components/trade/grids/TradeGrid";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
@@ -17,7 +18,7 @@ export default function ReceiveTrade({
   siteItemsError,
   onRetrySiteItems,
 }: {
-  items?: InventoryItem[];
+  items?: ItemDetailsQuantityResponseDto[];
   siteItemsError?: Error | null;
   onRetrySiteItems?: () => void;
 }) {
@@ -52,7 +53,7 @@ export default function ReceiveTrade({
       result = result.filter((item) => receiveFavorites.includes(item.id));
     }
     if (hideOutOfStock) {
-      result = result.filter((item) => item.availableQuantity > 0);
+      result = result.filter((item) => item.appAvailableQuantity > 0);
     }
     return result;
   }, [showFavoritesOnly, filteredData, receiveFavorites, hideOutOfStock]);
@@ -84,7 +85,7 @@ export default function ReceiveTrade({
         {React.createElement(TradeGrid, {
           animateItems: true,
           data: finalData,
-          isRight: true,
+          role: TradeRole.APP,
           usedKey: `receive-trade-${deviceType}`,
           error: siteItemsError,
           onRetry: onRetrySiteItems,

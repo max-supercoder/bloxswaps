@@ -9,12 +9,17 @@ const BATCH_FLUSH_MS = 100;
 
 export const ITEM_QUANTITY_UPDATE = "item:quantity-update";
 
+export type ItemQuantityUpdate = Pick<
+  ItemQuantityMessageDto,
+  "appAvailableQuantity" | "userAvailableQuantity"
+>;
+
 export function useItemQuantityUpdates() {
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
-  const pendingUpdates = useRef<Map<string, number>>(new Map());
+  const pendingUpdates = useRef<Map<string, ItemQuantityUpdate>>(new Map());
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -28,10 +33,10 @@ export function useItemQuantityUpdates() {
       useProductsStore.getState().batchUpdateQuantities(updates);
 
       // Dispatch events for cart clamping (lightweight listeners)
-      for (const [itemDetailsId, availableQuantity] of updates) {
+      for (const [itemDetailsId, quantities] of updates) {
         window.dispatchEvent(
           new CustomEvent(ITEM_QUANTITY_UPDATE, {
-            detail: { itemDetailsId, availableQuantity },
+            detail: { itemDetailsId, ...quantities },
           }),
         );
       }
@@ -47,11 +52,17 @@ export function useItemQuantityUpdates() {
       es.onmessage = (event) => {
         try {
           const parsed = JSON.parse(event.data);
-          const { itemDetailsId, availableQuantity }: ItemQuantityMessageDto =
-            parsed.data ?? parsed;
+          const {
+            itemDetailsId,
+            appAvailableQuantity,
+            userAvailableQuantity,
+          }: ItemQuantityMessageDto = parsed.data ?? parsed;
 
           // Collect into batch instead of applying immediately
-          pendingUpdates.current.set(itemDetailsId, availableQuantity);
+          pendingUpdates.current.set(itemDetailsId, {
+            appAvailableQuantity,
+            userAvailableQuantity,
+          });
 
           // Schedule a single flush for the batch window
           if (!flushTimerRef.current) {

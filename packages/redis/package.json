@@ -1,0 +1,28 @@
+{
+  "name": "@bloxswaps/redis",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepare": "pnpm build",
+    "build": "tsc && pnpm copy-scripts",
+    "copy-scripts": "mkdir -p dist/scripts && cp src/scripts/*.lua dist/scripts/",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@bloxswaps/database": "workspace:^",
+    "redis": "^5.11.0",
+    "zod": "^4.3.6"
+  }
+}

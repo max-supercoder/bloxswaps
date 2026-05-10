@@ -1,9 +1,9 @@
 "use client";
 
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { Modal, SearchField } from "@heroui/react";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import {
   getRarityColor,
   getRarityGradient,
@@ -19,9 +19,9 @@ import { useDebounce } from "use-debounce";
 type ItemSearchModalProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  items: InventoryItem[];
+  items: ItemDetailsQuantityResponseDto[];
   existingItemIds: Set<string>;
-  onSelect: (item: InventoryItem) => void;
+  onSelect: (item: ItemDetailsQuantityResponseDto) => void;
   onEditExisting: (itemId: string) => void;
 };
 
@@ -131,7 +131,7 @@ function SearchResultCard({
   isAdded,
   onSelect,
 }: {
-  item: InventoryItem;
+  item: ItemDetailsQuantityResponseDto;
   isAdded: boolean;
   onSelect: () => void;
 }) {

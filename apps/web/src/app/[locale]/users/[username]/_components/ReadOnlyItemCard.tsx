@@ -1,5 +1,5 @@
+import type { InventoryItemDetailsResponseDto } from "@bloxswaps/dto";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import {
   getRarityColor,
   getRarityGradient,
@@ -13,7 +13,7 @@ import { memo, useMemo } from "react";
 const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
   item,
 }: {
-  item: InventoryItem;
+  item: InventoryItemDetailsResponseDto;
 }) {
   const chromaBorder =
     "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";

@@ -1,4 +1,5 @@
 import type { Bot } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import {
   Injectable,
   Logger,
@@ -7,7 +8,6 @@ import {
 } from "@nestjs/common";
 import noblox from "noblox.js";
 import { BotService } from "../bot/bot.service";
-import { BotDatabaseService } from "../bot/bot-database.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
@@ -64,7 +64,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly cookieManager: CookieManagerService,
     private readonly friendRequestService: FriendRequestService,
-    private readonly botDatabase: BotDatabaseService,
+    private readonly prisma: PrismaService,
     private readonly socialErrorService: SocialErrorService,
     private readonly socialHttpService: SocialHttpService,
     private readonly socialNotificationService: SocialNotificationService,
@@ -194,7 +194,9 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     }
 
     try {
-      const lobbyOwners = await this.botDatabase.getLobbyOwner();
+      const lobbyOwners = await this.prisma.bot.findMany({
+        where: { lobbyOwner: true },
+      });
       this.lobbyOwnersCache.set(cacheKey, lobbyOwners);
       return lobbyOwners;
     } catch (error) {

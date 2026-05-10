@@ -1,3 +1,4 @@
+import type { PrismaService } from "@bloxswaps/nest";
 import { Logger } from "@nestjs/common";
 import {
   type InventorySyncContext,
@@ -7,7 +8,6 @@ import {
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import { BOT_INVENTORY_SYNC_MAX_RETRIES } from "../../constants/bot.constants";
 import { INVENTORY_DIAGNOSTICS_WEBHOOK } from "../../constants/webhook.constants";
-import type { BotDatabaseService } from "../bot/bot-database.service";
 import type { InventoryService } from "../inventory/inventory.service";
 import type { GameSessionManagerService } from "../websocket/game-session-manager.service";
 import { BaseTask } from "./base.task";
@@ -19,7 +19,7 @@ import { BaseTask } from "./base.task";
 export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
   protected override readonly logger = new Logger(InventorySyncTask.name);
 
-  private readonly botManagerDb: Pick<BotDatabaseService, "getBotById">;
+  private readonly prisma: Pick<PrismaService, "bot">;
   private readonly gameSessionManager: Pick<
     GameSessionManagerService,
     "getUserInventory"
@@ -28,7 +28,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
 
   constructor(
     botId: string,
-    botManagerDb: Pick<BotDatabaseService, "getBotById">,
+    prisma: Pick<PrismaService, "bot">,
     gameSessionManager: Pick<GameSessionManagerService, "getUserInventory">,
     inventoryService: Pick<InventoryService, "syncBotInventory">,
     retryCount = 0,
@@ -42,7 +42,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
     };
 
     super(context);
-    this.botManagerDb = botManagerDb;
+    this.prisma = prisma;
     this.gameSessionManager = gameSessionManager;
     this.inventoryService = inventoryService;
   }
@@ -58,7 +58,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
 
       this.checkCancellation();
 
-      const bot = await this.botManagerDb.getBotById(botId);
+      const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
 
       if (!bot) {
         throw new Error(`Bot ${botId} not found in database`);
@@ -113,7 +113,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
 
       this.checkCancellation();
 
-      const bot = await this.botManagerDb.getBotById(botId);
+      const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
 
       if (!bot) {
         throw new Error(`Bot ${botId} not found in database`);
@@ -152,7 +152,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
   static createRetryTask(
     botId: string,
     currentRetryCount: number,
-    botManagerDb: Pick<BotDatabaseService, "getBotById">,
+    prisma: Pick<PrismaService, "bot">,
     gameSessionManager: Pick<GameSessionManagerService, "getUserInventory">,
     inventoryService: Pick<InventoryService, "syncBotInventory">,
   ): InventorySyncTask | null {
@@ -160,7 +160,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
 
     return new InventorySyncTask(
       botId,
-      botManagerDb,
+      prisma,
       gameSessionManager,
       inventoryService,
       currentRetryCount + 1,

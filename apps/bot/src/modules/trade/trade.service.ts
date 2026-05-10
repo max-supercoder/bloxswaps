@@ -1,4 +1,5 @@
 import {
+  type Bot,
   BotTradeStatus,
   Prisma,
   SiteBalanceTransactionReason,
@@ -6,7 +7,12 @@ import {
   TradeRole,
   TradeStatus,
 } from "@bloxswaps/database";
-import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
+import {
+  PrismaService,
+  RedisService,
+  TradeCancellationService,
+} from "@bloxswaps/nest";
+import { Injectable, Logger } from "@nestjs/common";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
@@ -17,9 +23,6 @@ import {
   TRADE_COMPLETION_TX_TIMEOUT_MS,
 } from "../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
-import { InventoryService } from "../inventory/inventory.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { PubSubService } from "../pubsub/pubsub.service";
 import type {
   BotTradeWithAllRelations,
   TradeCompleteData,
@@ -55,7 +58,6 @@ function isTransientPrismaError(error: unknown): boolean {
 @Injectable()
 export class TradeService {
   private readonly logger = new Logger(TradeService.name);
-  private readonly inventoryService: InventoryService;
 
   private readonly tradeStatusLocks = new Map<string, Promise<void>>();
 
@@ -96,12 +98,9 @@ export class TradeService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly pubSub: PubSubService,
-    @Inject(forwardRef(() => InventoryService))
-    inventoryService: InventoryService,
-  ) {
-    this.inventoryService = inventoryService;
-  }
+    private readonly redis: RedisService,
+    private readonly tradeCancellationService: TradeCancellationService,
+  ) {}
 
   private async acquireTradeLock(tradeId: string): Promise<() => void> {
     let release: (() => void) | undefined;
@@ -171,7 +170,7 @@ export class TradeService {
   /**
    * Mark current bot's trade as completed; if all botTrades completed, complete parent trade
    */
-  async completeBotTrade(botTradeId: number, botId: string) {
+  async completeBotTrade(botTradeId: number, botId: Bot["id"]) {
     // Read outside the txn — stable data, no need to hold a connection for it.
     const botTrade = await this.prisma.botTrade.findFirst({
       where: { id: botTradeId, botId },
@@ -267,84 +266,63 @@ export class TradeService {
       });
     }
 
-    this.inventoryService
-      .settleTradeItemQuantitiesOnComplete(botTradeId)
-      .catch((error: unknown) => {
-        this.logger.error(
-          `Failed to revalidate trade item quantities after trade`,
-          {
-            botId,
-            tradeId: botTradeId,
-            error,
-          },
-        );
-        sendDiscordNotification(
-          [
-            `**WARNING: Inventory Quantity Settlement Failed**`,
-            `- **Bot ID:** ${botId}`,
-            `- **Bot Trade ID:** ${botTradeId}`,
-            `- **Parent Trade ID:** ${parent.id}`,
-            `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
-          ].join("\n"),
-          TRADE_INTEGRITY_WEBHOOK,
-        );
+    // Net-zero on availableQuantity, so no quantity publish needed.
+    this.redis.settleBotTrade(botTrade).catch((error: unknown) => {
+      this.logger.error(`Failed to settle bot trade in redis`, {
+        botId,
+        tradeId: botTradeId,
+        error,
       });
+      sendDiscordNotification(
+        [
+          `**WARNING: Redis Settle Failed**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Bot Trade ID:** ${botTradeId}`,
+          `- **Parent Trade ID:** ${parent.id}`,
+          `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
+      );
+    });
 
     return { success: true };
   }
 
   /**
-   * Cancel the parent trade and mark all children botTrades as CANCELLED
+   * Cancel the parent trade and mark all children botTrades as CANCELLED.
+   * Delegates to the shared TradeCancellationService — it handles the postgres
+   * status updates, redis deallocation, and quantity publish in one step.
    */
   async cancelEntireTrade(tradeId: string, cancelReason?: TradeCancelReason) {
-    const { itemsToPublish, cancelledCount } = await this.prisma.$transaction(
-      async (tx) => {
-        const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
-          where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
-          data: { status: BotTradeStatus.CANCELLED },
-        });
-
-        const updatedItems: {
-          itemDetailsId: string;
-          availableQuantity: number;
-        }[] = [];
-        for (const botTrade of cancelledBotTrades) {
-          const released = await this.inventoryService.releaseReservedItems(
-            tx,
-            botTrade.id,
-          );
-          updatedItems.push(...released);
-        }
-        return {
-          itemsToPublish: updatedItems,
-          cancelledCount: cancelledBotTrades.length,
-        };
+    const trade = await this.prisma.trade.findUnique({
+      where: { id: tradeId },
+      include: {
+        botTrades: {
+          include: { items: { include: { itemDetails: true } } },
+        },
       },
-    );
+    });
+    if (!trade) return { success: true, cancelledCount: 0 };
 
-    // Nothing was cancelled — trade already completed or was already cancelled
-    if (cancelledCount === 0) return { success: true, cancelledCount: 0 };
+    const inProgressCount = trade.botTrades.filter(
+      (bt) => bt.status === BotTradeStatus.IN_PROGRESS,
+    ).length;
+    if (inProgressCount === 0) return { success: true, cancelledCount: 0 };
 
-    // Publish updated quantities after transaction commits
-    await Promise.all(
-      itemsToPublish.map((item) => this.pubSub.publish("item:quantity", item)),
-    );
+    const completedCount = trade.botTrades.filter(
+      (bt) => bt.status === BotTradeStatus.COMPLETED,
+    ).length;
+    const targetStatus =
+      completedCount > 0
+        ? TradeStatus.PARTIALLY_COMPLETED
+        : TradeStatus.CANCELLED;
 
-    // if some were completed, we need to update the trade status to PARTIALLY_COMPLETED
-    const completedCount = await this.prisma.botTrade.count({
-      where: { tradeId, status: BotTradeStatus.COMPLETED },
+    await this.tradeCancellationService.cancelTrade(trade, {
+      status: targetStatus,
+      reason: cancelReason ?? TradeCancelReason.USER_CANCELLED,
     });
 
-    await this.updateTradeStatus({
-      id: tradeId,
-      status:
-        completedCount > 0
-          ? TradeStatus.PARTIALLY_COMPLETED
-          : TradeStatus.CANCELLED,
-      cancelReason,
-    });
-
-    return { success: true, cancelledCount };
+    return { success: true, cancelledCount: inProgressCount };
   }
 
   /**

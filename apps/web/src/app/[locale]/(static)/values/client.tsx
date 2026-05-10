@@ -1,6 +1,6 @@
 "use client";
 
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import FiltersBar, {
   type SortDir,
   type SortKey,
@@ -15,7 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "use-debounce";
 
 type Props = {
-  items: InventoryItem[];
+  items: ItemDetailsQuantityResponseDto[];
 };
 
 export default function Client({ items }: Props) {
@@ -54,9 +54,9 @@ export default function Client({ items }: Props) {
       );
     }
 
-    const marketValue = (i: InventoryItem) =>
+    const marketValue = (i: ItemDetailsQuantityResponseDto) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
-    const demandValue = (i: InventoryItem) => {
+    const demandValue = (i: ItemDetailsQuantityResponseDto) => {
       const value = i.currentPrices?.demand;
       return typeof value === "number" && !Number.isNaN(value) ? value : null;
     };
@@ -88,7 +88,7 @@ export default function Client({ items }: Props) {
   // Pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
-  const prevFilteredRef = useRef<InventoryItem[]>(filtered);
+  const prevFilteredRef = useRef<ItemDetailsQuantityResponseDto[]>(filtered);
 
   useEffect(() => {
     if (prevFilteredRef.current !== filtered) {

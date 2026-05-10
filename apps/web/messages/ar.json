@@ -198,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "تم الوصول إلى حد زيادة المخزون",
-          "DESCRIPTION": "يمكنك فقط امتلاك {stockLimit}x{displayName} في سلتك"
+          "DESCRIPTION": "يمكنك فقط امتلاك {availableQuantity}x{displayName} في سلتك"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "الغرض مضاف مسبقاً",

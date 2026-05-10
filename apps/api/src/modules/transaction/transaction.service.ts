@@ -1,6 +1,6 @@
 import { User } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
 import { UserService } from "../user/user.service";
 
 @Injectable()

@@ -1,22 +1,15 @@
 import {
   type Bot,
   BotTradeStatus,
+  type Prisma,
   type TradeCancelReason,
+  type TradeRole,
 } from "@bloxswaps/database";
-
-type RejectTradeOptions =
-  | {
-      cancelTradeId: string;
-      cancelReason: TradeCancelReason;
-      targetUserId?: string;
-    }
-  | { cancelTradeId?: never; cancelReason?: never; targetUserId?: string };
-
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
 import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
 import { MESSAGE_TYPES } from "../../../constants/messaging.constants";
-import type { EventType, WebSocketMessage } from "../schemas";
+import type { EventType, TradeItem, WebSocketMessage } from "../schemas";
 import {
   buildMessageLogContext,
   buildTradeStateLogContext,
@@ -26,12 +19,36 @@ import {
 import type { TradeState } from "../websocket.types";
 import type { HandlerContext } from "./handler-context.service";
 
+type RejectTradeOptions =
+  | {
+      cancelTradeId: string;
+      cancelReason: TradeCancelReason;
+      targetUserId?: string;
+    }
+  | { cancelTradeId?: never; cancelReason?: never; targetUserId?: string };
+
 export abstract class BaseEventHandler<
   TMessage extends WebSocketMessage = WebSocketMessage,
 > {
   protected readonly logger = new Logger(this.constructor.name);
   protected readonly formatTradeItems = formatTradeItemsForLog;
   private static readonly pendingInventoryFetches = new Set<string>();
+
+  protected toTradeItems(
+    items: ReadonlyArray<
+      Prisma.TradeItemGetPayload<{ include: { itemDetails: true } }>
+    >,
+    role?: TradeRole,
+  ): TradeItem[] {
+    const filtered = role
+      ? items.filter((item) => item.tradeRole === role)
+      : items;
+    return filtered.map((item) => ({
+      name: item.itemDetails.inGameName,
+      quantity: item.quantity,
+      category: item.itemDetails.type,
+    }));
+  }
 
   abstract readonly eventName: EventType;
 
@@ -137,9 +154,9 @@ export abstract class BaseEventHandler<
       parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
 
     if (nextPending) {
-      const nextBot = await this.ctx.botService.database.getBotById(
-        nextPending.botId,
-      );
+      const nextBot = await this.ctx.prisma.bot.findUnique({
+        where: { id: nextPending.botId },
+      });
       const nextBotName = nextBot?.name || "the next bot";
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,

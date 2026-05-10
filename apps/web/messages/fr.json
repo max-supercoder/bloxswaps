@@ -198,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Limite de surstock atteinte",
-          "DESCRIPTION": "Vous ne pouvez avoir que {stockLimit}x{displayName} dans votre panier."
+          "DESCRIPTION": "Vous ne pouvez avoir que {availableQuantity}x{displayName} dans votre panier."
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Élément déjà ajouté",

@@ -198,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Überbestandsgrenze erreicht",
-          "DESCRIPTION": "Sie können nur {stockLimit}x{displayName} in Ihrem Warenkorb haben."
+          "DESCRIPTION": "Sie können nur {availableQuantity}x{displayName} in Ihrem Warenkorb haben."
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Artikel bereits hinzugefügt",
