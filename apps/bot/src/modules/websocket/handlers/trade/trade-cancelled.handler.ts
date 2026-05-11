@@ -423,6 +423,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   /**
    * Completion flow (full expected trade settlement detected despite cancellation signal).
+   *
+   * For multi-bot trades, only this bot's leg has actually settled — the user
+   * walked away (a cancellation signal arrived). Sibling legs would otherwise
+   * stay IN_PROGRESS forever, so we cancel them after promoting this leg. The
+   * parent trade resolves to PARTIALLY_COMPLETED inside cancelEntireTrade.
    */
   private async handleAsCompletion(
     botId: string,
@@ -433,7 +438,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     await Promise.all([
       this.ctx.tradeService
         .completeBotTrade(botTrade.id, botId)
-        .then(() => {
+        .then(async () => {
           this.log(
             "info",
             "Trade integrity: bot trade completed after cancelled signal",
@@ -445,6 +450,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
               robloxUserId: tradeState.robloxUserId,
               robloxUsername: tradeState.robloxUsername,
             },
+          );
+          // Cancel sibling legs the user won't visit. No-op for single-bot.
+          await this.ctx.tradeService.cancelEntireTrade(
+            botTrade.trade.id,
+            TradeCancelReason.DECLINED_IN_GAME,
           );
         })
         .catch((error: unknown) => {
