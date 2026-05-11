@@ -92,36 +92,22 @@ export class RedisClient {
   }
 
   /**
-   * Settle a single bot's leg of a trade: items physically moved between bot and user.
-   * APP items leave the bot's inventory and free the in-progress-app reservation;
-   * USER items enter the bot's inventory and free the in-progress-user reservation.
-   *
-   * Net effect on availableQuantity is zero — caller does not need to publish.
+   * Apply the physical inventory swap for a settled bot trade. APP items
+   * leave the bot, USER items enter. Reservation cleanup is the caller's job
+   * via `deallocateTrade` — needed only when the trade was IN_PROGRESS at
+   * the moment of settlement.
    */
-  async settleBotTrade(
+  async settleBotTradeInventory(
     botTrade: BotTrade & { items: TradeItem[] },
   ): Promise<void> {
     const { botId } = botTrade;
     const multi = this.client.multi();
     const inventoryKey = `bot:${botId}:inventory`;
     for (const item of botTrade.items) {
-      if (item.tradeRole === TradeRole.APP) {
-        multi.hIncrBy(inventoryKey, item.itemDetailsId, -item.quantity);
-        multi.hIncrBy(
-          `bot:${botId}:in_progress_app`,
-          item.itemDetailsId,
-          -item.quantity,
-        );
-      } else {
-        multi.hIncrBy(inventoryKey, item.itemDetailsId, item.quantity);
-        multi.hIncrBy(
-          `bot:${botId}:in_progress_user`,
-          item.itemDetailsId,
-          -item.quantity,
-        );
-      }
+      const delta =
+        item.tradeRole === TradeRole.APP ? -item.quantity : item.quantity;
+      multi.hIncrBy(inventoryKey, item.itemDetailsId, delta);
     }
-    multi.zIncrBy("bots:load", -1, botId);
     await multi.exec();
   }
 
