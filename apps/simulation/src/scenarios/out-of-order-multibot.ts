@@ -25,9 +25,14 @@ export async function runOutOfOrderMultiBot(
   for (let i = 0; i < tradeCount; i++) {
     try {
       // Create a 2-bot trade
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded, {
-        receiveItemCount: 3, // More items = more likely to span bots
-      });
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+        {
+          receiveItemCount: 3, // More items = more likely to span bots
+        },
+      );
 
       if (trade.botTrades.length < 2) {
         // Single-bot trade — skip (can't test out-of-order)

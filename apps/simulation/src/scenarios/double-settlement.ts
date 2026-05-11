@@ -24,7 +24,11 @@ export async function runDoubleSettlement(
 
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       created++;
       const bt = trade.botTrades[0];
 
@@ -58,8 +62,11 @@ export async function runDoubleSettlement(
         );
       }
 
-      // Clean up bot state
+      // Clean up bot state and any sibling bot trades (multi-bot allocations
+      // would otherwise leave the other legs stuck IN_PROGRESS — this scenario
+      // only exercises the first bot's idempotency guard).
       sim.gameSessionManager.clearBotTrade(bt.botId, bt.id);
+      await sim.tradeService.cancelEntireTrade(trade.id, "BOT_TIMEOUT" as any);
     } catch (err) {
       if (ctx.config.verbose) {
         console.log(`  [double-settlement] Trade ${i} failed: ${err}`);

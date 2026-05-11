@@ -28,7 +28,11 @@ export async function runDroppedTerminal(
 
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       created++;
 
       // Run through accept — trade is now fully in progress

@@ -1,7 +1,14 @@
-// Set DATABASE_URL BEFORE any imports that might use Prisma
-import { SIM_DATABASE_URL } from "./config";
+// Pin DATABASE_URL and REDIS_URL to the sim namespaces BEFORE any imports that
+// might read them (Prisma, ConfigModule). The bot AppModule resolves both via
+// ConfigService at construction, so the env must be set before the import chain.
+import { SIM_DATABASE_URL, SIM_REDIS_URL } from "./config";
 
 process.env.DATABASE_URL = SIM_DATABASE_URL;
+process.env.REDIS_URL = SIM_REDIS_URL;
+// API's UserService reads PROXY_KEY for the Roblox proxy at construction time;
+// sim never makes those calls (no scenario hits getRobloxUserBy*) but the
+// constructor still has to resolve, so satisfy it with a placeholder.
+process.env.PROXY_KEY ??= "sim-no-op";
 // Suppress noisy NestJS logs during bootstrap
 process.env.NODE_ENV = "test";
 
@@ -59,8 +66,9 @@ program
         await runAllScenarios(sim, config);
       }
 
-      // Cleanup
-      await sim.app.close();
+      // Cleanup — close both Nest apps. Order doesn't matter since they share
+      // Postgres/Redis state, not in-memory state.
+      await Promise.all([sim.app.close(), sim.apiApp.close()]);
 
       if (!config.keepDb) {
         await teardownDatabase();

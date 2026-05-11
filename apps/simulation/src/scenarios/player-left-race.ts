@@ -25,7 +25,11 @@ export async function runPlayerLeftRace(
 
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       created++;
       const bt = trade.botTrades[0];
 

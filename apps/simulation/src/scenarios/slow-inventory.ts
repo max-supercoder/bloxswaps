@@ -41,7 +41,11 @@ export async function runSlowInventory(
 
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       created++;
 
       // Run through trade_started (sets up in-memory state)

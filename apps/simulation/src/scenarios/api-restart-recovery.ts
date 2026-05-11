@@ -28,7 +28,11 @@ export async function runApiRestartRecovery(
   // Phase 1: Create trades and run through trade_accept_requested
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       created++;
       trades.push(trade);
 

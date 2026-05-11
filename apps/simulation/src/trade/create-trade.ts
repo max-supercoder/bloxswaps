@@ -1,5 +1,9 @@
 import type { PrismaClient } from "@bloxswaps/database";
+import { TradeRole } from "@bloxswaps/database";
+import type { CreateTradeRequestDto } from "@bloxswaps/dto";
 import Decimal from "decimal.js";
+import type { AuthenticatedSession } from "../../../api/src/modules/auth/auth.types";
+import type { TradeService as ApiTradeService } from "../../../api/src/modules/trade/trade.service";
 import type { SeededData } from "../db/seed";
 
 export interface SimulatedTrade {
@@ -29,310 +33,123 @@ export interface SimulatedTradeItem {
 }
 
 /**
- * Create a realistic trade in the database, replicating the API's allocation logic.
- * Supports single-bot and multi-bot trades.
+ * Create a trade by invoking the production trade pipeline
+ * (`apiTradeService.createTrade`). This is the prod path: Lua allocation in
+ * Redis → persist to Postgres → publish quantity. Sim used to write trades
+ * straight to Postgres; that bypassed allocation and left Redis state stale.
+ *
+ * Shape of the returned `SimulatedTrade` is preserved for back-compat with
+ * existing scenarios that destructure `botTrades`, `userItems`, etc.
  */
 export async function createSimulatedTrade(
+  apiTradeService: ApiTradeService,
   prisma: PrismaClient,
   seeded: SeededData,
   opts?: {
-    /** Force specific user ID */
     userId?: string;
-    /** Force multi-bot trade */
-    multiBotCount?: number;
-    /** How many give items (1-4) */
     giveItemCount?: number;
-    /** How many receive items (1-4) */
     receiveItemCount?: number;
-    /** Force specific receive items (by itemDetailsId) — for hot-item contention tests */
     forceReceiveItemIds?: string[];
-    /** Quantity per forced receive item */
     forceReceiveQuantity?: number;
   },
 ): Promise<SimulatedTrade> {
   const userId = opts?.userId ?? randomFrom(seeded.userIds);
-  const giveCount = opts?.giveItemCount ?? randomInt(1, 3);
-  const receiveCount = opts?.receiveItemCount ?? randomInt(1, 3);
+  const giveCount = opts?.giveItemCount ?? randomInt(1, 2);
+  const receiveCount = opts?.receiveItemCount ?? randomInt(1, 2);
   const forceReceiveItemIds = opts?.forceReceiveItemIds;
   const forceReceiveQuantity = opts?.forceReceiveQuantity ?? 1;
 
-  return prisma.$transaction(
-    async (tx) => {
-      // 1. Get user
-      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+  // Stay below INVENTORY_VERIFY_THRESHOLD (1000 coins) on both sides so the
+  // pipeline's UserInventoryCheckStep auto-skips ownership verification — sim
+  // doesn't seed UserInventory rows. Forced item IDs (hot-item-contention,
+  // etc.) opt out of this and trust the caller to pick safe items.
+  const tradableItems = forceReceiveItemIds
+    ? seeded.items
+    : seeded.items.filter((i) => i.marketPrice < 200);
+  const shuffled = [...tradableItems].sort(() => Math.random() - 0.5);
+  const giveItems = shuffled.slice(0, giveCount);
 
-      // 2. Get bots ordered by IN_PROGRESS trade count (ascending)
-      const bots = await tx.bot.findMany({ where: { enabled: true } });
-      const loadCounts = await tx.botTrade.groupBy({
-        by: ["botId"],
-        where: { status: "IN_PROGRESS" },
-        _count: { botId: true },
-      });
-      const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
-      bots.sort((a, b) => (loadMap.get(a.id) ?? 0) - (loadMap.get(b.id) ?? 0));
+  const giveItemIds = new Set(giveItems.map((i) => i.id));
+  const receivePool = forceReceiveItemIds
+    ? seeded.items.filter((i) => forceReceiveItemIds.includes(i.id))
+    : tradableItems.filter((i) => !giveItemIds.has(i.id));
+  const receiveItems = forceReceiveItemIds
+    ? receivePool
+    : [...receivePool].sort(() => Math.random() - 0.5).slice(0, receiveCount);
 
-      const giveBot = bots[0];
-
-      // 3. Pick random give items (USER items — what user gives to bot)
-      const allItems = await tx.itemDetails.findMany({
-        where: { id: { in: seeded.items.map((i) => i.id) } },
-        include: {
-          prices: { orderBy: { createdAt: "desc" }, take: 1 },
-        },
-      });
-
-      const itemsWithPrices = allItems.filter((i) => i.prices.length > 0);
-      const shuffled = [...itemsWithPrices].sort(() => Math.random() - 0.5);
-
-      const giveItems = shuffled.slice(0, giveCount).map((item) => ({
+  const request: CreateTradeRequestDto = {
+    items: [
+      ...giveItems.map((item) => ({
         itemDetailsId: item.id,
-        inGameName: item.inGameName,
-        type: item.type,
-        quantity: randomInt(1, 3),
-        priceId: item.prices[0].id,
-        buyPrice: Number(item.prices[0].buyPrice),
-        sellPrice: Number(item.prices[0].sellPrice),
-      }));
+        quantity: randomInt(1, 2),
+        tradeRole: TradeRole.USER,
+      })),
+      ...receiveItems.map((item) => ({
+        itemDetailsId: item.id,
+        quantity: forceReceiveItemIds ? forceReceiveQuantity : randomInt(1, 2),
+        tradeRole: TradeRole.APP,
+      })),
+    ],
+  };
 
-      // 4. Pick receive items (APP items — what bot gives to user)
-      // If forced, target specific items; otherwise pick randomly
-      const giveItemIds = new Set(giveItems.map((i) => i.itemDetailsId));
-      const receivePool = forceReceiveItemIds
-        ? itemsWithPrices.filter((i) => forceReceiveItemIds.includes(i.id))
-        : itemsWithPrices.filter((i) => !giveItemIds.has(i.id));
+  // Minimal session — pipeline steps only read `session.user.{id, roles}`.
+  // Cast through unknown because AuthenticatedSession is the full express
+  // Session type which has fields we don't need to fabricate.
+  const session = {
+    user: { id: userId, roles: [] as string[] },
+  } as unknown as AuthenticatedSession;
 
-      // Get bot inventories for available items
-      const botInventories = await tx.botInventory.findMany({
-        where: {
-          itemDetailsId: { in: receivePool.map((i) => i.id) },
-          quantity: { gt: 0 },
-        },
-      });
+  const trade = await apiTradeService.createTrade(request, session);
 
-      // Get in-progress reservations
-      const reservations = await tx.botTrade.findMany({
-        where: { status: "IN_PROGRESS" },
-        select: {
-          botId: true,
-          items: {
-            where: {
-              tradeRole: "APP",
-              itemDetailsId: { in: receivePool.map((i) => i.id) },
-            },
-            select: { itemDetailsId: true, quantity: true },
-          },
-        },
-      });
+  // The pipeline omits `user` from the return; fetch it for the SimulatedTrade
+  // shape that scenarios consume.
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: trade.userId },
+    select: { robloxUserId: true, robloxUsername: true },
+  });
 
-      // Build available map per bot per item
-      const availableMap = new Map<string, Map<string, number>>();
-      for (const inv of botInventories) {
-        if (!availableMap.has(inv.botId))
-          availableMap.set(inv.botId, new Map());
-        availableMap.get(inv.botId)!.set(inv.itemDetailsId, inv.quantity);
-      }
-      // Subtract reservations
-      for (const bt of reservations) {
-        for (const item of bt.items) {
-          const botMap = availableMap.get(bt.botId);
-          if (botMap) {
-            const current = botMap.get(item.itemDetailsId) ?? 0;
-            botMap.set(
-              item.itemDetailsId,
-              Math.max(0, current - item.quantity),
-            );
-          }
-        }
-      }
-
-      // Greedy allocation: prefer giveBot first
-      const allocation = new Map<string, SimulatedTradeItem[]>();
-      const receivePoolShuffled = forceReceiveItemIds
-        ? receivePool // Keep order when forced
-        : [...receivePool].sort(() => Math.random() - 0.5);
-      const receiveItems: SimulatedTradeItem[] = [];
-
-      const receiveLimit = forceReceiveItemIds
-        ? receivePoolShuffled.length
-        : Math.min(receiveCount, receivePoolShuffled.length);
-
-      for (let i = 0; i < receiveLimit; i++) {
-        const item = receivePoolShuffled[i];
-        const wantQty = forceReceiveItemIds
-          ? forceReceiveQuantity
-          : randomInt(1, 2);
-        let remaining = wantQty;
-
-        // Try giveBot first, then others
-        const botOrder = [
-          giveBot.id,
-          ...bots.filter((b) => b.id !== giveBot.id).map((b) => b.id),
-        ];
-
-        for (const botId of botOrder) {
-          if (remaining <= 0) break;
-          const available = availableMap.get(botId)?.get(item.id) ?? 0;
-          const take = Math.min(available, remaining);
-          if (take <= 0) continue;
-
-          if (!allocation.has(botId)) allocation.set(botId, []);
-          const tradeItem: SimulatedTradeItem = {
-            itemDetailsId: item.id,
-            inGameName: item.inGameName,
-            type: item.type,
-            quantity: take,
-            priceId: item.prices[0].id,
-            buyPrice: Number(item.prices[0].buyPrice),
-            sellPrice: Number(item.prices[0].sellPrice),
-          };
-          allocation.get(botId)!.push(tradeItem);
-          remaining -= take;
-
-          // Track for event generation
-          receiveItems.push(tradeItem);
-        }
-      }
-
-      if (receiveItems.length === 0) {
-        throw new Error(
-          "No items available for receive side — bot inventories may be depleted",
-        );
-      }
-
-      // 5. Calculate values
-      const giveValue = giveItems.reduce(
-        (sum, i) => sum.plus(new Decimal(i.buyPrice).times(i.quantity)),
-        new Decimal(0),
-      );
-      const receiveValue = receiveItems.reduce(
-        (sum, i) => sum.plus(new Decimal(i.sellPrice).times(i.quantity)),
-        new Decimal(0),
-      );
-      const netValue = giveValue.minus(receiveValue).toDP(2);
-
-      // 6. Decrement availableQuantity (atomic with WHERE gte guard)
-      const receiveByItem = new Map<string, number>();
-      for (const item of receiveItems) {
-        receiveByItem.set(
-          item.itemDetailsId,
-          (receiveByItem.get(item.itemDetailsId) ?? 0) + item.quantity,
-        );
-      }
-
-      for (const [itemDetailsId, qty] of receiveByItem) {
-        const updated = await tx.itemDetails.updateMany({
-          where: { id: itemDetailsId, availableQuantity: { gte: qty } },
-          data: { availableQuantity: { decrement: qty } },
-        });
-        if (updated.count === 0) {
-          throw new Error(
-            `Item ${itemDetailsId} no longer available (needed ${qty})`,
-          );
-        }
-      }
-
-      // 7. Build bot trades
-      const botTradeCreates: any[] = [];
-      const allBotIds = new Set([giveBot.id, ...allocation.keys()]);
-      let order = 0;
-
-      for (const botId of allBotIds) {
-        order++;
-        const items: any[] = [];
-
-        // USER items only on the giveBot
-        if (botId === giveBot.id) {
-          for (const gi of giveItems) {
-            items.push({
-              quantity: gi.quantity,
-              tradeRole: "USER",
-              itemDetails: { connect: { id: gi.itemDetailsId } },
-              price: { connect: { id: gi.priceId } },
-            });
-          }
-        }
-
-        // APP items per allocation
-        const appItems = allocation.get(botId) ?? [];
-        for (const ai of appItems) {
-          items.push({
-            quantity: ai.quantity,
-            tradeRole: "APP",
-            itemDetails: { connect: { id: ai.itemDetailsId } },
-            price: { connect: { id: ai.priceId } },
-          });
-        }
-
-        if (items.length === 0) continue;
-
-        botTradeCreates.push({
-          executionOrder: order,
-          bot: { connect: { id: botId } },
-          items: { create: items },
-        });
-      }
-
-      // 8. Create the trade
-      const trade = await tx.trade.create({
-        data: {
-          user: { connect: { id: userId } },
-          userItemsValue: giveValue.toNumber(),
-          appItemsValue: receiveValue.toNumber(),
-          netValue: netValue.toNumber(),
-          botTrades: { create: botTradeCreates },
-        },
-        include: {
-          user: true,
-          botTrades: {
-            include: {
-              items: { include: { itemDetails: true, price: true } },
-              bot: true,
-            },
-            orderBy: { executionOrder: "asc" },
-          },
-        },
-      });
-
-      // Map to SimulatedTrade
-      return {
-        id: trade.id,
-        userId: trade.userId,
-        user: {
-          robloxUserId: trade.user.robloxUserId,
-          robloxUsername: trade.user.robloxUsername,
-        },
-        botTrades: trade.botTrades.map((bt) => ({
-          id: bt.id,
-          botId: bt.botId,
-          executionOrder: bt.executionOrder,
-          userItems: bt.items
-            .filter((i) => i.tradeRole === "USER")
-            .map((i) => ({
-              itemDetailsId: i.itemDetailsId,
-              inGameName: i.itemDetails.inGameName,
-              type: i.itemDetails.type,
-              quantity: i.quantity,
-              priceId: i.price.id,
-              buyPrice: Number(i.price.buyPrice),
-              sellPrice: Number(i.price.sellPrice),
-            })),
-          appItems: bt.items
-            .filter((i) => i.tradeRole === "APP")
-            .map((i) => ({
-              itemDetailsId: i.itemDetailsId,
-              inGameName: i.itemDetails.inGameName,
-              type: i.itemDetails.type,
-              quantity: i.quantity,
-              priceId: i.price.id,
-              buyPrice: Number(i.price.buyPrice),
-              sellPrice: Number(i.price.sellPrice),
-            })),
-        })),
-        netValue,
-      };
+  return {
+    id: trade.id,
+    userId: trade.userId,
+    user: {
+      robloxUserId: user.robloxUserId,
+      robloxUsername: user.robloxUsername,
     },
-    { timeout: 10000 },
-  );
+    netValue: new Decimal(trade.netValue.toString()),
+    // Sort by executionOrder ASC — assertExecutionOrder on the bot side requires
+    // the user to visit bots in the order set by the allocator. The pipeline
+    // returns botTrades in DB creation order, which doesn't always match.
+    botTrades: [...trade.botTrades]
+      .sort((a, b) => a.executionOrder - b.executionOrder)
+      .map((bt) => ({
+        id: bt.id,
+        botId: bt.botId,
+        executionOrder: bt.executionOrder,
+        userItems: bt.items
+          .filter((i) => i.tradeRole === TradeRole.USER)
+          .map(mapTradeItem),
+        appItems: bt.items
+          .filter((i) => i.tradeRole === TradeRole.APP)
+          .map(mapTradeItem),
+      })),
+  };
+}
+
+function mapTradeItem(item: {
+  itemDetailsId: string;
+  itemDetails: { inGameName: string; type: string };
+  quantity: number;
+  price: { id: number; buyPrice: unknown; sellPrice: unknown };
+}): SimulatedTradeItem {
+  return {
+    itemDetailsId: item.itemDetailsId,
+    inGameName: item.itemDetails.inGameName,
+    type: item.itemDetails.type,
+    quantity: item.quantity,
+    priceId: item.price.id,
+    buyPrice: Number(item.price.buyPrice),
+    sellPrice: Number(item.price.sellPrice),
+  };
 }
 
 function randomFrom<T>(arr: T[]): T {

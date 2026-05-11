@@ -1,4 +1,4 @@
-import type { PrismaService } from "../../../bot/src/modules/prisma/prisma.service";
+import type { PrismaService } from "@bloxswaps/nest";
 import type { EventManagerService } from "../../../bot/src/modules/websocket/event-manager.service";
 import type { MetricsCollector } from "./collector";
 
@@ -55,7 +55,7 @@ export function instrumentPrisma(
   prisma: PrismaService,
   collector: MetricsCollector,
 ): void {
-  prisma.$use(async (params, next) => {
+  prisma.$use(async (params: any, next: any) => {
     const start = performance.now();
     const result = await next(params);
     collector.recordDbQuery({

@@ -153,8 +153,6 @@ export async function seedData(
         type: cat.type,
         image: `https://placeholder.com/${cat.name.toLowerCase().replace(/ /g, "-")}.png`,
         stockLimit: 100,
-        totalQuantity: 0,
-        availableQuantity: 0,
       },
     });
 
@@ -209,18 +207,6 @@ export async function seedData(
     }
   }
 
-  // Update totalQuantity and availableQuantity on ItemDetails
-  for (const item of items) {
-    const agg = await prisma.botInventory.aggregate({
-      where: { itemDetailsId: item.id },
-      _sum: { quantity: true },
-    });
-    const total = agg._sum.quantity ?? 0;
-    await prisma.itemDetails.update({
-      where: { id: item.id },
-      data: { totalQuantity: total, availableQuantity: total },
-    });
-  }
   console.log(`[SEED] Distributed ${totalBotInventory} items across bots`);
 
   // 4. Create users

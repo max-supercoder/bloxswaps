@@ -1,28 +1,21 @@
+import { ItemQuantityService } from "@bloxswaps/nest";
 import type { ScenarioContext, ScenarioResult } from "../runner";
 
 /**
- * Benchmark the single-statement updateMultipleItemQuantities raw UPDATE
- * at realistic N. Prod bots hold ~400-800 items so `syncBotInventory`
- * passes arrays of that size to the recalc path. This scenario measures
- * wall time at a few sizes to confirm the query stays fast under real
- * catalog shape.
+ * Benchmark `ItemQuantityService.getQuantities` at realistic catalog sizes.
+ * In the new Redis-driven model this aggregates the bot inventory snapshot
+ * fetched from Redis instead of running a Postgres UPDATE — the bench measures
+ * the read-and-aggregate path that runs whenever the API publishes quantities.
  *
- * Seed with: --items 500 --bots 13 (or similar). The real numbers come
- * from whatever catalog size you pass in via config.itemCount.
+ * Seed with: --items 500 --bots 13 (or similar).
  */
 export async function runRecalcScaleBench(
   ctx: ScenarioContext,
 ): Promise<ScenarioResult> {
   const { sim, seeded } = ctx;
   const allIds = seeded.items.map((i) => i.id);
-
-  const quantityCalculator = sim.app.get(
-    (
-      await import(
-        "../../../bot/src/modules/inventory/quantity-calculator.service"
-      )
-    ).QuantityCalculatorService,
-  );
+  const itemQuantity = sim.app.get(ItemQuantityService);
+  const sources = seeded.items.map((i) => ({ id: i.id, stockLimit: 100 }));
 
   const sizes = [50, 100, 200, 400, 800].filter((n) => n <= allIds.length);
   if (allIds.length >= 400 && !sizes.includes(allIds.length)) {
@@ -42,15 +35,15 @@ export async function runRecalcScaleBench(
   console.log(`  ${"-".repeat(46)}`);
 
   for (const n of sizes) {
-    const subset = allIds.slice(0, n);
+    const subset = sources.slice(0, n);
     const durations: number[] = [];
 
     // warmup
-    await quantityCalculator.updateMultipleItemQuantities(subset);
+    await itemQuantity.getQuantities(subset);
 
     for (let i = 0; i < iterations; i++) {
       const start = performance.now();
-      await quantityCalculator.updateMultipleItemQuantities(subset);
+      await itemQuantity.getQuantities(subset);
       durations.push(performance.now() - start);
     }
 

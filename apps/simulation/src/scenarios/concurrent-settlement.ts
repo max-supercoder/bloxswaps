@@ -37,7 +37,11 @@ export async function runConcurrentSettlement(
   const trades: any[] = [];
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       trades.push(trade);
 
       // Run through accept (but not complete)

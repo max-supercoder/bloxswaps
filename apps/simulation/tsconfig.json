@@ -11,12 +11,16 @@
     "target": "ES2021",
     "strict": true,
     "strictNullChecks": true,
+    "useUnknownInCatchVariables": false,
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": "../../",
     "baseUrl": "../../",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "@api/*": ["apps/api/*"]
+    }
   },
-  "include": ["src/**/*.ts", "../bot/src/**/*.ts"],
+  "include": ["src/**/*.ts", "../bot/src/**/*.ts", "../api/src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

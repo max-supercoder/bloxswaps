@@ -67,10 +67,15 @@ export async function runZipfianLoad(
           stats.totalAttempts++;
           const start = performance.now();
           try {
-            await createSimulatedTrade(sim.prisma as any, seeded, {
-              forceReceiveItemIds: [targetItemId],
-              forceReceiveQuantity: 1,
-            });
+            await createSimulatedTrade(
+              sim.apiTradeService,
+              sim.prisma as any,
+              seeded,
+              {
+                forceReceiveItemIds: [targetItemId],
+                forceReceiveQuantity: 1,
+              },
+            );
             stats.transactionDurations.push(performance.now() - start);
             stats.successes++;
           } catch (err) {

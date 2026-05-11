@@ -5,27 +5,25 @@ import { createSimulatedTrade } from "../trade/create-trade";
 import { buildPartialSequence } from "../trade/event-sequence";
 
 /**
- * HYPOTHESIS: Trade is cancelled, then a late trade_completed arrives
- * and transitions the CANCELLED BotTrade to COMPLETED.
+ * HYPOTHESIS: Trade is cancelled, then a late trade_completed arrives and
+ * transitions the CANCELLED BotTrade to COMPLETED.
  *
- * The bug: `completeBotTrade` uses `WHERE status != COMPLETED` which matches
- * CANCELLED. So the flip happens, settlement runs, and `totalQuantity` gets
- * decremented — but `availableQuantity` was already restored by the prior
- * `releaseReservedItems` call. Result: `available > total` invariant broken.
+ * Pre-merge this corrupted ItemDetails.availableQuantity/totalQuantity (the
+ * release-on-cancel and decrement-on-complete used the same column). Those
+ * columns are gone — inventory now lives in Redis hashes. The equivalent
+ * corruption now would be:
+ *   - `bot:X:in_progress_app[item]` left non-zero after the trade settled
+ *     (deallocate ran on cancel, then settle ran on late completion → double-decrement)
+ *   - `bot:X:inventory[item]` going negative (settle decrements live inventory
+ *     for an APP item that the cancel-path already released back to bots)
  *
- * Production trigger: Any path where cancellation and completion events race
- * or arrive out of order. Examples:
- * - player_left fires, trade_cancelled handler runs cancelEntireTrade, then
- *   a late trade_completed arrives from network buffering
- * - Timeout task cancels the trade, but the user actually completed it in-game
- *   and the completion event arrives after the timeout
- *
- * This scenario simulates that by:
- * 1. Creating a trade (availableQuantity decremented)
- * 2. Running trade_started + trade_updated (sets up state)
- * 3. Directly calling cancelEntireTrade (simulates player_left/timeout cancel)
- * 4. Firing trade_completed event (late arrival)
- * 5. Checking if the inventory invariant was broken
+ * Flow:
+ * 1. Create trade (Lua reserves in_progress_app for the bot)
+ * 2. Run trade_started + trade_updated
+ * 3. Call cancelEntireTrade (releases the reservations)
+ * 4. Fire late trade_completed event (settlement attempts to decrement
+ *    inventory + reservation that no longer exists)
+ * 5. Walk Redis post-state for negatives or stuck reservations
  */
 export async function runCancelThenComplete(
   ctx: ScenarioContext,
@@ -38,47 +36,24 @@ export async function runCancelThenComplete(
     `  [cancel-then-complete] Testing ${tradeCount} trades with cancel→late completion`,
   );
 
-  // Snapshot initial item state for comparison
-  const initialItems = await (sim.prisma as any).itemDetails.findMany({
-    select: {
-      id: true,
-      inGameName: true,
-      totalQuantity: true,
-      availableQuantity: true,
-    },
-  });
-  const initialMap = new Map(initialItems.map((i: any) => [i.id, i]));
-
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       created++;
       const bt = trade.botTrades[0];
 
-      // Phase 1: Run through trade_started + trade_updated
-      // (Reserves state in memory, but also allows events to run)
+      // Phase 1: trade_started + trade_updated (in-memory state set)
       const partial = buildPartialSequence(trade, "trade_accept_requested");
       await replaySequence(sim, partial);
 
-      // Phase 2: Cancel the trade (simulates player_left or timeout)
+      // Phase 2: cancel — releases Redis reservations via deallocateTrade
       await sim.tradeService.cancelEntireTrade(trade.id, "PLAYER_LEFT" as any);
 
-      // Verify the cancel: availableQuantity should have been restored
-      const afterCancel = await (sim.prisma as any).itemDetails.findMany({
-        where: {
-          id: { in: bt.appItems.map((ai) => ai.itemDetailsId) },
-        },
-      });
-      for (const item of afterCancel) {
-        if (item.availableQuantity > item.totalQuantity) {
-          console.log(
-            `  [cancel-then-complete] WEIRD: After cancel, ${item.inGameName} already has available>${item.totalQuantity}`,
-          );
-        }
-      }
-
-      // Phase 3: Fire a LATE trade_completed event
-      // This simulates network delay or settlement detection after cancel
+      // Phase 3: late completion — settlement path runs against released state
       const userItems = bt.userItems.map((it) => ({
         name: it.inGameName,
         quantity: it.quantity,
@@ -104,7 +79,7 @@ export async function runCancelThenComplete(
           createMockWs(bt.botId),
         );
       } catch {
-        // May throw
+        // May throw — settlement might detect already-cancelled state
       }
     } catch (err) {
       if (config.verbose) {
@@ -113,84 +88,58 @@ export async function runCancelThenComplete(
     }
   }
 
-  // Wait for async settleTradeItemQuantitiesOnComplete tasks
+  // Wait for async settlement tasks to flush
   await sleep(1000);
 
-  // Compare final state to initial
-  const finalItems = await (sim.prisma as any).itemDetails.findMany({
-    select: {
-      id: true,
-      inGameName: true,
-      totalQuantity: true,
-      availableQuantity: true,
-    },
-  });
-
-  let brokenCount = 0;
-  let totalDeltaAvailExceedsTotal = 0;
-  for (const item of finalItems) {
-    if (item.availableQuantity > item.totalQuantity) {
-      brokenCount++;
-      totalDeltaAvailExceedsTotal +=
-        item.availableQuantity - item.totalQuantity;
-      if (brokenCount <= 5) {
-        const initial: any = initialMap.get(item.id);
-        console.log(
-          `  [cancel-then-complete] BUG: ${item.inGameName}: ` +
-            `total ${initial?.totalQuantity ?? "?"}→${item.totalQuantity}, ` +
-            `available ${initial?.availableQuantity ?? "?"}→${item.availableQuantity} ` +
-            `(available > total by ${item.availableQuantity - item.totalQuantity})`,
-        );
-      }
+  // Walk Redis state — any negative inventory or in_progress reservation
+  // means the cancel + settle paths double-touched the same key.
+  const snapshot = await sim.redis.fetchBotInventories();
+  const negativeInventoryItems: string[] = [];
+  const negativeInProgressItems: string[] = [];
+  let inProgressAppRemaining = 0;
+  for (const [botId, bot] of Object.entries(snapshot)) {
+    for (const [itemId, qty] of Object.entries(bot.inventory)) {
+      if (qty < 0)
+        negativeInventoryItems.push(`bot=${botId} item=${itemId} qty=${qty}`);
+    }
+    for (const [itemId, qty] of Object.entries(bot.inProgressApp)) {
+      if (qty < 0)
+        negativeInProgressItems.push(`bot=${botId} item=${itemId} qty=${qty}`);
+      inProgressAppRemaining += qty > 0 ? qty : 0;
     }
   }
 
-  if (brokenCount > 0) {
+  if (negativeInventoryItems.length > 0) {
     console.log(
-      `  [cancel-then-complete] ItemDetails INVARIANT VIOLATED on ${brokenCount} items, total excess = ${totalDeltaAvailExceedsTotal}`,
+      `  [cancel-then-complete] BUG: ${negativeInventoryItems.length} negative bot:X:inventory entries`,
     );
+    for (const entry of negativeInventoryItems.slice(0, 5)) {
+      console.log(`    ${entry}`);
+    }
   } else {
-    console.log(
-      `  [cancel-then-complete] No ItemDetails invariant violations detected`,
-    );
+    console.log(`  [cancel-then-complete] bot:X:inventory has no negatives`);
   }
 
-  // Also verify bot inventory state — does sum(BotInventory) match totalQuantity?
-  const botInventoryCheck = (await (sim.prisma as any).$queryRawUnsafe(`
-    SELECT id.id, id.in_game_name, id.total_quantity as stored_total,
-      COALESCE(SUM(bi.quantity), 0) as actual_sum
-    FROM item_details id
-    LEFT JOIN bot_inventory bi ON bi.item_details_id = id.id
-    GROUP BY id.id, id.in_game_name, id.total_quantity
-    HAVING id.total_quantity <> COALESCE(SUM(bi.quantity), 0)
-  `)) as Array<{
-    id: string;
-    in_game_name: string;
-    stored_total: number;
-    actual_sum: bigint;
-  }>;
-
-  if (botInventoryCheck.length > 0) {
+  if (negativeInProgressItems.length > 0) {
     console.log(
-      `  [cancel-then-complete] BotInventory ALSO out of sync on ${botInventoryCheck.length} items:`,
+      `  [cancel-then-complete] BUG: ${negativeInProgressItems.length} negative bot:X:in_progress_app entries`,
     );
-    for (const row of botInventoryCheck.slice(0, 5)) {
-      console.log(
-        `    ${row.in_game_name}: ItemDetails.total=${row.stored_total}, sum(BotInventory)=${row.actual_sum}`,
-      );
+    for (const entry of negativeInProgressItems.slice(0, 5)) {
+      console.log(`    ${entry}`);
     }
   } else {
     console.log(
-      `  [cancel-then-complete] BotInventory sums match ItemDetails.totalQuantity (only availableQuantity is corrupt)`,
+      `  [cancel-then-complete] bot:X:in_progress_app has no negatives`,
     );
   }
 
-  // Aggregate: how bad is this per % of trades run?
-  const pctBroken =
-    created > 0 ? ((brokenCount / created) * 100).toFixed(0) : "0";
-  console.log(
-    `  [cancel-then-complete] ${brokenCount}/${created} trades caused invariant breaks (${pctBroken}%)`,
-  );
+  // After every trade is either cancelled or settled, no in_progress_app
+  // reservations should remain. Anything > 0 is a leak.
+  if (inProgressAppRemaining > 0) {
+    console.log(
+      `  [cancel-then-complete] LEAK: ${inProgressAppRemaining} reservations stuck in bot:X:in_progress_app after all trades resolved`,
+    );
+  }
   console.log("");
 
   return {

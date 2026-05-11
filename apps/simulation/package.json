@@ -3,13 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "ts-node -r reflect-metadata src/main.ts run",
-    "setup": "ts-node -r reflect-metadata src/main.ts setup",
-    "teardown": "ts-node -r reflect-metadata src/main.ts teardown",
-    "list": "ts-node -r reflect-metadata src/main.ts list"
+    "start": "ts-node --files -r reflect-metadata -r tsconfig-paths/register src/main.ts run",
+    "setup": "ts-node --files -r reflect-metadata -r tsconfig-paths/register src/main.ts setup",
+    "teardown": "ts-node --files -r reflect-metadata -r tsconfig-paths/register src/main.ts teardown",
+    "list": "ts-node --files -r reflect-metadata -r tsconfig-paths/register src/main.ts list"
   },
   "dependencies": {
+    "@bloxswaps/api": "workspace:^",
     "@bloxswaps/database": "workspace:^",
+    "@bloxswaps/dto": "workspace:^",
+    "@bloxswaps/nest": "workspace:^",
     "@bloxswaps/pubsub": "workspace:^",
     "@nestjs/common": "^11.0.7",
     "@nestjs/config": "^4.0.1",
@@ -29,6 +32,7 @@
     "@types/pg": "^8.11.0",
     "@types/ws": "^8.18.0",
     "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
     "typescript": "catalog:"
   }
 }

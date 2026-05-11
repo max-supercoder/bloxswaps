@@ -21,7 +21,11 @@ export async function runHappyPathAtScale(
 
   for (let i = 0; i < tradeCount; i++) {
     try {
-      const trade = await createSimulatedTrade(sim.prisma as any, seeded);
+      const trade = await createSimulatedTrade(
+        sim.apiTradeService,
+        sim.prisma as any,
+        seeded,
+      );
       created++;
       const steps = buildHappyPathSequence(trade, config.stepDelayMs);
       await replaySequence(sim, steps);

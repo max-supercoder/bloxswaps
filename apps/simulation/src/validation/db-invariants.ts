@@ -106,66 +106,25 @@ export async function validateDbState(
     ),
   });
 
-  // 6. No negative availableQuantity
-  const negativeAvailability = await prisma.itemDetails.findMany({
-    where: { availableQuantity: { lt: 0 } },
-    select: { id: true, inGameName: true, availableQuantity: true },
+  // 6. No negative BotInventory.quantity
+  // Inventory now lives in Redis (bot:{id}:inventory hash); Postgres BotInventory
+  // is a snapshot. The previous availableQuantity / totalQuantity invariants on
+  // ItemDetails were removed when those columns were dropped.
+  const negativeBotInventory = await prisma.botInventory.findMany({
+    where: { quantity: { lt: 0 } },
+    select: {
+      botId: true,
+      itemDetailsId: true,
+      quantity: true,
+      itemDetails: { select: { inGameName: true } },
+    },
   });
   results.push({
-    name: "No negative availableQuantity on items",
-    passed: negativeAvailability.length === 0,
-    details: negativeAvailability.map(
-      (i) => `${i.inGameName}: availableQuantity=${i.availableQuantity}`,
-    ),
-  });
-
-  // 6b. availableQuantity <= totalQuantity (critical invariant)
-  const availExceedsTotal = await prisma.$queryRaw<
-    Array<{
-      id: string;
-      in_game_name: string;
-      available_quantity: number;
-      total_quantity: number;
-    }>
-  >`
-    SELECT id, in_game_name, available_quantity, total_quantity
-    FROM item_details
-    WHERE available_quantity > total_quantity
-  `;
-  results.push({
-    name: "availableQuantity <= totalQuantity (invariant)",
-    passed: availExceedsTotal.length === 0,
-    details: availExceedsTotal.map(
+    name: "No negative BotInventory.quantity",
+    passed: negativeBotInventory.length === 0,
+    details: negativeBotInventory.map(
       (i) =>
-        `${i.in_game_name}: available=${i.available_quantity} > total=${i.total_quantity}`,
-    ),
-  });
-
-  // 6c. Sum of BotInventory.quantity matches ItemDetails.totalQuantity
-  const inventoryMismatch = await prisma.$queryRaw<
-    Array<{
-      id: string;
-      in_game_name: string;
-      stored_total: number;
-      actual_sum: bigint;
-    }>
-  >`
-    SELECT
-      id.id,
-      id.in_game_name,
-      id.total_quantity as stored_total,
-      COALESCE(SUM(bi.quantity), 0) as actual_sum
-    FROM item_details id
-    LEFT JOIN bot_inventory bi ON bi.item_details_id = id.id
-    GROUP BY id.id, id.in_game_name, id.total_quantity
-    HAVING id.total_quantity <> COALESCE(SUM(bi.quantity), 0)
-  `;
-  results.push({
-    name: "ItemDetails.totalQuantity matches sum(BotInventory.quantity)",
-    passed: inventoryMismatch.length === 0,
-    details: inventoryMismatch.map(
-      (i) =>
-        `${i.in_game_name}: stored_total=${i.stored_total}, actual_sum=${i.actual_sum}`,
+        `bot=${i.botId} item=${i.itemDetails.inGameName} quantity=${i.quantity}`,
     ),
   });
 

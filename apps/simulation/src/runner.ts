@@ -2,6 +2,7 @@ import type { SimulationContext } from "./bootstrap";
 import type { SimConfig } from "./config";
 import type { SeededData } from "./db/seed";
 import { seedData } from "./db/seed";
+import { seedRedis } from "./db/seed-redis";
 import { truncateAll } from "./db/truncate";
 import { MetricsCollector } from "./metrics/collector";
 import { instrumentHandlers, instrumentPrisma } from "./metrics/instruments";
@@ -119,9 +120,15 @@ export async function runScenario(
 
   console.log(`\n>>> Running scenario: ${name}`);
 
-  // Fresh state for each scenario
+  // Fresh state for each scenario — wipe sim Redis DB (DB 15) alongside
+  // truncating Postgres so leftover bot:* / bots:live / bots:load keys from a
+  // previous scenario don't leak into the next one.
+  await sim.redis.getClient().flushDb();
   await truncateAll(sim.prisma as any);
   const seeded = await seedData(sim.prisma as any, config);
+  // Mirror the seeded inventory into Redis so the api allocator (Lua) can pick
+  // bots and the bot-side handlers settle against real reservations.
+  await seedRedis(sim.redis, sim.prisma as any, seeded);
 
   // Refresh the item details cache after seeding
   await sim.itemDetailsCache.refresh();
