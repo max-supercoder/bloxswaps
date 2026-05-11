@@ -91,12 +91,7 @@ export class RedisClient {
     await multi.exec();
   }
 
-  /**
-   * Apply the physical inventory swap for a settled bot trade. APP items
-   * leave the bot, USER items enter. Reservation cleanup is the caller's job
-   * via `deallocateTrade` — needed only when the trade was IN_PROGRESS at
-   * the moment of settlement.
-   */
+  /** Apply the inventory changes from a completed bot trade. */
   async settleBotTradeInventory(
     botTrade: BotTrade & { items: TradeItem[] },
   ): Promise<void> {
