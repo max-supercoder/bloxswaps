@@ -12,10 +12,5 @@ export class UpdateItemGroupRequestDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  addItemIds?: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  removeItemIds?: string[];
+  updatedItemIds?: string[];
 }

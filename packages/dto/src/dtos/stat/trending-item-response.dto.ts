@@ -2,7 +2,7 @@ import type { ItemDetails } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import { PriceResponseDto } from "../price/price-response.dto";
 
-export class TrendingItemDto {
+export class TrendingItemResponseDto {
   @Expose()
   id: ItemDetails["id"];
 
@@ -18,13 +18,4 @@ export class TrendingItemDto {
 
   @Expose()
   volume: number;
-}
-
-export class TrendingItemsResponseDto {
-  @Expose()
-  refreshedAt: Date | null;
-
-  @Expose()
-  @Type(() => TrendingItemDto)
-  items: TrendingItemDto[];
 }

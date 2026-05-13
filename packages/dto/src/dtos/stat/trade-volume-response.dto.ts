@@ -1,6 +1,6 @@
 import { Expose } from "class-transformer";
 
-export class TradeVolumePointDto {
+export class TradeVolumePointResponseDto {
   @Expose()
   date: Date;
 

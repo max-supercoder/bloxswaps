@@ -1,7 +1,10 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
+import { RELATED_ITEMS_TTL_MS } from "@api/src/modules/item/item.constants";
 import { ItemDetails, ItemGroupType } from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
+  ItemWithGroupsResponseDto,
+  RelatedItemsResponseDto,
   UpdateItemGroupRequestDto,
 } from "@bloxswaps/dto";
 import {
@@ -16,36 +19,11 @@ import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
 
-export interface RelatedItemGroup {
-  id: string;
-  name: string;
-  type: ItemGroupType;
-  isPublic: boolean;
-}
-
-export interface RelatedItemEntry {
-  id: string;
-  displayName: string;
-  inGameName: string;
-  rarity: string;
-  type: string;
-  image: string;
-  chroma: boolean;
-  year: number | null;
-  groupIds: string[];
-}
-
-export interface RelatedItemsResponse {
-  groups: RelatedItemGroup[];
-  items: RelatedItemEntry[];
-}
-
 @Injectable()
 export class ItemService implements OnModuleInit, OnModuleDestroy {
-  private RELATED_ITEMS_TTL_MS = 60 * 60 * 1000;
   private relatedItemsCaches = new Map<
     string,
-    DataCache<RelatedItemsResponse>
+    DataCache<RelatedItemsResponseDto>
   >();
 
   private readonly itemQuantityUpdates =
@@ -130,7 +108,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     if (!cache) {
       cache = new DataCache(
         () => this.fetchRelatedItems(itemDetailsId),
-        this.RELATED_ITEMS_TTL_MS,
+        RELATED_ITEMS_TTL_MS,
         true,
       );
       this.relatedItemsCaches.set(itemDetailsId, cache);
@@ -141,14 +119,12 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   private async fetchRelatedItems(
     itemDetailsId: string,
-  ): Promise<RelatedItemsResponse> {
+  ): Promise<RelatedItemsResponseDto> {
     // 1. Get all groups this item belongs to
-    const memberships = await this.prisma.itemGroupMembership.findMany({
+    const memberships = await this.prisma.itemGroupMember.findMany({
       where: { itemDetailsId },
       include: {
-        group: {
-          select: { id: true, name: true, type: true, isPublic: true },
-        },
+        group: true,
       },
     });
 
@@ -157,24 +133,13 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     const groupIds = memberships.map((m) => m.groupId);
 
     // 2. Batch-fetch all members of those groups (excluding the queried item)
-    const allMemberships = await this.prisma.itemGroupMembership.findMany({
+    const allMemberships = await this.prisma.itemGroupMember.findMany({
       where: {
         groupId: { in: groupIds },
         itemDetailsId: { not: itemDetailsId },
       },
       include: {
-        itemDetails: {
-          select: {
-            id: true,
-            inGameName: true,
-            displayName: true,
-            rarity: true,
-            type: true,
-            image: true,
-            chroma: true,
-            year: true,
-          },
-        },
+        itemDetails: true,
       },
     });
 
@@ -182,7 +147,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     const itemMap = new Map<
       string,
       {
-        details: (typeof allMemberships)[number]["itemDetails"];
+        details: ItemDetails;
         groupIds: Set<string>;
       }
     >();
@@ -200,7 +165,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     }
 
     // 4. Sort: items sharing more groups with the queried item rank higher
-    const items: RelatedItemEntry[] = [...itemMap.values()]
+    const items: ItemWithGroupsResponseDto[] = [...itemMap.values()]
       .map(({ details, groupIds }) => ({
         ...details,
         groupIds: [...groupIds],
@@ -214,7 +179,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getItemGroups() {
-    return await this.prisma.itemGroup.findMany({
+    const groups = await this.prisma.itemGroup.findMany({
       include: {
         items: {
           include: {
@@ -223,16 +188,19 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+    return groups.map((g) => ({
+      ...g,
+      items: g.items.map((m) => m.itemDetails),
+    }));
   }
 
   async createItemGroup(dto: CreateItemGroupRequestDto) {
-    return await this.prisma.itemGroup.create({
+    const { itemIds, ...rest } = dto;
+    const group = await this.prisma.itemGroup.create({
       data: {
-        name: dto.name,
-        type: dto.type,
-        isPublic: dto.isPublic,
+        ...rest,
         items: {
-          create: dto.itemIds.map((itemDetailsId) => ({ itemDetailsId })),
+          create: itemIds.map((itemDetailsId) => ({ itemDetailsId })),
         },
       },
       include: {
@@ -241,6 +209,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+    return { ...group, items: group.items.map((m) => m.itemDetails) };
   }
 
   async updateItemGroup(groupId: string, dto: UpdateItemGroupRequestDto) {
@@ -253,19 +222,19 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       throw new BadRequestException("Cannot modify official SET groups");
     }
 
-    return await this.prisma.$transaction(async (tx) => {
-      if (dto.removeItemIds?.length) {
-        await tx.itemGroupMembership.deleteMany({
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (dto.updatedItemIds) {
+        // remove memberships that are no longer present
+        await tx.itemGroupMember.deleteMany({
           where: {
             groupId,
-            itemDetailsId: { in: dto.removeItemIds },
+            itemDetailsId: { notIn: dto.updatedItemIds },
           },
         });
-      }
 
-      if (dto.addItemIds?.length) {
-        await tx.itemGroupMembership.createMany({
-          data: dto.addItemIds.map((itemDetailsId) => ({
+        // add new memberships
+        await tx.itemGroupMember.createMany({
+          data: dto.updatedItemIds.map((itemDetailsId) => ({
             groupId,
             itemDetailsId,
           })),
@@ -283,6 +252,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       });
     });
+    return { ...updated, items: updated.items.map((m) => m.itemDetails) };
   }
 
   async deleteItemGroup(groupId: string) {
@@ -291,9 +261,8 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
 
     if (!group) throw new NotFoundException("Item group not found");
-    if (group.type === ItemGroupType.SET) {
+    if (group.type === ItemGroupType.SET)
       throw new BadRequestException("Cannot delete official SET groups");
-    }
 
     return await this.prisma.itemGroup.delete({
       where: { id: groupId },

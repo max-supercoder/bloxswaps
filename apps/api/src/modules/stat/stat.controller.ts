@@ -2,10 +2,10 @@ import {
   DaysRangeQueryDto,
   HomepageStatsResponseDto,
   ItemDetailsResponseDto,
-  PriceHistoryPointDto,
+  PriceHistoryPointResponseDto,
   PricePredictionResponseDto,
-  TradeVolumePointDto,
-  TrendingItemsResponseDto,
+  TradeVolumePointResponseDto,
+  TrendingItemResponseDto,
 } from "@bloxswaps/dto";
 import {
   Controller,
@@ -30,7 +30,7 @@ export class StatController {
   }
 
   @Get("trending-items")
-  @SerializeOptions({ type: TrendingItemsResponseDto })
+  @SerializeOptions({ type: TrendingItemResponseDto })
   async getTrendingItems() {
     return await this.statService.getTrendingItems();
   }
@@ -42,7 +42,7 @@ export class StatController {
   }
 
   @Get("items/:itemDetailsId/price-history")
-  @SerializeOptions({ type: PriceHistoryPointDto })
+  @SerializeOptions({ type: PriceHistoryPointResponseDto })
   async getPriceHistory(
     @Param("itemDetailsId") itemDetailsId: string,
     @Query(new ValidationPipe({ transform: true })) query: DaysRangeQueryDto,
@@ -54,7 +54,7 @@ export class StatController {
   }
 
   @Get("items/:itemDetailsId/trade-volume")
-  @SerializeOptions({ type: TradeVolumePointDto })
+  @SerializeOptions({ type: TradeVolumePointResponseDto })
   async getTradeVolume(
     @Param("itemDetailsId") itemDetailsId: string,
     @Query(new ValidationPipe({ transform: true })) query: DaysRangeQueryDto,

@@ -1,40 +1,11 @@
-import type { ItemDetails, Price } from "@bloxswaps/database";
+import type { Price } from "@bloxswaps/database";
 import { Expose, Transform, Type } from "class-transformer";
 import { PriceResponseDto } from "../price/price-response.dto";
-@Expose()
-export class ItemDetailsResponseDto implements Partial<ItemDetails> {
+import { ItemBaseResponseDto } from "./item-base-response.dto";
+
+export class ItemDetailsResponseDto extends ItemBaseResponseDto {
   @Type(() => PriceResponseDto)
   prices: Price[];
-
-  @Expose()
-  id: ItemDetails["id"];
-
-  @Expose()
-  availableQuantity: ItemDetails["availableQuantity"];
-
-  @Expose()
-  totalQuantity: ItemDetails["totalQuantity"];
-
-  @Expose()
-  image: ItemDetails["image"];
-
-  @Expose()
-  displayName: ItemDetails["displayName"];
-
-  @Expose()
-  chroma: ItemDetails["chroma"];
-
-  @Expose()
-  rarity: ItemDetails["rarity"];
-
-  @Expose()
-  type: ItemDetails["type"];
-
-  @Expose()
-  stockLimit: ItemDetails["stockLimit"];
-
-  @Expose()
-  manualPrice: ItemDetails["manualPrice"];
 
   @Expose()
   @Type(() => PriceResponseDto)

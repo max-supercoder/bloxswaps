@@ -423,7 +423,7 @@ async function run(dryRun: boolean) {
         },
       });
 
-      const result = await prisma.itemGroupMembership.createMany({
+      const result = await prisma.itemGroupMember.createMany({
         data: memberIds.map((itemDetailsId) => ({
           groupId: group.id,
           itemDetailsId,
@@ -465,7 +465,7 @@ async function run(dryRun: boolean) {
         },
       });
 
-      const result = await prisma.itemGroupMembership.createMany({
+      const result = await prisma.itemGroupMember.createMany({
         data: pg.memberIds.map((itemDetailsId) => ({
           groupId: group.id,
           itemDetailsId,

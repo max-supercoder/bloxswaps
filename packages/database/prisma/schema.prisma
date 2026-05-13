@@ -275,7 +275,7 @@ model ItemDetails {
   prices            Price[]
   userInventories   UserInventory[]
   giveawayItems     GiveawayItem[]
-  groupMemberships  ItemGroupMembership[]
+  groupMemberships  ItemGroupMember[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
@@ -286,12 +286,12 @@ model ItemGroup {
   name     String              @unique
   type     ItemGroupType
   isPublic Boolean             @default(true) @map("is_public")
-  items    ItemGroupMembership[]
+  items    ItemGroupMember[]
 
   @@map("item_group")
 }
 
-model ItemGroupMembership {
+model ItemGroupMember {
   id            String      @id @default(cuid())
   itemDetailsId String      @map("item_details_id")
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
@@ -301,7 +301,7 @@ model ItemGroupMembership {
   @@unique([itemDetailsId, groupId])
   @@index([itemDetailsId])
   @@index([groupId])
-  @@map("item_group_membership")
+  @@map("item_group_member")
 }
 
 // =========================================
