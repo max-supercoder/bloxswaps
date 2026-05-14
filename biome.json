@@ -3,6 +3,9 @@
   "formatter": {
     "indentStyle": "space"
   },
+  "files": {
+    "includes": ["**", "!**/captcha-extension"]
+  },
   "vcs": {
     "enabled": true,
     "clientKind": "git",
