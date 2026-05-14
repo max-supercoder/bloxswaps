@@ -1,0 +1,28 @@
+{
+  "name": "@bloxswaps/mumu-agent",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Per-VPS HTTP agent that clones MuMu emulators on the local host",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^22.13.0",
+    "typescript": "catalog:"
+  }
+}
