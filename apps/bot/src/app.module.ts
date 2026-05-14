@@ -4,7 +4,9 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { BotModule } from "./modules/bot/bot.module";
 import { HealthModule } from "./modules/health/health.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
+import { MumuModule } from "./modules/mumu/mumu.module";
 import { NotificationModule } from "./modules/notification/notification.module";
+import { ProvisioningModule } from "./modules/provisioning/provisioning.module";
 import { RobloxModule } from "./modules/roblox/roblox.module";
 import { RobloxClientModule } from "./modules/roblox/roblox-client.module";
 import { SocialModule } from "./modules/social/social.module";
@@ -37,6 +39,8 @@ import { WebSocketModule } from "./modules/websocket/websocket.module";
     HealthModule,
     UserModule,
     BotModule,
+    MumuModule,
+    ProvisioningModule,
     SocialModule,
     TaskModule,
     TradeModule,

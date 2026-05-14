@@ -9,6 +9,7 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { type Socket, Server as SocketIOServer } from "socket.io";
 import { BotSocketIoHandler } from "./handlers/bot-socketio.handler";
 import { InventorySocketIoHandler } from "./handlers/inventory-socketio.handler";
+import { ProvisioningSocketIoHandler } from "./handlers/provisioning-socketio.handler";
 
 /**
  * Socket.IO Gateway for Admin Panel Communication
@@ -24,6 +25,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     private readonly configService: ConfigService,
     private readonly botSocketIoHandler: BotSocketIoHandler,
     private readonly inventorySocketIoHandler: InventorySocketIoHandler,
+    private readonly provisioningSocketIoHandler: ProvisioningSocketIoHandler,
   ) {}
 
   onModuleInit(): void {
@@ -96,6 +98,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       // Register handlers
       this.registerInventoryHandlers(socket);
       this.registerBotHandlers(socket);
+      this.registerProvisioningHandlers(socket);
 
       // Handle disconnection
       socket.on("disconnect", (reason: string) => {
@@ -156,6 +159,15 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     socket.on("cleanupAllBots", this.botSocketIoHandler.cleanupAllBots);
 
     this.logger.log(`Registered bot handlers for ${socket.id}`);
+  }
+
+  /**
+   * Register bot-provisioning event handlers
+   */
+  private registerProvisioningHandlers(socket: Socket): void {
+    socket.on("registerBot", this.provisioningSocketIoHandler.registerBot);
+
+    this.logger.log(`Registered provisioning handlers for ${socket.id}`);
   }
 
   /**
