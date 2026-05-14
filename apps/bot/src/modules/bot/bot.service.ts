@@ -1,12 +1,12 @@
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
+import { RobloxClient } from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
-import noblox from "noblox.js";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
@@ -49,6 +49,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     readonly _notificationService: NotificationService,
     private readonly vipServerService: VipServerService,
     private readonly redis: RedisService,
+    private readonly roblox: RobloxClient,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -469,7 +470,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     botId: string,
   ): Promise<boolean> {
     try {
-      await noblox.getAuthenticatedUser({ session: cookie });
+      await this.roblox.getAuthenticatedUser(cookie);
       return true;
     } catch (error) {
       const errorMessage =
