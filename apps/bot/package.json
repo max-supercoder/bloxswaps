@@ -9,7 +9,6 @@
     "start": "node .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "replay:ws": "node scripts/replay-websocket-sequence.cjs",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
   },
