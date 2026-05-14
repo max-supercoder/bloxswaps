@@ -32,9 +32,20 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
   concurrency: {
     maxParallel: 3,
-    thumbnailBatchSize: 15,
+    // Cleanup gets ~half of maxParallel so live trading isn't affected
+    cleanupMaxParallel: 1,
+    // Per-item Roblox ops (unfriend/unblock) run in small paced batches to avoid rate limits
+    cleanupBatchSize: 2,
+    cleanupBatchDelayMs: 1500,
   },
 } as const;
+
+// Roblox caps friends and blocks at 1000 per account.
+export const ACCOUNT_LIST_LIMIT = 1000;
+
+// Once a friends/blocklist passes 50% of the cap, scheduled cleanup escalates to
+// an unconditional sweep (ignores active-trade / banned exemptions) to reclaim room.
+export const LIST_CLEANUP_THRESHOLD = ACCOUNT_LIST_LIMIT / 2;
 
 /**
  * Network error codes that should trigger retries
@@ -58,23 +69,12 @@ export const RETRIABLE_ERROR_MESSAGES = [
 ] as const;
 
 /**
- * Roblox API endpoints
- */
-export const ROBLOX_ENDPOINTS = {
-  thumbnails: "https://thumbnails.roproxy.com/v1/users/avatar-headshot",
-  assetThumbnails: "https://thumbnails.roproxy.com/v1/assets",
-  privateServers: "https://games.roblox.com/v1/games",
-} as const;
-
-/**
  * Default values for various operations
  */
 export const DEFAULTS = {
   maxUnblockRetries: 5,
   oneHourMs: 60 * 60 * 1000,
   baseUnblockDelay: 60000, // 1 minute
-  thumbnailSize: "180x180",
-  assetThumbnailSize: "250x250",
 } as const;
 
 /**

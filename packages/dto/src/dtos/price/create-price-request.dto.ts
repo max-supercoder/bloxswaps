@@ -10,17 +10,17 @@ export class CreatePriceRequestDto implements Partial<Price> {
 
   @IsNotEmpty()
   @DecimalTransform()
-  @MinDecimal(1)
+  @MinDecimal(0)
   marketPrice: Price["marketPrice"];
 
   @IsNotEmpty()
   @DecimalTransform()
-  @MinDecimal(1)
+  @MinDecimal(0)
   buyPrice: Price["buyPrice"];
 
   @IsNotEmpty()
   @DecimalTransform()
-  @MinDecimal(2)
+  @MinDecimal(0)
   sellPrice: Price["sellPrice"];
 
   @IsInt()

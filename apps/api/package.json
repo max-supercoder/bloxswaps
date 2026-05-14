@@ -2,7 +2,7 @@
   "name": "@bloxswaps/api",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/src/main",
+  "main": "dist/main",
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@bloxswaps/database": "workspace:^",
     "@bloxswaps/dto": "workspace:^",
+    "@bloxswaps/nest": "workspace:^",
     "@bloxswaps/pubsub": "workspace:^",
     "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.0.7",

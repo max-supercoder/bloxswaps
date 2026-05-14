@@ -1,11 +1,12 @@
 import type { Bot } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
+import { RobloxClient } from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
-import noblox from "noblox.js";
 import {
   BLOCK_QUEUE_PROCESS_INTERVAL,
   ROBLOX_BLOCK_DURATION,
@@ -17,7 +18,6 @@ import {
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
 import { NotificationService } from "../notification/notification.service";
 import { CookieManagerService } from "../social/cookie-manager.service";
-import { SocialDatabaseService } from "../social/social-database.service";
 import { RobloxUnblockTask } from "../task/roblox-unblock.task";
 import { TaskManagerService } from "../task/task-manager.service";
 import { UserService } from "../user/user.service";
@@ -79,7 +79,8 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     private readonly taskManager: TaskManagerService,
     private readonly notificationService: NotificationService,
     private readonly cookieManager: CookieManagerService,
-    private readonly socialDatabase: SocialDatabaseService,
+    private readonly prisma: PrismaService,
+    private readonly roblox: RobloxClient,
   ) {}
 
   /**
@@ -265,7 +266,9 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     if (isAdmin) return;
 
     try {
-      const lobbyOwners = await this.socialDatabase.getLobbyOwners();
+      const lobbyOwners = await this.prisma.bot.findMany({
+        where: { lobbyOwner: true },
+      });
       for (const owner of lobbyOwners) {
         let blocked = false;
         try {
@@ -273,21 +276,16 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
 
           for (let attempt = 1; attempt <= 3; attempt++) {
             try {
-              const isBlocked = await noblox.isBlocked(
+              const isBlocked = await this.roblox.isBlocked(
                 userId,
-                "apis.roblox.com",
-                {
-                  session: cookieInfo.cookie,
-                },
+                cookieInfo.cookie,
               );
               if (isBlocked) {
                 blocked = true;
                 break;
               }
 
-              await noblox.block(userId, "apis.roblox.com", {
-                session: cookieInfo.cookie,
-              });
+              await this.roblox.block(userId, cookieInfo.cookie);
               this.logger.log(
                 `[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${owner.id}`,
               );
@@ -333,9 +331,17 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   async blockUserImmediately(
     userId: number,
     botId: string,
-    maxRetries = 3,
-    permanent = false,
+    options: {
+      maxRetries?: number;
+      permanent?: boolean;
+      isImpersonator?: boolean;
+    } = {},
   ) {
+    const {
+      maxRetries = 3,
+      permanent = false,
+      isImpersonator = false,
+    } = options;
     this.removeQueuedBlockRequest(userId, botId);
     this.removeQueuedUnblockRequest(userId, botId);
 
@@ -347,9 +353,10 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
 
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
-          const isBlocked = await noblox.isBlocked(userId, "apis.roblox.com", {
-            session: cookieInfo.cookie,
-          });
+          const isBlocked = await this.roblox.isBlocked(
+            userId,
+            cookieInfo.cookie,
+          );
 
           if (isBlocked) {
             this.logger.log(
@@ -359,9 +366,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
             break;
           }
 
-          await noblox.block(userId, "apis.roblox.com", {
-            session: cookieInfo.cookie,
-          });
+          await this.roblox.block(userId, cookieInfo.cookie);
 
           this.logger.log(
             `[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${botId}`,
@@ -375,7 +380,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           );
           if (attempt < maxRetries) {
             await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-          } else {
+          } else if (isImpersonator) {
             void this.notificationService.sendDiscordNotification(
               `**Impersonator Block Failed**\n` +
                 `**Player ID:** ${userId}\n` +
@@ -478,18 +483,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       const requestKey = this.getBlockKey(request.userId, request.botId);
 
       try {
-        const isBlocked = await noblox.isBlocked(
+        const isBlocked = await this.roblox.isBlocked(
           request.userId,
-          "apis.roblox.com",
-          {
-            session: request.cookie,
-          },
+          request.cookie,
         );
         if (type === "block") {
           if (!isBlocked) {
-            await noblox.block(request.userId, "apis.roblox.com", {
-              session: request.cookie,
-            });
+            await this.roblox.block(request.userId, request.cookie);
           }
           const newCount = (countMap.get(request.botId) ?? 0) + 1;
           countMap.set(request.botId, newCount);
@@ -502,9 +502,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           );
         } else {
           if (isBlocked) {
-            await noblox.unblock(request.userId, "apis.roblox.com", {
-              session: request.cookie,
-            });
+            await this.roblox.unblock(request.userId, request.cookie);
             const newCount = (countMap.get(request.botId) ?? 0) + 1;
             countMap.set(request.botId, newCount);
             if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);

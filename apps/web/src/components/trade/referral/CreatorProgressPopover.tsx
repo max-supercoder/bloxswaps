@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@heroui/react";
+import { cn, Modal, Popover } from "@heroui/react";
 import { useAffiliateProgressQuery } from "@web/src/hooks/user/useAffiliateQueries";
 import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
@@ -183,91 +175,69 @@ export default function CreatorProgressPopover() {
       {!isMobile && (
         <div className="fixed bottom-4 right-4 z-40">
           <Popover
-            isDismissable
-            shouldCloseOnBlur
-            showArrow
-            backdrop="blur"
-            classNames={{
-              content:
-                "bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border border-yellow-500/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm",
-              base: "z-50",
-              arrow: "border-yellow-500/30",
-            }}
             isOpen={isDesktopExpanded}
-            motionProps={{
-              variants: {
-                enter: {
-                  y: 0,
-                  opacity: 1,
-                  scale: 1,
-                  transition: {
-                    duration: 0.3,
-                    ease: "easeOut",
-                  },
-                },
-                exit: {
-                  y: 10,
-                  opacity: 0,
-                  scale: 0.95,
-                  transition: {
-                    duration: 0.2,
-                    ease: "easeIn",
-                  },
-                },
-              },
-              initial: "exit",
-              animate: "enter",
-              exit: "exit",
-            }}
-            offset={12}
-            placement="top-end"
             onOpenChange={setIsDesktopExpanded}
           >
-            <PopoverTrigger asChild>
-              <div>
-                <DesktopProgressTrigger
-                  canvasRef={canvasRef}
-                  checkpoints={checkpoints}
-                  currentProgress={currentProgress}
-                  isExpanded={isDesktopExpanded}
-                  overallProgressPercentage={overallProgressPercentage}
-                  totalRewardsEarned={totalRewardsEarned}
-                />
-              </div>
-            </PopoverTrigger>
+            <Popover.Trigger>
+              <DesktopProgressTrigger
+                canvasRef={canvasRef}
+                checkpoints={checkpoints}
+                currentProgress={currentProgress}
+                isExpanded={isDesktopExpanded}
+                overallProgressPercentage={overallProgressPercentage}
+                totalRewardsEarned={totalRewardsEarned}
+              />
+            </Popover.Trigger>
 
-            <PopoverContent className="p-0 w-80">
-              <div className="p-4">
-                {/* Header */}
+            <Popover.Content
+              className="relative w-80 overflow-hidden rounded-2xl border border-yellow-400/20 bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 p-0 shadow-2xl backdrop-blur-sm"
+              offset={12}
+              placement="top"
+            >
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_50%_-20%,_rgba(250,204,21,0.18),_transparent_65%)]" />
+              <Popover.Dialog className="relative space-y-3 p-3">
                 <ProgressHeader />
 
-                {/* Detailed Goals */}
-                <div className="space-y-3 mt-4">
-                  <h4 className="text-white font-semibold text-sm mb-3">
+                <div>
+                  <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
                     {t("TRADING_GOALS")}
                   </h4>
-                  {PROGRESS_GOALS.map((goal) => {
-                    const isCompleted = currentProgress >= goal.amount;
-                    const isCurrent = currentGoal?.amount === goal.amount;
+                  <div className="space-y-1.5">
+                    {PROGRESS_GOALS.map((goal, index) => {
+                      const isCompleted = currentProgress >= goal.amount;
+                      const isCurrent = currentGoal?.amount === goal.amount;
+                      const previousCompleted =
+                        index > 0 &&
+                        currentProgress >=
+                          (PROGRESS_GOALS[index - 1]?.amount ?? 0);
 
-                    return (
-                      <ProgressGoalCard
-                        key={goal.amount}
-                        currentProgress={currentProgress}
-                        goal={goal}
-                        isCompleted={isCompleted}
-                        isCurrent={isCurrent}
-                      />
-                    );
-                  })}
+                      return (
+                        <div key={goal.amount} className="relative">
+                          {index > 0 && (
+                            <div
+                              className={cn(
+                                "pointer-events-none absolute -top-1.5 left-[26px] h-1.5 w-px -translate-x-1/2 transition-colors duration-500",
+                                previousCompleted
+                                  ? "bg-yellow-300/60"
+                                  : "bg-white/15",
+                              )}
+                            />
+                          )}
+                          <ProgressGoalCard
+                            currentProgress={currentProgress}
+                            goal={goal}
+                            isCompleted={isCompleted}
+                            isCurrent={isCurrent}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                {/* Summary */}
-                <div className="mt-4">
-                  <ProgressSummary totalRewardsEarned={totalRewardsEarned} />
-                </div>
-              </div>
-            </PopoverContent>
+                <ProgressSummary totalRewardsEarned={totalRewardsEarned} />
+              </Popover.Dialog>
+            </Popover.Content>
           </Popover>
         </div>
       )}
@@ -281,70 +251,70 @@ export default function CreatorProgressPopover() {
             onOpen={() => setIsMobileExpanded(true)}
           />
 
-          <Modal
-            backdrop="blur"
-            classNames={{
-              wrapper: "z-50",
-              base: "bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border-t border-yellow-500/20 shadow-2xl backdrop-blur-sm mx-0 mb-0 mt-16 rounded-t-2xl max-h-[85vh]",
-              backdrop: "bg-black/50",
-              closeButton: "hidden",
-            }}
-            isOpen={isMobileExpanded}
-            motionProps={{
-              variants: {
-                enter: {
-                  y: 0,
-                  opacity: 1,
-                  transition: {
-                    duration: 0.3,
-                    ease: "easeOut",
-                  },
-                },
-                exit: {
-                  y: "100%",
-                  opacity: 0,
-                  transition: {
-                    duration: 0.2,
-                    ease: "easeIn",
-                  },
-                },
-              },
-            }}
-            placement="bottom"
-            scrollBehavior="inside"
-            size="5xl"
-            onOpenChange={setIsMobileExpanded}
-          >
-            <ModalContent>
-              <ModalHeader className="p-4 pb-2">
-                <ProgressHeader />
-              </ModalHeader>
+          <Modal>
+            <Modal.Backdrop
+              className="bg-black/60"
+              isOpen={isMobileExpanded}
+              onOpenChange={setIsMobileExpanded}
+              variant="blur"
+            >
+              <Modal.Container
+                className="!p-0 !w-full sm:!w-full"
+                placement="bottom"
+              >
+                <Modal.Dialog className="relative w-full overflow-hidden !rounded-t-2xl !rounded-b-none !p-0 border-t border-yellow-400/20 bg-gradient-to-br from-[#1A1D26]/97 to-[#0F121C]/97 shadow-2xl backdrop-blur-md sm:!max-w-md">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_50%_-10%,_rgba(250,204,21,0.18),_transparent_65%)]" />
 
-              <ModalBody className="px-4 pb-6">
-                <div className="space-y-3">
-                  <h4 className="text-white font-semibold text-sm mb-3">
-                    {t("TRADING_GOALS")}
-                  </h4>
-                  {PROGRESS_GOALS.map((goal) => {
-                    const isCompleted = currentProgress >= goal.amount;
-                    const isCurrent = currentGoal?.amount === goal.amount;
+                  <div className="relative flex justify-center pt-2 pb-1">
+                    <div className="h-1 w-10 rounded-full bg-white/15" />
+                  </div>
+                  <Modal.CloseTrigger className="top-3 right-3 z-10" />
 
-                    return (
-                      <ProgressGoalCard
-                        key={goal.amount}
-                        currentProgress={currentProgress}
-                        goal={goal}
-                        isCompleted={isCompleted}
-                        isCurrent={isCurrent}
-                      />
-                    );
-                  })}
+                  <div className="relative space-y-3 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+                    <ProgressHeader />
 
-                  {/* Mobile Summary */}
-                  <ProgressSummary totalRewardsEarned={totalRewardsEarned} />
-                </div>
-              </ModalBody>
-            </ModalContent>
+                    <div>
+                      <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                        {t("TRADING_GOALS")}
+                      </h4>
+                      <div className="space-y-1.5">
+                        {PROGRESS_GOALS.map((goal, index) => {
+                          const isCompleted = currentProgress >= goal.amount;
+                          const isCurrent = currentGoal?.amount === goal.amount;
+                          const previousCompleted =
+                            index > 0 &&
+                            currentProgress >=
+                              (PROGRESS_GOALS[index - 1]?.amount ?? 0);
+
+                          return (
+                            <div key={goal.amount} className="relative">
+                              {index > 0 && (
+                                <div
+                                  className={cn(
+                                    "pointer-events-none absolute -top-1.5 left-[26px] h-1.5 w-px -translate-x-1/2 transition-colors duration-500",
+                                    previousCompleted
+                                      ? "bg-yellow-300/60"
+                                      : "bg-white/15",
+                                  )}
+                                />
+                              )}
+                              <ProgressGoalCard
+                                currentProgress={currentProgress}
+                                goal={goal}
+                                isCompleted={isCompleted}
+                                isCurrent={isCurrent}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <ProgressSummary totalRewardsEarned={totalRewardsEarned} />
+                  </div>
+                </Modal.Dialog>
+              </Modal.Container>
+            </Modal.Backdrop>
           </Modal>
         </>
       )}

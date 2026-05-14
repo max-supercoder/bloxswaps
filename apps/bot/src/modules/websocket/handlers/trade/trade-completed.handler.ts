@@ -288,20 +288,8 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     botTrade: BotTradeWithAllRelations,
     message: TradeCompletedMessage,
   ): Promise<void> {
-    const expectedUserItems = botTrade.items
-      .filter((item) => item.tradeRole === TradeRole.USER)
-      .map((item) => ({
-        name: item.itemDetails.inGameName,
-        quantity: item.quantity,
-        category: item.itemDetails.type,
-      }));
-    const expectedBotItems = botTrade.items
-      .filter((item) => item.tradeRole === TradeRole.APP)
-      .map((item) => ({
-        name: item.itemDetails.inGameName,
-        quantity: item.quantity,
-        category: item.itemDetails.type,
-      }));
+    const expectedUserItems = this.toTradeItems(botTrade.items, TradeRole.USER);
+    const expectedBotItems = this.toTradeItems(botTrade.items, TradeRole.APP);
 
     const initialBotInventory = tradeState.gameData.botInventory ?? [];
     if (expectedBotItems.length > 0 && initialBotInventory.length === 0) {

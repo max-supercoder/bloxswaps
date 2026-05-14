@@ -1,5 +1,5 @@
 import {
-  ItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
   RelatedItemsResponseDto,
 } from "@bloxswaps/dto";
 import { Controller, Get, Param, SerializeOptions, Sse } from "@nestjs/common";
@@ -14,7 +14,7 @@ export class ItemController {
 
   @Get()
   @Public()
-  @SerializeOptions({ type: ItemDetailsResponseDto })
+  @SerializeOptions({ type: ItemDetailsQuantityResponseDto })
   async getItemsWithCurrentPrice() {
     return await this.itemsService.getItemsWithPrices();
   }

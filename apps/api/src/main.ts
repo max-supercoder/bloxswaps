@@ -1,3 +1,4 @@
+import { RedisService } from "@bloxswaps/nest";
 import { ClassSerializerInterceptor } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
@@ -9,7 +10,6 @@ import {
   SESSION_COOKIE_NAME,
   SESSION_TTL,
 } from "./modules/auth/auth.constants";
-import { RedisService } from "./modules/redis/redis.service";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -53,7 +53,7 @@ async function bootstrap() {
           process.env.NODE_ENV === "production" ? ".bloxswaps.com" : undefined,
       },
       store: new RedisStore({
-        client: app.get(RedisService).client,
+        client: app.get(RedisService).getClient(),
         prefix: "session:",
       }),
     }),

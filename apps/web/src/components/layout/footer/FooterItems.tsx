@@ -7,7 +7,7 @@ import {
   YoutubeIcon,
 } from "@web/src/components/ui/icons/SocialIcons";
 import { Link } from "@web/src/i18n/navigation";
-import env from "env.mjs";
+import env from "env.mts";
 import { useTranslations } from "next-intl";
 import type React from "react";
 

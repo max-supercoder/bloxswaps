@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image, { getImageProps } from "next/image";
 import { useEffect } from "react";
 

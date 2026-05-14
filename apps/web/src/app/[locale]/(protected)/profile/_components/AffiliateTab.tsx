@@ -1,23 +1,10 @@
 "use client";
 
+import { Button, cn, Modal, toast } from "@heroui/react";
 import {
-  addToast,
-  Button,
-  Card,
-  cn,
-  Divider,
-  Input,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  Tooltip,
-} from "@heroui/react";
-import {
+  ArrowRightIcon,
   CheckIcon,
   CopyIcon,
-  InfoIcon,
   LinkSimpleIcon,
   LockIcon,
   PencilSimpleIcon,
@@ -29,23 +16,16 @@ import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import {
   useAffiliateStats,
+  useApplyAffiliateCode,
   useClaimAffiliate,
   useUpdateAffiliateCode,
 } from "@web/src/hooks/user/useAffiliateQueries";
 import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { useAuthStore } from "@web/src/stores/auth";
 import { Decimal } from "decimal.js";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-
-const IconWrapper = motion.div;
-
-const iconVariants = {
-  initial: { opacity: 0, scale: 0.5 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.5 },
-};
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -53,7 +33,7 @@ const containerVariants = {
     opacity: 1,
     transition: { staggerChildren: 0.1 },
   },
-};
+} as const;
 
 const cardVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -62,7 +42,26 @@ const cardVariants = {
     y: 0,
     transition: { type: "spring", duration: 0.5 },
   },
-};
+} as const;
+
+function StatCard({
+  children,
+  label,
+}: {
+  children: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <div className="rounded-xl bg-white/[0.02] p-5">
+      <div className="flex flex-col">
+        <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
+          {label}
+        </p>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export default function AffiliateTab({
   affiliateCode,
@@ -70,15 +69,29 @@ export default function AffiliateTab({
   affiliateCode: string;
 }) {
   const t = useTranslations("AFFILIATE");
-  const tProfile = useTranslations("PROFILE");
+  const locale = useLocale();
   const { data: stats } = useAffiliateStats();
   const { updateUserBalance } = useUserBalance();
   const { user } = useAuthStore();
-  const locale = useLocale();
 
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isPending: isUpdating } =
     useUpdateAffiliateCode();
+  const { mutate: applyCode, isPending: isApplying } = useApplyAffiliateCode();
+  const [appliedCodeInput, setAppliedCodeInput] = useState(
+    user?.appliedCode ?? "",
+  );
+  const [appliedCodeError, setAppliedCodeError] = useState<string | null>(null);
+  const hasAppliedCode = Boolean(user?.appliedCode);
+  const trimmedAppliedInput = appliedCodeInput.trim();
+  const canApply =
+    trimmedAppliedInput.length > 0 && trimmedAppliedInput !== user?.appliedCode;
+
+  useEffect(() => {
+    setAppliedCodeInput(user?.appliedCode ?? "");
+    setAppliedCodeError(null);
+  }, [user?.appliedCode]);
+
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [referralCode, setReferralCode] = useState(affiliateCode);
@@ -90,25 +103,42 @@ export default function AffiliateTab({
   const hasExistingCode = Boolean(affiliateCode.length > 0 || codeCreated);
 
   useEffect(() => {
-    if (affiliateCode) {
-      setReferralCode(affiliateCode);
-      setHasUnsavedChanges(false);
-      setIsEditing(false);
-    }
+    if (!affiliateCode) return;
+
+    setReferralCode(affiliateCode);
+    setHasUnsavedChanges(false);
+    setIsEditing(false);
   }, [affiliateCode]);
 
   const validateCode = (code: string): string | null => {
     if (!code.trim()) return t("REFERRAL_LINK.VALIDATION.EMPTY_ERROR");
     if (code.length > 25) return t("REFERRAL_LINK.VALIDATION.LENGTH_ERROR");
-    if (!/^[a-zA-Z0-9]+$/.test(code))
+    if (!/^[a-zA-Z0-9]+$/.test(code)) {
       return t("REFERRAL_LINK.VALIDATION.INVALID_CHARS_ERROR");
+    }
     return null;
   };
+
+  const isCodeValid = useMemo(
+    () => !validationError && referralCode.trim().length > 0,
+    [referralCode, validationError],
+  );
+  const canSave = useMemo(
+    () => isEditing && hasUnsavedChanges && isCodeValid,
+    [hasUnsavedChanges, isCodeValid, isEditing],
+  );
+
+  const inputDescription = hasExistingCode
+    ? t("REFERRAL_LINK.INPUT.DESCRIPTION_LOCKED")
+    : isEditing
+      ? t("REFERRAL_LINK.INPUT.DESCRIPTION_EDITING")
+      : t("REFERRAL_LINK.INPUT.DESCRIPTION_CREATE");
 
   const handleCopy = async () => {
     const fullUrl = `bloxswaps.com${locale === "en" ? "" : `/${locale}`}/trade-mm2?ref=${
       referralCode || t("REFERRAL_LINK.INPUT.PLACEHOLDER")
     }`;
+
     try {
       await navigator.clipboard.writeText(fullUrl);
       setIsCopied(true);
@@ -120,46 +150,53 @@ export default function AffiliateTab({
 
   const handleEdit = () => {
     if (hasExistingCode) {
-      addToast({
-        title: t("TOASTS.CANNOT_EDIT.TITLE"),
+      toast.warning(t("TOASTS.CANNOT_EDIT.TITLE"), {
         description: t("TOASTS.CANNOT_EDIT.DESCRIPTION"),
-        color: "warning",
       });
       return;
     }
-    setIsEditing(!isEditing);
+
+    setIsEditing((current) => !current);
   };
 
   const handleSave = () => {
-    if (canSave) {
-      const error = validateCode(referralCode);
-      if (!error) setShowSaveConfirmation(true);
+    if (!canSave) return;
+
+    const error = validateCode(referralCode);
+    setValidationError(error);
+    if (!error) {
+      setShowSaveConfirmation(true);
     }
   };
 
   const confirmSave = () => {
     updateCode(referralCode, {
-      onSuccess: (data) => {
+      onSuccess: async (data) => {
         setHasUnsavedChanges(false);
         setIsEditing(false);
         setShowSaveConfirmation(false);
         setCodeCreated(true);
-        if (data?.code) setReferralCode(data.code);
-        addToast({
-          title: t("TOASTS.CREATE_SUCCESS.TITLE"),
+        if (data?.code) {
+          setReferralCode(data.code);
+        }
+
+        toast.success(t("TOASTS.CREATE_SUCCESS.TITLE"), {
           description: t("TOASTS.CREATE_SUCCESS.DESCRIPTION"),
-          color: "success",
         });
+
+        try {
+          await updateUserBalance();
+        } catch (error) {
+          console.error("Failed to update balance after code creation:", error);
+        }
       },
       onError: (error: unknown) => {
         setShowSaveConfirmation(false);
-        addToast({
-          title: t("TOASTS.CREATE_ERROR.TITLE"),
+        toast.danger(t("TOASTS.CREATE_ERROR.TITLE"), {
           description:
             error instanceof Error
               ? error.message
               : t("TOASTS.CREATE_ERROR.DESCRIPTION"),
-          color: "danger",
         });
       },
     });
@@ -174,11 +211,10 @@ export default function AffiliateTab({
   const handleClaim = () => {
     claim(undefined, {
       onSuccess: async () => {
-        addToast({
-          title: t("TOASTS.CLAIM_SUCCESS.TITLE"),
+        toast.success(t("TOASTS.CLAIM_SUCCESS.TITLE"), {
           description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
-          color: "success",
         });
+
         try {
           await updateUserBalance();
         } catch (error) {
@@ -186,26 +222,50 @@ export default function AffiliateTab({
         }
       },
       onError: (error: unknown) => {
-        addToast({
-          title: t("TOASTS.CLAIM_ERROR.TITLE"),
+        toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {
           description:
             error instanceof Error
               ? error.message
               : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
-          color: "danger",
         });
       },
     });
   };
 
-  const isCodeValid = useMemo(
-    () => !validationError && referralCode?.trim().length > 0,
-    [validationError, referralCode],
-  );
-  const canSave = useMemo(
-    () => isEditing && hasUnsavedChanges && isCodeValid,
-    [isEditing, hasUnsavedChanges, isCodeValid],
-  );
+  const unclaimedProfit = stats?.totalUnclaimedProfit
+    ? new Decimal(stats.totalUnclaimedProfit).toNumber()
+    : 0;
+
+  const handleApplyCode = () => {
+    const trimmed = appliedCodeInput.trim();
+    const error = validateCode(trimmed);
+    if (error) {
+      setAppliedCodeError(error);
+      return;
+    }
+    setAppliedCodeError(null);
+    applyCode(trimmed, {
+      onSuccess: () => {
+        setAppliedCodeInput("");
+        toast.success(t("TOASTS.APPLY_SUCCESS.TITLE"), {
+          description: t("TOASTS.APPLY_SUCCESS.DESCRIPTION"),
+        });
+      },
+      onError: (err: unknown) => {
+        toast.danger(t("TOASTS.APPLY_ERROR.TITLE"), {
+          description:
+            err instanceof Error
+              ? err.message
+              : t("TOASTS.APPLY_ERROR.DESCRIPTION"),
+        });
+      },
+    });
+  };
+
+  const handleAppliedCodeChange = (value: string) => {
+    setAppliedCodeInput(value);
+    if (appliedCodeError) setAppliedCodeError(null);
+  };
 
   return (
     <motion.div
@@ -214,497 +274,400 @@ export default function AffiliateTab({
       initial="hidden"
       variants={containerVariants}
     >
-      {/* Applied Code Card */}
-      {user?.appliedCode && (
-        <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-4 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-accent/10 border border-accent/20">
-                <LinkSimpleIcon className="h-4 w-4 text-accent" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-400">
-                  {tProfile("OVERVIEW.APPLIED_AFFILIATE_CODE")}
-                </p>
-                <p className="text-white font-medium font-mono">
-                  {user.appliedCode}
-                </p>
-              </div>
+      <motion.div className="will-change-transform" variants={cardVariants}>
+        <div className="rounded-xl bg-white/[0.02] p-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10">
+              <LinkSimpleIcon className="h-4 w-4 text-accent" />
             </div>
-          </Card>
-        </motion.div>
-      )}
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
+                {t("APPLIED_CODE.TITLE")}
+              </p>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div
+                  className={cn(
+                    "flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border bg-white/[0.02] transition-colors",
+                    appliedCodeError
+                      ? "border-danger/50"
+                      : "border-white/[0.06] focus-within:border-accent/60",
+                  )}
+                >
+                  <input
+                    aria-label={t("APPLIED_CODE.TITLE")}
+                    autoComplete="off"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-foreground/90 outline-none placeholder:text-foreground/40"
+                    disabled={isApplying}
+                    maxLength={25}
+                    pattern="[a-zA-Z0-9]+"
+                    placeholder={t("APPLIED_CODE.PLACEHOLDER")}
+                    spellCheck={false}
+                    type="text"
+                    value={appliedCodeInput}
+                    onChange={(event) =>
+                      handleAppliedCodeChange(event.target.value)
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && canApply && !isApplying) {
+                        event.preventDefault();
+                        handleApplyCode();
+                      }
+                    }}
+                  />
+                </div>
+                <Button
+                  className="h-10 shrink-0 gap-1.5 bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent/80"
+                  isDisabled={!canApply || isApplying}
+                  isPending={isApplying}
+                  size="sm"
+                  onPress={handleApplyCode}
+                >
+                  <span>{t("APPLIED_CODE.APPLY_BUTTON")}</span>
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Button>
+              </div>
+              <p
+                className={cn(
+                  "mt-1.5 text-xs",
+                  appliedCodeError ? "text-danger" : "text-foreground/50",
+                )}
+              >
+                {appliedCodeError ??
+                  (hasAppliedCode
+                    ? t("APPLIED_CODE.DESCRIPTION_APPLIED")
+                    : t("APPLIED_CODE.DESCRIPTION_EMPTY"))}
+              </p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
 
-      {/* Stats Cards */}
       <motion.div
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 will-change-transform"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
         variants={containerVariants}
       >
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <div className="flex flex-col">
-              <p className="text-gray-400 text-xs font-medium">
-                {t("STATS.TOTAL_TRADES")}
-              </p>
-              <AnimatedNumber
-                className="text-2xl font-bold text-white mt-1"
-                decimals={0}
-                duration={1.2}
-                prefix=""
-                value={
-                  stats?.totalTrades
-                    ? new Decimal(stats.totalTrades).toNumber()
-                    : 0
-                }
-              />
-            </div>
-          </Card>
+          <StatCard label={t("STATS.TOTAL_TRADES")}>
+            <AnimatedNumber
+              className="mt-1 text-2xl font-bold text-foreground"
+              decimals={0}
+              duration={1.2}
+              prefix=""
+              value={
+                stats?.totalTrades
+                  ? new Decimal(stats.totalTrades).toNumber()
+                  : 0
+              }
+            />
+          </StatCard>
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <div className="flex flex-col">
-              <p className="text-gray-400 text-xs font-medium">
-                {t("STATS.TOTAL_PROFIT")}
-              </p>
-              <AnimatedNumber
-                className="text-2xl font-bold text-white mt-1"
-                decimals={2}
-                duration={1.2}
-                prefix={
-                  <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
-                }
-                value={
-                  stats?.totalProfit
-                    ? new Decimal(stats.totalProfit).toNumber()
-                    : 0
-                }
-              />
-            </div>
-          </Card>
+          <StatCard label={t("STATS.TOTAL_PROFIT")}>
+            <AnimatedNumber
+              className="mt-1 text-2xl font-bold text-foreground"
+              decimals={2}
+              duration={1.2}
+              prefix={<CoinIcon className="me-1 inline h-5 w-5 text-accent" />}
+              value={
+                stats?.totalProfit
+                  ? new Decimal(stats.totalProfit).toNumber()
+                  : 0
+              }
+            />
+          </StatCard>
         </motion.div>
 
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
+          <div className="relative rounded-xl bg-white/[0.02] p-5">
             <div className="flex flex-col">
-              <p className="text-gray-400 text-xs font-medium">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
                 {t("STATS.UNCLAIMED_PROFIT")}
               </p>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="mt-1 flex items-center gap-2">
                 <div className="w-[140px]">
                   <AnimatedNumber
-                    className="text-2xl font-bold text-white flex items-center"
+                    className="flex items-center text-2xl font-bold text-foreground"
                     decimals={2}
                     duration={1.2}
                     prefix={
-                      <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
+                      <CoinIcon className="me-1 inline h-5 w-5 text-accent" />
                     }
-                    value={
-                      stats?.totalUnclaimedProfit
-                        ? new Decimal(stats.totalUnclaimedProfit).toNumber()
-                        : 0
-                    }
+                    value={unclaimedProfit}
                   />
                 </div>
               </div>
               <Button
-                className="h-6 w-24 absolute end-2 bottom-2 px-3 bg-[#EA384D] text-white text-xs font-medium shadow-lg hover:bg-[#EA384D]/80 disabled:opacity-50 disabled:cursor-not-allowed"
-                isDisabled={
-                  (stats?.totalUnclaimedProfit
-                    ? new Decimal(stats.totalUnclaimedProfit).toNumber()
-                    : 0) <= 0 || isClaiming
-                }
-                isLoading={isClaiming}
-                radius="full"
+                className="absolute bottom-2 end-2 h-6 w-24 bg-accent px-3 text-xs font-medium text-accent-foreground hover:bg-accent/80"
+                isDisabled={unclaimedProfit <= 0 || isClaiming}
+                isPending={isClaiming}
                 size="sm"
                 onPress={handleClaim}
               >
                 {t("STATS.CLAIM_BUTTON")}
               </Button>
             </div>
-          </Card>
+          </div>
         </motion.div>
       </motion.div>
 
-      {/* Referral Link Section */}
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <Card className="p-3 sm:p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
+        <div className="rounded-xl bg-white/[0.02] p-3 sm:p-5">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-medium text-white">
-                  {hasExistingCode
-                    ? t("REFERRAL_LINK.TITLE_EXISTING")
-                    : t("REFERRAL_LINK.TITLE_CREATE")}
-                </h2>
-                <Tooltip
-                  showArrow
-                  classNames={{
-                    content:
-                      "py-2 px-4 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50",
-                    arrow: "bg-slate-800",
-                  }}
-                  content={
-                    <div className="p-2 max-w-xs">
-                      <p className="text-sm font-semibold mb-2 text-white">
-                        {t("REFERRAL_LINK.GUIDELINES.TITLE")}
-                      </p>
-                      <ul className="text-xs space-y-1.5 text-slate-300">
-                        <li className="flex items-center gap-2">
-                          <div className="w-1 h-1 bg-accent rounded-full shrink-0" />
-                          {t("REFERRAL_LINK.GUIDELINES.MAX_LENGTH")}
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <div className="w-1 h-1 bg-accent rounded-full shrink-0" />
-                          {t("REFERRAL_LINK.GUIDELINES.ALPHANUMERIC_ONLY")}
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <div className="w-1 h-1 bg-accent rounded-full shrink-0" />
-                          {t("REFERRAL_LINK.GUIDELINES.NO_SPECIAL_CHARS")}
-                        </li>
-                        {!hasExistingCode && (
-                          <li className="flex items-center gap-2 text-yellow-300 font-medium mt-2 pt-2 border-t border-slate-600">
-                            <div className="w-1 h-1 bg-yellow-300 rounded-full shrink-0" />
-                            {t("REFERRAL_LINK.GUIDELINES.CANNOT_EDIT_WARNING")}
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-                  }
-                  placement="top"
-                >
-                  <InfoIcon className="h-4 w-4 text-gray-400 hover:text-white transition-colors cursor-help" />
-                </Tooltip>
-              </div>
-              <div className="flex items-center gap-2">
-                {hasUnsavedChanges && (
-                  <motion.div
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="flex items-center gap-1 text-xs text-roblox will-change-transform"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                  >
-                    <WarningCircleIcon className="h-3 w-3" />
-                    <span>{t("REFERRAL_LINK.STATUS.UNSAVED_CHANGES")}</span>
-                  </motion.div>
-                )}
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground/40">
+                {hasExistingCode
+                  ? t("REFERRAL_LINK.TITLE_EXISTING")
+                  : t("REFERRAL_LINK.TITLE_CREATE")}
+              </p>
+              {hasUnsavedChanges ? (
+                <div className="flex items-center gap-1 text-xs text-accent">
+                  <WarningCircleIcon className="h-3 w-3" />
+                  <span>{t("REFERRAL_LINK.STATUS.UNSAVED_CHANGES")}</span>
+                </div>
+              ) : null}
             </div>
 
-            {/* Save Confirmation Modal */}
-            <Modal
-              backdrop="blur"
-              classNames={{
-                backdrop: "bg-black/60 backdrop-blur-sm",
-                base: "bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl",
-                header: "border-b border-slate-700 pb-4",
-                body: "py-6",
-                footer: "border-t border-slate-700 pt-4",
-              }}
-              isOpen={showSaveConfirmation}
-              placement="center"
-              onClose={() => setShowSaveConfirmation(false)}
-            >
-              <ModalContent>
-                <ModalHeader className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-linear-to-br from-accent/20 to-roblox/20 border border-accent/30">
-                    <LockIcon className="h-5 w-5 text-accent" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">
-                      {t("CONFIRMATION_MODAL.TITLE")}
-                    </h3>
-                    <p className="text-sm text-slate-400 font-normal">
-                      {t("CONFIRMATION_MODAL.SUBTITLE")}
-                    </p>
-                  </div>
-                </ModalHeader>
-                <ModalBody>
-                  <div className="space-y-4">
-                    <div className="p-4 rounded-lg bg-slate-800/30 border border-slate-700">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/20 border border-accent/30">
-                          <LinkSimpleIcon className="h-4 w-4 text-accent" />
-                        </div>
-                        <div>
-                          <h4 className="text-white font-medium">
-                            {t("CONFIRMATION_MODAL.REFERRAL_CODE_SECTION")}
-                          </h4>
-                          <p className="text-slate-300 text-sm">
-                            bloxswaps.com/r/
-                            <span className="text-white font-mono">
-                              {referralCode}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
-                      <h4 className="text-white font-medium mb-2 flex items-center gap-2">
-                        <WarningIcon className="h-4 w-4 text-roblox" />
-                        {t("CONFIRMATION_MODAL.NOTICE_SECTION")}
-                      </h4>
-                      <p className="text-slate-300 text-sm leading-relaxed">
-                        {t("CONFIRMATION_MODAL.NOTICE_TEXT")}
-                      </p>
-                    </div>
-                  </div>
-                </ModalBody>
-                <ModalFooter>
-                  <Button
-                    className="border-slate-700 text-slate-300 hover:bg-slate-800/50"
-                    variant="bordered"
-                    onPress={() => setShowSaveConfirmation(false)}
-                  >
-                    {t("CONFIRMATION_MODAL.CANCEL_BUTTON")}
-                  </Button>
-                  <Button
-                    className="bg-linear-to-r from-accent to-roblox text-white font-medium shadow-lg hover:from-accent/90 hover:to-roblox/90"
-                    isLoading={isUpdating}
-                    onPress={confirmSave}
-                  >
-                    {t("CONFIRMATION_MODAL.CREATE_BUTTON")}
-                  </Button>
-                </ModalFooter>
-              </ModalContent>
-            </Modal>
+            <details className="rounded-lg border border-white/[0.06] p-3">
+              <summary className="cursor-pointer list-none text-sm font-medium text-foreground">
+                {t("REFERRAL_LINK.GUIDELINES.TITLE")}
+              </summary>
+              <ul className="mt-3 space-y-1.5 text-xs text-foreground/80">
+                <li>{t("REFERRAL_LINK.GUIDELINES.MAX_LENGTH")}</li>
+                <li>{t("REFERRAL_LINK.GUIDELINES.ALPHANUMERIC_ONLY")}</li>
+                <li>{t("REFERRAL_LINK.GUIDELINES.NO_SPECIAL_CHARS")}</li>
+                {!hasExistingCode ? (
+                  <li className="pt-1 font-medium text-warning">
+                    {t("REFERRAL_LINK.GUIDELINES.CANNOT_EDIT_WARNING")}
+                  </li>
+                ) : null}
+              </ul>
+            </details>
 
-            {/* Existing Code Notice */}
-            {hasExistingCode && (
-              <motion.div
-                animate={{ opacity: 1, y: 0 }}
-                className="p-3 bg-slate-800/30 border border-slate-700 rounded-lg will-change-transform"
-                initial={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
-              >
+            {hasExistingCode ? (
+              <div className="rounded-lg border border-white/[0.06] p-3">
                 <div className="flex items-start gap-2">
-                  <LockIcon className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                  <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <div className="text-sm">
-                    <p className="text-white font-medium mb-1">
+                    <p className="mb-1 font-medium text-foreground">
                       {t("CODE_LOCKED_NOTICE.TITLE")}
                     </p>
-                    <p className="text-slate-300 text-xs leading-relaxed">
+                    <p className="text-xs leading-relaxed text-foreground/80">
                       {t("CODE_LOCKED_NOTICE.DESCRIPTION")}
                     </p>
                   </div>
                 </div>
-              </motion.div>
-            )}
+              </div>
+            ) : null}
 
-            <div className="relative">
-              <Input
-                aria-label={t("REFERRAL_LINK.INPUT.ARIA_LABEL")}
-                classNames={{
-                  base: "bg-black/20 group",
-                  mainWrapper: "h-full",
-                  inputWrapper: cn(
-                    "h-12 bg-dark/80 rounded-xl shadow-xl backdrop-blur-xl transition-all duration-200",
-                    "border-1",
-                    {
-                      "border-roblox/40 [&:hover:not(:has(button:hover))]:border-roblox/60":
-                        validationError && isEditing,
-                      "border-green-500/40 [&:hover:not(:has(button:hover))]:border-green-500/60":
-                        isCodeValid && isEditing,
-                      "border-accent/40 [&:hover:not(:has(button:hover))]:border-accent/60":
-                        (isEditing && !validationError && !isCodeValid) ||
-                        !isEditing,
-                      "border-slate-700 [&:hover:not(:has(button:hover))]:border-slate-600":
-                        !isEditing && !validationError && !isCodeValid,
-                    },
-                    isEditing && "group-data-[focused=true]:border-accent/40",
-                    "data-[disabled=true]:opacity-70",
-                  ),
-                  innerWrapper: "focus:outline-none",
-                  input: cn(
-                    "text-xs sm:text-sm font-mono text-white/90",
-                    "placeholder:text-slate-500 group-data-[disabled=true]:text-slate-400",
-                    "outline-none focus:outline-none focus:ring-0 !border-none",
-                  ),
-                }}
-                color={
+            <div className="space-y-2">
+              <div
+                className={cn(
+                  "flex min-h-12 items-center overflow-hidden rounded-xl border bg-white/[0.02] transition-colors",
                   validationError && isEditing
-                    ? "danger"
+                    ? "border-accent/40"
                     : isCodeValid && isEditing
-                      ? "success"
-                      : "default"
-                }
-                description={
-                  hasExistingCode
-                    ? t("REFERRAL_LINK.INPUT.DESCRIPTION_LOCKED")
-                    : isEditing
-                      ? t("REFERRAL_LINK.INPUT.DESCRIPTION_EDITING")
-                      : t("REFERRAL_LINK.INPUT.DESCRIPTION_CREATE")
-                }
-                endContent={
-                  <div className="text-xs text-slate-400 pe-1 flex items-center gap-1">
-                    <span className="hidden sm:inline">
-                      {referralCode?.length || 0}/25
-                    </span>
-                    <Divider
-                      className="mx-2 h-4 hidden sm:block"
-                      orientation="vertical"
-                    />
-                    <motion.div
-                      animate={{ opacity: 1, x: 0 }}
-                      className="flex items-center gap-1 will-change-transform"
-                      initial={{ opacity: 0, x: 10 }}
-                      transition={{ delay: 0.5, duration: 0.3 }}
-                    >
-                      <Tooltip
-                        classNames={{
-                          content:
-                            "py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50",
-                          arrow: "bg-slate-800",
-                        }}
-                        content={
-                          <span className="text-sm">
-                            {isCopied ? (
-                              <span className="text-green-400 flex items-center gap-1.5">
-                                <CheckIcon className="h-3 w-3" />
-                                {t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")}
-                              </span>
-                            ) : (
-                              t("REFERRAL_LINK.COPY.TOOLTIP")
-                            )}
-                          </span>
-                        }
-                        placement="top"
-                      >
-                        <Button
-                          isIconOnly
-                          aria-label={
-                            isCopied
-                              ? t("REFERRAL_LINK.COPY.COPIED_ARIA")
-                              : t("REFERRAL_LINK.COPY.COPY_ARIA")
-                          }
-                          className="w-7 h-7 bg-dark/80 hover:bg-accent/10 data-[pressed=true]:bg-accent/20 transition-all"
-                          radius="lg"
-                          size="sm"
-                          variant="flat"
-                          onPress={handleCopy}
-                        >
-                          <AnimatePresence initial={false} mode="wait">
-                            <IconWrapper
-                              key={isCopied ? "check" : "copy"}
-                              animate="animate"
-                              exit="exit"
-                              initial="initial"
-                              transition={{ duration: 0.15, ease: "easeOut" }}
-                              variants={iconVariants}
-                            >
-                              {isCopied ? (
-                                <div className="text-green-500">
-                                  <CheckIcon className="h-4 w-4" />
-                                </div>
-                              ) : (
-                                <div className="text-slate-400 hover:text-accent transition-colors">
-                                  <CopyIcon className="h-4 w-4" />
-                                </div>
-                              )}
-                            </IconWrapper>
-                          </AnimatePresence>
-                        </Button>
-                      </Tooltip>
-                      {!hasExistingCode && (
-                        <Tooltip
-                          classNames={{
-                            content:
-                              "py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50",
-                            arrow: "bg-slate-800",
-                          }}
-                          content={
-                            <span className="text-sm">
-                              {isEditing
-                                ? canSave
-                                  ? t("REFERRAL_LINK.EDIT.SAVE_TOOLTIP")
-                                  : t("REFERRAL_LINK.EDIT.CANCEL_TOOLTIP")
-                                : t("REFERRAL_LINK.EDIT.CREATE_TOOLTIP")}
-                            </span>
-                          }
-                          placement="top"
-                        >
-                          <Button
-                            isIconOnly
-                            aria-label={
-                              isEditing
-                                ? t("REFERRAL_LINK.EDIT.SAVE_CANCEL_ARIA")
-                                : t("REFERRAL_LINK.EDIT.CREATE_ARIA")
-                            }
-                            className={`w-7 h-7 bg-dark/80 transition-all ${
-                              canSave
-                                ? "hover:bg-accent/20 data-[pressed=true]:bg-accent/30"
-                                : "hover:bg-slate-800/50 data-[pressed=true]:bg-slate-700/50"
-                            }`}
-                            isDisabled={hasExistingCode || isUpdating}
-                            isLoading={isUpdating}
-                            radius="lg"
-                            size="sm"
-                            variant="flat"
-                            onPress={() => {
-                              if (!isEditing) {
-                                handleEdit();
-                              } else if (canSave) {
-                                handleSave();
-                              } else {
-                                setIsEditing(false);
-                                setHasUnsavedChanges(false);
-                              }
-                            }}
-                          >
-                            <AnimatePresence initial={false} mode="wait">
-                              <IconWrapper
-                                key={isEditing ? "save" : "edit"}
-                                animate="animate"
-                                exit="exit"
-                                initial="initial"
-                                transition={{ duration: 0.15, ease: "easeOut" }}
-                                variants={iconVariants}
-                              >
-                                {isEditing ? (
-                                  canSave ? (
-                                    <div className="text-green-500">
-                                      <CheckIcon className="h-4 w-4" />
-                                    </div>
-                                  ) : (
-                                    <div className="text-red-400">
-                                      <XIcon className="h-4 w-4" />
-                                    </div>
-                                  )
-                                ) : (
-                                  <div className="text-slate-400 hover:text-accent transition-colors">
-                                    <PencilSimpleIcon className="h-4 w-4" />
-                                  </div>
-                                )}
-                              </IconWrapper>
-                            </AnimatePresence>
-                          </Button>
-                        </Tooltip>
+                      ? "border-green-500/40"
+                      : isEditing
+                        ? "border-accent/40"
+                        : "border-white/[0.06]",
+                )}
+              >
+                <span className="border-e border-white/[0.06] px-2 py-2 text-xs font-mono text-foreground/40 sm:px-3 sm:text-sm">
+                  bloxswaps.com{locale === "en" ? "" : `/${locale}`}
+                  /trade-mm2?ref=
+                </span>
+                <input
+                  aria-label={t("REFERRAL_LINK.INPUT.ARIA_LABEL")}
+                  className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-xs text-foreground/90 outline-none placeholder:text-foreground/40 sm:text-sm"
+                  maxLength={25}
+                  pattern="[a-zA-Z0-9]+"
+                  placeholder={t("REFERRAL_LINK.INPUT.PLACEHOLDER")}
+                  readOnly={hasExistingCode || !isEditing}
+                  spellCheck={false}
+                  type="text"
+                  value={referralCode}
+                  onChange={(event) => handleCodeChange(event.target.value)}
+                />
+                <div className="flex items-center gap-1 px-2">
+                  <button
+                    aria-label={
+                      isCopied
+                        ? t("REFERRAL_LINK.COPY.COPIED_ARIA")
+                        : t("REFERRAL_LINK.COPY.COPY_ARIA")
+                    }
+                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 text-foreground/60 transition-colors hover:bg-accent/10 hover:text-accent"
+                    title={
+                      isCopied
+                        ? t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")
+                        : t("REFERRAL_LINK.COPY.TOOLTIP")
+                    }
+                    type="button"
+                    onClick={() => {
+                      void handleCopy();
+                    }}
+                  >
+                    {isCopied ? (
+                      <CheckIcon className="h-4 w-4 text-success" />
+                    ) : (
+                      <CopyIcon className="h-4 w-4" />
+                    )}
+                  </button>
+
+                  {!hasExistingCode ? (
+                    <button
+                      aria-label={
+                        isEditing
+                          ? t("REFERRAL_LINK.EDIT.SAVE_CANCEL_ARIA")
+                          : t("REFERRAL_LINK.EDIT.CREATE_ARIA")
+                      }
+                      className={cn(
+                        "flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 transition-colors",
+                        canSave
+                          ? "text-success hover:bg-accent/20"
+                          : isEditing
+                            ? "text-danger hover:bg-white/5"
+                            : "text-foreground/60 hover:bg-accent/10 hover:text-accent",
+                        isUpdating && "cursor-not-allowed opacity-50",
                       )}
-                    </motion.div>
-                  </div>
-                }
-                errorMessage={validationError}
-                isInvalid={!!validationError && isEditing}
-                isReadOnly={hasExistingCode || !isEditing}
-                maxLength={25}
-                pattern="[a-zA-Z0-9]+"
-                placeholder={t("REFERRAL_LINK.INPUT.PLACEHOLDER")}
-                radius="lg"
-                spellCheck="false"
-                startContent={
-                  <div className="flex-none ps-2 sm:ps-3 pe-2 text-slate-500 font-mono text-xs sm:text-sm border-e border-slate-700 py-1.5">
-                    bloxswaps.com{locale === "en" ? "" : `/${locale}`}
-                    /trade-mm2?ref=
-                  </div>
-                }
-                validate={isEditing ? validateCode : undefined}
-                value={referralCode}
-                variant="flat"
-                onValueChange={handleCodeChange}
-              />
+                      disabled={isUpdating}
+                      title={
+                        isEditing
+                          ? canSave
+                            ? t("REFERRAL_LINK.EDIT.SAVE_TOOLTIP")
+                            : t("REFERRAL_LINK.EDIT.CANCEL_TOOLTIP")
+                          : t("REFERRAL_LINK.EDIT.CREATE_TOOLTIP")
+                      }
+                      type="button"
+                      onClick={() => {
+                        if (!isEditing) {
+                          handleEdit();
+                          return;
+                        }
+
+                        if (canSave) {
+                          handleSave();
+                          return;
+                        }
+
+                        setIsEditing(false);
+                        setHasUnsavedChanges(false);
+                        setValidationError(null);
+                      }}
+                    >
+                      {isEditing ? (
+                        canSave ? (
+                          <CheckIcon className="h-4 w-4" />
+                        ) : (
+                          <XIcon className="h-4 w-4" />
+                        )
+                      ) : (
+                        <PencilSimpleIcon className="h-4 w-4" />
+                      )}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex items-start justify-between gap-3">
+                <p
+                  className={cn(
+                    "text-xs",
+                    validationError && isEditing
+                      ? "text-accent"
+                      : "text-foreground/60",
+                  )}
+                >
+                  {validationError && isEditing
+                    ? validationError
+                    : inputDescription}
+                </p>
+                <span className="shrink-0 text-xs text-foreground/40">
+                  {referralCode.length}/25
+                </span>
+              </div>
             </div>
           </div>
-        </Card>
+        </div>
       </motion.div>
+
+      <Modal>
+        <Modal.Backdrop
+          isOpen={showSaveConfirmation}
+          variant="blur"
+          onOpenChange={(isOpen) => {
+            if (!isOpen) {
+              setShowSaveConfirmation(false);
+            }
+          }}
+        >
+          <Modal.Container className="max-w-md" placement="center" size="sm">
+            <Modal.Dialog className="bg-gradient-to-bl from-black to-dark">
+              <Modal.CloseTrigger />
+              <Modal.Header className="flex-row items-start gap-3 pr-10">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-linear-to-br from-accent/20 to-accent/30">
+                  <LockIcon className="h-5 w-5 text-accent" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <Modal.Heading className="text-lg font-semibold text-foreground">
+                    {t("CONFIRMATION_MODAL.TITLE")}
+                  </Modal.Heading>
+                  <p className="text-sm font-normal text-foreground/60">
+                    {t("CONFIRMATION_MODAL.SUBTITLE")}
+                  </p>
+                </div>
+              </Modal.Header>
+              <Modal.Body className="space-y-4">
+                <div className="rounded-lg border border-border bg-white/5 p-4">
+                  <div className="mb-3 flex items-center gap-3">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/30 bg-accent/20">
+                      <LinkSimpleIcon className="h-4 w-4 text-accent" />
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-foreground">
+                        {t("CONFIRMATION_MODAL.REFERRAL_CODE_SECTION")}
+                      </h4>
+                      <p className="text-sm text-foreground/80">
+                        bloxswaps.com/r/
+                        <span className="font-mono text-foreground">
+                          {referralCode}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-border bg-white/5 p-4">
+                  <h4 className="mb-2 flex items-center gap-2 font-medium text-foreground">
+                    <WarningIcon className="h-4 w-4 text-accent" />
+                    {t("CONFIRMATION_MODAL.NOTICE_SECTION")}
+                  </h4>
+                  <p className="text-sm leading-relaxed text-foreground/80">
+                    {t("CONFIRMATION_MODAL.NOTICE_TEXT")}
+                  </p>
+                </div>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button
+                  className="border-border text-foreground/80 hover:bg-white/5"
+                  variant="secondary"
+                  onPress={() => setShowSaveConfirmation(false)}
+                >
+                  {t("CONFIRMATION_MODAL.CANCEL_BUTTON")}
+                </Button>
+                <Button
+                  className="bg-linear-to-r from-accent to-accent/80 text-accent-foreground hover:from-accent/90 hover:to-accent/70"
+                  isPending={isUpdating}
+                  variant="primary"
+                  onPress={confirmSave}
+                >
+                  {t("CONFIRMATION_MODAL.CREATE_BUTTON")}
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
     </motion.div>
   );
 }

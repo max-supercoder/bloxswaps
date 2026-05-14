@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Como funciona",
     "CLICK": "Clique",
     "ENGLISH_ONLY_TOOLTIP": "Esta página só está disponível em inglês",
+    "LANGUAGE": "Idioma",
+    "CHANGE": "Alterar",
     "LOADING": "Carregamento",
     "SUCCESS": "Sucesso",
     "ERROR": "Erro",
@@ -196,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Limite de excesso de stock atingido",
-          "DESCRIPTION": "Só pode ter {stockLimit}x[{displayName} no seu carrinho"
+          "DESCRIPTION": "Só pode ter {availableQuantity}x{displayName} no seu carrinho"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Item já adicionado",
@@ -321,7 +323,7 @@
         "YOU_RECEIVE": "VOCÊ RECEBE",
         "ADD_BOT": "Adicionar Bot",
         "JOIN_LOBBY": "Junte-se ao lobby",
-        "STEP": "Passo [[[P0]]",
+        "STEP": "Passo {displayName}",
         "NO_STEPS_FOUND": "Não foram encontradas etapas de negociação.",
         "PREV": "Anterior",
         "NEXT": "Próximo"
@@ -935,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Perfil",
     "LOGOUT": "Sair",
-    "START_TRADING": "Iniciar Troca"
+    "START_TRADING": "Iniciar Troca",
+    "BALANCE": "Equilíbrio"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps é uma plataforma confiável para todas as suas necessidades de troca com transações seguras e suporte ao cliente excepcional.",
@@ -1030,6 +1033,15 @@
       "TITLE": "Código bloqueado",
       "DESCRIPTION": "O seu código de afiliado está ativo e não pode ser modificado. Pode copiar a sua ligação para partilhar com outros."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Código de afiliado aplicado",
+      "DESCRIPTION_EMPTY": "Introduza o código de afiliado de outro utilizador para lhe dar crédito pelas suas transacções.",
+      "DESCRIPTION_APPLIED": "Está a creditar as transacções a este afiliado. Edite e aplique novamente para mudar isso.",
+      "PLACEHOLDER": "Código de Amigo123",
+      "APPLY_BUTTON": "Aplicar",
+      "APPLY_TOOLTIP": "Aplicar este código de afiliado",
+      "EMPTY_LABEL": "Nenhum código aplicado"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "Não é possível editar o código",
@@ -1043,6 +1055,14 @@
         "TITLE": "Erro",
         "DESCRIPTION": "Falha ao criar o código de afiliado"
       },
+      "APPLY_SUCCESS": {
+        "TITLE": "Código aplicado",
+        "DESCRIPTION": "As suas transacções irão agora creditar este afiliado."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Não foi possível aplicar o código",
+        "DESCRIPTION": "Falha ao aplicar o código de afiliado"
+      },
       "CLAIM_SUCCESS": {
         "TITLE": "Sucesso",
         "DESCRIPTION": "Rendimento de afiliados reclamado com sucesso!"
@@ -1055,6 +1075,10 @@
   },
   "PROFILE": {
     "TAB_ARIA": "Secções de perfil",
+    "SIDEBAR": {
+      "OPEN_NAV": "Abrir navegação de perfil",
+      "NAV_ARIA": "Secções de perfil"
+    },
     "TABS": {
       "OVERVIEW": "Visão geral",
       "TRANSACTIONS": "Transacções",
@@ -1088,23 +1112,41 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Ainda não há transacções.",
+      "NO_MATCHES": "Nenhuma transação corresponde aos filtros selecionados.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Tabela de transacções",
       "COLUMNS": {
         "ID": "ID",
         "DATE": "Data",
         "AMOUNT": "Quantidade",
         "REASON": "Motivo",
+        "TYPE": "Tipo de texto",
         "STARTING": "Início",
         "ENDING": "Fim",
         "RELATED": "Relacionado"
       },
       "FILTER_BY_REASON": "Filtrar por motivo",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Colar ID de negociação total ou parcial",
+      "SEARCH_TRADE_ID_TITLE": "Pesquisar por ID de negociação",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# relacionada} other {# relacionadas}}",
+      "HIDE_RELATED": "Ocultar relacionadas",
+      "OTHER_COUNT": "{count, plural, one {# outra} other {# outras}}",
+      "SHOW_DETAILS": "Mostrar detalhes",
+      "HIDE_DETAILS": "Ocultar detalhes",
+      "MODAL_TITLE": "Detalhes da transação",
+      "MODAL_TRADE_DETAILS": "Negociação vinculada",
+      "COPY_SUCCESS_TITLE": "Copiado!",
+      "COPY_SUCCESS_DESC": "ID da negociação copiado para a área de transferência.",
+      "COPY_FAILED_TITLE": "A cópia falhou",
+      "COPY_FAILED_DESC": "Não é possível copiar o ID da negociação.",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Linhas por página",
-      "ROWS_LABEL": "{count, number} linhas"
+      "ROWS_LABEL": "{count, number} linhas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Seguinte"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Carregando detalhes da negociação...",
@@ -1113,6 +1155,7 @@
       "NOT_FOUND": "Negociação não encontrada"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabela do histórico de negociações",
       "COLUMNS": {
         "TRADE_ID": "ID da negociação",
         "STATUS": "Status",
@@ -1133,10 +1176,18 @@
       "COPY_SUCCESS_DESC": "ID de negociação copiado para a área de transferência.",
       "COPY_FAILED_TITLE": "A cópia falhou",
       "COPY_FAILED_DESC": "Não é possível copiar o ID da negociação.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Nenhuma negociação corresponde aos filtros actuais",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Pesquisa por ID de troca, item, raridade..",
+      "SEARCH_TRADE_ID_TITLE": "Pesquisar negociações",
+      "SHOW_DETAILS": "Mostrar detalhes",
+      "HIDE_DETAILS": "Ocultar detalhes",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Linhas por página",
       "ROWS_LABEL": "{count, number} linhas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Seguinte",
       "BOT_TRADE": {
         "USER_GAVE": "O utilizador deu",
         "USER_RECEIVED": "Utilizador Recebido",

@@ -14,7 +14,6 @@ const StartTradeButton: React.FC<StartTradeButtonProps> = ({ onPress }) => {
       <Button
         aria-label="start-trade"
         className="max-w-[220px] w-full m-auto py-4 bg-btn-grad rounded-md shadow justify-center items-center flex"
-        variant="bordered"
         onPress={onPress}
       >
         <Logo />

@@ -6,11 +6,11 @@ import {
   USER_AGENTS,
 } from "@api/src/modules/price/scraper.constants";
 import { ItemRarity } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import * as cheerio from "cheerio";
 import Decimal from "decimal.js";
-import { PrismaService } from "../prisma/prisma.service";
 import { ScrapedPrice } from "./price.interface";
 import { PriceService } from "./price.service";
 

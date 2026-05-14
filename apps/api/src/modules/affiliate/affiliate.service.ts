@@ -7,9 +7,9 @@ import {
   AffiliateProgressResponseDto,
   AffiliateStatsResponseDto,
 } from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import Decimal from "decimal.js";
-import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class AffiliateService {

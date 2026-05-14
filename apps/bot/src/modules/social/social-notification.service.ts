@@ -51,26 +51,10 @@ export class SocialNotificationService {
   }
 
   /**
-   * Send a success notification
-   * @param message The success message
-   */
-  async sendSuccessNotification(message: string): Promise<void> {
-    await this.sendNotification(`${NOTIFICATION_PREFIXES.success} ${message}`);
-  }
-
-  /**
    * Send an alert notification for critical issues
    * @param message The alert message
    */
   async sendAlertNotification(message: string): Promise<void> {
     await this.sendNotification(`${NOTIFICATION_PREFIXES.alert} ${message}`);
-  }
-
-  /**
-   * Send an info notification
-   * @param message The info message
-   */
-  async sendInfoNotification(message: string): Promise<void> {
-    await this.sendNotification(`${NOTIFICATION_PREFIXES.info} ${message}`);
   }
 }

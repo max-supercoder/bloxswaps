@@ -3,8 +3,8 @@ import {
   SETTINGS_CACHE_TTL,
   settingsSchema,
 } from "@api/src/modules/setting/settings.constants";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, OnModuleInit } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
 import { Settings } from "./settings.types";
 
 @Injectable()

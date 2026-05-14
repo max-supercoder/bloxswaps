@@ -17,16 +17,32 @@ import {
 } from "../../../../../test/test-helpers";
 import { TradeStartedHandler } from "../../../handlers/trade/trade-started.handler";
 
+type ArrangeOptions = {
+  userTrade: ReturnType<typeof makeUserTrade> | null;
+  timeoutService?: { startTradeTimeout: ReturnType<typeof vi.fn> };
+};
+
+function arrangeStarted({ userTrade, timeoutService }: ArrangeOptions) {
+  const setup = createHandlerContextMock();
+  const tradeTimeoutService = timeoutService ?? {
+    startTradeTimeout: vi.fn(),
+  };
+  const handler = new TradeStartedHandler(
+    setup.ctx,
+    tradeTimeoutService as never,
+  );
+
+  setup.mocks.prisma.bot.findUnique.mockResolvedValue({
+    id: "bot-1",
+    name: "BotOne",
+  });
+  setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
+
+  return { setup, handler, tradeTimeoutService };
+}
+
 describe("TradeStartedHandler", () => {
   it("sets live trade state and starts the timeout when trade setup succeeds", async () => {
-    const setup = createHandlerContextMock();
-    const tradeTimeoutService = {
-      startTradeTimeout: vi.fn(),
-    };
-    const handler = new TradeStartedHandler(
-      setup.ctx,
-      tradeTimeoutService as never,
-    );
     const botTrade = makeBotTrade({
       id: 321,
       status: BotTradeStatus.IN_PROGRESS,
@@ -49,12 +65,10 @@ describe("TradeStartedHandler", () => {
       botTrades: [botTrade],
       siteBalance: new Decimal(1000),
     });
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler, tradeTimeoutService } = arrangeStarted({
+      userTrade,
     });
-    setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
+
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: null,
     });
@@ -116,14 +130,6 @@ describe("TradeStartedHandler", () => {
   });
 
   it("publishes the botTradeId early without setting in-memory trade when a guard fails", async () => {
-    const setup = createHandlerContextMock();
-    const tradeTimeoutService = {
-      startTradeTimeout: vi.fn(),
-    };
-    const handler = new TradeStartedHandler(
-      setup.ctx,
-      tradeTimeoutService as never,
-    );
     const botTrade = makeBotTrade({
       id: 321,
       status: BotTradeStatus.IN_PROGRESS,
@@ -141,12 +147,9 @@ describe("TradeStartedHandler", () => {
       botTrades: [botTrade],
       siteBalance: new Decimal(1000),
     });
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
+    const { setup, handler, tradeTimeoutService } = arrangeStarted({
+      userTrade,
     });
-    setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
 
     const message = makeTradeStartedMessage({
       botId: "bot-1",
@@ -184,16 +187,7 @@ describe("TradeStartedHandler", () => {
   });
 
   it("rejects when no active user trade exists for the username", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeStartedHandler(setup.ctx, {
-      startTradeTimeout: vi.fn(),
-    } as never);
-
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
-    });
-    setup.mocks.tradeService.getUserTrade.mockResolvedValue(null);
+    const { setup, handler } = arrangeStarted({ userTrade: null });
 
     await expect(handler.handle(makeTradeStartedMessage())).rejects.toThrow(
       "No active trade found for user TraderOne",
@@ -207,10 +201,6 @@ describe("TradeStartedHandler", () => {
   });
 
   it("does not publish botTradeId when execution order mismatch is detected", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeStartedHandler(setup.ctx, {
-      startTradeTimeout: vi.fn(),
-    } as never);
     const currentBotTrade = makeBotTrade({
       id: 321,
       botId: "bot-1",
@@ -233,15 +223,16 @@ describe("TradeStartedHandler", () => {
       botTrades: [currentBotTrade, nextBotTrade],
       siteBalance: new Decimal(1000),
     });
+    const { setup, handler } = arrangeStarted({ userTrade });
 
-    setup.mocks.botService.database.getBotById.mockImplementation(async (id) =>
-      id === "bot-1"
-        ? { id: "bot-1", name: "BotOne" }
-        : id === "bot-2"
-          ? { id: "bot-2", name: "BotTwo" }
-          : null,
+    setup.mocks.prisma.bot.findUnique.mockImplementation(
+      async ({ where: { id } }) =>
+        id === "bot-1"
+          ? { id: "bot-1", name: "BotOne" }
+          : id === "bot-2"
+            ? { id: "bot-2", name: "BotTwo" }
+            : null,
     );
-    setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
 
     await expect(
       handler.handle(
@@ -268,10 +259,6 @@ describe("TradeStartedHandler", () => {
   });
 
   it("rejects when bot inventory cannot be verified", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeStartedHandler(setup.ctx, {
-      startTradeTimeout: vi.fn(),
-    } as never);
     const botTrade = makeBotTrade({
       id: 321,
       status: BotTradeStatus.IN_PROGRESS,
@@ -292,12 +279,8 @@ describe("TradeStartedHandler", () => {
       botTrades: [botTrade],
       siteBalance: new Decimal(1000),
     });
+    const { setup, handler } = arrangeStarted({ userTrade });
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
-    });
-    setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
     setup.mocks.gameSessionManager.getUserInventory.mockResolvedValue({
       success: false,
       error: "inventory unavailable",
@@ -330,14 +313,6 @@ describe("TradeStartedHandler", () => {
   });
 
   it("publishes botTradeId before a slow live bot inventory check resolves", async () => {
-    const setup = createHandlerContextMock();
-    const tradeTimeoutService = {
-      startTradeTimeout: vi.fn(),
-    };
-    const handler = new TradeStartedHandler(
-      setup.ctx,
-      tradeTimeoutService as never,
-    );
     const gate = deferred<void>();
     const botTrade = makeBotTrade({
       id: 321,
@@ -359,12 +334,8 @@ describe("TradeStartedHandler", () => {
       botTrades: [botTrade],
       siteBalance: new Decimal(1000),
     });
+    const { setup, handler } = arrangeStarted({ userTrade });
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
-    });
-    setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
     setup.mocks.gameSessionManager.getUserInventory.mockImplementation(
       async () => {
         await gate.promise;
@@ -415,10 +386,6 @@ describe("TradeStartedHandler", () => {
   });
 
   it("silently clears stale trade state before initializing the next trade", async () => {
-    const setup = createHandlerContextMock();
-    const handler = new TradeStartedHandler(setup.ctx, {
-      startTradeTimeout: vi.fn(),
-    } as never);
     const botTrade = makeBotTrade({
       id: 321,
       status: BotTradeStatus.IN_PROGRESS,
@@ -446,12 +413,8 @@ describe("TradeStartedHandler", () => {
       robloxUsername: "OldTrader",
       robloxUserId: "2002",
     });
+    const { setup, handler } = arrangeStarted({ userTrade });
 
-    setup.mocks.botService.database.getBotById.mockResolvedValue({
-      id: "bot-1",
-      name: "BotOne",
-    });
-    setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade: staleTrade,
     });

@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "Jak to działa",
     "CLICK": "Kliknij",
     "ENGLISH_ONLY_TOOLTIP": "Ta strona jest dostępna tylko w języku angielskim",
+    "LANGUAGE": "Język",
+    "CHANGE": "Zmiana",
     "LOADING": "Ładowanie",
     "SUCCESS": "Sukces",
     "ERROR": "Błąd",
@@ -196,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Osiągnięto limit zapasów",
-          "DESCRIPTION": "W koszyku może znajdować się tylko [[[P1]] x {displayName}"
+          "DESCRIPTION": "W koszyku może znajdować się tylko {displayName} x {displayName}"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Element już dodany",
@@ -212,7 +214,7 @@
         },
         "QUANTITY_ADJUSTED": {
           "TITLE": "Dostosowano ilość w koszyku",
-          "DESCRIPTION": "[[[P1]] zmniejszono do [[[P0]] (ograniczone zapasy)"
+          "DESCRIPTION": "{displayName} zmniejszono do {displayName} (ograniczone zapasy)"
         }
       },
       "COOLDOWN_BANNER": {
@@ -824,6 +826,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "NAJNOWSZE Z NASZEGO <accent> BLOGA </accent>",
+        "SUBTITLE": "Wskazówki, przewodniki i aktualizacje, które pomogą Ci handlować mądrzej.",
+        "READ_ARTICLE": "Przeczytaj artykuł",
+        "VIEW_ALL": "Zobacz wszystkie artykuły"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "START ULEPSZEŃ",
         "HEADING_LINE_2": "TWÓJ ZAPAS",
@@ -929,7 +937,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Wyloguj się",
-    "START_TRADING": "Rozpocznij Handel"
+    "START_TRADING": "Rozpocznij Handel",
+    "BALANCE": "Równowaga"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps to zaufana platforma dla wszystkich Twoich potrzeb handlowych z bezpiecznymi transakcjami i wyjątkową obsługą klienta.",
@@ -1024,6 +1033,15 @@
       "TITLE": "Kod zablokowany",
       "DESCRIPTION": "Kod partnerski jest aktywny i nie można go modyfikować. Możesz skopiować swój link, aby udostępnić go innym."
     },
+    "APPLIED_CODE": {
+      "TITLE": "Zastosowany kod partnerski",
+      "DESCRIPTION_EMPTY": "Wprowadź kod partnerski innego użytkownika, aby przypisać mu swoje transakcje.",
+      "DESCRIPTION_APPLIED": "Przypisujesz transakcje do tego partnera. Edytuj i zastosuj ponownie, aby to zmienić.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "Zastosuj",
+      "APPLY_TOOLTIP": "Zastosuj ten kod partnerski",
+      "EMPTY_LABEL": "Nie zastosowano żadnego kodu"
+    },
     "TOASTS": {
       "CANNOT_EDIT": {
         "TITLE": "Nie można edytować kodu",
@@ -1037,6 +1055,14 @@
         "TITLE": "Błąd",
         "DESCRIPTION": "Nie udało się utworzyć kodu partnerskiego"
       },
+      "APPLY_SUCCESS": {
+        "TITLE": "Zastosowany kod",
+        "DESCRIPTION": "Twoje transakcje będą teraz uznawane przez tego partnera."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Nie można zastosować kodu",
+        "DESCRIPTION": "Nie udało się zastosować kodu partnerskiego"
+      },
       "CLAIM_SUCCESS": {
         "TITLE": "Sukces",
         "DESCRIPTION": "Dochód z afiliacji osiągnięty z sukcesem!"
@@ -1049,6 +1075,10 @@
   },
   "PROFILE": {
     "TAB_ARIA": "Sekcje profilu",
+    "SIDEBAR": {
+      "OPEN_NAV": "Nawigacja po otwartym profilu",
+      "NAV_ARIA": "Sekcje profilu"
+    },
     "TABS": {
       "OVERVIEW": "Przegląd",
       "TRANSACTIONS": "Transakcje",
@@ -1082,23 +1112,41 @@
     },
     "TRANSACTIONS": {
       "EMPTY": "Brak transakcji.",
+      "NO_MATCHES": "Żadne transakcje nie pasują do wybranych filtrów.",
+      "FOUND_COUNT": "{count, plural, =0 {No transactions found} one {1 transaction found} other {# transactions found}}",
       "TABLE_ARIA": "Tabela transakcji",
       "COLUMNS": {
         "ID": "ID",
         "DATE": "Data",
         "AMOUNT": "Kwota",
         "REASON": "Powód",
+        "TYPE": "Typ",
         "STARTING": "Rozpoczęcie",
         "ENDING": "Zakończenie",
         "RELATED": "Powiązane"
       },
       "FILTER_BY_REASON": "Filtruj według powodu",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Wklej pełny lub częściowy identyfikator transakcji",
+      "SEARCH_TRADE_ID_TITLE": "Wyszukiwanie według ID transakcji",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# powiązana} other {# powiązane}}",
+      "HIDE_RELATED": "Ukryj powiązane",
+      "OTHER_COUNT": "{count, plural, one {# inna} other {# inne}}",
+      "SHOW_DETAILS": "Pokaż szczegóły",
+      "HIDE_DETAILS": "Ukryj szczegóły",
+      "MODAL_TITLE": "Szczegóły transakcji",
+      "MODAL_TRADE_DETAILS": "Handel powiązany",
+      "COPY_SUCCESS_TITLE": "Skopiowane!",
+      "COPY_SUCCESS_DESC": "Identyfikator transakcji skopiowany do schowka.",
+      "COPY_FAILED_TITLE": "Kopiowanie nie powiodło się",
+      "COPY_FAILED_DESC": "Nie można skopiować identyfikatora transakcji.",
       "SHOWING_RANGE": "Wyświetlanie {start, number} - {end, number} z {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
-      "ROWS_LABEL": "{count, number} wierszy"
+      "ROWS_LABEL": "{count, number} wierszy",
+      "PREVIOUS": "Poprzednia",
+      "NEXT": "Następna"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Ładowanie szczegółów transakcji...",
@@ -1107,6 +1155,7 @@
       "NOT_FOUND": "Nie znaleziono transakcji"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabela historii transakcji",
       "COLUMNS": {
         "TRADE_ID": "Identyfikator transakcji",
         "STATUS": "Status",
@@ -1127,10 +1176,18 @@
       "COPY_SUCCESS_DESC": "Identyfikator transakcji skopiowany do schowka.",
       "COPY_FAILED_TITLE": "Kopiowanie nie powiodło się",
       "COPY_FAILED_DESC": "Nie można skopiować identyfikatora transakcji.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Żadne transakcje nie pasują do bieżących filtrów",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Wyszukiwanie według ID transakcji, przedmiotu, rzadkości..",
+      "SEARCH_TRADE_ID_TITLE": "Wyszukiwanie transakcji",
+      "SHOW_DETAILS": "Pokaż szczegóły",
+      "HIDE_DETAILS": "Ukryj szczegóły",
       "SHOWING_RANGE": "Wyświetlanie {start, number} - {end, number} z {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
       "ROWS_LABEL": "{count, number} wierszy",
+      "PREVIOUS": "Poprzednia",
+      "NEXT": "Następna",
       "BOT_TRADE": {
         "USER_GAVE": "Użytkownik dał",
         "USER_RECEIVED": "Użytkownik otrzymał",

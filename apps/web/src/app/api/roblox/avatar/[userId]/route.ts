@@ -1,4 +1,4 @@
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import { fetchWithRetry } from "@web/src/utils/roblox";
 import { type NextRequest, NextResponse } from "next/server";
 

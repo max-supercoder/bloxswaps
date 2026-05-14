@@ -37,7 +37,8 @@ export class PriceAdminController {
     return this.priceService.createPrice({
       itemDetailsId,
       demand,
-      ...this.priceService.clampPrices(prices),
+      // Don't clamp, allow admins to set any price manually
+      ...prices,
     });
   }
 }

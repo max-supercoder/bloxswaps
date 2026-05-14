@@ -113,6 +113,10 @@ export async function makeWebshareRequest(
   let axiosInstance: AxiosInstance | null = null;
   let needsNewInstance = true;
   let useJsonMode = !sessionKey;
+  // Last 429 seen this run. Returned (not thrown) on exhaustion — even if later attempts
+  // hit 5xx — because a rate-limit persists and throwing would send request.ts to ZenRows,
+  // which can't fix it. Pure 5xx / conn-error runs (no 429) still throw → ZenRows.
+  let lastRateLimitResponse: AxiosResponse | undefined;
 
   while (attempt <= retries) {
     if (needsNewInstance) {
@@ -157,6 +161,7 @@ export async function makeWebshareRequest(
       const response = await axiosInstance(config);
 
       if (response.status === 429) {
+        lastRateLimitResponse = response;
         incrementRequestCount();
         if (sessionKey) {
           trackSession429(sessionKey, targetUrl);
@@ -212,6 +217,7 @@ export async function makeWebshareRequest(
       }
 
       if (attempt >= retries) {
+        if (lastRateLimitResponse) return lastRateLimitResponse;
         console.error(
           `Max retries reached for ${targetUrl}. Final error:`,
           err.message,
@@ -226,5 +232,6 @@ export async function makeWebshareRequest(
     }
   }
 
+  if (lastRateLimitResponse) return lastRateLimitResponse;
   throw new Error("Max retries reached");
 }

@@ -9,10 +9,10 @@ import {
   TradeVolumePointResponseDto,
   TrendingItemResponseDto,
 } from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { startOfDay, subDays, subHours } from "date-fns";
 import { ItemService } from "../item/item.service";
-import { PrismaService } from "../prisma/prisma.service";
 import {
   ITEM_STAT_TTL_MS,
   PRICE_CHANGE_RATIO,

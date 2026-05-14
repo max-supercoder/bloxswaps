@@ -1,5 +1,5 @@
 "use client";
-import { cn, Progress } from "@heroui/react";
+import { cn, ProgressBar } from "@heroui/react";
 import { YouTubeEmbed } from "@next/third-parties/google";
 import {
   ArrowsLeftRightIcon,
@@ -9,7 +9,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useTranslations } from "next-intl";
 import {
@@ -96,7 +96,7 @@ const videoParams = Object.entries(youtubeEmbedParamsMap)
 
 const VideoPlayer = memo(() => {
   return (
-    <div className="bg-[#131522] flex justify-center items-center relative aspect-video w-xs sm:w-xl md:w-3xl p-2 rounded-xl shrink-0 z-10 pointer-events-none">
+    <div className="bg-surface flex justify-center items-center relative aspect-video w-xs sm:w-xl md:w-3xl p-2 rounded-xl shrink-0 z-10 pointer-events-none">
       <YouTubeEmbed
         style="position: absolute; inset: 0rem; margin: 1rem; max-width: 100%;"
         videoid="VkbpQqy6n1s"
@@ -116,7 +116,7 @@ const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
     <div
       className={cn(
         "flex flex-col w-4 h-full justify-start relative",
-        isRTL ? "translate-x-0.5" : "-translate-x-0.5",
+        isRTL ? "translate-x-1" : "-translate-x-1",
       )}
     >
       {PROGRESS_CHECKPOINTS.map((percentage) => {
@@ -138,10 +138,12 @@ const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
                 ? "translateY(-60%) scaleX(-1)"
                 : "translateY(-60%)",
             }}
-            className={cn(
-              isActive ? "text-accent" : "text-[#1F222A]",
-              "transition-colors delay-75",
-            )}
+            className={
+              cn(
+                isActive ? "text-accent" : "text-default",
+                "transition-colors delay-75",
+              ) ?? ""
+            }
           />
         );
       })}
@@ -155,21 +157,20 @@ const HowItWorksStepsProgressBar = (props: { progress: number }) => {
 
   return (
     <div className="h-full w-2 relative">
-      <Progress
-        classNames={{
-          base: cn(
-            "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
-            isRTL && "scale-x-[-1]",
-          ),
-          track:
-            "drop-shadow-md border border-default bg-default-100 bg-[#8A95AC2E]",
-          indicator: "bg-accent transition-all duration-[10ms] ease-linear",
-          label: "hidden",
-          value: "hidden",
-        }}
+      <ProgressBar
+        className={cn(
+          "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
+          isRTL && "scale-x-[-1]",
+          "[&_.progress-bar__track]:drop-shadow-md [&_.progress-bar__track]:border [&_.progress-bar__track]:border-default [&_.progress-bar__track]:bg-default",
+          "[&_.progress-bar__fill]:bg-accent [&_.progress-bar__fill]:transition-all [&_.progress-bar__fill]:duration-[10ms] [&_.progress-bar__fill]:ease-linear",
+        )}
         aria-label={t("VIDEO_PROGRESS_ARIA")}
         value={props.progress}
-      />
+      >
+        <ProgressBar.Track>
+          <ProgressBar.Fill />
+        </ProgressBar.Track>
+      </ProgressBar>
     </div>
   );
 };
@@ -337,7 +338,7 @@ const Footer = () => {
               </div>
             </div>
 
-            <p className="font-normal text-sm leading-[140%] text-[#CEDDFF]/66">
+            <p className="font-normal text-sm leading-[140%] text-foreground/66">
               {card.description}
             </p>
           </div>

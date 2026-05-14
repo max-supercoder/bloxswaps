@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { getLocalStorage } from "./storage";
 
 interface FavoritesState {
   favorites: { send: string[]; receive: string[] };
@@ -47,7 +48,7 @@ export const useFavoritesStore = create<FavoritesState & FavoritesActions>()(
     }),
     {
       name: "favorites",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getLocalStorage),
     },
   ),
 );

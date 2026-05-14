@@ -1,5 +1,5 @@
-import { cn } from "@heroui/theme";
-import { motion } from "framer-motion";
+import { cn } from "@heroui/react";
+import { motion } from "motion/react";
 import type React from "react";
 import RadialGlow from "../../../_components/common/RadialGlow";
 
@@ -74,7 +74,7 @@ export default function ErrorState({
               <h2 className="text-xl font-bold text-white tracking-tight">
                 {title}
               </h2>
-              <p className="text-[#CEDDFF]/50 text-sm leading-relaxed max-w-xs">
+              <p className="text-foreground/50 text-sm leading-relaxed max-w-xs">
                 {description}
               </p>
             </div>

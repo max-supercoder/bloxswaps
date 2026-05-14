@@ -6,5 +6,8 @@ export class ItemQuantityMessageDto {
   itemDetailsId: ItemDetails["id"];
 
   @Expose()
-  availableQuantity: ItemDetails["availableQuantity"];
+  userAvailableQuantity: number;
+
+  @Expose()
+  appAvailableQuantity: number;
 }

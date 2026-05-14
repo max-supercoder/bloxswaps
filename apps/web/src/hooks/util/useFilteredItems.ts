@@ -1,10 +1,8 @@
-import type { InventoryItem } from "@web/src/@types/api.responses";
-import type { SortOption } from "@web/src/stores/productFilters";
+import type { SortableItem, SortOption } from "@web/src/stores/productFilters";
 import { ItemRarity } from "@web/src/utils/constants";
 import Decimal from "decimal.js";
 import { useMemo } from "react";
 
-// Define the type for the filter arguments, mirroring the unexported Filter interface
 export interface FilterInput {
   rarity: string[];
   price: { min: number; max: number };
@@ -13,45 +11,25 @@ export interface FilterInput {
   type: string[];
 }
 
-// Define the return type for the hook - REMOVED
-/*
-export interface FilteredItemsResult {
-  filteredData: InventoryItem[];
-  filteredHighestPrice: number;
-}
-*/
-
-// Define the hook
-export function useFilteredItems(
-  items: InventoryItem[] | undefined | null,
+export function useFilteredItems<T extends SortableItem>(
+  items: T[] | undefined | null,
   filters: FilterInput,
   options?: { priceField?: "sellPrice" | "buyPrice" },
-): InventoryItem[] {
-  // Return just the array now
-  const filteredData = useMemo((): InventoryItem[] => {
-    // Return just the array now
-    if (!items || items.length === 0) {
-      return []; // Return empty array
-    }
+): T[] {
+  const filteredData = useMemo((): T[] => {
+    if (!items || items.length === 0) return [];
 
-    // Extract filter values
     const { rarity, searchQuery, price, sortBy, type } = filters;
     const priceField = options?.priceField ?? "sellPrice";
     const hasRarityFilter = rarity && rarity.length > 0;
     const hasTypeFilter = type && type.length > 0;
     const hasSearchFilter = searchQuery && searchQuery.trim() !== "";
-
-    // --- REMOVED Max Price Calculation ---
-
-    // Determine if the price filter is active (using the user's selected price range from store)
-    // Max price comparison removed, just check if min > 0 or max > 0
     const hasPriceFilter = price && (price.min > 0 || price.max > 0);
 
-    // Filter items based on ALL filters (including price)
-    let finalFilteredData = items; // Start with all items
+    let finalFilteredData = items;
 
     if (hasRarityFilter || hasSearchFilter || hasPriceFilter || hasTypeFilter) {
-      finalFilteredData = items.filter((item): item is InventoryItem => {
+      finalFilteredData = items.filter((item): item is T => {
         if (!item) return false;
 
         // Apply rarity filter

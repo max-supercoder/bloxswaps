@@ -3,10 +3,10 @@ import {
   CreateGiveawayRequestDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
 import { InjectQueue } from "@nestjs/bullmq";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { PrismaService } from "../prisma/prisma.service";
 import { GIVEAWAY_DRAW_JOB_BACKOFF_MS } from "./giveaway.constants";
 import { GiveawayDrawJobData } from "./giveaway.types";
 

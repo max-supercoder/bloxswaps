@@ -1,6 +1,12 @@
-import { Injectable, Logger } from "@nestjs/common";
-import noblox from "noblox.js";
+import type { FriendRequestListener, UserInfo } from "@bloxswaps/roblox";
+import { RobloxClient } from "@bloxswaps/roblox";
+import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
+import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
+import { NotificationService } from "../notification/notification.service";
+import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
+import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
+import { checkImpersonation } from "../websocket/utils/impersonation-detection";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";
@@ -15,7 +21,7 @@ import { ThumbnailService } from "./thumbnail.service";
 @Injectable()
 export class FriendRequestService {
   private readonly logger = new Logger(FriendRequestService.name);
-  private activeListeners = new Map<string, unknown>();
+  private activeListeners = new Map<string, FriendRequestListener>();
   private refreshIntervalRef: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -25,6 +31,12 @@ export class FriendRequestService {
     private readonly thumbnailService: ThumbnailService,
     private readonly userService: UserService,
     private readonly retryService: RetryService,
+    private readonly roblox: RobloxClient,
+    @Inject(forwardRef(() => TradeService))
+    private readonly tradeService: TradeService,
+    private readonly notificationService: NotificationService,
+    @Inject(forwardRef(() => RobloxBlockQueueService))
+    private readonly robloxBlockQueueService: RobloxBlockQueueService,
   ) {}
 
   /**
@@ -52,14 +64,19 @@ export class FriendRequestService {
     }
 
     try {
-      const friendRequestEvent = noblox.onFriendRequest({
-        session: cookie.cookie,
-      });
+      const friendRequestEvent = this.roblox.watchFriendRequests(cookie.cookie);
       this.activeListeners.set(lobbyOwnerId, friendRequestEvent);
 
       // Handle new friend requests
-      friendRequestEvent.on("data", async (userId: number) => {
-        await this.handleFriendRequest(lobbyOwnerId, userId);
+      friendRequestEvent.on("friendRequest", async (userId) => {
+        try {
+          await this.handleFriendRequest(lobbyOwnerId, userId);
+        } catch (error) {
+          this.logger.error(
+            `Unhandled error processing friend request from ${userId} for ${lobbyOwnerId}:`,
+            error,
+          );
+        }
       });
 
       // Handle errors with unified error handling
@@ -116,7 +133,9 @@ export class FriendRequestService {
       return;
     }
 
-    const isRegistered = await this.userService.isUser(userId.toString());
+    const userIdStr = userId.toString();
+
+    const isRegistered = await this.userService.isUser(userIdStr);
     if (!isRegistered) {
       this.logger.log(
         `[FriendRequest] Ignoring friend request from non-user ${userId}`,
@@ -124,15 +143,34 @@ export class FriendRequestService {
       return;
     }
 
+    if (await this.userService.isBanned(userIdStr)) {
+      this.logger.log(
+        `[FriendRequest] Ignoring friend request from banned user ${userId}`,
+      );
+      return;
+    }
+
+    const hasActiveSession =
+      await this.tradeService.hasActiveTradeOrInventoryRequest(userIdStr);
+    if (!hasActiveSession) {
+      this.logger.log(
+        `[FriendRequest] Ignoring friend request from ${userId} — no active trade or inventory request`,
+      );
+      return;
+    }
+
+    if (await this.handleImpersonator(lobbyOwnerId, userId)) return;
+
     try {
       const success = await this.cookieManager.executeWithCookieRetry(
         lobbyOwnerId,
         async (currentCookie) => {
           await this.retryService.withBackoff(
             async () => {
-              await noblox.acceptFriendRequest(userId, undefined, {
-                session: currentCookie.cookie,
-              });
+              await this.roblox.acceptFriendRequest(
+                userId,
+                currentCookie.cookie,
+              );
             },
             SOCIALS_CONFIG.retry.maxAttempts,
             SOCIALS_CONFIG.retry.initialDelay,
@@ -152,6 +190,90 @@ export class FriendRequestService {
         error,
       );
     }
+  }
+
+  /**
+   * Fetches Roblox player info and runs impersonation checks against username
+   * and displayName. Returns true if the caller should skip accepting.
+   *
+   * Severity gradient mirrors player-joined.handler.ts:
+   *  - High confidence (close to bot name stem) → permanent block on all bots + DB ban.
+   *  - Pattern-only (CORE + SWAP) → decline + Discord alert, no ban (false-positive risk on real users).
+   *  - getPlayerInfo failure → fail closed: decline without banning so a flaky Roblox API doesn't bypass the gate.
+   */
+  private async handleImpersonator(
+    lobbyOwnerId: string,
+    userId: number,
+  ): Promise<boolean> {
+    let playerInfo: UserInfo;
+    try {
+      playerInfo = await this.roblox.getUserInfo(userId);
+    } catch (error) {
+      this.logger.error(
+        `[FriendRequest] Failed to fetch player info for ${userId} — declining friend request to fail closed:`,
+        error,
+      );
+      return true;
+    }
+
+    const usernameCheck = checkImpersonation(playerInfo.name);
+    const displayNameCheck = checkImpersonation(playerInfo.displayName);
+    if (!usernameCheck.isImpersonator && !displayNameCheck.isImpersonator)
+      return false;
+
+    const match = usernameCheck.isImpersonator
+      ? usernameCheck
+      : displayNameCheck;
+    const isHighConfidence = match.isCloseToBotName;
+    const method = isHighConfidence
+      ? match.hasCore && match.hasSwap
+        ? "pattern+editdist"
+        : "editdist"
+      : "pattern";
+    const action = isHighConfidence
+      ? "Blocked on all bots + banned"
+      : "Friend request declined (pattern-only, no ban)";
+
+    this.logger.warn(
+      `[FriendRequest] Impersonator detected (${method}) for ${playerInfo.name} (${userId}) — ${action}`,
+    );
+
+    void this.notificationService.sendDiscordNotification(
+      `**Impersonator Detected (Friend Request)**\n` +
+        `**Username:** ${playerInfo.name}\n` +
+        `**Display Name:** ${playerInfo.displayName}\n` +
+        `**Player ID:** ${userId}\n` +
+        `**Lobby Owner:** ${lobbyOwnerId}\n` +
+        `**Detection:** ${method}\n` +
+        `**Action:** ${action}`,
+      IMPERSONATION_ALERTS_WEBHOOK,
+    );
+
+    if (!isHighConfidence) return true;
+
+    await Promise.all([
+      this.robloxBlockQueueService
+        .blockUserOnAllBots(userId, true)
+        .catch((error) =>
+          this.logger.error(
+            `[FriendRequest] Failed to block impersonator ${userId} on all bots:`,
+            error,
+          ),
+        ),
+      this.userService
+        .banByRobloxUserId(
+          userId.toString(),
+          `Impersonation detected via friend request (${method})`,
+        )
+        .catch((error) =>
+          this.logger.error(
+            `[FriendRequest] Failed to ban impersonator ${userId}:`,
+            error,
+          ),
+        ),
+    ]);
+
+    return true;
   }
 
   /**
@@ -187,9 +309,7 @@ export class FriendRequestService {
    * @param lobbyOwnerId Owner ID
    */
   private cleanupListener(lobbyOwnerId: string): void {
-    const listener = this.activeListeners.get(lobbyOwnerId) as
-      | { close: () => void }
-      | undefined;
+    const listener = this.activeListeners.get(lobbyOwnerId);
     if (listener) {
       try {
         listener.close();
@@ -258,38 +378,15 @@ export class FriendRequestService {
   }
 
   /**
-   * Stop the refresh interval
-   */
-  stopRefreshInterval(): void {
-    if (this.refreshIntervalRef) {
-      clearInterval(this.refreshIntervalRef);
-      this.refreshIntervalRef = null;
-    }
-  }
-
-  /**
-   * Get the number of active listeners
-   * @returns Number of active listeners
-   */
-  getActiveListenerCount(): number {
-    return this.activeListeners.size;
-  }
-
-  /**
-   * Get all active listener IDs
-   * @returns Array of owner IDs with active listeners
-   */
-  getActiveListenerIds(): string[] {
-    return Array.from(this.activeListeners.keys());
-  }
-
-  /**
    * Clean up all listeners
    */
   cleanupAllListeners(): void {
     for (const [ownerId] of this.activeListeners) {
       this.cleanupListener(ownerId);
     }
-    this.stopRefreshInterval();
+    if (this.refreshIntervalRef) {
+      clearInterval(this.refreshIntervalRef);
+      this.refreshIntervalRef = null;
+    }
   }
 }

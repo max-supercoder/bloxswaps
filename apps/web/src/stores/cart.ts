@@ -1,8 +1,12 @@
-import type { ItemQuantityMessageDto } from "@bloxswaps/dto";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import { TradeRole } from "@bloxswaps/database";
+import type {
+  ItemDetailsQuantityResponseDto,
+  ItemQuantityMessageDto,
+} from "@bloxswaps/dto";
 import type { Messages } from "@web/src/@types/i18n";
 import { ITEM_QUANTITY_UPDATE } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { dispatchLocalizedToast } from "@web/src/lib/toast-events";
+import { useTradeStore } from "@web/src/stores/trade";
 import { create } from "zustand";
 
 type CartToastMessages = Messages["PAGES"]["TRADE"]["CART_TOASTS"];
@@ -21,59 +25,89 @@ function dispatchCartToast(
   });
 }
 
-export interface SelectableItem extends InventoryItem {
+// Both sides use the same site DTO — caps come from userAvailableQuantity
+// (deposit) and appAvailableQuantity (withdraw). userQuantity is set only
+// when the item was added from the user's inventory snapshot (My Skins),
+// driving the MAX_ITEMS guard against sending more than they own.
+export interface SelectableSendItem extends ItemDetailsQuantityResponseDto {
+  userQuantity?: number;
   maxQuantity: number;
   selectedQuantity: number;
 }
+
+export interface SelectableReceiveItem extends ItemDetailsQuantityResponseDto {
+  maxQuantity: number;
+  selectedQuantity: number;
+}
+
+export type SelectableItem = SelectableSendItem | SelectableReceiveItem;
 
 export type MobileCartTab = "you-offer" | "you-receive";
 
 type CartSide = "send" | "receive";
 
-interface CartReplacementPrompt {
-  side: CartSide;
-  newItem: SelectableItem;
-}
+type CartReplacementPrompt =
+  | { side: "send"; newItem: SelectableSendItem }
+  | { side: "receive"; newItem: SelectableReceiveItem };
 
 interface CartState {
-  selectedSendItems: SelectableItem[];
-  selectedReceiveItems: SelectableItem[];
+  selectedSendItems: SelectableSendItem[];
+  selectedReceiveItems: SelectableReceiveItem[];
   mobileCartTab: MobileCartTab;
   replacementPrompt: CartReplacementPrompt | null;
 }
 
+// Wider input type — cart's identity-only operations (remove, find, set qty)
+// only need `id` plus optional cap fields.
+type CartItemInput = {
+  id: string;
+  userQuantity?: number;
+} & Partial<ItemDetailsQuantityResponseDto>;
+
 interface CartActions {
-  setSelectedSendItems: (items: SelectableItem[]) => void;
-  setSelectedReceiveItems: (items: SelectableItem[]) => void;
-  removeItemFromSelectedSendItems: (item: InventoryItem) => void;
-  removeItemFromSelectedReceiveItems: (item: InventoryItem) => void;
+  setSelectedSendItems: (items: SelectableSendItem[]) => void;
+  setSelectedReceiveItems: (items: SelectableReceiveItem[]) => void;
+  removeItemFromSelectedSendItems: (item: CartItemInput) => void;
+  removeItemFromSelectedReceiveItems: (item: CartItemInput) => void;
   clearSelectedSendItems: () => void;
   clearSelectedReceiveItems: () => void;
   setItemQuantity: (
     side: CartSide,
-    item: InventoryItem,
+    item: CartItemInput,
     quantity: number,
   ) => void;
-  reduceSendItemQuantity: (item: InventoryItem) => void;
-  reduceReceiveItemQuantity: (item: InventoryItem) => void;
-  increaseReceiveItemQuantity: (item: InventoryItem) => void;
-  increaseSendItemQuantity: (item: InventoryItem) => void;
-  addSendItem: (item: InventoryItem) => void;
-  addReceiveItem: (item: InventoryItem) => void;
+  reduceSendItemQuantity: (item: CartItemInput) => void;
+  reduceReceiveItemQuantity: (item: CartItemInput) => void;
+  increaseReceiveItemQuantity: (item: CartItemInput) => void;
+  increaseSendItemQuantity: (item: CartItemInput) => void;
+  addSendItem: (
+    item: ItemDetailsQuantityResponseDto & { userQuantity?: number },
+  ) => void;
+  addReceiveItem: (item: ItemDetailsQuantityResponseDto) => void;
   setMobileCartTab: (tab: MobileCartTab) => void;
   closeReplacementPrompt: () => void;
   replaceItem: (targetItemId: string) => void;
 }
 
-const createSendSelectable = (item: InventoryItem): SelectableItem => ({
+const createSendSelectable = (
+  item: ItemDetailsQuantityResponseDto & { userQuantity?: number },
+): SelectableSendItem => ({
   ...item,
-  maxQuantity: item.userQuantity,
+  // Cap the +/- input at the tighter of "what the user owns" and
+  // "what the site will accept". userQuantity is only set when sourced
+  // from the inventory snapshot.
+  maxQuantity:
+    item.userQuantity !== undefined
+      ? Math.min(item.userQuantity, item.userAvailableQuantity)
+      : item.userAvailableQuantity,
   selectedQuantity: 1,
 });
 
-const createReceiveSelectable = (item: InventoryItem): SelectableItem => ({
+const createReceiveSelectable = (
+  item: ItemDetailsQuantityResponseDto,
+): SelectableReceiveItem => ({
   ...item,
-  maxQuantity: item.availableQuantity,
+  maxQuantity: item.appAvailableQuantity,
   selectedQuantity: 1,
 });
 
@@ -82,15 +116,12 @@ const normalizeQuantity = (quantity: number) => {
   return Math.floor(quantity);
 };
 
-const applyQuantityChange = (
+function applySendQuantityChange(
   state: CartState,
-  side: CartSide,
-  item: InventoryItem,
+  item: CartItemInput,
   nextQuantity: number,
-): CartState | Partial<CartState> => {
-  const isSend = side === "send";
-  const itemsKey = isSend ? "selectedSendItems" : "selectedReceiveItems";
-  const items = state[itemsKey];
+): CartState | Partial<CartState> {
+  const items = state.selectedSendItems;
   const index = items.findIndex((itm) => itm.id === item.id);
   const existingItem = items[index];
 
@@ -100,29 +131,33 @@ const applyQuantityChange = (
   if (!Number.isFinite(normalizedQuantity)) return state;
 
   if (normalizedQuantity <= 0) {
-    return {
-      [itemsKey]: items.filter((_, i) => i !== index),
-    } as Partial<CartState>;
+    return { selectedSendItems: items.filter((_, i) => i !== index) };
   }
 
-  const maxQuantity = isSend ? item.userQuantity : item.availableQuantity;
-
-  if (isSend) {
-    if (normalizedQuantity > maxQuantity) {
-      dispatchCartToast("MAX_ITEMS", "danger");
-      return state;
-    }
-
-    if (normalizedQuantity > existingItem.stockLimit) {
-      dispatchCartToast("OVERSTOCK_LIMIT", "danger", {
-        stockLimit: existingItem.stockLimit,
-        displayName: existingItem.displayName,
-      });
-      return state;
-    }
-  } else if (normalizedQuantity > maxQuantity) {
+  // Stock-limit check first — when the site's deposit headroom is hit, that's
+  // the binding constraint regardless of how many the user owns.
+  const availableQuantity =
+    item.userAvailableQuantity ?? existingItem.userAvailableQuantity;
+  if (normalizedQuantity > availableQuantity) {
+    dispatchCartToast("OVERSTOCK_LIMIT", "danger", {
+      availableQuantity,
+      displayName: existingItem.displayName,
+    });
     return state;
   }
+
+  // Ownership check — only enforceable when we know the user's owned count
+  // (My Skins flow). All Skins additions skip this; backend re-validates.
+  const ownedQuantity = item.userQuantity ?? existingItem.userQuantity;
+  if (ownedQuantity !== undefined && normalizedQuantity > ownedQuantity) {
+    dispatchCartToast("MAX_ITEMS", "danger");
+    return state;
+  }
+
+  const maxQuantity =
+    ownedQuantity !== undefined
+      ? Math.min(ownedQuantity, availableQuantity)
+      : availableQuantity;
 
   if (
     normalizedQuantity === existingItem.selectedQuantity &&
@@ -133,13 +168,53 @@ const applyQuantityChange = (
 
   const updatedItems = [...items];
   updatedItems[index] = {
-    ...item,
+    ...existingItem,
     maxQuantity,
     selectedQuantity: normalizedQuantity,
   };
 
-  return { [itemsKey]: updatedItems } as Partial<CartState>;
-};
+  return { selectedSendItems: updatedItems };
+}
+
+function applyReceiveQuantityChange(
+  state: CartState,
+  item: CartItemInput,
+  nextQuantity: number,
+): CartState | Partial<CartState> {
+  const items = state.selectedReceiveItems;
+  const index = items.findIndex((itm) => itm.id === item.id);
+  const existingItem = items[index];
+
+  if (index === -1 || !existingItem) return state;
+
+  const normalizedQuantity = normalizeQuantity(nextQuantity);
+  if (!Number.isFinite(normalizedQuantity)) return state;
+
+  if (normalizedQuantity <= 0) {
+    return { selectedReceiveItems: items.filter((_, i) => i !== index) };
+  }
+
+  const maxQuantity =
+    item.appAvailableQuantity ?? existingItem.appAvailableQuantity;
+
+  if (normalizedQuantity > maxQuantity) return state;
+
+  if (
+    normalizedQuantity === existingItem.selectedQuantity &&
+    maxQuantity === existingItem.maxQuantity
+  ) {
+    return state;
+  }
+
+  const updatedItems = [...items];
+  updatedItems[index] = {
+    ...existingItem,
+    maxQuantity,
+    selectedQuantity: normalizedQuantity,
+  };
+
+  return { selectedReceiveItems: updatedItems };
+}
 
 export const useCartStore = create<CartState & CartActions>((set) => ({
   selectedSendItems: [],
@@ -164,16 +239,19 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
   clearSelectedSendItems: () => set(() => ({ selectedSendItems: [] })),
   clearSelectedReceiveItems: () => set(() => ({ selectedReceiveItems: [] })),
   setItemQuantity: (side, item, quantity) =>
-    set((state) => applyQuantityChange(state, side, item, quantity)),
+    set((state) =>
+      side === "send"
+        ? applySendQuantityChange(state, item, quantity)
+        : applyReceiveQuantityChange(state, item, quantity),
+    ),
   reduceSendItemQuantity: (item) =>
     set((state) => {
       const existingItem = state.selectedSendItems.find(
         (itm) => itm.id === item.id,
       );
       if (!existingItem) return state;
-      return applyQuantityChange(
+      return applySendQuantityChange(
         state,
-        "send",
         item,
         existingItem.selectedQuantity - 1,
       );
@@ -184,9 +262,8 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
         (itm) => itm.id === item.id,
       );
       if (!existingItem) return state;
-      return applyQuantityChange(
+      return applyReceiveQuantityChange(
         state,
-        "receive",
         item,
         existingItem.selectedQuantity - 1,
       );
@@ -197,9 +274,8 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
         (itm) => itm.id === item.id,
       );
       if (!existingItem) return state;
-      return applyQuantityChange(
+      return applySendQuantityChange(
         state,
-        "send",
         item,
         existingItem.selectedQuantity + 1,
       );
@@ -210,9 +286,8 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
         (itm) => itm.id === item.id,
       );
       if (!existingItem) return state;
-      return applyQuantityChange(
+      return applyReceiveQuantityChange(
         state,
-        "receive",
         item,
         existingItem.selectedQuantity + 1,
       );
@@ -262,52 +337,50 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
   replaceItem: (targetItemId) =>
     set((state) => {
       const prompt = state.replacementPrompt;
-      if (!prompt) {
-        return state;
-      }
+      if (!prompt) return state;
 
-      const { side, newItem } = prompt;
-      if (side === "send") {
+      if (prompt.side === "send") {
         const index = state.selectedSendItems.findIndex(
           (item) => item.id === targetItemId,
         );
-        if (index === -1) {
-          return { replacementPrompt: null };
-        }
+        if (index === -1) return { replacementPrompt: null };
         const updated = [...state.selectedSendItems];
-        updated[index] = newItem;
-        return {
-          selectedSendItems: updated,
-          replacementPrompt: null,
-        };
+        updated[index] = prompt.newItem;
+        return { selectedSendItems: updated, replacementPrompt: null };
       }
 
       const index = state.selectedReceiveItems.findIndex(
         (item) => item.id === targetItemId,
       );
-      if (index === -1) {
-        return { replacementPrompt: null };
-      }
+      if (index === -1) return { replacementPrompt: null };
       const updated = [...state.selectedReceiveItems];
-      updated[index] = newItem;
-      return {
-        selectedReceiveItems: updated,
-        replacementPrompt: null,
-      };
+      updated[index] = prompt.newItem;
+      return { selectedReceiveItems: updated, replacementPrompt: null };
     }),
 }));
 
 function clampReceiveItemQuantity(
   itemDetailsId: string,
-  availableQuantity: number,
+  appAvailableQuantity: number,
 ) {
+  // The user's own APP reservation just dropped the count for this item — leave
+  // their cart alone; useActiveTradeQuery rebuilds it from the trade items.
+  const activeTrade = useTradeStore.getState().activeTrade;
+  const isOwnReservation = activeTrade?.botTrades.some((bt) =>
+    bt.items.some(
+      (it) =>
+        it.itemDetailsId === itemDetailsId && it.tradeRole === TradeRole.APP,
+    ),
+  );
+  if (isOwnReservation) return;
+
   useCartStore.setState((state) => {
     const existing = state.selectedReceiveItems.find(
       (item) => item.id === itemDetailsId,
     );
     if (!existing) return state;
 
-    if (availableQuantity <= 0) {
+    if (appAvailableQuantity <= 0) {
       dispatchCartToast("REMOVED_OUT_OF_STOCK", "danger", {
         displayName: existing.displayName,
       });
@@ -318,29 +391,29 @@ function clampReceiveItemQuantity(
       };
     }
 
-    if (existing.selectedQuantity > availableQuantity) {
+    if (existing.selectedQuantity > appAvailableQuantity) {
       dispatchCartToast("QUANTITY_ADJUSTED", "warning", {
         displayName: existing.displayName,
-        availableQuantity,
+        availableQuantity: appAvailableQuantity,
       });
       return {
         selectedReceiveItems: state.selectedReceiveItems.map((item) =>
           item.id === itemDetailsId
             ? {
                 ...item,
-                maxQuantity: availableQuantity,
-                selectedQuantity: availableQuantity,
+                maxQuantity: appAvailableQuantity,
+                selectedQuantity: appAvailableQuantity,
               }
             : item,
         ),
       };
     }
 
-    if (existing.maxQuantity !== availableQuantity) {
+    if (existing.maxQuantity !== appAvailableQuantity) {
       return {
         selectedReceiveItems: state.selectedReceiveItems.map((item) =>
           item.id === itemDetailsId
-            ? { ...item, maxQuantity: availableQuantity }
+            ? { ...item, maxQuantity: appAvailableQuantity }
             : item,
         ),
       };
@@ -352,9 +425,9 @@ function clampReceiveItemQuantity(
 
 if (typeof window !== "undefined") {
   window.addEventListener(ITEM_QUANTITY_UPDATE, (e) => {
-    const { itemDetailsId, availableQuantity } = (
+    const { itemDetailsId, appAvailableQuantity } = (
       e as CustomEvent<ItemQuantityMessageDto>
     ).detail;
-    clampReceiveItemQuantity(itemDetailsId, availableQuantity);
+    clampReceiveItemQuantity(itemDetailsId, appAvailableQuantity);
   });
 }

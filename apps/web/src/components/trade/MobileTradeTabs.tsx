@@ -1,5 +1,8 @@
+import type {
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
 import { Button } from "@heroui/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
 import SendTrade from "@web/src/components/trade/grids/SendTrade";
 import type { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
@@ -19,9 +22,9 @@ import SearchCard from "./cards/SearchCard";
 
 interface MobileTradeTabsProps {
   onStartInventorySync: () => void;
-  siteItems?: InventoryItem[];
-  receiveItems?: InventoryItem[];
-  userItems?: InventoryItem[];
+  siteItems?: ItemDetailsQuantityResponseDto[];
+  receiveItems?: ItemDetailsQuantityResponseDto[];
+  userItems?: InventoryItemDetailsResponseDto[];
   userInventoryError?: Error | null;
   onRetryUserInventory?: () => void;
   siteItemsError?: Error | null;
@@ -103,9 +106,9 @@ const MobileTradeTabs = ({
   return (
     <div className="w-full h-full flex flex-col gap-0 relative">
       <div className="w-full px-4 mt-2">
-        <div className="w-full h-11 rounded-lg p-1.5 flex items-center justify-around relative border border-white/5 bg-[#0c0f18]">
+        <div className="w-full h-11 rounded-lg p-1.5 flex items-center justify-around relative border border-white/5 bg-overlay">
           <div
-            className="absolute h-8 w-[calc(50%-0.375rem)] rounded-md z-0 start-1.5 transition-transform duration-300 ease-out bg-linear-to-r from-[#D31027] to-[#EA384D]"
+            className="absolute h-8 w-[calc(50%-0.375rem)] rounded-md z-0 start-1.5 transition-transform duration-300 ease-out bg-linear-to-r from-[#D31027] to-accent"
             style={{
               transform: `translateX(${selectedTab === "you-offer" ? "0" : isRTL ? "-100%" : "100%"})`,
             }}
@@ -113,7 +116,7 @@ const MobileTradeTabs = ({
           <Button
             className={`w-full z-1 font-semibold text-sm tracking-wide ${buttonStyles.offer}`}
             size="sm"
-            variant="light"
+            variant="ghost"
             onPress={() => handleTabChange("you-offer")}
           >
             {t("PAGES.TRADE.COMMON.YOUR_OFFER")}
@@ -121,7 +124,7 @@ const MobileTradeTabs = ({
           <Button
             className={`w-full z-1 font-semibold text-sm tracking-wide ${buttonStyles.receive}`}
             size="sm"
-            variant="light"
+            variant="ghost"
             onPress={() => handleTabChange("you-receive")}
           >
             {t("PAGES.TRADE.COMMON.YOU_RECEIVE")}

@@ -1,6 +1,6 @@
 import { defaultLocale, locales } from "@web/data/i18n-shared.config";
 import type { Locale } from "@web/src/i18n/utils";
-import { env } from "../../../env.mjs";
+import { env } from "../../../env.mts";
 import * as cma from "./cma";
 import { translateConstrained, translateRichText } from "./deepl";
 import type { TargetLocale, TranslateResult } from "./translate-blog.types";
