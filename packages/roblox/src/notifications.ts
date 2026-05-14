@@ -6,12 +6,10 @@ import {
   HubConnectionBuilder,
   LogLevel,
 } from "@microsoft/signalr";
-import { HttpsProxyAgent } from "https-proxy-agent";
 import { WebSocket } from "ws";
 import {
   FRIENDSHIP_NOTIFICATION_NAME,
   FRIENDSHIP_NOTIFICATION_TYPE,
-  SIGNALR_HOST,
   SIGNALR_HUB_URL,
   TLS_CIPHERS,
 } from "./constants";
@@ -30,8 +28,6 @@ declare module "@microsoft/signalr" {
 }
 
 interface FriendRequestListenerConfig {
-  proxyUrl: string;
-  proxyKey: string;
   cookie: string;
 }
 
@@ -51,7 +47,10 @@ function shuffledCiphers(): string {
 }
 
 /**
- * SignalR-backed friend-request listener. The connection starts on construction —
+ * SignalR-backed friend-request listener. Connects directly to Roblox's realtime
+ * hub — the bloxswaps proxy is an HTTP reverse proxy and can't tunnel the WebSocket
+ * `CONNECT` (the ALB in front of it rejects the method), and signalr only ever
+ * exercised a direct connection here anyway. The connection starts on construction —
  * attach `.on(...)` handlers synchronously right after `new` so no early event is missed.
  */
 export class FriendRequestListener {
@@ -63,20 +62,14 @@ export class FriendRequestListener {
     // caller attaches a handler) can't throw as an unhandled EventEmitter error.
     this.emitter.on("error", () => {});
 
-    // The bloxswaps proxy handles the WebSocket upgrade and tunnels through Webshare.
-    const proxyAgent = new HttpsProxyAgent(config.proxyUrl, {
-      headers: { proxykey: config.proxyKey, hostname: SIGNALR_HOST },
-    });
-
     // signalr constructs the socket as `new WebSocket(url, protocols, options)`;
-    // wrap `ws` to bake in the proxy agent + a TLS fingerprint shuffled per
-    // connection (incl. reconnects — dodges WS-level blocking) while still
-    // forwarding signalr's own options (cookie headers).
-    class ProxiedWebSocket extends WebSocket {
+    // wrap `ws` to bake in a TLS fingerprint shuffled per connection (incl.
+    // reconnects — dodges WS-level blocking) while still forwarding signalr's
+    // own options (cookie headers).
+    class ShuffledTlsWebSocket extends WebSocket {
       constructor(url: string, protocols?: string | string[], options = {}) {
         super(url, protocols, {
           ...options,
-          agent: proxyAgent,
           ciphers: shuffledCiphers(),
           ecdhCurve: "auto",
           secureOptions:
@@ -90,7 +83,7 @@ export class FriendRequestListener {
         transport: HttpTransportType.WebSockets,
         skipNegotiation: true,
         headers: { Cookie: `.ROBLOSECURITY=${config.cookie};` },
-        WebSocket: ProxiedWebSocket,
+        WebSocket: ShuffledTlsWebSocket,
       })
       .configureLogging(LogLevel.Critical)
       .withAutomaticReconnect()

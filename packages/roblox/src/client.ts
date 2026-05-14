@@ -112,11 +112,7 @@ export class RobloxClient {
   }
 
   watchFriendRequests(cookie: string): FriendRequestListener {
-    return new FriendRequestListener({
-      proxyUrl: this.ctx.proxyUrl,
-      proxyKey: this.ctx.proxyKey,
-      cookie,
-    });
+    return new FriendRequestListener({ cookie });
   }
 
   async getBlockedUserIds(cookie: string): Promise<number[]> {
