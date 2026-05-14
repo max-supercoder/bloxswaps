@@ -152,6 +152,8 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     socket.on("clearLobby", this.botSocketIoHandler.clearLobby);
     socket.on("clearBlocklist", this.botSocketIoHandler.clearBlocklist);
     socket.on("clearAllBlocklists", this.botSocketIoHandler.clearAllBlocklists);
+    socket.on("cleanupBot", this.botSocketIoHandler.cleanupBot);
+    socket.on("cleanupAllBots", this.botSocketIoHandler.cleanupAllBots);
 
     this.logger.log(`Registered bot handlers for ${socket.id}`);
   }

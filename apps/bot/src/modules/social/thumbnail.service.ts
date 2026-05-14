@@ -1,9 +1,8 @@
 import { PrismaService } from "@bloxswaps/nest";
+import { RobloxClient } from "@bloxswaps/roblox";
 import { Injectable } from "@nestjs/common";
-import { DEFAULTS } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
 import { SocialErrorService } from "./social-error.service";
-import { SocialHttpService } from "./social-http.service";
 
 /**
  * Thumbnail cache configuration
@@ -29,7 +28,7 @@ export class ThumbnailService {
   private readonly avatarCache = new CacheInstance<string>(THUMBNAIL_CACHE_TTL);
 
   constructor(
-    private readonly httpService: SocialHttpService,
+    private readonly roblox: RobloxClient,
     private readonly prisma: PrismaService,
     private readonly errorService: SocialErrorService,
   ) {}
@@ -37,32 +36,21 @@ export class ThumbnailService {
   /**
    * Get bot avatar thumbnail with caching
    * @param botId Bot user ID
-   * @param size Thumbnail size (default: 180x180)
    * @param useCache Whether to use cached result
    * @returns Image URL or null if failed
    */
-  async getBotAvatar(
-    botId: string,
-    size: string = DEFAULTS.thumbnailSize,
-    useCache = true,
-  ): Promise<string | null> {
-    const cacheKey = `${botId}-${size}`;
-
-    // Check cache first
+  async getBotAvatar(botId: string, useCache = true): Promise<string | null> {
     if (useCache) {
-      const cached = this.avatarCache.get(cacheKey);
+      const cached = this.avatarCache.get(botId);
       if (cached) return cached;
     }
 
     try {
-      const thumbnailMap = await this.httpService.fetchUserAvatars(
-        [botId],
-        size,
-      );
-      const imageUrl = thumbnailMap.get(botId);
+      const thumbnailMap = await this.roblox.getUserHeadshots([Number(botId)]);
+      const imageUrl = thumbnailMap.get(Number(botId));
 
       if (imageUrl) {
-        this.avatarCache.set(cacheKey, imageUrl);
+        this.avatarCache.set(botId, imageUrl);
         return imageUrl;
       }
 
@@ -70,7 +58,7 @@ export class ThumbnailService {
     } catch (error) {
       await this.errorService.logError(
         error,
-        { operation: "Get Bot Avatar", botId, size },
+        { operation: "Get Bot Avatar", botId },
         "medium",
         false,
       );
@@ -81,23 +69,19 @@ export class ThumbnailService {
   /**
    * Get multiple bot avatars in batch
    * @param botIds Array of bot user IDs
-   * @param size Thumbnail size (default: 180x180)
    * @param useCache Whether to use cached results
    * @returns Map of bot ID to image URL
    */
   async getBotAvatarsBatch(
     botIds: string[],
-    size: string = DEFAULTS.thumbnailSize,
     useCache = true,
   ): Promise<Map<string, string>> {
     const results = new Map<string, string>();
     const uncachedBotIds: string[] = [];
 
-    // Check cache for each bot
     if (useCache) {
       for (const botId of botIds) {
-        const cacheKey = `${botId}-${size}`;
-        const cached = this.avatarCache.get(cacheKey);
+        const cached = this.avatarCache.get(botId);
         if (cached) {
           results.set(botId, cached);
         } else {
@@ -108,20 +92,17 @@ export class ThumbnailService {
       uncachedBotIds.push(...botIds);
     }
 
-    // Fetch uncached thumbnails
     if (uncachedBotIds.length > 0) {
       try {
-        const thumbnailMap = await this.httpService.fetchUserAvatars(
-          uncachedBotIds,
-          size,
+        const thumbnailMap = await this.roblox.getUserHeadshots(
+          uncachedBotIds.map(Number),
         );
 
-        for (const [botId, imageUrl] of thumbnailMap.entries()) {
+        for (const botId of uncachedBotIds) {
+          const imageUrl = thumbnailMap.get(Number(botId));
+          if (!imageUrl) continue;
           results.set(botId, imageUrl);
-
-          // Cache the result
-          const cacheKey = `${botId}-${size}`;
-          this.avatarCache.set(cacheKey, imageUrl);
+          this.avatarCache.set(botId, imageUrl);
         }
       } catch (error) {
         await this.errorService.logError(
@@ -129,7 +110,6 @@ export class ThumbnailService {
           {
             operation: "Get Bot Avatars Batch",
             botCount: uncachedBotIds.length,
-            size,
           },
           "medium",
         );
@@ -142,15 +122,11 @@ export class ThumbnailService {
   /**
    * Update bot avatar in database
    * @param botId Bot user ID
-   * @param size Thumbnail size (default: 180x180)
    * @returns Update result
    */
-  async updateBotAvatar(
-    botId: string,
-    size: string = DEFAULTS.thumbnailSize,
-  ): Promise<ThumbnailUpdateResult> {
+  async updateBotAvatar(botId: string): Promise<ThumbnailUpdateResult> {
     try {
-      const imageUrl = await this.getBotAvatar(botId, size, false); // Force fresh fetch
+      const imageUrl = await this.getBotAvatar(botId, false); // Force fresh fetch
 
       if (!imageUrl) {
         return {
@@ -184,7 +160,7 @@ export class ThumbnailService {
     } catch (error) {
       await this.errorService.logError(
         error,
-        { operation: "Update Bot Avatar", botId, size },
+        { operation: "Update Bot Avatar", botId },
         "medium",
       );
 
@@ -199,20 +175,16 @@ export class ThumbnailService {
   /**
    * Update multiple bot avatars in batch
    * @param botIds Array of bot user IDs
-   * @param size Thumbnail size (default: 180x180)
    * @returns Array of update results
    */
   async updateBotAvatarsBatch(
     botIds: string[],
-    size: string = DEFAULTS.thumbnailSize,
   ): Promise<ThumbnailUpdateResult[]> {
     const results: ThumbnailUpdateResult[] = [];
 
     try {
-      // Fetch all avatars in batch
-      const thumbnailMap = await this.getBotAvatarsBatch(botIds, size, false);
+      const thumbnailMap = await this.getBotAvatarsBatch(botIds, false);
 
-      // Prepare database updates
       const updates: Array<{ botId: string; imageUrl: string }> = [];
 
       for (const botId of botIds) {
@@ -256,7 +228,6 @@ export class ThumbnailService {
         {
           operation: "Update Bot Avatars Batch",
           botCount: botIds.length,
-          size,
         },
         "high",
       );
@@ -279,19 +250,14 @@ export class ThumbnailService {
   /**
    * Get asset thumbnails with caching
    * @param assetIds Array of asset IDs
-   * @param size Thumbnail size (default: 250x250)
    * @returns Map of asset ID to thumbnail URL
    */
   async getAssetThumbnails(
     assetIds: number[],
-    size: string = DEFAULTS.assetThumbnailSize,
   ): Promise<Map<number, string> | undefined> {
     if (assetIds.length > 0) {
       try {
-        const thumbnailMap = await this.httpService.fetchAssetThumbnails(
-          assetIds,
-          size,
-        );
+        const thumbnailMap = await this.roblox.getAssetThumbnails(assetIds);
         return thumbnailMap;
       } catch (error) {
         await this.errorService.logError(
@@ -299,7 +265,6 @@ export class ThumbnailService {
           {
             operation: "Get Asset Thumbnails",
             assetCount: assetIds.length,
-            size,
           },
           "medium",
         );

@@ -405,4 +405,63 @@ export class BotSocketIoHandler {
         });
     }
   };
+
+  /**
+   * Unconditional cleanup for one bot — unfriends everyone + unblocks everyone
+   * (including banned users). Fire-and-forget; the long-running sweep is logged.
+   */
+  cleanupBot = async (
+    data: BotIdData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      this.logger.log(`Cleanup request received for bot: ${data.botId}`);
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Cleanup started for bot ${data.botId}`,
+        });
+      this.socialService.cleanupBot(data.botId).catch((error) => {
+        this.logger.error(`Error cleaning up bot ${data.botId}:`, error);
+      });
+    } catch (error) {
+      this.logger.error(`Error cleaning up bot ${data?.botId}:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error cleaning up bot: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  cleanupAllBots = async (
+    _data: unknown,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      const lobbyOwners = await this.socialService.getLobbyOwners();
+      const botIds = lobbyOwners.map((owner) => owner.id);
+      this.logger.log(`Cleanup request received for ${botIds.length} bots`);
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Cleanup started for ${botIds.length} bots`,
+        });
+      for (const botId of botIds) {
+        this.socialService.cleanupBot(botId).catch((error) => {
+          this.logger.error(`Error cleaning up bot ${botId}:`, error);
+        });
+      }
+    } catch (error) {
+      this.logger.error(`Error cleaning up all bots:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error cleaning up bots: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
 }

@@ -10,7 +10,6 @@ allowBuilds:
   '@swc/core': true
   esbuild: true
   lefthook: true
-  noblox.js: true
   prisma: true
   sharp: true
 catalogs:

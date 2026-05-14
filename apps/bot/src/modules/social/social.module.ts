@@ -8,7 +8,6 @@ import { FriendRequestService } from "./friend-request.service";
 import { RetryService } from "./retry.service";
 import { SocialService } from "./social.service";
 import { SocialErrorService } from "./social-error.service";
-import { SocialHttpService } from "./social-http.service";
 import { SocialNotificationService } from "./social-notification.service";
 import { ThumbnailService } from "./thumbnail.service";
 
@@ -20,7 +19,6 @@ import { ThumbnailService } from "./thumbnail.service";
   ],
   providers: [
     SocialService,
-    SocialHttpService,
     SocialErrorService,
     SocialNotificationService,
     ConcurrencyManagerService,
