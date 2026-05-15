@@ -1,7 +1,9 @@
-import type { UserInfo } from "@bloxswaps/roblox";
-import { RobloxClient } from "@bloxswaps/roblox";
+import {
+  type FriendRequestListener,
+  RobloxClient,
+  type UserInfo,
+} from "@bloxswaps/roblox";
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
-import noblox from "noblox.js";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
 import { NotificationService } from "../notification/notification.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
@@ -22,10 +24,7 @@ import { ThumbnailService } from "./thumbnail.service";
 @Injectable()
 export class FriendRequestService {
   private readonly logger = new Logger(FriendRequestService.name);
-  private activeListeners = new Map<
-    string,
-    ReturnType<typeof noblox.onFriendRequest>
-  >();
+  private activeListeners = new Map<string, FriendRequestListener>();
   private refreshIntervalRef: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -68,13 +67,11 @@ export class FriendRequestService {
     }
 
     try {
-      const friendRequestEvent = noblox.onFriendRequest({
-        session: cookie.cookie,
-      });
+      const friendRequestEvent = this.roblox.watchFriendRequests(cookie.cookie);
       this.activeListeners.set(lobbyOwnerId, friendRequestEvent);
 
       // Handle new friend requests
-      friendRequestEvent.on("data", async (userId) => {
+      friendRequestEvent.on("friendRequest", async (userId) => {
         try {
           await this.handleFriendRequest(lobbyOwnerId, userId);
         } catch (error) {

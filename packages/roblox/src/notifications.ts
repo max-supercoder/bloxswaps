@@ -6,6 +6,7 @@ import {
   HubConnectionBuilder,
   LogLevel,
 } from "@microsoft/signalr";
+import { HttpsProxyAgent } from "https-proxy-agent";
 import { WebSocket } from "ws";
 import {
   FRIENDSHIP_NOTIFICATION_NAME,
@@ -15,8 +16,7 @@ import {
 } from "./constants";
 import type { FriendRequestEvents } from "./types";
 
-// signalr@8 reads `options.WebSocket` as the socket constructor at runtime, but
-// its shipped types omit the property — declare the real contract here.
+// signalr@8 reads options.WebSocket at runtime; its types omit it.
 declare module "@microsoft/signalr" {
   interface IHttpConnectionOptions {
     WebSocket?: new (
@@ -29,6 +29,8 @@ declare module "@microsoft/signalr" {
 
 interface FriendRequestListenerConfig {
   cookie: string;
+  // { url, key }: bloxswaps reverse-proxy; { url }: CONNECT tunnel; undefined: direct.
+  proxy?: { url: string; key?: string };
 }
 
 interface FriendshipNotification {
@@ -46,44 +48,61 @@ function shuffledCiphers(): string {
   return ciphers.join(":");
 }
 
-/**
- * SignalR-backed friend-request listener. Connects directly to Roblox's realtime
- * hub — the bloxswaps proxy is an HTTP reverse proxy and can't tunnel the WebSocket
- * `CONNECT` (the ALB in front of it rejects the method), and signalr only ever
- * exercised a direct connection here anyway. The connection starts on construction —
- * attach `.on(...)` handlers synchronously right after `new` so no early event is missed.
- */
+/** Connection starts on construction — attach `.on(...)` handlers synchronously. */
 export class FriendRequestListener {
   private readonly emitter = new EventEmitter();
   private readonly connection: HubConnection;
 
   constructor(config: FriendRequestListenerConfig) {
-    // Default no-op so an early "error" (connection starts async below, before the
-    // caller attaches a handler) can't throw as an unhandled EventEmitter error.
+    // No-op default so an early error before the caller attaches doesn't throw.
     this.emitter.on("error", () => {});
 
-    // signalr constructs the socket as `new WebSocket(url, protocols, options)`;
-    // wrap `ws` to bake in a TLS fingerprint shuffled per connection (incl.
-    // reconnects — dodges WS-level blocking) while still forwarding signalr's
-    // own options (cookie headers).
-    class ShuffledTlsWebSocket extends WebSocket {
-      constructor(url: string, protocols?: string | string[], options = {}) {
-        super(url, protocols, {
-          ...options,
-          ciphers: shuffledCiphers(),
-          ecdhCurve: "auto",
-          secureOptions:
-            cryptoConstants.SSL_OP_NO_TLSv1 | cryptoConstants.SSL_OP_NO_TLSv1_1,
-        });
+    let hubUrl: string;
+    const extraHeaders: Record<string, string> = {};
+    // Narrower than typeof WebSocket so ShuffledTlsWebSocket fits.
+    type SignalrWebSocketCtor = new (
+      url: string,
+      protocols?: string | string[],
+      options?: object,
+    ) => WebSocket;
+    let webSocketCtor: SignalrWebSocketCtor = WebSocket;
+
+    if (config.proxy?.key) {
+      // signalr expects http(s) for WS — it does the upgrade itself.
+      hubUrl = `${new URL(config.proxy.url).origin}/realtime-signalr`;
+      extraHeaders.proxykey = config.proxy.key;
+    } else {
+      // TLS handshake hits Roblox here, so cipher shuffle lives here too.
+      hubUrl = SIGNALR_HUB_URL;
+      const proxyAgent = config.proxy
+        ? new HttpsProxyAgent(config.proxy.url)
+        : undefined;
+      // Wrap ws to bake in per-connection TLS shuffle + optional proxy agent.
+      class ShuffledTlsWebSocket extends WebSocket {
+        constructor(url: string, protocols?: string | string[], options = {}) {
+          super(url, protocols, {
+            ...options,
+            ...(proxyAgent && { agent: proxyAgent }),
+            ciphers: shuffledCiphers(),
+            ecdhCurve: "auto",
+            secureOptions:
+              cryptoConstants.SSL_OP_NO_TLSv1 |
+              cryptoConstants.SSL_OP_NO_TLSv1_1,
+          });
+        }
       }
+      webSocketCtor = ShuffledTlsWebSocket;
     }
 
     this.connection = new HubConnectionBuilder()
-      .withUrl(SIGNALR_HUB_URL, {
+      .withUrl(hubUrl, {
         transport: HttpTransportType.WebSockets,
         skipNegotiation: true,
-        headers: { Cookie: `.ROBLOSECURITY=${config.cookie};` },
-        WebSocket: ShuffledTlsWebSocket,
+        headers: {
+          Cookie: `.ROBLOSECURITY=${config.cookie};`,
+          ...extraHeaders,
+        },
+        WebSocket: webSocketCtor,
       })
       .configureLogging(LogLevel.Critical)
       .withAutomaticReconnect()
