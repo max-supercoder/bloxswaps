@@ -6,6 +6,7 @@ import {
   HubConnectionBuilder,
   LogLevel,
 } from "@microsoft/signalr";
+import { HttpsProxyAgent } from "https-proxy-agent";
 import { WebSocket } from "ws";
 import {
   FRIENDSHIP_NOTIFICATION_NAME,
@@ -29,6 +30,14 @@ declare module "@microsoft/signalr" {
 
 interface FriendRequestListenerConfig {
   cookie: string;
+  // Optional proxy. Two modes, discriminated by the `key` field:
+  //   • `{ url, key }`  — reverse-proxy mode (bloxswaps). Connect WSS directly to
+  //     `<url>/realtime-signalr` with a `proxykey` header; the proxy upgrades and
+  //     pipes to Roblox. Works through an ALB (no CONNECT method involved).
+  //   • `{ url }`       — HTTP-CONNECT tunnel (e.g. ZenRows residential). Bot
+  //     opens the WS straight to Roblox via this proxy's CONNECT.
+  //   • undefined       — direct connection to Roblox.
+  proxy?: { url: string; key?: string };
 }
 
 interface FriendshipNotification {
@@ -47,11 +56,13 @@ function shuffledCiphers(): string {
 }
 
 /**
- * SignalR-backed friend-request listener. Connects directly to Roblox's realtime
- * hub — the bloxswaps proxy is an HTTP reverse proxy and can't tunnel the WebSocket
- * `CONNECT` (the ALB in front of it rejects the method), and signalr only ever
- * exercised a direct connection here anyway. The connection starts on construction —
- * attach `.on(...)` handlers synchronously right after `new` so no early event is missed.
+ * SignalR-backed friend-request listener. Defaults to a direct connection to
+ * Roblox's realtime hub; can also tunnel through an HTTP proxy via CONNECT (e.g.
+ * ZenRows residential) or, when given a bloxswaps proxy key, ride that proxy's
+ * `/realtime-signalr` reverse-proxy path through the ALB.
+ *
+ * The connection starts on construction — attach `.on(...)` handlers synchronously
+ * right after `new` so no early event is missed.
  */
 export class FriendRequestListener {
   private readonly emitter = new EventEmitter();
@@ -62,28 +73,62 @@ export class FriendRequestListener {
     // caller attaches a handler) can't throw as an unhandled EventEmitter error.
     this.emitter.on("error", () => {});
 
-    // signalr constructs the socket as `new WebSocket(url, protocols, options)`;
-    // wrap `ws` to bake in a TLS fingerprint shuffled per connection (incl.
-    // reconnects — dodges WS-level blocking) while still forwarding signalr's
-    // own options (cookie headers).
-    class ShuffledTlsWebSocket extends WebSocket {
-      constructor(url: string, protocols?: string | string[], options = {}) {
-        super(url, protocols, {
-          ...options,
-          ciphers: shuffledCiphers(),
-          ecdhCurve: "auto",
-          secureOptions:
-            cryptoConstants.SSL_OP_NO_TLSv1 | cryptoConstants.SSL_OP_NO_TLSv1_1,
-        });
+    let hubUrl: string;
+    const extraHeaders: Record<string, string> = {};
+    // Matches the signalr augmentation above — narrower than `typeof WebSocket`,
+    // which would reject the inner `ShuffledTlsWebSocket` (its `url: string` is
+    // stricter than ws's `string | URL | null`).
+    type SignalrWebSocketCtor = new (
+      url: string,
+      protocols?: string | string[],
+      options?: object,
+    ) => WebSocket;
+    let webSocketCtor: SignalrWebSocketCtor = WebSocket;
+
+    if (config.proxy?.key) {
+      // Reverse-proxy mode: connect WSS to our proxy's /realtime-signalr — the
+      // proxy opens the upstream WS to Roblox and handles TLS-fingerprint
+      // shuffling on that hop. No CONNECT method, so the ALB lets us through.
+      const proxyUrl = new URL(config.proxy.url);
+      const wsScheme = proxyUrl.protocol === "https:" ? "wss:" : "ws:";
+      hubUrl = `${wsScheme}//${proxyUrl.host}/realtime-signalr`;
+      extraHeaders.proxykey = config.proxy.key;
+    } else {
+      // Direct or HTTP-CONNECT-tunnel mode. We do the TLS+WS handshake straight
+      // to Roblox, so the cipher shuffle has to live here.
+      hubUrl = SIGNALR_HUB_URL;
+      const proxyAgent = config.proxy
+        ? new HttpsProxyAgent(config.proxy.url)
+        : undefined;
+      // signalr constructs the socket as `new WebSocket(url, protocols, options)`;
+      // wrap `ws` to bake in a TLS fingerprint shuffled per connection (incl.
+      // reconnects — dodges WS-level blocking) and (optionally) tunnel through
+      // an HTTP proxy, while still forwarding signalr's own options.
+      class ShuffledTlsWebSocket extends WebSocket {
+        constructor(url: string, protocols?: string | string[], options = {}) {
+          super(url, protocols, {
+            ...options,
+            ...(proxyAgent && { agent: proxyAgent }),
+            ciphers: shuffledCiphers(),
+            ecdhCurve: "auto",
+            secureOptions:
+              cryptoConstants.SSL_OP_NO_TLSv1 |
+              cryptoConstants.SSL_OP_NO_TLSv1_1,
+          });
+        }
       }
+      webSocketCtor = ShuffledTlsWebSocket;
     }
 
     this.connection = new HubConnectionBuilder()
-      .withUrl(SIGNALR_HUB_URL, {
+      .withUrl(hubUrl, {
         transport: HttpTransportType.WebSockets,
         skipNegotiation: true,
-        headers: { Cookie: `.ROBLOSECURITY=${config.cookie};` },
-        WebSocket: ShuffledTlsWebSocket,
+        headers: {
+          Cookie: `.ROBLOSECURITY=${config.cookie};`,
+          ...extraHeaders,
+        },
+        WebSocket: webSocketCtor,
       })
       .configureLogging(LogLevel.Critical)
       .withAutomaticReconnect()
