@@ -13,7 +13,7 @@ BloxSwaps — token/asset swap platform. pnpm + Turborepo monorepo.
 apps/
   api/          → NestJS 11 REST API (auth, sessions, swap logic)
                   Depends on: database, dto, pubsub
-  bot/          → NestJS 11 bot service (noblox.js, WebSocket, ADB automation)
+  bot/          → NestJS 11 bot service (@bloxswaps/roblox, WebSocket, ADB automation)
                   Depends on: database, pubsub
   proxy/        → Express reverse proxy (plain TypeScript, no framework)
   web/          → Next.js 16 frontend (App Router, Turbopack, React 19)
