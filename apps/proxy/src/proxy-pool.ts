@@ -41,7 +41,9 @@ const PROXY_REFRESH_INTERVAL_MS = Number(
 const DEFAULT_PROXY_COUNTRY = process.env.PROXY_COUNTRY;
 
 let proxyPool: WebshareProxy[] = [];
-let roundRobinIndex = 0;
+// Random start so the cookie↔IP assignment order isn't deterministic across boots —
+// makes it harder to correlate fresh-session bots to a predictable IP rotation.
+let roundRobinIndex = Math.floor(Math.random() * 1000);
 let proxyRefreshTimer: ReturnType<typeof setInterval> | null = null;
 
 // --- Session state ---
