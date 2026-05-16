@@ -1,8 +1,5 @@
 import { InventoryRequest, User } from "@bloxswaps/database";
-import {
-  InventoryRequestBotResponseDto,
-  InventoryRequestResponseDto,
-} from "@bloxswaps/dto";
+import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import type { InventoryRequestCompletedMessage } from "@bloxswaps/pubsub";
 import {
@@ -11,8 +8,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
-import { plainToInstance } from "class-transformer";
-import { concat, defer, filter, from, map, mergeMap, Subject } from "rxjs";
+import { concat, defer, filter, from, mergeMap, Subject } from "rxjs";
 import { BotService } from "../bot/bot.service";
 
 @Injectable()
@@ -49,13 +45,7 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
     userId: User["id"],
   ) {
     const fetchRequest = () =>
-      from(this.getUserInventoryRequest(requestId, userId)).pipe(
-        map((request) =>
-          plainToInstance(InventoryRequestResponseDto, request, {
-            excludeExtraneousValues: true,
-          }),
-        ),
-      );
+      from(this.getUserInventoryRequest(requestId, userId));
 
     const initial$ = defer(fetchRequest);
 
@@ -64,7 +54,7 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
       mergeMap(fetchRequest),
     );
 
-    return concat(initial$, updates$).pipe(map((data) => ({ data })));
+    return concat(initial$, updates$);
   }
 
   /**

@@ -12,7 +12,8 @@ import {
   Sse,
   ValidationPipe,
 } from "@nestjs/common";
-import { Observable } from "rxjs";
+import { plainToInstance } from "class-transformer";
+import { map, Observable } from "rxjs";
 import { TradeService } from "./trade.service";
 
 @Controller("trades")
@@ -63,6 +64,14 @@ export class TradeController {
     @Param("tradeId") tradeId: string,
     @Session() session: AuthenticatedSession,
   ): Observable<{ data: TradeResponseDto }> {
-    return this.tradeService.getTradeStatusUpdates(tradeId, session.user.id);
+    return this.tradeService
+      .getTradeStatusUpdates(tradeId, session.user.id)
+      .pipe(
+        map((trade) => ({
+          data: plainToInstance(TradeResponseDto, trade, {
+            excludeExtraneousValues: true,
+          }),
+        })),
+      );
   }
 }

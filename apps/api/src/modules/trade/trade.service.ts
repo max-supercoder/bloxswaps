@@ -20,9 +20,8 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
-import { plainToInstance } from "class-transformer";
 import { subMilliseconds } from "date-fns";
-import { concat, defer, filter, from, map, mergeMap, Subject } from "rxjs";
+import { concat, defer, filter, from, mergeMap, Subject } from "rxjs";
 import { AuthenticatedSession } from "../auth/auth.types";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
 import { BalanceCheckStep } from "./steps/balance-check.step";
@@ -100,25 +99,18 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
    */
   getTradeStatusUpdates(tradeId: Trade["id"], userId: User["id"]) {
     // Throws if userId doesn't own the trade - doubles as the auth gate via defer below.
-    const fetchTrade = () =>
-      from(this.getUserTrade(tradeId, userId)).pipe(
-        map((trade) =>
-          plainToInstance(TradeResponseDto, trade, {
-            excludeExtraneousValues: true,
-          }),
-        ),
-      );
+    const fetchTrade = () => from(this.getUserTrade(tradeId, userId));
 
     // defer keeps the DB read (and auth check) tied to subscribe, not method-call time.
     const initial$ = defer(fetchTrade);
 
     const updates$ = this.tradeStatusUpdates.pipe(
       filter((msg) => msg.tradeId === tradeId),
-      // Bus message is just a trigger; the SSE payload is a freshly fetched DTO snapshot.
+      // Bus message is just a trigger; the SSE payload is a freshly fetched trade snapshot.
       mergeMap(fetchTrade),
     );
 
-    return concat(initial$, updates$).pipe(map((data) => ({ data })));
+    return concat(initial$, updates$);
   }
 
   createTrade(

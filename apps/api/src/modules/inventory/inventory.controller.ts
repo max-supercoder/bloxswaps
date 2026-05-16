@@ -13,7 +13,8 @@ import {
   Session,
   Sse,
 } from "@nestjs/common";
-import { Observable } from "rxjs";
+import { plainToInstance } from "class-transformer";
+import { map, Observable } from "rxjs";
 import { InventoryService } from "./inventory.service";
 
 @Controller("inventory")
@@ -53,10 +54,15 @@ export class InventoryController {
     @Param("requestId") requestId: string,
     @Session() session: AuthenticatedSession,
   ): Observable<{ data: InventoryRequestResponseDto }> {
-    return this.userInventoryService.getInventoryRequestUpdates(
-      requestId,
-      session.user.id,
-    );
+    return this.userInventoryService
+      .getInventoryRequestUpdates(requestId, session.user.id)
+      .pipe(
+        map((request) => ({
+          data: plainToInstance(InventoryRequestResponseDto, request, {
+            excludeExtraneousValues: true,
+          }),
+        })),
+      );
   }
 
   @Get()
