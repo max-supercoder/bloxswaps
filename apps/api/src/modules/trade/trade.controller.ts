@@ -1,3 +1,4 @@
+import { SSE_KEEPALIVE_INTERVAL_MS } from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
 import {
@@ -5,6 +6,7 @@ import {
   Controller,
   Delete,
   Get,
+  type MessageEvent,
   Param,
   Post,
   SerializeOptions,
@@ -13,7 +15,7 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { plainToInstance } from "class-transformer";
-import { map, Observable } from "rxjs";
+import { interval, map, merge, Observable } from "rxjs";
 import { TradeService } from "./trade.service";
 
 @Controller("trades")
@@ -63,15 +65,25 @@ export class TradeController {
   getTradeStatusUpdates(
     @Param("tradeId") tradeId: string,
     @Session() session: AuthenticatedSession,
-  ): Observable<{ data: TradeResponseDto }> {
-    return this.tradeService
+  ): Observable<MessageEvent> {
+    const updates$ = this.tradeService
       .getTradeStatusUpdates(tradeId, session.user.id)
       .pipe(
-        map((trade) => ({
-          data: plainToInstance(TradeResponseDto, trade, {
-            excludeExtraneousValues: true,
+        map(
+          (trade): MessageEvent => ({
+            data: plainToInstance(TradeResponseDto, trade, {
+              excludeExtraneousValues: true,
+            }),
           }),
-        })),
+        ),
       );
+
+    // Typed 'ping' events keep ALB from idle-killing the connection without
+    // surfacing to the client's onmessage handler.
+    const keepalive$ = interval(SSE_KEEPALIVE_INTERVAL_MS).pipe(
+      map((): MessageEvent => ({ type: "ping", data: "" })),
+    );
+
+    return merge(updates$, keepalive$);
   }
 }

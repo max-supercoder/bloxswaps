@@ -1,3 +1,4 @@
+import { SSE_KEEPALIVE_INTERVAL_MS } from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   InventoryItemDetailsResponseDto,
@@ -7,6 +8,7 @@ import {
 import {
   Controller,
   Get,
+  type MessageEvent,
   Param,
   Post,
   SerializeOptions,
@@ -14,7 +16,7 @@ import {
   Sse,
 } from "@nestjs/common";
 import { plainToInstance } from "class-transformer";
-import { map, Observable } from "rxjs";
+import { interval, map, merge, Observable } from "rxjs";
 import { InventoryService } from "./inventory.service";
 
 @Controller("inventory")
@@ -53,16 +55,26 @@ export class InventoryController {
   getInventoryRequestUpdates(
     @Param("requestId") requestId: string,
     @Session() session: AuthenticatedSession,
-  ): Observable<{ data: InventoryRequestResponseDto }> {
-    return this.userInventoryService
+  ): Observable<MessageEvent> {
+    const updates$ = this.userInventoryService
       .getInventoryRequestUpdates(requestId, session.user.id)
       .pipe(
-        map((request) => ({
-          data: plainToInstance(InventoryRequestResponseDto, request, {
-            excludeExtraneousValues: true,
+        map(
+          (request): MessageEvent => ({
+            data: plainToInstance(InventoryRequestResponseDto, request, {
+              excludeExtraneousValues: true,
+            }),
           }),
-        })),
+        ),
       );
+
+    // Typed 'ping' events keep ALB from idle-killing the connection without
+    // surfacing to the client's onmessage handler.
+    const keepalive$ = interval(SSE_KEEPALIVE_INTERVAL_MS).pipe(
+      map((): MessageEvent => ({ type: "ping", data: "" })),
+    );
+
+    return merge(updates$, keepalive$);
   }
 
   @Get()
