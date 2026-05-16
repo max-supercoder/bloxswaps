@@ -1,11 +1,11 @@
 import type { InventoryRequestResponseDto } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
+import env from "@web/env.mts";
 import { useCallback, useEffect, useRef } from "react";
 import { useInventoryStore } from "../../stores/inventory";
 import { useFetchUserInventory } from "./useInventory";
 import { InventoryViewMode } from "./useSendInventorySync";
 
-const SSE_BASE = process.env.NEXT_PUBLIC_API_BASE_URI;
 const RECONNECT_DELAY_MS = 3000;
 
 export const useInventoryRequestUpdates = () => {
@@ -71,7 +71,7 @@ export const useInventoryRequestUpdates = () => {
 
     const connect = () => {
       if (cancelled) return;
-      const url = `${SSE_BASE}/inventory/request/${requestId}/updates`;
+      const url = `${env.NEXT_PUBLIC_API_BASE_URI}/inventory/request/${requestId}/updates`;
       const es = new EventSource(url, { withCredentials: true });
       eventSourceRef.current = es;
 
@@ -81,9 +81,16 @@ export const useInventoryRequestUpdates = () => {
         try {
           const parsed = JSON.parse(event.data);
           const payload: InventoryRequestResponseDto = parsed.data ?? parsed;
-          if (payload.completedAt) {
-            handleCompletionRef.current();
-          }
+          if (!payload.completedAt) return;
+
+          // Re-check the store: if another in-flight message already cleared
+          // the request, bail out to avoid double toast + double refetch.
+          const currentRequestId =
+            useInventoryStore.getState().inventoryRequest?.inventoryRequest
+              .id ?? null;
+          if (currentRequestId !== requestId) return;
+
+          handleCompletionRef.current();
         } catch (error) {
           console.error("Failed to parse inventory request update:", error);
         }

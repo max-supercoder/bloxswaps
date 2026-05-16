@@ -5,6 +5,7 @@ import {
 } from "@bloxswaps/database";
 import type { TradeResponseDto } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
+import env from "@web/env.mts";
 import { useCallback, useEffect, useRef } from "react";
 import { getItems } from "../../app/actions";
 import { useCartStore } from "../../stores/cart";
@@ -18,7 +19,6 @@ import {
 import { useFetchUserInventory } from "../inventory/useInventory";
 import { useUserBalance } from "../user/useUserBalance";
 
-const SSE_BASE = process.env.NEXT_PUBLIC_API_BASE_URI;
 const RECONNECT_DELAY_MS = 3000;
 
 export const useTradeUpdates = () => {
@@ -193,7 +193,7 @@ export const useTradeUpdates = () => {
 
     const connect = () => {
       if (cancelled) return;
-      const url = `${SSE_BASE}/trades/${tradeId}/updates`;
+      const url = `${env.NEXT_PUBLIC_API_BASE_URI}/trades/${tradeId}/updates`;
       const es = new EventSource(url, { withCredentials: true });
       eventSourceRef.current = es;
 

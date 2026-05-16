@@ -1,8 +1,9 @@
 import type { ItemQuantityMessageDto } from "@bloxswaps/dto";
+import env from "@web/env.mts";
 import { useProductsStore } from "@web/src/stores/products";
 import { useEffect, useRef } from "react";
 
-const SSE_URL = `${process.env.NEXT_PUBLIC_API_BASE_URI}/items/updates`;
+const SSE_URL = `${env.NEXT_PUBLIC_API_BASE_URI}/items/updates`;
 const RECONNECT_DELAY_MS = 3000;
 /** Batch SSE updates over this window to avoid per-message re-renders */
 const BATCH_FLUSH_MS = 100;
