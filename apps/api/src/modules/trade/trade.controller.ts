@@ -9,8 +9,10 @@ import {
   Post,
   SerializeOptions,
   Session,
+  Sse,
   ValidationPipe,
 } from "@nestjs/common";
+import { Observable } from "rxjs";
 import { TradeService } from "./trade.service";
 
 @Controller("trades")
@@ -54,5 +56,13 @@ export class TradeController {
     @Session() session: AuthenticatedSession,
   ): Promise<TradeResponseDto> {
     return await this.tradeService.getUserTrade(tradeId, session.user.id);
+  }
+
+  @Sse(":tradeId/updates")
+  getTradeStatusUpdates(
+    @Param("tradeId") tradeId: string,
+    @Session() session: AuthenticatedSession,
+  ): Observable<{ data: TradeResponseDto }> {
+    return this.tradeService.getTradeStatusUpdates(tradeId, session.user.id);
   }
 }

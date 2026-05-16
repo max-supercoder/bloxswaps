@@ -16,12 +16,12 @@ import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelled
 import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
-import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
+import { useInventoryRequestUpdates } from "@web/src/hooks/inventory/useInventoryRequestUpdates";
 import { useItemQuantityUpdates } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { getCancellationCooldownRemainingFromHistory } from "@web/src/hooks/trade/cancellationCooldown";
 import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
-import { useTradePolling } from "@web/src/hooks/trade/useTradePolling";
+import { useTradeUpdates } from "@web/src/hooks/trade/useTradeUpdates";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { apiService } from "@web/src/lib/api";
 import { trades } from "@web/src/lib/api/trades";
@@ -68,9 +68,9 @@ export default function Client() {
     useInventoryStore();
   const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } =
     useProductsStore();
-  const { startPolling: startTradePolling } = useTradePolling();
+  const { startPolling: startTradePolling } = useTradeUpdates();
   const { startPolling: startInventoryRequestPolling } =
-    useInventoryRequestPolling();
+    useInventoryRequestUpdates();
 
   const siteItemsQuery = useQuery({
     queryKey: ["trade-mm2", "site-items"],

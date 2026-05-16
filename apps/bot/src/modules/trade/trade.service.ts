@@ -9,6 +9,7 @@ import {
 } from "@bloxswaps/database";
 import {
   PrismaService,
+  PubSubService,
   RedisService,
   TradeCancellationService,
 } from "@bloxswaps/nest";
@@ -104,6 +105,7 @@ export class TradeService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly tradeCancellationService: TradeCancellationService,
+    private readonly pubSub: PubSubService,
   ) {}
 
   async onModuleInit() {
@@ -277,10 +279,13 @@ export class TradeService implements OnModuleInit {
     } else {
       // Recovery (CANCELLED parent + late completion): promote only if still
       // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.
-      await this.prisma.trade.updateMany({
+      const promoted = await this.prisma.trade.updateMany({
         where: { id: parent.id, status: TradeStatus.CANCELLED },
         data: { status: TradeStatus.PARTIALLY_COMPLETED },
       });
+      if (promoted.count > 0) {
+        await this.pubSub.publish("trade:status", { tradeId: parent.id });
+      }
     }
 
     // Net-zero on availableQuantity, so no quantity publish needed.
@@ -620,6 +625,8 @@ export class TradeService implements OnModuleInit {
 
         if (nowMaxed) this.maxedAffiliateUserIds.add(user.id);
       }
+
+      await this.pubSub.publish("trade:status", { tradeId: id });
 
       return { success: true };
     } catch (error: unknown) {

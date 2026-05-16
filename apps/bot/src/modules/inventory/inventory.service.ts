@@ -7,6 +7,7 @@ import {
 import {
   ItemQuantityService,
   PrismaService,
+  PubSubService,
   RedisService,
 } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
@@ -29,6 +30,7 @@ export class InventoryService {
     private readonly redis: RedisService,
     private readonly itemQuantityService: ItemQuantityService,
     private readonly thumbnailService: ThumbnailService,
+    private readonly pubSub: PubSubService,
   ) {}
 
   /**
@@ -214,6 +216,9 @@ export class InventoryService {
           data: {
             completedAt: new Date(),
           },
+        });
+        await this.pubSub.publish("inventory:request:completed", {
+          requestId: recentRequestId,
         });
       }
 

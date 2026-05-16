@@ -11,7 +11,9 @@ import {
   Post,
   SerializeOptions,
   Session,
+  Sse,
 } from "@nestjs/common";
+import { Observable } from "rxjs";
 import { InventoryService } from "./inventory.service";
 
 @Controller("inventory")
@@ -41,6 +43,17 @@ export class InventoryController {
     @Session() session: AuthenticatedSession,
   ) {
     return await this.userInventoryService.getUserInventoryRequest(
+      requestId,
+      session.user.id,
+    );
+  }
+
+  @Sse("request/:requestId/updates")
+  getInventoryRequestUpdates(
+    @Param("requestId") requestId: string,
+    @Session() session: AuthenticatedSession,
+  ): Observable<{ data: InventoryRequestResponseDto }> {
+    return this.userInventoryService.getInventoryRequestUpdates(
       requestId,
       session.user.id,
     );

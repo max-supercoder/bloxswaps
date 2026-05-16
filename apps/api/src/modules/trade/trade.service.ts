@@ -9,11 +9,20 @@ import {
 import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
 import {
   PrismaService,
+  PubSubService,
   TradeCancellationService,
   type TradeWithBotTrades,
 } from "@bloxswaps/nest";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import type { TradeStatusMessage } from "@bloxswaps/pubsub";
+import {
+  Injectable,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+} from "@nestjs/common";
+import { plainToInstance } from "class-transformer";
 import { subMilliseconds } from "date-fns";
+import { concat, defer, filter, from, map, mergeMap, Subject } from "rxjs";
 import { AuthenticatedSession } from "../auth/auth.types";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
 import { BalanceCheckStep } from "./steps/balance-check.step";
@@ -31,15 +40,18 @@ import { TradePipeline } from "./trade.pipeline";
 import { CreatedTrade } from "./trade.types";
 
 @Injectable()
-export class TradeService {
+export class TradeService implements OnModuleInit, OnModuleDestroy {
   private readonly tradePipeline: TradePipeline<
     CreateTradeRequestDto,
     CreatedTrade
   >;
+  private readonly tradeStatusUpdates = new Subject<TradeStatusMessage>();
+  private unsubscribeTradeStatus?: () => Promise<void>;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly tradeCancellation: TradeCancellationService,
+    private readonly pubSub: PubSubService,
     private readonly banCheckStep: BanCheckStep,
     private readonly tradeActiveCheckStep: TradeActiveCheckStep,
     private readonly itemCountsCheckStep: ItemCountsCheckStep,
@@ -66,6 +78,47 @@ export class TradeService {
       .addStep(this.persistTradeStep)
       .addStep(this.scheduleCleanupStep)
       .addStep(this.publishQuantityStep);
+  }
+
+  async onModuleInit() {
+    this.unsubscribeTradeStatus = await this.pubSub.subscribe(
+      "trade:status",
+      (message) => this.tradeStatusUpdates.next(message),
+    );
+  }
+
+  async onModuleDestroy() {
+    await this.unsubscribeTradeStatus?.();
+    this.tradeStatusUpdates.complete();
+  }
+
+  /**
+   * SSE: stream a user's trade status updates.
+   * Verifies ownership lazily on subscribe (404 if not the owner), replays
+   * the current trade state, then forwards each status mutation as a fresh
+   * snapshot fetched from the database.
+   */
+  getTradeStatusUpdates(tradeId: Trade["id"], userId: User["id"]) {
+    // Throws if userId doesn't own the trade - doubles as the auth gate via defer below.
+    const fetchTrade = () =>
+      from(this.getUserTrade(tradeId, userId)).pipe(
+        map((trade) =>
+          plainToInstance(TradeResponseDto, trade, {
+            excludeExtraneousValues: true,
+          }),
+        ),
+      );
+
+    // defer keeps the DB read (and auth check) tied to subscribe, not method-call time.
+    const initial$ = defer(fetchTrade);
+
+    const updates$ = this.tradeStatusUpdates.pipe(
+      filter((msg) => msg.tradeId === tradeId),
+      // Bus message is just a trigger; the SSE payload is a freshly fetched DTO snapshot.
+      mergeMap(fetchTrade),
+    );
+
+    return concat(initial$, updates$).pipe(map((data) => ({ data })));
   }
 
   createTrade(

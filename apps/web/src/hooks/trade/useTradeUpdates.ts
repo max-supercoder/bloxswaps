@@ -7,7 +7,6 @@ import type { TradeResponseDto } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
 import { useCallback, useEffect, useRef } from "react";
 import { getItems } from "../../app/actions";
-import { apiService } from "../../lib/api";
 import { useCartStore } from "../../stores/cart";
 import { useInventoryStore } from "../../stores/inventory";
 import { useProductsStore } from "../../stores/products";
@@ -19,28 +18,26 @@ import {
 import { useFetchUserInventory } from "../inventory/useInventory";
 import { useUserBalance } from "../user/useUserBalance";
 
-export const useTradePolling = () => {
-  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const activeTradeIdRef = useRef<string | null>(null);
-  const pollTradeStatusRef = useRef<(() => Promise<void>) | null>(null);
+const SSE_BASE = process.env.NEXT_PUBLIC_API_BASE_URI;
+const RECONNECT_DELAY_MS = 3000;
+
+export const useTradeUpdates = () => {
+  const eventSourceRef = useRef<EventSource | null>(null);
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const handleUpdateRef = useRef<
+    ((tradeData: TradeResponseDto) => Promise<void>) | null
+  >(null);
+
   const { setUserInventory } = useInventoryStore();
   const { setAllReceiveItems, setAllItems } = useProductsStore();
   const { clearSelectedSendItems, clearSelectedReceiveItems } = useCartStore();
   const { fetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
   const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
 
-  useEffect(() => {
-    activeTradeIdRef.current = activeTrade?.id ?? null;
-  }, [activeTrade?.id]);
-
-  // Function to stop polling - memoized
-  const stopPolling = useCallback(() => {
-    if (pollingIntervalRef.current) {
-      clearInterval(pollingIntervalRef.current);
-      pollingIntervalRef.current = null;
-      // console.log('Trade polling stopped.'); // Uncomment for debugging
-    }
-  }, []); // No dependencies
+  // Use the custom hook for updating user balance
+  const { updateUserBalance } = useUserBalance();
 
   // Combined function to fetch and update inventories - memoized
   const updateInventories = useCallback(async () => {
@@ -66,7 +63,7 @@ export const useTradePolling = () => {
       setAllReceiveItems(
         siteInventoryResponse.filter(
           (item) =>
-            item.appAvailableQuantity > 0 && item.currentPrices.sellPrice,
+            item.appAvailableQuantity > 0 && item.currentPrices?.sellPrice,
         ),
       );
     } catch (error) {
@@ -74,13 +71,19 @@ export const useTradePolling = () => {
     }
   }, [fetchUserInventory, setUserInventory, setAllItems, setAllReceiveItems]);
 
-  // Use the custom hook for updating user balance
-  const { updateUserBalance } = useUserBalance();
+  const closeConnection = useCallback(() => {
+    eventSourceRef.current?.close();
+    eventSourceRef.current = null;
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+    }
+  }, []);
 
   // Function to handle final trade states (Completed, Cancelled) - memoized
   const handleTradeEnd = useCallback(
     async (tradeData: TradeResponseDto, resultType: TradeResultType) => {
-      stopPolling();
+      closeConnection();
 
       // Show result modal (skip for user-initiated cancellations)
       if (
@@ -115,7 +118,7 @@ export const useTradePolling = () => {
       }
     },
     [
-      stopPolling,
+      closeConnection,
       clearSelectedSendItems,
       clearSelectedReceiveItems,
       setActiveTrade,
@@ -125,39 +128,23 @@ export const useTradePolling = () => {
     ],
   );
 
-  // Function to poll trade status - memoized
-  const pollTradeStatus = useCallback(async () => {
-    const tradeId = activeTradeIdRef.current;
-
-    if (!tradeId) {
-      stopPolling();
-      return;
-    }
-
-    try {
-      const tradeData = await apiService.trades.getById(tradeId);
-
-      // After the async fetch, re-check whether this trade is still the active one.
-      // If clearActiveTrade() was called while we were waiting (e.g. manual cancel),
-      // bail out to avoid re-setting state and showing duplicate toasts / modal flicker.
-      // Check the store directly since the ref update via useEffect may lag behind.
+  // Function to apply an inbound trade snapshot - memoized
+  const handleUpdate = useCallback(
+    async (tradeData: TradeResponseDto) => {
+      // After the async event arrives, re-check whether this trade is still
+      // the active one. If clearActiveTrade() was called while the message was
+      // in flight (e.g. manual cancel), bail out to avoid re-setting state and
+      // showing duplicate toasts / modal flicker. Check the store directly
+      // since refs updated via useEffect can lag behind a fresh emission.
       const currentStoreTradeId =
         useTradeStore.getState().activeTrade?.id ?? null;
-      if (currentStoreTradeId !== tradeId) {
-        stopPolling();
-        return;
-      }
-
-      if (!tradeData) {
-        console.error(`Trade data not found for tradeId: ${tradeId}.`);
-        return;
-      }
+      if (currentStoreTradeId !== tradeData.id) return;
 
       // Check terminal states BEFORE calling setActiveTrade. Previously,
       // setActiveTrade(tradeData) ran first which briefly restored a
       // cancelled trade into the store (null → tradeId). handleTradeEnd
       // then cleared it (tradeId → null), and the activeTrade?.id change
-      // restarted the polling effect — causing an infinite loop of toasts
+      // restarted the lifecycle effect — causing an infinite loop of toasts
       // and modal flicker.
       switch (tradeData.status) {
         case TradeStatus.COMPLETED:
@@ -185,56 +172,64 @@ export const useTradePolling = () => {
         ) ?? null;
 
       setCurrentStep(activeBotTrade ?? null);
-    } catch (error) {
-      console.error(`Failed to poll trade status for ${tradeId}:`, error);
-    }
-  }, [handleTradeEnd, setActiveTrade, setCurrentStep, stopPolling]);
+    },
+    [handleTradeEnd, setActiveTrade, setCurrentStep],
+  );
 
-  pollTradeStatusRef.current = pollTradeStatus;
+  // Keep a fresh ref so the connect effect doesn't tear down and reconnect
+  // every time a handler closure is recreated.
+  handleUpdateRef.current = handleUpdate;
 
-  // Effect to manage polling lifecycle
+  // Effect to manage SSE connection lifecycle
   useEffect(() => {
     const tradeId = activeTrade?.id;
 
     if (!tradeId) {
-      stopPolling();
+      closeConnection();
       return;
     }
 
-    activeTradeIdRef.current = tradeId;
+    let cancelled = false;
 
-    if (pollingIntervalRef.current) {
-      return;
-    }
+    const connect = () => {
+      if (cancelled) return;
+      const url = `${SSE_BASE}/trades/${tradeId}/updates`;
+      const es = new EventSource(url, { withCredentials: true });
+      eventSourceRef.current = es;
 
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-    const pollingInterval = isMobile ? 15000 : 5000;
+      // Server replays current state on connect, then streams every
+      // status mutation as a fresh TradeResponseDto snapshot.
+      es.onmessage = (event) => {
+        try {
+          const parsed = JSON.parse(event.data);
+          const payload: TradeResponseDto = parsed.data ?? parsed;
+          handleUpdateRef.current?.(payload);
+        } catch (error) {
+          console.error("Failed to parse trade update:", error);
+        }
+      };
 
-    const tick = () => {
-      pollTradeStatusRef.current?.();
+      es.onerror = () => {
+        es.close();
+        eventSourceRef.current = null;
+        if (cancelled) return;
+        reconnectTimeoutRef.current = setTimeout(connect, RECONNECT_DELAY_MS);
+      };
     };
 
-    pollTradeStatusRef.current?.();
-
-    pollingIntervalRef.current = setInterval(tick, pollingInterval);
+    connect();
 
     return () => {
-      stopPolling();
+      cancelled = true;
+      closeConnection();
     };
-  }, [activeTrade?.id, stopPolling]);
+  }, [activeTrade?.id, closeConnection]);
 
-  // Define the startPolling function using useCallback
-  const startPolling = useCallback(() => {
-    const trade = useTradeStore.getState().activeTrade;
-    const tradeId = trade?.id;
-
-    if (!tradeId || pollingIntervalRef.current) {
-      return;
-    }
-
-    activeTradeIdRef.current = tradeId;
-    pollTradeStatusRef.current?.();
-  }, []);
+  // Backwards-compatible API for callers that previously triggered polling
+  // explicitly. The EventSource is now driven by `activeTrade?.id` so these
+  // are no-ops; kept to avoid a wider refactor of call sites.
+  const startPolling = useCallback(() => {}, []);
+  const stopPolling = closeConnection;
 
   return {
     startPolling, // Return the memoized startPolling
