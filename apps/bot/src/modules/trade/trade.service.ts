@@ -284,8 +284,27 @@ export class TradeService implements OnModuleInit {
     }
 
     // Net-zero on availableQuantity, so no quantity publish needed.
-    this.redis.settleBotTrade(botTrade).catch((error: unknown) => {
-      this.logger.error(`Failed to settle bot trade in redis`, {
+    // Inventory swap always; reservation release only when the trade was
+    // actively reserved (recovery from CANCELLED skips it — deallocate ran).
+    const settlementOps: Promise<void>[] = [
+      this.redis.settleBotTradeInventory(botTrade),
+    ];
+    if (botTrade.status === BotTradeStatus.IN_PROGRESS) {
+      settlementOps.push(
+        this.redis.deallocateTrade({
+          [botId]: {
+            executionOrder: botTrade.executionOrder,
+            items: botTrade.items.map((i) => ({
+              itemDetailsId: i.itemDetailsId,
+              quantity: i.quantity,
+              tradeRole: i.tradeRole,
+            })),
+          },
+        }),
+      );
+    }
+    Promise.all(settlementOps).catch((error: unknown) => {
+      this.logger.error(`Failed to apply trade settlement in redis`, {
         botId,
         tradeId: botTradeId,
         error,

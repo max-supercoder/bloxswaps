@@ -12,7 +12,7 @@ import {
 } from "./proxy-pool.js";
 import { scheduleReplacement } from "./proxy-replace.js";
 import { healthHandler, requestHandler } from "./request.js";
-import { handleUpgrade } from "./websocket.js";
+import { attachSignalrReverseProxy } from "./signalr-reverse-proxy.js";
 
 type RawBodyRequest = Request & { rawBody?: Buffer };
 
@@ -66,7 +66,7 @@ async function bootstrap() {
     console.log(`Server running on port ${port}`);
   });
 
-  handleUpgrade(server);
+  attachSignalrReverseProxy(server);
 
   server.on("error", (err: NodeJS.ErrnoException) => {
     if (err.code === "EADDRINUSE") {
