@@ -1,11 +1,25 @@
 -- Get the request
 local request = cjson.decode(ARGV[1])
 
+-- Atomic gate: one in-progress trade per user. SET NX inside this script
+-- closes the TOCTOU window that parallel /trades requests were exploiting.
+local userLockKey = "user:" .. request.userId .. ":trade_lock"
+if redis.call("SET", userLockKey, "1", "NX", "PX", request.validityMs) == false then
+	return cjson.encode({ success = false, error = "There is already a trade in progress. Cancel it to create a new trade" })
+end
+
+-- Release the user lock and return an error. Used for failure paths after the
+-- lock is acquired so a failed allocation doesn't strand the user for the TTL.
+local function failAndUnlock(message)
+	redis.call("DEL", userLockKey)
+	return cjson.encode({ success = false, error = message })
+end
+
 -- Get the set of registered bots (different from the bots that are live and able to trade with)
 local registeredBots = redis.call("SMEMBERS", "bots:registered")
 -- If there are no registered bots, we can't allocate
 if #registeredBots == 0 then
-	return cjson.encode({ success = false, error = "No registered bots" })
+	return failAndUnlock("No registered bots")
 end
 
 -- Get the bots sorted by load
@@ -20,7 +34,7 @@ end
 
 -- If there are no current live bots, can't allocate
 if #liveBots == 0 then
-	return cjson.encode({ success = false, error = "No live bots to trade with" })
+	return failAndUnlock("No live bots to trade with")
 end
 
 local botAllocations = {}
@@ -77,10 +91,7 @@ for _, item in ipairs(request["appItems"]) do
 	end
 
 	if remainingToFind > 0 then
-		return cjson.encode({
-			success = false,
-			error = "Insufficient available inventory for item " .. item.itemDetailsId,
-		})
+		return failAndUnlock("Insufficient available inventory for item " .. item.itemDetailsId)
 	end
 end
 
@@ -106,7 +117,7 @@ for _, item in ipairs(request.userItems) do
 	end
 
 	if (totalFutureInventory + item.quantity) > item.itemDetails.stockLimit then
-		return cjson.encode({ success = false, error = "Stock limit exceeded for item: " .. item.itemDetailsId })
+		return failAndUnlock("Stock limit exceeded for item: " .. item.itemDetailsId)
 	end
 
 	table.insert(botAllocations[firstAllocatedBotId].items, {

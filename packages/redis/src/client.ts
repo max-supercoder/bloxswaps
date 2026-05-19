@@ -69,6 +69,12 @@ export class RedisClient {
     return this.client.allocateTrade(input);
   }
 
+  // Release the per-user "one in-progress trade at a time" lock acquired
+  // by allocate_trade.lua. Idempotent — DEL returns 0 if already absent.
+  async releaseUserTradeLock(userId: string): Promise<void> {
+    await this.client.del(`user:${userId}:trade_lock`);
+  }
+
   /**
    * Reverse the in-progress reservations and bot load increments from a successful
    * allocation. Pure writes, so a multi/exec gives us atomicity without needing a Lua

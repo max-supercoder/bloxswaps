@@ -28,6 +28,8 @@ export type RedisAllocationInputItem = {
 };
 
 export type RedisAllocationInput = {
+  userId: string;
+  validityMs: number;
   appItems: RedisAllocationInputItem[];
   userItems: RedisAllocationInputItem[];
 };
