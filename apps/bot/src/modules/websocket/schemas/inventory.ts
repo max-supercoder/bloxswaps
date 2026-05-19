@@ -2,7 +2,7 @@ import { z } from "zod";
 import { BaseMessageSchema } from "./base";
 
 // Incoming item details (from bot) keyed by inGameName
-export const IncomingItemDetailsSchema = z.object({
+const IncomingItemDetailsSchema = z.object({
   displayName: z.string(),
   assetId: z.string(),
   rarity: z.string(),

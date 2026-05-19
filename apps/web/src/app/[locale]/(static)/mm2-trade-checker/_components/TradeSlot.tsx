@@ -1,8 +1,8 @@
 "use client";
 
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { PlusIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import {
   getRarityColor,
   getRarityGradient,
@@ -14,7 +14,7 @@ import Image from "next/image";
 import { useMemo } from "react";
 
 export type TradeSlotItem = {
-  item: InventoryItem;
+  item: ItemDetailsQuantityResponseDto;
   quantity: number;
 };
 
@@ -46,7 +46,7 @@ function FilledSlot({
   quantity,
   onClick,
 }: {
-  item: InventoryItem;
+  item: ItemDetailsQuantityResponseDto;
   quantity: number;
   onClick: () => void;
 }) {

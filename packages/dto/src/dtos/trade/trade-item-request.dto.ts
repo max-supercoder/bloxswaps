@@ -1,14 +1,14 @@
-import type { ItemDetails } from "@bloxswaps/database";
+import { type ItemDetails, TradeRole } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
-import { IsDefined, IsInt, IsNotEmpty, IsPositive } from "class-validator";
+import { IsEnum, IsInt, IsNotEmpty, IsPositive } from "class-validator";
 
 export class TradeItemRequestDto {
   @Expose()
-  @IsDefined()
   @IsNotEmpty()
-  id: ItemDetails["id"];
+  itemDetailsId: ItemDetails["id"];
+
   @Expose()
-  @IsDefined()
+  @IsNotEmpty()
   @IsInt({
     message: "Quantity of item must be an integer",
   })
@@ -16,4 +16,9 @@ export class TradeItemRequestDto {
     message: "Quantity of item must be positive",
   })
   quantity: number;
+
+  @Expose()
+  @IsNotEmpty()
+  @IsEnum(TradeRole)
+  tradeRole: TradeRole;
 }

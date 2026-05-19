@@ -8,6 +8,7 @@ import {
   TradeStatus,
   User,
 } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import {
   BadRequestException,
   ForbiddenException,
@@ -18,7 +19,6 @@ import {
 import { ConfigService } from "@nestjs/config";
 import Decimal from "decimal.js";
 import { InventoryService } from "../inventory/inventory.service";
-import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class UserService {

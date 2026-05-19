@@ -1,6 +1,7 @@
 "use client";
 
 import type { SiteBalanceTransaction } from "@bloxswaps/database";
+import type { TransactionResponseDto } from "@bloxswaps/dto";
 import type { SortDescriptor } from "@heroui/react";
 import { cn, ListBox, Modal, Pagination, Select, Table } from "@heroui/react";
 import {
@@ -8,7 +9,6 @@ import {
   MagnifyingGlassIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";

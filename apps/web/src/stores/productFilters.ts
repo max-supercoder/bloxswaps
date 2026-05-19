@@ -1,17 +1,30 @@
 import type { TradeRole } from "@bloxswaps/database";
+import type {
+  ItemDetailsQuantityResponseDto,
+  ItemDetailsResponseDto,
+} from "@bloxswaps/dto";
 import type { Icon } from "@phosphor-icons/react";
 import {
   SortAscendingIcon,
   SortDescendingIcon,
   SquaresFourIcon,
 } from "@phosphor-icons/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import Decimal from "decimal.js";
 
 import type { MessageKeys, Messages } from "next-intl";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { getLocalStorage } from "./storage";
+
+// Sort fns must work for both /items (ItemDetailsQuantityResponseDto) and
+// /inventory (InventoryItemDetailsResponseDto) sources.
+export type SortableItem = ItemDetailsResponseDto &
+  Partial<
+    Pick<
+      ItemDetailsQuantityResponseDto,
+      "appAvailableQuantity" | "userAvailableQuantity"
+    >
+  >;
 
 export interface Filter {
   rarity: string[];
@@ -33,12 +46,15 @@ export type SortOption = {
     | "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH"
     | "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW"
   >;
-  sortFn: (a: InventoryItem, b: InventoryItem) => number;
+  sortFn: (a: SortableItem, b: SortableItem) => number;
   icon?: Icon;
 };
 
-export const createSortOptions = (isBuyingSide = false): SortOption[] =>
-  [
+export const createSortOptions = (isBuyingSide = false): SortOption[] => {
+  const stockField = isBuyingSide
+    ? "appAvailableQuantity"
+    : "userAvailableQuantity";
+  return [
     {
       id: "price_high",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH",
@@ -85,36 +101,21 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
       id: "stock_high",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH",
       icon: SquaresFourIcon,
-      sortFn: (a, b) => {
-        const quantityA =
-          typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
-        const quantityB =
-          typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
-        if (quantityA === quantityB) {
-          return 0;
-        }
-        return quantityB - quantityA;
-      },
+      sortFn: (a, b) => (b[stockField] ?? 0) - (a[stockField] ?? 0),
     },
     {
       id: "stock_low",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW",
       icon: SquaresFourIcon,
-      sortFn: (a, b) => {
-        const quantityA =
-          typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
-        const quantityB =
-          typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
-        if (quantityA === quantityB) {
-          return 0;
-        }
-        return quantityA - quantityB;
-      },
+      sortFn: (a, b) => (a[stockField] ?? 0) - (b[stockField] ?? 0),
     },
-  ] as const;
+  ];
+};
 
 export const SORT_OPTIONS = createSortOptions();
-export const DEFAULT_SORT_OPTION: SortOption = SORT_OPTIONS.at(0) as SortOption;
+const [firstSortOption] = SORT_OPTIONS;
+if (!firstSortOption) throw new Error("createSortOptions returned no options");
+export const DEFAULT_SORT_OPTION: SortOption = firstSortOption;
 
 const DEFAULT_FILTER: Omit<Filter, "price" | "displayedSearchQuery"> & {
   price: { min: number; max: number };

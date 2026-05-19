@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { cn, Table } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl";
 import { formatValue, hexToRgba, rarityHex } from "./utils";
 
 type Props = {
-  items: ItemDetailsResponseDto[];
+  items: ItemDetailsQuantityResponseDto[];
   sort: SortKey;
   dir: SortDir;
   hasActiveFilters: boolean;

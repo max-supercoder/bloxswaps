@@ -41,7 +41,9 @@ const PROXY_REFRESH_INTERVAL_MS = Number(
 const DEFAULT_PROXY_COUNTRY = process.env.PROXY_COUNTRY;
 
 let proxyPool: WebshareProxy[] = [];
-let roundRobinIndex = 0;
+// Random start so the cookie↔IP assignment order isn't deterministic across boots —
+// makes it harder to correlate fresh-session bots to a predictable IP rotation.
+let roundRobinIndex = Math.floor(Math.random() * 1000);
 let proxyRefreshTimer: ReturnType<typeof setInterval> | null = null;
 
 // --- Session state ---
@@ -51,9 +53,34 @@ let sessionCleanupTimer: ReturnType<typeof setInterval> | null = null;
 
 // --- Failure tracking ---
 const FAILURE_THRESHOLD = 3;
+// Dead proxies are likely just rate-limited upstream — revive them after a cooldown.
+const DEAD_PROXY_COOLDOWN_MS = 5 * 60 * 1000;
 const failureMap = new Map<string, number>();
-const deadSet = new Set<string>();
+const deadMap = new Map<string, number>();
 let onProxyDead: ((deadCount: number) => void) | null = null;
+let deadCleanupTimer: ReturnType<typeof setInterval> | null = null;
+
+function isDead(ip: string): boolean {
+  const deadAt = deadMap.get(ip);
+  if (deadAt === undefined) return false;
+  if (Date.now() - deadAt >= DEAD_PROXY_COOLDOWN_MS) {
+    deadMap.delete(ip);
+    failureMap.delete(ip);
+    return false;
+  }
+  return true;
+}
+
+function reviveExpiredDeadProxies(): void {
+  const now = Date.now();
+  for (const [ip, deadAt] of deadMap) {
+    if (now - deadAt >= DEAD_PROXY_COOLDOWN_MS) {
+      deadMap.delete(ip);
+      failureMap.delete(ip);
+      console.log(`[Pool] Proxy ${ip} revived after cooldown.`);
+    }
+  }
+}
 
 let requestCount = 0;
 
@@ -171,8 +198,9 @@ export async function initializeProxyPool(): Promise<void> {
 
   proxyRefreshTimer = setInterval(refreshProxyPool, PROXY_REFRESH_INTERVAL_MS);
   sessionCleanupTimer = setInterval(cleanStaleSessions, 60000);
+  deadCleanupTimer = setInterval(reviveExpiredDeadProxies, 60000);
   console.log(
-    `Proxy refresh scheduled every ${PROXY_REFRESH_INTERVAL_MS / 1000}s.`,
+    `Proxy refresh scheduled every ${PROXY_REFRESH_INTERVAL_MS / 1000}s. Dead-proxy cooldown: ${DEAD_PROXY_COOLDOWN_MS / 1000}s.`,
   );
 }
 
@@ -205,7 +233,7 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
     }
   }
 
-  let candidates = proxyPool.filter((p) => !deadSet.has(p.proxy_address));
+  let candidates = proxyPool.filter((p) => !isDead(p.proxy_address));
   if (candidates.length === 0) {
     console.warn("[Pool] All proxies are dead. Using full pool as fallback.");
     candidates = proxyPool;
@@ -261,12 +289,12 @@ export function setOnProxyDead(callback: (deadCount: number) => void) {
 export function markProxyFailure(ip: string): void {
   const count = (failureMap.get(ip) || 0) + 1;
   failureMap.set(ip, count);
-  if (count >= FAILURE_THRESHOLD && !deadSet.has(ip)) {
-    deadSet.add(ip);
+  if (count >= FAILURE_THRESHOLD && !deadMap.has(ip)) {
+    deadMap.set(ip, Date.now());
     console.log(
-      `[Pool] Proxy ${ip} marked DEAD after ${count} consecutive failures.`,
+      `[Pool] Proxy ${ip} marked DEAD after ${count} consecutive failures (cooldown ${DEAD_PROXY_COOLDOWN_MS / 1000}s).`,
     );
-    if (onProxyDead) onProxyDead(deadSet.size);
+    if (onProxyDead) onProxyDead(deadMap.size);
   }
 }
 
@@ -275,13 +303,14 @@ export function markProxyFailure(ip: string): void {
  */
 export function markProxySuccess(ip: string): void {
   if (failureMap.has(ip)) failureMap.delete(ip);
+  if (deadMap.has(ip)) deadMap.delete(ip);
 }
 
 /**
- * Returns full proxy details for all dead proxies.
+ * Returns full proxy details for all currently-dead proxies (excludes any whose cooldown has expired).
  */
 export function getDeadProxyDetails(): WebshareProxy[] {
-  return proxyPool.filter((p) => deadSet.has(p.proxy_address));
+  return proxyPool.filter((p) => isDead(p.proxy_address));
 }
 
 export function stopTimers() {
@@ -292,5 +321,9 @@ export function stopTimers() {
   if (sessionCleanupTimer) {
     clearInterval(sessionCleanupTimer);
     sessionCleanupTimer = null;
+  }
+  if (deadCleanupTimer) {
+    clearInterval(deadCleanupTimer);
+    deadCleanupTimer = null;
   }
 }

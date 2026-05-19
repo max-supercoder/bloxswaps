@@ -79,17 +79,21 @@ function buildHeaders(req: Request): Record<string, string> {
   });
   if (!headers["user-agent"])
     headers["user-agent"] =
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
   if (!headers.accept) headers.accept = "application/json, text/plain, */*";
   if (!headers["accept-language"])
     headers["accept-language"] = "en-US,en;q=0.9";
   headers["sec-ch-ua"] =
-    '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
+    '"Google Chrome";v="142", "Chromium";v="142", "Not?A_Brand";v="24"';
   headers["sec-ch-ua-mobile"] = "?0";
   headers["sec-ch-ua-platform"] = '"Windows"';
   headers["sec-fetch-dest"] = "empty";
   headers["sec-fetch-mode"] = "cors";
   headers["sec-fetch-site"] = "same-site";
+  // Real browsers send these for CORS requests; sec-fetch-site=same-site claims
+  // a roblox.com origin, so back the claim with a matching Origin/Referer.
+  if (!headers.origin) headers.origin = "https://www.roblox.com";
+  if (!headers.referer) headers.referer = "https://www.roblox.com/";
   return headers;
 }
 

@@ -1,14 +1,19 @@
 import { Role } from "@bloxswaps/database";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import Decimal from "decimal.js";
-import { PrismaService } from "../prisma/prisma.service";
+import { ItemService } from "../item/item.service";
 
 @Injectable()
 export class StatSnapshotService {
   private readonly logger = new Logger(StatSnapshotService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private redis: RedisService,
+    private itemService: ItemService,
+  ) {}
 
   /**
    * Gets the total site balance for non-admin users
@@ -26,21 +31,23 @@ export class StatSnapshotService {
   }
 
   /**
-   * Gets the total value of all items currently held in our inventory by current sell price
+   * Gets the total value of all items currently held in our inventory by current sell price.
+   * Total quantity is the raw inventory across every registered bot — not subtracting in-progress
+   * reservations, because those items are still physically held.
    */
   async getTotalInventoryValue() {
-    const [{ total_inventory_value: totalInventoryValue }] = await this.prisma
-      .$queryRaw<Array<{ total_inventory_value: Decimal | null }>>`
-        SELECT SUM(i.total_quantity * p.sell_price) AS total_inventory_value
-        FROM "item_details" i
-        JOIN (
-        SELECT *,
-                ROW_NUMBER() OVER (PARTITION BY item_details_id ORDER BY created_at DESC) AS rn
-        FROM "price"
-        ) p ON i.id = p.item_details_id
-        WHERE p.rn = 1;
-    `;
-    return totalInventoryValue || Decimal(0);
+    const [items, snapshot] = await Promise.all([
+      this.itemService.getItemsWithPrices(),
+      this.redis.fetchBotInventories(),
+    ]);
+
+    return items.reduce((total, item) => {
+      const totalQuantity = Object.values(snapshot).reduce(
+        (sum, bot) => sum + (bot.inventory[item.id] ?? 0),
+        0,
+      );
+      return total.plus(item.prices[0].sellPrice.times(totalQuantity));
+    }, new Decimal(0));
   }
 
   /**

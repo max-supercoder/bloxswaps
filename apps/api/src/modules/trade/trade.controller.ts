@@ -1,5 +1,5 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
-import { CreateTradeDto, TradeResponseDto } from "@bloxswaps/dto";
+import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
 import {
   Body,
   Controller,
@@ -20,14 +20,10 @@ export class TradeController {
   @Post()
   @SerializeOptions({ type: TradeResponseDto })
   async createTrade(
-    @Body(new ValidationPipe()) args: CreateTradeDto,
+    @Body(new ValidationPipe()) args: CreateTradeRequestDto,
     @Session() session: AuthenticatedSession,
   ): Promise<TradeResponseDto> {
-    return await this.tradeService.createTrade(
-      args,
-      session.user.id,
-      session.user.roles,
-    );
+    return await this.tradeService.createTrade(args, session);
   }
 
   @Delete()

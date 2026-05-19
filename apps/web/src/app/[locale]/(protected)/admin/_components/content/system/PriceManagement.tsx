@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { Button, Card, SearchField, Spinner, Switch } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
@@ -8,7 +9,6 @@ import {
   TagIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useAdminItemsQuery } from "@web/src/hooks/admin/useAdminItemsQuery";
 import {
   useCreatePrice,
@@ -20,13 +20,13 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
-const PRICE_SPREAD = 0.05;
 const INPUT_CLASSNAME =
   "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
 
+const PRICE_SPREAD = 0.05;
+
 function calcBuySell(market: number) {
   const half = PRICE_SPREAD / 2;
-
   return {
     buy: +(market * (1 - half)).toFixed(2),
     sell: +(market * (1 + half)).toFixed(2),
@@ -83,7 +83,8 @@ export default function PriceManagement() {
   const { data: items, isPending: isLoadingItems } = useAdminItemsQuery();
 
   const [search, setSearch] = useState("");
-  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
+  const [selectedItem, setSelectedItem] =
+    useState<ItemDetailsQuantityResponseDto | null>(null);
   const [marketPrice, setMarketPrice] = useState("");
   const [buyPrice, setBuyPrice] = useState("");
   const [sellPrice, setSellPrice] = useState("");
@@ -103,51 +104,42 @@ export default function PriceManagement() {
     );
   }, [items, search]);
 
-  const handleSelectItem = (item: InventoryItem) => {
+  const handleSelectItem = (item: ItemDetailsQuantityResponseDto) => {
     setSelectedItem(item);
 
     const currentPrices = item.currentPrices;
-    if (!currentPrices) {
-      setMarketPrice("");
-      setBuyPrice("");
-      setSellPrice("");
-      setDemand("");
-      return;
-    }
-
-    setMarketPrice(String(currentPrices.marketPrice ?? ""));
-
-    const derived = calcBuySell(Number(currentPrices.marketPrice ?? 0));
-    setBuyPrice(String(currentPrices.buyPrice ?? derived.buy));
-    setSellPrice(String(currentPrices.sellPrice ?? derived.sell));
-    setDemand(String(currentPrices.demand ?? ""));
+    setMarketPrice(
+      currentPrices?.marketPrice != null
+        ? String(currentPrices.marketPrice)
+        : "",
+    );
+    setBuyPrice(
+      currentPrices?.buyPrice != null ? String(currentPrices.buyPrice) : "",
+    );
+    setSellPrice(
+      currentPrices?.sellPrice != null ? String(currentPrices.sellPrice) : "",
+    );
+    setDemand(
+      currentPrices?.demand != null ? String(currentPrices.demand) : "",
+    );
   };
 
   const handleMarketPriceChange = (value: string) => {
     setMarketPrice(value);
-
-    const numericValue = parseFloat(value);
-    if (Number.isNaN(numericValue) || numericValue <= 0) {
-      return;
+    const num = parseFloat(value);
+    if (!Number.isNaN(num) && num > 0) {
+      const { buy, sell } = calcBuySell(num);
+      setBuyPrice(String(buy));
+      setSellPrice(String(sell));
     }
-
-    const { buy, sell } = calcBuySell(numericValue);
-    setBuyPrice(String(buy));
-    setSellPrice(String(sell));
   };
 
   const handleBuyPriceChange = (value: string) => {
     setBuyPrice(value);
     const num = parseFloat(value);
-    if (!Number.isNaN(num) && num > 0)
+    if (!Number.isNaN(num) && num > 0) {
       setSellPrice(String(+(num * (1 + PRICE_SPREAD)).toFixed(2)));
-  };
-
-  const handleSellPriceChange = (value: string) => {
-    setSellPrice(value);
-    const num = parseFloat(value);
-    if (!Number.isNaN(num) && num > 0)
-      setBuyPrice(String(+(num / (1 + PRICE_SPREAD)).toFixed(2)));
+    }
   };
 
   const handleToggleManualPrice = (checked: boolean) => {
@@ -192,13 +184,6 @@ export default function PriceManagement() {
       return;
     }
 
-    if (
-      parsedBuyPrice > parsedMarketPrice ||
-      parsedMarketPrice > parsedSellPrice
-    ) {
-      return;
-    }
-
     createPrice.mutate(
       {
         itemDetailsId: selectedItem.id,
@@ -220,8 +205,6 @@ export default function PriceManagement() {
     parseFloat(marketPrice) > 0 &&
     parseFloat(buyPrice) > 0 &&
     parseFloat(sellPrice) > 0 &&
-    parseFloat(buyPrice) <= parseFloat(marketPrice) &&
-    parseFloat(marketPrice) <= parseFloat(sellPrice) &&
     parseInt(demand, 10) > 0;
 
   return (
@@ -495,9 +478,9 @@ export default function PriceManagement() {
                       </h4>
                       {/* TODO i18n */}
                       <p className="mt-0.5 text-xs text-gray-400">
-                        Saves a new price record for this item. Buy and sell
-                        auto-fill from market price - edit either to recompute
-                        the other.
+                        Saves a new price record for this item. Editing market
+                        updates buy & sell; editing buy updates sell. Edit sell
+                        last to keep it independent.
                       </p>
                       {!selectedItem.manualPrice ? (
                         <p className="mt-2 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
@@ -531,7 +514,7 @@ export default function PriceManagement() {
                           placeholder="0.00"
                           step="0.01"
                           value={sellPrice}
-                          onChange={handleSellPriceChange}
+                          onChange={setSellPrice}
                         />
                       </div>
 

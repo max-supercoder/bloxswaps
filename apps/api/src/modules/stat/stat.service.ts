@@ -2,10 +2,10 @@ import { DataCache } from "@api/src/common/utils/data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
 import { MAX_STAT_DAYS, PricePredictionBadge } from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { startOfDay, subDays, subHours } from "date-fns";
 import { ItemService } from "../item/item.service";
-import { PrismaService } from "../prisma/prisma.service";
 import {
   HomePageStats,
   PriceHistoryEntry,

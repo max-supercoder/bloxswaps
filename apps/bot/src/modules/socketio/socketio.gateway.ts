@@ -126,10 +126,6 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       this.inventorySocketIoHandler.syncAllBotInventories,
     );
     socket.on(
-      "syncAvailableQuantity",
-      this.inventorySocketIoHandler.syncAvailableQuantity,
-    );
-    socket.on(
       "triggerItemDetailsSync",
       this.inventorySocketIoHandler.triggerItemDetailsSync,
     );
@@ -138,16 +134,6 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     socket.on(
       "getUserInventory",
       this.inventorySocketIoHandler.getUserInventory,
-    );
-
-    // Automated sync
-    socket.on(
-      "getAutomatedSyncStatus",
-      this.inventorySocketIoHandler.getAutomatedSyncStatus,
-    );
-    socket.on(
-      "toggleAutomatedSync",
-      this.inventorySocketIoHandler.toggleAutomatedSync,
     );
 
     this.logger.log(`Registered inventory handlers for ${socket.id}`);
@@ -166,6 +152,8 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     socket.on("clearLobby", this.botSocketIoHandler.clearLobby);
     socket.on("clearBlocklist", this.botSocketIoHandler.clearBlocklist);
     socket.on("clearAllBlocklists", this.botSocketIoHandler.clearAllBlocklists);
+    socket.on("cleanupBot", this.botSocketIoHandler.cleanupBot);
+    socket.on("cleanupAllBots", this.botSocketIoHandler.cleanupAllBots);
 
     this.logger.log(`Registered bot handlers for ${socket.id}`);
   }

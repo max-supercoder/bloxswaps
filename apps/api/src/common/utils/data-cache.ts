@@ -81,6 +81,24 @@ export class DataCache<T> {
   }
 
   /**
+   * Fetch fresh data and overwrite the cache, bypassing the activeRequest dedupe.
+   * Use when the resolved value must reflect mutations made just before this call —
+   * e.g. publishing post-trade quantities, where a deduped refresh could return a
+   * snapshot read before the caller's own mutation landed.
+   */
+  async forceRefresh(): Promise<T> {
+    const requestTime = new Date();
+    const data = await this.fetcher();
+    // Watermark guard: a concurrent forceRefresh whose fetch started later may
+    // have already written a fresher snapshot; don't clobber it with ours.
+    if (!this.lastRefresh || requestTime > this.lastRefresh) {
+      this.data = data;
+      this.lastRefresh = requestTime;
+    }
+    return data;
+  }
+
+  /**
    * Fetch the data and refresh the cache
    */
   private async fetchAndRefresh(requestTime: Date): Promise<T> {

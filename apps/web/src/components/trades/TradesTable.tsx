@@ -1,6 +1,7 @@
 "use client";
 
 import type { TradeCancelReason } from "@bloxswaps/database";
+import type { TradeResponseDto } from "@bloxswaps/dto";
 import type { SortDescriptor } from "@heroui/react";
 import {
   cn,
@@ -21,7 +22,6 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import type { TradeResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";

@@ -1,7 +1,6 @@
 import {
   type Bot,
   BotTradeStatus,
-  type Prisma,
   TradeCancelReason,
   TradeRole,
 } from "@bloxswaps/database";
@@ -11,6 +10,7 @@ import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import {
   FRAUD_ALERTS_WEBHOOK,
   INVENTORY_DIAGNOSTICS_WEBHOOK,
+  TRADE_INTEGRITY_WEBHOOK,
 } from "../../../../constants/webhook.constants";
 import type { TradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
@@ -19,12 +19,6 @@ import { performFraudCheck } from "../../utils/fraud-detection";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
-
-type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
-  include: {
-    itemDetails: true;
-  };
-}>;
 
 type BotTradeFromTrade = TradeWithAllRelations["botTrades"][number];
 
@@ -36,8 +30,6 @@ type MissingItemDiagnostic = {
   expectedName: string;
   expectedType: string;
   expectedQuantity: number;
-  availableQuantity: number;
-  totalQuantity: number;
   snapshotAvailableQuantity: number;
   snapshotTotalQuantity: number;
   rawKeyMatches: InventoryDebugEntry[];
@@ -79,13 +71,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       currentBotTradeId: botTrade.id,
     });
 
-    const expectedUserItems = botTrade.items
-      .filter((item) => item.tradeRole === TradeRole.USER)
-      .map((item) => ({
-        name: item.itemDetails.inGameName,
-        quantity: item.quantity,
-        category: item.itemDetails.type,
-      }));
+    const expectedUserItems = this.toTradeItems(botTrade.items, TradeRole.USER);
     await this.assertUserInventory(
       botId,
       userTrade,
@@ -152,7 +138,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     botTrade: BotTradeFromTrade;
   }> {
     const { botId, username } = message;
-    const bot = await this.ctx.botService.database.getBotById(botId);
+    const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
 
     const userTrade = await this.ctx.tradeService.getUserTrade(username);
@@ -270,9 +256,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
     if (!nextPending || nextPending.botId === botId) return;
 
-    const nextBot = await this.ctx.botService.database.getBotById(
-      nextPending.botId,
-    );
+    const nextBot = await this.ctx.prisma.bot.findUnique({
+      where: { id: nextPending.botId },
+    });
     this.log(
       "warn",
       "Execution order mismatch",
@@ -358,20 +344,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       botItemsAdded: false,
       userItems: [],
       botItems: [],
-      expectedItems: botTrade.items
-        .filter((item) => item.tradeRole === TradeRole.USER)
-        .map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
-      expectedBotItems: botTrade.items
-        .filter((item) => item.tradeRole === TradeRole.APP)
-        .map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
+      expectedItems: this.toTradeItems(botTrade.items, TradeRole.USER),
+      expectedBotItems: this.toTradeItems(botTrade.items, TradeRole.APP),
       gameData: mergedGameData,
     };
 
@@ -406,12 +380,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     bot: Bot,
     userTrade: TradeWithAllRelations,
     botTradeId: number,
-    botItemsToReceive: TradeItemWithDetails[],
+    botItemsToReceive: BotTradeFromTrade["items"],
     message: TradeStartedMessage,
   ): Promise<InventoryItem[] | undefined> {
     const { botId, username } = message;
-    if (botItemsToReceive.length === 0) return;
-
     let botInventory = message.gameData?.botInventory;
 
     if (!botInventory || botInventory.length === 0) {
@@ -433,6 +405,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     }
 
     if (!botInventory || botInventory.length === 0) {
+      await this.alertBaselineFetchFailure(bot, userTrade, botTradeId);
       await this.handleBotInventoryUnavailable(bot, userTrade);
       throw new Error(
         `Bot inventory unavailable for trade validation on bot ${botId}`,
@@ -449,7 +422,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     });
 
     if (botMissingItems.length === 0)
-      return message.gameData?.botInventory ? undefined : botInventory;
+      return message.gameData?.botInventory?.length ? undefined : botInventory;
 
     const botInventoryDebug = message.gameData?.botInventoryDebug;
     const missingItemDiagnostics = this.buildMissingItemDiagnostics(
@@ -499,18 +472,14 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   private async addBotItemsAndNotify(
     bot: Bot,
     botId: string,
-    botItemsToReceive: TradeItemWithDetails[],
+    botItemsToReceive: BotTradeFromTrade["items"],
     tradeState: TradeState,
     message: TradeStartedMessage,
   ): Promise<void> {
     const { username } = message;
 
     if (botItemsToReceive.length > 0) {
-      const botItems = botItemsToReceive.map((item) => ({
-        name: item.itemDetails.inGameName,
-        quantity: item.quantity,
-        category: item.itemDetails.type,
-      }));
+      const botItems = this.toTradeItems(botItemsToReceive);
 
       if (!tradeState.botItemsAdded)
         await Promise.all([
@@ -643,7 +612,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   }
 
   private buildMissingItemDiagnostics(
-    botMissingItems: TradeItemWithDetails[],
+    botMissingItems: BotTradeFromTrade["items"],
     botInventory: InventoryItem[],
     botInventoryDebug?: GameData["botInventoryDebug"],
   ): MissingItemDiagnostic[] {
@@ -694,8 +663,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         expectedName,
         expectedType,
         expectedQuantity: item.quantity,
-        availableQuantity: item.itemDetails.availableQuantity,
-        totalQuantity: item.itemDetails.totalQuantity,
         snapshotAvailableQuantity,
         snapshotTotalQuantity,
         rawKeyMatches,
@@ -771,7 +738,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const maxItems = 5;
     diagnostics.slice(0, maxItems).forEach((diagnostic) => {
       lines.push(
-        `- ${diagnostic.expectedName} (${diagnostic.expectedType}) need ${diagnostic.expectedQuantity}, db available ${diagnostic.availableQuantity}, db total ${diagnostic.totalQuantity}, snapshot available ${diagnostic.snapshotAvailableQuantity}`,
+        `- ${diagnostic.expectedName} (${diagnostic.expectedType}) need ${diagnostic.expectedQuantity}, snapshot available ${diagnostic.snapshotAvailableQuantity}`,
       );
       lines.push(
         `  rawKeys: ${this.formatDebugEntryList(diagnostic.rawKeyMatches, 2)}`,
@@ -910,7 +877,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   private async handleBotMissingItems(
     bot: Bot,
     userTrade: TradeWithAllRelations,
-    missingItems: TradeItemWithDetails[],
+    missingItems: BotTradeFromTrade["items"],
     botInventorySnapshot?: InventoryItem[],
   ): Promise<void> {
     const missingItemsText = missingItems
@@ -928,13 +895,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       robloxUserId: userTrade.user.robloxUserId,
       robloxUsername: userTrade.user.robloxUsername,
       missingItemsCount: missingItems.length,
-      missingItems: this.formatTradeItems(
-        missingItems.map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
-      ),
+      missingItems: this.formatTradeItems(this.toTradeItems(missingItems)),
       missingItemsText,
     });
 
@@ -995,6 +956,25 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         error: error instanceof Error ? error.message : String(error),
       });
     });
+  }
+
+  private async alertBaselineFetchFailure(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    botTradeId: number,
+  ): Promise<void> {
+    await this.ctx.notificationService.sendDiscordNotification(
+      [
+        `**CRITICAL: Trade Started Baseline Fetch Failed**`,
+        `- **Bot ID:** ${bot.id}`,
+        `- **Bot Name:** ${bot.name}`,
+        `- **Parent Trade ID:** ${userTrade.id}`,
+        `- **Bot Trade ID:** ${botTradeId}`,
+        `- **User:** ${userTrade.user.robloxUsername} (${userTrade.user.robloxUserId})`,
+        `- **Reason:** Could not capture initial bot inventory snapshot — completion verification would have no baseline.`,
+      ].join("\n"),
+      TRADE_INTEGRITY_WEBHOOK,
+    );
   }
 
   private async handleBotInventoryUnavailable(

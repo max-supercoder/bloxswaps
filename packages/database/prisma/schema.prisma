@@ -5,9 +5,9 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider        = "prisma-client-js"
-  output          = "../generated/client"
-  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
+  provider      = "prisma-client-js"
+  output        = "../generated/client"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -257,25 +257,22 @@ model Ban {
 // =========================================
 
 model ItemDetails {
-  id                String          @id @default(cuid())
-  inGameName        String          @map("in_game_name")
-  displayName       String          @map("display_name")
-  rarity            ItemRarity
-  assetId           String          @map("asset_id")
-  totalQuantity     Int             @default(0) @map("total_quantity") // Total quantity across all bots
-  availableQuantity Int             @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
-  type              String
-  image             String
-  chroma            Boolean         @default(false)
-  year              Int?
-  stockLimit        Int             @map("stock_limit")
-  manualPrice       Boolean         @default(false) @map("manual_price")
-  botInventories    BotInventory[]
-  tradeItems        TradeItem[]
-  prices            Price[]
-  userInventories   UserInventory[]
-  giveawayItems     GiveawayItem[]
-  groupMemberships  ItemGroupMembership[]
+  id               String                @id @default(cuid())
+  inGameName       String                @map("in_game_name")
+  displayName      String                @map("display_name")
+  rarity           ItemRarity
+  assetId          String                @map("asset_id")
+  type             String
+  image            String
+  chroma           Boolean               @default(false)
+  year             Int?
+  stockLimit       Int                   @map("stock_limit")
+  manualPrice      Boolean               @default(false) @map("manual_price")
+  tradeItems       TradeItem[]
+  prices           Price[]
+  userInventories  UserInventory[]
+  giveawayItems    GiveawayItem[]
+  groupMemberships ItemGroupMembership[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
@@ -308,32 +305,19 @@ model ItemGroupMembership {
 // Bot Models
 // =========================================
 
-model BotInventory {
-  id            Int         @id @default(autoincrement())
-  botId         String      @map("bot_id")
-  bot           Bot         @relation(fields: [botId], references: [id])
-  itemDetailsId String      @map("item_details_id")
-  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
-  quantity      Int // Individual bot's quantity
-
-  @@unique([botId, itemDetailsId], name: "botId_itemDetailsId")
-  @@map("bot_inventory")
-}
-
 model Bot {
-  id          String         @id
-  name        String         @unique
-  image       String?        @map("image")
-  inventories BotInventory[]
-  createdAt   DateTime       @default(now()) @map("created_at")
-  placeId     String?        @map("place_id")
-  linkCode    String?        @map("link_code")
-  adbPort     Int?           @map("adb_port")
-  ip          String         @default("127.0.0.1")
-  cookie      BotCookie[]
-  lobbyOwner  Boolean        @default(false) @map("lobby_owner")
-  enabled     Boolean        @default(true)
-  botTrades   BotTrade[]
+  id         String      @id
+  name       String      @unique
+  image      String?     @map("image")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  placeId    String?     @map("place_id")
+  linkCode   String?     @map("link_code")
+  adbPort    Int?        @map("adb_port")
+  ip         String      @default("127.0.0.1")
+  cookie     BotCookie[]
+  lobbyOwner Boolean     @default(false) @map("lobby_owner")
+  enabled    Boolean     @default(true)
+  botTrades  BotTrade[]
 
   @@map("bot")
 }

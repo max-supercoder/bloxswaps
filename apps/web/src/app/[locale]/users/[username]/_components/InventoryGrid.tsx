@@ -1,8 +1,8 @@
 "use client";
 
+import type { InventoryItemDetailsResponseDto } from "@bloxswaps/dto";
 import { Card, ListBox, SearchField, Select } from "@heroui/react";
 import { CubeIcon } from "@phosphor-icons/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { Decimal } from "decimal.js";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useMemo, useRef, useState } from "react";
@@ -24,7 +24,10 @@ const SORT_OPTIONS: { id: SortId; label: string }[] = [
   { id: "qty_high", label: "Quantity: High to Low" },
 ];
 
-function sortItems(items: InventoryItem[], sortId: SortId): InventoryItem[] {
+function sortItems(
+  items: InventoryItemDetailsResponseDto[],
+  sortId: SortId,
+): InventoryItemDetailsResponseDto[] {
   return [...items].sort((a, b) => {
     switch (sortId) {
       case "price_high": {
@@ -68,7 +71,7 @@ const GridItem: React.FC<React.HTMLAttributes<HTMLDivElement>> = (props) => (
 export default function InventoryGrid({
   inventory,
 }: {
-  inventory: InventoryItem[];
+  inventory: InventoryItemDetailsResponseDto[];
 }) {
   const t = useTranslations("PUBLIC_PROFILE");
   const [searchQuery, setSearchQuery] = useState("");

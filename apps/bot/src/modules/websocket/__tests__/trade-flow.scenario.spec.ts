@@ -113,7 +113,7 @@ function createScenarioHarness() {
         botState.currentTrade = null;
     },
   );
-  setup.mocks.botService.database.getBotById.mockResolvedValue({
+  setup.mocks.prisma.bot.findUnique.mockResolvedValue({
     id: "bot-1",
     name: "BotOne",
   });

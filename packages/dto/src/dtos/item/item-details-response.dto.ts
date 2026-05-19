@@ -10,12 +10,6 @@ export class ItemDetailsResponseDto implements Partial<ItemDetails> {
   id: ItemDetails["id"];
 
   @Expose()
-  availableQuantity: ItemDetails["availableQuantity"];
-
-  @Expose()
-  totalQuantity: ItemDetails["totalQuantity"];
-
-  @Expose()
   image: ItemDetails["image"];
 
   @Expose()
@@ -29,9 +23,6 @@ export class ItemDetailsResponseDto implements Partial<ItemDetails> {
 
   @Expose()
   type: ItemDetails["type"];
-
-  @Expose()
-  stockLimit: ItemDetails["stockLimit"];
 
   @Expose()
   manualPrice: ItemDetails["manualPrice"];

@@ -1,24 +1,25 @@
 import type { Bot } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
+import { RobloxClient } from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
-import noblox from "noblox.js";
 import { BotService } from "../bot/bot.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
-import { SOCIALS_CONFIG } from "./constants/social.constants";
+import {
+  LIST_CLEANUP_THRESHOLD,
+  SOCIALS_CONFIG,
+} from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";
 import { FriendRequestService } from "./friend-request.service";
 import { CacheInstance } from "./social-cache.service";
-import { SocialDatabaseService } from "./social-database.service";
 import { SocialErrorService } from "./social-error.service";
-import { SocialHttpService } from "./social-http.service";
 import { SocialNotificationService } from "./social-notification.service";
-import { ThumbnailService } from "./thumbnail.service";
 
 /**
  * Socials Module - Main Orchestrator
@@ -47,15 +48,29 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   private lobbyStatusPollingIntervalRef: ReturnType<typeof setInterval> | null =
     null;
 
+  private cleanupInFlight = 0;
+  private readonly cleanupWaiters: Array<() => void> = [];
+
+  private async withCleanupSlot<T>(work: () => Promise<T>): Promise<T> {
+    if (this.cleanupInFlight >= SOCIALS_CONFIG.concurrency.cleanupMaxParallel)
+      await new Promise<void>((resolve) => this.cleanupWaiters.push(resolve));
+    this.cleanupInFlight++;
+    try {
+      return await work();
+    } finally {
+      this.cleanupInFlight--;
+      this.cleanupWaiters.shift()?.();
+    }
+  }
+
   constructor(
     private readonly cookieManager: CookieManagerService,
     private readonly friendRequestService: FriendRequestService,
-    private readonly socialDatabaseService: SocialDatabaseService,
+    private readonly prisma: PrismaService,
     private readonly socialErrorService: SocialErrorService,
-    private readonly socialHttpService: SocialHttpService,
+    private readonly roblox: RobloxClient,
     private readonly socialNotificationService: SocialNotificationService,
     private readonly concurrencyManager: ConcurrencyManagerService,
-    private readonly thumbnailService: ThumbnailService,
     private readonly botService: BotService,
     private readonly userService: UserService,
     private readonly tradeService: TradeService,
@@ -181,7 +196,9 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     }
 
     try {
-      const lobbyOwners = await this.socialDatabaseService.getLobbyOwners();
+      const lobbyOwners = await this.prisma.bot.findMany({
+        where: { lobbyOwner: true },
+      });
       this.lobbyOwnersCache.set(cacheKey, lobbyOwners);
       return lobbyOwners;
     } catch (error) {
@@ -199,53 +216,52 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Clean friends for a single bot
+   * Clean friends for a single bot. By default skips users in an active trade;
+   * pass `unconditional` to remove every friend regardless.
    */
-  private async cleanFriendsForBot(botId: string): Promise<void> {
-    const activeTradeUserIds =
-      await this.tradeService.getActiveTradeUserIds(botId);
+  private async cleanFriendsForBot(
+    botId: string,
+    options?: { unconditional?: boolean },
+  ): Promise<void> {
+    return this.withCleanupSlot(async () => {
+      const success = await this.cookieManager.executeWithCookieRetry(
+        botId,
+        async (cookie) => {
+          const friends = await this.roblox.getFriends(
+            Number(botId),
+            cookie.cookie,
+          );
 
-    const success = await this.cookieManager.executeWithCookieRetry(
-      botId,
-      async (cookie) => {
-        const friends = await noblox.getFriends(
-          Number(botId),
-          "friends.roblox.com",
-          {
-            session: cookie.cookie,
-          },
-        );
+          // Escalate to an unconditional sweep once the list crosses the threshold.
+          const unconditional =
+            options?.unconditional || friends.length > LIST_CLEANUP_THRESHOLD;
+          const activeTradeUserIds = unconditional
+            ? new Set<number>()
+            : await this.tradeService.getActiveTradeUserIds(botId);
 
-        if (!friends.data || friends.data.length === 0) return true;
+          const friendIds = friends
+            .filter((friend) => !activeTradeUserIds.has(friend.id))
+            .map((friend) => friend.id);
+          if (friendIds.length === 0) return true;
 
-        for (const friend of friends.data) {
-          if (activeTradeUserIds.has(friend.id)) continue;
-
-          try {
-            await noblox.removeFriend(friend.id, "friends.roblox.com", {
-              session: cookie.cookie,
-            });
-          } catch (error) {
-            await this.socialErrorService.logError(
-              error,
-              { operation: "Remove Friend", botId, friendId: friend.id },
-              "low",
-              false,
-            );
-          }
-        }
-
-        return true;
-      },
-    );
-
-    if (!success) {
-      await this.socialErrorService.logError(
-        new Error("Failed to clean friends after trying multiple cookies"),
-        { operation: "Friend Cleanup", botId },
-        "medium",
+          const results = await this.runInBatches(friendIds, (id) =>
+            this.removeFriendWithRetry(id, botId, cookie.cookie),
+          );
+          this.logger.log(
+            `Friends cleaned for bot ${botId}${unconditional ? " (unconditional)" : ""}: ${results.success} removed, ${results.failure} failed`,
+          );
+          return true;
+        },
       );
-    }
+
+      if (!success) {
+        await this.socialErrorService.logError(
+          new Error("Failed to clean friends after trying multiple cookies"),
+          { operation: "Friend Cleanup", botId },
+          "medium",
+        );
+      }
+    });
   }
 
   /**
@@ -274,44 +290,54 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     botId: string,
     options?: { unblockBanned?: boolean },
   ): Promise<void> {
-    const cookie = await this.cookieManager.getValidCookie(botId);
-    if (!cookie) throw new Error("No valid cookie found for bot");
+    return this.withCleanupSlot(async () => {
+      const cookie = await this.cookieManager.getValidCookie(botId);
+      if (!cookie) throw new Error("No valid cookie found for bot");
 
-    const blockedUserIds = await this.getBlockedUserIds(cookie.cookie);
-    this.logger.log(
-      `Found ${blockedUserIds.length} blocked users for bot ${botId}`,
-    );
-    if (blockedUserIds.length === 0) return;
-
-    let userIdsToUnblock = blockedUserIds;
-    if (!options?.unblockBanned) {
-      const bannedIds = await this.userService.getBannedUserIds(
-        blockedUserIds.map(String),
+      const blockedUserIds = await this.getBlockedUserIds(cookie.cookie);
+      this.logger.log(
+        `Found ${blockedUserIds.length} blocked users for bot ${botId}`,
       );
-      userIdsToUnblock = blockedUserIds.filter(
-        (id) => !bannedIds.has(String(id)),
-      );
-    }
+      if (blockedUserIds.length === 0) return;
 
-    const results = await this.unblockUsersInBatches(
-      userIdsToUnblock,
-      botId,
-      cookie.cookie,
-    );
-    this.logger.log(
-      `Blocklist cleared for bot ${botId}: ${results.success} unblocked, ${results.failure} failed`,
-    );
+      // Escalate to unblocking banned users too once the list crosses the threshold.
+      const unblockBanned =
+        options?.unblockBanned ||
+        blockedUserIds.length > LIST_CLEANUP_THRESHOLD;
+
+      let userIdsToUnblock = blockedUserIds;
+      if (!unblockBanned) {
+        const bannedIds = await this.userService.getBannedUserIds(
+          blockedUserIds.map(String),
+        );
+        userIdsToUnblock = blockedUserIds.filter(
+          (id) => !bannedIds.has(String(id)),
+        );
+      }
+
+      const results = await this.runInBatches(userIdsToUnblock, (id) =>
+        this.unblockUserWithRetry(id, botId, cookie.cookie),
+      );
+      this.logger.log(
+        `Blocklist cleared for bot ${botId}${unblockBanned ? " (unconditional)" : ""}: ${results.success} unblocked, ${results.failure} failed`,
+      );
+    });
+  }
+
+  /**
+   * Unconditional manual cleanup for one bot — unfriends EVERYONE (no active-trade
+   * exemption) and unblocks EVERYONE (including banned users). Triggered via Socket.IO.
+   */
+  async cleanupBot(botId: string): Promise<void> {
+    await this.cleanFriendsForBot(botId, { unconditional: true });
+    await this.clearBlocklist(botId, { unblockBanned: true });
   }
 
   private async getBlockedUserIds(cookie: string): Promise<number[]> {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const result = await noblox.getBlockedUsers(
-          undefined,
-          "apis.roblox.com",
-          { session: cookie },
-        );
-        return result.blockedUserIds;
+        const result = await this.roblox.getBlockedUserIds(cookie);
+        return result;
       } catch (error) {
         if (attempt === 3)
           throw new Error(
@@ -330,7 +356,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   ): Promise<boolean> {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        await noblox.unblock(userId, "apis.roblox.com", { session: cookie });
+        await this.roblox.unblock(userId, cookie);
         return true;
       } catch (error) {
         if (attempt === 3) {
@@ -347,28 +373,53 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     return false;
   }
 
-  private async unblockUsersInBatches(
-    userIds: number[],
+  private async removeFriendWithRetry(
+    friendId: number,
     botId: string,
     cookie: string,
+  ): Promise<boolean> {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await this.roblox.removeFriend(friendId, cookie);
+        return true;
+      } catch (error) {
+        if (attempt === 3) {
+          await this.socialErrorService.logError(
+            error,
+            { operation: "Remove Friend", botId, friendId },
+            "low",
+          );
+          return false;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+    return false;
+  }
+
+  // Runs a per-item Roblox op (unfriend/unblock) in small paced batches to avoid rate limits.
+  private async runInBatches(
+    ids: number[],
+    op: (id: number) => Promise<boolean>,
   ): Promise<{ success: number; failure: number }> {
-    const BATCH_SIZE = 5;
+    const { cleanupBatchSize, cleanupBatchDelayMs } =
+      SOCIALS_CONFIG.concurrency;
     let success = 0;
     let failure = 0;
 
-    for (let i = 0; i < userIds.length; i += BATCH_SIZE) {
-      const batch = userIds.slice(i, i + BATCH_SIZE);
-      const results = await Promise.all(
-        batch.map((id) => this.unblockUserWithRetry(id, botId, cookie)),
-      );
+    for (let i = 0; i < ids.length; i += cleanupBatchSize) {
+      const batch = ids.slice(i, i + cleanupBatchSize);
+      const results = await Promise.all(batch.map(op));
 
       for (const result of results) {
         if (result) success++;
         else failure++;
       }
 
-      if (i + BATCH_SIZE < userIds.length)
-        await new Promise((resolve) => setTimeout(resolve, 500));
+      if (i + cleanupBatchSize < ids.length)
+        await new Promise((resolve) =>
+          setTimeout(resolve, cleanupBatchDelayMs),
+        );
     }
 
     return { success, failure };
@@ -411,10 +462,12 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       async (cookie) => {
         // placeId is guaranteed non-null by the guard clause above
         const placeId = owner.placeId as string;
-        const isBotInLobby = await this.socialHttpService.isBotInLobby(
-          placeId,
-          owner.id,
+        const servers = await this.roblox.getPrivateServers(
+          Number(placeId),
           cookie.cookie,
+        );
+        const isBotInLobby = servers.some((s) =>
+          s.players.some((p) => p.id === Number(owner.id)),
         );
 
         if (!isBotInLobby) {
@@ -477,12 +530,9 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     const result = await this.cookieManager.executeWithCookieRetry(
       botId,
       async (cookie) => {
-        await noblox.sendFriendRequest(
+        await this.roblox.sendFriendRequest(
           Number(targetUserId),
-          "friends.roblox.com",
-          {
-            session: cookie.cookie,
-          },
+          cookie.cookie,
         );
         return true;
       },
@@ -499,15 +549,6 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     }
 
     return result === true;
-  }
-
-  /**
-   * Get the thumbnail URLs for multiple assets
-   * @param assetIds Array of Asset IDs to get thumbnails for
-   * @returns Map of asset ID to thumbnail URL
-   */
-  async getAssetThumbnails(assetIds: number[]) {
-    return await this.thumbnailService.getAssetThumbnails(assetIds);
   }
 
   /**

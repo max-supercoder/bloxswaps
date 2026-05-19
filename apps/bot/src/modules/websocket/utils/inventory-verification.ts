@@ -76,7 +76,7 @@ function buildItemChanges(
 }
 
 function hasExpectedChange(changes: ItemChange[]): boolean {
-  return changes.every((change) => change.actual >= change.expected);
+  return changes.every((change) => change.actual === change.expected);
 }
 
 export function hasAnyMovement(changes: ItemChange[]): boolean {

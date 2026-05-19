@@ -1,27 +1,37 @@
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import type {
+  InventoryItemDetailsResponseDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
+import type { ItemQuantityUpdate } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import Decimal from "decimal.js";
 import { create } from "zustand";
 import { useProductFiltersStore } from "./productFilters";
 
+// allSendItems can hold either site stock (`/items`) or the user's own
+// inventory (`/inventory`) depending on the active sendTradeActiveTab.
+export type DisplaySendItem =
+  | ItemDetailsQuantityResponseDto
+  | InventoryItemDetailsResponseDto;
+
 interface ProductsState {
-  allItems: InventoryItem[];
-  allSendItems: InventoryItem[];
-  allReceiveItems: InventoryItem[];
+  allItems: ItemDetailsQuantityResponseDto[];
+  allSendItems: DisplaySendItem[];
+  allReceiveItems: ItemDetailsQuantityResponseDto[];
 }
 
 interface ProductsActions {
-  setAllItems: (items: InventoryItem[]) => void;
-  setAllSendItems: (items: InventoryItem[]) => void;
-  setAllReceiveItems: (items: InventoryItem[]) => void;
+  setAllItems: (items: ItemDetailsQuantityResponseDto[]) => void;
+  setAllSendItems: (items: DisplaySendItem[]) => void;
+  setAllReceiveItems: (items: ItemDetailsQuantityResponseDto[]) => void;
   updateItemQuantity: (
     itemDetailsId: string,
-    availableQuantity: number,
+    quantities: ItemQuantityUpdate,
   ) => void;
-  batchUpdateQuantities: (updates: Map<string, number>) => void;
+  batchUpdateQuantities: (updates: Map<string, ItemQuantityUpdate>) => void;
 }
 
 const calculatePriceRanges = (
-  items: InventoryItem[],
+  items: DisplaySendItem[],
   priceField: "sellPrice" | "buyPrice",
 ) => {
   if (!items || items.length === 0) {
@@ -57,8 +67,8 @@ export const useProductsStore = create<ProductsState & ProductsActions>(
     allItems: [],
     allSendItems: [],
     allReceiveItems: [],
-    setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
-    setAllSendItems: (items: InventoryItem[]) =>
+    setAllItems: (items) => set(() => ({ allItems: items })),
+    setAllSendItems: (items) =>
       set(() => {
         const { highestPrice: newHigh, lowestPrice: newLow } =
           calculatePriceRanges(items, "buyPrice");
@@ -74,7 +84,7 @@ export const useProductsStore = create<ProductsState & ProductsActions>(
         }
         return { allSendItems: items };
       }),
-    setAllReceiveItems: (items: InventoryItem[]) =>
+    setAllReceiveItems: (items) =>
       set(() => {
         const { highestPrice: newHigh, lowestPrice: newLow } =
           calculatePriceRanges(items, "sellPrice");
@@ -87,39 +97,46 @@ export const useProductsStore = create<ProductsState & ProductsActions>(
         }
         return { allReceiveItems: items };
       }),
-    updateItemQuantity: (itemDetailsId, availableQuantity) =>
+    updateItemQuantity: (itemDetailsId, quantities) =>
       set((state) => {
         const result: Partial<ProductsState> = {};
-        for (const key of [
-          "allItems",
-          "allSendItems",
-          "allReceiveItems",
-        ] as const) {
-          const arr = state[key];
-          const idx = arr.findIndex((item) => item.id === itemDetailsId);
-          if (idx !== -1) {
-            const existing = arr[idx] as InventoryItem;
-            const updated = [...arr];
-            updated[idx] = { ...existing, availableQuantity };
-            result[key] = updated;
-          }
+        if (state.allItems.findIndex((i) => i.id === itemDetailsId) !== -1) {
+          result.allItems = state.allItems.map((item) =>
+            item.id === itemDetailsId ? { ...item, ...quantities } : item,
+          );
+        }
+        if (
+          state.allSendItems.findIndex((i) => i.id === itemDetailsId) !== -1
+        ) {
+          result.allSendItems = state.allSendItems.map((item) =>
+            item.id === itemDetailsId ? { ...item, ...quantities } : item,
+          );
+        }
+        if (
+          state.allReceiveItems.findIndex((i) => i.id === itemDetailsId) !== -1
+        ) {
+          result.allReceiveItems = state.allReceiveItems.map((item) =>
+            item.id === itemDetailsId ? { ...item, ...quantities } : item,
+          );
         }
         return Object.keys(result).length > 0 ? result : state;
       }),
     batchUpdateQuantities: (updates) =>
       set((state) => {
         if (updates.size === 0) return state;
-        const mapItems = (items: InventoryItem[]) =>
-          items.map((item) => {
-            const qty = updates.get(item.id);
-            return qty !== undefined
-              ? { ...item, availableQuantity: qty }
-              : item;
-          });
         return {
-          allItems: mapItems(state.allItems),
-          allSendItems: mapItems(state.allSendItems),
-          allReceiveItems: mapItems(state.allReceiveItems),
+          allItems: state.allItems.map((item) => {
+            const quantities = updates.get(item.id);
+            return quantities ? { ...item, ...quantities } : item;
+          }),
+          allSendItems: state.allSendItems.map((item) => {
+            const quantities = updates.get(item.id);
+            return quantities ? { ...item, ...quantities } : item;
+          }),
+          allReceiveItems: state.allReceiveItems.map((item) => {
+            const quantities = updates.get(item.id);
+            return quantities ? { ...item, ...quantities } : item;
+          }),
         };
       }),
   }),

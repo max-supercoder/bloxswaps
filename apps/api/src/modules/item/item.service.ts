@@ -5,6 +5,11 @@ import {
   UpdateItemGroupRequestDto,
 } from "@bloxswaps/dto";
 import {
+  ItemQuantityService,
+  PrismaService,
+  PubSubService,
+} from "@bloxswaps/nest";
+import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -12,8 +17,7 @@ import {
   OnModuleInit,
 } from "@nestjs/common";
 import { Subject } from "rxjs";
-import { PrismaService } from "../prisma/prisma.service";
-import { PubSubService } from "../pubsub/pubsub.service";
+import { ITEM_DETAILS_CACHE_TTL, QUANTITIES_CACHE_TTL } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
 
 export interface RelatedItemGroup {
@@ -52,9 +56,19 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     new Subject<ItemQuantityMessageEvent>();
   private unsubscribe?: () => Promise<void>;
 
+  private itemDetailsCache = new DataCache(
+    () => this.fetchItemsWithPrices(),
+    ITEM_DETAILS_CACHE_TTL,
+  );
+  private quantitiesCache = new DataCache(
+    () => this.fetchQuantities(),
+    QUANTITIES_CACHE_TTL,
+  );
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly pubSub: PubSubService,
+    private readonly itemQuantityService: ItemQuantityService,
   ) {}
 
   async onModuleInit() {
@@ -69,6 +83,24 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getItemsWithPrices() {
+    // Get cached itemDetails and quantities
+    const items = await this.itemDetailsCache.get();
+    const quantitiesMap = await this.quantitiesCache.get();
+    // Inject quantities into the item details
+    return items.map((item) => {
+      const quantities = quantitiesMap[item.id] ?? {
+        appAvailableQuantity: 0,
+        userAvailableQuantity: 0,
+      };
+
+      return {
+        ...item,
+        ...quantities,
+      };
+    });
+  }
+
+  private async fetchItemsWithPrices() {
     return await this.prisma.itemDetails.findMany({
       where: {
         prices: {
@@ -84,6 +116,11 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+  }
+
+  async fetchQuantities() {
+    const items = await this.itemDetailsCache.get();
+    return this.itemQuantityService.getQuantities(items);
   }
 
   async getItemsWithPricesByIds(itemIds: ItemDetails["id"][]) {

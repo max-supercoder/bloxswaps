@@ -198,7 +198,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Se ha alcanzado el límite de exceso de existencias.",
-          "DESCRIPTION": "Solo puede tener {stockLimit}x{displayName} en su carrito."
+          "DESCRIPTION": "Solo puede tener {availableQuantity}x{displayName} en su carrito."
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Elemento ya añadido.",

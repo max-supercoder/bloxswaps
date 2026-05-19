@@ -1,8 +1,8 @@
 import { InventoryRequest, User } from "@bloxswaps/database";
 import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { BotService } from "../bot/bot.service";
-import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class InventoryService {

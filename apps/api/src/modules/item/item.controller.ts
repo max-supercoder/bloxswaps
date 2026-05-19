@@ -1,4 +1,4 @@
-import { ItemDetailsResponseDto } from "@bloxswaps/dto";
+import { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { Controller, Get, Param, SerializeOptions, Sse } from "@nestjs/common";
 import { Observable } from "rxjs";
 import { Public } from "../auth/public.decorator";
@@ -11,7 +11,7 @@ export class ItemController {
 
   @Get()
   @Public()
-  @SerializeOptions({ type: ItemDetailsResponseDto })
+  @SerializeOptions({ type: ItemDetailsQuantityResponseDto })
   async getItemsWithCurrentPrice() {
     return await this.itemsService.getItemsWithPrices();
   }
