@@ -39,7 +39,13 @@ function arrangeCompleted(opts: ArrangeOptions = {}) {
 
 describe("TradeCompletedHandler", () => {
   it("completes the active trade when botTradeId matches in-memory state", async () => {
-    const currentTrade = makeTradeState({ tradeId: 123 });
+    const currentTrade = makeTradeState({
+      tradeId: 123,
+      gameData: {
+        userInventory: [],
+        botInventory: [{ inGameName: "Seer", quantity: 0, type: "Weapons" }],
+      },
+    });
     const botTrade = makeBotTrade({ id: 123 });
     const { setup, handler, timeoutService } = arrangeCompleted({
       spyRecoveryHelpers: true,
@@ -70,7 +76,13 @@ describe("TradeCompletedHandler", () => {
 
   it("waits for DB completion before informing the user about follow-up trades", async () => {
     const completeGate = deferred<void>();
-    const currentTrade = makeTradeState({ tradeId: 123 });
+    const currentTrade = makeTradeState({
+      tradeId: 123,
+      gameData: {
+        userInventory: [],
+        botInventory: [{ inGameName: "Seer", quantity: 0, type: "Weapons" }],
+      },
+    });
     const botTrade = makeBotTrade({ id: 123 });
     const { setup, handler } = arrangeCompleted();
     const informSpy = vi
@@ -113,7 +125,7 @@ describe("TradeCompletedHandler", () => {
     );
   });
 
-  it("recovers a single verified candidate trade by userId and items", async () => {
+  it("blocks recovery completion when no baseline snapshot is available (userId + items path)", async () => {
     const candidate = makeBotTrade({
       id: 456,
       status: BotTradeStatus.CANCELLED,
@@ -133,29 +145,21 @@ describe("TradeCompletedHandler", () => {
       currentTrade: null,
     });
     setup.mocks.tradeService.getBotTradesByUser.mockResolvedValue([candidate]);
-    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
-      "Seer:Weapons": 1,
-    });
 
-    await handler.handle(message);
-
-    expect(setup.mocks.tradeService.completeBotTrade).toHaveBeenCalledWith(
-      456,
-      "bot-1",
+    await expect(handler.handle(message)).rejects.toThrow(
+      "Missing initial bot inventory snapshot",
     );
+
+    expect(setup.mocks.tradeService.completeBotTrade).not.toHaveBeenCalled();
     expect(
       setup.mocks.notificationService.sendDiscordNotification,
     ).toHaveBeenCalledWith(
-      expect.stringContaining("Trade Completion Recovery"),
+      expect.stringContaining("Completion Verification Missing Baseline"),
       expect.anything(),
-    );
-    expect(setup.mocks.gameSessionManager.clearBotTrade).toHaveBeenCalledWith(
-      "bot-1",
-      456,
     );
   });
 
-  it("recovers the trade directly from botTradeId when in-memory state is missing", async () => {
+  it("blocks recovery completion when no baseline snapshot is available (botTradeId path)", async () => {
     const candidate = makeBotTrade({
       id: 456,
       status: BotTradeStatus.IN_PROGRESS,
@@ -166,27 +170,19 @@ describe("TradeCompletedHandler", () => {
       currentTrade: null,
     });
     setup.mocks.tradeService.getBotTradeById.mockResolvedValue(candidate);
-    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
-      "Seer:Weapons": 1,
-    });
 
-    await handler.handle(
-      makeTradeCompletedMessage({ botTradeId: 456, userId: "1001" }),
-    );
+    await expect(
+      handler.handle(
+        makeTradeCompletedMessage({ botTradeId: 456, userId: "1001" }),
+      ),
+    ).rejects.toThrow("Missing initial bot inventory snapshot");
 
-    expect(setup.mocks.tradeService.completeBotTrade).toHaveBeenCalledWith(
-      456,
-      "bot-1",
-    );
+    expect(setup.mocks.tradeService.completeBotTrade).not.toHaveBeenCalled();
     expect(
       setup.mocks.notificationService.sendDiscordNotification,
     ).toHaveBeenCalledWith(
-      expect.stringContaining("Trade Completion Recovery (botTradeId)"),
+      expect.stringContaining("Completion Verification Missing Baseline"),
       expect.anything(),
-    );
-    expect(setup.mocks.gameSessionManager.clearBotTrade).toHaveBeenCalledWith(
-      "bot-1",
-      456,
     );
   });
 
@@ -293,7 +289,7 @@ describe("TradeCompletedHandler", () => {
     );
   });
 
-  it("recovers the older trade when the completion snapshot user conflicts with the active trade", async () => {
+  it("blocks recovery completion when snapshot user conflicts and no baseline is available", async () => {
     const activeTrade = makeTradeState({
       tradeId: 2769052,
       robloxUserId: "3425473937",
@@ -338,30 +334,24 @@ describe("TradeCompletedHandler", () => {
         ],
       }),
     );
-    mockBotInventoryQuantities(setup.mocks.gameSessionManager, {
-      "Icewing:Weapons": 4,
-    });
 
-    await handler.handle(
-      makeTradeCompletedMessage({
-        botTradeId: 2769052,
-        userId: "2054102683",
-        receivedItems: [{ name: "Icewing", quantity: 4, category: "Weapons" }],
-        tradeItems: {
-          userItems: [{ name: "Icewing", quantity: 4, category: "Weapons" }],
-          botItems: [],
-        },
-      }),
-    );
+    await expect(
+      handler.handle(
+        makeTradeCompletedMessage({
+          botTradeId: 2769052,
+          userId: "2054102683",
+          receivedItems: [
+            { name: "Icewing", quantity: 4, category: "Weapons" },
+          ],
+          tradeItems: {
+            userItems: [{ name: "Icewing", quantity: 4, category: "Weapons" }],
+            botItems: [],
+          },
+        }),
+      ),
+    ).rejects.toThrow("Missing initial bot inventory snapshot");
 
-    expect(setup.mocks.tradeService.completeBotTrade).toHaveBeenCalledWith(
-      2769139,
-      "bot-1",
-    );
-    expect(setup.mocks.gameSessionManager.clearBotTrade).toHaveBeenCalledWith(
-      "bot-1",
-      2769139,
-    );
+    expect(setup.mocks.tradeService.completeBotTrade).not.toHaveBeenCalled();
   });
 
   it("blocks suspicious completion when expected inventory movement is missing", async () => {
