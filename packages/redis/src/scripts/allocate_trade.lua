@@ -1,15 +1,13 @@
 -- Get the request
 local request = cjson.decode(ARGV[1])
 
--- Atomic gate: one in-progress trade per user. SET NX inside this script
--- closes the TOCTOU window that parallel /trades requests were exploiting.
+-- Atomic gate inside the script closes the TOCTOU window that parallel /trades requests were exploiting.
 local userLockKey = "user:" .. request.userId .. ":trade_lock"
 if redis.call("SET", userLockKey, "1", "NX", "PX", request.validityMs) == false then
 	return cjson.encode({ success = false, error = "There is already a trade in progress. Cancel it to create a new trade" })
 end
 
--- Release the user lock and return an error. Used for failure paths after the
--- lock is acquired so a failed allocation doesn't strand the user for the TTL.
+-- Release the user lock on post-acquisition failures so the user isn't stranded for the TTL.
 local function failAndUnlock(message)
 	redis.call("DEL", userLockKey)
 	return cjson.encode({ success = false, error = message })

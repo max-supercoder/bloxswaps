@@ -69,8 +69,7 @@ export class RedisClient {
     return this.client.allocateTrade(input);
   }
 
-  // Release the per-user "one in-progress trade at a time" lock acquired
-  // by allocate_trade.lua. Idempotent — DEL returns 0 if already absent.
+  // Release the per-user "one in-progress trade at a time" lock from allocate_trade.lua.
   async releaseUserTradeLock(userId: string): Promise<void> {
     await this.client.del(`user:${userId}:trade_lock`);
   }
