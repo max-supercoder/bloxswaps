@@ -274,6 +274,7 @@ export class TradeService implements OnModuleInit {
         id: parent.id,
         status: TradeStatus.COMPLETED,
       });
+      await this.redis.releaseUserTradeLock(parent.userId);
     } else {
       // Recovery (CANCELLED parent + late completion): promote only if still
       // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.

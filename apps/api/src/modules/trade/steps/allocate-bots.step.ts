@@ -1,6 +1,7 @@
 import { TradeRole } from "@bloxswaps/database";
 import { RedisService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
+import { TRADE_VALIDITY_TIMEOUT_MS } from "../trade.constants";
 import { TradeStep } from "../trade.step";
 import {
   EnrichedTradeInput,
@@ -19,9 +20,11 @@ export class AllocateBotsStep extends TradeStep<
 
   async execute(
     input: EnrichedTradeInput,
-    _: TradeStepContext,
+    { session }: TradeStepContext,
   ): Promise<PersistTradeInput> {
     const allocationResult = await this.redis.allocateTrade({
+      userId: session.user.id,
+      validityMs: TRADE_VALIDITY_TIMEOUT_MS,
       userItems: input.items.filter((i) => i.tradeRole === TradeRole.USER),
       appItems: input.items.filter((i) => i.tradeRole === TradeRole.APP),
     });
