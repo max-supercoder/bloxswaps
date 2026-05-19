@@ -56,8 +56,6 @@ async function main() {
   const iIn = col("in_game_name");
   const iDisp = col("display_name");
   const iAsset = col("asset_id");
-  const iTotal = col("total_quantity");
-  const iAvail = col("available_quantity");
   const iImg = col("image");
   const iType = col("type");
   const iYear = col("year");
@@ -82,8 +80,6 @@ async function main() {
     inGameName: r[iIn],
     displayName: r[iDisp],
     assetId: r[iAsset],
-    totalQuantity: Number(r[iTotal] || 0),
-    availableQuantity: Number(r[iAvail] || 0),
     image: r[iImg],
     type: r[iType],
     year: r[iYear] === "" ? null : Number(r[iYear]),
