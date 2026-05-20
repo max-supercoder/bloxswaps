@@ -9,10 +9,15 @@ import {
 import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
 import {
   PrismaService,
+  RedisService,
   TradeCancellationService,
   type TradeWithBotTrades,
 } from "@bloxswaps/nest";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
 import { AuthenticatedSession } from "../auth/auth.types";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
@@ -39,6 +44,7 @@ export class TradeService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
     private readonly tradeCancellation: TradeCancellationService,
     private readonly banCheckStep: BanCheckStep,
     private readonly tradeActiveCheckStep: TradeActiveCheckStep,
@@ -105,6 +111,13 @@ export class TradeService {
         },
       },
     });
+
+    for (const ongoingTrade of ongoingTrades) {
+      if (await this.redis.isTradeJoined(ongoingTrade.id))
+        throw new ConflictException(
+          "You can't cancel a trade once you've joined the game",
+        );
+    }
 
     await Promise.all(
       ongoingTrades.map((ongoingTrade) => {

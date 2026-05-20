@@ -3,6 +3,7 @@ import {
   BotTradeStatus,
   Prisma,
   SiteBalanceTransactionReason,
+  type Trade,
   TradeCancelReason,
   TradeRole,
   TradeStatus,
@@ -21,6 +22,7 @@ import {
   TRADE_COMPLETION_RETRY_DELAYS_MS,
   TRADE_COMPLETION_TX_MAX_WAIT_MS,
   TRADE_COMPLETION_TX_TIMEOUT_MS,
+  TRADE_JOINED_TTL_MS,
 } from "../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import type {
@@ -105,6 +107,10 @@ export class TradeService implements OnModuleInit {
     private readonly redis: RedisService,
     private readonly tradeCancellationService: TradeCancellationService,
   ) {}
+
+  async markTradeJoined(tradeId: Trade["id"]) {
+    await this.redis.markTradeJoined(tradeId, TRADE_JOINED_TTL_MS);
+  }
 
   async onModuleInit() {
     const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1].amount;

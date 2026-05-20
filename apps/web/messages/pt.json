@@ -188,6 +188,10 @@
           "GENERIC": {
             "TITLE": "Erro de cancelamento de transacções",
             "DESCRIPTION": "Ocorreu um erro ao cancelar a transação. Por favor, tente novamente."
+          },
+          "JOINED": {
+            "TITLE": "Erro de cancelamento de negociação",
+            "DESCRIPTION": "Não podes cancelar uma troca depois de entrares no jogo. Saia do jogo para cancelá-la."
           }
         }
       },

@@ -188,6 +188,10 @@
           "GENERIC": {
             "TITLE": "Error de cancelación de operación",
             "DESCRIPTION": "Se ha producido un error al cancelar la operación. Por favor, inténtelo de nuevo."
+          },
+          "JOINED": {
+            "TITLE": "Error de cancelación de operación",
+            "DESCRIPTION": "No puedes cancelar una operación una vez que te hayas unido al juego. Sal del juego para cancelarla."
           }
         }
       },

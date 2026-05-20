@@ -1,4 +1,4 @@
-import { TradeCancelReason } from "@bloxswaps/database";
+import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { PLAYER_STATS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
@@ -45,12 +45,9 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
     this.robloxBlockQueueService.clearDelayedBlock(playerId, botId);
 
-    if (!currentTradeState) {
-      this.log("info", "No active trade for bot", { botId });
-      return;
-    }
-
-    if (currentTradeState.robloxUserId === playerId.toString()) {
+    // The leaving player is mid in-game trade with this bot — abort the in-game
+    // trade through Lua (DB cancel follows via the trade_cancelled event).
+    if (currentTradeState?.robloxUserId === playerId.toString()) {
       const updatedTradeState = {
         ...currentTradeState,
         cancellationReason: TradeCancelReason.PLAYER_LEFT,
@@ -83,15 +80,29 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         .catch((err: unknown) =>
           this.logger.error("Failed to send cancel_trade action", err),
         );
-    } else {
-      this.log("info", "Player left but not involved in current trade", {
+      return;
+    }
+
+    // The player left the lobby before starting the in-game trade with this bot.
+    // If they still have a pending bot trade here (i.e. they didn't already finish
+    // this bot and move on to the next), cancel their trade on the website.
+    const userTrade = await this.ctx.tradeService.getUserTrade(username);
+    const hasPendingTradeOnThisBot = userTrade?.botTrades.some(
+      (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+    );
+    if (!userTrade || !hasPendingTradeOnThisBot) {
+      this.log("info", "Player left but has no pending trade on this bot", {
         botId,
         playerId,
-        currentBotTradeId: currentTradeState.tradeId,
-        tradeRobloxUserId: currentTradeState.robloxUserId,
-        tradeUsername: currentTradeState.robloxUsername,
+        username,
       });
+      return;
     }
+
+    await this.ctx.tradeService.cancelEntireTrade(
+      userTrade.id,
+      TradeCancelReason.PLAYER_LEFT,
+    );
   }
 
   async validate(message: PlayerLeftMessage): Promise<boolean> {

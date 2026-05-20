@@ -27,6 +27,7 @@ import {
 } from "@web/src/hooks/trade/cancellationCooldown";
 import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { isConflict } from "@web/src/lib/api/instance";
 import { trades } from "@web/src/lib/api/trades";
 import { usePreferencesStore } from "@web/src/stores/preferences";
 import { useProductsStore } from "@web/src/stores/products";
@@ -503,6 +504,12 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       },
       (error) => {
         console.log("cancel trade error", error);
+        if (isConflict(error)) {
+          toast.danger(t("PAGES.TRADE.CANCEL.ERROR.JOINED.TITLE"), {
+            description: t("PAGES.TRADE.CANCEL.ERROR.JOINED.DESCRIPTION"),
+          });
+          return;
+        }
         toast.danger(t("PAGES.TRADE.CANCEL.ERROR.TITLE"), {
           description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
         });
