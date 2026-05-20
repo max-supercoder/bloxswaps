@@ -24,6 +24,9 @@ api.interceptors.response.use(undefined, (error) => {
 export const isNotFound = (error: unknown): boolean =>
   isAxiosError(error) && error.response?.status === 404;
 
+export const isConflict = (error: unknown): boolean =>
+  isAxiosError(error) && error.response?.status === 409;
+
 export class ApiError extends Error {
   status?: number;
 
