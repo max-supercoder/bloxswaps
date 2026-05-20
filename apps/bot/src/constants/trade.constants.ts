@@ -15,3 +15,8 @@ export const TRADE_COMPLETION_TX_TIMEOUT_MS = 20_000;
 export const TRADE_COMPLETION_TX_MAX_WAIT_MS = 10_000;
 // Backoff for retrying completeBotTrade on transient Prisma errors.
 export const TRADE_COMPLETION_RETRY_DELAYS_MS = [250, 1000];
+
+// How long the "user joined the game" cancel-block lives in redis before
+// auto-expiring — matches the 15-min trade validity so a missed player_left
+// can't block cancellation forever.
+export const TRADE_JOINED_TTL_MS = 15 * 60 * 1000;
