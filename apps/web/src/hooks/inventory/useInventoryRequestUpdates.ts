@@ -80,6 +80,7 @@ export const useInventoryRequestUpdates = () => {
       es.onmessage = (event) => {
         try {
           const parsed = JSON.parse(event.data);
+          if (parsed?.data?.type === "ping") return; // keepalive, not a request
           const payload: InventoryRequestResponseDto = parsed.data ?? parsed;
           if (!payload.completedAt) return;
 

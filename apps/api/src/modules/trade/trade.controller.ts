@@ -78,10 +78,12 @@ export class TradeController {
         ),
       );
 
-    // Typed 'ping' events keep ALB from idle-killing the connection without
-    // surfacing to the client's onmessage handler.
+    // Periodic ping keeps ALB from idle-killing the connection. The global
+    // ResponseInterceptor wraps every emission in { success, data }, so the
+    // ping reaches the client as a normal message - clients filter it by
+    // checking `type === "ping"`.
     const keepalive$ = interval(SSE_KEEPALIVE_INTERVAL_MS).pipe(
-      map((): MessageEvent => ({ type: "ping", data: "" })),
+      map((): MessageEvent => ({ data: { type: "ping" } })),
     );
 
     return merge(updates$, keepalive$);

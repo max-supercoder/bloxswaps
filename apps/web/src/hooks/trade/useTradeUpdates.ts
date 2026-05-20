@@ -202,6 +202,7 @@ export const useTradeUpdates = () => {
       es.onmessage = (event) => {
         try {
           const parsed = JSON.parse(event.data);
+          if (parsed?.data?.type === "ping") return; // keepalive, not a trade
           const payload: TradeResponseDto = parsed.data ?? parsed;
           handleUpdateRef.current?.(payload);
         } catch (error) {
