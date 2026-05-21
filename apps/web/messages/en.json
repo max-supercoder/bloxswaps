@@ -188,6 +188,10 @@
           "GENERIC": {
             "TITLE": "Trade Cancellation Error",
             "DESCRIPTION": "An error occurred while cancelling the trade. Please try again."
+          },
+          "JOINED": {
+            "TITLE": "Trade Cancellation Error",
+            "DESCRIPTION": "You can't cancel a trade once you've joined the game. Leave the game to cancel it."
           }
         }
       },
