@@ -1,5 +1,9 @@
 # BloxSwaps — Design Guidelines
 
+## Register
+
+product
+
 ## Design Context
 
 ### Users
