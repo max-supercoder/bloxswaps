@@ -43,14 +43,14 @@ export default function PaginationFooter(props: Props) {
   const listBoxClassName = "text-white";
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/60">
-      <div>
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <p className="text-white/45 tabular-nums tracking-tight">
         {t("PAGINATION.SHOWING_RANGE", {
           start: (page - 1) * pageSize + (pagedCount > 0 ? 1 : 0),
           end: (page - 1) * pageSize + pagedCount,
           total: filteredCount,
         })}
-      </div>
+      </p>
       <div className="flex items-center gap-3 flex-col sm:flex-row">
         {showPageSizeSelector && (
           <Select
@@ -86,10 +86,10 @@ export default function PaginationFooter(props: Props) {
           </Select>
         )}
         <Pagination className="text-white">
-          <Pagination.Content className="gap-1">
+          <Pagination.Content className="gap-2">
             <Pagination.Item>
               <Pagination.Previous
-                className="rounded-lg bg-white/5 border border-white/8 text-white/70 transition-colors hover:bg-white/[0.07] hover:border-white/15 hover:text-white data-[disabled=true]:opacity-50 data-[disabled=true]:cursor-not-allowed"
+                className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white data-[disabled=true]:opacity-30 data-[disabled=true]:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 isDisabled={page <= 1}
                 onPress={() => onPageChange(Math.max(1, page - 1))}
               >
@@ -99,15 +99,15 @@ export default function PaginationFooter(props: Props) {
             {pageNumbers.map((entry) =>
               entry.type === "ellipsis" ? (
                 <Pagination.Item key={entry.key}>
-                  <Pagination.Ellipsis />
+                  <Pagination.Ellipsis className="text-white/25" />
                 </Pagination.Item>
               ) : (
                 <Pagination.Item key={entry.value}>
                   <Pagination.Link
                     className={
                       entry.value === page
-                        ? "rounded-lg bg-accent/10 ring-1 ring-accent/50 text-white"
-                        : "rounded-lg bg-white/5 border border-white/8 text-white/70 transition-colors hover:bg-white/[0.07] hover:border-white/15 hover:text-white"
+                        ? "relative inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white font-semibold tabular-nums after:absolute after:inset-x-[28%] after:bottom-[3px] after:h-0.5 after:rounded-full after:bg-accent after:content-['']"
+                        : "inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 tabular-nums transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     }
                     isActive={entry.value === page}
                     onPress={() => onPageChange(entry.value)}
@@ -119,7 +119,7 @@ export default function PaginationFooter(props: Props) {
             )}
             <Pagination.Item>
               <Pagination.Next
-                className="rounded-lg bg-white/5 border border-white/8 text-white/70 transition-colors hover:bg-white/[0.07] hover:border-white/15 hover:text-white data-[disabled=true]:opacity-50 data-[disabled=true]:cursor-not-allowed"
+                className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white data-[disabled=true]:opacity-30 data-[disabled=true]:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 isDisabled={page >= pageCount}
                 onPress={() => onPageChange(Math.min(pageCount, page + 1))}
               >

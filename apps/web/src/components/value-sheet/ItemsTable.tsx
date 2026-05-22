@@ -159,7 +159,7 @@ export default function ItemsTable({
             </button>
           </div>
 
-          <div className="rounded-md overflow-hidden min-h-[640px]">
+          <div className="rounded-md overflow-hidden">
             {items.length === 0 ? (
               <EmptyState
                 hasActiveFilters={hasActiveFilters}
@@ -244,7 +244,7 @@ export default function ItemsTable({
           />
         </div>
       ) : (
-        <div className="w-full min-h-[640px] rounded-xl overflow-clip">
+        <div className="w-full rounded-xl overflow-clip">
           <Table className="w-full" variant="secondary">
             <Table.ResizableContainer className="w-full flex overflow-clip">
               <Table.Content

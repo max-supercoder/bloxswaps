@@ -142,7 +142,7 @@ export default function FilterBar({
   const dividerClass = "h-3.5 w-px shrink-0 self-center bg-white/10";
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5 xl:min-h-7">
       {onOpenFilters && (
         <div className="flex h-9 items-center gap-3 xl:hidden">
           <div className="group flex h-full min-w-0 flex-1 items-center gap-2 border-b border-white/10 transition-colors focus-within:border-accent/50">

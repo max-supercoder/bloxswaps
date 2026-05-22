@@ -216,13 +216,13 @@ export default function Client({ items }: Props) {
           >
             <SidebarFilters {...filterProps} />
           </div>
-          <div className="relative flex flex-col gap-3 min-w-0 [contain:layout_paint]">
+          <div className="relative flex flex-col gap-3 min-w-0 [contain:layout]">
             <button
               type="button"
               aria-label={
                 isSidebarCollapsed ? tFilters("EXPAND") : tFilters("COLLAPSE")
               }
-              className="hidden xl:inline-flex absolute top-1/2 -start-[10px] -translate-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-overlay border border-white/10 text-white/50 hover:text-white hover:bg-surface hover:border-white/20 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent will-change-transform"
+              className="hidden xl:inline-flex absolute top-1/2 -start-3 -translate-1/2 z-30 h-7 w-7 items-center justify-center rounded-full bg-overlay border border-white/10 text-white/50 hover:text-white hover:bg-surface hover:border-white/20 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent will-change-transform"
               onClick={() => setIsSidebarCollapsed((c) => !c)}
             >
               <CaretDoubleRightIcon
