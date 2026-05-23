@@ -744,6 +744,31 @@
         "POINTS": "Пункты",
         "CHROMA_NAME": "Хрома {name}",
         "VIEW_MORE": "Показать больше"
+      },
+      "DETAIL_PAGE": {
+        "BACK": "Назад к значениям",
+        "SEARCH_PLACEHOLDER": "Поиск предметов...",
+        "MM2_VALUE_TAG": "Значение MM2",
+        "MARKET_PRICE": "Рыночная цена",
+        "TRADE_FOR": "Обменять на {name}",
+        "CATEGORY": "Категория",
+        "RARITY": "Редкость",
+        "DEMAND": "Спрос",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Низкий",
+          "MEDIUM": "Средний",
+          "HIGH": "Высокий",
+          "VERY_HIGH": "Очень высокий"
+        },
+        "PRICE_HISTORY": "История цен",
+        "RECENT_TRADES": "Недавние обмены",
+        "RECENT_TRADES_EMPTY": "Нет недавних обменов",
+        "SIMILAR_ITEMS": "Похожие предметы",
+        "SIMILAR_ITEMS_EMPTY": "Нет похожих предметов",
+        "NOT_FOUND_TITLE": "Предмет не найден",
+        "SEO_TITLE": "Значение MM2 для {name} — Рыночная цена и история",
+        "SEO_DESC": "Актуальное значение MM2 для {name}: рыночная цена {price}, спрос и история цен."
       }
     },
     "TRADE_CHECKER": {

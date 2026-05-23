@@ -744,6 +744,31 @@
         "POINTS": "Points",
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Voir plus"
+      },
+      "DETAIL_PAGE": {
+        "BACK": "Retour aux valeurs",
+        "SEARCH_PLACEHOLDER": "Rechercher des objets...",
+        "MM2_VALUE_TAG": "Valeur MM2",
+        "MARKET_PRICE": "Prix du marché",
+        "TRADE_FOR": "Échanger contre {name}",
+        "CATEGORY": "Catégorie",
+        "RARITY": "Rareté",
+        "DEMAND": "Demande",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Faible",
+          "MEDIUM": "Moyenne",
+          "HIGH": "Élevée",
+          "VERY_HIGH": "Très élevée"
+        },
+        "PRICE_HISTORY": "Historique des prix",
+        "RECENT_TRADES": "Échanges récents",
+        "RECENT_TRADES_EMPTY": "Aucun échange récent",
+        "SIMILAR_ITEMS": "Objets similaires",
+        "SIMILAR_ITEMS_EMPTY": "Aucun objet similaire",
+        "NOT_FOUND_TITLE": "Objet introuvable",
+        "SEO_TITLE": "Valeur MM2 de {name} — Prix du marché et historique",
+        "SEO_DESC": "Valeur MM2 en direct pour {name} : prix du marché {price}, demande et historique des prix."
       }
     },
     "TRADE_CHECKER": {
