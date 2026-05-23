@@ -13,9 +13,16 @@ import SidebarFilters, {
 } from "@web/src/components/value-sheet/SidebarFilters";
 import type { Locale } from "@web/src/i18n/utils";
 import Decimal from "decimal.js";
+import type { Route } from "next";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
+
+const parsePageParam = (raw: string | null) => {
+  const n = parseInt(raw ?? "1", 10);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+};
 
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
@@ -128,30 +135,51 @@ export default function Client({ items }: Props) {
     priceRange[1],
   ]);
 
-  // Pagination
-  const [page, setPage] = useState(1);
+  // Pagination — the URL (?page=N)
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
   const [pageSize, setPageSize] = useState(10);
-  const prevFilteredRef = useRef<ItemDetailsQuantityResponseDto[]>(filtered);
-
-  useEffect(() => {
-    if (prevFilteredRef.current !== filtered) {
-      setPage(1);
-      prevFilteredRef.current = filtered;
-    }
-  });
-
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-
-  // Clamp or reset page when page size or filtered length changes
-  useEffect(() => {
-    // If current page is out of range after changes, clamp it
-    setPage((p) => Math.min(Math.max(1, p), pageCount));
-  }, [pageCount]);
+  const requestedPage = parsePageParam(searchParams.get("page"));
+  const page = Math.min(requestedPage, pageCount);
 
   const paged = useMemo(() => {
     const start = (page - 1) * pageSize;
     return filtered.slice(start, start + pageSize);
   }, [filtered, page, pageSize]);
+
+  const buildHrefForPage = (next: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next <= 1) params.delete("page");
+    else params.set("page", String(next));
+    const qs = params.toString();
+    return (qs ? `${pathname}?${qs}` : pathname) as Route;
+  };
+
+  const goToPage = (next: number) => {
+    router.push(buildHrefForPage(next), { scroll: false });
+  };
+
+  const resetToFirstPage = () => {
+    router.replace(buildHrefForPage(1), { scroll: false });
+  };
+
+  // Wrap a filter setter so changing the value also returns the user to page 1.
+  const withPageReset =
+    <T,>(setter: (value: T) => void) =>
+    (value: T) => {
+      setter(value);
+      resetToFirstPage();
+    };
+
+  const handleQueryChange = withPageReset(setQuery);
+  const handleRarityChange = withPageReset(setSelectedRarities);
+  const handleTypesChange = withPageReset(setSelectedTypes);
+  const handlePriceChange = withPageReset(setPriceRange);
+  const handleSortChange = withPageReset(setSort);
+  const handleDirChange = withPageReset(setDir);
 
   const handleReset = () => {
     setQuery("");
@@ -160,6 +188,7 @@ export default function Client({ items }: Props) {
     setPriceRange(priceBounds);
     setSort("market");
     setDir("desc");
+    resetToFirstPage();
   };
 
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -185,10 +214,10 @@ export default function Client({ items }: Props) {
     selectedTypes,
     priceRange,
     priceBounds,
-    onQueryChange: setQuery,
-    onRarityChange: setSelectedRarities,
-    onTypesChange: setSelectedTypes,
-    onPriceChange: setPriceRange,
+    onQueryChange: handleQueryChange,
+    onRarityChange: handleRarityChange,
+    onTypesChange: handleTypesChange,
+    onPriceChange: handlePriceChange,
   };
 
   return (
@@ -242,10 +271,10 @@ export default function Client({ items }: Props) {
               priceRange={priceRange}
               priceBounds={priceBounds}
               filterCount={filterCount}
-              onQueryChange={setQuery}
-              onTypesChange={setSelectedTypes}
-              onRarityChange={setSelectedRarities}
-              onPriceChange={setPriceRange}
+              onQueryChange={handleQueryChange}
+              onTypesChange={handleTypesChange}
+              onRarityChange={handleRarityChange}
+              onPriceChange={handlePriceChange}
               onOpenFilters={() => setIsFiltersOpen(true)}
             />
             <ItemsTable
@@ -253,8 +282,8 @@ export default function Client({ items }: Props) {
               sort={sort}
               dir={dir}
               hasActiveFilters={filterCount > 0}
-              onSortChange={setSort}
-              onDirChange={setDir}
+              onSortChange={handleSortChange}
+              onDirChange={handleDirChange}
               onResetFilters={handleReset}
             />
             <PaginationFooter
@@ -264,10 +293,10 @@ export default function Client({ items }: Props) {
               pagedCount={paged.length}
               pageSize={pageSize}
               pageSizeOptions={[10]}
-              onPageChange={setPage}
+              onPageChange={goToPage}
               onPageSizeChange={(size) => {
                 setPageSize(size);
-                setPage(1);
+                resetToFirstPage();
               }}
             />
           </div>
