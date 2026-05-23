@@ -748,6 +748,7 @@
       "DETAIL_PAGE": {
         "BACK": "العودة إلى القيم",
         "SEARCH_PLACEHOLDER": "ابحث عن العناصر...",
+        "SEARCH_EMPTY": "لا توجد عناصر تطابق بحثك",
         "MM2_VALUE_TAG": "قيمة MM2",
         "MARKET_PRICE": "سعر السوق",
         "TRADE_FOR": "تبادل مقابل {name}",

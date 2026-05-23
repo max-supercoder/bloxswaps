@@ -2,12 +2,8 @@
 
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
-import {
-  ArrowLeftIcon,
-  ArrowsLeftRightIcon,
-  MagnifyingGlassIcon,
-  TrendUpIcon,
-} from "@phosphor-icons/react";
+import { ArrowsLeftRightIcon, TrendUpIcon } from "@phosphor-icons/react";
+import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
 import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
 import {
   formatValue,
@@ -23,6 +19,7 @@ import { useTranslations } from "next-intl";
 type Props = {
   item: ItemDetailsQuantityResponseDto;
   similar: ItemDetailsQuantityResponseDto[];
+  allItems: ItemDetailsQuantityResponseDto[];
 };
 
 const DOT_PATTERN_BG =
@@ -45,7 +42,7 @@ function demandTone(demand?: number | null) {
   return "text-red-400";
 }
 
-export default function ItemDetailClient({ item, similar }: Props) {
+export default function ItemDetailClient({ item, similar, allItems }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAIL_PAGE");
   const tDetails = useTranslations("PAGES.VALUE_SHEET.DETAILS");
 
@@ -59,21 +56,8 @@ export default function ItemDetailClient({ item, similar }: Props) {
 
   return (
     <div className="px-4 md:px-8 sm:px-16 xl:px-56 2xl:px-72 pb-3 sm:pb-16 sm:pt-24!">
-      <div className="flex items-center gap-2 mb-4">
-        <Link
-          href="/mm2-values"
-          aria-label={t("BACK")}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-white/5 text-white/70 transition-colors hover:border-white/15 hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <ArrowLeftIcon size={16} weight="bold" />
-        </Link>
-        <Link
-          href="/mm2-values"
-          className="group flex h-10 flex-1 items-center gap-2 rounded-xl border border-white/8 bg-white/5 px-3 text-sm text-white/50 transition-colors hover:border-white/15 hover:bg-white/[0.07] hover:text-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <MagnifyingGlassIcon size={16} />
-          <span>{t("SEARCH_PLACEHOLDER")}</span>
-        </Link>
+      <div className="mb-4">
+        <ItemSearchBar items={allItems} />
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">

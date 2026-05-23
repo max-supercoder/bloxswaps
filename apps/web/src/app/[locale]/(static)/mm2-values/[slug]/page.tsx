@@ -122,7 +122,7 @@ export default async function ItemDetailPage({
   return (
     <>
       <JsonLd data={jsonLd} />
-      <Client item={item} similar={similar} />
+      <Client item={item} similar={similar} allItems={items} />
     </>
   );
 }

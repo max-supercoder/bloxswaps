@@ -748,6 +748,7 @@
       "DETAIL_PAGE": {
         "BACK": "Voltar aos valores",
         "SEARCH_PLACEHOLDER": "Pesquisar itens...",
+        "SEARCH_EMPTY": "Nenhum item corresponde à sua pesquisa",
         "MM2_VALUE_TAG": "Valor MM2",
         "MARKET_PRICE": "Preço de mercado",
         "TRADE_FOR": "Trocar por {name}",

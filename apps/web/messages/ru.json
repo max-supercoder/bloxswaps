@@ -748,6 +748,7 @@
       "DETAIL_PAGE": {
         "BACK": "Назад к значениям",
         "SEARCH_PLACEHOLDER": "Поиск предметов...",
+        "SEARCH_EMPTY": "Нет элементов, соответствующих вашему запросу",
         "MM2_VALUE_TAG": "Значение MM2",
         "MARKET_PRICE": "Рыночная цена",
         "TRADE_FOR": "Обменять на {name}",
