@@ -13,6 +13,7 @@ All endpoints are public (no auth) unless marked otherwise. Responses are wrappe
 Most traded items in the last 24 hours, ranked by total trade volume (buys + sells). Cached for 5 minutes server-side.
 
 **Response**
+
 ```json
 {
   "data": {
@@ -48,9 +49,11 @@ For the item itself, use the existing `GET /items` endpoint (loads all items wit
 Historical price chart data.
 
 **Query params**
+
 - `days` (optional, default `30`, max `365`): time window
 
 **Response**
+
 ```json
 {
   "data": [
@@ -69,9 +72,11 @@ Includes data from three sources tagged in the DB: `BLOXSWAPS` (live, 2025-05-22
 Daily aggregated buy/sell counts.
 
 **Query params**
+
 - `days` (optional, default `30`, max `365`)
 
 **Response**
+
 ```json
 {
   "data": [
@@ -88,6 +93,7 @@ Days with zero trades are included as `{ buys: 0, sells: 0 }` (no gaps in the ch
 Rules-based price direction badge.
 
 **Response**
+
 ```json
 {
   "data": {
@@ -100,6 +106,7 @@ Rules-based price direction badge.
 `badge` is one of `RISING | STABLE | DROPPING`. `reason` is human-readable text suitable for a tooltip.
 
 Logic:
+
 - `RISING` if buys ≥ 1.25× sells over the last 7 days
 - `DROPPING` if sells ≥ 1.25× buys
 - `STABLE` otherwise (or if not enough data)
@@ -111,6 +118,7 @@ Cached per-item with 15-minute TTL.
 Items related to this one (same set, color variants, yearly variants, chroma pair, or admin-curated custom group).
 
 **Response**
+
 ```json
 {
   "data": {
@@ -147,6 +155,7 @@ Items related to this one (same set, color variants, yearly variants, chroma pai
 **Joining with prices:** This endpoint omits prices since `GET /items` already loads them. Look up by `id` in your existing items store.
 
 **Group types:**
+
 - `SET` — official MM2 sets (Icebreaker Set, Pals Set, Sparkle Set, etc.)
 - `CHROMA` — base + chroma variant pair
 - `COLOR_VARIANT` — same item in different colors (Bronze/Gold/Silver/etc.)
@@ -164,10 +173,13 @@ Cached per-item with 1-hour TTL + stale-while-refresh.
 For the admin panel UI to manage CUSTOM groups (and view all groups). Auth: ADMIN role required (handled by session cookie automatically).
 
 ### `GET /admin/item-groups`
+
 Lists all groups with their members and item details. Used to populate the admin panel list.
 
 ### `POST /admin/item-groups`
+
 Body:
+
 ```json
 {
   "name": "Winter Items",
@@ -178,7 +190,9 @@ Body:
 ```
 
 ### `PATCH /admin/item-groups/:id`
+
 Body (all fields optional):
+
 ```json
 {
   "name": "Renamed Group",
@@ -187,16 +201,18 @@ Body (all fields optional):
   "removeItemIds": ["cmazobvuv00frnu70ctx35mbj"]
 }
 ```
+
 Returns 400 if applied to a `SET`-type group (those are immutable).
 
 ### `DELETE /admin/item-groups/:id`
+
 Returns 400 if the group is `SET`-type. Cascades to remove all memberships.
 
 ---
 
 ## Notes for the frontend
 
-- **All `:itemDetailsId` params are CUIDs** (the DB primary key), not display names or slugs. The slug-based URL `/Values/[slug]` should resolve to a CUID client-side using your existing items store.
+- **All `:itemDetailsId` params are CUIDs** (the DB primary key), not display names or slugs. The slug-based URL `/mm2-values/[slug]` should resolve to a CUID client-side using your existing items store.
 - **No prices in `/related` response** — join from your items store by `id`.
 - **Caching is server-side**; clients can hit these endpoints freely without worrying about overload.
 - **Year is included** for related items because items can share a display name across years (e.g. "Aurora 2019" vs "Aurora 2021") — show the year as disambiguation when present.

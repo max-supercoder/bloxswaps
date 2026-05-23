@@ -67,9 +67,9 @@ export const Header = (
         {
           kind: "link",
           name: t("PAGES.VALUE_SHEET.TITLE"),
-          path: "/values",
+          path: "/mm2-values",
           icon: <CoinsIcon size={18} weight="duotone" />,
-          isActive: isPathActive("values"),
+          isActive: isPathActive("mm2-values"),
           perms: 0,
         },
         {

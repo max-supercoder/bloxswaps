@@ -16,7 +16,7 @@ export default function PageHeader({ locale }: Props) {
   const breadcrumbItems = useMemo(
     () => [
       { label: tb("HOME"), href: "/" as Href },
-      { label: t("TITLE"), href: "/values" as Href },
+      { label: t("TITLE"), href: "/mm2-values" as Href },
     ],
     [t, tb],
   );

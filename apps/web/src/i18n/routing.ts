@@ -24,7 +24,7 @@ export const routing = defineRouting({
     "/refund-policy": "/refund-policy",
     "/affiliate": "/affiliate",
     "/profile": "/profile",
-    "/values": "/values",
+    "/mm2-values": "/mm2-values",
     "/mm2-trade-checker": "/mm2-trade-checker",
     "/translate-blog": "/translate-blog",
   },

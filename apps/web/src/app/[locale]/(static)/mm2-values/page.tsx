@@ -1,6 +1,6 @@
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
-import Client from "@web/src/app/[locale]/(static)/values/client";
+import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import generateSEO from "@web/src/utils/seo";
@@ -21,7 +21,7 @@ export const generateMetadata = async () => {
     title,
     description,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_SITE_DOMAIN}/values`,
+      canonical: `${env.NEXT_PUBLIC_SITE_DOMAIN}/mm2-values`,
     },
     robots: {
       index: true,
@@ -56,7 +56,7 @@ export default async function ValueSheetPage() {
     offers: {
       "@type": "Offer",
       price: `${i.currentPrices?.marketPrice ?? ""}`,
-      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/values`,
+      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/mm2-values`,
     },
   }));
 

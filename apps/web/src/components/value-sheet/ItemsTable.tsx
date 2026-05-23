@@ -358,7 +358,7 @@ export default function ItemsTable({
                             )}
                           </div>
                         </Table.Cell>
-                        <Table.Cell className="py-2">
+                        <Table.Cell className="py-2 shadow-none">
                           <div className="flex flex-col leading-tight">
                             <span className="text-sm font-medium text-white">
                               {i.chroma
