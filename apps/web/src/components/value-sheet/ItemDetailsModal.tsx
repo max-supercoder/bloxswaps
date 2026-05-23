@@ -7,12 +7,14 @@ import type {
 import { cn, Modal, Spinner } from "@heroui/react";
 import {
   ArrowDownIcon,
+  ArrowRightIcon,
   ArrowUpIcon,
   EqualsIcon,
   HashIcon,
   TrendUpIcon,
 } from "@phosphor-icons/react";
 import { useItemPriceHistory } from "@web/src/hooks/inventory/useItemPriceHistory";
+import { Link } from "@web/src/i18n/navigation";
 import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -27,7 +29,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatValue, hexToRgba, rarityHex } from "./utils";
+import { formatValue, hexToRgba, itemSlug, rarityHex } from "./utils";
 
 type RangeKey = "7D" | "30D" | "90D" | "1Y" | "ALL";
 
@@ -539,6 +541,17 @@ export default function ItemDetailsModal({
                       icon={<HashIcon size={11} className="text-white/40" />}
                     />
                   </div>
+
+                  <Link
+                    href={{
+                      pathname: "/mm2-values/[slug]",
+                      params: { slug: itemSlug(item.displayName, item.chroma) },
+                    }}
+                    className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl border border-white/8 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition-colors hover:border-white/15 hover:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    {t("VIEW_MORE")}
+                    <ArrowRightIcon size={14} weight="bold" />
+                  </Link>
                 </>
               )}
             </Modal.Body>

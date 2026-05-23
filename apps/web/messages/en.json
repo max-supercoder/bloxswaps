@@ -742,7 +742,8 @@
         "HIGH": "High",
         "AVERAGE": "Average",
         "POINTS": "Points",
-        "CHROMA_NAME": "Chroma {name}"
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "View More"
       }
     },
     "TRADE_CHECKER": {

@@ -742,7 +742,8 @@
         "HIGH": "Высокий",
         "AVERAGE": "Средний",
         "POINTS": "Пункты",
-        "CHROMA_NAME": "Хрома {name}"
+        "CHROMA_NAME": "Хрома {name}",
+        "VIEW_MORE": "Показать больше"
       }
     },
     "TRADE_CHECKER": {

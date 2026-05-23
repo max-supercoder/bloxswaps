@@ -742,7 +742,8 @@
         "HIGH": "عالية",
         "AVERAGE": "المتوسط",
         "POINTS": "النقاط",
-        "CHROMA_NAME": "كروما {name}"
+        "CHROMA_NAME": "كروما {name}",
+        "VIEW_MORE": "عرض المزيد"
       }
     },
     "TRADE_CHECKER": {
