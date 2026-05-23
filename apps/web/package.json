@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "cross-env FORCE_COLOR=1 NODE_OPTIONS=--no-warnings=DEP0040 next dev --turbopack",
     "dev:https": "cross-env NODE_ENV=development node server.js",
     "build": "cd ../../packages/database && pnpm run generate && cd ../../apps/web && next build",
     "start": "next start",
