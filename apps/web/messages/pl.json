@@ -704,10 +704,15 @@
         "DESC": "Sprawdzono aktualne wartości wszystkich przedmiotów MM2. Zaktualizowane ceny noży, broni i zwierzaków. Korzystaj z dokładnych wartości, aby dokonywać uczciwych transakcji i powiększać swoją kolekcję."
       },
       "FILTERS": {
+        "TRIGGER": "Filtry",
+        "EXPAND": "Pokaż filtry",
+        "COLLAPSE": "Ukryj filtry",
         "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
         "RARITY": "Rzadkość",
         "TYPE": "Typ",
-        "SORT": "Sortuj"
+        "PRICE": "Cena",
+        "SORT": "Sortuj",
+        "RESET": "Wyczyść filtry"
       },
       "SORT": {
         "MARKET_DESC": "Wartość rynkowa: Wysoka → Niska",
@@ -725,7 +730,19 @@
         "COL_DEMAND": "Zapotrzebowanie",
         "COL_MARKET": "Wartość rynkowa",
         "EMPTY": "Brak elementów do wyświetlenia.",
+        "EMPTY_FILTERED": "Żadne elementy nie pasują do tych filtrów.",
         "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Informacje o pozycji",
+        "ALL": "Wszystko",
+        "DEMAND": "Zapotrzebowanie",
+        "EMPTY": "Nie ma jeszcze historii cen.",
+        "LOW": "Niski",
+        "HIGH": "Wysoki",
+        "AVERAGE": "Średnia",
+        "POINTS": "Punkty",
+        "CHROMA_NAME": "Chroma {name}"
       }
     },
     "TRADE_CHECKER": {

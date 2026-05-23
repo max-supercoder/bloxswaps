@@ -704,10 +704,15 @@
         "DESC": "Comprueba los valores actuales de todos los artículos MM2. Precios actualizados para cuchillos, armas y mascotas. Utiliza valores precisos para realizar intercambios justos y ampliar tu colección."
       },
       "FILTERS": {
+        "TRIGGER": "Filtros",
+        "EXPAND": "Mostrar filtros",
+        "COLLAPSE": "Ocultar filtros",
         "SEARCH_PLACEHOLDER": "Buscar por nombre...",
         "RARITY": "Rareza",
         "TYPE": "Tipo",
-        "SORT": "Ordenar"
+        "PRICE": "Precio",
+        "SORT": "Ordenar",
+        "RESET": "Limpiar filtros"
       },
       "SORT": {
         "MARKET_DESC": "Valor de mercado: Alto → Bajo",
@@ -725,7 +730,19 @@
         "COL_DEMAND": "Demanda",
         "COL_MARKET": "Valor de mercado",
         "EMPTY": "No hay artículos para mostrar.",
+        "EMPTY_FILTERED": "No hay resultados que coincidan con estos filtros.",
         "CHROMA": "CROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Información del artículo",
+        "ALL": "Todo",
+        "DEMAND": "Demanda",
+        "EMPTY": "Aún no hay historial de precios.",
+        "LOW": "Bajo",
+        "HIGH": "Alta",
+        "AVERAGE": "Promedio",
+        "POINTS": "Puntos",
+        "CHROMA_NAME": "Chroma {name}"
       }
     },
     "TRADE_CHECKER": {

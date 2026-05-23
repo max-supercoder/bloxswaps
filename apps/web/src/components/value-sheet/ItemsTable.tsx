@@ -14,6 +14,8 @@ import type {
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import ItemDetailsModal from "./ItemDetailsModal";
 import { formatValue, hexToRgba, rarityHex } from "./utils";
 
 type Props = {
@@ -108,6 +110,11 @@ export default function ItemsTable({
   const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
   const device = useDeviceType();
   const isMobile = device === "mobile";
+  const [activeItem, setActiveItem] =
+    useState<ItemDetailsQuantityResponseDto | null>(null);
+
+  const openItem = (item: ItemDetailsQuantityResponseDto) =>
+    setActiveItem(item);
 
   const handleSortClick = (key: SortKey) => {
     if (sort === key) {
@@ -173,62 +180,65 @@ export default function ItemsTable({
                   const hasDemand =
                     typeof demand === "number" && !Number.isNaN(demand);
                   return (
-                    <li
-                      key={i.id}
-                      className="flex items-center justify-between gap-2.5 px-3 py-2"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
-                          style={{
-                            background: i.chroma
-                              ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
-                              : hexToRgba(rarityColor, 0.7),
-                          }}
-                          title={i.chroma ? "Chroma" : i.rarity || "Common"}
-                        >
-                          <div className="bg-black/90 rounded-l-none pl-px shrink-0">
-                            <div className="h-11 w-11 relative overflow-hidden rounded-l-none shrink">
-                              {i.image ? (
-                                <Image
-                                  fill
-                                  unoptimized
-                                  alt={i.displayName}
-                                  className="object-cover shrink"
-                                  loading="lazy"
-                                  sizes="44px"
-                                  src={i.image}
-                                />
-                              ) : (
-                                <div className="h-full w-full grid place-items-center text-white/40 text-[10px]">
-                                  N/A
-                                </div>
-                              )}
+                    <li key={i.id}>
+                      <button
+                        type="button"
+                        onClick={() => openItem(i)}
+                        className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-left cursor-pointer hover:bg-white/3 transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
+                            style={{
+                              background: i.chroma
+                                ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
+                                : hexToRgba(rarityColor, 0.7),
+                            }}
+                            title={i.chroma ? "Chroma" : i.rarity || "Common"}
+                          >
+                            <div className="bg-black/90 rounded-l-none pl-px shrink-0">
+                              <div className="h-11 w-11 relative overflow-hidden rounded-l-none shrink">
+                                {i.image ? (
+                                  <Image
+                                    fill
+                                    unoptimized
+                                    alt={i.displayName}
+                                    className="object-cover shrink"
+                                    loading="lazy"
+                                    sizes="44px"
+                                    src={i.image}
+                                  />
+                                ) : (
+                                  <div className="h-full w-full grid place-items-center text-white/40 text-[10px]">
+                                    N/A
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-white text-sm font-medium truncate leading-tight">
+                              {i.chroma
+                                ? `Chroma ${i.displayName}`
+                                : i.displayName}
+                            </div>
+                            <div className="text-white/60 text-[11px] truncate leading-tight">
+                              {i.type || "-"}
                             </div>
                           </div>
                         </div>
-                        <div className="min-w-0">
-                          <div className="text-white text-sm font-medium truncate leading-tight">
-                            {i.chroma
-                              ? `Chroma ${i.displayName}`
-                              : i.displayName}
-                          </div>
-                          <div className="text-white/60 text-[11px] truncate leading-tight">
-                            {i.type || "-"}
-                          </div>
+                        <div className="text-right shrink-0 flex items-center gap-2">
+                          <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
+                            {t("COL_DEMAND")}
+                          </span>
+                          <span className="text-white text-xs font-medium tabular-nums">
+                            {hasDemand ? demand : "-"}
+                          </span>
+                          <span className="text-white text-sm font-semibold tabular-nums ms-2">
+                            {formatValue(i.currentPrices?.marketPrice)}
+                          </span>
                         </div>
-                      </div>
-                      <div className="text-right shrink-0 flex items-center gap-2">
-                        <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
-                          {t("COL_DEMAND")}
-                        </span>
-                        <span className="text-white text-xs font-medium tabular-nums">
-                          {hasDemand ? demand : "-"}
-                        </span>
-                        <span className="text-white text-sm font-semibold tabular-nums ms-2">
-                          {formatValue(i.currentPrices?.marketPrice)}
-                        </span>
-                      </div>
+                      </button>
                     </li>
                   );
                 })}
@@ -340,7 +350,12 @@ export default function ItemsTable({
                     const hasDemand =
                       typeof demand === "number" && !Number.isNaN(demand);
                     return (
-                      <Table.Row key={i.id} className="hover:bg-white/[0.03]">
+                      <Table.Row
+                        key={i.id}
+                        id={i.id}
+                        className="hover:bg-white/3 cursor-pointer"
+                        onAction={() => openItem(i)}
+                      >
                         <Table.Cell className="py-2">
                           <div className="relative h-11 w-11 overflow-hidden rounded-md bg-white/5">
                             {i.image ? (
@@ -408,6 +423,13 @@ export default function ItemsTable({
           </Table>
         </div>
       )}
+      <ItemDetailsModal
+        item={activeItem}
+        isOpen={activeItem !== null}
+        onOpenChange={(open) => {
+          if (!open) setActiveItem(null);
+        }}
+      />
     </>
   );
 }

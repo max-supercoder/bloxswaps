@@ -704,10 +704,15 @@
         "DESC": "Vérifiez les valeurs actuelles de tous les articles MM2. Mise à jour des prix des couteaux, des armes à feu et des animaux de compagnie. Utilisez des valeurs précises pour effectuer des échanges équitables et agrandir votre collection."
       },
       "FILTERS": {
+        "TRIGGER": "Filtres",
+        "EXPAND": "Afficher les filtres",
+        "COLLAPSE": "Masquer les filtres",
         "SEARCH_PLACEHOLDER": "Recherche par nom...",
         "RARITY": "Rareté",
         "TYPE": "Saisir",
-        "SORT": "Trier"
+        "PRICE": "Prix",
+        "SORT": "Trier",
+        "RESET": "Effacer les filtres"
       },
       "SORT": {
         "MARKET_DESC": "Valeur du marché : Haute → Basse",
@@ -725,7 +730,19 @@
         "COL_DEMAND": "Demande",
         "COL_MARKET": "Valeur du marché",
         "EMPTY": "Aucun élément à afficher.",
+        "EMPTY_FILTERED": "Aucun élément ne correspond à ces critères.",
         "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Informations sur l'article",
+        "ALL": "Tout",
+        "DEMAND": "Demande",
+        "EMPTY": "Pas encore d'historique des prix.",
+        "LOW": "Faible",
+        "HIGH": "Élevé",
+        "AVERAGE": "Moyenne",
+        "POINTS": "Points",
+        "CHROMA_NAME": "Chroma {name}"
       }
     },
     "TRADE_CHECKER": {

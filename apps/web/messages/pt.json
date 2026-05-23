@@ -704,10 +704,15 @@
         "DESC": "Verifique os valores atuais de todos os itens do MM2. Preços actualizados para facas, armas e animais de estimação. Use valores precisos para fazer trocas justas e aumentar sua coleção."
       },
       "FILTERS": {
+        "TRIGGER": "Filtros",
+        "EXPAND": "Mostrar filtros",
+        "COLLAPSE": "Ocultar filtros",
         "SEARCH_PLACEHOLDER": "Procurar por nome...",
         "RARITY": "Raridade",
         "TYPE": "Tipo",
-        "SORT": "Ordenar"
+        "PRICE": "Preço",
+        "SORT": "Ordenar",
+        "RESET": "Limpar filtros"
       },
       "SORT": {
         "MARKET_DESC": "Valor de mercado: Alto → Baixo",
@@ -725,7 +730,19 @@
         "COL_DEMAND": "Procura",
         "COL_MARKET": "Valor de mercado",
         "EMPTY": "Não há itens a exibir.",
+        "EMPTY_FILTERED": "Nenhum item corresponde a estes filtros.",
         "CHROMA": "CROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Informações do item",
+        "ALL": "Todos",
+        "DEMAND": "Procura",
+        "EMPTY": "Ainda não há histórico de preços.",
+        "LOW": "Baixa",
+        "HIGH": "Alta",
+        "AVERAGE": "Média",
+        "POINTS": "Pontos",
+        "CHROMA_NAME": "Chroma {name}"
       }
     },
     "TRADE_CHECKER": {

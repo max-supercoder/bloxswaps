@@ -209,7 +209,7 @@ export class StatService {
    */
   async getPriceHistory(
     itemDetailsId: string,
-    days: number = 30,
+    days?: number,
   ): Promise<PriceHistoryEntry[]> {
     const cache = this.getOrCreateCache(
       this.priceHistoryCaches,
@@ -217,6 +217,9 @@ export class StatService {
       () => this.fetchPriceHistory(itemDetailsId),
     );
     const all = await cache.get();
+
+    if (days === undefined) return all;
+
     const since = startOfDay(subDays(new Date(), days - 1));
     const windowed = all.filter((entry) => entry.timestamp >= since);
 
@@ -265,8 +268,6 @@ export class StatService {
   private async fetchPriceHistory(
     itemDetailsId: string,
   ): Promise<PriceHistoryEntry[]> {
-    const since = startOfDay(subDays(new Date(), MAX_STAT_DAYS - 1));
-
     const item = await this.prisma.itemDetails.findUnique({
       where: { id: itemDetailsId },
       select: { id: true },
@@ -274,10 +275,7 @@ export class StatService {
     if (!item) throw new NotFoundException("Item not found");
 
     const rows = await this.prisma.price.findMany({
-      where: {
-        itemDetailsId,
-        createdAt: { gte: since },
-      },
+      where: { itemDetailsId },
       orderBy: { createdAt: "asc" },
       select: {
         createdAt: true,

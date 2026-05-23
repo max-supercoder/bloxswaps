@@ -47,10 +47,7 @@ export class StatController {
     @Param("itemDetailsId") itemDetailsId: string,
     @Query(new ValidationPipe({ transform: true })) query: DaysRangeQueryDto,
   ) {
-    return await this.statService.getPriceHistory(
-      itemDetailsId,
-      query.days ?? 30,
-    );
+    return await this.statService.getPriceHistory(itemDetailsId, query.days);
   }
 
   @Get("items/:itemDetailsId/trade-volume")

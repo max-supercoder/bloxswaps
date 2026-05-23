@@ -1,6 +1,7 @@
 import type {
   HomepageStatsResponseDto,
   ItemDetailsResponseDto,
+  PriceHistoryPointDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { api, handleError } from "./instance";
@@ -14,6 +15,17 @@ export const stats = {
       return response.data.data;
     } catch (error) {
       throw handleError(error, "Failed to fetch homepage stats");
+    }
+  },
+  getPriceHistory: async (itemDetailsId: string, days?: number) => {
+    try {
+      const response = await api.get<{ data: PriceHistoryPointDto[] }>(
+        `/stats/items/${itemDetailsId}/price-history`,
+        { params: days !== undefined ? { days } : undefined },
+      );
+      return response.data.data ?? [];
+    } catch (error) {
+      throw handleError(error, "Failed to fetch price history");
     }
   },
 };
