@@ -12,11 +12,12 @@ import type {
   SortKey,
 } from "@web/src/components/value-sheet/SidebarFilters";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
+import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ItemDetailsModal from "./ItemDetailsModal";
-import { formatValue, hexToRgba, rarityHex } from "./utils";
+import { formatValue, hexToRgba, itemSlug, rarityHex } from "./utils";
 
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
@@ -181,9 +182,16 @@ export default function ItemsTable({
                     typeof demand === "number" && !Number.isNaN(demand);
                   return (
                     <li key={i.id}>
-                      <button
-                        type="button"
-                        onClick={() => openItem(i)}
+                      <Link
+                        href={{
+                          pathname: "/mm2-values/[slug]",
+                          params: { slug: itemSlug(i.displayName, i.chroma) },
+                        }}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                          e.preventDefault();
+                          openItem(i);
+                        }}
                         className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-left cursor-pointer hover:bg-white/3 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -238,7 +246,7 @@ export default function ItemsTable({
                             {formatValue(i.currentPrices?.marketPrice)}
                           </span>
                         </div>
-                      </button>
+                      </Link>
                     </li>
                   );
                 })}
@@ -375,11 +383,25 @@ export default function ItemsTable({
                         </Table.Cell>
                         <Table.Cell className="py-2 shadow-none">
                           <div className="flex flex-col leading-tight">
-                            <span className="text-sm font-medium text-white">
+                            <Link
+                              href={{
+                                pathname: "/mm2-values/[slug]",
+                                params: {
+                                  slug: itemSlug(i.displayName, i.chroma),
+                                },
+                              }}
+                              onClick={(e) => {
+                                if (e.metaKey || e.ctrlKey || e.shiftKey)
+                                  return;
+                                e.preventDefault();
+                                openItem(i);
+                              }}
+                              className="text-sm font-medium text-white"
+                            >
                               {i.chroma
                                 ? `Chroma ${i.displayName}`
                                 : i.displayName}
-                            </span>
+                            </Link>
                             <span className="text-[11px] text-white/50">
                               {i.type || "-"}
                             </span>
