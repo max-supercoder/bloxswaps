@@ -8,13 +8,12 @@ import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
 import {
   formatValue,
   hexToRgba,
-  itemSlug,
   rarityHex,
 } from "@web/src/components/value-sheet/utils";
 import { Link } from "@web/src/i18n/navigation";
-import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import ItemCard from "../_components/ItemCard";
 
 type Props = {
   item: ItemDetailsQuantityResponseDto;
@@ -105,19 +104,16 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                   </div>
                 )}
                 <div className="relative">
-                  <div className="text-xs uppercase tracking-wider text-white/50">
+                  <div
+                    className="text-xs uppercase tracking-wider text-white/50"
+                    style={{ color: nameColor }}
+                  >
                     {item.type || "-"}
                   </div>
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                    <h1
-                      className="text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight"
-                      style={{ color: nameColor }}
-                    >
+                    <h1 className="text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight">
                       {displayName}
                     </h1>
-                    <span className="text-[10px] uppercase tracking-wider text-white/40">
-                      {t("MM2_VALUE_TAG")}
-                    </span>
                   </div>
                 </div>
               </div>
@@ -125,7 +121,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
               <div className="relative flex flex-col gap-4 border-white/8 p-5 md:border-s">
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-                    {t("MARKET_PRICE")}
+                    {t("MARKET_VALUE")}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <TrendUpIcon
@@ -207,69 +203,11 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
               </div>
             ) : (
               <ul className="mt-3 grid grid-cols-2 gap-2">
-                {similar.map((s) => {
-                  const sRarity = rarityHex(s.rarity, false);
-                  const sName = s.chroma
-                    ? `Chroma ${s.displayName}`
-                    : s.displayName;
-                  const sColor = s.chroma ? "#FE02D3" : sRarity;
-                  const price = new Decimal(s.currentPrices?.marketPrice ?? 0);
-                  return (
-                    <li key={s.id}>
-                      <Link
-                        href={{
-                          pathname: "/mm2-values/[slug]",
-                          params: {
-                            slug: itemSlug(s.displayName, s.chroma),
-                          },
-                        }}
-                        className="group flex flex-col gap-1 rounded-lg border border-white/8 bg-white/2 p-2 transition-colors hover:border-white/15 hover:bg-white/[0.07]"
-                      >
-                        <div className="relative flex items-center justify-center">
-                          <div
-                            className="absolute left-1 top-1 h-3 w-3 rounded-sm"
-                            style={{
-                              background: s.chroma
-                                ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
-                                : `linear-gradient(135deg, ${sRarity}, ${sRarity}dd)`,
-                            }}
-                          />
-                          <div className="relative h-16 w-full">
-                            {s.image ? (
-                              <Image
-                                fill
-                                unoptimized
-                                alt={sName}
-                                sizes="120px"
-                                className="object-contain"
-                                src={s.image}
-                              />
-                            ) : (
-                              <div className="grid h-full w-full place-items-center text-[10px] text-white/40">
-                                N/A
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <div
-                          className="truncate text-[10px] font-bold uppercase tracking-wide"
-                          style={{ color: sColor }}
-                          title={sName}
-                        >
-                          {sName}
-                        </div>
-                        <div className="flex items-center gap-1 text-xs font-semibold text-white tabular-nums">
-                          <TrendUpIcon
-                            size={11}
-                            weight="fill"
-                            className="text-yellow-400"
-                          />
-                          {price.toNumber().toLocaleString()}
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
+                {similar.map((s) => (
+                  <li key={s.id}>
+                    <ItemCard item={s} />
+                  </li>
+                ))}
               </ul>
             )}
           </div>

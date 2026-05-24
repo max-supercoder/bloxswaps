@@ -601,7 +601,7 @@ export default function PriceHistoryCard({
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      <div className="rounded-xl border border-border bg-surface p-3">
+      <div className="rounded-xl border border-white/8 bg-overlay p-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           {title && (
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted me-auto">
