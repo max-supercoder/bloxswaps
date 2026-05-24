@@ -199,15 +199,6 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
         <div className="flex flex-col gap-3 min-w-0">
           <div className="rounded-xl border border-white/8 bg-overlay p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white/60">
-              {t("RECENT_TRADES")}
-            </h2>
-            <div className="mt-4 flex h-32 items-center justify-center text-xs text-white/50">
-              {t("RECENT_TRADES_EMPTY")}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-white/8 bg-overlay p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-white/60">
               {t("SIMILAR_ITEMS")}
             </h2>
             {similar.length === 0 ? (
