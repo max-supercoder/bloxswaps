@@ -1,9 +1,11 @@
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
+import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { itemSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
+import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO from "@web/src/utils/seo";
 import Decimal from "decimal.js";
 import { notFound } from "next/navigation";
@@ -15,6 +17,21 @@ export const revalidate = 3600;
 export const dynamicParams = true;
 
 const SIMILAR_LIMIT = 6;
+
+// Rarity slugs that should render the category list view instead of an item.
+// Stored lowercase so detection works regardless of URL casing.
+const RARITY_SLUGS = new Set<string>(
+  Object.values(ItemRarity).map((r) => r.toLowerCase()),
+);
+
+function matchRaritySlug(slug: string) {
+  const decoded = decodeURIComponent(slug).toLowerCase();
+  return RARITY_SLUGS.has(decoded) ? decoded : null;
+}
+
+function titleCase(input: string) {
+  return input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
+}
 
 async function findBySlug(slug: string) {
   const items = await getSiteItemsCached(3600);
@@ -48,6 +65,28 @@ export async function generateMetadata({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
+
+  const rarity = matchRaritySlug(slug);
+  if (rarity) {
+    const tRarity = await getTranslations({
+      locale,
+      namespace: "PAGES.VALUE_SHEET.RARITY_PAGE",
+    });
+    const name = titleCase(rarity);
+    const title = tRarity("SEO_TITLE", { rarity: name });
+    const description = tRarity("SEO_DESC", { rarity: name });
+    const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+      locale === "en" ? "" : `${locale}/`
+    }mm2-values/${rarity}`;
+    return generateSEO({
+      title,
+      description,
+      alternates: { canonical },
+      robots: { index: true, follow: true },
+      openGraph: { title, description },
+      twitter: { title, description },
+    });
+  }
 
   const { item } = await findBySlug(slug);
   if (!item) {
@@ -83,11 +122,15 @@ export async function generateMetadata({
 }
 
 export async function generateStaticParams() {
+  const rarityParams = Array.from(RARITY_SLUGS).map((slug) => ({ slug }));
   try {
     const items = await getSiteItemsCached(3600);
-    return items.map((i) => ({ slug: itemSlug(i.displayName, i.chroma) }));
+    return [
+      ...rarityParams,
+      ...items.map((i) => ({ slug: itemSlug(i.displayName, i.chroma) })),
+    ];
   } catch {
-    return [];
+    return rarityParams;
   }
 }
 
@@ -96,6 +139,18 @@ export default async function ItemDetailPage({
 }: PageProps<"/[locale]/mm2-values/[slug]">) {
   const { slug, locale } = await params;
   if (!hasLocale(routing.locales, locale)) return notFound();
+
+  const rarity = matchRaritySlug(slug);
+  if (rarity) {
+    let items: ItemDetailsQuantityResponseDto[] = [];
+    try {
+      items = await getSiteItemsCached(3600);
+    } catch (e) {
+      console.error(e);
+      items = [];
+    }
+    return <ValueSheetClient items={items} initialRarity={rarity} />;
+  }
 
   const { items, item } = await findBySlug(slug);
   if (!item) return notFound();

@@ -751,6 +751,12 @@
         "DELTA_FLAT": "Aucune modification",
         "DELTA_UNAVAILABLE": "Nouvelle cotation"
       },
+      "RARITY_PAGE": {
+        "TITLE": "{rarity} Éléments MM2",
+        "SUBTITLE": "Tous les objets de rareté {rarity} avec les valeurs MM2 en temps réel, la demande et l'historique.",
+        "SEO_TITLE": "{rarity} Articles MM2 - Valeurs et prix",
+        "SEO_DESC": "Parcourez tous les objets MM2 de rareté {rarity} avec leurs valeurs de marché actuelles, leur demande et l'historique des prix."
+      },
       "DETAIL_PAGE": {
         "BACK": "Retour aux valeurs",
         "SEARCH_PLACEHOLDER": "Rechercher des objets...",

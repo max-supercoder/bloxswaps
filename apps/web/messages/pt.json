@@ -751,6 +751,12 @@
         "DELTA_FLAT": "Nenhuma alteração",
         "DELTA_UNAVAILABLE": "Nova listagem"
       },
+      "RARITY_PAGE": {
+        "TITLE": "{rarity} Itens da MM2",
+        "SUBTITLE": "Todos os itens de raridade {rarity} com valores, demanda e histórico no MM2.",
+        "SEO_TITLE": "{rarity} Itens MM2 - Valores e Preços",
+        "SEO_DESC": "Navegue por todos os itens de MM2 de raridade {rarity} com valores de mercado actuais, procura e histórico de preços."
+      },
       "DETAIL_PAGE": {
         "BACK": "Voltar aos valores",
         "SEARCH_PLACEHOLDER": "Pesquisar itens...",

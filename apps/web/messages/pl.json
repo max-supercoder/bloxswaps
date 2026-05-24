@@ -751,6 +751,12 @@
         "DELTA_FLAT": "Bez zmian",
         "DELTA_UNAVAILABLE": "Nowa lista"
       },
+      "RARITY_PAGE": {
+        "TITLE": "{rarity} Przedmioty MM2",
+        "SUBTITLE": "Wszystkie [[[P0]] przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",
+        "SEO_TITLE": "{rarity} Przedmioty MM2 - Wartości i ceny",
+        "SEO_DESC": "Przeglądaj każdy {rarity} rzadki przedmiot MM2 z aktualnymi wartościami rynkowymi, popytem i historią cen."
+      },
       "DETAIL_PAGE": {
         "BACK": "Powrót do wartości",
         "SEARCH_PLACEHOLDER": "Szukaj przedmiotów...",

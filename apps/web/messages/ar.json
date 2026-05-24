@@ -751,6 +751,12 @@
         "DELTA_FLAT": "لا تغيير",
         "DELTA_UNAVAILABLE": "قائمة جديدة"
       },
+      "RARITY_PAGE": {
+        "TITLE": "{rarity} عناصر MM2 MM2",
+        "SUBTITLE": "جميع عناصر {rarity} - الندرة مع قيم MM2 الحية والطلب والتاريخ.",
+        "SEO_TITLE": "{rarity} عناصر MM2 - القيم والأسعار",
+        "SEO_DESC": "تصفح كل عنصر {rarity} - ندرة MM2 مع القيم السوقية الحالية والطلب وتاريخ الأسعار."
+      },
       "DETAIL_PAGE": {
         "BACK": "العودة إلى القيم",
         "SEARCH_PLACEHOLDER": "ابحث عن العناصر...",
