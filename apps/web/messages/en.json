@@ -781,6 +781,41 @@
         "NOT_FOUND_TITLE": "Item not found",
         "SEO_TITLE": "{name} MM2 Value — Market Price & History",
         "SEO_DESC": "Live MM2 value for {name}: market price {price}, demand, and price history."
+      },
+      "SEO_CONTENT": {
+        "TITLE": "MM2 Values Guide",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "What Are MM2 Values?",
+            "PARAGRAPH_1": "MM2 values are numerical scores assigned to every tradeable item in the game, covering knives, guns, and pets. These numbers reflect what each item is currently worth in the player market, and both sides of a trade use them to decide if a deal is fair, one-sided, or not worth taking at all.",
+            "PARAGRAPH_2": "Each item has its own score, and those scores shift over time. A godly that was worth a certain amount last month may be worth more or less today, depending on demand and market activity."
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2 Item Rarities",
+            "PARAGRAPH_1": "MM2 items are divided into rarity tiers, and while tier plays a big role in value, demand, and availability factor in just as much.",
+            "LIST_ITEMS": {
+              "1": "Unique (e.g., Corrupt): highest rarity, but most are awarded and untradeable, so they rarely appear in trades.",
+              "2": "Ancient (e.g., Elderwood Scythe): extremely rare with very few items in the tier, giving them some of the highest values in the game.",
+              "3": "Chroma (e.g., Chroma Luger): color-shifting variants of Godly items, rarer than standard Godlies and valued significantly higher.",
+              "4": "Godly (e.g., Luger): most actively traded high-tier items. Most experienced traders own several, and they make up the majority of high-value trades.",
+              "5": "Vintage (e.g., Ghost): weapons carried over from the original Murder Mystery game that can no longer be obtained any other way. Their value comes purely from scarcity.",
+              "6": "Legendary (e.g., Cotton Candy): rank below Godlies and are mostly used as stepping stones, with players stacking several to trade toward a single Godly.",
+              "7": "Rare, Uncommon, and Common: bottom tiers with low values, mostly used in early trading or bundled for higher-tier items.",
+              "8": "Pets (e.g., Mr. Reindeer): follow their own rarity tiers. Purely cosmetic and don't affect gameplay, but they are tradeable, and their values are driven by rarity and demand."
+            }
+          },
+          "ITEM_3": {
+            "QUESTION": "How Are Values Determined?",
+            "PARAGRAPH_1": "MM2 has no official in-game pricing system. All values are community-driven, based on real trading activity rather than anything set by the developers.",
+            "PARAGRAPH_2": "Several factors influence what an item is worth. Rarity plays the biggest role since items that are harder to obtain naturally score higher. Demand matters just as much because an item can be rare and still carry a low value if few players want it. How an item is obtained also has an impact, with trade-only items typically scoring higher than those that can still be unboxed. Seasonal and limited items tend to fluctuate more than standard ones since supply stops the moment the event or limited window closes.",
+            "PARAGRAPH_3": "The market moves regularly and no value stays fixed. Items rise and fall based on new releases, shifting community interest, and changes in how players are actively trading."
+          },
+          "ITEM_4": {
+            "QUESTION": "How to Use the MM2 Values List",
+            "PARAGRAPH_1": "BloxSwaps MM2 values list covers every tradeable item in the game and updates automatically based on real trading trends. To check an item, open the list and search by name. Each entry shows the current value along with its rarity and demand score.",
+            "PARAGRAPH_2": "Before entering any trade, check the values of every item on both sides and compare the totals. If your side comes out higher, you are losing value. If both sides are close, the trade is fair. If the other player is offering more, the trade works in your favor. For a faster way, use our MM2 trade checker to input items from both sides and get an instant Win, Fair, or Loss result."
+          }
+        }
       }
     },
     "TRADE_CHECKER": {

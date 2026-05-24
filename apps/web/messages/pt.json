@@ -781,6 +781,41 @@
         "NOT_FOUND_TITLE": "Item não encontrado",
         "SEO_TITLE": "Valor MM2 de {name} — Preço de mercado e histórico",
         "SEO_DESC": "Valor MM2 ao vivo para {name}: preço de mercado {price}, demanda e histórico de preços."
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Guia de Valores MM2",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "O que são valores MM2?",
+            "PARAGRAPH_1": "Os valores MM2 são pontuações numéricas atribuídas a cada item negociável do jogo, incluindo facas, armas e pets. Esses números mostram quanto cada item vale atualmente no mercado dos jogadores, e os dois lados de uma troca os usam para decidir se um acordo é justo, desequilibrado ou se não vale a pena aceitar.",
+            "PARAGRAPH_2": "Cada item tem sua própria pontuação, e essas pontuações mudam com o tempo. Um Godly que valia certa quantia no mês passado pode valer mais ou menos hoje, dependendo da demanda e da atividade do mercado."
+          },
+          "ITEM_2": {
+            "QUESTION": "Raridades dos itens MM2",
+            "PARAGRAPH_1": "Os itens MM2 são divididos em níveis de raridade e, embora o nível tenha um grande papel no valor, a demanda e a disponibilidade contam tanto quanto.",
+            "LIST_ITEMS": {
+              "1": "Unique, por exemplo, Corrupt: maior raridade, mas a maioria é concedida como prêmio e não pode ser negociada, então raramente aparece em trocas.",
+              "2": "Ancient, por exemplo, Elderwood Scythe: extremamente raro, com pouquíssimos itens nesse nível, dando a eles alguns dos maiores valores do jogo.",
+              "3": "Chroma, por exemplo, Chroma Luger: variantes de itens Godly que mudam de cor, mais raras que Godlies padrão e com valor significativamente maior.",
+              "4": "Godly, por exemplo, Luger: os itens de alto nível mais negociados ativamente. A maioria dos traders experientes possui vários, e eles formam a maior parte das trocas de alto valor.",
+              "5": "Vintage, por exemplo, Ghost: armas trazidas do jogo Murder Mystery original que não podem mais ser obtidas de nenhuma outra forma. Seu valor vem puramente da escassez.",
+              "6": "Legendary, por exemplo, Cotton Candy: ficam abaixo dos Godlies e são usados principalmente como etapas intermediárias, com jogadores juntando vários para negociar por um único Godly.",
+              "7": "Rare, Uncommon e Common: níveis inferiores com valores baixos, usados principalmente em trocas iniciais ou agrupados para itens de nível mais alto.",
+              "8": "Pets, por exemplo, Mr. Reindeer: seguem seus próprios níveis de raridade. São puramente cosméticos e não afetam a jogabilidade, mas podem ser negociados, e seus valores são definidos pela raridade e demanda."
+            }
+          },
+          "ITEM_3": {
+            "QUESTION": "Como os valores são determinados?",
+            "PARAGRAPH_1": "MM2 não possui um sistema oficial de preços dentro do jogo. Todos os valores são definidos pela comunidade, com base em atividades reais de troca, e não em algo estabelecido pelos desenvolvedores.",
+            "PARAGRAPH_2": "Vários fatores influenciam quanto um item vale. A raridade tem o papel principal, já que itens mais difíceis de obter naturalmente recebem pontuações mais altas. A demanda é igualmente importante, porque um item pode ser raro e ainda assim ter baixo valor se poucos jogadores o quiserem. A forma como um item é obtido também tem impacto, com itens disponíveis apenas por troca geralmente recebendo pontuações mais altas do que aqueles que ainda podem ser abertos em caixas. Itens sazonais e limitados tendem a variar mais do que os padrões, pois a oferta para assim que o evento ou a janela limitada termina.",
+            "PARAGRAPH_3": "O mercado muda regularmente e nenhum valor permanece fixo. Os itens sobem e descem com base em novos lançamentos, mudanças no interesse da comunidade e alterações na forma como os jogadores estão negociando ativamente."
+          },
+          "ITEM_4": {
+            "QUESTION": "Como usar a lista de valores MM2",
+            "PARAGRAPH_1": "A lista de valores MM2 da BloxSwaps cobre todos os itens negociáveis do jogo e é atualizada automaticamente com base em tendências reais de troca. Para verificar um item, abra a lista e pesquise pelo nome. Cada entrada mostra o valor atual junto com sua raridade e pontuação de demanda.",
+            "PARAGRAPH_2": "Antes de entrar em qualquer troca, verifique os valores de cada item dos dois lados e compare os totais. Se o seu lado ficar mais alto, você está perdendo valor. Se os dois lados estiverem próximos, a troca é justa. Se o outro jogador estiver oferecendo mais, a troca favorece você. Para um jeito mais rápido, use nosso verificador de trocas MM2 para inserir os itens dos dois lados e obter instantaneamente um resultado de Win, Fair ou Loss."
+          }
+        }
       }
     },
     "TRADE_CHECKER": {

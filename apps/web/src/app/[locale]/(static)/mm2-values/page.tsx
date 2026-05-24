@@ -1,5 +1,6 @@
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
+import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
 import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
@@ -69,8 +70,8 @@ export default async function ValueSheetPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      {/* TODO: Add page content here */}
       <Client items={items} />
+      <ValueSheetSEOContent />
     </>
   );
 }
