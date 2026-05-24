@@ -140,17 +140,12 @@ const LogInView = React.memo(function LogInView() {
 });
 
 // Memoize the ImportCard wrapper to prevent re-creation on render
-const MemoizedImportCard = React.memo(function MemoizedImportCard({
-  onStartInventorySync,
-}: {
-  onStartInventorySync: () => void;
-}) {
-  return <MobileImportCard onClick={onStartInventorySync} />;
+const MemoizedImportCard = React.memo(function MemoizedImportCard() {
+  return <MobileImportCard />;
 });
 MemoizedImportCard.displayName = "MemoizedImportCard";
 
 const TradeView = React.memo(function TradeView({
-  onStartInventorySync,
   siteItems,
   userItems,
   userInventoryError,
@@ -158,7 +153,6 @@ const TradeView = React.memo(function TradeView({
   siteItemsError,
   onRetrySiteItems,
 }: {
-  onStartInventorySync: () => void;
   siteItems?: ItemDetailsQuantityResponseDto[];
   userItems?: InventoryItemDetailsResponseDto[];
   userInventoryError?: Error | null;
@@ -217,10 +211,7 @@ const TradeView = React.memo(function TradeView({
   }, [showFavoritesOnly, filteredData, sendFavorites, hideOverstock]);
 
   // Memoize the custom first item - only show on desktop
-  const customFirstItem = useMemo(
-    () => <MemoizedImportCard onStartInventorySync={onStartInventorySync} />,
-    [onStartInventorySync],
-  );
+  const customFirstItem = useMemo(() => <MemoizedImportCard />, []);
 
   const activeError =
     sendTradeActiveTab === InventoryViewMode.USER
@@ -247,7 +238,6 @@ const TradeView = React.memo(function TradeView({
 });
 
 const SendTrade = function SendTrade({
-  onStartInventorySync,
   siteItems,
   userItems,
   userInventoryError,
@@ -255,7 +245,6 @@ const SendTrade = function SendTrade({
   siteItemsError,
   onRetrySiteItems,
 }: {
-  onStartInventorySync: () => void;
   siteItems?: ItemDetailsQuantityResponseDto[];
   userItems?: InventoryItemDetailsResponseDto[];
   userInventoryError?: Error | null;
@@ -294,7 +283,6 @@ const SendTrade = function SendTrade({
         <TradeView
           siteItems={siteItems}
           userItems={userItems}
-          onStartInventorySync={onStartInventorySync}
           userInventoryError={userInventoryError}
           onRetryUserInventory={onRetryUserInventory}
           siteItemsError={siteItemsError}

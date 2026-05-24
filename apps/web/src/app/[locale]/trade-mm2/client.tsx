@@ -369,7 +369,6 @@ export default function Client() {
               receiveItems={receiveItems}
               siteItems={currentItems}
               userItems={currentUserInventory}
-              onStartInventorySync={() => {}}
               userInventoryError={userInventoryError}
               onRetryUserInventory={onRetryUserInventory}
               siteItemsError={siteItemsError}
@@ -401,7 +400,6 @@ export default function Client() {
                 key="trade-send"
                 siteItems={currentItems}
                 userItems={currentUserInventory}
-                onStartInventorySync={() => {}}
                 userInventoryError={userInventoryError}
                 onRetryUserInventory={onRetryUserInventory}
                 siteItemsError={siteItemsError}
