@@ -68,9 +68,8 @@ export default function Client() {
     useInventoryStore();
   const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } =
     useProductsStore();
-  const { startPolling: startTradePolling } = useTradeUpdates();
-  const { startPolling: startInventoryRequestPolling } =
-    useInventoryRequestUpdates();
+  useTradeUpdates();
+  useInventoryRequestUpdates();
 
   const siteItemsQuery = useQuery({
     queryKey: ["trade-mm2", "site-items"],
@@ -293,7 +292,6 @@ export default function Client() {
 
         setActiveTrade(responseData);
         setCurrentStep(currentStep ?? null);
-        startTradePolling();
         setJoinTradeLobbyModalOpen(true);
       },
       (error) => {
@@ -371,7 +369,7 @@ export default function Client() {
               receiveItems={receiveItems}
               siteItems={currentItems}
               userItems={currentUserInventory}
-              onStartInventorySync={startInventoryRequestPolling}
+              onStartInventorySync={() => {}}
               userInventoryError={userInventoryError}
               onRetryUserInventory={onRetryUserInventory}
               siteItemsError={siteItemsError}
@@ -403,7 +401,7 @@ export default function Client() {
                 key="trade-send"
                 siteItems={currentItems}
                 userItems={currentUserInventory}
-                onStartInventorySync={startInventoryRequestPolling}
+                onStartInventorySync={() => {}}
                 userInventoryError={userInventoryError}
                 onRetryUserInventory={onRetryUserInventory}
                 siteItemsError={siteItemsError}

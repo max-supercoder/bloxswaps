@@ -10,7 +10,7 @@ import { useInventoryRequestUpdates } from "./useInventoryRequestUpdates";
 export const useActiveInventoryRequestQuery = () => {
   const { isAuthenticated } = useAuthStore();
   const { setInventoryRequest } = useInventoryStore();
-  const { startPolling } = useInventoryRequestUpdates();
+  useInventoryRequestUpdates();
 
   const queryResult = useQuery({
     queryKey: ["activeInventoryRequest"],
@@ -29,11 +29,8 @@ export const useActiveInventoryRequestQuery = () => {
   useEffect(() => {
     if (isSuccess && data) {
       setInventoryRequest(data);
-      if (!data.inventoryRequest.completedAt) {
-        startPolling();
-      }
     }
-  }, [isSuccess, setInventoryRequest, startPolling, data]);
+  }, [isSuccess, setInventoryRequest, data]);
 
   useEffect(() => {
     if (isError) {

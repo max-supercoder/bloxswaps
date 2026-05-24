@@ -170,7 +170,7 @@ const TradeView = React.memo(function TradeView({
   const storeSiteInventory = useProductsStore((state) => state.allSendItems);
   const storeUserInventory = useInventoryStore((state) => state.userInventory);
   const filters = useProductFiltersStore((state) => state.filters);
-  const { sendTradeActiveTab } = useInventoryStore();
+  const sendTradeActiveTab = useInventoryStore((s) => s.sendTradeActiveTab);
 
   // Determine the correct source data based on the active tab
   const sourceInventory = useMemo(() => {

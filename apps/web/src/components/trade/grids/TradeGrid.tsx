@@ -110,7 +110,7 @@ function RequestUserInventoryStepper() {
   const t = useTranslations();
   const inventoryRequest = useInventoryStore((s) => s.inventoryRequest);
   const setInventoryRequest = useInventoryStore((s) => s.setInventoryRequest);
-  const { startPolling } = useInventoryRequestUpdates();
+  useInventoryRequestUpdates();
   const isMobile = useIsMobile();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(
     inventoryRequest?.bot ?? null,
@@ -142,9 +142,8 @@ function RequestUserInventoryStepper() {
     (data: InventoryRequestBotResponseDto) => {
       setInventoryRequest(data);
       setBotInfo(data.bot);
-      startPolling();
     },
-    [setInventoryRequest, startPolling],
+    [setInventoryRequest],
   );
 
   const handleError = useCallback((error: Error) => {

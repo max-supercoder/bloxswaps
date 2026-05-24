@@ -112,12 +112,4 @@ export const useInventoryRequestUpdates = () => {
       closeConnection();
     };
   }, [requestId, closeConnection]);
-
-  // Backwards-compatible API for callers that previously triggered polling
-  // explicitly. The EventSource is now driven by the active inventory request
-  // ID in the store, so these are no-ops; kept to avoid touching call sites.
-  const startPolling = useCallback(() => {}, []);
-  const stopPolling = closeConnection;
-
-  return { startPolling, stopPolling };
 };

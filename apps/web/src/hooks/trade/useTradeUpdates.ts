@@ -225,15 +225,4 @@ export const useTradeUpdates = () => {
       closeConnection();
     };
   }, [activeTrade?.id, closeConnection]);
-
-  // Backwards-compatible API for callers that previously triggered polling
-  // explicitly. The EventSource is now driven by `activeTrade?.id` so these
-  // are no-ops; kept to avoid a wider refactor of call sites.
-  const startPolling = useCallback(() => {}, []);
-  const stopPolling = closeConnection;
-
-  return {
-    startPolling, // Return the memoized startPolling
-    stopPolling, // Return the memoized stopPolling
-  };
 };
