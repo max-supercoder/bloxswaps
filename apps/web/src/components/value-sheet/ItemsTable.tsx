@@ -264,27 +264,21 @@ export default function ItemsTable({
       ) : (
         <div className="w-full rounded-xl overflow-clip">
           <Table className="w-full" variant="secondary">
-            <Table.ResizableContainer className="w-full flex overflow-clip">
+            <Table.ScrollContainer>
               <Table.Content
                 aria-label="Item values table"
-                className="min-w-[640px] w-full shrink-0 grow-1"
+                className="min-w-[640px] w-full table-fixed"
               >
                 <Table.Header>
                   <Table.Column
                     id="item"
-                    defaultWidth={64}
-                    minWidth={56}
-                    maxWidth={120}
-                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                    className="w-16 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
                     {t("COL_ITEM")}
-                    <Table.ColumnResizer />
                   </Table.Column>
                   <Table.Column
                     id="name"
                     isRowHeader
-                    defaultWidth="2fr"
-                    minWidth={160}
                     className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
                     <button
@@ -298,22 +292,16 @@ export default function ItemsTable({
                       {t("COL_NAME")}
                       <SortIndicator active={sort === "name"} dir={dir} />
                     </button>
-                    <Table.ColumnResizer />
                   </Table.Column>
                   <Table.Column
                     id="rarity"
-                    defaultWidth="1fr"
-                    minWidth={120}
-                    className="hidden bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 lg:table-cell py-2"
+                    className="hidden w-40 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 lg:table-cell py-2"
                   >
                     {t("COL_RARITY")}
-                    <Table.ColumnResizer />
                   </Table.Column>
                   <Table.Column
                     id="demand"
-                    defaultWidth="1fr"
-                    minWidth={100}
-                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                    className="w-28 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
                     <button
                       type="button"
@@ -328,13 +316,10 @@ export default function ItemsTable({
                       {t("COL_DEMAND")}
                       <SortIndicator active={sort === "demand"} dir={dir} />
                     </button>
-                    <Table.ColumnResizer />
                   </Table.Column>
                   <Table.Column
                     id="market"
-                    defaultWidth="1fr"
-                    minWidth={120}
-                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                    className="w-32 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
                     <button
                       type="button"
@@ -441,7 +426,7 @@ export default function ItemsTable({
                   })}
                 </Table.Body>
               </Table.Content>
-            </Table.ResizableContainer>
+            </Table.ScrollContainer>
           </Table>
         </div>
       )}
