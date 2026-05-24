@@ -1,6 +1,6 @@
 "use client";
 
-import { cn, Spinner } from "@heroui/react";
+import { Checkbox, cn, Label, Spinner } from "@heroui/react";
 import type Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -344,7 +344,7 @@ export default function PriceHistoryCard({
     <div
       role="tablist"
       aria-label="Chart view"
-      className="inline-flex items-center gap-3"
+      className="inline-flex items-center gap-4"
     >
       {VIEW_OPTIONS.map((key) => {
         const active = view === key;
@@ -356,7 +356,7 @@ export default function PriceHistoryCard({
             aria-selected={active}
             onClick={() => setView(key)}
             className={cn(
-              "cursor-pointer text-[11px] font-semibold uppercase tracking-wider transition-colors",
+              "relative cursor-pointer py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               active
                 ? "text-foreground"
@@ -364,39 +364,47 @@ export default function PriceHistoryCard({
             )}
           >
             {t(key)}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground transition-opacity",
+                active ? "opacity-100" : "opacity-0",
+              )}
+            />
           </button>
         );
       })}
     </div>
   );
 
+  const demandActive = showDemand && hasDemand;
   const demandControl = (
-    <button
-      type="button"
-      disabled={!hasDemand}
-      onClick={() => setShowDemand((v) => !v)}
-      aria-pressed={showDemand && hasDemand}
-      className={cn(
-        "inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        !hasDemand && "cursor-not-allowed opacity-40",
-        showDemand && hasDemand
-          ? "text-foreground"
-          : "text-muted/80 hover:text-foreground",
-      )}
+    <Checkbox
+      id="demand-toggle"
+      variant="secondary"
+      isSelected={demandActive}
+      isDisabled={!hasDemand}
+      onChange={setShowDemand}
+      className={cn("items-center gap-1.5", !hasDemand && "opacity-40")}
     >
-      <span
-        aria-hidden="true"
-        className="h-1.5 w-1.5 rounded-full"
-        style={{
-          background:
-            showDemand && hasDemand
-              ? COLOR_WARNING
-              : "color-mix(in oklab, var(--muted) 50%, transparent)",
-        }}
-      />
-      {t("DEMAND")}
-    </button>
+      <Checkbox.Control className="size-3.5 border-warning data-[selected=true]:border-warning before:bg-warning">
+        <Checkbox.Indicator />
+      </Checkbox.Control>
+      <Checkbox.Content>
+        <Label
+          htmlFor="demand-toggle"
+          className={cn(
+            "cursor-pointer text-[11px] font-semibold uppercase tracking-wider transition-colors",
+            !hasDemand && "cursor-not-allowed",
+            demandActive
+              ? "text-foreground"
+              : "text-muted/80 hover:text-foreground",
+          )}
+        >
+          {t("DEMAND")}
+        </Label>
+      </Checkbox.Content>
+    </Checkbox>
   );
 
   const chart = (
