@@ -283,9 +283,8 @@ export class TradeService implements OnModuleInit {
         where: { id: parent.id, status: TradeStatus.CANCELLED },
         data: { status: TradeStatus.PARTIALLY_COMPLETED },
       });
-      if (promoted.count > 0) {
+      if (promoted.count > 0)
         await this.pubSub.publish("trade:status", { tradeId: parent.id });
-      }
     }
 
     // Net-zero on availableQuantity, so no quantity publish needed.
