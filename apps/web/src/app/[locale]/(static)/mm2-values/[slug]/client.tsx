@@ -2,9 +2,13 @@
 
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
-import { ArrowsLeftRightIcon, TrendUpIcon } from "@phosphor-icons/react";
+import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
 import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
 import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
+import {
+  formatPercent,
+  usePriceMetrics,
+} from "@web/src/components/value-sheet/usePriceMetrics";
 import {
   formatValue,
   hexToRgba,
@@ -13,6 +17,7 @@ import {
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import ItemCard from "../_components/ItemCard";
 
 type Props = {
@@ -52,6 +57,19 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
     : item.displayName;
   const demand = item.currentPrices?.demand ?? null;
   const demandKey = demandLabelKey(demand);
+
+  const { hasDelta, deltaPct, deltaDirection } = usePriceMetrics(
+    item.id,
+    "ALL",
+    item.currentPrices?.marketPrice,
+  );
+
+  const [copied, setCopied] = useState(false);
+  function copyLink() {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   return (
     <div className="px-4 md:px-8 sm:px-16 xl:px-56 2xl:px-72 pb-3 sm:pb-16 sm:pt-24!">
@@ -123,15 +141,31 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
                     {t("MARKET_VALUE")}
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <TrendUpIcon
-                      size={18}
-                      weight="fill"
-                      className="text-red-500"
-                    />
-                    <span className="text-2xl font-bold text-white tabular-nums">
+                  <div className="flex items-baseline gap-2.5 flex-wrap">
+                    <span className="text-4xl font-bold text-white tabular-nums leading-none">
                       {formatValue(item.currentPrices?.marketPrice)}
                     </span>
+                    {hasDelta && (
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+                          deltaDirection === "up"
+                            ? "bg-success/15 text-success"
+                            : "bg-danger/15 text-danger",
+                        )}
+                      >
+                        <ArrowsLeftRightIcon
+                          size={11}
+                          weight="bold"
+                          className={cn(
+                            deltaDirection === "up"
+                              ? "rotate-[225deg]"
+                              : "rotate-45",
+                          )}
+                        />
+                        {formatPercent(deltaPct)}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -140,13 +174,22 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                     pathname: "/trade-mm2",
                     query: { search: displayName },
                   }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-3 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <ArrowsLeftRightIcon size={16} weight="bold" />
                   <span className="truncate">
                     {t("TRADE_FOR", { name: displayName })}
                   </span>
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={copyLink}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <LinkIcon size={14} weight="bold" />
+                  <span>{copied ? t("LINK_COPIED") : t("COPY_LINK")}</span>
+                </button>
 
                 <dl className="mt-auto flex flex-col gap-2 text-xs">
                   <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">

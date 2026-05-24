@@ -763,6 +763,8 @@
         "SEARCH_EMPTY": "Keine Elemente entsprechen Ihrer Suche",
         "MARKET_VALUE": "Marktwert",
         "TRADE_FOR": "Handeln für {name}",
+        "COPY_LINK": "Link kopieren",
+        "LINK_COPIED": "Link kopiert!",
         "CATEGORY": "Kategorie",
         "RARITY": "Seltenheit",
         "DEMAND": "Nachfrage",

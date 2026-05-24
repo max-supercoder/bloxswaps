@@ -763,6 +763,8 @@
         "SEARCH_EMPTY": "No items match your search",
         "MARKET_VALUE": "Market Value",
         "TRADE_FOR": "Trade for {name}",
+        "COPY_LINK": "Copy link",
+        "LINK_COPIED": "Link copied!",
         "CATEGORY": "Category",
         "RARITY": "Rarity",
         "DEMAND": "Demand",

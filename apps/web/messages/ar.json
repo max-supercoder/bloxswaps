@@ -763,6 +763,8 @@
         "SEARCH_EMPTY": "لا توجد عناصر تطابق بحثك",
         "MARKET_VALUE": "القيمة السوقية",
         "TRADE_FOR": "تبادل مقابل {name}",
+        "COPY_LINK": "نسخ الرابط",
+        "LINK_COPIED": "تم نسخ الرابط!",
         "CATEGORY": "الفئة",
         "RARITY": "الندرة",
         "DEMAND": "الطلب",
