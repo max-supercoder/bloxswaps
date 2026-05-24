@@ -58,8 +58,8 @@ function formatAxisValue(value: number) {
 
 // Token-resolving colors for SVG attributes that need a real color string.
 // Recharts forwards these as SVG attrs; modern browsers resolve var() at paint.
-const COLOR_SUCCESS = "var(--success)";
-const COLOR_DANGER = "var(--danger)";
+const COLOR_SUCCESS = "var(--danger)";
+const COLOR_DANGER = "var(--success)";
 const COLOR_WARNING = "var(--warning)";
 const COLOR_GRID = "color-mix(in oklab, var(--separator) 70%, transparent)";
 const COLOR_CROSSHAIR = "color-mix(in oklab, var(--muted) 60%, transparent)";
