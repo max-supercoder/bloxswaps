@@ -741,6 +741,10 @@
         "LOWEST_VALUE": "أقل قيمة",
         "HIGHEST_VALUE": "أعلى قيمة",
         "CURRENT_PRICE": "السعر الحالي",
+        "PRICE": "السعر",
+        "VALUE": "القيمة",
+        "BUY_VALUE": "قيمة الشراء",
+        "SELL_VALUE": "قيمة البيع",
         "CHROMA_NAME": "كروما {name}",
         "VIEW_MORE": "عرض المزيد"
       },

@@ -78,7 +78,7 @@ export default function ItemDetailsModal({
                         <div className="mt-1 flex items-center gap-1.5">
                           <TrendUpIcon
                             size={14}
-                            className="text-yellow-400"
+                            className="text-red-500"
                             weight="fill"
                           />
                           <span className="text-base font-semibold text-white tabular-nums">

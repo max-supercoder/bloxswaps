@@ -131,7 +131,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                     <TrendUpIcon
                       size={18}
                       weight="fill"
-                      className="text-yellow-400"
+                      className="text-red-500"
                     />
                     <span className="text-2xl font-bold text-white tabular-nums">
                       {formatValue(item.currentPrices?.marketPrice)}

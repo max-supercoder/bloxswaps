@@ -9,6 +9,8 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import {
   Area,
+  Bar,
+  BarChart,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -17,6 +19,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+
+type View = "PRICE" | "VALUE";
+
+const VIEW_OPTIONS: View[] = ["PRICE", "VALUE"];
 
 type RangeKey = "7D" | "30D" | "90D" | "1Y" | "ALL";
 
@@ -31,6 +37,9 @@ const RANGE_OPTIONS: { key: RangeKey; days: number | undefined }[] = [
 type ChartPoint = {
   ts: number;
   market: number;
+  buy: number;
+  sell: number;
+  sellSpread: number;
   demand: number | null;
   demandScaled: number | null;
 };
@@ -59,6 +68,8 @@ function derive(points: PriceHistoryPointDto[]): Derived {
 
   for (const p of points) {
     const market = new Decimal(p.marketPrice ?? 0).toNumber();
+    const buy = new Decimal(p.buyPrice ?? 0).toNumber();
+    const sell = new Decimal(p.sellPrice ?? 0).toNumber();
     const ts = p.timestamp ? new Date(p.timestamp).getTime() : 0;
     if (!Number.isFinite(ts) || !Number.isFinite(market)) continue;
 
@@ -69,7 +80,15 @@ function derive(points: PriceHistoryPointDto[]): Derived {
     if (market < low) low = market;
     if (market > high) high = market;
 
-    base.push({ ts, market, demand, demandScaled: null });
+    base.push({
+      ts,
+      market,
+      buy,
+      sell,
+      sellSpread: Math.max(0, sell - buy),
+      demand,
+      demandScaled: null,
+    });
   }
 
   if (base.length === 0) return EMPTY_DERIVED;
@@ -176,7 +195,7 @@ function ActiveDotWithGuide(props: { cx?: number; cy?: number }) {
         cx={cx}
         cy={cy}
         r={4}
-        fill="#facc15"
+        fill="#ef4444"
         stroke="rgba(0,0,0,0.85)"
         strokeWidth={2}
       />
@@ -187,22 +206,53 @@ function ActiveDotWithGuide(props: { cx?: number; cy?: number }) {
 function ChartTooltip({
   active,
   payload,
+  view,
   showDemand,
   demandLabel,
+  buyLabel,
+  sellLabel,
 }: {
   active?: boolean;
   payload?: Array<{ payload: ChartPoint }>;
+  view: View;
   showDemand: boolean;
   demandLabel: string;
+  buyLabel: string;
+  sellLabel: string;
 }) {
   const point = active ? payload?.[0]?.payload : undefined;
   if (!point) return null;
   return (
     <div className="rounded-md border border-white/10 bg-black/80 px-2.5 py-1.5 text-[11px] tabular-nums text-white shadow-lg backdrop-blur-sm">
       <div className="text-white/60">{formatHoverDate(point.ts)}</div>
-      <div className="mt-0.5 font-semibold">
-        {point.market.toLocaleString()}
-      </div>
+      {view === "PRICE" ? (
+        <div className="mt-0.5 font-semibold">
+          {point.market.toLocaleString()}
+        </div>
+      ) : (
+        <div className="mt-0.5 flex flex-col gap-0.5">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: "#22c55e" }}
+            />
+            <span className="text-white/70">{buyLabel}</span>
+            <span className="ms-auto font-semibold">
+              {point.buy.toLocaleString()}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: "#ef4444" }}
+            />
+            <span className="text-white/70">{sellLabel}</span>
+            <span className="ms-auto font-semibold">
+              {point.sell.toLocaleString()}
+            </span>
+          </div>
+        </div>
+      )}
       {showDemand && point.demand !== null && (
         <div className="mt-0.5 text-green-400">
           {demandLabel} {point.demand}/10
@@ -254,6 +304,7 @@ export default function PriceHistoryCard({
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAILS");
   const [range, setRange] = useState<RangeKey>("ALL");
+  const [view, setView] = useState<View>("PRICE");
   const [showDemand, setShowDemand] = useState(false);
 
   const days = RANGE_OPTIONS.find((r) => r.key === range)?.days;
@@ -319,7 +370,50 @@ export default function PriceHistoryCard({
           </button>
         </div>
 
-        <div className={cn("relative mt-3 w-full", chartHeightClassName)}>
+        <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex h-8 items-center gap-0.5 rounded-lg border border-white/8 bg-white/5 p-0.5">
+            {VIEW_OPTIONS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setView(key)}
+                className={cn(
+                  "rounded-md px-3 py-1 text-xs cursor-pointer transition-colors",
+                  view === key
+                    ? "bg-white/15 font-semibold text-white"
+                    : "text-white/60 hover:text-white/80",
+                )}
+              >
+                {t(key)}
+              </button>
+            ))}
+          </div>
+          {view === "VALUE" && (
+            <div className="flex items-center gap-3 text-[11px] text-white/70">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: "#22c55e" }}
+                />
+                {t("BUY_VALUE")}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: "#ef4444" }}
+                />
+                {t("SELL_VALUE")}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div
+          className={cn(
+            "relative mt-3 w-full [&_.recharts-surface]:outline-none",
+            chartHeightClassName,
+          )}
+        >
           {isLoading ? (
             <div className="flex h-full items-center justify-center">
               <Spinner size="sm" />
@@ -335,89 +429,143 @@ export default function PriceHistoryCard({
               minHeight={150}
               initialDimension={{ width: 320, height: 208 }}
             >
-              <ComposedChart
-                data={series}
-                margin={{
-                  top: 10,
-                  right: 8,
-                  bottom: 20,
-                  left: -8,
-                }}
-              >
-                <defs>
-                  <linearGradient id="marketFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#facc15" stopOpacity={0.45} />
-                    <stop
-                      offset="100%"
-                      stopColor="#facc15"
-                      stopOpacity={0.02}
-                    />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  stroke="rgba(255,255,255,0.05)"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="ts"
-                  tickFormatter={formatTick}
-                  tick={{
-                    fill: "rgba(255,255,255,0.45)",
-                    fontSize: 10,
-                  }}
-                  axisLine={false}
-                  tickLine={false}
-                  minTickGap={40}
-                  padding={{ left: 6, right: 6 }}
-                />
-                <YAxis
-                  yAxisId="market"
-                  tickFormatter={formatAxisValue}
-                  tick={{
-                    fill: "rgba(255,255,255,0.45)",
-                    fontSize: 10,
-                  }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={56}
-                  orientation="right"
-                  domain={["auto", "auto"]}
-                />
-                <Tooltip
-                  cursor={<CrosshairCursor />}
-                  content={
-                    <ChartTooltip
-                      showDemand={showDemand}
-                      demandLabel={t("DEMAND")}
-                    />
-                  }
-                  isAnimationActive={false}
-                />
-                <Area
-                  yAxisId="market"
-                  type="monotone"
-                  dataKey="market"
-                  stroke="#facc15"
-                  strokeWidth={2}
-                  fill="url(#marketFill)"
-                  isAnimationActive={false}
-                  activeDot={<ActiveDotWithGuide />}
-                />
-                {showDemand && hasDemand && (
-                  <Line
+              {view === "PRICE" ? (
+                <ComposedChart
+                  data={series}
+                  margin={{ top: 10, right: 8, bottom: 20, left: -8 }}
+                >
+                  <defs>
+                    <linearGradient id="marketFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="0%"
+                        stopColor="#ef4444"
+                        stopOpacity={0.45}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor="#ef4444"
+                        stopOpacity={0.02}
+                      />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    stroke="rgba(255,255,255,0.05)"
+                    strokeDasharray="3 3"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="ts"
+                    tickFormatter={formatTick}
+                    tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                    minTickGap={40}
+                    padding={{ left: 6, right: 6 }}
+                  />
+                  <YAxis
                     yAxisId="market"
-                    type="stepAfter"
-                    dataKey="demandScaled"
-                    stroke="#22c55e"
-                    strokeWidth={1.75}
-                    strokeDasharray="6 4"
-                    dot={false}
-                    connectNulls
+                    tickFormatter={formatAxisValue}
+                    tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={56}
+                    orientation="right"
+                    domain={["auto", "auto"]}
+                  />
+                  <Tooltip
+                    cursor={<CrosshairCursor />}
+                    content={
+                      <ChartTooltip
+                        view={view}
+                        showDemand={showDemand}
+                        demandLabel={t("DEMAND")}
+                        buyLabel={t("BUY_VALUE")}
+                        sellLabel={t("SELL_VALUE")}
+                      />
+                    }
                     isAnimationActive={false}
                   />
-                )}
-              </ComposedChart>
+                  <Area
+                    yAxisId="market"
+                    type="monotone"
+                    dataKey="market"
+                    stroke="#ef4444"
+                    strokeWidth={2}
+                    fill="url(#marketFill)"
+                    isAnimationActive={false}
+                    activeDot={<ActiveDotWithGuide />}
+                  />
+                  {showDemand && hasDemand && (
+                    <Line
+                      yAxisId="market"
+                      type="stepAfter"
+                      dataKey="demandScaled"
+                      stroke="#22c55e"
+                      strokeWidth={1.75}
+                      strokeDasharray="6 4"
+                      dot={false}
+                      connectNulls
+                      isAnimationActive={false}
+                    />
+                  )}
+                </ComposedChart>
+              ) : (
+                <BarChart
+                  data={series}
+                  margin={{ top: 10, right: 8, bottom: 20, left: -8 }}
+                  barCategoryGap="20%"
+                >
+                  <CartesianGrid
+                    stroke="rgba(255,255,255,0.05)"
+                    strokeDasharray="3 3"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="ts"
+                    tickFormatter={formatTick}
+                    tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                    minTickGap={40}
+                    padding={{ left: 6, right: 6 }}
+                  />
+                  <YAxis
+                    tickFormatter={formatAxisValue}
+                    tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={56}
+                    orientation="right"
+                    domain={[0, "auto"]}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "rgba(255,255,255,0.04)" }}
+                    content={
+                      <ChartTooltip
+                        view={view}
+                        showDemand={showDemand}
+                        demandLabel={t("DEMAND")}
+                        buyLabel={t("BUY_VALUE")}
+                        sellLabel={t("SELL_VALUE")}
+                      />
+                    }
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    dataKey="buy"
+                    stackId="value"
+                    fill="#22c55e"
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    dataKey="sellSpread"
+                    stackId="value"
+                    fill="#ef4444"
+                    isAnimationActive={false}
+                    radius={[2, 2, 0, 0]}
+                  />
+                </BarChart>
+              )}
             </ResponsiveContainer>
           )}
         </div>

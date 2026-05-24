@@ -741,6 +741,10 @@
         "LOWEST_VALUE": "Valor más bajo",
         "HIGHEST_VALUE": "Valor más alto",
         "CURRENT_PRICE": "Precio actual",
+        "PRICE": "Precio",
+        "VALUE": "Valor",
+        "BUY_VALUE": "Valor de compra",
+        "SELL_VALUE": "Vender valor",
         "CHROMA_NAME": "Croma {name}",
         "VIEW_MORE": "Ver más"
       },
