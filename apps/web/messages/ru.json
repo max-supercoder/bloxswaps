@@ -745,8 +745,11 @@
         "VALUE": "Значение",
         "BUY_VALUE": "Стоимость покупки",
         "SELL_VALUE": "Продать стоимость",
+        "CHROMA": "Chroma",
         "CHROMA_NAME": "Хрома {name}",
-        "VIEW_MORE": "Показать больше"
+        "VIEW_MORE": "Показать больше",
+        "DELTA_FLAT": "Без изменений",
+        "DELTA_UNAVAILABLE": "Новый листинг"
       },
       "DETAIL_PAGE": {
         "BACK": "Назад к значениям",
@@ -766,8 +769,6 @@
           "VERY_HIGH": "Очень высокий"
         },
         "PRICE_HISTORY": "История цен",
-        "RECENT_TRADES": "Недавние обмены",
-        "RECENT_TRADES_EMPTY": "Нет недавних обменов",
         "SIMILAR_ITEMS": "Похожие предметы",
         "SIMILAR_ITEMS_EMPTY": "Нет похожих предметов",
         "NOT_FOUND_TITLE": "Предмет не найден",

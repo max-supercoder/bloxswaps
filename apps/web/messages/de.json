@@ -745,8 +745,11 @@
         "VALUE": "Wert",
         "BUY_VALUE": "Kaufwert",
         "SELL_VALUE": "Verkaufsargument",
+        "CHROMA": "Chroma",
         "CHROMA_NAME": "Chroma {name}",
-        "VIEW_MORE": "Mehr anzeigen"
+        "VIEW_MORE": "Mehr anzeigen",
+        "DELTA_FLAT": "Keine Änderung",
+        "DELTA_UNAVAILABLE": "Neue Notierung"
       },
       "DETAIL_PAGE": {
         "BACK": "Zurück zu den Werten",
@@ -766,8 +769,6 @@
           "VERY_HIGH": "Sehr hoch"
         },
         "PRICE_HISTORY": "Preisverlauf",
-        "RECENT_TRADES": "Letzte Trades",
-        "RECENT_TRADES_EMPTY": "Keine letzten Trades",
         "SIMILAR_ITEMS": "Ähnliche Gegenstände",
         "SIMILAR_ITEMS_EMPTY": "Keine ähnlichen Gegenstände",
         "NOT_FOUND_TITLE": "Gegenstand nicht gefunden",

@@ -734,7 +734,7 @@
         "CHROMA": "CHROMA"
       },
       "DETAILS": {
-        "TITLE": "Item Info",
+        "TITLE": "Item info",
         "ALL": "All",
         "DEMAND": "Demand",
         "EMPTY": "No price history yet.",
@@ -745,8 +745,11 @@
         "VALUE": "Value",
         "BUY_VALUE": "Buy Value",
         "SELL_VALUE": "Sell Value",
+        "CHROMA": "Chroma",
         "CHROMA_NAME": "Chroma {name}",
-        "VIEW_MORE": "View More"
+        "VIEW_MORE": "View More",
+        "DELTA_FLAT": "No change",
+        "DELTA_UNAVAILABLE": "New listing"
       },
       "DETAIL_PAGE": {
         "BACK": "Back to values",
@@ -766,8 +769,6 @@
           "VERY_HIGH": "Very High"
         },
         "PRICE_HISTORY": "Price History",
-        "RECENT_TRADES": "Recent Trades",
-        "RECENT_TRADES_EMPTY": "No recent trades",
         "SIMILAR_ITEMS": "Similar Items",
         "SIMILAR_ITEMS_EMPTY": "No similar items",
         "NOT_FOUND_TITLE": "Item not found",

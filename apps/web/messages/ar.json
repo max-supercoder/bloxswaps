@@ -745,8 +745,11 @@
         "VALUE": "القيمة",
         "BUY_VALUE": "قيمة الشراء",
         "SELL_VALUE": "قيمة البيع",
+        "CHROMA": "كروما",
         "CHROMA_NAME": "كروما {name}",
-        "VIEW_MORE": "عرض المزيد"
+        "VIEW_MORE": "عرض المزيد",
+        "DELTA_FLAT": "لا تغيير",
+        "DELTA_UNAVAILABLE": "قائمة جديدة"
       },
       "DETAIL_PAGE": {
         "BACK": "العودة إلى القيم",
@@ -766,8 +769,6 @@
           "VERY_HIGH": "مرتفع جدًا"
         },
         "PRICE_HISTORY": "سجل الأسعار",
-        "RECENT_TRADES": "الصفقات الأخيرة",
-        "RECENT_TRADES_EMPTY": "لا توجد صفقات حديثة",
         "SIMILAR_ITEMS": "عناصر مشابهة",
         "SIMILAR_ITEMS_EMPTY": "لا توجد عناصر مشابهة",
         "NOT_FOUND_TITLE": "العنصر غير موجود",
