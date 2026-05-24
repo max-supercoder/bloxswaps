@@ -734,14 +734,13 @@
         "CHROMA": "CHROMA"
       },
       "DETAILS": {
-        "TITLE": "Artikelinfo",
+        "TITLE": "Artikelinformationen",
         "ALL": "Alle",
         "DEMAND": "Nachfrage",
-        "EMPTY": "Es gibt noch keine Kurshistorie.",
-        "LOW": "Niedrig",
-        "HIGH": "Hoch",
-        "AVERAGE": "Durchschnittlich",
-        "POINTS": "Punkte",
+        "EMPTY": "Noch kein Preisverlauf vorhanden.",
+        "LOWEST_VALUE": "Niedrigster Wert",
+        "HIGHEST_VALUE": "Höchster Wert",
+        "CURRENT_PRICE": "Aktueller Preis",
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Mehr anzeigen"
       },

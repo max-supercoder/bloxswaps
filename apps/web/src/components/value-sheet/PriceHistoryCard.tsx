@@ -2,12 +2,7 @@
 
 import type { PriceHistoryPointDto } from "@bloxswaps/dto";
 import { cn, Spinner } from "@heroui/react";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  EqualsIcon,
-  HashIcon,
-} from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowUpIcon, TrendUpIcon } from "@phosphor-icons/react";
 import { useItemPriceHistory } from "@web/src/hooks/inventory/useItemPriceHistory";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
@@ -40,7 +35,7 @@ type ChartPoint = {
   demandScaled: number | null;
 };
 
-type Stats = { low: number; high: number; average: number; points: number };
+type Stats = { low: number; high: number };
 
 type Derived = {
   series: ChartPoint[];
@@ -50,7 +45,7 @@ type Derived = {
 
 const EMPTY_DERIVED: Derived = {
   series: [],
-  stats: { low: 0, high: 0, average: 0, points: 0 },
+  stats: { low: 0, high: 0 },
   hasDemand: false,
 };
 
@@ -60,8 +55,6 @@ function derive(points: PriceHistoryPointDto[]): Derived {
   const base: ChartPoint[] = [];
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
-  let sum = 0;
-  let count = 0;
   let hasDemand = false;
 
   for (const p of points) {
@@ -75,13 +68,11 @@ function derive(points: PriceHistoryPointDto[]): Derived {
 
     if (market < low) low = market;
     if (market > high) high = market;
-    sum += market;
-    count += 1;
 
     base.push({ ts, market, demand, demandScaled: null });
   }
 
-  if (count === 0) return EMPTY_DERIVED;
+  if (base.length === 0) return EMPTY_DERIVED;
 
   base.sort((a, b) => a.ts - b.ts);
 
@@ -106,7 +97,7 @@ function derive(points: PriceHistoryPointDto[]): Derived {
 
   return {
     series,
-    stats: { low, high, average: Math.round(sum / count), points: count },
+    stats: { low, high },
     hasDemand,
   };
 }
@@ -250,6 +241,7 @@ type Props = {
   title?: string;
   className?: string;
   chartHeightClassName?: string;
+  currentPrice?: Decimal | number | string | null;
 };
 
 export default function PriceHistoryCard({
@@ -258,6 +250,7 @@ export default function PriceHistoryCard({
   title,
   className,
   chartHeightClassName = "h-52",
+  currentPrice,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAILS");
   const [range, setRange] = useState<RangeKey>("ALL");
@@ -430,26 +423,25 @@ export default function PriceHistoryCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         <StatCard
-          label={t("LOW")}
+          label={t("LOWEST_VALUE")}
           value={stats.low.toLocaleString()}
           icon={<ArrowDownIcon size={11} className="text-white/40" />}
         />
         <StatCard
-          label={t("HIGH")}
+          label={t("HIGHEST_VALUE")}
           value={stats.high.toLocaleString()}
           icon={<ArrowUpIcon size={11} className="text-white/40" />}
         />
         <StatCard
-          label={t("AVERAGE")}
-          value={stats.average.toLocaleString()}
-          icon={<EqualsIcon size={11} className="text-white/40" />}
-        />
-        <StatCard
-          label={t("POINTS")}
-          value={stats.points.toLocaleString()}
-          icon={<HashIcon size={11} className="text-white/40" />}
+          label={t("CURRENT_PRICE")}
+          value={
+            currentPrice != null
+              ? new Decimal(currentPrice).toNumber().toLocaleString()
+              : "-"
+          }
+          icon={<TrendUpIcon size={11} className="text-white/40" />}
         />
       </div>
     </div>

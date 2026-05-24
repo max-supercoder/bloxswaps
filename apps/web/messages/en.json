@@ -738,10 +738,9 @@
         "ALL": "All",
         "DEMAND": "Demand",
         "EMPTY": "No price history yet.",
-        "LOW": "Low",
-        "HIGH": "High",
-        "AVERAGE": "Average",
-        "POINTS": "Points",
+        "LOWEST_VALUE": "Lowest Value",
+        "HIGHEST_VALUE": "Highest Value",
+        "CURRENT_PRICE": "Current Price",
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "View More"
       },

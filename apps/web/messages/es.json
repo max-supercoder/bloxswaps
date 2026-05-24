@@ -738,11 +738,10 @@
         "ALL": "Todo",
         "DEMAND": "Demanda",
         "EMPTY": "Aún no hay historial de precios.",
-        "LOW": "Bajo",
-        "HIGH": "Alta",
-        "AVERAGE": "Promedio",
-        "POINTS": "Puntos",
-        "CHROMA_NAME": "Chroma {name}",
+        "LOWEST_VALUE": "Valor más bajo",
+        "HIGHEST_VALUE": "Valor más alto",
+        "CURRENT_PRICE": "Precio actual",
+        "CHROMA_NAME": "Croma {name}",
         "VIEW_MORE": "Ver más"
       },
       "DETAIL_PAGE": {

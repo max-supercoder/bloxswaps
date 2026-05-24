@@ -192,6 +192,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
             itemId={item.id}
             title={t("PRICE_HISTORY")}
             chartHeightClassName="h-60 sm:h-72"
+            currentPrice={item.currentPrices?.marketPrice}
           />
         </div>
 

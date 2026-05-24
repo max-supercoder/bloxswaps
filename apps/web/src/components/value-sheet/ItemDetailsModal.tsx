@@ -101,7 +101,11 @@ export default function ItemDetailsModal({
                     </div>
                   </div>
 
-                  <PriceHistoryCard itemId={item.id} enabled={isOpen} />
+                  <PriceHistoryCard
+                    itemId={item.id}
+                    enabled={isOpen}
+                    currentPrice={item.currentPrices?.marketPrice}
+                  />
 
                   <Link
                     href={{

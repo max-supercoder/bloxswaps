@@ -734,14 +734,13 @@
         "CHROMA": "CHROMA"
       },
       "DETAILS": {
-        "TITLE": "Informations sur l'article",
-        "ALL": "Tout",
+        "TITLE": "Informations sur l'objet",
+        "ALL": "Tous",
         "DEMAND": "Demande",
-        "EMPTY": "Pas encore d'historique des prix.",
-        "LOW": "Faible",
-        "HIGH": "Élevé",
-        "AVERAGE": "Moyenne",
-        "POINTS": "Points",
+        "EMPTY": "Aucun historique des prix pour le moment.",
+        "LOWEST_VALUE": "Valeur la plus basse",
+        "HIGHEST_VALUE": "Valeur la plus élevée",
+        "CURRENT_PRICE": "Prix actuel",
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Voir plus"
       },

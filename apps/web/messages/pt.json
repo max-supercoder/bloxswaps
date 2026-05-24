@@ -736,12 +736,11 @@
       "DETAILS": {
         "TITLE": "Informações do item",
         "ALL": "Todos",
-        "DEMAND": "Procura",
+        "DEMAND": "Demanda",
         "EMPTY": "Ainda não há histórico de preços.",
-        "LOW": "Baixa",
-        "HIGH": "Alta",
-        "AVERAGE": "Média",
-        "POINTS": "Pontos",
+        "LOWEST_VALUE": "Menor valor",
+        "HIGHEST_VALUE": "Maior valor",
+        "CURRENT_PRICE": "Preço atual",
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Ver mais"
       },
