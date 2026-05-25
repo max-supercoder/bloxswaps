@@ -393,7 +393,19 @@ export default function ItemsTable({
                           </div>
                         </Table.Cell>
                         <Table.Cell className="hidden lg:table-cell py-2">
-                          <div className="flex items-center gap-2">
+                          <Link
+                            href={{
+                              pathname: "/mm2-values/[slug]",
+                              params: {
+                                slug: i.chroma
+                                  ? "chroma"
+                                  : (i.rarity || "").toLowerCase(),
+                              },
+                            }}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => e.stopPropagation()}
+                            className="group/rarity inline-flex items-center gap-2"
+                          >
                             <span
                               aria-hidden="true"
                               className="h-2 w-2 shrink-0 rounded-[3px]"
@@ -406,10 +418,10 @@ export default function ItemsTable({
                                   : `0 0 6px ${hexToRgba(color, 0.25)}`,
                               }}
                             />
-                            <span className="text-xs text-white/70">
-                              {i.rarity || "-"}
+                            <span className="text-xs text-white/70 transition-colors group-hover/rarity:text-white">
+                              {i.rarity === "GODLY" ? "CHROMA" : i.rarity}
                             </span>
-                          </div>
+                          </Link>
                         </Table.Cell>
                         <Table.Cell className="text-center py-2">
                           <span className="text-sm text-white/80 tabular-nums">
