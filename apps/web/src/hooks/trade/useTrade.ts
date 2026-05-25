@@ -1,4 +1,8 @@
-import type { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
+import type {
+  CancelOngoingTradesResponseDto,
+  CreateTradeRequestDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
 import { useMutation } from "@tanstack/react-query";
 import { apiService } from "../../lib/api";
 
@@ -19,10 +23,10 @@ export function useCreateTrade(
 }
 
 export function useCancelTrade(
-  onSuccess: () => void,
+  onSuccess: (data: CancelOngoingTradesResponseDto) => void,
   onError: (error: Error) => void,
 ) {
-  return useMutation({
+  return useMutation<CancelOngoingTradesResponseDto, Error, void>({
     mutationFn: async () => {
       const data = await apiService.trades.cancel();
       return data;
