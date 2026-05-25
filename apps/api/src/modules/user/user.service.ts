@@ -195,19 +195,25 @@ export class UserService {
   }
 
   async getProfileData(user: User) {
-    const [inventory, tradeStats, inventoryValueRows] = await Promise.all([
-      this.inventoryService.getUserInventory(user.id),
-      this.prisma.trade.aggregate({
-        _count: true,
-        _sum: { userItemsValue: true },
-        where: {
-          userId: user.id,
-          status: {
-            in: [TradeStatus.COMPLETED, TradeStatus.PARTIALLY_COMPLETED],
+    const [inventory, tradeStats, tradeStatusGroups, inventoryValueRows] =
+      await Promise.all([
+        this.inventoryService.getUserInventory(user.id),
+        this.prisma.trade.aggregate({
+          _count: true,
+          _sum: { userItemsValue: true },
+          where: {
+            userId: user.id,
+            status: {
+              in: [TradeStatus.COMPLETED, TradeStatus.PARTIALLY_COMPLETED],
+            },
           },
-        },
-      }),
-      this.prisma.$queryRaw<Array<{ total_inventory_value: Decimal | null }>>`
+        }),
+        this.prisma.trade.groupBy({
+          by: ["status"],
+          where: { userId: user.id },
+          _count: { status: true },
+        }),
+        this.prisma.$queryRaw<Array<{ total_inventory_value: Decimal | null }>>`
         SELECT SUM(ui.quantity * p.sell_price) AS total_inventory_value
         FROM "user_inventory" ui
         JOIN LATERAL (
@@ -219,7 +225,14 @@ export class UserService {
         ) p ON true
         WHERE ui.user_id = ${user.id}
       `,
-    ]);
+      ]);
+
+    const tradeStatusCounts = Object.fromEntries(
+      Object.values(TradeStatus).map((status) => [status, 0]),
+    ) as Record<TradeStatus, number>;
+    for (const group of tradeStatusGroups) {
+      tradeStatusCounts[group.status] = group._count.status;
+    }
 
     return {
       ...user,
@@ -227,6 +240,7 @@ export class UserService {
         inventoryValueRows[0]?.total_inventory_value ?? new Decimal(0),
       totalCompletedTrades: tradeStats._count,
       totalValueTraded: tradeStats._sum.userItemsValue ?? new Decimal(0),
+      tradeStatusCounts,
       inventory,
     };
   }
