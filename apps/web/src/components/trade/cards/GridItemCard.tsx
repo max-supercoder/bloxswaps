@@ -293,7 +293,7 @@ const GridItemCard = ({
       >
         {item.chroma && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-0.5 z-10"
+            className="absolute bottom-0 left-0 right-0 h-0.5 z-50"
             style={{ background: CHROMA_BORDER }}
           />
         )}
