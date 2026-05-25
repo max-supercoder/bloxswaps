@@ -6,7 +6,7 @@ import { TradesTable } from "@web/src/components/trades/TradesTable";
 import { useUserTradesQuery } from "@web/src/hooks/admin/useUserTradesQuery";
 import { useAdminStore } from "@web/src/stores/admin";
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -20,21 +20,25 @@ const containerVariants = {
 
 export default function UserTrades() {
   const { selectedUser } = useAdminStore();
-  const { data: trades, isFetching, isFetched, refetch } = useUserTradesQuery();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [hasFetched, setHasFetched] = useState(false);
 
-  const totalPages = trades
-    ? Math.max(1, Math.ceil(trades.length / pageSize))
-    : 1;
-  const pageTrades = useMemo(
-    () => trades?.slice((page - 1) * pageSize, page * pageSize) ?? [],
-    [trades, page, pageSize],
-  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: trigger-only — reset paging when the admin picks a different user
+  useEffect(() => {
+    setPage(1);
+    setHasFetched(false);
+  }, [selectedUser?.username]);
+
+  const { data, isFetching, isFetched } = useUserTradesQuery({
+    page,
+    pageSize,
+    enabled: hasFetched,
+  });
 
   const handleFetchTrades = () => {
     setPage(1);
-    refetch();
+    setHasFetched(true);
   };
 
   const handlePageSizeChange = (size: number) => {
@@ -66,26 +70,26 @@ export default function UserTrades() {
           >
             {isFetching ? "Fetching..." : "Fetch Trades"}
           </Button>
-          {trades && trades.length > 0 && (
+          {data && data.meta.total > 0 && (
             <span className="text-xs text-gray-400">
-              {trades.length} trade(s) found
+              {data.meta.total} trade(s) found
             </span>
           )}
         </div>
 
         <Separator className="my-5 bg-surface/50" />
 
-        {isFetching ? (
+        {isFetching && !data ? (
           <div className="flex justify-center items-center py-12">
             <Spinner color="danger" size="lg" />
           </div>
-        ) : trades && trades.length > 0 ? (
+        ) : data && data.meta.total > 0 ? (
           <TradesTable
-            trades={pageTrades}
+            trades={data.items}
             page={page}
             pageSize={pageSize}
-            totalPages={totalPages}
-            total={trades.length}
+            totalPages={data.meta.totalPages}
+            total={data.meta.total}
             onPageChange={setPage}
             onPageSizeChange={handlePageSizeChange}
           />
