@@ -5,7 +5,6 @@ import { LinkSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { usePastTradesQuery } from "@web/src/hooks/user/useTradesQuery";
 import { user } from "@web/src/lib/api/user";
 import { useAuthStore } from "@web/src/stores/auth";
 import { Decimal } from "decimal.js";
@@ -83,9 +82,7 @@ export default function OverviewTab() {
     staleTime: 60_000,
   });
 
-  const { data: pastTrades, isLoading: tradesLoading } = usePastTradesQuery();
-
-  const isLoading = profileLoading || tradesLoading;
+  const isLoading = profileLoading;
 
   const totalInventoryValue = profile?.totalInventoryValue
     ? new Decimal(String(profile.totalInventoryValue)).toNumber()
@@ -117,24 +114,20 @@ export default function OverviewTab() {
     [t],
   );
 
-  // TODO: replace with dedicated profile/trade-status-breakdown endpoint once backend exposes it — currently only reflects the first page of past trades
   const tradeBreakdown = useMemo(() => {
-    if (!pastTrades?.items.length) return [];
-
-    const counts: Record<string, number> = {};
-    for (const trade of pastTrades.items) {
-      counts[trade.status] = (counts[trade.status] || 0) + 1;
-    }
-
-    const total = pastTrades.items.length;
+    const counts = profile?.tradeStatusCounts;
+    if (!counts) return [];
+    const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+    if (total === 0) return [];
     return Object.entries(counts)
+      .filter(([, count]) => count > 0)
       .map(([status, count]) => ({
         name: status,
         value: count,
         percentage: `${((count / total) * 100).toFixed(1)}%`,
       }))
       .sort((a, b) => b.value - a.value);
-  }, [pastTrades?.items]);
+  }, [profile?.tradeStatusCounts]);
 
   if (isLoading) {
     return (
