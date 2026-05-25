@@ -48,7 +48,10 @@
     "PAGINATION": {
       "ROWS_PER_PAGE": "Rows per page",
       "ROWS_LABEL": "{count, number} rows",
-      "SHOWING_RANGE": "Showing {start, number}–{end, number} of {total, number} items"
+      "SHOWING_RANGE": "Showing {start, number}–{end, number} of {total, number} items",
+      "PREVIOUS": "Previous page",
+      "NEXT": "Next page",
+      "GO_TO_PAGE": "Go to page {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -740,10 +743,11 @@
         "EMPTY": "No price history yet.",
         "LOWEST_VALUE": "Lowest Value",
         "HIGHEST_VALUE": "Highest Value",
-        "CURRENT_PRICE": "Current Price",
+        "CURRENT_VALUE": "Current Value",
         "PRICE": "Price",
         "VALUE": "Value",
-        "BUY_VALUE": "Buy Value",
+        "VOLUME": "Volume",
+        "BUY_VOLUME": "Buy Volume",
         "SELL_VALUE": "Sell Value",
         "CHROMA": "Chroma",
         "CHROMA_NAME": "Chroma {name}",
@@ -775,7 +779,7 @@
           "HIGH": "High",
           "VERY_HIGH": "Very High"
         },
-        "PRICE_HISTORY": "Price History",
+        "VALUE_HISTORY": "VALUE History",
         "SIMILAR_ITEMS": "Similar Items",
         "SIMILAR_ITEMS_EMPTY": "No similar items",
         "NOT_FOUND_TITLE": "Item not found",

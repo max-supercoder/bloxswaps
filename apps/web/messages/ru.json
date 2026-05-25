@@ -48,7 +48,10 @@
     "PAGINATION": {
       "ROWS_PER_PAGE": "Строки на странице",
       "ROWS_LABEL": "{count, number} рядов",
-      "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов"
+      "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов",
+      "PREVIOUS": "Предыдущая страница",
+      "NEXT": "Следующая страница",
+      "GO_TO_PAGE": "Перейти на страницу [[[P0]]"
     }
   },
   "EARN_COINS_MODAL": {
@@ -740,10 +743,11 @@
         "EMPTY": "История цен пока отсутствует.",
         "LOWEST_VALUE": "Минимальная стоимость",
         "HIGHEST_VALUE": "Максимальная стоимость",
-        "CURRENT_PRICE": "Текущая цена",
+        "CURRENT_VALUE": "Текущая ценность",
         "PRICE": "Цена",
         "VALUE": "Значение",
-        "BUY_VALUE": "Стоимость покупки",
+        "VOLUME": "Объем",
+        "BUY_VOLUME": "Объём покупок",
         "SELL_VALUE": "Продать стоимость",
         "CHROMA": "Chroma",
         "CHROMA_NAME": "Хрома {name}",
@@ -775,7 +779,7 @@
           "HIGH": "Высокий",
           "VERY_HIGH": "Очень высокий"
         },
-        "PRICE_HISTORY": "История цен",
+        "VALUE_HISTORY": "История ценностей",
         "SIMILAR_ITEMS": "Похожие предметы",
         "SIMILAR_ITEMS_EMPTY": "Нет похожих предметов",
         "NOT_FOUND_TITLE": "Предмет не найден",

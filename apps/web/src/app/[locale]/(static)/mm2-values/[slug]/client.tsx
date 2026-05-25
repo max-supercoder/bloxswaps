@@ -229,7 +229,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
 
           <PriceHistoryCard
             itemId={item.id}
-            title={t("PRICE_HISTORY")}
+            title={t("VALUE_HISTORY")}
             chartHeightClassName="h-60 sm:h-72"
             currentPrice={item.currentPrices?.marketPrice}
           />

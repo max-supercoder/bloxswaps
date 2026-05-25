@@ -48,7 +48,10 @@
     "PAGINATION": {
       "ROWS_PER_PAGE": "Wiersze na stronę",
       "ROWS_LABEL": "{count, number} wierszy",
-      "SHOWING_RANGE": "Wyświetlanie {start, number}-{end, number} z {total, number} pozycji"
+      "SHOWING_RANGE": "Wyświetlanie {start, number}-{end, number} z {total, number} pozycji",
+      "PREVIOUS": "Poprzednia strona",
+      "NEXT": "Następna strona",
+      "GO_TO_PAGE": "Przejdź do strony {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -740,10 +743,11 @@
         "EMPTY": "Brak historii cen.",
         "LOWEST_VALUE": "Najniższa wartość",
         "HIGHEST_VALUE": "Najwyższa wartość",
-        "CURRENT_PRICE": "Aktualna cena",
+        "CURRENT_VALUE": "Aktualna wartość",
         "PRICE": "Cena",
         "VALUE": "Wartość",
-        "BUY_VALUE": "Wartość kupna",
+        "VOLUME": "Objętość",
+        "BUY_VOLUME": "Wolumen kupna",
         "SELL_VALUE": "Wartość sprzedaży",
         "CHROMA": "Chroma",
         "CHROMA_NAME": "Chroma {name}",
@@ -775,7 +779,7 @@
           "HIGH": "Wysoki",
           "VERY_HIGH": "Bardzo wysoki"
         },
-        "PRICE_HISTORY": "Historia cen",
+        "VALUE_HISTORY": "Historia wartości",
         "SIMILAR_ITEMS": "Podobne przedmioty",
         "SIMILAR_ITEMS_EMPTY": "Brak podobnych przedmiotów",
         "NOT_FOUND_TITLE": "Nie znaleziono przedmiotu",

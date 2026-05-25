@@ -48,7 +48,10 @@
     "PAGINATION": {
       "ROWS_PER_PAGE": "صفوف لكل صفحة",
       "ROWS_LABEL": "{count} صفوف",
-      "SHOWING_RANGE": "عرض {start}–{end} من {total} غرض"
+      "SHOWING_RANGE": "عرض {start}–{end} من {total} غرض",
+      "PREVIOUS": "الصفحة السابقة",
+      "NEXT": "الصفحة التالية",
+      "GO_TO_PAGE": "انتقل إلى صفحة {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -740,10 +743,11 @@
         "EMPTY": "لا يوجد سجل أسعار بعد.",
         "LOWEST_VALUE": "أقل قيمة",
         "HIGHEST_VALUE": "أعلى قيمة",
-        "CURRENT_PRICE": "السعر الحالي",
+        "CURRENT_VALUE": "القيمة الحالية",
         "PRICE": "السعر",
         "VALUE": "القيمة",
-        "BUY_VALUE": "قيمة الشراء",
+        "VOLUME": "الحجم",
+        "BUY_VOLUME": "حجم الشراء",
         "SELL_VALUE": "قيمة البيع",
         "CHROMA": "كروما",
         "CHROMA_NAME": "كروما {name}",
@@ -775,7 +779,7 @@
           "HIGH": "مرتفع",
           "VERY_HIGH": "مرتفع جدًا"
         },
-        "PRICE_HISTORY": "سجل الأسعار",
+        "VALUE_HISTORY": "سجل القيم",
         "SIMILAR_ITEMS": "عناصر مشابهة",
         "SIMILAR_ITEMS_EMPTY": "لا توجد عناصر مشابهة",
         "NOT_FOUND_TITLE": "العنصر غير موجود",

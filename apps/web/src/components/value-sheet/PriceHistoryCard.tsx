@@ -23,9 +23,9 @@ import {
   usePriceMetrics,
 } from "./usePriceMetrics";
 
-type View = "PRICE" | "VALUE";
+type View = "VALUE" | "VOLUME";
 
-const VIEW_OPTIONS: View[] = ["PRICE", "VALUE"];
+const VIEW_OPTIONS: View[] = ["VALUE", "VOLUME"];
 
 function formatTick(ts: number) {
   const d = new Date(ts);
@@ -145,7 +145,7 @@ function ChartTooltip({
   return (
     <div className="rounded-md border border-border bg-surface-tertiary px-2.5 py-1.5 text-[11px] tabular-nums text-foreground">
       <div className="text-muted">{formatHoverDate(point.ts)}</div>
-      {view === "PRICE" ? (
+      {view === "VALUE" ? (
         <div className="mt-0.5 font-semibold">
           {point.market.toLocaleString()}
         </div>
@@ -294,7 +294,7 @@ export default function PriceHistoryCard({
   const [internalRange, setInternalRange] = useState<RangeKey>("ALL");
   const range = controlledRange ?? internalRange;
   const setRange = onRangeChange ?? setInternalRange;
-  const [view, setView] = useState<View>("PRICE");
+  const [view, setView] = useState<View>("VALUE");
   const [showDemand, setShowDemand] = useState(false);
 
   const { series, stats, hasDemand, isLoading, displayPrice } = usePriceMetrics(
@@ -429,7 +429,7 @@ export default function PriceHistoryCard({
           minHeight={150}
           initialDimension={{ width: 320, height: 208 }}
         >
-          {view === "PRICE" ? (
+          {view === "VALUE" ? (
             <ComposedChart
               data={series}
               margin={{ top: 10, right: 8, bottom: 20, left: -8 }}
@@ -471,7 +471,7 @@ export default function PriceHistoryCard({
                     view={view}
                     showDemand={showDemand}
                     demandLabel={t("DEMAND")}
-                    buyLabel={t("BUY_VALUE")}
+                    buyLabel={t("BUY_VOLUME")}
                     sellLabel={t("SELL_VALUE")}
                   />
                 }
@@ -539,7 +539,7 @@ export default function PriceHistoryCard({
                     view={view}
                     showDemand={showDemand}
                     demandLabel={t("DEMAND")}
-                    buyLabel={t("BUY_VALUE")}
+                    buyLabel={t("BUY_VOLUME")}
                     sellLabel={t("SELL_VALUE")}
                   />
                 }
@@ -569,7 +569,7 @@ export default function PriceHistoryCard({
     <StatsRow
       lowLabel={t("LOWEST_VALUE")}
       highLabel={t("HIGHEST_VALUE")}
-      nowLabel={t("CURRENT_PRICE")}
+      nowLabel={t("CURRENT_VALUE")}
       low={stats.low ? stats.low.toLocaleString() : "-"}
       high={stats.high ? stats.high.toLocaleString() : "-"}
       now={
@@ -614,14 +614,14 @@ export default function PriceHistoryCard({
 
         <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
           {viewControl}
-          {view === "VALUE" && (
+          {view === "VOLUME" && (
             <div className="flex items-center gap-3 text-[11px] text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ background: COLOR_SUCCESS }}
                 />
-                {t("BUY_VALUE")}
+                {t("BUY_VOLUME")}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
