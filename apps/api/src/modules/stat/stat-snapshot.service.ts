@@ -53,7 +53,7 @@ export class StatSnapshotService {
   /**
    * Update the database with a snapshot of the current state of statistics
    */
-  @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_MINUTE)
   async takeSnapshot() {
     try {
       const [totalInventoryValue, totalNonAdminSiteBalance] = await Promise.all(

@@ -137,7 +137,15 @@ export default function SearchTradeById() {
             </p>
           </div>
         ) : trade ? (
-          <TradesTable trades={[trade]} />
+          <TradesTable
+            trades={[trade]}
+            page={1}
+            pageSize={1}
+            totalPages={1}
+            total={1}
+            onPageChange={() => {}}
+            onPageSizeChange={() => {}}
+          />
         ) : (
           <div className="text-center py-14 px-6 bg-background rounded-md border border-border/30">
             <MagnifyingGlassIcon

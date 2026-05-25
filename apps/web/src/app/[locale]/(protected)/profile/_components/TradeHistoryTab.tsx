@@ -2,26 +2,17 @@
 
 import { Spinner } from "@heroui/react";
 import { ChartBarIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import { TradesTable } from "@web/src/components/trades/TradesTable";
-import { trades } from "@web/src/lib/api/trades";
+import { usePastTradesQuery } from "@web/src/hooks/user/useTradesQuery";
 import { motion } from "motion/react";
+import { useState } from "react";
 
 export default function TradeHistoryTab() {
-  const {
-    data: userTrades,
-    isPending,
-    isFetching,
-    isFetched,
-  } = useQuery({
-    queryKey: ["profile", "tradeHistory"],
-    queryFn: trades.getPastTrades,
-    enabled: true,
-    retry: false,
-    staleTime: 0,
-  });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const { data, isPending } = usePastTradesQuery({ page, pageSize });
 
-  if (isPending || isFetching) {
+  if (isPending) {
     return (
       <div className="flex items-center justify-center py-20">
         <Spinner color="danger" size="lg" />
@@ -29,7 +20,7 @@ export default function TradeHistoryTab() {
     );
   }
 
-  if (isFetched && (!userTrades || userTrades.length === 0)) {
+  if (!data || data.meta.total === 0) {
     return (
       <motion.div
         animate={{ opacity: 1 }}
@@ -45,8 +36,6 @@ export default function TradeHistoryTab() {
     );
   }
 
-  if (!userTrades?.length) return null;
-
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
@@ -54,7 +43,18 @@ export default function TradeHistoryTab() {
       initial={{ opacity: 0, y: 12 }}
       transition={{ duration: 0.3 }}
     >
-      <TradesTable trades={userTrades} />
+      <TradesTable
+        page={page}
+        pageSize={pageSize}
+        total={data.meta.total}
+        totalPages={data.meta.totalPages}
+        trades={data.items}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+      />
     </motion.div>
   );
 }

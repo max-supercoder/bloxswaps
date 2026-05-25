@@ -1,24 +1,33 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
 
-export const userTradesQueryKey = (username: string | undefined) => [
-  "admin",
-  "userTrades",
-  username,
-];
+export const userTradesQueryKey = (
+  username: string | undefined,
+  page: number,
+  pageSize: number,
+) => ["admin", "userTrades", username, { page, pageSize }] as const;
 
-export const useUserTradesQuery = () => {
+export const useUserTradesQuery = ({
+  page,
+  pageSize,
+  enabled,
+}: {
+  page: number;
+  pageSize: number;
+  enabled: boolean;
+}) => {
   const { selectedUser } = useAdminStore();
 
   return useQuery({
-    queryKey: userTradesQueryKey(selectedUser?.username),
+    queryKey: userTradesQueryKey(selectedUser?.username, page, pageSize),
     queryFn: () => {
       if (!selectedUser) throw new Error("No user selected");
-      return admin.fetchUserTrades(selectedUser.username);
+      return admin.fetchUserTrades(selectedUser.username, { page, pageSize });
     },
-    enabled: false, // Manual fetch with refetch()
+    enabled: enabled && !!selectedUser,
+    placeholderData: keepPreviousData,
     retry: false,
-    staleTime: 0, // Always refetch when manually triggered
+    staleTime: 0,
   });
 };

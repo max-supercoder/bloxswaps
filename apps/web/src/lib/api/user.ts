@@ -1,4 +1,5 @@
 import type {
+  OwnProfileResponseDto,
   PublicProfileResponseDto,
   UserBalanceResponseDto,
   UserProfileResponseDto,
@@ -18,7 +19,7 @@ export const user = {
   },
   getProfile: async () => {
     const response =
-      await api.get<ApiResponse<UserProfileResponseDto>>("/account/profile");
+      await api.get<ApiResponse<OwnProfileResponseDto>>("/account/profile");
     return response.data.data;
   },
   getPublicProfile: async (username: string) => {
