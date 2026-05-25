@@ -1,4 +1,4 @@
-import type { TradeStatus, User } from "@bloxswaps/database";
+import type { User } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import type { Decimal } from "decimal.js";
 import { DecimalTransform } from "../../decorators/decimal-transform.decorator";
@@ -24,9 +24,6 @@ export class UserProfileResponseDto implements Partial<User> {
   @Expose()
   @DecimalTransform()
   totalValueTraded: Decimal;
-
-  @Expose()
-  tradeStatusCounts: Record<TradeStatus, number>;
 
   @Expose()
   @Type(() => InventoryItemDetailsResponseDto)

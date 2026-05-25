@@ -18,6 +18,7 @@ export * from "./pagination/offset-pagination-query.dto";
 export * from "./pagination/paginated-response.dto";
 export * from "./price/create-price-request.dto";
 export * from "./price/price-response.dto";
+export * from "./profile/own-profile-response.dto";
 export * from "./profile/public-profile-response.dto";
 export * from "./profile/update-public-profile-request.dto";
 export * from "./profile/user-profile-response.dto";
