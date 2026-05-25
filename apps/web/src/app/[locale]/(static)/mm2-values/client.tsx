@@ -161,10 +161,6 @@ export default function Client({ items, initialRarity }: Props) {
     return (qs ? `${pathname}?${qs}` : pathname) as Route;
   };
 
-  const goToPage = (next: number) => {
-    router.push(buildHrefForPage(next), { scroll: false });
-  };
-
   const resetToFirstPage = () => {
     router.replace(buildHrefForPage(1), { scroll: false });
   };
@@ -296,7 +292,7 @@ export default function Client({ items, initialRarity }: Props) {
               pagedCount={paged.length}
               pageSize={pageSize}
               pageSizeOptions={[10]}
-              onPageChange={goToPage}
+              getPageHref={buildHrefForPage}
               onPageSizeChange={(size) => {
                 setPageSize(size);
                 resetToFirstPage();
