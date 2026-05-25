@@ -1,5 +1,6 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
+  CancelOngoingTradesResponseDto,
   CreateTradeRequestDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
@@ -25,7 +26,7 @@ import { TradeCooldownService } from "./trade-cooldown.service";
 export class TradeController {
   constructor(
     private tradeService: TradeService,
-    private cooldownService: TradeCooldownService,
+    private tradeCooldownService: TradeCooldownService,
   ) {}
 
   @Post()
@@ -38,8 +39,14 @@ export class TradeController {
   }
 
   @Delete()
-  async cancelOngoingTrades(@Session() session: AuthenticatedSession) {
-    return await this.tradeService.cancelOngoingTrades(session.user.id);
+  @SerializeOptions({ type: CancelOngoingTradesResponseDto })
+  async cancelOngoingTrades(
+    @Session() session: AuthenticatedSession,
+  ): Promise<CancelOngoingTradesResponseDto> {
+    await this.tradeService.cancelOngoingTrades(session.user.id);
+    const cooldownExpiresAt =
+      await this.tradeCooldownService.getCooldownExpiresAt(session.user.id);
+    return { cooldownExpiresAt };
   }
 
   @Get("active")
@@ -56,7 +63,9 @@ export class TradeController {
     @Session() session: AuthenticatedSession,
   ): Promise<TradeNextCancellationCooldownResponseDto> {
     const cooldownSeconds =
-      await this.cooldownService.getNextCancellationCooldown(session.user.id);
+      await this.tradeCooldownService.getNextCancellationCooldown(
+        session.user.id,
+      );
     return { cooldownSeconds };
   }
 

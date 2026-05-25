@@ -1,7 +1,7 @@
 import { TradeCancelReason, TradeStatus, User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
-import { differenceInSeconds, subSeconds } from "date-fns";
+import { addSeconds, differenceInSeconds, subSeconds } from "date-fns";
 import {
   TRADE_CANCELLATION_EXTRA_SECONDS_PER_CANCELLATION,
   TRADE_CANCELLATION_LOOKBACK_SECONDS,
@@ -14,22 +14,30 @@ export class TradeCooldownService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * How many seconds the user must wait right now before creating a new trade.
+   * The timestamp at which the user's current cooldown expires, or null if no active cooldown.
    */
-  async getCooldownRemainingSeconds(userId: User["id"]): Promise<number> {
+  async getCooldownExpiresAt(userId: User["id"]): Promise<Date | null> {
     const now = new Date();
     const cancellations = await this.getCancellationsInLookback(userId, now);
 
     const mostRecentCancelledAt = cancellations[0]?.updatedAt;
-    if (!mostRecentCancelledAt) return 0;
+    if (!mostRecentCancelledAt) return null;
 
-    const cooldownSeconds = this.getCooldownSeconds(cancellations.length);
-    const elapsedSinceLastCancel = differenceInSeconds(
-      now,
+    const expiresAt = addSeconds(
       mostRecentCancelledAt,
+      this.getCooldownSeconds(cancellations.length),
     );
 
-    return Math.max(0, cooldownSeconds - elapsedSinceLastCancel);
+    return expiresAt > now ? expiresAt : null;
+  }
+
+  /**
+   * How many seconds the user must wait right now before creating a new trade.
+   */
+  async getCooldownRemainingSeconds(userId: User["id"]): Promise<number> {
+    const expiresAt = await this.getCooldownExpiresAt(userId);
+    if (!expiresAt) return 0;
+    return Math.max(0, differenceInSeconds(expiresAt, new Date()));
   }
 
   /**

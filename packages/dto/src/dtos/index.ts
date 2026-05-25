@@ -24,6 +24,7 @@ export * from "./profile/user-profile-response.dto";
 export * from "./setting/setting-request-response.dto";
 export * from "./stat/homepage-stats-response.dto";
 export * from "./trade/bot-trade-response";
+export * from "./trade/cancel-ongoing-trades-response.dto";
 export * from "./trade/create-trade-request.dto";
 export * from "./trade/offset-paginated-trades-response.dto";
 export * from "./trade/trade-item-request.dto";
