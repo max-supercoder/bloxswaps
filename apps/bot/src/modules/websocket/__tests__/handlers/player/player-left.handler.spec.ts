@@ -1,4 +1,4 @@
-import { TradeCancelReason } from "@bloxswaps/database";
+import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { describe, expect, it, vi } from "vitest";
 import {
   createHandlerContextMock,
@@ -63,5 +63,51 @@ describe("PlayerLeftHandler", () => {
       setup.mocks.gameSessionManager.updateBotState,
     ).not.toHaveBeenCalled();
     expect(setup.mocks.gameSessionManager.sendBotAction).not.toHaveBeenCalled();
+  });
+
+  it("cancels the trade when a player with a pending bot trade leaves the lobby", async () => {
+    const setup = createHandlerContextMock();
+    const robloxBlockQueueService = {
+      clearDelayedBlock: vi.fn(),
+    };
+    const handler = new PlayerLeftHandler(
+      setup.ctx,
+      robloxBlockQueueService as never,
+    );
+
+    setup.mocks.gameSessionManager.getBotState.mockReturnValue(undefined);
+    setup.mocks.tradeService.getUserTrade.mockResolvedValue({
+      id: "trade-1",
+      botTrades: [{ botId: "bot-1", status: BotTradeStatus.IN_PROGRESS }],
+    });
+
+    await handler.handle(makePlayerLeftMessage({ playerId: 1001 }));
+
+    expect(setup.mocks.tradeService.cancelEntireTrade).toHaveBeenCalledWith(
+      "trade-1",
+      TradeCancelReason.PLAYER_LEFT,
+    );
+    expect(setup.mocks.gameSessionManager.sendBotAction).not.toHaveBeenCalled();
+  });
+
+  it("does not cancel when the player already completed this bot's trade", async () => {
+    const setup = createHandlerContextMock();
+    const robloxBlockQueueService = {
+      clearDelayedBlock: vi.fn(),
+    };
+    const handler = new PlayerLeftHandler(
+      setup.ctx,
+      robloxBlockQueueService as never,
+    );
+
+    setup.mocks.gameSessionManager.getBotState.mockReturnValue(undefined);
+    setup.mocks.tradeService.getUserTrade.mockResolvedValue({
+      id: "trade-1",
+      botTrades: [{ botId: "bot-1", status: BotTradeStatus.COMPLETED }],
+    });
+
+    await handler.handle(makePlayerLeftMessage({ playerId: 1001 }));
+
+    expect(setup.mocks.tradeService.cancelEntireTrade).not.toHaveBeenCalled();
   });
 });

@@ -188,6 +188,10 @@
           "GENERIC": {
             "TITLE": "Błąd anulowania transakcji",
             "DESCRIPTION": "Wystąpił błąd podczas anulowania transakcji. Spróbuj ponownie."
+          },
+          "JOINED": {
+            "TITLE": "Błąd anulowania transakcji",
+            "DESCRIPTION": "Nie można anulować transakcji po dołączeniu do gry. Aby anulować transakcję, należy opuścić grę."
           }
         }
       },

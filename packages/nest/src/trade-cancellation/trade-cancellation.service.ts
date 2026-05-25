@@ -63,6 +63,7 @@ export class TradeCancellationService {
     });
 
     await this.redis.deallocateTrade(this.tradeToDeallocationPayload(trade));
+    await this.redis.releaseUserTradeLock(trade.userId);
     await this.itemQuantityService.publishQuantities(
       this.tradeUtils.getTradeItemDetails(trade),
     );
