@@ -28,6 +28,7 @@ export * from "./trade/create-trade-request.dto";
 export * from "./trade/offset-paginated-trades-response.dto";
 export * from "./trade/trade-item-request.dto";
 export * from "./trade/trade-item-response.dto";
+export * from "./trade/trade-next-cancellation-cooldown-response.dto";
 export * from "./trade/trade-response.dto";
 export * from "./transaction/transaction-response.dto";
 export * from "./user/ban-user-request.dto";

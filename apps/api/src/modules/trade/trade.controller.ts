@@ -3,6 +3,7 @@ import {
   CreateTradeRequestDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
+  TradeNextCancellationCooldownResponseDto,
   TradeResponseDto,
 } from "@bloxswaps/dto";
 import {
@@ -18,10 +19,14 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { TradeService } from "./trade.service";
+import { TradeCooldownService } from "./trade-cooldown.service";
 
 @Controller("trades")
 export class TradeController {
-  constructor(private tradeService: TradeService) {}
+  constructor(
+    private tradeService: TradeService,
+    private cooldownService: TradeCooldownService,
+  ) {}
 
   @Post()
   @SerializeOptions({ type: TradeResponseDto })
@@ -43,6 +48,16 @@ export class TradeController {
     @Session() session: AuthenticatedSession,
   ): Promise<TradeResponseDto> {
     return await this.tradeService.getUserActiveTrade(session.user.id);
+  }
+
+  @Get("next-cancellation-cooldown")
+  @SerializeOptions({ type: TradeNextCancellationCooldownResponseDto })
+  async getNextCancellationCooldown(
+    @Session() session: AuthenticatedSession,
+  ): Promise<TradeNextCancellationCooldownResponseDto> {
+    const cooldownSeconds =
+      await this.cooldownService.getNextCancellationCooldown(session.user.id);
+    return { cooldownSeconds };
   }
 
   @Get("past")

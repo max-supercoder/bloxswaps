@@ -24,6 +24,7 @@ import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradeConsumer } from "./trade.consumer";
 import { TradeController } from "./trade.controller";
 import { TradeService } from "./trade.service";
+import { TradeCooldownService } from "./trade-cooldown.service";
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { TradeService } from "./trade.service";
   exports: [TradeService],
   providers: [
     TradeService,
+    TradeCooldownService,
     TradeConsumer,
     BanCheckStep,
     TradeActiveCheckStep,
