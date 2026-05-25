@@ -6,7 +6,11 @@ import {
   TradeStatus,
   User,
 } from "@bloxswaps/database";
-import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
+import {
+  CreateTradeRequestDto,
+  OffsetPaginationQueryDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
 import {
   PrismaService,
   TradeCancellationService,
@@ -176,21 +180,38 @@ export class TradeService {
   }
 
   /**
-   * Get all past trades for a user.
+   * Get a page of past trades for a user.
    */
-  async getUserPastTrades(userId: User["id"]) {
-    return await this.prisma.trade.findMany({
-      where: {
-        userId,
-        status: { not: TradeStatus.IN_PROGRESS },
-      },
-      orderBy: { createdAt: "desc" },
-      include: {
-        botTrades: {
-          include: { items: { include: { price: true } }, bot: true },
+  async getUserPastTrades(
+    userId: User["id"],
+    { page, pageSize }: OffsetPaginationQueryDto,
+  ) {
+    const where = { userId, status: { not: TradeStatus.IN_PROGRESS } };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.trade.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: {
+          botTrades: {
+            include: { items: { include: { price: true } }, bot: true },
+          },
         },
+      }),
+      this.prisma.trade.count({ where }),
+    ]);
+
+    return {
+      items,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
       },
-    });
+    };
   }
 
   /**

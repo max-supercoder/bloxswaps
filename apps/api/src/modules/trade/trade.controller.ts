@@ -1,5 +1,10 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
-import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
+import {
+  CreateTradeRequestDto,
+  OffsetPaginatedTradesResponseDto,
+  OffsetPaginationQueryDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
 import {
   Body,
   Controller,
@@ -7,6 +12,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   SerializeOptions,
   Session,
   ValidationPipe,
@@ -40,11 +46,16 @@ export class TradeController {
   }
 
   @Get("past")
-  @SerializeOptions({ type: TradeResponseDto })
+  @SerializeOptions({ type: OffsetPaginatedTradesResponseDto })
   async getUserPastTrades(
     @Session() session: AuthenticatedSession,
-  ): Promise<TradeResponseDto[]> {
-    return await this.tradeService.getUserPastTrades(session.user.id);
+    @Query(new ValidationPipe({ transform: true }))
+    pagination: OffsetPaginationQueryDto,
+  ): Promise<OffsetPaginatedTradesResponseDto> {
+    return await this.tradeService.getUserPastTrades(
+      session.user.id,
+      pagination,
+    );
   }
 
   @Get(":tradeId")
