@@ -62,7 +62,7 @@ export default function LatestBlogsSectionCarousel({
           aria-label="Previous articles"
           className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
-          <MdChevronLeft size={20} />
+          <MdChevronLeft size={20} className="rtl:rotate-180" />
         </button>
 
         {/* Viewport — swipeable on touch devices */}
@@ -157,7 +157,7 @@ export default function LatestBlogsSectionCarousel({
           aria-label="Next articles"
           className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
-          <MdChevronRight size={20} />
+          <MdChevronRight size={20} className="rtl:rotate-180" />
         </button>
       </div>
 
