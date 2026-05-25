@@ -175,21 +175,38 @@ export class TradeService {
   }
 
   /**
-   * Get all trades for a user, including active trades.
+   * Get a page of trades for a user (admin), including active trades.
    */
-  async getUserTradesByRobloxUsername(robloxUsername: User["robloxUsername"]) {
-    return await this.prisma.trade.findMany({
-      where: {
-        user: {
-          robloxUsername: { equals: robloxUsername },
+  async getUserTradesByRobloxUsername(
+    robloxUsername: User["robloxUsername"],
+    { page, pageSize }: OffsetPaginationQueryDto,
+  ) {
+    const where = { user: { robloxUsername: { equals: robloxUsername } } };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.trade.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: {
+          botTrades: {
+            include: { items: { include: { price: true } }, bot: true },
+          },
         },
+      }),
+      this.prisma.trade.count({ where }),
+    ]);
+
+    return {
+      items,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
       },
-      include: {
-        botTrades: {
-          include: { items: { include: { price: true } }, bot: true },
-        },
-      },
-    });
+    };
   }
 
   /**
