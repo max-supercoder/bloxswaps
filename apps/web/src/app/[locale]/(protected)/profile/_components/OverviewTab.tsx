@@ -83,7 +83,7 @@ export default function OverviewTab() {
     staleTime: 60_000,
   });
 
-  const { data: trades, isLoading: tradesLoading } = usePastTradesQuery();
+  const { data: pastTrades, isLoading: tradesLoading } = usePastTradesQuery();
 
   const isLoading = profileLoading || tradesLoading;
 
@@ -117,15 +117,16 @@ export default function OverviewTab() {
     [t],
   );
 
+  // TODO: replace with dedicated profile/trade-status-breakdown endpoint once backend exposes it — currently only reflects the first page of past trades
   const tradeBreakdown = useMemo(() => {
-    if (!trades?.length) return [];
+    if (!pastTrades?.items.length) return [];
 
     const counts: Record<string, number> = {};
-    for (const trade of trades) {
+    for (const trade of pastTrades.items) {
       counts[trade.status] = (counts[trade.status] || 0) + 1;
     }
 
-    const total = trades.length;
+    const total = pastTrades.items.length;
     return Object.entries(counts)
       .map(([status, count]) => ({
         name: status,
@@ -133,7 +134,7 @@ export default function OverviewTab() {
         percentage: `${((count / total) * 100).toFixed(1)}%`,
       }))
       .sort((a, b) => b.value - a.value);
-  }, [trades]);
+  }, [pastTrades?.items]);
 
   if (isLoading) {
     return (

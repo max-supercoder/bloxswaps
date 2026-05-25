@@ -6,6 +6,7 @@ import { TradesTable } from "@web/src/components/trades/TradesTable";
 import { useUserTradesQuery } from "@web/src/hooks/admin/useUserTradesQuery";
 import { useAdminStore } from "@web/src/stores/admin";
 import { motion } from "motion/react";
+import { useMemo, useState } from "react";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -20,9 +21,25 @@ const containerVariants = {
 export default function UserTrades() {
   const { selectedUser } = useAdminStore();
   const { data: trades, isFetching, isFetched, refetch } = useUserTradesQuery();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const totalPages = trades
+    ? Math.max(1, Math.ceil(trades.length / pageSize))
+    : 1;
+  const pageTrades = useMemo(
+    () => trades?.slice((page - 1) * pageSize, page * pageSize) ?? [],
+    [trades, page, pageSize],
+  );
 
   const handleFetchTrades = () => {
+    setPage(1);
     refetch();
+  };
+
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setPage(1);
   };
 
   return (
@@ -63,7 +80,15 @@ export default function UserTrades() {
             <Spinner color="danger" size="lg" />
           </div>
         ) : trades && trades.length > 0 ? (
-          <TradesTable trades={trades} />
+          <TradesTable
+            trades={pageTrades}
+            page={page}
+            pageSize={pageSize}
+            totalPages={totalPages}
+            total={trades.length}
+            onPageChange={setPage}
+            onPageSizeChange={handlePageSizeChange}
+          />
         ) : isFetched ? (
           <div className="text-center py-14 px-6 bg-background rounded-md border border-border/30">
             <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
