@@ -798,14 +798,14 @@
             "QUESTION": "Raridades dos itens MM2",
             "PARAGRAPH_1": "Os itens MM2 são divididos em níveis de raridade e, embora o nível tenha um grande papel no valor, a demanda e a disponibilidade contam tanto quanto.",
             "LIST_ITEMS": {
-              "1": "Unique, por exemplo, Corrupt: maior raridade, mas a maioria é concedida como prêmio e não pode ser negociada, então raramente aparece em trocas.",
-              "2": "Ancient, por exemplo, Elderwood Scythe: extremamente raro, com pouquíssimos itens nesse nível, dando a eles alguns dos maiores valores do jogo.",
-              "3": "Chroma, por exemplo, Chroma Luger: variantes de itens Godly que mudam de cor, mais raras que Godlies padrão e com valor significativamente maior.",
-              "4": "Godly, por exemplo, Luger: os itens de alto nível mais negociados ativamente. A maioria dos traders experientes possui vários, e eles formam a maior parte das trocas de alto valor.",
-              "5": "Vintage, por exemplo, Ghost: armas trazidas do jogo Murder Mystery original que não podem mais ser obtidas de nenhuma outra forma. Seu valor vem puramente da escassez.",
-              "6": "Legendary, por exemplo, Cotton Candy: ficam abaixo dos Godlies e são usados principalmente como etapas intermediárias, com jogadores juntando vários para negociar por um único Godly.",
-              "7": "Rare, Uncommon e Common: níveis inferiores com valores baixos, usados principalmente em trocas iniciais ou agrupados para itens de nível mais alto.",
-              "8": "Pets, por exemplo, Mr. Reindeer: seguem seus próprios níveis de raridade. São puramente cosméticos e não afetam a jogabilidade, mas podem ser negociados, e seus valores são definidos pela raridade e demanda."
+              "1": "<b>Unique</b>, por exemplo, Corrupt: maior raridade, mas a maioria é concedida como prêmio e não pode ser negociada, então raramente aparece em trocas.",
+              "2": "<b>Ancient</b>, por exemplo, Elderwood Scythe: extremamente raro, com pouquíssimos itens nesse nível, dando a eles alguns dos maiores valores do jogo.",
+              "3": "<b>Chroma</b>, por exemplo, Chroma Luger: variantes de itens Godly que mudam de cor, mais raras que Godlies padrão e com valor significativamente maior.",
+              "4": "<b>Godly</b>, por exemplo, Luger: os itens de alto nível mais negociados ativamente. A maioria dos traders experientes possui vários, e eles formam a maior parte das trocas de alto valor.",
+              "5": "<b>Vintage</b>, por exemplo, Ghost: armas trazidas do jogo Murder Mystery original que não podem mais ser obtidas de nenhuma outra forma. Seu valor vem puramente da escassez.",
+              "6": "<b>Legendary</b>, por exemplo, Cotton Candy: ficam abaixo dos Godlies e são usados principalmente como etapas intermediárias, com jogadores juntando vários para negociar por um único Godly.",
+              "7": "<b>Rare, Uncommon e Common</b>: níveis inferiores com valores baixos, usados principalmente em trocas iniciais ou agrupados para itens de nível mais alto.",
+              "8": "<b>Pets</b>, por exemplo, Mr. Reindeer: seguem seus próprios níveis de raridade. São puramente cosméticos e não afetam a jogabilidade, mas podem ser negociados, e seus valores são definidos pela raridade e demanda."
             }
           },
           "ITEM_3": {
@@ -817,7 +817,7 @@
           "ITEM_4": {
             "QUESTION": "Como usar a lista de valores MM2",
             "PARAGRAPH_1": "A lista de valores MM2 da BloxSwaps cobre todos os itens negociáveis do jogo e é atualizada automaticamente com base em tendências reais de troca. Para verificar um item, abra a lista e pesquise pelo nome. Cada entrada mostra o valor atual junto com sua raridade e pontuação de demanda.",
-            "PARAGRAPH_2": "Antes de entrar em qualquer troca, verifique os valores de cada item dos dois lados e compare os totais. Se o seu lado ficar mais alto, você está perdendo valor. Se os dois lados estiverem próximos, a troca é justa. Se o outro jogador estiver oferecendo mais, a troca favorece você. Para um jeito mais rápido, use nosso verificador de trocas MM2 para inserir os itens dos dois lados e obter instantaneamente um resultado de Win, Fair ou Loss."
+            "PARAGRAPH_2": "Antes de entrar em qualquer troca, verifique os valores de cada item dos dois lados e compare os totais. Se o seu lado ficar mais alto, você está perdendo valor. Se os dois lados estiverem próximos, a troca é justa. Se o outro jogador estiver oferecendo mais, a troca favorece você. Para um jeito mais rápido, use nosso <link>verificador de trocas MM2</link> para inserir os itens dos dois lados e obter instantaneamente um resultado de Win, Fair ou Loss."
           }
         }
       }

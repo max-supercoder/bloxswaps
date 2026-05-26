@@ -33,13 +33,13 @@ export default function ValueSheetFAQAccordion({
           <Accordion.Panel>
             <Accordion.Body className="px-4 pb-3 sm:px-6 sm:pb-4">
               <div className="space-y-3 pt-3 text-sm leading-relaxed text-zinc-300 sm:space-y-4 sm:pt-4 sm:text-base">
-                {item.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                {item.paragraphs.map((paragraph, idx) => (
+                  <p key={item.plainParagraphs[idx]}>{paragraph}</p>
                 ))}
                 {item.list && (
                   <ul className="list-disc list-inside space-y-2 pl-1">
-                    {item.list.map((entry) => (
-                      <li key={entry}>{entry}</li>
+                    {item.list.map((entry, idx) => (
+                      <li key={item.plainList?.[idx] ?? idx}>{entry}</li>
                     ))}
                   </ul>
                 )}

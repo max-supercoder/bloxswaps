@@ -798,14 +798,14 @@
             "QUESTION": "Rzadkości przedmiotów MM2",
             "PARAGRAPH_1": "Przedmioty MM2 są podzielone na poziomy rzadkości i choć poziom odgrywa dużą rolę w wartości, popyt i dostępność są równie ważne.",
             "LIST_ITEMS": {
-              "1": "Unique, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
-              "2": "Ancient, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
-              "3": "Chroma, np. Chroma Luger: zmieniające kolor warianty przedmiotów Godly, rzadsze niż standardowe Godly i wyceniane znacznie wyżej.",
-              "4": "Godly, np. Luger: najaktywniej handlowane przedmioty wysokiego poziomu. Większość doświadczonych traderów posiada kilka z nich, a one stanowią większość wymian o wysokiej wartości.",
-              "5": "Vintage, np. Ghost: bronie przeniesione z oryginalnej gry Murder Mystery, których nie można już zdobyć w żaden inny sposób. Ich wartość wynika wyłącznie z ograniczonej dostępności.",
-              "6": "Legendary, np. Cotton Candy: znajdują się poniżej Godly i są głównie używane jako etapy pośrednie, gdy gracze zbierają kilka takich przedmiotów, aby wymienić je na jeden Godly.",
-              "7": "Rare, Uncommon i Common: najniższe poziomy o niskich wartościach, używane głównie we wczesnym handlu lub łączone w pakiety na przedmioty wyższego poziomu.",
-              "8": "Pets, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
+              "1": "<b>Unique</b>, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
+              "2": "<b>Ancient</b>, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
+              "3": "<b>Chroma</b>, np. Chroma Luger: zmieniające kolor warianty przedmiotów Godly, rzadsze niż standardowe Godly i wyceniane znacznie wyżej.",
+              "4": "<b>Godly</b>, np. Luger: najaktywniej handlowane przedmioty wysokiego poziomu. Większość doświadczonych traderów posiada kilka z nich, a one stanowią większość wymian o wysokiej wartości.",
+              "5": "<b>Vintage</b>, np. Ghost: bronie przeniesione z oryginalnej gry Murder Mystery, których nie można już zdobyć w żaden inny sposób. Ich wartość wynika wyłącznie z ograniczonej dostępności.",
+              "6": "<b>Legendary</b>, np. Cotton Candy: znajdują się poniżej Godly i są głównie używane jako etapy pośrednie, gdy gracze zbierają kilka takich przedmiotów, aby wymienić je na jeden Godly.",
+              "7": "<b>Rare, Uncommon i Common</b>: najniższe poziomy o niskich wartościach, używane głównie we wczesnym handlu lub łączone w pakiety na przedmioty wyższego poziomu.",
+              "8": "<b>Pets</b>, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
             }
           },
           "ITEM_3": {
@@ -817,7 +817,7 @@
           "ITEM_4": {
             "QUESTION": "Jak korzystać z listy wartości MM2",
             "PARAGRAPH_1": "Lista wartości MM2 od BloxSwaps obejmuje każdy przedmiot możliwy do handlu w grze i aktualizuje się automatycznie na podstawie rzeczywistych trendów handlowych. Aby sprawdzić przedmiot, otwórz listę i wyszukaj go po nazwie. Każdy wpis pokazuje aktualną wartość wraz z rzadkością i oceną popytu.",
-            "PARAGRAPH_2": "Przed rozpoczęciem jakiejkolwiek wymiany sprawdź wartości każdego przedmiotu po obu stronach i porównaj sumy. Jeśli twoja strona wychodzi wyżej, tracisz wartość. Jeśli obie strony są zbliżone, wymiana jest uczciwa. Jeśli drugi gracz oferuje więcej, wymiana działa na twoją korzyść. Szybszym sposobem jest użycie naszego MM2 trade checker, aby wprowadzić przedmioty z obu stron i natychmiast otrzymać wynik Win, Fair lub Loss."
+            "PARAGRAPH_2": "Przed rozpoczęciem jakiejkolwiek wymiany sprawdź wartości każdego przedmiotu po obu stronach i porównaj sumy. Jeśli twoja strona wychodzi wyżej, tracisz wartość. Jeśli obie strony są zbliżone, wymiana jest uczciwa. Jeśli drugi gracz oferuje więcej, wymiana działa na twoją korzyść. Szybszym sposobem jest użycie naszego <link>MM2 trade checker</link>, aby wprowadzić przedmioty z obu stron i natychmiast otrzymać wynik Win, Fair lub Loss."
           }
         }
       }

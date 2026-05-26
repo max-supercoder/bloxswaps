@@ -15,7 +15,7 @@ export default async function ValueSheetSEOContent() {
       name: item.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: [...item.paragraphs, ...(item.list ?? [])].join(" "),
+        text: [...item.plainParagraphs, ...(item.plainList ?? [])].join(" "),
       },
     })),
   };

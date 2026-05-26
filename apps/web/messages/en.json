@@ -798,14 +798,14 @@
             "QUESTION": "MM2 Item Rarities",
             "PARAGRAPH_1": "MM2 items are divided into rarity tiers, and while tier plays a big role in value, demand, and availability factor in just as much.",
             "LIST_ITEMS": {
-              "1": "Unique (e.g., Corrupt): highest rarity, but most are awarded and untradeable, so they rarely appear in trades.",
-              "2": "Ancient (e.g., Elderwood Scythe): extremely rare with very few items in the tier, giving them some of the highest values in the game.",
-              "3": "Chroma (e.g., Chroma Luger): color-shifting variants of Godly items, rarer than standard Godlies and valued significantly higher.",
-              "4": "Godly (e.g., Luger): most actively traded high-tier items. Most experienced traders own several, and they make up the majority of high-value trades.",
-              "5": "Vintage (e.g., Ghost): weapons carried over from the original Murder Mystery game that can no longer be obtained any other way. Their value comes purely from scarcity.",
-              "6": "Legendary (e.g., Cotton Candy): rank below Godlies and are mostly used as stepping stones, with players stacking several to trade toward a single Godly.",
-              "7": "Rare, Uncommon, and Common: bottom tiers with low values, mostly used in early trading or bundled for higher-tier items.",
-              "8": "Pets (e.g., Mr. Reindeer): follow their own rarity tiers. Purely cosmetic and don't affect gameplay, but they are tradeable, and their values are driven by rarity and demand."
+              "1": "<b>Unique</b> (e.g., Corrupt): highest rarity, but most are awarded and untradeable, so they rarely appear in trades.",
+              "2": "<b>Ancient</b> (e.g., Elderwood Scythe): extremely rare with very few items in the tier, giving them some of the highest values in the game.",
+              "3": "<b>Chroma</b> (e.g., Chroma Luger): color-shifting variants of Godly items, rarer than standard Godlies and valued significantly higher.",
+              "4": "<b>Godly</b> (e.g., Luger): most actively traded high-tier items. Most experienced traders own several, and they make up the majority of high-value trades.",
+              "5": "<b>Vintage</b> (e.g., Ghost): weapons carried over from the original Murder Mystery game that can no longer be obtained any other way. Their value comes purely from scarcity.",
+              "6": "<b>Legendary</b> (e.g., Cotton Candy): rank below Godlies and are mostly used as stepping stones, with players stacking several to trade toward a single Godly.",
+              "7": "<b>Rare, Uncommon, and Common</b>: bottom tiers with low values, mostly used in early trading or bundled for higher-tier items.",
+              "8": "<b>Pets</b> (e.g., Mr. Reindeer): follow their own rarity tiers. Purely cosmetic and don't affect gameplay, but they are tradeable, and their values are driven by rarity and demand."
             }
           },
           "ITEM_3": {
@@ -817,7 +817,7 @@
           "ITEM_4": {
             "QUESTION": "How to Use the MM2 Values List",
             "PARAGRAPH_1": "BloxSwaps MM2 values list covers every tradeable item in the game and updates automatically based on real trading trends. To check an item, open the list and search by name. Each entry shows the current value along with its rarity and demand score.",
-            "PARAGRAPH_2": "Before entering any trade, check the values of every item on both sides and compare the totals. If your side comes out higher, you are losing value. If both sides are close, the trade is fair. If the other player is offering more, the trade works in your favor. For a faster way, use our MM2 trade checker to input items from both sides and get an instant Win, Fair, or Loss result."
+            "PARAGRAPH_2": "Before entering any trade, check the values of every item on both sides and compare the totals. If your side comes out higher, you are losing value. If both sides are close, the trade is fair. If the other player is offering more, the trade works in your favor. For a faster way, use our <link>MM2 trade checker</link> to input items from both sides and get an instant Win, Fair, or Loss result."
           }
         }
       }
