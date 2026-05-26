@@ -3,6 +3,7 @@
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
 import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
 import {
@@ -137,8 +138,9 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
 
             <div className="relative flex flex-col gap-4 border-white/8 p-5 md:border-s">
               <div className="flex flex-col gap-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-white/50">
                   {t("MARKET_VALUE")}
+                  <CoinIcon className="w-3 h-3" />
                 </span>
                 <div className="flex items-baseline gap-2.5 flex-wrap">
                   <span className="text-4xl font-bold text-white tabular-nums leading-none">
