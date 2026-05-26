@@ -24,9 +24,22 @@ const RARITY_SLUGS = new Set<string>(
   Object.values(ItemRarity).map((r) => r.toLowerCase()),
 );
 
+// Type slugs map lowercase URL → canonical type name used in item.type and filter state.
+// `Misc` is intentionally excluded — it's too broad to be useful as a landing page.
+const TYPE_SLUGS = new Map<string, string>([
+  ["gun", "Gun"],
+  ["knife", "Knife"],
+  ["pet", "Pet"],
+]);
+
 function matchRaritySlug(slug: string) {
   const decoded = decodeURIComponent(slug).toLowerCase();
   return RARITY_SLUGS.has(decoded) ? decoded : null;
+}
+
+function matchTypeSlug(slug: string) {
+  const decoded = decodeURIComponent(slug).toLowerCase();
+  return TYPE_SLUGS.get(decoded) ?? null;
 }
 
 function parseInitialPage(raw: string | string[] | undefined) {
@@ -94,6 +107,27 @@ export async function generateMetadata({
     });
   }
 
+  const type = matchTypeSlug(slug);
+  if (type) {
+    const tType = await getTranslations({
+      locale,
+      namespace: "PAGES.VALUE_SHEET.TYPE_PAGE",
+    });
+    const title = tType("SEO_TITLE", { type });
+    const description = tType("SEO_DESC", { type });
+    const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+      locale === "en" ? "" : `${locale}/`
+    }mm2-values/${type.toLowerCase()}`;
+    return generateSEO({
+      title,
+      description,
+      alternates: { canonical },
+      robots: { index: true, follow: true },
+      openGraph: { title, description },
+      twitter: { title, description },
+    });
+  }
+
   const { item } = await findBySlug(slug);
   if (!item) {
     return {
@@ -129,14 +163,16 @@ export async function generateMetadata({
 
 export async function generateStaticParams() {
   const rarityParams = Array.from(RARITY_SLUGS).map((slug) => ({ slug }));
+  const typeParams = Array.from(TYPE_SLUGS.keys()).map((slug) => ({ slug }));
   try {
     const items = await getSiteItemsCached(3600);
     return [
       ...rarityParams,
+      ...typeParams,
       ...items.map((i) => ({ slug: itemSlug(i.displayName, i.chroma) })),
     ];
   } catch {
-    return rarityParams;
+    return [...rarityParams, ...typeParams];
   }
 }
 
@@ -162,6 +198,26 @@ export default async function ItemDetailPage({
       <ValueSheetClient
         items={items}
         initialRarity={rarity}
+        initialPage={initialPage}
+      />
+    );
+  }
+
+  const type = matchTypeSlug(slug);
+  if (type) {
+    const { page } = await searchParams;
+    const initialPage = parseInitialPage(page);
+    let items: ItemDetailsQuantityResponseDto[] = [];
+    try {
+      items = await getSiteItemsCached(3600);
+    } catch (e) {
+      console.error(e);
+      items = [];
+    }
+    return (
+      <ValueSheetClient
+        items={items}
+        initialType={type}
         initialPage={initialPage}
       />
     );

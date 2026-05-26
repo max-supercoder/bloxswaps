@@ -761,6 +761,12 @@
         "SEO_TITLE": "{rarity} MM2 Items - Values & Prices",
         "SEO_DESC": "Browse every {rarity}-rarity MM2 item with current market values, demand, and price history."
       },
+      "TYPE_PAGE": {
+        "TITLE": "MM2 {type} Values",
+        "SUBTITLE": "All MM2 {type} items with live values, demand, and price history.",
+        "SEO_TITLE": "MM2 {type} Values - Live Prices & Demand",
+        "SEO_DESC": "Browse every MM2 {type} with current market values, demand, and price history."
+      },
       "DETAIL_PAGE": {
         "BACK": "Back to values",
         "SEARCH_PLACEHOLDER": "Search items...",

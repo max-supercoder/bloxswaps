@@ -761,6 +761,12 @@
         "SEO_TITLE": "{rarity} Artículos de MM2: valores y precios",
         "SEO_DESC": "Explora todos los artículos MM2 de rareza {rarity} con sus valores de mercado actuales, la demanda y el historial de precios."
       },
+      "TYPE_PAGE": {
+        "TITLE": "Valores de MM2 {type}",
+        "SUBTITLE": "Todos los elementos MM2 {type} con valores en tiempo real, demanda e historial de precios.",
+        "SEO_TITLE": "Valores de MM2 {type} - Precios en tiempo real y demanda",
+        "SEO_DESC": "Explora todos los MM2 {type} con los valores de mercado actuales, la demanda y el historial de precios."
+      },
       "DETAIL_PAGE": {
         "BACK": "Volver a valores",
         "SEARCH_PLACEHOLDER": "Buscar objetos...",

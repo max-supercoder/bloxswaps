@@ -22,19 +22,23 @@ import { useDebounce } from "use-debounce";
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
   initialRarity?: string;
+  initialType?: string;
   initialPage?: number;
 };
 
 export default function Client({
   items,
   initialRarity,
+  initialType,
   initialPage = 1,
 }: Props) {
   const [query, setQuery] = useState("");
   const [selectedRarities, setSelectedRarities] = useState<string[]>(() =>
     initialRarity ? [initialRarity] : [],
   );
-  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>(() =>
+    initialType ? [initialType] : [],
+  );
   const [sort, setSort] = useState<SortKey>(() => "market");
   const [dir, setDir] = useState<SortDir>(() => "desc");
   const [debouncedQuery] = useDebounce(query, 300);
@@ -225,7 +229,11 @@ export default function Client({
     <div className="px-4 sm:px-6 lg:px-12 py-3 sm:py-4 mx-auto max-w-480">
       <div className="flex flex-col gap-3 xl:gap-4">
         <div className="pb-3 border-b border-separator">
-          <PageHeader locale={locale} rarity={initialRarity} />
+          <PageHeader
+            locale={locale}
+            rarity={initialRarity}
+            type={initialType}
+          />
         </div>
         <div
           className="flex flex-col gap-3 xl:grid xl:grid-cols-[var(--sb-w)_minmax(0,1fr)] xl:items-stretch xl:transition-[grid-template-columns] xl:duration-200 xl:ease-[cubic-bezier(0.25,1,0.5,1)] xl:will-change-[grid-template-columns] motion-reduce:xl:transition-none"

@@ -9,18 +9,21 @@ import { useMemo } from "react";
 type Props = {
   locale: Locale;
   rarity?: string;
+  type?: string;
 };
 
 function titleCase(input: string) {
   return input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
 }
 
-export default function PageHeader({ locale, rarity }: Props) {
+export default function PageHeader({ locale, rarity, type }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET");
   const tRarity = useTranslations("PAGES.VALUE_SHEET.RARITY_PAGE");
+  const tType = useTranslations("PAGES.VALUE_SHEET.TYPE_PAGE");
   const tb = useTranslations("COMMON.BREADCRUMBS");
 
   const rarityName = rarity ? titleCase(rarity) : null;
+  const typeName = type ? titleCase(type) : null;
 
   const breadcrumbItems = useMemo(() => {
     const items: { label: string; href: Href }[] = [
@@ -32,18 +35,24 @@ export default function PageHeader({ locale, rarity }: Props) {
         label: rarityName,
         href: `/mm2-values/${rarity}` as Href,
       });
+    } else if (type && typeName) {
+      items.push({
+        label: typeName,
+        href: `/mm2-values/${typeName.toLowerCase()}` as Href,
+      });
     }
     return items;
-  }, [t, tb, rarity, rarityName]);
+  }, [t, tb, rarity, rarityName, type, typeName]);
 
-  const title =
-    rarity && rarityName
-      ? tRarity("TITLE", { rarity: rarityName })
-      : t("TITLE");
-  const subtitle =
-    rarity && rarityName
-      ? tRarity("SUBTITLE", { rarity: rarityName })
-      : t("SUBTITLE");
+  let title = t("TITLE");
+  let subtitle = t("SUBTITLE");
+  if (rarity && rarityName) {
+    title = tRarity("TITLE", { rarity: rarityName });
+    subtitle = tRarity("SUBTITLE", { rarity: rarityName });
+  } else if (type && typeName) {
+    title = tType("TITLE", { type: typeName });
+    subtitle = tType("SUBTITLE", { type: typeName });
+  }
 
   return (
     <>

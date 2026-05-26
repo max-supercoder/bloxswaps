@@ -761,6 +761,12 @@
         "SEO_TITLE": "{rarity} Przedmioty MM2 - Wartości i ceny",
         "SEO_DESC": "Przeglądaj każdy {rarity} rzadki przedmiot MM2 z aktualnymi wartościami rynkowymi, popytem i historią cen."
       },
+      "TYPE_PAGE": {
+        "TITLE": "MM2 {type} Wartości",
+        "SUBTITLE": "Wszystkie pozycje MM2 {type} z aktualnymi wartościami, popytem i historią cen.",
+        "SEO_TITLE": "MM2 {type} Values - Live Prices & Demand",
+        "SEO_DESC": "Przeglądaj każdy MM2 {type} z aktualnymi wartościami rynkowymi, popytem i historią cen."
+      },
       "DETAIL_PAGE": {
         "BACK": "Powrót do wartości",
         "SEARCH_PLACEHOLDER": "Szukaj przedmiotów...",

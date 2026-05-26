@@ -761,6 +761,12 @@
         "SEO_TITLE": "{rarity} MM2-Artikel – Werte & Preise",
         "SEO_DESC": "Durchsuchen Sie alle MM2-Gegenstände der Seltenheitsstufe {rarity} mit aktuellen Marktwerten, Nachfrage und Preisentwicklung."
       },
+      "TYPE_PAGE": {
+        "TITLE": "MM2 {type} Werte",
+        "SUBTITLE": "Alle MM2 {type}-Elemente mit aktuellen Werten, Nachfrage und Preisverlauf.",
+        "SEO_TITLE": "MM2 {type} Werte – Live-Kurse & Nachfrage",
+        "SEO_DESC": "Durchsuchen Sie alle MM2 {type} mit aktuellen Marktwerten, Nachfrage und Preisverlauf."
+      },
       "DETAIL_PAGE": {
         "BACK": "Zurück zu den Werten",
         "SEARCH_PLACEHOLDER": "Elemente suchen...",
