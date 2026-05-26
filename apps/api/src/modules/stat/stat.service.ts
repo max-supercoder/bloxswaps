@@ -5,7 +5,6 @@ import {
   MAX_STAT_DAYS,
   PricePredictionBadge,
   TradeVolumePointResponseDto,
-  TrendingItemResponseDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
@@ -45,7 +44,7 @@ export class StatService {
     true,
   );
 
-  private trendingItemsCache = new DataCache<TrendingItemResponseDto[]>(
+  private trendingItemsCache = new DataCache(
     async () => this.fetchTrendingItems(),
     TRENDING_ITEMS_CACHE_TTL_MS,
     true,
@@ -89,7 +88,7 @@ export class StatService {
    * Volumes are zipped onto the items in-memory and re-ordered by volume desc
    * (Prisma's `IN` lookup does not preserve input order).
    */
-  private async fetchTrendingItems(): Promise<TrendingItemResponseDto[]> {
+  private async fetchTrendingItems() {
     const since = subHours(new Date(), 24);
     const volumeRows = await this.prisma.$queryRaw<
       { item_details_id: string; volume: number }[]
@@ -116,17 +115,8 @@ export class StatService {
 
     return volumeRows.flatMap(({ item_details_id, volume }) => {
       const item = itemsById.get(item_details_id);
-      const currentPrice = item?.prices[0];
-      if (!item || !currentPrice) return [];
-      return [
-        {
-          id: item.id,
-          displayName: item.displayName,
-          image: item.image,
-          currentPrice,
-          volume,
-        },
-      ];
+      if (!item) return [];
+      return [{ ...item, volume }];
     });
   }
 
