@@ -796,10 +796,10 @@
         "SEO_DESC": "Valeur MM2 en direct pour {name} : prix du marché {price}, demande et historique des prix."
       },
       "SEO_CONTENT": {
-        "TITLE": "Guide des valeurs MM2",
+        "TITLE": "Valeurs de trading MM2",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Que sont les valeurs MM2 ?",
+            "QUESTION": "Valeurs de trading MM2",
             "PARAGRAPH_1": "Les valeurs MM2 sont des scores numériques attribués à chaque objet échangeable du jeu, y compris les couteaux, les armes et les familiers. Ces chiffres indiquent ce que vaut actuellement chaque objet sur le marché des joueurs, et les deux côtés d’un échange les utilisent pour décider si une transaction est équitable, déséquilibrée ou ne vaut pas la peine d’être acceptée.",
             "PARAGRAPH_2": "Chaque objet possède son propre score, et ces scores évoluent avec le temps. Un Godly qui valait un certain montant le mois dernier peut valoir plus ou moins aujourd’hui, selon la demande et l’activité du marché."
           },

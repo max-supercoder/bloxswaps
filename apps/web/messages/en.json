@@ -796,10 +796,10 @@
         "SEO_DESC": "Live MM2 value for {name}: market price {price}, demand, and price history."
       },
       "SEO_CONTENT": {
-        "TITLE": "MM2 Values Guide",
+        "TITLE": "MM2 Trading Values",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "What Are MM2 Values?",
+            "QUESTION": "MM2 Trading Values",
             "PARAGRAPH_1": "MM2 values are numerical scores assigned to every tradeable item in the game, covering knives, guns, and pets. These numbers reflect what each item is currently worth in the player market, and both sides of a trade use them to decide if a deal is fair, one-sided, or not worth taking at all.",
             "PARAGRAPH_2": "Each item has its own score, and those scores shift over time. A godly that was worth a certain amount last month may be worth more or less today, depending on demand and market activity."
           },
@@ -818,10 +818,10 @@
             }
           },
           "ITEM_3": {
-            "QUESTION": "How Are Values Determined?",
+            "QUESTION": "How Values Are Determined?",
             "PARAGRAPH_1": "MM2 has no official in-game pricing system. All values are community-driven, based on real trading activity rather than anything set by the developers.",
             "PARAGRAPH_2": "Several factors influence what an item is worth. Rarity plays the biggest role since items that are harder to obtain naturally score higher. Demand matters just as much because an item can be rare and still carry a low value if few players want it. How an item is obtained also has an impact, with trade-only items typically scoring higher than those that can still be unboxed. Seasonal and limited items tend to fluctuate more than standard ones since supply stops the moment the event or limited window closes.",
-            "PARAGRAPH_3": "The market moves regularly and no value stays fixed. Items rise and fall based on new releases, shifting community interest, and changes in how players are actively trading."
+            "PARAGRAPH_3": "The market moves regularly, and no value stays fixed. Items rise and fall based on new releases, shifting community interest, and changes in how players are actively trading."
           },
           "ITEM_4": {
             "QUESTION": "How to Use the MM2 Values List",

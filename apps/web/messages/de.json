@@ -796,10 +796,10 @@
         "SEO_DESC": "Live-MM2-Wert für {name}: Marktpreis {price}, Nachfrage und Preisverlauf."
       },
       "SEO_CONTENT": {
-        "TITLE": "MM2-Werte-Leitfaden",
+        "TITLE": "MM2-Handelswerte",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Was sind MM2-Werte?",
+            "QUESTION": "MM2-Handelswerte",
             "PARAGRAPH_1": "MM2-Werte sind numerische Bewertungen, die jedem handelbaren Gegenstand im Spiel zugewiesen werden, darunter Messer, Waffen und Haustiere. Diese Zahlen zeigen, was jeder Gegenstand derzeit auf dem Spielermarkt wert ist, und beide Seiten eines Handels nutzen sie, um zu entscheiden, ob ein Deal fair, einseitig oder überhaupt nicht lohnenswert ist.",
             "PARAGRAPH_2": "Jeder Gegenstand hat seine eigene Bewertung, und diese Werte verändern sich im Laufe der Zeit. Ein Godly, der letzten Monat einen bestimmten Wert hatte, kann heute je nach Nachfrage und Marktaktivität mehr oder weniger wert sein."
           },

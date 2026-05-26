@@ -796,10 +796,10 @@
         "SEO_DESC": "Valor MM2 ao vivo para {name}: preço de mercado {price}, demanda e histórico de preços."
       },
       "SEO_CONTENT": {
-        "TITLE": "Guia de Valores MM2",
+        "TITLE": "Valores de Negociação da MM2",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "O que são valores MM2?",
+            "QUESTION": "Valores de Negociação da MM2",
             "PARAGRAPH_1": "Os valores MM2 são pontuações numéricas atribuídas a cada item negociável do jogo, incluindo facas, armas e pets. Esses números mostram quanto cada item vale atualmente no mercado dos jogadores, e os dois lados de uma troca os usam para decidir se um acordo é justo, desequilibrado ou se não vale a pena aceitar.",
             "PARAGRAPH_2": "Cada item tem sua própria pontuação, e essas pontuações mudam com o tempo. Um Godly que valia certa quantia no mês passado pode valer mais ou menos hoje, dependendo da demanda e da atividade do mercado."
           },

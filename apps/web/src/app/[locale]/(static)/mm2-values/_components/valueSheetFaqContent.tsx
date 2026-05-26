@@ -60,19 +60,6 @@ export const buildValueSheetFaqContent = (t: TFn): ValueSheetFaqItem[] => [
     ],
   },
   {
-    question: t("FAQ_ITEMS.ITEM_3.QUESTION"),
-    paragraphs: [
-      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_1"),
-      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_2"),
-      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_3"),
-    ],
-    plainParagraphs: [
-      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_1"),
-      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_2"),
-      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_3"),
-    ],
-  },
-  {
     question: t("FAQ_ITEMS.ITEM_4.QUESTION"),
     paragraphs: [
       t("FAQ_ITEMS.ITEM_4.PARAGRAPH_1"),
@@ -91,6 +78,19 @@ export const buildValueSheetFaqContent = (t: TFn): ValueSheetFaqItem[] => [
     plainParagraphs: [
       t("FAQ_ITEMS.ITEM_4.PARAGRAPH_1"),
       stripRichTags(t.raw("FAQ_ITEMS.ITEM_4.PARAGRAPH_2")),
+    ],
+  },
+  {
+    question: t("FAQ_ITEMS.ITEM_3.QUESTION"),
+    paragraphs: [
+      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_1"),
+      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_2"),
+      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_3"),
+    ],
+    plainParagraphs: [
+      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_1"),
+      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_2"),
+      t("FAQ_ITEMS.ITEM_3.PARAGRAPH_3"),
     ],
   },
 ];

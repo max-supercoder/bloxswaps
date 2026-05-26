@@ -796,10 +796,10 @@
         "SEO_DESC": "Aktualna wartość MM2 dla {name}: cena rynkowa {price}, popyt i historia cen."
       },
       "SEO_CONTENT": {
-        "TITLE": "Przewodnik po wartościach MM2",
+        "TITLE": "Wartości handlowe MM2",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Czym są wartości MM2?",
+            "QUESTION": "Wartości handlowe MM2",
             "PARAGRAPH_1": "Wartości MM2 to liczbowe oceny przypisane do każdego przedmiotu możliwego do handlu w grze, obejmujące noże, bronie i zwierzaki. Liczby te pokazują, ile obecnie wart jest każdy przedmiot na rynku graczy, a obie strony wymiany używają ich, aby zdecydować, czy transakcja jest uczciwa, jednostronna albo w ogóle niewarta przyjęcia.",
             "PARAGRAPH_2": "Każdy przedmiot ma własną ocenę, a te oceny zmieniają się z czasem. Godly, który w zeszłym miesiącu był wart określoną kwotę, dziś może być wart więcej lub mniej, zależnie od popytu i aktywności rynku."
           },
