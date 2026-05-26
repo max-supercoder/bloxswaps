@@ -185,7 +185,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <LinkIcon size={14} weight="bold" />
                   <span>{copied ? t("LINK_COPIED") : t("COPY_LINK")}</span>
