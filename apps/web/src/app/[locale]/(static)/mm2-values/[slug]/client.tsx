@@ -78,174 +78,162 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <div className="flex flex-col gap-3 lg:col-span-2 min-w-0">
-          <div className="relative overflow-hidden rounded-xl border border-white/8 bg-overlay">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 opacity-40"
-              style={{
-                background: `radial-gradient(circle at 30% 40%, ${hexToRgba(
-                  nameColor,
-                  0.25,
-                )}, transparent 60%)`,
-              }}
-            />
-            <div className="relative grid grid-cols-1 md:grid-cols-[1fr_minmax(0,260px)]">
-              <div className="relative flex min-h-[280px] flex-col justify-between p-5 md:min-h-[420px]">
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 opacity-60"
-                  style={{
-                    backgroundImage: DOT_PATTERN_BG,
-                    backgroundSize: "18px 18px",
-                  }}
-                />
-                <div
-                  className="relative h-6 w-6 rounded-md shrink-0"
-                  style={{
-                    background: item.chroma
-                      ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
-                      : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
-                  }}
-                />
-                {item.image && (
-                  <div className="relative mx-auto my-2 h-40 w-40 sm:h-56 sm:w-56 md:h-72 md:w-72">
-                    <Image
-                      fill
-                      unoptimized
-                      priority
-                      alt={displayName}
-                      className="object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-                      sizes="(min-width: 768px) 288px, (min-width: 640px) 224px, 160px"
-                      src={item.image}
-                    />
-                  </div>
-                )}
-                <div className="relative">
-                  <div
-                    className="text-xs uppercase tracking-wider text-white/50"
-                    style={{ color: nameColor }}
-                  >
-                    {item.type || "-"}
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                    <h1 className="text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight">
-                      {displayName}
-                    </h1>
-                  </div>
+        <div className="relative overflow-hidden rounded-xl border border-white/8 bg-overlay min-w-0 lg:col-span-2 lg:row-start-1">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-40"
+            style={{
+              background: `radial-gradient(circle at 30% 40%, ${hexToRgba(
+                nameColor,
+                0.25,
+              )}, transparent 60%)`,
+            }}
+          />
+          <div className="relative grid grid-cols-1 md:grid-cols-[1fr_minmax(0,260px)]">
+            <div className="relative flex min-h-[280px] flex-col justify-between p-5 md:min-h-[420px]">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 opacity-60"
+                style={{
+                  backgroundImage: DOT_PATTERN_BG,
+                  backgroundSize: "18px 18px",
+                }}
+              />
+              <div
+                className="relative h-6 w-6 rounded-md shrink-0"
+                style={{
+                  background: item.chroma
+                    ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
+                    : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
+                }}
+              />
+              {item.image && (
+                <div className="relative mx-auto my-2 h-40 w-40 sm:h-56 sm:w-56 md:h-72 md:w-72">
+                  <Image
+                    fill
+                    unoptimized
+                    priority
+                    alt={displayName}
+                    className="object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+                    sizes="(min-width: 768px) 288px, (min-width: 640px) 224px, 160px"
+                    src={item.image}
+                  />
                 </div>
-              </div>
-
-              <div className="relative flex flex-col gap-4 border-white/8 p-5 md:border-s">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-                    {t("MARKET_VALUE")}
-                  </span>
-                  <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-4xl font-bold text-white tabular-nums leading-none">
-                      {formatValue(item.currentPrices?.marketPrice)}
-                    </span>
-                    {hasDelta && (
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
-                          deltaDirection === "up"
-                            ? "bg-success/15 text-success"
-                            : "bg-danger/15 text-danger",
-                        )}
-                      >
-                        <ArrowsLeftRightIcon
-                          size={11}
-                          weight="bold"
-                          className={cn(
-                            deltaDirection === "up"
-                              ? "rotate-[225deg]"
-                              : "rotate-45",
-                          )}
-                        />
-                        {formatPercent(deltaPct)}
-                      </span>
-                    )}
-                  </div>
+              )}
+              <div className="relative">
+                <div
+                  className="text-xs uppercase tracking-wider text-white/50"
+                  style={{ color: nameColor }}
+                >
+                  {item.type || "-"}
                 </div>
-
-                <Link
-                  href={{
-                    pathname: "/trade-mm2",
-                    query: { search: displayName },
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <ArrowsLeftRightIcon size={16} weight="bold" />
-                  <span className="truncate">
-                    {t("TRADE_FOR", { name: displayName })}
-                  </span>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <LinkIcon size={14} weight="bold" />
-                  <span>{copied ? t("LINK_COPIED") : t("COPY_LINK")}</span>
-                </button>
-
-                <dl className="mt-auto flex flex-col gap-2 text-xs">
-                  <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
-                    <dt className="text-white/55">{t("CATEGORY")}</dt>
-                    <dd className="font-medium text-white">
-                      {item.type || "-"}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
-                    <dt className="text-white/55">{t("RARITY")}</dt>
-                    <dd className="flex items-center gap-1.5 font-medium text-white">
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-[3px]"
-                        style={{
-                          background: item.chroma
-                            ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
-                            : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
-                        }}
-                      />
-                      {item.chroma
-                        ? tDetails("CHROMA_NAME", { name: "" }).trim() ||
-                          "Chroma"
-                        : item.rarity || "-"}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
-                    <dt className="text-white/55">{t("DEMAND")}</dt>
-                    <dd className={cn("font-medium", demandTone(demand))}>
-                      {t(`DEMAND_LEVELS.${demandKey}`)}
-                    </dd>
-                  </div>
-                </dl>
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                  <h1 className="text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight">
+                    {displayName}
+                  </h1>
+                </div>
               </div>
             </div>
-          </div>
 
-          <PriceHistoryCard
-            itemId={item.id}
-            title={t("VALUE_HISTORY")}
-            chartHeightClassName="h-60 sm:h-72"
-            currentPrice={item.currentPrices?.marketPrice}
-          />
+            <div className="relative flex flex-col gap-4 border-white/8 p-5 md:border-s">
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                  {t("MARKET_VALUE")}
+                </span>
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <span className="text-4xl font-bold text-white tabular-nums leading-none">
+                    {formatValue(item.currentPrices?.marketPrice)}
+                  </span>
+                  {hasDelta && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+                        deltaDirection === "up"
+                          ? "bg-success/15 text-success"
+                          : "bg-danger/15 text-danger",
+                      )}
+                    >
+                      <ArrowsLeftRightIcon
+                        size={11}
+                        weight="bold"
+                        className={cn(
+                          deltaDirection === "up"
+                            ? "rotate-[225deg]"
+                            : "rotate-45",
+                        )}
+                      />
+                      {formatPercent(deltaPct)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <Link
+                href={{
+                  pathname: "/trade-mm2",
+                  query: { search: displayName },
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <ArrowsLeftRightIcon size={16} weight="bold" />
+                <span className="truncate">
+                  {t("TRADE_FOR", { name: displayName })}
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={copyLink}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <LinkIcon size={14} weight="bold" />
+                <span>{copied ? t("LINK_COPIED") : t("COPY_LINK")}</span>
+              </button>
+
+              <dl className="mt-auto flex flex-col gap-2 text-xs">
+                <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
+                  <dt className="text-white/55">{t("CATEGORY")}</dt>
+                  <dd className="font-medium text-white">{item.type || "-"}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
+                  <dt className="text-white/55">{t("RARITY")}</dt>
+                  <dd className="flex items-center gap-1.5 font-medium text-white">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-[3px]"
+                      style={{
+                        background: item.chroma
+                          ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
+                          : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
+                      }}
+                    />
+                    {item.chroma
+                      ? tDetails("CHROMA_NAME", { name: "" }).trim() || "Chroma"
+                      : item.rarity || "-"}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
+                  <dt className="text-white/55">{t("DEMAND")}</dt>
+                  <dd className={cn("font-medium", demandTone(demand))}>
+                    {t(`DEMAND_LEVELS.${demandKey}`)}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3 min-w-0">
-          <div className="rounded-xl border border-white/8 bg-overlay p-4">
+        <div className="min-w-0 lg:col-start-3 lg:row-start-1 lg:relative">
+          <div className="flex flex-col rounded-xl border border-white/8 bg-overlay p-4 lg:absolute lg:inset-0">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white/60">
               {t("SIMILAR_ITEMS")}
             </h2>
             {similar.length === 0 ? (
-              <div className="mt-4 flex h-32 items-center justify-center text-xs text-white/50">
+              <div className="mt-4 flex flex-1 items-center justify-center text-xs text-white/50">
                 {t("SIMILAR_ITEMS_EMPTY")}
               </div>
             ) : (
-              <ul className="mt-3 grid grid-cols-2 gap-2">
+              <ul className="mt-3 grid grid-cols-3 gap-2 md:grid-cols-6 lg:grid-cols-3 lg:flex-1 lg:auto-rows-fr lg:[&_a]:aspect-auto lg:[&_a]:h-full">
                 {similar.map((s) => (
                   <li key={s.id}>
                     <ItemCard item={s} />
@@ -254,6 +242,15 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
               </ul>
             )}
           </div>
+        </div>
+
+        <div className="min-w-0 lg:col-span-2 lg:row-start-2">
+          <PriceHistoryCard
+            itemId={item.id}
+            title={t("VALUE_HISTORY")}
+            chartHeightClassName="h-60 sm:h-72"
+            currentPrice={item.currentPrices?.marketPrice}
+          />
         </div>
       </div>
     </div>
