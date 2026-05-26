@@ -39,7 +39,18 @@ export const generateMetadata = async () => {
   });
 };
 
-export default async function ValueSheetPage() {
+function parseInitialPage(raw: string | string[] | undefined) {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const n = parseInt(value ?? "1", 10);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+export default async function ValueSheetPage({
+  searchParams,
+}: PageProps<"/[locale]/mm2-values">) {
+  const { page } = await searchParams;
+  const initialPage = parseInitialPage(page);
+
   let items: ItemDetailsQuantityResponseDto[] = [];
   try {
     items = await getSiteItemsCached(3600);
@@ -70,7 +81,7 @@ export default async function ValueSheetPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <Client items={items} />
+      <Client items={items} initialPage={initialPage} />
       <ValueSheetSEOContent />
     </>
   );

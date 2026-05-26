@@ -29,6 +29,12 @@ function matchRaritySlug(slug: string) {
   return RARITY_SLUGS.has(decoded) ? decoded : null;
 }
 
+function parseInitialPage(raw: string | string[] | undefined) {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const n = parseInt(value ?? "1", 10);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
 function titleCase(input: string) {
   return input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
 }
@@ -136,12 +142,15 @@ export async function generateStaticParams() {
 
 export default async function ItemDetailPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/mm2-values/[slug]">) {
   const { slug, locale } = await params;
   if (!hasLocale(routing.locales, locale)) return notFound();
 
   const rarity = matchRaritySlug(slug);
   if (rarity) {
+    const { page } = await searchParams;
+    const initialPage = parseInitialPage(page);
     let items: ItemDetailsQuantityResponseDto[] = [];
     try {
       items = await getSiteItemsCached(3600);
@@ -149,7 +158,13 @@ export default async function ItemDetailPage({
       console.error(e);
       items = [];
     }
-    return <ValueSheetClient items={items} initialRarity={rarity} />;
+    return (
+      <ValueSheetClient
+        items={items}
+        initialRarity={rarity}
+        initialPage={initialPage}
+      />
+    );
   }
 
   const { items, item } = await findBySlug(slug);

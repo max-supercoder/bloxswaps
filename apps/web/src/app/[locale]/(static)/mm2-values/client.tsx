@@ -14,22 +14,22 @@ import SidebarFilters, {
 import type { Locale } from "@web/src/i18n/utils";
 import Decimal from "decimal.js";
 import type { Route } from "next";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
 
-const parsePageParam = (raw: string | null) => {
-  const n = parseInt(raw ?? "1", 10);
-  return Number.isFinite(n) && n > 0 ? n : 1;
-};
-
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
   initialRarity?: string;
+  initialPage?: number;
 };
 
-export default function Client({ items, initialRarity }: Props) {
+export default function Client({
+  items,
+  initialRarity,
+  initialPage = 1,
+}: Props) {
   const [query, setQuery] = useState("");
   const [selectedRarities, setSelectedRarities] = useState<string[]>(() =>
     initialRarity ? [initialRarity] : [],
@@ -138,15 +138,19 @@ export default function Client({ items, initialRarity }: Props) {
     priceRange[1],
   ]);
 
-  // Pagination — the URL (?page=N)
-  const searchParams = useSearchParams();
+  // Pagination — initial page comes from the server (?page=N parsed in page.tsx);
+  // mirror it in local state so resets are instant instead of waiting on the URL round-trip.
   const router = useRouter();
   const pathname = usePathname();
 
   const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(initialPage);
+  useEffect(() => {
+    setCurrentPage(initialPage);
+  }, [initialPage]);
+
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const requestedPage = parsePageParam(searchParams.get("page"));
-  const page = Math.min(requestedPage, pageCount);
+  const page = Math.min(currentPage, pageCount);
 
   const paged = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -154,14 +158,12 @@ export default function Client({ items, initialRarity }: Props) {
   }, [filtered, page, pageSize]);
 
   const buildHrefForPage = (next: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (next <= 1) params.delete("page");
-    else params.set("page", String(next));
-    const qs = params.toString();
-    return (qs ? `${pathname}?${qs}` : pathname) as Route;
+    const href = next <= 1 ? pathname : `${pathname}?page=${next}`;
+    return href as Route;
   };
 
   const resetToFirstPage = () => {
+    setCurrentPage(1);
     router.replace(buildHrefForPage(1), { scroll: false });
   };
 
