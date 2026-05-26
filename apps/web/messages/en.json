@@ -759,16 +759,260 @@
         "DELTA_UNAVAILABLE": "New listing"
       },
       "RARITY_PAGE": {
-        "TITLE": "{rarity} MM2 Items",
         "SUBTITLE": "All {rarity}-rarity items with live MM2 values, demand, and history.",
-        "SEO_TITLE": "{rarity} MM2 Items - Values & Prices",
-        "SEO_DESC": "Browse every {rarity}-rarity MM2 item with current market values, demand, and price history."
+        "BY_SLUG": {
+          "unique": {
+            "H1": "MM2 Unique Values",
+            "SEO_TITLE": "MM2 Unique Values List",
+            "SEO_DESC": "Browse the full MM2 Unique values list with live prices, demand, and supply updated regularly. See what each item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Unique Rarity in MM2?",
+                "PARAGRAPH": "Unique is the highest rarity tier in MM2, sitting above Ancient. Most Unique items were earned by placing on an event leaderboard, making them extremely difficult to obtain. The vast majority of Unique items are untradeable, which is why so few appear on value lists. Corrupt is the only tradable Unique weapon, originally given to players affected by the Data Loss Glitch of 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Unique MM2 Values",
+                "PARAGRAPH": "Because almost all Unique items are untradeable, the values listed on this page reflect only the items that can actually change hands. Prices are driven purely by how rarely owners are willing to trade them, with little room for regular market movement."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Unique Items in MM2",
+                "PARAGRAPH": "Trading for a Unique item is uncommon and typically requires a strong offer of high-tier items. Use the MM2 trade checker to make sure your offer matches the item's value before committing. Browse available Unique items on BloxSwaps to find what's in stock."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2 Chroma Values",
+            "SEO_TITLE": "MM2 Chroma Values List",
+            "SEO_DESC": "Browse the full MM2 Chroma values list with live prices, demand, and supply updated regularly. See what each Chroma item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Chroma Rarity in MM2?",
+                "PARAGRAPH": "Chroma items are among the most sought-after weapons in MM2. They feature animated color-shifting effects that set them apart visually from every other rarity tier. Chroma weapons can be obtained through unboxing specific crates, though the odds are very low, making trading the most practical route for most players."
+              },
+              "SECTION_2": {
+                "HEADING": "Chroma MM2 Values",
+                "PARAGRAPH": "Chroma items sit near the top of the MM2 trading market. Values are driven by high demand and limited supply, and they shift regularly based on how actively specific items are being traded. The list on this page reflects current market values updated based on real trading activity."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Chroma Items in MM2",
+                "PARAGRAPH": "Chroma items hold their value well due to consistent demand, making them reliable assets in trades. Most trades involving Chroma weapons require offering multiple high-value Godly items or other Chroma weapons in return. Use the MM2 trade checker to compare values before committing to any offer, and browse available Chroma items on BloxSwaps to trade instantly."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage Values",
+            "SEO_TITLE": "MM2 Vintage Values List",
+            "SEO_DESC": "Check the MM2 Vintage values list with live prices, demand, and supply refreshed regularly. Find what each Vintage item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Vintage Rarity in MM2?",
+                "PARAGRAPH": "Vintage items are weapons from earlier periods of MM2 that are no longer available through normal gameplay. They can't be unboxed or crafted, which means trading is the only way to get them. The fixed supply and historical significance of these items is what drives their value in the current market."
+              },
+              "SECTION_2": {
+                "HEADING": "Vintage MM2 Values",
+                "PARAGRAPH": "Because Vintage items can't be obtained through any active method, their values are determined purely by trading demand and how often owners are willing to part with them. The values on this page are updated regularly to reflect current market activity."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Vintage Items in MM2",
+                "PARAGRAPH": "Vintage items trade less frequently than Godlies or Chroma weapons, so patience matters when looking for a deal. Check current values using the MM2 trade checker before making an offer, and browse Vintage availability on BloxSwaps to find options without negotiating directly with other players."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 Ancient Values",
+            "SEO_TITLE": "MM2 Ancient Values List",
+            "SEO_DESC": "Check the MM2 Ancient values list with live prices, demand, and supply refreshed regularly. Find what each Ancient item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Ancient Rarity in MM2?",
+                "PARAGRAPH": "Ancient items are high-tier weapons that are no longer obtainable through normal gameplay. They sit below Chroma in terms of prestige and value, and because they can't be unboxed or crafted, trading is the only way to get them. Limited availability keeps their prices high, though values can shift depending on demand and new item releases."
+              },
+              "SECTION_2": {
+                "HEADING": "Ancient MM2 Values",
+                "PARAGRAPH": "Ancient items are among the highest-valued weapons in MM2. Their prices tend to be more volatile than Godlies since supply is truly fixed and demand shifts can have a bigger impact. The values listed on this page reflect current market data based on active trading records."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Ancient Items in MM2",
+                "PARAGRAPH": "Trading for an Ancient item typically requires offering a strong combination of Godly or Chroma weapons. Always verify the trade is fair using the MM2 trade checker before accepting any offer. You can also browse available Ancient items on BloxSwaps and complete the trade instantly without back-and-forth negotiations."
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2 Godly Values",
+            "SEO_TITLE": "MM2 Godly Values List",
+            "SEO_DESC": "Check the current MM2 Godly values list with live prices, demand, and supply updated regularly. See what each Godly is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Godly Rarity in MM2?",
+                "PARAGRAPH": "Godly items are the core of MM2 trading. They're the most actively traded high-value weapons in the game and can be obtained through unboxing crates, crafting, limited-time events, and player trading. Most high-tier exchanges are built around Godly weapons, making them the standard currency for serious traders."
+              },
+              "SECTION_2": {
+                "HEADING": "Godly MM2 Values",
+                "PARAGRAPH": "Godly values vary widely depending on the specific item, its demand, and how it was obtained. Event-exclusive Godlies tend to hold higher values than craftable ones due to limited availability. The list on this page covers all current Godly items with values updated regularly based on real trading activity."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Godly Items in MM2",
+                "PARAGRAPH": "Godly items are the most liquid assets in MM2 trading, meaning they're easier to move than rarer tiers. They're commonly used to trade up toward Chroma or Ancient items, or to trade down and pick up multiple lower-tier items. Use the MM2 trade checker to evaluate any offer before accepting, and check BloxSwaps to trade Godly items instantly."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2 Legendary Values",
+            "SEO_TITLE": "MM2 Legendary Values List",
+            "SEO_DESC": "Browse the full MM2 Legendary values list with live prices, demand, and supply updated regularly. See what each item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Legendary Rarity in MM2?",
+                "PARAGRAPH": "Legendary items sit one tier below Godly in MM2. They have a 5% chance of being unboxed from crates and can also be crafted using twelve rare shards or obtained through events. There are currently over 50 Legendary weapons in the game across knives and guns, making them one of the more populated rarity tiers."
+              },
+              "SECTION_2": {
+                "HEADING": "Legendary MM2 Values",
+                "PARAGRAPH": "Legendary values are more stable than higher tiers since supply is more consistent. Demand still plays a role, with certain Legendary items holding noticeably higher values than others based on appearance and how they were originally obtained. The values on this page reflect current market data."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Legendary Items in MM2",
+                "PARAGRAPH": "Legendary items are commonly used in multi-item trades to match the value of a single higher-tier weapon. Before trading, check the MM2 trade checker to make sure the total lines up fairly on both sides. You can also find and trade Legendary items directly on BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2 Rare Values",
+            "SEO_TITLE": "MM2 Rare Values List",
+            "SEO_DESC": "Browse the full MM2 Rare values list with live prices, demand, and supply updated regularly. See what each item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Rare Rarity in MM2?",
+                "PARAGRAPH": "Rare items are mid-tier weapons in MM2, sitting above Uncommon and Common but well below Legendary and Godly. They're obtainable through crates and trading and are common enough that finding one isn't difficult. Most Rare items have modest values and are mainly used as filler in trades or for players just starting to build their inventory."
+              },
+              "SECTION_2": {
+                "HEADING": "Rare MM2 Values",
+                "PARAGRAPH": "Rare item values are generally low, with only a handful of standout items holding meaningful trade worth. Values are kept up to date on this page based on current market activity, though significant price swings are uncommon at this tier."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Rare Items in MM2",
+                "PARAGRAPH": "Rare items are mainly useful for bundling together to match the value of a single higher-tier item. Use the MM2 trade checker to check if what you're offering is fair before confirming any deal. If you want to trade up quickly, BloxSwaps lets you swap Rare items for higher-value weapons instantly."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2 Uncommon Values",
+            "SEO_TITLE": "MM2 Uncommon Values List",
+            "SEO_DESC": "Browse the full MM2 Uncommon values list with live prices, demand, and supply updated regularly. See what each item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Uncommon Rarity in MM2?",
+                "PARAGRAPH": "Uncommon items are low-tier weapons in MM2, easy to obtain through crates and regular gameplay. They hold minimal trade value on their own and are rarely the focus of serious trades. Most players encounter Uncommon items frequently while unboxing and use them as minor additions to larger trade offers."
+              },
+              "SECTION_2": {
+                "HEADING": "Uncommon MM2 Values",
+                "PARAGRAPH": "Uncommon items have some of the lowest values in MM2 and don't fluctuate much. The values listed on this page are based on current market data, though at this tier, prices tend to stay consistent over time."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Uncommon Items in MM2?",
+                "PARAGRAPH": "Uncommon items are rarely worth trading individually. They're most useful when bundled in larger offers to help match the value of a mid-tier item. Check the MM2 trade checker before adding them to any offer, and browse BloxSwaps if you're looking to trade them toward something better."
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2 Common Values",
+            "SEO_TITLE": "MM2 Common Values List",
+            "SEO_DESC": "Browse the full MM2 Common values list with live prices, demand, and supply updated regularly. See what each item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What is Common Rarity in MM2?",
+                "PARAGRAPH": "Common items are the most frequently obtained weapons in MM2. They drop regularly from crates and are available to virtually every player, which keeps their trade value minimal. Common items are rarely used in serious trades but can serve as small additions to round out an offer."
+              },
+              "SECTION_2": {
+                "HEADING": "Common MM2 Values",
+                "PARAGRAPH": "Common items have the lowest values in the game. Their supply is high and demand is low, so prices stay flat with little movement. The values on this page are updated regularly, though changes at this tier are uncommon."
+              },
+              "SECTION_3": {
+                "HEADING": "How to Trade Common Items in MM2",
+                "PARAGRAPH": "Common items have limited use in trading on their own. They're occasionally added to larger offers to bring the total value closer to a fair deal. Use the MM2 trade checker to see how they factor into an offer, and check BloxSwaps if you're looking to trade them toward higher-value items."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2 Christmas Crates & Keys Values",
+            "SEO_TITLE": "MM2 Christmas Crates & Keys Values List",
+            "SEO_DESC": "Check the current MM2 Christmas Crates & Keys values including wrapping paper boxes and seasonal keys. Live prices, demand, and supply on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What are Christmas Misc Items in MM2?",
+                "PARAGRAPH": "Christmas misc items are seasonal collectibles from MM2's Christmas events, including keys and gift items. They were only available during the event period and are all categorized as Misc. Once the event ends, trading is the only way to get them."
+              },
+              "SECTION_2": {
+                "HEADING": "Christmas MM2 Values",
+                "PARAGRAPH": "Most Christmas misc items have low individual values, with older event items like the Snowflake Key 2018 holding slightly more due to lower supply. The values on this page are updated regularly based on current trading activity."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2 Halloween Crates & Keys Values",
+            "SEO_TITLE": "MM2 Halloween Crates & Keys Values List",
+            "SEO_DESC": "Check the current MM2 Halloween Crates & Keys values including skeleton keys and candies. Live prices, demand, and supply hourly on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "What are Halloween Misc Items in MM2?",
+                "PARAGRAPH": "Halloween misc items are seasonal collectibles from MM2's Halloween events, including keys and candy items. They're all categorized as Misc and were only obtainable during the event period. Trading is the only way to get them now."
+              },
+              "SECTION_2": {
+                "HEADING": "Halloween MM2 Values",
+                "PARAGRAPH": "Halloween misc items generally hold low values, though event keys like the Skeleton Key 2018 carry slightly more demand than other items in the category. The values on this page reflect current market data with regular updates."
+              }
+            }
+          }
+        }
       },
       "TYPE_PAGE": {
-        "TITLE": "MM2 {type} Values",
         "SUBTITLE": "All MM2 {type} items with live values, demand, and price history.",
-        "SEO_TITLE": "MM2 {type} Values - Live Prices & Demand",
-        "SEO_DESC": "Browse every MM2 {type} with current market values, demand, and price history."
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2 Gun Values",
+            "SEO_TITLE": "MM2 Gun Values List",
+            "SEO_DESC": "Browse the full MM2 Gun values list with live prices, demand, and supply updated regularly. See what each item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Gun Values",
+                "PARAGRAPH": "Guns are ranged weapons in MM2 and one of the three main item categories alongside knives and pets. They're available across all rarity tiers, from Common drops to some of the most valuable Chroma and Ancient items in the game. The values listed on this page cover every gun in MM2, updated regularly based on current market activity."
+              },
+              "SECTION_2": {
+                "HEADING": "How to Get MM2 Guns",
+                "PARAGRAPH": "MM2 guns can be obtained through unboxing crates, crafting, limited-time events, and trading. Higher-rarity guns like Chromas have very low unbox odds, making trading the most reliable route for targeting a specific weapon. You can browse available guns and trade for them instantly on BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2 Knife Values",
+            "SEO_TITLE": "MM2 Knife Values List",
+            "SEO_DESC": "Browse the full MM2 Knife values list with live prices, demand, and supply updated regularly. See what each item is worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Knife Values",
+                "PARAGRAPH": "Knives are the primary weapon in MM2 and the most traded item category in the game. They span every rarity tier and make up the bulk of the MM2 trading market. The values on this page cover the full list of MM2 knives, updated regularly to reflect current market prices."
+              },
+              "SECTION_2": {
+                "HEADING": "How to Get MM2 Knives",
+                "PARAGRAPH": "Knives are obtainable through crates, crafting, events, and trading. Rare and high-demand knives are rarely obtainable outside of trading, making it the most practical option for building a strong collection. Browse available knives and trade for them directly on BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2 Pet Values",
+            "SEO_TITLE": "MM2 Pet Values List",
+            "SEO_DESC": "Browse the full MM2 Pet values list with live prices, demand, and supply updated regularly. See what each item is currently worth and trade on BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Pet Values",
+                "PARAGRAPH": "Pets are cosmetic companions in MM2 that follow your character around during gameplay. They don't affect gameplay but are actively collected and traded, with rarer pets holding significant value. Like weapons, pets are available across multiple rarity tiers, and their values are listed on this page with regular updates based on market activity."
+              },
+              "SECTION_2": {
+                "HEADING": "How to Get MM2 Pets",
+                "PARAGRAPH": "Pets can be obtained through unboxing specific crates and trading. Higher-rarity pets are difficult to obtain through unboxing alone due to low odds, so trading is the most effective method for targeting one. You can browse available pets and complete the trade instantly on BloxSwaps."
+              }
+            }
+          }
+        }
       },
       "DETAIL_PAGE": {
         "BACK": "Back to values",

@@ -759,16 +759,260 @@
         "DELTA_UNAVAILABLE": "Neue Notierung"
       },
       "RARITY_PAGE": {
-        "TITLE": "{rarity} MM2-Artikel",
         "SUBTITLE": "Alle {rarity}-Seltenheitsgegenstände mit aktuellen MM2-Werten, Nachfrage und Verlauf.",
-        "SEO_TITLE": "{rarity} MM2-Artikel – Werte & Preise",
-        "SEO_DESC": "Durchsuchen Sie alle MM2-Gegenstände der Seltenheitsstufe {rarity} mit aktuellen Marktwerten, Nachfrage und Preisentwicklung."
+        "BY_SLUG": {
+          "unique": {
+            "H1": "Einzigartige Vorteile von MM2",
+            "SEO_TITLE": "Liste der Alleinstellungsmerkmale von MM2",
+            "SEO_DESC": "Durchsuchen Sie die vollständige Liste der MM2-Unique-Werte mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Artikel wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was ist „Unique Rarity“ in MM2?",
+                "PARAGRAPH": "„Unique“ ist die höchste Seltenheitsstufe in MM2 und steht über „Ancient“. Die meisten „Unique“-Gegenstände wurden durch Platzierungen in einer Event-Rangliste verdient, was sie extrem schwer zu erhalten macht. Die überwiegende Mehrheit der „Unique“-Gegenstände ist nicht handelbar, weshalb so wenige in Wertelisten auftauchen. „Corrupt“ ist die einzige handelbare „Unique“-Waffe, die ursprünglich an Spieler vergeben wurde, die vom Datenverlust-Glitch von 2014 betroffen waren."
+              },
+              "SECTION_2": {
+                "HEADING": "Einzigartige MM2-Werte",
+                "PARAGRAPH": "Da fast alle einzigartigen Gegenstände nicht handelbar sind, spiegeln die auf dieser Seite aufgeführten Werte nur die Gegenstände wider, die tatsächlich den Besitzer wechseln können. Die Preise richten sich ausschließlich danach, wie selten Besitzer bereit sind, sie zu tauschen, wobei es kaum Spielraum für reguläre Marktbewegungen gibt."
+              },
+              "SECTION_3": {
+                "HEADING": "So handelst du einzigartige Gegenstände in MM2",
+                "PARAGRAPH": "Der Handel mit einzigartigen Gegenständen ist selten und erfordert meist ein attraktives Angebot hochwertiger Items. Nutze den MM2-Trade-Checker, um sicherzustellen, dass dein Angebot dem Wert des Gegenstands entspricht, bevor du dich festlegst. Durchsuche die verfügbaren einzigartigen Gegenstände auf BloxSwaps, um zu sehen, was vorrätig ist."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2-Chroma-Werte",
+            "SEO_TITLE": "Liste der MM2-Chroma-Werte",
+            "SEO_DESC": "Durchsuchen Sie die vollständige Liste der MM2-Chroma-Werte mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, wie viel die einzelnen Chroma-Artikel wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was ist Chroma-Seltenheit in MM2?",
+                "PARAGRAPH": "Chroma-Gegenstände gehören zu den begehrtesten Waffen in MM2. Sie zeichnen sich durch animierte Farbwechsel-Effekte aus, die sie optisch von allen anderen Seltenheitsstufen abheben. Chroma-Waffen können durch das Öffnen bestimmter Kisten erhalten werden, allerdings ist die Wahrscheinlichkeit dafür sehr gering, sodass der Handel für die meisten Spieler der praktischste Weg ist."
+              },
+              "SECTION_2": {
+                "HEADING": "Chroma MM2-Werte",
+                "PARAGRAPH": "Chroma-Artikel befinden sich im oberen Bereich des MM2-Handelsmarktes. Die Werte werden durch hohe Nachfrage und begrenztes Angebot bestimmt und ändern sich regelmäßig, je nachdem, wie aktiv bestimmte Artikel gehandelt werden. Die Liste auf dieser Seite spiegelt die aktuellen Marktwerte wider, die auf der Grundlage der tatsächlichen Handelsaktivitäten aktualisiert werden."
+              },
+              "SECTION_3": {
+                "HEADING": "Chroma-Gegenstände in MM2 handeln",
+                "PARAGRAPH": "Chroma-Gegenstände behalten aufgrund der konstanten Nachfrage ihren Wert gut und sind daher zuverlässige Vermögenswerte im Handel. Bei den meisten Handelsgeschäften mit Chroma-Waffen müssen als Gegenleistung mehrere hochwertige „Godly“-Gegenstände oder andere Chroma-Waffen angeboten werden. Nutze den MM2-Trade-Checker, um Werte zu vergleichen, bevor du ein Angebot abgibst, und stöbere auf BloxSwaps nach verfügbaren Chroma-Gegenständen, um sofort zu handeln."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage-Werte",
+            "SEO_TITLE": "MM2-Liste der Vintage-Werte",
+            "SEO_DESC": "Überprüfen Sie die MM2-Vintage-Werteliste mit Live-Preisen, Nachfrage und Angebot, die regelmäßig aktualisiert werden. Finden Sie heraus, was jedes Vintage-Objekt wert ist, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was ist „Vintage Rarity“ in MM2?",
+                "PARAGRAPH": "Vintage-Gegenstände sind Waffen aus früheren Epochen von MM2, die im normalen Spielverlauf nicht mehr erhältlich sind. Sie können weder aus Kisten gezogen noch hergestellt werden, was bedeutet, dass der Handel der einzige Weg ist, sie zu erhalten. Das begrenzte Angebot und die historische Bedeutung dieser Gegenstände bestimmen ihren Wert auf dem aktuellen Markt."
+              },
+              "SECTION_2": {
+                "HEADING": "Traditionelle MM2-Werte",
+                "PARAGRAPH": "Da Vintage-Gegenstände nicht aktiv erworben werden können, richten sich ihre Werte ausschließlich nach der Nachfrage auf dem Handelsmarkt und der Bereitschaft der Besitzer, sich von ihnen zu trennen. Die Werte auf dieser Seite werden regelmäßig aktualisiert, um die aktuelle Marktaktivität widerzuspiegeln."
+              },
+              "SECTION_3": {
+                "HEADING": "So handeln Sie Vintage-Gegenstände in MM2",
+                "PARAGRAPH": "Vintage-Gegenstände werden seltener gehandelt als Godlies oder Chroma-Waffen, daher ist Geduld gefragt, wenn man nach einem Schnäppchen sucht. Überprüfe die aktuellen Werte mit dem MM2-Trade-Checker, bevor du ein Angebot machst, und durchsuche die Vintage-Verfügbarkeit auf BloxSwaps, um Optionen zu finden, ohne direkt mit anderen Spielern verhandeln zu müssen."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 – Traditionelle Werte",
+            "SEO_TITLE": "MM2-Liste der antiken Werte",
+            "SEO_DESC": "Überprüfen Sie die MM2-Liste der Ancient-Werte mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Ermitteln Sie den Wert jedes Ancient-Gegenstands und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was ist „Ancient Rarity“ in MM2?",
+                "PARAGRAPH": "Antike Gegenstände sind hochwertige Waffen, die im normalen Spielverlauf nicht mehr erhältlich sind. Sie stehen in Bezug auf Prestige und Wert unter Chroma, und da sie weder aus Kisten gezogen noch hergestellt werden können, ist der Handel der einzige Weg, sie zu erhalten. Die begrenzte Verfügbarkeit hält ihre Preise hoch, wobei sich der Wert je nach Nachfrage und der Veröffentlichung neuer Gegenstände ändern kann."
+              },
+              "SECTION_2": {
+                "HEADING": "Ancient MM2-Werte",
+                "PARAGRAPH": "Antike Gegenstände gehören zu den wertvollsten Waffen in MM2. Ihre Preise schwanken meist stärker als die von Godlies, da das Angebot fix ist und Nachfrageänderungen stärker wirken. Die hier aufgeführten Werte basieren auf aktuellen Handelsdaten."
+              },
+              "SECTION_3": {
+                "HEADING": "So handeln Sie mit antiken Gegenständen in MM2",
+                "PARAGRAPH": "Der Handel mit einem Ancient-Gegenstand erfordert in der Regel das Anbieten einer starken Kombination aus Godly- oder Chroma-Waffen. Überprüfe den Handel immer mit dem MM2-Trade-Checker auf Fairness, bevor du ein Angebot annimmst. Du kannst auch die verfügbaren Ancient-Gegenstände auf BloxSwaps durchsuchen und den Handel sofort abschließen, ohne langwierige Verhandlungen."
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2 – Göttliche Werte",
+            "SEO_TITLE": "MM2-Liste der göttlichen Werte",
+            "SEO_DESC": "Überprüfen Sie die aktuelle MM2-Godly-Werteliste mit Live-Preisen, Nachfrage und Angebot, die regelmäßig aktualisiert wird. Sehen Sie nach, was jeder Godly wert ist, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was ist „Godly Rarity“ in MM2?",
+                "PARAGRAPH": "Godly-Gegenstände bilden den Kern des MM2-Handels. Sie sind die am aktivsten gehandelten, hochwertigen Waffen im Spiel und können durch das Öffnen von Kisten, Herstellen, zeitlich begrenzte Events und den Handel zwischen Spielern erworben werden. Die meisten Transaktionen auf hohem Niveau drehen sich um Godly-Waffen, was sie zur Standardwährung für ernsthafte Händler macht."
+              },
+              "SECTION_2": {
+                "HEADING": "Hervorragende MM2-Werte",
+                "PARAGRAPH": "Der Wert von „Godly“-Gegenständen schwankt stark je nach Gegenstand, Nachfrage und Erwerb. Event-exklusive „Godlies“ sind wegen ihrer begrenzten Verfügbarkeit meist mehr wert als herstellbare Items. Die Liste auf dieser Seite zeigt alle aktuellen „Godly“-Gegenstände; ihre Werte werden regelmäßig anhand realer Handelsaktivitäten aktualisiert."
+              },
+              "SECTION_3": {
+                "HEADING": "So handelst du mit göttlichen Gegenständen in MM2",
+                "PARAGRAPH": "Godly-Gegenstände sind die liquidesten Vermögenswerte im MM2-Handel, was bedeutet, dass sie leichter zu handeln sind als seltenere Stufen. Sie werden häufig verwendet, um gegen Chroma- oder Ancient-Gegenstände einzutauschen oder um gegen mehrere Gegenstände niedrigerer Stufen einzutauschen. Nutze den MM2-Trade-Checker, um jedes Angebot vor der Annahme zu bewerten, und schau bei BloxSwaps vorbei, um Godly-Gegenstände sofort zu tauschen."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2 Legendäre Werte",
+            "SEO_TITLE": "MM2-Liste der legendären Werte",
+            "SEO_DESC": "Durchsuchen Sie die vollständige Liste der MM2 Legendary-Werte mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Gegenstände wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was bedeutet „Legendary Rarity“ in MM2?",
+                "PARAGRAPH": "Legendäre Gegenstände liegen in MM2 eine Stufe unter den göttlichen. Sie haben eine 5-prozentige Chance, aus Kisten ausgepackt zu werden, und können auch aus zwölf seltenen Splittern hergestellt oder durch Events erhalten werden. Derzeit gibt es im Spiel über 50 legendäre Waffen, darunter Messer und Schusswaffen, was sie zu einer der am stärksten vertretenen Seltenheitsstufen macht."
+              },
+              "SECTION_2": {
+                "HEADING": "Die legendären MM2-Werte",
+                "PARAGRAPH": "Legendäre Werte sind stabiler als höhere Stufen, da das Angebot konstanter ist. Die Nachfrage bleibt relevant; bestimmte legendäre Gegenstände erreichen je nach Aussehen und Herkunft deutlich höhere Werte. Die Werte auf dieser Seite spiegeln aktuelle Marktdaten wider."
+              },
+              "SECTION_3": {
+                "HEADING": "Handeln Sie legendäre Gegenstände in MM2",
+                "PARAGRAPH": "Legendäre Gegenstände werden oft in Mehrfach-Trades eingesetzt, um den Wert einer einzelnen Waffe höherer Stufe auszugleichen. Prüfe vor dem Trade den MM2-Trade-Checker, um faire Gesamtwerte auf beiden Seiten sicherzustellen. Finde und tausche legendäre Gegenstände auch direkt auf BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2 Seltene Werte",
+            "SEO_TITLE": "MM2-Liste seltener Werte",
+            "SEO_DESC": "Durchsuchen Sie die vollständige MM2-Liste seltener Werte mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Artikel wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was bedeutet „Rare Rarity“ in MM2?",
+                "PARAGRAPH": "Seltene Gegenstände sind in MM2 Waffen der mittleren Stufe, die über „Ungewöhnlich“ und „Gewöhnlich“ liegen, aber deutlich unter „Legendär“ und „Göttlich“. Sie sind über Kisten und den Handel erhältlich und kommen so häufig vor, dass es nicht schwer ist, einen zu finden. Die meisten seltenen Gegenstände haben einen bescheidenen Wert und werden hauptsächlich als Füllmaterial bei Tauschgeschäften oder von Spielern verwendet, die gerade erst damit beginnen, ihr Inventar aufzubauen."
+              },
+              "SECTION_2": {
+                "HEADING": "Seltene MM2-Werte",
+                "PARAGRAPH": "Seltene Gegenstände haben meist geringen Wert, nur wenige herausragende Items besitzen einen nennenswerten Handelswert. Die Werte auf dieser Seite werden basierend auf aktueller Marktaktivität aktualisiert, obwohl in dieser Stufe erhebliche Preisschwankungen selten sind."
+              },
+              "SECTION_3": {
+                "HEADING": "Handeln Sie seltene Gegenstände in MM2",
+                "PARAGRAPH": "Seltene Gegenstände eignen sich vor allem zum Bündeln, um den Wert eines einzelnen Gegenstands höherer Stufe zu erreichen. Nutze den MM2-Handelschecker, um zu prüfen, ob dein Angebot fair ist, bevor du einen Handel bestätigst. Wenn du schnell aufrüsten möchtest, kannst du bei BloxSwaps seltene Gegenstände sofort gegen höherwertige Waffen eintauschen."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2 Ungewöhnliche Werte",
+            "SEO_TITLE": "MM2-Liste ungewöhnlicher Werte",
+            "SEO_DESC": "Durchsuchen Sie die vollständige Liste der MM2-Uncommon-Werte mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Gegenstände wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was bedeutet „Uncommon Rarity“ in MM2?",
+                "PARAGRAPH": "Ungewöhnliche Gegenstände sind in MM2 Waffen niedriger Stufe, die leicht über Kisten und im normalen Spielverlauf zu erhalten sind. Sie haben für sich genommen nur einen minimalen Handelswert und stehen selten im Mittelpunkt ernsthafter Tauschgeschäfte. Die meisten Spieler stoßen beim Öffnen von Kisten häufig auf ungewöhnliche Gegenstände und nutzen diese als kleine Zugaben zu größeren Tauschangeboten."
+              },
+              "SECTION_2": {
+                "HEADING": "Ungewöhnliche MM2-Werte",
+                "PARAGRAPH": "Seltene Gegenstände haben in MM2 mit die niedrigsten Werte und unterliegen kaum Schwankungen. Die auf dieser Seite aufgeführten Werte basieren auf aktuellen Marktdaten, allerdings bleiben die Preise in dieser Kategorie im Laufe der Zeit tendenziell stabil."
+              },
+              "SECTION_3": {
+                "HEADING": "Wie handelt man seltene Gegenstände in MM2?",
+                "PARAGRAPH": "Seltene Gegenstände sind selten einzeln tauschwürdig. Sie sind am nützlichsten, wenn sie in größeren Angeboten gebündelt werden, um den Wert eines Gegenstands der mittleren Preisklasse zu erreichen. Überprüfe den MM2-Trade-Checker, bevor du sie einem Angebot hinzufügst, und stöbere auf BloxSwaps, wenn du sie gegen etwas Besseres eintauschen möchtest."
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2 Gemeinsame Werte",
+            "SEO_TITLE": "Liste der gemeinsamen Werte von MM2",
+            "SEO_DESC": "Durchsuchen Sie die vollständige Liste der MM2-Standardwerte mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Artikel wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was bedeutet „Common Rarity“ in MM2?",
+                "PARAGRAPH": "Gewöhnliche Gegenstände sind die häufigsten Waffen in MM2. Sie droppen oft aus Kisten und sind fast überall verfügbar, weshalb ihr Handelswert gering bleibt. Sie tauchen selten in ernsthaften Trades auf, eignen sich aber als kleine Zugabe, um ein Angebot abzurunden."
+              },
+              "SECTION_2": {
+                "HEADING": "Allgemeine MM2-Werte",
+                "PARAGRAPH": "Alltägliche Gegenstände haben die niedrigsten Werte im Spiel. Ihr Angebot ist hoch und die Nachfrage gering, sodass die Preise stabil bleiben und kaum Schwankungen aufweisen. Die Werte auf dieser Seite werden regelmäßig aktualisiert, obwohl Änderungen in dieser Kategorie selten sind."
+              },
+              "SECTION_3": {
+                "HEADING": "So handeln Sie mit gängigen Gegenständen in MM2",
+                "PARAGRAPH": "Alltägliche Gegenstände haben für sich genommen nur begrenzten Nutzen beim Handel. Sie werden gelegentlich zu größeren Angeboten hinzugefügt, um den Gesamtwert näher an einen fairen Preis heranzubringen. Nutze den MM2-Trade-Checker, um zu sehen, wie sie sich auf ein Angebot auswirken, und schau bei BloxSwaps nach, wenn du sie gegen höherwertige Gegenstände eintauschen möchtest."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2-Weihnachtskisten & Schlüsselwerte",
+            "SEO_TITLE": "MM2-Weihnachtskisten & Schlüssel – Werteliste",
+            "SEO_DESC": "Überprüfen Sie die aktuellen Werte der MM2-Weihnachtskisten und -Schlüssel, einschließlich Geschenkverpackungen und saisonaler Schlüssel. Aktuelle Preise, Nachfrage und Angebot auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was sind „Christmas Misc Items“ in MM2?",
+                "PARAGRAPH": "Weihnachts-Sonstiges-Gegenstände sind saisonale Sammelobjekte aus den Weihnachts-Events von MM2, darunter Schlüssel und Geschenkartikel. Sie waren nur während des Eventzeitraums erhältlich und werden alle unter „Sonstiges“ kategorisiert. Nach Ende des Events ist der Handel die einzige Möglichkeit, sie zu erhalten."
+              },
+              "SECTION_2": {
+                "HEADING": "Weihnachtswerte für MM2",
+                "PARAGRAPH": "Die meisten Weihnachts-Sonstigkeiten haben einen geringen Einzelwert, wobei ältere Event-Gegenstände wie der „Snowflake Key 2018“ aufgrund des geringeren Angebots etwas mehr wert sind. Die Werte auf dieser Seite werden regelmäßig auf Basis der aktuellen Handelsaktivitäten aktualisiert."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2 Halloween-Kisten & Schlüsselwerte",
+            "SEO_TITLE": "MM2 Halloween-Kisten & Schlüssel – Werteliste",
+            "SEO_DESC": "Überprüfen Sie die aktuellen Werte der MM2-Halloween-Kisten und -Schlüssel, einschließlich Skelettschlüsseln und Süßigkeiten. Aktuelle Preise, Nachfrage und Angebot stündlich auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Was sind Halloween-Sonstiges-Gegenstände in MM2?",
+                "PARAGRAPH": "Halloween-Sonstiges-Gegenstände sind saisonale Sammelobjekte aus den Halloween-Events von MM2, darunter Schlüssel und Süßigkeiten. Sie sind alle der Kategorie „Sonstiges“ zugeordnet und waren nur während des Eventzeitraums erhältlich. Der Handel ist derzeit die einzige Möglichkeit, sie zu erhalten."
+              },
+              "SECTION_2": {
+                "HEADING": "Halloween-MM2-Werte",
+                "PARAGRAPH": "Verschiedene Halloween-Gegenstände haben meist geringen Wert, Event-Schlüssel wie der Skeleton Key 2018 werden jedoch stärker nachgefragt. Die Werte auf dieser Seite spiegeln aktuelle Marktdaten wider und werden regelmäßig aktualisiert."
+              }
+            }
+          }
+        }
       },
       "TYPE_PAGE": {
-        "TITLE": "MM2 {type} Werte",
         "SUBTITLE": "Alle MM2 {type}-Elemente mit aktuellen Werten, Nachfrage und Preisverlauf.",
-        "SEO_TITLE": "MM2 {type} Werte – Live-Kurse & Nachfrage",
-        "SEO_DESC": "Durchsuchen Sie alle MM2 {type} mit aktuellen Marktwerten, Nachfrage und Preisverlauf."
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2-Waffenwerte",
+            "SEO_TITLE": "MM2-Waffenwerteliste",
+            "SEO_DESC": "Durchsuchen Sie die vollständige MM2-Waffenwerteliste mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Gegenstände wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2-Waffenwerte",
+                "PARAGRAPH": "Waffen sind Fernkampfwaffen in MM2 und neben Messern und Begleitern eine der drei Hauptkategorien von Gegenständen. Sie sind in allen Seltenheitsstufen erhältlich, von gewöhnlichen Drops bis hin zu einigen der wertvollsten Chroma- und Ancient-Gegenständen im Spiel. Die auf dieser Seite aufgeführten Werte decken alle Waffen in MM2 ab und werden regelmäßig auf Basis der aktuellen Marktaktivitäten aktualisiert."
+              },
+              "SECTION_2": {
+                "HEADING": "So erhältst du MM2-Waffen",
+                "PARAGRAPH": "MM2-Waffen können durch das Öffnen von Kisten, Herstellen, zeitlich begrenzte Events und Tauschhandel erworben werden. Waffen mit höherer Seltenheit wie Chromas haben sehr geringe Drop-Chancen, weshalb der Tauschhandel der zuverlässigste Weg ist, um eine bestimmte Waffe zu erhalten. Auf BloxSwaps kannst du verfügbare Waffen durchsuchen und sofort tauschen."
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2-Messerwerte",
+            "SEO_TITLE": "MM2-Messer-Werteliste",
+            "SEO_DESC": "Durchsuchen Sie die vollständige MM2-Knife-Werteliste mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Artikel wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2-Messerwerte",
+                "PARAGRAPH": "Messer sind die Hauptwaffe in MM2 und die am häufigsten gehandelte Gegenstandsart im Spiel. Sie sind in allen Seltenheitsstufen vertreten und machen den Großteil des MM2-Handelsmarktes aus. Die Werte auf dieser Seite umfassen die vollständige Liste der MM2-Messer und werden regelmäßig aktualisiert, um die aktuellen Marktpreise widerzuspiegeln."
+              },
+              "SECTION_2": {
+                "HEADING": "So erhältst du MM2-Messer",
+                "PARAGRAPH": "Messer sind über Kisten, Handwerk, Events und Handel erhältlich. Seltene und begehrte Messer sind außerhalb des Handels nur selten zu bekommen, was diesen zur praktischsten Option für den Aufbau einer starken Sammlung macht. Durchsuche die verfügbaren Messer und tausche sie direkt auf BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2-Haustierwerte",
+            "SEO_TITLE": "MM2-Liste der Haustierwerte",
+            "SEO_DESC": "Durchsuchen Sie die vollständige MM2-Pet-Werteliste mit Live-Preisen sowie regelmäßig aktualisierten Angebots- und Nachfragedaten. Sehen Sie, was die einzelnen Artikel derzeit wert sind, und handeln Sie auf BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2-Haustierwerte",
+                "PARAGRAPH": "Haustiere sind kosmetische Begleiter in MM2, die deinem Charakter im Spiel folgen. Sie beeinflussen das Gameplay nicht, werden aber gesammelt und gehandelt, wobei seltene Haustiere einen hohen Wert erreichen. Wie Waffen gibt es Haustiere in verschiedenen Seltenheitsstufen; ihre Werte stehen hier und werden regelmäßig entsprechend der Marktaktivität aktualisiert."
+              },
+              "SECTION_2": {
+                "HEADING": "So erhalten Sie MM2-Haustiere",
+                "PARAGRAPH": "Haustiere kannst du durch das Öffnen bestimmter Kisten oder Tauschhandel erhalten. Seltene Haustiere lassen sich wegen der geringen Wahrscheinlichkeit kaum nur durch Kisten öffnen bekommen, daher ist Tauschhandel die effektivste Methode. Auf BloxSwaps kannst du verfügbare Haustiere durchsuchen und den Tausch sofort abschließen."
+              }
+            }
+          }
+        }
       },
       "DETAIL_PAGE": {
         "BACK": "Zurück zu den Werten",

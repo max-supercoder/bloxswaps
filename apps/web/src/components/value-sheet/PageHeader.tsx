@@ -3,7 +3,7 @@
 import type { Href } from "@web/data/Navigation";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import type { Locale } from "@web/src/i18n/utils";
-import { useTranslations } from "next-intl";
+import { useMessages, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 type Props = {
@@ -21,9 +21,11 @@ export default function PageHeader({ locale, rarity, type }: Props) {
   const tRarity = useTranslations("PAGES.VALUE_SHEET.RARITY_PAGE");
   const tType = useTranslations("PAGES.VALUE_SHEET.TYPE_PAGE");
   const tb = useTranslations("COMMON.BREADCRUMBS");
+  const messages = useMessages();
 
   const rarityName = rarity ? titleCase(rarity) : null;
   const typeName = type ? titleCase(type) : null;
+  const typeSlug = type?.toLowerCase();
 
   const breadcrumbItems = useMemo(() => {
     const items: { label: string; href: Href }[] = [
@@ -44,13 +46,20 @@ export default function PageHeader({ locale, rarity, type }: Props) {
     return items;
   }, [t, tb, rarity, rarityName, type, typeName]);
 
+  const rarityH1: string | undefined = rarity
+    ? messages?.PAGES?.VALUE_SHEET?.RARITY_PAGE?.BY_SLUG?.[rarity]?.H1
+    : undefined;
+  const typeH1: string | undefined = typeSlug
+    ? messages?.PAGES?.VALUE_SHEET?.TYPE_PAGE?.BY_SLUG?.[typeSlug]?.H1
+    : undefined;
+
   let title = t("TITLE");
   let subtitle = t("SUBTITLE");
-  if (rarity && rarityName) {
-    title = tRarity("TITLE", { rarity: rarityName });
+  if (rarity && rarityName && rarityH1) {
+    title = rarityH1;
     subtitle = tRarity("SUBTITLE", { rarity: rarityName });
-  } else if (type && typeName) {
-    title = tType("TITLE", { type: typeName });
+  } else if (type && typeName && typeH1) {
+    title = typeH1;
     subtitle = tType("SUBTITLE", { type: typeName });
   }
 

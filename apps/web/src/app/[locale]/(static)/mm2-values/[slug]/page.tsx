@@ -10,7 +10,8 @@ import generateSEO from "@web/src/utils/seo";
 import Decimal from "decimal.js";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
+import CategorySEOContent from "./_components/CategorySEOContent";
 import Client from "./client";
 
 export const revalidate = 3600;
@@ -48,10 +49,6 @@ function parseInitialPage(raw: string | string[] | undefined) {
   return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
-function titleCase(input: string) {
-  return input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
-}
-
 async function findBySlug(slug: string) {
   const items = await getSiteItemsCached(3600);
   const decoded = decodeURIComponent(slug).toLowerCase();
@@ -85,47 +82,37 @@ export async function generateMetadata({
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
 
-  const rarity = matchRaritySlug(slug);
-  if (rarity) {
-    const tRarity = await getTranslations({
-      locale,
-      namespace: "PAGES.VALUE_SHEET.RARITY_PAGE",
-    });
-    const name = titleCase(rarity);
-    const title = tRarity("SEO_TITLE", { rarity: name });
-    const description = tRarity("SEO_DESC", { rarity: name });
+  const messages = await getMessages({ locale });
+  const buildCategorySEO = (
+    category: "RARITY_PAGE" | "TYPE_PAGE",
+    pageSlug: string,
+  ) => {
+    const data: { SEO_TITLE: string; SEO_DESC: string } | undefined =
+      messages?.PAGES?.VALUE_SHEET?.[category]?.BY_SLUG?.[pageSlug];
+    if (!data) return null;
     const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
       locale === "en" ? "" : `${locale}/`
-    }mm2-values/${rarity}`;
+    }mm2-values/${pageSlug}`;
     return generateSEO({
-      title,
-      description,
+      title: data.SEO_TITLE,
+      description: data.SEO_DESC,
       alternates: { canonical },
       robots: { index: true, follow: true },
-      openGraph: { title, description },
-      twitter: { title, description },
+      openGraph: { title: data.SEO_TITLE, description: data.SEO_DESC },
+      twitter: { title: data.SEO_TITLE, description: data.SEO_DESC },
     });
+  };
+
+  const rarity = matchRaritySlug(slug);
+  if (rarity) {
+    const seo = buildCategorySEO("RARITY_PAGE", rarity);
+    if (seo) return seo;
   }
 
   const type = matchTypeSlug(slug);
   if (type) {
-    const tType = await getTranslations({
-      locale,
-      namespace: "PAGES.VALUE_SHEET.TYPE_PAGE",
-    });
-    const title = tType("SEO_TITLE", { type });
-    const description = tType("SEO_DESC", { type });
-    const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-      locale === "en" ? "" : `${locale}/`
-    }mm2-values/${type.toLowerCase()}`;
-    return generateSEO({
-      title,
-      description,
-      alternates: { canonical },
-      robots: { index: true, follow: true },
-      openGraph: { title, description },
-      twitter: { title, description },
-    });
+    const seo = buildCategorySEO("TYPE_PAGE", type.toLowerCase());
+    if (seo) return seo;
   }
 
   const { item } = await findBySlug(slug);
@@ -195,11 +182,14 @@ export default async function ItemDetailPage({
       items = [];
     }
     return (
-      <ValueSheetClient
-        items={items}
-        initialRarity={rarity}
-        initialPage={initialPage}
-      />
+      <>
+        <ValueSheetClient
+          items={items}
+          initialRarity={rarity}
+          initialPage={initialPage}
+        />
+        <CategorySEOContent category="rarity" slug={rarity} />
+      </>
     );
   }
 
@@ -215,11 +205,14 @@ export default async function ItemDetailPage({
       items = [];
     }
     return (
-      <ValueSheetClient
-        items={items}
-        initialType={type}
-        initialPage={initialPage}
-      />
+      <>
+        <ValueSheetClient
+          items={items}
+          initialType={type}
+          initialPage={initialPage}
+        />
+        <CategorySEOContent category="type" slug={type.toLowerCase()} />
+      </>
     );
   }
 
