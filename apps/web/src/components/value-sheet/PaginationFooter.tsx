@@ -93,7 +93,7 @@ export default function PaginationFooter(props: Props) {
               {page <= 1 ? (
                 <span
                   aria-disabled="true"
-                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 opacity-30 cursor-not-allowed"
+                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180"
                 >
                   <Pagination.PreviousIcon />
                 </span>
@@ -103,7 +103,7 @@ export default function PaginationFooter(props: Props) {
                   scroll={false}
                   rel="prev"
                   aria-label={t("PAGINATION.PREVIOUS")}
-                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rtl:rotate-180"
                 >
                   <Pagination.PreviousIcon />
                 </Link>
@@ -142,7 +142,7 @@ export default function PaginationFooter(props: Props) {
               {page >= pageCount ? (
                 <span
                   aria-disabled="true"
-                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 opacity-30 cursor-not-allowed"
+                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180"
                 >
                   <Pagination.NextIcon />
                 </span>
@@ -152,7 +152,7 @@ export default function PaginationFooter(props: Props) {
                   scroll={false}
                   rel="next"
                   aria-label={t("PAGINATION.NEXT")}
-                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rtl:rotate-180"
                 >
                   <Pagination.NextIcon />
                 </Link>
