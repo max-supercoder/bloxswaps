@@ -325,7 +325,7 @@ export default function ItemsTable({
                       type="button"
                       onClick={() => handleSortClick("market")}
                       className={cn(
-                        "inline-flex items-center justify-end gap-1.5 uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
+                        "inline-flex items-center justify-start gap-1.5 whitespace-nowrap uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
                         sort === "market"
                           ? "text-white"
                           : "hover:text-white/80",
@@ -428,7 +428,7 @@ export default function ItemsTable({
                             {hasDemand ? demand : "-"}
                           </span>
                         </Table.Cell>
-                        <Table.Cell className="text-right py-2">
+                        <Table.Cell className="text-center py-2">
                           <span className="text-sm font-semibold text-white tabular-nums">
                             {formatValue(i.currentPrices?.marketPrice)}
                           </span>
