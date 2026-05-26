@@ -1,7 +1,15 @@
 import JsonLd from "@web/src/components/JsonLd";
+import { Link } from "@web/src/i18n/navigation";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import ValueSheetFAQAccordion from "./ValueSheetFAQAccordion";
 import { buildValueSheetFaqContent } from "./valueSheetFaqContent";
+
+const boldTags = {
+  b: (chunks: ReactNode) => (
+    <strong className="font-bold text-white">{chunks}</strong>
+  ),
+};
 
 export default async function ValueSheetSEOContent() {
   const t = await getTranslations("PAGES.VALUE_SHEET.SEO_CONTENT");
@@ -15,7 +23,7 @@ export default async function ValueSheetSEOContent() {
       name: item.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: [...item.plainParagraphs, ...(item.plainList ?? [])].join(" "),
+        text: item.plainParagraphs.join(" "),
       },
     })),
   };
@@ -24,9 +32,81 @@ export default async function ValueSheetSEOContent() {
     <section className="w-full bg-[#0F1219] px-9 sm:px-16 xl:px-56 2xl:px-72 py-16">
       <JsonLd data={faqJsonLd} />
 
-      <div className="mx-auto max-w-7xl space-y-8 font-rubik text-base leading-relaxed">
-        <h2 className="font-semibold text-white text-2xl">{t("TITLE")}</h2>
-        <ValueSheetFAQAccordion items={faqItems} />
+      <div className="mx-auto max-w-7xl font-rubik text-base leading-relaxed space-y-12">
+        <div className="space-y-10">
+          <div className="space-y-4">
+            <h2 className="font-semibold text-white text-2xl">
+              {t("PAGE_CONTENT.SECTION_1.HEADING")}
+            </h2>
+            <p className="text-gray-400">
+              {t("PAGE_CONTENT.SECTION_1.PARAGRAPH_1")}
+            </p>
+            <p className="text-gray-400">
+              {t("PAGE_CONTENT.SECTION_1.PARAGRAPH_2")}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <h2 className="font-semibold text-white text-2xl">
+              {t("PAGE_CONTENT.SECTION_2.HEADING")}
+            </h2>
+            <p className="text-gray-400">{t("PAGE_CONTENT.SECTION_2.INTRO")}</p>
+            <ul className="list-disc list-inside space-y-2 pl-1 text-gray-400">
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.1", boldTags)}</li>
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.2", boldTags)}</li>
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.3", boldTags)}</li>
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.4", boldTags)}</li>
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.5", boldTags)}</li>
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.6", boldTags)}</li>
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.7", boldTags)}</li>
+              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.8", boldTags)}</li>
+            </ul>
+          </div>
+
+          <div className="space-y-4">
+            <h2 className="font-semibold text-white text-2xl">
+              {t("PAGE_CONTENT.SECTION_3.HEADING")}
+            </h2>
+            <p className="text-gray-400">
+              {t("PAGE_CONTENT.SECTION_3.PARAGRAPH_1")}
+            </p>
+            <p className="text-gray-400">
+              {t.rich("PAGE_CONTENT.SECTION_3.PARAGRAPH_2", {
+                link: (chunks) => (
+                  <Link
+                    href="/mm2-trade-checker"
+                    className="font-bold underline text-accent"
+                    target="_blank"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <h2 className="font-semibold text-white text-2xl">
+              {t("PAGE_CONTENT.SECTION_4.HEADING")}
+            </h2>
+            <p className="text-gray-400">
+              {t("PAGE_CONTENT.SECTION_4.PARAGRAPH_1")}
+            </p>
+            <p className="text-gray-400">
+              {t("PAGE_CONTENT.SECTION_4.PARAGRAPH_2")}
+            </p>
+            <p className="text-gray-400">
+              {t("PAGE_CONTENT.SECTION_4.PARAGRAPH_3")}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h2 className="font-semibold text-white text-2xl">
+            {t("FAQ_TITLE")}
+          </h2>
+          <ValueSheetFAQAccordion items={faqItems} />
+        </div>
       </div>
     </section>
   );

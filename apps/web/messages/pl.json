@@ -796,16 +796,15 @@
         "SEO_DESC": "Aktualna wartość MM2 dla {name}: cena rynkowa {price}, popyt i historia cen."
       },
       "SEO_CONTENT": {
-        "TITLE": "Wartości handlowe MM2",
-        "FAQ_ITEMS": {
-          "ITEM_1": {
-            "QUESTION": "Wartości handlowe MM2",
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Wartości handlowe MM2",
             "PARAGRAPH_1": "Wartości MM2 to liczbowe oceny przypisane do każdego przedmiotu możliwego do handlu w grze, obejmujące noże, bronie i zwierzaki. Liczby te pokazują, ile obecnie wart jest każdy przedmiot na rynku graczy, a obie strony wymiany używają ich, aby zdecydować, czy transakcja jest uczciwa, jednostronna albo w ogóle niewarta przyjęcia.",
             "PARAGRAPH_2": "Każdy przedmiot ma własną ocenę, a te oceny zmieniają się z czasem. Godly, który w zeszłym miesiącu był wart określoną kwotę, dziś może być wart więcej lub mniej, zależnie od popytu i aktywności rynku."
           },
-          "ITEM_2": {
-            "QUESTION": "Rzadkości przedmiotów MM2",
-            "PARAGRAPH_1": "Przedmioty MM2 są podzielone na poziomy rzadkości i choć poziom odgrywa dużą rolę w wartości, popyt i dostępność są równie ważne.",
+          "SECTION_2": {
+            "HEADING": "Rzadkości przedmiotów MM2",
+            "INTRO": "Przedmioty MM2 są podzielone na poziomy rzadkości i choć poziom odgrywa dużą rolę w wartości, popyt i dostępność są równie ważne.",
             "LIST_ITEMS": {
               "1": "<b>Unique</b>, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
               "2": "<b>Ancient</b>, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
@@ -817,16 +816,35 @@
               "8": "<b>Pets</b>, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
             }
           },
-          "ITEM_3": {
-            "QUESTION": "Jak ustala się wartości?",
+          "SECTION_3": {
+            "HEADING": "Jak korzystać z listy wartości MM2",
+            "PARAGRAPH_1": "Lista wartości MM2 od BloxSwaps obejmuje każdy przedmiot możliwy do handlu w grze i aktualizuje się automatycznie na podstawie rzeczywistych trendów handlowych. Aby sprawdzić przedmiot, otwórz listę i wyszukaj go po nazwie. Każdy wpis pokazuje aktualną wartość wraz z rzadkością i oceną popytu.",
+            "PARAGRAPH_2": "Przed rozpoczęciem jakiejkolwiek wymiany sprawdź wartości każdego przedmiotu po obu stronach i porównaj sumy. Jeśli twoja strona wychodzi wyżej, tracisz wartość. Jeśli obie strony są zbliżone, wymiana jest uczciwa. Jeśli drugi gracz oferuje więcej, wymiana działa na twoją korzyść. Szybszym sposobem jest użycie naszego <link>MM2 trade checker</link>, aby wprowadzić przedmioty z obu stron i natychmiast otrzymać wynik Win, Fair lub Loss."
+          },
+          "SECTION_4": {
+            "HEADING": "Jak ustala się wartości?",
             "PARAGRAPH_1": "MM2 nie ma oficjalnego systemu cen w grze. Wszystkie wartości są ustalane przez społeczność na podstawie rzeczywistej aktywności handlowej, a nie przez deweloperów.",
             "PARAGRAPH_2": "Na wartość przedmiotu wpływa kilka czynników. Rzadkość odgrywa największą rolę, ponieważ przedmioty trudniejsze do zdobycia naturalnie otrzymują wyższe oceny. Popyt jest równie ważny, ponieważ przedmiot może być rzadki, ale nadal mieć niską wartość, jeśli niewielu graczy go chce. Sposób zdobycia przedmiotu także ma znaczenie: przedmioty dostępne wyłącznie przez handel zwykle mają wyższe oceny niż te, które nadal można wylosować ze skrzynek. Przedmioty sezonowe i limitowane zwykle zmieniają wartość bardziej niż standardowe, ponieważ ich podaż kończy się w momencie zakończenia wydarzenia lub ograniczonego okna czasowego.",
             "PARAGRAPH_3": "Rynek regularnie się zmienia i żadna wartość nie pozostaje stała. Przedmioty rosną i spadają w cenie na podstawie nowych wydań, zmieniającego się zainteresowania społeczności oraz zmian w tym, jak gracze aktywnie handlują."
+          }
+        },
+        "FAQ_TITLE": "Najczęściej zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Czym są wartości MM2?",
+            "ANSWER": "Wartości MM2 to ceny ustalane przez społeczność, które reprezentują wartość przedmiotu w handlu Murder Mystery 2. Nie są one ustalane przez twórców gry, więc zmieniają się w zależności od tego, jak aktywnie przedmiot jest przedmiotem handlu, jak rzadki jest i ilu graczy go chce."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jaki jest najcenniejszy przedmiot w MM2?",
+            "ANSWER": "Kosa Nika to najcenniejszy przedmiot w MM2, którego wartość wynosi obecnie 1 100 000. Jest to starożytny, rzadki nóż, który nigdy nie był dostępny za pośrednictwem skrzyń, wydarzeń lub rzemiosła i został przekazany tylko twórcy gry, Nikilisowi i niewielkiej liczbie zaufanych graczy."
+          },
+          "ITEM_3": {
+            "QUESTION": "Jak często aktualizowane są wartości MM2 na BloxSwaps?",
+            "ANSWER": "Wartości na BloxSwaps są regularnie aktualizowane w oparciu o bieżącą aktywność handlową. Ceny odzwierciedlają rzeczywiste ceny przedmiotów w danym momencie, więc zawsze pracujesz z dokładnymi danymi rynkowymi, a nie z nieaktualnymi szacunkami."
           },
           "ITEM_4": {
-            "QUESTION": "Jak korzystać z listy wartości MM2",
-            "PARAGRAPH_1": "Lista wartości MM2 od BloxSwaps obejmuje każdy przedmiot możliwy do handlu w grze i aktualizuje się automatycznie na podstawie rzeczywistych trendów handlowych. Aby sprawdzić przedmiot, otwórz listę i wyszukaj go po nazwie. Każdy wpis pokazuje aktualną wartość wraz z rzadkością i oceną popytu.",
-            "PARAGRAPH_2": "Przed rozpoczęciem jakiejkolwiek wymiany sprawdź wartości każdego przedmiotu po obu stronach i porównaj sumy. Jeśli twoja strona wychodzi wyżej, tracisz wartość. Jeśli obie strony są zbliżone, wymiana jest uczciwa. Jeśli drugi gracz oferuje więcej, wymiana działa na twoją korzyść. Szybszym sposobem jest użycie naszego <link>MM2 trade checker</link>, aby wprowadzić przedmioty z obu stron i natychmiast otrzymać wynik Win, Fair lub Loss."
+            "QUESTION": "Jaka jest różnica między popytem a wartością w MM2?",
+            "ANSWER": "Wartość to cena, jaką przedmiot jest wart w transakcji. Popyt odzwierciedla, jak aktywnie gracze szukają tego przedmiotu. Przedmiot o wysokiej wartości może mieć niski popyt, jeśli mniej graczy aktywnie nim handluje, a przedmiot o niższej wartości może mieć wysoki popyt, jeśli jest powszechnie poszukiwany. Oba czynniki mają znaczenie przy podejmowaniu decyzji, czy warto dokonać transakcji."
           }
         }
       }

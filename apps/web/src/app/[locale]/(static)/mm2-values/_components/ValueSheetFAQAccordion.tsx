@@ -36,13 +36,6 @@ export default function ValueSheetFAQAccordion({
                 {item.paragraphs.map((paragraph, idx) => (
                   <p key={item.plainParagraphs[idx]}>{paragraph}</p>
                 ))}
-                {item.list && (
-                  <ul className="list-disc list-inside space-y-2 pl-1">
-                    {item.list.map((entry, idx) => (
-                      <li key={item.plainList?.[idx] ?? idx}>{entry}</li>
-                    ))}
-                  </ul>
-                )}
               </div>
             </Accordion.Body>
           </Accordion.Panel>

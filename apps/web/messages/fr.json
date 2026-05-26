@@ -796,16 +796,15 @@
         "SEO_DESC": "Valeur MM2 en direct pour {name} : prix du marché {price}, demande et historique des prix."
       },
       "SEO_CONTENT": {
-        "TITLE": "Valeurs de trading MM2",
-        "FAQ_ITEMS": {
-          "ITEM_1": {
-            "QUESTION": "Valeurs de trading MM2",
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Valeurs de trading MM2",
             "PARAGRAPH_1": "Les valeurs MM2 sont des scores numériques attribués à chaque objet échangeable du jeu, y compris les couteaux, les armes et les familiers. Ces chiffres indiquent ce que vaut actuellement chaque objet sur le marché des joueurs, et les deux côtés d’un échange les utilisent pour décider si une transaction est équitable, déséquilibrée ou ne vaut pas la peine d’être acceptée.",
             "PARAGRAPH_2": "Chaque objet possède son propre score, et ces scores évoluent avec le temps. Un Godly qui valait un certain montant le mois dernier peut valoir plus ou moins aujourd’hui, selon la demande et l’activité du marché."
           },
-          "ITEM_2": {
-            "QUESTION": "Raretés des objets MM2",
-            "PARAGRAPH_1": "Les objets MM2 sont divisés en niveaux de rareté. Même si le niveau joue un grand rôle dans la valeur, la demande et la disponibilité comptent tout autant.",
+          "SECTION_2": {
+            "HEADING": "Raretés des objets MM2",
+            "INTRO": "Les objets MM2 sont divisés en niveaux de rareté. Même si le niveau joue un grand rôle dans la valeur, la demande et la disponibilité comptent tout autant.",
             "LIST_ITEMS": {
               "1": "<b>Unique</b>, par exemple Corrupt : rareté la plus élevée, mais la plupart sont attribués en récompense et non échangeables, ils apparaissent donc rarement dans les échanges.",
               "2": "<b>Ancient</b>, par exemple Elderwood Scythe : extrêmement rares, avec très peu d’objets dans ce niveau, ce qui leur donne certaines des valeurs les plus élevées du jeu.",
@@ -817,16 +816,35 @@
               "8": "<b>Pets</b>, par exemple Mr. Reindeer : suivent leurs propres niveaux de rareté. Ils sont purement cosmétiques et n’affectent pas le gameplay, mais ils sont échangeables, et leur valeur dépend de leur rareté et de la demande."
             }
           },
-          "ITEM_3": {
-            "QUESTION": "Comment les valeurs sont-elles déterminées ?",
+          "SECTION_3": {
+            "HEADING": "Comment utiliser la liste des valeurs MM2",
+            "PARAGRAPH_1": "La liste des valeurs MM2 de BloxSwaps couvre chaque objet échangeable du jeu et se met à jour automatiquement selon les tendances réelles des échanges. Pour vérifier un objet, ouvrez la liste et recherchez-le par nom. Chaque entrée affiche la valeur actuelle avec sa rareté et son score de demande.",
+            "PARAGRAPH_2": "Avant de conclure un échange, vérifiez les valeurs de chaque objet des deux côtés et comparez les totaux. Si votre côté est plus élevé, vous perdez de la valeur. Si les deux côtés sont proches, l’échange est équitable. Si l’autre joueur offre plus, l’échange est en votre faveur. Pour aller plus vite, utilisez notre <link>vérificateur d’échanges MM2</link> afin de saisir les objets des deux côtés et d’obtenir instantanément un résultat Win, Fair ou Loss."
+          },
+          "SECTION_4": {
+            "HEADING": "Comment les valeurs sont-elles déterminées ?",
             "PARAGRAPH_1": "MM2 ne possède aucun système officiel de prix en jeu. Toutes les valeurs sont déterminées par la communauté, à partir de l’activité réelle des échanges plutôt que par les développeurs.",
             "PARAGRAPH_2": "Plusieurs facteurs influencent la valeur d’un objet. La rareté joue le rôle principal, car les objets plus difficiles à obtenir obtiennent naturellement des scores plus élevés. La demande est tout aussi importante, car un objet peut être rare tout en ayant une faible valeur si peu de joueurs le veulent. La façon d’obtenir un objet a aussi un impact : les objets disponibles uniquement par échange sont généralement mieux valorisés que ceux qui peuvent encore être obtenus dans des caisses. Les objets saisonniers et limités ont tendance à fluctuer davantage que les objets standards, car l’offre s’arrête dès que l’événement ou la période limitée se termine.",
             "PARAGRAPH_3": "Le marché évolue régulièrement et aucune valeur ne reste fixe. Les objets montent et descendent selon les nouvelles sorties, les changements d’intérêt de la communauté et l’évolution de la manière dont les joueurs échangent activement."
+          }
+        },
+        "FAQ_TITLE": "FAQ",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Que sont les valeurs MM2 ?",
+            "ANSWER": "Les valeurs MM2 sont des prix fixés par la communauté qui reflètent la valeur d'un objet sur le marché de Murder Mystery 2. Elles ne sont pas définies par les développeurs du jeu et fluctuent selon l'activité des échanges, la rareté de l'objet et le nombre de joueurs qui le recherchent."
+          },
+          "ITEM_2": {
+            "QUESTION": "Quel est l'objet le plus précieux dans MM2 ?",
+            "ANSWER": "La faux de Nik est l'objet le plus précieux de MM2, actuellement coté à 1 100 000. Il s'agit d'un couteau de rareté « Ancienne » qui n'a jamais été disponible via des caisses, des événements ou l'artisanat, et qui n'a été offert qu'au créateur du jeu, Nikilis, ainsi qu'à un petit nombre de joueurs de confiance."
+          },
+          "ITEM_3": {
+            "QUESTION": "À quelle fréquence les valeurs MM2 sont-elles mises à jour sur BloxSwaps ?",
+            "ANSWER": "Les valeurs sur BloxSwaps sont mises à jour régulièrement selon l’activité de trading actuelle. Les prix reflètent la valeur réelle des actifs à tout moment, vous permettant de toujours travailler avec des données de marché précises plutôt qu’avec des estimations obsolètes."
           },
           "ITEM_4": {
-            "QUESTION": "Comment utiliser la liste des valeurs MM2",
-            "PARAGRAPH_1": "La liste des valeurs MM2 de BloxSwaps couvre chaque objet échangeable du jeu et se met à jour automatiquement selon les tendances réelles des échanges. Pour vérifier un objet, ouvrez la liste et recherchez-le par nom. Chaque entrée affiche la valeur actuelle avec sa rareté et son score de demande.",
-            "PARAGRAPH_2": "Avant de conclure un échange, vérifiez les valeurs de chaque objet des deux côtés et comparez les totaux. Si votre côté est plus élevé, vous perdez de la valeur. Si les deux côtés sont proches, l’échange est équitable. Si l’autre joueur offre plus, l’échange est en votre faveur. Pour aller plus vite, utilisez notre <link>vérificateur d’échanges MM2</link> afin de saisir les objets des deux côtés et d’obtenir instantanément un résultat Win, Fair ou Loss."
+            "QUESTION": "Quelle est la différence entre la demande et la valeur dans MM2 ?",
+            "ANSWER": "La valeur correspond au prix d'un objet dans un échange. La demande reflète l'intérêt des joueurs pour cet objet. Un objet de grande valeur peut avoir une faible demande si peu de joueurs cherchent activement à l'échanger, et un objet de moindre valeur peut avoir une forte demande s'il est très recherché. Ces deux facteurs sont importants pour décider si un échange vaut la peine d'être effectué."
           }
         }
       }
