@@ -39,6 +39,7 @@ export function itemSlug(displayName: string, chroma?: boolean) {
   const base = chroma ? `chroma ${displayName}` : displayName;
   return base
     .toLowerCase()
+    .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
