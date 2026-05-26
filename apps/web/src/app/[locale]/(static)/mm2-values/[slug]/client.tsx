@@ -175,6 +175,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                   pathname: "/trade-mm2",
                   query: { search: displayName },
                 }}
+                rel="nofollow"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <ArrowsLeftRightIcon size={16} weight="bold" />
@@ -195,23 +196,46 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
               <dl className="mt-auto flex flex-col gap-2 text-xs">
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
                   <dt className="text-white/55">{t("CATEGORY")}</dt>
-                  <dd className="font-medium text-white">{item.type || "-"}</dd>
+                  <dd className="font-medium text-white">
+                    {item.type ? (
+                      <Link
+                        href={`/mm2-values/${item.type.toLowerCase()}` as never}
+                        className="hover:text-accent transition-colors"
+                      >
+                        {item.type}
+                      </Link>
+                    ) : (
+                      "-"
+                    )}
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
                   <dt className="text-white/55">{t("RARITY")}</dt>
-                  <dd className="flex items-center gap-1.5 font-medium text-white">
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-[3px]"
-                      style={{
-                        background: item.chroma
-                          ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
-                          : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
-                      }}
-                    />
-                    {item.chroma
-                      ? tDetails("CHROMA_NAME", { name: "" }).trim() || "Chroma"
-                      : item.rarity || "-"}
+                  <dd className="font-medium text-white">
+                    {item.chroma || item.rarity ? (
+                      <Link
+                        href={
+                          `/mm2-values/${item.chroma ? "chroma" : item.rarity?.toLowerCase()}` as never
+                        }
+                        className="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-2 rounded-[3px]"
+                          style={{
+                            background: item.chroma
+                              ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
+                              : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
+                          }}
+                        />
+                        {item.chroma
+                          ? tDetails("CHROMA_NAME", { name: "" }).trim() ||
+                            "Chroma"
+                          : item.rarity}
+                      </Link>
+                    ) : (
+                      "-"
+                    )}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">

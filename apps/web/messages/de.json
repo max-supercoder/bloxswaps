@@ -715,7 +715,10 @@
         "TYPE": "Typ",
         "PRICE": "Preis",
         "SORT": "Sortieren",
-        "RESET": "Filter löschen"
+        "RESET": "Filter löschen",
+        "BROWSE_ALL": "Alle",
+        "SCROLL_PREV": "Zurück scrollen",
+        "SCROLL_NEXT": "Weiterblättern"
       },
       "SORT": {
         "MARKET_DESC": "Marktwert: Hoch → Niedrig",

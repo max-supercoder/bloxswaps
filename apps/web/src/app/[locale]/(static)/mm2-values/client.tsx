@@ -19,6 +19,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
+import CategoryLinks from "./_components/CategoryLinks";
 
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
@@ -305,19 +306,25 @@ export default function Client({
                 )}
               />
             </button>
-            <FilterBar
-              query={query}
-              selectedTypes={selectedTypes}
-              selectedRarities={selectedRarities}
-              priceRange={priceRange}
-              priceBounds={priceBounds}
-              filterCount={filterCount}
-              onQueryChange={handleQueryChange}
-              onTypesChange={handleTypesChange}
-              onRarityChange={handleRarityChange}
-              onPriceChange={handlePriceChange}
-              onOpenFilters={() => setIsFiltersOpen(true)}
+            <CategoryLinks
+              currentRarity={initialRarity}
+              currentType={initialType}
             />
+            <div className={cn(filterCount === 0 && "xl:hidden")}>
+              <FilterBar
+                query={query}
+                selectedTypes={selectedTypes}
+                selectedRarities={selectedRarities}
+                priceRange={priceRange}
+                priceBounds={priceBounds}
+                filterCount={filterCount}
+                onQueryChange={handleQueryChange}
+                onTypesChange={handleTypesChange}
+                onRarityChange={handleRarityChange}
+                onPriceChange={handlePriceChange}
+                onOpenFilters={() => setIsFiltersOpen(true)}
+              />
+            </div>
             <ItemsTable
               items={paged}
               sort={sort}

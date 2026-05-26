@@ -715,7 +715,10 @@
         "TYPE": "Typ",
         "PRICE": "Cena",
         "SORT": "Sortuj",
-        "RESET": "Wyczyść filtry"
+        "RESET": "Wyczyść filtry",
+        "BROWSE_ALL": "Wszystko",
+        "SCROLL_PREV": "Przewiń poprzednie",
+        "SCROLL_NEXT": "Przewiń dalej"
       },
       "SORT": {
         "MARKET_DESC": "Wartość rynkowa: Wysoka → Niska",
