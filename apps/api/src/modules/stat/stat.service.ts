@@ -1,6 +1,5 @@
 import { DataCache, KeyedDataCache } from "@api/src/common/utils/data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
-import { DAY_MS, MIN_MS } from "@api/src/constants/time.constants";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
 import {
   MAX_STAT_DAYS,
@@ -13,9 +12,13 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { startOfDay, subDays, subHours } from "date-fns";
 import { ItemService } from "../item/item.service";
 import {
-  ITEM_STAT_TTL_MS,
+  HOME_PAGE_STATS_CACHE_TTL_MS,
   PRICE_CHANGE_RATIO,
+  PRICE_HISTORY_CACHE_TTL_MS,
+  TOP_ITEM_IDS_CACHE_TTL_MS,
   TOP_ITEMS_COUNT,
+  TRADE_VOLUME_CACHE_TTL_MS,
+  TRENDING_ITEMS_CACHE_TTL_MS,
   TRENDING_ITEMS_COUNT,
   VOLUME_IMBALANCE_RATIO,
 } from "./stat.constants";
@@ -26,31 +29,31 @@ import { PriceHistorySnapshot } from "./stat.types";
 export class StatService {
   private priceHistoryCaches = new KeyedDataCache<PriceHistorySnapshot[]>(
     (itemDetailsId) => this.fetchPriceHistory(itemDetailsId),
-    ITEM_STAT_TTL_MS,
+    PRICE_HISTORY_CACHE_TTL_MS,
     true,
   );
+
   private tradeVolumeCaches = new KeyedDataCache<TradeVolumePointResponseDto[]>(
     (itemDetailsId) => this.fetchTradeVolume(itemDetailsId),
-    ITEM_STAT_TTL_MS,
+    TRADE_VOLUME_CACHE_TTL_MS,
     true,
   );
 
   private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
     async () => this.fetchTopItemIds(),
-    DAY_MS,
+    TOP_ITEM_IDS_CACHE_TTL_MS,
     true,
   );
 
   private trendingItemsCache = new DataCache<TrendingItemResponseDto[]>(
     async () => this.fetchTrendingItems(),
-    // Trending items should be updated more frequently, hence a shorter TTL:
-    5 * MIN_MS,
+    TRENDING_ITEMS_CACHE_TTL_MS,
     true,
   );
 
   private homePageStatsCache = new DataCache<HomePageStats>(
     async () => this.fetchHomePageStats(),
-    DAY_MS,
+    HOME_PAGE_STATS_CACHE_TTL_MS,
     true,
   );
 
