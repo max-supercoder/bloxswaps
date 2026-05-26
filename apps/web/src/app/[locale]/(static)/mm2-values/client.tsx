@@ -11,6 +11,7 @@ import SidebarFilters, {
   type SortDir,
   type SortKey,
 } from "@web/src/components/value-sheet/SidebarFilters";
+import { useRouter as useLocalizedRouter } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/utils";
 import Decimal from "decimal.js";
 import type { Route } from "next";
@@ -146,6 +147,7 @@ export default function Client({
   // mirror it in local state so resets are instant instead of waiting on the URL round-trip.
   const router = useRouter();
   const pathname = usePathname();
+  const localizedRouter = useLocalizedRouter();
 
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(initialPage);
@@ -179,9 +181,35 @@ export default function Client({
       resetToFirstPage();
     };
 
+  // When the URL seeded a filter (e.g. /mm2-values/gun), removing that
+  // filter should leave the seeded page rather than sit on it with no chip.
+  const goToValuesRoot = () => {
+    localizedRouter.replace("/mm2-values");
+  };
+
   const handleQueryChange = withPageReset(setQuery);
-  const handleRarityChange = withPageReset(setSelectedRarities);
-  const handleTypesChange = withPageReset(setSelectedTypes);
+  const handleRarityChange = (next: string[]) => {
+    setSelectedRarities(next);
+    if (
+      initialRarity &&
+      !next.some((r) => r.toLowerCase() === initialRarity.toLowerCase())
+    ) {
+      goToValuesRoot();
+      return;
+    }
+    resetToFirstPage();
+  };
+  const handleTypesChange = (next: string[]) => {
+    setSelectedTypes(next);
+    if (
+      initialType &&
+      !next.some((t) => t.toLowerCase() === initialType.toLowerCase())
+    ) {
+      goToValuesRoot();
+      return;
+    }
+    resetToFirstPage();
+  };
   const handlePriceChange = withPageReset(setPriceRange);
   const handleSortChange = withPageReset(setSort);
   const handleDirChange = withPageReset(setDir);
@@ -193,6 +221,10 @@ export default function Client({
     setPriceRange(priceBounds);
     setSort("market");
     setDir("desc");
+    if (initialRarity || initialType) {
+      goToValuesRoot();
+      return;
+    }
     resetToFirstPage();
   };
 
