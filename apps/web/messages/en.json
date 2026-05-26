@@ -1036,8 +1036,35 @@
         "SIMILAR_ITEMS": "Similar Items",
         "SIMILAR_ITEMS_EMPTY": "No similar items",
         "NOT_FOUND_TITLE": "Item not found",
-        "SEO_TITLE": "{name} MM2 Value — Market Price & History",
-        "SEO_DESC": "Live MM2 value for {name}: market price {price}, demand, and price history."
+        "SEO_TITLE": "{name} Value in Murder Mystery 2",
+        "SEO_DESC": "Check the current {name} value in MM2 and decide if it's worth trading on BloxSwaps with secure, automated transactions and fast delivery.",
+        "FAQ_TITLE": "FAQs",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "How Much is {name} Worth in MM2?",
+            "ANSWER": "{name} is currently worth {value} in MM2. The value is based on active trading activity and updates regularly to reflect the current market."
+          },
+          "ITEM_2": {
+            "QUESTION": "What Rarity is {name} in MM2?",
+            "ANSWER": "{name} is a {rarity} rarity item in MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Is {name} a Good Item to Trade in MM2?",
+            "ANSWER_VERY_HIGH": "{name} has very high demand, making it one of the easier high-value items to move in trades.",
+            "ANSWER_HIGH": "{name} has high demand, so finding a trade partner for it shouldn't be difficult.",
+            "ANSWER_MEDIUM": "{name} has moderate demand. It's tradeable but may take longer to find the right offer.",
+            "ANSWER_LOW": "{name} has low demand, which means trades can be harder to complete and values may fluctuate.",
+            "ANSWER_NONE": "{name} doesn't have a tracked demand level yet, so trading activity depends on current player interest."
+          },
+          "ITEM_4": {
+            "QUESTION": "How Often Do MM2 Item Values Change?",
+            "ANSWER": "MM2 item values shift based on demand, supply, and game updates. BloxSwaps updates values regularly to reflect actual trading activity, so the prices you see are kept in line with the current market."
+          },
+          "ITEM_5": {
+            "QUESTION": "Where Can I Trade {name} in MM2?",
+            "ANSWER": "You can trade {name} directly on BloxSwaps. Browse the available inventory, add items from your account matching the listed price, and the trade completes instantly through the automated system."
+          }
+        }
       },
       "SEO_CONTENT": {
         "PAGE_CONTENT": {

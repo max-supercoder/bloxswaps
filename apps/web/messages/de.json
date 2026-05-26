@@ -1036,8 +1036,35 @@
         "SIMILAR_ITEMS": "Ähnliche Gegenstände",
         "SIMILAR_ITEMS_EMPTY": "Keine ähnlichen Gegenstände",
         "NOT_FOUND_TITLE": "Gegenstand nicht gefunden",
-        "SEO_TITLE": "{name} MM2-Wert — Marktpreis & Verlauf",
-        "SEO_DESC": "Live-MM2-Wert für {name}: Marktpreis {price}, Nachfrage und Preisverlauf."
+        "SEO_TITLE": "{name} Wert in Murder Mystery 2",
+        "SEO_DESC": "Überprüfen Sie den aktuellen {name}-Wert in MM2 und entscheiden Sie, ob sich ein Handel auf BloxSwaps mit sicheren, automatisierten Transaktionen und schneller Lieferung lohnt.",
+        "FAQ_TITLE": "Häufig gestellte Fragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Wie viel ist {name} in MM2 wert?",
+            "ANSWER": "{name} ist derzeit in MM2 {value} wert. Der Wert basiert auf der aktuellen Handelsaktivität und wird regelmäßig aktualisiert, um die aktuelle Marktlage widerzuspiegeln."
+          },
+          "ITEM_2": {
+            "QUESTION": "Welche Seltenheit hat {name} in MM2?",
+            "ANSWER": "{name} ist ein {rarity}-Seltenheitsgegenstand in MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Ist {name} ein guter Gegenstand für den Handel in MM2?",
+            "ANSWER_VERY_HIGH": "{name} ist sehr gefragt, was es zu einem der leichter zu verhandelnden hochwertigen Artikel macht.",
+            "ANSWER_HIGH": "{name} ist sehr gefragt, daher sollte es nicht schwer sein, einen Handelspartner dafür zu finden.",
+            "ANSWER_MEDIUM": "{name} verzeichnet eine moderate Nachfrage. Es ist handelbar, aber es kann länger dauern, bis das richtige Angebot gefunden wird.",
+            "ANSWER_LOW": "{name} hat eine geringe Nachfrage, was bedeutet, dass Trades schwieriger abzuschließen sein können und die Werte schwanken können.",
+            "ANSWER_NONE": "{name} hat noch kein nachverfolgtes Nachfrage-Level, daher hängt die Handelsaktivität vom aktuellen Interesse der Spieler ab."
+          },
+          "ITEM_4": {
+            "QUESTION": "Wie oft ändern sich die Werte von MM2-Gegenständen?",
+            "ANSWER": "Die Werte der MM2-Gegenstände ändern sich je nach Nachfrage, Angebot und Spiel-Updates. BloxSwaps aktualisiert die Werte regelmäßig, um die tatsächliche Handelsaktivität widerzuspiegeln, sodass die angezeigten Preise dem aktuellen Markt entsprechen."
+          },
+          "ITEM_5": {
+            "QUESTION": "Wo kann ich {name} in MM2 handeln?",
+            "ANSWER": "Handel Sie {name} direkt auf BloxSwaps. Durchsuchen Sie das verfügbare Angebot, fügen Sie Artikel aus Ihrem Konto hinzu, die dem angegebenen Preis entsprechen, und der Handel wird sofort über das automatisierte System abgewickelt."
+          }
+        }
       },
       "SEO_CONTENT": {
         "PAGE_CONTENT": {

@@ -129,7 +129,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                   {item.type || "-"}
                 </div>
                 <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                  <h1 className="text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight">
+                  <h1 className="text-lg sm:text-xl font-bold tracking-wide leading-tight">
                     {displayName}
                   </h1>
                 </div>

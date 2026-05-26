@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import CategorySEOContent from "./_components/CategorySEOContent";
+import ItemFaqSection from "./_components/ItemFaqSection";
 import Client from "./client";
 
 export const revalidate = 3600;
@@ -124,12 +125,8 @@ export async function generateMetadata({
   }
 
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
-  const price = new Decimal(item.currentPrices?.marketPrice ?? 0).toNumber();
   const title = t("SEO_TITLE", { name });
-  const description = t("SEO_DESC", {
-    name,
-    price: price.toLocaleString(),
-  });
+  const description = t("SEO_DESC", { name });
   const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
     locale === "en" ? "" : `${locale}/`
   }mm2-values/${slug}`;
@@ -242,6 +239,7 @@ export default async function ItemDetailPage({
     <>
       <JsonLd data={jsonLd} />
       <Client item={item} similar={similar} allItems={items} />
+      <ItemFaqSection item={item} />
     </>
   );
 }
