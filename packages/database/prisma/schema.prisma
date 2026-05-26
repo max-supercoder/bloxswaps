@@ -76,11 +76,11 @@ enum PriceSource {
 }
 
 enum ItemGroupType {
-  SET            // Official MM2 sets (not admin-editable)
-  CHROMA         // Base + chroma variant
-  COLOR_VARIANT  // Same item in different colors
+  SET // Official MM2 sets (not admin-editable)
+  CHROMA // Base + chroma variant
+  COLOR_VARIANT // Same item in different colors
   YEARLY_VARIANT // Same theme across years
-  CUSTOM         // Admin-created
+  CUSTOM // Admin-created
 }
 
 enum SiteBalanceTransactionReason {
@@ -272,18 +272,18 @@ model ItemDetails {
   prices           Price[]
   userInventories  UserInventory[]
   giveawayItems    GiveawayItem[]
-  groupMemberships ItemGroupMember[]
+  itemGroupMembers ItemGroupMember[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
 }
 
 model ItemGroup {
-  id       String              @id @default(cuid())
-  name     String              @unique
-  type     ItemGroupType
-  isPublic Boolean             @default(true) @map("is_public")
-  items    ItemGroupMember[]
+  id               String            @id @default(cuid())
+  name             String            @unique
+  type             ItemGroupType
+  isPublic         Boolean           @default(true) @map("is_public")
+  itemGroupMembers ItemGroupMember[]
 
   @@map("item_group")
 }

@@ -1,4 +1,4 @@
-import type { ItemGroup } from "@bloxswaps/database";
+import type { ItemDetails, ItemGroup } from "@bloxswaps/database";
 import { ItemGroupType } from "@bloxswaps/database";
 import {
   IsArray,
@@ -21,5 +21,5 @@ export class CreateItemGroupRequestDto {
 
   @IsArray()
   @IsString({ each: true })
-  itemIds: string[];
+  itemIds: ItemDetails["id"][];
 }

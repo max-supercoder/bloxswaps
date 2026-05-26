@@ -4,7 +4,6 @@ import { DAY_MS, MIN_MS } from "@api/src/constants/time.constants";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
 import {
   MAX_STAT_DAYS,
-  PriceHistoryPointResponseDto,
   PricePredictionBadge,
   TradeVolumePointResponseDto,
   TrendingItemResponseDto,
@@ -21,13 +20,7 @@ import {
   VOLUME_IMBALANCE_RATIO,
 } from "./stat.constants";
 import { HomePageStats } from "./stat.interface";
-
-// Storage-shaped row that backs PriceHistoryPointResponseDto. The DTO renames
-// `createdAt` -> `timestamp` via class-transformer at the wire boundary; this
-// type lets the service operate in storage vocabulary (matches Prisma rows).
-type PriceHistorySnapshot = Omit<PriceHistoryPointResponseDto, "timestamp"> & {
-  createdAt: PriceHistoryPointResponseDto["timestamp"];
-};
+import { PriceHistorySnapshot } from "./stat.types";
 
 @Injectable()
 export class StatService {

@@ -219,37 +219,32 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getItemGroups() {
-    const groups = await this.prisma.itemGroup.findMany({
+    return this.prisma.itemGroup.findMany({
       include: {
-        items: {
+        itemGroupMembers: {
           include: {
             itemDetails: true,
           },
         },
       },
     });
-    return groups.map((g) => ({
-      ...g,
-      items: g.items.map((m) => m.itemDetails),
-    }));
   }
 
   async createItemGroup(dto: CreateItemGroupRequestDto) {
     const { itemIds, ...rest } = dto;
-    const group = await this.prisma.itemGroup.create({
+    return this.prisma.itemGroup.create({
       data: {
         ...rest,
-        items: {
+        itemGroupMembers: {
           create: itemIds.map((itemDetailsId) => ({ itemDetailsId })),
         },
       },
       include: {
-        items: {
+        itemGroupMembers: {
           include: { itemDetails: true },
         },
       },
     });
-    return { ...group, items: group.items.map((m) => m.itemDetails) };
   }
 
   async updateItemGroup(groupId: string, dto: UpdateItemGroupRequestDto) {
@@ -262,19 +257,19 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       throw new BadRequestException("Cannot modify official SET groups");
     }
 
-    const updated = await this.prisma.$transaction(async (tx) => {
-      if (dto.updatedItemIds) {
+    return this.prisma.$transaction(async (tx) => {
+      if (dto.itemIds) {
         // remove memberships that are no longer present
         await tx.itemGroupMember.deleteMany({
           where: {
             groupId,
-            itemDetailsId: { notIn: dto.updatedItemIds },
+            itemDetailsId: { notIn: dto.itemIds },
           },
         });
 
         // add new memberships
         await tx.itemGroupMember.createMany({
-          data: dto.updatedItemIds.map((itemDetailsId) => ({
+          data: dto.itemIds.map((itemDetailsId) => ({
             groupId,
             itemDetailsId,
           })),
@@ -282,17 +277,16 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         });
       }
 
-      return await tx.itemGroup.update({
+      return tx.itemGroup.update({
         where: { id: groupId },
         data: { name: dto.name, isPublic: dto.isPublic },
         include: {
-          items: {
+          itemGroupMembers: {
             include: { itemDetails: true },
           },
         },
       });
     });
-    return { ...updated, items: updated.items.map((m) => m.itemDetails) };
   }
 
   async deleteItemGroup(groupId: string) {
