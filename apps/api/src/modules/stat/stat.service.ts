@@ -1,4 +1,4 @@
-import { DataCache } from "@api/src/common/utils/data-cache";
+import { DataCache, KeyedDataCache } from "@api/src/common/utils/data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { DAY_MS, MIN_MS } from "@api/src/constants/time.constants";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
@@ -24,14 +24,16 @@ import { PriceHistorySnapshot } from "./stat.types";
 
 @Injectable()
 export class StatService {
-  private priceHistoryCaches = new Map<
-    string,
-    DataCache<PriceHistorySnapshot[]>
-  >();
-  private tradeVolumeCaches = new Map<
-    string,
-    DataCache<TradeVolumePointResponseDto[]>
-  >();
+  private priceHistoryCaches = new KeyedDataCache<PriceHistorySnapshot[]>(
+    (itemDetailsId) => this.fetchPriceHistory(itemDetailsId),
+    ITEM_STAT_TTL_MS,
+    true,
+  );
+  private tradeVolumeCaches = new KeyedDataCache<TradeVolumePointResponseDto[]>(
+    (itemDetailsId) => this.fetchTradeVolume(itemDetailsId),
+    ITEM_STAT_TTL_MS,
+    true,
+  );
 
   private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
     async () => this.fetchTopItemIds(),
@@ -190,19 +192,6 @@ export class StatService {
     return this.homePageStatsCache.get();
   }
 
-  private getOrCreateCache<T>(
-    map: Map<string, DataCache<T>>,
-    key: string,
-    fetcher: () => Promise<T>,
-  ): DataCache<T> {
-    let cache = map.get(key);
-    if (!cache) {
-      cache = new DataCache(fetcher, ITEM_STAT_TTL_MS, true);
-      map.set(key, cache);
-    }
-    return cache;
-  }
-
   /**
    * Price history for the last N days, sliced from the cached full range.
    *
@@ -214,12 +203,7 @@ export class StatService {
     itemDetailsId: string,
     days: number = 30,
   ): Promise<PriceHistorySnapshot[]> {
-    const cache = this.getOrCreateCache(
-      this.priceHistoryCaches,
-      itemDetailsId,
-      () => this.fetchPriceHistory(itemDetailsId),
-    );
-    const all = await cache.get();
+    const all = await this.priceHistoryCaches.get(itemDetailsId);
     const since = startOfDay(subDays(new Date(), days - 1));
     const windowed = all.filter((entry) => entry.createdAt >= since);
 
@@ -250,12 +234,7 @@ export class StatService {
     itemDetailsId: string,
     days: number = 30,
   ): Promise<TradeVolumePointResponseDto[]> {
-    const cache = this.getOrCreateCache(
-      this.tradeVolumeCaches,
-      itemDetailsId,
-      () => this.fetchTradeVolume(itemDetailsId),
-    );
-    const all = await cache.get();
+    const all = await this.tradeVolumeCaches.get(itemDetailsId);
     return all.slice(-days);
   }
 

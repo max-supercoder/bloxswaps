@@ -1,4 +1,4 @@
-import { DataCache } from "@api/src/common/utils/data-cache";
+import { DataCache, KeyedDataCache } from "@api/src/common/utils/data-cache";
 import { ItemDetails, ItemGroupType } from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
@@ -28,10 +28,11 @@ import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interfac
 
 @Injectable()
 export class ItemService implements OnModuleInit, OnModuleDestroy {
-  private relatedItemsCaches = new Map<
-    string,
-    DataCache<RelatedItemsResponseDto>
-  >();
+  private relatedItemsCaches = new KeyedDataCache<RelatedItemsResponseDto>(
+    (itemDetailsId) => this.fetchRelatedItems(itemDetailsId),
+    RELATED_ITEMS_TTL_MS,
+    true,
+  );
 
   private readonly itemQuantityUpdates =
     new Subject<ItemQuantityMessageEvent>();
@@ -144,17 +145,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
     if (!item) throw new NotFoundException("Item not found");
 
-    let cache = this.relatedItemsCaches.get(itemDetailsId);
-    if (!cache) {
-      cache = new DataCache(
-        () => this.fetchRelatedItems(itemDetailsId),
-        RELATED_ITEMS_TTL_MS,
-        true,
-      );
-      this.relatedItemsCaches.set(itemDetailsId, cache);
-    }
-
-    return cache.get();
+    return this.relatedItemsCaches.get(itemDetailsId);
   }
 
   private async fetchRelatedItems(
