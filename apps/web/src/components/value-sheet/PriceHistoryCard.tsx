@@ -265,6 +265,8 @@ type Props = {
   className?: string;
   chartHeightClassName?: string;
   currentPrice?: Decimal | number | string | null;
+  /** Skip the trailing Low / High / Current stats row when the parent renders its own. */
+  hideStats?: boolean;
   /**
    * Flush layout for embedding inside an already-elevated container (e.g. a modal).
    * Drops the outer card chrome; the parent owns the price/delta hero.
@@ -286,6 +288,7 @@ export default function PriceHistoryCard({
   className,
   chartHeightClassName = "h-52",
   currentPrice,
+  hideStats = false,
   flush = false,
   range: controlledRange,
   onRangeChange,
@@ -565,7 +568,7 @@ export default function PriceHistoryCard({
     </div>
   );
 
-  const stats3 = (
+  const stats3 = hideStats ? null : (
     <StatsRow
       lowLabel={t("LOWEST_VALUE")}
       highLabel={t("HIGHEST_VALUE")}

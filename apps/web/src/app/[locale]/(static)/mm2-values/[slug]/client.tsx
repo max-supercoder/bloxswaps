@@ -59,11 +59,12 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
   const demand = item.currentPrices?.demand ?? null;
   const demandKey = demandLabelKey(demand);
 
-  const { hasDelta, deltaPct, deltaDirection } = usePriceMetrics(
+  const { hasDelta, deltaPct, deltaDirection, stats } = usePriceMetrics(
     item.id,
     "ALL",
     item.currentPrices?.marketPrice,
   );
+  const hasRange = stats.low > 0 || stats.high > 0;
 
   const [copied, setCopied] = useState(false);
   function copyLink() {
@@ -247,6 +248,35 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
               </dl>
             </div>
           </div>
+
+          {hasRange && (
+            <div className="relative grid grid-cols-2 border-t border-white/8 text-center">
+              <div className="flex flex-col gap-1.5 px-5 py-3.5">
+                <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
+                  {tDetails("LOWEST_VALUE")}
+                </div>
+                <div className="text-base font-semibold leading-none tabular-nums text-white">
+                  {stats.low ? stats.low.toLocaleString() : "-"}
+                </div>
+              </div>
+              <div className="relative flex flex-col gap-1.5 px-5 py-3.5 text-center">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-2 start-0 w-px"
+                  style={{
+                    background:
+                      "linear-gradient(to bottom, transparent, var(--separator) 18%, var(--separator) 82%, transparent)",
+                  }}
+                />
+                <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
+                  {tDetails("HIGHEST_VALUE")}
+                </div>
+                <div className="text-base font-semibold leading-none tabular-nums text-white">
+                  {stats.high ? stats.high.toLocaleString() : "-"}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="min-w-0 lg:col-start-3 lg:row-start-1 lg:relative">
@@ -276,6 +306,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
             title={t("VALUE_HISTORY")}
             chartHeightClassName="h-60 sm:h-72"
             currentPrice={item.currentPrices?.marketPrice}
+            hideStats
           />
         </div>
       </div>
