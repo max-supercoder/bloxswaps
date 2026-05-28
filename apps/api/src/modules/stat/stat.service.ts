@@ -22,11 +22,10 @@ import {
   VOLUME_IMBALANCE_RATIO,
 } from "./stat.constants";
 import { HomePageStats } from "./stat.interface";
-import { PriceHistorySnapshot } from "./stat.types";
 
 @Injectable()
 export class StatService {
-  private priceHistoryCaches = new KeyedDataCache<PriceHistorySnapshot[]>(
+  private priceHistoryCaches = new KeyedDataCache(
     (itemDetailsId) => this.fetchPriceHistory(itemDetailsId),
     PRICE_HISTORY_CACHE_TTL_MS,
     true,
@@ -192,10 +191,7 @@ export class StatService {
    * falls on the boundary day, the last known price before the window is
    * prepended — stamped at `since` — so there's always a start-of-window value.
    */
-  async getPriceHistory(
-    itemDetailsId: string,
-    days: number = 30,
-  ): Promise<PriceHistorySnapshot[]> {
+  async getPriceHistory(itemDetailsId: string, days: number = 30) {
     const all = await this.priceHistoryCaches.get(itemDetailsId);
     const since = startOfDay(subDays(new Date(), days - 1));
     const windowed = all.filter((entry) => entry.createdAt >= since);
@@ -235,9 +231,7 @@ export class StatService {
    * Fetches all price snapshots for an item over the max range.
    * Sparse list — no zero-fill, since "no snapshot on day X" ≠ "price was 0".
    */
-  private async fetchPriceHistory(
-    itemDetailsId: string,
-  ): Promise<PriceHistorySnapshot[]> {
+  private async fetchPriceHistory(itemDetailsId: string) {
     const since = startOfDay(subDays(new Date(), MAX_STAT_DAYS - 1));
 
     const item = await this.prisma.itemDetails.findUnique({

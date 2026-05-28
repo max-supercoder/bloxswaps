@@ -2,7 +2,9 @@ import type { ItemDetails } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
 
 @Expose()
-export class ItemBaseResponseDto implements Partial<ItemDetails> {
+export class ItemDetailsBaseResponseDto
+  implements Omit<ItemDetails, "inGameName" | "assetId" | "stockLimit">
+{
   @Expose()
   id: ItemDetails["id"];
 
@@ -20,9 +22,6 @@ export class ItemBaseResponseDto implements Partial<ItemDetails> {
 
   @Expose()
   type: ItemDetails["type"];
-
-  @Expose()
-  stockLimit: ItemDetails["stockLimit"];
 
   @Expose()
   manualPrice: ItemDetails["manualPrice"];

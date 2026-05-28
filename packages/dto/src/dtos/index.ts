@@ -10,7 +10,7 @@ export * from "./inventory/inventory-item-details-response.dto";
 export * from "./inventory/inventory-request-bot-response.dto";
 export * from "./inventory/inventory-request-response.dto";
 export * from "./item/create-item-group-request.dto";
-export * from "./item/item-base-response.dto";
+export * from "./item/item-details-base-response.dto";
 export * from "./item/item-details-quantity-response.dto";
 export * from "./item/item-details-response.dto";
 export * from "./item/item-group-metadata-response.dto";
