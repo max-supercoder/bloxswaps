@@ -1,7 +1,7 @@
 import { Expose } from "class-transformer";
-import { ItemDetailsBaseResponseDto } from "../item/item-details-base-response.dto";
+import { ItemDetailsResponseDto } from "../item/item-details-response.dto";
 
-export class TrendingItemResponseDto extends ItemDetailsBaseResponseDto {
+export class TrendingItemResponseDto extends ItemDetailsResponseDto {
   @Expose()
   volume: number;
 }
