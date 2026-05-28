@@ -1,6 +1,17 @@
 import { Role } from "@bloxswaps/database";
-import { TradeResponseDto } from "@bloxswaps/dto";
-import { Controller, Get, Param, SerializeOptions } from "@nestjs/common";
+import {
+  OffsetPaginatedTradesResponseDto,
+  OffsetPaginationQueryDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  SerializeOptions,
+  ValidationPipe,
+} from "@nestjs/common";
 import { Roles } from "../auth/role.decorator";
 import { TradeService } from "../trade/trade.service";
 
@@ -17,9 +28,16 @@ export class TradeAdminController {
   }
 
   @Get("user/:robloxUsername")
-  @SerializeOptions({ type: TradeResponseDto })
+  @SerializeOptions({ type: OffsetPaginatedTradesResponseDto })
   @Roles(Role.ADMIN, Role.MODERATOR)
-  async getUserTradeHistory(@Param("robloxUsername") robloxUsername: string) {
-    return this.tradeService.getUserTradesByRobloxUsername(robloxUsername);
+  async getUserTradeHistory(
+    @Param("robloxUsername") robloxUsername: string,
+    @Query(new ValidationPipe({ transform: true }))
+    pagination: OffsetPaginationQueryDto,
+  ) {
+    return this.tradeService.getUserTradesByRobloxUsername(
+      robloxUsername,
+      pagination,
+    );
   }
 }

@@ -1,5 +1,8 @@
-import type { FriendRequestListener, UserInfo } from "@bloxswaps/roblox";
-import { RobloxClient } from "@bloxswaps/roblox";
+import {
+  type FriendRequestListener,
+  RobloxClient,
+  type UserInfo,
+} from "@bloxswaps/roblox";
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
 import { NotificationService } from "../notification/notification.service";

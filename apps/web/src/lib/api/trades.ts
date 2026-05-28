@@ -1,4 +1,10 @@
-import type { TradeResponseDto } from "@bloxswaps/dto";
+import type {
+  CancelOngoingTradesResponseDto,
+  OffsetPaginatedTradesResponseDto,
+  OffsetPaginationQueryDto,
+  TradeNextCancellationCooldownResponseDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
 import type { CreateTradeRequest } from "../../hooks/trade/useTrade";
 import { api, isNotFound } from "./instance";
 
@@ -27,12 +33,23 @@ export const trades = {
     return response.data.data;
   },
   cancel: async () => {
-    const response = await api.delete(`/trades`);
-    return response.data.data;
-  },
-  getPastTrades: async () => {
     const response =
-      await api.get<ApiResponse<TradeResponseDto[]>>("/trades/past");
+      await api.delete<ApiResponse<CancelOngoingTradesResponseDto>>(`/trades`);
     return response.data.data;
   },
+  getPastTrades: async ({ page, pageSize }: OffsetPaginationQueryDto) => {
+    const response = await api.get<
+      ApiResponse<OffsetPaginatedTradesResponseDto>
+    >("/trades/past", {
+      params: { page, pageSize },
+    });
+    return response.data.data;
+  },
+  getNextCancellationCooldown:
+    async (): Promise<TradeNextCancellationCooldownResponseDto> => {
+      const response = await api.get<
+        ApiResponse<TradeNextCancellationCooldownResponseDto>
+      >("/trades/next-cancellation-cooldown");
+      return response.data.data;
+    },
 };

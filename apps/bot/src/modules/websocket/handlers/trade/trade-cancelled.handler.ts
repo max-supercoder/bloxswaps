@@ -89,19 +89,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
           );
         }
 
-        const settlementAssessment = await Promise.race([
-          this.assessTradeSettlement(botId, tradeState),
-          new Promise<TradeSettlementAssessment>((resolve) =>
-            setTimeout(
-              () =>
-                resolve({
-                  outcome: "verification_failed",
-                  error: "Settlement verification timed out",
-                }),
-              SETTLEMENT_VERIFICATION_TIMEOUT_MS,
-            ),
-          ),
-        ]);
+        const settlementAssessment = await this.runSettlementAssessment(
+          botId,
+          tradeState,
+        );
 
         if (settlementAssessment.outcome === "trade_settled") {
           this.log(
@@ -116,7 +107,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
               robloxUsername: tradeState.robloxUsername,
             },
           );
-          await this.handleAsCompletion(
+          await this.handleSettlementRecheck(
             botId,
             tradeState,
             botTrade,
@@ -179,6 +170,55 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         clearedTradeUsername: currentTradeState?.robloxUsername,
       });
     }
+  }
+
+  // Timeout-wrap so a hung game lookup never stalls the per-bot queue.
+  private async runSettlementAssessment(
+    botId: string,
+    tradeState: TradeState,
+  ): Promise<TradeSettlementAssessment> {
+    return Promise.race([
+      this.assessTradeSettlement(botId, tradeState),
+      new Promise<TradeSettlementAssessment>((resolve) =>
+        setTimeout(
+          () =>
+            resolve({
+              outcome: "verification_failed",
+              error: "Settlement verification timed out",
+            }),
+          SETTLEMENT_VERIFICATION_TIMEOUT_MS,
+        ),
+      ),
+    ]);
+  }
+
+  // Re-verify before promoting cancel→complete; alert and fall back to cancel if the recheck disagrees.
+  private async handleSettlementRecheck(
+    botId: string,
+    tradeState: TradeState,
+    botTrade: BotTradeWithAllRelations,
+    firstAssessment: TradeSettlementAssessment,
+  ): Promise<void> {
+    const recheck = await this.runSettlementAssessment(botId, tradeState);
+    if (recheck.outcome !== "trade_settled") {
+      await this.ctx.notificationService.sendDiscordNotification(
+        [
+          `**CRITICAL: Settlement Recheck Failed Before Completion**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Parent Trade ID:** ${botTrade.trade.id}`,
+          `- **Bot Trade ID:** ${botTrade.id}`,
+          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+          `- **First Outcome:** ${firstAssessment.outcome}`,
+          `- **Recheck Outcome:** ${recheck.outcome}`,
+          `- **Recheck Error:** ${recheck.error ?? "n/a"}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
+      );
+      await this.handleAsCancellation(botId, tradeState, botTrade, recheck);
+      return;
+    }
+
+    await this.handleAsCompletion(botId, tradeState, botTrade, recheck);
   }
 
   /**

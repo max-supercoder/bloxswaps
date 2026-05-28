@@ -188,6 +188,10 @@
           "GENERIC": {
             "TITLE": "Erreur d'annulation de l'opération",
             "DESCRIPTION": "Une erreur s'est produite lors de l'annulation de la transaction. Veuillez réessayer."
+          },
+          "JOINED": {
+            "TITLE": "Erreur d'annulation de transaction",
+            "DESCRIPTION": "Vous ne pouvez pas annuler une transaction une fois que vous avez rejoint la partie. Quittez la partie pour l'annuler."
           }
         }
       },

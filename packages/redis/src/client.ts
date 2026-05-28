@@ -4,6 +4,7 @@ import {
   type Bot,
   type BotTrade,
   type ItemDetails,
+  type Trade,
   type TradeItem,
   TradeRole,
 } from "@bloxswaps/database";
@@ -67,6 +68,21 @@ export class RedisClient {
     input: RedisAllocationInput,
   ): Promise<RedisAllocationResult> {
     return this.client.allocateTrade(input);
+  }
+
+  // Release the per-user "one in-progress trade at a time" lock from allocate_trade.lua.
+  async releaseUserTradeLock(userId: string): Promise<void> {
+    await this.client.del(`user:${userId}:trade_lock`);
+  }
+
+  // The user has joined a bot's game for this trade — blocks user-initiated
+  // cancellation until the key expires or the trade terminates.
+  async markTradeJoined(tradeId: Trade["id"], ttlMs: number): Promise<void> {
+    await this.client.set(`trade:${tradeId}:joined`, "1", { PX: ttlMs });
+  }
+
+  async isTradeJoined(tradeId: Trade["id"]): Promise<boolean> {
+    return (await this.client.exists(`trade:${tradeId}:joined`)) === 1;
   }
 
   /**

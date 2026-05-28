@@ -7,7 +7,7 @@ Token/asset swap platform. pnpm monorepo with Turborepo.
 ```
 apps/
   api/          → NestJS REST API (sessions, auth, swap logic)
-  bot/          → NestJS bot service (noblox.js, WebSocket, ADB)
+  bot/          → NestJS bot service (@bloxswaps/roblox, WebSocket, ADB)
   proxy/        → Express reverse proxy (plain TS, no framework)
   web/          → Next.js 16 frontend (App Router, Turbopack)
 packages/

@@ -292,7 +292,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const expectedBotItems = this.toTradeItems(botTrade.items, TradeRole.APP);
 
     const initialBotInventory = tradeState.gameData.botInventory ?? [];
-    if (expectedBotItems.length > 0 && initialBotInventory.length === 0) {
+    if (initialBotInventory.length === 0) {
       await this.ctx.notificationService.sendDiscordNotification(
         [
           `**CRITICAL: Completion Verification Missing Baseline**`,
@@ -300,7 +300,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
           `- **Parent Trade ID:** ${botTrade.trade.id}`,
           `- **Bot Trade ID:** ${botTrade.id}`,
           `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
-          `- **Reason:** Expected bot-item loss could not be verified because the initial bot inventory snapshot was missing.`,
+          `- **Reason:** Trade settlement could not be verified because the initial bot inventory snapshot was missing.`,
           `- **Snapshot User Items:** ${this.formatTradeItems(message.tradeItems?.userItems ?? [])}`,
           `- **Snapshot Bot Items:** ${this.formatTradeItems(message.tradeItems?.botItems ?? [])}`,
         ].join("\n"),

@@ -306,18 +306,19 @@ model ItemGroupMember {
 // =========================================
 
 model Bot {
-  id         String      @id
-  name       String      @unique
-  image      String?     @map("image")
-  createdAt  DateTime    @default(now()) @map("created_at")
-  placeId    String?     @map("place_id")
-  linkCode   String?     @map("link_code")
-  adbPort    Int?        @map("adb_port")
-  ip         String      @default("127.0.0.1")
-  cookie     BotCookie[]
-  lobbyOwner Boolean     @default(false) @map("lobby_owner")
-  enabled    Boolean     @default(true)
-  botTrades  BotTrade[]
+  id                    String                 @id
+  name                  String                 @unique
+  image                 String?                @map("image")
+  createdAt             DateTime               @default(now()) @map("created_at")
+  placeId               String?                @map("place_id")
+  linkCode              String?                @map("link_code")
+  adbPort               Int?                   @map("adb_port")
+  ip                    String                 @default("127.0.0.1")
+  cookie                BotCookie[]
+  lobbyOwner            Boolean                @default(false) @map("lobby_owner")
+  enabled               Boolean                @default(true)
+  botTrades             BotTrade[]
+  botInventorySnapshots BotInventorySnapshot[]
 
   @@map("bot")
 }
@@ -467,11 +468,25 @@ model SiteBalanceTransaction {
 }
 
 model StatSnapshot {
-  id                       Int      @id @default(autoincrement())
-  createdAt                DateTime @default(now()) @map("created_at")
-  totalNonAdminSiteBalance Decimal  @map("total_non_admin_site_balance") @db.Decimal(1000, 2) // The total site balance of all users who aren't admins
-  totalInventoryValue      Decimal  @map("total_inventory_value") @db.Decimal(1000, 2)
+  id                       Int                    @id @default(autoincrement())
+  createdAt                DateTime               @default(now()) @map("created_at")
+  totalNonAdminSiteBalance Decimal                @map("total_non_admin_site_balance") @db.Decimal(1000, 2) // The total site balance of all users who aren't admins
+  totalInventoryValue      Decimal                @map("total_inventory_value") @db.Decimal(1000, 2)
+  botInventorySnapshots    BotInventorySnapshot[]
 
   @@index([createdAt(sort: Desc)])
   @@map("stat_snapshot")
+}
+
+model BotInventorySnapshot {
+  id             Int          @id @default(autoincrement())
+  statSnapshotId Int          @map("stat_snapshot_id")
+  statSnapshot   StatSnapshot @relation(fields: [statSnapshotId], references: [id])
+  botId          String       @map("bot_id")
+  bot            Bot          @relation(fields: [botId], references: [id])
+  inventoryValue Decimal      @map("inventory_value") @db.Decimal(1000, 2)
+
+  @@unique([statSnapshotId, botId])
+  @@index([botId])
+  @@map("bot_inventory_snapshot")
 }

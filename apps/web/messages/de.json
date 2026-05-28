@@ -188,6 +188,10 @@
           "GENERIC": {
             "TITLE": "Fehler bei der Stornierung von Geschäften",
             "DESCRIPTION": "Beim Abbrechen des Geschäfts ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+          },
+          "JOINED": {
+            "TITLE": "Fehler bei der Stornierung eines Handels",
+            "DESCRIPTION": "Sobald du dem Spiel beigetreten bist, kannst du einen Handel nicht mehr stornieren. Verlasse das Spiel, um ihn zu stornieren."
           }
         }
       },

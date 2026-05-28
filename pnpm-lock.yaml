@@ -228,6 +228,9 @@ importers:
       morgan:
         specifier: ^1.10.0
         version: 1.10.1
+      ws:
+        specifier: ^8.18.1
+        version: 8.20.0
     devDependencies:
       '@types/express':
         specifier: ^5.0.0
@@ -235,6 +238,9 @@ importers:
       '@types/morgan':
         specifier: ^1.9.9
         version: 1.9.10
+      '@types/ws':
+        specifier: ^8.18.0
+        version: 8.18.0
       typescript:
         specifier: 'catalog:'
         version: 5.8.3

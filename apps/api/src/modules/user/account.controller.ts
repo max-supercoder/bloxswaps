@@ -1,9 +1,9 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
+  OwnProfileResponseDto,
   PublicProfileResponseDto,
   UpdatePublicProfileRequestDto,
   UserBalanceResponseDto,
-  UserProfileResponseDto,
 } from "@bloxswaps/dto";
 import {
   Body,
@@ -47,8 +47,8 @@ export class AccountController {
   }
 
   @Get("profile")
-  @SerializeOptions({ type: UserProfileResponseDto })
+  @SerializeOptions({ type: OwnProfileResponseDto })
   async getOwnProfile(@Session() session: AuthenticatedSession) {
-    return await this.userService.getProfileData(session.user);
+    return await this.userService.getOwnProfileData(session.user);
   }
 }
