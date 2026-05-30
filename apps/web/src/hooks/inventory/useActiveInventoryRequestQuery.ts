@@ -5,12 +5,10 @@ import { apiService } from "../../lib/api";
 import { ApiError } from "../../lib/api/instance";
 import { useAuthStore } from "../../stores/auth";
 import { useInventoryStore } from "../../stores/inventory";
-import { useInventoryRequestUpdates } from "./useInventoryRequestUpdates";
 
 export const useActiveInventoryRequestQuery = () => {
   const { isAuthenticated } = useAuthStore();
   const { setInventoryRequest } = useInventoryStore();
-  useInventoryRequestUpdates();
 
   const queryResult = useQuery({
     queryKey: ["activeInventoryRequest"],

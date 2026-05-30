@@ -20,7 +20,6 @@ import {
   useClaimAffiliate,
   useUpdateAffiliateCode,
 } from "@web/src/hooks/user/useAffiliateQueries";
-import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { useAuthStore } from "@web/src/stores/auth";
 import { Decimal } from "decimal.js";
 import { motion } from "motion/react";
@@ -71,8 +70,7 @@ export default function AffiliateTab({
   const t = useTranslations("AFFILIATE");
   const locale = useLocale();
   const { data: stats } = useAffiliateStats();
-  const { updateUserBalance } = useUserBalance();
-  const { user } = useAuthStore();
+  const { user, refreshBalance } = useAuthStore();
 
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isPending: isUpdating } =
@@ -185,7 +183,7 @@ export default function AffiliateTab({
         });
 
         try {
-          await updateUserBalance();
+          await refreshBalance();
         } catch (error) {
           console.error("Failed to update balance after code creation:", error);
         }
@@ -216,7 +214,7 @@ export default function AffiliateTab({
         });
 
         try {
-          await updateUserBalance();
+          await refreshBalance();
         } catch (error) {
           console.error("Failed to update balance after claim:", error);
         }

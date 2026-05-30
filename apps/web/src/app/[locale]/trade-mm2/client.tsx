@@ -16,12 +16,9 @@ import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelled
 import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
-import { useInventoryRequestUpdates } from "@web/src/hooks/inventory/useInventoryRequestUpdates";
-import { useItemQuantityUpdates } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { getCancellationCooldownRemainingFromHistory } from "@web/src/hooks/trade/cancellationCooldown";
 import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
-import { useTradeUpdates } from "@web/src/hooks/trade/useTradeUpdates";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { apiService } from "@web/src/lib/api";
 import { trades } from "@web/src/lib/api/trades";
@@ -68,8 +65,6 @@ export default function Client() {
     useInventoryStore();
   const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } =
     useProductsStore();
-  useTradeUpdates();
-  useInventoryRequestUpdates();
 
   const siteItemsQuery = useQuery({
     queryKey: ["trade-mm2", "site-items"],
@@ -95,7 +90,6 @@ export default function Client() {
   );
 
   useActiveInventoryRequestQuery();
-  useItemQuantityUpdates();
 
   useEffect(() => {
     // Wait until auth state is fully initialized and not in a loading transition.
