@@ -69,6 +69,20 @@ enum ItemRarity {
   CHRISTMAS
 }
 
+enum PriceSource {
+  BLOXSWAPS
+  MM2VALUES_WAYBACK
+  ROSKINS_SCRAPE
+}
+
+enum ItemGroupType {
+  SET // Official MM2 sets (not admin-editable)
+  CHROMA // Base + chroma variant
+  COLOR_VARIANT // Same item in different colors
+  YEARLY_VARIANT // Same theme across years
+  CUSTOM // Admin-created
+}
+
 enum SiteBalanceTransactionReason {
   TRADE // The user is granted the site balance to make up for a trade value deficit
   AFFILIATE // The user claimed their affiliate earnings
@@ -160,6 +174,7 @@ model Price {
   sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // The price we sell the item to the user at. Keep sell price as separate field for manual override
   itemDetailsId String      @map("item_details_id")
   demand        Int?
+  source        PriceSource @default(BLOXSWAPS)
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   tradeItems    TradeItem[]
 
@@ -242,24 +257,48 @@ model Ban {
 // =========================================
 
 model ItemDetails {
-  id              String          @id @default(cuid())
-  inGameName      String          @map("in_game_name")
-  displayName     String          @map("display_name")
-  rarity          ItemRarity
-  assetId         String          @map("asset_id")
-  type            String
-  image           String
-  chroma          Boolean         @default(false)
-  year            Int?
-  stockLimit      Int             @map("stock_limit")
-  manualPrice     Boolean         @default(false) @map("manual_price")
-  tradeItems      TradeItem[]
-  prices          Price[]
-  userInventories UserInventory[]
-  giveawayItems   GiveawayItem[]
+  id               String            @id @default(cuid())
+  inGameName       String            @map("in_game_name")
+  displayName      String            @map("display_name")
+  rarity           ItemRarity
+  assetId          String            @map("asset_id")
+  type             String
+  image            String
+  chroma           Boolean           @default(false)
+  year             Int?
+  stockLimit       Int               @map("stock_limit")
+  manualPrice      Boolean           @default(false) @map("manual_price")
+  tradeItems       TradeItem[]
+  prices           Price[]
+  userInventories  UserInventory[]
+  giveawayItems    GiveawayItem[]
+  itemGroupMembers ItemGroupMember[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
+}
+
+model ItemGroup {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  type             ItemGroupType
+  isPublic         Boolean           @default(true) @map("is_public")
+  itemGroupMembers ItemGroupMember[]
+
+  @@map("item_group")
+}
+
+model ItemGroupMember {
+  id            String      @id @default(cuid())
+  itemDetailsId String      @map("item_details_id")
+  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  groupId       String      @map("group_id")
+  group         ItemGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([itemDetailsId, groupId])
+  @@index([itemDetailsId])
+  @@index([groupId])
+  @@map("item_group_member")
 }
 
 // =========================================

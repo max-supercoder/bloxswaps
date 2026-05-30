@@ -11,6 +11,18 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
+  bloxswaps-db-sim:
+    image: postgres:17
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=bloxswaps_sim
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres-sim-data:/var/lib/postgresql/data
+
   bloxswaps-redis:
     image: redis:8
     restart: always
@@ -19,3 +31,4 @@ services:
 
 volumes:
   postgres-data:
+  postgres-sim-data:
