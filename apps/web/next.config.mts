@@ -127,11 +127,6 @@ const config = new Config({
         destination: "/:locale/mm2-values",
         permanent: true,
       },
-      {
-        source: "/values/:slug",
-        destination: "/mm2-values/:slug",
-        permanent: true,
-      },
     ];
   },
 })
