@@ -1,5 +1,12 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
-import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
+import {
+  CancelOngoingTradesResponseDto,
+  CreateTradeRequestDto,
+  OffsetPaginatedTradesResponseDto,
+  OffsetPaginationQueryDto,
+  TradeNextCancellationCooldownResponseDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
 import {
   Body,
   Controller,
@@ -7,15 +14,20 @@ import {
   Get,
   Param,
   Post,
+  Query,
   SerializeOptions,
   Session,
   ValidationPipe,
 } from "@nestjs/common";
 import { TradeService } from "./trade.service";
+import { TradeCooldownService } from "./trade-cooldown.service";
 
 @Controller("trades")
 export class TradeController {
-  constructor(private tradeService: TradeService) {}
+  constructor(
+    private tradeService: TradeService,
+    private tradeCooldownService: TradeCooldownService,
+  ) {}
 
   @Post()
   @SerializeOptions({ type: TradeResponseDto })
@@ -27,8 +39,14 @@ export class TradeController {
   }
 
   @Delete()
-  async cancelOngoingTrades(@Session() session: AuthenticatedSession) {
-    return await this.tradeService.cancelOngoingTrades(session.user.id);
+  @SerializeOptions({ type: CancelOngoingTradesResponseDto })
+  async cancelOngoingTrades(
+    @Session() session: AuthenticatedSession,
+  ): Promise<CancelOngoingTradesResponseDto> {
+    await this.tradeService.cancelOngoingTrades(session.user.id);
+    const cooldownExpiresAt =
+      await this.tradeCooldownService.getCooldownExpiresAt(session.user.id);
+    return { cooldownExpiresAt };
   }
 
   @Get("active")
@@ -39,12 +57,29 @@ export class TradeController {
     return await this.tradeService.getUserActiveTrade(session.user.id);
   }
 
+  @Get("next-cancellation-cooldown")
+  @SerializeOptions({ type: TradeNextCancellationCooldownResponseDto })
+  async getNextCancellationCooldown(
+    @Session() session: AuthenticatedSession,
+  ): Promise<TradeNextCancellationCooldownResponseDto> {
+    const cooldownSeconds =
+      await this.tradeCooldownService.getNextCancellationCooldown(
+        session.user.id,
+      );
+    return { cooldownSeconds };
+  }
+
   @Get("past")
-  @SerializeOptions({ type: TradeResponseDto })
+  @SerializeOptions({ type: OffsetPaginatedTradesResponseDto })
   async getUserPastTrades(
     @Session() session: AuthenticatedSession,
-  ): Promise<TradeResponseDto[]> {
-    return await this.tradeService.getUserPastTrades(session.user.id);
+    @Query(new ValidationPipe({ transform: true }))
+    pagination: OffsetPaginationQueryDto,
+  ): Promise<OffsetPaginatedTradesResponseDto> {
+    return await this.tradeService.getUserPastTrades(
+      session.user.id,
+      pagination,
+    );
   }
 
   @Get(":tradeId")

@@ -1,21 +1,17 @@
+import type { ItemDetails, ItemGroup } from "@bloxswaps/database";
 import { IsArray, IsBoolean, IsOptional, IsString } from "class-validator";
 
 export class UpdateItemGroupRequestDto {
   @IsOptional()
   @IsString()
-  name?: string;
+  name?: ItemGroup["name"];
 
   @IsOptional()
   @IsBoolean()
-  isPublic?: boolean;
+  isPublic?: ItemGroup["isPublic"];
 
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  addItemIds?: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  removeItemIds?: string[];
+  itemIds?: ItemDetails["id"][];
 }

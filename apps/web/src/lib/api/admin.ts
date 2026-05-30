@@ -1,4 +1,6 @@
 import type {
+  OffsetPaginatedTradesResponseDto,
+  OffsetPaginationQueryDto,
   TradeResponseDto,
   TransactionResponseDto,
   UserBalanceResponseDto,
@@ -58,11 +60,14 @@ const rescrapePrices = async () => {
   }
 };
 
-const fetchUserTrades = async (robloxUsername: string) => {
+const fetchUserTrades = async (
+  robloxUsername: string,
+  { page, pageSize }: OffsetPaginationQueryDto,
+) => {
   try {
-    const { data } = await api.get<ApiResponse<TradeResponseDto[]>>(
-      `/admin/trades/user/${robloxUsername}`,
-    );
+    const { data } = await api.get<
+      ApiResponse<OffsetPaginatedTradesResponseDto>
+    >(`/admin/trades/user/${robloxUsername}`, { params: { page, pageSize } });
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to fetch user trades");

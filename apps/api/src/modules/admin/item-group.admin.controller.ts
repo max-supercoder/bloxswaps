@@ -1,6 +1,8 @@
 import { Role } from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
+  ItemGroupMetadataResponseDto,
+  ItemGroupResponseDto,
   UpdateItemGroupRequestDto,
 } from "@bloxswaps/dto";
 import {
@@ -11,6 +13,7 @@ import {
   Param,
   Patch,
   Post,
+  SerializeOptions,
   ValidationPipe,
 } from "@nestjs/common";
 import { Roles } from "../auth/role.decorator";
@@ -22,17 +25,20 @@ export class ItemGroupAdminController {
   constructor(private readonly itemService: ItemService) {}
 
   @Get()
-  listGroups() {
+  @SerializeOptions({ type: ItemGroupResponseDto })
+  getItemGroups() {
     return this.itemService.getItemGroups();
   }
 
   @Post()
-  createGroup(@Body(new ValidationPipe()) dto: CreateItemGroupRequestDto) {
+  @SerializeOptions({ type: ItemGroupResponseDto })
+  createItemGroup(@Body(new ValidationPipe()) dto: CreateItemGroupRequestDto) {
     return this.itemService.createItemGroup(dto);
   }
 
   @Patch(":id")
-  updateGroup(
+  @SerializeOptions({ type: ItemGroupResponseDto })
+  updateItemGroup(
     @Param("id") id: string,
     @Body(new ValidationPipe()) dto: UpdateItemGroupRequestDto,
   ) {
@@ -40,7 +46,8 @@ export class ItemGroupAdminController {
   }
 
   @Delete(":id")
-  deleteGroup(@Param("id") id: string) {
+  @SerializeOptions({ type: ItemGroupMetadataResponseDto })
+  deleteItemGroup(@Param("id") id: string) {
     return this.itemService.deleteItemGroup(id);
   }
 }

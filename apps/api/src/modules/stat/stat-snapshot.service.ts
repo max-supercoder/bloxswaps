@@ -31,39 +31,58 @@ export class StatSnapshotService {
   }
 
   /**
-   * Gets the total value of all items currently held in our inventory by current sell price.
-   * Total quantity is the raw inventory across every registered bot — not subtracting in-progress
-   * reservations, because those items are still physically held.
+   * Gets the current inventory value for each registered bot, valued at current sell prices.
+   * Uses raw inventory (no subtraction for in-progress reservations — those items are still
+   * physically held).
    */
-  async getTotalInventoryValue() {
+  async getBotInventoryValues() {
     const [items, snapshot] = await Promise.all([
       this.itemService.getItemsWithPrices(),
       this.redis.fetchBotInventories(),
     ]);
 
-    return items.reduce((total, item) => {
-      const totalQuantity = Object.values(snapshot).reduce(
-        (sum, bot) => sum + (bot.inventory[item.id] ?? 0),
-        0,
-      );
-      return total.plus(item.prices[0].sellPrice.times(totalQuantity));
-    }, new Decimal(0));
+    const sellPriceByItemId = new Map(
+      items.map((item) => [item.id, item.prices[0].sellPrice]),
+    );
+
+    return Object.entries(snapshot).map(([botId, bot]) => ({
+      botId,
+      inventoryValue: Object.entries(bot.inventory).reduce(
+        (sum, [itemId, quantity]) => {
+          // Because items in inventory aren't guaranteed to be priced
+          const sellPrice = sellPriceByItemId.get(itemId);
+          return sellPrice ? sum.plus(sellPrice.times(quantity)) : sum;
+        },
+        new Decimal(0),
+      ),
+    }));
   }
 
   /**
    * Update the database with a snapshot of the current state of statistics
    */
-  @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_MINUTE)
   async takeSnapshot() {
     try {
-      const [totalInventoryValue, totalNonAdminSiteBalance] = await Promise.all(
-        [this.getTotalInventoryValue(), this.getTotalNonAdminSiteBalance()],
+      const [botInventoryValues, totalNonAdminSiteBalance] = await Promise.all([
+        this.getBotInventoryValues(),
+        this.getTotalNonAdminSiteBalance(),
+      ]);
+
+      const totalInventoryValue = botInventoryValues.reduce(
+        (sum, { inventoryValue }) => sum.plus(inventoryValue),
+        new Decimal(0),
       );
 
       await this.prisma.statSnapshot.create({
         data: {
           totalInventoryValue,
           totalNonAdminSiteBalance,
+          botInventorySnapshots: {
+            createMany: {
+              data: botInventoryValues,
+            },
+          },
         },
       });
     } catch (error) {

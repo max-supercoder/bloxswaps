@@ -1,9 +1,10 @@
 import type { Price } from "@bloxswaps/database";
-import { Expose } from "class-transformer";
+import { Expose, Transform } from "class-transformer";
 import { DecimalTransform } from "../../decorators/decimal-transform.decorator";
 
-export class PriceHistoryPointDto {
+export class PriceHistoryPointResponseDto {
   @Expose()
+  @Transform(({ obj }) => obj.createdAt, { toClassOnly: true })
   timestamp: Price["createdAt"];
 
   @Expose()

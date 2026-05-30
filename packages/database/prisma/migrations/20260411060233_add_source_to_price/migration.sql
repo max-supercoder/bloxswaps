@@ -1,5 +1,0 @@
--- CreateEnum
-CREATE TYPE "PriceSource" AS ENUM ('BLOXSWAPS', 'MM2VALUES_WAYBACK', 'ROSKINS_SCRAPE');
-
--- AlterTable
-ALTER TABLE "price" ADD COLUMN     "source" "PriceSource" NOT NULL DEFAULT 'BLOXSWAPS';

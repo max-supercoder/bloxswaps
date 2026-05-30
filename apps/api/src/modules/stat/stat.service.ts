@@ -1,49 +1,58 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
+import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
-import { MAX_STAT_DAYS, PricePredictionBadge } from "@bloxswaps/dto";
+import {
+  MAX_STAT_DAYS,
+  PricePredictionBadge,
+  TradeVolumePointResponseDto,
+} from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { startOfDay, subDays, subHours } from "date-fns";
 import { ItemService } from "../item/item.service";
 import {
-  HomePageStats,
-  PriceHistoryEntry,
-  TradeVolumeEntry,
-  TrendingItem,
-} from "./stat.interface";
+  HOME_PAGE_STATS_CACHE_TTL_MS,
+  PRICE_CHANGE_RATIO,
+  PRICE_HISTORY_CACHE_TTL_MS,
+  TOP_ITEM_IDS_CACHE_TTL_MS,
+  TOP_ITEMS_COUNT,
+  TRADE_VOLUME_CACHE_TTL_MS,
+  TRENDING_ITEMS_CACHE_TTL_MS,
+  TRENDING_ITEMS_COUNT,
+  VOLUME_IMBALANCE_RATIO,
+} from "./stat.constants";
+import { HomePageStats } from "./stat.interface";
 
 @Injectable()
 export class StatService {
-  private TOP_ITEMS_COUNT = 30;
-  private TRENDING_ITEMS_COUNT = 30;
-  private MIN_MS = 60 * 1000;
-  private DAY_MS = 24 * 60 * 60 * 1000;
-  private VOLUME_IMBALANCE_RATIO = 1.25;
-  private PRICE_CHANGE_RATIO = 1.1;
-  private ITEM_STAT_TTL_MS = 15 * this.MIN_MS;
-  private priceHistoryCaches = new Map<
-    string,
-    DataCache<PriceHistoryEntry[]>
-  >();
-  private tradeVolumeCaches = new Map<string, DataCache<TradeVolumeEntry[]>>();
-
-  private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
-    async () => this.fetchTopItemIds(),
-    this.DAY_MS,
+  private priceHistoryCaches = new KeyedDataCache(
+    (itemDetailsId) => this.fetchPriceHistory(itemDetailsId),
+    PRICE_HISTORY_CACHE_TTL_MS,
     true,
   );
 
-  private trendingItemsCache = new DataCache<TrendingItem[]>(
+  private tradeVolumeCaches = new KeyedDataCache<TradeVolumePointResponseDto[]>(
+    (itemDetailsId) => this.fetchTradeVolume(itemDetailsId),
+    TRADE_VOLUME_CACHE_TTL_MS,
+    true,
+  );
+
+  private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
+    async () => this.fetchTopItemIds(),
+    TOP_ITEM_IDS_CACHE_TTL_MS,
+    true,
+  );
+
+  private trendingItemsCache = new DataCache(
     async () => this.fetchTrendingItems(),
-    // Trending items should be updated more frequently, hence a shorter TTL:
-    5 * this.MIN_MS,
+    TRENDING_ITEMS_CACHE_TTL_MS,
     true,
   );
 
   private homePageStatsCache = new DataCache<HomePageStats>(
     async () => this.fetchHomePageStats(),
-    this.DAY_MS,
+    HOME_PAGE_STATS_CACHE_TTL_MS,
     true,
   );
 
@@ -64,7 +73,7 @@ export class StatService {
         WHERE bt.status = 'COMPLETED'
         GROUP BY ti.item_details_id
         ORDER BY SUM(ti.quantity) DESC
-        LIMIT ${this.TOP_ITEMS_COUNT};
+        LIMIT ${TOP_ITEMS_COUNT};
     `;
 
     return rows.map((r) => r.item_details_id);
@@ -79,7 +88,7 @@ export class StatService {
    * Volumes are zipped onto the items in-memory and re-ordered by volume desc
    * (Prisma's `IN` lookup does not preserve input order).
    */
-  private async fetchTrendingItems(): Promise<TrendingItem[]> {
+  private async fetchTrendingItems() {
     const since = subHours(new Date(), 24);
     const volumeRows = await this.prisma.$queryRaw<
       { item_details_id: string; volume: number }[]
@@ -94,10 +103,10 @@ export class StatService {
           AND t.created_at >= ${since}
         GROUP BY ti.item_details_id
         ORDER BY SUM(ti.quantity) DESC
-        LIMIT ${this.TRENDING_ITEMS_COUNT};
+        LIMIT ${TRENDING_ITEMS_COUNT};
     `;
 
-    if (volumeRows.length === 0) return [];
+    if (!volumeRows.length) return [];
 
     const items = await this.itemService.getItemsWithPricesByIds(
       volumeRows.map((r) => r.item_details_id),
@@ -107,15 +116,7 @@ export class StatService {
     return volumeRows.flatMap(({ item_details_id, volume }) => {
       const item = itemsById.get(item_details_id);
       if (!item) return [];
-      return [
-        {
-          id: item.id,
-          displayName: item.displayName,
-          image: item.image,
-          currentPrice: item.prices[0],
-          volume,
-        },
-      ];
+      return [{ ...item, volume }];
     });
   }
 
@@ -132,10 +133,7 @@ export class StatService {
    */
   async getTrendingItems() {
     const items = await this.trendingItemsCache.get();
-    return {
-      refreshedAt: this.trendingItemsCache.lastRefreshedAt,
-      items,
-    };
+    return items;
   }
 
   /**
@@ -187,19 +185,6 @@ export class StatService {
     return this.homePageStatsCache.get();
   }
 
-  private getOrCreateCache<T>(
-    map: Map<string, DataCache<T>>,
-    key: string,
-    fetcher: () => Promise<T>,
-  ): DataCache<T> {
-    let cache = map.get(key);
-    if (!cache) {
-      cache = new DataCache(fetcher, this.ITEM_STAT_TTL_MS, true);
-      map.set(key, cache);
-    }
-    return cache;
-  }
-
   /**
    * Price history for the last N days, sliced from the cached full range.
    *
@@ -207,32 +192,19 @@ export class StatService {
    * falls on the boundary day, the last known price before the window is
    * prepended — stamped at `since` — so there's always a start-of-window value.
    */
-  async getPriceHistory(
-    itemDetailsId: string,
-    days?: number,
-  ): Promise<PriceHistoryEntry[]> {
-    const cache = this.getOrCreateCache(
-      this.priceHistoryCaches,
-      itemDetailsId,
-      () => this.fetchPriceHistory(itemDetailsId),
-    );
-    const all = await cache.get();
-
-    if (days === undefined) return all;
-
+  async getPriceHistory(itemDetailsId: string, days: number = 30) {
+    const all = await this.priceHistoryCaches.get(itemDetailsId);
     const since = startOfDay(subDays(new Date(), days - 1));
-    const windowed = all.filter((entry) => entry.timestamp >= since);
+    const windowed = all.filter((entry) => entry.createdAt >= since);
 
     // Forward-fill gap at window start
     const needsFill =
-      windowed.length === 0 || startOfDay(windowed[0].timestamp) > since;
+      windowed.length === 0 || startOfDay(windowed[0].createdAt) > since;
 
     if (needsFill) {
-      for (let i = all.length - 1; i >= 0; i--) {
-        if (all[i].timestamp < since) {
-          windowed.unshift({ ...all[i], timestamp: since });
-          break;
-        }
+      const lastBeforeWindow = all.at(-windowed.length - 1);
+      if (lastBeforeWindow) {
+        windowed.unshift({ ...lastBeforeWindow, createdAt: since });
       }
     }
 
@@ -251,13 +223,8 @@ export class StatService {
   async getTradeVolume(
     itemDetailsId: string,
     days: number = 30,
-  ): Promise<TradeVolumeEntry[]> {
-    const cache = this.getOrCreateCache(
-      this.tradeVolumeCaches,
-      itemDetailsId,
-      () => this.fetchTradeVolume(itemDetailsId),
-    );
-    const all = await cache.get();
+  ): Promise<TradeVolumePointResponseDto[]> {
+    const all = await this.tradeVolumeCaches.get(itemDetailsId);
     return all.slice(-days);
   }
 
@@ -265,17 +232,20 @@ export class StatService {
    * Fetches all price snapshots for an item over the max range.
    * Sparse list — no zero-fill, since "no snapshot on day X" ≠ "price was 0".
    */
-  private async fetchPriceHistory(
-    itemDetailsId: string,
-  ): Promise<PriceHistoryEntry[]> {
+  private async fetchPriceHistory(itemDetailsId: string) {
+    const since = startOfDay(subDays(new Date(), MAX_STAT_DAYS - 1));
+
     const item = await this.prisma.itemDetails.findUnique({
       where: { id: itemDetailsId },
       select: { id: true },
     });
     if (!item) throw new NotFoundException("Item not found");
 
-    const rows = await this.prisma.price.findMany({
-      where: { itemDetailsId },
+    return this.prisma.price.findMany({
+      where: {
+        itemDetailsId,
+        createdAt: { gte: since },
+      },
       orderBy: { createdAt: "asc" },
       select: {
         createdAt: true,
@@ -285,16 +255,6 @@ export class StatService {
         demand: true,
       },
     });
-
-    // Project `createdAt` (storage name) to `timestamp` for the chart
-    // consumer. Distinct from `getTradeVolume.date` because price snapshots
-    // carry meaningful time-of-day (multiple snapshots can land on the same
-    // calendar day, e.g. when an admin manually edits the price), whereas
-    // volume is bucketed to calendar days at 00:00 UTC.
-    return rows.map(({ createdAt, ...rest }) => ({
-      timestamp: createdAt,
-      ...rest,
-    }));
   }
 
   /**
@@ -303,7 +263,7 @@ export class StatService {
    */
   private async fetchTradeVolume(
     itemDetailsId: string,
-  ): Promise<TradeVolumeEntry[]> {
+  ): Promise<TradeVolumePointResponseDto[]> {
     const since = startOfDay(subDays(new Date(), MAX_STAT_DAYS - 1));
 
     const item = await this.prisma.itemDetails.findUnique({
@@ -312,7 +272,7 @@ export class StatService {
     });
     if (!item) throw new NotFoundException("Item not found");
 
-    return this.prisma.$queryRaw<TradeVolumeEntry[]>`
+    return this.prisma.$queryRaw<TradeVolumePointResponseDto[]>`
       WITH volumes AS (
         SELECT
           DATE(t.created_at) AS date,
@@ -363,14 +323,14 @@ export class StatService {
     const totalBuys = volume.reduce((sum, v) => sum + v.buys, 0);
     const totalSells = volume.reduce((sum, v) => sum + v.sells, 0);
 
-    if (totalBuys > totalSells * this.VOLUME_IMBALANCE_RATIO) {
+    if (totalBuys > totalSells * VOLUME_IMBALANCE_RATIO) {
       return {
         badge: PricePredictionBadge.RISING,
         reason: "Demand exceeds supply",
       };
     }
 
-    if (totalSells > totalBuys * this.VOLUME_IMBALANCE_RATIO) {
+    if (totalSells > totalBuys * VOLUME_IMBALANCE_RATIO) {
       return {
         badge: PricePredictionBadge.DROPPING,
         reason: "Supply exceeds demand",
@@ -379,18 +339,16 @@ export class StatService {
 
     if (priceHistory.length >= 2) {
       const firstPrice = Number(priceHistory[0].marketPrice);
-      const lastPrice = Number(
-        priceHistory[priceHistory.length - 1].marketPrice,
-      );
+      const lastPrice = Number(priceHistory.at(-1)?.marketPrice);
 
-      if (lastPrice > firstPrice * this.PRICE_CHANGE_RATIO) {
+      if (lastPrice > firstPrice * PRICE_CHANGE_RATIO) {
         return {
           badge: PricePredictionBadge.RISING,
           reason: "Price trending up",
         };
       }
 
-      if (firstPrice > lastPrice * this.PRICE_CHANGE_RATIO) {
+      if (firstPrice > lastPrice * PRICE_CHANGE_RATIO) {
         return {
           badge: PricePredictionBadge.DROPPING,
           reason: "Price trending down",
