@@ -1,6 +1,6 @@
 "use client";
 
-import type { PriceHistoryPointDto } from "@bloxswaps/dto";
+import type { PriceHistoryPointResponseDto } from "@bloxswaps/dto";
 import { useItemPriceHistory } from "@web/src/hooks/inventory/useItemPriceHistory";
 import Decimal from "decimal.js";
 import { useMemo } from "react";
@@ -44,7 +44,7 @@ const EMPTY_DERIVED: Derived = {
   hasDemand: false,
 };
 
-function derive(points: PriceHistoryPointDto[]): Derived {
+function derive(points: PriceHistoryPointResponseDto[]): Derived {
   if (points.length === 0) return EMPTY_DERIVED;
 
   const base: ChartPoint[] = [];

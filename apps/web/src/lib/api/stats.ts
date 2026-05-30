@@ -1,7 +1,7 @@
 import type {
   HomepageStatsResponseDto,
   ItemDetailsResponseDto,
-  PriceHistoryPointDto,
+  PriceHistoryPointResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { api, handleError } from "./instance";
@@ -19,7 +19,7 @@ export const stats = {
   },
   getPriceHistory: async (itemDetailsId: string, days?: number) => {
     try {
-      const response = await api.get<{ data: PriceHistoryPointDto[] }>(
+      const response = await api.get<{ data: PriceHistoryPointResponseDto[] }>(
         `/stats/items/${itemDetailsId}/price-history`,
         { params: days !== undefined ? { days } : undefined },
       );
