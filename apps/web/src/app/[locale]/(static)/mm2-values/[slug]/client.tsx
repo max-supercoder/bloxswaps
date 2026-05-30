@@ -64,7 +64,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
     "ALL",
     item.currentPrices?.marketPrice,
   );
-  const hasRange = stats.low > 0 || stats.high > 0;
+  const hasRange = stats.low > 0 && stats.high >= stats.low;
 
   const [copied, setCopied] = useState(false);
   function copyLink() {
@@ -92,7 +92,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
             }}
           />
           <div className="relative grid grid-cols-1 md:grid-cols-[1fr_minmax(0,260px)]">
-            <div className="relative flex min-h-[280px] flex-col justify-between p-5 md:min-h-[420px]">
+            <div className="relative flex min-h-60 flex-col gap-4 p-5 md:min-h-80">
               <div
                 aria-hidden="true"
                 className="absolute inset-0 opacity-60"
@@ -101,40 +101,43 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                   backgroundSize: "18px 18px",
                 }}
               />
-              <div
-                className="relative h-6 w-6 rounded-md shrink-0"
-                style={{
-                  background: item.chroma
-                    ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
-                    : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
-                }}
-              />
+
+              <div className="relative flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="size-7 shrink-0 rounded-md"
+                  style={{
+                    background: item.chroma
+                      ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
+                      : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
+                  }}
+                />
+                <div className="min-w-0 flex-1">
+                  <div
+                    className="text-[10px] font-semibold uppercase tracking-[0.12em] leading-none"
+                    style={{ color: nameColor }}
+                  >
+                    {item.type || "-"}
+                  </div>
+                  <h1 className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight leading-[1.1] text-white">
+                    {displayName}
+                  </h1>
+                </div>
+              </div>
+
               {item.image && (
-                <div className="relative mx-auto my-2 h-40 w-40 sm:h-56 sm:w-56 md:h-72 md:w-72">
+                <div className="relative m-auto h-32 w-32 sm:h-40 sm:w-40 md:h-44 md:w-44">
                   <Image
                     fill
                     unoptimized
                     priority
                     alt={displayName}
                     className="object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-                    sizes="(min-width: 768px) 288px, (min-width: 640px) 224px, 160px"
+                    sizes="(min-width: 768px) 176px, (min-width: 640px) 160px, 128px"
                     src={item.image}
                   />
                 </div>
               )}
-              <div className="relative">
-                <div
-                  className="text-xs uppercase tracking-wider text-white/50"
-                  style={{ color: nameColor }}
-                >
-                  {item.type || "-"}
-                </div>
-                <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                  <h1 className="text-lg sm:text-xl font-bold tracking-wide leading-tight">
-                    {displayName}
-                  </h1>
-                </div>
-              </div>
             </div>
 
             <div className="relative flex flex-col gap-4 border-white/8 p-5 md:border-s">
@@ -251,18 +254,18 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
 
           {hasRange && (
             <div className="relative grid grid-cols-2 border-t border-white/8 text-center">
-              <div className="flex flex-col gap-1.5 px-5 py-3.5">
+              <div className="flex flex-col gap-1 px-5 py-2.5">
                 <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
                   {tDetails("LOWEST_VALUE")}
                 </div>
-                <div className="text-base font-semibold leading-none tabular-nums text-white">
-                  {stats.low ? stats.low.toLocaleString() : "-"}
+                <div className="text-sm font-semibold leading-none tabular-nums text-white">
+                  {stats.low.toLocaleString()}
                 </div>
               </div>
-              <div className="relative flex flex-col gap-1.5 px-5 py-3.5 text-center">
+              <div className="relative flex flex-col gap-1 px-5 py-2.5 text-center">
                 <span
                   aria-hidden="true"
-                  className="absolute inset-y-2 start-0 w-px"
+                  className="absolute inset-y-2 inset-s-0 w-px"
                   style={{
                     background:
                       "linear-gradient(to bottom, transparent, var(--separator) 18%, var(--separator) 82%, transparent)",
@@ -271,8 +274,8 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                 <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
                   {tDetails("HIGHEST_VALUE")}
                 </div>
-                <div className="text-base font-semibold leading-none tabular-nums text-white">
-                  {stats.high ? stats.high.toLocaleString() : "-"}
+                <div className="text-sm font-semibold leading-none tabular-nums text-white">
+                  {stats.high.toLocaleString()}
                 </div>
               </div>
             </div>
