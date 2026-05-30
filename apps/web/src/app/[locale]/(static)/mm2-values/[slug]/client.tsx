@@ -126,16 +126,47 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
               </div>
 
               {item.image && (
-                <div className="relative m-auto h-32 w-32 sm:h-40 sm:w-40 md:h-44 md:w-44">
-                  <Image
-                    fill
-                    unoptimized
-                    priority
-                    alt={displayName}
-                    className="object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-                    sizes="(min-width: 768px) 176px, (min-width: 640px) 160px, 128px"
-                    src={item.image}
-                  />
+                <div className="relative flex flex-1 items-center justify-center">
+                  <div className="relative h-32 w-32 sm:h-40 sm:w-40 md:h-44 md:w-44">
+                    <Image
+                      fill
+                      unoptimized
+                      priority
+                      alt={displayName}
+                      className="object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+                      sizes="(min-width: 768px) 176px, (min-width: 640px) 160px, 128px"
+                      src={item.image}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {hasRange && (
+                <div className="relative -mx-5 -mb-5 mt-auto grid grid-cols-2 border-t border-white/8 text-center">
+                  <div className="flex flex-col gap-1 px-5 py-2.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
+                      {tDetails("LOWEST_VALUE")}
+                    </div>
+                    <div className="text-sm font-semibold leading-none tabular-nums text-white">
+                      {stats.low.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="relative flex flex-col gap-1 px-5 py-2.5 text-center">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-2 inset-s-0 w-px"
+                      style={{
+                        background:
+                          "linear-gradient(to bottom, transparent, var(--separator) 18%, var(--separator) 82%, transparent)",
+                      }}
+                    />
+                    <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
+                      {tDetails("HIGHEST_VALUE")}
+                    </div>
+                    <div className="text-sm font-semibold leading-none tabular-nums text-white">
+                      {stats.high.toLocaleString()}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -146,7 +177,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                   {t("MARKET_VALUE")}
                   <CoinIcon className="w-3 h-3" />
                 </span>
-                <div className="flex items-baseline gap-2.5 flex-wrap">
+                <div className="flex items-baseline gap-2.5 flex-nowrap">
                   <span className="text-4xl font-bold text-white tabular-nums leading-none">
                     {formatValue(item.currentPrices?.marketPrice)}
                   </span>
@@ -174,28 +205,30 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                 </div>
               </div>
 
-              <Link
-                href={{
-                  pathname: "/trade-mm2",
-                  query: { search: displayName },
-                }}
-                rel="nofollow"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <ArrowsLeftRightIcon size={16} weight="bold" />
-                <span className="truncate">
-                  {t("TRADE_FOR", { name: displayName })}
-                </span>
-              </Link>
+              <div className="flex flex-col gap-2">
+                <Link
+                  href={{
+                    pathname: "/trade-mm2",
+                    query: { search: displayName },
+                  }}
+                  rel="nofollow"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <ArrowsLeftRightIcon size={16} weight="bold" />
+                  <span className="truncate">
+                    {t("TRADE_FOR", { name: displayName })}
+                  </span>
+                </Link>
 
-              <button
-                type="button"
-                onClick={copyLink}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <LinkIcon size={14} weight="bold" />
-                <span>{copied ? t("LINK_COPIED") : t("COPY_LINK")}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={copyLink}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer"
+                >
+                  <LinkIcon size={14} weight="bold" />
+                  <span>{copied ? t("LINK_COPIED") : t("COPY_LINK")}</span>
+                </button>
+              </div>
 
               <dl className="mt-auto flex flex-col gap-2 text-xs">
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
@@ -251,35 +284,6 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
               </dl>
             </div>
           </div>
-
-          {hasRange && (
-            <div className="relative grid grid-cols-2 border-t border-white/8 text-center">
-              <div className="flex flex-col gap-1 px-5 py-2.5">
-                <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
-                  {tDetails("LOWEST_VALUE")}
-                </div>
-                <div className="text-sm font-semibold leading-none tabular-nums text-white">
-                  {stats.low.toLocaleString()}
-                </div>
-              </div>
-              <div className="relative flex flex-col gap-1 px-5 py-2.5 text-center">
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-2 inset-s-0 w-px"
-                  style={{
-                    background:
-                      "linear-gradient(to bottom, transparent, var(--separator) 18%, var(--separator) 82%, transparent)",
-                  }}
-                />
-                <div className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
-                  {tDetails("HIGHEST_VALUE")}
-                </div>
-                <div className="text-sm font-semibold leading-none tabular-nums text-white">
-                  {stats.high.toLocaleString()}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="min-w-0 lg:col-start-3 lg:row-start-1 lg:relative">
@@ -292,7 +296,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
                 {t("SIMILAR_ITEMS_EMPTY")}
               </div>
             ) : (
-              <ul className="mt-3 grid grid-cols-3 gap-2 md:grid-cols-6 lg:grid-cols-3 lg:flex-1 lg:auto-rows-fr lg:[&_a]:aspect-auto lg:[&_a]:h-full">
+              <ul className="mt-3 grid grid-cols-3 gap-1 md:grid-cols-6 lg:grid-cols-3 lg:flex-1 lg:auto-rows-fr lg:[&_a]:aspect-auto lg:[&_a]:h-full">
                 {similar.map((s) => (
                   <li key={s.id}>
                     <ItemCard item={s} />
