@@ -121,6 +121,17 @@ const config = new Config({
         destination: "/:locale/mm2-trade-checker",
         permanent: true,
       },
+      { source: "/values", destination: "/mm2-values", permanent: true },
+      {
+        source: "/:locale/values",
+        destination: "/:locale/mm2-values",
+        permanent: true,
+      },
+      {
+        source: "/values/:slug",
+        destination: "/mm2-values/:slug",
+        permanent: true,
+      },
     ];
   },
 })
