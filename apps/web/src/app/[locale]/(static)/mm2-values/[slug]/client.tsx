@@ -1,6 +1,9 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type {
+  ItemDetailsQuantityResponseDto,
+  PriceHistoryPointResponseDto,
+} from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
@@ -25,6 +28,7 @@ type Props = {
   item: ItemDetailsQuantityResponseDto;
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
+  priceHistory: PriceHistoryPointResponseDto[];
 };
 
 const DOT_PATTERN_BG =
@@ -47,7 +51,12 @@ function demandTone(demand?: number | null) {
   return "text-red-400";
 }
 
-export default function ItemDetailClient({ item, similar, allItems }: Props) {
+export default function ItemDetailClient({
+  item,
+  similar,
+  allItems,
+  priceHistory,
+}: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAIL_PAGE");
   const tDetails = useTranslations("PAGES.VALUE_SHEET.DETAILS");
 
@@ -63,6 +72,8 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
     item.id,
     "ALL",
     item.currentPrices?.marketPrice,
+    true,
+    priceHistory,
   );
   const hasRange = stats.low > 0 && stats.high >= stats.low;
 
@@ -314,6 +325,7 @@ export default function ItemDetailClient({ item, similar, allItems }: Props) {
             chartHeightClassName="h-60 sm:h-72"
             currentPrice={item.currentPrices?.marketPrice}
             hideStats
+            priceHistory={priceHistory}
           />
         </div>
       </div>

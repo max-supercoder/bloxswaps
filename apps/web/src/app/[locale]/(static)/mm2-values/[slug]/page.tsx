@@ -5,6 +5,7 @@ import JsonLd from "@web/src/components/JsonLd";
 import { itemSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
+import { getPriceHistoryCached } from "@web/src/lib/api/stats";
 import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO from "@web/src/utils/seo";
 import Decimal from "decimal.js";
@@ -217,6 +218,7 @@ export default async function ItemDetailPage({
   if (!item) return notFound();
 
   const similar = similarItems(items, item);
+  const priceHistory = await getPriceHistoryCached(item.id);
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
 
   const jsonLd = {
@@ -238,7 +240,12 @@ export default async function ItemDetailPage({
   return (
     <>
       <JsonLd data={jsonLd} />
-      <Client item={item} similar={similar} allItems={items} />
+      <Client
+        item={item}
+        similar={similar}
+        allItems={items}
+        priceHistory={priceHistory}
+      />
       <ItemFaqSection item={item} />
     </>
   );

@@ -3,7 +3,6 @@
 import type { PriceHistoryPointResponseDto } from "@bloxswaps/dto";
 import { useItemPriceHistory } from "@web/src/hooks/inventory/useItemPriceHistory";
 import Decimal from "decimal.js";
-import { useMemo } from "react";
 
 export type RangeKey = "7D" | "30D" | "90D" | "1Y" | "ALL";
 
@@ -43,6 +42,36 @@ const EMPTY_DERIVED: Derived = {
   stats: { low: 0, high: 0, first: 0, last: 0 },
   hasDemand: false,
 };
+
+/**
+ * Slice the full history down to the requested day window, mirroring the
+ * server's behavior: when no point falls on the window start, prepend the
+ * last pre-window point stamped at `since` so the chart has a baseline.
+ */
+function sliceHistoryToRange(
+  history: PriceHistoryPointResponseDto[],
+  days: number | undefined,
+): PriceHistoryPointResponseDto[] {
+  if (days === undefined) return history;
+
+  const now = new Date();
+  const since = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - days + 1,
+  );
+  const sinceMs = since.getTime();
+  const windowed = history.filter(
+    (p) => new Date(p.timestamp).getTime() >= sinceMs,
+  );
+
+  const [firstInWindow] = windowed;
+  if (!firstInWindow || new Date(firstInWindow.timestamp).getTime() > sinceMs) {
+    const before = history.at(-windowed.length - 1);
+    if (before) return [{ ...before, timestamp: since }, ...windowed];
+  }
+  return windowed;
+}
 
 function derive(points: PriceHistoryPointResponseDto[]): Derived {
   if (points.length === 0) return EMPTY_DERIVED;
@@ -122,26 +151,34 @@ export type PriceMetrics = Derived & {
 
 /**
  * Shared hook driving the modal's hero block AND the chart card.
- * Both consumers call this with the same `itemId` + `range`; TanStack Query
- * dedupes the fetch and useMemo dedupes the derive.
+ *
+ * Two modes:
+ * - `priceHistory` provided → slice locally for the active range, no network.
+ *   Used by the detail page which prefetches the full series on the server.
+ * - `priceHistory` omitted → fetch per-range via TanStack Query.
+ *   Used by the modal, which opens for arbitrary items not pre-fetched.
  */
 export function usePriceMetrics(
   itemId: string | null,
   range: RangeKey,
   currentPrice: Decimal | number | string | null | undefined,
   enabled = true,
+  priceHistory?: PriceHistoryPointResponseDto[],
 ): PriceMetrics {
   const days = RANGE_OPTIONS.find((r) => r.key === range)?.days;
-  const { data: prices, isLoading } = useItemPriceHistory(
+  const hasLocalHistory = priceHistory !== undefined;
+
+  const { data: fetched, isLoading } = useItemPriceHistory(
     itemId,
     days,
-    enabled,
+    enabled && !hasLocalHistory,
   );
 
-  const derived = useMemo(
-    () => (prices ? derive(prices) : EMPTY_DERIVED),
-    [prices],
-  );
+  const prices = hasLocalHistory
+    ? sliceHistoryToRange(priceHistory, days)
+    : fetched;
+
+  const derived = prices ? derive(prices) : EMPTY_DERIVED;
 
   const liveNum =
     currentPrice != null &&

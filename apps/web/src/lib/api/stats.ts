@@ -72,3 +72,19 @@ export async function getTopItemsCached(): Promise<ItemDetailsResponseDto[]> {
     return [];
   }
 }
+
+export async function getPriceHistoryCached(
+  itemDetailsId: string,
+): Promise<PriceHistoryPointResponseDto[]> {
+  try {
+    const res = await fetch(
+      `${env.NEXT_PUBLIC_API_BASE_URI}/stats/items/${itemDetailsId}/price-history`,
+      { next: { revalidate: ONE_HOUR_SECONDS } },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data: PriceHistoryPointResponseDto[] };
+    return json.data ?? [];
+  } catch {
+    return [];
+  }
+}

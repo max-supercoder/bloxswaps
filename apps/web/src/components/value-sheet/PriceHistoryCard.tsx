@@ -1,5 +1,6 @@
 "use client";
 
+import type { PriceHistoryPointResponseDto } from "@bloxswaps/dto";
 import { Checkbox, cn, Label, Spinner } from "@heroui/react";
 import type Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
@@ -279,6 +280,13 @@ type Props = {
    */
   range?: RangeKey;
   onRangeChange?: (range: RangeKey) => void;
+  /**
+   * Full price history for the item. When provided, all range views are
+   * derived locally and the card makes no network calls. Omit (e.g. inside
+   * the modal which opens for arbitrary items) to fall back to per-range
+   * fetching via TanStack Query.
+   */
+  priceHistory?: PriceHistoryPointResponseDto[];
 };
 
 export default function PriceHistoryCard({
@@ -292,6 +300,7 @@ export default function PriceHistoryCard({
   flush = false,
   range: controlledRange,
   onRangeChange,
+  priceHistory,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAILS");
   const [internalRange, setInternalRange] = useState<RangeKey>("ALL");
@@ -305,6 +314,7 @@ export default function PriceHistoryCard({
     range,
     currentPrice,
     enabled,
+    priceHistory,
   );
 
   // Trend-semantic line color: rising series renders green, falling renders
