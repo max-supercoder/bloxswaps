@@ -25,7 +25,7 @@ import {
   type RangeKey,
   usePriceMetrics,
 } from "./usePriceMetrics";
-import { useTradeVolume } from "./useTradeVolume";
+import { useTradeVolume, type VolumeGranularity } from "./useTradeVolume";
 
 type View = "VALUE" | "VOLUME";
 
@@ -58,6 +58,34 @@ function formatAxisValue(value: number) {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${value.toLocaleString()}`;
   return `${value}`;
+}
+
+// Volume buckets span a day/week/month — keep ticks terse (the tooltip carries
+// the full, disambiguated label).
+function formatVolumeTick(ts: number, granularity: VolumeGranularity) {
+  const d = new Date(ts);
+  if (granularity === "month") {
+    return d.toLocaleDateString(undefined, { month: "short" });
+  }
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function formatVolumeHoverDate(ts: number, granularity: VolumeGranularity) {
+  const d = new Date(ts);
+  if (granularity === "month") {
+    return d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  }
+  if (granularity === "week") {
+    const end = new Date(ts);
+    end.setDate(end.getDate() + 6);
+    const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+    return `${d.toLocaleDateString(undefined, opts)} – ${end.toLocaleDateString(undefined, opts)}`;
+  }
+  return d.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "2-digit",
+  });
 }
 
 // Token-resolving colors for SVG attributes that need a real color string.
@@ -146,6 +174,7 @@ function ChartTooltip({
   demandLabel,
   buyLabel,
   sellLabel,
+  volumeGranularity,
 }: {
   active?: boolean;
   payload?: Array<{ payload: TooltipPoint }>;
@@ -154,12 +183,17 @@ function ChartTooltip({
   demandLabel: string;
   buyLabel: string;
   sellLabel: string;
+  volumeGranularity: VolumeGranularity;
 }) {
   const point = active ? payload?.[0]?.payload : undefined;
   if (!point) return null;
   return (
     <div className="rounded-md border border-border bg-surface-tertiary px-2.5 py-1.5 text-[11px] tabular-nums text-foreground">
-      <div className="text-muted">{formatHoverDate(point.ts)}</div>
+      <div className="text-muted">
+        {view === "VALUE"
+          ? formatHoverDate(point.ts)
+          : formatVolumeHoverDate(point.ts, volumeGranularity)}
+      </div>
       {view === "VALUE" ? (
         <>
           <div className="mt-0.5 font-semibold">
@@ -344,6 +378,7 @@ export default function PriceHistoryCard({
     series: volumeSeries,
     isLoading: volumeLoading,
     hasVolume,
+    granularity: volumeGranularity,
   } = useTradeVolume(itemId, range, enabled && view === "VOLUME", tradeVolume);
 
   // Trend-semantic line color: rising series renders green, falling renders
@@ -539,6 +574,7 @@ export default function PriceHistoryCard({
                     demandLabel={t("DEMAND")}
                     buyLabel={t("BUY_VOLUME")}
                     sellLabel={t("SELL_VOLUME")}
+                    volumeGranularity={volumeGranularity}
                   />
                 }
                 isAnimationActive={false}
@@ -580,7 +616,7 @@ export default function PriceHistoryCard({
               />
               <XAxis
                 dataKey="ts"
-                tickFormatter={formatTick}
+                tickFormatter={(ts) => formatVolumeTick(ts, volumeGranularity)}
                 tick={{ fill: COLOR_AXIS_TICK, fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
@@ -607,6 +643,7 @@ export default function PriceHistoryCard({
                     demandLabel={t("DEMAND")}
                     buyLabel={t("BUY_VOLUME")}
                     sellLabel={t("SELL_VOLUME")}
+                    volumeGranularity={volumeGranularity}
                   />
                 }
                 isAnimationActive={false}
