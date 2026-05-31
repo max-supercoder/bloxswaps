@@ -1,4 +1,4 @@
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import {
   CHROMA_BORDER,
@@ -17,7 +17,7 @@ import { memo, useMemo } from "react";
 const ItemCard = memo(function ItemCard({
   item,
 }: {
-  item: ItemDetailsQuantityResponseDto;
+  item: ItemDetailsResponseDto;
 }) {
   const rarityColor = item.chroma ? CHROMA_COLOR : getRarityColor(item.rarity);
   const rarityGradient = getRarityGradient(item.rarity);

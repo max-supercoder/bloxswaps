@@ -1,11 +1,17 @@
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type {
+  ItemDetailsQuantityResponseDto,
+  TrendingItemResponseDto,
+} from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { itemSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
-import { getPriceHistoryCached } from "@web/src/lib/api/stats";
+import {
+  getPriceHistoryCached,
+  getTrendingItemsCached,
+} from "@web/src/lib/api/stats";
 import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO from "@web/src/utils/seo";
 import Decimal from "decimal.js";
@@ -183,8 +189,12 @@ export default async function ItemDetailPage({
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
     let items: ItemDetailsQuantityResponseDto[] = [];
+    let trending: TrendingItemResponseDto[] = [];
     try {
-      items = await getSiteItemsCached(3600);
+      [items, trending] = await Promise.all([
+        getSiteItemsCached(3600),
+        getTrendingItemsCached(),
+      ]);
     } catch (e) {
       console.error(e);
       items = [];
@@ -195,6 +205,7 @@ export default async function ItemDetailPage({
           items={items}
           initialRarity={rarity}
           initialPage={initialPage}
+          trending={trending}
         />
         <CategorySEOContent category="rarity" slug={rarity} />
       </>
@@ -206,8 +217,12 @@ export default async function ItemDetailPage({
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
     let items: ItemDetailsQuantityResponseDto[] = [];
+    let trending: TrendingItemResponseDto[] = [];
     try {
-      items = await getSiteItemsCached(3600);
+      [items, trending] = await Promise.all([
+        getSiteItemsCached(3600),
+        getTrendingItemsCached(),
+      ]);
     } catch (e) {
       console.error(e);
       items = [];
@@ -218,6 +233,7 @@ export default async function ItemDetailPage({
           items={items}
           initialType={type}
           initialPage={initialPage}
+          trending={trending}
         />
         <CategorySEOContent category="type" slug={type.toLowerCase()} />
       </>
@@ -228,7 +244,12 @@ export default async function ItemDetailPage({
   if (!item) return notFound();
 
   const similar = similarItems(items, item);
-  const priceHistory = await getPriceHistoryCached(item.id);
+  // Volume is fetched client-side when the VOLUME tab is opened — prefetching
+  // its heavy per-item aggregation for every static page blows the build budget.
+  const [priceHistory, trending] = await Promise.all([
+    getPriceHistoryCached(item.id),
+    getTrendingItemsCached(),
+  ]);
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
 
   const jsonLd = {
@@ -255,6 +276,7 @@ export default async function ItemDetailPage({
         similar={similar}
         allItems={items}
         priceHistory={priceHistory}
+        trending={trending}
       />
       <ItemFaqSection item={item} />
     </>
