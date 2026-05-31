@@ -117,17 +117,26 @@ export default function Client() {
 
   // Initialize receive filters from search query param (e.g. from homepage carousel)
   useEffect(() => {
-    if (searchQuery) {
-      const { filters, setFilters } = useProductFiltersStore.getState();
-      setFilters({
-        ...filters,
-        receive: {
-          ...filters.receive,
-          searchQuery,
-          displayedSearchQuery: searchQuery,
-        },
-      });
-    }
+    if (!searchQuery) return;
+
+    const { filters, setFilters } = useProductFiltersStore.getState();
+    setFilters({
+      ...filters,
+      receive: {
+        ...filters.receive,
+        searchQuery,
+        displayedSearchQuery: searchQuery,
+      },
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    params.delete("search");
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}`,
+    );
   }, [searchQuery]);
 
   const hideOutOfStock = useProductFiltersStore(
