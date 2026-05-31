@@ -744,7 +744,6 @@
         "ALL": "Tous",
         "DEMAND": "Demande",
         "EMPTY": "Aucun historique des prix pour le moment.",
-        "EMPTY_VOLUME": "Aucune transaction pour l'instant.",
         "LOWEST_VALUE": "Valeur la plus basse",
         "HIGHEST_VALUE": "Valeur la plus élevée",
         "CURRENT_VALUE": "Valeur actuelle",
@@ -753,17 +752,11 @@
         "VOLUME": "Volume",
         "BUY_VOLUME": "Volume d'achat",
         "SELL_VALUE": "Arguments de vente",
-        "SELL_VOLUME": "Volume des ventes",
         "CHROMA": "Chroma",
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Voir plus",
         "DELTA_FLAT": "Aucune modification",
         "DELTA_UNAVAILABLE": "Nouvelle cotation"
-      },
-      "TRENDING": {
-        "TITLE": "Tendances du moment",
-        "SUBTITLE": "Les plus échangés au cours des dernières 24 heures",
-        "TRADED": "{count} négocié"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Tous les objets de rareté {rarity} avec les valeurs MM2 en temps réel, la demande et l'historique.",
