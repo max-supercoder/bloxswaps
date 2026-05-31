@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  ItemDetailsQuantityResponseDto,
-  TrendingItemResponseDto,
-} from "@bloxswaps/dto";
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { cn, Drawer } from "@heroui/react";
 import { CaretDoubleRightIcon } from "@phosphor-icons/react";
 import FilterBar from "@web/src/components/value-sheet/FilterBar";
@@ -23,14 +20,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
 import CategoryLinks from "./_components/CategoryLinks";
-import TrendingStrip from "./_components/TrendingStrip";
 
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
   initialRarity?: string;
   initialType?: string;
   initialPage?: number;
-  trending?: TrendingItemResponseDto[];
 };
 
 export default function Client({
@@ -38,7 +33,6 @@ export default function Client({
   initialRarity,
   initialType,
   initialPage = 1,
-  trending = [],
 }: Props) {
   const [query, setQuery] = useState("");
   const [selectedRarities, setSelectedRarities] = useState<string[]>(() =>
@@ -274,7 +268,6 @@ export default function Client({
             type={initialType}
           />
         </div>
-        <TrendingStrip items={trending} />
         <div
           className="flex flex-col gap-3 xl:grid xl:grid-cols-[var(--sb-w)_minmax(0,1fr)] xl:items-stretch xl:transition-[grid-template-columns] xl:duration-200 xl:ease-[cubic-bezier(0.25,1,0.5,1)] xl:will-change-[grid-template-columns] motion-reduce:xl:transition-none"
           style={

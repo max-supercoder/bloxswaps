@@ -3,8 +3,6 @@
 import type {
   ItemDetailsQuantityResponseDto,
   PriceHistoryPointResponseDto,
-  TradeVolumePointResponseDto,
-  TrendingItemResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
@@ -25,15 +23,12 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ItemCard from "../_components/ItemCard";
-import TrendingStrip from "../_components/TrendingStrip";
 
 type Props = {
   item: ItemDetailsQuantityResponseDto;
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
-  tradeVolume: TradeVolumePointResponseDto[];
-  trending: TrendingItemResponseDto[];
 };
 
 const DOT_PATTERN_BG =
@@ -61,8 +56,6 @@ export default function ItemDetailClient({
   similar,
   allItems,
   priceHistory,
-  tradeVolume,
-  trending,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAIL_PAGE");
   const tDetails = useTranslations("PAGES.VALUE_SHEET.DETAILS");
@@ -333,13 +326,8 @@ export default function ItemDetailClient({
             currentPrice={item.currentPrices?.marketPrice}
             hideStats
             priceHistory={priceHistory}
-            tradeVolume={tradeVolume}
           />
         </div>
-      </div>
-
-      <div className="mt-3">
-        <TrendingStrip items={trending} />
       </div>
     </div>
   );
