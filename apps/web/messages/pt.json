@@ -48,7 +48,10 @@
     "PAGINATION": {
       "ROWS_PER_PAGE": "Linhas por página",
       "ROWS_LABEL": "{count, number} linhas",
-      "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} itens"
+      "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} itens",
+      "PREVIOUS": "Página anterior",
+      "NEXT": "Próxima página",
+      "GO_TO_PAGE": "Ir para a página {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -704,10 +707,18 @@
         "DESC": "Verifique os valores atuais de todos os itens do MM2. Preços actualizados para facas, armas e animais de estimação. Use valores precisos para fazer trocas justas e aumentar sua coleção."
       },
       "FILTERS": {
+        "TRIGGER": "Filtros",
+        "EXPAND": "Mostrar filtros",
+        "COLLAPSE": "Ocultar filtros",
         "SEARCH_PLACEHOLDER": "Procurar por nome...",
         "RARITY": "Raridade",
         "TYPE": "Tipo",
-        "SORT": "Ordenar"
+        "PRICE": "Preço",
+        "SORT": "Ordenar",
+        "RESET": "Limpar filtros",
+        "BROWSE_ALL": "Todos",
+        "SCROLL_PREV": "Deslocação anterior",
+        "SCROLL_NEXT": "Deslocação seguinte"
       },
       "SORT": {
         "MARKET_DESC": "Valor de mercado: Alto → Baixo",
@@ -725,7 +736,388 @@
         "COL_DEMAND": "Procura",
         "COL_MARKET": "Valor de mercado",
         "EMPTY": "Não há itens a exibir.",
+        "EMPTY_FILTERED": "Nenhum item corresponde a estes filtros.",
         "CHROMA": "CROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Informações do item",
+        "ALL": "Todos",
+        "DEMAND": "Demanda",
+        "EMPTY": "Ainda não há histórico de preços.",
+        "LOWEST_VALUE": "Menor valor",
+        "HIGHEST_VALUE": "Maior valor",
+        "CURRENT_VALUE": "Valor atual",
+        "PRICE": "Preço",
+        "VALUE": "Valor",
+        "VOLUME": "Volume",
+        "BUY_VOLUME": "Volume de compra",
+        "SELL_VALUE": "Valor de Venda",
+        "CHROMA": "Croma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Ver mais",
+        "DELTA_FLAT": "Nenhuma alteração",
+        "DELTA_UNAVAILABLE": "Nova listagem"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Todos os itens de raridade {rarity} com valores, demanda e histórico no MM2.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "Valores únicos da MM2",
+            "SEO_TITLE": "Lista de Valores Únicos da MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores MM2 Unique com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item e negoceie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Raridade Única no MM2?",
+                "PARAGRAPH": "Único é o nível de raridade mais alto do MM2, acima de Antigo. A maioria dos itens Únicos foram ganhos através da colocação numa tabela de classificação de eventos, tornando-os extremamente difíceis de obter. A grande maioria dos itens únicos não pode ser negociada, e é por isso que tão poucos aparecem nas listas de valores. Corrupto é a única arma única negociável, originalmente dada aos jogadores afectados pela falha de perda de dados de 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores exclusivos da MM2",
+                "PARAGRAPH": "Como quase todos os itens únicos não podem ser trocados, os valores listados nesta página refletem apenas os itens que podem realmente mudar de mãos. Os preços são determinados puramente pela raridade com que os proprietários estão dispostos a trocá-los, com pouco espaço para o movimento regular do mercado."
+              },
+              "SECTION_3": {
+                "HEADING": "Como negociar itens únicos na MM2",
+                "PARAGRAPH": "Trocar por um item Único é incomum e normalmente requer uma oferta forte de itens de alto nível. Use o verificador de trocas da MM2 para garantir que a sua oferta corresponde ao valor do item antes de se comprometer. Navegue pelos itens únicos disponíveis no BloxSwaps para ver o que há em estoque."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "Valores de Croma da MM2",
+            "SEO_TITLE": "Lista de Valores de Croma MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores do MM2 Chroma com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item Chroma e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Chroma Rarity no MM2?",
+                "PARAGRAPH": "Os itens Chroma estão entre as armas mais procuradas no MM2. Eles apresentam efeitos animados de mudança de cor que os diferenciam visualmente de todos os outros níveis de raridade. As armas Chroma podem ser obtidas através da desembalagem de caixas específicas, embora as probabilidades sejam muito baixas, fazendo com que a troca seja o caminho mais prático para a maioria dos jogadores."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores do Chroma MM2",
+                "PARAGRAPH": "Os itens Chroma estão no topo do mercado de trocas do MM2. Os valores são impulsionados pela alta demanda e oferta limitada, e eles mudam regularmente com base em quão ativamente itens específicos estão sendo negociados. A lista nesta página reflecte os valores de mercado actuais, actualizados com base na atividade comercial real."
+              },
+              "SECTION_3": {
+                "HEADING": "Como negociar itens Chroma no MM2",
+                "PARAGRAPH": "Os itens Chroma mantêm o seu valor devido à procura constante, tornando-os activos fiáveis nas trocas. A maioria das trocas envolvendo armas Chroma requer a oferta de vários itens divinos de alto valor ou outras armas Chroma em troca. Usa o verificador de trocas da MM2 para comparar valores antes de te comprometeres com qualquer oferta e procura os objectos Chroma disponíveis no BloxSwaps para trocar instantaneamente."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "Valores Vintage MM2",
+            "SEO_TITLE": "Lista de Valores Vintage da MM2",
+            "SEO_DESC": "Verifique a lista de valores MM2 Vintage com preços ao vivo, demanda e oferta atualizados regularmente. Descubra o valor de cada item Vintage e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Raridade Vintage no MM2?",
+                "PARAGRAPH": "Itens Vintage são armas de períodos anteriores do MM2 que não estão mais disponíveis através do jogo normal. Não podem ser desembaladas ou fabricadas, o que significa que o comércio é a única forma de as obter. O fornecimento fixo e o significado histórico destes itens é o que impulsiona o seu valor no mercado atual."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores Vintage MM2",
+                "PARAGRAPH": "Como os itens Vintage não podem ser obtidos através de nenhum método ativo, os seus valores são determinados puramente pela procura de comércio e pela frequência com que os proprietários estão dispostos a separar-se deles. Os valores nesta página são actualizados regularmente para refletir a atividade atual do mercado."
+              },
+              "SECTION_3": {
+                "HEADING": "Como Trocar Itens Vintage na MM2",
+                "PARAGRAPH": "Os objectos Vintage são trocados com menos frequência do que as Godlies ou as armas Chroma, por isso é importante ter paciência quando se procura um negócio. Verifique os valores actuais utilizando o verificador de trocas do MM2 antes de fazer uma oferta e procure a disponibilidade de Vintage no BloxSwaps para encontrar opções sem negociar diretamente com outros jogadores."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "Valores antigos da MM2",
+            "SEO_TITLE": "Lista de Valores Antigos da MM2",
+            "SEO_DESC": "Verifique a lista de valores MM2 Ancient com preços ao vivo, demanda e oferta atualizados regularmente. Descubra o valor de cada item Antigo e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Raridade Antiga no MM2?",
+                "PARAGRAPH": "Itens antigos são armas de alto nível que não podem mais ser obtidas através do jogo normal. Estão abaixo do Chroma em termos de prestígio e valor e, como não podem ser desembalados ou fabricados, o comércio é a única forma de os obter. A disponibilidade limitada mantém os seus preços elevados, embora os valores possam mudar consoante a procura e o lançamento de novos itens."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores antigos da MM2",
+                "PARAGRAPH": "Itens antigos estão entre as armas de maior valor no MM2. Os seus preços tendem a ser mais voláteis do que os das Godlies, uma vez que a oferta é verdadeiramente fixa e as mudanças na procura podem ter um impacto maior. Os valores listados nesta página refletem os dados atuais do mercado baseados em registros de negociações ativas."
+              },
+              "SECTION_3": {
+                "HEADING": "Como negociar itens antigos no MM2",
+                "PARAGRAPH": "A troca por um item Antigo normalmente requer a oferta de uma forte combinação de armas Divinas ou Cromáticas. Verifica sempre se a troca é justa usando o verificador de trocas do MM2 antes de aceitares qualquer oferta. Também podes procurar objectos dos Antigos disponíveis no BloxSwaps e concluir a troca instantaneamente, sem negociações."
+              }
+            }
+          },
+          "godly": {
+            "H1": "Valores divinos da MM2",
+            "SEO_TITLE": "Lista de valores divinos do MM2",
+            "SEO_DESC": "Verifique a lista de valores atuais do MM2 Godly com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada Godly e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é a Raridade Divina no MM2?",
+                "PARAGRAPH": "Os itens divinos são o núcleo do comércio no MM2. São as armas de alto valor mais negociadas no jogo e podem ser obtidas através de caixas de desempacotamento, criação, eventos por tempo limitado e trocas de jogadores. A maioria das trocas de alto nível são construídas em torno de armas divinas, tornando-as a moeda padrão para comerciantes sérios."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores divinos da MM2",
+                "PARAGRAPH": "Os valores dos deuses variam muito, dependendo do item específico, da sua procura e da forma como foi obtido. Os Godlies exclusivos de eventos tendem a ter valores mais altos do que os que podem ser criados devido à disponibilidade limitada. A lista nesta página cobre todos os itens divinos atuais com valores atualizados regularmente com base na atividade real de negociação."
+              },
+              "SECTION_3": {
+                "HEADING": "Como negociar itens divinos no MM2",
+                "PARAGRAPH": "Os itens divinos são os activos mais líquidos no comércio do MM2, o que significa que são mais fáceis de movimentar do que os itens mais raros. Eles são normalmente usados para trocar por itens Croma ou Antigos, ou para trocar e pegar vários itens de nível inferior. Use o verificador de trocas do MM2 para avaliar qualquer oferta antes de aceitá-la e verifique o BloxSwaps para trocar itens divinos instantaneamente."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "Valores lendários da MM2",
+            "SEO_TITLE": "Lista de valores lendários do MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores MM2 Legendary com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Raridade Lendária no MM2?",
+                "PARAGRAPH": "Os itens lendários estão um nível abaixo do Godly no MM2. Têm 5% de hipóteses de serem retirados das caixas e também podem ser criados com doze fragmentos raros ou obtidos através de eventos. Atualmente, existem mais de 50 armas lendárias no jogo, entre facas e pistolas, o que as torna um dos níveis de raridade mais populosos."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores lendários da MM2",
+                "PARAGRAPH": "Os valores lendários são mais estáveis do que os de níveis mais altos, pois a oferta é mais consistente. A demanda ainda desempenha um papel importante, com certos itens Lendários mantendo valores visivelmente mais altos do que outros com base na aparência e em como eles foram originalmente obtidos. Os valores nesta página reflectem os dados actuais do mercado."
+              },
+              "SECTION_3": {
+                "HEADING": "Como negociar itens lendários no MM2",
+                "PARAGRAPH": "Os itens lendários são normalmente usados em trocas de vários itens para igualar o valor de uma única arma de nível superior. Antes de negociar, verifica o verificador de trocas do MM2 para te certificares de que o total é justo para ambas as partes. Você também pode encontrar e trocar itens lendários diretamente no BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "Valores Raros MM2",
+            "SEO_TITLE": "Lista de Valores Raros da MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores MM2 Rare com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Raridade no MM2?",
+                "PARAGRAPH": "Os objectos raros são armas de nível intermédio no MM2, situando-se acima do Incomum e do Comum mas bem abaixo do Lendário e do Divino. Podem ser obtidos através de caixas e trocas e são suficientemente comuns para que não seja difícil encontrá-los. A maioria dos objectos raros tem valores modestos e são usados principalmente como enchimento em trocas ou para jogadores que estão a começar a construir o seu inventário."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores raros da MM2",
+                "PARAGRAPH": "Os valores dos itens raros são geralmente baixos, com apenas um punhado de itens de destaque com valor comercial significativo. Os valores são mantidos actualizados nesta página com base na atividade atual do mercado, embora sejam raras as oscilações significativas de preços neste nível."
+              },
+              "SECTION_3": {
+                "HEADING": "Como Trocar Itens Raros na MM2",
+                "PARAGRAPH": "Itens raros são úteis principalmente para serem agrupados para igualar o valor de um único item de nível superior. Utiliza o verificador de trocas da MM2 para verificar se o que estás a oferecer é justo antes de confirmares qualquer negócio. Se quiseres fazer uma troca rápida, o BloxSwaps permite-te trocar instantaneamente objectos raros por armas de maior valor."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "Valores incomuns da MM2",
+            "SEO_TITLE": "Lista de valores incomuns da MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores incomuns do MM2 com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Raridade Incomum no MM2?",
+                "PARAGRAPH": "Itens incomuns são armas de baixo nível no MM2, fáceis de obter através de caixas e jogabilidade regular. Eles têm um valor comercial mínimo por si só e raramente são o foco de trocas sérias. A maioria dos jogadores encontra objectos Incomuns frequentemente quando os desembala e usa-os como adições menores a ofertas de troca maiores."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores incomuns da MM2",
+                "PARAGRAPH": "Itens incomuns têm alguns dos valores mais baixos no MM2 e não flutuam muito. Os valores listados nesta página são baseados em dados de mercado actuais, embora neste nível os preços tendam a manter-se consistentes ao longo do tempo."
+              },
+              "SECTION_3": {
+                "HEADING": "Como negociar itens incomuns na MM2?",
+                "PARAGRAPH": "Itens incomuns raramente valem a pena serem negociados individualmente. Eles são mais úteis quando agrupados em ofertas maiores para ajudar a igualar o valor de um item de nível médio. Verifique o verificador de trocas do MM2 antes de adicioná-los a qualquer oferta e procure no BloxSwaps se quiser trocá-los por algo melhor."
+              }
+            }
+          },
+          "common": {
+            "H1": "Valores comuns da MM2",
+            "SEO_TITLE": "Lista de Valores Comuns da MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores comuns da MM2 com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que é Raridade Comum no MM2?",
+                "PARAGRAPH": "Os itens comuns são as armas mais frequentemente obtidas no MM2. Eles caem regularmente das caixas e estão disponíveis para praticamente todos os jogadores, o que mantém o seu valor comercial mínimo. Os itens comuns raramente são usados em trocas sérias, mas podem servir como pequenas adições para completar uma oferta."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores comuns da MM2",
+                "PARAGRAPH": "Os itens comuns têm os valores mais baixos do jogo. A sua oferta é elevada e a procura é baixa, por isso os preços mantêm-se estáveis com pouco movimento. Os valores nesta página são actualizados regularmente, embora as alterações neste nível sejam pouco frequentes."
+              },
+              "SECTION_3": {
+                "HEADING": "Como negociar itens comuns na MM2",
+                "PARAGRAPH": "Itens comuns têm uso limitado na negociação por si só. Eles são ocasionalmente adicionados a ofertas maiores para aproximar o valor total de um acordo justo. Utiliza o verificador de trocas da MM2 para veres como são considerados numa oferta e consulta o BloxSwaps se quiseres trocá-los por objectos de maior valor."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "Valores das Caixas de Natal e Chaves do MM2",
+            "SEO_TITLE": "Lista de Valores das Caixas e Chaves de Natal do MM2",
+            "SEO_DESC": "Verifique os valores actuais das Caixas e Chaves de Natal do MM2, incluindo caixas de papel de embrulho e chaves sazonais. Preços ao vivo, demanda e oferta no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que são Itens Diversos de Natal na MM2?",
+                "PARAGRAPH": "Os itens diversos de Natal são coleccionáveis sazonais dos eventos de Natal do MM2, incluindo chaves e itens de presente. Eles só estavam disponíveis durante o período do evento e são todos categorizados como Diversos. Uma vez terminado o evento, a troca é a única forma de os obter."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores de Natal da MM2",
+                "PARAGRAPH": "A maioria dos itens de Natal tem valores individuais baixos, com os itens de eventos mais antigos, como a Chave de Floco de Neve 2018, a terem um valor ligeiramente superior devido à menor oferta. Os valores nesta página são actualizados regularmente com base na atividade comercial atual."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "Valores das caixas e chaves de Halloween do MM2",
+            "SEO_TITLE": "Lista de Valores das Caixas e Chaves de Halloween do MM2",
+            "SEO_DESC": "Verifique os valores actuais das caixas e chaves de Halloween do MM2, incluindo chaves de esqueleto e doces. Preços ao vivo, demanda e oferta de hora em hora no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "O que são Itens Diversos de Halloween na MM2?",
+                "PARAGRAPH": "Os itens diversos de Halloween são coleccionáveis sazonais dos eventos de Halloween do MM2, incluindo chaves e itens de doces. São todos classificados como Diversos e só podem ser obtidos durante o período do evento. A troca é a única forma de os obteres agora."
+              },
+              "SECTION_2": {
+                "HEADING": "Valores de Halloween MM2",
+                "PARAGRAPH": "Os itens de Halloween geralmente têm valores baixos, embora chaves de eventos como a Chave Esqueleto 2018 tenham um pouco mais de demanda do que outros itens da categoria. Os valores nesta página reflectem os dados actuais do mercado com actualizações regulares."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Todos os itens da MM2 {type} com valores actuais, procura e histórico de preços.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "Valores de armas MM2",
+            "SEO_TITLE": "Lista de Valores de Armas MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores de armas MM2 com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valores de armas MM2",
+                "PARAGRAPH": "As pistolas são armas de longo alcance no MM2 e uma das três principais categorias de itens, juntamente com as facas e os animais de estimação. Elas estão disponíveis em todos os níveis de raridade, desde itens comuns até alguns dos mais valiosos itens Croma e Antigos do jogo. Os valores listados nesta página cobrem todas as armas do MM2, atualizados regularmente com base na atividade atual do mercado."
+              },
+              "SECTION_2": {
+                "HEADING": "Como obter as armas da MM2",
+                "PARAGRAPH": "As armas do MM2 podem ser obtidas através de caixas de desempacotamento, criação, eventos por tempo limitado e trocas. As armas de maior raridade, como as Chromas, têm probabilidades muito baixas de serem desembaladas, o que torna a troca a forma mais fiável de obter uma arma específica. Podes ver as armas disponíveis e trocá-las instantaneamente no BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "Valores da Faca MM2",
+            "SEO_TITLE": "Lista de valores da faca MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores de Facas MM2 com preços ao vivo, demanda e oferta atualizados regularmente. Veja o valor de cada item e negoceie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valores da Faca MM2",
+                "PARAGRAPH": "As facas são a arma principal do MM2 e a categoria de itens mais comercializada no jogo. Elas abrangem todos os níveis de raridade e constituem a maior parte do mercado de trocas do MM2. Os valores nesta página cobrem a lista completa de facas do MM2, atualizados regularmente para refletir os preços atuais de mercado."
+              },
+              "SECTION_2": {
+                "HEADING": "Como obter facas para MM2",
+                "PARAGRAPH": "As facas podem ser obtidas através de caixas, criação, eventos e trocas. Facas raras e de alta demanda raramente podem ser obtidas fora do comércio, tornando-o a opção mais prática para construir uma coleção forte. Navegue pelas facas disponíveis e troque por elas diretamente no BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "Valores de animais de estimação da MM2",
+            "SEO_TITLE": "Lista de valores de animais de estimação da MM2",
+            "SEO_DESC": "Navegue pela lista completa de valores de animais de estimação do MM2 com preços ao vivo, demanda e oferta atualizados regularmente. Veja o que cada item vale atualmente e negocie no BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valores de animais de estimação da MM2",
+                "PARAGRAPH": "Os animais de estimação são companheiros cosméticos no MM2 que seguem a tua personagem durante o jogo. Não afectam a jogabilidade, mas são ativamente recolhidas e comercializadas, sendo que as mascotes mais raras têm um valor significativo. Tal como as armas, as mascotes estão disponíveis em vários níveis de raridade e os seus valores estão listados nesta página com actualizações regulares baseadas na atividade do mercado."
+              },
+              "SECTION_2": {
+                "HEADING": "Como obter animais de estimação da MM2",
+                "PARAGRAPH": "Os animais de estimação podem ser obtidos através da desembalagem de caixas específicas e da troca. As mascotes de maior raridade são difíceis de obter apenas através do desempacotamento devido às baixas probabilidades, pelo que a troca é o método mais eficaz para as obter. Podes ver as mascotes disponíveis e completar a troca instantaneamente no BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BACK": "Voltar aos valores",
+        "SEARCH_PLACEHOLDER": "Pesquisar itens...",
+        "SEARCH_EMPTY": "Nenhum item corresponde à sua pesquisa",
+        "MARKET_VALUE": "Valor de mercado",
+        "TRADE_FOR": "Trocar por {name}",
+        "COPY_LINK": "Copiar link",
+        "LINK_COPIED": "Link copiado!",
+        "CATEGORY": "Categoria",
+        "RARITY": "Raridade",
+        "DEMAND": "Demanda",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Baixa",
+          "MEDIUM": "Média",
+          "HIGH": "Alta",
+          "VERY_HIGH": "Muito alta"
+        },
+        "VALUE_HISTORY": "Histórico de valores",
+        "SIMILAR_ITEMS": "Itens semelhantes",
+        "SIMILAR_ITEMS_EMPTY": "Nenhum item semelhante",
+        "NOT_FOUND_TITLE": "Item não encontrado",
+        "SEO_TITLE": "{name} Valor em Murder Mystery 2",
+        "SEO_DESC": "Verifique o valor atual de {name} na MM2 e decida se vale a pena negociar na BloxSwaps com transações seguras, automatizadas e entrega rápida.",
+        "FAQ_TITLE": "FAQs",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Quanto vale o [[[P0]] Vale na MM2?",
+            "ANSWER": "{name} vale atualmente {value} na MM2. O valor é baseado na atividade de negociação ativa e é atualizado regularmente para refletir o mercado atual."
+          },
+          "ITEM_2": {
+            "QUESTION": "Qual é a Raridade do {name} na MM2?",
+            "ANSWER": "{name} é um item de raridade [[[P0]] na MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "O {name} é um bom item para negociar no MM2?",
+            "ANSWER_VERY_HIGH": "o {name} tem uma demanda muito alta, tornando-o um dos itens de alto valor mais fáceis de mover em trocas.",
+            "ANSWER_HIGH": "o {name} tem alta demanda, então encontrar um parceiro comercial para ele não deve ser difícil.",
+            "ANSWER_MEDIUM": "o {name} tem uma procura moderada. É transacionável mas pode demorar mais tempo a encontrar a oferta certa.",
+            "ANSWER_LOW": "o {name} tem pouca procura, o que significa que as transacções podem ser mais difíceis de completar e os valores podem flutuar.",
+            "ANSWER_NONE": "o {name} ainda não tem um nível de procura controlado, por isso a atividade de troca depende do interesse atual dos jogadores."
+          },
+          "ITEM_4": {
+            "QUESTION": "Com que frequência os valores dos itens da MM2 mudam?",
+            "ANSWER": "Os valores dos itens da MM2 mudam com base na procura, oferta e actualizações do jogo. A BloxSwaps actualiza os valores regularmente para refletir a atividade comercial real, por isso os preços que vê são mantidos em linha com o mercado atual."
+          },
+          "ITEM_5": {
+            "QUESTION": "Onde posso negociar {name} na MM2?",
+            "ANSWER": "Você pode negociar {name} diretamente no BloxSwaps. Navegue pelo inventário disponível, adicione itens da sua conta que correspondam ao preço listado, e a negociação é concluída instantaneamente através do sistema automatizado."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Valores de negociação da MM2",
+            "PARAGRAPH_1": "Os valores MM2 são pontuações numéricas atribuídas a cada item negociável do jogo, incluindo facas, armas e pets. Esses números mostram quanto cada item vale atualmente no mercado dos jogadores, e os dois lados de uma troca os usam para decidir se um acordo é justo, desequilibrado ou se não vale a pena aceitar.",
+            "PARAGRAPH_2": "Cada item tem sua própria pontuação, e essas pontuações mudam com o tempo. Um Godly que valia certa quantia no mês passado pode valer mais ou menos hoje, dependendo da demanda e da atividade do mercado."
+          },
+          "SECTION_2": {
+            "HEADING": "Raridades dos itens MM2",
+            "INTRO": "Os itens MM2 são divididos em níveis de raridade e, embora o nível tenha um grande papel no valor, a demanda e a disponibilidade contam tanto quanto.",
+            "LIST_ITEMS": {
+              "1": "<b>Unique</b>, por exemplo, Corrupt: maior raridade, mas a maioria é concedida como prêmio e não pode ser negociada, então raramente aparece em trocas.",
+              "2": "<b>Ancient</b>, por exemplo, Elderwood Scythe: extremamente raro, com pouquíssimos itens nesse nível, dando a eles alguns dos maiores valores do jogo.",
+              "3": "<b>Chroma</b>, por exemplo, Chroma Luger: variantes de itens Godly que mudam de cor, mais raras que Godlies padrão e com valor significativamente maior.",
+              "4": "<b>Godly</b>, por exemplo, Luger: os itens de alto nível mais negociados ativamente. A maioria dos traders experientes possui vários, e eles formam a maior parte das trocas de alto valor.",
+              "5": "<b>Vintage</b>, por exemplo, Ghost: armas trazidas do jogo Murder Mystery original que não podem mais ser obtidas de nenhuma outra forma. Seu valor vem puramente da escassez.",
+              "6": "<b>Legendary</b>, por exemplo, Cotton Candy: ficam abaixo dos Godlies e são usados principalmente como etapas intermediárias, com jogadores juntando vários para negociar por um único Godly.",
+              "7": "<b>Rare, Uncommon e Common</b>: níveis inferiores com valores baixos, usados principalmente em trocas iniciais ou agrupados para itens de nível mais alto.",
+              "8": "<b>Pets</b>, por exemplo, Mr. Reindeer: seguem seus próprios níveis de raridade. São puramente cosméticos e não afetam a jogabilidade, mas podem ser negociados, e seus valores são definidos pela raridade e demanda."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Como usar a lista de valores MM2",
+            "PARAGRAPH_1": "A lista de valores MM2 da BloxSwaps cobre todos os itens negociáveis do jogo e é atualizada automaticamente com base em tendências reais de troca. Para verificar um item, abra a lista e pesquise pelo nome. Cada entrada mostra o valor atual junto com sua raridade e pontuação de demanda.",
+            "PARAGRAPH_2": "Antes de entrar em qualquer troca, verifique os valores de cada item dos dois lados e compare os totais. Se o seu lado ficar mais alto, você está perdendo valor. Se os dois lados estiverem próximos, a troca é justa. Se o outro jogador estiver oferecendo mais, a troca favorece você. Para um jeito mais rápido, use nosso <link>verificador de trocas MM2</link> para inserir os itens dos dois lados e obter instantaneamente um resultado de Win, Fair ou Loss."
+          },
+          "SECTION_4": {
+            "HEADING": "Como os valores são determinados?",
+            "PARAGRAPH_1": "MM2 não possui um sistema oficial de preços dentro do jogo. Todos os valores são definidos pela comunidade, com base em atividades reais de troca, e não em algo estabelecido pelos desenvolvedores.",
+            "PARAGRAPH_2": "Vários fatores influenciam quanto um item vale. A raridade tem o papel principal, já que itens mais difíceis de obter naturalmente recebem pontuações mais altas. A demanda é igualmente importante, porque um item pode ser raro e ainda assim ter baixo valor se poucos jogadores o quiserem. A forma como um item é obtido também tem impacto, com itens disponíveis apenas por troca geralmente recebendo pontuações mais altas do que aqueles que ainda podem ser abertos em caixas. Itens sazonais e limitados tendem a variar mais do que os padrões, pois a oferta para assim que o evento ou a janela limitada termina.",
+            "PARAGRAPH_3": "O mercado muda regularmente e nenhum valor permanece fixo. Os itens sobem e descem com base em novos lançamentos, mudanças no interesse da comunidade e alterações na forma como os jogadores estão negociando ativamente."
+          }
+        },
+        "FAQ_TITLE": "FAQs",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "O que são os valores da MM2?",
+            "ANSWER": "Os valores do MM2 são preços definidos pela comunidade que representam o valor de um item no comércio do Murder Mystery 2. Não são definidos pelos criadores do jogo, pelo que variam consoante a atividade de troca de um item, a sua raridade e o número de jogadores que o desejam."
+          },
+          "ITEM_2": {
+            "QUESTION": "Qual é o item mais valioso da MM2?",
+            "ANSWER": "A Foice de Nik é o item mais valioso do MM2, atualmente avaliado em 1.100.000. É uma faca de raridade antiga que nunca esteve disponível através de caixotes, eventos ou criação, e só foi dada ao criador do jogo, Nikilis, e a um pequeno número de jogadores de confiança."
+          },
+          "ITEM_3": {
+            "QUESTION": "Com que frequência os valores da MM2 são atualizados na BloxSwaps?",
+            "ANSWER": "Os valores na BloxSwaps são atualizados regularmente com base na atividade de negociação atual. Os preços refletem o que os itens estão realmente sendo negociados a qualquer momento, então você está sempre trabalhando com dados de mercado precisos em vez de estimativas desatualizadas."
+          },
+          "ITEM_4": {
+            "QUESTION": "Qual é a diferença entre demanda e valor na MM2?",
+            "ANSWER": "Valor é o preço que um item vale numa troca. A procura reflecte o quão ativamente os jogadores estão à procura desse item. Um objeto de valor elevado pode ter uma procura baixa se houver menos jogadores a negociar ativamente por ele, e um objeto de valor mais baixo pode ter uma procura elevada se for muito procurado. Ambos os factores são importantes para decidir se vale a pena aceitar uma troca."
+          }
+        }
       }
     },
     "TRADE_CHECKER": {

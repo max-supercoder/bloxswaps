@@ -48,7 +48,10 @@
     "PAGINATION": {
       "ROWS_PER_PAGE": "Wiersze na stronę",
       "ROWS_LABEL": "{count, number} wierszy",
-      "SHOWING_RANGE": "Wyświetlanie {start, number}-{end, number} z {total, number} pozycji"
+      "SHOWING_RANGE": "Wyświetlanie {start, number}-{end, number} z {total, number} pozycji",
+      "PREVIOUS": "Poprzednia strona",
+      "NEXT": "Następna strona",
+      "GO_TO_PAGE": "Przejdź do strony {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -704,10 +707,18 @@
         "DESC": "Sprawdzono aktualne wartości wszystkich przedmiotów MM2. Zaktualizowane ceny noży, broni i zwierzaków. Korzystaj z dokładnych wartości, aby dokonywać uczciwych transakcji i powiększać swoją kolekcję."
       },
       "FILTERS": {
+        "TRIGGER": "Filtry",
+        "EXPAND": "Pokaż filtry",
+        "COLLAPSE": "Ukryj filtry",
         "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
         "RARITY": "Rzadkość",
         "TYPE": "Typ",
-        "SORT": "Sortuj"
+        "PRICE": "Cena",
+        "SORT": "Sortuj",
+        "RESET": "Wyczyść filtry",
+        "BROWSE_ALL": "Wszystko",
+        "SCROLL_PREV": "Przewiń poprzednie",
+        "SCROLL_NEXT": "Przewiń dalej"
       },
       "SORT": {
         "MARKET_DESC": "Wartość rynkowa: Wysoka → Niska",
@@ -725,7 +736,388 @@
         "COL_DEMAND": "Zapotrzebowanie",
         "COL_MARKET": "Wartość rynkowa",
         "EMPTY": "Brak elementów do wyświetlenia.",
+        "EMPTY_FILTERED": "Żadne elementy nie pasują do tych filtrów.",
         "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Informacje o przedmiocie",
+        "ALL": "Wszystko",
+        "DEMAND": "Popyt",
+        "EMPTY": "Brak historii cen.",
+        "LOWEST_VALUE": "Najniższa wartość",
+        "HIGHEST_VALUE": "Najwyższa wartość",
+        "CURRENT_VALUE": "Aktualna wartość",
+        "PRICE": "Cena",
+        "VALUE": "Wartość",
+        "VOLUME": "Objętość",
+        "BUY_VOLUME": "Wolumen kupna",
+        "SELL_VALUE": "Wartość sprzedaży",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Zobacz więcej",
+        "DELTA_FLAT": "Bez zmian",
+        "DELTA_UNAVAILABLE": "Nowa lista"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Wszystkie [[[P0]] przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "Unikalne wartości MM2",
+            "SEO_TITLE": "Lista unikalnych wartości MM2",
+            "SEO_DESC": "Przeglądaj pełną listę unikalnych wartości MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest unikatowa rzadkość w MM2?",
+                "PARAGRAPH": "Unikat to najwyższy poziom rzadkości w MM2, znajdujący się powyżej poziomu starożytnego. Większość przedmiotów unikatowych została zdobyta poprzez zajęcie czołowych miejsc w rankingach wydarzeń, co czyni je niezwykle trudnymi do zdobycia. Zdecydowana większość przedmiotów unikatowych nie nadaje się do handlu, dlatego tak niewiele z nich pojawia się na listach wartości. Korupcja jest jedyną bronią unikatową, którą można handlować, pierwotnie rozdawaną graczom dotkniętym usterką utraty danych w 2014 roku."
+              },
+              "SECTION_2": {
+                "HEADING": "Unikalne wartości MM2",
+                "PARAGRAPH": "Ponieważ prawie wszystkie przedmioty unikatowe są niehandlowe, wartości wymienione na tej stronie odzwierciedlają tylko te przedmioty, które faktycznie mogą zmienić właściciela. Ceny zależą wyłącznie od tego, jak rzadko właściciele są skłonni nimi handlować, z niewielką ilością miejsca na regularne ruchy rynkowe."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować unikatowymi przedmiotami w MM2",
+                "PARAGRAPH": "Handel przedmiotami unikatowymi jest rzadkością i zazwyczaj wymaga silnej oferty przedmiotów wysokiego poziomu. Skorzystaj z narzędzia do sprawdzania transakcji MM2, aby upewnić się, że twoja oferta odpowiada wartości przedmiotu przed podjęciem decyzji. Przejrzyj dostępne przedmioty unikatowe na BloxSwaps, aby znaleźć je w magazynie."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "Wartości MM2 Chroma",
+            "SEO_TITLE": "Lista wartości MM2 Chroma",
+            "SEO_DESC": "Przeglądaj pełną listę wartości MM2 Chroma z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty Chroma i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest rzadkość chroma w MM2?",
+                "PARAGRAPH": "Przedmioty Chroma są jednymi z najbardziej poszukiwanych broni w MM2. Posiadają animowane efekty zmiany kolorów, które odróżniają je wizualnie od wszystkich innych poziomów rzadkości. Broń Chroma można zdobyć poprzez rozpakowywanie określonych skrzyń, choć szanse na to są bardzo niskie, co sprawia, że handel jest najbardziej praktyczną drogą dla większości graczy."
+              },
+              "SECTION_2": {
+                "HEADING": "Wartości Chroma MM2",
+                "PARAGRAPH": "Przedmioty Chroma znajdują się blisko szczytu rynku handlowego MM2. Ich wartość zależy od wysokiego popytu i ograniczonej podaży, a także zmienia się regularnie w zależności od tego, jak aktywnie handluje się konkretnymi przedmiotami. Lista na tej stronie odzwierciedla aktualne wartości rynkowe aktualizowane na podstawie rzeczywistej aktywności handlowej."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować przedmiotami Chroma w MM2",
+                "PARAGRAPH": "Przedmioty Chroma dobrze utrzymują swoją wartość ze względu na stały popyt, co czyni je niezawodnymi aktywami w transakcjach. Większość transakcji dotyczących broni Chroma wymaga zaoferowania w zamian wielu przedmiotów boskich o wysokiej wartości lub innych broni Chroma. Skorzystaj z narzędzia do sprawdzania transakcji MM2, aby porównać wartości przed złożeniem jakiejkolwiek oferty, i przeglądaj dostępne przedmioty Chroma na BloxSwaps, aby dokonać natychmiastowej wymiany."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage Values",
+            "SEO_TITLE": "MM2 Vintage Values List",
+            "SEO_DESC": "Sprawdź listę wartości MM2 Vintage z aktualnymi cenami, popytem i podażą, które są regularnie odświeżane. Sprawdź, ile warte są poszczególne przedmioty zabytkowe i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest rzadkość Vintage w MM2?",
+                "PARAGRAPH": "Przedmioty zabytkowe to bronie z wcześniejszych okresów MM2, które nie są już dostępne w normalnej rozgrywce. Nie można ich rozpakować ani wytworzyć, co oznacza, że handel jest jedynym sposobem na ich zdobycie. Stała podaż i historyczne znaczenie tych przedmiotów wpływa na ich wartość na obecnym rynku."
+              },
+              "SECTION_2": {
+                "HEADING": "Vintage MM2 Values",
+                "PARAGRAPH": "Ponieważ przedmiotów zabytkowych nie można zdobyć żadną aktywną metodą, ich wartość zależy wyłącznie od popytu na rynku i tego, jak często właściciele są skłonni się z nimi rozstać. Wartości na tej stronie są regularnie aktualizowane w celu odzwierciedlenia bieżącej aktywności rynkowej."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować zabytkowymi przedmiotami w MM2",
+                "PARAGRAPH": "Przedmioty zabytkowe są sprzedawane rzadziej niż broń Godlies lub Chroma, więc cierpliwość ma znaczenie podczas szukania okazji. Sprawdź aktualne wartości za pomocą narzędzia do sprawdzania transakcji MM2 przed złożeniem oferty i przejrzyj dostępność przedmiotów zabytkowych na BloxSwaps, aby znaleźć opcje bez bezpośrednich negocjacji z innymi graczami."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 Ancient Values",
+            "SEO_TITLE": "Lista starożytnych wartości MM2",
+            "SEO_DESC": "Sprawdź listę wartości MM2 Ancient z aktualnymi cenami, popytem i podażą, które są regularnie odświeżane. Znajdź wartość każdego starożytnego przedmiotu i handluj na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest starożytna rzadkość w MM2?",
+                "PARAGRAPH": "Przedmioty starożytne to bronie wysokiego poziomu, których nie można już zdobyć podczas normalnej rozgrywki. Znajdują się one poniżej Chroma pod względem prestiżu i wartości, a ponieważ nie można ich rozpakować ani wytworzyć, handel jest jedynym sposobem na ich zdobycie. Ograniczona dostępność utrzymuje ich wysokie ceny, choć wartości mogą się zmieniać w zależności od popytu i nowych wydań przedmiotów."
+              },
+              "SECTION_2": {
+                "HEADING": "Starożytne wartości MM2",
+                "PARAGRAPH": "Przedmioty starożytne są jednymi z najwyżej cenionych broni w MM2. Ich ceny są zwykle bardziej zmienne niż Godlies, ponieważ podaż jest naprawdę stała, a zmiany popytu mogą mieć większy wpływ. Wartości podane na tej stronie odzwierciedlają aktualne dane rynkowe w oparciu o rekordy aktywnego handlu."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować starożytnymi przedmiotami w MM2",
+                "PARAGRAPH": "Handel starożytnym przedmiotem zazwyczaj wymaga zaoferowania silnej kombinacji boskich lub chromatycznych broni. Zawsze sprawdzaj, czy transakcja jest uczciwa, korzystając z narzędzia do sprawdzania transakcji MM2, zanim zaakceptujesz jakąkolwiek ofertę. Możesz także przeglądać dostępne starożytne przedmioty na BloxSwaps i natychmiast sfinalizować transakcję bez negocjacji w tę i z powrotem."
+              }
+            }
+          },
+          "godly": {
+            "H1": "Wartości boskie MM2",
+            "SEO_TITLE": "Lista boskich wartości MM2",
+            "SEO_DESC": "Sprawdź aktualną listę wartości boskich MM2 z cenami na żywo, popytem i podażą aktualizowaną regularnie. Zobacz, ile jest wart każdy Godly i handluj na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest boska rzadkość w MM2?",
+                "PARAGRAPH": "Boskie przedmioty są podstawą handlu w MM2. Są one najaktywniej sprzedawaną bronią o wysokiej wartości w grze i można je zdobyć poprzez rozpakowywanie skrzyń, wytwarzanie, ograniczone czasowo wydarzenia i handel z graczami. Większość giełd wysokiego poziomu opiera się na boskich broniach, co czyni je standardową walutą dla poważnych handlarzy."
+              },
+              "SECTION_2": {
+                "HEADING": "Boskie wartości MM2",
+                "PARAGRAPH": "Wartości boskich przedmiotów różnią się znacznie w zależności od konkretnego przedmiotu, popytu na niego i sposobu jego zdobycia. Ekskluzywne przedmioty boskie mają zwykle wyższą wartość niż przedmioty rzemieślnicze ze względu na ograniczoną dostępność. Lista na tej stronie obejmuje wszystkie obecne boskie przedmioty, a ich wartości są regularnie aktualizowane w oparciu o rzeczywistą aktywność handlową."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować boskimi przedmiotami w MM2",
+                "PARAGRAPH": "Boskie przedmioty są najbardziej płynnymi aktywami w handlu MM2, co oznacza, że są łatwiejsze do przeniesienia niż rzadsze poziomy. Są one powszechnie używane do wymiany w kierunku przedmiotów Chroma lub Starożytnych lub do wymiany w dół i zbierania wielu przedmiotów niższego poziomu. Skorzystaj z narzędzia do sprawdzania transakcji w MM2, aby ocenić każdą ofertę przed jej zaakceptowaniem, i sprawdź BloxSwaps, aby natychmiast wymienić boskie przedmioty."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "Legendarne wartości MM2",
+            "SEO_TITLE": "Lista legendarnych wartości MM2",
+            "SEO_DESC": "Przeglądaj pełną listę legendarnych przedmiotów MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest legendarna rzadkość w MM2?",
+                "PARAGRAPH": "Przedmioty legendarne znajdują się jeden poziom poniżej boskich w MM2. Mają one 5% szans na wyjęcie ze skrzyń i mogą być również wytwarzane przy użyciu dwunastu rzadkich odłamków lub zdobywane w ramach wydarzeń. Obecnie w grze dostępnych jest ponad 50 legendarnych broni, w tym noże i pistolety, co czyni je jednym z bardziej zaludnionych poziomów rzadkości."
+              },
+              "SECTION_2": {
+                "HEADING": "Legendarne wartości MM2",
+                "PARAGRAPH": "Wartości przedmiotów legendarnych są bardziej stabilne niż wyższych poziomów, ponieważ podaż jest bardziej stała. Popyt nadal odgrywa rolę, a niektóre przedmioty legendarne mają zauważalnie wyższą wartość niż inne, w zależności od wyglądu i sposobu ich pierwotnego pozyskania. Wartości na tej stronie odzwierciedlają aktualne dane rynkowe."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować legendarnymi przedmiotami w MM2",
+                "PARAGRAPH": "Przedmioty legendarne są często używane w transakcjach wieloprzedmiotowych, aby dopasować wartość pojedynczej broni wyższego poziomu. Przed dokonaniem transakcji należy sprawdzić w narzędziu do sprawdzania transakcji MM2, aby upewnić się, że suma po obu stronach się zgadza. Przedmioty legendarne można również znaleźć i wymienić bezpośrednio na BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "Rzadkie wartości MM2",
+            "SEO_TITLE": "Lista rzadkich wartości MM2",
+            "SEO_DESC": "Przeglądaj pełną listę rzadkich przedmiotów MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest rzadka rzadkość w MM2?",
+                "PARAGRAPH": "Rzadkie przedmioty to broń średniego poziomu w MM2, znajdująca się powyżej niepospolitej i pospolitej, ale znacznie poniżej legendarnej i boskiej. Można je zdobyć poprzez skrzynie i handel i są na tyle powszechne, że ich znalezienie nie jest trudne. Większość rzadkich przedmiotów ma skromną wartość i są one głównie używane jako wypełniacz w transakcjach lub dla graczy dopiero zaczynających budować swój ekwipunek."
+              },
+              "SECTION_2": {
+                "HEADING": "Rzadkie wartości MM2",
+                "PARAGRAPH": "Wartości rzadkich przedmiotów są zazwyczaj niskie, a tylko kilka wyróżniających się przedmiotów ma znaczącą wartość handlową. Wartości są aktualizowane na tej stronie w oparciu o bieżącą aktywność rynkową, choć znaczące wahania cen są rzadkością na tym poziomie."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować rzadkimi przedmiotami w MM2",
+                "PARAGRAPH": "Rzadkie przedmioty są głównie przydatne do łączenia w pakiety, aby dopasować wartość pojedynczego przedmiotu wyższego poziomu. Skorzystaj z narzędzia do sprawdzania transakcji MM2, aby sprawdzić, czy oferowana cena jest uczciwa, zanim potwierdzisz transakcję. Jeśli chcesz szybko dokonać wymiany, BloxSwaps umożliwia natychmiastową wymianę rzadkich przedmiotów na broń o wyższej wartości."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "Nietypowe wartości MM2",
+            "SEO_TITLE": "Lista nietypowych wartości MM2",
+            "SEO_DESC": "Przeglądaj pełną listę przedmiotów niecodziennych MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest rzadkość w MM2?",
+                "PARAGRAPH": "Przedmioty niepospolite to broń niskiego poziomu w MM2, łatwa do zdobycia dzięki skrzynkom i zwykłej rozgrywce. Same w sobie mają minimalną wartość handlową i rzadko są przedmiotem poważnych transakcji. Większość graczy często napotyka przedmioty niepospolite podczas rozpakowywania i używa ich jako drobnych dodatków do większych ofert handlowych."
+              },
+              "SECTION_2": {
+                "HEADING": "Nietypowe wartości MM2",
+                "PARAGRAPH": "Przedmioty niepospolite mają jedne z najniższych wartości w MM2 i nie podlegają dużym wahaniom. Wartości podane na tej stronie opierają się na bieżących danych rynkowych, choć na tym poziomie ceny zwykle pozostają stałe w czasie."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować rzadkimi przedmiotami w MM2?",
+                "PARAGRAPH": "Przedmioty niecodzienne rzadko są warte handlu pojedynczo. Są one najbardziej przydatne, gdy są dołączone do większych ofert, aby pomóc dopasować wartość przedmiotu średniego poziomu. Przed dodaniem ich do jakiejkolwiek oferty, sprawdź je w narzędziu do sprawdzania transakcji MM2 i przejrzyj BloxSwaps, jeśli chcesz wymienić je na coś lepszego."
+              }
+            }
+          },
+          "common": {
+            "H1": "Wspólne wartości MM2",
+            "SEO_TITLE": "Lista wspólnych wartości MM2",
+            "SEO_DESC": "Przeglądaj pełną listę wspólnych wartości MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym jest powszechna rzadkość w MM2?",
+                "PARAGRAPH": "Przedmioty powszechne to najczęściej zdobywana broń w MM2. Regularnie wypadają ze skrzyń i są dostępne praktycznie dla każdego gracza, co sprawia, że ich wartość handlowa jest minimalna. Zwykłe przedmioty są rzadko używane w poważnych transakcjach, ale mogą służyć jako drobne dodatki uzupełniające ofertę."
+              },
+              "SECTION_2": {
+                "HEADING": "Typowe wartości MM2",
+                "PARAGRAPH": "Przedmioty powszechne mają najniższą wartość w grze. Ich podaż jest wysoka, a popyt niski, więc ceny utrzymują się na stałym poziomie. Wartości na tej stronie są regularnie aktualizowane, choć zmiany na tym poziomie są rzadkie."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak handlować popularnymi przedmiotami w MM2",
+                "PARAGRAPH": "Zwykłe przedmioty mają ograniczone zastosowanie w handlu. Czasami są one dodawane do większych ofert, aby przybliżyć całkowitą wartość do uczciwej transakcji. Skorzystaj z narzędzia do sprawdzania transakcji MM2, aby zobaczyć, jak wpływają one na ofertę, i sprawdź BloxSwaps, jeśli chcesz wymienić je na przedmioty o wyższej wartości."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "Wartości skrzynek i kluczy świątecznych MM2",
+            "SEO_TITLE": "Lista wartości skrzynek i kluczy świątecznych MM2",
+            "SEO_DESC": "Sprawdź aktualne wartości skrzynek i kluczy świątecznych MM2, w tym skrzynek z papieru pakowego i kluczy sezonowych. Ceny na żywo, popyt i podaż na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym są świąteczne przedmioty różne w MM2?",
+                "PARAGRAPH": "Przedmioty świąteczne to sezonowe przedmioty kolekcjonerskie z wydarzeń świątecznych MM2, w tym klucze i przedmioty upominkowe. Były one dostępne tylko w okresie trwania wydarzenia i są skategoryzowane jako różne. Po zakończeniu wydarzenia jedynym sposobem na ich zdobycie jest handel."
+              },
+              "SECTION_2": {
+                "HEADING": "Wartości świąteczne MM2",
+                "PARAGRAPH": "Większość świątecznych przedmiotów misc ma niską wartość indywidualną, a starsze przedmioty eventowe, takie jak Snowflake Key 2018, mają nieco wyższą wartość ze względu na mniejszą podaż. Wartości na tej stronie są regularnie aktualizowane w oparciu o bieżącą aktywność handlową."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "Wartości skrzynek i kluczy MM2 na Halloween",
+            "SEO_TITLE": "Lista wartości skrzynek i kluczy MM2 na Halloween",
+            "SEO_DESC": "Sprawdź aktualne wartości skrzynek i kluczy MM2 na Halloween, w tym kluczy szkieletowych i cukierków. Ceny na żywo, popyt i podaż co godzinę na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Czym są różne przedmioty Halloween w MM2?",
+                "PARAGRAPH": "Halloweenowe przedmioty różne to sezonowe przedmioty kolekcjonerskie z wydarzeń Halloween w MM2, w tym klucze i słodycze. Wszystkie są skategoryzowane jako różne i można je było zdobyć tylko w okresie wydarzenia. Handel jest teraz jedynym sposobem na ich zdobycie."
+              },
+              "SECTION_2": {
+                "HEADING": "Wartości Halloween MM2",
+                "PARAGRAPH": "Przedmioty związane z Halloween zazwyczaj mają niską wartość, choć klucze eventowe, takie jak Skeleton Key 2018, cieszą się nieco większym popytem niż inne przedmioty z tej kategorii. Wartości na tej stronie odzwierciedlają bieżące dane rynkowe z regularnymi aktualizacjami."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Wszystkie pozycje MM2 {type} z aktualnymi wartościami, popytem i historią cen.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "Wartości broni MM2",
+            "SEO_TITLE": "Lista wartości broni MM2",
+            "SEO_DESC": "Przeglądaj pełną listę wartości broni MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wartości broni MM2",
+                "PARAGRAPH": "Pistolety to broń dystansowa w MM2 i jedna z trzech głównych kategorii przedmiotów, obok noży i zwierzaków. Są one dostępne na wszystkich poziomach rzadkości, od zwykłych dropów po jedne z najcenniejszych przedmiotów Chroma i Ancient w grze. Wartości wymienione na tej stronie obejmują każdą broń w MM2 i są regularnie aktualizowane w oparciu o bieżącą aktywność rynkową."
+              },
+              "SECTION_2": {
+                "HEADING": "Jak zdobyć broń MM2",
+                "PARAGRAPH": "Broń w MM2 można zdobyć poprzez rozpakowywanie skrzynek, wytwarzanie, ograniczone czasowo wydarzenia i handel. Bronie o wyższej rzadkości, takie jak Chromy, mają bardzo niskie szanse na rozpakowanie, co sprawia, że handel jest najbardziej niezawodną drogą do zdobycia konkretnej broni. Możesz przeglądać dostępne bronie i handlować nimi natychmiast na BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "Wartości noża MM2",
+            "SEO_TITLE": "Lista wartości noży MM2",
+            "SEO_DESC": "Przeglądaj pełną listę wartości noży MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile warte są poszczególne przedmioty i handluj nimi na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wartości noża MM2",
+                "PARAGRAPH": "Noże są podstawową bronią w MM2 i najczęściej wymienianą kategorią przedmiotów w grze. Obejmują wszystkie poziomy rzadkości i stanowią większość rynku handlowego MM2. Wartości na tej stronie obejmują pełną listę noży MM2, regularnie aktualizowaną w celu odzwierciedlenia aktualnych cen rynkowych."
+              },
+              "SECTION_2": {
+                "HEADING": "Jak zdobyć noże MM2",
+                "PARAGRAPH": "Noże można zdobyć za pośrednictwem skrzyń, rzemiosła, wydarzeń i handlu. Rzadkie i bardzo poszukiwane noże rzadko można zdobyć poza handlem, co czyni go najbardziej praktyczną opcją budowania silnej kolekcji. Przeglądaj dostępne noże i handluj nimi bezpośrednio na BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2 Pet Values",
+            "SEO_TITLE": "Lista wartości zwierzątek MM2",
+            "SEO_DESC": "Przeglądaj pełną listę wartości zwierzaków MM2 z regularnie aktualizowanymi cenami, popytem i podażą. Zobacz, ile każdy przedmiot jest obecnie wart i handluj na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Pet Values",
+                "PARAGRAPH": "Zwierzaki to kosmetyczni towarzysze w MM2, którzy podążają za postacią podczas rozgrywki. Nie wpływają na rozgrywkę, ale są aktywnie zbierane i sprzedawane, a rzadsze zwierzaki mają znaczną wartość. Podobnie jak bronie, zwierzaki są dostępne na wielu poziomach rzadkości, a ich wartości są wymienione na tej stronie i regularnie aktualizowane w oparciu o aktywność rynkową."
+              },
+              "SECTION_2": {
+                "HEADING": "Jak zdobyć zwierzaki MM2",
+                "PARAGRAPH": "Zwierzęta można zdobyć poprzez rozpakowywanie określonych skrzyń i handel. Zwierzaki o wyższej rzadkości są trudne do zdobycia poprzez sam unboxing ze względu na niskie szanse, więc handel jest najskuteczniejszą metodą ich zdobycia. Możesz przeglądać dostępne zwierzaki i natychmiast sfinalizować transakcję na BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BACK": "Powrót do wartości",
+        "SEARCH_PLACEHOLDER": "Szukaj przedmiotów...",
+        "SEARCH_EMPTY": "Żadne elementy nie pasują do wyszukiwania",
+        "MARKET_VALUE": "Wartość rynkowa",
+        "TRADE_FOR": "Wymień za {name}",
+        "COPY_LINK": "Kopiuj link",
+        "LINK_COPIED": "Link skopiowany!",
+        "CATEGORY": "Kategoria",
+        "RARITY": "Rzadkość",
+        "DEMAND": "Popyt",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Niski",
+          "MEDIUM": "Średni",
+          "HIGH": "Wysoki",
+          "VERY_HIGH": "Bardzo wysoki"
+        },
+        "VALUE_HISTORY": "Historia wartości",
+        "SIMILAR_ITEMS": "Podobne przedmioty",
+        "SIMILAR_ITEMS_EMPTY": "Brak podobnych przedmiotów",
+        "NOT_FOUND_TITLE": "Nie znaleziono przedmiotu",
+        "SEO_TITLE": "{name} Wartość w Murder Mystery 2",
+        "SEO_DESC": "Sprawdź aktualną wartość {name} w MM2 i zdecyduj, czy warto handlować na BloxSwaps z bezpiecznymi, zautomatyzowanymi transakcjami i szybką dostawą.",
+        "FAQ_TITLE": "Najczęściej zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Ile jest warte {name} P0]] w MM2?",
+            "ANSWER": "{name} jest obecnie warte {value} w MM2. Wartość ta opiera się na aktywnej działalności handlowej i jest regularnie aktualizowana w celu odzwierciedlenia bieżącego rynku."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jaką rzadkością jest {name} w MM2?",
+            "ANSWER": "{name} to {rarity} przedmiot rzadki w MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Czy {name} jest dobrym przedmiotem do handlu w MM2?",
+            "ANSWER_VERY_HIGH": "[[P0]] cieszy się bardzo dużym popytem, co czyni go jednym z najłatwiejszych w handlu przedmiotów o wysokiej wartości.",
+            "ANSWER_HIGH": "[[P0]] cieszy się dużym popytem, więc znalezienie partnera handlowego nie powinno być trudne.",
+            "ANSWER_MEDIUM": "[[P0]] ma umiarkowany popyt. Można nim handlować, ale znalezienie odpowiedniej oferty może zająć więcej czasu.",
+            "ANSWER_LOW": "[[P0]] ma niski popyt, co oznacza, że transakcje mogą być trudniejsze do zrealizowania, a wartości mogą się wahać.",
+            "ANSWER_NONE": "[[P0]] nie ma jeszcze śledzonego poziomu popytu, więc aktywność handlowa zależy od aktualnego zainteresowania graczy."
+          },
+          "ITEM_4": {
+            "QUESTION": "Jak często zmieniają się wartości przedmiotów MM2?",
+            "ANSWER": "Wartości przedmiotów MM2 zmieniają się w zależności od popytu, podaży i aktualizacji gry. BloxSwaps regularnie aktualizuje wartości, aby odzwierciedlić rzeczywistą aktywność handlową, więc ceny, które widzisz, są zgodne z aktualnym rynkiem."
+          },
+          "ITEM_5": {
+            "QUESTION": "Gdzie mogę handlować {name} w MM2?",
+            "ANSWER": "Możesz handlować {name} bezpośrednio na BloxSwaps. Przeglądaj dostępne zasoby, dodawaj przedmioty ze swojego konta pasujące do podanej ceny, a transakcja zostanie natychmiast zakończona przez zautomatyzowany system."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Wartości handlowe MM2",
+            "PARAGRAPH_1": "Wartości MM2 to liczbowe oceny przypisane do każdego przedmiotu możliwego do handlu w grze, obejmujące noże, bronie i zwierzaki. Liczby te pokazują, ile obecnie wart jest każdy przedmiot na rynku graczy, a obie strony wymiany używają ich, aby zdecydować, czy transakcja jest uczciwa, jednostronna albo w ogóle niewarta przyjęcia.",
+            "PARAGRAPH_2": "Każdy przedmiot ma własną ocenę, a te oceny zmieniają się z czasem. Godly, który w zeszłym miesiącu był wart określoną kwotę, dziś może być wart więcej lub mniej, zależnie od popytu i aktywności rynku."
+          },
+          "SECTION_2": {
+            "HEADING": "Rzadkości przedmiotów MM2",
+            "INTRO": "Przedmioty MM2 są podzielone na poziomy rzadkości i choć poziom odgrywa dużą rolę w wartości, popyt i dostępność są równie ważne.",
+            "LIST_ITEMS": {
+              "1": "<b>Unique</b>, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
+              "2": "<b>Ancient</b>, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
+              "3": "<b>Chroma</b>, np. Chroma Luger: zmieniające kolor warianty przedmiotów Godly, rzadsze niż standardowe Godly i wyceniane znacznie wyżej.",
+              "4": "<b>Godly</b>, np. Luger: najaktywniej handlowane przedmioty wysokiego poziomu. Większość doświadczonych traderów posiada kilka z nich, a one stanowią większość wymian o wysokiej wartości.",
+              "5": "<b>Vintage</b>, np. Ghost: bronie przeniesione z oryginalnej gry Murder Mystery, których nie można już zdobyć w żaden inny sposób. Ich wartość wynika wyłącznie z ograniczonej dostępności.",
+              "6": "<b>Legendary</b>, np. Cotton Candy: znajdują się poniżej Godly i są głównie używane jako etapy pośrednie, gdy gracze zbierają kilka takich przedmiotów, aby wymienić je na jeden Godly.",
+              "7": "<b>Rare, Uncommon i Common</b>: najniższe poziomy o niskich wartościach, używane głównie we wczesnym handlu lub łączone w pakiety na przedmioty wyższego poziomu.",
+              "8": "<b>Pets</b>, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Jak korzystać z listy wartości MM2",
+            "PARAGRAPH_1": "Lista wartości MM2 od BloxSwaps obejmuje każdy przedmiot możliwy do handlu w grze i aktualizuje się automatycznie na podstawie rzeczywistych trendów handlowych. Aby sprawdzić przedmiot, otwórz listę i wyszukaj go po nazwie. Każdy wpis pokazuje aktualną wartość wraz z rzadkością i oceną popytu.",
+            "PARAGRAPH_2": "Przed rozpoczęciem jakiejkolwiek wymiany sprawdź wartości każdego przedmiotu po obu stronach i porównaj sumy. Jeśli twoja strona wychodzi wyżej, tracisz wartość. Jeśli obie strony są zbliżone, wymiana jest uczciwa. Jeśli drugi gracz oferuje więcej, wymiana działa na twoją korzyść. Szybszym sposobem jest użycie naszego <link>MM2 trade checker</link>, aby wprowadzić przedmioty z obu stron i natychmiast otrzymać wynik Win, Fair lub Loss."
+          },
+          "SECTION_4": {
+            "HEADING": "Jak ustala się wartości?",
+            "PARAGRAPH_1": "MM2 nie ma oficjalnego systemu cen w grze. Wszystkie wartości są ustalane przez społeczność na podstawie rzeczywistej aktywności handlowej, a nie przez deweloperów.",
+            "PARAGRAPH_2": "Na wartość przedmiotu wpływa kilka czynników. Rzadkość odgrywa największą rolę, ponieważ przedmioty trudniejsze do zdobycia naturalnie otrzymują wyższe oceny. Popyt jest równie ważny, ponieważ przedmiot może być rzadki, ale nadal mieć niską wartość, jeśli niewielu graczy go chce. Sposób zdobycia przedmiotu także ma znaczenie: przedmioty dostępne wyłącznie przez handel zwykle mają wyższe oceny niż te, które nadal można wylosować ze skrzynek. Przedmioty sezonowe i limitowane zwykle zmieniają wartość bardziej niż standardowe, ponieważ ich podaż kończy się w momencie zakończenia wydarzenia lub ograniczonego okna czasowego.",
+            "PARAGRAPH_3": "Rynek regularnie się zmienia i żadna wartość nie pozostaje stała. Przedmioty rosną i spadają w cenie na podstawie nowych wydań, zmieniającego się zainteresowania społeczności oraz zmian w tym, jak gracze aktywnie handlują."
+          }
+        },
+        "FAQ_TITLE": "Najczęściej zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Czym są wartości MM2?",
+            "ANSWER": "Wartości MM2 to ceny ustalane przez społeczność, które reprezentują wartość przedmiotu w handlu Murder Mystery 2. Nie są one ustalane przez twórców gry, więc zmieniają się w zależności od tego, jak aktywnie przedmiot jest przedmiotem handlu, jak rzadki jest i ilu graczy go chce."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jaki jest najcenniejszy przedmiot w MM2?",
+            "ANSWER": "Kosa Nika to najcenniejszy przedmiot w MM2, którego wartość wynosi obecnie 1 100 000. Jest to starożytny, rzadki nóż, który nigdy nie był dostępny za pośrednictwem skrzyń, wydarzeń lub rzemiosła i został przekazany tylko twórcy gry, Nikilisowi i niewielkiej liczbie zaufanych graczy."
+          },
+          "ITEM_3": {
+            "QUESTION": "Jak często aktualizowane są wartości MM2 na BloxSwaps?",
+            "ANSWER": "Wartości na BloxSwaps są regularnie aktualizowane w oparciu o bieżącą aktywność handlową. Ceny odzwierciedlają rzeczywiste ceny przedmiotów w danym momencie, więc zawsze pracujesz z dokładnymi danymi rynkowymi, a nie z nieaktualnymi szacunkami."
+          },
+          "ITEM_4": {
+            "QUESTION": "Jaka jest różnica między popytem a wartością w MM2?",
+            "ANSWER": "Wartość to cena, jaką przedmiot jest wart w transakcji. Popyt odzwierciedla, jak aktywnie gracze szukają tego przedmiotu. Przedmiot o wysokiej wartości może mieć niski popyt, jeśli mniej graczy aktywnie nim handluje, a przedmiot o niższej wartości może mieć wysoki popyt, jeśli jest powszechnie poszukiwany. Oba czynniki mają znaczenie przy podejmowaniu decyzji, czy warto dokonać transakcji."
+          }
+        }
       }
     },
     "TRADE_CHECKER": {

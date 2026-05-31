@@ -1,6 +1,7 @@
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
-import Client from "@web/src/app/[locale]/(static)/values/client";
+import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
+import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import generateSEO from "@web/src/utils/seo";
@@ -21,7 +22,7 @@ export const generateMetadata = async () => {
     title,
     description,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_SITE_DOMAIN}/values`,
+      canonical: `${env.NEXT_PUBLIC_SITE_DOMAIN}/mm2-values`,
     },
     robots: {
       index: true,
@@ -38,7 +39,18 @@ export const generateMetadata = async () => {
   });
 };
 
-export default async function ValueSheetPage() {
+function parseInitialPage(raw: string | string[] | undefined) {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const n = parseInt(value ?? "1", 10);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+export default async function ValueSheetPage({
+  searchParams,
+}: PageProps<"/[locale]/mm2-values">) {
+  const { page } = await searchParams;
+  const initialPage = parseInitialPage(page);
+
   let items: ItemDetailsQuantityResponseDto[] = [];
   try {
     items = await getSiteItemsCached(3600);
@@ -56,7 +68,7 @@ export default async function ValueSheetPage() {
     offers: {
       "@type": "Offer",
       price: `${i.currentPrices?.marketPrice ?? ""}`,
-      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/values`,
+      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/mm2-values`,
     },
   }));
 
@@ -69,8 +81,8 @@ export default async function ValueSheetPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      {/* TODO: Add page content here */}
-      <Client items={items} />
+      <Client items={items} initialPage={initialPage} />
+      <ValueSheetSEOContent />
     </>
   );
 }

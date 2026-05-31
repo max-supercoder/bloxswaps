@@ -1,6 +1,7 @@
 import type {
   HomepageStatsResponseDto,
   ItemDetailsResponseDto,
+  PriceHistoryPointResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { api, handleError } from "./instance";
@@ -14,6 +15,17 @@ export const stats = {
       return response.data.data;
     } catch (error) {
       throw handleError(error, "Failed to fetch homepage stats");
+    }
+  },
+  getPriceHistory: async (itemDetailsId: string, days?: number) => {
+    try {
+      const response = await api.get<{ data: PriceHistoryPointResponseDto[] }>(
+        `/stats/items/${itemDetailsId}/price-history`,
+        { params: days !== undefined ? { days } : undefined },
+      );
+      return response.data.data ?? [];
+    } catch (error) {
+      throw handleError(error, "Failed to fetch price history");
     }
   },
 };
@@ -55,6 +67,22 @@ export async function getTopItemsCached(): Promise<ItemDetailsResponseDto[]> {
     });
     if (!res.ok) return [];
     const json = (await res.json()) as { data: ItemDetailsResponseDto[] };
+    return json.data ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getPriceHistoryCached(
+  itemDetailsId: string,
+): Promise<PriceHistoryPointResponseDto[]> {
+  try {
+    const res = await fetch(
+      `${env.NEXT_PUBLIC_API_BASE_URI}/stats/items/${itemDetailsId}/price-history`,
+      { next: { revalidate: ONE_HOUR_SECONDS } },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data: PriceHistoryPointResponseDto[] };
     return json.data ?? [];
   } catch {
     return [];

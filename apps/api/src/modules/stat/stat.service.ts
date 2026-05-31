@@ -187,13 +187,16 @@ export class StatService {
 
   /**
    * Price history for the last N days, sliced from the cached full range.
+   * When `days` is omitted, returns the full cached range (all-time).
    *
    * Snapshots are sparse (only recorded when price changes). If no snapshot
    * falls on the boundary day, the last known price before the window is
    * prepended — stamped at `since` — so there's always a start-of-window value.
    */
-  async getPriceHistory(itemDetailsId: string, days: number = 30) {
+  async getPriceHistory(itemDetailsId: string, days?: number) {
     const all = await this.priceHistoryCaches.get(itemDetailsId);
+    if (days === undefined) return all;
+
     const since = startOfDay(subDays(new Date(), days - 1));
     const windowed = all.filter((entry) => entry.createdAt >= since);
 
@@ -229,12 +232,12 @@ export class StatService {
   }
 
   /**
-   * Fetches all price snapshots for an item over the max range.
+   * Fetches every price snapshot for an item. Cache holds the full series so
+   * the `ALL` range can return all-time data and the day-bounded ranges
+   * (7/30/90/365) slice from the same source.
    * Sparse list — no zero-fill, since "no snapshot on day X" ≠ "price was 0".
    */
   private async fetchPriceHistory(itemDetailsId: string) {
-    const since = startOfDay(subDays(new Date(), MAX_STAT_DAYS - 1));
-
     const item = await this.prisma.itemDetails.findUnique({
       where: { id: itemDetailsId },
       select: { id: true },
@@ -242,10 +245,7 @@ export class StatService {
     if (!item) throw new NotFoundException("Item not found");
 
     return this.prisma.price.findMany({
-      where: {
-        itemDetailsId,
-        createdAt: { gte: since },
-      },
+      where: { itemDetailsId },
       orderBy: { createdAt: "asc" },
       select: {
         createdAt: true,

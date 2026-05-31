@@ -1,0 +1,656 @@
+"use client";
+
+import type { PriceHistoryPointResponseDto } from "@bloxswaps/dto";
+import { Checkbox, cn, Label, Spinner } from "@heroui/react";
+import type Decimal from "decimal.js";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import {
+  Area,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  type ChartPoint,
+  RANGE_OPTIONS,
+  type RangeKey,
+  usePriceMetrics,
+} from "./usePriceMetrics";
+
+type View = "VALUE" | "VOLUME";
+
+const VIEW_OPTIONS: View[] = ["VALUE", "VOLUME"];
+
+function formatTick(ts: number) {
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatHoverDate(ts: number) {
+  const d = new Date(ts);
+  const day = d.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "2-digit",
+  });
+  const time = d.toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  return `${day} ${time}`;
+}
+
+function formatAxisValue(value: number) {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `${value.toLocaleString()}`;
+  return `${value}`;
+}
+
+// Token-resolving colors for SVG attributes that need a real color string.
+// Recharts forwards these as SVG attrs; modern browsers resolve var() at paint.
+const COLOR_SUCCESS = "var(--danger)";
+const COLOR_DANGER = "var(--success)";
+const COLOR_WARNING = "var(--warning)";
+const COLOR_GRID = "color-mix(in oklab, var(--separator) 70%, transparent)";
+const COLOR_CROSSHAIR = "color-mix(in oklab, var(--muted) 60%, transparent)";
+const COLOR_AXIS_TICK = "color-mix(in oklab, var(--muted) 90%, transparent)";
+
+function CrosshairCursor({
+  points,
+  top = 0,
+  height = 0,
+}: {
+  points?: Array<{ x: number; y: number }>;
+  top?: number;
+  height?: number;
+}) {
+  const cursor = points?.[0];
+  if (!cursor) return null;
+  return (
+    <line
+      pointerEvents="none"
+      x1={cursor.x}
+      x2={cursor.x}
+      y1={top}
+      y2={top + height}
+      stroke={COLOR_CROSSHAIR}
+      strokeWidth={1}
+      strokeDasharray="3 3"
+    />
+  );
+}
+
+function ActiveDotWithGuide({
+  cx,
+  cy,
+  color,
+}: {
+  cx?: number;
+  cy?: number;
+  color: string;
+}) {
+  if (cx == null || cy == null) return null;
+  return (
+    <g pointerEvents="none">
+      <line
+        x1={-9999}
+        x2={9999}
+        y1={cy}
+        y2={cy}
+        stroke={COLOR_CROSSHAIR}
+        strokeWidth={1}
+        strokeDasharray="3 3"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={4}
+        fill={color}
+        stroke="var(--overlay)"
+        strokeWidth={2}
+      />
+    </g>
+  );
+}
+
+function ChartTooltip({
+  active,
+  payload,
+  view,
+  showDemand,
+  demandLabel,
+  buyLabel,
+  sellLabel,
+}: {
+  active?: boolean;
+  payload?: Array<{ payload: ChartPoint }>;
+  view: View;
+  showDemand: boolean;
+  demandLabel: string;
+  buyLabel: string;
+  sellLabel: string;
+}) {
+  const point = active ? payload?.[0]?.payload : undefined;
+  if (!point) return null;
+  return (
+    <div className="rounded-md border border-border bg-surface-tertiary px-2.5 py-1.5 text-[11px] tabular-nums text-foreground">
+      <div className="text-muted">{formatHoverDate(point.ts)}</div>
+      {view === "VALUE" ? (
+        <div className="mt-0.5 font-semibold">
+          {point.market.toLocaleString()}
+        </div>
+      ) : (
+        <div className="mt-0.5 flex flex-col gap-0.5">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: COLOR_SUCCESS }}
+            />
+            <span className="text-muted">{buyLabel}</span>
+            <span className="ms-auto font-semibold">
+              {point.buy.toLocaleString()}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: COLOR_DANGER }}
+            />
+            <span className="text-muted">{sellLabel}</span>
+            <span className="ms-auto font-semibold">
+              {point.sell.toLocaleString()}
+            </span>
+          </div>
+        </div>
+      )}
+      {showDemand && point.demand !== null && (
+        <div className="mt-0.5" style={{ color: COLOR_WARNING }}>
+          {demandLabel} {point.demand}/10
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Fading hairline divider. `axis="x"` → horizontal across full width;
+// `axis="y"` → vertical, centered, scaled to ~70% of parent height.
+function FadingDivider({
+  axis,
+  className,
+}: {
+  axis: "x" | "y";
+  className?: string;
+}) {
+  const base =
+    axis === "x"
+      ? "h-px w-full"
+      : "absolute top-1/2 -translate-y-1/2 w-px h-3/4";
+  const gradient =
+    axis === "x"
+      ? "linear-gradient(to right, transparent, var(--separator) 12%, var(--separator) 88%, transparent)"
+      : "linear-gradient(to bottom, transparent, var(--separator) 18%, var(--separator) 82%, transparent)";
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(base, className)}
+      style={{ background: gradient }}
+    />
+  );
+}
+
+function StatCell({
+  label,
+  value,
+  divider = false,
+}: {
+  label: string;
+  value: string;
+  divider?: boolean;
+}) {
+  return (
+    <div className="relative flex flex-col gap-1.5 px-3 py-1">
+      {divider && <FadingDivider axis="y" className="inset-s-0" />}
+      <div className="text-[10px] font-semibold uppercase tracking-widest text-muted/90">
+        {label}
+      </div>
+      <div className="text-base font-semibold leading-none tabular-nums text-foreground">
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function StatsRow({
+  lowLabel,
+  highLabel,
+  nowLabel,
+  low,
+  high,
+  now,
+}: {
+  lowLabel: string;
+  highLabel: string;
+  nowLabel: string;
+  low: string;
+  high: string;
+  now: string;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <FadingDivider axis="x" />
+      <dl className="grid grid-cols-3">
+        <StatCell label={lowLabel} value={low} />
+        <StatCell label={highLabel} value={high} divider />
+        <StatCell label={nowLabel} value={now} divider />
+      </dl>
+    </div>
+  );
+}
+
+type Props = {
+  itemId: string | null;
+  enabled?: boolean;
+  /** Render a title above the controls (e.g. "PRICE HISTORY"). */
+  title?: string;
+  className?: string;
+  chartHeightClassName?: string;
+  currentPrice?: Decimal | number | string | null;
+  /** Skip the trailing Low / High / Current stats row when the parent renders its own. */
+  hideStats?: boolean;
+  /**
+   * Flush layout for embedding inside an already-elevated container (e.g. a modal).
+   * Drops the outer card chrome; the parent owns the price/delta hero.
+   */
+  flush?: boolean;
+  /**
+   * Controlled range. When provided, the parent owns the time-range state
+   * (used by the modal so its hero delta tracks the same range as the chart).
+   * When omitted the component manages its own range internally.
+   */
+  range?: RangeKey;
+  onRangeChange?: (range: RangeKey) => void;
+  /**
+   * Full price history for the item. When provided, all range views are
+   * derived locally and the card makes no network calls. Omit (e.g. inside
+   * the modal which opens for arbitrary items) to fall back to per-range
+   * fetching via TanStack Query.
+   */
+  priceHistory?: PriceHistoryPointResponseDto[];
+};
+
+export default function PriceHistoryCard({
+  itemId,
+  enabled = true,
+  title,
+  className,
+  chartHeightClassName = "h-52",
+  currentPrice,
+  hideStats = false,
+  flush = false,
+  range: controlledRange,
+  onRangeChange,
+  priceHistory,
+}: Props) {
+  const t = useTranslations("PAGES.VALUE_SHEET.DETAILS");
+  const [internalRange, setInternalRange] = useState<RangeKey>("ALL");
+  const range = controlledRange ?? internalRange;
+  const setRange = onRangeChange ?? setInternalRange;
+  const [view, setView] = useState<View>("VALUE");
+  const [showDemand, setShowDemand] = useState(false);
+
+  const { series, stats, hasDemand, isLoading, displayPrice } = usePriceMetrics(
+    itemId,
+    range,
+    currentPrice,
+    enabled,
+    priceHistory,
+  );
+
+  // Trend-semantic line color: rising series renders green, falling renders
+  // red. Avoids the prior "all-red line on a rising market" mismatch.
+  const trendUp =
+    stats.last > 0 && stats.first > 0 ? stats.last >= stats.first : true;
+  const lineColor = trendUp ? COLOR_SUCCESS : COLOR_DANGER;
+
+  const rangeControl = (
+    <div
+      role="tablist"
+      aria-label="Time range"
+      className="inline-flex items-center gap-0.5 rounded-lg bg-surface/60 p-1 ring-1 ring-inset ring-border/80"
+    >
+      {RANGE_OPTIONS.map(({ key }) => {
+        const active = range === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => setRange(key)}
+            className={cn(
+              "relative min-w-11 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold tabular-nums transition-colors",
+              "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
+              active
+                ? "bg-surface-tertiary text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+                : "text-muted hover:text-foreground",
+            )}
+          >
+            {key === "ALL" ? t("ALL") : key}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const viewControl = (
+    <div
+      role="tablist"
+      aria-label="Chart view"
+      className="inline-flex items-center gap-4"
+    >
+      {VIEW_OPTIONS.map((key) => {
+        const active = view === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => setView(key)}
+            className={cn(
+              "relative cursor-pointer py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              active
+                ? "text-foreground"
+                : "text-muted/80 hover:text-foreground",
+            )}
+          >
+            {t(key)}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground transition-opacity",
+                active ? "opacity-100" : "opacity-0",
+              )}
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const demandActive = showDemand && hasDemand;
+  const demandControl = (
+    <Checkbox
+      id="demand-toggle"
+      variant="secondary"
+      isSelected={demandActive}
+      isDisabled={!hasDemand}
+      onChange={setShowDemand}
+      className={cn("items-center gap-1.5", !hasDemand && "opacity-40")}
+    >
+      <Checkbox.Control className="size-3.5 border-warning data-[selected=true]:border-warning before:bg-warning">
+        <Checkbox.Indicator />
+      </Checkbox.Control>
+      <Checkbox.Content>
+        <Label
+          htmlFor="demand-toggle"
+          className={cn(
+            "cursor-pointer text-[11px] font-semibold uppercase tracking-wider transition-colors",
+            !hasDemand && "cursor-not-allowed",
+            demandActive
+              ? "text-foreground"
+              : "text-muted/80 hover:text-foreground",
+          )}
+        >
+          {t("DEMAND")}
+        </Label>
+      </Checkbox.Content>
+    </Checkbox>
+  );
+
+  const chart = (
+    <div
+      className={cn(
+        "relative w-full [&_.recharts-surface]:outline-none",
+        chartHeightClassName,
+      )}
+    >
+      {isLoading ? (
+        <div className="flex h-full items-center justify-center">
+          <Spinner size="sm" />
+        </div>
+      ) : series.length === 0 ? (
+        <div className="flex h-full items-center justify-center text-xs text-muted">
+          {t("EMPTY")}
+        </div>
+      ) : (
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          minHeight={150}
+          initialDimension={{ width: 320, height: 208 }}
+        >
+          {view === "VALUE" ? (
+            <ComposedChart
+              data={series}
+              margin={{ top: 10, right: 8, bottom: 20, left: -8 }}
+            >
+              <defs>
+                <linearGradient id="marketFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={lineColor} stopOpacity={0.28} />
+                  <stop offset="100%" stopColor={lineColor} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                stroke={COLOR_GRID}
+                strokeDasharray="3 3"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="ts"
+                tickFormatter={formatTick}
+                tick={{ fill: COLOR_AXIS_TICK, fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={40}
+                padding={{ left: 6, right: 6 }}
+              />
+              <YAxis
+                yAxisId="market"
+                tickFormatter={formatAxisValue}
+                tick={{ fill: COLOR_AXIS_TICK, fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                width={56}
+                orientation="right"
+                domain={["auto", "auto"]}
+              />
+              <Tooltip
+                cursor={<CrosshairCursor />}
+                content={
+                  <ChartTooltip
+                    view={view}
+                    showDemand={showDemand}
+                    demandLabel={t("DEMAND")}
+                    buyLabel={t("BUY_VOLUME")}
+                    sellLabel={t("SELL_VALUE")}
+                  />
+                }
+                isAnimationActive={false}
+              />
+              <Area
+                yAxisId="market"
+                type="monotone"
+                dataKey="market"
+                stroke={lineColor}
+                strokeWidth={2}
+                fill="url(#marketFill)"
+                isAnimationActive={false}
+                activeDot={<ActiveDotWithGuide color={lineColor} />}
+              />
+              {showDemand && hasDemand && (
+                <Line
+                  yAxisId="market"
+                  type="stepAfter"
+                  dataKey="demandScaled"
+                  stroke={COLOR_WARNING}
+                  strokeWidth={1.5}
+                  strokeDasharray="4 4"
+                  dot={false}
+                  connectNulls
+                  isAnimationActive={false}
+                />
+              )}
+            </ComposedChart>
+          ) : (
+            <BarChart
+              data={series}
+              margin={{ top: 10, right: 8, bottom: 20, left: -8 }}
+              barCategoryGap="20%"
+            >
+              <CartesianGrid
+                stroke={COLOR_GRID}
+                strokeDasharray="3 3"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="ts"
+                tickFormatter={formatTick}
+                tick={{ fill: COLOR_AXIS_TICK, fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={40}
+                padding={{ left: 6, right: 6 }}
+              />
+              <YAxis
+                tickFormatter={formatAxisValue}
+                tick={{ fill: COLOR_AXIS_TICK, fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                width={56}
+                orientation="right"
+                domain={[0, "auto"]}
+              />
+              <Tooltip
+                cursor={{
+                  fill: "color-mix(in oklab, var(--foreground) 4%, transparent)",
+                }}
+                content={
+                  <ChartTooltip
+                    view={view}
+                    showDemand={showDemand}
+                    demandLabel={t("DEMAND")}
+                    buyLabel={t("BUY_VOLUME")}
+                    sellLabel={t("SELL_VALUE")}
+                  />
+                }
+                isAnimationActive={false}
+              />
+              <Bar
+                dataKey="buy"
+                stackId="value"
+                fill={COLOR_SUCCESS}
+                isAnimationActive={false}
+              />
+              <Bar
+                dataKey="sellSpread"
+                stackId="value"
+                fill={COLOR_DANGER}
+                isAnimationActive={false}
+                radius={[2, 2, 0, 0]}
+              />
+            </BarChart>
+          )}
+        </ResponsiveContainer>
+      )}
+    </div>
+  );
+
+  const stats3 = hideStats ? null : (
+    <StatsRow
+      lowLabel={t("LOWEST_VALUE")}
+      highLabel={t("HIGHEST_VALUE")}
+      nowLabel={t("CURRENT_VALUE")}
+      low={stats.low ? stats.low.toLocaleString() : "-"}
+      high={stats.high ? stats.high.toLocaleString() : "-"}
+      now={
+        displayPrice > 0 && Number.isFinite(displayPrice)
+          ? displayPrice.toLocaleString()
+          : "-"
+      }
+    />
+  );
+
+  if (flush) {
+    return (
+      <div className={cn("flex flex-col gap-5", className)}>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          {rangeControl}
+          <div className="flex items-center gap-3">
+            {viewControl}
+            <span aria-hidden="true" className="h-3 w-px bg-separator" />
+            {demandControl}
+          </div>
+        </div>
+
+        {chart}
+
+        {stats3}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-3", className)}>
+      <div className="rounded-xl border border-white/8 bg-overlay p-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          {title && (
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted me-auto">
+              {title}
+            </h2>
+          )}
+          {rangeControl}
+          {demandControl}
+        </div>
+
+        <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
+          {viewControl}
+          {view === "VOLUME" && (
+            <div className="flex items-center gap-3 text-[11px] text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: COLOR_SUCCESS }}
+                />
+                {t("BUY_VOLUME")}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: COLOR_DANGER }}
+                />
+                {t("SELL_VALUE")}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-3">{chart}</div>
+      </div>
+
+      {stats3}
+    </div>
+  );
+}
