@@ -21,6 +21,10 @@ export const dynamicParams = true;
 
 const SIMILAR_LIMIT = 6;
 
+// Cap how many item pages are pre-rendered at build time to keep Vercel builds fast.
+// The rest render on-demand on first request and are cached via ISR (dynamicParams = true).
+const STATIC_ITEM_LIMIT = 100;
+
 // Rarity slugs that should render the category list view instead of an item.
 // Stored lowercase so detection works regardless of URL casing.
 const RARITY_SLUGS = new Set<string>(
@@ -151,10 +155,16 @@ export async function generateStaticParams() {
   const typeParams = Array.from(TYPE_SLUGS.keys()).map((slug) => ({ slug }));
   try {
     const items = await getSiteItemsCached(3600);
+    const topItems = [...items]
+      .sort(
+        (a, b) =>
+          (b.currentPrices?.demand ?? 0) - (a.currentPrices?.demand ?? 0),
+      )
+      .slice(0, STATIC_ITEM_LIMIT);
     return [
       ...rarityParams,
       ...typeParams,
-      ...items.map((i) => ({ slug: itemSlug(i.displayName, i.chroma) })),
+      ...topItems.map((i) => ({ slug: itemSlug(i.displayName, i.chroma) })),
     ];
   } catch {
     return [...rarityParams, ...typeParams];
