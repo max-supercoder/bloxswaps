@@ -744,6 +744,7 @@
         "ALL": "الكل",
         "DEMAND": "الطلب",
         "EMPTY": "لا يوجد سجل أسعار بعد.",
+        "EMPTY_VOLUME": "لا تداولات بعد.",
         "LOWEST_VALUE": "أقل قيمة",
         "HIGHEST_VALUE": "أعلى قيمة",
         "CURRENT_VALUE": "القيمة الحالية",
@@ -752,11 +753,17 @@
         "VOLUME": "الحجم",
         "BUY_VOLUME": "حجم الشراء",
         "SELL_VALUE": "قيمة البيع",
+        "SELL_VOLUME": "حجم البيع",
         "CHROMA": "كروما",
         "CHROMA_NAME": "كروما {name}",
         "VIEW_MORE": "عرض المزيد",
         "DELTA_FLAT": "لا تغيير",
         "DELTA_UNAVAILABLE": "قائمة جديدة"
+      },
+      "TRENDING": {
+        "TITLE": "الرائجة الآن",
+        "SUBTITLE": "الأكثر تداولاً في آخر 24 ساعة",
+        "TRADED": "تداول [{count}] المتداولة"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "جميع عناصر {rarity} - الندرة مع قيم MM2 الحية والطلب والتاريخ.",
