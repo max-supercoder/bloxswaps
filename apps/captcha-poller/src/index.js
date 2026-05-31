@@ -122,7 +122,7 @@ function describeErr(e) {
 // ─── database ──────────────────────────────────────────────────────────────
 
 async function loadAccounts() {
-  const bots = await prisma.bot.findMany();
+  const bots = await prisma.bot.findMany({ where: { enabled: true } });
   const accounts = [];
   for (const bot of bots) {
     const [cookieRow] = await prisma.botCookie.findMany({
@@ -238,7 +238,7 @@ const SOLVE_LISTENER_JS = `
             return;
           }
 
-          if (d.eventId === 'challenge-completed' || d.type === 'challenge-completed') { window._challenge_completed = true; window._captcha_solved = true; window._captcha_token = d.payload || d.data || d; }
+          if (d.eventId === 'challenge-completed' || d.type === 'challenge-completed' || d.message === 'challenge completed') { window._challenge_completed = true; window._captcha_solved = true; window._captcha_token = (d.data && d.data.token) || d.payload || d.data || d; }
           if (d.captchaToken) { window._captcha_solved = true; window._captcha_token = d.captchaToken; }
           if (d.crx === 'yesCaptcha') { window._ext_status = (d.type || '') + ':' + (d.result || ''); }
           if (d.type === 'workStatusChange' && d.result) { window._ext_status = 'work:' + d.result; }
@@ -295,49 +295,13 @@ function buildChallengeUrl(challengeId, challengeMetadataB64) {
   return `https://www.roblox.com/challenge/cdn/hybrid?${params.toString()}`;
 }
 
-function buildVerifyJS({ challengeId, actionType, placeId, unifiedCaptchaId }) {
-  return `
-    (async function(){
-      var c = '';
-      try {
-        var r = await fetch('https://auth.roblox.com/v2/logout', {method:'POST', credentials:'include'});
-        c = r.headers.get('x-csrf-token') || '';
-      } catch(e) {}
-
-      var t = window._captcha_token || '';
-      if (typeof t === 'object') t = t.token || t.captchaToken || JSON.stringify(t);
-
-      var m = JSON.stringify({ unifiedCaptchaId: ${JSON.stringify(unifiedCaptchaId)}, captchaToken: t, actionType: ${JSON.stringify(actionType)} });
-      var b = btoa(m);
-
-      var r1Status = 0;
-      try {
-        var r1 = await fetch('https://apis.roblox.com/challenge/v1/continue', {
-          method: 'POST', credentials: 'include',
-          headers: {'Content-Type':'application/json', 'x-csrf-token': c},
-          body: JSON.stringify({ challengeId: ${JSON.stringify(challengeId)}, challengeType: "captcha", challengeMetadata: m })
-        });
-        r1Status = r1.status;
-        if (r1.status === 403) { var nc = r1.headers.get('x-csrf-token'); if (nc) c = nc; }
-      } catch(e) {}
-
-      var r2Status = 0; var r2Body = '';
-      try {
-        var r2 = await fetch('https://gamejoin.roblox.com/v1/join-game', {
-          method: 'POST', credentials: 'include',
-          headers: { 'Content-Type': 'application/json', 'x-csrf-token': c, 'rblx-challenge-id': ${JSON.stringify(challengeId)}, 'rblx-challenge-type': 'captcha', 'rblx-challenge-metadata': b },
-          body: JSON.stringify({ placeId: ${Number(placeId)}, isTeleport: false })
-        });
-        r2Status = r2.status;
-        r2Body   = await r2.text();
-      } catch(e) { r2Body = String(e); }
-
-      return { continueStatus: r1Status, joinStatus: r2Status, joinBody: r2Body };
-    })()
-  `;
-}
-
-async function solveViaChallengePage(slotId, acc, challenge, proxy) {
+async function solveViaChallengePage(
+  slotId,
+  acc,
+  challenge,
+  proxy,
+  dispatcher,
+) {
   if (!proxy)
     throw new Error(
       `[S${slotId}] solveViaChallengePage: proxy required — refusing to launch direct Chrome`,
@@ -350,13 +314,11 @@ async function solveViaChallengePage(slotId, acc, challenge, proxy) {
   } = challenge.headers;
 
   let actionType = "Generic";
-  let unifiedCaptchaId = challengeId;
   try {
     const inner = JSON.parse(
       Buffer.from(challengeMetadataB64, "base64").toString("utf8"),
     );
     if (inner?.actionType) actionType = inner.actionType;
-    unifiedCaptchaId = inner?.unifiedCaptchaId || challengeId;
   } catch {}
 
   INFO(
@@ -418,35 +380,26 @@ async function solveViaChallengePage(slotId, acc, challenge, proxy) {
       let state;
       try {
         state = await page.evaluate(() => ({
+          completed: !!window._challenge_completed,
           solved: !!window._captcha_solved,
-          token: window._captcha_token || null,
         }));
       } catch {
         continue;
       }
 
-      if (state?.token || state?.solved) {
+      // The challenge page redeems the solve itself (POST /challenge/v1/continue)
+      // the moment Arkose completes — we must NOT replay it, only let it finish
+      // and re-probe to confirm the account is actually cleared.
+      if (state?.completed || state?.solved) {
         const tookS = ((Date.now() - start) / 1000).toFixed(1);
-        OK(`[S${slotId}] Token received ${tookS}s`);
-        WARN(`[S${slotId}] Force submit...`);
-        try {
-          const verify = await page.evaluate(
-            buildVerifyJS({
-              challengeId,
-              challengeType,
-              actionType,
-              placeId: acc.placeId,
-              unifiedCaptchaId,
-            }),
-          );
-          INFO(
-            `[S${slotId}] continue=${verify.continueStatus} join=${verify.joinStatus}`,
-          );
-          return verify.joinStatus === 200;
-        } catch (e) {
-          WARN(`[S${slotId}] verify JS error: ${e.message}`);
-          return false;
-        }
+        OK(`[S${slotId}] Captcha solved (${tookS}s) — confirming clear...`);
+        await new Promise((r) =>
+          setTimeout(r, state.completed ? 2_000 : 5_000),
+        );
+        const after = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+        const kind = classify(after);
+        INFO(`[S${slotId}] re-probe: ${kind} (status=${after.status})`);
+        return kind === "clean";
       }
     }
 
@@ -488,7 +441,13 @@ async function solveAccount(acc, slotId) {
   }
 
   try {
-    const ok = await solveViaChallengePage(slotId, acc, fresh, proxy);
+    const ok = await solveViaChallengePage(
+      slotId,
+      acc,
+      fresh,
+      proxy,
+      dispatcher,
+    );
     if (ok) OK(`[S${slotId}] ${acc.id}: SOLVED — Captcha cleared!`);
     else WARN(`[S${slotId}] Solve failed`);
     return ok;
