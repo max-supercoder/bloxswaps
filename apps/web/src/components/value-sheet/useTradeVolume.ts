@@ -74,7 +74,8 @@ function bucketize(
 /**
  * Daily buy/sell counts for the volume chart. Mirrors `usePriceMetrics`:
  * - `tradeVolume` provided → slice the full series locally (detail page SSR).
- * - omitted → fetch the active range via TanStack Query (modal + detail page).
+ * - omitted → fetch the item's full series once via TanStack Query, then slice
+ *   each range locally — switching ranges never hits the network.
  *
  * Every range drops the zero-filled lead-in before the item's first trade, then
  * buckets the remaining series by day/week/month based on its span. This keeps
@@ -93,16 +94,16 @@ export function useTradeVolume(
     RANGE_OPTIONS.find((r) => r.key === range)?.days ?? MAX_STAT_DAYS;
   const hasLocal = tradeVolume !== undefined;
 
+  // One fetch of the full series per item; every range is sliced from it below.
   const { data: fetched, isLoading } = useItemTradeVolume(
     itemId,
-    days,
     enabled && !hasLocal,
   );
 
-  const points = hasLocal ? tradeVolume.slice(-days) : fetched;
-  if (!points) return { ...EMPTY, isLoading };
+  const full = hasLocal ? tradeVolume : fetched;
+  if (!full) return { ...EMPTY, isLoading };
 
-  let daily: VolumePoint[] = points.map((p) => ({
+  let daily: VolumePoint[] = full.slice(-days).map((p) => ({
     ts: new Date(p.date).getTime(),
     buys: p.buys,
     sells: p.sells,
