@@ -1017,6 +1017,10 @@
         }
       },
       "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Início",
+          "VALUES": "Valores MM2"
+        },
         "BACK": "Voltar aos valores",
         "SEARCH_PLACEHOLDER": "Pesquisar itens...",
         "SEARCH_EMPTY": "Nenhum item corresponde à sua pesquisa",
@@ -1350,9 +1354,10 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blogue",
-      "TRADE": "Negociar",
+      "MM2_VALUES": "Lista de valores da MM2",
+      "TRADE": "MM2 Negociar",
       "AFFILIATE": "Filial",
-      "TRADE_CHECKER": "Verificador de Negociação"
+      "TRADE_CHECKER": "MM2 Verificador de Negociação"
     },
     "SOCIALS": {
       "TITLE": "Mídia Social",

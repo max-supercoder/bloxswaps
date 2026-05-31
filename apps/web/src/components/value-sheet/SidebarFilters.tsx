@@ -34,7 +34,7 @@ const TYPE_MASK_SRCS: Record<string, string> = {
 };
 
 const accordionTriggerClass =
-  "px-0 py-2 text-[13px] font-semibold tracking-wide text-white/80 hover:bg-transparent! data-[hovered=true]:bg-transparent! data-[pressed=true]:bg-transparent!";
+  "w-full px-0 py-2 text-[13px] font-semibold tracking-wide text-white/80 hover:bg-transparent! data-[hovered=true]:bg-transparent! data-[pressed=true]:bg-transparent!";
 
 function FilterSection({
   id,
@@ -54,12 +54,10 @@ function FilterSection({
       hideSeparator
     >
       <Accordion.Item id={id} className="rounded-md bg-transparent">
-        <Accordion.Heading>
-          <Accordion.Trigger className={accordionTriggerClass}>
-            {label}
-            <Accordion.Indicator className="text-white/30" />
-          </Accordion.Trigger>
-        </Accordion.Heading>
+        <Accordion.Trigger className={accordionTriggerClass}>
+          {label}
+          <Accordion.Indicator className="text-white/30" />
+        </Accordion.Trigger>
         <Accordion.Panel className="overflow-visible">
           <Accordion.Body className="overflow-visible px-0 pt-1.5 pb-1">
             {children}

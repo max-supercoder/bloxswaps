@@ -1017,6 +1017,10 @@
         }
       },
       "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Accueil",
+          "VALUES": "Valeurs MM2"
+        },
         "BACK": "Retour aux valeurs",
         "SEARCH_PLACEHOLDER": "Rechercher des objets...",
         "SEARCH_EMPTY": "Aucun élément ne correspond à votre recherche",
@@ -1350,9 +1354,10 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "TRADE": "Échange",
+      "MM2_VALUES": "Liste des valeurs MM2",
+      "TRADE": "MM2 Échange",
       "AFFILIATE": "Affiliation",
-      "TRADE_CHECKER": "Vérificateur de transaction"
+      "TRADE_CHECKER": "MM2 Vérificateur de transaction"
     },
     "SOCIALS": {
       "TITLE": "Réseaux Sociaux",

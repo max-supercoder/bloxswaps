@@ -1017,6 +1017,10 @@
         }
       },
       "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Startseite",
+          "VALUES": "MM2-Werte"
+        },
         "BACK": "Zurück zu den Werten",
         "SEARCH_PLACEHOLDER": "Elemente suchen...",
         "SEARCH_EMPTY": "Keine Elemente entsprechen Ihrer Suche",
@@ -1350,9 +1354,10 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "TRADE": "Handel",
+      "MM2_VALUES": "MM2-Werteliste",
+      "TRADE": "MM2 Handel",
       "AFFILIATE": "Tochtergesellschaft",
-      "TRADE_CHECKER": "Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker"
     },
     "SOCIALS": {
       "TITLE": "Soziale Medien",

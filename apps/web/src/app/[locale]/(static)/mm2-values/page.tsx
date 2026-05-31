@@ -3,14 +3,24 @@ import { env } from "@web/env.mts";
 import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
 import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
+import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
-import generateSEO from "@web/src/utils/seo";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";
 
 export const revalidate = 3600;
 
-export const generateMetadata = async () => {
-  const tValueSheet = await getTranslations("PAGES.VALUE_SHEET");
+export const generateMetadata = async ({
+  params,
+}: PageProps<"/[locale]/mm2-values">) => {
+  const { locale } = await params;
+  const tValueSheet = await getTranslations({
+    locale,
+    namespace: "PAGES.VALUE_SHEET",
+  });
   const title = tValueSheet.has("SEO.TITLE")
     ? tValueSheet("SEO.TITLE")
     : tValueSheet("TITLE");
@@ -18,11 +28,28 @@ export const generateMetadata = async () => {
     ? tValueSheet("SEO.DESC")
     : tValueSheet("SUBTITLE");
 
+  // Self-referencing canonical per locale + hreflang for every locale with an
+  // x-default pointing at the English URL.
+  const canonical = generateCanonicalUrl(
+    "/mm2-values",
+    locale,
+    routing.defaultLocale,
+  );
+  const languages = generateHreflangAlternates(
+    "/mm2-values",
+    routing.locales,
+    routing.defaultLocale,
+  );
+
   return generateSEO({
     title,
     description,
     alternates: {
-      canonical: `${env.NEXT_PUBLIC_SITE_DOMAIN}/mm2-values`,
+      canonical,
+      languages: {
+        ...languages,
+        "x-default": languages[routing.defaultLocale],
+      },
     },
     robots: {
       index: true,

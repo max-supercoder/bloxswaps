@@ -1,13 +1,19 @@
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
+import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { itemSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import { getPriceHistoryCached } from "@web/src/lib/api/stats";
+import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
-import generateSEO from "@web/src/utils/seo";
+import generateSEO, {
+  generateBreadcrumbListSchema,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
 import Decimal from "decimal.js";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -89,6 +95,17 @@ export async function generateMetadata({
   });
 
   const messages = await getMessages({ locale });
+
+  // hreflang alternates for every locale + an x-default pointing at the English URL
+  const buildLanguages = (pageSlug: string) => {
+    const languages = generateHreflangAlternates(
+      `/mm2-values/${pageSlug}`,
+      routing.locales,
+      routing.defaultLocale,
+    );
+    return { ...languages, "x-default": languages[routing.defaultLocale] };
+  };
+
   const buildCategorySEO = (
     category: "RARITY_PAGE" | "TYPE_PAGE",
     pageSlug: string,
@@ -102,7 +119,7 @@ export async function generateMetadata({
     return generateSEO({
       title: data.SEO_TITLE,
       description: data.SEO_DESC,
-      alternates: { canonical },
+      alternates: { canonical, languages: buildLanguages(pageSlug) },
       robots: { index: true, follow: true },
       openGraph: { title: data.SEO_TITLE, description: data.SEO_DESC },
       twitter: { title: data.SEO_TITLE, description: data.SEO_DESC },
@@ -139,7 +156,7 @@ export async function generateMetadata({
   return generateSEO({
     title,
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: buildLanguages(slug) },
     robots: { index: true, follow: true },
     openGraph: {
       title,
@@ -227,24 +244,31 @@ export default async function ItemDetailPage({
   const { items, item } = await findBySlug(slug);
   if (!item) return notFound();
 
+  const t = await getTranslations({
+    locale,
+    namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
+  });
   const similar = similarItems(items, item);
   const priceHistory = await getPriceHistoryCached(item.id);
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
 
+  const breadcrumbItems: BreadcrumbItem[] = [
+    { label: t("BREADCRUMBS.HOME"), href: "/" },
+    { label: t("BREADCRUMBS.VALUES"), href: "/mm2-values" },
+    { label: name, href: `/mm2-values/${slug}` as Href },
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name,
-    image: item.image ? [item.image] : undefined,
-    description: item.type ? `${name} — ${item.type}` : name,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "USD",
-      price: `${item.currentPrices?.marketPrice ?? ""}`,
-      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-        locale === "en" ? "" : `${locale}/`
-      }mm2-values/${slug}`,
-    },
+    "@graph": [
+      {
+        "@type": "Product",
+        name,
+        image: item.image ? [item.image] : undefined,
+        description: item.type ? `${name} — ${item.type}` : name,
+      },
+      generateBreadcrumbListSchema(breadcrumbItems, locale),
+    ],
   };
 
   return (
@@ -255,6 +279,13 @@ export default async function ItemDetailPage({
         similar={similar}
         allItems={items}
         priceHistory={priceHistory}
+        breadcrumbs={
+          <Breadcrumbs
+            items={breadcrumbItems}
+            locale={locale}
+            renderSchema={false}
+          />
+        }
       />
       <ItemFaqSection item={item} />
     </>
