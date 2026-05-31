@@ -1350,9 +1350,10 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "TRADE": "Échange",
+      "MM2_VALUES": "Liste des valeurs MM2",
+      "TRADE": "MM2 Échange",
       "AFFILIATE": "Affiliation",
-      "TRADE_CHECKER": "Vérificateur de transaction"
+      "TRADE_CHECKER": "MM2 Vérificateur de transaction"
     },
     "SOCIALS": {
       "TITLE": "Réseaux Sociaux",

@@ -7,7 +7,7 @@ import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import { getPriceHistoryCached } from "@web/src/lib/api/stats";
 import { ItemRarity } from "@web/src/utils/constants";
-import generateSEO from "@web/src/utils/seo";
+import generateSEO, { generateHreflangAlternates } from "@web/src/utils/seo";
 import Decimal from "decimal.js";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -89,6 +89,17 @@ export async function generateMetadata({
   });
 
   const messages = await getMessages({ locale });
+
+  // hreflang alternates for every locale + an x-default pointing at the English URL
+  const buildLanguages = (pageSlug: string) => {
+    const languages = generateHreflangAlternates(
+      `/mm2-values/${pageSlug}`,
+      routing.locales,
+      routing.defaultLocale,
+    );
+    return { ...languages, "x-default": languages[routing.defaultLocale] };
+  };
+
   const buildCategorySEO = (
     category: "RARITY_PAGE" | "TYPE_PAGE",
     pageSlug: string,
@@ -102,7 +113,7 @@ export async function generateMetadata({
     return generateSEO({
       title: data.SEO_TITLE,
       description: data.SEO_DESC,
-      alternates: { canonical },
+      alternates: { canonical, languages: buildLanguages(pageSlug) },
       robots: { index: true, follow: true },
       openGraph: { title: data.SEO_TITLE, description: data.SEO_DESC },
       twitter: { title: data.SEO_TITLE, description: data.SEO_DESC },
@@ -139,7 +150,7 @@ export async function generateMetadata({
   return generateSEO({
     title,
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: buildLanguages(slug) },
     robots: { index: true, follow: true },
     openGraph: {
       title,
@@ -237,14 +248,6 @@ export default async function ItemDetailPage({
     name,
     image: item.image ? [item.image] : undefined,
     description: item.type ? `${name} — ${item.type}` : name,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "USD",
-      price: `${item.currentPrices?.marketPrice ?? ""}`,
-      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-        locale === "en" ? "" : `${locale}/`
-      }mm2-values/${slug}`,
-    },
   };
 
   return (

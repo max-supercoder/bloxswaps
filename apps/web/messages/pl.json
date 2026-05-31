@@ -1350,9 +1350,10 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "TRADE": "Handel",
+      "MM2_VALUES": "Lista wartości MM2",
+      "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
-      "TRADE_CHECKER": "Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",

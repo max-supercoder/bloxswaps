@@ -57,6 +57,11 @@ export default function FooterItems() {
       colLabel: t("RESOURCES"),
       items: [
         { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
+        {
+          kind: "internal",
+          href: "/mm2-values",
+          label: t("ROUTES.MM2_VALUES"),
+        },
         { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
         {
           kind: "internal",

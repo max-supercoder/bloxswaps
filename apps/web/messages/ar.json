@@ -1350,9 +1350,10 @@
     "ROUTES": {
       "FAQ": "الأسئلة الشائعة",
       "BLOG": "المدونة",
-      "TRADE": "تريد",
+      "MM2_VALUES": "قائمة قيم MM2",
+      "TRADE": "MM2 تريد",
       "AFFILIATE": "تسويق",
-      "TRADE_CHECKER": "مدقق التبادل"
+      "TRADE_CHECKER": "MM2 مدقق التبادل"
     },
     "SOCIALS": {
       "TITLE": "وسائل التواصل الاجتماعي",
