@@ -1017,6 +1017,10 @@
         }
       },
       "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "الرئيسية",
+          "VALUES": "قيم MM2"
+        },
         "BACK": "العودة إلى القيم",
         "SEARCH_PLACEHOLDER": "ابحث عن العناصر...",
         "SEARCH_EMPTY": "لا توجد عناصر تطابق بحثك",

@@ -21,7 +21,7 @@ import {
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import ItemCard from "../_components/ItemCard";
 
 type Props = {
@@ -29,6 +29,7 @@ type Props = {
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
+  breadcrumbs?: ReactNode;
 };
 
 const DOT_PATTERN_BG =
@@ -56,6 +57,7 @@ export default function ItemDetailClient({
   similar,
   allItems,
   priceHistory,
+  breadcrumbs,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAIL_PAGE");
   const tDetails = useTranslations("PAGES.VALUE_SHEET.DETAILS");
@@ -86,6 +88,7 @@ export default function ItemDetailClient({
 
   return (
     <div className="px-4 md:px-8 sm:px-16 xl:px-56 2xl:px-72 pb-3 sm:pb-16 sm:pt-24!">
+      {breadcrumbs}
       <div className="mb-4">
         <ItemSearchBar items={allItems} />
       </div>

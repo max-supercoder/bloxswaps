@@ -1,13 +1,19 @@
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
+import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { itemSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import { getPriceHistoryCached } from "@web/src/lib/api/stats";
+import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
-import generateSEO, { generateHreflangAlternates } from "@web/src/utils/seo";
+import generateSEO, {
+  generateBreadcrumbListSchema,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
 import Decimal from "decimal.js";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -238,16 +244,31 @@ export default async function ItemDetailPage({
   const { items, item } = await findBySlug(slug);
   if (!item) return notFound();
 
+  const t = await getTranslations({
+    locale,
+    namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
+  });
   const similar = similarItems(items, item);
   const priceHistory = await getPriceHistoryCached(item.id);
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
 
+  const breadcrumbItems: BreadcrumbItem[] = [
+    { label: t("BREADCRUMBS.HOME"), href: "/" },
+    { label: t("BREADCRUMBS.VALUES"), href: "/mm2-values" },
+    { label: name, href: `/mm2-values/${slug}` as Href },
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name,
-    image: item.image ? [item.image] : undefined,
-    description: item.type ? `${name} — ${item.type}` : name,
+    "@graph": [
+      {
+        "@type": "Product",
+        name,
+        image: item.image ? [item.image] : undefined,
+        description: item.type ? `${name} — ${item.type}` : name,
+      },
+      generateBreadcrumbListSchema(breadcrumbItems, locale),
+    ],
   };
 
   return (
@@ -258,6 +279,13 @@ export default async function ItemDetailPage({
         similar={similar}
         allItems={items}
         priceHistory={priceHistory}
+        breadcrumbs={
+          <Breadcrumbs
+            items={breadcrumbItems}
+            locale={locale}
+            renderSchema={false}
+          />
+        }
       />
       <ItemFaqSection item={item} />
     </>

@@ -1017,6 +1017,10 @@
         }
       },
       "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Início",
+          "VALUES": "Valores MM2"
+        },
         "BACK": "Voltar aos valores",
         "SEARCH_PLACEHOLDER": "Pesquisar itens...",
         "SEARCH_EMPTY": "Nenhum item corresponde à sua pesquisa",

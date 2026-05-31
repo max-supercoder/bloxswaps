@@ -1017,6 +1017,10 @@
         }
       },
       "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Startseite",
+          "VALUES": "MM2-Werte"
+        },
         "BACK": "Zurück zu den Werten",
         "SEARCH_PLACEHOLDER": "Elemente suchen...",
         "SEARCH_EMPTY": "Keine Elemente entsprechen Ihrer Suche",
