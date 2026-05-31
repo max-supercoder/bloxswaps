@@ -10,7 +10,6 @@ import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import {
   getPriceHistoryCached,
-  getTradeVolumeCached,
   getTrendingItemsCached,
 } from "@web/src/lib/api/stats";
 import { ItemRarity } from "@web/src/utils/constants";
@@ -245,9 +244,10 @@ export default async function ItemDetailPage({
   if (!item) return notFound();
 
   const similar = similarItems(items, item);
-  const [priceHistory, tradeVolume, trending] = await Promise.all([
+  // Volume is fetched client-side when the VOLUME tab is opened — prefetching
+  // its heavy per-item aggregation for every static page blows the build budget.
+  const [priceHistory, trending] = await Promise.all([
     getPriceHistoryCached(item.id),
-    getTradeVolumeCached(item.id),
     getTrendingItemsCached(),
   ]);
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
@@ -276,7 +276,6 @@ export default async function ItemDetailPage({
         similar={similar}
         allItems={items}
         priceHistory={priceHistory}
-        tradeVolume={tradeVolume}
         trending={trending}
       />
       <ItemFaqSection item={item} />

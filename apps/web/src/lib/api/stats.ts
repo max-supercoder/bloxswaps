@@ -117,23 +117,6 @@ export async function getPriceHistoryCached(
   }
 }
 
-// Fetch the full range so the client can slice each chart range locally.
-export async function getTradeVolumeCached(
-  itemDetailsId: string,
-): Promise<TradeVolumePointResponseDto[]> {
-  try {
-    const res = await fetch(
-      `${env.NEXT_PUBLIC_API_BASE_URI}/stats/items/${itemDetailsId}/trade-volume?days=${MAX_STAT_DAYS}`,
-      { next: { revalidate: ONE_HOUR_SECONDS } },
-    );
-    if (!res.ok) return [];
-    const json = (await res.json()) as { data: TradeVolumePointResponseDto[] };
-    return json.data ?? [];
-  } catch {
-    return [];
-  }
-}
-
 const FIVE_MINUTES_SECONDS = 300;
 
 export async function getTrendingItemsCached(): Promise<
