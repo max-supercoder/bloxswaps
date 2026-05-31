@@ -4,10 +4,11 @@ import type {
   PriceHistoryPointResponseDto,
   TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
-import { Checkbox, cn, Label, Spinner } from "@heroui/react";
+import { Checkbox, cn, Label } from "@heroui/react";
+import { usePrefetchItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
 import type Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Area,
   Bar,
@@ -308,6 +309,28 @@ function StatsRow({
   );
 }
 
+// Cold-start placeholder — faint, varied bars read as a loading chart and
+// avoid the layout jump a centered spinner causes. Heights are unique so they
+// double as stable keys.
+const SKELETON_BAR_HEIGHTS = [42, 68, 54, 86, 38, 64, 76, 50, 90, 60, 34, 80];
+
+function ChartSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-full items-end gap-2 px-2 pt-2 pb-6"
+    >
+      {SKELETON_BAR_HEIGHTS.map((h, i) => (
+        <div
+          key={h}
+          className="flex-1 animate-pulse rounded-t bg-white/5"
+          style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }}
+        />
+      ))}
+    </div>
+  );
+}
+
 type Props = {
   itemId: string | null;
   enabled?: boolean;
@@ -380,6 +403,13 @@ export default function PriceHistoryCard({
     hasVolume,
     granularity: volumeGranularity,
   } = useTradeVolume(itemId, range, enabled && view === "VOLUME", tradeVolume);
+
+  // Warm the volume cache while the user is on the VALUE tab so the first
+  // VOLUME open is instant. Skipped when the series is supplied locally.
+  const prefetchVolume = usePrefetchItemTradeVolume();
+  useEffect(() => {
+    if (itemId && enabled && tradeVolume === undefined) prefetchVolume(itemId);
+  }, [itemId, enabled, tradeVolume, prefetchVolume]);
 
   // Trend-semantic line color: rising series renders green, falling renders
   // red. Avoids the prior "all-red line on a rising market" mismatch.
@@ -516,9 +546,7 @@ export default function PriceHistoryCard({
       )}
     >
       {activeLoading ? (
-        <div className="flex h-full items-center justify-center">
-          <Spinner size="sm" />
-        </div>
+        <ChartSkeleton />
       ) : activeEmpty ? (
         <div className="flex h-full items-center justify-center text-xs text-muted">
           {emptyLabel}
