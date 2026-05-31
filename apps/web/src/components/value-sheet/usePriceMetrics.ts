@@ -17,6 +17,9 @@ export const RANGE_OPTIONS: { key: RangeKey; days: number | undefined }[] = [
 export type ChartPoint = {
   ts: number;
   market: number;
+  buy: number;
+  sell: number;
+  sellSpread: number;
   demand: number | null;
   demandScaled: number | null;
 };
@@ -80,6 +83,8 @@ function derive(points: PriceHistoryPointResponseDto[]): Derived {
 
   for (const p of points) {
     const market = new Decimal(p.marketPrice ?? 0).toNumber();
+    const buy = new Decimal(p.buyPrice ?? 0).toNumber();
+    const sell = new Decimal(p.sellPrice ?? 0).toNumber();
     const ts = p.timestamp ? new Date(p.timestamp).getTime() : 0;
     if (!Number.isFinite(ts) || !Number.isFinite(market)) continue;
 
@@ -93,6 +98,9 @@ function derive(points: PriceHistoryPointResponseDto[]): Derived {
     base.push({
       ts,
       market,
+      buy,
+      sell,
+      sellSpread: Math.max(0, sell - buy),
       demand,
       demandScaled: null,
     });

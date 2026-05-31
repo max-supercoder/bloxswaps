@@ -744,7 +744,6 @@
         "ALL": "Wszystko",
         "DEMAND": "Popyt",
         "EMPTY": "Brak historii cen.",
-        "EMPTY_VOLUME": "Brak transakcji.",
         "LOWEST_VALUE": "Najniższa wartość",
         "HIGHEST_VALUE": "Najwyższa wartość",
         "CURRENT_VALUE": "Aktualna wartość",
@@ -753,17 +752,11 @@
         "VOLUME": "Objętość",
         "BUY_VOLUME": "Wolumen kupna",
         "SELL_VALUE": "Wartość sprzedaży",
-        "SELL_VOLUME": "Wolumen sprzedaży",
         "CHROMA": "Chroma",
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Zobacz więcej",
         "DELTA_FLAT": "Bez zmian",
         "DELTA_UNAVAILABLE": "Nowa lista"
-      },
-      "TRENDING": {
-        "TITLE": "Trendy teraz",
-        "SUBTITLE": "Najwięcej transakcji w ciągu ostatnich 24 godzin",
-        "TRADED": "[[P0]] w obrocie"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Wszystkie [[[P0]] przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",
