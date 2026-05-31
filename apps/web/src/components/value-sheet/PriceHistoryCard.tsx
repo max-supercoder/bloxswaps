@@ -1,6 +1,9 @@
 "use client";
 
-import type { PriceHistoryPointResponseDto } from "@bloxswaps/dto";
+import type {
+  PriceHistoryPointResponseDto,
+  TradeVolumePointResponseDto,
+} from "@bloxswaps/dto";
 import { Checkbox, cn, Label, Spinner } from "@heroui/react";
 import type Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
@@ -18,11 +21,11 @@ import {
   YAxis,
 } from "recharts";
 import {
-  type ChartPoint,
   RANGE_OPTIONS,
   type RangeKey,
   usePriceMetrics,
 } from "./usePriceMetrics";
+import { useTradeVolume } from "./useTradeVolume";
 
 type View = "VALUE" | "VOLUME";
 
@@ -62,6 +65,9 @@ function formatAxisValue(value: number) {
 const COLOR_SUCCESS = "var(--danger)";
 const COLOR_DANGER = "var(--success)";
 const COLOR_WARNING = "var(--warning)";
+// Volume bars: green = items we bought, red = items we sold.
+const COLOR_VOLUME_BUY = "var(--success)";
+const COLOR_VOLUME_SELL = "var(--danger)";
 const COLOR_GRID = "color-mix(in oklab, var(--separator) 70%, transparent)";
 const COLOR_CROSSHAIR = "color-mix(in oklab, var(--muted) 60%, transparent)";
 const COLOR_AXIS_TICK = "color-mix(in oklab, var(--muted) 90%, transparent)";
@@ -124,6 +130,14 @@ function ActiveDotWithGuide({
   );
 }
 
+type TooltipPoint = {
+  ts: number;
+  market?: number;
+  demand?: number | null;
+  buys?: number;
+  sells?: number;
+};
+
 function ChartTooltip({
   active,
   payload,
@@ -134,7 +148,7 @@ function ChartTooltip({
   sellLabel,
 }: {
   active?: boolean;
-  payload?: Array<{ payload: ChartPoint }>;
+  payload?: Array<{ payload: TooltipPoint }>;
   view: View;
   showDemand: boolean;
   demandLabel: string;
@@ -147,36 +161,38 @@ function ChartTooltip({
     <div className="rounded-md border border-border bg-surface-tertiary px-2.5 py-1.5 text-[11px] tabular-nums text-foreground">
       <div className="text-muted">{formatHoverDate(point.ts)}</div>
       {view === "VALUE" ? (
-        <div className="mt-0.5 font-semibold">
-          {point.market.toLocaleString()}
-        </div>
+        <>
+          <div className="mt-0.5 font-semibold">
+            {(point.market ?? 0).toLocaleString()}
+          </div>
+          {showDemand && point.demand != null && (
+            <div className="mt-0.5" style={{ color: COLOR_WARNING }}>
+              {demandLabel} {point.demand}/10
+            </div>
+          )}
+        </>
       ) : (
         <div className="mt-0.5 flex flex-col gap-0.5">
           <div className="flex items-center gap-1.5">
             <span
               className="h-1.5 w-1.5 rounded-full"
-              style={{ background: COLOR_SUCCESS }}
+              style={{ background: COLOR_VOLUME_BUY }}
             />
             <span className="text-muted">{buyLabel}</span>
             <span className="ms-auto font-semibold">
-              {point.buy.toLocaleString()}
+              {(point.buys ?? 0).toLocaleString()}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span
               className="h-1.5 w-1.5 rounded-full"
-              style={{ background: COLOR_DANGER }}
+              style={{ background: COLOR_VOLUME_SELL }}
             />
             <span className="text-muted">{sellLabel}</span>
             <span className="ms-auto font-semibold">
-              {point.sell.toLocaleString()}
+              {(point.sells ?? 0).toLocaleString()}
             </span>
           </div>
-        </div>
-      )}
-      {showDemand && point.demand !== null && (
-        <div className="mt-0.5" style={{ color: COLOR_WARNING }}>
-          {demandLabel} {point.demand}/10
         </div>
       )}
     </div>
@@ -287,6 +303,12 @@ type Props = {
    * fetching via TanStack Query.
    */
   priceHistory?: PriceHistoryPointResponseDto[];
+  /**
+   * Full daily trade-volume series for the item. When provided the VOLUME view
+   * slices it locally (no network); omit to fetch per-range via TanStack Query
+   * once the VOLUME tab is opened.
+   */
+  tradeVolume?: TradeVolumePointResponseDto[];
 };
 
 export default function PriceHistoryCard({
@@ -301,6 +323,7 @@ export default function PriceHistoryCard({
   range: controlledRange,
   onRangeChange,
   priceHistory,
+  tradeVolume,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAILS");
   const [internalRange, setInternalRange] = useState<RangeKey>("ALL");
@@ -316,6 +339,12 @@ export default function PriceHistoryCard({
     enabled,
     priceHistory,
   );
+
+  const {
+    series: volumeSeries,
+    isLoading: volumeLoading,
+    hasVolume,
+  } = useTradeVolume(itemId, range, enabled && view === "VOLUME", tradeVolume);
 
   // Trend-semantic line color: rising series renders green, falling renders
   // red. Avoids the prior "all-red line on a rising market" mismatch.
@@ -420,6 +449,30 @@ export default function PriceHistoryCard({
     </Checkbox>
   );
 
+  const volumeLegend = (
+    <div className="flex items-center gap-3 text-[11px] text-muted">
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: COLOR_VOLUME_BUY }}
+        />
+        {t("BUY_VOLUME")}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: COLOR_VOLUME_SELL }}
+        />
+        {t("SELL_VOLUME")}
+      </span>
+    </div>
+  );
+
+  // Volume zero-fills empty days, so "no data" means no trades in the window.
+  const activeLoading = view === "VALUE" ? isLoading : volumeLoading;
+  const activeEmpty = view === "VALUE" ? series.length === 0 : !hasVolume;
+  const emptyLabel = view === "VALUE" ? t("EMPTY") : t("EMPTY_VOLUME");
+
   const chart = (
     <div
       className={cn(
@@ -427,13 +480,13 @@ export default function PriceHistoryCard({
         chartHeightClassName,
       )}
     >
-      {isLoading ? (
+      {activeLoading ? (
         <div className="flex h-full items-center justify-center">
           <Spinner size="sm" />
         </div>
-      ) : series.length === 0 ? (
+      ) : activeEmpty ? (
         <div className="flex h-full items-center justify-center text-xs text-muted">
-          {t("EMPTY")}
+          {emptyLabel}
         </div>
       ) : (
         <ResponsiveContainer
@@ -485,7 +538,7 @@ export default function PriceHistoryCard({
                     showDemand={showDemand}
                     demandLabel={t("DEMAND")}
                     buyLabel={t("BUY_VOLUME")}
-                    sellLabel={t("SELL_VALUE")}
+                    sellLabel={t("SELL_VOLUME")}
                   />
                 }
                 isAnimationActive={false}
@@ -516,7 +569,7 @@ export default function PriceHistoryCard({
             </ComposedChart>
           ) : (
             <BarChart
-              data={series}
+              data={volumeSeries}
               margin={{ top: 10, right: 8, bottom: 20, left: -8 }}
               barCategoryGap="20%"
             >
@@ -553,23 +606,22 @@ export default function PriceHistoryCard({
                     showDemand={showDemand}
                     demandLabel={t("DEMAND")}
                     buyLabel={t("BUY_VOLUME")}
-                    sellLabel={t("SELL_VALUE")}
+                    sellLabel={t("SELL_VOLUME")}
                   />
                 }
                 isAnimationActive={false}
               />
               <Bar
-                dataKey="buy"
-                stackId="value"
-                fill={COLOR_SUCCESS}
+                dataKey="buys"
+                fill={COLOR_VOLUME_BUY}
+                radius={[2, 2, 0, 0]}
                 isAnimationActive={false}
               />
               <Bar
-                dataKey="sellSpread"
-                stackId="value"
-                fill={COLOR_DANGER}
-                isAnimationActive={false}
+                dataKey="sells"
+                fill={COLOR_VOLUME_SELL}
                 radius={[2, 2, 0, 0]}
+                isAnimationActive={false}
               />
             </BarChart>
           )}
@@ -600,8 +652,14 @@ export default function PriceHistoryCard({
           {rangeControl}
           <div className="flex items-center gap-3">
             {viewControl}
-            <span aria-hidden="true" className="h-3 w-px bg-separator" />
-            {demandControl}
+            {view === "VALUE" ? (
+              <>
+                <span aria-hidden="true" className="h-3 w-px bg-separator" />
+                {demandControl}
+              </>
+            ) : (
+              volumeLegend
+            )}
           </div>
         </div>
 
@@ -622,29 +680,12 @@ export default function PriceHistoryCard({
             </h2>
           )}
           {rangeControl}
-          {demandControl}
+          {view === "VALUE" && demandControl}
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
           {viewControl}
-          {view === "VOLUME" && (
-            <div className="flex items-center gap-3 text-[11px] text-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: COLOR_SUCCESS }}
-                />
-                {t("BUY_VOLUME")}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: COLOR_DANGER }}
-                />
-                {t("SELL_VALUE")}
-              </span>
-            </div>
-          )}
+          {view === "VOLUME" && volumeLegend}
         </div>
 
         <div className="mt-3">{chart}</div>
