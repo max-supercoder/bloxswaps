@@ -220,7 +220,7 @@ export default function ItemDetailClient({
                 <Link
                   href={{
                     pathname: "/trade-mm2",
-                    query: { search: displayName },
+                    query: { search: item.displayName },
                   }}
                   rel="nofollow"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
