@@ -7,7 +7,7 @@ import JsonLd from "@web/src/components/JsonLd";
 import { itemSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
-import { getPriceHistoryCached } from "@web/src/lib/api/stats";
+// import { getPriceHistoryCached } from "@web/src/lib/api/stats";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO, {
@@ -249,7 +249,7 @@ export default async function ItemDetailPage({
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
   const similar = similarItems(items, item);
-  const priceHistory = await getPriceHistoryCached(item.id);
+  // const priceHistory = await getPriceHistoryCached(item.id);
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
 
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -278,7 +278,7 @@ export default async function ItemDetailPage({
         item={item}
         similar={similar}
         allItems={items}
-        priceHistory={priceHistory}
+        priceHistory={[]}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}
