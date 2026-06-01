@@ -70,7 +70,13 @@ function TickerHero({
     deltaPct,
     deltaDirection,
     isLoading,
-  } = usePriceMetrics(item.id, range, item.currentPrices?.marketPrice, isOpen);
+  } = usePriceMetrics(
+    item.id,
+    range,
+    item.currentPrices?.marketPrice,
+    isOpen,
+    [],
+  );
 
   const rangeLabel = range === "ALL" ? t("ALL") : range;
   const priceText =
