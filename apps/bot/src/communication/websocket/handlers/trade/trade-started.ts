@@ -79,6 +79,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           .filter((item) => item.tradeRole === TradeRole.GIVE)
           .map((item) => ({
             name: item.itemDetails.inGameName,
+            displayName: item.itemDetails.displayName,
             quantity: item.quantity,
             category: item.itemDetails.type,
           })),
@@ -87,33 +88,29 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
       context.gameSessionManager.setBotTrade(botId, tradeState);
 
-      // Validate user has required items
-      const userInventory = gameData?.userInventory || {};
-      const userMissingItems = tradeState.expectedItems.filter((expectedItem) => {
-        const userQuantity = userInventory[expectedItem.name] || 0;
-        return userQuantity < expectedItem.quantity;
-      });
-
-      if (userMissingItems.length > 0) {
-        await this.handleMissingItems(botId, userTrade, userMissingItems, context);
-        return;
-      }
-
-      // Validate bot has required items before adding them to trade
-      const botItemsToReceive = userTrade.items.filter(
-        (item) => item.tradeRole === TradeRole.RECEIVE
-      );
-      if (botItemsToReceive.length > 0) {
-        const botInventory = gameData?.botInventory || {};
-
-        const botMissingItems = botItemsToReceive.filter((item) => {
-          const botQuantity = botInventory[item.itemDetails.inGameName] || 0;
-          return botQuantity < item.quantity;
+      if (bot.placeId === '142823291') {
+        const userInventory = gameData?.userInventory || {};
+        const userMissingItems = tradeState.expectedItems.filter((expectedItem) => {
+          const userQuantity = userInventory[expectedItem.name] || 0;
+          return userQuantity < expectedItem.quantity;
         });
-
-        if (botMissingItems.length > 0) {
-          await this.handleBotMissingItems(bot, userTrade, botMissingItems, context);
+        if (userMissingItems.length > 0) {
+          await this.handleMissingItems(botId, userTrade, userMissingItems, context);
           return;
+        }
+        const botItemsToReceive = userTrade.items.filter(
+          (item) => item.tradeRole === TradeRole.RECEIVE
+        );
+        if (botItemsToReceive.length > 0) {
+          const botInventory = gameData?.botInventory || {};
+          const botMissingItems = botItemsToReceive.filter((item) => {
+            const botQuantity = botInventory[item.itemDetails.inGameName] || 0;
+            return botQuantity < item.quantity;
+          });
+          if (botMissingItems.length > 0) {
+            await this.handleBotMissingItems(bot, userTrade, botMissingItems, context);
+            return;
+          }
         }
       }
 
@@ -123,8 +120,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           .filter((item) => item.tradeRole === TradeRole.RECEIVE)
           .map((item) => ({
             name: item.itemDetails.inGameName,
+            displayName: item.itemDetails.displayName,
             quantity: item.quantity,
             category: item.itemDetails.type,
+            neon: item.itemDetails.neon,
+            megaNeon: item.itemDetails.megaNeon,
+            flyable: item.itemDetails.flyable,
+            rideable: item.itemDetails.rideable,
           }));
 
         await Promise.all([

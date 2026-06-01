@@ -42,15 +42,16 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         return;
       }
 
-      // Validate that user has added the correct items
+      // // Disabled: validate user offer items match expected (AM testing)
       const expectedItems = tradeState.expectedItems;
       const userItems = tradeItems.receiveItems || [];
 
       const hasAllItems = expectedItems.every(expectedItem => {
-        const userItem = userItems.find(item => item.name === expectedItem.name);
+        // adop me uses displayName for the trade items
+        const userItem = userItems.find(item => item.name === expectedItem.name || item.name.toLowerCase() === expectedItem?.displayName?.toLowerCase());
         return userItem && userItem.quantity >= expectedItem.quantity;
-      });
 
+      });
       if (!hasAllItems) {
         this.log('warn', `User missing required items`, {
           botId,
@@ -58,7 +59,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           expectedItems: expectedItems.length,
           userItems: userItems.length
         });
-
         await context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.EXTRA_ITEMS,

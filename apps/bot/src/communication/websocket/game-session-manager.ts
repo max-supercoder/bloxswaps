@@ -31,6 +31,7 @@ export interface TradeState {
 
 export interface GameTradeItem {
   name: string;
+  displayName?: string;
   quantity: number;
   category: string;
 }
@@ -120,7 +121,7 @@ export interface SendUserMessageResponse {
 }
 
 // Union type for all possible bot action responses
-export type BotActionResponse = 
+export type BotActionResponse =
   | GetUserInventoryResponse
   | AcceptTradeResponse
   | DeclineTradeResponse
@@ -208,7 +209,7 @@ export class GameSessionManager {
       type: 'bot_state_update',
       ...updates
     });
-    
+
     console.log(`[BOT_STATE] Sent state update to bot ${botId}:`, updates);
   }
 
@@ -218,12 +219,12 @@ export class GameSessionManager {
   updateBotStateAndNotify(botId: string, updates: Partial<BotState>): void {
     // Update the state
     this.updateBotState(botId, updates);
-    
+
     // Send state update to bot if it affects auto-accept behavior
     const state = this.getBotState(botId);
     if (state) {
       const shouldAccept = this.shouldBotAcceptRequests(botId);
-      
+
       this.sendStateUpdate(botId, {
         shouldAcceptRequests: shouldAccept,
         autoAcceptEnabled: state.autoAcceptEnabled
@@ -289,7 +290,7 @@ export class GameSessionManager {
     try {
       const botManager = getBotManager();
       const message = botManager.messaging.generateMessage(messageType, playerName, extraData);
-      
+
       return this.executeBotAction<SendUserMessageResponse>('send user message', botId, 'send_user_message', {
         message,
         playerName,

@@ -106,7 +106,7 @@ export class BotManager {
    */
   public handleConnection(botId: string, ws?: BotWebSocket): void {
     console.log(`[HANDLE_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`);
-    
+
     // Clear reconnection state
     this.reconnecting.delete(botId);
     this.reconnectAttempts.delete(botId);
@@ -235,7 +235,7 @@ export class BotManager {
 
       if (launched) {
         console.log(`[RECONNECT] Bot ${botId} launched successfully, waiting for WebSocket connection...`);
-        
+
         // Wait for WebSocket connection (reasonable timeout, e.g., 30 seconds)
         const connectionTimeout = 30000;
         const connectionPromise = new Promise<boolean>(resolve => {
@@ -264,7 +264,7 @@ export class BotManager {
           if (timeoutId) {
             clearTimeout(timeoutId);
           }
-          
+
           // Connection successful
           this.reconnectAttempts.delete(botId);
           console.log(`[RECONNECT] Bot ${botId} successfully reconnected!`);
@@ -328,7 +328,7 @@ export class BotManager {
       }
 
       // Push Lua script
-      const luaPushed = await this.adbService.pushLuaScript(adbPort);
+      const luaPushed = await this.adbService.pushLuaScript(placeId, adbPort);
       if (!luaPushed) {
         console.error(`Failed to push Lua script for bot ${bot.name}`);
         return false;

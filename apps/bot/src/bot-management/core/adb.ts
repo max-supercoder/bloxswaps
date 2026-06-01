@@ -88,25 +88,48 @@ export class AdbService {
 
   /**
    * Push Lua script to the device
+   * @param placeId The place ID of the game
    * @param adbPort The adb port of the device
    * @returns True if the file was pushed successfully
    */
-  async pushLuaScript(adbPort: number): Promise<boolean> {
+  async pushLuaScript(placeId: string, adbPort: number): Promise<boolean> {
     try {
       // Inject config before pushing
       const configScript = getBotConfig();
-      
+
       // Write config to a separate file
       const configFile = join(this.luaBasePath, `config.lua`);
       await writeFile(configFile, configScript);
-      
-      // Push modular bot files
-      const websocketModule = join(this.luaBasePath, 'games/MM2/modules/websocket.luau');
-      const tradeHandlerModule = join(this.luaBasePath, 'games/MM2/modules/tradeHandler.luau');
-      const messagingModule = join(this.luaBasePath, 'games/MM2/modules/messaging.luau');
-      const playerEventsModule = join(this.luaBasePath, 'games/MM2/modules/playerEvents.luau');
-      const botActionsModule = join(this.luaBasePath, 'games/MM2/modules/botActions.luau');
-      const mainScript = join(this.luaBasePath, 'games/MM2/index.luau');
+
+      // Map supported placeId to folder and main file name
+      interface GameFilesInfo {
+        folder: string,
+        mainScript: string
+      }
+
+      const placeIdToGame: Record<string, GameFilesInfo> = {
+        // Adopt Me
+        '920587237': { folder: 'AM', mainScript: 'index.luau' },
+        // MM2
+        '142823291': { folder: 'MM2', mainScript: 'index.luau' },
+        // Add new games here
+        // 'PLACE_ID': { folder: 'FOLDER_NAME', mainScript: 'index.luau' }
+      };
+
+      const gameInfo = placeIdToGame[placeId];
+      if (!gameInfo) {
+        throw new Error(`Unsupported placeId: ${placeId}`);
+      }
+
+      const moduleBase = join(this.luaBasePath, `games/${gameInfo.folder}/modules`);
+      const websocketModule = join(moduleBase, 'websocket.luau');
+      const tradeHandlerModule = join(moduleBase, 'tradeHandler.luau');
+      const messagingModule = join(moduleBase, 'messaging.luau');
+      const playerEventsModule = join(moduleBase, 'playerEvents.luau');
+      const botActionsModule = join(moduleBase, 'botActions.luau');
+      const mainScript = join(this.luaBasePath, `games/${gameInfo.folder}/${gameInfo.mainScript}`);
+
+      // Optionally: Add logic here for custom per-game required files/modules
 
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`);
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${websocketModule}" /storage/emulated/0/Delta/Autoexecute/`);

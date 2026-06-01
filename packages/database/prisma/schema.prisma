@@ -175,6 +175,10 @@ model ItemDetails {
   image             String
   chroma            Boolean         @default(false)
   year              Int?
+  rideable          Boolean         @default(false) @map("rideable")
+  flyable           Boolean         @default(false) @map("flyable")
+  neon              Boolean         @default(false) @map("neon")
+  megaNeon          Boolean         @default(false) @map("mega_neon")
   stockLimit        Int             @map("stock_limit")
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
