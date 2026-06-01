@@ -8,7 +8,7 @@ import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
-import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
+// import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
 import {
   formatPercent,
   usePriceMetrics,
@@ -322,14 +322,14 @@ export default function ItemDetailClient({
         </div>
 
         <div className="min-w-0 lg:col-span-2 lg:row-start-2">
-          <PriceHistoryCard
+          {/* <PriceHistoryCard
             itemId={item.id}
             title={t("VALUE_HISTORY")}
             chartHeightClassName="h-60 sm:h-72"
             currentPrice={item.currentPrices?.marketPrice}
             hideStats
             priceHistory={priceHistory}
-          />
+          /> */}
         </div>
       </div>
     </div>
