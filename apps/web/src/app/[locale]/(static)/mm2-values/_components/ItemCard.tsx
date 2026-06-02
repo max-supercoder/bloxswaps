@@ -10,7 +10,6 @@ import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { itemSlug } from "@web/src/components/value-sheet/utils";
 import { Link } from "@web/src/i18n/navigation";
 import { abbreviatePrice } from "@web/src/lib/utils";
-import { Decimal } from "decimal.js";
 import Image from "next/image";
 import { memo, useMemo } from "react";
 
@@ -26,12 +25,7 @@ const ItemCard = memo(function ItemCard({
     : item.displayName;
   const price = item.currentPrices?.marketPrice?.toString() || "0";
 
-  const displayPrice = useMemo(() => {
-    const decimalPrice = new Decimal(price);
-    if (decimalPrice.gte(1000)) return abbreviatePrice(price);
-    if (decimalPrice.gte(1)) return decimalPrice.toFixed(1);
-    return decimalPrice.toFixed(0);
-  }, [price]);
+  const displayPrice = useMemo(() => abbreviatePrice(price), [price]);
 
   return (
     <Link
