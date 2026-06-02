@@ -123,7 +123,7 @@ const DEFAULT_FILTER: Omit<Filter, "price" | "displayedSearchQuery"> & {
 } = {
   rarity: [],
   type: [],
-  price: { min: 1, max: 100 },
+  price: { min: 0, max: 100 },
   searchQuery: "",
   sortBy: DEFAULT_SORT_OPTION,
   displayedSearchQuery: "",
@@ -156,7 +156,7 @@ interface ProductFiltersActions {
   setReceiveLowestPrice: (price: number) => void;
 }
 
-const clampMin = (min: number, max: number) => (min > max ? 1 : min);
+const clampMin = (min: number, max: number) => (min > max ? 0 : min);
 
 const serializeFilter = (filter: Filter) => ({
   rarity: filter.rarity,
@@ -172,7 +172,7 @@ const deserializeFilter = (
 ): Filter => ({
   rarity: saved.rarity ?? [],
   type: saved.type ?? [],
-  price: saved.price ?? { min: 1, max: 100 },
+  price: saved.price ?? { min: 0, max: 100 },
   searchQuery: saved.searchQuery ?? "",
   displayedSearchQuery: saved.displayedSearchQuery ?? "",
   sortBy:
@@ -186,8 +186,8 @@ export const useProductFiltersStore = create<
     (set, get) => ({
       sendHighestPrice: 100,
       receiveHighestPrice: 100,
-      sendLowestPrice: 1,
-      receiveLowestPrice: 1,
+      sendLowestPrice: 0,
+      receiveLowestPrice: 0,
       pinFilters: { send: false, receive: false },
       hideOutOfStock: true,
       hideOverstock: false,
