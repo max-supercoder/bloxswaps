@@ -35,7 +35,7 @@ const calculatePriceRanges = (
   priceField: "sellPrice" | "buyPrice",
 ) => {
   if (!items || items.length === 0) {
-    return { highestPrice: 100, lowestPrice: 0 };
+    return { highestPrice: 100, lowestPrice: 1 };
   }
 
   const highestPriceDecimal = items.reduce((maxDecimal, item) => {
@@ -46,11 +46,20 @@ const calculatePriceRanges = (
       : maxDecimal;
   }, new Decimal(1));
 
+  const lowestPriceDecimal = items.reduce((minDecimal, item) => {
+    const raw = item.currentPrices ? (item.currentPrices[priceField] ?? 1) : 1;
+    const currentPriceDecimal = new Decimal(raw || 1);
+    return currentPriceDecimal.lessThan(minDecimal) &&
+      currentPriceDecimal.greaterThan(0)
+      ? currentPriceDecimal
+      : minDecimal;
+  }, new Decimal(1));
+
   const highestPriceNumber =
     highestPriceDecimal.toNearest(1, Decimal.ROUND_UP).toNumber() || 100;
+  const lowestPriceNumber = lowestPriceDecimal.toNumber() || 1;
 
-  // Floor at 0 so items priced under 1 (incl. 0) stay within the filter range.
-  return { highestPrice: highestPriceNumber, lowestPrice: 0 };
+  return { highestPrice: highestPriceNumber, lowestPrice: lowestPriceNumber };
 };
 
 export const useProductsStore = create<ProductsState & ProductsActions>(
