@@ -14,7 +14,6 @@ import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import HeartIcon from "@web/src/components/ui/icons/HeartIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import { useFavoritesStore } from "@web/src/stores/favorites";
-import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
@@ -186,12 +185,7 @@ function GridItemDetails({
   price: string;
   rarityColor: string;
 }) {
-  const displayPrice = useMemo(() => {
-    const decimalPrice = new Decimal(price);
-    if (decimalPrice.gte(1000)) return abbreviatePrice(price);
-    if (decimalPrice.gte(1)) return decimalPrice.toFixed(1);
-    return decimalPrice.toFixed(0);
-  }, [price]);
+  const displayPrice = useMemo(() => abbreviatePrice(price), [price]);
 
   return (
     <div className="flex flex-col justify-start w-full shrink-0">
