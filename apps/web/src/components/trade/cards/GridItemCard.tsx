@@ -131,6 +131,8 @@ function GridQuantityControls({
   onDecrease: () => void;
   onValueChange: (value: number) => void;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+
   function putCursorAtEnd(e: FocusEvent<HTMLInputElement>) {
     const length = e.target.value.length + 1;
     e.target.focus();
@@ -154,11 +156,15 @@ function GridQuantityControls({
         max={maxQuantity}
         min={0}
         type="number"
-        value={quantity}
+        value={draft ?? String(quantity)}
         onChange={(event) => {
-          const nextValue = Number.parseInt(event.target.value, 10);
-          onValueChange(Number.isFinite(nextValue) ? nextValue : 0);
+          const raw = event.target.value;
+          setDraft(raw);
+          if (raw === "") return;
+          const nextValue = Number.parseInt(raw, 10);
+          if (Number.isFinite(nextValue)) onValueChange(nextValue);
         }}
+        onBlur={() => setDraft(null)}
         onFocusCapture={putCursorAtEnd}
       />
       <Button
