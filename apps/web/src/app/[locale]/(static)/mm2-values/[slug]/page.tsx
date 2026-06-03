@@ -258,14 +258,21 @@ export default async function ItemDetailPage({
     { label: name, href: `/mm2-values/${slug}` as Href },
   ];
 
+  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+    locale === "en" ? "" : `${locale}/`
+  }mm2-values/${slug}`;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Product",
+        "@type": "ItemPage",
         name,
-        image: item.image ? [item.image] : undefined,
-        description: item.type ? `${name} — ${item.type}` : name,
+        description: t("SEO_DESC", { name }),
+        url,
+        primaryImageOfPage: item.image
+          ? { "@type": "ImageObject", url: item.image }
+          : undefined,
       },
       generateBreadcrumbListSchema(breadcrumbItems, locale),
     ],
