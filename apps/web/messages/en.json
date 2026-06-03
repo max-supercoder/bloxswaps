@@ -106,7 +106,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Giveaways"
   },
   "PAGES": {
     "SEO": {
@@ -1628,6 +1629,75 @@
     "SEO": {
       "TITLE": "{username}'s Profile - BloxSwaps",
       "DESCRIPTION": "View {username}'s MM2 inventory, trade stats, and profile on BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Free MM2 Giveaways - Win Godlys & Items on BloxSwaps",
+      "DESCRIPTION": "Enter free Murder Mystery 2 giveaways on BloxSwaps. Complete simple tasks like liking a YouTube video or following us to earn entries and win godlys, chromas, and other MM2 items.",
+      "KEYWORDS": "MM2 giveaway, free godlys, Murder Mystery 2 giveaway, win MM2 items, free MM2 items, BloxSwaps giveaway, roblox giveaway"
+    },
+    "HERO": {
+      "BADGE": "Free to enter",
+      "TITLE": "Giveaways",
+      "SUBTITLE": "Complete simple tasks to earn entries. The more entries you collect, the higher your chance to win."
+    },
+    "EMPTY": {
+      "TITLE": "No active giveaways right now",
+      "DESCRIPTION": "Check back soon — new giveaways drop regularly."
+    },
+    "ERROR": {
+      "TITLE": "Couldn't load giveaways",
+      "DESCRIPTION": "Something went wrong. Please try again in a moment."
+    },
+    "CARD": {
+      "PRIZES": "Prizes",
+      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
+      "ENDS_IN": "Ends in",
+      "ENDED": "Ended",
+      "TASKS_TITLE": "Earn entries",
+      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
+      "ENTRIES_PROGRESS": "{earned} of {total} entries earned"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Complete",
+      "CLAIM": "Claim",
+      "CLAIMING": "Claiming...",
+      "COMPLETED": "Done",
+      "LOGIN_REQUIRED": "Sign in to earn"
+    },
+    "TASK_TYPE": {
+      "YOUTUBE_LIKE": "Like the video",
+      "YOUTUBE_SUBSCRIBE": "Subscribe on YouTube",
+      "YOUTUBE_COMMENT": "Comment on the video",
+      "YOUTUBE_SECRET": "Find the secret",
+      "INSTAGRAM_FOLLOW": "Follow on Instagram",
+      "INSTAGRAM_LIKE": "Like on Instagram",
+      "TIKTOK_FOLLOW": "Follow on TikTok",
+      "TIKTOK_LIKE": "Like on TikTok",
+      "X_LIKE": "Like on X",
+      "X_FOLLOW": "Follow on X",
+      "X_REPOST": "Repost on X",
+      "DISCORD_JOIN_SERVER": "Join the Discord",
+      "EMAIL_SIGNUP": "Sign up with email",
+      "SURVEY": "Complete the survey"
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Entries earned!",
+        "DESCRIPTION": "Your entries have been added to the giveaway."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Couldn't add entries",
+        "DESCRIPTION": "Please try the task again in a moment."
+      }
     }
   }
 }

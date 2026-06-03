@@ -106,7 +106,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Prezenty"
   },
   "PAGES": {
     "SEO": {
@@ -1628,6 +1629,75 @@
     "SEO": {
       "TITLE": "[Profil [[P0]] - BloxSwaps",
       "DESCRIPTION": "Zobacz ekwipunek MM2, statystyki handlowe i profil {username} na BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Darmowe prezenty MM2 - wygraj boskie przedmioty na BloxSwaps",
+      "DESCRIPTION": "Weź udział w darmowych konkursach Murder Mystery 2 na BloxSwaps. Wykonaj proste zadania, takie jak polubienie filmu na YouTube lub śledzenie nas, aby zdobyć wpisy i wygrać boskie, chromy i inne przedmioty MM2.",
+      "KEYWORDS": "MM2 giveaway, darmowe godlys, Murder Mystery 2 giveaway, wygraj przedmioty MM2, darmowe przedmioty MM2, BloxSwaps giveaway, roblox giveaway"
+    },
+    "HERO": {
+      "BADGE": "Darmowe wejście",
+      "TITLE": "Prezenty",
+      "SUBTITLE": "Wykonuj proste zadania, aby zdobywać wpisy. Im więcej wpisów zbierzesz, tym większa szansa na wygraną."
+    },
+    "EMPTY": {
+      "TITLE": "Brak aktywnych prezentów w tej chwili",
+      "DESCRIPTION": "Zaglądaj tu wkrótce - regularnie pojawiają się nowe prezenty."
+    },
+    "ERROR": {
+      "TITLE": "Nie można załadować prezentów",
+      "DESCRIPTION": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
+    },
+    "CARD": {
+      "PRIZES": "Nagrody",
+      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
+      "ENDS_IN": "Kończy się w",
+      "ENDED": "Zakończone",
+      "TASKS_TITLE": "Zarabianie wpisów",
+      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
+      "ENTRIES_PROGRESS": "[[[P1]] zarobionych wpisów [[[P0]]"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Kompletny",
+      "CLAIM": "Roszczenie",
+      "CLAIMING": "Twierdzenie...",
+      "COMPLETED": "Gotowe",
+      "LOGIN_REQUIRED": "Zaloguj się, aby zarabiać"
+    },
+    "TASK_TYPE": {
+      "YOUTUBE_LIKE": "Podobnie jak wideo",
+      "YOUTUBE_SUBSCRIBE": "Subskrybuj na YouTube",
+      "YOUTUBE_COMMENT": "Komentarz do filmu",
+      "YOUTUBE_SECRET": "Znajdź sekret",
+      "INSTAGRAM_FOLLOW": "Obserwuj na Instagramie",
+      "INSTAGRAM_LIKE": "Polub na Instagramie",
+      "TIKTOK_FOLLOW": "Śledź na TikTok",
+      "TIKTOK_LIKE": "Polub na TikTok",
+      "X_LIKE": "Jak na X",
+      "X_FOLLOW": "Follow on X",
+      "X_REPOST": "Repost na X",
+      "DISCORD_JOIN_SERVER": "Dołącz do Discorda",
+      "EMAIL_SIGNUP": "Zarejestruj się za pomocą adresu e-mail",
+      "SURVEY": "Wypełnij ankietę"
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Wpisy zdobyte!",
+        "DESCRIPTION": "Twoje zgłoszenia zostały dodane do konkursu."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Nie można dodać wpisów",
+        "DESCRIPTION": "Spróbuj wykonać zadanie ponownie za chwilę."
+      }
     }
   }
 }

@@ -106,7 +106,8 @@
     "FAQ": "Preguntas Frecuentes",
     "CREATOR_CODE": "Código del creador",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Sorteos"
   },
   "PAGES": {
     "SEO": {
@@ -1628,6 +1629,75 @@
     "SEO": {
       "TITLE": "Perfil de {username} - BloxSwaps",
       "DESCRIPTION": "Ver el inventario MM2, las estadísticas de operaciones y el perfil de {username} en BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Sorteos gratuitos de MM2: gana Godlys y artículos en BloxSwaps",
+      "DESCRIPTION": "Participa en los sorteos gratuitos de Murder Mystery 2 en BloxSwaps. Completa tareas sencillas, como dar «Me gusta» a un vídeo de YouTube o seguirnos, para conseguir participaciones y ganar godlys, chromas y otros artículos de MM2.",
+      "KEYWORDS": "Sorteo de MM2, godlys gratis, sorteo de Murder Mystery 2, gana artículos de MM2, artículos de MM2 gratis, sorteo de BloxSwaps, sorteo de Roblox"
+    },
+    "HERO": {
+      "BADGE": "Participación gratuita",
+      "TITLE": "Sorteos",
+      "SUBTITLE": "Realiza tareas sencillas para conseguir participaciones. Cuantas más participaciones consigas, mayores serán tus posibilidades de ganar."
+    },
+    "EMPTY": {
+      "TITLE": "No hay sorteos activos en este momento",
+      "DESCRIPTION": "Vuelve pronto: publicamos sorteos nuevos con regularidad."
+    },
+    "ERROR": {
+      "TITLE": "No se han podido cargar los sorteos",
+      "DESCRIPTION": "Ha ocurrido un error. Inténtalo de nuevo en unos momentos."
+    },
+    "CARD": {
+      "PRIZES": "Premios",
+      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
+      "ENDS_IN": "Termina en",
+      "ENDED": "Finalizado",
+      "TASKS_TITLE": "Gana participaciones",
+      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
+      "ENTRIES_PROGRESS": "{earned} de {total} entradas obtenidas"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Completar",
+      "CLAIM": "Reclamar",
+      "CLAIMING": "Reclamando...",
+      "COMPLETED": "Hecho",
+      "LOGIN_REQUIRED": "Inicia sesión para ganar"
+    },
+    "TASK_TYPE": {
+      "YOUTUBE_LIKE": "Me gusta el vídeo",
+      "YOUTUBE_SUBSCRIBE": "Suscríbete en YouTube",
+      "YOUTUBE_COMMENT": "Comenta el vídeo",
+      "YOUTUBE_SECRET": "Descubre el secreto",
+      "INSTAGRAM_FOLLOW": "Síguenos en Instagram",
+      "INSTAGRAM_LIKE": "Me gusta en Instagram",
+      "TIKTOK_FOLLOW": "Síguenos en TikTok",
+      "TIKTOK_LIKE": "Como en TikTok",
+      "X_LIKE": "Me gusta en X",
+      "X_FOLLOW": "Síguenos en X",
+      "X_REPOST": "Compartir en X",
+      "DISCORD_JOIN_SERVER": "Únete a Discord",
+      "EMAIL_SIGNUP": "Regístrate con tu correo electrónico",
+      "SURVEY": "Rellena la encuesta"
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "¡Entradas ganadas!",
+        "DESCRIPTION": "Tus participaciones se han añadido al sorteo."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "No se han podido añadir entradas",
+        "DESCRIPTION": "Intenta realizar la tarea de nuevo en unos momentos."
+      }
     }
   }
 }

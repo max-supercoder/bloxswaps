@@ -106,7 +106,8 @@
     "FAQ": "Часто задаваемые вопросы",
     "CREATOR_CODE": "Код создателя",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Подарки"
   },
   "PAGES": {
     "SEO": {
@@ -1628,6 +1629,75 @@
     "SEO": {
       "TITLE": "{username}'s Profile - BloxSwaps",
       "DESCRIPTION": "Посмотреть инвентарь, торговую статистику и профиль {displayName} в MM2 на BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Бесплатные раздачи MM2 - выиграйте богов и предметы на BloxSwaps",
+      "DESCRIPTION": "Участвуйте в бесплатных розыгрышах Murder Mystery 2 на BloxSwaps. Выполняйте простые задания, например, ставьте лайк видео на YouTube или следите за нами, чтобы заработать баллы и выиграть благочестивые предметы, хромы и другие предметы из MM2.",
+      "KEYWORDS": "MM2 раздача, бесплатные боги, Murder Mystery 2 раздача, выиграть предметы MM2, бесплатные предметы MM2, BloxSwaps раздача, roblox раздача"
+    },
+    "HERO": {
+      "BADGE": "Бесплатный вход",
+      "TITLE": "Подарки",
+      "SUBTITLE": "Выполняйте простые задания, чтобы заработать очки. Чем больше записей вы соберете, тем выше ваш шанс на победу."
+    },
+    "EMPTY": {
+      "TITLE": "Активных раздач сейчас нет",
+      "DESCRIPTION": "Заглядывайте к нам - новые раздачи проводятся регулярно."
+    },
+    "ERROR": {
+      "TITLE": "Невозможно загрузить раздачу",
+      "DESCRIPTION": "Что-то пошло не так. Пожалуйста, повторите попытку через некоторое время."
+    },
+    "CARD": {
+      "PRIZES": "Призы",
+      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
+      "ENDS_IN": "Заканчивается на",
+      "ENDED": "Завершено",
+      "TASKS_TITLE": "Заработок",
+      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
+      "ENTRIES_PROGRESS": "[[[P1]] из [[[P0]] заработанных записей"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Полный",
+      "CLAIM": "Заявка",
+      "CLAIMING": "Утверждение...",
+      "COMPLETED": "Выполнено",
+      "LOGIN_REQUIRED": "Войдите в систему, чтобы заработать"
+    },
+    "TASK_TYPE": {
+      "YOUTUBE_LIKE": "Например, видео",
+      "YOUTUBE_SUBSCRIBE": "Подпишитесь на YouTube",
+      "YOUTUBE_COMMENT": "Прокомментируйте видео",
+      "YOUTUBE_SECRET": "Найдите секрет",
+      "INSTAGRAM_FOLLOW": "Следите за Instagram",
+      "INSTAGRAM_LIKE": "Нравится в Instagram",
+      "TIKTOK_FOLLOW": "Следите за TikTok",
+      "TIKTOK_LIKE": "Нравится в TikTok",
+      "X_LIKE": "Как на X",
+      "X_FOLLOW": "Следите за X",
+      "X_REPOST": "Репост на X",
+      "DISCORD_JOIN_SERVER": "Присоединяйтесь к Дискорду",
+      "EMAIL_SIGNUP": "Зарегистрируйтесь по электронной почте",
+      "SURVEY": "Завершите опрос"
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Записи заработаны!",
+        "DESCRIPTION": "Ваши работы были добавлены к раздаче."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Не удалось добавить записи",
+        "DESCRIPTION": "Пожалуйста, попробуйте выполнить задание еще раз через некоторое время."
+      }
     }
   }
 }

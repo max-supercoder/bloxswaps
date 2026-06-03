@@ -106,7 +106,8 @@
     "FAQ": "الأسئلة الشائعة",
     "CREATOR_CODE": "كود صانع المحتوى",
     "VALUES": "القيم",
-    "TRADE_CHECKER": "مدقق التبادل"
+    "TRADE_CHECKER": "مدقق التبادل",
+    "GIVEAWAY": "الهبات"
   },
   "PAGES": {
     "SEO": {
@@ -1629,6 +1630,75 @@
     "SEO": {
       "TITLE": "ملف {username} - BloxSwaps",
       "DESCRIPTION": "اعرض مخزون {username} MM2 الخاص بـ {username} وإحصائيات التداول والملف الشخصي على BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "هبات MM2 المجانية - اربح الهبات والعناصر على BloxSwaps",
+      "DESCRIPTION": "اشترك في هبات Murder Mystery 2 المجانية على BloxSwaps. أكمل المهام البسيطة مثل الإعجاب بفيديو على YouTube أو متابعتنا لكسب إدخالات والفوز بالألوهية والكرومات، وعناصر MM2 الأخرى.",
+      "KEYWORDS": "هبات MM2، هبات MM2، هبات إلهية مجانية، هبات لغز القتل 2، الفوز بعناصر MM2، هبات MM2 مجانية، هبات BloxSwaps، هبات roblox"
+    },
+    "HERO": {
+      "BADGE": "الدخول مجاناً",
+      "TITLE": "الهبات",
+      "SUBTITLE": "أكمل المهام البسيطة لكسب الإدخالات. كلما زاد عدد الإدخالات التي تجمعها، زادت فرصتك في الفوز."
+    },
+    "EMPTY": {
+      "TITLE": "لا توجد هبات نشطة في الوقت الحالي",
+      "DESCRIPTION": "تحقق مرة أخرى قريبًا - الهبات الجديدة تنزل بانتظام."
+    },
+    "ERROR": {
+      "TITLE": "تعذر تحميل الهبات",
+      "DESCRIPTION": "حدث خطأ ما. يرجى المحاولة مرة أخرى بعد قليل."
+    },
+    "CARD": {
+      "PRIZES": "الجوائز",
+      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
+      "ENDS_IN": "ينتهي في",
+      "ENDED": "انتهى",
+      "TASKS_TITLE": "كسب الإدخالات",
+      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
+      "ENTRIES_PROGRESS": "[{earned} من إدخالات {total} المكتسبة"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "أكمل",
+      "CLAIM": "المطالبة",
+      "CLAIMING": "المطالبة...",
+      "COMPLETED": "تم",
+      "LOGIN_REQUIRED": "سجّل الدخول لتكسب"
+    },
+    "TASK_TYPE": {
+      "YOUTUBE_LIKE": "مثل الفيديو",
+      "YOUTUBE_SUBSCRIBE": "اشترك على يوتيوب",
+      "YOUTUBE_COMMENT": "التعليق على الفيديو",
+      "YOUTUBE_SECRET": "ابحث عن السر",
+      "INSTAGRAM_FOLLOW": "تابع على إنستغرام",
+      "INSTAGRAM_LIKE": "مثل على إنستغرام",
+      "TIKTOK_FOLLOW": "تابع على تيك توك",
+      "TIKTOK_LIKE": "مثل على تيك توك",
+      "X_LIKE": "مثل على X",
+      "X_FOLLOW": "تابع على X",
+      "X_REPOST": "إعادة النشر على X",
+      "DISCORD_JOIN_SERVER": "انضم إلى Discord",
+      "EMAIL_SIGNUP": "اشترك بالبريد الإلكتروني",
+      "SURVEY": "أكمل الاستبيان"
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "الإدخالات المكتسبة!",
+        "DESCRIPTION": "تمت إضافة إدخالاتك إلى الهبة."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "تعذر إضافة إدخالات",
+        "DESCRIPTION": "يرجى تجربة المهمة مرة أخرى بعد قليل."
+      }
     }
   }
 }

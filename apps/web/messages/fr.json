@@ -106,7 +106,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Code créateur",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Cadeaux"
   },
   "PAGES": {
     "SEO": {
@@ -1628,6 +1629,75 @@
     "SEO": {
       "TITLE": "Profil de {username} - BloxSwaps",
       "DESCRIPTION": "Consultez l'inventaire MM2, les statistiques de trading et le profil de {username} sur BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Cadeaux MM2 gratuits - Gagnez des Godlys et des objets sur BloxSwaps",
+      "DESCRIPTION": "Participez aux concours gratuits Murder Mystery 2 sur BloxSwaps. Réalisez des tâches simples, comme liker une vidéo YouTube ou nous suivre, pour gagner des participations et remporter des godlys, des chromas et d'autres objets MM2.",
+      "KEYWORDS": "Concours MM2, Godlys gratuits, concours Murder Mystery 2, gagner des objets MM2, objets MM2 gratuits, concours BloxSwaps, concours Roblox"
+    },
+    "HERO": {
+      "BADGE": "Participation gratuite",
+      "TITLE": "Cadeaux",
+      "SUBTITLE": "Réalisez des tâches simples pour gagner des participations. Plus vous accumulez de participations, plus vous avez de chances de gagner."
+    },
+    "EMPTY": {
+      "TITLE": "Aucune offre promotionnelle en cours pour le moment",
+      "DESCRIPTION": "Revenez bientôt — de nouveaux cadeaux sont régulièrement mis en ligne."
+    },
+    "ERROR": {
+      "TITLE": "Impossible de charger les cadeaux",
+      "DESCRIPTION": "Une erreur s'est produite. Veuillez réessayer dans quelques instants."
+    },
+    "CARD": {
+      "PRIZES": "Prix",
+      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
+      "ENDS_IN": "Se termine par",
+      "ENDED": "Terminé",
+      "TASKS_TITLE": "Gagner des participations",
+      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
+      "ENTRIES_PROGRESS": "{earned} des {total} entrées obtenues"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Terminer",
+      "CLAIM": "Réclamation",
+      "CLAIMING": "En cours de récupération...",
+      "COMPLETED": "Terminé",
+      "LOGIN_REQUIRED": "Connectez-vous pour gagner"
+    },
+    "TASK_TYPE": {
+      "YOUTUBE_LIKE": "Comme dans la vidéo",
+      "YOUTUBE_SUBSCRIBE": "Abonnez-vous sur YouTube",
+      "YOUTUBE_COMMENT": "Commentez la vidéo",
+      "YOUTUBE_SECRET": "Découvrez le secret",
+      "INSTAGRAM_FOLLOW": "Suivez-nous sur Instagram",
+      "INSTAGRAM_LIKE": "Aimez-nous sur Instagram",
+      "TIKTOK_FOLLOW": "Suivez-nous sur TikTok",
+      "TIKTOK_LIKE": "Comme sur TikTok",
+      "X_LIKE": "J'aime sur X",
+      "X_FOLLOW": "Suivez-nous sur X",
+      "X_REPOST": "Republier sur X",
+      "DISCORD_JOIN_SERVER": "Rejoignez Discord",
+      "EMAIL_SIGNUP": "Inscrivez-vous avec votre adresse e-mail",
+      "SURVEY": "Répondez au questionnaire"
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Entrées gagnées !",
+        "DESCRIPTION": "Vos participations ont été ajoutées au concours."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Impossible d'ajouter des entrées",
+        "DESCRIPTION": "Veuillez réessayer dans quelques instants."
+      }
     }
   }
 }
