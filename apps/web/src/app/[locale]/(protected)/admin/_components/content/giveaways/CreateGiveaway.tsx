@@ -104,6 +104,7 @@ export default function CreateGiveaway() {
   const [prizes, setPrizes] = useState<PrizeRow[]>([]);
   const [tasks, setTasks] = useState<TaskRow[]>([{ ...EMPTY_TASK }]);
   const [search, setSearch] = useState("");
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
   const filteredItems = useMemo(() => {
     if (!items) return [];
@@ -184,6 +185,7 @@ export default function CreateGiveaway() {
   ].filter((issue): issue is string => Boolean(issue));
 
   const handleSubmit = () => {
+    setAttemptedSubmit(true);
     if (!isFormValid || startDate == null || endDate == null) return;
 
     const payload: CreateGiveawayRequestDto = {
@@ -211,6 +213,7 @@ export default function CreateGiveaway() {
         setLanguageCode("en");
         setPrizes([]);
         setTasks([{ ...EMPTY_TASK }]);
+        setAttemptedSubmit(false);
       },
     });
   };
@@ -564,7 +567,7 @@ export default function CreateGiveaway() {
         </Card>
       </motion.div>
 
-      {validationIssues.length > 0 ? (
+      {attemptedSubmit && validationIssues.length > 0 ? (
         <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
           <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-4">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-300">
@@ -588,7 +591,6 @@ export default function CreateGiveaway() {
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
         <Button
           className="h-12 w-full border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
-          isDisabled={!isFormValid}
           isPending={createGiveaway.isPending}
           onPress={handleSubmit}
         >
