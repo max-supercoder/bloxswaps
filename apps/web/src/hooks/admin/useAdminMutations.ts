@@ -1,6 +1,9 @@
-import type { UserBalanceResponseDto } from "@bloxswaps/dto";
+import type {
+  CreateGiveawayRequestDto,
+  UserBalanceResponseDto,
+} from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
 
@@ -144,6 +147,21 @@ export function useCreatePrice() {
     onSuccess: () => {
       toast.success("Price created", {
         description: "New price has been set for this item",
+      });
+    },
+    onError,
+  });
+}
+
+export function useCreateGiveaway() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateGiveawayRequestDto) => admin.createGiveaway(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["giveaways"] });
+      toast.success("Giveaway created", {
+        description:
+          "It's scheduled and will draw winners automatically when it ends.",
       });
     },
     onError,

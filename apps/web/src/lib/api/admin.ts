@@ -1,4 +1,6 @@
 import type {
+  CreateGiveawayRequestDto,
+  GiveawayResponseDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
   TradeResponseDto,
@@ -143,6 +145,18 @@ const createPrice = async (data: {
   }
 };
 
+const createGiveaway = async (data: CreateGiveawayRequestDto) => {
+  try {
+    const { data: response } = await api.post<ApiResponse<GiveawayResponseDto>>(
+      "/admin/giveaways",
+      data,
+    );
+    return response.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create giveaway");
+  }
+};
+
 export const admin = {
   incrementUserBalance,
   banUser,
@@ -156,4 +170,5 @@ export const admin = {
   updateSettings,
   updateItemManualPrice,
   createPrice,
+  createGiveaway,
 };

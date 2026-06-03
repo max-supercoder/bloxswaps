@@ -1,7 +1,13 @@
 ﻿import { Role } from "@bloxswaps/database";
-import { ChartBarIcon, GearIcon, UserIcon } from "@phosphor-icons/react";
+import {
+  ChartBarIcon,
+  GearIcon,
+  GiftIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
 import { createElement } from "react";
 import {
+  GiveawayTab,
   MainTab,
   type NavigationItem,
   SystemTab,
@@ -28,6 +34,12 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     key: MainTab.SYSTEM,
     label: "System",
     icon: createElement(GearIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN],
+  },
+  {
+    key: MainTab.GIVEAWAYS,
+    label: "Giveaways",
+    icon: createElement(GiftIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN],
   },
 ];
@@ -83,11 +95,20 @@ export const SYSTEM_TAB_ITEMS: TabItem[] = [
   },
 ];
 
+export const GIVEAWAY_TAB_ITEMS: TabItem[] = [
+  {
+    key: GiveawayTab.CREATE,
+    title: "Create Giveaway",
+    allowedRoles: [Role.ADMIN],
+  },
+];
+
 // Tab descriptions
 export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
   [MainTab.TRADES]: "Manage and view trade activity on the platform",
   [MainTab.USERS]: "Find users and manage their account details",
   [MainTab.SYSTEM]: "Control bot settings and system operations",
+  [MainTab.GIVEAWAYS]: "Create and schedule giveaways with entry tasks",
 };
 
 // Default values
