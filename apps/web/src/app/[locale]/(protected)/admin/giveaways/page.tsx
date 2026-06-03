@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { GIVEAWAY_TAB_ITEMS } from "../_components/constants";
 import CreateGiveaway from "../_components/content/giveaways/CreateGiveaway";
+import ManageGiveaways from "../_components/content/giveaways/ManageGiveaways";
 import { filterByRoles } from "../_components/permissions";
 import TabNavigation from "../_components/TabNavigation";
 import { GiveawayTab } from "../_components/types";
@@ -41,6 +42,7 @@ export default function GiveawaysPage() {
       />
 
       {activeTab === GiveawayTab.CREATE && <CreateGiveaway />}
+      {activeTab === GiveawayTab.MANAGE && <ManageGiveaways />}
     </>
   );
 }

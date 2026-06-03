@@ -5,6 +5,7 @@ import type {
   OffsetPaginationQueryDto,
   TradeResponseDto,
   TransactionResponseDto,
+  UpdateGiveawayRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import { api, handleError } from "./instance";
@@ -157,6 +158,30 @@ const createGiveaway = async (data: CreateGiveawayRequestDto) => {
   }
 };
 
+const listGiveaways = async () => {
+  try {
+    const { data } =
+      await api.get<ApiResponse<GiveawayResponseDto[]>>("/admin/giveaways");
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch giveaways");
+  }
+};
+
+const updateGiveaway = async (
+  giveawayId: number,
+  data: UpdateGiveawayRequestDto,
+) => {
+  try {
+    const { data: response } = await api.patch<
+      ApiResponse<GiveawayResponseDto>
+    >(`/admin/giveaways/${giveawayId}`, data);
+    return response.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update giveaway");
+  }
+};
+
 export const admin = {
   incrementUserBalance,
   banUser,
@@ -171,4 +196,6 @@ export const admin = {
   updateItemManualPrice,
   createPrice,
   createGiveaway,
+  listGiveaways,
+  updateGiveaway,
 };

@@ -7,6 +7,7 @@ import {
 import {
   Body,
   Controller,
+  Get,
   Param,
   ParseIntPipe,
   Patch,
@@ -21,6 +22,12 @@ import { GiveawayService } from "../giveaway/giveaway.service";
 @Roles(Role.ADMIN)
 export class GiveawayAdminController {
   constructor(private readonly giveawayService: GiveawayService) {}
+
+  @Get()
+  @SerializeOptions({ type: GiveawayResponseDto })
+  async listGiveaways() {
+    return await this.giveawayService.getAllGiveaways();
+  }
 
   @Post()
   @SerializeOptions({ type: GiveawayResponseDto })

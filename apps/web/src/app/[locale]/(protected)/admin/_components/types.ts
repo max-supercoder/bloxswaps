@@ -29,6 +29,7 @@ export enum SystemTab {
 
 export enum GiveawayTab {
   CREATE = "create-giveaway",
+  MANAGE = "manage-giveaways",
 }
 
 // Navigation item interface

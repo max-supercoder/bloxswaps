@@ -1,5 +1,6 @@
 import type {
   CreateGiveawayRequestDto,
+  UpdateGiveawayRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
@@ -159,9 +160,31 @@ export function useCreateGiveaway() {
     mutationFn: (data: CreateGiveawayRequestDto) => admin.createGiveaway(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["giveaways"] });
+      queryClient.invalidateQueries({ queryKey: ["adminGiveaways"] });
       toast.success("Giveaway created", {
         description:
           "It's scheduled and will draw winners automatically when it ends.",
+      });
+    },
+    onError,
+  });
+}
+
+export function useUpdateGiveaway() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      giveawayId,
+      data,
+    }: {
+      giveawayId: number;
+      data: UpdateGiveawayRequestDto;
+    }) => admin.updateGiveaway(giveawayId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["giveaways"] });
+      queryClient.invalidateQueries({ queryKey: ["adminGiveaways"] });
+      toast.success("Giveaway updated", {
+        description: "Your changes have been saved.",
       });
     },
     onError,

@@ -21,37 +21,11 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
-
-const INPUT_CLASSNAME =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
-
-// ISO 639-1 codes for the locales the site ships translations for
-const LANGUAGE_OPTIONS = [
-  { code: "en", label: "English" },
-  { code: "de", label: "German" },
-  { code: "es", label: "Spanish" },
-  { code: "fr", label: "French" },
-  { code: "pl", label: "Polish" },
-  { code: "pt", label: "Portuguese" },
-  { code: "ru", label: "Russian" },
-];
-
-const TASK_TYPE_LABELS: Record<GiveawayTaskType, string> = {
-  [GiveawayTaskType.YOUTUBE_LIKE]: "YouTube — Like video",
-  [GiveawayTaskType.YOUTUBE_SUBSCRIBE]: "YouTube — Subscribe",
-  [GiveawayTaskType.YOUTUBE_COMMENT]: "YouTube — Comment",
-  [GiveawayTaskType.YOUTUBE_SECRET]: "YouTube — Secret",
-  [GiveawayTaskType.INSTAGRAM_FOLLOW]: "Instagram — Follow",
-  [GiveawayTaskType.INSTAGRAM_LIKE]: "Instagram — Like",
-  [GiveawayTaskType.TIKTOK_FOLLOW]: "TikTok — Follow",
-  [GiveawayTaskType.TIKTOK_LIKE]: "TikTok — Like",
-  [GiveawayTaskType.X_LIKE]: "X — Like",
-  [GiveawayTaskType.X_FOLLOW]: "X — Follow",
-  [GiveawayTaskType.X_REPOST]: "X — Repost",
-  [GiveawayTaskType.DISCORD_JOIN_SERVER]: "Discord — Join server",
-  [GiveawayTaskType.EMAIL_SIGNUP]: "Email — Sign up",
-  [GiveawayTaskType.SURVEY]: "Survey",
-};
+import {
+  isValidTaskUrl,
+  LANGUAGE_OPTIONS,
+  TASK_TYPE_LABELS,
+} from "./giveaway-form.shared";
 
 interface PrizeRow {
   item: ItemDetailsQuantityResponseDto;
@@ -161,7 +135,7 @@ export default function CreateGiveaway() {
       (task) =>
         task.description.trim().length > 0 &&
         parseInt(task.entries, 10) > 0 &&
-        /^https?:\/\/.+/.test(task.url.trim()),
+        isValidTaskUrl(task.url),
     );
 
   const isFormValid =
@@ -242,7 +216,7 @@ export default function CreateGiveaway() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Starts at">
               <input
-                className={INPUT_CLASSNAME}
+                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                 type="datetime-local"
                 value={startsAt}
                 onChange={(e) => setStartsAt(e.target.value)}
@@ -250,7 +224,7 @@ export default function CreateGiveaway() {
             </Field>
             <Field label="Ends at">
               <input
-                className={INPUT_CLASSNAME}
+                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                 type="datetime-local"
                 value={endsAt}
                 onChange={(e) => setEndsAt(e.target.value)}
@@ -258,7 +232,7 @@ export default function CreateGiveaway() {
             </Field>
             <Field label="Winners" icon={<TrophyIcon size={14} />}>
               <input
-                className={INPUT_CLASSNAME}
+                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                 min="1"
                 placeholder="1"
                 step="1"
@@ -269,7 +243,7 @@ export default function CreateGiveaway() {
             </Field>
             <Field label="Language">
               <select
-                className={INPUT_CLASSNAME}
+                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                 value={languageCode}
                 onChange={(e) => setLanguageCode(e.target.value)}
               >
@@ -480,8 +454,7 @@ export default function CreateGiveaway() {
           <div className="space-y-3">
             {tasks.map((task, index) => {
               const urlInvalid =
-                task.url.trim().length > 0 &&
-                !/^https?:\/\/.+/.test(task.url.trim());
+                task.url.trim().length > 0 && !isValidTaskUrl(task.url);
               return (
                 <div
                   // biome-ignore lint/suspicious/noArrayIndexKey: rows have no stable id
@@ -490,7 +463,7 @@ export default function CreateGiveaway() {
                 >
                   <select
                     aria-label="Task type"
-                    className={INPUT_CLASSNAME}
+                    className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                     value={task.type}
                     onChange={(e) =>
                       updateTask(index, {
@@ -507,7 +480,7 @@ export default function CreateGiveaway() {
 
                   <div className="space-y-1.5">
                     <input
-                      className={INPUT_CLASSNAME}
+                      className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                       placeholder="Description (e.g. Like our latest video)"
                       type="text"
                       value={task.description}
@@ -516,7 +489,7 @@ export default function CreateGiveaway() {
                       }
                     />
                     <input
-                      className={INPUT_CLASSNAME}
+                      className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                       placeholder="https://..."
                       type="url"
                       value={task.url}
@@ -531,14 +504,14 @@ export default function CreateGiveaway() {
                     ) : null}
                   </div>
 
-                  <div className="relative">
+                  <div className="relative self-start">
                     <TicketIcon
                       className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-accent"
                       size={14}
                     />
                     <input
                       aria-label="Entries"
-                      className={`${INPUT_CLASSNAME} pl-7`}
+                      className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 pl-7 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
                       min="1"
                       placeholder="10"
                       step="1"

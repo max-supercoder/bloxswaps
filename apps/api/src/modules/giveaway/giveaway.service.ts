@@ -103,6 +103,16 @@ export class GiveawayService {
     });
   }
 
+  async getAllGiveaways() {
+    return await this.prisma.giveaway.findMany({
+      include: {
+        items: true,
+        tasks: true,
+      },
+      orderBy: { endsAt: "desc" },
+    });
+  }
+
   async getActiveGiveaways(userId: User["id"] | undefined = undefined) {
     const now = new Date();
 

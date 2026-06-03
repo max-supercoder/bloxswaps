@@ -101,6 +101,11 @@ export const GIVEAWAY_TAB_ITEMS: TabItem[] = [
     title: "Create Giveaway",
     allowedRoles: [Role.ADMIN],
   },
+  {
+    key: GiveawayTab.MANAGE,
+    title: "Manage Giveaways",
+    allowedRoles: [Role.ADMIN],
+  },
 ];
 
 // Tab descriptions
