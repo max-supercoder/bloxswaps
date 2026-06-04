@@ -87,7 +87,7 @@ export default async function ValueSheetPage({
       getTrendingItemsCached(),
     ]);
     items = siteItems;
-    trendingIds = trending.map((i) => i.id);
+    trendingIds = Array.isArray(trending) ? trending.map((i) => i.id) : [];
   } catch (e) {
     console.error(e);
     // If the API fails, render an empty table; the layout already handles errors globally
