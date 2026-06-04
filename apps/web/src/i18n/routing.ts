@@ -13,7 +13,7 @@ export const routing = defineRouting({
     "/trade-mm2": "/trade-mm2",
     "/": "/",
     "/faq": "/faq",
-    "/giveaway": "/giveaway",
+    "/free-mm2-items": "/free-mm2-items",
     "/admin": "/admin",
     "/admin/users": "/admin/users",
     "/admin/trades": "/admin/trades",

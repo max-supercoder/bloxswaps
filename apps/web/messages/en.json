@@ -1633,13 +1633,13 @@
   },
   "GIVEAWAY": {
     "META": {
-      "TITLE": "Free MM2 Giveaways - Win Godlys & Items on BloxSwaps",
-      "DESCRIPTION": "Enter free Murder Mystery 2 giveaways on BloxSwaps. Complete simple tasks like liking a YouTube video or following us to earn entries and win godlys, chromas, and other MM2 items.",
+      "TITLE": "Free MM2 Godlys | BloxSwaps Giveaways",
+      "DESCRIPTION": "Complete tasks, earn entries, and join daily MM2 giveaways for a chance to win free godly items. The more entries you have, the better your odds.",
       "KEYWORDS": "MM2 giveaway, free godlys, Murder Mystery 2 giveaway, win MM2 items, free MM2 items, BloxSwaps giveaway, roblox giveaway"
     },
     "HERO": {
-      "TITLE": "Giveaways",
-      "SUBTITLE": "Complete simple tasks to earn entries. The more entries you collect, the higher your chance to win."
+      "TITLE": "Free MM2 Godlys",
+      "SUBTITLE": "Complete tasks to earn entries and join daily giveaways for a chance to win free MM2 items."
     },
     "EMPTY": {
       "TITLE": "No active giveaways right now",
@@ -1688,6 +1688,56 @@
       "CLAIM_ERROR": {
         "TITLE": "Couldn't add entries",
         "DESCRIPTION": "Please try the task again in a moment."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "How to Get Free Godlys in MM2",
+          "PARAGRAPH_1": "BloxSwaps runs three concurrent giveaways at all times, a daily, a weekly, and a monthly. Each giveaway has a set prize, and to enter, you complete simple tasks that earn you entries. The more tasks you complete, the more entries you collect, and the higher your chances of winning. It works like a raffle, one winner is drawn per giveaway, and every entry increases your odds."
+        },
+        "SECTION_2": {
+          "HEADING": "What You Can Win",
+          "PARAGRAPH_1": "The giveaways cover a range of MM2 items, with godly weapons being the main prize tier. Godlys are among the rarest and most sought-after items in MM2, and BloxSwaps gives you a legitimate chance at winning them for free. The available prizes rotate across giveaways, so there are always different items up for grabs."
+        },
+        "SECTION_3": {
+          "HEADING": "How to Enter a Giveaway",
+          "INTRO": "Entering a giveaway on BloxSwaps is straightforward. Each active giveaway has a set of tasks you can complete to earn entries. Here's how it works:",
+          "LIST_ITEMS": {
+            "1": "Browse the active giveaways on this page.",
+            "2": "Select a giveaway you want to enter.",
+            "3": "Complete the available tasks to earn entries.",
+            "4": "Wait for the draw. Winners are selected randomly from all entries."
+          },
+          "OUTRO": "The more tasks you complete, the more entries you earn, and the better your chances of winning."
+        },
+        "SECTION_4": {
+          "HEADING": "Free MM2 Godlys",
+          "PARAGRAPH_1": "Godly items are the highest-value weapons in MM2, and they are notoriously hard to get through normal gameplay. BloxSwaps giveaways regularly feature godly knives and guns, giving players a free shot at items like Corrupt, Elderwood Scythe, Batwing, and more. New prizes are added across daily, weekly, and monthly giveaways, so there is always something worth entering for."
+        }
+      },
+      "FAQ_TITLE": "FAQs",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "How are winners chosen?",
+          "ANSWER": "Winners are selected randomly from all entries collected for that giveaway. It works like a raffle, so the more entries you earn, the higher your chances of winning."
+        },
+        "ITEM_2": {
+          "QUESTION": "How many giveaways run at a time?",
+          "ANSWER": "There are always at least three giveaways running at the same time, a daily, a weekly, and a monthly. Each one has its own prize and entry pool, so you can enter all three simultaneously. Additional giveaways may also run from time to time."
+        },
+        "ITEM_3": {
+          "QUESTION": "How many entries can I earn?",
+          "ANSWER": "The number of entries you can earn depends on how many tasks are available for each giveaway. Completing more tasks gives you more entries."
+        },
+        "ITEM_4": {
+          "QUESTION": "Can I enter more than one giveaway?",
+          "ANSWER": "Yes, you can enter multiple giveaways at the same time as long as each one is active."
+        },
+        "ITEM_5": {
+          "QUESTION": "When do giveaways reset?",
+          "ANSWER": "Each giveaway type resets on its own cycle. The daily giveaway resets every 24 hours, the weekly resets every 7 days, and the monthly resets at the start of each month."
+        }
       }
     }
   }

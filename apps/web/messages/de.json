@@ -1633,13 +1633,13 @@
   },
   "GIVEAWAY": {
     "META": {
-      "TITLE": "Kostenlose MM2-Gewinnspiele – Gewinne Godlys und Gegenstände auf BloxSwaps",
-      "DESCRIPTION": "Nimm an kostenlosen Murder Mystery 2-Gewinnspielen auf BloxSwaps teil. Erledige einfache Aufgaben wie das Liken eines YouTube-Videos oder das Folgen unseres Kanals, um Teilnahmemöglichkeiten zu sammeln und Godlys, Chromas und andere MM2-Gegenstände zu gewinnen.",
+      "TITLE": "Kostenlose MM2 Godlys | BloxSwaps-Gewinnspiele",
+      "DESCRIPTION": "Erledige Aufgaben, sammle Teilnahmen und nimm an den täglichen MM2-Gewinnspielen teil, um die Chance auf kostenlose, fantastische Gegenstände zu erhalten. Je mehr Teilnahmen du hast, desto besser sind deine Gewinnchancen.",
       "KEYWORDS": "MM2-Gewinnspiel, kostenlose Godlys, Murder Mystery 2-Gewinnspiel, MM2-Gegenstände gewinnen, kostenlose MM2-Gegenstände, BloxSwaps-Gewinnspiel, Roblox-Gewinnspiel"
     },
     "HERO": {
-      "TITLE": "Werbegeschenke",
-      "SUBTITLE": "Erledigen Sie einfache Aufgaben, um Teilnahmekarten zu sammeln. Je mehr Teilnahmekarten Sie sammeln, desto höher ist Ihre Gewinnchance."
+      "TITLE": "Kostenloses MM2 Godlys",
+      "SUBTITLE": "Erledigen Sie Aufgaben, um Teilnahmekarten zu sammeln, und nehmen Sie an den täglichen Gewinnspielen teil, um kostenlose MM2-Gegenstände zu gewinnen."
     },
     "EMPTY": {
       "TITLE": "Derzeit finden keine Gewinnspiele statt",
@@ -1688,6 +1688,56 @@
       "CLAIM_ERROR": {
         "TITLE": "Einträge konnten nicht hinzugefügt werden",
         "DESCRIPTION": "Bitte versuchen Sie es in einem Moment erneut."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "So erhalten Sie kostenlose Godlys in MM2",
+          "PARAGRAPH_1": "BloxSwaps veranstaltet jederzeit drei Gewinnspiele gleichzeitig: ein tägliches, ein wöchentliches und ein monatliches. Jedes Gewinnspiel hat einen festgelegten Preis, und um teilzunehmen, müssen Sie einfache Aufgaben erledigen, für die Sie Teilnahmekarten erhalten. Je mehr Aufgaben du erledigst, desto mehr Teilnahmemöglichkeiten sammelst du und desto höher sind deine Gewinnchancen. Es funktioniert wie eine Verlosung: Pro Gewinnspiel wird ein Gewinner gezogen, und jede Teilnahmemöglichkeit erhöht deine Gewinnchancen."
+        },
+        "SECTION_2": {
+          "HEADING": "Was Sie gewinnen können",
+          "PARAGRAPH_1": "Die Gewinnspiele umfassen eine Reihe von MM2-Gegenständen, wobei Godly-Waffen die Hauptpreisstufe bilden. Godly-Waffen gehören zu den seltensten und begehrtesten Gegenständen in MM2, und BloxSwaps bietet dir eine echte Chance, sie kostenlos zu gewinnen. Die verfügbaren Preise wechseln von Gewinnspiel zu Gewinnspiel, sodass immer andere Gegenstände zu gewinnen sind."
+        },
+        "SECTION_3": {
+          "HEADING": "So nehmen Sie an einem Gewinnspiel teil",
+          "INTRO": "Die Teilnahme an einem Gewinnspiel auf BloxSwaps ist ganz einfach. Jedes aktive Gewinnspiel umfasst eine Reihe von Aufgaben, die du erfüllen kannst, um Teilnahmemöglichkeiten zu erhalten. So funktioniert es:",
+          "LIST_ITEMS": {
+            "1": "Sehen Sie sich die aktuellen Gewinnspiele auf dieser Seite an.",
+            "2": "Wählen Sie ein Gewinnspiel aus, an dem Sie teilnehmen möchten.",
+            "3": "Erledigen Sie die verfügbaren Aufgaben, um Teilnahmemöglichkeiten zu erhalten.",
+            "4": "Warten Sie auf die Verlosung. Die Gewinner werden zufällig aus allen Einsendungen ausgewählt."
+          },
+          "OUTRO": "Je mehr Aufgaben Sie erledigen, desto mehr Teilnahmen erhalten Sie und desto besser sind Ihre Gewinnchancen."
+        },
+        "SECTION_4": {
+          "HEADING": "Kostenloses MM2 Godlys",
+          "PARAGRAPH_1": "„Godly“-Gegenstände sind die wertvollsten Waffen in MM2 und im normalen Spielverlauf bekanntermaßen schwer zu bekommen. Bei den BloxSwaps-Gewinnspielen gibt es regelmäßig „Godly“-Messer und -Waffen zu gewinnen, sodass Spieler die Chance haben, Gegenstände wie „Corrupt“, „Elderwood Scythe“, „Batwing“ und mehr kostenlos zu ergattern. Bei den täglichen, wöchentlichen und monatlichen Gewinnspielen kommen ständig neue Preise hinzu, sodass es immer etwas gibt, für das sich eine Teilnahme lohnt."
+        }
+      },
+      "FAQ_TITLE": "Häufig gestellte Fragen",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Wie werden die Gewinner ausgewählt?",
+          "ANSWER": "Die Gewinner werden nach dem Zufallsprinzip aus allen für dieses Gewinnspiel gesammelten Einsendungen ausgewählt. Es funktioniert wie eine Verlosung: Je mehr Einsendungen du sammelst, desto höher sind deine Gewinnchancen."
+        },
+        "ITEM_2": {
+          "QUESTION": "Wie viele Gewinnspiele laufen gleichzeitig?",
+          "ANSWER": "Es laufen immer mindestens drei Gewinnspiele gleichzeitig: ein tägliches, ein wöchentliches und ein monatliches. Jedes hat seinen eigenen Preis und Teilnehmerpool, sodass du an allen drei gleichzeitig teilnehmen kannst. Von Zeit zu Zeit können auch zusätzliche Gewinnspiele stattfinden."
+        },
+        "ITEM_3": {
+          "QUESTION": "Wie viele Einträge kann ich verdienen?",
+          "ANSWER": "Die Anzahl der Teilnahmen, die Sie erhalten können, hängt davon ab, wie viele Aufgaben für jedes Gewinnspiel verfügbar sind. Je mehr Aufgaben Sie erledigen, desto mehr Teilnahmen erhalten Sie."
+        },
+        "ITEM_4": {
+          "QUESTION": "Kann ich an mehr als einem Gewinnspiel teilnehmen?",
+          "ANSWER": "Ja, du kannst an mehreren Gewinnspielen gleichzeitig teilnehmen, solange jedes einzelne aktiv ist."
+        },
+        "ITEM_5": {
+          "QUESTION": "Wann werden die Gewinnspiele zurückgesetzt?",
+          "ANSWER": "Jede Art von Gewinnspiel wird nach einem eigenen Zyklus zurückgesetzt. Das tägliche Gewinnspiel wird alle 24 Stunden zurückgesetzt, das wöchentliche alle 7 Tage und das monatliche zu Beginn jedes Monats."
+        }
       }
     }
   }

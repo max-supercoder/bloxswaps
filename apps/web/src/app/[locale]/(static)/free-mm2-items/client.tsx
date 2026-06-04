@@ -2,12 +2,12 @@
 
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { GiftIcon } from "@phosphor-icons/react";
-import { GiveawayCard } from "@web/src/components/giveaway/GiveawayCard";
-import { GiveawayDetail } from "@web/src/components/giveaway/GiveawayDetail";
 import { useActiveGiveaways } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { GiveawayCard } from "./_components/GiveawayCard";
+import { GiveawayDetail } from "./_components/GiveawayDetail";
 
 function GiveawayHero() {
   const t = useTranslations("GIVEAWAY.HERO");

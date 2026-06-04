@@ -1633,13 +1633,13 @@
   },
   "GIVEAWAY": {
     "META": {
-      "TITLE": "Brindes MM2 Grátis - Ganhe Godlys e Itens no BloxSwaps",
-      "DESCRIPTION": "Entre em sorteios gratuitos de Murder Mystery 2 no BloxSwaps. Complete tarefas simples como gostar de um vídeo do YouTube ou seguir-nos para ganhar entradas e ganhar godlys, chromas e outros itens do MM2.",
+      "TITLE": "MM2 Godlys grátis | Sorteios da BloxSwaps",
+      "DESCRIPTION": "Conclua tarefas, ganhe participações e participe nos sorteios diários do MM2 para ter a oportunidade de ganhar itens divinos gratuitos. Quanto mais participações tiver, maiores serão as suas hipóteses.",
       "KEYWORDS": "Oferta MM2, godlys grátis, oferta Murder Mystery 2, ganhar itens MM2, itens MM2 grátis, oferta BloxSwaps, oferta roblox"
     },
     "HERO": {
-      "TITLE": "Brindes",
-      "SUBTITLE": "Complete tarefas simples para ganhar entradas. Quanto mais entradas recolher, maior será a sua hipótese de ganhar."
+      "TITLE": "MM2 Godlys gratuito",
+      "SUBTITLE": "Conclua tarefas para ganhar participações e participe nos sorteios diários para ter a oportunidade de ganhar itens MM2 gratuitos."
     },
     "EMPTY": {
       "TITLE": "Não há brindes activos neste momento",
@@ -1688,6 +1688,56 @@
       "CLAIM_ERROR": {
         "TITLE": "Não foi possível adicionar entradas",
         "DESCRIPTION": "Por favor, tente a tarefa novamente num instante."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Como obter Godlys grátis no MM2",
+          "PARAGRAPH_1": "A BloxSwaps realiza três sorteios simultâneos em simultâneo: um diário, um semanal e um mensal. Cada sorteio tem um prémio definido e, para participar, basta completar tarefas simples que lhe dão direito a participações. Quanto mais tarefas completar, mais participações acumula e maiores são as suas hipóteses de ganhar. Funciona como um sorteio: é sorteado um vencedor por sorteio e cada participação aumenta as suas hipóteses."
+        },
+        "SECTION_2": {
+          "HEADING": "O que pode ganhar",
+          "PARAGRAPH_1": "Os sorteios abrangem uma variedade de itens do MM2, sendo as armas divinas o principal nível de prémios. As armas divinas estão entre os itens mais raros e procurados do MM2, e a BloxSwaps dá-lhe uma oportunidade real de as ganhar gratuitamente. Os prémios disponíveis variam de sorteio para sorteio, pelo que há sempre itens diferentes em jogo."
+        },
+        "SECTION_3": {
+          "HEADING": "Como participar num sorteio",
+          "INTRO": "Participar num sorteio na BloxSwaps é muito simples. Cada sorteio ativo tem um conjunto de tarefas que pode completar para ganhar participações. Eis como funciona:",
+          "LIST_ITEMS": {
+            "1": "Consulte os sorteios ativos nesta página.",
+            "2": "Selecione um sorteio em que deseja participar.",
+            "3": "Conclua as tarefas disponíveis para ganhar participações.",
+            "4": "Aguarde o sorteio. Os vencedores são selecionados aleatoriamente entre todas as inscrições."
+          },
+          "OUTRO": "Quanto mais tarefas concluir, mais participações ganha e maiores são as suas hipóteses de ganhar."
+        },
+        "SECTION_4": {
+          "HEADING": "MM2 Godlys gratuito",
+          "PARAGRAPH_1": "Os itens «godly» são as armas de maior valor no MM2 e são notoriamente difíceis de obter através do jogo normal. Os sorteios da BloxSwaps incluem regularmente facas e armas «godly», dando aos jogadores uma oportunidade gratuita de ganhar itens como Corrupt, Elderwood Scythe, Batwing e muito mais. São adicionados novos prémios aos sorteios diários, semanais e mensais, pelo que há sempre algo que vale a pena tentar ganhar."
+        }
+      },
+      "FAQ_TITLE": "Perguntas frequentes",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Como são escolhidos os vencedores?",
+          "ANSWER": "Os vencedores são selecionados aleatoriamente entre todas as participações recolhidas para esse sorteio. Funciona como um sorteio, por isso, quanto mais participações tiver, maiores serão as suas hipóteses de ganhar."
+        },
+        "ITEM_2": {
+          "QUESTION": "Quantos sorteios decorrem ao mesmo tempo?",
+          "ANSWER": "Há sempre pelo menos três sorteios a decorrer em simultâneo: um diário, um semanal e um mensal. Cada um tem o seu próprio prémio e conjunto de participantes, pelo que pode participar nos três simultaneamente. Podem também decorrer sorteios adicionais de vez em quando."
+        },
+        "ITEM_3": {
+          "QUESTION": "Quantas entradas posso ganhar?",
+          "ANSWER": "O número de participações que pode ganhar depende do número de tarefas disponíveis para cada sorteio. Ao completar mais tarefas, ganha mais participações."
+        },
+        "ITEM_4": {
+          "QUESTION": "Posso participar em mais do que um sorteio?",
+          "ANSWER": "Sim, pode participar em vários sorteios ao mesmo tempo, desde que cada um deles esteja ativo."
+        },
+        "ITEM_5": {
+          "QUESTION": "Quando é que os sorteios são reiniciados?",
+          "ANSWER": "Cada tipo de oferta é reiniciada no seu próprio ciclo. A oferta diária é reiniciada a cada 24 horas, a semanal a cada 7 dias e a mensal no início de cada mês."
+        }
       }
     }
   }

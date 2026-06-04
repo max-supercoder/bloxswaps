@@ -1633,13 +1633,13 @@
   },
   "GIVEAWAY": {
     "META": {
-      "TITLE": "Cadeaux MM2 gratuits - Gagnez des Godlys et des objets sur BloxSwaps",
-      "DESCRIPTION": "Participez aux concours gratuits Murder Mystery 2 sur BloxSwaps. Réalisez des tâches simples, comme liker une vidéo YouTube ou nous suivre, pour gagner des participations et remporter des godlys, des chromas et d'autres objets MM2.",
+      "TITLE": "Godlys MM2 gratuits | Cadeaux BloxSwaps",
+      "DESCRIPTION": "Accomplissez des tâches, gagnez des participations et participez aux tirages au sort quotidiens MM2 pour tenter de remporter des objets divins gratuits. Plus vous avez de participations, plus vos chances sont élevées.",
       "KEYWORDS": "Concours MM2, Godlys gratuits, concours Murder Mystery 2, gagner des objets MM2, objets MM2 gratuits, concours BloxSwaps, concours Roblox"
     },
     "HERO": {
-      "TITLE": "Cadeaux",
-      "SUBTITLE": "Réalisez des tâches simples pour gagner des participations. Plus vous accumulez de participations, plus vous avez de chances de gagner."
+      "TITLE": "MM2 Godlys gratuit",
+      "SUBTITLE": "Accomplissez des tâches pour gagner des participations et participez aux tirages au sort quotidiens pour tenter de remporter des objets MM2 gratuits."
     },
     "EMPTY": {
       "TITLE": "Aucune offre promotionnelle en cours pour le moment",
@@ -1688,6 +1688,56 @@
       "CLAIM_ERROR": {
         "TITLE": "Impossible d'ajouter des entrées",
         "DESCRIPTION": "Veuillez réessayer dans quelques instants."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Comment obtenir des Godlys gratuits dans MM2",
+          "PARAGRAPH_1": "BloxSwaps organise en permanence trois concours simultanés : un quotidien, un hebdomadaire et un mensuel. Chaque concours offre un prix défini, et pour y participer, vous devez accomplir des tâches simples qui vous rapportent des participations. Plus vous accomplissez de tâches, plus vous accumulez de participations, et plus vos chances de gagner sont élevées. Cela fonctionne comme une tombola : un gagnant est tiré au sort par concours, et chaque participation augmente vos chances."
+        },
+        "SECTION_2": {
+          "HEADING": "Ce que vous pouvez gagner",
+          "PARAGRAPH_1": "Les concours couvrent toute une gamme d'objets MM2, les armes Godly constituant le niveau de prix principal. Les objets Godly comptent parmi les plus rares et les plus recherchés dans MM2, et BloxSwaps vous offre une chance réelle de les gagner gratuitement. Les prix disponibles varient d'un concours à l'autre, il y a donc toujours des objets différents à gagner."
+        },
+        "SECTION_3": {
+          "HEADING": "Comment participer à un concours",
+          "INTRO": "Participer à un concours sur BloxSwaps est très simple. Chaque concours en cours comporte une série de tâches à accomplir pour gagner des participations. Voici comment cela fonctionne :",
+          "LIST_ITEMS": {
+            "1": "Parcourez les concours en cours sur cette page.",
+            "2": "Choisissez le concours auquel vous souhaitez participer.",
+            "3": "Réalisez les tâches disponibles pour gagner des participations.",
+            "4": "Attendez le tirage au sort. Les gagnants sont sélectionnés au hasard parmi toutes les participations."
+          },
+          "OUTRO": "Plus vous accomplissez de tâches, plus vous gagnez de participations, et plus vous augmentez vos chances de gagner."
+        },
+        "SECTION_4": {
+          "HEADING": "MM2 Godlys gratuit",
+          "PARAGRAPH_1": "Les objets « Godly » sont les armes les plus puissantes de MM2, réputées difficiles à obtenir en jeu. Les concours BloxSwaps proposent régulièrement des couteaux et pistolets « Godly », offrant aux joueurs une chance de gagner gratuitement des items comme Corrupt, Elderwood Scythe, Batwing et bien d'autres. De nouveaux prix sont ajoutés aux concours quotidiens, hebdomadaires et mensuels, il y a donc toujours quelque chose qui vaut la peine d'être gagné."
+        }
+      },
+      "FAQ_TITLE": "FAQ",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Comment les gagnants sont-ils sélectionnés ?",
+          "ANSWER": "Les gagnants sont sélectionnés au hasard parmi toutes les participations recueillies pour ce concours. Cela fonctionne comme une tombola : plus vous accumulez de participations, plus vos chances de gagner sont élevées."
+        },
+        "ITEM_2": {
+          "QUESTION": "Combien de concours sont organisés simultanément ?",
+          "ANSWER": "Il y a toujours au moins trois concours en cours simultanément : un quotidien, un hebdomadaire et un mensuel. Chacun dispose de son propre prix et de son propre pool de participants, vous pouvez donc participer aux trois en même temps. D'autres concours peuvent également être organisés de temps à autre."
+        },
+        "ITEM_3": {
+          "QUESTION": "Combien d'entrées puis-je gagner ?",
+          "ANSWER": "Le nombre de participations que vous pouvez obtenir dépend du nombre de tâches disponibles pour chaque concours. Plus vous effectuez de tâches, plus vous obtenez de participations."
+        },
+        "ITEM_4": {
+          "QUESTION": "Puis-je participer à plusieurs concours ?",
+          "ANSWER": "Oui, vous pouvez participer à plusieurs concours simultanément, à condition que chacun soit actif."
+        },
+        "ITEM_5": {
+          "QUESTION": "Quand les cadeaux promotionnels sont-ils réinitialisés ?",
+          "ANSWER": "Chaque type de cadeau est réinitialisé selon son propre cycle. Le cadeau quotidien est réinitialisé toutes les 24 heures, le cadeau hebdomadaire toutes les 7 jours et le cadeau mensuel au début de chaque mois."
+        }
       }
     }
   }

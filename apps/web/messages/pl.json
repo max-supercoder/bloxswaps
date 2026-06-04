@@ -1633,13 +1633,13 @@
   },
   "GIVEAWAY": {
     "META": {
-      "TITLE": "Darmowe prezenty MM2 - wygraj boskie przedmioty na BloxSwaps",
-      "DESCRIPTION": "Weź udział w darmowych konkursach Murder Mystery 2 na BloxSwaps. Wykonaj proste zadania, takie jak polubienie filmu na YouTube lub śledzenie nas, aby zdobyć wpisy i wygrać boskie, chromy i inne przedmioty MM2.",
+      "TITLE": "Darmowe MM2 Godlys | Prezenty od BloxSwaps",
+      "DESCRIPTION": "Wykonuj zadania, zdobywaj zgłoszenia i dołączaj do codziennych konkursów MM2, aby mieć szansę na wygranie darmowych, boskich przedmiotów. Im więcej zgłoszeń, tym większe szanse na wygraną.",
       "KEYWORDS": "MM2 giveaway, darmowe godlys, Murder Mystery 2 giveaway, wygraj przedmioty MM2, darmowe przedmioty MM2, BloxSwaps giveaway, roblox giveaway"
     },
     "HERO": {
-      "TITLE": "Prezenty",
-      "SUBTITLE": "Wykonuj proste zadania, aby zdobywać wpisy. Im więcej wpisów zbierzesz, tym większa szansa na wygraną."
+      "TITLE": "Darmowe MM2 Godlys",
+      "SUBTITLE": "Wykonuj zadania, aby zdobywać zgłoszenia i brać udział w codziennych konkursach z nagrodami, w których możesz wygrać darmowe przedmioty MM2."
     },
     "EMPTY": {
       "TITLE": "Brak aktywnych prezentów w tej chwili",
@@ -1688,6 +1688,56 @@
       "CLAIM_ERROR": {
         "TITLE": "Nie można dodać wpisów",
         "DESCRIPTION": "Spróbuj wykonać zadanie ponownie za chwilę."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Jak zdobyć darmowe Godlys w MM2",
+          "PARAGRAPH_1": "BloxSwaps organizuje jednocześnie trzy konkursy z nagrodami: codzienny, tygodniowy i miesięczny. Każdy konkurs ma ustaloną nagrodę, a aby wziąć w nim udział, należy wykonać proste zadania, za które otrzymuje się zgłoszenia. Im więcej zadań wykonasz, tym więcej zgłoszeń zbierzesz i tym większe będą Twoje szanse na wygraną. Działa to jak loteria – w każdym konkursie losowany jest jeden zwycięzca, a każde zgłoszenie zwiększa Twoje szanse."
+        },
+        "SECTION_2": {
+          "HEADING": "Co można wygrać",
+          "PARAGRAPH_1": "W ramach konkursów rozdawane są różne przedmioty z MM2, a główną nagrodą są boskie bronie. Boskie bronie należą do najrzadszych i najbardziej poszukiwanych przedmiotów w MM2, a BloxSwaps daje Ci realną szansę na wygranie ich za darmo. Dostępne nagrody zmieniają się w kolejnych konkursach, więc zawsze do wygrania są inne przedmioty."
+        },
+        "SECTION_3": {
+          "HEADING": "Jak wziąć udział w konkursie z nagrodami",
+          "INTRO": "Zgłoszenie się do konkursu na BloxSwaps jest proste. Każdy aktywny konkurs ma zestaw zadań, które możesz wykonać, aby zdobyć zgłoszenia. Oto jak to działa:",
+          "LIST_ITEMS": {
+            "1": "Przejrzyj aktualne promocje na tej stronie.",
+            "2": "Wybierz konkurs, w którym chcesz wziąć udział.",
+            "3": "Wykonaj dostępne zadania, aby zdobyć zgłoszenia.",
+            "4": "Poczekaj na losowanie. Zwycięzcy zostaną wybrani losowo spośród wszystkich zgłoszeń."
+          },
+          "OUTRO": "Im więcej zadań wykonasz, tym więcej zgłoszeń zdobędziesz i tym większe będą Twoje szanse na wygraną."
+        },
+        "SECTION_4": {
+          "HEADING": "Darmowe MM2 Godlys",
+          "PARAGRAPH_1": "Przedmioty boskie to broń o najwyższej wartości w MM2 i są one niezwykle trudne do zdobycia w trakcie normalnej rozgrywki. W konkursach BloxSwaps regularnie pojawiają się boskie noże i pistolety, dając graczom szansę na zdobycie takich przedmiotów jak Corrupt, Elderwood Scythe, Batwing i wiele innych. Nowe nagrody są dodawane w ramach codziennych, tygodniowych i miesięcznych konkursów, więc zawsze jest o co walczyć."
+        }
+      },
+      "FAQ_TITLE": "Często zadawane pytania",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Jak wybierani są zwycięzcy?",
+          "ANSWER": "Zwycięzcy są wybierani losowo spośród wszystkich zgłoszeń zebranych w ramach tego konkursu. Działa to jak loteria, więc im więcej zgłoszeń zdobędziesz, tym większe masz szanse na wygraną."
+        },
+        "ITEM_2": {
+          "QUESTION": "Ile konkursów z nagrodami odbywa się jednocześnie?",
+          "ANSWER": "Zawsze odbywają się co najmniej trzy konkursy z nagrodami jednocześnie: codzienny, tygodniowy i miesięczny. Każdy z nich ma własną nagrodę i pulę uczestników, więc możesz wziąć udział we wszystkich trzech jednocześnie. Od czasu do czasu mogą również odbywać się dodatkowe konkursy z nagrodami."
+        },
+        "ITEM_3": {
+          "QUESTION": "Ile wpisów mogę zdobyć?",
+          "ANSWER": "Liczba zgłoszeń, które można zdobyć, zależy od liczby zadań dostępnych w ramach danej akcji. Wykonanie większej liczby zadań zapewnia więcej zgłoszeń."
+        },
+        "ITEM_4": {
+          "QUESTION": "Czy mogę wziąć udział w więcej niż jednym konkursie z nagrodami?",
+          "ANSWER": "Tak, możesz wziąć udział w wielu konkursach jednocześnie, o ile każdy z nich jest aktywny."
+        },
+        "ITEM_5": {
+          "QUESTION": "Kiedy resetują się nagrody?",
+          "ANSWER": "Każdy rodzaj promocji resetuje się według własnego cyklu. Promocja dzienna resetuje się co 24 godziny, tygodniowa co 7 dni, a miesięczna na początku każdego miesiąca."
+        }
       }
     }
   }
