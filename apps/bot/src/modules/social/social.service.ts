@@ -197,7 +197,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
     try {
       const lobbyOwners = await this.prisma.bot.findMany({
-        where: { lobbyOwner: true },
+        where: { lobbyOwner: true, enabled: true },
       });
       this.lobbyOwnersCache.set(cacheKey, lobbyOwners);
       return lobbyOwners;
