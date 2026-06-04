@@ -1638,7 +1638,6 @@
       "KEYWORDS": "Oferta MM2, godlys grátis, oferta Murder Mystery 2, ganhar itens MM2, itens MM2 grátis, oferta BloxSwaps, oferta roblox"
     },
     "HERO": {
-      "BADGE": "Livre para entrar",
       "TITLE": "Brindes",
       "SUBTITLE": "Complete tarefas simples para ganhar entradas. Quanto mais entradas recolher, maior será a sua hipótese de ganhar."
     },
@@ -1651,13 +1650,21 @@
       "DESCRIPTION": "Algo deu errado. Por favor, tente novamente num instante."
     },
     "CARD": {
-      "PRIZES": "Prémios",
       "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "ENDS_IN": "Termina em",
-      "ENDED": "Fim",
+      "JOIN": "Junte-se agora",
+      "VIEW": "Ver"
+    },
+    "DETAIL": {
+      "BACK": "Participe de mais sorteios",
+      "YOUR_ENTRIES": "Suas entradas",
+      "TIME_LEFT": "Tempo restante",
+      "WINNERS": "Vencedores",
       "TASKS_TITLE": "Ganhar entradas",
-      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
-      "ENTRIES_PROGRESS": "entradas {earned} de [[[P0]] ganhas"
+      "ENDED": "Fim",
+      "ENDED_NOTICE": "Este sorteio terminou. Os vencedores foram sorteados.",
+      "WINNERS_TITLE": "Vencedores",
+      "WINNERS_PENDING": "Os vencedores estão a ser sorteados..",
+      "NO_WINNERS": "Não há vencedores - este sorteio não teve inscrições."
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1672,22 +1679,6 @@
       "CLAIMING": "Reivindicação...",
       "COMPLETED": "Feito",
       "LOGIN_REQUIRED": "Iniciar sessão para ganhar"
-    },
-    "TASK_TYPE": {
-      "YOUTUBE_LIKE": "Como o vídeo",
-      "YOUTUBE_SUBSCRIBE": "Subscrever no YouTube",
-      "YOUTUBE_COMMENT": "Comente o vídeo",
-      "YOUTUBE_SECRET": "Encontre o segredo",
-      "INSTAGRAM_FOLLOW": "Seguir no Instagram",
-      "INSTAGRAM_LIKE": "Como no Instagram",
-      "TIKTOK_FOLLOW": "Seguir no TikTok",
-      "TIKTOK_LIKE": "Como no TikTok",
-      "X_LIKE": "Como em X",
-      "X_FOLLOW": "Seguir em X",
-      "X_REPOST": "Repostar no X",
-      "DISCORD_JOIN_SERVER": "Junte-se ao Discord",
-      "EMAIL_SIGNUP": "Inscrever-se com e-mail",
-      "SURVEY": "Preencher o inquérito"
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {

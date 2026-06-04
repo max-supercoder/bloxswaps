@@ -1639,7 +1639,6 @@
       "KEYWORDS": "هبات MM2، هبات MM2، هبات إلهية مجانية، هبات لغز القتل 2، الفوز بعناصر MM2، هبات MM2 مجانية، هبات BloxSwaps، هبات roblox"
     },
     "HERO": {
-      "BADGE": "الدخول مجاناً",
       "TITLE": "الهبات",
       "SUBTITLE": "أكمل المهام البسيطة لكسب الإدخالات. كلما زاد عدد الإدخالات التي تجمعها، زادت فرصتك في الفوز."
     },
@@ -1652,13 +1651,21 @@
       "DESCRIPTION": "حدث خطأ ما. يرجى المحاولة مرة أخرى بعد قليل."
     },
     "CARD": {
-      "PRIZES": "الجوائز",
       "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "ENDS_IN": "ينتهي في",
-      "ENDED": "انتهى",
+      "JOIN": "انضم الآن",
+      "VIEW": "عرض"
+    },
+    "DETAIL": {
+      "BACK": "انضم إلى المزيد من الهبات",
+      "YOUR_ENTRIES": "إدخالاتك",
+      "TIME_LEFT": "الوقت المتبقي",
+      "WINNERS": "الفائزون",
       "TASKS_TITLE": "كسب الإدخالات",
-      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
-      "ENTRIES_PROGRESS": "[{earned} من إدخالات {total} المكتسبة"
+      "ENDED": "انتهى",
+      "ENDED_NOTICE": "انتهت هذه الهبة. تم سحب الفائزين.",
+      "WINNERS_TITLE": "الفائزون",
+      "WINNERS_PENDING": "يتم سحب الفائزين..",
+      "NO_WINNERS": "لا يوجد فائزين - لم يكن لهذه الهبة أي مشاركات."
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1673,22 +1680,6 @@
       "CLAIMING": "المطالبة...",
       "COMPLETED": "تم",
       "LOGIN_REQUIRED": "سجّل الدخول لتكسب"
-    },
-    "TASK_TYPE": {
-      "YOUTUBE_LIKE": "مثل الفيديو",
-      "YOUTUBE_SUBSCRIBE": "اشترك على يوتيوب",
-      "YOUTUBE_COMMENT": "التعليق على الفيديو",
-      "YOUTUBE_SECRET": "ابحث عن السر",
-      "INSTAGRAM_FOLLOW": "تابع على إنستغرام",
-      "INSTAGRAM_LIKE": "مثل على إنستغرام",
-      "TIKTOK_FOLLOW": "تابع على تيك توك",
-      "TIKTOK_LIKE": "مثل على تيك توك",
-      "X_LIKE": "مثل على X",
-      "X_FOLLOW": "تابع على X",
-      "X_REPOST": "إعادة النشر على X",
-      "DISCORD_JOIN_SERVER": "انضم إلى Discord",
-      "EMAIL_SIGNUP": "اشترك بالبريد الإلكتروني",
-      "SURVEY": "أكمل الاستبيان"
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {

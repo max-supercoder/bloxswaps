@@ -106,6 +106,129 @@ function ItemThumb({
   );
 }
 
+function EndedGiveawaySummary({
+  giveaway,
+  itemsMap,
+}: {
+  giveaway: GiveawayResponseDto;
+  itemsMap: Map<string, ItemDetailsQuantityResponseDto>;
+}) {
+  const winners = giveaway.winners ?? [];
+  const minsSinceEnd =
+    (Date.now() - new Date(giveaway.endsAt).getTime()) / 60_000;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3 rounded-md border border-white/10 bg-overlay px-4 py-3 text-sm text-gray-400">
+        <ArrowCounterClockwiseIcon className="shrink-0" size={18} />
+        This giveaway has ended and its winners are final — it can no longer be
+        edited.
+      </div>
+
+      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+        <div className="mb-4 flex items-center gap-2">
+          <TrophyIcon className="text-amber-400" size={18} weight="duotone" />
+          <h4 className="text-sm font-bold text-white">Winners</h4>
+          <span className="text-[11px] text-gray-500">
+            {winners.length}/{giveaway.winnerCount}
+          </span>
+        </div>
+        {winners.length === 0 ? (
+          <p className="text-sm text-gray-500">
+            {minsSinceEnd > 2
+              ? "No winners were drawn — there may have been too few entries."
+              : "Winners are being drawn…"}
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {winners.map((winner) => (
+              <div
+                key={winner.user.robloxUserId}
+                className="flex items-center gap-3 rounded-md border border-border/30 bg-background/60 px-3 py-2.5"
+              >
+                <TrophyIcon
+                  className="shrink-0 text-amber-400"
+                  size={16}
+                  weight="fill"
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-white">
+                    {winner.user.robloxDisplayName}
+                  </span>
+                  <span className="text-[11px] text-gray-500">
+                    @{winner.user.robloxUsername}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+        <div className="mb-4 flex items-center gap-2">
+          <GiftIcon className="text-accent" size={18} />
+          <h4 className="text-sm font-bold text-white">Prizes</h4>
+        </div>
+        <div className="space-y-3">
+          {giveaway.items.map((prize) => {
+            const meta = itemsMap.get(prize.itemDetailsId);
+            return (
+              <div
+                key={prize.itemDetailsId}
+                className="flex items-center gap-3 rounded-md border border-border/40 bg-background p-3"
+              >
+                <ItemThumb meta={meta} size={40} />
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-white">
+                    {meta?.displayName ?? prize.itemDetailsId}
+                  </span>
+                  {meta ? (
+                    <span className="text-[11px] text-gray-500">
+                      {meta.rarity} · {meta.type}
+                    </span>
+                  ) : null}
+                </div>
+                <span className="shrink-0 text-xs font-semibold text-white/70">
+                  ×{prize.quantity}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+        <div className="mb-4 flex items-center gap-2">
+          <ListChecksIcon className="text-accent" size={18} />
+          <h4 className="text-sm font-bold text-white">Entry tasks</h4>
+        </div>
+        <div className="space-y-2">
+          {giveaway.tasks.map((task) => (
+            <div
+              key={task.id}
+              className="flex items-center gap-3 rounded-md border border-border/30 bg-background/60 px-3 py-2.5"
+            >
+              <TicketIcon className="shrink-0 text-gray-500" size={16} />
+              <div className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-white/80">
+                  {task.description}
+                </span>
+                <span className="text-[11px] text-gray-500">
+                  {TASK_TYPE_LABELS[task.type]} · {task.url}
+                </span>
+              </div>
+              <span className="shrink-0 text-xs font-semibold text-accent">
+                +{task.entries}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 function GiveawayEditor({
   giveaway,
   items,
@@ -658,12 +781,11 @@ export default function ManageGiveaways() {
 
       {selected ? (
         getStatus(selected) === "ended" ? (
-          <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-            <div className="flex items-center gap-3 rounded-md border border-white/10 bg-overlay px-4 py-3 text-sm text-gray-400">
-              <ArrowCounterClockwiseIcon size={18} />
-              This giveaway has ended and its winners are final — it can no
-              longer be edited.
-            </div>
+          <motion.div
+            key={selected.id}
+            variants={ADMIN_ANIMATION_VARIANTS.cardLift}
+          >
+            <EndedGiveawaySummary giveaway={selected} itemsMap={itemsMap} />
           </motion.div>
         ) : (
           <motion.div

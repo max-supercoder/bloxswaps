@@ -1638,7 +1638,6 @@
       "KEYWORDS": "MM2-Gewinnspiel, kostenlose Godlys, Murder Mystery 2-Gewinnspiel, MM2-Gegenstände gewinnen, kostenlose MM2-Gegenstände, BloxSwaps-Gewinnspiel, Roblox-Gewinnspiel"
     },
     "HERO": {
-      "BADGE": "Teilnahme kostenlos",
       "TITLE": "Werbegeschenke",
       "SUBTITLE": "Erledigen Sie einfache Aufgaben, um Teilnahmekarten zu sammeln. Je mehr Teilnahmekarten Sie sammeln, desto höher ist Ihre Gewinnchance."
     },
@@ -1651,13 +1650,21 @@
       "DESCRIPTION": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es in Kürze erneut."
     },
     "CARD": {
-      "PRIZES": "Preise",
       "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "ENDS_IN": "Endet in",
-      "ENDED": "Beendet",
+      "JOIN": "Jetzt beitreten",
+      "VIEW": "Anzeigen"
+    },
+    "DETAIL": {
+      "BACK": "An weiteren Gewinnspielen teilnehmen",
+      "YOUR_ENTRIES": "Ihre Beiträge",
+      "TIME_LEFT": "Verbleibende Zeit",
+      "WINNERS": "Gewinner",
       "TASKS_TITLE": "Einträge verdienen",
-      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
-      "ENTRIES_PROGRESS": "{earned} von {total} Einträgen verdient"
+      "ENDED": "Beendet",
+      "ENDED_NOTICE": "Dieses Gewinnspiel ist beendet. Die Gewinner wurden gezogen.",
+      "WINNERS_TITLE": "Gewinner",
+      "WINNERS_PENDING": "Die Gewinner werden gerade gezogen…",
+      "NO_WINNERS": "Keine Gewinner – für dieses Gewinnspiel gab es keine Einsendungen."
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1672,22 +1679,6 @@
       "CLAIMING": "Wird abgerufen...",
       "COMPLETED": "Erledigt",
       "LOGIN_REQUIRED": "Anmelden und verdienen"
-    },
-    "TASK_TYPE": {
-      "YOUTUBE_LIKE": "Wie im Video",
-      "YOUTUBE_SUBSCRIBE": "Auf YouTube abonnieren",
-      "YOUTUBE_COMMENT": "Kommentar zum Video",
-      "YOUTUBE_SECRET": "Finden Sie das Geheimnis",
-      "INSTAGRAM_FOLLOW": "Folgen Sie uns auf Instagram",
-      "INSTAGRAM_LIKE": "Gefällt mir auf Instagram",
-      "TIKTOK_FOLLOW": "Folgen Sie uns auf TikTok",
-      "TIKTOK_LIKE": "Wie auf TikTok",
-      "X_LIKE": "Gefällt mir auf X",
-      "X_FOLLOW": "Folgen Sie uns auf X",
-      "X_REPOST": "Auf X teilen",
-      "DISCORD_JOIN_SERVER": "Treten Sie dem Discord bei",
-      "EMAIL_SIGNUP": "Mit E-Mail anmelden",
-      "SURVEY": "Füllen Sie die Umfrage aus"
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {

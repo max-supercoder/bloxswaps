@@ -1,4 +1,5 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
+import env from "@web/env.mts";
 import { api, handleError } from "./instance";
 
 export const giveaway = {
@@ -20,3 +21,21 @@ export const giveaway = {
     }
   },
 };
+
+export async function getActiveGiveawaysCached(
+  revalidateSeconds = 60,
+): Promise<GiveawayResponseDto[]> {
+  const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/giveaways/active`, {
+    next: { revalidate: revalidateSeconds },
+    cache: "force-cache",
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      `Failed to fetch giveaways: ${res.status} ${res.statusText}`,
+    );
+  }
+
+  const json = (await res.json()) as { data: GiveawayResponseDto[] };
+  return json.data ?? [];
+}

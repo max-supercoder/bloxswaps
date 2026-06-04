@@ -1638,7 +1638,6 @@
       "KEYWORDS": "Concours MM2, Godlys gratuits, concours Murder Mystery 2, gagner des objets MM2, objets MM2 gratuits, concours BloxSwaps, concours Roblox"
     },
     "HERO": {
-      "BADGE": "Participation gratuite",
       "TITLE": "Cadeaux",
       "SUBTITLE": "Réalisez des tâches simples pour gagner des participations. Plus vous accumulez de participations, plus vous avez de chances de gagner."
     },
@@ -1651,13 +1650,21 @@
       "DESCRIPTION": "Une erreur s'est produite. Veuillez réessayer dans quelques instants."
     },
     "CARD": {
-      "PRIZES": "Prix",
       "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "ENDS_IN": "Se termine par",
-      "ENDED": "Terminé",
+      "JOIN": "Inscrivez-vous dès maintenant",
+      "VIEW": "Afficher"
+    },
+    "DETAIL": {
+      "BACK": "Participez à d'autres concours",
+      "YOUR_ENTRIES": "Vos contributions",
+      "TIME_LEFT": "Temps restant",
+      "WINNERS": "Gagnants",
       "TASKS_TITLE": "Gagner des participations",
-      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
-      "ENTRIES_PROGRESS": "{earned} des {total} entrées obtenues"
+      "ENDED": "Terminé",
+      "ENDED_NOTICE": "Ce concours est terminé. Les gagnants ont été tirés au sort.",
+      "WINNERS_TITLE": "Gagnants",
+      "WINNERS_PENDING": "Le tirage au sort des gagnants est en cours…",
+      "NO_WINNERS": "Aucun gagnant — ce concours n'a reçu aucune participation."
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1672,22 +1679,6 @@
       "CLAIMING": "En cours de récupération...",
       "COMPLETED": "Terminé",
       "LOGIN_REQUIRED": "Connectez-vous pour gagner"
-    },
-    "TASK_TYPE": {
-      "YOUTUBE_LIKE": "Comme dans la vidéo",
-      "YOUTUBE_SUBSCRIBE": "Abonnez-vous sur YouTube",
-      "YOUTUBE_COMMENT": "Commentez la vidéo",
-      "YOUTUBE_SECRET": "Découvrez le secret",
-      "INSTAGRAM_FOLLOW": "Suivez-nous sur Instagram",
-      "INSTAGRAM_LIKE": "Aimez-nous sur Instagram",
-      "TIKTOK_FOLLOW": "Suivez-nous sur TikTok",
-      "TIKTOK_LIKE": "Comme sur TikTok",
-      "X_LIKE": "J'aime sur X",
-      "X_FOLLOW": "Suivez-nous sur X",
-      "X_REPOST": "Republier sur X",
-      "DISCORD_JOIN_SERVER": "Rejoignez Discord",
-      "EMAIL_SIGNUP": "Inscrivez-vous avec votre adresse e-mail",
-      "SURVEY": "Répondez au questionnaire"
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {

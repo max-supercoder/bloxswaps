@@ -106,7 +106,14 @@ export class GiveawayService {
   async getAllGiveaways() {
     return await this.prisma.giveaway.findMany({
       include: {
-        items: true,
+        items: {
+          include: {
+            itemDetails: {
+              include: { prices: { orderBy: { createdAt: "desc" }, take: 1 } },
+            },
+          },
+        },
+        winners: { include: { user: true } },
         tasks: true,
       },
       orderBy: { endsAt: "desc" },
@@ -115,18 +122,21 @@ export class GiveawayService {
 
   async getActiveGiveaways(userId: User["id"] | undefined = undefined) {
     const now = new Date();
-
     const giveaways = await this.prisma.giveaway.findMany({
       where: {
-        endsAt: {
-          gt: now,
-        },
         startsAt: {
           lte: now,
         },
       },
       include: {
-        items: true,
+        items: {
+          include: {
+            itemDetails: {
+              include: { prices: { orderBy: { createdAt: "desc" }, take: 1 } },
+            },
+          },
+        },
+        winners: { include: { user: true } },
         tasks: {
           // Filter task completions by user id if we are given one, otherwise don't include in response
           include: userId
@@ -140,9 +150,19 @@ export class GiveawayService {
             : {},
         },
       },
+      orderBy: { endsAt: "desc" },
+      take: 50,
     });
 
-    return giveaways;
+    // Display order: live giveaways first then ended ones
+    const nowMs = now.getTime();
+    const isLive = (giveaway: Giveaway) => giveaway.endsAt.getTime() > nowMs;
+
+    return giveaways.sort((a, b) => {
+      if (isLive(a) !== isLive(b)) return isLive(a) ? -1 : 1;
+      const direction = isLive(a) ? 1 : -1;
+      return direction * (a.endsAt.getTime() - b.endsAt.getTime());
+    });
   }
 
   async queueGiveawayDrawJob(giveaway: Giveaway) {

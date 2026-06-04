@@ -1638,7 +1638,6 @@
       "KEYWORDS": "MM2 giveaway, darmowe godlys, Murder Mystery 2 giveaway, wygraj przedmioty MM2, darmowe przedmioty MM2, BloxSwaps giveaway, roblox giveaway"
     },
     "HERO": {
-      "BADGE": "Darmowe wejście",
       "TITLE": "Prezenty",
       "SUBTITLE": "Wykonuj proste zadania, aby zdobywać wpisy. Im więcej wpisów zbierzesz, tym większa szansa na wygraną."
     },
@@ -1651,13 +1650,21 @@
       "DESCRIPTION": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
     },
     "CARD": {
-      "PRIZES": "Nagrody",
       "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "ENDS_IN": "Kończy się w",
-      "ENDED": "Zakończone",
+      "JOIN": "Dołącz teraz",
+      "VIEW": "Widok"
+    },
+    "DETAIL": {
+      "BACK": "Dołącz do większej liczby prezentów",
+      "YOUR_ENTRIES": "Twoje wpisy",
+      "TIME_LEFT": "Pozostały czas",
+      "WINNERS": "Zwycięzcy",
       "TASKS_TITLE": "Zarabianie wpisów",
-      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
-      "ENTRIES_PROGRESS": "[[[P1]] zarobionych wpisów [[[P0]]"
+      "ENDED": "Zakończone",
+      "ENDED_NOTICE": "Ten konkurs został zakończony. Zwycięzcy zostali wylosowani.",
+      "WINNERS_TITLE": "Zwycięzcy",
+      "WINNERS_PENDING": "Trwa losowanie zwycięzców..",
+      "NO_WINNERS": "Brak zwycięzców - w tym konkursie nie było zgłoszeń."
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1672,22 +1679,6 @@
       "CLAIMING": "Twierdzenie...",
       "COMPLETED": "Gotowe",
       "LOGIN_REQUIRED": "Zaloguj się, aby zarabiać"
-    },
-    "TASK_TYPE": {
-      "YOUTUBE_LIKE": "Podobnie jak wideo",
-      "YOUTUBE_SUBSCRIBE": "Subskrybuj na YouTube",
-      "YOUTUBE_COMMENT": "Komentarz do filmu",
-      "YOUTUBE_SECRET": "Znajdź sekret",
-      "INSTAGRAM_FOLLOW": "Obserwuj na Instagramie",
-      "INSTAGRAM_LIKE": "Polub na Instagramie",
-      "TIKTOK_FOLLOW": "Śledź na TikTok",
-      "TIKTOK_LIKE": "Polub na TikTok",
-      "X_LIKE": "Jak na X",
-      "X_FOLLOW": "Follow on X",
-      "X_REPOST": "Repost na X",
-      "DISCORD_JOIN_SERVER": "Dołącz do Discorda",
-      "EMAIL_SIGNUP": "Zarejestruj się za pomocą adresu e-mail",
-      "SURVEY": "Wypełnij ankietę"
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {

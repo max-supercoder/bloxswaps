@@ -16,10 +16,16 @@ function getParts(remaining: number) {
 interface Props {
   endsAt: string | Date;
   onEnded?: () => void;
+  variant?: "boxes" | "compact";
   className?: string;
 }
 
-export function GiveawayCountdown({ endsAt, onEnded, className }: Props) {
+export function GiveawayCountdown({
+  endsAt,
+  onEnded,
+  variant = "boxes",
+  className,
+}: Props) {
   const t = useTranslations("GIVEAWAY.COUNTDOWN");
   const target = new Date(endsAt).getTime();
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -36,6 +42,41 @@ export function GiveawayCountdown({ endsAt, onEnded, className }: Props) {
   }, [target, onEnded]);
 
   const parts = remaining === null ? null : getParts(remaining);
+
+  if (variant === "compact") {
+    if (!parts) {
+      return (
+        <span className={cn("font-mono text-lg text-white", className)}>—</span>
+      );
+    }
+    const units =
+      parts.days > 0
+        ? [
+            `${parts.days}${t("DAYS")}`,
+            `${parts.hours}${t("HOURS")}`,
+            `${parts.minutes}${t("MINUTES")}`,
+          ]
+        : parts.hours > 0
+          ? [
+              `${parts.hours}${t("HOURS")}`,
+              `${parts.minutes}${t("MINUTES")}`,
+              `${parts.seconds}${t("SECONDS")}`,
+            ]
+          : [
+              `${parts.minutes}${t("MINUTES")}`,
+              `${parts.seconds}${t("SECONDS")}`,
+            ];
+    return (
+      <span
+        className={cn(
+          "font-mono text-lg font-bold tabular-nums text-white",
+          className,
+        )}
+      >
+        {units.join(" ")}
+      </span>
+    );
+  }
 
   const segments = [
     { value: parts?.days, label: t("DAYS") },

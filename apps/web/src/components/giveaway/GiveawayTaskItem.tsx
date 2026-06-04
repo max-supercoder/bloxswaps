@@ -64,12 +64,12 @@ export function GiveawayTaskItem({ task, isActive }: Props) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg border border-white/6 bg-white/[0.02] p-3 transition-colors",
+        "flex items-center gap-3 rounded-md border border-white/10 bg-white/[0.02] p-3 transition-colors",
         completed && "border-emerald-500/20 bg-emerald-500/[0.04]",
       )}
     >
       <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/5"
         style={{ color }}
       >
         <Icon size={20} weight="fill" />

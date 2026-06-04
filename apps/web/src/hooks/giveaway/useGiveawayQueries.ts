@@ -1,3 +1,4 @@
+import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { giveaway } from "@web/src/lib/api/giveaway";
 
@@ -6,11 +7,13 @@ const giveawayKeys = {
   active: () => [...giveawayKeys.all, "active"] as const,
 };
 
-export const useActiveGiveaways = () => {
+export const useActiveGiveaways = (initialData?: GiveawayResponseDto[]) => {
   return useQuery({
     queryKey: giveawayKeys.active(),
     queryFn: giveaway.getActive,
     staleTime: 60 * 1000,
+    initialData,
+    initialDataUpdatedAt: 0,
   });
 };
 

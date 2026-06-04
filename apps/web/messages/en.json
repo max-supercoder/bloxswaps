@@ -1638,7 +1638,6 @@
       "KEYWORDS": "MM2 giveaway, free godlys, Murder Mystery 2 giveaway, win MM2 items, free MM2 items, BloxSwaps giveaway, roblox giveaway"
     },
     "HERO": {
-      "BADGE": "Free to enter",
       "TITLE": "Giveaways",
       "SUBTITLE": "Complete simple tasks to earn entries. The more entries you collect, the higher your chance to win."
     },
@@ -1651,13 +1650,21 @@
       "DESCRIPTION": "Something went wrong. Please try again in a moment."
     },
     "CARD": {
-      "PRIZES": "Prizes",
       "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "ENDS_IN": "Ends in",
-      "ENDED": "Ended",
+      "JOIN": "Join Now",
+      "VIEW": "View"
+    },
+    "DETAIL": {
+      "BACK": "Back to giveaways",
+      "YOUR_ENTRIES": "Your Entries",
+      "TIME_LEFT": "Time Left",
+      "WINNERS": "Winners",
       "TASKS_TITLE": "Earn entries",
-      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
-      "ENTRIES_PROGRESS": "{earned} of {total} entries earned"
+      "ENDED": "Ended",
+      "ENDED_NOTICE": "This giveaway has ended. Winners have been drawn.",
+      "WINNERS_TITLE": "Winners",
+      "WINNERS_PENDING": "Winners are being drawn…",
+      "NO_WINNERS": "No winners — this giveaway had no entries."
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1672,22 +1679,6 @@
       "CLAIMING": "Claiming...",
       "COMPLETED": "Done",
       "LOGIN_REQUIRED": "Sign in to earn"
-    },
-    "TASK_TYPE": {
-      "YOUTUBE_LIKE": "Like the video",
-      "YOUTUBE_SUBSCRIBE": "Subscribe on YouTube",
-      "YOUTUBE_COMMENT": "Comment on the video",
-      "YOUTUBE_SECRET": "Find the secret",
-      "INSTAGRAM_FOLLOW": "Follow on Instagram",
-      "INSTAGRAM_LIKE": "Like on Instagram",
-      "TIKTOK_FOLLOW": "Follow on TikTok",
-      "TIKTOK_LIKE": "Like on TikTok",
-      "X_LIKE": "Like on X",
-      "X_FOLLOW": "Follow on X",
-      "X_REPOST": "Repost on X",
-      "DISCORD_JOIN_SERVER": "Join the Discord",
-      "EMAIL_SIGNUP": "Sign up with email",
-      "SURVEY": "Complete the survey"
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {

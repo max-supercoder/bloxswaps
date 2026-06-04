@@ -1638,7 +1638,6 @@
       "KEYWORDS": "MM2 раздача, бесплатные боги, Murder Mystery 2 раздача, выиграть предметы MM2, бесплатные предметы MM2, BloxSwaps раздача, roblox раздача"
     },
     "HERO": {
-      "BADGE": "Бесплатный вход",
       "TITLE": "Подарки",
       "SUBTITLE": "Выполняйте простые задания, чтобы заработать очки. Чем больше записей вы соберете, тем выше ваш шанс на победу."
     },
@@ -1651,13 +1650,21 @@
       "DESCRIPTION": "Что-то пошло не так. Пожалуйста, повторите попытку через некоторое время."
     },
     "CARD": {
-      "PRIZES": "Призы",
       "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "ENDS_IN": "Заканчивается на",
-      "ENDED": "Завершено",
+      "JOIN": "Присоединяйтесь сейчас",
+      "VIEW": "Посмотреть"
+    },
+    "DETAIL": {
+      "BACK": "Участвуйте в других розыгрышах",
+      "YOUR_ENTRIES": "Ваши записи",
+      "TIME_LEFT": "Оставшееся время",
+      "WINNERS": "Победители",
       "TASKS_TITLE": "Заработок",
-      "TOTAL_ENTRIES": "{count, plural, one {# entry up for grabs} other {# entries up for grabs}}",
-      "ENTRIES_PROGRESS": "[[[P1]] из [[[P0]] заработанных записей"
+      "ENDED": "Завершено",
+      "ENDED_NOTICE": "Этот розыгрыш закончился. Победители уже разыграны.",
+      "WINNERS_TITLE": "Победители",
+      "WINNERS_PENDING": "Победители разыгрываются..",
+      "NO_WINNERS": "Победителей нет - в этой раздаче не было заявок."
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1672,22 +1679,6 @@
       "CLAIMING": "Утверждение...",
       "COMPLETED": "Выполнено",
       "LOGIN_REQUIRED": "Войдите в систему, чтобы заработать"
-    },
-    "TASK_TYPE": {
-      "YOUTUBE_LIKE": "Например, видео",
-      "YOUTUBE_SUBSCRIBE": "Подпишитесь на YouTube",
-      "YOUTUBE_COMMENT": "Прокомментируйте видео",
-      "YOUTUBE_SECRET": "Найдите секрет",
-      "INSTAGRAM_FOLLOW": "Следите за Instagram",
-      "INSTAGRAM_LIKE": "Нравится в Instagram",
-      "TIKTOK_FOLLOW": "Следите за TikTok",
-      "TIKTOK_LIKE": "Нравится в TikTok",
-      "X_LIKE": "Как на X",
-      "X_FOLLOW": "Следите за X",
-      "X_REPOST": "Репост на X",
-      "DISCORD_JOIN_SERVER": "Присоединяйтесь к Дискорду",
-      "EMAIL_SIGNUP": "Зарегистрируйтесь по электронной почте",
-      "SURVEY": "Завершите опрос"
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {
