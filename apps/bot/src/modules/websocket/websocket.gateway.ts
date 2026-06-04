@@ -52,7 +52,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         },
         clientNoContextTakeover: true,
         serverNoContextTakeover: true,
-        concurrencyLimit: 10,
+        concurrencyLimit: 30,
         threshold: 1024,
       },
     });
