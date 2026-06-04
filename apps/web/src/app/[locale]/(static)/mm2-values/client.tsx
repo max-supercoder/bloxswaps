@@ -23,6 +23,7 @@ import CategoryLinks from "./_components/CategoryLinks";
 
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
+  trendingIds?: string[];
   initialRarity?: string;
   initialType?: string;
   initialPage?: number;
@@ -30,6 +31,7 @@ type Props = {
 
 export default function Client({
   items,
+  trendingIds,
   initialRarity,
   initialType,
   initialPage = 1,
@@ -43,7 +45,14 @@ export default function Client({
   );
   const [sort, setSort] = useState<SortKey>(() => "market");
   const [dir, setDir] = useState<SortDir>(() => "desc");
+  const [showTrendingOnly, setShowTrendingOnly] = useState(false);
   const [debouncedQuery] = useDebounce(query, 300);
+
+  const trendingSet = useMemo(() => new Set(trendingIds ?? []), [trendingIds]);
+  const trendingCount = useMemo(
+    () => items.reduce((n, i) => (trendingSet.has(i.id) ? n + 1 : n), 0),
+    [items, trendingSet],
+  );
 
   const locale = useLocale() as Locale;
   const tFilters = useTranslations("PAGES.VALUE_SHEET.FILTERS");
@@ -71,6 +80,9 @@ export default function Client({
 
   const filtered = useMemo(() => {
     let out = items;
+    if (showTrendingOnly) {
+      out = out.filter((i) => trendingSet.has(i.id));
+    }
     if (debouncedQuery.trim()) {
       const q = debouncedQuery.toLowerCase();
       out = out.filter((i) => {
@@ -108,6 +120,12 @@ export default function Client({
       const value = i.currentPrices?.demand;
       return typeof value === "number" && !Number.isNaN(value) ? value : null;
     };
+    const changeValue = (i: ItemDetailsQuantityResponseDto) => {
+      const value = i.priceChange24h;
+      if (value === null || value === undefined) return null;
+      const n = new Decimal(value).toNumber();
+      return Number.isFinite(n) ? n : null;
+    };
 
     out = [...out].sort((a, b) => {
       switch (sort) {
@@ -123,6 +141,14 @@ export default function Client({
           if (bDemand === null) return -1;
           return dir === "asc" ? aDemand - bDemand : bDemand - aDemand;
         }
+        case "change": {
+          const aChange = changeValue(a);
+          const bChange = changeValue(b);
+          if (aChange === null && bChange === null) return 0;
+          if (aChange === null) return 1;
+          if (bChange === null) return -1;
+          return dir === "asc" ? aChange - bChange : bChange - aChange;
+        }
         default:
           return dir === "asc"
             ? marketValue(a).comparedTo(marketValue(b))
@@ -136,6 +162,8 @@ export default function Client({
     debouncedQuery,
     selectedRarities,
     selectedTypes,
+    showTrendingOnly,
+    trendingSet,
     sort,
     dir,
     priceBounds[0],
@@ -214,12 +242,14 @@ export default function Client({
   const handlePriceChange = withPageReset(setPriceRange);
   const handleSortChange = withPageReset(setSort);
   const handleDirChange = withPageReset(setDir);
+  const handleTrendingChange = withPageReset(setShowTrendingOnly);
 
   const handleReset = () => {
     setQuery("");
     setSelectedRarities([]);
     setSelectedTypes([]);
     setPriceRange(priceBounds);
+    setShowTrendingOnly(false);
     setSort("market");
     setDir("desc");
     if (initialRarity || initialType) {
@@ -243,7 +273,8 @@ export default function Client({
     (query ? 1 : 0) +
     selectedRarities.length +
     selectedTypes.length +
-    (priceFilterActive ? 1 : 0);
+    (priceFilterActive ? 1 : 0) +
+    (showTrendingOnly ? 1 : 0);
 
   const filterProps = {
     items,
@@ -252,10 +283,13 @@ export default function Client({
     selectedTypes,
     priceRange,
     priceBounds,
+    showTrendingOnly,
+    trendingCount,
     onQueryChange: handleQueryChange,
     onRarityChange: handleRarityChange,
     onTypesChange: handleTypesChange,
     onPriceChange: handlePriceChange,
+    onTrendingChange: handleTrendingChange,
   };
 
   return (
@@ -317,11 +351,13 @@ export default function Client({
                 selectedRarities={selectedRarities}
                 priceRange={priceRange}
                 priceBounds={priceBounds}
+                showTrendingOnly={showTrendingOnly}
                 filterCount={filterCount}
                 onQueryChange={handleQueryChange}
                 onTypesChange={handleTypesChange}
                 onRarityChange={handleRarityChange}
                 onPriceChange={handlePriceChange}
+                onTrendingChange={handleTrendingChange}
                 onOpenFilters={() => setIsFiltersOpen(true)}
               />
             </div>

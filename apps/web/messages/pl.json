@@ -710,6 +710,7 @@
         "TRIGGER": "Filtry",
         "EXPAND": "Pokaż filtry",
         "COLLAPSE": "Ukryj filtry",
+        "TRENDING": "Popularne",
         "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
         "RARITY": "Rzadkość",
         "TYPE": "Typ",
@@ -735,6 +736,9 @@
         "COL_RARITY": "Rzadkość",
         "COL_DEMAND": "Zapotrzebowanie",
         "COL_MARKET": "Wartość rynkowa",
+        "COL_CHANGE": "Zmiana 24h",
+        "COL_CHANGE_SHORT": "24h",
+        "CHANGE_NEW": "Nowy",
         "EMPTY": "Brak elementów do wyświetlenia.",
         "EMPTY_FILTERED": "Żadne elementy nie pasują do tych filtrów.",
         "CHROMA": "CHROMA"

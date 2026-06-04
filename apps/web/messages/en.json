@@ -710,6 +710,7 @@
         "TRIGGER": "Filters",
         "EXPAND": "Show filters",
         "COLLAPSE": "Hide filters",
+        "TRENDING": "Trending",
         "SEARCH_PLACEHOLDER": "Search by name...",
         "RARITY": "Rarity",
         "TYPE": "Type",
@@ -735,6 +736,9 @@
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Demand",
         "COL_MARKET": "Market Value",
+        "COL_CHANGE": "24h Change",
+        "COL_CHANGE_SHORT": "24h",
+        "CHANGE_NEW": "New",
         "EMPTY": "No items to display.",
         "EMPTY_FILTERED": "No items match these filters.",
         "CHROMA": "CHROMA"

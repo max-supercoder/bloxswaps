@@ -5,6 +5,7 @@ import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
+import { getTrendingItemsCached } from "@web/src/lib/api/stats";
 import generateSEO, {
   generateCanonicalUrl,
   generateHreflangAlternates,
@@ -79,8 +80,14 @@ export default async function ValueSheetPage({
   const initialPage = parseInitialPage(page);
 
   let items: ItemDetailsQuantityResponseDto[] = [];
+  let trendingIds: string[] = [];
   try {
-    items = await getSiteItemsCached(3600);
+    const [siteItems, trending] = await Promise.all([
+      getSiteItemsCached(3600),
+      getTrendingItemsCached(),
+    ]);
+    items = siteItems;
+    trendingIds = trending.map((i) => i.id);
   } catch (e) {
     console.error(e);
     // If the API fails, render an empty table; the layout already handles errors globally
@@ -108,7 +115,11 @@ export default async function ValueSheetPage({
   return (
     <>
       <JsonLd data={jsonLd} />
-      <Client items={items} initialPage={initialPage} />
+      <Client
+        items={items}
+        initialPage={initialPage}
+        trendingIds={trendingIds}
+      />
       <ValueSheetSEOContent />
     </>
   );

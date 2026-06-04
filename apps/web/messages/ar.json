@@ -710,6 +710,7 @@
         "TRIGGER": "الفلاتر",
         "EXPAND": "إظهار الفلاتر",
         "COLLAPSE": "إخفاء الفلاتر",
+        "TRENDING": "رائج",
         "SEARCH_PLACEHOLDER": "ابحث بالاسم...",
         "RARITY": "الندرة",
         "TYPE": "النوع",
@@ -735,6 +736,9 @@
         "COL_RARITY": "الندرة",
         "COL_DEMAND": "الطلب",
         "COL_MARKET": "القيمة السوقية",
+        "COL_CHANGE": "تغير 24 ساعة",
+        "COL_CHANGE_SHORT": "24 س",
+        "CHANGE_NEW": "جديد",
         "EMPTY": "لا توجد أغراض للعرض.",
         "EMPTY_FILTERED": "لا توجد عناصر تتطابق مع هذه المرشحات.",
         "CHROMA": "CHROMA"

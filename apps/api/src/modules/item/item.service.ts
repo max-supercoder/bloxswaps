@@ -19,6 +19,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
+import { subHours } from "date-fns";
 import { Subject } from "rxjs";
 import {
   ITEM_DETAILS_CACHE_TTL,
@@ -84,7 +85,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async fetchItemsWithPrices() {
-    return await this.prisma.itemDetails.findMany({
+    const items = await this.prisma.itemDetails.findMany({
       where: {
         prices: {
           some: {},
@@ -99,6 +100,32 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+
+    const previousPrices = await this.fetchPreviousMarketPrices();
+
+    // Attach the 24h market-price delta so the value list can render and sort
+    return items.map((item) => {
+      const current = item.prices[0]?.marketPrice ?? null;
+      const previous = previousPrices.get(item.id) ?? null;
+      const priceChange24h =
+        current && previous ? current.minus(previous) : null;
+      return { ...item, priceChange24h };
+    });
+  }
+
+  /**
+   * Latest recorded market price at or before 24h ago, per item.
+   */
+  private async fetchPreviousMarketPrices() {
+    const cutoff = subHours(new Date(), 24);
+    const rows = await this.prisma.price.findMany({
+      where: { createdAt: { lte: cutoff } },
+      orderBy: [{ itemDetailsId: "asc" }, { createdAt: "desc" }],
+      distinct: ["itemDetailsId"],
+      select: { itemDetailsId: true, marketPrice: true },
+    });
+
+    return new Map(rows.map((r) => [r.itemDetailsId, r.marketPrice]));
   }
 
   async fetchQuantities() {

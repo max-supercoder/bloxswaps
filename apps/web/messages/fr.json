@@ -710,6 +710,7 @@
         "TRIGGER": "Filtres",
         "EXPAND": "Afficher les filtres",
         "COLLAPSE": "Masquer les filtres",
+        "TRENDING": "Tendances",
         "SEARCH_PLACEHOLDER": "Recherche par nom...",
         "RARITY": "Rareté",
         "TYPE": "Saisir",
@@ -735,6 +736,9 @@
         "COL_RARITY": "Rareté",
         "COL_DEMAND": "Demande",
         "COL_MARKET": "Valeur du marché",
+        "COL_CHANGE": "Variation 24h",
+        "COL_CHANGE_SHORT": "24h",
+        "CHANGE_NEW": "Nouveau",
         "EMPTY": "Aucun élément à afficher.",
         "EMPTY_FILTERED": "Aucun élément ne correspond à ces critères.",
         "CHROMA": "CHROMA"

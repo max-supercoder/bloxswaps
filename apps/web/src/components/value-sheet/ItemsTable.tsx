@@ -6,6 +6,8 @@ import {
   ArrowCounterClockwiseIcon,
   ArrowDownIcon,
   ArrowUpIcon,
+  TrendDownIcon,
+  TrendUpIcon,
 } from "@phosphor-icons/react";
 import type {
   SortDir,
@@ -13,10 +15,12 @@ import type {
 } from "@web/src/components/value-sheet/SidebarFilters";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { Link } from "@web/src/i18n/navigation";
+import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ItemDetailsModal from "./ItemDetailsModal";
+import { formatPercent } from "./usePriceMetrics";
 import { formatValue, hexToRgba, itemSlug, rarityHex } from "./utils";
 
 type Props = {
@@ -64,7 +68,68 @@ const SORT_DEFAULTS: Record<SortKey, SortDir> = {
   market: "desc",
   demand: "desc",
   name: "asc",
+  change: "desc",
 };
+
+// Renders the 24h market-price delta: absolute change on top
+function PriceDelta({
+  change,
+  marketPrice,
+  compact,
+}: {
+  change: ItemDetailsQuantityResponseDto["priceChange24h"];
+  marketPrice:
+    | ItemDetailsQuantityResponseDto["currentPrices"]["marketPrice"]
+    | undefined;
+  compact?: boolean;
+}) {
+  const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
+
+  if (change === null || change === undefined) {
+    return (
+      <span className="text-[11px] font-medium text-white/30">
+        {t("CHANGE_NEW")}
+      </span>
+    );
+  }
+
+  const delta = new Decimal(change);
+  const isUp = delta.gt(0);
+  const isDown = delta.lt(0);
+  const color = isUp
+    ? "var(--success)"
+    : isDown
+      ? "var(--danger)"
+      : "rgba(255,255,255,0.45)";
+  const signed = `${isDown ? "-" : "+"}${formatValue(delta.abs())}`;
+
+  const current = new Decimal(marketPrice ?? 0);
+  const prev = current.minus(delta);
+  const pct = prev.gt(0) ? delta.div(prev).times(100).toNumber() : null;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex tabular-nums",
+        compact
+          ? "items-center gap-1 text-xs font-medium"
+          : "flex-col items-center leading-tight",
+      )}
+      style={{ color }}
+    >
+      <span className="inline-flex items-center gap-0.5 font-semibold">
+        {isUp && <TrendUpIcon size={11} weight="bold" />}
+        {isDown && <TrendDownIcon size={11} weight="bold" />}
+        {signed}
+      </span>
+      {!compact && pct !== null && (
+        <span className="text-[10px] font-medium opacity-80">
+          {formatPercent(pct)}
+        </span>
+      )}
+    </span>
+  );
+}
 
 function SortIndicator({ active, dir }: { active: boolean; dir: SortDir }) {
   return (
@@ -128,6 +193,7 @@ export default function ItemsTable({
 
   const sortOptions: { key: SortKey; label: string }[] = [
     { key: "market", label: t("COL_MARKET") },
+    { key: "change", label: t("COL_CHANGE_SHORT") },
     { key: "demand", label: t("COL_DEMAND") },
     { key: "name", label: t("COL_NAME") },
   ];
@@ -242,8 +308,15 @@ export default function ItemsTable({
                           <span className="text-white text-xs font-medium tabular-nums">
                             {hasDemand ? demand : "-"}
                           </span>
-                          <span className="text-white text-sm font-semibold tabular-nums ms-2">
-                            {formatValue(i.currentPrices?.marketPrice)}
+                          <span className="ms-2 flex flex-col items-end leading-tight">
+                            <span className="text-white text-sm font-semibold tabular-nums">
+                              {formatValue(i.currentPrices?.marketPrice)}
+                            </span>
+                            <PriceDelta
+                              compact
+                              change={i.priceChange24h}
+                              marketPrice={i.currentPrices?.marketPrice}
+                            />
                           </span>
                         </div>
                       </Link>
@@ -267,7 +340,7 @@ export default function ItemsTable({
             <Table.ScrollContainer>
               <Table.Content
                 aria-label="Item values table"
-                className="min-w-[640px] w-full table-fixed"
+                className="min-w-[720px] w-full table-fixed"
               >
                 <Table.Header>
                   <Table.Column
@@ -333,6 +406,24 @@ export default function ItemsTable({
                     >
                       {t("COL_MARKET")}
                       <SortIndicator active={sort === "market"} dir={dir} />
+                    </button>
+                  </Table.Column>
+                  <Table.Column
+                    id="change"
+                    className="w-28 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSortClick("change")}
+                      className={cn(
+                        "inline-flex items-center justify-center gap-1.5 whitespace-nowrap uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
+                        sort === "change"
+                          ? "text-white"
+                          : "hover:text-white/80",
+                      )}
+                    >
+                      {t("COL_CHANGE")}
+                      <SortIndicator active={sort === "change"} dir={dir} />
                     </button>
                   </Table.Column>
                 </Table.Header>
@@ -432,6 +523,12 @@ export default function ItemsTable({
                           <span className="text-sm font-semibold text-white tabular-nums">
                             {formatValue(i.currentPrices?.marketPrice)}
                           </span>
+                        </Table.Cell>
+                        <Table.Cell className="text-center py-2">
+                          <PriceDelta
+                            change={i.priceChange24h}
+                            marketPrice={i.currentPrices?.marketPrice}
+                          />
                         </Table.Cell>
                       </Table.Row>
                     );
