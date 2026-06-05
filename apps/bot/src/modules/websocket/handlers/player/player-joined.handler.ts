@@ -126,7 +126,8 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         robloxUsername: username,
       });
 
-      await this.fetchAndUpdateUserInventory(botId, username);
+      // Fire-and-forget — a slow inventory round-trip must not stall the join
+      void this.fetchAndUpdateUserInventory(botId, username);
       if (!userTrade) {
         this.robloxBlockQueueService.addDelayedBlock(playerId, botId);
         setTimeout(() => {

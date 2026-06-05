@@ -27,6 +27,9 @@ export class WebSocketManagerService {
 
   // Register a new WebSocket connection
   registerConnection(botId: string, ws: WebSocket | BotWebSocket): this {
+    const existing = this.connections.get(botId);
+    // Terminate a stale socket so its delayed close can't evict this new one
+    if (existing && existing !== ws) existing.terminate();
     this.connections.set(botId, ws);
     return this;
   }
