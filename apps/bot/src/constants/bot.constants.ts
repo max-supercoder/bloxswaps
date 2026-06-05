@@ -4,6 +4,9 @@
 
 export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
 
+// How often the websocket pings each bot to detect dead connections - 30 seconds
+export const WS_HEARTBEAT_INTERVAL = 30000;
+
 // Maximum retries for bot inventory sync
 export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 
