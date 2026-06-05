@@ -179,11 +179,6 @@ export class EventManagerService implements OnModuleInit {
       }
 
       await handler.handle(message, ws);
-
-      this.logger.log(
-        `Successfully handled ${eventType} event`,
-        messageContext,
-      );
       return true;
     } catch (error) {
       this.logger.error(`Error handling ${eventType} event`, {
