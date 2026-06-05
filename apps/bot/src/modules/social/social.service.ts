@@ -10,7 +10,6 @@ import {
 import { BotService } from "../bot/bot.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
-import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import {
   LIST_CLEANUP_THRESHOLD,
   SOCIALS_CONFIG,
@@ -48,6 +47,8 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   private lobbyStatusPollingIntervalRef: ReturnType<typeof setInterval> | null =
     null;
 
+  private friendCleanupInFlight = false;
+
   private cleanupInFlight = 0;
   private readonly cleanupWaiters: Array<() => void> = [];
 
@@ -70,7 +71,6 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     private readonly socialErrorService: SocialErrorService,
     private readonly roblox: RobloxClient,
     private readonly socialNotificationService: SocialNotificationService,
-    private readonly concurrencyManager: ConcurrencyManagerService,
     private readonly botService: BotService,
     private readonly userService: UserService,
     private readonly tradeService: TradeService,
@@ -268,18 +268,33 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
    * Clean all friends for all owners
    */
   private async cleanFriends(): Promise<void> {
+    // Skip if the previous staggered sweep is still draining
+    if (this.friendCleanupInFlight) return;
+    this.friendCleanupInFlight = true;
     try {
       const lobbyOwners = await this.getLobbyOwners();
+      const window = SOCIALS_CONFIG.intervals.friendCleanup;
 
-      await this.concurrencyManager.processBatch(lobbyOwners, async (owner) => {
-        await this.cleanFriendsForBot(owner.id);
-      });
+      // Spread each bot randomly across the window so the fleet never sweeps
+      // Roblox in the same instant — a synchronized sweep dropped every bot at once.
+      await Promise.all(
+        lobbyOwners.map(async (owner) => {
+          await new Promise((resolve) =>
+            setTimeout(resolve, Math.floor(Math.random() * window)),
+          );
+          await this.cleanFriendsForBot(owner.id).catch((err) =>
+            this.logger.error(`Friend cleanup failed for bot ${owner.id}`, err),
+          );
+        }),
+      );
     } catch (error) {
       await this.socialErrorService.logError(
         error,
         { operation: "Friend Cleanup Batch" },
         "high",
       );
+    } finally {
+      this.friendCleanupInFlight = false;
     }
   }
 
