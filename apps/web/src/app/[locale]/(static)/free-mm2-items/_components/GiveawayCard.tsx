@@ -3,7 +3,9 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { TrophyIcon } from "@phosphor-icons/react";
+import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { GiveawayPrizeShowcase } from "./GiveawayPrizeShowcase";
 
 interface Props {
@@ -20,21 +22,42 @@ export function GiveawayCard({ giveaway, onSelect }: Props) {
   const extraCount = Math.max(0, giveaway.items.length - 1);
   const ended = new Date(giveaway.endsAt).getTime() <= Date.now();
 
+  const quantity = featured?.quantity ?? 1;
+  const rarityColor = getRarityColor(featured?.itemDetails?.rarity ?? "");
+
   return (
     <button
       type="button"
       onClick={onSelect}
-      className="group block w-full overflow-hidden rounded-md border border-white/10 bg-overlay text-left transition-colors hover:border-white/20"
+      style={
+        ended ? undefined : ({ "--gw-ring": rarityColor } as CSSProperties)
+      }
+      className={cn(
+        "group relative block w-full overflow-hidden rounded-md border border-border bg-surface text-left transition-[background-color,border-color,transform] duration-200 hover:bg-surface-secondary motion-safe:hover:-translate-y-0.75",
+        !ended && "giveaway-spotlight",
+      )}
     >
       <GiveawayPrizeShowcase
         itemDetails={featured?.itemDetails}
         name={name}
-        quantity={featured?.quantity ?? 1}
-        extraCount={extraCount}
+        quantity={quantity}
         variant="card"
         className={cn(ended && "opacity-60 grayscale")}
       />
-      <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-2.5">
+      <div className="flex items-center gap-2 px-4 pt-3">
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+          {name}
+          {quantity > 1 ? (
+            <span className="font-medium text-muted"> ×{quantity}</span>
+          ) : null}
+        </p>
+        {extraCount > 0 ? (
+          <span className="shrink-0 rounded-full bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-muted">
+            +{extraCount} {extraCount === 1 ? "prize" : "prizes"}
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-3 border-t border-border px-4 py-2.5">
         <span className="inline-flex items-center gap-1.5 text-sm text-white/70">
           <TrophyIcon
             size={16}
@@ -45,10 +68,10 @@ export function GiveawayCard({ giveaway, onSelect }: Props) {
         </span>
         <span
           className={cn(
-            "rounded px-4 py-1.5 text-sm font-medium transition-colors",
+            "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
             ended
-              ? "text-white/50"
-              : "bg-white/5 text-white group-hover:bg-white/10",
+              ? "text-muted"
+              : "bg-default text-default-foreground group-hover:bg-accent group-hover:text-accent-foreground",
           )}
         >
           {ended ? t("CARD.VIEW") : t("CARD.JOIN")}
