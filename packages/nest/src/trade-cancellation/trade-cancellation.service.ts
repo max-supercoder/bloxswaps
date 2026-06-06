@@ -39,28 +39,33 @@ export class TradeCancellationService {
       reason = TradeCancelReason.USER_CANCELLED,
     }: CancelTradeOptions = {},
   ): Promise<void> {
-    // Race-safe: if another caller already flipped the trade out of IN_PROGRESS,
-    // count is 0 and we skip the side effects to avoid double-deallocating in redis.
-    const { count } = await this.prisma.trade.updateMany({
-      where: {
-        status: TradeStatus.IN_PROGRESS,
-        id: trade.id,
-      },
-      data: {
-        status,
-        updatedAt: new Date(),
-        cancelReason: reason,
-      },
-    });
-    if (count === 0) return;
+    // Parent and child flips commit together so a crash mid-call can't orphan bot trades on a terminal parent.
+    const tradeCancelled = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.trade.updateMany({
+        where: {
+          status: TradeStatus.IN_PROGRESS,
+          id: trade.id,
+        },
+        data: {
+          status,
+          updatedAt: new Date(),
+          cancelReason: reason,
+        },
+      });
+      if (count === 0) return false;
 
-    await this.prisma.botTrade.updateMany({
-      where: {
-        id: { in: trade.botTrades.map((bt) => bt.id) },
-        status: BotTradeStatus.IN_PROGRESS,
-      },
-      data: { status: BotTradeStatus.CANCELLED },
+      await tx.botTrade.updateMany({
+        where: {
+          id: { in: trade.botTrades.map((bt) => bt.id) },
+          status: BotTradeStatus.IN_PROGRESS,
+        },
+        data: { status: BotTradeStatus.CANCELLED },
+      });
+      return true;
     });
+
+    // Race-safe: another caller already flipped the trade — skip redis side effects to avoid double-deallocating.
+    if (!tradeCancelled) return;
 
     await this.redis.deallocateTrade(this.tradeToDeallocationPayload(trade));
     await this.redis.releaseUserTradeLock(trade.userId);

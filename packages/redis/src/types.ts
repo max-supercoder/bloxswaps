@@ -1,3 +1,4 @@
+import type { BotTrade, TradeItem, TradeRole } from "@bloxswaps/database";
 import type { z } from "zod";
 import type {
   botAllocationItemSchema,
@@ -42,3 +43,15 @@ export type BotInventorySnapshot = {
 };
 
 export type BotInventoriesSnapshot = Record<string, BotInventorySnapshot>;
+
+export type BotTradeSettlementItem = Pick<
+  TradeItem,
+  "itemDetailsId" | "quantity"
+> & { tradeRole: TradeRole };
+
+export type BotTradeSettlementInput = {
+  botTradeId: BotTrade["id"];
+  botId: BotTrade["botId"];
+  items: BotTradeSettlementItem[];
+  deallocate: boolean;
+};

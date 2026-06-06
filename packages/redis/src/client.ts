@@ -12,6 +12,7 @@ import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
   BotInventoriesSnapshot,
+  BotTradeSettlementInput,
   RedisAllocationInput,
   RedisAllocationResult,
   SuccessfulRedisAllocationResult,
@@ -20,6 +21,10 @@ import type {
 export class RedisClient {
   private static readonly ALLOCATE_TRADE_SCRIPT = fs.readFileSync(
     path.join(__dirname, "scripts", "allocate_trade.lua"),
+    "utf8",
+  );
+  private static readonly APPLY_SETTLEMENT_SCRIPT = fs.readFileSync(
+    path.join(__dirname, "scripts", "apply_settlement.lua"),
     "utf8",
   );
 
@@ -41,6 +46,19 @@ export class RedisClient {
           },
           transformReply(reply: string): RedisAllocationResult {
             return redisAllocationResultSchema.parse(JSON.parse(reply));
+          },
+        }),
+        applyBotTradeSettlement: defineScript({
+          NUMBER_OF_KEYS: 0,
+          SCRIPT: RedisClient.APPLY_SETTLEMENT_SCRIPT,
+          parseCommand(
+            parser: CommandParser,
+            payload: BotTradeSettlementInput,
+          ) {
+            parser.push(JSON.stringify(payload));
+          },
+          transformReply(reply: string): { applied: boolean } {
+            return JSON.parse(reply);
           },
         }),
       },
@@ -105,6 +123,18 @@ export class RedisClient {
       multi.zIncrBy("bots:load", -1, botId);
     }
     await multi.exec();
+  }
+
+  /**
+   * Post-completion settlement: applies the bot inventory delta and optionally
+   * releases the in-progress reservation in a single atomic Lua script.
+   * Idempotent via a marker key keyed on botTradeId — safe to retry from a
+   * bullmq job after partial-success crashes.
+   */
+  async applyBotTradeSettlement(
+    input: BotTradeSettlementInput,
+  ): Promise<{ applied: boolean }> {
+    return this.client.applyBotTradeSettlement(input);
   }
 
   /** Apply the inventory changes from a completed bot trade. */
