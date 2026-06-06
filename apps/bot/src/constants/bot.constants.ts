@@ -7,11 +7,6 @@ export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
 // How often the websocket pings each bot to detect dead connections - 30 seconds
 export const WS_HEARTBEAT_INTERVAL = 30000;
 
-// Grace period after a bot's socket closes before we tear down its session. The
-// Lua client reconnects its WebSocket on drop, so this avoids a needless ADB
-// game relaunch for brief blips - 20 seconds covers several Lua reconnect attempts
-export const WS_RECONNECT_GRACE_PERIOD = 20000;
-
 // Maximum retries for bot inventory sync
 export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 

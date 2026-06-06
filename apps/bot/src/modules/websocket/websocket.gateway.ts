@@ -8,10 +8,7 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
-import {
-  WS_HEARTBEAT_INTERVAL,
-  WS_RECONNECT_GRACE_PERIOD,
-} from "../../constants/bot.constants";
+import { WS_HEARTBEAT_INTERVAL } from "../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { BotService } from "../bot/bot.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
@@ -321,35 +318,21 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     // Handle connection close
     ws.on("close", (code: number, reason: string) => {
       // A stale socket's delayed close must not evict a newer reconnected one
-      if (!ws.id || this.wsManager.getConnection(ws.id) !== ws) {
-        this.logger.log(`Connection closed with code ${code}: ${reason}`);
-        return;
-      }
-
-      const botId = ws.id;
-      this.logger.log(
-        `Bot ${botId} socket closed (code ${code}: ${reason}), awaiting reconnect`,
-      );
-
-      // Stop routing to the dead socket immediately, but defer teardown — the Lua
-      // client reconnects its WebSocket on drop, so give it a grace window before
-      // declaring the bot down (which triggers the heavier ADB relaunch).
-      this.gameSessionManager.updateBotState(botId, {
-        isConnected: false,
-        isAuthenticated: false,
-        currentTrade: null,
-      });
-
-      setTimeout(() => {
-        // Reconnected within the window — a new socket replaced this one. Leave it.
-        if (this.wsManager.getConnection(botId) !== ws) return;
-
+      if (ws.id && this.wsManager.getConnection(ws.id) === ws) {
         this.logger.log(
-          `Bot ${botId} did not reconnect within grace window, finalizing disconnect`,
+          `Bot ${ws.id} disconnected with code ${code}: ${reason}`,
         );
-        this.wsManager.removeConnection(botId);
-        this.botService.handleDisconnection(botId);
-      }, WS_RECONNECT_GRACE_PERIOD);
+
+        this.gameSessionManager.updateBotState(ws.id, {
+          isConnected: false,
+          isAuthenticated: false,
+          currentTrade: null,
+        });
+        this.wsManager.removeConnection(ws.id);
+        this.botService.handleDisconnection(ws.id);
+      } else {
+        this.logger.log(`Connection closed with code ${code}: ${reason}`);
+      }
     });
   }
 }
