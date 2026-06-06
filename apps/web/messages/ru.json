@@ -51,7 +51,9 @@
       "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов",
       "PREVIOUS": "Предыдущая страница",
       "NEXT": "Следующая страница",
-      "GO_TO_PAGE": "Перейти на страницу [[[P0]]"
+      "GO_TO_PAGE": "Перейти на страницу [[[P0]]",
+      "JUMP_BACK": "Назад на {count, number} страниц",
+      "JUMP_FORWARD": "Вперёд на {count, number} страниц"
     }
   },
   "EARN_COINS_MODAL": {

@@ -340,7 +340,6 @@ export default function Client({
               pageCount={pageCount}
               pagedCount={paged.length}
               pageSize={pageSize}
-              pageSizeOptions={[10]}
               getPageHref={buildHrefForPage}
               onPageSizeChange={(size) => {
                 setPageSize(size);

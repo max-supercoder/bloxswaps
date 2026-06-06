@@ -51,7 +51,9 @@
       "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} itens",
       "PREVIOUS": "Página anterior",
       "NEXT": "Próxima página",
-      "GO_TO_PAGE": "Ir para a página {page, number}"
+      "GO_TO_PAGE": "Ir para a página {page, number}",
+      "JUMP_BACK": "Recuar {count, number} páginas",
+      "JUMP_FORWARD": "Avançar {count, number} páginas"
     }
   },
   "EARN_COINS_MODAL": {
