@@ -2,18 +2,18 @@
 
 import { Button, Card, Modal, Spinner } from "@heroui/react";
 import { PowerIcon, WarningCircleIcon } from "@phosphor-icons/react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useToggleTradingStatus } from "@web/src/hooks/admin/useAdminMutations";
-import { admin } from "@web/src/lib/api/admin";
+import {
+  ADMIN_SETTINGS_QUERY_KEY,
+  useAdminSettings,
+} from "@web/src/hooks/admin/useAdminSettingsQuery";
 
 export default function TradingManagement() {
   const queryClient = useQueryClient();
 
-  const { data: settingsData, isPending: isLoadingSettings } = useQuery({
-    queryKey: ["adminSettings"],
-    queryFn: () => admin.getSettings(),
-    staleTime: 30 * 1000,
-  });
+  const { data: settingsData, isPending: isLoadingSettings } =
+    useAdminSettings();
 
   const tradingEnabled = settingsData?.["trade.active"] ?? true;
   const toggleTrading = useToggleTradingStatus();
@@ -21,7 +21,7 @@ export default function TradingManagement() {
   const handleToggleConfirm = (close: () => void) => {
     toggleTrading.mutate(!tradingEnabled, {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["adminSettings"] });
+        queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_QUERY_KEY });
         close();
       },
     });

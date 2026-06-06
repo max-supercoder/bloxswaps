@@ -164,3 +164,18 @@ export function useToggleTradingStatus() {
     onError,
   });
 }
+
+export function useToggleInventoryRequests() {
+  return useMutation({
+    mutationFn: (enabled: boolean) =>
+      admin.updateSettings({ "inventory.requestsEnabled": enabled }),
+    onSuccess: (_, enabled) => {
+      toast.success("Inventory requests updated", {
+        description: enabled
+          ? "Inventory requests have been enabled"
+          : "Inventory requests have been disabled",
+      });
+    },
+    onError,
+  });
+}

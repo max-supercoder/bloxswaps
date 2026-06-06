@@ -1,14 +1,20 @@
 import { InventoryRequest, User } from "@bloxswaps/database";
 import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { BotService } from "../bot/bot.service";
+import { SettingService } from "../setting/setting.service";
 
 @Injectable()
 export class InventoryService {
   constructor(
     private prisma: PrismaService,
     private botService: BotService,
+    private settingService: SettingService,
   ) {}
 
   /**
@@ -16,8 +22,19 @@ export class InventoryService {
    * have to manage their lifecycle in the same way we do for trades (as trades
    * take items off the market for other users). Inventory requests may live on indefinitely
    * in an unfufilled state.
+   *
+   * Gated by the `inventory.requestsEnabled` setting; admins bypass so they can
+   * still test the flow while the feature is disabled for users.
    */
-  async createInventoryRequest(userId: User["id"]) {
+  async createInventoryRequest(userId: User["id"], isAdmin: boolean) {
+    if (
+      !isAdmin &&
+      !(await this.settingService.getSetting("inventory.requestsEnabled"))
+    )
+      throw new ServiceUnavailableException(
+        "Inventory requests are currently unavailable. Please try again later.",
+      );
+
     const oldRequest = await this.prisma.inventoryRequest.findFirst({
       where: {
         userId,

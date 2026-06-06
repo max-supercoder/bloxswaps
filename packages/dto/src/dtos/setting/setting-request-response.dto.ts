@@ -6,4 +6,9 @@ export class SettingRequestResponseDto {
   @IsBoolean()
   @Expose()
   "trade.active": boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Expose()
+  "inventory.requestsEnabled": boolean;
 }

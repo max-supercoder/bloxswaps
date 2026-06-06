@@ -1,4 +1,5 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
+import { Role } from "@bloxswaps/database";
 import {
   InventoryItemDetailsResponseDto,
   InventoryRequestBotResponseDto,
@@ -23,6 +24,7 @@ export class InventoryController {
   async createInventoryRequest(@Session() session: AuthenticatedSession) {
     return await this.userInventoryService.createInventoryRequest(
       session.user.id,
+      session.user.roles.includes(Role.ADMIN),
     );
   }
 
