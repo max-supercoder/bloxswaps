@@ -1,4 +1,5 @@
 import { PrismaModule, PubSubModule, RedisModule } from "@bloxswaps/nest";
+import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { BotModule } from "./modules/bot/bot.module";
@@ -17,6 +18,13 @@ import { WebSocketModule } from "./modules/websocket/websocket.module";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: { url: configService.getOrThrow<string>("REDIS_URL") },
+      }),
+    }),
     RedisModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
