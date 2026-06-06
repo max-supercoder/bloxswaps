@@ -16,4 +16,5 @@ const transformers = {
 // Default values for updatedable config. The keys of this object are all valid config keys. If we don't want a default, make it default null
 export const settingsSchema = z.object({
   "trade.active": transformers.boolean.default(true),
+  "inventory.requestsEnabled": transformers.boolean.default(true),
 });
