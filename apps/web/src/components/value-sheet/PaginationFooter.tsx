@@ -73,7 +73,7 @@ export default function PaginationFooter(props: Props) {
               <Select.Value className="text-white text-xs whitespace-nowrap" />
               <Select.Indicator className="text-white/60" />
             </Select.Trigger>
-            <Select.Popover className="border border-white/8 bg-overlay text-white">
+            <Select.Popover className="border border-white/8 bg-overlay text-white rounded-lg">
               <ListBox className="text-white">
                 {pageSizeOptions.map((n) => (
                   <ListBox.Item
