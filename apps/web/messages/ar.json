@@ -51,7 +51,9 @@
       "SHOWING_RANGE": "عرض {start}–{end} من {total} غرض",
       "PREVIOUS": "الصفحة السابقة",
       "NEXT": "الصفحة التالية",
-      "GO_TO_PAGE": "انتقل إلى صفحة {page, number}"
+      "GO_TO_PAGE": "انتقل إلى صفحة {page, number}",
+      "JUMP_BACK": "الرجوع {count, number} صفحات",
+      "JUMP_FORWARD": "التقدم {count, number} صفحات"
     }
   },
   "EARN_COINS_MODAL": {
