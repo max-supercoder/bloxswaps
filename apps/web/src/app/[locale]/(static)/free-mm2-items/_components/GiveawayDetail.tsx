@@ -24,7 +24,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="px-3 py-4 text-center">
       <p className="text-lg font-bold text-white">{value}</p>
-      <p className="mt-1 text-xs text-white/40">{label}</p>
+      <p className="mt-1 text-xs text-muted">{label}</p>
     </div>
   );
 }
@@ -38,8 +38,8 @@ function WinnerRow({ winner }: { winner: Winner }) {
   });
 
   return (
-    <div className="flex items-center gap-3 rounded-md border border-white/10 bg-white/[0.02] p-2.5">
-      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-md bg-white/5">
+    <div className="flex items-center gap-3 rounded-md border border-border bg-surface p-2.5">
+      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-md bg-surface-secondary">
         {avatarUrl ? (
           <Image
             alt={winner.user.robloxDisplayName}
@@ -54,7 +54,7 @@ function WinnerRow({ winner }: { winner: Winner }) {
         <p className="truncate text-sm font-medium text-white">
           {winner.user.robloxDisplayName}
         </p>
-        <p className="truncate text-xs text-white/40">
+        <p className="truncate text-xs text-muted">
           @{winner.user.robloxUsername}
         </p>
       </div>
@@ -87,13 +87,13 @@ export function GiveawayDetail({ giveaway, onBack }: Props) {
       <button
         type="button"
         onClick={onBack}
-        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-white/60 transition-colors hover:text-white"
+        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-white"
       >
         <ArrowLeftIcon size={16} weight="bold" />
         {t("DETAIL.BACK")}
       </button>
 
-      <div className="overflow-hidden rounded-md border border-white/10 bg-overlay">
+      <div className="overflow-hidden rounded-md border border-border bg-overlay">
         <GiveawayPrizeShowcase
           itemDetails={featured?.itemDetails}
           name={featuredName}
@@ -106,7 +106,7 @@ export function GiveawayDetail({ giveaway, onBack }: Props) {
             {giveaway.items.map((item) => (
               <div
                 key={item.itemDetailsId}
-                className="relative h-12 w-12 shrink-0 rounded-md border border-white/8 bg-white/[0.03]"
+                className="relative h-12 w-12 shrink-0 rounded-md border border-border bg-surface"
                 title={item.itemDetails?.displayName ?? item.itemDetailsId}
               >
                 <Image
@@ -126,7 +126,7 @@ export function GiveawayDetail({ giveaway, onBack }: Props) {
           </div>
         ) : null}
 
-        <div className="grid grid-cols-3 divide-x divide-white/10 border-y border-white/10">
+        <div className="grid grid-cols-3 divide-x divide-separator border-y border-border">
           <Stat
             value={isAuthenticated ? String(earnedEntries) : "0"}
             label={t("DETAIL.YOUR_ENTRIES")}
@@ -143,9 +143,7 @@ export function GiveawayDetail({ giveaway, onBack }: Props) {
                 onEnded={() => setEnded(true)}
               />
             )}
-            <p className="mt-1 text-xs text-white/40">
-              {t("DETAIL.TIME_LEFT")}
-            </p>
+            <p className="mt-1 text-xs text-muted">{t("DETAIL.TIME_LEFT")}</p>
           </div>
           <Stat
             value={String(giveaway.winnerCount)}
@@ -156,7 +154,7 @@ export function GiveawayDetail({ giveaway, onBack }: Props) {
         <div className="space-y-2 p-4">
           {closed ? (
             <>
-              <p className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/50">
+              <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">
                 {t("DETAIL.ENDED_NOTICE")}
               </p>
               <h3 className="flex items-center gap-2 pt-1 text-sm font-semibold text-white">
@@ -168,7 +166,7 @@ export function GiveawayDetail({ giveaway, onBack }: Props) {
                 {t("DETAIL.WINNERS_TITLE")}
               </h3>
               {winners.length === 0 ? (
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-muted">
                   {minsSinceEnd > 2
                     ? t("DETAIL.NO_WINNERS")
                     : t("DETAIL.WINNERS_PENDING")}

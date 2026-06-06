@@ -8,6 +8,43 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { GiveawayCard } from "./_components/GiveawayCard";
 import { GiveawayDetail } from "./_components/GiveawayDetail";
+import { type RecentWinner, RecentWinners } from "./_components/RecentWinners";
+
+// Placeholder feed until a recent-winners endpoint exists. The active-giveaways
+// query doesn't include past winners, so this is hardcoded for now.
+// TODO: replace with real recent-winner data from the API.
+const RECENT_WINNERS: RecentWinner[] = [
+  {
+    id: "1",
+    displayName: "Velocity",
+    initial: "V",
+    amount: 50,
+  },
+  {
+    id: "2",
+    displayName: "bloxqueen",
+    initial: "B",
+    amount: 27.5,
+  },
+  {
+    id: "3",
+    displayName: "trade_king",
+    initial: "T",
+    amount: 12,
+  },
+  {
+    id: "4",
+    displayName: "frostbite",
+    initial: "F",
+    amount: 8.25,
+  },
+  {
+    id: "5",
+    displayName: "mm2_pro",
+    initial: "M",
+    amount: 3.5,
+  },
+];
 
 function GiveawayHero() {
   const t = useTranslations("GIVEAWAY.HERO");
@@ -130,6 +167,8 @@ export default function GiveawayPageClient({
                     </div>
                   ))}
                 </div>
+
+                <RecentWinners winners={RECENT_WINNERS} />
               </motion.div>
             )}
           </AnimatePresence>
