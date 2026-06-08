@@ -1643,10 +1643,9 @@
     },
     "LEADERBOARD": {
       "BADGE": "Classificações em tempo real",
-      "PRIZE_POOL": "Em disputa",
-      "WINNERS_DRAWING": "Sorteio dos vencedores",
-      "LIVE_COUNT": "Sorteios ao vivo",
-      "NEXT_DRAW": "Próximo desenho",
+      "WINNERS": "Vencedores",
+      "ENTRIES_AVAILABLE": "Entradas disponíveis",
+      "ACTIVE": "Ativos",
       "TOP_PRIZES": "Prémios principais",
       "RANKED_BY_VALUE": "classificado por valor",
       "TITLE": "Tabela de classificação",

@@ -1643,10 +1643,9 @@
     },
     "LEADERBOARD": {
       "BADGE": "Rankingi na żywo",
-      "PRIZE_POOL": "Do zdobycia",
-      "WINNERS_DRAWING": "Losowanie zwycięzców",
-      "LIVE_COUNT": "Prezenty na żywo",
-      "NEXT_DRAW": "Następny rysunek",
+      "WINNERS": "Zwycięzcy",
+      "ENTRIES_AVAILABLE": "Dostępne wpisy",
+      "ACTIVE": "Aktywne",
       "TOP_PRIZES": "Najlepsze nagrody",
       "RANKED_BY_VALUE": "usortowane według wartości",
       "TITLE": "Tabela wyników",

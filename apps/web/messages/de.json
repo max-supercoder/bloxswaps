@@ -1643,10 +1643,9 @@
     },
     "LEADERBOARD": {
       "BADGE": "Live-Ranglisten",
-      "PRIZE_POOL": "Zu vergeben",
-      "WINNERS_DRAWING": "Gewinnerziehung",
-      "LIVE_COUNT": "Live-Gewinnspiele",
-      "NEXT_DRAW": "Nächste Zeichnung",
+      "WINNERS": "Gewinner",
+      "ENTRIES_AVAILABLE": "Verfügbare Einträge",
+      "ACTIVE": "Aktiv",
       "TOP_PRIZES": "Hauptpreise",
       "RANKED_BY_VALUE": "nach Wert sortiert",
       "TITLE": "Rangliste",

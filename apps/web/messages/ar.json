@@ -1644,10 +1644,9 @@
     },
     "LEADERBOARD": {
       "BADGE": "التصنيفات الحية",
-      "PRIZE_POOL": "متاح للجميع",
-      "WINNERS_DRAWING": "سحب أسماء الفائزين",
-      "LIVE_COUNT": "هدايا مباشرة",
-      "NEXT_DRAW": "الرسم التالي",
+      "WINNERS": "الفائزون",
+      "ENTRIES_AVAILABLE": "المدخلات المتاحة",
+      "ACTIVE": "نشط",
       "TOP_PRIZES": "الجوائز الكبرى",
       "RANKED_BY_VALUE": "مرتبة حسب القيمة",
       "TITLE": "لوحة المتصدرين",

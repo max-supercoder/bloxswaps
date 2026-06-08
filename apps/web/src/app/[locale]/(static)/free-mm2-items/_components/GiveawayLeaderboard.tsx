@@ -20,6 +20,12 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { GiveawayCountdown } from "./GiveawayCountdown";
+import {
+  featuredPrize,
+  giveawayValue,
+  isEnded,
+  prizeName,
+} from "./giveaway-utils";
 
 // Gold / silver / bronze for the top three ranks.
 const MEDAL_COLORS = ["#fbbf24", "#cbd5e1", "#d97706"] as const;
@@ -31,25 +37,9 @@ type Entry = {
   entries: number;
 };
 
-function featuredPrize(g: GiveawayResponseDto) {
-  return g.items[0];
-}
-
-function giveawayValue(g: GiveawayResponseDto): Decimal {
-  return g.items.reduce((sum, item) => {
-    const marketPrice = item.itemDetails?.currentPrices?.marketPrice;
-    if (!marketPrice) return sum;
-    return sum.add(new Decimal(marketPrice).mul(item.quantity));
-  }, new Decimal(0));
-}
-
 // Max entries a player can earn = sum of every task's entry reward.
 function maxEntries(g: GiveawayResponseDto): number {
   return g.tasks.reduce((sum, task) => sum + task.entries, 0);
-}
-
-function isEnded(g: GiveawayResponseDto): boolean {
-  return new Date(g.endsAt).getTime() <= Date.now();
 }
 
 function buildEntries(giveaways: GiveawayResponseDto[]): Entry[] {
@@ -174,7 +164,7 @@ function LeaderboardHeader({ entries }: { entries: Entry[] }) {
     0,
   );
   const active = entries.filter((e) => !isEnded(e.giveaway));
-  const liveEntries = active.reduce((sum, e) => sum + e.entries, 0);
+  const entriesAvailable = active.reduce((sum, e) => sum + e.entries, 0);
 
   return (
     <header className="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-surface to-surface-secondary p-6 sm:p-8">
@@ -198,8 +188,8 @@ function LeaderboardHeader({ entries }: { entries: Entry[] }) {
           />
           <Stat
             icon={<TicketIcon className="size-4 text-danger" weight="fill" />}
-            label={t("LIVE_ENTRIES")}
-            value={liveEntries.toLocaleString()}
+            label={t("ENTRIES_AVAILABLE")}
+            value={entriesAvailable.toLocaleString()}
           />
           <Stat
             icon={<FireIcon className="size-4 text-orange-500" weight="fill" />}
@@ -253,11 +243,6 @@ function PrizeImage({
       className={cn("object-contain p-1", className)}
     />
   );
-}
-
-function prizeName(giveaway: GiveawayResponseDto): string {
-  const prize = featuredPrize(giveaway);
-  return prize?.itemDetails?.displayName ?? prize?.itemDetailsId ?? "Prize";
 }
 
 function PodiumBlock({

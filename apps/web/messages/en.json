@@ -1644,7 +1644,7 @@
     "LEADERBOARD": {
       "BADGE": "Live Rankings",
       "WINNERS": "Winners",
-      "LIVE_ENTRIES": "Live entries",
+      "ENTRIES_AVAILABLE": "Entries available",
       "ACTIVE": "Active",
       "TOP_PRIZES": "Top prizes",
       "RANKED_BY_VALUE": "ranked by value",

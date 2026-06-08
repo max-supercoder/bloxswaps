@@ -1,91 +1,51 @@
 "use client";
 
+import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { TrophyIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
+import { fetchRobloxAvatar } from "@web/src/utils/roblox";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { giveawayValue, isEnded, prizeName } from "./giveaway-utils";
 
-interface RecentWinner {
-  id: string;
-  displayName: string;
-  initial: string;
+type Winner = NonNullable<GiveawayResponseDto["winners"]>[number];
+
+type RecentWinner = {
+  winner: Winner;
   prize: string;
-  value: number;
-  avatarColor: string;
+  value: string;
+};
+
+const MAX_RECENT_WINNERS = 8;
+
+// Flatten winners from every ended giveaway into a single feed, newest first.
+function buildRecentWinners(giveaways: GiveawayResponseDto[]): RecentWinner[] {
+  return giveaways
+    .filter((g) => isEnded(g) && g.winners?.length)
+    .flatMap((g) =>
+      (g.winners ?? []).map((winner) => ({
+        winner,
+        prize: prizeName(g),
+        value: giveawayValue(g).toString(),
+        wonAt: new Date(winner.createdAt).getTime(),
+      })),
+    )
+    .sort((a, b) => b.wonAt - a.wonAt)
+    .slice(0, MAX_RECENT_WINNERS)
+    .map(({ winner, prize, value }) => ({ winner, prize, value }));
 }
 
-// Placeholder feed until a recent-winners endpoint exists. The active-giveaways
-// query only returns live giveaways, so past winners are hardcoded for now.
-// TODO: replace with real recent-winner data from the API.
-const RECENT_WINNERS: RecentWinner[] = [
-  {
-    id: "1",
-    displayName: "Velocity",
-    initial: "V",
-    prize: "Chroma Batwing",
-    value: 42000,
-    avatarColor: "#a855f7",
-  },
-  {
-    id: "2",
-    displayName: "bloxqueen",
-    initial: "B",
-    prize: "Batwing",
-    value: 14000,
-    avatarColor: "#ec4899",
-  },
-  {
-    id: "3",
-    displayName: "trade_king",
-    initial: "T",
-    prize: "Darkbringer",
-    value: 9000,
-    avatarColor: "#3b82f6",
-  },
-  {
-    id: "4",
-    displayName: "frostbite",
-    initial: "F",
-    prize: "Vampire's Axe",
-    value: 6500,
-    avatarColor: "#06b6d4",
-  },
-  {
-    id: "5",
-    displayName: "mm2_pro",
-    initial: "M",
-    prize: "Vampire's Gun",
-    value: 4800,
-    avatarColor: "#f59e0b",
-  },
-  {
-    id: "6",
-    displayName: "nova",
-    initial: "N",
-    prize: "Godly Bundle",
-    value: 3000,
-    avatarColor: "#10b981",
-  },
-  {
-    id: "7",
-    displayName: "shadowmint",
-    initial: "S",
-    prize: "Batwing",
-    value: 14000,
-    avatarColor: "#ef4444",
-  },
-  {
-    id: "8",
-    displayName: "pixelwitch",
-    initial: "P",
-    prize: "Darkbringer",
-    value: 9000,
-    avatarColor: "#8b5cf6",
-  },
-];
-
-export function RecentWinners() {
+export function RecentWinners({
+  giveaways,
+}: {
+  giveaways: GiveawayResponseDto[];
+}) {
   const t = useTranslations("GIVEAWAY.RECENT_WINNERS");
+
+  const recentWinners = buildRecentWinners(giveaways);
+  if (recentWinners.length === 0) return null;
 
   return (
     <section className="mt-14">
@@ -97,38 +57,72 @@ export function RecentWinners() {
       </div>
 
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {RECENT_WINNERS.map((winner, index) => (
-          <li
-            key={winner.id}
-            className="flex animate-slide-fade-in items-center gap-3 rounded-xl border border-border bg-surface p-3"
-            style={{ animationDelay: `${index * 40}ms` }}
-          >
-            <span
-              className="grid size-11 shrink-0 place-items-center rounded-xl text-base font-black text-white"
-              style={{
-                background: `linear-gradient(135deg, ${winner.avatarColor}, ${winner.avatarColor}99)`,
-                boxShadow: `0 0 20px -6px ${winner.avatarColor}`,
-              }}
-            >
-              {winner.initial}
-            </span>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-white">
-                {winner.displayName}
-              </p>
-              <p className="truncate text-xs text-muted">
-                {t("WON", { prize: winner.prize })}
-              </p>
-            </div>
-
-            <span className="flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums text-white">
-              <CoinIcon className="size-3.5" />
-              {abbreviatePrice(String(winner.value))}
-            </span>
-          </li>
+        {recentWinners.map(({ winner, prize, value }, index) => (
+          <WinnerCard
+            key={`${winner.user.robloxUserId}-${prize}`}
+            winner={winner}
+            prize={prize}
+            value={value}
+            index={index}
+          />
         ))}
       </ul>
     </section>
+  );
+}
+
+function WinnerCard({
+  winner,
+  prize,
+  value,
+  index,
+}: {
+  winner: Winner;
+  prize: string;
+  value: string;
+  index: number;
+}) {
+  const t = useTranslations("GIVEAWAY.RECENT_WINNERS");
+
+  const { data: avatarUrl } = useQuery({
+    queryKey: ["roblox-avatar", winner.user.robloxUserId],
+    queryFn: () => fetchRobloxAvatar(winner.user.robloxUserId),
+    enabled: !!winner.user.robloxUserId,
+    staleTime: 3_600_000,
+  });
+
+  const initial = winner.user.robloxDisplayName.charAt(0).toUpperCase();
+
+  return (
+    <li
+      className="flex animate-slide-fade-in items-center gap-3 rounded-xl border border-border bg-surface p-3"
+      style={{ animationDelay: `${index * 40}ms` }}
+    >
+      <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-overlay text-base font-black text-muted">
+        {avatarUrl ? (
+          <Image
+            alt={winner.user.robloxDisplayName}
+            className="object-cover"
+            fill
+            sizes="44px"
+            src={avatarUrl}
+          />
+        ) : (
+          initial
+        )}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-bold text-white">
+          {winner.user.robloxDisplayName}
+        </p>
+        <p className="truncate text-xs text-muted">{t("WON", { prize })}</p>
+      </div>
+
+      <span className="flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums text-white">
+        <CoinIcon className="size-3.5" />
+        {abbreviatePrice(value)}
+      </span>
+    </li>
   );
 }

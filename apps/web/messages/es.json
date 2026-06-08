@@ -1643,10 +1643,9 @@
     },
     "LEADERBOARD": {
       "BADGE": "Clasificaciones en directo",
-      "PRIZE_POOL": "En juego",
-      "WINNERS_DRAWING": "Sorteo de ganadores",
-      "LIVE_COUNT": "Sorteos en directo",
-      "NEXT_DRAW": "Siguiente boceto",
+      "WINNERS": "Ganadores",
+      "ENTRIES_AVAILABLE": "Entradas disponibles",
+      "ACTIVE": "Activos",
       "TOP_PRIZES": "Premios principales",
       "RANKED_BY_VALUE": "clasificados por valor",
       "TITLE": "Clasificación",

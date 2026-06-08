@@ -102,7 +102,7 @@ export default function GiveawayPageClient({
 
             <HowItWorks />
 
-            <RecentWinners />
+            <RecentWinners giveaways={giveaways} />
 
             <GiveawayDetail
               giveaway={selected}
