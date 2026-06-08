@@ -3,7 +3,6 @@
 import type { Role } from "@bloxswaps/database";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
 import { GIVEAWAY_TAB_ITEMS } from "../_components/constants";
 import CreateGiveaway from "../_components/content/giveaways/CreateGiveaway";
 import ManageGiveaways from "../_components/content/giveaways/ManageGiveaways";
@@ -16,10 +15,7 @@ export default function GiveawaysPage() {
   const router = useRouter();
   const { user } = useAuthStore();
   const userRoles = (user?.roles || []) as Role[];
-  const tabs = useMemo(
-    () => filterByRoles(GIVEAWAY_TAB_ITEMS, userRoles),
-    [userRoles],
-  );
+  const tabs = filterByRoles(GIVEAWAY_TAB_ITEMS, userRoles);
 
   const requestedTab =
     (searchParams.get("tab") as GiveawayTab) || GiveawayTab.CREATE;

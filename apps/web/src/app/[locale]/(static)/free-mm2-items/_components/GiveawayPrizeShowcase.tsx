@@ -1,5 +1,3 @@
-"use client";
-
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";

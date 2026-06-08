@@ -1,20 +1,20 @@
-import type { GiveawayWinner } from "@bloxswaps/database";
+import type { GiveawayWinner, User } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 
-class GiveawayWinnerUserResponseDto {
+class GiveawayWinnerUserResponseDto implements Partial<User> {
   @Expose()
-  robloxUsername: string;
+  robloxUsername: User["robloxUsername"];
 
   @Expose()
-  robloxDisplayName: string;
+  robloxDisplayName: User["robloxDisplayName"];
 
   @Expose()
-  robloxUserId: string;
+  robloxUserId: User["robloxUserId"];
 }
 
 export class GiveawayWinnerResponseDto implements Partial<GiveawayWinner> {
   @Expose()
-  createdAt: Date;
+  createdAt: GiveawayWinner["createdAt"];
 
   @Expose()
   @Type(() => GiveawayWinnerUserResponseDto)

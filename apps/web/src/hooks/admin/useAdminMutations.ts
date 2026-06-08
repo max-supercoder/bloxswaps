@@ -7,6 +7,8 @@ import { toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
+import { giveawayKeys } from "../giveaway/useGiveawayQueries";
+import { adminGiveawayKeys } from "./useAdminGiveawaysQuery";
 
 const onError = (error: unknown) => {
   console.error(error);
@@ -159,8 +161,8 @@ export function useCreateGiveaway() {
   return useMutation({
     mutationFn: (data: CreateGiveawayRequestDto) => admin.createGiveaway(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["giveaways"] });
-      queryClient.invalidateQueries({ queryKey: ["adminGiveaways"] });
+      queryClient.invalidateQueries({ queryKey: giveawayKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminGiveawayKeys.all });
       toast.success("Giveaway created", {
         description:
           "It's scheduled and will draw winners automatically when it ends.",
@@ -181,8 +183,8 @@ export function useUpdateGiveaway() {
       data: UpdateGiveawayRequestDto;
     }) => admin.updateGiveaway(giveawayId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["giveaways"] });
-      queryClient.invalidateQueries({ queryKey: ["adminGiveaways"] });
+      queryClient.invalidateQueries({ queryKey: giveawayKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminGiveawayKeys.all });
       toast.success("Giveaway updated", {
         description: "Your changes have been saved.",
       });

@@ -8,7 +8,10 @@ import { PrismaService } from "@bloxswaps/nest";
 import { InjectQueue } from "@nestjs/bullmq";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { GIVEAWAY_DRAW_JOB_BACKOFF_MS } from "./giveaway.constants";
+import {
+  GIVEAWAY_DRAW_JOB_BACKOFF_MS,
+  GIVEAWAY_FEED_LIMIT,
+} from "./giveaway.constants";
 import { GiveawayDrawJobData } from "./giveaway.types";
 
 @Injectable()
@@ -169,7 +172,7 @@ export class GiveawayService {
         },
       },
       orderBy: { endsAt: "desc" },
-      take: 50,
+      take: GIVEAWAY_FEED_LIMIT,
     });
 
     // Display order: live giveaways first then ended ones
