@@ -13,15 +13,13 @@ function slugifyName(name: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-function baseSlug(displayName: string, chroma: boolean) {
-  return slugifyName(chroma ? `chroma ${displayName}` : displayName);
-}
-
 export function buildItemSlugMap(items: SluggableItem[]) {
   const map = new Map<string, string>();
   const used = new Set<string>();
   for (const item of items) {
-    const base = baseSlug(item.displayName, item.chroma);
+    const base = slugifyName(
+      item.chroma ? `chroma ${item.displayName}` : item.displayName,
+    );
     let slug = base;
     if (used.has(slug) && item.inGameName) {
       slug = slugifyName(item.inGameName);
