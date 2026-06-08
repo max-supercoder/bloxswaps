@@ -44,6 +44,14 @@ export function itemSlug(displayName: string, chroma?: boolean) {
     .replace(/^-+|-+$/g, "");
 }
 
+export function itemHrefSlug(item: {
+  displayName: string;
+  chroma?: boolean;
+  slug?: string;
+}) {
+  return item.slug ?? itemSlug(item.displayName, item.chroma);
+}
+
 export function hexToRgba(hex: string, alpha = 1) {
   try {
     const h = hex.replace("#", "");

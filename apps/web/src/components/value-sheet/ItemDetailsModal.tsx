@@ -17,7 +17,7 @@ import {
   type RangeKey,
   usePriceMetrics,
 } from "./usePriceMetrics";
-import { itemSlug, rarityHex } from "./utils";
+import { itemHrefSlug, rarityHex } from "./utils";
 
 type Props = {
   item: ItemDetailsQuantityResponseDto | null;
@@ -205,7 +205,7 @@ export default function ItemDetailsModal({
                 <Link
                   href={{
                     pathname: "/mm2-values/[slug]",
-                    params: { slug: itemSlug(item.displayName, item.chroma) },
+                    params: { slug: itemHrefSlug(item) },
                   }}
                   className="group inline-flex items-center gap-2 rounded-lg bg-surface px-4 py-2.5 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] ring-1 ring-inset ring-border transition-all hover:-translate-y-px hover:bg-surface-secondary hover:ring-foreground/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >

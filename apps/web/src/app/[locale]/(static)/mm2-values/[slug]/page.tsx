@@ -4,7 +4,7 @@ import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
-import { itemSlug } from "@web/src/components/value-sheet/utils";
+import { itemHrefSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 // import { getPriceHistoryCached } from "@web/src/lib/api/stats";
@@ -64,7 +64,7 @@ function parseInitialPage(raw: string | string[] | undefined) {
 async function findBySlug(slug: string) {
   const items = await getSiteItemsCached(3600);
   const decoded = decodeURIComponent(slug).toLowerCase();
-  const item = items.find((i) => itemSlug(i.displayName, i.chroma) === decoded);
+  const item = items.find((i) => itemHrefSlug(i) === decoded);
   return { items, item };
 }
 
@@ -181,7 +181,7 @@ export async function generateStaticParams() {
     return [
       ...rarityParams,
       ...typeParams,
-      ...topItems.map((i) => ({ slug: itemSlug(i.displayName, i.chroma) })),
+      ...topItems.map((i) => ({ slug: itemHrefSlug(i) })),
     ];
   } catch {
     return [...rarityParams, ...typeParams];
