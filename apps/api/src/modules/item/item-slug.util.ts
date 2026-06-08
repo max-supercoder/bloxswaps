@@ -2,7 +2,7 @@ import { ItemDetails } from "@bloxswaps/database";
 
 type SluggableItem = Pick<
   ItemDetails,
-  "id" | "displayName" | "chroma" | "inGameName"
+  "id" | "displayName" | "chroma" | "inGameName" | "type"
 >;
 
 function slugifyName(name: string) {
@@ -14,23 +14,19 @@ function slugifyName(name: string) {
 }
 
 export function buildItemSlugMap(items: SluggableItem[]) {
-  const map = new Map<string, string>();
+  // base → inGameName → inGameName + type
+  const slugMap = new Map<string, string>();
   const used = new Set<string>();
   for (const item of items) {
     const base = slugifyName(
       item.chroma ? `chroma ${item.displayName}` : item.displayName,
     );
     let slug = base;
-    if (used.has(slug) && item.inGameName) {
-      slug = slugifyName(item.inGameName);
-    }
-    if (used.has(slug)) {
-      let n = 2;
-      while (used.has(`${slug}-${n}`)) n++;
-      slug = `${slug}-${n}`;
-    }
+    // first the item's in-game name, then its type (foo -> foo-egg, foo-pet).
+    if (used.has(slug) && item.inGameName) slug = slugifyName(item.inGameName);
+    if (used.has(slug)) slug = slugifyName(`${item.inGameName} ${item.type}`);
     used.add(slug);
-    map.set(item.id, slug);
+    slugMap.set(item.id, slug);
   }
-  return map;
+  return slugMap;
 }
