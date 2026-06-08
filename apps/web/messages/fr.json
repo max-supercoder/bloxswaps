@@ -1641,6 +1641,44 @@
       "TITLE": "MM2 Godlys gratuit",
       "SUBTITLE": "Accomplissez des tâches pour gagner des participations et participez aux tirages au sort quotidiens pour tenter de remporter des objets MM2 gratuits."
     },
+    "LEADERBOARD": {
+      "BADGE": "Classements en direct",
+      "PRIZE_POOL": "À saisir",
+      "WINNERS_DRAWING": "Tirage au sort des gagnants",
+      "LIVE_COUNT": "Cadeaux en direct",
+      "NEXT_DRAW": "Prochaine étape",
+      "TOP_PRIZES": "Les meilleurs prix",
+      "RANKED_BY_VALUE": "classés par valeur",
+      "TITLE": "Classement",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Récompense",
+      "COL_VALUE": "Valeur",
+      "COL_ENTRIES": "Entrées",
+      "COL_WINNERS": "Gagnants",
+      "COL_ENDS": "Se termine par",
+      "ENTER": "Entrer",
+      "MAX_ENTRIES": "Jusqu'à {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Lauréats récents",
+      "WON": "a remporté {prize}"
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Comment ça marche",
+      "STEP": "Étape {number}",
+      "STEP_1": {
+        "TITLE": "Choisissez un menu déroulant",
+        "DESCRIPTION": "Parcourez les concours en cours et sélectionnez le prix que vous souhaitez gagner."
+      },
+      "STEP_2": {
+        "TITLE": "Gagner des participations",
+        "DESCRIPTION": "Réalisez des tâches rapides pour gagner des participations. Plus vous en réalisez, plus vous augmentez vos chances."
+      },
+      "STEP_3": {
+        "TITLE": "Gagnez-la gratuitement",
+        "DESCRIPTION": "À la fin du compte à rebours, les gagnants sont tirés au sort et le butin est à vous."
+      }
+    },
     "EMPTY": {
       "TITLE": "Aucune offre promotionnelle en cours pour le moment",
       "DESCRIPTION": "Revenez bientôt — de nouveaux cadeaux sont régulièrement mis en ligne."
@@ -1648,11 +1686,6 @@
     "ERROR": {
       "TITLE": "Impossible de charger les cadeaux",
       "DESCRIPTION": "Une erreur s'est produite. Veuillez réessayer dans quelques instants."
-    },
-    "CARD": {
-      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "JOIN": "Inscrivez-vous dès maintenant",
-      "VIEW": "Afficher"
     },
     "DETAIL": {
       "BACK": "Participez à d'autres concours",

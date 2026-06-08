@@ -1641,6 +1641,44 @@
       "TITLE": "Darmowe MM2 Godlys",
       "SUBTITLE": "Wykonuj zadania, aby zdobywać zgłoszenia i brać udział w codziennych konkursach z nagrodami, w których możesz wygrać darmowe przedmioty MM2."
     },
+    "LEADERBOARD": {
+      "BADGE": "Rankingi na żywo",
+      "PRIZE_POOL": "Do zdobycia",
+      "WINNERS_DRAWING": "Losowanie zwycięzców",
+      "LIVE_COUNT": "Prezenty na żywo",
+      "NEXT_DRAW": "Następny rysunek",
+      "TOP_PRIZES": "Najlepsze nagrody",
+      "RANKED_BY_VALUE": "usortowane według wartości",
+      "TITLE": "Tabela wyników",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Nagroda",
+      "COL_VALUE": "Wartość",
+      "COL_ENTRIES": "Wpisy",
+      "COL_WINNERS": "Zwycięzcy",
+      "COL_ENDS": "Kończy się na",
+      "ENTER": "Wprowadź",
+      "MAX_ENTRIES": "Do {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Ostatni zwycięzcy",
+      "WON": "wygrana {prize}"
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Jak to działa",
+      "STEP": "Krok {number}",
+      "STEP_1": {
+        "TITLE": "Wybierz opcję rozwijaną",
+        "DESCRIPTION": "Przejrzyj aktualne konkursy z nagrodami i wybierz nagrodę, którą chcesz wygrać."
+      },
+      "STEP_2": {
+        "TITLE": "Zdobądź zgłoszenia",
+        "DESCRIPTION": "Wykonuj szybkie zadania, aby zdobywać zgłoszenia. Im więcej ich wykonasz, tym większe masz szanse."
+      },
+      "STEP_3": {
+        "TITLE": "Wygraj to za darmo",
+        "DESCRIPTION": "Gdy licznik czasu się wyłączy, zwycięzcy zostaną wylosowani, a nagroda będzie Twoja."
+      }
+    },
     "EMPTY": {
       "TITLE": "Brak aktywnych prezentów w tej chwili",
       "DESCRIPTION": "Zaglądaj tu wkrótce - regularnie pojawiają się nowe prezenty."
@@ -1648,11 +1686,6 @@
     "ERROR": {
       "TITLE": "Nie można załadować prezentów",
       "DESCRIPTION": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
-    },
-    "CARD": {
-      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "JOIN": "Dołącz teraz",
-      "VIEW": "Widok"
     },
     "DETAIL": {
       "BACK": "Dołącz do większej liczby prezentów",

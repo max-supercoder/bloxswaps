@@ -3,48 +3,12 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { GiftIcon } from "@phosphor-icons/react";
 import { useActiveGiveaways } from "@web/src/hooks/giveaway/useGiveawayQueries";
-import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { GiveawayCard } from "./_components/GiveawayCard";
 import { GiveawayDetail } from "./_components/GiveawayDetail";
-import { type RecentWinner, RecentWinners } from "./_components/RecentWinners";
-
-// Placeholder feed until a recent-winners endpoint exists. The active-giveaways
-// query doesn't include past winners, so this is hardcoded for now.
-// TODO: replace with real recent-winner data from the API.
-const RECENT_WINNERS: RecentWinner[] = [
-  {
-    id: "1",
-    displayName: "Velocity",
-    initial: "V",
-    amount: 50,
-  },
-  {
-    id: "2",
-    displayName: "bloxqueen",
-    initial: "B",
-    amount: 27.5,
-  },
-  {
-    id: "3",
-    displayName: "trade_king",
-    initial: "T",
-    amount: 12,
-  },
-  {
-    id: "4",
-    displayName: "frostbite",
-    initial: "F",
-    amount: 8.25,
-  },
-  {
-    id: "5",
-    displayName: "mm2_pro",
-    initial: "M",
-    amount: 3.5,
-  },
-];
+import { GiveawayLeaderboard } from "./_components/GiveawayLeaderboard";
+import { HowItWorks } from "./_components/HowItWorks";
+import { RecentWinners } from "./_components/RecentWinners";
 
 function GiveawayHero() {
   const t = useTranslations("GIVEAWAY.HERO");
@@ -130,48 +94,24 @@ export default function GiveawayPageClient({
             <GiveawayEmpty />
           </>
         ) : (
-          <AnimatePresence mode="wait">
-            {selected ? (
-              <motion.div
-                key="detail"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <GiveawayDetail
-                  giveaway={selected}
-                  onBack={() => setSelectedId(null)}
-                />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="grid"
-                initial={false}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <GiveawayHero />
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {giveaways.map((giveaway, index) => (
-                    <div
-                      key={giveaway.id}
-                      className="animate-slide-fade-in"
-                      style={{ animationDelay: `${index * 50}ms` }}
-                    >
-                      <GiveawayCard
-                        giveaway={giveaway}
-                        onSelect={() => setSelectedId(giveaway.id)}
-                      />
-                    </div>
-                  ))}
-                </div>
+          <>
+            <GiveawayLeaderboard
+              giveaways={giveaways}
+              onSelect={setSelectedId}
+            />
 
-                <RecentWinners winners={RECENT_WINNERS} />
-              </motion.div>
-            )}
-          </AnimatePresence>
+            <HowItWorks />
+
+            <RecentWinners />
+
+            <GiveawayDetail
+              giveaway={selected}
+              isOpen={selectedId !== null}
+              onOpenChange={(open) => {
+                if (!open) setSelectedId(null);
+              }}
+            />
+          </>
         )}
       </div>
     </main>

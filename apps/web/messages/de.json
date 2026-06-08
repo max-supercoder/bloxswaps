@@ -1641,6 +1641,44 @@
       "TITLE": "Kostenloses MM2 Godlys",
       "SUBTITLE": "Erledigen Sie Aufgaben, um Teilnahmekarten zu sammeln, und nehmen Sie an den täglichen Gewinnspielen teil, um kostenlose MM2-Gegenstände zu gewinnen."
     },
+    "LEADERBOARD": {
+      "BADGE": "Live-Ranglisten",
+      "PRIZE_POOL": "Zu vergeben",
+      "WINNERS_DRAWING": "Gewinnerziehung",
+      "LIVE_COUNT": "Live-Gewinnspiele",
+      "NEXT_DRAW": "Nächste Zeichnung",
+      "TOP_PRIZES": "Hauptpreise",
+      "RANKED_BY_VALUE": "nach Wert sortiert",
+      "TITLE": "Rangliste",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Preis",
+      "COL_VALUE": "Wert",
+      "COL_ENTRIES": "Einträge",
+      "COL_WINNERS": "Gewinner",
+      "COL_ENDS": "Endet in",
+      "ENTER": "Eingabe",
+      "MAX_ENTRIES": "Bis zu {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Aktuelle Gewinner",
+      "WON": "gewonnen {prize}"
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "So funktioniert es",
+      "STEP": "Schritt {number}",
+      "STEP_1": {
+        "TITLE": "Wählen Sie eine Option",
+        "DESCRIPTION": "Durchsuchen Sie die laufenden Gewinnspiele und öffnen Sie den Preis, den Sie gewinnen möchten."
+      },
+      "STEP_2": {
+        "TITLE": "Einträge verdienen",
+        "DESCRIPTION": "Erledige kurze Aufgaben, um Teilnahmemöglichkeiten zu verdienen. Je mehr du erledigst, desto besser sind deine Chancen."
+      },
+      "STEP_3": {
+        "TITLE": "Gewinnen Sie es kostenlos",
+        "DESCRIPTION": "Wenn der Timer abgelaufen ist, werden die Gewinner zufällig gezogen und der Gewinn gehört dir."
+      }
+    },
     "EMPTY": {
       "TITLE": "Derzeit finden keine Gewinnspiele statt",
       "DESCRIPTION": "Schauen Sie bald wieder vorbei – es gibt regelmäßig neue Gewinnspiele."
@@ -1648,11 +1686,6 @@
     "ERROR": {
       "TITLE": "Giveaways konnten nicht geladen werden",
       "DESCRIPTION": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es in Kürze erneut."
-    },
-    "CARD": {
-      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "JOIN": "Jetzt beitreten",
-      "VIEW": "Anzeigen"
     },
     "DETAIL": {
       "BACK": "An weiteren Gewinnspielen teilnehmen",

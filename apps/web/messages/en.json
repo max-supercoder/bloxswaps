@@ -1641,6 +1641,43 @@
       "TITLE": "Free MM2 Godlys",
       "SUBTITLE": "Complete tasks to earn entries and join daily giveaways for a chance to win free MM2 items."
     },
+    "LEADERBOARD": {
+      "BADGE": "Live Rankings",
+      "WINNERS": "Winners",
+      "LIVE_ENTRIES": "Live entries",
+      "ACTIVE": "Active",
+      "TOP_PRIZES": "Top prizes",
+      "RANKED_BY_VALUE": "ranked by value",
+      "TITLE": "Leaderboard",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Prize",
+      "COL_VALUE": "Value",
+      "COL_ENTRIES": "Entries",
+      "COL_WINNERS": "Winners",
+      "COL_ENDS": "Ends in",
+      "ENTER": "Enter",
+      "MAX_ENTRIES": "Up to {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Recent winners",
+      "WON": "won {prize}"
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "How it works",
+      "STEP": "Step {number}",
+      "STEP_1": {
+        "TITLE": "Pick a drop",
+        "DESCRIPTION": "Browse the active giveaways and open the prize you want to win."
+      },
+      "STEP_2": {
+        "TITLE": "Earn entries",
+        "DESCRIPTION": "Complete quick tasks to earn entries. The more you complete, the better your odds."
+      },
+      "STEP_3": {
+        "TITLE": "Win it free",
+        "DESCRIPTION": "When the timer ends, winners are drawn at random and the godly is yours."
+      }
+    },
     "EMPTY": {
       "TITLE": "No active giveaways right now",
       "DESCRIPTION": "Check back soon — new giveaways drop regularly."
@@ -1648,11 +1685,6 @@
     "ERROR": {
       "TITLE": "Couldn't load giveaways",
       "DESCRIPTION": "Something went wrong. Please try again in a moment."
-    },
-    "CARD": {
-      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "JOIN": "Join Now",
-      "VIEW": "View"
     },
     "DETAIL": {
       "BACK": "Back to giveaways",

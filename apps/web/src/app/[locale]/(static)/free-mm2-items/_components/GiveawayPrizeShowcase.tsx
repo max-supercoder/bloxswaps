@@ -44,7 +44,7 @@ export function GiveawayPrizeShowcase({
     <div
       className={cn(
         "relative w-full overflow-hidden",
-        isDetail ? "aspect-[16/10]" : "aspect-3/2",
+        isDetail ? "aspect-[16/10] rounded-t-2xl" : "aspect-3/2",
         className,
       )}
       style={{ background: getRarityGradient(rarity) }}

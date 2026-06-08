@@ -1641,6 +1641,44 @@
       "TITLE": "MM2 Godlys gratis",
       "SUBTITLE": "Completa tareas para ganar participaciones y únete a los sorteos diarios para tener la oportunidad de ganar artículos MM2 gratis."
     },
+    "LEADERBOARD": {
+      "BADGE": "Clasificaciones en directo",
+      "PRIZE_POOL": "En juego",
+      "WINNERS_DRAWING": "Sorteo de ganadores",
+      "LIVE_COUNT": "Sorteos en directo",
+      "NEXT_DRAW": "Siguiente boceto",
+      "TOP_PRIZES": "Premios principales",
+      "RANKED_BY_VALUE": "clasificados por valor",
+      "TITLE": "Clasificación",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Premio",
+      "COL_VALUE": "Valor",
+      "COL_ENTRIES": "Entradas",
+      "COL_WINNERS": "Ganadores",
+      "COL_ENDS": "Termina en",
+      "ENTER": "Introducir",
+      "MAX_ENTRIES": "Hasta {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Ganadores recientes",
+      "WON": "ganó {prize}"
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Cómo funciona",
+      "STEP": "Paso {number}",
+      "STEP_1": {
+        "TITLE": "Elige una opción",
+        "DESCRIPTION": "Echa un vistazo a los sorteos activos y elige el premio que te gustaría ganar."
+      },
+      "STEP_2": {
+        "TITLE": "Gana participaciones",
+        "DESCRIPTION": "Completa tareas rápidas para ganar participaciones. Cuantas más completes, mayores serán tus posibilidades."
+      },
+      "STEP_3": {
+        "TITLE": "Gánalo gratis",
+        "DESCRIPTION": "Cuando termine el tiempo, se sortearán los ganadores al azar y lo divino será tuyo."
+      }
+    },
     "EMPTY": {
       "TITLE": "No hay sorteos activos en este momento",
       "DESCRIPTION": "Vuelve pronto: publicamos sorteos nuevos con regularidad."
@@ -1648,11 +1686,6 @@
     "ERROR": {
       "TITLE": "No se han podido cargar los sorteos",
       "DESCRIPTION": "Ha ocurrido un error. Inténtalo de nuevo en unos momentos."
-    },
-    "CARD": {
-      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "JOIN": "Únete ahora",
-      "VIEW": "Ver"
     },
     "DETAIL": {
       "BACK": "Participa en más sorteos",

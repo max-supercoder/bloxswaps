@@ -1,53 +1,130 @@
-import { cn } from "@heroui/react";
+"use client";
+
 import { TrophyIcon } from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
+import { useTranslations } from "next-intl";
 
-export interface RecentWinner {
+interface RecentWinner {
   id: string;
   displayName: string;
   initial: string;
-  amount: number;
+  prize: string;
+  value: number;
+  avatarColor: string;
 }
 
-interface Props {
-  winners: RecentWinner[];
-}
+// Placeholder feed until a recent-winners endpoint exists. The active-giveaways
+// query only returns live giveaways, so past winners are hardcoded for now.
+// TODO: replace with real recent-winner data from the API.
+const RECENT_WINNERS: RecentWinner[] = [
+  {
+    id: "1",
+    displayName: "Velocity",
+    initial: "V",
+    prize: "Chroma Batwing",
+    value: 42000,
+    avatarColor: "#a855f7",
+  },
+  {
+    id: "2",
+    displayName: "bloxqueen",
+    initial: "B",
+    prize: "Batwing",
+    value: 14000,
+    avatarColor: "#ec4899",
+  },
+  {
+    id: "3",
+    displayName: "trade_king",
+    initial: "T",
+    prize: "Darkbringer",
+    value: 9000,
+    avatarColor: "#3b82f6",
+  },
+  {
+    id: "4",
+    displayName: "frostbite",
+    initial: "F",
+    prize: "Vampire's Axe",
+    value: 6500,
+    avatarColor: "#06b6d4",
+  },
+  {
+    id: "5",
+    displayName: "mm2_pro",
+    initial: "M",
+    prize: "Vampire's Gun",
+    value: 4800,
+    avatarColor: "#f59e0b",
+  },
+  {
+    id: "6",
+    displayName: "nova",
+    initial: "N",
+    prize: "Godly Bundle",
+    value: 3000,
+    avatarColor: "#10b981",
+  },
+  {
+    id: "7",
+    displayName: "shadowmint",
+    initial: "S",
+    prize: "Batwing",
+    value: 14000,
+    avatarColor: "#ef4444",
+  },
+  {
+    id: "8",
+    displayName: "pixelwitch",
+    initial: "P",
+    prize: "Darkbringer",
+    value: 9000,
+    avatarColor: "#8b5cf6",
+  },
+];
 
-export function RecentWinners({ winners }: Props) {
-  if (winners.length === 0) return null;
+export function RecentWinners() {
+  const t = useTranslations("GIVEAWAY.RECENT_WINNERS");
 
   return (
-    <section className="mt-12 rounded-md border border-border bg-overlay p-4 sm:p-5">
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-          <TrophyIcon size={18} weight="duotone" className="text-amber-400" />
-          Latest winners
+    <section className="mt-14">
+      <div className="mb-5 flex items-center gap-2">
+        <TrophyIcon className="size-6 text-warning" weight="fill" />
+        <h2 className="text-xl font-black tracking-tight text-white">
+          {t("TITLE")}
         </h2>
-        <span className="text-xs text-muted">Amount</span>
       </div>
-      <ul className="divide-y divide-separator">
-        {winners.map((winner, index) => (
-          <li key={winner.id} className="flex items-center gap-3 py-3">
+
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {RECENT_WINNERS.map((winner, index) => (
+          <li
+            key={winner.id}
+            className="flex animate-slide-fade-in items-center gap-3 rounded-xl border border-border bg-surface p-3"
+            style={{ animationDelay: `${index * 40}ms` }}
+          >
             <span
-              className={cn(
-                "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold leading-none",
-                index === 0
-                  ? "bg-warning/15 text-warning"
-                  : "bg-surface-secondary text-muted",
-              )}
+              className="grid size-11 shrink-0 place-items-center rounded-xl text-base font-black text-white"
+              style={{
+                background: `linear-gradient(135deg, ${winner.avatarColor}, ${winner.avatarColor}99)`,
+                boxShadow: `0 0 20px -6px ${winner.avatarColor}`,
+              }}
             >
-              {index + 1}
-            </span>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-secondary text-sm font-semibold text-foreground">
               {winner.initial}
             </span>
-            <p className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
-              {winner.displayName}
-            </p>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-secondary px-2.5 py-1 text-xs font-semibold text-white">
-              <CoinIcon className="h-3.5 w-3.5" />
-              {abbreviatePrice(String(winner.amount))}
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-white">
+                {winner.displayName}
+              </p>
+              <p className="truncate text-xs text-muted">
+                {t("WON", { prize: winner.prize })}
+              </p>
+            </div>
+
+            <span className="flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums text-white">
+              <CoinIcon className="size-3.5" />
+              {abbreviatePrice(String(winner.value))}
             </span>
           </li>
         ))}

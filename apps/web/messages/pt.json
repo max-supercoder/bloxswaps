@@ -1641,6 +1641,44 @@
       "TITLE": "MM2 Godlys gratuito",
       "SUBTITLE": "Conclua tarefas para ganhar participações e participe nos sorteios diários para ter a oportunidade de ganhar itens MM2 gratuitos."
     },
+    "LEADERBOARD": {
+      "BADGE": "Classificações em tempo real",
+      "PRIZE_POOL": "Em disputa",
+      "WINNERS_DRAWING": "Sorteio dos vencedores",
+      "LIVE_COUNT": "Sorteios ao vivo",
+      "NEXT_DRAW": "Próximo desenho",
+      "TOP_PRIZES": "Prémios principais",
+      "RANKED_BY_VALUE": "classificado por valor",
+      "TITLE": "Tabela de classificação",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Prémio",
+      "COL_VALUE": "Valor",
+      "COL_ENTRIES": "Entradas",
+      "COL_WINNERS": "Vencedores",
+      "COL_ENDS": "Termina em",
+      "ENTER": "Entrar",
+      "MAX_ENTRIES": "Até {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Vencedores recentes",
+      "WON": "ganhou {prize}"
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Como funciona",
+      "STEP": "Passo {number}",
+      "STEP_1": {
+        "TITLE": "Escolha uma opção",
+        "DESCRIPTION": "Navegue pelas ofertas ativas e selecione o prémio que deseja ganhar."
+      },
+      "STEP_2": {
+        "TITLE": "Ganhar entradas",
+        "DESCRIPTION": "Conclua tarefas rápidas para ganhar participações. Quanto mais tarefas concluir, maiores serão as suas hipóteses."
+      },
+      "STEP_3": {
+        "TITLE": "Ganhe-a gratuitamente",
+        "DESCRIPTION": "Quando o tempo acabar, os vencedores serão sorteados aleatoriamente e o prémio será seu."
+      }
+    },
     "EMPTY": {
       "TITLE": "Não há brindes activos neste momento",
       "DESCRIPTION": "Volte em breve - novos brindes serão lançados regularmente."
@@ -1648,11 +1686,6 @@
     "ERROR": {
       "TITLE": "Não foi possível carregar os brindes",
       "DESCRIPTION": "Algo deu errado. Por favor, tente novamente num instante."
-    },
-    "CARD": {
-      "WINNERS": "{count, plural, one {# winner} other {# winners}}",
-      "JOIN": "Junte-se agora",
-      "VIEW": "Ver"
     },
     "DETAIL": {
       "BACK": "Participe de mais sorteios",
