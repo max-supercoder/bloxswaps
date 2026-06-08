@@ -35,10 +35,16 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly reconnectAttempts = new Map<string, number>();
   private readonly lastReconnectTime = new Map<string, number>();
 
+  // Per-host launch stagger: in-flight launch count + reconnects queued for a slot
+  private readonly hostLaunchActive = new Map<Bot["ip"], number>();
+  private readonly hostLaunchWaiters = new Map<Bot["ip"], Array<() => void>>();
+
   // Configuration
   private readonly maxReconnectAttempts = 5;
   private readonly reconnectDelay = 30000; // 30 seconds between reconnect attempts
   private readonly checkIntervalMs = 30000; // 30 seconds between periodic checks
+  // Max concurrent Roblox launches per host so simultaneous reconnects don't thrash the GPU
+  private readonly maxConcurrentLaunchesPerHost = 2;
 
   private checkIntervalRef: ReturnType<typeof setInterval> | null = null;
 
@@ -261,6 +267,30 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.logger.log(`[BOT_MANAGER] Cleared reconnect state for bot ${botId}`);
   }
 
+  private acquireLaunchSlot(host: Bot["ip"]): Promise<void> {
+    const active = this.hostLaunchActive.get(host) ?? 0;
+    if (active < this.maxConcurrentLaunchesPerHost) {
+      this.hostLaunchActive.set(host, active + 1);
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const waiters = this.hostLaunchWaiters.get(host) ?? [];
+      waiters.push(resolve);
+      this.hostLaunchWaiters.set(host, waiters);
+    });
+  }
+
+  // Hand the slot to the next queued reconnect if one is waiting, else free it
+  private releaseLaunchSlot(host: Bot["ip"]): void {
+    const next = this.hostLaunchWaiters.get(host)?.shift();
+    if (next) {
+      next();
+      return;
+    }
+    const active = this.hostLaunchActive.get(host) ?? 1;
+    this.hostLaunchActive.set(host, Math.max(0, active - 1));
+  }
+
   /**
    * Try to reconnect a bot
    * @param botId - The ID of the bot to reconnect
@@ -312,12 +342,21 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         }
       }
 
-      await this.initializeBot(botId);
+      const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
+      if (!bot) throw new Error(`Bot ${botId} not found in database`);
+      if (!bot.ip) throw new Error(`Bot ${botId} has no ip configured`);
 
-      this.logger.log(
-        `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
-      );
-      await this.waitForConnection(botId);
+      // Cap concurrent launches per host so reconnect storms don't thrash the GPU
+      await this.acquireLaunchSlot(bot.ip);
+      try {
+        await this.initializeBot(bot);
+        this.logger.log(
+          `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
+        );
+        await this.waitForConnection(botId);
+      } finally {
+        this.releaseLaunchSlot(bot.ip);
+      }
 
       this.reconnectAttempts.delete(botId);
       this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
@@ -367,11 +406,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * @param botId - The ID of the bot to reconnect
    * @returns True if the bot was successfully reconnected, false otherwise
    */
-  private async initializeBot(botId: string): Promise<void> {
-    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
-    if (!bot) throw new Error(`Bot ${botId} not found in database`);
-
-    const attempts = this.reconnectAttempts.get(botId) || 0;
+  private async initializeBot(bot: Bot): Promise<void> {
+    const attempts = this.reconnectAttempts.get(bot.id) || 0;
     this.logger.log(
       `Reconnecting bot ${bot.name} (attempt ${attempts}/${this.maxReconnectAttempts})`,
     );

@@ -111,6 +111,7 @@ const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
 ## Types
 
 - Use `Pick<Model, "field">` or `Model["field"]` to derive from Prisma types — don't redeclare.
+- Type `Map`/`Set`/`Record` keys and values with the Prisma type when the data is a model field — `Map<Bot["id"], BotWebSocket>`, `Map<Bot["ip"], number>` — not bare `string`/`number`, for clarity.
 - Interfaces for shapes, type aliases for unions/picks.
 - `type` keyword with `import type` when the import is types-only.
 
