@@ -24,6 +24,12 @@ const CHROME_EXE = executablePath();
 const EXTENSION_SOURCE = path.join(__dirname, "../captcha-extension");
 const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 300_000;
 const SOLVE_TIMEOUT = Number(process.env.SOLVE_TIMEOUT) || 180_000;
+// Solve attempts per account within a single round before giving up
+const SOLVE_RETRIES = Number(process.env.SOLVE_RETRIES) || 3;
+// Short pause between solve attempts
+const RETRY_DELAY = Number(process.env.RETRY_DELAY) || 5_000;
+// Near-immediate re-check while captchas are still pending — loop right back
+const RETRY_POLL_INTERVAL = Number(process.env.RETRY_POLL_INTERVAL) || 3_000;
 const YESCAPTCHA_KEY = process.env.YESCAPTCHA_KEY;
 
 const ZENROWS_USER = process.env.ZENROWS_USER;
@@ -84,6 +90,8 @@ const DIV = () =>
   console.log(
     `  ${ts()}   SYS    ──────────────────────────────────────────────────`,
   );
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ─── zenrows ───────────────────────────────────────────────────────────────
 
@@ -412,49 +420,59 @@ async function solveViaChallengePage(
 // ─── solve one account ─────────────────────────────────────────────────────
 
 async function solveAccount(acc, slotId) {
-  const proxy = getProxy();
-  if (!proxy)
-    throw new Error(
-      `[S${slotId}] no proxy available — refusing to leak machine IP to Roblox`,
+  for (let attempt = 1; attempt <= SOLVE_RETRIES; attempt++) {
+    // Fresh proxy/session each attempt — a new session sheds a bad exit IP
+    const proxy = getProxy();
+    if (!proxy)
+      throw new Error(
+        `[S${slotId}] no proxy available — refusing to leak machine IP to Roblox`,
+      );
+    const dispatcher = makeProxyAgent(proxy);
+    WARN(
+      `[S${slotId}] Attempt ${attempt}/${SOLVE_RETRIES} — fetching fresh challenge... (proxy=${proxy.proxy_address} session=${proxy.sessionId})`,
     );
-  const dispatcher = makeProxyAgent(proxy);
-  WARN(
-    `[S${slotId}] Fetching fresh challenge... (proxy=${proxy.proxy_address} session=${proxy.sessionId})`,
-  );
 
-  let fresh;
-  try {
-    fresh = await probeJoin(acc.cookie, acc.placeId, dispatcher);
-  } catch (e) {
-    ERR(`[S${slotId}] probe error: ${describeErr(e)}`);
-    return false;
+    let fresh;
+    try {
+      fresh = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+    } catch (e) {
+      ERR(`[S${slotId}] probe error: ${describeErr(e)}`);
+      if (attempt < SOLVE_RETRIES) await sleep(RETRY_DELAY);
+      continue;
+    }
+
+    const kind = classify(fresh);
+    if (kind === "clean") {
+      OK(`[S${slotId}] Already clean`);
+      return true;
+    }
+    if (kind !== "captcha") {
+      WARN(`[S${slotId}] Unexpected status=${fresh.status}`);
+      if (attempt < SOLVE_RETRIES) await sleep(RETRY_DELAY);
+      continue;
+    }
+
+    try {
+      const ok = await solveViaChallengePage(
+        slotId,
+        acc,
+        fresh,
+        proxy,
+        dispatcher,
+      );
+      if (ok) {
+        OK(`[S${slotId}] ${acc.id}: SOLVED — Captcha cleared!`);
+        return true;
+      }
+      WARN(`[S${slotId}] Solve failed (attempt ${attempt}/${SOLVE_RETRIES})`);
+    } catch (e) {
+      ERR(`[S${slotId}] solve error: ${describeErr(e)}`);
+    }
+
+    if (attempt < SOLVE_RETRIES) await sleep(RETRY_DELAY);
   }
 
-  const kind = classify(fresh);
-  if (kind === "clean") {
-    OK(`[S${slotId}] Already clean`);
-    return true;
-  }
-  if (kind !== "captcha") {
-    WARN(`[S${slotId}] Unexpected status=${fresh.status}`);
-    return false;
-  }
-
-  try {
-    const ok = await solveViaChallengePage(
-      slotId,
-      acc,
-      fresh,
-      proxy,
-      dispatcher,
-    );
-    if (ok) OK(`[S${slotId}] ${acc.id}: SOLVED — Captcha cleared!`);
-    else WARN(`[S${slotId}] Solve failed`);
-    return ok;
-  } catch (e) {
-    ERR(`[S${slotId}] solve error: ${describeErr(e)}`);
-    return false;
-  }
+  return false;
 }
 
 // ─── main loop ─────────────────────────────────────────────────────────────
@@ -540,8 +558,12 @@ async function checkAccounts(accounts) {
     OK(
       `Round #${round}: Clean=${checkClean} Solved=${solved} Captcha=${checkCaptcha - solved} Failed=${checkFailed}`,
     );
-    INFO(`Waiting ${POLL_INTERVAL / 1000}s...`);
-    await new Promise((r) => setTimeout(r, POLL_INTERVAL));
+    // Re-check sooner while captchas are still unsolved, full interval once clear
+    const waitMs = pending.size > 0 ? RETRY_POLL_INTERVAL : POLL_INTERVAL;
+    if (pending.size > 0)
+      INFO(`Waiting ${waitMs / 1000}s (${pending.size} still pending)...`);
+    else INFO(`Waiting ${waitMs / 1000}s...`);
+    await sleep(waitMs);
   }
 })().catch((e) => {
   ERR(`fatal: ${e.message}`);
