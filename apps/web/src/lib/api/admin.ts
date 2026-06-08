@@ -1,6 +1,7 @@
 import type {
   CreateGiveawayRequestDto,
   GiveawayResponseDto,
+  OffsetPaginatedGiveawaysResponseDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
   TradeResponseDto,
@@ -158,10 +159,11 @@ const createGiveaway = async (data: CreateGiveawayRequestDto) => {
   }
 };
 
-const listGiveaways = async () => {
+const listGiveaways = async ({ page, pageSize }: OffsetPaginationQueryDto) => {
   try {
-    const { data } =
-      await api.get<ApiResponse<GiveawayResponseDto[]>>("/admin/giveaways");
+    const { data } = await api.get<
+      ApiResponse<OffsetPaginatedGiveawaysResponseDto>
+    >("/admin/giveaways", { params: { page, pageSize } });
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to fetch giveaways");

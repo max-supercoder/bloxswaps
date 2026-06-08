@@ -1,6 +1,7 @@
 import { Giveaway, GiveawayTask, User } from "@bloxswaps/database";
 import {
   CreateGiveawayRequestDto,
+  OffsetPaginationQueryDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
@@ -103,24 +104,41 @@ export class GiveawayService {
     });
   }
 
-  async getAllGiveaways() {
-    return await this.prisma.giveaway.findMany({
-      include: {
-        items: {
-          include: {
-            itemDetails: {
-              include: { prices: { orderBy: { createdAt: "desc" }, take: 1 } },
+  async getAllGiveaways({ page, pageSize }: OffsetPaginationQueryDto) {
+    const [total, items] = await this.prisma.$transaction([
+      this.prisma.giveaway.count(),
+      this.prisma.giveaway.findMany({
+        include: {
+          items: {
+            include: {
+              itemDetails: {
+                include: {
+                  prices: { orderBy: { createdAt: "desc" }, take: 1 },
+                },
+              },
             },
           },
+          winners: { include: { user: true } },
+          tasks: true,
         },
-        winners: { include: { user: true } },
-        tasks: true,
+        orderBy: { endsAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+
+    return {
+      items,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
       },
-      orderBy: { endsAt: "desc" },
-    });
+    };
   }
 
-  async getActiveGiveaways(userId: User["id"] | undefined = undefined) {
+  async getGiveawayFeed(userId: User["id"] | undefined = undefined) {
     const now = new Date();
     const giveaways = await this.prisma.giveaway.findMany({
       where: {

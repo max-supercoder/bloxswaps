@@ -1,7 +1,7 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import type { Locale } from "@web/src/i18n/utils";
-import { getActiveGiveawaysCached } from "@web/src/lib/api/giveaway";
+import { getGiveawayFeedCached } from "@web/src/lib/api/giveaway";
 import generateSEO from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";
 import GiveawaySEOContent from "./_components/GiveawaySEOContent";
@@ -29,7 +29,7 @@ export const generateMetadata = async ({
 export default async function GiveawayPage() {
   let initialGiveaways: GiveawayResponseDto[] | undefined;
   try {
-    initialGiveaways = await getActiveGiveawaysCached();
+    initialGiveaways = await getGiveawayFeedCached();
   } catch (e) {
     console.error(e);
   }

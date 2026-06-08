@@ -4,13 +4,13 @@ import { giveaway } from "@web/src/lib/api/giveaway";
 
 const giveawayKeys = {
   all: ["giveaways"] as const,
-  active: () => [...giveawayKeys.all, "active"] as const,
+  feed: () => [...giveawayKeys.all, "feed"] as const,
 };
 
-export const useActiveGiveaways = (initialData?: GiveawayResponseDto[]) => {
+export const useGiveawayFeed = (initialData?: GiveawayResponseDto[]) => {
   return useQuery({
-    queryKey: giveawayKeys.active(),
-    queryFn: giveaway.getActive,
+    queryKey: giveawayKeys.feed(),
+    queryFn: giveaway.getFeed,
     staleTime: 60 * 1000,
     initialData,
     initialDataUpdatedAt: 0,
@@ -22,7 +22,7 @@ export const useCompleteGiveawayTask = () => {
   return useMutation({
     mutationFn: giveaway.completeTask,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: giveawayKeys.active() });
+      queryClient.invalidateQueries({ queryKey: giveawayKeys.feed() });
     },
   });
 };

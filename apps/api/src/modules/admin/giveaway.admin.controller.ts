@@ -2,6 +2,8 @@ import { Role } from "@bloxswaps/database";
 import {
   CreateGiveawayRequestDto,
   GiveawayResponseDto,
+  OffsetPaginatedGiveawaysResponseDto,
+  OffsetPaginationQueryDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
 import {
@@ -12,6 +14,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   SerializeOptions,
   ValidationPipe,
 } from "@nestjs/common";
@@ -24,9 +27,12 @@ export class GiveawayAdminController {
   constructor(private readonly giveawayService: GiveawayService) {}
 
   @Get()
-  @SerializeOptions({ type: GiveawayResponseDto })
-  async listGiveaways() {
-    return await this.giveawayService.getAllGiveaways();
+  @SerializeOptions({ type: OffsetPaginatedGiveawaysResponseDto })
+  async listGiveaways(
+    @Query(new ValidationPipe({ transform: true }))
+    pagination: OffsetPaginationQueryDto,
+  ) {
+    return await this.giveawayService.getAllGiveaways(pagination);
   }
 
   @Post()

@@ -1,50 +1,27 @@
 "use client";
 
-import { GiveawayTaskType } from "@bloxswaps/database";
-import type {
-  CreateGiveawayRequestDto,
-  ItemDetailsQuantityResponseDto,
-} from "@bloxswaps/dto";
-import { Button, Card, SearchField, Spinner } from "@heroui/react";
+import type { CreateGiveawayRequestDto } from "@bloxswaps/dto";
+import { Button, Card } from "@heroui/react";
 import {
   CalendarBlankIcon,
   GiftIcon,
   ListChecksIcon,
   PlusIcon,
-  TicketIcon,
-  TrashIcon,
   TrophyIcon,
 } from "@phosphor-icons/react";
 import { useAdminItemsQuery } from "@web/src/hooks/admin/useAdminItemsQuery";
 import { useCreateGiveaway } from "@web/src/hooks/admin/useAdminMutations";
 import { motion } from "motion/react";
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
+import { isValidTaskUrl, LANGUAGE_OPTIONS } from "./giveaway-form.shared";
 import {
-  isValidTaskUrl,
-  LANGUAGE_OPTIONS,
-  TASK_TYPE_LABELS,
-} from "./giveaway-form.shared";
-
-interface PrizeRow {
-  item: ItemDetailsQuantityResponseDto;
-  quantity: number;
-}
-
-interface TaskRow {
-  type: GiveawayTaskType;
-  description: string;
-  entries: string;
-  url: string;
-}
-
-const EMPTY_TASK: TaskRow = {
-  type: GiveawayTaskType.YOUTUBE_LIKE,
-  description: "",
-  entries: "",
-  url: "",
-};
+  EMPTY_TASK,
+  type PrizeDraft,
+  PrizePicker,
+  type TaskDraft,
+  TaskRowsEditor,
+} from "./giveaway-form-fields";
 
 function Field({
   label,
@@ -75,42 +52,36 @@ export default function CreateGiveaway() {
   const [endsAt, setEndsAt] = useState("");
   const [winnerCount, setWinnerCount] = useState("1");
   const [languageCode, setLanguageCode] = useState("en");
-  const [prizes, setPrizes] = useState<PrizeRow[]>([]);
-  const [tasks, setTasks] = useState<TaskRow[]>([{ ...EMPTY_TASK }]);
-  const [search, setSearch] = useState("");
+  const [prizes, setPrizes] = useState<PrizeDraft[]>([]);
+  const [tasks, setTasks] = useState<TaskDraft[]>([{ ...EMPTY_TASK }]);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
-  const filteredItems = useMemo(() => {
-    if (!items) return [];
-    const query = search.toLowerCase().trim();
-    if (!query) return items;
-    return items.filter(
-      (item) =>
-        item.displayName.toLowerCase().includes(query) ||
-        item.type.toLowerCase().includes(query) ||
-        item.rarity.toLowerCase().includes(query),
-    );
-  }, [items, search]);
+  const itemsMap = useMemo(
+    () => new Map((items ?? []).map((item) => [item.id, item] as const)),
+    [items],
+  );
 
-  const addPrize = (item: ItemDetailsQuantityResponseDto) => {
+  const addPrize = (itemDetailsId: string) => {
     setPrizes((prev) =>
-      prev.some((p) => p.item.id === item.id)
+      prev.some((p) => p.itemDetailsId === itemDetailsId)
         ? prev
-        : [...prev, { item, quantity: 1 }],
+        : [...prev, { itemDetailsId, quantity: 1 }],
     );
   };
 
-  const setPrizeQuantity = (id: string, quantity: number) => {
+  const setPrizeQuantity = (itemDetailsId: string, quantity: number) => {
     setPrizes((prev) =>
-      prev.map((p) => (p.item.id === id ? { ...p, quantity } : p)),
+      prev.map((p) =>
+        p.itemDetailsId === itemDetailsId ? { ...p, quantity } : p,
+      ),
     );
   };
 
-  const removePrize = (id: string) => {
-    setPrizes((prev) => prev.filter((p) => p.item.id !== id));
+  const removePrize = (itemDetailsId: string) => {
+    setPrizes((prev) => prev.filter((p) => p.itemDetailsId !== itemDetailsId));
   };
 
-  const updateTask = (index: number, patch: Partial<TaskRow>) => {
+  const updateTask = (index: number, patch: Partial<TaskDraft>) => {
     setTasks((prev) =>
       prev.map((task, i) => (i === index ? { ...task, ...patch } : task)),
     );
@@ -168,7 +139,7 @@ export default function CreateGiveaway() {
       winnerCount: parseInt(winnerCount, 10),
       languageCode,
       items: prizes.map((p) => ({
-        itemDetailsId: p.item.id,
+        itemDetailsId: p.itemDetailsId,
         quantity: p.quantity,
       })),
       tasks: tasks.map((task) => ({
@@ -277,151 +248,16 @@ export default function CreateGiveaway() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="space-y-4">
-              <SearchField
-                aria-label="Search items by name, type, or rarity"
-                className="w-full"
-                fullWidth
-                value={search}
-                variant="secondary"
-                onChange={setSearch}
-              >
-                <SearchField.Group className="flex h-11 items-center rounded-md border border-border/50 bg-background transition-colors focus-within:border-accent/70">
-                  <SearchField.SearchIcon className="ms-3 h-4 w-4 text-gray-500" />
-                  <SearchField.Input
-                    className="min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-gray-500/70 outline-none"
-                    placeholder="Search items by name, type, or rarity..."
-                  />
-                  {search ? (
-                    <SearchField.ClearButton
-                      aria-label="Clear search"
-                      className="me-2 h-6 w-6 rounded text-gray-400 transition-colors hover:text-white"
-                      onPress={() => setSearch("")}
-                    />
-                  ) : null}
-                </SearchField.Group>
-              </SearchField>
-
-              <div className="max-h-[360px] overflow-y-auto rounded-md border border-border/40 bg-background">
-                {isLoadingItems ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Spinner color="current" size="sm" />
-                    <span className="ml-3 text-sm text-gray-400">
-                      Loading items...
-                    </span>
-                  </div>
-                ) : filteredItems.length === 0 ? (
-                  <div className="py-12 text-center text-sm text-gray-500">
-                    {search ? "No items match your search" : "No items found"}
-                  </div>
-                ) : (
-                  filteredItems.map((item) => {
-                    const isSelected = prizes.some(
-                      (p) => p.item.id === item.id,
-                    );
-                    return (
-                      <button
-                        key={item.id}
-                        className={`flex w-full items-center gap-3 border-b border-border/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-surface/30 ${
-                          isSelected
-                            ? "border-l-2 border-l-accent bg-surface/40"
-                            : ""
-                        }`}
-                        type="button"
-                        onClick={() => addPrize(item)}
-                      >
-                        {item.image ? (
-                          <Image
-                            alt={item.displayName}
-                            className="rounded bg-overlay object-contain"
-                            height={36}
-                            src={item.image}
-                            width={36}
-                          />
-                        ) : null}
-                        <div className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-white">
-                            {item.displayName}
-                          </span>
-                          <span className="text-[11px] text-gray-500">
-                            {item.rarity} · {item.type}
-                          </span>
-                        </div>
-                        {isSelected ? (
-                          <span className="shrink-0 text-[10px] font-semibold text-accent">
-                            ADDED
-                          </span>
-                        ) : (
-                          <PlusIcon
-                            className="shrink-0 text-gray-500"
-                            size={16}
-                          />
-                        )}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              {prizes.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center py-16 text-gray-500">
-                  <TrophyIcon className="mb-3 opacity-30" size={48} />
-                  <p className="text-sm">Select items to add them as prizes</p>
-                </div>
-              ) : (
-                prizes.map((prize) => (
-                  <div
-                    key={prize.item.id}
-                    className="flex items-center gap-3 rounded-md border border-border/40 bg-background p-3"
-                  >
-                    {prize.item.image ? (
-                      <Image
-                        alt={prize.item.displayName}
-                        className="rounded bg-overlay object-contain"
-                        height={40}
-                        src={prize.item.image}
-                        width={40}
-                      />
-                    ) : null}
-                    <div className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-white">
-                        {prize.item.displayName}
-                      </span>
-                      <span className="text-[11px] text-gray-500">
-                        {prize.item.rarity} · {prize.item.type}
-                      </span>
-                    </div>
-                    <input
-                      aria-label={`Quantity for ${prize.item.displayName}`}
-                      className="w-16 rounded-md border border-border/50 bg-overlay px-2 py-1.5 text-center text-xs text-white outline-none focus:border-accent/70"
-                      min="1"
-                      step="1"
-                      type="number"
-                      value={prize.quantity}
-                      onChange={(e) =>
-                        setPrizeQuantity(
-                          prize.item.id,
-                          Math.max(1, parseInt(e.target.value, 10) || 1),
-                        )
-                      }
-                    />
-                    <Button
-                      isIconOnly
-                      aria-label="Remove prize"
-                      className="h-8 w-8 min-w-0 border border-border/50 bg-overlay text-red-400 hover:bg-red-500/10"
-                      size="sm"
-                      onPress={() => removePrize(prize.item.id)}
-                    >
-                      <TrashIcon size={15} />
-                    </Button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <PrizePicker
+            emptyHint="Select items to add them as prizes"
+            isLoading={isLoadingItems}
+            items={items ?? []}
+            itemsMap={itemsMap}
+            prizes={prizes}
+            onAdd={addPrize}
+            onQuantityChange={setPrizeQuantity}
+            onRemove={removePrize}
+          />
         </Card>
       </motion.div>
 
@@ -451,92 +287,12 @@ export default function CreateGiveaway() {
             </Button>
           </div>
 
-          <div className="space-y-3">
-            {tasks.map((task, index) => {
-              const urlInvalid =
-                task.url.trim().length > 0 && !isValidTaskUrl(task.url);
-              return (
-                <div
-                  // biome-ignore lint/suspicious/noArrayIndexKey: rows have no stable id
-                  key={index}
-                  className="grid grid-cols-1 gap-3 rounded-md border border-border/40 bg-background p-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)_90px_auto]"
-                >
-                  <select
-                    aria-label="Task type"
-                    className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                    value={task.type}
-                    onChange={(e) =>
-                      updateTask(index, {
-                        type: e.target.value as GiveawayTaskType,
-                      })
-                    }
-                  >
-                    {Object.values(GiveawayTaskType).map((type) => (
-                      <option key={type} value={type}>
-                        {TASK_TYPE_LABELS[type]}
-                      </option>
-                    ))}
-                  </select>
-
-                  <div className="space-y-1.5">
-                    <input
-                      className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                      placeholder="Description (e.g. Like our latest video)"
-                      type="text"
-                      value={task.description}
-                      onChange={(e) =>
-                        updateTask(index, { description: e.target.value })
-                      }
-                    />
-                    <input
-                      className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                      placeholder="https://..."
-                      type="url"
-                      value={task.url}
-                      onChange={(e) =>
-                        updateTask(index, { url: e.target.value })
-                      }
-                    />
-                    {urlInvalid ? (
-                      <span className="text-[11px] text-red-400">
-                        Must be a valid URL starting with http(s)://
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="relative self-start">
-                    <TicketIcon
-                      className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-accent"
-                      size={14}
-                    />
-                    <input
-                      aria-label="Entries"
-                      className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 pl-7 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                      min="1"
-                      placeholder="10"
-                      step="1"
-                      type="number"
-                      value={task.entries}
-                      onChange={(e) =>
-                        updateTask(index, { entries: e.target.value })
-                      }
-                    />
-                  </div>
-
-                  <Button
-                    isIconOnly
-                    aria-label="Remove task"
-                    className="h-10 w-10 min-w-0 self-start border border-border/50 bg-overlay text-red-400 hover:bg-red-500/10 disabled:opacity-40"
-                    isDisabled={tasks.length === 1}
-                    size="sm"
-                    onPress={() => removeTask(index)}
-                  >
-                    <TrashIcon size={16} />
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
+          <TaskRowsEditor
+            minRows={1}
+            tasks={tasks}
+            onChange={updateTask}
+            onRemove={removeTask}
+          />
         </Card>
       </motion.div>
 

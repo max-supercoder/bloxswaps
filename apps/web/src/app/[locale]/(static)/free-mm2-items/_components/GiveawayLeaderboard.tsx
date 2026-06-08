@@ -14,6 +14,7 @@ import {
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { useHasMounted } from "@web/src/hooks/util/useHasMounted";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Decimal from "decimal.js";
 import { motion } from "motion/react";
@@ -159,11 +160,16 @@ function LeaderboardHeader({ entries }: { entries: Entry[] }) {
   const t = useTranslations("GIVEAWAY.LEADERBOARD");
   const tg = useTranslations("GIVEAWAY.HERO");
 
+  const mounted = useHasMounted();
   const winnersDrawing = entries.reduce(
     (sum, e) => sum + e.giveaway.winnerCount,
     0,
   );
-  const active = entries.filter((e) => !isEnded(e.giveaway));
+  // Treat everything as active until mounted so the cached SSR markup matches
+  // the first client render (the client clock then prunes ended giveaways).
+  const active = mounted
+    ? entries.filter((e) => !isEnded(e.giveaway))
+    : entries;
   const entriesAvailable = active.reduce((sum, e) => sum + e.entries, 0);
 
   return (
@@ -261,7 +267,7 @@ function PodiumBlock({
   const color = getRarityColor(prize?.itemDetails?.rarity ?? "");
   const medal = MEDAL_COLORS[entry.rank - 1] ?? "#cbd5e1";
   const isTop = entry.rank === 1;
-  const ended = isEnded(giveaway);
+  const ended = useHasMounted() && isEnded(giveaway);
 
   return (
     <motion.button
@@ -378,7 +384,7 @@ function LeaderboardRow({
     Math.round((entry.entries / maxEntryCount) * 100),
   );
   const isTop3 = entry.rank <= 3;
-  const ended = isEnded(giveaway);
+  const ended = useHasMounted() && isEnded(giveaway);
 
   return (
     <motion.button

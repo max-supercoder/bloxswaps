@@ -2,7 +2,7 @@
 
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { GiftIcon } from "@phosphor-icons/react";
-import { useActiveGiveaways } from "@web/src/hooks/giveaway/useGiveawayQueries";
+import { useGiveawayFeed } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { GiveawayDetail } from "./_components/GiveawayDetail";
@@ -67,7 +67,7 @@ export default function GiveawayPageClient({
     data: giveaways,
     isLoading,
     isError,
-  } = useActiveGiveaways(initialGiveaways);
+  } = useGiveawayFeed(initialGiveaways);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const selected = giveaways?.find((g) => g.id === selectedId) ?? null;
