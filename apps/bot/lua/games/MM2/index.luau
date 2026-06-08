@@ -10,10 +10,9 @@ local botId = LocalPlayer.UserId
 local GameSettings = settings()
 local Lighting = game:GetService("Lighting")
 
-task.wait(5)
 
 repeat
-	task.wait(1)
+	task.wait(3)
 until PlayerGui and PlayerGui:FindFirstChild("Loading")
 
 -- Trade System Components
@@ -21,7 +20,7 @@ local Trade = ReplicatedStorage:WaitForChild("Trade")
 local SetRequestsEnabled = Trade:WaitForChild("SetRequestsEnabled")
 
 repeat
-	task.wait(1)
+	task.wait(0.5)
 until getgenv().BotConfig ~= nil
 
 -- Get configuration from global environment (set by the bot server)
@@ -73,7 +72,7 @@ local function initializeBot()
 	end
 
 	-- Wait for WebSocket connection
-	task.wait(3)
+	task.wait(1)
 
 	-- Install debug hooks (dev only, requires getgenv().devMode = true)
 	if getgenv().DebugHooksModule then
