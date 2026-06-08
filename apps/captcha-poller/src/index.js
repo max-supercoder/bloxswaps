@@ -22,10 +22,11 @@ const puppeteer = puppeteerExtra;
 
 const CHROME_EXE = executablePath();
 const EXTENSION_SOURCE = path.join(__dirname, "../captcha-extension");
-const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 300_000;
+// Short breather between full sweeps — poll continuously, no long idle
+const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 5_000;
 const SOLVE_TIMEOUT = Number(process.env.SOLVE_TIMEOUT) || 180_000;
 // Solve attempts per account within a single round before giving up
-const SOLVE_RETRIES = Number(process.env.SOLVE_RETRIES) || 3;
+const SOLVE_RETRIES = Number(process.env.SOLVE_RETRIES) || 10;
 // Short pause between solve attempts
 const RETRY_DELAY = Number(process.env.RETRY_DELAY) || 5_000;
 // Near-immediate re-check while captchas are still pending — loop right back
