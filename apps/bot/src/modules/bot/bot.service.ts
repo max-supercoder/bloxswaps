@@ -44,7 +44,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly reconnectDelay = 30000; // 30 seconds between reconnect attempts
   private readonly checkIntervalMs = 30000; // 30 seconds between periodic checks
   // Max concurrent Roblox launches per host so simultaneous reconnects don't thrash the GPU
-  private readonly maxConcurrentLaunchesPerHost = 2;
+  private readonly maxConcurrentLaunchesPerHost = 5;
 
   private checkIntervalRef: ReturnType<typeof setInterval> | null = null;
 
@@ -329,19 +329,6 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         `[RECONNECT] Starting attempt for bot ${botId} (${attempts + 1}/${this.maxReconnectAttempts})`,
       );
 
-      if (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) {
-        this.logger.log(
-          `[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`,
-        );
-        try {
-          await this.resetVipServer(botId);
-        } catch (err) {
-          this.logger.warn(
-            `[RECONNECT] VIP server reset failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
-          );
-        }
-      }
-
       const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
       if (!bot) throw new Error(`Bot ${botId} not found in database`);
       if (!bot.ip) throw new Error(`Bot ${botId} has no ip configured`);
@@ -349,30 +336,53 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       // Cap concurrent launches per host so reconnect storms don't thrash the GPU
       await this.acquireLaunchSlot(bot.ip);
       try {
+        // The bot may have self-healed (its own WS reconnect) while queued for a
+        // slot — don't reset its VIP server or relaunch a bot that's already live
+        if (this.activeBots.has(botId)) {
+          this.logger.log(
+            `[RECONNECT] Bot ${botId} reconnected while queued, skipping relaunch`,
+          );
+          return;
+        }
+
+        if (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) {
+          this.logger.log(
+            `[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`,
+          );
+          try {
+            const { joinCode } = await this.resetVipServer(botId);
+            bot.linkCode = joinCode;
+          } catch (err) {
+            this.logger.warn(
+              `[RECONNECT] VIP server reset failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
+            );
+          }
+        }
+
         await this.initializeBot(bot);
         this.logger.log(
           `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
         );
         await this.waitForConnection(botId);
+
+        this.reconnectAttempts.delete(botId);
+        this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
+
+        this.prisma.bot
+          .findUnique({ where: { id: botId } })
+          .then((b) => {
+            if (!b) return;
+            this._notificationService.sendBotNotification(
+              b,
+              "Successfully reconnected and back online.",
+              VIP_SERVER_WEBHOOK,
+              0x57f287,
+            );
+          })
+          .catch(() => {});
       } finally {
         this.releaseLaunchSlot(bot.ip);
       }
-
-      this.reconnectAttempts.delete(botId);
-      this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
-
-      this.prisma.bot
-        .findUnique({ where: { id: botId } })
-        .then((bot) => {
-          if (!bot) return;
-          this._notificationService.sendBotNotification(
-            bot,
-            "Successfully reconnected and back online.",
-            VIP_SERVER_WEBHOOK,
-            0x57f287,
-          );
-        })
-        .catch(() => {});
     } catch (error) {
       this.reconnectAttempts.set(botId, attempts + 1);
       throw error;
