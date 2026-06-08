@@ -15,7 +15,7 @@ function slugifyName(name: string) {
 
 export function buildItemSlugMap(items: SluggableItem[]) {
   // base → inGameName → inGameName + type
-  const slugMap = new Map<string, string>();
+  const slugMap = new Map<ItemDetails["id"], string>();
   const used = new Set<string>();
   for (const item of items) {
     const base = slugifyName(
