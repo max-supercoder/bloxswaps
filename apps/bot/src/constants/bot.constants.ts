@@ -12,7 +12,9 @@ export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 
 // Active trade timeout constants (prevents bot hostage)
 const MAX_TRADE_TIMEOUT = 120;
-const BASE_TRADE_TIMEOUT = 20;
+// Base trade timeout is randomized per trade in this range so the cutoff isn't a fixed, fingerprintable value
+const BASE_TRADE_TIMEOUT_MIN = 20;
+const BASE_TRADE_TIMEOUT_MAX = 30;
 const SECONDS_PER_USER_ITEM = 8;
 const SECONDS_PER_50_INVENTORY_ITEMS = 5;
 
@@ -20,13 +22,15 @@ export function calculateTradeTimeout(
   userItemCount: number,
   inventorySize: number,
 ): number {
+  const baseTimeout =
+    BASE_TRADE_TIMEOUT_MIN +
+    Math.floor(
+      Math.random() * (BASE_TRADE_TIMEOUT_MAX - BASE_TRADE_TIMEOUT_MIN + 1),
+    );
   const itemTime = userItemCount * SECONDS_PER_USER_ITEM;
   const inventoryTime =
     Math.floor(inventorySize / 50) * SECONDS_PER_50_INVENTORY_ITEMS;
-  return Math.min(
-    BASE_TRADE_TIMEOUT + itemTime + inventoryTime,
-    MAX_TRADE_TIMEOUT,
-  );
+  return Math.min(baseTimeout + itemTime + inventoryTime, MAX_TRADE_TIMEOUT);
 }
 
 // Roblox API Rate Limits — confirmed from x-ratelimit-limit response headers is 20 but we're lowering below that
