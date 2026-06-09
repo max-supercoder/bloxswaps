@@ -36,13 +36,6 @@ export function rarityHex(rarity?: string, chroma?: boolean) {
 }
 
 export function itemHrefSlug(item: { slug: string; id?: string }) {
-  if (!item.slug) {
-    console.warn("[itemHrefSlug] missing slug", {
-      id: item.id,
-      keys: Object.keys(item),
-      env: typeof window === "undefined" ? "server" : "client",
-    });
-  }
   return item.slug;
 }
 
