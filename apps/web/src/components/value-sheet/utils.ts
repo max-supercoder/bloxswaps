@@ -35,21 +35,8 @@ export function rarityHex(rarity?: string, chroma?: boolean) {
   }
 }
 
-export function itemSlug(displayName: string, chroma?: boolean) {
-  const base = chroma ? `chroma ${displayName}` : displayName;
-  return base
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-export function itemHrefSlug(item: {
-  displayName: string;
-  chroma?: boolean;
-  slug?: string;
-}) {
-  return item.slug ?? itemSlug(item.displayName, item.chroma);
+export function itemHrefSlug(item: { slug: string }) {
+  return item.slug;
 }
 
 export function hexToRgba(hex: string, alpha = 1) {
