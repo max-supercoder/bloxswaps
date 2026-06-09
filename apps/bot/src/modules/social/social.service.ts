@@ -471,12 +471,11 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       );
       return;
     }
+    const placeId = owner.placeId;
 
     const result = await this.cookieManager.executeWithCookieRetry(
       owner.id,
       async (cookie) => {
-        // placeId is guaranteed non-null by the guard clause above
-        const placeId = owner.placeId as string;
         const servers = await this.roblox.getPrivateServers(
           Number(placeId),
           cookie.cookie,
@@ -500,7 +499,11 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`,
           );
 
-          this.botService.handleDisconnection(owner.id);
+          this.botService
+            .restartBot(owner.id)
+            .catch((err) =>
+              this.logger.error("Lobby-check restart failed:", err),
+            );
         }
 
         return true;

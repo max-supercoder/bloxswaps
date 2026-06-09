@@ -3,6 +3,7 @@ import { unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import type { Bot, BotCookie } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { LuaConfigService } from "./lua-config.service";
@@ -15,6 +16,24 @@ export class AdbService {
   private readonly logger = new Logger(AdbService.name);
   private readonly adbPath: string;
   private readonly luaBasePath: string;
+  // Serialize all ADB ops per device so a manual restart and an auto-reconnect
+  // can't interleave force-stop/launch/inject against the same emulator
+  private readonly deviceLocks = new Map<string, Promise<unknown>>();
+
+  private withDeviceLock<T>(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    const key = `${ip}:${adbPort}`;
+    const prev = this.deviceLocks.get(key) ?? Promise.resolve();
+    const run = prev.then(fn, fn);
+    this.deviceLocks.set(
+      key,
+      run.catch(() => {}),
+    );
+    return run;
+  }
 
   constructor(
     private readonly configService: ConfigService,
@@ -51,12 +70,14 @@ export class AdbService {
 
   /**
    * Connect to a device using ADB, or verify connection if already connected.
-   * Returns true if connection is successful.
    * @param ip The IP address of the device
    * @param adbPort The adb port to connect to
    */
-  async connectToDevice(ip: string, adbPort: number): Promise<boolean> {
-    try {
+  async connectToDevice(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+  ): Promise<void> {
+    return this.withDeviceLock(ip, adbPort, async () => {
       // Check if already connected
       const devices = await this.executeAdbCommand("devices");
 
@@ -66,21 +87,16 @@ export class AdbService {
           (line) =>
             line.startsWith(`${ip}:${adbPort}`) && line.includes("device"),
         );
-      if (isConnected) return true;
+      if (isConnected) return;
 
       // Not connected, try to connect
       await this.executeAdbCommand(`connect ${ip}:${adbPort}`);
 
       // Verify connection was successful
       const result = await this.executeAdbCommand("devices");
-      return result.includes(`${ip}:${adbPort}`);
-    } catch (error) {
-      this.logger.error(
-        `Failed to connect to device on ${ip}:${adbPort}:`,
-        error,
-      );
-      return false;
-    }
+      if (!result.includes(`${ip}:${adbPort}`))
+        throw new Error(`Failed to connect to ADB device ${ip}:${adbPort}`);
+    });
   }
 
   /**
@@ -89,15 +105,14 @@ export class AdbService {
    * @param adbPort The adb port of the device
    * @param placeId The Roblox place ID
    * @param linkCode The link code for joining the game
-   * @returns True if the launch was successful
    */
   async launchRoblox(
-    ip: string,
-    adbPort: number,
-    placeId: string,
-    linkCode: string,
-  ): Promise<boolean> {
-    try {
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+    placeId: NonNullable<Bot["placeId"]>,
+    linkCode: NonNullable<Bot["linkCode"]>,
+  ): Promise<void> {
+    return this.withDeviceLock(ip, adbPort, async () => {
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} shell am force-stop com.roblox.client`,
       );
@@ -108,12 +123,7 @@ export class AdbService {
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`,
       );
-
-      return true;
-    } catch (error) {
-      this.logger.error(`Failed to launch Roblox on ${ip}:${adbPort}:`, error);
-      return false;
-    }
+    });
   }
 
   /**
@@ -121,17 +131,16 @@ export class AdbService {
    * @param ip The IP address of the device
    * @param adbPort The adb port of the device
    * @param cookie The .ROBLOSECURITY cookie value
-   * @returns True if injection was successful
    */
   async injectCookie(
-    ip: string,
-    adbPort: number,
-    cookie: string,
-  ): Promise<boolean> {
-    const COOKIE_DB =
-      "/data/data/com.roblox.client/app_webview/Default/Cookies";
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+    cookie: BotCookie["cookie"],
+  ): Promise<void> {
+    return this.withDeviceLock(ip, adbPort, async () => {
+      const COOKIE_DB =
+        "/data/data/com.roblox.client/app_webview/Default/Cookies";
 
-    try {
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} shell am force-stop com.roblox.client`,
       );
@@ -198,21 +207,19 @@ export class AdbService {
       );
 
       this.logger.log(`Cookie injected for ${ip}:${adbPort}`);
-      return true;
-    } catch (error) {
-      this.logger.error(`Failed to inject cookie for ${ip}:${adbPort}:`, error);
-      return false;
-    }
+    });
   }
 
   /**
    * Push Lua script to the device
    * @param ip The IP address of the device
    * @param adbPort The adb port of the device
-   * @returns True if the file was pushed successfully
    */
-  async pushLuaScript(ip: string, adbPort: number): Promise<boolean> {
-    try {
+  async pushLuaScript(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+  ): Promise<void> {
+    return this.withDeviceLock(ip, adbPort, async () => {
       // Inject config before pushing
       const configScript = this.luaConfigService.getBotConfig();
 
@@ -279,13 +286,6 @@ export class AdbService {
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`,
       );
-      return true;
-    } catch (error) {
-      this.logger.error(
-        `Failed to push Lua file to device on adbPort ${adbPort}:`,
-        error,
-      );
-      return false;
-    }
+    });
   }
 }

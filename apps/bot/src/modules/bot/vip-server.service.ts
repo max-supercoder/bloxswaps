@@ -1,16 +1,55 @@
+import type { Bot, BotCookie } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
 import { Injectable, Logger } from "@nestjs/common";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
+import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { NotificationService } from "../notification/notification.service";
 
 @Injectable()
 export class VipServerService {
   private readonly logger = new Logger(VipServerService.name);
 
+  // Serialize resets per bot so a reconnect and an admin reset can't both rotate
+  // the join code and race the linkCode DB write (last-writer-wins)
+  private readonly resetLocks = new Map<Bot["id"], Promise<unknown>>();
+
   constructor(
     private readonly roblox: RobloxClient,
     private readonly notificationService: NotificationService,
+    private readonly prisma: PrismaService,
   ) {}
+
+  private withBotLock<T>(botId: Bot["id"], fn: () => Promise<T>): Promise<T> {
+    const prev = this.resetLocks.get(botId) ?? Promise.resolve();
+    const run = prev.then(fn, fn);
+    this.resetLocks.set(
+      botId,
+      run.catch(() => {}),
+    );
+    return run;
+  }
+
+  // Reset the bot's own VIP server and persist the new join code, serialized per bot
+  resetForBot(
+    bot: Bot,
+    cookie: BotCookie["cookie"],
+  ): Promise<{ joinCode: NonNullable<Bot["linkCode"]> }> {
+    return this.withBotLock(bot.id, async () => {
+      const { placeId } = validateBotConnection(bot);
+      const vipServerId = await this.getVipServerId(placeId, bot.id, cookie);
+      const { joinCode } = await this.resetVipServer(
+        bot.name,
+        vipServerId,
+        cookie,
+      );
+      await this.prisma.bot.update({
+        where: { id: bot.id },
+        data: { linkCode: joinCode },
+      });
+      return { joinCode };
+    });
+  }
 
   /**
    * Get the bot's own VIP server ID by listing private servers and filtering by the bot's Roblox user ID.

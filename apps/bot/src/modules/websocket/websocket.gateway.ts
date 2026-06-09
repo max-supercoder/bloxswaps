@@ -329,7 +329,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
           currentTrade: null,
         });
         this.wsManager.removeConnection(ws.id);
-        this.botService.handleDisconnection(ws.id);
+        this.botService.handleDisconnection(ws.id, ws);
       } else {
         this.logger.log(`Connection closed with code ${code}: ${reason}`);
       }
