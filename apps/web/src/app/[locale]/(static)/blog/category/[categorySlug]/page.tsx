@@ -16,7 +16,12 @@ import { getTranslations } from "next-intl/server";
 import BlogPagination from "../../_components/BlogPagination";
 import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
-import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
+import {
+  getCategory,
+  getCategoryPostLocales,
+  getCategoryPosts,
+  sortPostsByDate,
+} from "../../_utils";
 
 const POSTS_PER_PAGE = 15;
 
@@ -55,9 +60,18 @@ export async function generateMetadata({
   const title = `${category.title} - ${t("TITLE_SUFFIX")}`;
   const description =
     category.description || `${t("DESCRIPTION_PREFIX")} ${category.title}`;
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-    locale === "en" ? "" : `${locale}/`
-  }blog/category/${categorySlug}`;
+  const categoryUrlFor = (loc: Locale) =>
+    `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+      loc === routing.defaultLocale ? "" : `${loc}/`
+    }blog/category/${categorySlug}`;
+  const url = categoryUrlFor(locale);
+
+  const postLocales = await getCategoryPostLocales(categorySlug);
+  const languages = Object.fromEntries(
+    routing.locales
+      .filter((loc) => postLocales.includes(loc))
+      .map((loc) => [loc, categoryUrlFor(loc)]),
+  );
 
   return {
     title,
@@ -68,6 +82,7 @@ export async function generateMetadata({
         : { index: true, follow: true },
     alternates: {
       canonical: url,
+      ...(Object.keys(languages).length > 0 && { languages }),
     },
     openGraph: {
       title,
@@ -157,7 +172,7 @@ export default async function CategoryPage({
   );
 
   const categoryUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-    locale === "en" ? "" : `${locale}/`
+    locale === routing.defaultLocale ? "" : `${locale}/`
   }blog/category/${categorySlug}`;
 
   const collectionPageSchema = {
@@ -182,7 +197,7 @@ export default async function CategoryPage({
       "@type": "BlogPosting",
       headline: post.title,
       url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-        post.locale === "en" ? "" : `${post.locale}/`
+        post.locale === routing.defaultLocale ? "" : `${post.locale}/`
       }blog/${post.slug}`,
       ...(post.sys.firstPublishedAt && {
         datePublished: post.sys.firstPublishedAt,
