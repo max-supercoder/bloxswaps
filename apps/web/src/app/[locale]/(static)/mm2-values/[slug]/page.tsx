@@ -65,15 +65,6 @@ async function findBySlug(slug: string) {
   const items = await getSiteItemsCached(3600);
   const decoded = decodeURIComponent(slug).toLowerCase();
   const item = items.find((i) => itemHrefSlug(i) === decoded);
-  console.log("[findBySlug]", {
-    rawSlug: slug,
-    decoded,
-    itemCount: items.length,
-    withSlug: items.filter((i) => i.slug).length,
-    matched: Boolean(item),
-    matchedId: item?.id,
-    firstSlugs: items.slice(0, 5).map((i) => i.slug),
-  });
   return { items, item };
 }
 
