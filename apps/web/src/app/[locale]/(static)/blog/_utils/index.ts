@@ -73,6 +73,10 @@ async function fetchCategory(categorySlug: string, locale: string) {
   }
 }
 
+const isBlogPost = <T extends object | null>(
+  item: T,
+): item is Extract<T, { __typename?: "Blog" }> => !!item && "locale" in item;
+
 // linkedFrom can't filter linked entries by locale, so fetch all posts at the
 // default locale once and let callers scope/dedupe by the page locale.
 async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
@@ -86,7 +90,7 @@ async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
     });
     return (
       result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection?.items?.filter(
-        (item) => !!item,
+        isBlogPost,
       ) || []
     );
   } catch (error) {
@@ -182,7 +186,7 @@ const getLatestPosts = async (
   return cachedGetLatestPosts(locale, currentPostSlug);
 };
 
-const fetchCategoryForLocale = async (
+const getCategoryForLocale = async (
   categorySlug: string,
   locale: string,
   preview: boolean,
@@ -204,9 +208,9 @@ const getCategory = async (
   locale: string,
   preview = false,
 ) => {
-  const category = await fetchCategoryForLocale(categorySlug, locale, preview);
+  const category = await getCategoryForLocale(categorySlug, locale, preview);
   if (category || locale === routing.defaultLocale) return category;
-  return fetchCategoryForLocale(categorySlug, routing.defaultLocale, preview);
+  return getCategoryForLocale(categorySlug, routing.defaultLocale, preview);
 };
 
 const getCategoryPostItems = (categorySlug: string, preview: boolean) =>
@@ -220,17 +224,13 @@ const getCategoryPosts = async (
   preview = false,
 ) => {
   const items = await getCategoryPostItems(categorySlug, preview);
-  return items.filter((item) => "locale" in item && item.locale === locale);
+  return items.filter((item) => item.locale === locale);
 };
 
 const getCategoryPostLocales = async (categorySlug: string) => {
-  const items = await cachedGetCategoryPostItems(categorySlug);
+  const items = await getCategoryPostItems(categorySlug, false);
   return [
-    ...new Set(
-      items.flatMap((item) =>
-        "locale" in item && item.locale ? [item.locale] : [],
-      ),
-    ),
+    ...new Set(items.flatMap((item) => (item.locale ? [item.locale] : []))),
   ];
 };
 
