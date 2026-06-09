@@ -70,7 +70,7 @@ export default function AffiliateTab({
   const t = useTranslations("AFFILIATE");
   const locale = useLocale();
   const { data: stats } = useAffiliateStats();
-  const { user, refreshBalance } = useAuthStore();
+  const { user, updateBalance } = useAuthStore();
 
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isPending: isUpdating } =
@@ -182,11 +182,7 @@ export default function AffiliateTab({
           description: t("TOASTS.CREATE_SUCCESS.DESCRIPTION"),
         });
 
-        try {
-          await refreshBalance();
-        } catch (error) {
-          console.error("Failed to update balance after code creation:", error);
-        }
+        await updateBalance();
       },
       onError: (error: unknown) => {
         setShowSaveConfirmation(false);
@@ -213,11 +209,7 @@ export default function AffiliateTab({
           description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
         });
 
-        try {
-          await refreshBalance();
-        } catch (error) {
-          console.error("Failed to update balance after claim:", error);
-        }
+        await updateBalance();
       },
       onError: (error: unknown) => {
         toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {

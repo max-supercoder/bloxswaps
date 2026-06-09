@@ -2,7 +2,7 @@ import { isAxiosError } from "axios";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { AuthUser } from "../@types/auth";
-import { deleteAuthCookie, hasAuthCookie } from "../app/actions";
+import { deleteAuthCookie } from "../app/actions";
 import { apiService } from "../lib/api";
 import { affiliate } from "../lib/api/affiliate";
 import { auth } from "../lib/api/auth";
@@ -32,7 +32,6 @@ interface AuthActions {
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
   updateBalance: () => Promise<void>;
-  refreshBalance: () => Promise<void>;
   setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
   setSiteBalance: (siteBalance: number) => void;
   clearUser: () => void;
@@ -196,33 +195,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           set({ siteBalance });
         } catch (error) {
           console.error("Failed to update balance", error);
-        }
-      },
-
-      // Full refresh of user + balance + applied code (e.g. after a completed
-      // trade). Unlike updateBalance it also re-syncs the user/applied code.
-      refreshBalance: async () => {
-        try {
-          const hasCookie = await hasAuthCookie();
-          const [sessionData, userBalance, appliedCode] = await Promise.all([
-            hasCookie ? apiService.auth.getSession() : Promise.resolve(null),
-            apiService.user.getBalance(),
-            apiService.affiliate.getAppliedCode(),
-          ]);
-
-          if (sessionData?.user && userBalance !== undefined) {
-            get().setUser({
-              appliedCode: appliedCode?.code,
-              ...sessionData.user,
-            });
-            get().setSiteBalance(userBalance.toNumber());
-          } else {
-            console.warn(
-              "Failed to update balance: Missing session data or user balance.",
-            );
-          }
-        } catch (error) {
-          console.error("Failed to update user balance:", error);
         }
       },
 

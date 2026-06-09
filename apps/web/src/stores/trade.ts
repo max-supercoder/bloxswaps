@@ -97,7 +97,7 @@ export const useTradeStore = create<TradeState & TradeActions>()(
         try {
           await refreshInventoriesAfterTrade();
           if (resultType === TradeStatus.COMPLETED) {
-            await useAuthStore.getState().refreshBalance();
+            await useAuthStore.getState().updateBalance();
           }
         } catch (error) {
           console.error("Error during post-trade updates:", error);
