@@ -62,5 +62,17 @@ export async function getSiteItemsCached(
   const json = (await res.json()) as ApiResponse<
     ItemDetailsQuantityResponseDto[]
   >;
-  return json.data ?? [];
+  const items = json.data ?? [];
+  const sample = items[0];
+  console.log("[getSiteItemsCached]", {
+    apiBase: env.NEXT_PUBLIC_API_BASE_URI,
+    status: res.status,
+    cacheStatus: res.headers.get("x-vercel-cache") ?? res.headers.get("age"),
+    count: items.length,
+    withSlug: items.filter((i) => i.slug).length,
+    sampleId: sample?.id,
+    sampleSlug: sample?.slug,
+    sampleKeys: sample ? Object.keys(sample) : [],
+  });
+  return items;
 }
