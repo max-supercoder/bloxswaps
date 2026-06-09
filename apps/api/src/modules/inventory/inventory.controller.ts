@@ -1,4 +1,7 @@
-import { sseKeepalive$ } from "@api/src/constants/sse.constants";
+import {
+  type SsePingEvent,
+  sseKeepalive$,
+} from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   InventoryItemDetailsResponseDto,
@@ -8,7 +11,6 @@ import {
 import {
   Controller,
   Get,
-  type MessageEvent,
   Param,
   Post,
   SerializeOptions,
@@ -18,6 +20,7 @@ import {
 import { plainToInstance } from "class-transformer";
 import { map, merge, Observable } from "rxjs";
 import { InventoryService } from "./inventory.service";
+import { InventoryRequestMessageEvent } from "./inventory-request-message-event.interface";
 
 @Controller("inventory")
 export class InventoryController {
@@ -55,12 +58,12 @@ export class InventoryController {
   getInventoryRequestUpdates(
     @Param("requestId") requestId: string,
     @Session() session: AuthenticatedSession,
-  ): Observable<MessageEvent> {
+  ): Observable<InventoryRequestMessageEvent | SsePingEvent> {
     const updates$ = this.userInventoryService
       .getInventoryRequestUpdates(requestId, session.user.id)
       .pipe(
         map(
-          (request): MessageEvent => ({
+          (request): InventoryRequestMessageEvent => ({
             data: plainToInstance(InventoryRequestResponseDto, request, {
               excludeExtraneousValues: true,
             }),

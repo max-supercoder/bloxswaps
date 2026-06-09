@@ -1,4 +1,7 @@
-import { sseKeepalive$ } from "@api/src/constants/sse.constants";
+import {
+  type SsePingEvent,
+  sseKeepalive$,
+} from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
 import {
@@ -6,7 +9,6 @@ import {
   Controller,
   Delete,
   Get,
-  type MessageEvent,
   Param,
   Post,
   SerializeOptions,
@@ -17,6 +19,7 @@ import {
 import { plainToInstance } from "class-transformer";
 import { map, merge, Observable } from "rxjs";
 import { TradeService } from "./trade.service";
+import { TradeStatusMessageEvent } from "./trade-status-message-event.interface";
 
 @Controller("trades")
 export class TradeController {
@@ -65,12 +68,12 @@ export class TradeController {
   getTradeStatusUpdates(
     @Param("tradeId") tradeId: string,
     @Session() session: AuthenticatedSession,
-  ): Observable<MessageEvent> {
+  ): Observable<TradeStatusMessageEvent | SsePingEvent> {
     const updates$ = this.tradeService
       .getTradeStatusUpdates(tradeId, session.user.id)
       .pipe(
         map(
-          (trade): MessageEvent => ({
+          (trade): TradeStatusMessageEvent => ({
             data: plainToInstance(TradeResponseDto, trade, {
               excludeExtraneousValues: true,
             }),
