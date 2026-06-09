@@ -1,4 +1,4 @@
-import { SSE_KEEPALIVE_INTERVAL_MS } from "@api/src/constants/sse.constants";
+import { sseKeepalive$ } from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   InventoryItemDetailsResponseDto,
@@ -16,7 +16,7 @@ import {
   Sse,
 } from "@nestjs/common";
 import { plainToInstance } from "class-transformer";
-import { interval, map, merge, Observable } from "rxjs";
+import { map, merge, Observable } from "rxjs";
 import { InventoryService } from "./inventory.service";
 
 @Controller("inventory")
@@ -68,15 +68,7 @@ export class InventoryController {
         ),
       );
 
-    // Periodic ping keeps ALB from idle-killing the connection. The global
-    // ResponseInterceptor wraps every emission in { success, data }, so the
-    // ping reaches the client as a normal message - clients filter it by
-    // checking `type === "ping"`.
-    const keepalive$ = interval(SSE_KEEPALIVE_INTERVAL_MS).pipe(
-      map((): MessageEvent => ({ data: { type: "ping" } })),
-    );
-
-    return merge(updates$, keepalive$);
+    return merge(updates$, sseKeepalive$);
   }
 
   @Get()

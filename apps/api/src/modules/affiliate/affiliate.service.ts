@@ -152,7 +152,7 @@ export class AffiliateService {
   }
 
   async claimAffiliateProfit(userId: string) {
-    await this.prisma.$transaction(async (tx) => {
+    const endingSiteBalance = await this.prisma.$transaction(async (tx) => {
       // Add a cutoff date / time to avoid race conditions in which an affiliate trade completes
       // while we are claiming from all trades. Means we don't have to store the IDs of all trades we wish to claim
       // affiliate profits from while meaning that if new affiliate trades are created while executing a claim they aren't claimed.
@@ -163,7 +163,7 @@ export class AffiliateService {
         cutoffDate,
       );
 
-      if (totalUnclaimedProfit.equals(0)) return;
+      if (totalUnclaimedProfit.equals(0)) return null;
 
       // Can't parallelise these queries because prisma just queues them anyway in a manual transaction
       const batchResult = await tx.affiliateTrade.updateMany({
@@ -177,7 +177,7 @@ export class AffiliateService {
 
       // If we didn't update any affiliate trades some other call to this claim endpoint has made, so don't do anything
       // further to prevent users from double claiming affiliate profits by doing multiple requests in a short period of time
-      if (batchResult.count === 0) return;
+      if (batchResult.count === 0) return null;
 
       const { siteBalance: endingSiteBalance } = await tx.user.update({
         where: { id: userId },
@@ -194,11 +194,16 @@ export class AffiliateService {
         },
       });
 
+      return endingSiteBalance;
+    });
+
+    // Publish post-commit so a rolled-back balance is never announced.
+    if (endingSiteBalance)
       await this.pubSub.publish("balance:update", {
         userId,
-        userBalance: endingSiteBalance.toString(),
+        siteBalance: endingSiteBalance.toString(),
       });
-    });
+
     return await this.getAffiliateStats(userId);
   }
 }

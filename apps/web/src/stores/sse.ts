@@ -7,7 +7,7 @@ export type SseStatus = "connecting" | "open" | "reconnecting" | "closed";
 export interface SseConnectionConfig {
   url: string;
   withCredentials?: boolean;
-  // Receives the unwrapped payload (after ping-skip + `parsed.data ?? parsed`).
+  // Receives the parsed event payload (the serialized DTO from the server).
   onPayload: (payload: unknown) => void;
   // Called before each reconnect and on disconnect — lets a consumer flush
   // any buffered work (e.g. batched item updates) before the socket drops.
@@ -52,13 +52,11 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
     es.onopen = () => setStatus(key, "open");
 
     // Server replays current state on connect, then streams every mutation as
-    // a fresh snapshot. Keepalive pings are nested under `data` to survive the
-    // response wrapper — skip them so consumers only see real payloads.
+    // a fresh snapshot. Keepalive pings are sent as a named "ping" event, which
+    // EventSource routes away from onmessage — so only real payloads land here.
     es.onmessage = (event) => {
       try {
-        const parsed = JSON.parse(event.data);
-        if (parsed?.data?.type === "ping") return;
-        conn.config.onPayload(parsed.data ?? parsed);
+        conn.config.onPayload(JSON.parse(event.data));
       } catch (error) {
         console.error(`Failed to parse SSE message for ${key}:`, error);
       }

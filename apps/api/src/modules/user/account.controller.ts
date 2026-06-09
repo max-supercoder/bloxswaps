@@ -1,4 +1,7 @@
-import { SSE_KEEPALIVE_INTERVAL_MS } from "@api/src/constants/sse.constants";
+import {
+  type SsePingEvent,
+  sseKeepalive$,
+} from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   PublicProfileResponseDto,
@@ -10,7 +13,6 @@ import {
   Body,
   Controller,
   Get,
-  type MessageEvent,
   Patch,
   SerializeOptions,
   Session,
@@ -18,7 +20,8 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { plainToInstance } from "class-transformer";
-import { interval, map, merge, Observable } from "rxjs";
+import { map, merge, Observable } from "rxjs";
+import { BalanceUpdateMessageEvent } from "./balance-update-message-event.interface";
 import { UserService } from "./user.service";
 
 @Controller("account")
@@ -33,29 +36,23 @@ export class AccountController {
     };
   }
 
-  @Sse("balance-updates")
-  getTradeStatusUpdates(
+  @Sse("balance/updates")
+  getBalanceUpdates(
     @Session() session: AuthenticatedSession,
-  ): Observable<MessageEvent> {
+  ): Observable<BalanceUpdateMessageEvent | SsePingEvent> {
     const updates$ = this.userService.getBalanceUpdates(session.user.id).pipe(
       map(
-        (balanceUpdate): MessageEvent => ({
-          data: plainToInstance(UserBalanceResponseDto, {
-            siteBalance: balanceUpdate.userBalance,
-          }),
+        (siteBalance): BalanceUpdateMessageEvent => ({
+          data: plainToInstance(
+            UserBalanceResponseDto,
+            { siteBalance },
+            { excludeExtraneousValues: true },
+          ),
         }),
       ),
     );
 
-    // Periodic ping keeps ALB from idle-killing the connection. The global
-    // ResponseInterceptor wraps every emission in { success, data }, so the
-    // ping reaches the client as a normal message - clients filter it by
-    // checking `type === "ping"`.
-    const keepalive$ = interval(SSE_KEEPALIVE_INTERVAL_MS).pipe(
-      map((): MessageEvent => ({ data: { type: "ping" } })),
-    );
-
-    return merge(updates$, keepalive$);
+    return merge(updates$, sseKeepalive$);
   }
 
   @Get("profile/public")

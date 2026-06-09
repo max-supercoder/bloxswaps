@@ -16,14 +16,16 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import Decimal from "decimal.js";
-import { concat, defer, filter, from, Subject } from "rxjs";
+import { concat, defer, filter, from, map, Observable, Subject } from "rxjs";
 import { InventoryService } from "../inventory/inventory.service";
 
 @Injectable()
-export class UserService {
+export class UserService implements OnModuleInit, OnModuleDestroy {
   private USERS_API_PROXY_HEADERS = {
     hostname: "users.roblox.com",
     proxykey: this.configService.getOrThrow("PROXY_KEY"),
@@ -141,10 +143,13 @@ export class UserService {
       },
     });
 
-    await this.pubSub.publish("balance:update", {
-      userId,
-      userBalance: user.siteBalance,
-    });
+    // Publish only when we own the write (no external tx) — with a caller tx the
+    // commit happens elsewhere, so that caller is responsible for publishing.
+    if (!tx)
+      await this.pubSub.publish("balance:update", {
+        userId,
+        siteBalance: user.siteBalance.toString(),
+      });
 
     return user;
   }
@@ -170,30 +175,18 @@ export class UserService {
     return user.siteBalance;
   }
 
-  // TODO edit comment
   /**
-   * SSE: stream a user's balance updates.
-   * First message after subscribing
-   * is the current balance pulled from the DB. 
+   * SSE stream of a user's balance value. The first emission after subscribe is
+   * the current balance from the DB; later emissions come from the pub/sub
+   * channel, already filtered to this user (so the userId is dropped here).
    */
-  getBalanceUpdates(userId: User["id"]) {
-    const fetchBalance = () =>
-      from(
-        this.getUserSiteBalance(userId)
-          .then((balance) => ({
-            userBalance: balance,
-            userId,
-          }))
-          .catch(() => {
-            throw new NotFoundException("User not found");
-          }),
-      );
-
-    // defer keeps the DB read (and auth check) tied to subscribe, not method-call time.
-    const initial$ = defer(fetchBalance);
+  getBalanceUpdates(userId: User["id"]): Observable<Decimal> {
+    // defer keeps the DB read tied to subscribe, not method-call time.
+    const initial$ = defer(() => from(this.getUserSiteBalance(userId)));
 
     const updates$ = this.balanceUpdates.pipe(
       filter((msg) => msg.userId === userId),
+      map((msg) => new Decimal(msg.siteBalance)),
     );
 
     return concat(initial$, updates$);
