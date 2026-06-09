@@ -41,7 +41,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private unsubscribe?: () => Promise<void>;
 
   private itemDetailsCache = new DataCache(
-    () => this.fetchItemsWithPrices(),
+    () => this.fetchItemsWithSlugs(),
     ITEM_DETAILS_CACHE_TTL,
   );
   private quantitiesCache = new DataCache(
@@ -67,12 +67,10 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getItemsWithPrices() {
-    // Get cached itemDetails and quantities
+    // Get cached itemDetails (slugs already attached) and quantities
     const items = await this.itemDetailsCache.get();
     const quantitiesMap = await this.quantitiesCache.get();
-    // Resolve conflict URL slugs server-side so inGameName stays private
-    const slugMap = buildItemSlugMap(items);
-    // Inject quantities and slug into the item details
+    // Inject quantities into the item details
     return items.map((item) => {
       const quantities = quantitiesMap[item.id] ?? {
         appAvailableQuantity: 0,
@@ -82,7 +80,6 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       return {
         ...item,
         ...quantities,
-        slug: slugMap.get(item.id),
       };
     });
   }
@@ -103,6 +100,13 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+  }
+
+  // Attach conflict-free URL slugs once per refresh so inGameName stays private
+  private async fetchItemsWithSlugs() {
+    const items = await this.fetchItemsWithPrices();
+    const slugMap = buildItemSlugMap(items);
+    return items.map((item) => ({ ...item, slug: slugMap.get(item.id) }));
   }
 
   async fetchQuantities() {
