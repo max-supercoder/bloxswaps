@@ -13,7 +13,7 @@ import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { itemSlug, rarityHex } from "./utils";
+import { itemHrefSlug, rarityHex } from "./utils";
 
 const MAX_RESULTS = 8;
 
@@ -62,7 +62,7 @@ export default function ItemSearchBar({ items }: Props) {
     close();
     router.push({
       pathname: "/mm2-values/[slug]",
-      params: { slug: itemSlug(item.displayName, item.chroma) },
+      params: { slug: itemHrefSlug(item) },
     });
   }
 
@@ -189,7 +189,7 @@ function SearchResultRow({
       <Link
         href={{
           pathname: "/mm2-values/[slug]",
-          params: { slug: itemSlug(item.displayName, item.chroma) },
+          params: { slug: itemHrefSlug(item) },
         }}
         onClick={onSelect}
         onMouseEnter={onHover}

@@ -26,6 +26,7 @@ import {
   RELATED_ITEMS_TTL_MS,
 } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
+import { buildItemSlugMap } from "./item-slug.util";
 
 @Injectable()
 export class ItemService implements OnModuleInit, OnModuleDestroy {
@@ -40,7 +41,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private unsubscribe?: () => Promise<void>;
 
   private itemDetailsCache = new DataCache(
-    () => this.fetchItemsWithPrices(),
+    () => this.fetchItemsWithSlugs(),
     ITEM_DETAILS_CACHE_TTL,
   );
   private quantitiesCache = new DataCache(
@@ -66,7 +67,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getItemsWithPrices() {
-    // Get cached itemDetails and quantities
+    // Get cached itemDetails (slugs already attached) and quantities
     const items = await this.itemDetailsCache.get();
     const quantitiesMap = await this.quantitiesCache.get();
     // Inject quantities into the item details
@@ -99,6 +100,13 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+  }
+
+  // Attach conflict-free URL slugs once per refresh so inGameName stays private
+  private async fetchItemsWithSlugs() {
+    const items = await this.fetchItemsWithPrices();
+    const slugMap = buildItemSlugMap(items);
+    return items.map((item) => ({ ...item, slug: slugMap.get(item.id) }));
   }
 
   async fetchQuantities() {

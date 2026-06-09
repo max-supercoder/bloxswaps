@@ -2,7 +2,7 @@ import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
 import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
-import { itemSlug } from "../components/value-sheet/utils";
+import { itemHrefSlug } from "../components/value-sheet/utils";
 import { routing } from "../i18n/routing";
 import { getSiteItemsCached } from "../lib/api/inventory";
 import type { Blog, Category } from "../lib/contentful/__generated/sdk";
@@ -286,7 +286,7 @@ export default async function sitemap(props: {
   try {
     const items = await getSiteItemsCached(3600);
     for (const item of items) {
-      mm2ValueSlugs.add(itemSlug(item.displayName, item.chroma));
+      mm2ValueSlugs.add(itemHrefSlug(item));
     }
   } catch (error) {
     console.error("Error fetching items for mm2-values sitemap:", error);

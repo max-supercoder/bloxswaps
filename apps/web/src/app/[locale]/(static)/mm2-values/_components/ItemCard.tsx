@@ -7,7 +7,7 @@ import {
   getRarityGradient,
 } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { itemSlug } from "@web/src/components/value-sheet/utils";
+import { itemHrefSlug } from "@web/src/components/value-sheet/utils";
 import { Link } from "@web/src/i18n/navigation";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Image from "next/image";
@@ -31,7 +31,7 @@ const ItemCard = memo(function ItemCard({
     <Link
       href={{
         pathname: "/mm2-values/[slug]",
-        params: { slug: itemSlug(item.displayName, item.chroma) },
+        params: { slug: itemHrefSlug(item) },
       }}
       className="relative block aspect-square w-full select-none overflow-hidden transition-transform hover:scale-[1.02]"
       style={{
