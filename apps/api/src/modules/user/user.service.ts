@@ -8,7 +8,8 @@ import {
   TradeStatus,
   User,
 } from "@bloxswaps/database";
-import { PrismaService } from "@bloxswaps/nest";
+import { PrismaService, PubSubService } from "@bloxswaps/nest";
+import { BalanceUpdateMessage } from "@bloxswaps/pubsub";
 import {
   BadRequestException,
   ForbiddenException,
@@ -18,6 +19,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import Decimal from "decimal.js";
+import { concat, defer, filter, from, Subject } from "rxjs";
 import { InventoryService } from "../inventory/inventory.service";
 
 @Injectable()
@@ -27,12 +29,27 @@ export class UserService {
     proxykey: this.configService.getOrThrow("PROXY_KEY"),
     "x-country": "ca",
   };
+  private readonly balanceUpdates = new Subject<BalanceUpdateMessage>();
+  private unsubscribeBalance?: () => Promise<void>;
 
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
     private inventoryService: InventoryService,
+    private readonly pubSub: PubSubService,
   ) {}
+
+  async onModuleInit() {
+    this.unsubscribeBalance = await this.pubSub.subscribe(
+      "balance:update",
+      (message) => this.balanceUpdates.next(message),
+    );
+  }
+
+  async onModuleDestroy() {
+    await this.unsubscribeBalance?.();
+    this.balanceUpdates.complete();
+  }
 
   async getRobloxUserByUsername(
     username: string,
@@ -124,6 +141,11 @@ export class UserService {
       },
     });
 
+    await this.pubSub.publish("balance:update", {
+      userId,
+      userBalance: user.siteBalance,
+    });
+
     return user;
   }
 
@@ -146,6 +168,35 @@ export class UserService {
     });
 
     return user.siteBalance;
+  }
+
+  // TODO edit comment
+  /**
+   * SSE: stream a user's balance updates.
+   * First message after subscribing
+   * is the current balance pulled from the DB. 
+   */
+  getBalanceUpdates(userId: User["id"]) {
+    const fetchBalance = () =>
+      from(
+        this.getUserSiteBalance(userId)
+          .then((balance) => ({
+            userBalance: balance,
+            userId,
+          }))
+          .catch(() => {
+            throw new NotFoundException("User not found");
+          }),
+      );
+
+    // defer keeps the DB read (and auth check) tied to subscribe, not method-call time.
+    const initial$ = defer(fetchBalance);
+
+    const updates$ = this.balanceUpdates.pipe(
+      filter((msg) => msg.userId === userId),
+    );
+
+    return concat(initial$, updates$);
   }
 
   async userIsBanned(userId: User["id"]) {

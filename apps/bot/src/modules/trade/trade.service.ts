@@ -254,6 +254,12 @@ export class TradeService implements OnModuleInit {
               reason: SiteBalanceTransactionReason.TRADE,
             },
           });
+
+          await this.pubSub.publish("balance:update", {
+            userId: parent.userId,
+            userBalance: endingSiteBalance,
+          });
+
           return true;
         },
         {
@@ -596,6 +602,11 @@ export class TradeService implements OnModuleInit {
                     tradeId: trade.id,
                     reason: SiteBalanceTransactionReason.BONUS,
                   },
+                });
+
+                await this.pubSub.publish("balance:update", {
+                  userId: user.id,
+                  userBalance: endingSiteBalance,
                 });
 
                 this.logger.log(

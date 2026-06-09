@@ -7,13 +7,16 @@ import {
   AffiliateProgressResponseDto,
   AffiliateStatsResponseDto,
 } from "@bloxswaps/dto";
-import { PrismaService } from "@bloxswaps/nest";
+import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import Decimal from "decimal.js";
 
 @Injectable()
 export class AffiliateService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly pubSub: PubSubService,
+  ) {}
 
   async getOwnedAffiliateCode(ownerUserId: string) {
     return await this.prisma.affiliateCode.findFirst({
@@ -189,6 +192,11 @@ export class AffiliateService {
           endingSiteBalance,
           reason: SiteBalanceTransactionReason.AFFILIATE,
         },
+      });
+
+      await this.pubSub.publish("balance:update", {
+        userId,
+        userBalance: endingSiteBalance.toString(),
       });
     });
     return await this.getAffiliateStats(userId);
