@@ -13,23 +13,13 @@ const BotConnectionSchema = z.object({
 
 type ValidatedBotConnection = z.infer<typeof BotConnectionSchema>;
 
-type ValidationResult =
-  | { success: true; data: ValidatedBotConnection }
-  | { success: false; errors: z.ZodFormattedError<ValidatedBotConnection> };
-
-export function validateBotConnection(botData: unknown): ValidationResult {
+export function validateBotConnection(
+  botData: unknown,
+): ValidatedBotConnection {
   const result = BotConnectionSchema.safeParse(botData);
-
-  if (!result.success) {
-    const formattedErrors = result.error.format();
-    return {
-      success: false,
-      errors: formattedErrors,
-    };
-  }
-
-  return {
-    success: true,
-    data: result.data,
-  };
+  if (!result.success)
+    throw new Error(
+      `Bot validation failed: ${JSON.stringify(result.error.format())}`,
+    );
+  return result.data;
 }
