@@ -264,7 +264,7 @@ export default async function sitemap(props: {
   }
 
   for (const authorSlug of allAuthorSlugs) {
-    const authorRoutePath = `/blog/author/${authorSlug}`;
+    const authorRoutePath = `/author/${authorSlug}`;
     sitemapEntries.push({
       url: buildUrl(locale, authorRoutePath),
       lastModified: new Date(),
