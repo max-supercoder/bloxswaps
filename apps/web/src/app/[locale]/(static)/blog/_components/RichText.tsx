@@ -46,7 +46,7 @@ interface RichTextProps {
     };
     entries?: {
       block?: EntryLink[]; // Replace unknown with your EntryLink type or a union of types
-      // inline?: EntryLink[]; // If you use inline entries
+      inline?: EntryLink[];
     };
   };
   options?: Partial<Options>;
@@ -66,6 +66,13 @@ function getEntry(
   return links?.entries?.block?.find((entry) => entry.sys.id === id);
 }
 
+function getInlineEntry(
+  id: string,
+  links?: RichTextProps["links"],
+): EntryLink | undefined {
+  return links?.entries?.inline?.find((entry) => entry.sys.id === id);
+}
+
 const defaultOptions = (links?: RichTextProps["links"]): Options => ({
   renderMark: {
     [MARKS.BOLD]: (text) => (
@@ -82,6 +89,26 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
     ),
   },
   renderNode: {
+    [INLINES.EMBEDDED_ENTRY]: (node) => {
+      const entry = getInlineEntry(node.data.target.sys.id, links);
+
+      if (!entry) {
+        console.warn(
+          `Inline embedded entry not found: ${node.data.target.sys.id}`,
+        );
+        return null;
+      }
+
+      // Render CTA entries inline (no block wrapper — sits inside a paragraph)
+      if (entry.__typename === "Cta") {
+        return (
+          <CtaButton url={entry.url || "#"} content={entry.content} inline />
+        );
+      }
+
+      console.warn(`Unknown inline embedded entry type: ${entry.__typename}`);
+      return null;
+    },
     [INLINES.HYPERLINK]: (node, children) => {
       const uri = node.data.uri;
       const isInternal =
