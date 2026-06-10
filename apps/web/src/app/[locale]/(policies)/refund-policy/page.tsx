@@ -1,10 +1,32 @@
-import generateSEO from "@web/src/utils/seo";
+import { routing } from "@web/src/i18n/routing";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
+import type { Locale } from "next-intl";
 
-export const generateMetadata = async () => {
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) => {
+  const { locale } = await params;
   return generateSEO({
     title: "Bloxswaps - Refund Policy",
     description:
       "Read our refund policy for MM2 bot trades. Understand eligibility, conditions, and how to request a refund for eligible cases.",
+    alternates: {
+      canonical: generateCanonicalUrl(
+        "/refund-policy",
+        locale,
+        routing.defaultLocale,
+      ),
+      languages: generateHreflangAlternates(
+        "/refund-policy",
+        routing.locales,
+        routing.defaultLocale,
+      ),
+    },
   });
 };
 

@@ -19,6 +19,7 @@ const defaultSEO: Metadata = {
     images: [
       {
         url: "/images/og.jpg",
+        secureUrl: "/images/og.jpg",
         alt: "bloxswaps Logo",
       },
     ],
@@ -143,10 +144,20 @@ export default function generateSEO(props: Metadata = {}): Metadata {
   // Merge the default and provided so that overwriting any mirrored-from fields propagates
   const seo: Metadata = { ...defaultSEO, ...props };
 
+  // Mirror the canonical URL into og:url so social URLs match the canonical
+  const canonical = seo.alternates?.canonical;
+  const canonicalUrl =
+    typeof canonical === "string"
+      ? canonical
+      : canonical instanceof URL
+        ? canonical.toString()
+        : canonical?.url?.toString();
+
   // Populate OpenGraph with fallbacks
   seo.openGraph = {
     ...defaultSEO.openGraph,
     ...seo.openGraph,
+    url: props.openGraph?.url ?? canonicalUrl ?? defaultSEO.openGraph?.url,
     title: (seo.title || defaultSEO.title || undefined) as string | undefined,
     description: (seo.description || defaultSEO.description || undefined) as
       | string
