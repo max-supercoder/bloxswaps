@@ -24,14 +24,14 @@ import {
 } from "react-icons/fa6";
 import { FiGlobe } from "react-icons/fi";
 import { SiRoblox } from "react-icons/si";
-import BlogPagination from "../../_components/BlogPagination";
-import BlogPostCard from "../../_components/BlogPostCard";
-import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
+import BlogPagination from "../../blog/_components/BlogPagination";
+import BlogPostCard from "../../blog/_components/BlogPostCard";
+import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
 import {
   authorNameToSlug,
   getAllBlogPosts,
   sortPostsByDate,
-} from "../../_utils";
+} from "../../blog/_utils";
 
 const POSTS_PER_PAGE = 15;
 
@@ -41,7 +41,7 @@ export const dynamicParams = true;
 export async function generateMetadata({
   params,
   searchParams,
-}: PageProps<"/[locale]/blog/author/[authorSlug]">): Promise<Metadata> {
+}: PageProps<"/[locale]/author/[authorSlug]">): Promise<Metadata> {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
@@ -69,7 +69,7 @@ export async function generateMetadata({
   const title = `${author.name} | ${env.NEXT_PUBLIC_SITE_NAME}`;
   const description = t("DESCRIPTION", { name: author.name });
   const canonicalUrl = generateCanonicalUrl(
-    `/blog/author/${authorSlug}`,
+    `/author/${authorSlug}`,
     locale,
     routing.defaultLocale,
   );
@@ -122,7 +122,7 @@ export async function generateStaticParams() {
 export default async function AuthorPage({
   params,
   searchParams,
-}: PageProps<"/[locale]/blog/author/[authorSlug]">) {
+}: PageProps<"/[locale]/author/[authorSlug]">) {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
@@ -160,16 +160,16 @@ export default async function AuthorPage({
     page: number,
   ): { pathname: string; query?: { page: number } } =>
     page === 1
-      ? { pathname: `/${localePrefix}blog/author/${authorSlug}` }
+      ? { pathname: `/${localePrefix}author/${authorSlug}` }
       : {
-          pathname: `/${localePrefix}blog/author/${authorSlug}`,
+          pathname: `/${localePrefix}author/${authorSlug}`,
           query: { page },
         };
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tAuthorPage("BREADCRUMBS.HOME"), href: "/" },
     { label: tAuthorPage("BREADCRUMBS.BLOG"), href: "/blog" },
-    { label: author.name, href: `/blog/author/${authorSlug}` as Href },
+    { label: author.name, href: `/author/${authorSlug}` as Href },
   ];
 
   const breadcrumbSchema = generateBreadcrumbListSchema(
@@ -178,7 +178,7 @@ export default async function AuthorPage({
   );
 
   const authorUrl = generateCanonicalUrl(
-    `/blog/author/${authorSlug}`,
+    `/author/${authorSlug}`,
     locale,
     routing.defaultLocale,
   );

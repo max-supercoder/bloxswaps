@@ -297,7 +297,7 @@ export default async function BlogPostPage({
                   <div className="flex items-center mr-6 mb-2">
                     <Link
                       className="flex items-center group/author"
-                      href={`/${locale === "en" ? "" : `${locale}/`}blog/author/${authorNameToSlug(author.name ?? "")}`}
+                      href={`/${locale === "en" ? "" : `${locale}/`}author/${authorNameToSlug(author.name ?? "")}`}
                     >
                       <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
                         <Image
