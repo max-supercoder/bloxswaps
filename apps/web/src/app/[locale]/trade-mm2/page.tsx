@@ -28,6 +28,7 @@ export const generateMetadata = async ({
         ru: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/ru/trade-mm2`,
         de: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/de/trade-mm2`,
         es: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/es/trade-mm2`,
+        "x-default": `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/trade-mm2`,
       },
     },
   });

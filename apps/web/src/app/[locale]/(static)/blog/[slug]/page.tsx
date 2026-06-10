@@ -74,6 +74,9 @@ export async function generateMetadata({
     }
   }
 
+  // x-default points at the English version when available, else the current URL
+  languages["x-default"] = languages.en ?? url;
+
   return {
     title,
     description,

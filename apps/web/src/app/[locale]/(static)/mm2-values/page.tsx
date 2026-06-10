@@ -49,10 +49,7 @@ export const generateMetadata = async ({
     description,
     alternates: {
       canonical,
-      languages: {
-        ...languages,
-        "x-default": languages[routing.defaultLocale],
-      },
+      languages,
     },
     robots:
       currentPage > 1
