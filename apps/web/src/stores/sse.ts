@@ -4,11 +4,11 @@ const RECONNECT_DELAY_MS = 3000;
 
 export type SseStatus = "connecting" | "open" | "reconnecting" | "closed";
 
-export interface SseConnectionConfig {
+export interface SseConnectionConfig<T = unknown> {
   url: string;
   withCredentials?: boolean;
   // Receives the parsed event payload (the serialized DTO from the server).
-  onPayload: (payload: unknown) => void;
+  onPayload: (payload: T) => void;
   // Called before each reconnect and on disconnect — lets a consumer flush
   // any buffered work (e.g. batched item updates) before the socket drops.
   onClose?: () => void;
@@ -31,7 +31,7 @@ interface SseState {
 }
 
 interface SseActions {
-  connect: (key: string, config: SseConnectionConfig) => void;
+  connect: <T>(key: string, config: SseConnectionConfig<T>) => void;
   disconnect: (key: string) => void;
 }
 
@@ -84,7 +84,9 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
       connections.set(key, {
         eventSource: null,
         reconnectTimeout: null,
-        config,
+        // Erase the payload generic for heterogeneous storage; openSocket
+        // hands onPayload the parsed JSON (unknown).
+        config: config as SseConnectionConfig,
         closed: false,
       });
       setStatus(key, "connecting");

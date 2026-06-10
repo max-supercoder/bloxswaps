@@ -4,12 +4,10 @@ import {
   TradeStatus,
 } from "@bloxswaps/database";
 import type { BotTradeResponseDto, TradeResponseDto } from "@bloxswaps/dto";
-import { toast } from "@heroui/react";
 import { getItems } from "@web/src/app/actions";
 import { apiService } from "@web/src/lib/api";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
-import { useAuthStore } from "./auth";
 import { useCartStore } from "./cart";
 import { useInventoryStore } from "./inventory";
 import { useProductsStore } from "./products";
@@ -94,17 +92,9 @@ export const useTradeStore = create<TradeState & TradeActions>()(
         // realtime subscription uses to disconnect the SSE stream.
         set({ activeTrade: null, currentStep: null });
 
-        try {
-          await refreshInventoriesAfterTrade();
-          if (resultType === TradeStatus.COMPLETED) {
-            await useAuthStore.getState().updateBalance();
-          }
-        } catch (error) {
-          console.error("Error during post-trade updates:", error);
-          toast.danger("Update Error", {
-            description: "Failed to update inventory or balance after trade.",
-          });
-        }
+        // Inventory changed here; the new balance arrives on its own SSE
+        // stream (covers partial completions too), so there's nothing to poll.
+        await refreshInventoriesAfterTrade();
       };
 
       // Check terminal states BEFORE setActiveTrade — otherwise a cancelled

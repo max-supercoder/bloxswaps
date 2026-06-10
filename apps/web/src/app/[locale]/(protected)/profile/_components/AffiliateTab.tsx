@@ -70,7 +70,7 @@ export default function AffiliateTab({
   const t = useTranslations("AFFILIATE");
   const locale = useLocale();
   const { data: stats } = useAffiliateStats();
-  const { user, updateBalance } = useAuthStore();
+  const { user } = useAuthStore();
 
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isPending: isUpdating } =
@@ -181,8 +181,6 @@ export default function AffiliateTab({
         toast.success(t("TOASTS.CREATE_SUCCESS.TITLE"), {
           description: t("TOASTS.CREATE_SUCCESS.DESCRIPTION"),
         });
-
-        await updateBalance();
       },
       onError: (error: unknown) => {
         setShowSaveConfirmation(false);
@@ -208,8 +206,6 @@ export default function AffiliateTab({
         toast.success(t("TOASTS.CLAIM_SUCCESS.TITLE"), {
           description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
         });
-
-        await updateBalance();
       },
       onError: (error: unknown) => {
         toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {

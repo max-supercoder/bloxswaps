@@ -28,7 +28,6 @@ export default function CreatorProgressPopover() {
   const { data: progressData, isPending: isProgressLoading } =
     useAffiliateProgressQuery();
   const { updateProgress } = useReferralStore();
-  const updateBalance = useAuthStore((s) => s.updateBalance);
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const t = useTranslations("REFERRAL.PROGRESS");
@@ -93,9 +92,6 @@ export default function CreatorProgressPopover() {
           ? (checkpointGoal.amount / MAX_PROGRESS) * 100
           : 50;
 
-        // Update user balance when checkpoint is reached
-        updateBalance();
-
         // If this completes all checkpoints, trigger finale
         if (
           allCheckpointsCompleted &&
@@ -124,7 +120,6 @@ export default function CreatorProgressPopover() {
     triggerFinaleAnimation,
     triggerProgressAnimation,
     updateProgress,
-    updateBalance,
   ]);
 
   const currentGoal = useMemo(() => {
