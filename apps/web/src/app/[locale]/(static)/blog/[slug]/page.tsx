@@ -402,6 +402,24 @@ export default async function BlogPostPage({
                                     }
                                   : {}),
                               })) || [],
+                          inline:
+                            body.links?.entries?.inline
+                              ?.filter(
+                                (e): e is NonNullable<typeof e> =>
+                                  !!e && !!e.sys && !!e.__typename,
+                              )
+                              .map((e) => ({
+                                __typename: e.__typename,
+                                sys: e.sys,
+                                ...(e.__typename === "Cta" &&
+                                "url" in e &&
+                                "content" in e
+                                  ? {
+                                      url: e.url ?? undefined,
+                                      content: e.content ?? undefined,
+                                    }
+                                  : {}),
+                              })) || [],
                         },
                       }}
                       options={richTextOptions}
