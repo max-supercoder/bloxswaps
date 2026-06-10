@@ -15,8 +15,11 @@ export const revalidate = 3600;
 
 export const generateMetadata = async ({
   params,
+  searchParams,
 }: PageProps<"/[locale]/mm2-values">) => {
   const { locale } = await params;
+  const { page } = await searchParams;
+  const currentPage = parseInitialPage(page);
   const tValueSheet = await getTranslations({
     locale,
     namespace: "PAGES.VALUE_SHEET",
@@ -51,10 +54,10 @@ export const generateMetadata = async ({
         "x-default": languages[routing.defaultLocale],
       },
     },
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots:
+      currentPage > 1
+        ? { index: false, follow: true }
+        : { index: true, follow: true },
     openGraph: {
       title,
       description,
