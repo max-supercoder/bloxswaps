@@ -5,6 +5,9 @@ import { ItemDetailsBaseResponseDto } from "./item-details-base-response.dto";
 
 @Expose()
 export class ItemDetailsResponseDto extends ItemDetailsBaseResponseDto {
+  @Expose()
+  slug: string;
+
   @Type(() => PriceResponseDto)
   prices: Price[];
 

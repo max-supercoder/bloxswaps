@@ -114,22 +114,13 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     return this.itemQuantityService.getQuantities(items);
   }
 
+  // Serve from the slug-attached cache, preserving the requested id order
   async getItemsWithPricesByIds(itemIds: ItemDetails["id"][]) {
-    return await this.prisma.itemDetails.findMany({
-      where: {
-        id: {
-          in: itemIds,
-        },
-      },
-      include: {
-        prices: {
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 1,
-        },
-      },
-    });
+    const items = await this.itemDetailsCache.get();
+    const itemsById = new Map<ItemDetails["id"], (typeof items)[number]>(
+      items.map((item) => [item.id, item]),
+    );
+    return itemIds.flatMap((id) => itemsById.get(id) ?? []);
   }
 
   getItemQuantityUpdates() {
