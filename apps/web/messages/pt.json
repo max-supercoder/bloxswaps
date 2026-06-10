@@ -1202,7 +1202,30 @@
         "PARAGRAPH_2_OUTRO": "Quando vir os dois valores, compare-os para determinar se a troca vale a pena. Se o seu lado mostrar um valor mais baixo do que o lado deles, está a ganhar a troca. Se ambos os valores forem iguais ou muito próximos, é um negócio justo. Se o seu lado apresentar um valor mais elevado, está a perder e deve reconsiderar ou negociar artigos melhores. Utilize esta informação antes de aceitar qualquer troca para evitar dar objectos valiosos por menos do que valem.",
         "HEADING_3": "Como verificar os valores dos itens",
         "PARAGRAPH_3": "Os valores dos itens representam o quanto um item vale na comunidade de trocas da MM2. Esses valores são o que os sites usam nos verificadores de comércio para comparar e calcular os negócios. Os valores são determinados por vários factores, incluindo a raridade, a procura, a oferta e a dificuldade de obtenção do item.",
-        "PARAGRAPH_3B": "Os itens de alta demanda com disponibilidade limitada terão valores mais altos, enquanto os itens comuns que são fáceis de obter terão valores mais baixos. Os jogadores podem usar a <valuesLink>lista de valores do BloxSwaps MM2</valuesLink> para se manterem actualizados com as tendências actuais do mercado e verificar o valor de um determinado item. A lista é actualizada regularmente para refletir a atividade comercial real, dando-lhe informações fiáveis."
+        "PARAGRAPH_3B": "Os itens de alta demanda com disponibilidade limitada terão valores mais altos, enquanto os itens comuns que são fáceis de obter terão valores mais baixos. Os jogadores podem usar a <valuesLink>lista de valores do BloxSwaps MM2</valuesLink> para se manterem actualizados com as tendências actuais do mercado e verificar o valor de um determinado item. A lista é actualizada regularmente para refletir a atividade comercial real, dando-lhe informações fiáveis.",
+        "FAQ_TITLE": "Perguntas Frequentes",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "O que é uma troca justa no MM2?",
+            "PARAGRAPH_1": "Uma troca justa no MM2 é aquela em que o valor total dos itens de ambos os lados é igual ou muito próximo. Utilize o BloxSwaps Trade Checker para comparar os dois lados antes de aceitar seja o que for."
+          },
+          "ITEM_2": {
+            "QUESTION": "Qual é a precisão dos valores no BloxSwaps Trade Checker?",
+            "PARAGRAPH_1": "O BloxSwaps Trade Checker utiliza valores baseados na atividade atual do mercado, pelo que refletem aquilo por que os itens estão realmente a ser trocados em cada momento. Os valores são atualizados regularmente para acompanhar as variações da procura e os lançamentos de novos itens."
+          },
+          "ITEM_3": {
+            "QUESTION": "Posso usar o trade checker sem ter conta?",
+            "PARAGRAPH_1": "Sim, o BloxSwaps Trade Checker é gratuito e não requer conta. Basta adicionar os itens a ambos os lados, e a calculadora trata do resto."
+          },
+          "ITEM_4": {
+            "QUESTION": "Porque é que os valores dos itens de MM2 mudam?",
+            "PARAGRAPH_1": "Os valores variam consoante a oferta, a procura e as atualizações do jogo. Um novo evento pode fazer disparar a procura por determinados itens, enquanto um item que se torna mais fácil de obter normalmente perde valor. Verificar os valores antes de cada troca mantém-no sempre atualizado."
+          },
+          "ITEM_5": {
+            "QUESTION": "Qual é a diferença entre um trade checker e uma lista de valores?",
+            "PARAGRAPH_1": "Uma lista de valores mostra quanto valem os itens individualmente. Um trade checker pega nesses valores e compara o total de ambos os lados de uma troca, dando-lhe uma noção clara de se um negócio é justo, um ganho ou uma perda."
+          }
+        }
       }
     },
     "HOME_PAGE": {
