@@ -362,7 +362,7 @@ export default function OfferTradeCard({
             id={`${title}-${isRight}`}
             className="relative overflow-hidden"
           >
-            <Accordion.Heading>
+            <div className="flex">
               <Accordion.Trigger
                 aria-label={title}
                 className={cn(
@@ -383,7 +383,7 @@ export default function OfferTradeCard({
                 </div>
                 <Accordion.Indicator className="hidden" />
               </Accordion.Trigger>
-            </Accordion.Heading>
+            </div>
             <Accordion.Panel>
               <Accordion.Body className="p-0">
                 <div className="relative overflow-hidden">
