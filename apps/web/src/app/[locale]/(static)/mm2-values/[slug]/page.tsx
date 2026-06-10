@@ -87,8 +87,11 @@ function similarItems(
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/[locale]/mm2-values/[slug]">) {
   const { slug, locale } = await params;
+  const { page } = await searchParams;
+  const currentPage = parseInitialPage(page);
   const t = await getTranslations({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
@@ -97,14 +100,12 @@ export async function generateMetadata({
   const messages = await getMessages({ locale });
 
   // hreflang alternates for every locale + an x-default pointing at the English URL
-  const buildLanguages = (pageSlug: string) => {
-    const languages = generateHreflangAlternates(
+  const buildLanguages = (pageSlug: string) =>
+    generateHreflangAlternates(
       `/mm2-values/${pageSlug}`,
       routing.locales,
       routing.defaultLocale,
     );
-    return { ...languages, "x-default": languages[routing.defaultLocale] };
-  };
 
   const buildCategorySEO = (
     category: "RARITY_PAGE" | "TYPE_PAGE",
@@ -120,7 +121,10 @@ export async function generateMetadata({
       title: data.SEO_TITLE,
       description: data.SEO_DESC,
       alternates: { canonical, languages: buildLanguages(pageSlug) },
-      robots: { index: true, follow: true },
+      robots:
+        currentPage > 1
+          ? { index: false, follow: true }
+          : { index: true, follow: true },
       openGraph: { title: data.SEO_TITLE, description: data.SEO_DESC },
       twitter: { title: data.SEO_TITLE, description: data.SEO_DESC },
     });
@@ -157,7 +161,10 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical, languages: buildLanguages(slug) },
-    robots: { index: true, follow: true },
+    robots:
+      currentPage > 1
+        ? { index: false, follow: true }
+        : { index: true, follow: true },
     openGraph: {
       title,
       description,

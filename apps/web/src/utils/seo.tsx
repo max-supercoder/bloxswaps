@@ -89,11 +89,12 @@ export function generateBreadcrumbListSchema(
 }
 
 /**
- * Generate optimized hreflang alternate URLs for internationalization
+ * Generate optimized hreflang alternate URLs for internationalization.
+ * Includes an x-default entry pointing at the default-locale URL.
  * @param pathname - The current pathname without locale prefix
  * @param locales - Array of supported locales
  * @param defaultLocale - The default locale
- * @returns Object with locale keys and full URLs
+ * @returns Object with locale keys (plus x-default) and full URLs
  */
 export function generateHreflangAlternates(
   pathname: string,
@@ -113,6 +114,8 @@ export function generateHreflangAlternates(
     const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
     alternates[locale] = `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
   }
+
+  alternates["x-default"] = `${cleanBaseUrl}${cleanPathname}`;
 
   return alternates;
 }
