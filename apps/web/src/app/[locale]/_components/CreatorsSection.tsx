@@ -92,6 +92,7 @@ export default function CreatorsSection() {
   const logos: LogoItem[] = CREATORS.map((creator) => ({
     node: <CreatorCard creator={creator} />,
     href: creator.videoUrl,
+    rel: "nofollow",
     title: creator.name,
     ariaLabel: `Watch ${creator.name}'s video`,
   }));
