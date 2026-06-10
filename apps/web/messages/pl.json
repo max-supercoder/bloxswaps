@@ -423,60 +423,90 @@
       },
       "SEO_CONTENT": {
         "TITLE": "Handel przedmiotami MM2",
-        "FAQ_ITEMS": {
-          "ITEM_1": {
-            "QUESTION": "Jaki jest najrzadszy przedmiot w MM2?",
-            "PARAGRAPH_1": "Najrzadszym przedmiotem w MM2 jest kosa Nika, starożytny, rzadki nóż zarezerwowany dla twórcy gry, Nikilisa, i garstki zaufanych użytkowników. Nigdy nie można go było zdobyć ze skrzyń, wydarzeń lub przedmiotów rzemieślniczych.",
-            "PARAGRAPH_2": "Ponieważ istnieje tylko kilka kopii, pojawia się ona na stronach handlowych, takich jak BloxSwaps, tylko wtedy, gdy właściciel zdecyduje się nią handlować, więc dostępność jest nieprzewidywalna."
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 ma jedną z najbardziej aktywnych społeczności handlowych na Roblox. Gracze wymieniają noże, bronie i zwierzaki, od pospolitych dropów po jedne z najrzadszych przedmiotów w grze, w tym Godlies, Chromas i Ancients.",
+            "PARAGRAPH_2": "Wartości przedmiotów zmieniają się w zależności od popytu, rzadkości i aktualizacji gry, więc śledzenie uczciwych kursów wymiany to coś, z czym mierzy się każdy poważny gracz MM2. Wiele transakcji kończy się źle po prostu dlatego, że jedna ze stron nie znała aktualnych wartości, co jest frustrującą sytuacją, gdy chcesz po prostu rozbudować swój ekwipunek.",
+            "PARAGRAPH_3": "BloxSwaps usuwa niepewność z tego procesu. Dzięki automatycznemu handlowi, bezpiecznym transakcjom i ponad 2.5 milionom zrealizowanych wymian możesz wymieniać przedmioty MM2 bez obaw o oszustwa czy nieuczciwe oferty."
           },
-          "ITEM_2": {
-            "QUESTION": "Czym są rzadkości przedmiotów MM2?",
-            "PARAGRAPH_1": "Przedmioty MM2 są podzielone na osiem poziomów rzadkości, które określają, jak trudno je znaleźć i za ile można nimi handlować.",
+          "SECTION_1": {
+            "HEADING": "Czym są poziomy rzadkości przedmiotów MM2?",
+            "PARAGRAPH_1": "Przedmioty MM2 są podzielone na osiem poziomów rzadkości, które określają, jak trudno je znaleźć i za ile się je wymienia.",
             "LIST_ITEMS": {
-              "1": "Wspólne",
-              "2": "Nietypowe",
-              "3": "Rzadkie",
+              "1": "Pospolity",
+              "2": "Niepospolity",
+              "3": "Rzadki",
               "4": "Legendarny",
               "5": "Godly",
-              "6": "Starożytność",
+              "6": "Ancient",
               "7": "Vintage",
               "8": "Unikalny"
             },
-            "PARAGRAPH_2": "Zwykłe przedmioty są obfite i mają niską wartość. Przedmioty boskie i starożytne to standardowe rarytasy, a przedmioty unikatowe to jednorazowe prezenty od deweloperów."
+            "PARAGRAPH_2": "Pospolite przedmioty są liczne i mało wartościowe. Przedmioty Godly i Ancient to standardowe najwyższe poziomy rzadkości, podczas gdy Unikalne obejmują jednorazowe prezenty od deweloperów."
           },
-          "ITEM_3": {
-            "QUESTION": "Jak handlować w MM2?",
-            "PARAGRAPH_1": "Musisz osiągnąć poziom 10, zanim przycisk handlu zostanie odblokowany. Gdy już będziesz mógł handlować, wykonaj następujące kroki:",
+          "SECTION_2": {
+            "HEADING": "Jak handlować w MM2",
+            "PARAGRAPH_1": "Musisz osiągnąć poziom 10, zanim odblokuje się przycisk handlu. Gdy już możesz handlować, wykonaj te kroki:",
             "STEP_ITEMS": {
               "1": "Uruchom Roblox i dołącz do dowolnego serwera MM2.",
-              "2": "Otwórz listę graczy (w prawym górnym rogu) i kliknij użytkownika, z którym chcesz handlować.",
-              "3": "Wybierz opcję \"Handel\" i poczekaj na akceptację.",
-              "4": "Dodaj maksymalnie cztery pozycje do okna i przejrzyj ich ofertę.",
-              "5": "Kliknij \"Akceptuj\" po odliczaniu, jeśli transakcja wygląda na uczciwą."
+              "2": "Otwórz listę graczy (prawy górny róg) i kliknij użytkownika, z którym chcesz handlować.",
+              "3": "Wybierz „Trade” i poczekaj, aż zaakceptuje.",
+              "4": "Dodaj do okna maksymalnie cztery przedmioty i sprawdź jego ofertę.",
+              "5": "Kliknij „Accept” po odliczaniu, jeśli transakcja wygląda na uczciwą."
             },
-            "PARAGRAPH_2": "MM2 ogranicza transakcje do czterech pozycji, więc większe swapy wymagają wielu okien handlowych lub zautomatyzowanej usługi, takiej jak BloxSwaps."
+            "PARAGRAPH_2": "MM2 ogranicza transakcje do czterech przedmiotów, więc większe wymiany wymagają kilku okien handlu lub automatycznej usługi takiej jak BloxSwaps."
+          },
+          "SECTION_3": {
+            "HEADING": "Jaki jest najrzadszy przedmiot w MM2?",
+            "PARAGRAPH_1": "Najrzadszym przedmiotem w MM2 jest Nik's Scythe, nóż o rzadkości Ancient zarezerwowany dla twórcy gry, Nikilis, oraz garstki zaufanych użytkowników. Nigdy nie był możliwy do zdobycia ze skrzynek, wydarzeń ani craftingu.",
+            "PARAGRAPH_2": "Istnieje tylko kilka egzemplarzy, więc pojawia się na stronach handlowych takich jak BloxSwaps tylko wtedy, gdy właściciel zdecyduje się go wymienić, dlatego jego dostępność jest nieprzewidywalna."
+          },
+          "SECTION_4": {
+            "HEADING": "Jak zdobyć Godly w Murder Mystery 2",
+            "PARAGRAPH_1": "Przedmioty Godly są rzadkie, więc większość graczy łączy kilka metod, aby je zdobyć:",
+            "LIST_ITEMS": {
+              "1": "Otwieranie konkretnych skrzynek z bronią, choć szanse są poniżej 1%.",
+              "2": "Receptury craftingu, które zużywają materiały do odzysku.",
+              "3": "Świąteczne lub czasowo ograniczone wydarzenia, które dają ekskluzywne Godly.",
+              "4": "Handel z graczami w celu zdobycia konkretnego przedmiotu, którego chcesz.",
+              "5": "Handel przez BloxSwaps, aby natychmiast ulepszyć niechciane przedmioty do Godly."
+            },
+            "PARAGRAPH_2": "Handel przez BloxSwaps to zazwyczaj najszybsza droga, jeśli masz na oku konkretne Godly."
+          },
+          "SECTION_5": {
+            "HEADING": "Oszustwa w handlu MM2, na które warto uważać",
+            "INTRO": "Handel w MM2 wiąże się z realnym ryzykiem, a oszuści są aktywni w całej społeczności. Oto te najczęstsze, na które należy uważać.",
+            "PARAGRAPH_1": "Sharking to jedna z najczęstszych taktyk, w której ktoś przekonuje cię, że twój przedmiot jest wart znacznie mniej, niż jest w rzeczywistości, używając fałszywych lub nieaktualnych <valuesLink>wartości MM2</valuesLink>. Zawsze weryfikuj ceny przedmiotów z wiarygodnego źródła przed zaakceptowaniem jakiejkolwiek transakcji i użyj <checkerLink>narzędzia do sprawdzania transakcji</checkerLink>, aby potwierdzić, że oferta jest uczciwa, zanim się zdecydujesz.",
+            "PARAGRAPH_2": "Podmiana przedmiotu w ostatniej sekundzie następuje tuż przed upływem czasu na akceptację, zamieniając przedmiot o wysokiej wartości na znacznie tańszy. Nigdy nie przechodź pospiesznie przez ekran potwierdzenia, poświęć chwilę, aby sprawdzić, czy wszystko po obu stronach zgadza się z ustaleniami.",
+            "PARAGRAPH_3": "Częste są również linki phishingowe i fałszywe narzędzia do duplikowania. Są one zaprojektowane, aby ukraść ciasteczko twojego konta Roblox, dając oszustom pełny dostęp do twojego konta. Żadne legalne narzędzie nie potrafi duplikować przedmiotów, więc unikaj wszystkiego, co twierdzi inaczej.",
+            "PARAGRAPH_4": "Dokładnie sprawdzaj każdą ofertę przed zaakceptowaniem i trzymaj się zaufanych platform, aby zachować bezpieczeństwo swojego ekwipunku."
+          }
+        },
+        "FAQ_TITLE": "Najczęściej zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Czy BloxSwaps jest wiarygodny?",
+            "PARAGRAPH_1": "Tak. BloxSwaps to wiarygodna platforma handlowa MM2 z ponad 2.5 milionami zrealizowanych transakcji. Wszystkie transakcje są obsługiwane przez automatyczny system, co eliminuje konieczność kontaktowania się z poszczególnymi graczami oraz związane z tym ryzyko. Platforma oferuje również wsparcie 24/7 na wypadek, gdyby coś poszło nie tak podczas transakcji."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jak działa automatyczny handel MM2 na BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps działa w oparciu o system ekwipunku botów. Przeglądasz dostępne przedmioty MM2 na platformie, wybierasz ten, którego chcesz, a następnie dodajesz przedmioty z własnego ekwipunku, które odpowiadają jego podanej cenie. Gdy obie strony są wypełnione, potwierdzasz, a transakcja realizuje się natychmiast."
+          },
+          "ITEM_3": {
+            "QUESTION": "Jakie przedmioty MM2 mogę wymieniać na BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps obsługuje handel szeroką gamą przedmiotów MM2, w tym Godlies, Chromas, Ancients, Vintages i Legendaries. Możesz przeglądać dostępny ekwipunek na platformie, aby zobaczyć dokładnie, co jest w magazynie, zanim zdecydujesz się na transakcję."
           },
           "ITEM_4": {
-            "QUESTION": "Jakie są najczęstsze oszustwa w Murder Mystery 2, na które należy uważać?",
-            "PARAGRAPH_1": "Bądź czujny na oszustwa, które wykorzystują pośpieszne transakcje lub dezinformację.",
-            "LIST_ITEMS": {
-              "1": "Fałszywe listy wartości (sharking), które przekonują, że przedmiot jest wart mniej niż w rzeczywistości.",
-              "2": "Zmiana pozycji w ostatniej chwili tuż przed zakończeniem odliczania czasu akceptacji.",
-              "3": "Linki phishingowe lub oprogramowanie \"duplikujące\", które kradnie pliki cookie Roblox."
-            },
-            "PARAGRAPH_2": "Korzystaj z zaufanych platform i dokładnie sprawdzaj każdą ofertę, aby uniknąć tych pułapek."
+            "QUESTION": "Co się dzieje, jeśli moje przedmioty są warte więcej niż przedmiot, który chcę wymienić?",
+            "PARAGRAPH_1": "Jeśli oferowane przez ciebie przedmioty przekraczają wartość tego, co bierzesz z ekwipunku BloxSwaps, pozostała wartość jest przeliczana na monety BloxSwaps. Monety te są przechowywane na twoim koncie i mogą być wykorzystane do przyszłych transakcji na platformie."
           },
           "ITEM_5": {
-            "QUESTION": "Jak zdobyć Godlys w Murder Mystery 2 (MM2)?",
-            "PARAGRAPH_1": "Boskie przedmioty są rzadkie, więc większość graczy łączy kilka metod, aby je zdobyć:",
-            "LIST_ITEMS": {
-              "1": "Rozpakowywanie określonych skrzyń z bronią, choć szanse na to wynoszą poniżej 1%.",
-              "2": "Receptury rzemieślnicze zużywające materiały, które można odzyskać.",
-              "3": "Świąteczne lub ograniczone czasowo wydarzenia, które upuszczają ekskluzywne boskie przedmioty.",
-              "4": "Handel graczami w celu wybrania konkretnego przedmiotu.",
-              "5": "Handel za pośrednictwem BloxSwaps w celu natychmiastowego ulepszenia niechcianych przedmiotów w boskie."
-            },
-            "PARAGRAPH_2": "Mieszaj te podejścia, aby skutecznie rozwijać swoją kolekcję."
+            "QUESTION": "Ile trwa transakcja MM2 na BloxSwaps?",
+            "PARAGRAPH_1": "Większość transakcji jest realizowana w kilka sekund dzięki automatycznemu systemowi. Gdy potwierdzisz swoją ofertę, dołączysz do lobby bota, a przedmioty są dostępne, transakcja przechodzi bez żadnego okresu oczekiwania."
+          },
+          "ITEM_6": {
+            "QUESTION": "Mam problem z handlem na BloxSwaps. Co powinienem zrobić?",
+            "PARAGRAPH_1": "Jeśli napotkasz jakiekolwiek problemy, skontaktuj się bezpośrednio z zespołem wsparcia BloxSwaps przez serwer Discord. Zespół jest dostępny 24/7 i może pomóc w rozwiązaniu problemów z transakcjami, odpowiedzieć na pytania dotyczące konkretnych przedmiotów lub pomóc we wszystkim innym, czego potrzebujesz."
           }
         }
       }
