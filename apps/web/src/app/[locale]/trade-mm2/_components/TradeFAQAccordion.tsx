@@ -2,7 +2,7 @@
 
 import { Accordion } from "@heroui/react";
 
-import type { AnswerBlock, TradeFaqItem } from "./tradeFaqContent";
+import type { TradeFaqItem } from "./tradeFaqContent";
 
 const accordionItemClass = "rounded-lg border border-grey/20 bg-dark-blue-two";
 const accordionTitleClass =
@@ -10,32 +10,8 @@ const accordionTitleClass =
 const accordionContentClass =
   "space-y-3 pt-3 text-sm leading-relaxed text-zinc-300 sm:space-y-4 sm:pt-4 sm:text-base";
 
-const listClassNames = {
-  unordered: "list-disc list-inside space-y-2 pl-1",
-  ordered: "list-decimal list-inside space-y-2 pl-1",
-};
-
 type TradeFAQAccordionProps = {
   items: TradeFaqItem[];
-};
-
-const renderBlock = (block: AnswerBlock, index: number) => {
-  if (block.type === "paragraph") {
-    return <p key={`paragraph-${index}`}>{block.text}</p>;
-  }
-
-  const ListTag = block.style === "ordered" ? "ol" : "ul";
-
-  return (
-    <ListTag
-      key={`list-${index}`}
-      className={`${listClassNames[block.style]} text-zinc-300`}
-    >
-      {block.items.map((item) => (
-        <li key={`list-${index}-item-${item}`}>{item}</li>
-      ))}
-    </ListTag>
-  );
 };
 
 export default function TradeFAQAccordion({ items }: TradeFAQAccordionProps) {
@@ -59,9 +35,9 @@ export default function TradeFAQAccordion({ items }: TradeFAQAccordionProps) {
           <Accordion.Panel>
             <Accordion.Body className="px-4 pb-3 sm:px-6 sm:pb-4">
               <div className={accordionContentClass}>
-                {item.blocks.map((block, blockIndex) =>
-                  renderBlock(block, blockIndex),
-                )}
+                {item.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </div>
             </Accordion.Body>
           </Accordion.Panel>
