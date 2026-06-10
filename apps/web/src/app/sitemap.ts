@@ -2,9 +2,12 @@ import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
 import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
+import { itemHrefSlug } from "../components/value-sheet/utils";
 import { routing } from "../i18n/routing";
+import { getSiteItemsCached } from "../lib/api/inventory";
 import type { Blog, Category } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
+import { ItemRarity } from "../utils/constants";
 import { authorNameToSlug } from "./[locale]/(static)/blog/_utils";
 
 export const revalidate = 86400;
@@ -139,7 +142,8 @@ export default async function sitemap(props: {
   const pathsToProcess = [
     ...new Set(
       Object.values(routing.pathnames).filter(
-        (routePath) => !isExcludedFromSitemap(routePath),
+        (routePath) =>
+          !routePath.includes("[") && !isExcludedFromSitemap(routePath),
       ),
     ),
   ];
@@ -260,7 +264,7 @@ export default async function sitemap(props: {
   }
 
   for (const authorSlug of allAuthorSlugs) {
-    const authorRoutePath = `/blog/author/${authorSlug}`;
+    const authorRoutePath = `/author/${authorSlug}`;
     sitemapEntries.push({
       url: buildUrl(locale, authorRoutePath),
       lastModified: new Date(),
@@ -268,6 +272,35 @@ export default async function sitemap(props: {
       priority: 0.6,
       alternates: {
         languages: buildAlternates(authorRoutePath),
+      },
+    });
+  }
+
+  const mm2ValueSlugs = new Set<string>();
+  for (const rarity of Object.values(ItemRarity)) {
+    mm2ValueSlugs.add(rarity.toLowerCase());
+  }
+  for (const typeSlug of ["gun", "knife", "pet"]) {
+    mm2ValueSlugs.add(typeSlug);
+  }
+  try {
+    const items = await getSiteItemsCached(3600);
+    for (const item of items) {
+      mm2ValueSlugs.add(itemHrefSlug(item));
+    }
+  } catch (error) {
+    console.error("Error fetching items for mm2-values sitemap:", error);
+  }
+
+  for (const valueSlug of mm2ValueSlugs) {
+    const valueRoutePath = `/mm2-values/${valueSlug}`;
+    sitemapEntries.push({
+      url: buildUrl(locale, valueRoutePath),
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+      alternates: {
+        languages: buildAlternates(valueRoutePath),
       },
     });
   }

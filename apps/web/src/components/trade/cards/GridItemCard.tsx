@@ -14,7 +14,6 @@ import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import HeartIcon from "@web/src/components/ui/icons/HeartIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import { useFavoritesStore } from "@web/src/stores/favorites";
-import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
@@ -132,6 +131,8 @@ function GridQuantityControls({
   onDecrease: () => void;
   onValueChange: (value: number) => void;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+
   function putCursorAtEnd(e: FocusEvent<HTMLInputElement>) {
     const length = e.target.value.length + 1;
     e.target.focus();
@@ -155,11 +156,15 @@ function GridQuantityControls({
         max={maxQuantity}
         min={0}
         type="number"
-        value={quantity}
+        value={draft ?? String(quantity)}
         onChange={(event) => {
-          const nextValue = Number.parseInt(event.target.value, 10);
-          onValueChange(Number.isFinite(nextValue) ? nextValue : 0);
+          const raw = event.target.value;
+          setDraft(raw);
+          if (raw === "") return;
+          const nextValue = Number.parseInt(raw, 10);
+          if (Number.isFinite(nextValue)) onValueChange(nextValue);
         }}
+        onBlur={() => setDraft(null)}
         onFocusCapture={putCursorAtEnd}
       />
       <Button
@@ -186,12 +191,7 @@ function GridItemDetails({
   price: string;
   rarityColor: string;
 }) {
-  const displayPrice = useMemo(() => {
-    const decimalPrice = new Decimal(price);
-    if (decimalPrice.gte(1000)) return abbreviatePrice(price);
-    if (decimalPrice.gte(1)) return decimalPrice.toFixed(1);
-    return decimalPrice.toFixed(0);
-  }, [price]);
+  const displayPrice = useMemo(() => abbreviatePrice(price), [price]);
 
   return (
     <div className="flex flex-col justify-start w-full shrink-0">
@@ -293,7 +293,7 @@ const GridItemCard = ({
       >
         {item.chroma && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-0.5 z-10"
+            className="absolute bottom-0 left-0 right-0 h-0.5 z-50"
             style={{ background: CHROMA_BORDER }}
           />
         )}

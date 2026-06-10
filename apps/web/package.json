@@ -13,6 +13,7 @@
     "gql:codegen": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts",
     "gql:watch": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts --watch",
     "sync:messages": "node ./scripts/mergeMessages.js",
+    "sync:messages:changed": "node ./scripts/updateChangedMessages.js",
     "setup:https": "powershell -ExecutionPolicy Bypass -File scripts/setup-https.ps1",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."

@@ -66,8 +66,6 @@ async function main() {
         displayName: item.ItemName,
         rarity: getItemRarity(item),
         assetId: item.ItemID.toString(),
-        totalQuantity: 0, // Default value
-        availableQuantity: 0, // Default value
         type: item.ItemType,
         image: item.Image,
         year: Number(item.Year) || null,

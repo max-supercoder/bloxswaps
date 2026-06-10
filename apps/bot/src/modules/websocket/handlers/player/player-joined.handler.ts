@@ -119,12 +119,15 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       return this.robloxBlockQueueService.blockUser(playerId, botId);
     }
 
+    if (userTrade) await this.ctx.tradeService.markTradeJoined(userTrade.id);
+
     if (recentRequestId) {
       this.log("info", "Requesting inventory for user", {
         robloxUsername: username,
       });
 
-      await this.fetchAndUpdateUserInventory(botId, username);
+      // Fire-and-forget — a slow inventory round-trip must not stall the join
+      void this.fetchAndUpdateUserInventory(botId, username);
       if (!userTrade) {
         this.robloxBlockQueueService.addDelayedBlock(playerId, botId);
         setTimeout(() => {

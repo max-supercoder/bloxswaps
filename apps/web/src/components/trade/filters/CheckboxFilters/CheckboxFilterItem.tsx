@@ -56,7 +56,7 @@ export default function RarityFilterItem({
           />
           <Label
             className={cn(
-              "truncate text-xs font-medium transition-colors",
+              "truncate text-xs sm:text-sm font-medium transition-colors",
               isSelected ? "text-white/90" : "text-white/40",
             )}
             htmlFor={id}

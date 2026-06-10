@@ -297,7 +297,7 @@ export default async function BlogPostPage({
                   <div className="flex items-center mr-6 mb-2">
                     <Link
                       className="flex items-center group/author"
-                      href={`/${locale === "en" ? "" : `${locale}/`}blog/author/${authorNameToSlug(author.name ?? "")}`}
+                      href={`/${locale === "en" ? "" : `${locale}/`}author/${authorNameToSlug(author.name ?? "")}`}
                     >
                       <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
                         <Image
@@ -386,6 +386,24 @@ export default async function BlogPostPage({
                         entries: {
                           block:
                             body.links?.entries?.block
+                              ?.filter(
+                                (e): e is NonNullable<typeof e> =>
+                                  !!e && !!e.sys && !!e.__typename,
+                              )
+                              .map((e) => ({
+                                __typename: e.__typename,
+                                sys: e.sys,
+                                ...(e.__typename === "Cta" &&
+                                "url" in e &&
+                                "content" in e
+                                  ? {
+                                      url: e.url ?? undefined,
+                                      content: e.content ?? undefined,
+                                    }
+                                  : {}),
+                              })) || [],
+                          inline:
+                            body.links?.entries?.inline
                               ?.filter(
                                 (e): e is NonNullable<typeof e> =>
                                   !!e && !!e.sys && !!e.__typename,

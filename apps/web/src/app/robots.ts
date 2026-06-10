@@ -40,6 +40,10 @@ export default function robots(): MetadataRoute.Robots {
           // Block querystring variants of trade-mm2 to avoid crawl duplicates
           "/trade-mm2?*",
           "/*/trade-mm2?*",
+          // Block paginated/querystring variants of mm2-values (e.g. ?page=2)
+          // which duplicate the main list page's content and FAQs
+          "/mm2-values?*",
+          "/*/mm2-values?*",
           // add any private routes here
         ],
       },

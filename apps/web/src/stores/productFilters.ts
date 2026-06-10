@@ -278,8 +278,28 @@ export const useProductFiltersStore = create<
             },
           },
         })),
-      setSendLowestPrice: (price) => set({ sendLowestPrice: price }),
-      setReceiveLowestPrice: (price) => set({ receiveLowestPrice: price }),
+      setSendLowestPrice: (price) =>
+        set((state) => ({
+          sendLowestPrice: price,
+          filters: {
+            ...state.filters,
+            send: {
+              ...state.filters.send,
+              price: { ...state.filters.send.price, min: price },
+            },
+          },
+        })),
+      setReceiveLowestPrice: (price) =>
+        set((state) => ({
+          receiveLowestPrice: price,
+          filters: {
+            ...state.filters,
+            receive: {
+              ...state.filters.receive,
+              price: { ...state.filters.receive.price, min: price },
+            },
+          },
+        })),
       isFiltered: (side: TradeRole) => {
         const currentState = get();
         const resetState = {

@@ -1,4 +1,7 @@
 import type {
+  OffsetPaginatedTradesResponseDto,
+  OffsetPaginationQueryDto,
+  SettingRequestResponseDto,
   TradeResponseDto,
   TransactionResponseDto,
   UserBalanceResponseDto,
@@ -58,11 +61,14 @@ const rescrapePrices = async () => {
   }
 };
 
-const fetchUserTrades = async (robloxUsername: string) => {
+const fetchUserTrades = async (
+  robloxUsername: string,
+  { page, pageSize }: OffsetPaginationQueryDto,
+) => {
   try {
-    const { data } = await api.get<ApiResponse<TradeResponseDto[]>>(
-      `/admin/trades/user/${robloxUsername}`,
-    );
+    const { data } = await api.get<
+      ApiResponse<OffsetPaginatedTradesResponseDto>
+    >(`/admin/trades/user/${robloxUsername}`, { params: { page, pageSize } });
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to fetch user trades");
@@ -94,16 +100,14 @@ const fetchTradeById = async (tradeId: string) => {
 const getSettings = async () => {
   try {
     const { data } =
-      await api.get<ApiResponse<{ "trade.active": boolean }>>(
-        "/admin/settings",
-      );
+      await api.get<ApiResponse<SettingRequestResponseDto>>("/admin/settings");
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to fetch settings");
   }
 };
 
-const updateSettings = async (settings: { "trade.active"?: boolean }) => {
+const updateSettings = async (settings: Partial<SettingRequestResponseDto>) => {
   try {
     await api.patch("/admin/settings", settings);
   } catch (error) {

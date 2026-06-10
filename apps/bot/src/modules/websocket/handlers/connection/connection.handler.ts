@@ -103,6 +103,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         this.detectImpersonators(botId, statuses),
         this.syncPendingInventories(botId, statuses),
         this.clearIdlePlayers(botId, statuses),
+        this.markJoinedTrades(botId, statuses),
       ]);
 
       const currentState = this.ctx.gameSessionManager.getBotState(botId);
@@ -241,6 +242,27 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         await this.robloxBlockQueueService.blockUser(player.userId, botId);
       }
     }
+  }
+
+  // Mark trades joined for players sitting in this bot's lobby — covers users who
+  // were already in the lobby when they created the trade, so player_joined fired
+  // before the trade existed and never recorded the join.
+  private async markJoinedTrades(
+    botId: Bot["id"],
+    statuses: PlayerWithTradeStatus[],
+  ) {
+    const joins: Promise<void>[] = [];
+    for (const player of statuses) {
+      const trade = player.userTrade;
+      if (
+        trade?.botTrades.some(
+          (bt) =>
+            bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+        )
+      )
+        joins.push(this.ctx.tradeService.markTradeJoined(trade.id));
+    }
+    await Promise.all(joins);
   }
 
   private async sendTradeRequests(

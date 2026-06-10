@@ -5,6 +5,7 @@ import { useAuthStore } from "@web/src/stores/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { SYSTEM_TAB_ITEMS } from "../_components/constants";
+import InventoryRequestsManagement from "../_components/content/system/InventoryRequestsManagement";
 import PriceManagement from "../_components/content/system/PriceManagement";
 import TradingManagement from "../_components/content/system/TradingManagement";
 import { filterByRoles } from "../_components/permissions";
@@ -42,7 +43,12 @@ export default function SystemPage() {
         onSelectionChange={handleTabChange}
       />
 
-      {activeTab === SystemTab.TRADING && <TradingManagement />}
+      {activeTab === SystemTab.TRADING && (
+        <div className="space-y-6">
+          <TradingManagement />
+          <InventoryRequestsManagement />
+        </div>
+      )}
 
       {activeTab === SystemTab.PRICES && <PriceManagement />}
     </>

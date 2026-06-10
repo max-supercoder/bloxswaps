@@ -111,6 +111,9 @@ const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
 ## Types
 
 - Use `Pick<Model, "field">` or `Model["field"]` to derive from Prisma types — don't redeclare.
+- Derive *everywhere* the value is a model field — not just declarations, but function **parameters** and **return types** (including fields of returned object shapes): `botId: Bot["id"]`, `Promise<{ joinCode: NonNullable<Bot["linkCode"]> }>` — not bare `string`.
+- Type `Map`/`Set`/`Record` keys and values with the Prisma type when the data is a model field — `Map<Bot["id"], BotWebSocket>`, `Map<Bot["ip"], number>` — not bare `string`/`number`, for clarity.
+- Use `NonNullable<Model["field"]>` when a nullable model field (`String?`, `Int?`) is guaranteed non-null at that point (after a guard, validation, or by contract) — keep the Prisma derivation *and* the non-null guarantee instead of falling back to bare `string`/`number`.
 - Interfaces for shapes, type aliases for unions/picks.
 - `type` keyword with `import type` when the import is types-only.
 
@@ -128,9 +131,21 @@ export type Prices = Pick<Price, "buyPrice" | "sellPrice" | "marketPrice">;
 
 ## Error Handling
 
-- Throw on failure. Never return `null` or `false` to signal errors.
+- Throw on failure. Never return `null`/`false`/a status object for the caller to re-check. The failing function throws with a specific message; the caller just calls it. A function returning `boolean` paired with a caller doing `if (!ok) throw` is the anti-pattern — move the throw inside. Same for validators: throw and return the data, don't return a `{ success, data }` result the caller unwraps.
 - Guard clauses at the top, happy path at the bottom.
 - Silent skips (backoff, already in progress) use bare `return` — they aren't errors.
+
+```ts
+// ✅ throw inside; caller just calls
+await this.adbService.connectToDevice(ip, adbPort);
+const { ip, adbPort } = validateBotConnection(bot);
+
+// ❌ return a status the caller re-checks
+const connected = await this.adbService.connectToDevice(ip, adbPort);
+if (!connected) throw new Error("Failed to connect");
+const result = validateBotConnection(bot);
+if (!result.success) throw new Error(result.errors);
+```
 
 ## Formatting
 

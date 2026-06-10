@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import axios from "axios";
+import { enqueueWebhookPost } from "../../common/utils/discord-notification";
 
 const MAX_EMBED_DESCRIPTION_LENGTH = 4096;
 const DEFAULT_EMBED_COLOR = 0x2f6feb;
@@ -35,7 +35,7 @@ export class NotificationService {
           ? `${message.slice(0, MAX_EMBED_DESCRIPTION_LENGTH - 3)}...`
           : message;
 
-      await axios.post(url, {
+      await enqueueWebhookPost(url, {
         embeds: [
           {
             description,
@@ -67,7 +67,7 @@ export class NotificationService {
           ? `${description.slice(0, MAX_EMBED_DESCRIPTION_LENGTH - 3)}...`
           : description;
 
-      await axios.post(url, {
+      await enqueueWebhookPost(url, {
         embeds: [
           {
             description: truncated,

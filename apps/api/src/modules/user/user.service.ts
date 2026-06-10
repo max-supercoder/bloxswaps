@@ -275,6 +275,31 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  async getOwnProfileData(user: User) {
+    const [base, tradeStatusCounts] = await Promise.all([
+      this.getProfileData(user),
+      this.getTradeStatusCounts(user.id),
+    ]);
+    return { ...base, tradeStatusCounts };
+  }
+
+  private async getTradeStatusCounts(
+    userId: User["id"],
+  ): Promise<Record<TradeStatus, number>> {
+    const groups = await this.prisma.trade.groupBy({
+      by: ["status"],
+      where: { userId },
+      _count: { status: true },
+    });
+    const counts = Object.fromEntries(
+      Object.values(TradeStatus).map((status) => [status, 0]),
+    ) as Record<TradeStatus, number>;
+    for (const group of groups) {
+      counts[group.status] = group._count.status;
+    }
+    return counts;
+  }
+
   async updatePublicProfile(
     userId: User["id"],
     publicProfile: User["publicProfile"],

@@ -3,6 +3,7 @@ import {
   BotTradeStatus,
   Prisma,
   SiteBalanceTransactionReason,
+  type Trade,
   TradeCancelReason,
   TradeRole,
   TradeStatus,
@@ -13,7 +14,9 @@ import {
   RedisService,
   TradeCancellationService,
 } from "@bloxswaps/nest";
+import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Queue } from "bullmq";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
@@ -22,6 +25,10 @@ import {
   TRADE_COMPLETION_RETRY_DELAYS_MS,
   TRADE_COMPLETION_TX_MAX_WAIT_MS,
   TRADE_COMPLETION_TX_TIMEOUT_MS,
+  TRADE_JOINED_TTL_MS,
+  TRADE_SETTLE_JOB_ATTEMPTS,
+  TRADE_SETTLE_JOB_BACKOFF_MS,
+  TRADE_SETTLE_QUEUE_NAME,
 } from "../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import type {
@@ -29,6 +36,7 @@ import type {
   TradeCompleteData,
   TradeWithAllRelations,
 } from "./trade.types";
+import type { TradeSettleJobData } from "./trade-settle.types";
 
 const TRANSIENT_PRISMA_ERROR_CODES = new Set([
   "P2024", // Timed out fetching a connection from the pool
@@ -106,7 +114,17 @@ export class TradeService implements OnModuleInit {
     private readonly redis: RedisService,
     private readonly tradeCancellationService: TradeCancellationService,
     private readonly pubSub: PubSubService,
+    @InjectQueue(TRADE_SETTLE_QUEUE_NAME)
+    private readonly tradeSettleQueue: Queue<
+      TradeSettleJobData,
+      void,
+      "settle"
+    >,
   ) {}
+
+  async markTradeJoined(tradeId: Trade["id"]) {
+    await this.redis.markTradeJoined(tradeId, TRADE_JOINED_TTL_MS);
+  }
 
   async onModuleInit() {
     const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1].amount;
@@ -284,6 +302,7 @@ export class TradeService implements OnModuleInit {
         id: parent.id,
         status: TradeStatus.COMPLETED,
       });
+      await this.redis.releaseUserTradeLock(parent.userId);
     } else {
       // Recovery (CANCELLED parent + late completion): promote only if still
       // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.
@@ -295,45 +314,54 @@ export class TradeService implements OnModuleInit {
         await this.pubSub.publish("trade:status", { tradeId: parent.id });
     }
 
-    // Net-zero on availableQuantity, so no quantity publish needed.
-    // Inventory swap always; reservation release only when the trade was
-    // actively reserved (recovery from CANCELLED skips it — deallocate ran).
-    const settlementOps: Promise<void>[] = [
-      this.redis.settleBotTradeInventory(botTrade),
-    ];
-    if (botTrade.status === BotTradeStatus.IN_PROGRESS) {
-      settlementOps.push(
-        this.redis.deallocateTrade({
-          [botId]: {
-            executionOrder: botTrade.executionOrder,
-            items: botTrade.items.map((i) => ({
-              itemDetailsId: i.itemDetailsId,
-              quantity: i.quantity,
-              tradeRole: i.tradeRole,
-            })),
-          },
-        }),
-      );
-    }
-    Promise.all(settlementOps).catch((error: unknown) => {
-      this.logger.error(`Failed to apply trade settlement in redis`, {
-        botId,
-        tradeId: botTradeId,
+    // Decoupled from the event queue so a slow redis can't stall the handler,
+    // but enqueued (not fire-and-forget) so a process crash between commit and
+    // settle doesn't silently leak phantom items in bot:*:inventory. Idempotency
+    // is enforced inside apply_settlement.lua via a marker key.
+    await this.enqueueSettleJob({
+      botTradeId: botTrade.id,
+      botId,
+      items: botTrade.items.map((i) => ({
+        itemDetailsId: i.itemDetailsId,
+        quantity: i.quantity,
+        tradeRole: i.tradeRole,
+      })),
+      deallocate: botTrade.status === BotTradeStatus.IN_PROGRESS,
+    });
+
+    return { success: true };
+  }
+
+  /**
+   * Enqueue the post-completion redis settlement. Enqueue failures (redis
+   * unreachable) are swallowed + alerted — the DB is already consistent and
+   * propagating would misattribute the failure as a DB settlement issue.
+   */
+  private async enqueueSettleJob(data: TradeSettleJobData): Promise<void> {
+    try {
+      await this.tradeSettleQueue.add("settle", data, {
+        jobId: `settle-${data.botTradeId}`,
+        attempts: TRADE_SETTLE_JOB_ATTEMPTS,
+        backoff: { type: "exponential", delay: TRADE_SETTLE_JOB_BACKOFF_MS },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      });
+    } catch (error: unknown) {
+      this.logger.error(`Failed to enqueue settle job`, {
+        botId: data.botId,
+        botTradeId: data.botTradeId,
         error,
       });
       sendDiscordNotification(
         [
-          `**WARNING: Redis Settle Failed**`,
-          `- **Bot ID:** ${botId}`,
-          `- **Bot Trade ID:** ${botTradeId}`,
-          `- **Parent Trade ID:** ${parent.id}`,
+          "**WARNING: Redis Settle Enqueue Failed**",
+          `- **Bot ID:** ${data.botId}`,
+          `- **Bot Trade ID:** ${data.botTradeId}`,
           `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
         ].join("\n"),
         TRADE_INTEGRITY_WEBHOOK,
       );
-    });
-
-    return { success: true };
+    }
   }
 
   /**

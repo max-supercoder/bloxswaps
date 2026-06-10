@@ -69,6 +69,20 @@ enum ItemRarity {
   CHRISTMAS
 }
 
+enum PriceSource {
+  BLOXSWAPS
+  MM2VALUES_WAYBACK
+  ROSKINS_SCRAPE
+}
+
+enum ItemGroupType {
+  SET // Official MM2 sets (not admin-editable)
+  CHROMA // Base + chroma variant
+  COLOR_VARIANT // Same item in different colors
+  YEARLY_VARIANT // Same theme across years
+  CUSTOM // Admin-created
+}
+
 enum SiteBalanceTransactionReason {
   TRADE // The user is granted the site balance to make up for a trade value deficit
   AFFILIATE // The user claimed their affiliate earnings
@@ -146,7 +160,7 @@ model TradeItem {
   botTrade      BotTrade    @relation(fields: [botTradeId], references: [id])
   botTradeId    Int         @map("bot_trade_id")
 
-  @@index([itemDetailsId])
+  @@index([itemDetailsId, botTradeId, tradeRole, quantity])
   @@index([botTradeId])
   @@index([tradeRole, itemDetailsId, botTradeId])
   @@map("trade_item")
@@ -160,6 +174,7 @@ model Price {
   sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // The price we sell the item to the user at. Keep sell price as separate field for manual override
   itemDetailsId String      @map("item_details_id")
   demand        Int?
+  source        PriceSource @default(BLOXSWAPS)
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   tradeItems    TradeItem[]
 
@@ -242,24 +257,48 @@ model Ban {
 // =========================================
 
 model ItemDetails {
-  id              String          @id @default(cuid())
-  inGameName      String          @map("in_game_name")
-  displayName     String          @map("display_name")
-  rarity          ItemRarity
-  assetId         String          @map("asset_id")
-  type            String
-  image           String
-  chroma          Boolean         @default(false)
-  year            Int?
-  stockLimit      Int             @map("stock_limit")
-  manualPrice     Boolean         @default(false) @map("manual_price")
-  tradeItems      TradeItem[]
-  prices          Price[]
-  userInventories UserInventory[]
-  giveawayItems   GiveawayItem[]
+  id               String            @id @default(cuid())
+  inGameName       String            @map("in_game_name")
+  displayName      String            @map("display_name")
+  rarity           ItemRarity
+  assetId          String            @map("asset_id")
+  type             String
+  image            String
+  chroma           Boolean           @default(false)
+  year             Int?
+  stockLimit       Int               @map("stock_limit")
+  manualPrice      Boolean           @default(false) @map("manual_price")
+  tradeItems       TradeItem[]
+  prices           Price[]
+  userInventories  UserInventory[]
+  giveawayItems    GiveawayItem[]
+  itemGroupMembers ItemGroupMember[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
+}
+
+model ItemGroup {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  type             ItemGroupType
+  isPublic         Boolean           @default(true) @map("is_public")
+  itemGroupMembers ItemGroupMember[]
+
+  @@map("item_group")
+}
+
+model ItemGroupMember {
+  id            String      @id @default(cuid())
+  itemDetailsId String      @map("item_details_id")
+  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  groupId       String      @map("group_id")
+  group         ItemGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([itemDetailsId, groupId])
+  @@index([itemDetailsId])
+  @@index([groupId])
+  @@map("item_group_member")
 }
 
 // =========================================
@@ -267,18 +306,19 @@ model ItemDetails {
 // =========================================
 
 model Bot {
-  id         String      @id
-  name       String      @unique
-  image      String?     @map("image")
-  createdAt  DateTime    @default(now()) @map("created_at")
-  placeId    String?     @map("place_id")
-  linkCode   String?     @map("link_code")
-  adbPort    Int?        @map("adb_port")
-  ip         String      @default("127.0.0.1")
-  cookie     BotCookie[]
-  lobbyOwner Boolean     @default(false) @map("lobby_owner")
-  enabled    Boolean     @default(true)
-  botTrades  BotTrade[]
+  id                    String                 @id
+  name                  String                 @unique
+  image                 String?                @map("image")
+  createdAt             DateTime               @default(now()) @map("created_at")
+  placeId               String?                @map("place_id")
+  linkCode              String?                @map("link_code")
+  adbPort               Int?                   @map("adb_port")
+  ip                    String                 @default("127.0.0.1")
+  cookie                BotCookie[]
+  lobbyOwner            Boolean                @default(false) @map("lobby_owner")
+  enabled               Boolean                @default(true)
+  botTrades             BotTrade[]
+  botInventorySnapshots BotInventorySnapshot[]
 
   @@map("bot")
 }
@@ -428,11 +468,25 @@ model SiteBalanceTransaction {
 }
 
 model StatSnapshot {
-  id                       Int      @id @default(autoincrement())
-  createdAt                DateTime @default(now()) @map("created_at")
-  totalNonAdminSiteBalance Decimal  @map("total_non_admin_site_balance") @db.Decimal(1000, 2) // The total site balance of all users who aren't admins
-  totalInventoryValue      Decimal  @map("total_inventory_value") @db.Decimal(1000, 2)
+  id                       Int                    @id @default(autoincrement())
+  createdAt                DateTime               @default(now()) @map("created_at")
+  totalNonAdminSiteBalance Decimal                @map("total_non_admin_site_balance") @db.Decimal(1000, 2) // The total site balance of all users who aren't admins
+  totalInventoryValue      Decimal                @map("total_inventory_value") @db.Decimal(1000, 2)
+  botInventorySnapshots    BotInventorySnapshot[]
 
   @@index([createdAt(sort: Desc)])
   @@map("stat_snapshot")
+}
+
+model BotInventorySnapshot {
+  id             Int          @id @default(autoincrement())
+  statSnapshotId Int          @map("stat_snapshot_id")
+  statSnapshot   StatSnapshot @relation(fields: [statSnapshotId], references: [id])
+  botId          String       @map("bot_id")
+  bot            Bot          @relation(fields: [botId], references: [id])
+  inventoryValue Decimal      @map("inventory_value") @db.Decimal(1000, 2)
+
+  @@unique([statSnapshotId, botId])
+  @@index([botId])
+  @@map("bot_inventory_snapshot")
 }

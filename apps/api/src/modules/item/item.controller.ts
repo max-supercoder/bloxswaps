@@ -1,5 +1,8 @@
-import { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
-import { Controller, Get, SerializeOptions, Sse } from "@nestjs/common";
+import {
+  ItemDetailsQuantityResponseDto,
+  RelatedItemsResponseDto,
+} from "@bloxswaps/dto";
+import { Controller, Get, Param, SerializeOptions, Sse } from "@nestjs/common";
 import { Observable } from "rxjs";
 import { Public } from "../auth/public.decorator";
 import { ItemService } from "./item.service";
@@ -20,5 +23,12 @@ export class ItemController {
   @Public()
   getItemQuantityUpdates(): Observable<ItemQuantityMessageEvent> {
     return this.itemsService.getItemQuantityUpdates();
+  }
+
+  @Get(":itemDetailsId/related")
+  @Public()
+  @SerializeOptions({ type: RelatedItemsResponseDto })
+  async getRelatedItems(@Param("itemDetailsId") itemDetailsId: string) {
+    return await this.itemsService.getRelatedItems(itemDetailsId);
   }
 }

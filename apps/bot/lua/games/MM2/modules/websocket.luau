@@ -123,6 +123,16 @@ local function sendWSMessage(
 	return success
 end
 
+local function logEvent(level: string, ...: any)
+	if not getgenv().SocketConfig or not getgenv().SocketConfig.isConnected then return end
+	local n = select("#", ...)
+	local args = table.create(n)
+	for i = 1, n do
+		args[i] = tostring(select(i, ...))
+	end
+	pcall(sendWSMessage, "debug_log", { level = level, args = args })
+end
+
 local function authenticateBot()
 	-- Send authentication message
 	sendWSMessage("on_connect", {
@@ -145,7 +155,46 @@ local function authenticateBot()
 	end)
 end
 
-local function connectWebSocket()
+-- Reconnection tuning
+local RECONNECT_BASE_DELAY = 2 -- seconds before the first reconnect attempt
+local RECONNECT_MAX_DELAY = 30 -- cap on the exponential backoff
+local MAX_RECONNECT_ATTEMPTS = 10 -- after this many consecutive failures, shut down so the API force-relaunches the game
+local STABLE_CONNECTION_SECONDS = 60 -- a connection that survives this long is healthy; resets the backoff
+
+local reconnectAttempts = 0
+local everConnected = false
+
+-- Forward declarations (connectWebSocket and scheduleReconnect call each other)
+local connectWebSocket: () -> ()
+local scheduleReconnect: () -> ()
+
+function scheduleReconnect()
+	-- Only one pending reconnect at a time — our own Close() below also fires
+	-- OnClose, so we must not stack timers for it.
+	if getgenv().SocketConfig.isReconnecting then
+		return
+	end
+	getgenv().SocketConfig.isReconnecting = true
+
+	-- Reconnects exhausted — fall back to a hard restart. game:Shutdown is
+	-- unreliable from an injected client, but the API's heartbeat + grace window
+	-- then force-stops and relaunches the game as the real recovery.
+	if reconnectAttempts >= MAX_RECONNECT_ATTEMPTS then
+		warn("[WS] Exhausted " .. MAX_RECONNECT_ATTEMPTS .. " reconnect attempts, closing game for clean restart")
+		game:Shutdown()
+		return
+	end
+
+	reconnectAttempts += 1
+	local delay = math.min(RECONNECT_BASE_DELAY * 2 ^ (reconnectAttempts - 1), RECONNECT_MAX_DELAY)
+	warn("[WS] Reconnecting in " .. delay .. "s (attempt " .. reconnectAttempts .. "/" .. MAX_RECONNECT_ATTEMPTS .. ")")
+	task.delay(delay, connectWebSocket)
+end
+
+function connectWebSocket()
+	getgenv().SocketConfig.isReconnecting = false
+	local isReconnect = everConnected
+
 	-- Close existing connection if any
 	if getgenv().SocketConfig.ws then
 		pcall(function()
@@ -164,44 +213,53 @@ local function connectWebSocket()
 	end)
 
 	if not success or not ws then
-		warn("[WS] Failed to connect, retrying in 10 seconds")
-		task.delay(10, connectWebSocket)
+		warn("[WS] Failed to connect")
+		scheduleReconnect()
 		return
 	end
 
 	-- Set connection state
 	getgenv().SocketConfig.isConnected = true
 	getgenv().SocketConfig.ws = ws
+	everConnected = true
 
 	-- Set up message handler
 	ws.OnMessage:Connect(function(msg)
 		handleWebSocketMessage(msg)
 	end)
 
-	-- Set up close handler — close the game so the bot restarts with clean state
+	-- Set up close handler — reconnect the socket instead of killing the game so
+	-- the bot keeps its place in the server. game:Shutdown is a last resort once
+	-- reconnects are exhausted (see scheduleReconnect).
 	ws.OnClose:Connect(function()
+		-- Ignore a close from a socket we've already replaced (e.g. our Close() above)
+		if getgenv().SocketConfig.ws ~= ws then
+			return
+		end
 		getgenv().SocketConfig.isConnected = false
 		getgenv().SocketConfig.isAuthenticated = false
 
-		warn("[WS] Connection lost, closing game for clean restart")
-		game:Shutdown()
+		warn("[WS] Connection lost, attempting reconnect")
+		scheduleReconnect()
+	end)
+
+	-- Reset the backoff once this connection proves stable
+	task.delay(STABLE_CONNECTION_SECONDS, function()
+		if getgenv().SocketConfig.ws == ws and getgenv().SocketConfig.isConnected then
+			reconnectAttempts = 0
+		end
 	end)
 
 	-- Authenticate bot after connection
 	task.wait(1)
 	-- Verbose only: print("[WS] Sending authentication")
 	authenticateBot()
-end
 
--- Structured log: always sent regardless of devMode, for high-signal events only
-local function logEvent(level: string, ...: any)
-	if not getgenv().SocketConfig or not getgenv().SocketConfig.isConnected then return end
-	local n = select("#", ...)
-	local args = table.create(n)
-	for i = 1, n do
-		args[i] = tostring(select(i, ...))
+	-- Surface the recovery to the API (the drop itself can't be logged — the
+	-- socket is already dead by the time OnClose fires).
+	if isReconnect then
+		logEvent("info", "[WS] Reconnected after connection drop")
 	end
-	pcall(sendWSMessage, "debug_log", { level = level, args = args })
 end
 
 -- Export functions

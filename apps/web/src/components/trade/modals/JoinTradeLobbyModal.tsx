@@ -21,13 +21,10 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
-import {
-  getCancellationCooldownRemainingFromHistory,
-  getNextCancellationCooldownFromHistory,
-} from "@web/src/hooks/trade/cancellationCooldown";
+import { useNextCancellationCooldownQuery } from "@web/src/hooks/trade/useNextCancellationCooldownQuery";
 import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
-import { trades } from "@web/src/lib/api/trades";
+import { isConflict } from "@web/src/lib/api/instance";
 import { usePreferencesStore } from "@web/src/stores/preferences";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
@@ -38,7 +35,7 @@ import { ItemSection, type TradeItemWithMeta } from "./TradeItems";
 interface IStartTradeModal {
   isDrawerOpened: boolean;
   onClose: () => void;
-  onCancelCooldownResolved?: (seconds: number) => void;
+  onCancelCooldownResolved?: (cooldownExpiresAt: Date | null) => void;
 }
 
 /* ─── Stepper ─── */
@@ -437,10 +434,9 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   const isModalOpen = isTradeActive || isDrawerOpened;
   const isMobile = useIsMobile();
   const { allItems } = useProductsStore();
-  const [predictedCooldownSeconds, setPredictedCooldownSeconds] = useState<
-    number | null
-  >(null);
-  const [isPredictingCooldown, setIsPredictingCooldown] = useState(false);
+  const { data: nextCooldown, isPending: isPredictingCooldown } =
+    useNextCancellationCooldownQuery();
+  const predictedCooldownSeconds = nextCooldown?.cooldownSeconds ?? null;
 
   const handleClose = useCallback(() => {
     if (!isTradeActive) {
@@ -454,55 +450,23 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
     }
   }, [isTradeActive, isDrawerOpened, onClose]);
 
-  // Pre-calculate cooldown when modal opens so it's ready instantly
-  useEffect(() => {
-    if (!isModalOpen) return;
-    let ignore = false;
-
-    setIsPredictingCooldown(true);
-    trades
-      .getPastTrades()
-      .then((tradeHistory) => {
-        if (ignore) return;
-        setPredictedCooldownSeconds(
-          getNextCancellationCooldownFromHistory(tradeHistory),
-        );
-      })
-      .catch((error) => {
-        if (ignore) return;
-        console.error("Failed to calculate next cancellation cooldown", error);
-        setPredictedCooldownSeconds(null);
-      })
-      .finally(() => {
-        if (!ignore) setIsPredictingCooldown(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [isModalOpen]);
-
   const { mutate: cancelTrade, isPending: isCancelTradeLoading } =
     useCancelTrade(
-      async () => {
+      ({ cooldownExpiresAt }) => {
         handleClose();
         clearActiveTrade();
-
-        if (!onCancelCooldownResolved) return;
-
-        try {
-          const tradeHistory = await trades.getPastTrades();
-          const cooldownRemaining =
-            getCancellationCooldownRemainingFromHistory(tradeHistory);
-          if (cooldownRemaining > 0) {
-            onCancelCooldownResolved(cooldownRemaining);
-          }
-        } catch (error) {
-          console.error("Failed to fetch cooldown from trade history", error);
-        }
+        onCancelCooldownResolved?.(
+          cooldownExpiresAt ? new Date(cooldownExpiresAt) : null,
+        );
       },
       (error) => {
         console.log("cancel trade error", error);
+        if (isConflict(error)) {
+          toast.danger(t("PAGES.TRADE.CANCEL.ERROR.JOINED.TITLE"), {
+            description: t("PAGES.TRADE.CANCEL.ERROR.JOINED.DESCRIPTION"),
+          });
+          return;
+        }
         toast.danger(t("PAGES.TRADE.CANCEL.ERROR.TITLE"), {
           description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
         });

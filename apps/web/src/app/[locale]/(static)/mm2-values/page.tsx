@@ -1,0 +1,115 @@
+import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import { env } from "@web/env.mts";
+import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
+import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
+import JsonLd from "@web/src/components/JsonLd";
+import { routing } from "@web/src/i18n/routing";
+import { getSiteItemsCached } from "@web/src/lib/api/inventory";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
+import { getTranslations } from "next-intl/server";
+
+export const revalidate = 3600;
+
+export const generateMetadata = async ({
+  params,
+}: PageProps<"/[locale]/mm2-values">) => {
+  const { locale } = await params;
+  const tValueSheet = await getTranslations({
+    locale,
+    namespace: "PAGES.VALUE_SHEET",
+  });
+  const title = tValueSheet.has("SEO.TITLE")
+    ? tValueSheet("SEO.TITLE")
+    : tValueSheet("TITLE");
+  const description = tValueSheet.has("SEO.DESC")
+    ? tValueSheet("SEO.DESC")
+    : tValueSheet("SUBTITLE");
+
+  // Self-referencing canonical per locale + hreflang for every locale with an
+  // x-default pointing at the English URL.
+  const canonical = generateCanonicalUrl(
+    "/mm2-values",
+    locale,
+    routing.defaultLocale,
+  );
+  const languages = generateHreflangAlternates(
+    "/mm2-values",
+    routing.locales,
+    routing.defaultLocale,
+  );
+
+  return generateSEO({
+    title,
+    description,
+    alternates: {
+      canonical,
+      languages: {
+        ...languages,
+        "x-default": languages[routing.defaultLocale],
+      },
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+    openGraph: {
+      title,
+      description,
+    },
+    twitter: {
+      title,
+      description,
+    },
+  });
+};
+
+function parseInitialPage(raw: string | string[] | undefined) {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const n = parseInt(value ?? "1", 10);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+export default async function ValueSheetPage({
+  searchParams,
+}: PageProps<"/[locale]/mm2-values">) {
+  const { page } = await searchParams;
+  const initialPage = parseInitialPage(page);
+
+  let items: ItemDetailsQuantityResponseDto[] = [];
+  try {
+    items = await getSiteItemsCached(3600);
+  } catch (e) {
+    console.error(e);
+    // If the API fails, render an empty table; the layout already handles errors globally
+    items = [];
+  }
+
+  // Add compact ItemList structured data for SEO (limit to reduce HTML size)
+  const list = items.slice(0, 25).map((i, idx) => ({
+    "@type": "ListItem",
+    position: idx + 1,
+    name: i.displayName,
+    offers: {
+      "@type": "Offer",
+      price: `${i.currentPrices?.marketPrice ?? ""}`,
+      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/mm2-values`,
+    },
+  }));
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: list,
+  };
+
+  return (
+    <>
+      <JsonLd data={jsonLd} />
+      <Client items={items} initialPage={initialPage} />
+      <ValueSheetSEOContent />
+    </>
+  );
+}

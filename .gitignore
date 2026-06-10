@@ -44,3 +44,5 @@ apps/web/messages/en.d.json.ts
 .mcp.json
 
 .claude/settings.local.json
+# impeccable skill local working state (design cache + session logs)
+.impeccable/

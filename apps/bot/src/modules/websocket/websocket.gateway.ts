@@ -8,6 +8,7 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
+import { WS_HEARTBEAT_INTERVAL } from "../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { BotService } from "../bot/bot.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
@@ -30,6 +31,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(WebSocketGateway.name);
   private wss!: WebSocketServer;
   private cleanupInterval!: NodeJS.Timeout;
+  private heartbeatInterval!: NodeJS.Timeout;
 
   constructor(
     private readonly httpAdapterHost: HttpAdapterHost,
@@ -46,19 +48,12 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     this.wss = new WebSocketServer({
       server,
       path: "/bot",
-      perMessageDeflate: {
-        zlibDeflateOptions: {
-          level: 1,
-        },
-        clientNoContextTakeover: true,
-        serverNoContextTakeover: true,
-        concurrencyLimit: 10,
-        threshold: 1024,
-      },
+      perMessageDeflate: false,
     });
 
     this.initializeConnections();
     this.setupPeriodicCleanup();
+    this.setupHeartbeat();
 
     this.logger.log("WebSocket server initialized on /bot path");
   }
@@ -67,6 +62,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     if (this.cleanupInterval) {
       clearInterval(this.cleanupInterval);
     }
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+    }
     if (this.wss) {
       this.wss.close();
       this.logger.log("WebSocket server closed");
@@ -74,10 +72,34 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
   }
 
   private initializeConnections(): void {
-    this.wss.on("connection", async (ws: BotWebSocket) => {
-      // Bot registration and message handling
+    this.wss.on("connection", (ws: BotWebSocket) => {
+      ws.isAlive = true;
+      ws.on("pong", () => {
+        ws.isAlive = true;
+      });
+      ws.on("error", (error: Error) =>
+        this.logger.error(
+          `WebSocket error for bot ${ws.id ?? "unidentified"}:`,
+          error,
+        ),
+      );
       this.setupMessageHandling(ws);
     });
+  }
+
+  private setupHeartbeat(): void {
+    this.heartbeatInterval = setInterval(() => {
+      for (const client of this.wss.clients) {
+        const ws = client as BotWebSocket;
+        if (ws.isAlive === false) {
+          ws.terminate();
+          continue;
+        }
+        if (ws.readyState !== WebSocket.OPEN) continue;
+        ws.isAlive = false;
+        ws.ping();
+      }
+    }, WS_HEARTBEAT_INTERVAL);
   }
 
   private setupPeriodicCleanup(): void {
@@ -294,28 +316,22 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     });
 
     // Handle connection close
-    ws.on("close", async (code: number, reason: string) => {
-      if (ws.id) {
+    ws.on("close", (code: number, reason: string) => {
+      // A stale socket's delayed close must not evict a newer reconnected one
+      if (ws.id && this.wsManager.getConnection(ws.id) === ws) {
         this.logger.log(
           `Bot ${ws.id} disconnected with code ${code}: ${reason}`,
         );
 
-        // Update in-memory game session state to reflect disconnection
         this.gameSessionManager.updateBotState(ws.id, {
           isConnected: false,
           isAuthenticated: false,
           currentTrade: null,
         });
-
-        // Remove the connection from the WebSocketManager
         this.wsManager.removeConnection(ws.id);
-
-        // Notify the BotManager of disconnection
-        this.botService.handleDisconnection(ws.id);
+        this.botService.handleDisconnection(ws.id, ws);
       } else {
-        this.logger.log(
-          `Unidentified connection closed with code ${code}: ${reason}`,
-        );
+        this.logger.log(`Connection closed with code ${code}: ${reason}`);
       }
     });
   }

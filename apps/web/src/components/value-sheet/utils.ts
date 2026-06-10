@@ -1,5 +1,3 @@
-"use client";
-
 import { ItemRarity } from "@web/src/utils/constants";
 import Decimal from "decimal.js";
 
@@ -35,6 +33,10 @@ export function rarityHex(rarity?: string, chroma?: boolean) {
     default:
       return "#A9A9A9";
   }
+}
+
+export function itemHrefSlug(item: { slug: string; id?: string }) {
+  return item.slug;
 }
 
 export function hexToRgba(hex: string, alpha = 1) {

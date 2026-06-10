@@ -6,7 +6,6 @@ import {
 } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
-import { Decimal } from "decimal.js";
 import Image from "next/image";
 import { memo, useMemo } from "react";
 
@@ -21,12 +20,7 @@ const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
   const rarityGradient = getRarityGradient(item.rarity);
   const price = item.currentPrices?.sellPrice?.toString() || "0";
 
-  const displayPrice = useMemo(() => {
-    const decimalPrice = new Decimal(price);
-    if (decimalPrice.gte(1000)) return abbreviatePrice(price);
-    if (decimalPrice.gte(1)) return decimalPrice.toFixed(1);
-    return decimalPrice.toFixed(0);
-  }, [price]);
+  const displayPrice = useMemo(() => abbreviatePrice(price), [price]);
 
   return (
     <div
@@ -38,7 +32,7 @@ const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
     >
       {item.chroma && (
         <div
-          className="absolute bottom-0 left-0 right-0 h-0.5"
+          className="absolute bottom-0 left-0 right-0 z-50 h-0.5"
           style={{ background: chromaBorder }}
         />
       )}

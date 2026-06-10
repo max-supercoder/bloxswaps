@@ -5,7 +5,6 @@ import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
-import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useMemo } from "react";
@@ -122,7 +121,7 @@ const CartItemCard = ({
         {/* Rainbow static border for chroma items */}
         {item.chroma && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-0.5"
+            className="absolute bottom-0 left-0 right-0 z-50 h-0.5"
             style={{ background: CHROMA_BORDER }}
           />
         )}
@@ -154,16 +153,7 @@ const CartItemCard = ({
             <div className="flex items-center">
               <CoinIcon className="w-3 h-3" />
               <span className="text-xs font-medium text-gray-400 ml-0.5">
-                {useMemo(() => {
-                  const decimalPrice = new Decimal(itemPrice);
-                  if (decimalPrice.gte(1000)) {
-                    return abbreviatePrice(itemPrice);
-                  } else if (decimalPrice.gte(1)) {
-                    return decimalPrice.toFixed(1);
-                  } else {
-                    return decimalPrice.toFixed(0);
-                  }
-                }, [itemPrice])}
+                {useMemo(() => abbreviatePrice(itemPrice), [itemPrice])}
               </span>
             </div>
           </div>

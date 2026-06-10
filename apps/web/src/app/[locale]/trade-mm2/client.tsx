@@ -16,12 +16,10 @@ import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelled
 import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
-import { getCancellationCooldownRemainingFromHistory } from "@web/src/hooks/trade/cancellationCooldown";
 import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { apiService } from "@web/src/lib/api";
-import { trades } from "@web/src/lib/api/trades";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
@@ -112,17 +110,26 @@ export default function Client() {
 
   // Initialize receive filters from search query param (e.g. from homepage carousel)
   useEffect(() => {
-    if (searchQuery) {
-      const { filters, setFilters } = useProductFiltersStore.getState();
-      setFilters({
-        ...filters,
-        receive: {
-          ...filters.receive,
-          searchQuery,
-          displayedSearchQuery: searchQuery,
-        },
-      });
-    }
+    if (!searchQuery) return;
+
+    const { filters, setFilters } = useProductFiltersStore.getState();
+    setFilters({
+      ...filters,
+      receive: {
+        ...filters.receive,
+        searchQuery,
+        displayedSearchQuery: searchQuery,
+      },
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    params.delete("search");
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}`,
+    );
   }, [searchQuery]);
 
   const hideOutOfStock = useProductFiltersStore(
@@ -156,10 +163,16 @@ export default function Client() {
     useOverlayState();
 
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
-  const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
+  const {
+    activeTrade,
+    setActiveTrade,
+    setCurrentStep,
+    cancelCooldownExpiresAt,
+    cancelCooldownInitialSeconds,
+    setCancelCooldown,
+    clearCancelCooldown,
+  } = useTradeStore();
   const [cancelCooldownRemainingSeconds, setCancelCooldownRemainingSeconds] =
-    useState<number | null>(null);
-  const [cancelCooldownInitialSeconds, setCancelCooldownInitialSeconds] =
     useState<number | null>(null);
 
   useActiveTradeQuery();
@@ -181,11 +194,33 @@ export default function Client() {
   }, [fetchedUserInventory, isAuthenticated, isInitialized, setUserInventory]);
 
   useEffect(() => {
+    if (!cancelCooldownExpiresAt) {
+      setCancelCooldownRemainingSeconds(null);
+      return;
+    }
+    const remaining = Math.max(
+      0,
+      Math.floor(
+        (new Date(cancelCooldownExpiresAt).getTime() - Date.now()) / 1000,
+      ),
+    );
+    if (remaining <= 0) {
+      clearCancelCooldown();
+      setCancelCooldownRemainingSeconds(null);
+      return;
+    }
+    setCancelCooldownRemainingSeconds(remaining);
+  }, [cancelCooldownExpiresAt, clearCancelCooldown]);
+
+  useEffect(() => {
     if (cancelCooldownRemainingSeconds == null) return;
 
     const countdownInterval = window.setInterval(() => {
       setCancelCooldownRemainingSeconds((current) => {
-        if (current == null || current <= 1) return null;
+        if (current == null || current <= 1) {
+          clearCancelCooldown();
+          return null;
+        }
         return current - 1;
       });
     }, 1000);
@@ -193,55 +228,14 @@ export default function Client() {
     return () => {
       window.clearInterval(countdownInterval);
     };
-  }, [cancelCooldownRemainingSeconds]);
-
-  useEffect(() => {
-    if (cancelCooldownRemainingSeconds == null) {
-      setCancelCooldownInitialSeconds(null);
-    }
-  }, [cancelCooldownRemainingSeconds]);
+  }, [cancelCooldownRemainingSeconds, clearCancelCooldown]);
 
   useEffect(() => {
     if (!isInitialized) return;
-
     if (!isAuthenticated || isAdmin) {
-      setCancelCooldownRemainingSeconds(null);
-      setCancelCooldownInitialSeconds(null);
-      return;
+      clearCancelCooldown();
     }
-
-    let ignore = false;
-
-    const initializeCancelCooldown = async () => {
-      try {
-        const tradeHistory = await trades.getPastTrades();
-        if (ignore) return;
-
-        const cooldownRemaining =
-          getCancellationCooldownRemainingFromHistory(tradeHistory);
-        if (cooldownRemaining > 0) {
-          setCancelCooldownInitialSeconds(cooldownRemaining);
-          setCancelCooldownRemainingSeconds(cooldownRemaining);
-          return;
-        }
-
-        setCancelCooldownInitialSeconds(null);
-        setCancelCooldownRemainingSeconds(null);
-      } catch (error) {
-        if (ignore) return;
-        console.error(
-          "Failed to initialize trade cancellation cooldown",
-          error,
-        );
-      }
-    };
-
-    initializeCancelCooldown();
-
-    return () => {
-      ignore = true;
-    };
-  }, [isAdmin, isAuthenticated, isInitialized]);
+  }, [isAdmin, isAuthenticated, isInitialized, clearCancelCooldown]);
 
   const currentItems = allItems.length > 0 ? allItems : siteItems;
   const currentUserInventory = isAuthenticated
@@ -331,13 +325,11 @@ export default function Client() {
   };
 
   const handleCancelCooldownResolved = useCallback(
-    (seconds: number) => {
+    (cooldownExpiresAt: Date | null) => {
       if (isAdmin) return;
-
-      setCancelCooldownInitialSeconds(seconds);
-      setCancelCooldownRemainingSeconds(seconds);
+      setCancelCooldown(cooldownExpiresAt);
     },
-    [isAdmin],
+    [isAdmin, setCancelCooldown],
   );
 
   if (shouldShowInitialLoader) {

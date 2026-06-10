@@ -449,7 +449,7 @@ export default function AffiliateTab({
             <div className="space-y-2">
               <div
                 className={cn(
-                  "flex min-h-12 items-center overflow-hidden rounded-xl border bg-white/[0.02] transition-colors",
+                  "flex min-h-12 flex-col items-stretch overflow-hidden rounded-xl border bg-white/[0.02] transition-colors sm:flex-row sm:items-center",
                   validationError && isEditing
                     ? "border-accent/40"
                     : isCodeValid && isEditing
@@ -459,99 +459,101 @@ export default function AffiliateTab({
                         : "border-white/[0.06]",
                 )}
               >
-                <span className="border-e border-white/[0.06] px-2 py-2 text-xs font-mono text-foreground/40 sm:px-3 sm:text-sm">
+                <span className="shrink-0 border-b border-white/[0.06] px-2 py-2 text-xs font-mono text-foreground/40 sm:border-b-0 sm:border-e sm:px-3 sm:text-sm">
                   bloxswaps.com{locale === "en" ? "" : `/${locale}`}
                   /trade-mm2?ref=
                 </span>
-                <input
-                  aria-label={t("REFERRAL_LINK.INPUT.ARIA_LABEL")}
-                  className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-xs text-foreground/90 outline-none placeholder:text-foreground/40 sm:text-sm"
-                  maxLength={25}
-                  pattern="[a-zA-Z0-9]+"
-                  placeholder={t("REFERRAL_LINK.INPUT.PLACEHOLDER")}
-                  readOnly={hasExistingCode || !isEditing}
-                  spellCheck={false}
-                  type="text"
-                  value={referralCode}
-                  onChange={(event) => handleCodeChange(event.target.value)}
-                />
-                <div className="flex items-center gap-1 px-2">
-                  <button
-                    aria-label={
-                      isCopied
-                        ? t("REFERRAL_LINK.COPY.COPIED_ARIA")
-                        : t("REFERRAL_LINK.COPY.COPY_ARIA")
-                    }
-                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 text-foreground/60 transition-colors hover:bg-accent/10 hover:text-accent"
-                    title={
-                      isCopied
-                        ? t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")
-                        : t("REFERRAL_LINK.COPY.TOOLTIP")
-                    }
-                    type="button"
-                    onClick={() => {
-                      void handleCopy();
-                    }}
-                  >
-                    {isCopied ? (
-                      <CheckIcon className="h-4 w-4 text-success" />
-                    ) : (
-                      <CopyIcon className="h-4 w-4" />
-                    )}
-                  </button>
-
-                  {!hasExistingCode ? (
+                <div className="flex min-w-0 flex-1 items-center">
+                  <input
+                    aria-label={t("REFERRAL_LINK.INPUT.ARIA_LABEL")}
+                    className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-xs text-foreground/90 outline-none placeholder:text-foreground/40 sm:text-sm"
+                    maxLength={25}
+                    pattern="[a-zA-Z0-9]+"
+                    placeholder={t("REFERRAL_LINK.INPUT.PLACEHOLDER")}
+                    readOnly={hasExistingCode || !isEditing}
+                    spellCheck={false}
+                    type="text"
+                    value={referralCode}
+                    onChange={(event) => handleCodeChange(event.target.value)}
+                  />
+                  <div className="flex items-center gap-1 px-2">
                     <button
                       aria-label={
-                        isEditing
-                          ? t("REFERRAL_LINK.EDIT.SAVE_CANCEL_ARIA")
-                          : t("REFERRAL_LINK.EDIT.CREATE_ARIA")
+                        isCopied
+                          ? t("REFERRAL_LINK.COPY.COPIED_ARIA")
+                          : t("REFERRAL_LINK.COPY.COPY_ARIA")
                       }
-                      className={cn(
-                        "flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 transition-colors",
-                        canSave
-                          ? "text-success hover:bg-accent/20"
-                          : isEditing
-                            ? "text-danger hover:bg-white/5"
-                            : "text-foreground/60 hover:bg-accent/10 hover:text-accent",
-                        isUpdating && "cursor-not-allowed opacity-50",
-                      )}
-                      disabled={isUpdating}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 text-foreground/60 transition-colors hover:bg-accent/10 hover:text-accent"
                       title={
-                        isEditing
-                          ? canSave
-                            ? t("REFERRAL_LINK.EDIT.SAVE_TOOLTIP")
-                            : t("REFERRAL_LINK.EDIT.CANCEL_TOOLTIP")
-                          : t("REFERRAL_LINK.EDIT.CREATE_TOOLTIP")
+                        isCopied
+                          ? t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")
+                          : t("REFERRAL_LINK.COPY.TOOLTIP")
                       }
                       type="button"
                       onClick={() => {
-                        if (!isEditing) {
-                          handleEdit();
-                          return;
-                        }
-
-                        if (canSave) {
-                          handleSave();
-                          return;
-                        }
-
-                        setIsEditing(false);
-                        setHasUnsavedChanges(false);
-                        setValidationError(null);
+                        void handleCopy();
                       }}
                     >
-                      {isEditing ? (
-                        canSave ? (
-                          <CheckIcon className="h-4 w-4" />
-                        ) : (
-                          <XIcon className="h-4 w-4" />
-                        )
+                      {isCopied ? (
+                        <CheckIcon className="h-4 w-4 text-success" />
                       ) : (
-                        <PencilSimpleIcon className="h-4 w-4" />
+                        <CopyIcon className="h-4 w-4" />
                       )}
                     </button>
-                  ) : null}
+
+                    {!hasExistingCode ? (
+                      <button
+                        aria-label={
+                          isEditing
+                            ? t("REFERRAL_LINK.EDIT.SAVE_CANCEL_ARIA")
+                            : t("REFERRAL_LINK.EDIT.CREATE_ARIA")
+                        }
+                        className={cn(
+                          "flex h-7 w-7 items-center justify-center rounded-lg bg-dark/80 transition-colors",
+                          canSave
+                            ? "text-success hover:bg-accent/20"
+                            : isEditing
+                              ? "text-danger hover:bg-white/5"
+                              : "text-foreground/60 hover:bg-accent/10 hover:text-accent",
+                          isUpdating && "cursor-not-allowed opacity-50",
+                        )}
+                        disabled={isUpdating}
+                        title={
+                          isEditing
+                            ? canSave
+                              ? t("REFERRAL_LINK.EDIT.SAVE_TOOLTIP")
+                              : t("REFERRAL_LINK.EDIT.CANCEL_TOOLTIP")
+                            : t("REFERRAL_LINK.EDIT.CREATE_TOOLTIP")
+                        }
+                        type="button"
+                        onClick={() => {
+                          if (!isEditing) {
+                            handleEdit();
+                            return;
+                          }
+
+                          if (canSave) {
+                            handleSave();
+                            return;
+                          }
+
+                          setIsEditing(false);
+                          setHasUnsavedChanges(false);
+                          setValidationError(null);
+                        }}
+                      >
+                        {isEditing ? (
+                          canSave ? (
+                            <CheckIcon className="h-4 w-4" />
+                          ) : (
+                            <XIcon className="h-4 w-4" />
+                          )
+                        ) : (
+                          <PencilSimpleIcon className="h-4 w-4" />
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               </div>
 

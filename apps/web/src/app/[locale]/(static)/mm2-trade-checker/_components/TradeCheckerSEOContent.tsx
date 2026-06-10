@@ -41,7 +41,10 @@ export default async function TradeCheckerSEOContent() {
             <p className="text-gray-400">
               {t.rich("PARAGRAPH_3B", {
                 valuesLink: (chunks) => (
-                  <Link href="/values" className="text-accent hover:underline">
+                  <Link
+                    href="/mm2-values"
+                    className="text-accent hover:underline"
+                  >
                     {chunks}
                   </Link>
                 ),

@@ -10,6 +10,7 @@ import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import {
   FRAUD_ALERTS_WEBHOOK,
   INVENTORY_DIAGNOSTICS_WEBHOOK,
+  TRADE_INTEGRITY_WEBHOOK,
 } from "../../../../constants/webhook.constants";
 import type { TradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
@@ -383,8 +384,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     message: TradeStartedMessage,
   ): Promise<InventoryItem[] | undefined> {
     const { botId, username } = message;
-    if (botItemsToReceive.length === 0) return;
-
     let botInventory = message.gameData?.botInventory;
 
     if (!botInventory || botInventory.length === 0) {
@@ -406,6 +405,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     }
 
     if (!botInventory || botInventory.length === 0) {
+      await this.alertBaselineFetchFailure(bot, userTrade, botTradeId);
       await this.handleBotInventoryUnavailable(bot, userTrade);
       throw new Error(
         `Bot inventory unavailable for trade validation on bot ${botId}`,
@@ -422,7 +422,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     });
 
     if (botMissingItems.length === 0)
-      return message.gameData?.botInventory ? undefined : botInventory;
+      return message.gameData?.botInventory?.length ? undefined : botInventory;
 
     const botInventoryDebug = message.gameData?.botInventoryDebug;
     const missingItemDiagnostics = this.buildMissingItemDiagnostics(
@@ -956,6 +956,25 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         error: error instanceof Error ? error.message : String(error),
       });
     });
+  }
+
+  private async alertBaselineFetchFailure(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    botTradeId: number,
+  ): Promise<void> {
+    await this.ctx.notificationService.sendDiscordNotification(
+      [
+        `**CRITICAL: Trade Started Baseline Fetch Failed**`,
+        `- **Bot ID:** ${bot.id}`,
+        `- **Bot Name:** ${bot.name}`,
+        `- **Parent Trade ID:** ${userTrade.id}`,
+        `- **Bot Trade ID:** ${botTradeId}`,
+        `- **User:** ${userTrade.user.robloxUsername} (${userTrade.user.robloxUserId})`,
+        `- **Reason:** Could not capture initial bot inventory snapshot — completion verification would have no baseline.`,
+      ].join("\n"),
+      TRADE_INTEGRITY_WEBHOOK,
+    );
   }
 
   private async handleBotInventoryUnavailable(

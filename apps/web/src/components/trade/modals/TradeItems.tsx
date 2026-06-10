@@ -5,7 +5,6 @@ import type {
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { abbreviatePrice } from "@web/src/lib/utils";
-import Decimal from "decimal.js";
 import Image from "next/image";
 import { useMemo } from "react";
 import CoinIcon from "../../ui/icons/CoinIcon";
@@ -29,12 +28,10 @@ export function MiniItemCard({ item }: { item: TradeItemWithMeta }) {
     item.tradeRole === TradeRole.USER
       ? Number(item.price.buyPrice) * item.quantity
       : Number(item.price.sellPrice) * item.quantity;
-  const priceDisplay = useMemo(() => {
-    const d = new Decimal(value);
-    if (d.gte(1000)) return abbreviatePrice(value.toString());
-    if (d.gte(1)) return d.toFixed(1);
-    return d.toFixed(0);
-  }, [value]);
+  const priceDisplay = useMemo(
+    () => abbreviatePrice(value.toString()),
+    [value],
+  );
 
   return (
     <div
@@ -46,7 +43,7 @@ export function MiniItemCard({ item }: { item: TradeItemWithMeta }) {
     >
       {item.chroma && (
         <div
-          className="absolute bottom-0 left-0 right-0 h-0.5"
+          className="absolute bottom-0 left-0 right-0 z-50 h-0.5"
           style={{ background: CHROMA_BORDER }}
         />
       )}

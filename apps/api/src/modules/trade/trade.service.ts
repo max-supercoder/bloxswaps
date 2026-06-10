@@ -6,15 +6,21 @@ import {
   TradeStatus,
   User,
 } from "@bloxswaps/database";
-import { CreateTradeRequestDto, TradeResponseDto } from "@bloxswaps/dto";
+import {
+  CreateTradeRequestDto,
+  OffsetPaginationQueryDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
 import {
   PrismaService,
   PubSubService,
+  RedisService,
   TradeCancellationService,
   type TradeWithBotTrades,
 } from "@bloxswaps/nest";
 import type { TradeStatusMessage } from "@bloxswaps/pubsub";
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   OnModuleDestroy,
@@ -49,6 +55,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
     private readonly tradeCancellation: TradeCancellationService,
     private readonly pubSub: PubSubService,
     private readonly banCheckStep: BanCheckStep,
@@ -151,6 +158,13 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
       },
     });
 
+    for (const ongoingTrade of ongoingTrades) {
+      if (await this.redis.isTradeJoined(ongoingTrade.id))
+        throw new ConflictException(
+          "You can't cancel a trade once you've joined the game",
+        );
+    }
+
     await Promise.all(
       ongoingTrades.map((ongoingTrade) => {
         const hasCompletedBotTrades = ongoingTrade.botTrades.some(
@@ -203,39 +217,73 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Get all trades for a user, including active trades.
+   * Get a page of trades for a user (admin), including active trades.
    */
-  async getUserTradesByRobloxUsername(robloxUsername: User["robloxUsername"]) {
-    return await this.prisma.trade.findMany({
-      where: {
-        user: {
-          robloxUsername: { equals: robloxUsername },
+  async getUserTradesByRobloxUsername(
+    robloxUsername: User["robloxUsername"],
+    { page, pageSize }: OffsetPaginationQueryDto,
+  ) {
+    const where = { user: { robloxUsername: { equals: robloxUsername } } };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.trade.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: {
+          botTrades: {
+            include: { items: { include: { price: true } }, bot: true },
+          },
         },
+      }),
+      this.prisma.trade.count({ where }),
+    ]);
+
+    return {
+      items,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
       },
-      include: {
-        botTrades: {
-          include: { items: { include: { price: true } }, bot: true },
-        },
-      },
-    });
+    };
   }
 
   /**
-   * Get all past trades for a user.
+   * Get a page of past trades for a user.
    */
-  async getUserPastTrades(userId: User["id"]) {
-    return await this.prisma.trade.findMany({
-      where: {
-        userId,
-        status: { not: TradeStatus.IN_PROGRESS },
-      },
-      orderBy: { createdAt: "desc" },
-      include: {
-        botTrades: {
-          include: { items: { include: { price: true } }, bot: true },
+  async getUserPastTrades(
+    userId: User["id"],
+    { page, pageSize }: OffsetPaginationQueryDto,
+  ) {
+    const where = { userId, status: { not: TradeStatus.IN_PROGRESS } };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.trade.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: {
+          botTrades: {
+            include: { items: { include: { price: true } }, bot: true },
+          },
         },
+      }),
+      this.prisma.trade.count({ where }),
+    ]);
+
+    return {
+      items,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
       },
-    });
+    };
   }
 
   /**

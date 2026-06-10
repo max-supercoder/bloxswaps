@@ -4,6 +4,7 @@ import {
   type Bot,
   type BotTrade,
   type ItemDetails,
+  type Trade,
   type TradeItem,
   TradeRole,
 } from "@bloxswaps/database";
@@ -11,6 +12,7 @@ import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
   BotInventoriesSnapshot,
+  BotTradeSettlementInput,
   RedisAllocationInput,
   RedisAllocationResult,
   SuccessfulRedisAllocationResult,
@@ -19,6 +21,10 @@ import type {
 export class RedisClient {
   private static readonly ALLOCATE_TRADE_SCRIPT = fs.readFileSync(
     path.join(__dirname, "scripts", "allocate_trade.lua"),
+    "utf8",
+  );
+  private static readonly APPLY_SETTLEMENT_SCRIPT = fs.readFileSync(
+    path.join(__dirname, "scripts", "apply_settlement.lua"),
     "utf8",
   );
 
@@ -40,6 +46,19 @@ export class RedisClient {
           },
           transformReply(reply: string): RedisAllocationResult {
             return redisAllocationResultSchema.parse(JSON.parse(reply));
+          },
+        }),
+        applyBotTradeSettlement: defineScript({
+          NUMBER_OF_KEYS: 0,
+          SCRIPT: RedisClient.APPLY_SETTLEMENT_SCRIPT,
+          parseCommand(
+            parser: CommandParser,
+            payload: BotTradeSettlementInput,
+          ) {
+            parser.push(JSON.stringify(payload));
+          },
+          transformReply(reply: string): { applied: boolean } {
+            return JSON.parse(reply);
           },
         }),
       },
@@ -69,6 +88,21 @@ export class RedisClient {
     return this.client.allocateTrade(input);
   }
 
+  // Release the per-user "one in-progress trade at a time" lock from allocate_trade.lua.
+  async releaseUserTradeLock(userId: string): Promise<void> {
+    await this.client.del(`user:${userId}:trade_lock`);
+  }
+
+  // The user has joined a bot's game for this trade — blocks user-initiated
+  // cancellation until the key expires or the trade terminates.
+  async markTradeJoined(tradeId: Trade["id"], ttlMs: number): Promise<void> {
+    await this.client.set(`trade:${tradeId}:joined`, "1", { PX: ttlMs });
+  }
+
+  async isTradeJoined(tradeId: Trade["id"]): Promise<boolean> {
+    return (await this.client.exists(`trade:${tradeId}:joined`)) === 1;
+  }
+
   /**
    * Reverse the in-progress reservations and bot load increments from a successful
    * allocation. Pure writes, so a multi/exec gives us atomicity without needing a Lua
@@ -89,6 +123,18 @@ export class RedisClient {
       multi.zIncrBy("bots:load", -1, botId);
     }
     await multi.exec();
+  }
+
+  /**
+   * Post-completion settlement: applies the bot inventory delta and optionally
+   * releases the in-progress reservation in a single atomic Lua script.
+   * Idempotent via a marker key keyed on botTradeId — safe to retry from a
+   * bullmq job after partial-success crashes.
+   */
+  async applyBotTradeSettlement(
+    input: BotTradeSettlementInput,
+  ): Promise<{ applied: boolean }> {
+    return this.client.applyBotTradeSettlement(input);
   }
 
   /** Apply the inventory changes from a completed bot trade. */

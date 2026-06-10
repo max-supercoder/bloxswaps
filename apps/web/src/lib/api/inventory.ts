@@ -62,5 +62,6 @@ export async function getSiteItemsCached(
   const json = (await res.json()) as ApiResponse<
     ItemDetailsQuantityResponseDto[]
   >;
-  return json.data ?? [];
+  const items = json.data ?? [];
+  return items;
 }

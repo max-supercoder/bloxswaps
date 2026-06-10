@@ -22,19 +22,17 @@ export default function SearchModal({
         onOpenChange={(nextOpen) => {
           if (!nextOpen) onClose();
         }}
-        variant="blur"
-        className="bg-black/70"
+        variant="transparent"
       >
         <Modal.Container placement="top" size="full">
-          <Modal.Dialog className="rounded-none border-0 bg-linear-to-b from-[#0a0d15] to-transparent shadow-none">
-            {/* Full-area dismiss target — clicking the empty gradient space
-                below the search field dismisses the modal. */}
+          <Modal.Dialog className="rounded-none border-0 bg-transparent shadow-none">
             <button
               type="button"
               aria-label="Close search"
               className="absolute inset-0 z-0 cursor-default"
               onClick={onClose}
             />
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-28 bg-black/35 backdrop-blur-xs mask-[linear-gradient(to_bottom,black_50%,transparent)]" />
             <Modal.Body className="relative z-10 flex-none px-3 pt-3 pb-10">
               <SearchField
                 aria-label={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
@@ -43,6 +41,7 @@ export default function SearchModal({
                 value={search}
                 variant="secondary"
                 onChange={setSearch}
+                onSubmit={onClose}
               >
                 <SearchField.Group className="h-12 border-0 bg-transparent px-3 shadow-none">
                   <SearchField.SearchIcon className="text-white/25" />

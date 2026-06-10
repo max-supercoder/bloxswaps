@@ -4,6 +4,15 @@ export const TRADE_VALIDITY_TIMEOUT_MS = 15 * 60 * 1000;
 // If a cleanup attempt fails, try to clean up again 10 seconds later
 export const TRADE_CLEANUP_JOB_BACKOFF_MS = 10 * 1000;
 
+// Base lifetime every trade gets before the cleanup job forcibly expires it
+export const TRADE_CLEANUP_BASE_DELAY_MS = 10 * 60 * 1000;
+
+// Extra lifetime granted per bot join beyond the base threshold (more bots take longer to execute)
+export const TRADE_CLEANUP_DELAY_PER_BOT_MS = 3 * 60 * 1000;
+
+// Number of bot joins already covered by the base delay before extra time is added
+export const TRADE_CLEANUP_BOT_THRESHOLD = 3;
+
 // The receive items value threshold at which we require a user to import their inventory before trading
 export const INVENTORY_VERIFY_THRESHOLD = 1000;
 

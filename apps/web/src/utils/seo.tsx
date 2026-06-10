@@ -31,6 +31,19 @@ const defaultSEO: Metadata = {
   // themeColor: '#2e40db'
 };
 
+export function generateOrganizationSchema(): object {
+  const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN ?? "http://localhost:3000";
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: env.NEXT_PUBLIC_SITE_NAME,
+    url: siteUrl,
+    logo: `${siteUrl}/images/logo.png`,
+    email: "support@bloxswaps.com",
+  };
+}
+
 export interface BreadcrumbItemSchema {
   label: string;
   href: Href;

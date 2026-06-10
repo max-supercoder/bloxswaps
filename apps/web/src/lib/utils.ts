@@ -10,6 +10,7 @@ export const abbreviatePrice = (price: string) => {
   } else if (decimaledPrice.gte(1)) {
     return decimaledPrice.toFixed(1);
   } else {
-    return decimaledPrice.toFixed(0);
+    // Sub-1 prices (e.g. 0.15) must keep their decimals, not round to "0"
+    return decimaledPrice.toDP(2).toString();
   }
 };
