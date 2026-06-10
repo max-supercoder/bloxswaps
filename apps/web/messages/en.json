@@ -1202,7 +1202,30 @@
         "PARAGRAPH_2_OUTRO": "Once you see both values, compare them to determine if the trade is worth it. If your side shows a lower value than their side, you're winning the trade. If both values are equal or very close, it's a fair deal. If your side shows a higher value, you're losing and should reconsider or negotiate for better items. Use this information before accepting any trade to avoid giving away valuable items for less than they're worth.",
         "HEADING_3": "How to Check Item Values",
         "PARAGRAPH_3": "Item values represent how much an item is worth in the MM2 trading community. These values are what websites use in trade checkers to compare and calculate trades. Values are determined by several factors, including rarity, demand, supply, and how difficult the item is to obtain.",
-        "PARAGRAPH_3B": "High-demand godlies with limited availability will have higher values, while common items that are easy to get will have lower values. Players can use the <valuesLink>MM2 Values list</valuesLink> to stay updated with current market trends and check how much any particular item is worth. The list updates regularly to reflect actual trading activity, giving you reliable information."
+        "PARAGRAPH_3B": "High-demand godlies with limited availability will have higher values, while common items that are easy to get will have lower values. Players can use the <valuesLink>MM2 Values list</valuesLink> to stay updated with current market trends and check how much any particular item is worth. The list updates regularly to reflect actual trading activity, giving you reliable information.",
+        "FAQ_TITLE": "Frequently Asked Questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "What is a fair MM2 trade?",
+            "PARAGRAPH_1": "A fair MM2 trade is one where the total value of items on both sides is equal or very close. Use the BloxSwaps Trade Checker to compare both sides before accepting anything."
+          },
+          "ITEM_2": {
+            "QUESTION": "How accurate are the values on the BloxSwaps Trade Checker?",
+            "PARAGRAPH_1": "BloxSwaps Trade Checker uses values based on current market activity, so they reflect what items are actually trading for at any given time. Values update regularly to stay in line with demand shifts and new item releases."
+          },
+          "ITEM_3": {
+            "QUESTION": "Can I use the trade checker without an account?",
+            "PARAGRAPH_1": "Yes, the BloxSwaps Trade Checker is free to use and doesn't require an account. Just add the items to both sides, and the calculator handles the rest."
+          },
+          "ITEM_4": {
+            "QUESTION": "Why do MM2 item values change?",
+            "PARAGRAPH_1": "Values shift based on supply, demand, and game updates. A new event can drive up demand for certain items, while an item becoming easier to obtain will usually drop its value. Checking values before every trade keeps you up to date."
+          },
+          "ITEM_5": {
+            "QUESTION": "What's the difference between a trade checker and a value list?",
+            "PARAGRAPH_1": "A value list shows you how much individual items are worth. A trade checker takes those values and compares the total on both sides of a trade, giving you a clear picture of whether a deal is fair, a win, or a loss."
+          }
+        }
       }
     },
     "HOME_PAGE": {

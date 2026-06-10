@@ -1202,7 +1202,30 @@
         "PARAGRAPH_2_OUTRO": "Sobald Sie beide Werte sehen, vergleichen Sie sie, um festzustellen, ob sich der Handel lohnt. Wenn Ihre Seite einen niedrigeren Wert als die andere Seite aufweist, gewinnen Sie den Handel. Wenn beide Werte gleich oder sehr ähnlich sind, handelt es sich um ein faires Geschäft. Wenn Ihre Seite einen höheren Wert aufweist, verlieren Sie und sollten den Handel überdenken oder um bessere Gegenstände verhandeln. Nutzen Sie diese Informationen, bevor Sie einen Handel akzeptieren, um zu vermeiden, dass Sie wertvolle Gegenstände unter ihrem Wert abgeben.",
         "HEADING_3": "So überprüfen Sie Artikelwerte",
         "PARAGRAPH_3": "Die Werte der Artikel geben an, wie viel ein Artikel in der MM2-Handelsgemeinschaft wert ist. Diese Werte werden von Websites in Handelsprüfern verwendet, um Handelsgeschäfte zu vergleichen und zu berechnen. Die Werte werden durch mehrere Faktoren bestimmt, darunter Seltenheit, Nachfrage, Angebot und die Schwierigkeit, den Artikel zu erwerben.",
-        "PARAGRAPH_3B": "Begehrte Gegenstände mit begrenzter Verfügbarkeit haben einen höheren Wert, während gewöhnliche Gegenstände, die leicht zu bekommen sind, einen geringeren Wert haben. Spieler können die <valuesLink>BloxSwaps MM2-Werteliste</valuesLink> nutzen, um sich über aktuelle Markttrends auf dem Laufenden zu halten und den Wert eines bestimmten Gegenstands zu überprüfen. Die Liste wird regelmäßig aktualisiert, um die tatsächlichen Handelsaktivitäten widerzuspiegeln, sodass Sie zuverlässige Informationen erhalten."
+        "PARAGRAPH_3B": "Begehrte Gegenstände mit begrenzter Verfügbarkeit haben einen höheren Wert, während gewöhnliche Gegenstände, die leicht zu bekommen sind, einen geringeren Wert haben. Spieler können die <valuesLink>BloxSwaps MM2-Werteliste</valuesLink> nutzen, um sich über aktuelle Markttrends auf dem Laufenden zu halten und den Wert eines bestimmten Gegenstands zu überprüfen. Die Liste wird regelmäßig aktualisiert, um die tatsächlichen Handelsaktivitäten widerzuspiegeln, sodass Sie zuverlässige Informationen erhalten.",
+        "FAQ_TITLE": "Häufig gestellte Fragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Was ist ein fairer MM2-Trade?",
+            "PARAGRAPH_1": "Ein fairer MM2-Trade ist einer, bei dem der Gesamtwert der Items auf beiden Seiten gleich oder sehr nah beieinander liegt. Nutze den BloxSwaps Trade Checker, um beide Seiten zu vergleichen, bevor du etwas annimmst."
+          },
+          "ITEM_2": {
+            "QUESTION": "Wie genau sind die Werte im BloxSwaps Trade Checker?",
+            "PARAGRAPH_1": "Der BloxSwaps Trade Checker verwendet Werte, die auf der aktuellen Marktaktivität basieren, sodass sie widerspiegeln, wofür Items zu einem bestimmten Zeitpunkt tatsächlich getradet werden. Die Werte werden regelmäßig aktualisiert, um mit Nachfrageschwankungen und neuen Item-Veröffentlichungen Schritt zu halten."
+          },
+          "ITEM_3": {
+            "QUESTION": "Kann ich den Trade Checker ohne Konto nutzen?",
+            "PARAGRAPH_1": "Ja, der BloxSwaps Trade Checker ist kostenlos und erfordert kein Konto. Füge einfach die Items auf beiden Seiten hinzu, und der Rechner erledigt den Rest."
+          },
+          "ITEM_4": {
+            "QUESTION": "Warum ändern sich die Werte von MM2-Items?",
+            "PARAGRAPH_1": "Die Werte schwanken je nach Angebot, Nachfrage und Spiel-Updates. Ein neues Event kann die Nachfrage nach bestimmten Items steigern, während ein Item, das leichter zu bekommen ist, in der Regel an Wert verliert. Wenn du vor jedem Trade die Werte prüfst, bleibst du immer auf dem neuesten Stand."
+          },
+          "ITEM_5": {
+            "QUESTION": "Was ist der Unterschied zwischen einem Trade Checker und einer Value List?",
+            "PARAGRAPH_1": "Eine Value List zeigt dir, wie viel einzelne Items wert sind. Ein Trade Checker nimmt diese Werte und vergleicht die Gesamtsumme auf beiden Seiten eines Trades, sodass du klar erkennst, ob ein Deal fair ist, ein Gewinn oder ein Verlust."
+          }
+        }
       }
     },
     "HOME_PAGE": {

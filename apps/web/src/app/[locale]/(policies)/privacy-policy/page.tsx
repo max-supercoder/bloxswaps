@@ -1,10 +1,32 @@
-import generateSEO from "@web/src/utils/seo";
+import { routing } from "@web/src/i18n/routing";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
+import type { Locale } from "next-intl";
 
-export const generateMetadata = async () => {
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) => {
+  const { locale } = await params;
   return generateSEO({
     title: "Bloxswaps - Privacy Policy",
     description:
       "See how we protect and use your data when using our MM2 trading bot. Your privacy and security are our priority. Read our full policy here.",
+    alternates: {
+      canonical: generateCanonicalUrl(
+        "/privacy-policy",
+        locale,
+        routing.defaultLocale,
+      ),
+      languages: generateHreflangAlternates(
+        "/privacy-policy",
+        routing.locales,
+        routing.defaultLocale,
+      ),
+    },
   });
 };
 

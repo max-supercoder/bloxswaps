@@ -1,10 +1,32 @@
-import generateSEO from "@web/src/utils/seo";
+import { routing } from "@web/src/i18n/routing";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
+import type { Locale } from "next-intl";
 
-export const generateMetadata = async () => {
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) => {
+  const { locale } = await params;
   return generateSEO({
     title: "Bloxswaps - Terms of Service",
     description:
       "Review our terms of service before using the MM2 bot. Understand your rights, responsibilities, and how we handle disputes or misuse.",
+    alternates: {
+      canonical: generateCanonicalUrl(
+        "/terms-of-service",
+        locale,
+        routing.defaultLocale,
+      ),
+      languages: generateHreflangAlternates(
+        "/terms-of-service",
+        routing.locales,
+        routing.defaultLocale,
+      ),
+    },
   });
 };
 

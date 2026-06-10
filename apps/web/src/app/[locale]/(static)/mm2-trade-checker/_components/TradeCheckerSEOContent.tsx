@@ -1,11 +1,33 @@
+import JsonLd from "@web/src/components/JsonLd";
 import { Link } from "@web/src/i18n/navigation";
 import { getTranslations } from "next-intl/server";
+import TradeCheckerFAQAccordion from "./TradeCheckerFAQAccordion";
+import {
+  buildTradeCheckerFaqContent,
+  faqItemsToPlainText,
+} from "./tradeCheckerFaqContent";
 
 export default async function TradeCheckerSEOContent() {
   const t = await getTranslations("PAGES.TRADE_CHECKER.SEO_CONTENT");
+  const faqItems = buildTradeCheckerFaqContent(t);
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faqItemsToPlainText(item.paragraphs),
+      },
+    })),
+  };
 
   return (
     <section className="w-full bg-[#0F1219] px-9 sm:px-16 xl:px-56 2xl:px-72 py-16">
+      <JsonLd data={faqJsonLd} />
+
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-relaxed space-y-10">
           {/* Section 1: MM2 Value Calculator */}
@@ -50,6 +72,14 @@ export default async function TradeCheckerSEOContent() {
                 ),
               })}
             </p>
+          </div>
+
+          {/* Section 4: FAQs */}
+          <div className="space-y-4">
+            <h2 className="font-semibold text-white text-2xl">
+              {t("FAQ_TITLE")}
+            </h2>
+            <TradeCheckerFAQAccordion items={faqItems} />
           </div>
         </div>
       </div>
