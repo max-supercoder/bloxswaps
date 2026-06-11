@@ -27,6 +27,10 @@ export class RedisClient {
     path.join(__dirname, "scripts", "apply_settlement.lua"),
     "utf8",
   );
+  private static readonly DEALLOCATE_TRADE_SCRIPT = fs.readFileSync(
+    path.join(__dirname, "scripts", "deallocate_trade.lua"),
+    "utf8",
+  );
 
   private readonly client: ReturnType<typeof this.makeClient>;
 
@@ -57,7 +61,20 @@ export class RedisClient {
           ) {
             parser.push(JSON.stringify(payload));
           },
-          transformReply(reply: string): { applied: boolean } {
+          transformReply(reply: string): { applied: boolean; clamped: number } {
+            return JSON.parse(reply);
+          },
+        }),
+        deallocateTrade: defineScript({
+          NUMBER_OF_KEYS: 0,
+          SCRIPT: RedisClient.DEALLOCATE_TRADE_SCRIPT,
+          parseCommand(
+            parser: CommandParser,
+            allocation: SuccessfulRedisAllocationResult["allocation"],
+          ) {
+            parser.push(JSON.stringify(allocation));
+          },
+          transformReply(reply: string): { clamped: number } {
             return JSON.parse(reply);
           },
         }),
@@ -105,24 +122,18 @@ export class RedisClient {
 
   /**
    * Reverse the in-progress reservations and bot load increments from a successful
-   * allocation. Pure writes, so a multi/exec gives us atomicity without needing a Lua
-   * round-trip.
+   * allocation. Runs as a Lua script so each counter is floored at 0 atomically — a
+   * double-release (a cancel racing the settle of the same leg) must not go negative,
+   * or allocation would read it as phantom available stock.
    */
   async deallocateTrade(
     allocation: SuccessfulRedisAllocationResult["allocation"],
   ): Promise<void> {
-    const multi = this.client.multi();
-    for (const [botId, botAllocation] of Object.entries(allocation)) {
-      for (const item of botAllocation.items) {
-        const key =
-          item.tradeRole === TradeRole.APP
-            ? `bot:${botId}:in_progress_app`
-            : `bot:${botId}:in_progress_user`;
-        multi.hIncrBy(key, item.itemDetailsId, -item.quantity);
-      }
-      multi.zIncrBy("bots:load", -1, botId);
-    }
-    await multi.exec();
+    const { clamped } = await this.client.deallocateTrade(allocation);
+    if (clamped > 0)
+      console.warn(
+        `[RESERVATION_CLAMP] deallocateTrade floored ${clamped} negative counter(s) for bots ${Object.keys(allocation).join(", ")}`,
+      );
   }
 
   /**
@@ -134,7 +145,13 @@ export class RedisClient {
   async applyBotTradeSettlement(
     input: BotTradeSettlementInput,
   ): Promise<{ applied: boolean }> {
-    return this.client.applyBotTradeSettlement(input);
+    const { applied, clamped } =
+      await this.client.applyBotTradeSettlement(input);
+    if (clamped > 0)
+      console.warn(
+        `[RESERVATION_CLAMP] settlement floored ${clamped} negative counter(s) for bot ${input.botId}`,
+      );
+    return { applied };
   }
 
   /** Apply the inventory changes from a completed bot trade. */
