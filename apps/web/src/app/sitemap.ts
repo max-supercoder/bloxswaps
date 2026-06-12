@@ -224,8 +224,9 @@ export default async function sitemap(props: {
 
   const blogs = await cachedGetBlogs(locale);
   for (const blog of blogs) {
+    if (!blog.slug) continue;
     sitemapEntries.push({
-      url: `${baseUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}/blog/${blog.slug}`,
+      url: `${baseUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}/blog/${encodeURIComponent(blog.slug)}`,
       lastModified: new Date(blog.sys.firstPublishedAt),
       changeFrequency: "weekly",
       priority: 0.8,
