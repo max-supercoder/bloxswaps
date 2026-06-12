@@ -49,11 +49,13 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
     });
     conn.eventSource = es;
 
-    es.onopen = () => setStatus(key, "open");
+    es.onopen = () => {
+      conn.reconnectTimeout = null;
+      setStatus(key, "open");
+    };
 
-    // Server replays current state on connect, then streams every mutation as
-    // a fresh snapshot. Keepalive pings are sent as a named "ping" event, which
-    // EventSource routes away from onmessage — so only real payloads land here.
+    // Keepalive pings carry empty data, which EventSource never dispatches, so
+    // only real payloads reach onmessage.
     es.onmessage = (event) => {
       try {
         conn.config.onPayload(JSON.parse(event.data));

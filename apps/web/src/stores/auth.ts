@@ -14,6 +14,7 @@ import { user as userApi } from "../lib/api/user";
 import { fetchRobloxAvatar } from "../utils/roblox";
 import { useInventoryStore } from "./inventory";
 import { getSessionStorage } from "./storage";
+import { useTradeStore } from "./trade";
 
 interface AuthState {
   user: AuthUser | null;
@@ -184,6 +185,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           try {
             await auth.logout();
             useInventoryStore.getState().resetUserState();
+            useTradeStore.getState().clearActiveTrade();
             await deleteAuthCookie();
             get().clearUser();
           } catch (error: unknown) {
@@ -268,6 +270,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           } catch (e) {
             if (isAxiosError(e) && e.response?.status === 403) {
               useInventoryStore.getState().resetUserState();
+              useTradeStore.getState().clearActiveTrade();
               await deleteAuthCookie();
               get().clearUser();
             }
