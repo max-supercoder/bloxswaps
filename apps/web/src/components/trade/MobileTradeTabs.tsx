@@ -21,6 +21,7 @@ import React, {
 import SearchCard from "./cards/SearchCard";
 
 interface MobileTradeTabsProps {
+  onStartInventorySync: () => void;
   siteItems?: ItemDetailsQuantityResponseDto[];
   receiveItems?: ItemDetailsQuantityResponseDto[];
   userItems?: InventoryItemDetailsResponseDto[];
@@ -31,6 +32,7 @@ interface MobileTradeTabsProps {
 }
 
 const MobileTradeTabs = ({
+  onStartInventorySync,
   siteItems,
   receiveItems,
   userItems,
@@ -150,6 +152,7 @@ const MobileTradeTabs = ({
           <SendTrade
             siteItems={siteItems}
             userItems={userItems}
+            onStartInventorySync={onStartInventorySync}
             userInventoryError={userInventoryError}
             onRetryUserInventory={onRetryUserInventory}
             siteItemsError={siteItemsError}

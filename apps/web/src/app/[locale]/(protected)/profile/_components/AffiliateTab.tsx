@@ -20,6 +20,7 @@ import {
   useClaimAffiliate,
   useUpdateAffiliateCode,
 } from "@web/src/hooks/user/useAffiliateQueries";
+import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { useAuthStore } from "@web/src/stores/auth";
 import { Decimal } from "decimal.js";
 import { motion } from "motion/react";
@@ -70,6 +71,7 @@ export default function AffiliateTab({
   const t = useTranslations("AFFILIATE");
   const locale = useLocale();
   const { data: stats } = useAffiliateStats();
+  const { updateUserBalance } = useUserBalance();
   const { user } = useAuthStore();
 
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
@@ -181,6 +183,12 @@ export default function AffiliateTab({
         toast.success(t("TOASTS.CREATE_SUCCESS.TITLE"), {
           description: t("TOASTS.CREATE_SUCCESS.DESCRIPTION"),
         });
+
+        try {
+          await updateUserBalance();
+        } catch (error) {
+          console.error("Failed to update balance after code creation:", error);
+        }
       },
       onError: (error: unknown) => {
         setShowSaveConfirmation(false);
@@ -206,6 +214,12 @@ export default function AffiliateTab({
         toast.success(t("TOASTS.CLAIM_SUCCESS.TITLE"), {
           description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
         });
+
+        try {
+          await updateUserBalance();
+        } catch (error) {
+          console.error("Failed to update balance after claim:", error);
+        }
       },
       onError: (error: unknown) => {
         toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {
