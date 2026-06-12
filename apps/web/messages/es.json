@@ -683,7 +683,8 @@
         "DEFAULT_CATEGORY_TITLE": "Categoría"
       },
       "HERO": {
-        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoría imagen"
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoría imagen",
+        "DEFAULT_DESCRIPTION": "Esta categoría reúne guías de MM2, consejos de trading y recursos escritos para ayudar a los jugadores de todos los niveles a comprender mejor el juego. Se añade contenido nuevo con regularidad para mantenerse al día con las actualizaciones y los cambios a medida que ocurren."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
