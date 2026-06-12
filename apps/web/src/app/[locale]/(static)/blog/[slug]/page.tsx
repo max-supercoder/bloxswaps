@@ -160,6 +160,7 @@ export default async function BlogPostPage({
   }
 
   const latestPosts = await getLatestPosts(locale, slug, false);
+  const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
   const { title, sys, image, body, author, category, description } = post;
   const tContent = await getTranslations({
     locale,
@@ -492,10 +493,7 @@ export default async function BlogPostPage({
                   return (
                     <BlogPostCard
                       key={recPost.sys.id}
-                      href={{
-                        pathname: "/blog/[slug]",
-                        params: { slug: recPost.slug },
-                      }}
+                      href={`/${localePrefix}blog/${recPost.slug}`}
                       title={recPost.title}
                       imageUrl={recPost.image?.url}
                       imageAlt={

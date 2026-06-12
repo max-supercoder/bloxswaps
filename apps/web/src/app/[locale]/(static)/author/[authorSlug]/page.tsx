@@ -348,10 +348,7 @@ export default async function AuthorPage({
                 return (
                   <BlogPostCard
                     key={post.sys.id}
-                    href={{
-                      pathname: "/blog/[slug]",
-                      params: { slug: post.slug },
-                    }}
+                    href={`/${localePrefix}blog/${post.slug}`}
                     title={post.title}
                     description={post.description}
                     imageUrl={post.image?.url}
