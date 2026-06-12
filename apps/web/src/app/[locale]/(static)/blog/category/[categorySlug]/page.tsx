@@ -234,11 +234,9 @@ export default async function CategoryPage({
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
                 {category.title}
               </h1>
-              {category.description && (
-                <p className="text-xl text-white/80 max-w-3xl">
-                  {category.description}
-                </p>
-              )}
+              <p className="text-xl text-white/80 max-w-3xl">
+                {t("HERO.DEFAULT_DESCRIPTION")}
+              </p>
             </div>
           </div>
         </div>
