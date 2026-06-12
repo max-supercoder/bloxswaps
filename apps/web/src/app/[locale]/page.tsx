@@ -34,12 +34,14 @@ export const generateMetadata = async ({
   const canonicalUrl = `${siteDomain}${getLocalePath(currentLocale)}`;
   const ogImageUrl = `${siteDomain}/images/og.jpg`;
 
-  const languages = Object.fromEntries(
+  const languages: Record<string, string> = Object.fromEntries(
     routing.locales.map((lang) => [
       lang,
       `${siteDomain}${getLocalePath(lang)}`,
     ]),
   );
+  languages["x-default"] =
+    `${siteDomain}${getLocalePath(routing.defaultLocale)}`;
 
   const title = t("HOME_PAGE.SEO.TITLE");
   const description = t("HOME_PAGE.SEO.DESC");

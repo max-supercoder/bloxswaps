@@ -1202,7 +1202,30 @@
         "PARAGRAPH_2_OUTRO": "Gdy zobaczysz obie wartości, porównaj je, aby określić, czy transakcja jest tego warta. Jeśli Twoja strona pokazuje niższą wartość niż ich strona, wygrywasz transakcję. Jeśli obie wartości są równe lub bardzo zbliżone, jest to uczciwa transakcja. Jeśli twoja strona pokazuje wyższą wartość, przegrywasz i powinieneś ponownie rozważyć lub negocjować lepsze przedmioty. Skorzystaj z tych informacji przed zaakceptowaniem jakiejkolwiek transakcji, aby uniknąć oddawania cennych przedmiotów za mniej niż są warte.",
         "HEADING_3": "Jak sprawdzić wartości pozycji",
         "PARAGRAPH_3": "Wartości przedmiotów reprezentują wartość przedmiotu w społeczności handlowej MM2. Wartości te są używane przez strony internetowe w narzędziach do sprawdzania transakcji w celu porównywania i obliczania transakcji. Wartości są określane przez kilka czynników, w tym rzadkość, popyt, podaż i trudność zdobycia przedmiotu.",
-        "PARAGRAPH_3B": "Boginie o wysokim popycie i ograniczonej dostępności będą miały wyższe wartości, podczas gdy powszechne przedmioty, które są łatwe do zdobycia, będą miały niższe wartości. Gracze mogą korzystać z <valuesLink>listy wartości BloxSwaps MM2</valuesLink>, aby być na bieżąco z aktualnymi trendami rynkowymi i sprawdzać, ile warte są poszczególne przedmioty. Lista jest regularnie aktualizowana, aby odzwierciedlić rzeczywistą aktywność handlową, zapewniając wiarygodne informacje."
+        "PARAGRAPH_3B": "Boginie o wysokim popycie i ograniczonej dostępności będą miały wyższe wartości, podczas gdy powszechne przedmioty, które są łatwe do zdobycia, będą miały niższe wartości. Gracze mogą korzystać z <valuesLink>listy wartości BloxSwaps MM2</valuesLink>, aby być na bieżąco z aktualnymi trendami rynkowymi i sprawdzać, ile warte są poszczególne przedmioty. Lista jest regularnie aktualizowana, aby odzwierciedlić rzeczywistą aktywność handlową, zapewniając wiarygodne informacje.",
+        "FAQ_TITLE": "Najczęściej zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Czym jest uczciwa wymiana w MM2?",
+            "PARAGRAPH_1": "Uczciwa wymiana w MM2 to taka, w której łączna wartość przedmiotów po obu stronach jest równa lub bardzo zbliżona. Skorzystaj z BloxSwaps Trade Checker, aby porównać obie strony, zanim cokolwiek zaakceptujesz."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jak dokładne są wartości w BloxSwaps Trade Checker?",
+            "PARAGRAPH_1": "BloxSwaps Trade Checker korzysta z wartości opartych na bieżącej aktywności rynkowej, dzięki czemu odzwierciedlają one to, za ile przedmioty są faktycznie wymieniane w danym momencie. Wartości są regularnie aktualizowane, aby nadążać za zmianami popytu i premierami nowych przedmiotów."
+          },
+          "ITEM_3": {
+            "QUESTION": "Czy mogę korzystać z trade checkera bez konta?",
+            "PARAGRAPH_1": "Tak, BloxSwaps Trade Checker jest darmowy i nie wymaga konta. Wystarczy dodać przedmioty po obu stronach, a kalkulator zajmie się resztą."
+          },
+          "ITEM_4": {
+            "QUESTION": "Dlaczego wartości przedmiotów w MM2 się zmieniają?",
+            "PARAGRAPH_1": "Wartości zmieniają się w zależności od podaży, popytu i aktualizacji gry. Nowe wydarzenie może zwiększyć popyt na określone przedmioty, podczas gdy przedmiot, który staje się łatwiejszy do zdobycia, zwykle traci na wartości. Sprawdzanie wartości przed każdą wymianą pozwala być na bieżąco."
+          },
+          "ITEM_5": {
+            "QUESTION": "Czym różni się trade checker od listy wartości?",
+            "PARAGRAPH_1": "Lista wartości pokazuje, ile warte są poszczególne przedmioty. Trade checker bierze te wartości i porównuje sumę po obu stronach wymiany, dając jasny obraz tego, czy transakcja jest uczciwa, korzystna, czy stratna."
+          }
+        }
       }
     },
     "HOME_PAGE": {

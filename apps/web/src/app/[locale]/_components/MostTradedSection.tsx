@@ -150,17 +150,20 @@ export default function MostTradedSection({
     }
   };
 
-  const itemData = items && items.length > 0 ? items : MOST_TRADED_ITEM_DATA;
+  // Fall back to static data when the API items predate slug support
+  const itemData =
+    items?.length && items.every((item) => item.slug)
+      ? items
+      : MOST_TRADED_ITEM_DATA;
 
   const mapMostTradedItems = () => {
     return itemData.map((item) => (
       <Link
         key={item.id}
-        href={{ pathname: "/trade-mm2", query: { search: item.displayName } }}
+        href={{ pathname: "/mm2-values/[slug]", params: { slug: item.slug } }}
         className="w-28 h-32 shrink-0"
         onClickCapture={handleCardClick}
         prefetch={false}
-        rel="nofollow"
       >
         <GridItemCard item={toTradeCardItem(item)} tradeRole={TradeRole.APP} />
       </Link>

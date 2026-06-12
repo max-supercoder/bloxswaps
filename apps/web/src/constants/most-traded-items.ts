@@ -6,6 +6,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-afed12ca0d0d8dace6ea46a85c360c20/250/250/Model/Png/noFilter",
     displayName: "Corrupt",
+    slug: "corrupt",
     chroma: false,
     rarity: "UNIQUE",
     type: "Knife",
@@ -23,6 +24,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-c41fa77993571245b90e67b9593685a6/250/250/Model/Png/noFilter",
     displayName: "Harvester",
+    slug: "harvester",
     chroma: false,
     rarity: "ANCIENT",
     type: "Gun",
@@ -40,6 +42,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-3a4d534d9c77ab9f646354a5c100dff9/250/250/Model/Png/noFilter",
     displayName: "Icepiercer",
+    slug: "icepiercer",
     chroma: false,
     rarity: "ANCIENT",
     type: "Gun",
@@ -57,6 +60,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-c8cf4759a9b26708fc728acb7f534940/250/250/Image/Png/noFilter",
     displayName: "Traveler's Gun",
+    slug: "chroma-travelers-gun",
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
@@ -74,6 +78,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-1f579f6a04d8bf6aedcade5513710bf5/250/250/Model/Png/noFilter",
     displayName: "Gingerscope",
+    slug: "gingerscope",
     chroma: false,
     rarity: "ANCIENT",
     type: "Gun",
@@ -91,6 +96,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-68e0a4ad7c9ffd1f9ce24bf57b5d982b/250/250/Model/Png/noFilter",
     displayName: "Traveler's Axe",
+    slug: "travelers-axe",
     chroma: false,
     rarity: "ANCIENT",
     type: "Knife",
@@ -108,6 +114,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-1570ef29e19d65eb664ca1012eb71ff1/250/250/Image/Png/noFilter",
     displayName: "Raygun",
+    slug: "chroma-raygun",
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
@@ -125,6 +132,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-e8543203b6e6b91e998e566c81756a87/250/250/Image/Png/noFilter",
     displayName: "Sunrise",
+    slug: "chroma-sunrise",
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
@@ -142,6 +150,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-f676cdc1bb9587bc53f4e590282db3ff/250/250/Image/Png/noFilter",
     displayName: "Turkey",
+    slug: "turkey",
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
@@ -159,6 +168,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-739f9f30f9fa44ea05d1222d5cb1a8ee/250/250/Decal/Png/noFilter",
     displayName: "Snow Dagger",
+    slug: "chroma-snow-dagger",
     chroma: true,
     rarity: "GODLY",
     type: "Knife",
@@ -176,6 +186,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-2f351b083b62865c499291e60e929cd1/250/250/Image/Png/noFilter",
     displayName: "Sunset",
+    slug: "chroma-sunset",
     chroma: true,
     rarity: "GODLY",
     type: "Knife",
@@ -193,6 +204,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-50bb023f54e8dbae44aa4b02d61ce050/250/250/Image/Png/noFilter",
     displayName: "Evergun",
+    slug: "evergun",
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
@@ -210,6 +222,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-0e7d5b63792528083835037b41ddc9ca/250/250/Model/Png/noFilter",
     displayName: "Constellation",
+    slug: "constellation",
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
@@ -227,6 +240,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-abb1dae8788d59b3e0798998c89c2837/250/250/Image/Png/noFilter",
     displayName: "Evergreen",
+    slug: "evergreen",
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
@@ -244,6 +258,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-a2972d51d69adb3a54c016bbd7a1144a/250/250/Image/Png/noFilter",
     displayName: "Watergun",
+    slug: "chroma-watergun",
     chroma: true,
     rarity: "GODLY",
     type: "Gun",
@@ -261,6 +276,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-0318376693903817da4f87955c69399e/250/250/Model/Png/noFilter",
     displayName: "Celestial",
+    slug: "celestial",
     chroma: false,
     rarity: "ANCIENT",
     type: "Knife",
@@ -278,6 +294,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-9cbea2c8ebc04ee130b4a0b7836f08be/250/250/Model/Png/noFilter",
     displayName: "Vampire's Gun",
+    slug: "vampires-gun",
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
@@ -295,6 +312,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-572a09b9bef9e75ca6a85667d449659b/250/250/Model/Png/noFilter",
     displayName: "Turtle",
+    slug: "turtle",
     chroma: false,
     rarity: "UNCOMMON",
     type: "Knife",
@@ -312,6 +330,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-6f2e3fb56ab3a8b299dcd7f305fe49c9/250/250/Model/Png/noFilter",
     displayName: "Bauble",
+    slug: "bauble",
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
@@ -329,6 +348,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-f8b3e376fcd3f626f62fcfdbe7865245/250/250/Model/Png/noFilter",
     displayName: "Darkshot",
+    slug: "darkshot",
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
@@ -346,6 +366,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-cd815fa5340b58d5400f041c310f6d81/250/250/Model/Png/noFilter",
     displayName: "Darksword",
+    slug: "darksword",
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
@@ -363,6 +384,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-3955f7b96488b7e58204b8aeded819fb/250/250/Model/Png/noFilter",
     displayName: "Blossom",
+    slug: "blossom-g",
     chroma: false,
     rarity: "GODLY",
     type: "Gun",
@@ -380,6 +402,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-633d304afb04769f4f377f5dae886565/250/250/Model/Png/noFilter",
     displayName: "Sakura",
+    slug: "sakura",
     chroma: false,
     rarity: "GODLY",
     type: "Knife",
@@ -397,6 +420,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-28356b66a70790177164a73b49bf6f86/250/250/Model/Png/noFilter",
     displayName: "Vampire's Axe",
+    slug: "vampires-axe",
     chroma: false,
     rarity: "ANCIENT",
     type: "Knife",
@@ -414,6 +438,7 @@ export const MOST_TRADED_ITEM_DATA = [
     image:
       "https://tr.rbxcdn.com/180DAY-743702f9a3183d83ac5ce6c1a17a4078/250/250/Image/Png/noFilter",
     displayName: "Alienbeam",
+    slug: "chroma-alienbeam",
     chroma: true,
     rarity: "GODLY",
     type: "Knife",

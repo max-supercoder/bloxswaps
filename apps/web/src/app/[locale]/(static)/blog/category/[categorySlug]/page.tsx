@@ -16,9 +16,19 @@ import { getTranslations } from "next-intl/server";
 import BlogPagination from "../../_components/BlogPagination";
 import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
-import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
+import {
+  getCategory,
+  getCategoryPostLocales,
+  getCategoryPosts,
+  sortPostsByDate,
+} from "../../_utils";
 
 const POSTS_PER_PAGE = 15;
+
+const localizedUrl = (locale: string, path: string) =>
+  `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+    locale === routing.defaultLocale ? "" : `${locale}/`
+  }${path}`;
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -55,9 +65,14 @@ export async function generateMetadata({
   const title = `${category.title} - ${t("TITLE_SUFFIX")}`;
   const description =
     category.description || `${t("DESCRIPTION_PREFIX")} ${category.title}`;
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-    locale === "en" ? "" : `${locale}/`
-  }blog/category/${categorySlug}`;
+  const url = localizedUrl(locale, `blog/category/${categorySlug}`);
+
+  const postLocales = await getCategoryPostLocales(categorySlug);
+  const languages = Object.fromEntries(
+    routing.locales
+      .filter((loc) => postLocales.includes(loc))
+      .map((loc) => [loc, localizedUrl(loc, `blog/category/${categorySlug}`)]),
+  );
 
   return {
     title,
@@ -68,6 +83,7 @@ export async function generateMetadata({
         : { index: true, follow: true },
     alternates: {
       canonical: url,
+      languages: Object.keys(languages).length ? languages : undefined,
     },
     openGraph: {
       title,
@@ -156,9 +172,7 @@ export default async function CategoryPage({
     locale,
   );
 
-  const categoryUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-    locale === "en" ? "" : `${locale}/`
-  }blog/category/${categorySlug}`;
+  const categoryUrl = localizedUrl(locale, `blog/category/${categorySlug}`);
 
   const collectionPageSchema = {
     "@type": "CollectionPage",
@@ -181,9 +195,7 @@ export default async function CategoryPage({
     hasPart: sortedPosts.filter(Boolean).map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
-      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-        post.locale === "en" ? "" : `${post.locale}/`
-      }blog/${post.slug}`,
+      url: localizedUrl(post.locale ?? locale, `blog/${post.slug}`),
       ...(post.sys.firstPublishedAt && {
         datePublished: post.sys.firstPublishedAt,
       }),
@@ -301,7 +313,7 @@ export async function generateStaticParams() {
     const result = await client.GetCategoryCollection({
       limit: 100,
       preview: false,
-      locale: "en",
+      locale: routing.defaultLocale,
     });
     const slugs = (result.categoryCollection?.items ?? []).flatMap((c) =>
       c?.slug ? [c.slug] : [],

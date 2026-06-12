@@ -1,3 +1,4 @@
+import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { unstable_cache } from "next/cache";
 import type { BlogPageItem } from "./types";
@@ -72,18 +73,25 @@ async function fetchCategory(categorySlug: string, locale: string) {
   }
 }
 
-async function fetchCategoryPosts(categorySlug: string, locale: string) {
-  const client = getContentfulClient({ preview: false });
+const isBlogPost = <T extends object | null>(
+  item: T,
+): item is Extract<T, { __typename?: "Blog" }> => !!item && "locale" in item;
+
+// linkedFrom can't filter linked entries by locale, so fetch all posts at the
+// default locale once and let callers scope/dedupe by the page locale.
+async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
+  const client = getContentfulClient({ preview });
   try {
     const result = await client.GetBlogPostsByCategory({
       categorySlug,
-      preview: false,
-      locale,
+      preview,
+      locale: routing.defaultLocale,
       limit: 1000,
     });
     return (
-      result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection
-        ?.items || []
+      result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection?.items?.filter(
+        isBlogPost,
+      ) || []
     );
   } catch (error) {
     console.error(`Error fetching category posts:`, error);
@@ -117,9 +125,9 @@ const cachedGetCategory = unstable_cache(
   { tags: ["contentful-categories"], revalidate: REVALIDATE_PERIOD },
 );
 
-const cachedGetCategoryPosts = unstable_cache(
-  fetchCategoryPosts,
-  ["contentful-category-posts"],
+const cachedGetCategoryPostItems = unstable_cache(
+  (categorySlug: string) => fetchCategoryPostItems(categorySlug, false),
+  ["contentful-category-post-items"],
   {
     tags: ["contentful-blog-list", "contentful-categories"],
     revalidate: REVALIDATE_PERIOD,
@@ -178,10 +186,10 @@ const getLatestPosts = async (
   return cachedGetLatestPosts(locale, currentPostSlug);
 };
 
-const getCategory = async (
+const getCategoryForLocale = async (
   categorySlug: string,
   locale: string,
-  preview = false,
+  preview: boolean,
 ) => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
@@ -195,25 +203,35 @@ const getCategory = async (
   return cachedGetCategory(categorySlug, locale);
 };
 
+const getCategory = async (
+  categorySlug: string,
+  locale: string,
+  preview = false,
+) => {
+  const category = await getCategoryForLocale(categorySlug, locale, preview);
+  if (category || locale === routing.defaultLocale) return category;
+  return getCategoryForLocale(categorySlug, routing.defaultLocale, preview);
+};
+
+const getCategoryPostItems = (categorySlug: string, preview: boolean) =>
+  preview
+    ? fetchCategoryPostItems(categorySlug, true)
+    : cachedGetCategoryPostItems(categorySlug);
+
 const getCategoryPosts = async (
   categorySlug: string,
   locale: string,
   preview = false,
 ) => {
-  if (preview) {
-    const client = getContentfulClient({ preview: true });
-    const result = await client.GetBlogPostsByCategory({
-      categorySlug,
-      preview: true,
-      locale,
-      limit: 1000,
-    });
-    return (
-      result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection
-        ?.items || []
-    );
-  }
-  return cachedGetCategoryPosts(categorySlug, locale);
+  const items = await getCategoryPostItems(categorySlug, preview);
+  return items.filter((item) => item.locale === locale);
+};
+
+const getCategoryPostLocales = async (categorySlug: string) => {
+  const items = await getCategoryPostItems(categorySlug, false);
+  return [
+    ...new Set(items.flatMap((item) => (item.locale ? [item.locale] : []))),
+  ];
 };
 
 export function authorNameToSlug(name: string): string {
@@ -242,6 +260,7 @@ export {
   getAllBlogPosts,
   getBlogPost,
   getCategory,
+  getCategoryPostLocales,
   getCategoryPosts,
   getLatestPosts,
 };

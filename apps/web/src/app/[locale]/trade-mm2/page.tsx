@@ -7,16 +7,17 @@ import TradeSEOContent from "./_components/TradeSEOContent";
 
 export const generateMetadata = async ({
   params,
+  searchParams,
 }: PageProps<"/[locale]/trade-mm2">) => {
   const t = await getTranslations("PAGES.TRADE.SEO");
   const { locale } = await params;
+  const hasQuery = Object.keys(await searchParams).length > 0;
   return generateSEO({
     title: t("TITLE"),
     description: t("DESC"),
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots: hasQuery
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     alternates: {
       canonical: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}trade-mm2`,
       languages: {
@@ -27,6 +28,7 @@ export const generateMetadata = async ({
         ru: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/ru/trade-mm2`,
         de: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/de/trade-mm2`,
         es: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/es/trade-mm2`,
+        "x-default": `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/trade-mm2`,
       },
     },
   });

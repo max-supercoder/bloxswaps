@@ -7,7 +7,4 @@ export class ItemDetailsQuantityResponseDto extends ItemDetailsResponseDto {
 
   @Expose()
   userAvailableQuantity: number;
-
-  @Expose()
-  slug: string;
 }
