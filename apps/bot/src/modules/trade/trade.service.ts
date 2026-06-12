@@ -286,11 +286,16 @@ export class TradeService implements OnModuleInit {
     // Skip side-effects on duplicate events — settleTradeItemQuantitiesOnComplete is not idempotent.
     if (!endingSiteBalance) return { success: true };
 
-    // Publish post-commit so a rolled-back balance is never announced.
-    await this.pubSub.publish("balance:update", {
-      userId: parent.userId,
-      siteBalance: endingSiteBalance.toString(),
-    });
+    // Publish post-commit so a rolled-back balance is never announced. Best-effort:
+    // a publish failure must never abort the settle-job enqueue below.
+    this.pubSub
+      .publish("balance:update", {
+        userId: parent.userId,
+        siteBalance: endingSiteBalance.toString(),
+      })
+      .catch((error) =>
+        this.logger.error("Failed to publish balance:update", error),
+      );
 
     // Compute parent-completion intent post-commit; consumers below are the only readers.
     const incompleteBotTradesCount = await this.prisma.botTrade.count({
@@ -311,7 +316,11 @@ export class TradeService implements OnModuleInit {
         data: { status: TradeStatus.PARTIALLY_COMPLETED },
       });
       if (promoted.count > 0)
-        await this.pubSub.publish("trade:status", { tradeId: parent.id });
+        this.pubSub
+          .publish("trade:status", { tradeId: parent.id })
+          .catch((error) =>
+            this.logger.error("Failed to publish trade:status", error),
+          );
     }
 
     // Decoupled from the event queue so a slow redis can't stall the handler,
@@ -572,6 +581,14 @@ export class TradeService implements OnModuleInit {
         data: { status, cancelReason: resolvedReason },
       });
 
+      // Announce the committed status now so a later affiliate-tx failure can't
+      // prevent SSE clients from seeing a status that did persist.
+      this.pubSub
+        .publish("trade:status", { tradeId: id })
+        .catch((error) =>
+          this.logger.error("Failed to publish trade:status", error),
+        );
+
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
         const user = trade.user;
 
@@ -669,13 +686,15 @@ export class TradeService implements OnModuleInit {
 
         // Publish post-commit; the bonus stacks on top of the trade settlement.
         if (bonusEndingBalance)
-          await this.pubSub.publish("balance:update", {
-            userId: user.id,
-            siteBalance: bonusEndingBalance.toString(),
-          });
+          this.pubSub
+            .publish("balance:update", {
+              userId: user.id,
+              siteBalance: bonusEndingBalance.toString(),
+            })
+            .catch((error) =>
+              this.logger.error("Failed to publish balance:update", error),
+            );
       }
-
-      await this.pubSub.publish("trade:status", { tradeId: id });
 
       return { success: true };
     } catch (error: unknown) {
