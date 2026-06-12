@@ -299,7 +299,7 @@ export class InventoryService {
             completedAt: new Date(),
           },
         });
-        await this.pubSub
+        this.pubSub
           .publish("inventory:request:completed", {
             requestId: recentRequestId,
             userId: user.id,
