@@ -26,6 +26,9 @@ import { SettingService } from "../setting/setting.service";
 export class InventoryService implements OnModuleInit, OnModuleDestroy {
   private readonly inventoryRequestUpdates =
     new Subject<InventoryRequestCompletedMessage>();
+  // Per-user bus consumed by RealtimeService; filtered downstream by userId.
+  readonly inventoryRequestUpdates$ =
+    this.inventoryRequestUpdates.asObservable();
   private unsubscribeInventoryRequest?: () => Promise<void>;
 
   constructor(
@@ -149,22 +152,29 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
    */
   async getActiveInventoryRequest(userId: User["id"]) {
     try {
-      // Get the newest request for the user which has not yet been completed
-      const inventoryRequest =
-        await this.prisma.inventoryRequest.findFirstOrThrow({
-          where: {
-            userId,
-            completedAt: null,
-          },
-          orderBy: {
-            createdAt: "desc", // Not strictly necessary but for safety
-          },
-        });
-
+      const inventoryRequest = await this.findActiveInventoryRequest(userId);
       const bot = await this.prisma.bot.findFirstOrThrow();
 
       return new InventoryRequestBotResponseDto(inventoryRequest, bot);
     } catch (_e) {
+      throw new NotFoundException("Active inventory request does not exist");
+    }
+  }
+
+  async findActiveInventoryRequest(
+    userId: User["id"],
+  ): Promise<InventoryRequest> {
+    try {
+      return await this.prisma.inventoryRequest.findFirstOrThrow({
+        where: {
+          userId,
+          completedAt: null,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+    } catch {
       throw new NotFoundException("Active inventory request does not exist");
     }
   }

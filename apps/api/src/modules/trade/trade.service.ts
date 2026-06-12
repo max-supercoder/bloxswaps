@@ -9,7 +9,6 @@ import {
 import {
   CreateTradeRequestDto,
   OffsetPaginationQueryDto,
-  TradeResponseDto,
 } from "@bloxswaps/dto";
 import {
   PrismaService,
@@ -60,6 +59,8 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     CreatedTrade
   >;
   private readonly tradeStatusUpdates = new Subject<TradeStatusMessage>();
+  // Per-user bus consumed by RealtimeService; filtered downstream by userId.
+  readonly tradeStatusUpdates$ = this.tradeStatusUpdates.asObservable();
   private unsubscribeTradeStatus?: () => Promise<void>;
 
   constructor(
@@ -299,7 +300,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   /**
    * Get active trade for a given user
    */
-  async getUserActiveTrade(userId: User["id"]): Promise<TradeResponseDto> {
+  async getUserActiveTrade(userId: User["id"]) {
     const trade = await this.prisma.trade.findFirst({
       where: {
         userId,
