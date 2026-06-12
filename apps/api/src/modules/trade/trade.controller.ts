@@ -1,3 +1,7 @@
+import {
+  type SsePingEvent,
+  sseKeepalive$,
+} from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   CancelOngoingTradesResponseDto,
@@ -17,10 +21,14 @@ import {
   Query,
   SerializeOptions,
   Session,
+  Sse,
   ValidationPipe,
 } from "@nestjs/common";
+import { plainToInstance } from "class-transformer";
+import { map, merge, Observable } from "rxjs";
 import { TradeService } from "./trade.service";
 import { TradeCooldownService } from "./trade-cooldown.service";
+import { TradeStatusMessageEvent } from "./trade-status-message-event.interface";
 
 @Controller("trades")
 export class TradeController {
@@ -89,5 +97,25 @@ export class TradeController {
     @Session() session: AuthenticatedSession,
   ): Promise<TradeResponseDto> {
     return await this.tradeService.getUserTrade(tradeId, session.user.id);
+  }
+
+  @Sse(":tradeId/updates")
+  getTradeStatusUpdates(
+    @Param("tradeId") tradeId: string,
+    @Session() session: AuthenticatedSession,
+  ): Observable<TradeStatusMessageEvent | SsePingEvent> {
+    const updates$ = this.tradeService
+      .getTradeStatusUpdates(tradeId, session.user.id)
+      .pipe(
+        map(
+          (trade): TradeStatusMessageEvent => ({
+            data: plainToInstance(TradeResponseDto, trade, {
+              excludeExtraneousValues: true,
+            }),
+          }),
+        ),
+      );
+
+    return merge(updates$, sseKeepalive$);
   }
 }

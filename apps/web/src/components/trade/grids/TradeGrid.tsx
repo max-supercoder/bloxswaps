@@ -16,7 +16,6 @@ import {
 } from "@phosphor-icons/react";
 import env from "@web/env.mts";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
-import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
 import { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useDeviceType, useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
@@ -110,7 +109,6 @@ function RequestUserInventoryStepper() {
   const t = useTranslations();
   const inventoryRequest = useInventoryStore((s) => s.inventoryRequest);
   const setInventoryRequest = useInventoryStore((s) => s.setInventoryRequest);
-  const { startPolling } = useInventoryRequestPolling();
   const isMobile = useIsMobile();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(
     inventoryRequest?.bot ?? null,
@@ -142,9 +140,8 @@ function RequestUserInventoryStepper() {
     (data: InventoryRequestBotResponseDto) => {
       setInventoryRequest(data);
       setBotInfo(data.bot);
-      startPolling();
     },
-    [setInventoryRequest, startPolling],
+    [setInventoryRequest],
   );
 
   const handleError = useCallback((error: Error) => {

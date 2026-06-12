@@ -7,6 +7,7 @@ import {
 import {
   ItemQuantityService,
   PrismaService,
+  PubSubService,
   RedisService,
 } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
@@ -29,6 +30,7 @@ export class InventoryService {
     private readonly redis: RedisService,
     private readonly itemQuantityService: ItemQuantityService,
     private readonly thumbnailService: ThumbnailService,
+    private readonly pubSub: PubSubService,
   ) {}
 
   /**
@@ -205,18 +207,6 @@ export class InventoryService {
       const { recentRequestId } =
         await this.recentInventoryRequest(robloxUsername);
 
-      // Update the inventory request to mark it as completed
-      if (recentRequestId) {
-        await this.prisma.inventoryRequest.update({
-          where: {
-            id: recentRequestId,
-          },
-          data: {
-            completedAt: new Date(),
-          },
-        });
-      }
-
       // Get all existing items that are in the inventory
       const [existingWeaponsAndMiscItems, existingPets] =
         await this.prisma.$transaction(async (tx) => {
@@ -297,6 +287,28 @@ export class InventoryService {
         await this.prisma.userInventory.createMany({
           data: userInventoryCreate,
         });
+      }
+
+      // Mark and announce completion only after the inventory reflects the new state
+      if (recentRequestId) {
+        await this.prisma.inventoryRequest.update({
+          where: {
+            id: recentRequestId,
+          },
+          data: {
+            completedAt: new Date(),
+          },
+        });
+        await this.pubSub
+          .publish("inventory:request:completed", {
+            requestId: recentRequestId,
+          })
+          .catch((error) =>
+            this.logger.error(
+              "Failed to publish inventory:request:completed",
+              error,
+            ),
+          );
       }
       return { success: true };
     } catch (error) {

@@ -1,3 +1,7 @@
+import {
+  type SsePingEvent,
+  sseKeepalive$,
+} from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import { Role } from "@bloxswaps/database";
 import {
@@ -12,8 +16,12 @@ import {
   Post,
   SerializeOptions,
   Session,
+  Sse,
 } from "@nestjs/common";
+import { plainToInstance } from "class-transformer";
+import { map, merge, Observable } from "rxjs";
 import { InventoryService } from "./inventory.service";
+import { InventoryRequestMessageEvent } from "./inventory-request-message-event.interface";
 
 @Controller("inventory")
 export class InventoryController {
@@ -46,6 +54,26 @@ export class InventoryController {
       requestId,
       session.user.id,
     );
+  }
+
+  @Sse("request/:requestId/updates")
+  getInventoryRequestUpdates(
+    @Param("requestId") requestId: string,
+    @Session() session: AuthenticatedSession,
+  ): Observable<InventoryRequestMessageEvent | SsePingEvent> {
+    const updates$ = this.userInventoryService
+      .getInventoryRequestUpdates(requestId, session.user.id)
+      .pipe(
+        map(
+          (request): InventoryRequestMessageEvent => ({
+            data: plainToInstance(InventoryRequestResponseDto, request, {
+              excludeExtraneousValues: true,
+            }),
+          }),
+        ),
+      );
+
+    return merge(updates$, sseKeepalive$);
   }
 
   @Get()
