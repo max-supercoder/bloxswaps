@@ -1,3 +1,4 @@
+import type { SsePingEvent } from "@api/src/constants/sse.constants";
 import type {
   InventoryRequestResponseDto,
   TradeResponseDto,
@@ -8,4 +9,4 @@ export type RealtimeEvent =
   | { type: "trade"; data: TradeResponseDto }
   | { type: "inventory-request"; data: InventoryRequestResponseDto }
   | { type: "balance"; data: UserBalanceResponseDto }
-  | { type: "ping"; data: "" };
+  | SsePingEvent;

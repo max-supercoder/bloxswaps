@@ -5,15 +5,14 @@ import { interval, map, type Observable } from "rxjs";
 // aren't dropped during long-running scans.
 export const SSE_KEEPALIVE_INTERVAL_MS = 25_000;
 
-// A named "ping" SSE event. EventSource dispatches named events to their own
-// listeners, so a client that only handles onmessage never sees keepalives —
-// no payload inspection needed to filter them out.
+// Named "ping" event carrying a marker payload so clients can listen for it to
+// keep a staleness watchdog alive — an empty-data event is never dispatched.
 export interface SsePingEvent extends MessageEvent {
   type: "ping";
-  data: "";
+  data: "ping";
 }
 
 // Shared keepalive stream — merge into any @Sse observable.
 export const sseKeepalive$: Observable<SsePingEvent> = interval(
   SSE_KEEPALIVE_INTERVAL_MS,
-).pipe(map((): SsePingEvent => ({ type: "ping", data: "" })));
+).pipe(map((): SsePingEvent => ({ type: "ping", data: "ping" })));

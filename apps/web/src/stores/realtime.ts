@@ -64,6 +64,7 @@ export function initRealtime() {
       url: `${API}/realtime/updates`,
       withCredentials: true,
       events: REALTIME_EVENTS,
+      heartbeat: true,
       onPayload: (payload) => {
         if (payload.type === "trade") {
           useTradeStore.getState().applyTradeUpdate(payload.data);

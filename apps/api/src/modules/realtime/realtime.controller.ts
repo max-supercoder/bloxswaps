@@ -19,6 +19,6 @@ export class RealtimeController {
 }
 
 function toMessageEvent(event: RealtimeEvent): MessageEvent {
-  if (event.type === "ping") return { type: "ping", data: "" };
+  if (event.type === "ping") return { type: "ping", data: "ping" };
   return { type: event.type, data: JSON.stringify(event.data) };
 }
