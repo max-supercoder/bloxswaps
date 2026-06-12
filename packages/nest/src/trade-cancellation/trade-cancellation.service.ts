@@ -74,7 +74,10 @@ export class TradeCancellationService {
     await this.itemQuantityService.publishQuantities(
       this.tradeUtils.getTradeItemDetails(trade),
     );
-    await this.pubSub.publish("trade:status", { tradeId: trade.id });
+    await this.pubSub.publish("trade:status", {
+      tradeId: trade.id,
+      userId: trade.userId,
+    });
   }
 
   /**

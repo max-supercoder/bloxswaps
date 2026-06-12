@@ -302,6 +302,7 @@ export class InventoryService {
         await this.pubSub
           .publish("inventory:request:completed", {
             requestId: recentRequestId,
+            userId: user.id,
           })
           .catch((error) =>
             this.logger.error(

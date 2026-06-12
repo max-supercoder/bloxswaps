@@ -317,7 +317,10 @@ export class TradeService implements OnModuleInit {
       });
       if (promoted.count > 0)
         this.pubSub
-          .publish("trade:status", { tradeId: parent.id })
+          .publish("trade:status", {
+            tradeId: parent.id,
+            userId: parent.userId,
+          })
           .catch((error) =>
             this.logger.error("Failed to publish trade:status", error),
           );
@@ -584,7 +587,7 @@ export class TradeService implements OnModuleInit {
       // Announce the committed status now so a later affiliate-tx failure can't
       // prevent SSE clients from seeing a status that did persist.
       this.pubSub
-        .publish("trade:status", { tradeId: id })
+        .publish("trade:status", { tradeId: id, userId: trade.userId })
         .catch((error) =>
           this.logger.error("Failed to publish trade:status", error),
         );
