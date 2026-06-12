@@ -9,7 +9,16 @@ import {
   OnModuleInit,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { concat, defer, filter, from, mergeMap, Subject } from "rxjs";
+import {
+  catchError,
+  concat,
+  defer,
+  EMPTY,
+  filter,
+  from,
+  mergeMap,
+  Subject,
+} from "rxjs";
 import { BotService } from "../bot/bot.service";
 import { SettingService } from "../setting/setting.service";
 
@@ -54,7 +63,8 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
 
     const updates$ = this.inventoryRequestUpdates.pipe(
       filter((msg) => msg.requestId === requestId),
-      mergeMap(fetchRequest),
+      // A transient re-fetch failure skips that event rather than tearing down the stream.
+      mergeMap(() => fetchRequest().pipe(catchError(() => EMPTY))),
     );
 
     return concat(initial$, updates$);

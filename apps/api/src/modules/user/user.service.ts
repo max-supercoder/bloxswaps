@@ -21,7 +21,19 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import Decimal from "decimal.js";
-import { concat, defer, filter, from, map, Observable, Subject } from "rxjs";
+import {
+  catchError,
+  concat,
+  defer,
+  EMPTY,
+  filter,
+  from,
+  map,
+  mergeMap,
+  Observable,
+  of,
+  Subject,
+} from "rxjs";
 import { InventoryService } from "../inventory/inventory.service";
 
 @Injectable()
@@ -186,7 +198,13 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
 
     const updates$ = this.balanceUpdates.pipe(
       filter((msg) => msg.userId === userId),
-      map((msg) => new Decimal(msg.siteBalance)),
+      // A malformed payload skips that event rather than tearing down the stream.
+      mergeMap((msg) =>
+        of(msg).pipe(
+          map((m) => new Decimal(m.siteBalance)),
+          catchError(() => EMPTY),
+        ),
+      ),
     );
 
     return concat(initial$, updates$);

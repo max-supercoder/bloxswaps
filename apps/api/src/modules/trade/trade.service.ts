@@ -27,7 +27,16 @@ import {
   OnModuleInit,
 } from "@nestjs/common";
 import { subMilliseconds } from "date-fns";
-import { concat, defer, filter, from, mergeMap, Subject } from "rxjs";
+import {
+  catchError,
+  concat,
+  defer,
+  EMPTY,
+  filter,
+  from,
+  mergeMap,
+  Subject,
+} from "rxjs";
 import { AuthenticatedSession } from "../auth/auth.types";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
 import { BalanceCheckStep } from "./steps/balance-check.step";
@@ -114,7 +123,8 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     const updates$ = this.tradeStatusUpdates.pipe(
       filter((msg) => msg.tradeId === tradeId),
       // Bus message is just a trigger; the SSE payload is a freshly fetched trade snapshot.
-      mergeMap(fetchTrade),
+      // A transient re-fetch failure skips that event rather than tearing down the stream.
+      mergeMap(() => fetchTrade().pipe(catchError(() => EMPTY))),
     );
 
     return concat(initial$, updates$);
