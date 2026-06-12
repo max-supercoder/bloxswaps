@@ -1,8 +1,13 @@
-import type { UserBalanceResponseDto } from "@bloxswaps/dto";
+import type {
+  CreateItemGroupRequestDto,
+  UpdateItemGroupRequestDto,
+  UserBalanceResponseDto,
+} from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
+import { adminItemGroupKeys } from "./useAdminItemGroupsQuery";
 
 const onError = (error: unknown) => {
   console.error(error);
@@ -159,6 +164,49 @@ export function useToggleTradingStatus() {
         description: active
           ? "Trading has been enabled"
           : "Trading has been disabled",
+      });
+    },
+    onError,
+  });
+}
+
+export function useCreateItemGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dto: CreateItemGroupRequestDto) => admin.createItemGroup(dto),
+    onSuccess: (group) => {
+      queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
+      toast.success("Group created", {
+        description: `"${group.name}" will now show as similar items`,
+      });
+    },
+    onError,
+  });
+}
+
+export function useUpdateItemGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, dto }: { id: string; dto: UpdateItemGroupRequestDto }) =>
+      admin.updateItemGroup(id, dto),
+    onSuccess: (group) => {
+      queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
+      toast.success("Group updated", {
+        description: `"${group.name}" has been saved`,
+      });
+    },
+    onError,
+  });
+}
+
+export function useDeleteItemGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => admin.deleteItemGroup(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
+      toast.success("Group deleted", {
+        description: "The similar items group has been removed",
       });
     },
     onError,
