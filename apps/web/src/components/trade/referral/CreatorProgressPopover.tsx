@@ -2,6 +2,7 @@
 
 import { cn, Modal, Popover } from "@heroui/react";
 import { useAffiliateProgressQuery } from "@web/src/hooks/user/useAffiliateQueries";
+import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
@@ -28,6 +29,7 @@ export default function CreatorProgressPopover() {
   const { data: progressData, isPending: isProgressLoading } =
     useAffiliateProgressQuery();
   const { updateProgress } = useReferralStore();
+  const { updateUserBalance } = useUserBalance();
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const t = useTranslations("REFERRAL.PROGRESS");
@@ -92,6 +94,9 @@ export default function CreatorProgressPopover() {
           ? (checkpointGoal.amount / MAX_PROGRESS) * 100
           : 50;
 
+        // Update user balance when checkpoint is reached
+        updateUserBalance();
+
         // If this completes all checkpoints, trigger finale
         if (
           allCheckpointsCompleted &&
@@ -120,6 +125,7 @@ export default function CreatorProgressPopover() {
     triggerFinaleAnimation,
     triggerProgressAnimation,
     updateProgress,
+    updateUserBalance,
   ]);
 
   const currentGoal = useMemo(() => {

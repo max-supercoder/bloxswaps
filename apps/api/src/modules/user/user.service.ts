@@ -8,62 +8,31 @@ import {
   TradeStatus,
   User,
 } from "@bloxswaps/database";
-import { PrismaService, PubSubService } from "@bloxswaps/nest";
-import { BalanceUpdateMessage } from "@bloxswaps/pubsub";
+import { PrismaService } from "@bloxswaps/nest";
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-  OnModuleDestroy,
-  OnModuleInit,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import Decimal from "decimal.js";
-import {
-  catchError,
-  concat,
-  defer,
-  EMPTY,
-  filter,
-  from,
-  map,
-  mergeMap,
-  Observable,
-  of,
-  Subject,
-} from "rxjs";
 import { InventoryService } from "../inventory/inventory.service";
 
 @Injectable()
-export class UserService implements OnModuleInit, OnModuleDestroy {
+export class UserService {
   private USERS_API_PROXY_HEADERS = {
     hostname: "users.roblox.com",
     proxykey: this.configService.getOrThrow("PROXY_KEY"),
     "x-country": "ca",
   };
-  private readonly balanceUpdates = new Subject<BalanceUpdateMessage>();
-  private unsubscribeBalance?: () => Promise<void>;
 
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
     private inventoryService: InventoryService,
-    private readonly pubSub: PubSubService,
   ) {}
-
-  async onModuleInit() {
-    this.unsubscribeBalance = await this.pubSub.subscribe(
-      "balance:update",
-      (message) => this.balanceUpdates.next(message),
-    );
-  }
-
-  async onModuleDestroy() {
-    await this.unsubscribeBalance?.();
-    this.balanceUpdates.complete();
-  }
 
   async getRobloxUserByUsername(
     username: string,
@@ -155,14 +124,6 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
       },
     });
 
-    // Publish only when we own the write (no external tx) — with a caller tx the
-    // commit happens elsewhere, so that caller is responsible for publishing.
-    if (!tx)
-      await this.pubSub.publish("balance:update", {
-        userId,
-        siteBalance: user.siteBalance.toString(),
-      });
-
     return user;
   }
 
@@ -185,29 +146,6 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     });
 
     return user.siteBalance;
-  }
-
-  /**
-   * SSE stream of a user's balance value. The first emission after subscribe is
-   * the current balance from the DB; later emissions come from the pub/sub
-   * channel, already filtered to this user (so the userId is dropped here).
-   */
-  getBalanceUpdates(userId: User["id"]): Observable<Decimal> {
-    // defer keeps the DB read tied to subscribe, not method-call time.
-    const initial$ = defer(() => from(this.getUserSiteBalance(userId)));
-
-    const updates$ = this.balanceUpdates.pipe(
-      filter((msg) => msg.userId === userId),
-      // A malformed payload skips that event rather than tearing down the stream.
-      mergeMap((msg) =>
-        of(msg).pipe(
-          map((m) => new Decimal(m.siteBalance)),
-          catchError(() => EMPTY),
-        ),
-      ),
-    );
-
-    return concat(initial$, updates$);
   }
 
   async userIsBanned(userId: User["id"]) {

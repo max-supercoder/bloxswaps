@@ -1,74 +1,21 @@
 import { InventoryRequest, User } from "@bloxswaps/database";
 import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
-import { PrismaService, PubSubService } from "@bloxswaps/nest";
-import type { InventoryRequestCompletedMessage } from "@bloxswaps/pubsub";
+import { PrismaService } from "@bloxswaps/nest";
 import {
   Injectable,
   NotFoundException,
-  OnModuleDestroy,
-  OnModuleInit,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import {
-  catchError,
-  concat,
-  defer,
-  EMPTY,
-  filter,
-  from,
-  mergeMap,
-  Subject,
-} from "rxjs";
 import { BotService } from "../bot/bot.service";
 import { SettingService } from "../setting/setting.service";
 
 @Injectable()
-export class InventoryService implements OnModuleInit, OnModuleDestroy {
-  private readonly inventoryRequestUpdates =
-    new Subject<InventoryRequestCompletedMessage>();
-  private unsubscribeInventoryRequest?: () => Promise<void>;
-
+export class InventoryService {
   constructor(
     private prisma: PrismaService,
     private botService: BotService,
-    private pubSub: PubSubService,
     private settingService: SettingService,
   ) {}
-
-  async onModuleInit() {
-    this.unsubscribeInventoryRequest = await this.pubSub.subscribe(
-      "inventory:request:completed",
-      (message) => this.inventoryRequestUpdates.next(message),
-    );
-  }
-
-  async onModuleDestroy() {
-    await this.unsubscribeInventoryRequest?.();
-    this.inventoryRequestUpdates.complete();
-  }
-
-  /**
-   * SSE: stream completion of a user's inventory request.
-   * Verifies ownership lazily on subscribe, replays the current state, then
-   * emits a final snapshot once the bot marks the request complete.
-   */
-  getInventoryRequestUpdates(
-    requestId: InventoryRequest["id"],
-    userId: User["id"],
-  ) {
-    const fetchRequest = () =>
-      from(this.getUserInventoryRequest(requestId, userId));
-
-    const initial$ = defer(fetchRequest);
-
-    const updates$ = this.inventoryRequestUpdates.pipe(
-      filter((msg) => msg.requestId === requestId),
-      // A transient re-fetch failure skips that event rather than tearing down the stream.
-      mergeMap(() => fetchRequest().pipe(catchError(() => EMPTY))),
-    );
-
-    return concat(initial$, updates$);
-  }
 
   /**
    * Create an inventory request. These are not time sensitive, so we don't

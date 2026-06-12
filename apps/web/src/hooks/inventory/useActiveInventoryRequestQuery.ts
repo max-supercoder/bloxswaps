@@ -5,10 +5,12 @@ import { apiService } from "../../lib/api";
 import { ApiError } from "../../lib/api/instance";
 import { useAuthStore } from "../../stores/auth";
 import { useInventoryStore } from "../../stores/inventory";
+import { useInventoryRequestPolling } from "./useInventoryRequestPolling";
 
 export const useActiveInventoryRequestQuery = () => {
   const { isAuthenticated } = useAuthStore();
   const { setInventoryRequest } = useInventoryStore();
+  const { startPolling } = useInventoryRequestPolling();
 
   const queryResult = useQuery({
     queryKey: ["activeInventoryRequest"],
@@ -27,8 +29,11 @@ export const useActiveInventoryRequestQuery = () => {
   useEffect(() => {
     if (isSuccess && data) {
       setInventoryRequest(data);
+      if (!data.inventoryRequest.completedAt) {
+        startPolling();
+      }
     }
-  }, [isSuccess, setInventoryRequest, data]);
+  }, [isSuccess, setInventoryRequest, startPolling, data]);
 
   useEffect(() => {
     if (isError) {

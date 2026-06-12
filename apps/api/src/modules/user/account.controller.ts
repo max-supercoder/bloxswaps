@@ -1,7 +1,3 @@
-import {
-  type SsePingEvent,
-  sseKeepalive$,
-} from "@api/src/constants/sse.constants";
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
 import {
   OwnProfileResponseDto,
@@ -16,12 +12,8 @@ import {
   Patch,
   SerializeOptions,
   Session,
-  Sse,
   ValidationPipe,
 } from "@nestjs/common";
-import { plainToInstance } from "class-transformer";
-import { map, merge, Observable } from "rxjs";
-import { BalanceUpdateMessageEvent } from "./balance-update-message-event.interface";
 import { UserService } from "./user.service";
 
 @Controller("account")
@@ -34,25 +26,6 @@ export class AccountController {
     return {
       siteBalance: await this.userService.getUserSiteBalance(session.user.id),
     };
-  }
-
-  @Sse("balance/updates")
-  getBalanceUpdates(
-    @Session() session: AuthenticatedSession,
-  ): Observable<BalanceUpdateMessageEvent | SsePingEvent> {
-    const updates$ = this.userService.getBalanceUpdates(session.user.id).pipe(
-      map(
-        (siteBalance): BalanceUpdateMessageEvent => ({
-          data: plainToInstance(
-            UserBalanceResponseDto,
-            { siteBalance },
-            { excludeExtraneousValues: true },
-          ),
-        }),
-      ),
-    );
-
-    return merge(updates$, sseKeepalive$);
   }
 
   @Get("profile/public")

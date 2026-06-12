@@ -16,8 +16,11 @@ import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelled
 import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
+import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
+import { useItemQuantityUpdates } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
+import { useTradePolling } from "@web/src/hooks/trade/useTradePolling";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { apiService } from "@web/src/lib/api";
 import { useAuthStore } from "@web/src/stores/auth";
@@ -63,6 +66,9 @@ export default function Client() {
     useInventoryStore();
   const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } =
     useProductsStore();
+  const { startPolling: startTradePolling } = useTradePolling();
+  const { startPolling: startInventoryRequestPolling } =
+    useInventoryRequestPolling();
 
   const siteItemsQuery = useQuery({
     queryKey: ["trade-mm2", "site-items"],
@@ -88,6 +94,7 @@ export default function Client() {
   );
 
   useActiveInventoryRequestQuery();
+  useItemQuantityUpdates();
 
   useEffect(() => {
     // Wait until auth state is fully initialized and not in a loading transition.
@@ -280,6 +287,7 @@ export default function Client() {
 
         setActiveTrade(responseData);
         setCurrentStep(currentStep ?? null);
+        startTradePolling();
         setJoinTradeLobbyModalOpen(true);
       },
       (error) => {
@@ -355,6 +363,7 @@ export default function Client() {
               receiveItems={receiveItems}
               siteItems={currentItems}
               userItems={currentUserInventory}
+              onStartInventorySync={startInventoryRequestPolling}
               userInventoryError={userInventoryError}
               onRetryUserInventory={onRetryUserInventory}
               siteItemsError={siteItemsError}
@@ -386,6 +395,7 @@ export default function Client() {
                 key="trade-send"
                 siteItems={currentItems}
                 userItems={currentUserInventory}
+                onStartInventorySync={startInventoryRequestPolling}
                 userInventoryError={userInventoryError}
                 onRetryUserInventory={onRetryUserInventory}
                 siteItemsError={siteItemsError}
