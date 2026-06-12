@@ -6,7 +6,10 @@ import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { itemHrefSlug } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
-import { getSiteItemsCached } from "@web/src/lib/api/inventory";
+import {
+  getRelatedItemsCached,
+  getSiteItemsCached,
+} from "@web/src/lib/api/inventory";
 // import { getPriceHistoryCached } from "@web/src/lib/api/stats";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
@@ -82,6 +85,21 @@ function similarItems(
       const bv = new Decimal(b.currentPrices?.marketPrice ?? 0);
       return bv.comparedTo(av);
     })
+    .slice(0, SIMILAR_LIMIT);
+}
+
+// Resolve admin-curated related items (which carry no prices) back to the full
+// priced item objects, preserving the backend's shared-group ranking order.
+async function getSimilar(
+  all: ItemDetailsQuantityResponseDto[],
+  current: ItemDetailsQuantityResponseDto,
+) {
+  const related = await getRelatedItemsCached(current.id);
+  if (!related || related.items.length === 0) return similarItems(all, current);
+
+  const byId = new Map(all.map((i) => [i.id, i]));
+  return related.items
+    .flatMap((r) => byId.get(r.id) ?? [])
     .slice(0, SIMILAR_LIMIT);
 }
 
@@ -255,7 +273,7 @@ export default async function ItemDetailPage({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
-  const similar = similarItems(items, item);
+  const similar = await getSimilar(items, item);
   // const priceHistory = await getPriceHistoryCached(item.id);
   const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
 

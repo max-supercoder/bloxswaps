@@ -151,9 +151,9 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private async fetchRelatedItems(
     itemDetailsId: string,
   ): Promise<RelatedItemsResponseDto> {
-    // 1. Get all groups this item belongs to
+    // 1. Get all public groups this item belongs to
     const memberships = await this.prisma.itemGroupMember.findMany({
-      where: { itemDetailsId },
+      where: { itemDetailsId, group: { isPublic: true } },
       include: {
         group: true,
       },
