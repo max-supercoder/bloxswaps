@@ -51,11 +51,15 @@ export default function ItemGroupManagement() {
   const updateGroup = useUpdateItemGroup();
   const deleteGroup = useDeleteItemGroup();
 
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<ItemGroupResponseDto["id"] | null>(
+    null,
+  );
   const [name, setName] = useState("");
   const [type, setType] = useState<ItemGroupType>(ItemGroupType.CUSTOM);
   const [isPublic, setIsPublic] = useState(true);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<
+    Set<ItemDetailsQuantityResponseDto["id"]>
+  >(new Set());
   const [search, setSearch] = useState("");
 
   const filteredItems = useMemo(() => {

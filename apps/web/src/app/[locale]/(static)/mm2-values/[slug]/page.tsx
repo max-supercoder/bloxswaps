@@ -97,7 +97,10 @@ async function getSimilar(
   const related = await getRelatedItemsCached(current.id);
   if (!related || related.items.length === 0) return similarItems(all, current);
 
-  const byId = new Map(all.map((i) => [i.id, i]));
+  const byId = new Map<
+    ItemDetailsQuantityResponseDto["id"],
+    ItemDetailsQuantityResponseDto
+  >(all.map((i) => [i.id, i]));
   return related.items
     .flatMap((r) => byId.get(r.id) ?? [])
     .slice(0, SIMILAR_LIMIT);

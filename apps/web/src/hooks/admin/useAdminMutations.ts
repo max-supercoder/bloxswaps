@@ -1,5 +1,6 @@
 import type {
   CreateItemGroupRequestDto,
+  ItemGroupResponseDto,
   UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
@@ -187,8 +188,13 @@ export function useCreateItemGroup() {
 export function useUpdateItemGroup() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: UpdateItemGroupRequestDto }) =>
-      admin.updateItemGroup(id, dto),
+    mutationFn: ({
+      id,
+      dto,
+    }: {
+      id: ItemGroupResponseDto["id"];
+      dto: UpdateItemGroupRequestDto;
+    }) => admin.updateItemGroup(id, dto),
     onSuccess: (group) => {
       queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
       toast.success("Group updated", {
