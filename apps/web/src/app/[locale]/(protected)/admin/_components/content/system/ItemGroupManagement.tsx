@@ -11,6 +11,7 @@ import {
   PlusIcon,
   StackIcon,
   TrashIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import { useAdminItemGroupsQuery } from "@web/src/hooks/admin/useAdminItemGroupsQuery";
 import { useAdminItemsQuery } from "@web/src/hooks/admin/useAdminItemsQuery";
@@ -75,6 +76,11 @@ export default function ItemGroupManagement() {
         item.rarity.toLowerCase().includes(query),
     );
   }, [items, search]);
+
+  const selectedItems = useMemo(
+    () => (items ?? []).filter((item) => selectedIds.has(item.id)),
+    [items, selectedIds],
+  );
 
   const resetForm = () => {
     setEditingId(null);
@@ -343,6 +349,38 @@ export default function ItemGroupManagement() {
                     {selectedIds.size} selected
                   </span>
                 </div>
+
+                {selectedItems.length > 0 ? (
+                  <div className="flex flex-wrap gap-2 rounded-md border border-border/40 bg-overlay p-2">
+                    {selectedItems.map((item) => (
+                      <span
+                        key={item.id}
+                        className="flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent/10 py-1 pe-1 ps-1.5 text-[11px] text-white"
+                      >
+                        {item.image ? (
+                          <Image
+                            alt={item.displayName}
+                            className="rounded bg-overlay object-contain"
+                            height={18}
+                            src={item.image}
+                            width={18}
+                          />
+                        ) : null}
+                        <span className="max-w-30 truncate">
+                          {item.displayName}
+                        </span>
+                        <button
+                          aria-label={`Remove ${item.displayName}`}
+                          className="flex h-4 w-4 items-center justify-center rounded text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+                          type="button"
+                          onClick={() => toggleItem(item)}
+                        >
+                          <XIcon size={11} weight="bold" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
 
                 <SearchField
                   aria-label="Search items"
