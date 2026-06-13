@@ -82,6 +82,7 @@ module "redis" {
   source = "../../modules/redis"
 
   environment     = var.environment
+  node_type       = "cache.t3.small"
   private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
   client_sg_ids = {
