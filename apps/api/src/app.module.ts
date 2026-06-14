@@ -12,6 +12,7 @@ import { GiveawayModule } from "./modules/giveaway/giveaway.module";
 import { HealthModule } from "./modules/health/health.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
 import { ItemModule } from "./modules/item/item.module";
+import { LeaderboardModule } from "./modules/leaderboard/leaderboard.module";
 import { PriceModule } from "./modules/price/price.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { StatModule } from "./modules/stat/stat.module";
@@ -56,6 +57,7 @@ import { TradeModule } from "./modules/trade/trade.module";
     GiveawayModule,
     HealthModule,
     StatModule,
+    LeaderboardModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: ResponseInterceptor }],
 })
