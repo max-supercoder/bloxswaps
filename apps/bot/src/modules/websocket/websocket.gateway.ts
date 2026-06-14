@@ -282,13 +282,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
           this.logger.log(`Handling message: ${message.type}`);
         }
 
-        // Check authentication for all messages except on_connect
-        if (!ws.id && message.type !== "on_connect") {
-          this.logger.error(
-            "NOT_AUTHENTICATED: Authentication required before sending other messages",
-          );
-          return ws.close(4003, "Not authenticated");
-        }
+        // on_connect is processed async via the per-bot queue, so a pre-auth
+        // frame just means it hasn't landed yet — drop it, don't kill the socket.
+        if (!ws.id && message.type !== "on_connect") return;
 
         // Handle the event using the event manager
         try {
