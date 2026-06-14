@@ -1687,6 +1687,10 @@
       "DESCRIPTION": "Lade sie über deinen Partnerlink ein und erhalte 10 % Rabatt auf jeden zukünftigen Handel, den sie tätigen!",
       "COPY_LINK": "Link kopieren",
       "LINK_COPIED": "Verstanden!",
+      "LINK_ERROR": "Ihr Affiliate-Link konnte nicht geladen werden.",
+      "RETRY": "Versuchen Sie es erneut",
+      "NO_CODE": "Sie haben noch keinen Affiliate-Link.",
+      "CREATE_CTA": "Erstellen Sie Ihren Link",
       "LOGIN_CTA": "Melden Sie sich an, um Ihren Link zu erhalten"
     },
     "SEO": {

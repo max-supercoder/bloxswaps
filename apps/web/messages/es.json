@@ -1687,6 +1687,10 @@
       "DESCRIPTION": "¿Por qué no los invitas con tu enlace de afiliado y ganas un 10 % de descuento en cada operación que realicen en el futuro?",
       "COPY_LINK": "Copiar enlace",
       "LINK_COPIED": "¡Copiado!",
+      "LINK_ERROR": "No se ha podido cargar tu enlace de afiliado.",
+      "RETRY": "Inténtalo de nuevo",
+      "NO_CODE": "Aún no tienes un enlace de afiliado.",
+      "CREATE_CTA": "Crea tu enlace",
       "LOGIN_CTA": "Inicia sesión para obtener tu enlace"
     },
     "SEO": {

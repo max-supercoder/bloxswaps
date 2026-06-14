@@ -1687,6 +1687,10 @@
       "DESCRIPTION": "Why not invite them with your affiliate link and earn a 10% off every future trade they make!",
       "COPY_LINK": "Copy link",
       "LINK_COPIED": "Copied!",
+      "LINK_ERROR": "Couldn't load your affiliate link.",
+      "RETRY": "Try again",
+      "NO_CODE": "You don't have an affiliate link yet.",
+      "CREATE_CTA": "Create your link",
       "LOGIN_CTA": "Log in to get your link"
     },
     "SEO": {

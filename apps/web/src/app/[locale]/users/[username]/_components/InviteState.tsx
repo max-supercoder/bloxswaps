@@ -3,6 +3,7 @@
 import { Button, cn } from "@heroui/react";
 import { CheckIcon, CopyIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@web/src/i18n/navigation";
 import { affiliate } from "@web/src/lib/api/affiliate";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "motion/react";
@@ -25,7 +26,12 @@ export default function InviteState({
   const openLoginModal = useAuthStore((s) => s.openLoginModal);
   const [copied, setCopied] = useState(false);
 
-  const { data: owned } = useQuery({
+  const {
+    data: owned,
+    isLoading: isLoadingCode,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["affiliate", "ownedCode"],
     queryFn: affiliate.getOwnedCode,
     enabled: isAuthenticated,
@@ -81,7 +87,20 @@ export default function InviteState({
             </p>
           </div>
 
-          {isAuthenticated && affiliateLink ? (
+          {!isAuthenticated && (
+            <Button
+              className="gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+              onPress={openLoginModal}
+            >
+              {t("LOGIN_CTA")}
+            </Button>
+          )}
+
+          {isAuthenticated && isLoadingCode && (
+            <div className="h-9 w-full animate-pulse rounded-lg bg-white/4" />
+          )}
+
+          {isAuthenticated && affiliateLink && (
             <div className="flex w-full items-center gap-2">
               <div className="min-w-0 flex-1 truncate rounded-lg border border-white/[0.06] bg-dark/60 px-3 py-2 text-left font-mono text-xs text-foreground/70">
                 {affiliateLink}
@@ -104,13 +123,32 @@ export default function InviteState({
                 {copied ? t("LINK_COPIED") : t("COPY_LINK")}
               </Button>
             </div>
-          ) : (
-            <Button
-              className="gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
-              onPress={openLoginModal}
-            >
-              {t("LOGIN_CTA")}
-            </Button>
+          )}
+
+          {isAuthenticated && !isLoadingCode && !affiliateLink && isError && (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-xs text-foreground/40">{t("LINK_ERROR")}</p>
+              <Button
+                className="gap-1.5 rounded-lg bg-white/4 px-4 text-xs font-semibold text-foreground/80 transition-colors hover:bg-white/7"
+                size="sm"
+                onPress={() => refetch()}
+              >
+                {t("RETRY")}
+              </Button>
+            </div>
+          )}
+
+          {isAuthenticated && !isLoadingCode && !affiliateLink && !isError && (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-xs text-foreground/40">{t("NO_CODE")}</p>
+              <Link
+                href={{ pathname: "/profile", query: { tab: "affiliate" } }}
+              >
+                <Button className="gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent/90">
+                  {t("CREATE_CTA")}
+                </Button>
+              </Link>
+            </div>
           )}
         </div>
       </motion.div>

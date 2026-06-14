@@ -1687,6 +1687,10 @@
       "DESCRIPTION": "Pourquoi ne pas les inviter via votre lien d'affiliation et bénéficier d'une réduction de 10 % sur chacune de leurs futures transactions ?",
       "COPY_LINK": "Copier le lien",
       "LINK_COPIED": "C'est fait !",
+      "LINK_ERROR": "Impossible de charger votre lien d'affiliation.",
+      "RETRY": "Réessayer",
+      "NO_CODE": "Vous n'avez pas encore de lien d'affiliation.",
+      "CREATE_CTA": "Créez votre lien",
       "LOGIN_CTA": "Connectez-vous pour obtenir votre lien"
     },
     "SEO": {
