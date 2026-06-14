@@ -1691,7 +1691,17 @@
       "RETRY": "Spróbuj ponownie",
       "NO_CODE": "Nie masz jeszcze linku partnerskiego.",
       "CREATE_CTA": "Utwórz link",
-      "LOGIN_CTA": "Zaloguj się, aby otrzymać link"
+      "LOGIN_CTA": "Zaloguj się, aby otrzymać link",
+      "CREATE_MODAL": {
+        "TITLE": "Utwórz swój link partnerski",
+        "DESCRIPTION": "Wybierz kod dla swojego linku polecającego. Jest on stały i nie można go później zmienić.",
+        "PLACEHOLDER": "yourcode",
+        "HINT": "Tylko litery i cyfry, do 25 znaków.",
+        "SUBMIT": "Utwórz link",
+        "CANCEL": "Anuluj",
+        "SUCCESS": "Twój link partnerski jest gotowy!",
+        "ERROR": "Nie można utworzyć linku. Spróbuj użyć innego kodu."
+      }
     },
     "SEO": {
       "TITLE": "[Profil [[P0]] - BloxSwaps",

@@ -1691,7 +1691,17 @@
       "RETRY": "Tente novamente",
       "NO_CODE": "Ainda não tem um link de afiliado.",
       "CREATE_CTA": "Crie seu link",
-      "LOGIN_CTA": "Faça o login para obter o seu link"
+      "LOGIN_CTA": "Faça o login para obter o seu link",
+      "CREATE_MODAL": {
+        "TITLE": "Crie seu link de afiliado",
+        "DESCRIPTION": "Escolha um código para o seu link de referência. Ele é permanente e não pode ser alterado posteriormente.",
+        "PLACEHOLDER": "seu código",
+        "HINT": "Apenas letras e números, até 25 caracteres.",
+        "SUBMIT": "Criar link",
+        "CANCEL": "Cancelar",
+        "SUCCESS": "O seu link de afiliado está pronto!",
+        "ERROR": "Não foi possível criar o seu link. Tente um código diferente."
+      }
     },
     "SEO": {
       "TITLE": "perfil de {username} - BloxSwaps",

@@ -1,9 +1,9 @@
 "use client";
 
-import { Button, cn } from "@heroui/react";
+import { Button, cn, Modal, toast } from "@heroui/react";
 import { CheckIcon, CopyIcon, UserPlusIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "@web/src/i18n/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useUpdateAffiliateCode } from "@web/src/hooks/user/useAffiliateQueries";
 import { affiliate } from "@web/src/lib/api/affiliate";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "motion/react";
@@ -11,6 +11,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import RadialGlow from "../../../_components/common/RadialGlow";
+
+const CODE_PATTERN = /^[a-zA-Z0-9]+$/;
 
 export default function InviteState({
   displayName,
@@ -22,9 +24,14 @@ export default function InviteState({
   avatarUrl?: string;
 }) {
   const t = useTranslations("PUBLIC_PROFILE.INVITE");
+  const tv = useTranslations("AFFILIATE.REFERRAL_LINK.VALIDATION");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const openLoginModal = useAuthStore((s) => s.openLoginModal);
+  const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [codeInput, setCodeInput] = useState("");
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   const {
     data: owned,
@@ -38,6 +45,41 @@ export default function InviteState({
     retry: false,
     staleTime: 60_000,
   });
+
+  const { mutate: createCode, isPending: isCreating } =
+    useUpdateAffiliateCode();
+
+  const validateCode = (code: string) => {
+    if (!code) return tv("EMPTY_ERROR");
+    if (code.length > 25) return tv("LENGTH_ERROR");
+    if (!CODE_PATTERN.test(code)) return tv("INVALID_CHARS_ERROR");
+    return null;
+  };
+
+  const handleCreate = () => {
+    const code = codeInput.trim();
+    const error = validateCode(code);
+    if (error) {
+      setCodeError(error);
+      return;
+    }
+    createCode(code, {
+      onSuccess: (data) => {
+        if (data?.code) {
+          queryClient.setQueryData(["affiliate", "ownedCode"], data);
+        }
+        setIsCreateOpen(false);
+        setCodeInput("");
+        setCodeError(null);
+        toast.success(t("CREATE_MODAL.SUCCESS"));
+      },
+      onError: (err: unknown) => {
+        toast.danger(
+          err instanceof Error ? err.message : t("CREATE_MODAL.ERROR"),
+        );
+      },
+    });
+  };
 
   const affiliateLink =
     typeof window !== "undefined" && owned?.code
@@ -141,17 +183,101 @@ export default function InviteState({
           {isAuthenticated && !isLoadingCode && !affiliateLink && !isError && (
             <div className="flex flex-col items-center gap-2">
               <p className="text-xs text-foreground/40">{t("NO_CODE")}</p>
-              <Link
-                href={{ pathname: "/profile", query: { tab: "affiliate" } }}
+              <Button
+                className="gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+                onPress={() => setIsCreateOpen(true)}
               >
-                <Button className="gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent/90">
-                  {t("CREATE_CTA")}
-                </Button>
-              </Link>
+                {t("CREATE_CTA")}
+              </Button>
             </div>
           )}
         </div>
       </motion.div>
+
+      <Modal>
+        <Modal.Backdrop
+          isOpen={isCreateOpen}
+          variant="blur"
+          onOpenChange={(open) => {
+            if (!open) {
+              setIsCreateOpen(false);
+              setCodeError(null);
+            }
+          }}
+        >
+          <Modal.Container className="max-w-md" placement="center" size="sm">
+            <Modal.Dialog className="bg-linear-to-bl from-black to-dark">
+              <Modal.CloseTrigger />
+              <Modal.Header className="flex-col items-start gap-1 pr-10">
+                <Modal.Heading className="text-lg font-semibold text-white">
+                  {t("CREATE_MODAL.TITLE")}
+                </Modal.Heading>
+                <p className="text-sm font-normal text-foreground/50">
+                  {t("CREATE_MODAL.DESCRIPTION")}
+                </p>
+              </Modal.Header>
+              <Modal.Body className="gap-2">
+                <div
+                  className={cn(
+                    "flex items-center overflow-hidden rounded-xl border bg-white/2 transition-colors",
+                    codeError
+                      ? "border-danger/50"
+                      : "border-white/6 focus-within:border-accent/60",
+                  )}
+                >
+                  <span className="shrink-0 border-e border-white/6 px-3 py-2.5 font-mono text-xs text-foreground/40">
+                    /trade-mm2?ref=
+                  </span>
+                  <input
+                    aria-label={t("CREATE_MODAL.TITLE")}
+                    autoComplete="off"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-mono text-sm text-white outline-none placeholder:text-foreground/40"
+                    maxLength={25}
+                    pattern="[a-zA-Z0-9]+"
+                    placeholder={t("CREATE_MODAL.PLACEHOLDER")}
+                    spellCheck={false}
+                    value={codeInput}
+                    onChange={(event) => {
+                      setCodeInput(event.target.value);
+                      if (codeError) setCodeError(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !isCreating) {
+                        event.preventDefault();
+                        handleCreate();
+                      }
+                    }}
+                  />
+                </div>
+                <p
+                  className={cn(
+                    "text-xs",
+                    codeError ? "text-danger" : "text-foreground/40",
+                  )}
+                >
+                  {codeError ?? t("CREATE_MODAL.HINT")}
+                </p>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button
+                  className="border-border text-foreground/80 hover:bg-white/5"
+                  variant="secondary"
+                  onPress={() => setIsCreateOpen(false)}
+                >
+                  {t("CREATE_MODAL.CANCEL")}
+                </Button>
+                <Button
+                  className="bg-accent text-white hover:bg-accent/90"
+                  isPending={isCreating}
+                  onPress={handleCreate}
+                >
+                  {t("CREATE_MODAL.SUBMIT")}
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
     </div>
   );
 }

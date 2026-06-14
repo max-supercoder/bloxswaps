@@ -1691,7 +1691,17 @@
       "RETRY": "Versuchen Sie es erneut",
       "NO_CODE": "Sie haben noch keinen Affiliate-Link.",
       "CREATE_CTA": "Erstellen Sie Ihren Link",
-      "LOGIN_CTA": "Melden Sie sich an, um Ihren Link zu erhalten"
+      "LOGIN_CTA": "Melden Sie sich an, um Ihren Link zu erhalten",
+      "CREATE_MODAL": {
+        "TITLE": "Erstellen Sie Ihren Affiliate-Link",
+        "DESCRIPTION": "Wählen Sie einen Code für Ihren Empfehlungslink. Dieser ist dauerhaft und kann später nicht mehr geändert werden.",
+        "PLACEHOLDER": "IhrCode",
+        "HINT": "Nur Buchstaben und Zahlen, maximal 25 Zeichen.",
+        "SUBMIT": "Link erstellen",
+        "CANCEL": "Abbrechen",
+        "SUCCESS": "Ihr Affiliate-Link ist fertig!",
+        "ERROR": "Dein Link konnte nicht erstellt werden. Versuche es mit einem anderen Code."
+      }
     },
     "SEO": {
       "TITLE": "{username}s Profil – BloxSwaps",

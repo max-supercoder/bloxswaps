@@ -1691,7 +1691,17 @@
       "RETRY": "Réessayer",
       "NO_CODE": "Vous n'avez pas encore de lien d'affiliation.",
       "CREATE_CTA": "Créez votre lien",
-      "LOGIN_CTA": "Connectez-vous pour obtenir votre lien"
+      "LOGIN_CTA": "Connectez-vous pour obtenir votre lien",
+      "CREATE_MODAL": {
+        "TITLE": "Créez votre lien d'affiliation",
+        "DESCRIPTION": "Choisissez un code pour votre lien de parrainage. Il est définitif et ne pourra pas être modifié ultérieurement.",
+        "PLACEHOLDER": "votre code",
+        "HINT": "Utilisez uniquement des lettres et des chiffres, dans la limite de 25 caractères.",
+        "SUBMIT": "Créer un lien",
+        "CANCEL": "Annuler",
+        "SUCCESS": "Votre lien d'affiliation est prêt !",
+        "ERROR": "Impossible de créer votre lien. Essayez un autre code."
+      }
     },
     "SEO": {
       "TITLE": "Profil de {username} - BloxSwaps",

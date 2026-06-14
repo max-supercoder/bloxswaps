@@ -1691,7 +1691,17 @@
       "RETRY": "Try again",
       "NO_CODE": "You don't have an affiliate link yet.",
       "CREATE_CTA": "Create your link",
-      "LOGIN_CTA": "Log in to get your link"
+      "LOGIN_CTA": "Log in to get your link",
+      "CREATE_MODAL": {
+        "TITLE": "Create your affiliate link",
+        "DESCRIPTION": "Pick a code for your referral link. It's permanent and can't be changed later.",
+        "PLACEHOLDER": "yourcode",
+        "HINT": "Letters and numbers only, up to 25 characters.",
+        "SUBMIT": "Create link",
+        "CANCEL": "Cancel",
+        "SUCCESS": "Your affiliate link is ready!",
+        "ERROR": "Couldn't create your link. Try a different code."
+      }
     },
     "SEO": {
       "TITLE": "{username}'s Profile - BloxSwaps",
