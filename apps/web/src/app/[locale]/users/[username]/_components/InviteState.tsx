@@ -205,7 +205,7 @@ export default function InviteState({
             }
           }}
         >
-          <Modal.Container className="max-w-md" placement="center" size="sm">
+          <Modal.Container className="max-w-lg" placement="center" size="md">
             <Modal.Dialog className="bg-linear-to-bl from-black to-dark">
               <Modal.CloseTrigger />
               <Modal.Header className="flex-col items-start gap-1 pr-10">
