@@ -1684,7 +1684,7 @@
     },
     "INVITE": {
       "TITLE": "{name} nie korzystał jeszcze z BloxSwaps",
-      "DESCRIPTION": "Dlaczego nie zaprosić ich za pomocą swojego linku partnerskiego i zarobić % od każdej przyszłej transakcji!",
+      "DESCRIPTION": "Dlaczego nie zaprosić ich za pomocą swojego linku partnerskiego i zarobić 10% zniżki na każdej przyszłej transakcji!",
       "COPY_LINK": "Kopiuj link",
       "LINK_COPIED": "Skopiowane!",
       "LOGIN_CTA": "Zaloguj się, aby otrzymać link"

@@ -1684,7 +1684,7 @@
     },
     "INVITE": {
       "TITLE": "{name} aún no ha utilizado BloxSwaps",
-      "DESCRIPTION": "¿Por qué no los invitas con tu enlace de afiliado y ganas un porcentaje de cada operación que realicen en el futuro?",
+      "DESCRIPTION": "¿Por qué no los invitas con tu enlace de afiliado y ganas un 10 % de descuento en cada operación que realicen en el futuro?",
       "COPY_LINK": "Copiar enlace",
       "LINK_COPIED": "¡Copiado!",
       "LOGIN_CTA": "Inicia sesión para obtener tu enlace"

@@ -1684,7 +1684,7 @@
     },
     "INVITE": {
       "TITLE": "{name} n'a pas encore utilisé BloxSwaps",
-      "DESCRIPTION": "Pourquoi ne pas les inviter via votre lien d'affiliation et gagner un pourcentage sur chaque transaction qu'ils effectueront à l'avenir !",
+      "DESCRIPTION": "Pourquoi ne pas les inviter via votre lien d'affiliation et bénéficier d'une réduction de 10 % sur chacune de leurs futures transactions ?",
       "COPY_LINK": "Copier le lien",
       "LINK_COPIED": "C'est fait !",
       "LOGIN_CTA": "Connectez-vous pour obtenir votre lien"
