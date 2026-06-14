@@ -39,6 +39,37 @@ export const fetchRobloxAvatar = async (userId: string): Promise<string> => {
   return "";
 };
 
+export const fetchRobloxAvatars = async (
+  userIds: string[],
+): Promise<Record<string, string>> => {
+  if (!userIds.length) return {};
+
+  try {
+    const response = await fetch(
+      `/api/roblox/avatars?userIds=${userIds.join(",")}`,
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+      return data.avatars ?? {};
+    }
+  } catch (_error) {
+    return {};
+  }
+
+  return {};
+};
+
+export const fetchRobloxIdentityByUsername = async (
+  username: string,
+): Promise<RobloxIdentityResponse> => {
+  const response = await fetch(
+    `/api/roblox/identity?username=${encodeURIComponent(username)}`,
+  );
+  if (!response.ok) throw new Error("Failed to fetch Roblox identity");
+  return response.json();
+};
+
 export const fetchRobloxIdentity = async (
   userId: string,
 ): Promise<RobloxIdentityResponse> => {

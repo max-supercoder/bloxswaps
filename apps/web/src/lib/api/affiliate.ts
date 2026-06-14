@@ -72,4 +72,14 @@ export const affiliate = {
       throw handleError(error, "Failed to get applied code");
     }
   },
+  getOwnedCode: async () => {
+    try {
+      const response = await api.get<{ data: AffiliateCodeRequestDto }>(
+        "/affiliate/codes/owned",
+      );
+      return response.data.data;
+    } catch (error) {
+      throw handleError(error, "Failed to get owned code");
+    }
+  },
 };

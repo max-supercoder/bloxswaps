@@ -108,7 +108,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "INVENTORY_TRACKER": "Inventory Tracker"
   },
   "PAGES": {
     "SEO": {
@@ -1681,9 +1682,57 @@
       "AVATAR_ALT": "{name}'s avatar",
       "OPEN_ROBLOX_PROFILE": "View Roblox profile"
     },
+    "INVITE": {
+      "TITLE": "{name} hasn't used BloxSwaps yet",
+      "DESCRIPTION": "Why not invite them with your affiliate link and earn a % off every future trade they make!",
+      "COPY_LINK": "Copy link",
+      "LINK_COPIED": "Copied!",
+      "LOGIN_CTA": "Log in to get your link"
+    },
     "SEO": {
       "TITLE": "{username}'s Profile - BloxSwaps",
       "DESCRIPTION": "View {username}'s MM2 inventory, trade stats, and profile on BloxSwaps."
+    }
+  },
+  "INVENTORY_TRACKER": {
+    "TITLE": "Inventory Tracker",
+    "SUBTITLE": "Look up any Roblox player's MM2 inventory, share your own, and see who's on top.",
+    "SEO": {
+      "TITLE": "MM2 Inventory Tracker - Look Up Any Player | BloxSwaps",
+      "DESCRIPTION": "Track and share MM2 inventories on BloxSwaps. Look up any Roblox player's items and values, export your inventory, and climb the richest-players leaderboard."
+    },
+    "LOOKUP": {
+      "PLACEHOLDER": "Enter a Roblox username...",
+      "SUBMIT": "Search",
+      "CLEAR": "Clear search"
+    },
+    "MINE": {
+      "TITLE": "Your Inventory",
+      "TOTAL_INVENTORY_VALUE": "Total Inventory Value",
+      "COMPLETED_TRADES": "Completed Trades",
+      "TOTAL_VALUE_TRADED": "Total Value Traded",
+      "LOGGED_OUT_TITLE": "Track your own inventory",
+      "LOGGED_OUT_DESCRIPTION": "Log in and import your inventory to view your stats, share your profile, and export an image.",
+      "LOGGED_OUT_CTA": "Log in"
+    },
+    "SHARE": {
+      "PUBLIC_PROFILE": "Public Profile",
+      "PUBLIC_PROFILE_DESCRIPTION": "Make your inventory and trade stats visible to anyone with your link.",
+      "COPY_LINK": "Copy link",
+      "LINK_COPIED": "Copied!"
+    },
+    "EXPORT": {
+      "BUTTON": "Export as image",
+      "EXPORTING": "Exporting...",
+      "INVENTORY_VALUE": "Inventory Value",
+      "COMPLETED_TRADES": "Completed Trades",
+      "VALUE_TRADED": "Value Traded",
+      "MORE_ITEMS": "+{count} more items"
+    },
+    "LEADERBOARD": {
+      "TITLE": "Richest MM2 Players",
+      "SUBTITLE": "Top players ranked by public inventory value.",
+      "EMPTY": "No public inventories yet. Be the first!"
     }
   }
 }

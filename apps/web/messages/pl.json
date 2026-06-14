@@ -108,7 +108,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "INVENTORY_TRACKER": "Śledzenie zapasów"
   },
   "PAGES": {
     "SEO": {
@@ -1681,9 +1682,57 @@
       "AVATAR_ALT": "awatar {name}",
       "OPEN_ROBLOX_PROFILE": "Zobacz profil Roblox"
     },
+    "INVITE": {
+      "TITLE": "{name} nie korzystał jeszcze z BloxSwaps",
+      "DESCRIPTION": "Dlaczego nie zaprosić ich za pomocą swojego linku partnerskiego i zarobić % od każdej przyszłej transakcji!",
+      "COPY_LINK": "Kopiuj link",
+      "LINK_COPIED": "Skopiowane!",
+      "LOGIN_CTA": "Zaloguj się, aby otrzymać link"
+    },
     "SEO": {
       "TITLE": "[Profil [[P0]] - BloxSwaps",
       "DESCRIPTION": "Zobacz ekwipunek MM2, statystyki handlowe i profil {username} na BloxSwaps."
+    }
+  },
+  "INVENTORY_TRACKER": {
+    "TITLE": "Śledzenie zapasów",
+    "SUBTITLE": "Sprawdź zasoby MM2 dowolnego gracza Roblox, udostępnij własne i zobacz, kto jest na szczycie.",
+    "SEO": {
+      "TITLE": "MM2 Inventory Tracker - Wyszukaj dowolnego gracza | BloxSwaps",
+      "DESCRIPTION": "Śledź i udostępniaj zasoby MM2 na BloxSwaps. Sprawdzaj przedmioty i wartości dowolnego gracza Roblox, eksportuj swój ekwipunek i wspinaj się w tabeli najbogatszych graczy."
+    },
+    "LOOKUP": {
+      "PLACEHOLDER": "Wprowadź nazwę użytkownika Roblox...",
+      "SUBMIT": "Wyszukiwanie",
+      "CLEAR": "Przejrzyste wyszukiwanie"
+    },
+    "MINE": {
+      "TITLE": "Inwentarz",
+      "TOTAL_INVENTORY_VALUE": "Całkowita wartość zapasów",
+      "COMPLETED_TRADES": "Zakończone transakcje",
+      "TOTAL_VALUE_TRADED": "Całkowita wartość obrotu",
+      "LOGGED_OUT_TITLE": "Śledź własne zapasy",
+      "LOGGED_OUT_DESCRIPTION": "Zaloguj się i zaimportuj swój ekwipunek, aby wyświetlić statystyki, udostępnić profil i wyeksportować obraz.",
+      "LOGGED_OUT_CTA": "Logowanie"
+    },
+    "SHARE": {
+      "PUBLIC_PROFILE": "Profil publiczny",
+      "PUBLIC_PROFILE_DESCRIPTION": "Spraw, by Twój ekwipunek i statystyki handlowe były widoczne dla każdego, kto skorzysta z Twojego linku.",
+      "COPY_LINK": "Kopiuj link",
+      "LINK_COPIED": "Skopiowane!"
+    },
+    "EXPORT": {
+      "BUTTON": "Eksportuj jako obraz",
+      "EXPORTING": "Eksportowanie...",
+      "INVENTORY_VALUE": "Wartość zapasów",
+      "COMPLETED_TRADES": "Zakończone transakcje",
+      "VALUE_TRADED": "Wartość obrotu",
+      "MORE_ITEMS": "+{count} więcej elementów"
+    },
+    "LEADERBOARD": {
+      "TITLE": "Najbogatsi gracze MM2",
+      "SUBTITLE": "Najlepsi gracze uszeregowani według wartości zapasów publicznych.",
+      "EMPTY": "Nie ma jeszcze publicznych zapasów. Bądź pierwszy!"
     }
   }
 }

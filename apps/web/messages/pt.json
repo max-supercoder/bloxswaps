@@ -108,7 +108,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Código do Criador",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "INVENTORY_TRACKER": "Rastreador de Inventário"
   },
   "PAGES": {
     "SEO": {
@@ -1681,9 +1682,57 @@
       "AVATAR_ALT": "avatar de {name}",
       "OPEN_ROBLOX_PROFILE": "Ver perfil Roblox"
     },
+    "INVITE": {
+      "TITLE": "[BRB ainda não utilizou o BloxSwaps",
+      "DESCRIPTION": "Porque não convidá-los com o seu link de afiliado e ganhar uma % de cada futura transação que fizerem!",
+      "COPY_LINK": "Copiar link",
+      "LINK_COPIED": "Copiado!",
+      "LOGIN_CTA": "Faça o login para obter o seu link"
+    },
     "SEO": {
       "TITLE": "perfil de {username} - BloxSwaps",
       "DESCRIPTION": "Veja o inventário de MM2, as estatísticas de comércio e o perfil de {username} no BloxSwaps."
+    }
+  },
+  "INVENTORY_TRACKER": {
+    "TITLE": "Rastreador de Inventário",
+    "SUBTITLE": "Veja o inventário MM2 de qualquer jogador do Roblox, compartilhe o seu e veja quem está no topo.",
+    "SEO": {
+      "TITLE": "Rastreador de Inventário MM2 - Procure por qualquer jogador | BloxSwaps",
+      "DESCRIPTION": "Acompanhe e compartilhe inventários de MM2 no BloxSwaps. Veja os itens e valores de qualquer jogador do Roblox, exporte seu inventário e suba na tabela de classificação dos jogadores mais ricos."
+    },
+    "LOOKUP": {
+      "PLACEHOLDER": "Introduza um nome de utilizador Roblox...",
+      "SUBMIT": "Pesquisar",
+      "CLEAR": "Pesquisa clara"
+    },
+    "MINE": {
+      "TITLE": "Seu Inventário",
+      "TOTAL_INVENTORY_VALUE": "Valor total do inventário",
+      "COMPLETED_TRADES": "Negociações concluídas",
+      "TOTAL_VALUE_TRADED": "Valor Total Negociado",
+      "LOGGED_OUT_TITLE": "Acompanhe seu próprio inventário",
+      "LOGGED_OUT_DESCRIPTION": "Inicie sessão e importe o seu inventário para ver as suas estatísticas, partilhar o seu perfil e exportar uma imagem.",
+      "LOGGED_OUT_CTA": "Iniciar sessão"
+    },
+    "SHARE": {
+      "PUBLIC_PROFILE": "Perfil Público",
+      "PUBLIC_PROFILE_DESCRIPTION": "Torne o seu inventário e as estatísticas de negociação visíveis para qualquer pessoa com o seu link.",
+      "COPY_LINK": "Copiar link",
+      "LINK_COPIED": "Copiado!"
+    },
+    "EXPORT": {
+      "BUTTON": "Exportar como imagem",
+      "EXPORTING": "Exportar...",
+      "INVENTORY_VALUE": "Valor do Inventário",
+      "COMPLETED_TRADES": "Negociações concluídas",
+      "VALUE_TRADED": "Valor Negociado",
+      "MORE_ITEMS": "+{count} mais itens"
+    },
+    "LEADERBOARD": {
+      "TITLE": "Os jogadores mais ricos da MM2",
+      "SUBTITLE": "Principais jogadores classificados por valor de inventário público.",
+      "EMPTY": "Ainda não há inventários públicos. Seja o primeiro!"
     }
   }
 }

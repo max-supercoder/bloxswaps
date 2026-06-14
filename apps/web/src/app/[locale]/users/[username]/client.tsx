@@ -8,13 +8,15 @@ import {
   ShieldSlashIcon,
   TrendUpIcon,
   UserIcon,
-  WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { user } from "@web/src/lib/api/user";
-import { fetchRobloxAvatar } from "@web/src/utils/roblox";
+import {
+  fetchRobloxAvatar,
+  fetchRobloxIdentityByUsername,
+} from "@web/src/utils/roblox";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
 import { motion } from "motion/react";
@@ -24,6 +26,7 @@ import { useMemo } from "react";
 import RadialGlow from "../../_components/common/RadialGlow";
 import ErrorState from "./_components/ErrorState";
 import InventoryGrid from "./_components/InventoryGrid";
+import InviteState from "./_components/InviteState";
 import StatCard from "./_components/StatCard";
 
 const pageVariants = {
@@ -63,6 +66,19 @@ export default function PublicProfileClient({
     retry: false,
   });
 
+  const is403 = isAxiosError(error) && error.response?.status === 403;
+  const is404 = isAxiosError(error) && error.response?.status === 404;
+
+  // No BloxSwaps account (404): resolve the Roblox user via the existing
+  // /api/roblox/identity proxy so we can show the invite empty-state.
+  const { data: identity, isLoading: identityLoading } = useQuery({
+    queryKey: ["roblox-identity", username],
+    queryFn: () => fetchRobloxIdentityByUsername(username),
+    enabled: is404,
+    retry: false,
+    staleTime: 3600_000,
+  });
+
   const { data: avatarUrl } = useQuery({
     queryKey: ["roblox-avatar", profile?.robloxUserId],
     queryFn: () => fetchRobloxAvatar(String(profile?.robloxUserId)),
@@ -83,52 +99,48 @@ export default function PublicProfileClient({
     );
   }
 
-  if (error) {
-    if (isAxiosError(error)) {
-      if (error.response?.status === 403) {
-        return (
-          <ErrorState
-            accentColor="accent"
-            description={t("PRIVATE_DESCRIPTION")}
-            icon={
-              <ShieldSlashIcon
-                className="h-7 w-7 text-accent"
-                weight="duotone"
-              />
-            }
-            title={t("PRIVATE_TITLE")}
-          />
-        );
-      }
-      if (error.response?.status === 404) {
-        return (
-          <ErrorState
-            accentColor="gray"
-            description={t("USER_NOT_FOUND_DESCRIPTION")}
-            icon={
-              <UserIcon className="h-7 w-7 text-gray-400" weight="duotone" />
-            }
-            title={t("USER_NOT_FOUND")}
-          />
-        );
-      }
-    }
+  if (is403) {
     return (
       <ErrorState
-        accentColor="yellow"
-        description={t("USER_NOT_FOUND_DESCRIPTION")}
+        accentColor="accent"
+        description={t("PRIVATE_DESCRIPTION")}
         icon={
-          <WarningCircleIcon
-            className="h-7 w-7 text-yellow-500"
-            weight="duotone"
-          />
+          <ShieldSlashIcon className="h-7 w-7 text-accent" weight="duotone" />
         }
-        title={t("USER_NOT_FOUND")}
+        title={t("PRIVATE_TITLE")}
       />
     );
   }
 
-  if (!profile) return null;
+  if (is404) {
+    if (identityLoading) {
+      return (
+        <div className="flex items-center justify-center min-h-dvh">
+          <Spinner color="danger" size="lg" />
+        </div>
+      );
+    }
+    if (identity?.userId) {
+      return (
+        <InviteState
+          avatarUrl={identity.avatarUrl}
+          displayName={identity.displayName}
+          username={identity.username}
+        />
+      );
+    }
+  }
+
+  if (!profile) {
+    return (
+      <ErrorState
+        accentColor="gray"
+        description={t("USER_NOT_FOUND_DESCRIPTION")}
+        icon={<UserIcon className="h-7 w-7 text-gray-400" weight="duotone" />}
+        title={t("USER_NOT_FOUND")}
+      />
+    );
+  }
 
   const totalInventoryValue = profile.totalInventoryValue
     ? new Decimal(String(profile.totalInventoryValue)).toNumber()

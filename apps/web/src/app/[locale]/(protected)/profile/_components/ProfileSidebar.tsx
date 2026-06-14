@@ -3,7 +3,6 @@
 import { cn } from "@heroui/react";
 import {
   ClockCounterClockwiseIcon,
-  GearIcon,
   HouseIcon,
   type Icon,
   ReceiptIcon,
@@ -22,7 +21,6 @@ export const PROFILE_TABS = [
     Icon: ClockCounterClockwiseIcon,
   },
   { key: "affiliate", titleKey: "TABS.AFFILIATE", Icon: UsersThreeIcon },
-  { key: "settings", titleKey: "TABS.SETTINGS", Icon: GearIcon },
 ] as const;
 
 export type ProfileTab = (typeof PROFILE_TABS)[number]["key"];

@@ -108,7 +108,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "INVENTORY_TRACKER": "Bestandsübersicht"
   },
   "PAGES": {
     "SEO": {
@@ -1681,9 +1682,57 @@
       "AVATAR_ALT": "{name}s Avatar",
       "OPEN_ROBLOX_PROFILE": "Roblox-Profil anzeigen"
     },
+    "INVITE": {
+      "TITLE": "{name} hat BloxSwaps noch nicht genutzt",
+      "DESCRIPTION": "Lade sie über deinen Partnerlink ein und verdiene einen Prozentsatz an jedem zukünftigen Handel, den sie tätigen!",
+      "COPY_LINK": "Link kopieren",
+      "LINK_COPIED": "Verstanden!",
+      "LOGIN_CTA": "Melden Sie sich an, um Ihren Link zu erhalten"
+    },
     "SEO": {
       "TITLE": "{username}s Profil – BloxSwaps",
       "DESCRIPTION": "Zeigen Sie {username}s MM2-Bestand, Handelsstatistiken und Profil auf BloxSwaps an."
+    }
+  },
+  "INVENTORY_TRACKER": {
+    "TITLE": "Bestandsübersicht",
+    "SUBTITLE": "Schau dir das MM2-Inventar beliebiger Roblox-Spieler an, teile dein eigenes und sieh nach, wer ganz oben steht.",
+    "SEO": {
+      "TITLE": "MM2-Bestands-Tracker – Spieler suchen | BloxSwaps",
+      "DESCRIPTION": "Verfolge und teile MM2-Inventare auf BloxSwaps. Suche nach Gegenständen und Werten beliebiger Roblox-Spieler, exportiere dein Inventar und erklimme die Rangliste der reichsten Spieler."
+    },
+    "LOOKUP": {
+      "PLACEHOLDER": "Geben Sie einen Roblox-Benutzernamen ein...",
+      "SUBMIT": "Suche",
+      "CLEAR": "Suche löschen"
+    },
+    "MINE": {
+      "TITLE": "Dein Inventar",
+      "TOTAL_INVENTORY_VALUE": "Gesamtwert des Bestands",
+      "COMPLETED_TRADES": "Abgeschlossene Trades",
+      "TOTAL_VALUE_TRADED": "Gesamtumsatz",
+      "LOGGED_OUT_TITLE": "Verfolgen Sie Ihren eigenen Bestand",
+      "LOGGED_OUT_DESCRIPTION": "Melden Sie sich an und importieren Sie Ihr Inventar, um Ihre Statistiken einzusehen, Ihr Profil zu teilen und ein Bild zu exportieren.",
+      "LOGGED_OUT_CTA": "Anmelden"
+    },
+    "SHARE": {
+      "PUBLIC_PROFILE": "Öffentliches Profil",
+      "PUBLIC_PROFILE_DESCRIPTION": "Machen Sie Ihr Inventar und Ihre Handelsstatistiken für jeden sichtbar, der Ihren Link hat.",
+      "COPY_LINK": "Link kopieren",
+      "LINK_COPIED": "Verstanden!"
+    },
+    "EXPORT": {
+      "BUTTON": "Als Bild exportieren",
+      "EXPORTING": "Wird exportiert...",
+      "INVENTORY_VALUE": "Bestandswert",
+      "COMPLETED_TRADES": "Abgeschlossene Trades",
+      "VALUE_TRADED": "Handelsvolumen",
+      "MORE_ITEMS": "+{count} weitere Elemente"
+    },
+    "LEADERBOARD": {
+      "TITLE": "Die reichsten MM2-Spieler",
+      "SUBTITLE": "Top-Spieler, sortiert nach dem Wert ihres öffentlichen Bestands.",
+      "EMPTY": "Noch keine öffentlichen Bestände. Sei der Erste!"
     }
   }
 }

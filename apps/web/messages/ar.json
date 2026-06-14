@@ -108,7 +108,8 @@
     "FAQ": "الأسئلة الشائعة",
     "CREATOR_CODE": "كود صانع المحتوى",
     "VALUES": "القيم",
-    "TRADE_CHECKER": "مدقق التبادل"
+    "TRADE_CHECKER": "مدقق التبادل",
+    "INVENTORY_TRACKER": "متتبع المخزون"
   },
   "PAGES": {
     "SEO": {
@@ -1682,9 +1683,57 @@
       "AVATAR_ALT": "الصورة الرمزية لـ {name}",
       "OPEN_ROBLOX_PROFILE": "عرض الملف الشخصي لروبلوكس"
     },
+    "INVITE": {
+      "TITLE": "{name} لم تستخدم BloxSwaps حتى الآن",
+      "DESCRIPTION": "لماذا لا تدعوهم برابط الإحالة الخاص بك واكسب نسبة مئوية من كل عملية تداول مستقبلية يقومون بها!",
+      "COPY_LINK": "نسخ الرابط",
+      "LINK_COPIED": "تم النسخ",
+      "LOGIN_CTA": "سجّل الدخول للحصول على الرابط الخاص بك"
+    },
     "SEO": {
       "TITLE": "ملف {username} - BloxSwaps",
       "DESCRIPTION": "اعرض مخزون {username} MM2 الخاص بـ {username} وإحصائيات التداول والملف الشخصي على BloxSwaps."
+    }
+  },
+  "INVENTORY_TRACKER": {
+    "TITLE": "متتبع المخزون",
+    "SUBTITLE": "ابحث عن مخزون MM2 الخاص بأي لاعب في Roblox، وشارك مخزونك الخاص بك، وشاهد من هو في القمة.",
+    "SEO": {
+      "TITLE": "متعقب مخزون MM2 - ابحث عن أي لاعب | BloxSwaps",
+      "DESCRIPTION": "تتبع ومشاركة مخزون MM2 على BloxSwaps. ابحث عن عناصر وقيم أي لاعب في Roblox، وقم بتصدير مخزونك، وتسلق لوحة المتصدرين لأغنى اللاعبين."
+    },
+    "LOOKUP": {
+      "PLACEHOLDER": "أدخل اسم مستخدم Roblox...",
+      "SUBMIT": "بحث",
+      "CLEAR": "مسح البحث"
+    },
+    "MINE": {
+      "TITLE": "المخزون الخاص بك",
+      "TOTAL_INVENTORY_VALUE": "إجمالي قيمة المخزون",
+      "COMPLETED_TRADES": "التداولات المكتملة",
+      "TOTAL_VALUE_TRADED": "إجمالي القيمة المتداولة",
+      "LOGGED_OUT_TITLE": "تتبع المخزون الخاص بك",
+      "LOGGED_OUT_DESCRIPTION": "قم بتسجيل الدخول واستيراد مخزونك لعرض إحصائياتك ومشاركة ملفك الشخصي وتصدير صورة.",
+      "LOGGED_OUT_CTA": "تسجيل الدخول"
+    },
+    "SHARE": {
+      "PUBLIC_PROFILE": "الملف الشخصي العام",
+      "PUBLIC_PROFILE_DESCRIPTION": "اجعل مخزونك وإحصائيات التداول الخاصة بك مرئية لأي شخص لديه رابطك.",
+      "COPY_LINK": "نسخ الرابط",
+      "LINK_COPIED": "تم النسخ"
+    },
+    "EXPORT": {
+      "BUTTON": "التصدير كصورة",
+      "EXPORTING": "تصدير...",
+      "INVENTORY_VALUE": "قيمة المخزون",
+      "COMPLETED_TRADES": "التداولات المكتملة",
+      "VALUE_TRADED": "القيمة المتداولة",
+      "MORE_ITEMS": "+{count} المزيد من العناصر"
+    },
+    "LEADERBOARD": {
+      "TITLE": "أغنى لاعبي MM2",
+      "SUBTITLE": "أفضل اللاعبين مرتبة حسب قيمة المخزون العام.",
+      "EMPTY": "لا توجد قوائم جرد عامة حتى الآن. كن الأول!"
     }
   }
 }
