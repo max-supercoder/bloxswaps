@@ -1,9 +1,12 @@
 import type {
+  CreateItemGroupRequestDto,
+  ItemGroupResponseDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
   SettingRequestResponseDto,
   TradeResponseDto,
   TransactionResponseDto,
+  UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import { api, handleError } from "./instance";
@@ -142,6 +145,48 @@ const createPrice = async (data: {
   }
 };
 
+const getItemGroups = async () => {
+  try {
+    const { data } =
+      await api.get<ApiResponse<ItemGroupResponseDto[]>>("/admin/item-groups");
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch item groups");
+  }
+};
+
+const createItemGroup = async (dto: CreateItemGroupRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<ItemGroupResponseDto>>(
+      "/admin/item-groups",
+      dto,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create item group");
+  }
+};
+
+const updateItemGroup = async (id: string, dto: UpdateItemGroupRequestDto) => {
+  try {
+    const { data } = await api.patch<ApiResponse<ItemGroupResponseDto>>(
+      `/admin/item-groups/${id}`,
+      dto,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update item group");
+  }
+};
+
+const deleteItemGroup = async (id: string) => {
+  try {
+    await api.delete(`/admin/item-groups/${id}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete item group");
+  }
+};
+
 export const admin = {
   incrementUserBalance,
   banUser,
@@ -155,4 +200,8 @@ export const admin = {
   updateSettings,
   updateItemManualPrice,
   createPrice,
+  getItemGroups,
+  createItemGroup,
+  updateItemGroup,
+  deleteItemGroup,
 };

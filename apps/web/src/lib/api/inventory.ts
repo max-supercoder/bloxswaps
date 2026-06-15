@@ -3,6 +3,7 @@ import type {
   InventoryRequestBotResponseDto,
   InventoryRequestResponseDto,
   ItemDetailsQuantityResponseDto,
+  RelatedItemsResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { api, isNotFound } from "./instance";
@@ -64,4 +65,22 @@ export async function getSiteItemsCached(
   >;
   const items = json.data ?? [];
   return items;
+}
+
+export async function getRelatedItemsCached(
+  itemDetailsId: ItemDetailsQuantityResponseDto["id"],
+  revalidateSeconds = 3600,
+): Promise<RelatedItemsResponseDto | null> {
+  const res = await fetch(
+    `${env.NEXT_PUBLIC_API_BASE_URI}/items/${itemDetailsId}/related`,
+    {
+      next: { revalidate: revalidateSeconds },
+      cache: "force-cache",
+    },
+  );
+
+  if (!res.ok) return null;
+
+  const json = (await res.json()) as ApiResponse<RelatedItemsResponseDto>;
+  return json.data ?? null;
 }
