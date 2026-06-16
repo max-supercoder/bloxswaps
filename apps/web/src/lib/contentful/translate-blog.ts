@@ -5,7 +5,9 @@ import * as cma from "./cma";
 import { translateConstrained, translateRichText } from "./deepl";
 import type { TargetLocale, TranslateResult } from "./translate-blog.types";
 
-const TARGET_LANG_MAP: Record<Exclude<Locale, "en">, string> = {
+// DeepL target codes per locale. Locales DeepL can't translate (e.g. Filipino,
+// Malay) are intentionally absent and skipped during blog auto-translation.
+const TARGET_LANG_MAP: Partial<Record<Exclude<Locale, "en">, string>> = {
   de: "DE",
   es: "ES",
   fr: "FR",
@@ -13,10 +15,14 @@ const TARGET_LANG_MAP: Record<Exclude<Locale, "en">, string> = {
   pt: "PT-PT",
   ru: "RU",
   ar: "AR",
+  ro: "RO",
+  it: "IT",
+  id: "ID",
+  nl: "NL",
 };
 
 const TARGET_LOCALES = locales.filter(
-  (l): l is TargetLocale => l !== defaultLocale,
+  (l): l is TargetLocale => l !== defaultLocale && l in TARGET_LANG_MAP,
 );
 
 const resolveTargetLang = (locale: string) =>
