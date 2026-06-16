@@ -5,8 +5,17 @@ import type {
   ItemDetailsQuantityResponseDto,
   ItemGroupResponseDto,
 } from "@bloxswaps/dto";
-import { Button, Card, cn, SearchField, Spinner, Switch } from "@heroui/react";
 import {
+  Button,
+  Card,
+  cn,
+  SearchField,
+  Spinner,
+  Switch,
+  toast,
+} from "@heroui/react";
+import {
+  ArrowsClockwiseIcon,
   CheckIcon,
   PlusIcon,
   StackIcon,
@@ -24,6 +33,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
+import { revalidateValuePages } from "./actions";
 
 const INPUT_CLASSNAME =
   "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
@@ -62,6 +72,7 @@ export default function ItemGroupManagement() {
     Set<ItemDetailsQuantityResponseDto["id"]>
   >(new Set());
   const [search, setSearch] = useState("");
+  const [isRevalidating, setIsRevalidating] = useState(false);
 
   const filteredItems = useMemo(() => {
     if (!items) return [];
@@ -137,6 +148,22 @@ export default function ItemGroupManagement() {
     });
   };
 
+  const handleRevalidate = async () => {
+    setIsRevalidating(true);
+    try {
+      await revalidateValuePages();
+      toast.success("Value pages refreshed", {
+        description: "Similar items now reflect your latest changes",
+      });
+    } catch (error) {
+      toast.danger("Refresh failed", {
+        description: error instanceof Error ? error.message : "Unknown error",
+      });
+    } finally {
+      setIsRevalidating(false);
+    }
+  };
+
   const isSaving = createGroup.isPending || updateGroup.isPending;
   const isFormValid = name.trim().length > 0 && selectedIds.size >= 2;
 
@@ -149,19 +176,37 @@ export default function ItemGroupManagement() {
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
         <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
-              <StackIcon className="text-accent" size={20} />
+          <div className="mb-6 flex items-start flex-col md:flex-row justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+                <StackIcon className="text-accent" size={20} />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white">
+                  Similar Item Groups
+                </h3>
+                <p className="text-sm text-gray-400">
+                  Group items together so they show under "Similar Items" on
+                  each value page
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-lg font-semibold text-white">
-                Similar Item Groups
-              </h3>
-              <p className="text-sm text-gray-400">
-                Group items together so they show under "Similar Items" on each
-                value page
-              </p>
-            </div>
+
+            <Button
+              className="h-9 shrink-0 border border-border/50 bg-background px-3 text-xs font-medium text-white transition-colors hover:border-accent/70"
+              isPending={isRevalidating}
+              onPress={handleRevalidate}
+            >
+              {({ isPending }) => (
+                <>
+                  <ArrowsClockwiseIcon
+                    className={cn(isPending && "animate-spin")}
+                    size={14}
+                  />
+                  {isPending ? "Refreshing..." : "Refresh value pages"}
+                </>
+              )}
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

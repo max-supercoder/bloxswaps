@@ -67,6 +67,10 @@ export async function getSiteItemsCached(
   return items;
 }
 
+// Tag shared by every related-items fetch so an admin can invalidate them all
+// at once after editing item groups — see revalidateValuePages server action.
+export const RELATED_ITEMS_TAG = "related-items";
+
 export async function getRelatedItemsCached(
   itemDetailsId: ItemDetailsQuantityResponseDto["id"],
   revalidateSeconds = 3600,
@@ -74,7 +78,7 @@ export async function getRelatedItemsCached(
   const res = await fetch(
     `${env.NEXT_PUBLIC_API_BASE_URI}/items/${itemDetailsId}/related`,
     {
-      next: { revalidate: revalidateSeconds },
+      next: { revalidate: revalidateSeconds, tags: [RELATED_ITEMS_TAG] },
       cache: "force-cache",
     },
   );
