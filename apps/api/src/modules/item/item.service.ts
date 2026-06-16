@@ -223,7 +223,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   async createItemGroup(dto: CreateItemGroupRequestDto) {
     const { itemIds, ...rest } = dto;
-    return this.prisma.itemGroup.create({
+    const group = await this.prisma.itemGroup.create({
       data: {
         ...rest,
         itemGroupMembers: {
@@ -236,6 +236,8 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+    this.relatedItemsCaches.invalidate();
+    return group;
   }
 
   async updateItemGroup(groupId: string, dto: UpdateItemGroupRequestDto) {
@@ -248,7 +250,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       throw new BadRequestException("Cannot modify official SET groups");
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const updated = await this.prisma.$transaction(async (tx) => {
       if (dto.itemIds) {
         // remove memberships that are no longer present
         await tx.itemGroupMember.deleteMany({
@@ -278,6 +280,9 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       });
     });
+
+    this.relatedItemsCaches.invalidate();
+    return updated;
   }
 
   async deleteItemGroup(groupId: string) {
@@ -289,8 +294,10 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     if (group.type === ItemGroupType.SET)
       throw new BadRequestException("Cannot delete official SET groups");
 
-    return await this.prisma.itemGroup.delete({
+    const deleted = await this.prisma.itemGroup.delete({
       where: { id: groupId },
     });
+    this.relatedItemsCaches.invalidate();
+    return deleted;
   }
 }
