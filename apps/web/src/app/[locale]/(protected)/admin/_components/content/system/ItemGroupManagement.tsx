@@ -72,7 +72,21 @@ export default function ItemGroupManagement() {
     Set<ItemDetailsQuantityResponseDto["id"]>
   >(new Set());
   const [search, setSearch] = useState("");
+  const [groupSearch, setGroupSearch] = useState("");
   const [isRevalidating, setIsRevalidating] = useState(false);
+
+  const filteredGroups = useMemo(() => {
+    if (!groups) return [];
+
+    const query = groupSearch.toLowerCase().trim();
+    if (!query) return groups;
+
+    return groups.filter(
+      (group) =>
+        group.name.toLowerCase().includes(query) ||
+        TYPE_LABELS[group.type].toLowerCase().includes(query),
+    );
+  }, [groups, groupSearch]);
 
   const filteredItems = useMemo(() => {
     if (!items) return [];
@@ -225,6 +239,30 @@ export default function ItemGroupManagement() {
                 </Button>
               </div>
 
+              <SearchField
+                aria-label="Search groups"
+                className="w-full"
+                fullWidth
+                value={groupSearch}
+                variant="secondary"
+                onChange={setGroupSearch}
+              >
+                <SearchField.Group className="flex h-10 items-center rounded-md border border-border/50 bg-overlay transition-colors focus-within:border-accent/70">
+                  <SearchField.SearchIcon className="ms-3 h-4 w-4 text-gray-500" />
+                  <SearchField.Input
+                    className="min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-gray-500/70 outline-none"
+                    placeholder="Search groups by name or type..."
+                  />
+                  {groupSearch ? (
+                    <SearchField.ClearButton
+                      aria-label="Clear search"
+                      className="me-2 h-6 w-6 rounded text-gray-400 transition-colors hover:text-white"
+                      onPress={() => setGroupSearch("")}
+                    />
+                  ) : null}
+                </SearchField.Group>
+              </SearchField>
+
               <div className="max-h-[460px] overflow-y-auto rounded-md border border-border/40 bg-background scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#1A1A1D]">
                 {isLoadingGroups ? (
                   <div className="flex items-center justify-center py-12">
@@ -237,8 +275,12 @@ export default function ItemGroupManagement() {
                   <div className="py-12 text-center text-sm text-gray-500">
                     No groups yet. Create one to get started.
                   </div>
+                ) : filteredGroups.length === 0 ? (
+                  <div className="py-12 text-center text-sm text-gray-500">
+                    No groups match your search.
+                  </div>
                 ) : (
-                  groups.map((group) => {
+                  filteredGroups.map((group) => {
                     const isSet = group.type === ItemGroupType.SET;
                     return (
                       <div
