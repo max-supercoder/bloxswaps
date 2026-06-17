@@ -4,7 +4,10 @@ import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
-import { itemHrefSlug } from "@web/src/components/value-sheet/utils";
+import {
+  itemHrefSlug,
+  itemSeoName,
+} from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import {
   getRelatedItemsCached,
@@ -171,7 +174,7 @@ export async function generateMetadata({
     };
   }
 
-  const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
+  const name = itemSeoName(item);
   const title = t("SEO_TITLE", { name });
   const description = t("SEO_DESC", { name });
   const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
@@ -278,7 +281,7 @@ export default async function ItemDetailPage({
   });
   const similar = await getSimilar(items, item);
   // const priceHistory = await getPriceHistoryCached(item.id);
-  const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
+  const name = itemSeoName(item);
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: t("BREADCRUMBS.HOME"), href: "/" },
