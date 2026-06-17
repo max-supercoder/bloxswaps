@@ -1,8 +1,12 @@
-import { INVENTORY_LEADERBOARD_LIMIT } from "@api/src/constants/leaderboard.constants";
+import { DataCache } from "@api/src/common/utils/data-cache";
+import {
+  INVENTORY_LEADERBOARD_CACHE_TTL_MS,
+  INVENTORY_LEADERBOARD_LIMIT,
+} from "@api/src/constants/leaderboard.constants";
 import type { User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
-import Decimal from "decimal.js";
+import type Decimal from "decimal.js";
 
 interface LeaderboardRow {
   roblox_username: User["robloxUsername"];
@@ -13,9 +17,20 @@ interface LeaderboardRow {
 
 @Injectable()
 export class LeaderboardService {
+  // The aggregation is heavy - serve stale while a refresh runs in the background
+  private leaderboardCache = new DataCache(
+    () => this.computeInventoryLeaderboard(),
+    INVENTORY_LEADERBOARD_CACHE_TTL_MS,
+    true,
+  );
+
   constructor(private prisma: PrismaService) {}
 
   async getInventoryLeaderboard() {
+    return this.leaderboardCache.get();
+  }
+
+  private async computeInventoryLeaderboard() {
     const rows = await this.prisma.$queryRaw<LeaderboardRow[]>`
       SELECT
         u.roblox_username,
