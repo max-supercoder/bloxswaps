@@ -39,6 +39,29 @@ export function itemHrefSlug(item: { slug: string; id?: string }) {
   return item.slug;
 }
 
+function slugifyName(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function itemSeoName(item: {
+  displayName: string;
+  chroma: boolean;
+  slug: string;
+}) {
+  const displayName = item.chroma
+    ? `Chroma ${item.displayName}`
+    : item.displayName;
+  if (item.slug === slugifyName(displayName)) return displayName;
+  return item.slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function hexToRgba(hex: string, alpha = 1) {
   try {
     const h = hex.replace("#", "");
