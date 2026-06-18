@@ -66,8 +66,8 @@ export default function Client({
 
   const [priceRange, setPriceRange] = useState<[number, number]>(priceBounds);
   useEffect(() => {
-    setPriceRange(priceBounds);
-  }, [priceBounds]);
+    setPriceRange([priceBounds[0], priceBounds[1]]);
+  }, [priceBounds[0], priceBounds[1]]);
 
   const filtered = useMemo(() => {
     let out = items;
@@ -170,6 +170,7 @@ export default function Client({
   };
 
   const resetToFirstPage = () => {
+    if (currentPage === 1) return;
     setCurrentPage(1);
     router.replace(buildHrefForPage(1), { scroll: false });
   };

@@ -425,7 +425,7 @@
         "TITLE": "Negociar itens de MM2",
         "PAGE_CONTENT": {
           "INTRO": {
-            "PARAGRAPH_1": "O MM2 tem uma das comunidades de negociação mais ativas do Roblox. Os jogadores trocam facas, armas e mascotes que vão desde drops comuns até alguns dos itens mais raros do jogo, incluindo Godlies, Chromas e Ancients.",
+            "PARAGRAPH_1": "O MM2 tem uma das comunidades de negociação mais ativas do Roblox. Os jogadores trocam <knives>facas</knives>, <guns>armas</guns> e <pets>mascotes</pets> que vão desde drops comuns até alguns dos itens mais raros do jogo, incluindo <godly>Godlies</godly>, <chroma>Chromas</chroma> e <ancient>Ancients</ancient>.",
             "PARAGRAPH_2": "Os valores dos itens mudam consoante a procura, a raridade e as atualizações do jogo, por isso acompanhar as taxas de troca justas é algo com que todos os jogadores sérios de MM2 lidam. Muitas trocas correm mal simplesmente porque uma das partes não estava a par dos valores atuais, o que é uma situação frustrante quando só queres aumentar o teu inventário.",
             "PARAGRAPH_3": "O BloxSwaps elimina a incerteza do processo. Com negociação automatizada, transações seguras e mais de 2,5 milhões de trocas concluídas, podes negociar itens de MM2 sem te preocupares com burlas ou negócios injustos."
           },
@@ -683,7 +683,8 @@
         "DEFAULT_CATEGORY_TITLE": "Categoria"
       },
       "HERO": {
-        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoria imagem"
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoria imagem",
+        "DEFAULT_DESCRIPTION": "Esta categoria reúne guias de MM2, dicas de trading e recursos escritos para ajudar jogadores de todos os níveis a entender melhor o jogo. Novo conteúdo é adicionado regularmente para acompanhar as atualizações e mudanças à medida que acontecem."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Mensagens em",

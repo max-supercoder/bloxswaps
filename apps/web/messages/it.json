@@ -1,0 +1,1689 @@
+{
+  "COMMON": {
+    "MENU": "Menu",
+    "YES": "Sì",
+    "NO": "No",
+    "CONFIRM": "Conferma",
+    "CLOSE": "Chiudi",
+    "NAVIGATION": "Navigazione",
+    "RETURN_TO_HOME": "Torna alla home",
+    "SIGN_IN_VIA_ROBLOX": "Accedi tramite Roblox",
+    "ITEM": "{count, plural, =0 {Nessun oggetto} one {1 oggetto} other {# oggetti}}",
+    "KEEP": "Mantieni",
+    "NEXT": "Avanti",
+    "RESET": "Reimposta",
+    "REFRESH": "Aggiorna",
+    "CANCEL": "Annulla",
+    "HOW_IT_WORKS": "Come funziona",
+    "CLICK": "Clicca",
+    "ENGLISH_ONLY_TOOLTIP": "Questa pagina è disponibile solo in inglese",
+    "LANGUAGE": "Lingua",
+    "CHANGE": "Cambia",
+    "LOADING": "Caricamento",
+    "SUCCESS": "Operazione riuscita",
+    "ERROR": "Errore",
+    "FAILED": "Non riuscito",
+    "NO_ITEMS_SELECTED": "Nessun oggetto selezionato",
+    "ERROR_ENCOUNTERED": "Errore rilevato",
+    "UNKNOWN_ERROR": "Errore sconosciuto",
+    "OOPS_SOMETHING_WENT_WRONG": "Ops! Qualcosa è andato storto",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Si è verificato un errore imprevisto durante l'elaborazione della tua richiesta.",
+    "RECENT_TRADES_LOADED": "Scambi recenti caricati",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Impossibile recuperare gli scambi recenti",
+    "BOT_RESTART_INITIATED": "Riavvio del bot avviato",
+    "FAILED_TO_RESTART_BOT": "Impossibile riavviare il bot",
+    "GIVEN_ITEMS": "Oggetti dati",
+    "RECEIVED_ITEMS": "Oggetti ricevuti",
+    "TRADE": "Scambio",
+    "TRADES": "Scambi",
+    "USERS": "Utenti",
+    "SYSTEM": "Sistema",
+    "VIEW_TRADE": "Vedi scambio",
+    "JOIN_TRADE": "Unisciti allo scambio",
+    "CANCEL_TRADE": "Annulla scambio",
+    "START_TRADE": "Avvia scambio",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Righe per pagina",
+      "ROWS_LABEL": "{count, number} righe",
+      "SHOWING_RANGE": "Mostrati {start, number}–{end, number} di {total, number} oggetti",
+      "PREVIOUS": "Pagina precedente",
+      "NEXT": "Pagina successiva",
+      "GO_TO_PAGE": "Vai alla pagina {page, number}",
+      "JUMP_BACK": "Torna indietro di {count, number} pagine",
+      "JUMP_FORWARD": "Vai avanti di {count, number} pagine"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Guadagna monete",
+    "SUBTITLE": "Modi per ottenere monete su BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Giveaway su Discord",
+      "DESCRIPTION": "Unisciti al nostro Discord per giveaway di monete ed eventi community regolari."
+    },
+    "CREATOR": {
+      "TITLE": "Programma affiliati",
+      "DESCRIPTION": "Applica un codice creator e scambia per raggiungere traguardi.",
+      "CREATE_CODE": "Oppure crea il tuo codice e guadagna dagli scambi degli altri."
+    },
+    "DEPOSIT": {
+      "TITLE": "Deposita oggetti",
+      "DESCRIPTION": "Deposita oggetti MM2 per ricevere monete in base al loro valore."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Accedi con Roblox",
+    "ENTER_USERNAME": "Inserisci il tuo nome utente Roblox per continuare",
+    "ROBLOX_USERNAME": "Nome utente Roblox",
+    "USERNAME_PLACEHOLDER": "Inserisci il tuo nome utente",
+    "PRESS_ENTER_TO_CONTINUE": "Premi Invio per continuare",
+    "IS_THIS_YOUR_ACCOUNT": "È questo il tuo account Roblox?",
+    "VIEW_ROBLOX_PROFILE": "Vedi profilo Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Clicca \"Sì, sono io\" per continuare o \"No, riprova\" per inserire un altro nome utente.",
+    "PRESS_ENTER_TO_CONFIRM": "Premi Invio per confermare",
+    "VERIFICATION_INSTRUCTIONS": "Per verificare il tuo account, aggiungi la seguente frase di accesso al tuo profilo Roblox:",
+    "COPY_PASSPHRASE": "Copia frase di accesso",
+    "GET_NEW_PASSPHRASE": "Ottieni nuova frase di accesso",
+    "INSTRUCTIONS": "Istruzioni:",
+    "STEP_1": "Copia la frase qui sopra",
+    "STEP_2": "Vai al tuo profilo Roblox",
+    "STEP_3": "Incollala nella sezione Informazioni",
+    "STEP_4": "Clicca su verifica qui sotto quando hai finito",
+    "OPEN_ROBLOX_PROFILE": "Apri profilo Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Premi Invio per verificare quando hai finito",
+    "CONTINUE": "Continua",
+    "YES_ITS_ME": "Sì, sono io",
+    "NO_TRY_AGAIN": "No, riprova",
+    "VERIFY": "Verifica",
+    "BACK": "Indietro",
+    "INVALID_USERNAME_ERROR": "Nome utente Roblox non valido o utente non trovato. Controlla e riprova.",
+    "FETCH_PROFILE_ERROR": "Si è verificato un errore durante il recupero del tuo profilo Roblox. Riprova.",
+    "USER_NOT_FOUND_ERROR": "Utente Roblox non trovato o errore API.",
+    "FETCH_IDENTITY_ERROR": "Impossibile recuperare l'identità Roblox (Errore {status}). Riprova.",
+    "CONNECTION_ERROR": "Si è verificato un errore durante il recupero dell'identità Roblox. Controlla la connessione."
+  },
+  "NAV": {
+    "FAQ": "FAQ",
+    "CREATOR_CODE": "Codice creator",
+    "VALUES": "Valori",
+    "TRADE_CHECKER": "Controllo scambi"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Bot di scambio MM2 istantaneo – Scambia oggetti Murder Mystery 2",
+        "DESC": "Scambia armi MM2 subito con il nostro bot automatico 24/7. Scambi Murder Mystery 2 rapidi, sicuri e senza problemi.",
+        "KEYWORDS": "scambi MM2, Murder Mystery 2, scambio oggetti, BloxSwaps, oggetti MM2, bot di scambio, armi MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Immagine principale"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "Scambia oggetti MM2 subito - Scambi 24/7",
+        "DESC": "Sfoglia migliaia di oggetti MM2 e scambia subito. Il sistema bot automatico completa gli scambi in meno di 2 minuti. Scambi sicuri, rapidi e senza truffe."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "La tua offerta",
+        "YOU_RECEIVE": "Ricevi",
+        "YOU_PROVIDE": "Fornisci",
+        "SEND": "Invia",
+        "RECEIVE": "Ricevi",
+        "MY_SKINS": "Le mie skin",
+        "ALL_SKINS": "Tutte le skin",
+        "RESET_FILTERS": "Reimposta filtri",
+        "REMOVE": "Rimuovi",
+        "CART": "Carrello",
+        "IMPORT_INVENTORY": "Importa<br></br> inventario",
+        "OVERSTOCK": "Scorte eccessive",
+        "OUT_OF_STOCK": "Esaurito",
+        "CLEAR_CART": "Svuota carrello",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Valore netto oggetti}}",
+        "IN_CART": "Nel carrello",
+        "JOIN_LOBBY": "Entra nella lobby"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Errore caricamento scambio",
+        "TRADE_LOADING_ERROR_MESSAGE": "Si è verificato un errore durante il caricamento della pagina di scambio."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Scambio creato",
+          "DESCRIPTION": "Il tuo scambio è stato creato correttamente. Ora puoi vederlo nella cronologia scambi."
+        },
+        "ERROR": {
+          "TITLE": "Errore creazione scambio",
+          "GENERIC": {
+            "TITLE": "Errore creazione scambio",
+            "DESCRIPTION": "Si è verificato un errore durante la creazione dello scambio. Riprova."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Caricamento di tutti i Godly"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Cerca i tuoi oggetti...",
+        "PIN_FILTERS": "Fissa i filtri al ricaricamento",
+        "SORT": {
+          "PRICE_HIGH": "Prezzo: alto → basso",
+          "PRICE_LOW": "Prezzo: basso → alto",
+          "NAME_ASC": "Nome: A → Z",
+          "NAME_DESC": "Nome: Z → A",
+          "STOCK_HIGH": "Scorte: alte → basse",
+          "STOCK_LOW": "Scorte: basse → alte"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Annulla scambio",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Conferma annullamento",
+          "DESCRIPTION": "Vuoi davvero annullare il tuo scambio?",
+          "COOLDOWN_PREFIX": "Dopo l'annullamento, devi attendere",
+          "COOLDOWN_SUFFIX": "prima di avviare un nuovo scambio."
+        },
+        "SUCCESS": {
+          "TITLE": "Scambio annullato",
+          "DESCRIPTION": "Il tuo scambio è stato annullato correttamente. Ora puoi vederlo nella cronologia scambi."
+        },
+        "ERROR": {
+          "TITLE": "Errore annullamento scambio",
+          "GENERIC": {
+            "TITLE": "Errore annullamento scambio",
+            "DESCRIPTION": "Si è verificato un errore durante l'annullamento dello scambio. Riprova."
+          },
+          "JOINED": {
+            "TITLE": "Errore annullamento scambio",
+            "DESCRIPTION": "Non puoi annullare uno scambio dopo essere entrato nel gioco. Esci dal gioco per annullarlo."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Limite oggetti raggiunto",
+          "DESCRIPTION": "Non hai altri oggetti di questo tipo nel tuo inventario"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Limite scorte raggiunto",
+          "DESCRIPTION": "Puoi avere solo {availableQuantity}x{displayName} nel carrello"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Oggetto già aggiunto",
+          "DESCRIPTION": "{displayName} è già nella tua offerta"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Oggetto già aggiunto",
+          "DESCRIPTION": "{displayName} è già nella tua lista di ricezione"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Oggetto rimosso dal carrello",
+          "DESCRIPTION": "{displayName} è ora esaurito"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Quantità carrello regolata",
+          "DESCRIPTION": "{displayName} ridotto a {availableQuantity} (scorte limitate)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Cooldown attivo",
+        "DESCRIPTION": "Puoi avviare un nuovo scambio tra {seconds} secondi"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Scambio attivo in corso",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Completa lo scambio attuale prima di avviarne uno nuovo.",
+        "NO_ITEMS_FOUND": "Nessun oggetto trovato",
+        "TRY_ADJUSTING_FILTERS": "Prova a modificare i filtri o i criteri di ricerca.",
+        "FAILED_TO_LOAD": "Impossibile caricare gli oggetti",
+        "TRY_AGAIN": "Riprova"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Filtra oggetti da ricevere",
+        "FILTER_SEND_ITEMS": "Filtra oggetti da inviare",
+        "TITLE": "Filtra oggetti",
+        "HIDE_OUT_OF_STOCK": "Nascondi esauriti",
+        "HIDE_OVERSTOCK": "Nascondi scorte eccessive",
+        "RESET_ALL_WARNING": "Questo reimposterà i filtri su entrambi i lati.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Visibilità oggetti",
+          "SHOW_FAVORITES_ONLY": "Mostra solo preferiti",
+          "FAVORITES_INFO": "Tocca l'icona del cuore sugli oggetti per aggiungerli ai preferiti. Attiva questa opzione per mostrare solo gli oggetti preferiti.",
+          "FAVORITES_INFO_DESKTOP": "Clicca sull'icona del cuore sugli oggetti per aggiungerli ai preferiti. Attiva questa opzione per mostrare solo gli oggetti preferiti."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Selettore prezzo",
+          "DESCRIPTION": "Seleziona l'intervallo di prezzo per cui vuoi scambiare."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Scambia subito le tue armi MM2",
+          "SUBTITLE": "Accedi per vedere il tuo inventario MM2. Seleziona le armi che vuoi scambiare con gli oggetti MM2 dei tuoi sogni. Scegli tra migliaia di oggetti da ricevere subito dall'inventario dei nostri bot."
+        },
+        "TITLE": "La tua offerta",
+        "SUBTITLE": "Aggiungi gli oggetti che vuoi scambiare dal tuo inventario.",
+        "BODY": "Sfoglia i tuoi oggetti a sinistra per iniziare a creare la tua offerta.",
+        "MOBILE_EMPTY_STATE": "Aggiungi oggetti alla tua offerta per iniziare a scambiare!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Ricevi",
+        "SUBTITLE": "Scegli gli oggetti che vuoi ricevere dal nostro inventario.",
+        "BODY": "Scegli gli oggetti MM2 dei tuoi sogni a destra per completare lo scambio.",
+        "MOBILE_EMPTY_STATE": "Scegli gli oggetti che vuoi ricevere da noi!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Saldo dopo",
+        "DEPOSIT_NEEDED": "Deposito necessario",
+        "CURRENT_BALANCE": "Saldo attuale",
+        "AFTER_TRADE": "Dopo lo scambio",
+        "ADDITIONAL_COINS_NEEDED": "Monete aggiuntive necessarie",
+        "YOUR_OFFER": "La tua offerta",
+        "YOU_RECEIVE": "Ricevi"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Limite carrello raggiunto",
+        "DESCRIPTION": "Puoi tenere solo quattro oggetti in {sideLabel}. Scegline uno da sostituire o annulla la nuova selezione.",
+        "INCOMING_ITEM_LABEL": "Oggetto in arrivo",
+        "REPLACE_PROMPT": "Sostituisci un oggetto esistente",
+        "REPLACE_BUTTON": "Sostituisci oggetto"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Aggiungi oggetti alla tua offerta per iniziare a scambiare!",
+        "CHOOSE_ITEMS_MESSAGE": "Scegli gli oggetti che vuoi ricevere da noi!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Oggetti dati",
+        "RECEIVED_ITEMS": "Oggetti ricevuti"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Richiesta inventario",
+        "STEP_1": {
+          "TITLE": "Passaggio 1: trova e unisciti al nostro bot",
+          "BODY": "Prima devi trovare e unirti al nostro bot in Murder Mystery 2. Questo è il bot che analizzerà il tuo inventario e ti invierà gli oggetti che desideri.",
+          "TRADING_BOT_NAME": "Bot di scambio",
+          "TRADING_BOT_DESCRIPTION": "Aggiungi il bot come amico tramite il suo profilo ed entra nella sua partita.",
+          "TRADING_BOT_LINK": "Entra nella lobby privata"
+        },
+        "STEP_2": {
+          "TITLE": "Passaggio 2: scansione automatica e ritorno",
+          "BODY": "Dopo essere entrato, il bot analizza automaticamente il tuo inventario e ti disconnette (nessuno scambio necessario). Poi torna qui.",
+          "BODY_2": "Il tuo inventario dovrebbe caricarsi automaticamente. In caso contrario, clicca su aggiorna.",
+          "REFRESH_INVENTORY": "Aggiorna inventario"
+        },
+        "STEP_3": {
+          "TITLE": "Passaggio 3: ricevi i tuoi oggetti",
+          "BODY": "Dopo che il bot avrà analizzato il tuo inventario, riceverai gli oggetti che desideri."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Verifica prima di aggiungere",
+        "DESCRIPTION": "Attenzione a truffatori e imitatori. Controlla sempre di aggiungere il bot corretto e di scambiare con l'account giusto.",
+        "VERIFY_BOT": "Stai per aggiungere:",
+        "NEVER_SHOW_AGAIN": "Non mostrare più"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Annullamento..."
+        },
+        "TITLE": "Scambio attivo",
+        "DESCRIPTION": "Aggiungi il bot e accetta la richiesta di scambio nel gioco.",
+        "YOU_PROVIDE": "FORNISCI",
+        "YOU_RECEIVE": "RICEVI",
+        "ADD_BOT": "Aggiungi bot",
+        "JOIN_LOBBY": "Entra nella lobby",
+        "STEP": "Passaggio {order, number}",
+        "NO_STEPS_FOUND": "Nessun passaggio di scambio trovato.",
+        "PREV": "Prec.",
+        "NEXT": "Avanti"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Panoramica scambio",
+        "NO_ITEMS_SELECTED": "Nessun oggetto selezionato",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Clicca su una sezione per vedere tutti gli oggetti",
+        "QTY": "Qtà",
+        "ITEM_ALT": "Oggetto",
+        "UNNAMED_ITEM": "Oggetto senza nome"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Bot di scambio MM2 istantaneo – Scambia oggetti Murder Mystery 2",
+        "DESC": "Scambia armi MM2 subito con il nostro bot automatico 24/7. Scambi Murder Mystery 2 rapidi, sicuri e senza problemi.",
+        "KEYWORDS": "scambi MM2, Murder Mystery 2, scambio oggetti, BloxSwaps, oggetti MM2, bot di scambio, armi MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Immagine principale"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Scambio completato",
+          "DESCRIPTION": "I tuoi oggetti sono stati scambiati correttamente.",
+          "YOU_GAVE": "Hai dato",
+          "YOU_RECEIVED": "Hai ricevuto",
+          "NET_VALUE": "Valore netto",
+          "DONE": "Fatto",
+          "NO_ITEMS": "Nessun oggetto"
+        },
+        "CANCELLED": {
+          "TITLE": "Scambio annullato",
+          "PARTIALLY_COMPLETED_TITLE": "Scambio parzialmente completato",
+          "DESCRIPTION": "Non è stato possibile completare il tuo scambio.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Alcuni oggetti sono stati scambiati, ma lo scambio non è stato completato del tutto. Hai ricevuto monete per gli scambi completati.",
+          "GOT_IT": "Capito",
+          "REASON_LABEL": "Motivo"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Qualcosa è andato storto",
+            "DESCRIPTION": "Il tuo scambio è stato annullato in modo imprevisto. Prova ad avviare un nuovo scambio — se continua a succedere, contattaci su Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Hai annullato lo scambio",
+            "DESCRIPTION": "Hai annullato questo scambio dal sito."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Scambio rifiutato nel gioco",
+            "DESCRIPTION": "Lo scambio è stato rifiutato o non è stato possibile completarlo nella finestra di scambio MM2. Assicurati di inviare una richiesta di scambio al bot e completarla."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Hai lasciato il gioco",
+            "DESCRIPTION": "Hai lasciato il server del bot prima della fine dello scambio. Resta nel gioco finché il bot non completa lo scambio con te."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Lo scambio precedente è stato annullato",
+            "DESCRIPTION": "Una parte precedente del tuo scambio è stata annullata, quindi anche le parti rimanenti sono state interrotte. Avvia un nuovo scambio per riprovare."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Segnalato dalla sicurezza",
+            "DESCRIPTION": "Il nostro sistema ha rilevato una variazione sospetta del saldo durante questo scambio. Se pensi sia un errore, contattaci su Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Gli oggetti non corrispondevano",
+            "DESCRIPTION": "Il bot ha aggiunto gli oggetti sbagliati alla finestra di scambio. Questo è stato rilevato automaticamente per proteggere il tuo scambio. Riprova."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Ti mancano oggetti",
+            "DESCRIPTION": "Alcuni oggetti della tua offerta non sono stati trovati nel tuo inventario MM2. Il tuo inventario si sincronizza automaticamente."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Al bot mancano oggetti",
+            "DESCRIPTION": "Il bot non ha trovato gli oggetti necessari nel suo inventario. Può succedere se un altro scambio è stato completato nello stesso momento. Riprova."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Il bot non ha potuto caricare l'inventario",
+            "DESCRIPTION": "Il bot non è riuscito a caricare il suo inventario. Di solito è temporaneo — riprova tra poco."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Tempo dello scambio scaduto",
+            "DESCRIPTION": "La finestra di scambio è rimasta aperta troppo a lungo senza completamento. Assicurati che i tuoi oggetti siano pronti e conferma lo scambio rapidamente."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Scambio scaduto",
+            "DESCRIPTION": "Questo scambio è scaduto prima di poter essere completato. Avvia un nuovo scambio quando sei pronto."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Scambia oggetti MM2",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 ha una delle community di scambio più attive su Roblox. I giocatori scambiano <knives>coltelli</knives>, <guns>pistole</guns> e <pets>pet</pets> che vanno dai drop comuni ad alcuni degli oggetti più rari del gioco, inclusi <godly>Godly</godly>, <chroma>Chroma</chroma> e <ancient>Ancient</ancient>.",
+            "PARAGRAPH_2": "I valori degli oggetti cambiano in base a domanda, rarità e aggiornamenti del gioco, quindi seguire i tassi di scambio equi è qualcosa che ogni giocatore MM2 serio deve gestire. Molti scambi vanno male semplicemente perché una parte non era aggiornata sui valori attuali, una situazione frustrante quando stai solo cercando di costruire il tuo inventario.",
+            "PARAGRAPH_3": "BloxSwaps elimina l'incertezza dal processo. Con scambi automatici, transazioni sicure e oltre 2,5 milioni di scambi completati, puoi scambiare oggetti MM2 senza preoccuparti di truffe o accordi ingiusti."
+          },
+          "SECTION_1": {
+            "HEADING": "Quali sono le rarità degli oggetti MM2?",
+            "PARAGRAPH_1": "Gli oggetti MM2 sono divisi in otto livelli di rarità che determinano quanto sono difficili da trovare e quanto valgono negli scambi.",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Gli oggetti Common sono abbondanti e di basso valore. Gli oggetti Godly e Ancient sono le rarità alte standard, mentre Unique copre regali unici degli sviluppatori."
+          },
+          "SECTION_2": {
+            "HEADING": "Come scambiare in MM2",
+            "PARAGRAPH_1": "Devi raggiungere il livello 10 prima che il pulsante di scambio si sblocchi. Quando puoi scambiare, segui questi passaggi:",
+            "STEP_ITEMS": {
+              "1": "Avvia Roblox ed entra in un server MM2 qualsiasi.",
+              "2": "Apri la lista giocatori (in alto a destra) e clicca sull'utente con cui vuoi scambiare.",
+              "3": "Scegli 'Scambia' e attendi che accetti.",
+              "4": "Aggiungi fino a quattro oggetti alla finestra e controlla la sua offerta.",
+              "5": "Clicca su 'Accetta' dopo il conto alla rovescia se lo scambio sembra equo."
+            },
+            "PARAGRAPH_2": "MM2 limita gli scambi a quattro oggetti, quindi gli scambi più grandi richiedono più finestre di scambio o un servizio automatico come BloxSwaps."
+          },
+          "SECTION_3": {
+            "HEADING": "Qual è l'oggetto più raro in MM2?",
+            "PARAGRAPH_1": "L'oggetto più raro in MM2 è Nik's Scythe, un coltello di rarità Ancient riservato al creatore del gioco, Nikilis, e a pochi utenti fidati. Non è mai stato ottenibile da crate, eventi o crafting.",
+            "PARAGRAPH_2": "Esistono solo poche copie, quindi appare su siti di scambio come BloxSwaps solo quando un proprietario sceglie di scambiarlo; la disponibilità è quindi imprevedibile."
+          },
+          "SECTION_4": {
+            "HEADING": "Come ottenere Godly in Murder Mystery 2",
+            "PARAGRAPH_1": "Gli oggetti Godly sono rari, quindi la maggior parte dei giocatori combina più metodi per ottenerli:",
+            "LIST_ITEMS": {
+              "1": "Aprire crate di armi specifiche, anche se le probabilità sono sotto l'1%.",
+              "2": "Ricette di crafting che consumano materiali riciclabili.",
+              "3": "Eventi festivi o a tempo limitato che rilasciano Godly esclusivi.",
+              "4": "Scambi tra giocatori per puntare a un oggetto specifico che desideri.",
+              "5": "Scambi tramite BloxSwaps per trasformare subito oggetti indesiderati in un Godly."
+            },
+            "PARAGRAPH_2": "Scambiare tramite BloxSwaps è di solito il percorso più rapido se hai in mente un Godly specifico."
+          },
+          "SECTION_5": {
+            "HEADING": "Truffe negli scambi MM2 a cui fare attenzione",
+            "INTRO": "Gli scambi MM2 comportano rischi reali e i truffatori sono attivi in tutta la community. Queste sono le truffe più comuni da tenere d'occhio.",
+            "PARAGRAPH_1": "Lo sharking è una delle tattiche più frequenti: qualcuno ti convince che il tuo oggetto vale molto meno del suo valore reale usando <valuesLink>valori MM2</valuesLink> falsi o obsoleti. Verifica sempre i prezzi degli oggetti da una fonte affidabile prima di accettare qualsiasi scambio e usa un <checkerLink>controllo scambi</checkerLink> per confermare che l'offerta sia equa prima di procedere.",
+            "PARAGRAPH_2": "Lo scambio di oggetti all'ultimo secondo avviene appena prima che scada il timer di accettazione, sostituendo un oggetto di alto valore con uno molto più economico. Non correre mai nella schermata di conferma: prenditi un secondo per controllare che tutto su entrambi i lati corrisponda a quanto concordato.",
+            "PARAGRAPH_3": "Anche link di phishing e falsi strumenti di duplicazione sono comuni. Sono progettati per rubare il cookie del tuo account Roblox, dando ai truffatori accesso completo al tuo account. Nessuno strumento legittimo può duplicare oggetti, quindi evita tutto ciò che afferma il contrario.",
+            "PARAGRAPH_4": "Controlla due volte ogni offerta prima di accettare e usa piattaforme affidabili per mantenere il tuo inventario al sicuro."
+          }
+        },
+        "FAQ_TITLE": "Domande frequenti",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "BloxSwaps è legittimo?",
+            "PARAGRAPH_1": "Sì. BloxSwaps è una piattaforma legittima di scambio MM2 con oltre 2,5 milioni di scambi completati. Tutti gli scambi sono gestiti tramite un sistema automatico, eliminando la necessità di trattare con singoli giocatori e i rischi associati. La piattaforma offre anche supporto 24/7 in caso di problemi durante uno scambio."
+          },
+          "ITEM_2": {
+            "QUESTION": "Come funziona lo scambio MM2 automatico su BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps funziona con un sistema di inventario bot. Sfogli gli oggetti MM2 disponibili sulla piattaforma, scegli quello che vuoi e poi aggiungi oggetti dal tuo inventario che corrispondono al prezzo indicato. Quando entrambi i lati sono compilati, confermi e lo scambio avviene subito."
+          },
+          "ITEM_3": {
+            "QUESTION": "Quali oggetti MM2 posso scambiare su BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps supporta lo scambio di un'ampia gamma di oggetti MM2, inclusi Godly, Chroma, Ancient, Vintage e Legendary. Puoi sfogliare l'inventario disponibile sulla piattaforma per vedere esattamente cosa è in stock prima di confermare uno scambio."
+          },
+          "ITEM_4": {
+            "QUESTION": "Cosa succede se i miei oggetti valgono più dell'oggetto che voglio ricevere?",
+            "PARAGRAPH_1": "Se gli oggetti che offri superano il valore di ciò che prendi dall'inventario BloxSwaps, il valore rimanente viene convertito in monete BloxSwaps. Queste monete sono conservate nel tuo account e possono essere usate per scambi futuri sulla piattaforma."
+          },
+          "ITEM_5": {
+            "QUESTION": "Quanto dura uno scambio MM2 su BloxSwaps?",
+            "PARAGRAPH_1": "La maggior parte degli scambi viene completata in pochi secondi tramite il sistema automatico. Dopo aver confermato la tua offerta, entri nella lobby del bot e, se gli oggetti sono disponibili, lo scambio procede senza attese."
+          },
+          "ITEM_6": {
+            "QUESTION": "Ho problemi a scambiare su BloxSwaps. Cosa devo fare?",
+            "PARAGRAPH_1": "Se riscontri problemi, contatta direttamente il team di supporto BloxSwaps tramite il server Discord. Il team è disponibile 24/7 e può aiutare a risolvere problemi di scambio, rispondere a domande su oggetti specifici o assisterti con qualsiasi altra necessità."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Domande frequenti",
+      "META_TITLE": "BloxSwaps - Domande frequenti",
+      "META_DESCRIPTION": "Trova risposte a tutte le tue domande su BloxSwaps, la piattaforma definitiva per scambiare in Murder Mystery 2",
+      "META_KEYWORDS": "scambi MM2, oggetti Murder Mystery 2, FAQ BloxSwaps, MM2 Godly, MM2 Chroma, scambi MM2 sicuri, scambi MM2 istantanei",
+      "QUESTIONS": {
+        "Q1": "Che cos'è BloxSwaps?",
+        "A1": "BloxSwaps è la piattaforma definitiva di scambio per <b> Murder Mystery 2 (MM2)</b>. Se cerchi un modo rapido, sicuro e senza problemi per scambiare i tuoi oggetti MM2 con altri che preferisci, BloxSwaps fa al caso tuo. Scambia facilmente coltelli e pistole indesiderati e migliorali nel <b>godly</b> dei tuoi sogni restando al sicuro dalle truffe. Vediamo cosa rende BloxSwaps la scelta migliore per la community <b>MM2</b>. <br></br> BloxSwaps è una piattaforma dove i giocatori di <b>Murder Mystery 2</b> possono scambiare subito i loro oggetti di gioco con altri che desiderano. Che tu stia cercando un coltello Godly o voglia scambiare una pistola rara, BloxSwaps offre una soluzione fluida e sicura per le tue esigenze di scambio. La nostra piattaforma è progettata per <b>MM2</b>, garantendo scambi rapidi con piena trasparenza e sicurezza.",
+        "Q2": "Come scambiare in Murder Mystery 2",
+        "A2": "Scambiare in Murder Mystery 2 è uno dei modi principali per collezionare oggetti rari e preziosi. Per scambiare con altri giocatori: <br></br><ol><li>Apri il gioco MM2 su Roblox.</li><li>Trova un giocatore con cui vuoi scambiare.</li><li>Clicca sul suo profilo e seleziona l'opzione di scambio.</li><li>Entrambi i giocatori possono offrire oggetti e, una volta raggiunto l'accordo, lo scambio viene completato.</li></ol><br></br>Anche se scambiare in MM2 può essere emozionante, trovare giocatori affidabili e buoni accordi non è sempre facile. È qui che entra in gioco <b>BloxSwaps</b>!",
+        "Q3": "Come usare BloxSwaps?",
+        "A3": "Usare BloxSwaps è semplice, rapido ed efficiente. Ecco una guida passo passo per iniziare: <ol><li><b>Accedi:</b> inizia accedendo tramite Roblox.</li> <li><b>Seleziona i tuoi oggetti:</b> scegli dal tuo inventario gli oggetti che vuoi scambiare nella sezione \"La tua offerta\".</li> <li><b>Sfoglia il nostro inventario:</b> sfoglia la sezione \"Ricevi\", che mostra il vasto inventario BloxSwaps con ogni oggetto disponibile; avremo sicuramente gli oggetti che desideri!</li> <li><b>Scambio istantaneo:</b> quando trovi lo scambio perfetto, confermalo, aggiungi il bot come amico, entra nella lobby e completa subito lo scambio.</li></ol><br></br>È così facile! Niente più attese infinite o ricerche di partner di scambio affidabili.",
+        "Q4": "BloxSwaps è legittimo?",
+        "A4": "Sì, BloxSwaps è legittimo al 100% e considerato affidabile da migliaia di giocatori MM2. Il nostro sistema sicuro garantisce che ogni scambio sia equo e che tutte le parti ricevano i propri oggetti subito. Diamo priorità alla sicurezza dei tuoi oggetti e account, assicurando che tutti gli scambi avvengano senza rischi. <br></br> Su BloxSwaps applichiamo anche misure anti-truffa, garantendo che ogni transazione sia trasparente. Con la nostra piattaforma puoi scambiare con fiducia sapendo che i tuoi oggetti sono in buone mani.",
+        "Q5": "Quali oggetti posso scambiare su BloxSwaps?",
+        "A5": "BloxSwaps è specializzato in oggetti Murder Mystery 2 (MM2). Puoi scambiare un'ampia varietà di oggetti MM2, inclusi Godly, Chroma, Ancient, Vintage e altro. La nostra piattaforma mantiene un inventario completo di oggetti rari e richiesti, rendendo facile trovare esattamente ciò che cerchi.",
+        "Q6": "Come garantisce BloxSwaps la sicurezza degli scambi?",
+        "A6": "BloxSwaps implementa più livelli di sicurezza per garantire scambi sicuri. Il nostro sistema usa metodi di autenticazione sicuri, processi di transazione trasparenti e verifica in tempo reale. Ogni scambio viene monitorato per prevenire frodi e il nostro sistema è progettato per eseguire gli scambi solo quando entrambe le parti rispettano la propria parte dell'accordo.",
+        "Q7": "Cosa succede se uno scambio fallisce?",
+        "A7": "Nel raro caso in cui uno scambio fallisca per problemi tecnici, BloxSwaps garantisce che non perderai i tuoi oggetti. Il nostro sistema restituisce automaticamente gli oggetti ai proprietari se uno scambio non può essere completato. Inoltre, il nostro team di supporto clienti è disponibile per assistere con qualsiasi problema relativo agli scambi e lavorerà rapidamente per risolverlo.",
+        "Q8": "Come vengono valutati gli oggetti MM2 su BloxSwaps?",
+        "A8": "BloxSwaps valuta gli oggetti MM2 in base a rarità, domanda e tendenze di mercato. Il nostro sistema di prezzi viene aggiornato regolarmente per riflettere i valori di mercato attuali, garantendo offerte di scambio sempre eque. Per oggetti speciali come Godly e Chroma, consideriamo fattori aggiuntivi come età, disponibilità limitata e domanda dei collezionisti.",
+        "Q9": "Posso trovare oggetti MM2 in edizione limitata su BloxSwaps?",
+        "A9": "Sì! BloxSwaps ha spesso oggetti MM2 in edizione limitata ed esclusivi di eventi disponibili per lo scambio. Questi includono Godly stagionali dagli eventi Halloween e Natale, oltre ad altri rari oggetti promozionali. Il nostro inventario viene aggiornato costantemente quando nuovi oggetti diventano disponibili o quando gli utenti aggiungono le loro rarità al pool di scambio.",
+        "Q10": "Come funziona BloxSwaps?",
+        "A10": "BloxSwaps ti permette di scambiare subito i tuoi oggetti MM2 esistenti in cambio degli oggetti dei tuoi sogni presenti nel nostro ENORME inventario sul sito. Seleziona semplicemente i tuoi oggetti Murder Mystery 2, sfoglia il nostro inventario disponibile e avvia uno scambio. Il processo è facile, sicuro e istantaneo!",
+        "Q11": "C'è una commissione per lo scambio?",
+        "A11": "BloxSwaps opera come un normale trader MM2, quindi compra e vende oggetti. Le commissioni variano da oggetto a oggetto, considerando domanda e offerta. I prezzi su BloxSwaps sono finali e istantanei, garantendo risparmio di tempo e un'esperienza di scambio equa. Le piccole commissioni trattenute coprono i costi operativi, aiutando a mantenere la sicurezza e l'efficienza della piattaforma.",
+        "Q12": "Quali oggetti posso scambiare su BloxSwaps?",
+        "A12": "BloxSwaps ti permette di scambiare ogni oggetto Murder Mystery 2, dai comuni fino al tuo godly preferito! BloxSwaps ha migliaia di oggetti in stock, così tutti possono trovare l'oggetto dei propri sogni!",
+        "Q13": "Perché i miei oggetti sono in scorte eccessive?",
+        "A13": "Anche se BloxSwaps punta ad acquistare ogni singolo oggetto MM2, questo non significa che acquistiamo quantità illimitate. Le scorte eccessive cambiano in base alla crescita del sito e tengono conto anche di domanda e offerta. Le scorte eccessive fanno sì che, una volta raggiunta una certa quantità di un oggetto specifico, non ne compreremo altri finché non lo venderemo dal nostro inventario. Questo garantisce che abbiamo ogni oggetto in stock e che il nostro inventario non si riempia di oggetti che nessuno vuole.",
+        "Q14": "Quanto tempo serve per completare uno scambio?",
+        "A14": "Gli scambi vengono completati subito. Seleziona i tuoi oggetti MM2 su BloxSwaps o importa il tuo inventario (questo mostrerà i tuoi oggetti sul sito, facendoti risparmiare tempo nella ricerca individuale). Poi seleziona gli oggetti che vuoi scambiare e scegli l'oggetto dei tuoi sogni dall'inventario del sito. Conferma lo scambio, entra nella lobby e ricevi i tuoi oggetti!",
+        "Q15": "Il tuo inventario è al sicuro su BloxSwaps?",
+        "A15": "Sì, il tuo inventario è al sicuro su BloxSwaps perché non tratteniamo mai i tuoi oggetti! Inoltre non richiediamo mai le informazioni del tuo account Roblox! Se qualcuno ti chiede di modificare la descrizione del tuo profilo Roblox, NON farlo!",
+        "Q16": "Perché non riesco a entrare nella lobby?",
+        "A16": "Quando avvii lo scambio, potresti notare due opzioni: link per entrare nella lobby e aggiungi bot come amico. La prima opzione è di gran lunga la più facile: con un clic sei nella lobby. Tuttavia potrebbe apparire un errore che dice \"Non hai il permesso di entrare\". Se succede, significa che il tuo account ha meno di 13 anni. Per risolvere, seleziona semplicemente la seconda opzione, inviando al bot una richiesta di amicizia. Quando il bot ti avrà aggiunto, entra nella lobby dal profilo e completa il tuo scambio!",
+        "Q17": "BloxSwaps è una truffa?",
+        "A17": "No! BloxSwaps non è una truffa e molti creator lo hanno promosso come un modo sicuro per scambiare oggetti MM2. Non richiediamo mai accesso al tuo account Roblox; siamo semplicemente una piattaforma di scambio. Inoltre, tutti i prezzi sono indicati chiaramente sul sito e non ci sono commissioni nascoste!",
+        "Q18": "Posso rimborsare il mio scambio?",
+        "A18": "Purtroppo non puoi annullare uno scambio dopo che è stato completato. Questo perché appena ci dai un oggetto, viene messo in vendita ed è disponibile per qualcun altro che voglia scambiarlo. Questo rende impossibile invertire gli scambi. Prima di completare uno scambio, assicurati di essere soddisfatto degli oggetti che riceverai!",
+        "Q19": "Perché il bot non scambia con me?",
+        "A19": "Se il bot non scambia con te, può esserci più di un motivo. Prima devi capire se il bot sta parlando in chat. Se parla e interagisce con altri giocatori, significa che il bot funziona. Il motivo per cui non sta scambiando con te potrebbe essere: altri giocatori sono in coda prima di te, quindi devi avere pazienza. Prova a uscire e rientrare nella lobby. Annulla lo scambio sul sito e riprova. Se il bot è fermo nella lobby, non parla in chat, allora significa che c'è un problema con il bot. Avvisa \"Support\" nel server Discord per farlo sistemare il prima possibile.",
+        "Q20": "Perché il bot non è nella lobby?",
+        "A20": "Se il bot non è nella lobby, potrebbe essere in fase di riavvio. Dopo qualche minuto, se non è ancora entrato, contatta \"Support\" su Discord così possiamo sistemarlo il prima possibile!",
+        "Q21": "Perché gli oggetti non sono in stock?",
+        "A21": "Su BloxSwaps cerchiamo di tenere ogni oggetto in stock; tuttavia, se un oggetto è costantemente non disponibile, potremmo dover modificare alcuni prezzi. Faremo il possibile per riportare in stock i tuoi oggetti preferiti!",
+        "Q22": "Perché il bot non mi aggiunge?",
+        "A22": "Potresti dover aggiornare la pagina per vedere che il bot ti ha aggiunto. L'aggiunta dovrebbe essere istantanea; se non lo è, significa che c'è un problema da parte nostra e potresti dover riprovare più tardi. Crescendo, potremmo dover aggiornare i nostri servizi per supportare la base utenti in crescita, risolvendo questi problemi.",
+        "Q23": "Perché il bot mi blocca?",
+        "A23": "Dopo aver completato uno scambio o quando uno scambio scade, vieni bloccato. Il blocco ci permette di espellerti dal server per liberare spazio per altri utenti. Tuttavia, non preoccuparti: verrai sbloccato subito e potrai continuare a usare il sito.",
+        "Q24": "Non ho ricevuto il saldo del sito",
+        "A24": "Se non hai ricevuto il saldo del sito, aggiorna il sito e attendi qualche minuto. Se passa del tempo e non appare ancora, contatta \"Support\" su Discord.",
+        "Q25": "Come controlliamo i limiti di stock per oggetti specifici?",
+        "A25": "Se vuoi controllare quanti oggetti puoi venderci, vai su \"Tutte le skin\" e inserisci l'oggetto che ti interessa. Questo ti dirà il limite di scorte eccessive per l'oggetto, poiché non potrai aggiungerne altri dello stesso tipo una volta raggiunto il limite."
+      },
+      "HERO_SUBTITLE": "Trova risposte a tutte le tue domande su BloxSwaps, la piattaforma definitiva per scambiare in Murder Mystery 2",
+      "SEARCH_PLACEHOLDER": "Cerca domande...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Cancella ricerca",
+      "CHIP_TEXT": "FAQ",
+      "CATEGORY_GENERAL": "Generale",
+      "CATEGORY_TRADING": "Scambi",
+      "CATEGORY_SECURITY": "Sicurezza",
+      "CATEGORY_ITEMS": "Oggetti MM2",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Tutte le domande",
+      "BROWSE_BY_CATEGORY": "Sfoglia tutte le domande frequenti per categoria",
+      "SEARCH_RESULTS_TITLE": "Risultati ricerca",
+      "SEARCH_RESULTS_COUNT": "Trovati {count, plural, one {# risultato} other {# risultati}} per \"{searchTerm}\".",
+      "NO_RESULTS_FOUND": "Nessuna domanda trovata per la tua ricerca.",
+      "DISCORD_SUPPORT_TITLE": "Hai ancora domande? Unisciti alla nostra community!",
+      "DISCORD_SUPPORT_PROMPT": "Ricevi aiuto dalla nostra community e dal nostro staff di supporto su Discord.",
+      "DISCORD_SUPPORT_BUTTON": "Unisciti al nostro Discord",
+      "POPULAR_QUESTIONS_TITLE": "Domande popolari",
+      "POPULAR_QUESTIONS_SUBTITLE": "Trova risposte rapide alle domande più comuni su BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Pagina non trovata",
+      "ERROR_CODE": "Errore 404",
+      "MESSAGE": "Non abbiamo trovato la pagina che cercavi. Potrebbe essere stata spostata o eliminata.",
+      "RETURN_TO_HOME": "Torna alla home",
+      "MASCOT_ALT": "Mascotte 404"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Si è verificato un errore imprevisto. Il nostro team è stato avvisato.",
+      "TRY_AGAIN": "Riprova",
+      "SOMETHING_WENT_WRONG": "Qualcosa è andato storto"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Post non trovato",
+        "POST_NOT_FOUND_DESCRIPTION": "Il post del blog che cerchi non è stato trovato.",
+        "DEFAULT_POST_TITLE": "Post del blog",
+        "DEFAULT_POST_DESCRIPTION": "Leggi questo interessante post del blog."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Categoria senza titolo",
+        "UNTITLED_POST": "Post senza titolo"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Contenuti"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Torna al blog",
+        "DEFAULT_COVER_IMAGE_ALT": "Immagine di copertina del post",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Autore",
+        "BY_AUTHOR_PREFIX": "Di ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "Potrebbero anche ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "piacerti",
+        "LATEST_ARTICLES_TITLE_PREFIX": "Ultimi ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articoli",
+        "READ_ARTICLE_LINK": "Leggi articolo",
+        "ARTICLE_BADGE": "Articolo",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Immagine post correlato"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Modalità anteprima attiva",
+        "DESCRIPTION": "Stai visualizzando contenuto in bozza."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog BloxSwaps – Guide, notizie e consigli Roblox",
+        "DESCRIPTION": "Esplora gli ultimi approfondimenti, aggiornamenti e storie dal team BloxSwaps. Scopri consigli di scambio, aggiornamenti della piattaforma e momenti della community.",
+        "DESCRIPTION_PREFIX": "Esplora gli ultimi approfondimenti, aggiornamenti e storie. Trova articoli su",
+        "DESCRIPTION_SUFFIX": "e altro.",
+        "OG_IMAGE_ALT": "Immagine principale del blog"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Il nostro",
+        "MAIN_TITLE_PART_2": "blog",
+        "MAIN_SUBTITLE": "Scopri gli ultimi approfondimenti, aggiornamenti e storie dal nostro team",
+        "LATEST_POST_TITLE_PART_1": "Ultimo",
+        "LATEST_POST_TITLE_PART_2": "post",
+        "MORE_ARTICLES_TITLE_PART_1": "Altri",
+        "MORE_ARTICLES_TITLE_PART_2": "articoli",
+        "PAGE_ARTICLES_TITLE_PART_1": "Articoli",
+        "PAGE_ARTICLES_TITLE_PART_2": "della pagina"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nessun post del blog trovato al momento.",
+        "CHECK_BACK": "Torna presto per nuovi contenuti!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Precedente",
+        "NEXT": "Successivo"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Leggi articolo",
+        "BY_AUTHOR_PREFIX": "Di "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Categoria non trovata",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "La categoria che cerchi non è stata trovata.",
+        "TITLE_SUFFIX": "Categoria blog",
+        "DESCRIPTION_PREFIX": "Sfoglia tutti i post in"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Categoria"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Immagine categoria",
+        "DEFAULT_DESCRIPTION": "Questa categoria raccoglie guide MM2, consigli di scambio e risorse scritte per aiutare i giocatori di ogni livello a comprendere meglio il gioco. Nuovi contenuti vengono aggiunti regolarmente per seguire aggiornamenti e modifiche quando avvengono."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Post in",
+        "DEFAULT_POST_IMAGE_ALT": "Immagine post",
+        "READ_ARTICLE_LINK": "Leggi articolo",
+        "UNKNOWN_DATE": "Data sconosciuta"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nessun post trovato in questa categoria.",
+        "BACK_TO_BLOG_LINK": "Torna al blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Precedente",
+        "NEXT": "Successivo"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autore non trovato",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "L'autore che cerchi non è stato trovato.",
+        "TITLE_PREFIX": "Articoli di",
+        "DESCRIPTION_PREFIX": "Leggi tutti gli articoli scritti da",
+        "DESCRIPTION": "Sfoglia tutti gli articoli BloxSwaps di {name}. Leggi le loro notizie Roblox, guide MM2, consigli di scambio e analisi dei valori degli oggetti MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Immagine profilo autore",
+        "ARTICLE_SINGULAR": "articolo",
+        "ARTICLE_PLURAL": "articoli"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Articoli di",
+        "DEFAULT_POST_IMAGE_ALT": "Immagine post",
+        "READ_ARTICLE_LINK": "Leggi articolo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nessun articolo trovato per questo autore.",
+        "BACK_TO_BLOG_LINK": "Torna al blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Precedente",
+        "NEXT": "Successivo"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Lista valori MM2",
+      "SUBTITLE": "Prezzi, domanda e offerta MM2 live, aggiornati ogni ora.",
+      "SEO": {
+        "TITLE": "Lista valori MM2 - Tutti i valori di scambio degli oggetti",
+        "DESC": "Controlla i valori attuali di tutti gli oggetti MM2. Prezzi aggiornati per coltelli, pistole e pet. Usa valori accurati per fare scambi equi e far crescere la tua collezione."
+      },
+      "FILTERS": {
+        "TRIGGER": "Filtri",
+        "EXPAND": "Mostra filtri",
+        "COLLAPSE": "Nascondi filtri",
+        "SEARCH_PLACEHOLDER": "Cerca per nome...",
+        "RARITY": "Rarità",
+        "TYPE": "Tipo",
+        "PRICE": "Prezzo",
+        "SORT": "Ordina",
+        "RESET": "Cancella filtri",
+        "BROWSE_ALL": "Tutti",
+        "SCROLL_PREV": "Scorri precedente",
+        "SCROLL_NEXT": "Scorri successivo"
+      },
+      "SORT": {
+        "MARKET_DESC": "Valore di mercato: alto → basso",
+        "MARKET_ASC": "Valore di mercato: basso → alto",
+        "DEMAND_DESC": "Domanda: alta → bassa",
+        "DEMAND_ASC": "Domanda: bassa → alta",
+        "NAME_ASC": "Nome: A → Z",
+        "NAME_DESC": "Nome: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Oggetto",
+        "COL_NAME": "Nome",
+        "COL_TYPE": "Tipo",
+        "COL_RARITY": "Rarità",
+        "COL_DEMAND": "Domanda",
+        "COL_MARKET": "Valore di mercato",
+        "EMPTY": "Nessun oggetto da mostrare.",
+        "EMPTY_FILTERED": "Nessun oggetto corrisponde a questi filtri.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Info oggetto",
+        "ALL": "Tutti",
+        "DEMAND": "Domanda",
+        "EMPTY": "Nessuna cronologia prezzi ancora.",
+        "EMPTY_VOLUME": "Nessuno scambio ancora.",
+        "LOWEST_VALUE": "Valore più basso",
+        "HIGHEST_VALUE": "Valore più alto",
+        "CURRENT_VALUE": "Valore attuale",
+        "PRICE": "Prezzo",
+        "VALUE": "Valore",
+        "VOLUME": "Volume",
+        "BUY_VOLUME": "Volume acquisti",
+        "SELL_VALUE": "Valore vendita",
+        "SELL_VOLUME": "Volume vendite",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Vedi altro",
+        "DELTA_FLAT": "Nessuna variazione",
+        "DELTA_UNAVAILABLE": "Nuovo annuncio"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Tutti gli oggetti di rarità {rarity} con valori MM2, domanda e cronologia live.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "Valori Unique MM2",
+            "SEO_TITLE": "Lista valori Unique MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori Unique MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Unique in MM2?",
+                "PARAGRAPH": "Unique è il livello di rarità più alto in MM2, sopra Ancient. La maggior parte degli oggetti Unique è stata ottenuta piazzandosi in una classifica evento, rendendoli estremamente difficili da ottenere. La grande maggioranza degli oggetti Unique non è scambiabile, motivo per cui pochi compaiono nelle liste valori. Corrupt è l'unica arma Unique scambiabile, originariamente data ai giocatori colpiti dal Data Loss Glitch del 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Unique MM2",
+                "PARAGRAPH": "Poiché quasi tutti gli oggetti Unique non sono scambiabili, i valori indicati in questa pagina riflettono solo gli oggetti che possono effettivamente passare di mano. I prezzi sono guidati esclusivamente da quanto raramente i proprietari sono disposti a scambiarli, con poco spazio per normali movimenti di mercato."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Unique in MM2",
+                "PARAGRAPH": "Scambiare per un oggetto Unique è raro e di solito richiede un'offerta forte con oggetti di alto livello. Usa il controllo scambi MM2 per assicurarti che la tua offerta corrisponda al valore dell'oggetto prima di confermare. Sfoglia gli oggetti Unique disponibili su BloxSwaps per vedere cosa è in stock."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "Valori Chroma MM2",
+            "SEO_TITLE": "Lista valori Chroma MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori Chroma MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto Chroma e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Chroma in MM2?",
+                "PARAGRAPH": "Gli oggetti Chroma sono tra le armi più ricercate in MM2. Hanno effetti animati di cambio colore che li distinguono visivamente da ogni altro livello di rarità. Le armi Chroma possono essere ottenute aprendo crate specifiche, anche se le probabilità sono molto basse, rendendo lo scambio il percorso più pratico per la maggior parte dei giocatori."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Chroma MM2",
+                "PARAGRAPH": "Gli oggetti Chroma si collocano vicino al vertice del mercato di scambio MM2. I valori sono guidati da domanda elevata e offerta limitata e cambiano regolarmente in base a quanto attivamente vengono scambiati oggetti specifici. La lista in questa pagina riflette i valori di mercato attuali aggiornati in base all'attività reale di scambio."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Chroma in MM2",
+                "PARAGRAPH": "Gli oggetti Chroma mantengono bene il loro valore grazie alla domanda costante, rendendoli asset affidabili negli scambi. La maggior parte degli scambi con armi Chroma richiede in cambio più oggetti Godly di alto valore o altre armi Chroma. Usa il controllo scambi MM2 per confrontare i valori prima di confermare qualsiasi offerta e sfoglia gli oggetti Chroma disponibili su BloxSwaps per scambiare subito."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "Valori Vintage MM2",
+            "SEO_TITLE": "Lista valori Vintage MM2",
+            "SEO_DESC": "Controlla la lista valori Vintage MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Scopri quanto vale ogni oggetto Vintage e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Vintage in MM2?",
+                "PARAGRAPH": "Gli oggetti Vintage sono armi dei periodi precedenti di MM2 che non sono più disponibili tramite il gameplay normale. Non possono essere trovati nelle crate o creati, quindi lo scambio è l'unico modo per ottenerli. L'offerta fissa e il significato storico di questi oggetti ne guidano il valore nel mercato attuale."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Vintage MM2",
+                "PARAGRAPH": "Poiché gli oggetti Vintage non possono essere ottenuti con alcun metodo attivo, i loro valori sono determinati esclusivamente dalla domanda di scambio e da quanto spesso i proprietari sono disposti a separarsene. I valori in questa pagina sono aggiornati regolarmente per riflettere l'attività di mercato attuale."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Vintage in MM2",
+                "PARAGRAPH": "Gli oggetti Vintage vengono scambiati meno spesso dei Godly o delle armi Chroma, quindi serve pazienza quando si cerca un accordo. Controlla i valori attuali con il controllo scambi MM2 prima di fare un'offerta e sfoglia la disponibilità Vintage su BloxSwaps per trovare opzioni senza negoziare direttamente con altri giocatori."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "Valori Ancient MM2",
+            "SEO_TITLE": "Lista valori Ancient MM2",
+            "SEO_DESC": "Controlla la lista valori Ancient MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Scopri quanto vale ogni oggetto Ancient e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Ancient in MM2?",
+                "PARAGRAPH": "Gli oggetti Ancient sono armi di alto livello non più ottenibili tramite il gameplay normale. Sono sotto i Chroma in termini di prestigio e valore e, poiché non possono essere trovati nelle crate o creati, lo scambio è l'unico modo per ottenerli. La disponibilità limitata mantiene alti i loro prezzi, anche se i valori possono cambiare in base alla domanda e alle nuove uscite di oggetti."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Ancient MM2",
+                "PARAGRAPH": "Gli oggetti Ancient sono tra le armi di maggior valore in MM2. I loro prezzi tendono a essere più volatili dei Godly perché l'offerta è davvero fissa e i cambiamenti della domanda possono avere un impatto maggiore. I valori indicati in questa pagina riflettono dati di mercato attuali basati su registri di scambio attivi."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Ancient in MM2",
+                "PARAGRAPH": "Scambiare per un oggetto Ancient di solito richiede una forte combinazione di armi Godly o Chroma. Verifica sempre che lo scambio sia equo usando il controllo scambi MM2 prima di accettare qualsiasi offerta. Puoi anche sfogliare gli oggetti Ancient disponibili su BloxSwaps e completare lo scambio subito senza negoziazioni avanti e indietro."
+              }
+            }
+          },
+          "godly": {
+            "H1": "Valori Godly MM2",
+            "SEO_TITLE": "Lista valori Godly MM2",
+            "SEO_DESC": "Controlla la lista attuale dei valori Godly MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni Godly e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Godly in MM2?",
+                "PARAGRAPH": "Gli oggetti Godly sono il nucleo degli scambi MM2. Sono le armi di alto valore più scambiate attivamente nel gioco e possono essere ottenute aprendo crate, con crafting, eventi a tempo limitato e scambi tra giocatori. La maggior parte degli scambi di alto livello ruota intorno alle armi Godly, rendendole la valuta standard per i trader seri."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Godly MM2",
+                "PARAGRAPH": "I valori Godly variano molto in base all'oggetto specifico, alla sua domanda e a come è stato ottenuto. I Godly esclusivi di eventi tendono a mantenere valori più alti di quelli craftabili per via della disponibilità limitata. La lista in questa pagina copre tutti gli oggetti Godly attuali con valori aggiornati regolarmente in base all'attività reale di scambio."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Godly in MM2",
+                "PARAGRAPH": "Gli oggetti Godly sono gli asset più liquidi negli scambi MM2, cioè sono più facili da scambiare rispetto ai livelli più rari. Sono comunemente usati per salire verso oggetti Chroma o Ancient, oppure per scendere e ottenere più oggetti di livello inferiore. Usa il controllo scambi MM2 per valutare qualsiasi offerta prima di accettare e controlla BloxSwaps per scambiare subito oggetti Godly."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "Valori Legendary MM2",
+            "SEO_TITLE": "Lista valori Legendary MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori Legendary MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Legendary in MM2?",
+                "PARAGRAPH": "Gli oggetti Legendary sono un livello sotto i Godly in MM2. Hanno una probabilità del 5% di uscire dalle crate e possono anche essere creati usando dodici frammenti rare o ottenuti tramite eventi. Attualmente ci sono oltre 50 armi Legendary nel gioco tra coltelli e pistole, rendendolo uno dei livelli di rarità più popolati."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Legendary MM2",
+                "PARAGRAPH": "I valori Legendary sono più stabili rispetto ai livelli superiori perché l'offerta è più costante. La domanda ha comunque un ruolo, con certi oggetti Legendary che mantengono valori sensibilmente più alti di altri in base all'aspetto e al modo in cui sono stati originariamente ottenuti. I valori in questa pagina riflettono i dati di mercato attuali."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Legendary in MM2",
+                "PARAGRAPH": "Gli oggetti Legendary sono comunemente usati in scambi multi-oggetto per raggiungere il valore di una singola arma di livello superiore. Prima di scambiare, controlla il controllo scambi MM2 per assicurarti che il totale sia equo su entrambi i lati. Puoi anche trovare e scambiare oggetti Legendary direttamente su BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "Valori Rare MM2",
+            "SEO_TITLE": "Lista valori Rare MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori Rare MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Rare in MM2?",
+                "PARAGRAPH": "Gli oggetti Rare sono armi di livello medio in MM2, sopra Uncommon e Common ma ben sotto Legendary e Godly. Sono ottenibili tramite crate e scambi e sono abbastanza comuni da non essere difficili da trovare. La maggior parte degli oggetti Rare ha valori modesti e viene usata soprattutto come riempitivo negli scambi o da giocatori che stanno appena iniziando a costruire il proprio inventario."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Rare MM2",
+                "PARAGRAPH": "I valori degli oggetti Rare sono generalmente bassi, con solo pochi oggetti notevoli che mantengono un valore di scambio significativo. I valori sono tenuti aggiornati in questa pagina in base all'attività di mercato attuale, anche se oscillazioni importanti dei prezzi sono rare a questo livello."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Rare in MM2",
+                "PARAGRAPH": "Gli oggetti Rare sono utili soprattutto quando raggruppati per raggiungere il valore di un singolo oggetto di livello superiore. Usa il controllo scambi MM2 per verificare se ciò che offri è equo prima di confermare qualsiasi accordo. Se vuoi salire rapidamente di valore, BloxSwaps ti permette di scambiare subito oggetti Rare con armi di valore superiore."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "Valori Uncommon MM2",
+            "SEO_TITLE": "Lista valori Uncommon MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori Uncommon MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Uncommon in MM2?",
+                "PARAGRAPH": "Gli oggetti Uncommon sono armi di basso livello in MM2, facili da ottenere tramite crate e gameplay regolare. Hanno un valore di scambio minimo da soli e raramente sono il fulcro di scambi seri. La maggior parte dei giocatori incontra spesso oggetti Uncommon aprendo crate e li usa come piccole aggiunte a offerte di scambio più grandi."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Uncommon MM2",
+                "PARAGRAPH": "Gli oggetti Uncommon hanno alcuni dei valori più bassi in MM2 e non fluttuano molto. I valori indicati in questa pagina si basano sui dati di mercato attuali, anche se a questo livello i prezzi tendono a restare costanti nel tempo."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Uncommon in MM2?",
+                "PARAGRAPH": "Gli oggetti Uncommon raramente valgono la pena di essere scambiati singolarmente. Sono più utili quando raggruppati in offerte più grandi per aiutare a raggiungere il valore di un oggetto di livello medio. Controlla il controllo scambi MM2 prima di aggiungerli a qualsiasi offerta e sfoglia BloxSwaps se vuoi scambiarli per qualcosa di migliore."
+              }
+            }
+          },
+          "common": {
+            "H1": "Valori Common MM2",
+            "SEO_TITLE": "Lista valori Common MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori Common MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cos'è la rarità Common in MM2?",
+                "PARAGRAPH": "Gli oggetti Common sono le armi ottenute più frequentemente in MM2. Escono regolarmente dalle crate e sono disponibili praticamente per ogni giocatore, mantenendo minimo il loro valore di scambio. Gli oggetti Common sono raramente usati in scambi seri ma possono servire come piccole aggiunte per completare un'offerta."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Common MM2",
+                "PARAGRAPH": "Gli oggetti Common hanno i valori più bassi del gioco. L'offerta è alta e la domanda è bassa, quindi i prezzi restano piatti con poco movimento. I valori in questa pagina sono aggiornati regolarmente, anche se i cambiamenti a questo livello sono rari."
+              },
+              "SECTION_3": {
+                "HEADING": "Come scambiare oggetti Common in MM2",
+                "PARAGRAPH": "Gli oggetti Common hanno un uso limitato negli scambi da soli. A volte vengono aggiunti a offerte più grandi per avvicinare il valore totale a un accordo equo. Usa il controllo scambi MM2 per vedere come incidono su un'offerta e controlla BloxSwaps se vuoi scambiarli verso oggetti di valore superiore."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "Valori casse e chiavi natalizie MM2",
+            "SEO_TITLE": "Lista valori casse e chiavi natalizie MM2",
+            "SEO_DESC": "Controlla i valori attuali di casse e chiavi natalizie MM2, incluse scatole di carta regalo e chiavi stagionali. Prezzi, domanda e offerta live su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cosa sono gli oggetti misc natalizi in MM2?",
+                "PARAGRAPH": "Gli oggetti misc natalizi sono collezionabili stagionali dagli eventi natalizi di MM2, inclusi chiavi e oggetti regalo. Erano disponibili solo durante il periodo dell'evento e sono tutti categorizzati come Misc. Una volta terminato l'evento, lo scambio è l'unico modo per ottenerli."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori natalizi MM2",
+                "PARAGRAPH": "La maggior parte degli oggetti misc natalizi ha valori individuali bassi, con oggetti evento più vecchi come la Snowflake Key 2018 che mantengono leggermente più valore grazie alla minore offerta. I valori in questa pagina sono aggiornati regolarmente in base all'attività di scambio attuale."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "Valori casse e chiavi Halloween MM2",
+            "SEO_TITLE": "Lista valori casse e chiavi Halloween MM2",
+            "SEO_DESC": "Controlla i valori attuali di casse e chiavi Halloween MM2, incluse chiavi scheletro e caramelle. Prezzi, domanda e offerta live ogni ora su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Cosa sono gli oggetti misc Halloween in MM2?",
+                "PARAGRAPH": "Gli oggetti misc Halloween sono collezionabili stagionali dagli eventi Halloween di MM2, inclusi chiavi e caramelle. Sono tutti categorizzati come Misc ed erano ottenibili solo durante il periodo dell'evento. Ora lo scambio è l'unico modo per ottenerli."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori Halloween MM2",
+                "PARAGRAPH": "Gli oggetti misc Halloween generalmente mantengono valori bassi, anche se chiavi evento come la Skeleton Key 2018 hanno una domanda leggermente maggiore rispetto ad altri oggetti della categoria. I valori in questa pagina riflettono i dati di mercato attuali con aggiornamenti regolari."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Tutti gli oggetti MM2 di tipo {type} con valori, domanda e cronologia prezzi live.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "Valori pistole MM2",
+            "SEO_TITLE": "Lista valori pistole MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori pistole MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valori pistole MM2",
+                "PARAGRAPH": "Le pistole sono armi a distanza in MM2 e una delle tre categorie principali di oggetti insieme a coltelli e pet. Sono disponibili in tutti i livelli di rarità, dai drop Common ad alcuni degli oggetti Chroma e Ancient più preziosi del gioco. I valori indicati in questa pagina coprono ogni pistola in MM2, aggiornati regolarmente in base all'attività di mercato attuale."
+              },
+              "SECTION_2": {
+                "HEADING": "Come ottenere pistole MM2",
+                "PARAGRAPH": "Le pistole MM2 possono essere ottenute aprendo crate, con crafting, eventi a tempo limitato e scambi. Le pistole di rarità più alta come i Chroma hanno probabilità di uscita molto basse, rendendo lo scambio il modo più affidabile per puntare a un'arma specifica. Puoi sfogliare le pistole disponibili e scambiarle subito su BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "Valori coltelli MM2",
+            "SEO_TITLE": "Lista valori coltelli MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori coltelli MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valori coltelli MM2",
+                "PARAGRAPH": "I coltelli sono l'arma principale in MM2 e la categoria di oggetti più scambiata nel gioco. Coprono ogni livello di rarità e costituiscono gran parte del mercato di scambio MM2. I valori in questa pagina coprono la lista completa dei coltelli MM2, aggiornata regolarmente per riflettere i prezzi di mercato attuali."
+              },
+              "SECTION_2": {
+                "HEADING": "Come ottenere coltelli MM2",
+                "PARAGRAPH": "I coltelli sono ottenibili tramite crate, crafting, eventi e scambi. I coltelli rari e molto richiesti sono difficili da ottenere al di fuori dello scambio, rendendolo l'opzione più pratica per costruire una collezione forte. Sfoglia i coltelli disponibili e scambiali direttamente su BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "Valori pet MM2",
+            "SEO_TITLE": "Lista valori pet MM2",
+            "SEO_DESC": "Sfoglia la lista completa dei valori pet MM2 con prezzi, domanda e offerta live aggiornati regolarmente. Vedi quanto vale ogni oggetto attualmente e scambia su BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valori pet MM2",
+                "PARAGRAPH": "I pet sono compagni cosmetici in MM2 che seguono il tuo personaggio durante il gameplay. Non influenzano il gioco ma vengono collezionati e scambiati attivamente, con pet più rari che mantengono un valore significativo. Come le armi, i pet sono disponibili in più livelli di rarità e i loro valori sono indicati in questa pagina con aggiornamenti regolari basati sull'attività di mercato."
+              },
+              "SECTION_2": {
+                "HEADING": "Come ottenere pet MM2",
+                "PARAGRAPH": "I pet possono essere ottenuti aprendo crate specifiche e tramite scambi. I pet di rarità più alta sono difficili da ottenere solo con le crate per via delle basse probabilità, quindi lo scambio è il metodo più efficace per puntarne uno. Puoi sfogliare i pet disponibili e completare subito lo scambio su BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Home",
+          "VALUES": "Valori MM2"
+        },
+        "BACK": "Torna ai valori",
+        "SEARCH_PLACEHOLDER": "Cerca oggetti...",
+        "SEARCH_EMPTY": "Nessun oggetto corrisponde alla ricerca",
+        "MARKET_VALUE": "Valore di mercato",
+        "TRADE_FOR": "Scambia per {name}",
+        "COPY_LINK": "Copia link",
+        "LINK_COPIED": "Link copiato!",
+        "CATEGORY": "Categoria",
+        "RARITY": "Rarità",
+        "DEMAND": "Domanda",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Bassa",
+          "MEDIUM": "Media",
+          "HIGH": "Alta",
+          "VERY_HIGH": "Molto alta"
+        },
+        "VALUE_HISTORY": "Cronologia valore",
+        "SIMILAR_ITEMS": "Oggetti simili",
+        "SIMILAR_ITEMS_EMPTY": "Nessun oggetto simile",
+        "NOT_FOUND_TITLE": "Oggetto non trovato",
+        "SEO_TITLE": "Valore di {name} in Murder Mystery 2",
+        "SEO_DESC": "Controlla il valore attuale di {name} in MM2 e decidi se vale la pena scambiarlo su BloxSwaps con transazioni sicure, automatiche e consegna rapida.",
+        "FAQ_TITLE": "FAQ",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Quanto vale {name} in MM2?",
+            "ANSWER": "{name} attualmente vale {value} in MM2. Il valore si basa sull'attività di scambio attiva e viene aggiornato regolarmente per riflettere il mercato attuale."
+          },
+          "ITEM_2": {
+            "QUESTION": "Qual è la rarità di {name} in MM2?",
+            "ANSWER": "{name} è un oggetto di rarità {rarity} in MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "{name} è un buon oggetto da scambiare in MM2?",
+            "ANSWER_VERY_HIGH": "{name} ha una domanda molto alta, rendendolo uno degli oggetti di alto valore più facili da scambiare.",
+            "ANSWER_HIGH": "{name} ha una domanda alta, quindi trovare un partner di scambio non dovrebbe essere difficile.",
+            "ANSWER_MEDIUM": "{name} ha una domanda moderata. È scambiabile, ma potrebbe richiedere più tempo per trovare l'offerta giusta.",
+            "ANSWER_LOW": "{name} ha una domanda bassa, quindi gli scambi possono essere più difficili da completare e i valori possono fluttuare.",
+            "ANSWER_NONE": "{name} non ha ancora un livello di domanda tracciato, quindi l'attività di scambio dipende dall'interesse attuale dei giocatori."
+          },
+          "ITEM_4": {
+            "QUESTION": "Quanto spesso cambiano i valori degli oggetti MM2?",
+            "ANSWER": "I valori degli oggetti MM2 cambiano in base a domanda, offerta e aggiornamenti del gioco. BloxSwaps aggiorna regolarmente i valori per riflettere l'attività reale di scambio, così i prezzi che vedi restano allineati al mercato attuale."
+          },
+          "ITEM_5": {
+            "QUESTION": "Dove posso scambiare {name} in MM2?",
+            "ANSWER": "Puoi scambiare {name} direttamente su BloxSwaps. Sfoglia l'inventario disponibile, aggiungi oggetti dal tuo account che corrispondono al prezzo indicato e lo scambio viene completato subito tramite il sistema automatico."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Valori di scambio MM2",
+            "PARAGRAPH_1": "I valori MM2 sono punteggi numerici assegnati a ogni oggetto scambiabile nel gioco, inclusi coltelli, pistole e pet. Questi numeri riflettono quanto vale attualmente ogni oggetto nel mercato dei giocatori e entrambe le parti di uno scambio li usano per decidere se un accordo è equo, sbilanciato o non conveniente.",
+            "PARAGRAPH_2": "Ogni oggetto ha il proprio punteggio e questi punteggi cambiano nel tempo. Un godly che valeva una certa quantità il mese scorso può valere di più o di meno oggi, a seconda di domanda e attività di mercato."
+          },
+          "SECTION_2": {
+            "HEADING": "Rarità degli oggetti MM2",
+            "INTRO": "Gli oggetti MM2 sono divisi in livelli di rarità e, anche se il livello conta molto nel valore, domanda e disponibilità incidono altrettanto.",
+            "LIST_ITEMS": {
+              "1": "<b>Unique</b> (es. Corrupt): rarità massima, ma la maggior parte è assegnata come premio e non scambiabile, quindi appare raramente negli scambi.",
+              "2": "<b>Ancient</b> (es. Elderwood Scythe): estremamente rari, con pochissimi oggetti nel livello, dando loro alcuni dei valori più alti del gioco.",
+              "3": "<b>Chroma</b> (es. Chroma Luger): varianti a cambio colore degli oggetti Godly, più rare dei Godly standard e valutate molto di più.",
+              "4": "<b>Godly</b> (es. Luger): oggetti di alto livello scambiati più attivamente. La maggior parte dei trader esperti ne possiede diversi e costituiscono la maggior parte degli scambi ad alto valore.",
+              "5": "<b>Vintage</b> (es. Ghost): armi portate dal gioco Murder Mystery originale che non possono più essere ottenute in altro modo. Il loro valore deriva esclusivamente dalla scarsità.",
+              "6": "<b>Legendary</b> (es. Cotton Candy): livello sotto i Godly, usati soprattutto come passaggi intermedi, con giocatori che ne accumulano diversi per arrivare a un singolo Godly.",
+              "7": "<b>Rare, Uncommon e Common</b>: livelli inferiori con valori bassi, usati soprattutto nei primi scambi o raggruppati per oggetti di livello superiore.",
+              "8": "<b>Pets</b> (es. Mr. Reindeer): seguono i propri livelli di rarità. Sono puramente cosmetici e non influenzano il gameplay, ma sono scambiabili e i loro valori dipendono da rarità e domanda."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Come usare la lista valori MM2",
+            "PARAGRAPH_1": "La lista valori MM2 di BloxSwaps copre ogni oggetto scambiabile nel gioco e si aggiorna automaticamente in base alle tendenze reali di scambio. Per controllare un oggetto, apri la lista e cerca per nome. Ogni voce mostra il valore attuale insieme a rarità e punteggio di domanda.",
+            "PARAGRAPH_2": "Prima di entrare in qualsiasi scambio, controlla i valori di ogni oggetto su entrambi i lati e confronta i totali. Se il tuo lato risulta più alto, stai perdendo valore. Se entrambi i lati sono vicini, lo scambio è equo. Se l'altro giocatore offre di più, lo scambio è a tuo favore. Per un modo più rapido, usa il nostro <link>controllo scambi MM2</link> per inserire gli oggetti di entrambi i lati e ottenere subito un risultato Vittoria, Equo o Perdita."
+          },
+          "SECTION_4": {
+            "HEADING": "Come vengono determinati i valori?",
+            "PARAGRAPH_1": "MM2 non ha un sistema ufficiale di prezzi nel gioco. Tutti i valori sono guidati dalla community e basati sull'attività reale di scambio, non su qualcosa stabilito dagli sviluppatori.",
+            "PARAGRAPH_2": "Diversi fattori influenzano il valore di un oggetto. La rarità ha il ruolo principale, perché gli oggetti più difficili da ottenere hanno naturalmente punteggi più alti. La domanda conta altrettanto, perché un oggetto può essere raro e avere comunque un valore basso se pochi giocatori lo vogliono. Anche il modo in cui un oggetto si ottiene ha impatto: gli oggetti ottenibili solo tramite scambio tendono a valere più di quelli ancora trovabili nelle crate. Gli oggetti stagionali e limitati tendono a fluttuare più di quelli standard, poiché l'offerta si ferma appena termina l'evento o la finestra limitata.",
+            "PARAGRAPH_3": "Il mercato si muove regolarmente e nessun valore resta fisso. Gli oggetti salgono e scendono in base a nuove uscite, cambiamenti nell'interesse della community e variazioni nel modo in cui i giocatori scambiano attivamente."
+          }
+        },
+        "FAQ_TITLE": "FAQ",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Cosa sono i valori MM2?",
+            "ANSWER": "I valori MM2 sono prezzi guidati dalla community che rappresentano quanto vale un oggetto negli scambi di Murder Mystery 2. Non sono stabiliti dagli sviluppatori del gioco, quindi cambiano in base a quanto attivamente un oggetto viene scambiato, quanto è raro e quanti giocatori lo desiderano."
+          },
+          "ITEM_2": {
+            "QUESTION": "Qual è l'oggetto più prezioso in MM2?",
+            "ANSWER": "Nik's Scythe è l'oggetto più prezioso in MM2, attualmente indicato a 1.100.000. È un coltello di rarità Ancient che non è mai stato disponibile tramite crate, eventi o crafting ed è stato dato solo al creatore del gioco, Nikilis, e a un piccolo numero di giocatori fidati."
+          },
+          "ITEM_3": {
+            "QUESTION": "Quanto spesso vengono aggiornati i valori MM2 su BloxSwaps?",
+            "ANSWER": "I valori su BloxSwaps vengono aggiornati regolarmente in base all'attività di scambio attuale. I prezzi riflettono ciò per cui gli oggetti vengono effettivamente scambiati in un dato momento, così lavori sempre con dati di mercato accurati invece di stime obsolete."
+          },
+          "ITEM_4": {
+            "QUESTION": "Qual è la differenza tra domanda e valore in MM2?",
+            "ANSWER": "Il valore è il prezzo che un oggetto vale in uno scambio. La domanda riflette quanto attivamente i giocatori stanno cercando quell'oggetto. Un oggetto di alto valore può avere domanda bassa se meno giocatori lo stanno cercando, mentre un oggetto di valore inferiore può avere domanda alta se è molto desiderato. Entrambi i fattori contano quando decidi se uno scambio conviene."
+          }
+        }
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "Controllo scambi MM2 | Calcolatore scambi Murder Mystery 2",
+        "DESC": "Controlla subito i valori degli scambi MM2. Confronta oggetti, verifica se gli scambi sono equi ed evita perdite con il nostro accurato controllo scambi Murder Mystery 2."
+      },
+      "TITLE": "Controllo scambi MM2",
+      "SUBTITLE": "Calcolatore valori MM2 - Controlla subito se gli scambi sono equi",
+      "YOUR_OFFER": "La tua offerta",
+      "THEIR_OFFER": "La loro offerta",
+      "ADD_ITEM": "Aggiungi oggetto",
+      "CLEAR_ALL": "Cancella",
+      "TOTAL_VALUE": "Valore",
+      "RESULT": {
+        "WIN": "Vittoria",
+        "FAIR": "Equo",
+        "LOSS": "Perdita",
+        "EMPTY": "Aggiungi oggetti a entrambi i lati per controllare"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Cerca oggetti",
+        "PLACEHOLDER": "Cerca per nome...",
+        "NO_RESULTS": "Nessun oggetto trovato",
+        "ALREADY_ADDED": "Già aggiunto"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Modifica oggetto",
+        "QUANTITY": "Quantità",
+        "REMOVE": "Rimuovi oggetto"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "Calcolatore valore MM2",
+        "PARAGRAPH_1": "I controlli scambi ti aiutano a verificare se uno scambio conviene prima di accettarlo. Confrontano il valore totale degli oggetti che offri con il valore totale degli oggetti offerti dall'altro giocatore e mostrano se l'accordo è una vittoria, equo o una perdita.",
+        "PARAGRAPH_1B": "Il controllo scambi BloxSwaps usa i valori più accurati basati sull'attività di mercato attuale, garantendo dati in tempo reale che riflettono il valore effettivo degli oggetti negli scambi attivi. Puoi testare diverse combinazioni di scambio finché non trovi un accordo a tuo favore, rendendo più facile negoziare in modo intelligente ed evitare di perdere oggetti preziosi per decisioni sbagliate.",
+        "HEADING_2": "Come usare il controllo scambi MM2",
+        "PARAGRAPH_2_INTRO": "Usare il controllo scambi BloxSwaps è semplice. Ecco come fare:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Vai al nostro controllo scambi MM2",
+          "2": "Inserisci gli oggetti che offri nella sezione \"La tua offerta\"",
+          "3": "Inserisci gli oggetti che l'altro trader offre nella sezione \"La loro offerta\"",
+          "4": "Il valore totale appare in cima a ogni sezione"
+        },
+        "PARAGRAPH_2_OUTRO": "Quando vedi entrambi i valori, confrontali per determinare se lo scambio conviene. Se il tuo lato mostra un valore più basso del loro, stai vincendo lo scambio. Se entrambi i valori sono uguali o molto vicini, è un accordo equo. Se il tuo lato mostra un valore più alto, stai perdendo e dovresti riconsiderare o negoziare oggetti migliori. Usa queste informazioni prima di accettare qualsiasi scambio per evitare di dare via oggetti preziosi per meno del loro valore.",
+        "HEADING_3": "Come controllare i valori degli oggetti",
+        "PARAGRAPH_3": "I valori degli oggetti rappresentano quanto vale un oggetto nella community di scambio MM2. Questi valori sono ciò che i siti usano nei controlli scambi per confrontare e calcolare gli scambi. I valori sono determinati da diversi fattori, tra cui rarità, domanda, offerta e difficoltà di ottenimento dell'oggetto.",
+        "PARAGRAPH_3B": "I godly molto richiesti con disponibilità limitata avranno valori più alti, mentre gli oggetti common facili da ottenere avranno valori più bassi. I giocatori possono usare la <valuesLink>lista valori MM2</valuesLink> per restare aggiornati con le tendenze di mercato attuali e controllare quanto vale un oggetto specifico. La lista si aggiorna regolarmente per riflettere l'attività reale di scambio, fornendoti informazioni affidabili.",
+        "FAQ_TITLE": "Domande frequenti",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Cos'è uno scambio MM2 equo?",
+            "PARAGRAPH_1": "Uno scambio MM2 equo è quello in cui il valore totale degli oggetti su entrambi i lati è uguale o molto vicino. Usa il controllo scambi BloxSwaps per confrontare entrambi i lati prima di accettare qualsiasi cosa."
+          },
+          "ITEM_2": {
+            "QUESTION": "Quanto sono accurati i valori nel controllo scambi BloxSwaps?",
+            "PARAGRAPH_1": "Il controllo scambi BloxSwaps usa valori basati sull'attività di mercato attuale, quindi riflettono ciò per cui gli oggetti vengono effettivamente scambiati in un dato momento. I valori si aggiornano regolarmente per restare allineati ai cambiamenti della domanda e alle nuove uscite di oggetti."
+          },
+          "ITEM_3": {
+            "QUESTION": "Posso usare il controllo scambi senza account?",
+            "PARAGRAPH_1": "Sì, il controllo scambi BloxSwaps è gratuito e non richiede un account. Aggiungi semplicemente gli oggetti a entrambi i lati e il calcolatore fa il resto."
+          },
+          "ITEM_4": {
+            "QUESTION": "Perché cambiano i valori degli oggetti MM2?",
+            "PARAGRAPH_1": "I valori cambiano in base a offerta, domanda e aggiornamenti del gioco. Un nuovo evento può aumentare la domanda di certi oggetti, mentre un oggetto che diventa più facile da ottenere di solito perde valore. Controllare i valori prima di ogni scambio ti mantiene aggiornato."
+          },
+          "ITEM_5": {
+            "QUESTION": "Qual è la differenza tra un controllo scambi e una lista valori?",
+            "PARAGRAPH_1": "Una lista valori mostra quanto valgono i singoli oggetti. Un controllo scambi prende quei valori e confronta il totale su entrambi i lati di uno scambio, dandoti un quadro chiaro se un accordo è equo, una vittoria o una perdita."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Sito di scambio MM2 istantaneo",
+        "DESC": "Scambia oggetti MM2 subito con BloxSwaps. Sistema bot automatico 24/7, migliaia di oggetti e scambi completati in meno di 2 minuti. Sicuro e protetto."
+      },
+      "HERO_SECTION": {
+        "HEADING": "SCAMBIO OGGETTI MM2 <accent>SICURO E ISTANTANEO!</accent>",
+        "SUBTITLE": "Ottieni gli oggetti MM2 che vuoi <accent>senza truffe, in modo rapido e semplice.</accent>",
+        "DESCRIPTION": "Unisciti a migliaia di trader sul sito di scambio MM2 più avanzato. Scambia subito con il nostro sistema bot 24/7, accedi ad armi rare e completa scambi sicuri in meno di 2 minuti.",
+        "CTA_BUTTON": "Inizia a scambiare",
+        "STATS": {
+          "TRADES_COMPLETED": "Scambi completati",
+          "REGISTERED_USERS": "Utenti registrati",
+          "MM2_ITEMS_AVAILABLE": "Oggetti MM2 disponibili",
+          "LIVE_SUPPORT": "Supporto live"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "SCELTO DAI TUOI <accent>CREATOR PREFERITI</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "I NOSTRI OGGETTI <accent>MM2 PIÙ SCAMBIATI</accent>"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "INIZIA A SCAMBIARE IN <accent>3 SEMPLICI PASSAGGI!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Avanzamento video",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Collega il tuo account",
+            "DESCRIPTION": "Accedi con il tuo nome utente Roblox per iniziare. È sicuro al 100% (non chiediamo mai la password!) e analizziamo subito il tuo inventario."
+          },
+          "STEP_2": {
+            "HEADING": "Scegli il tuo scambio",
+            "DESCRIPTION": "Seleziona i vecchi oggetti che vuoi scambiare, poi scegli i nuovi oggetti dei tuoi sogni da ricevere dal nostro grande shop."
+          },
+          "STEP_3": {
+            "HEADING": "Scambia subito",
+            "DESCRIPTION": "Clicca su conferma e aggiungi il nostro bot come amico su Roblox oppure entra direttamente nel server di gioco; il bot ti scambierà subito i tuoi nuovi oggetti!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "BASTA\nTRUFFATORI",
+            "DESCRIPTION": "Scambiare con sconosciuti può fare paura. I nostri bot di scambio sono programmati per essere equi ogni volta. Qui non devi mai preoccuparti di essere truffato."
+          },
+          "CARD_2": {
+            "TITLE": "INVENTARIO\nENORME",
+            "DESCRIPTION": "Abbiamo migliaia di oggetti e milioni di valore in stock in questo momento! Dillo e probabilmente avremo esattamente ciò che cerchi."
+          },
+          "CARD_3": {
+            "TITLE": "VELOCITÀ\nFULMINE",
+            "DESCRIPTION": "Non perdere tempo a cercare persone con cui scambiare. Il nostro sistema funziona automaticamente 24/7. Ricevi i tuoi nuovi oggetti appena premi il pulsante."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "ULTIME DAL NOSTRO <accent>BLOG</accent>",
+        "SUBTITLE": "Consigli, guide e aggiornamenti per aiutarti a scambiare meglio.",
+        "READ_ARTICLE": "Leggi articolo",
+        "VIEW_ALL": "Vedi tutti gli articoli"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "INIZIA A MIGLIORARE",
+        "HEADING_LINE_2": "IL TUO INVENTARIO",
+        "DESCRIPTION": "Smetti di perdere tempo aspettando nelle lobby. Usa il nostro bot per ottenere subito gli oggetti dei tuoi sogni!",
+        "CTA_BUTTON": "Inizia a scambiare",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope dietro al personaggio",
+          "CHARACTER_ALT": "Personaggio CTA",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope sullo sfondo"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Che cos'è BloxSwaps?",
+          "PARAGRAPH_1": "BloxSwaps è il primo sito di scambio MM2 completamente automatico. La piattaforma ti dà accesso immediato a migliaia di coltelli, pistole e altre armi MM2 verificate tramite un sistema bot automatico 24/7.",
+          "PARAGRAPH_2": "BloxSwaps serve ogni giorno migliaia di giocatori MM2 che vogliono scambi rapidi e sicuri senza trattare con truffatori o perdere ore a trovare e negoziare con trader individuali. La piattaforma fornisce prezzi trasparenti basati su valori di mercato reali, così sai esattamente cosa stai scambiando senza offerte al ribasso o accordi ingiusti."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Come posso usare BloxSwaps?",
+          "INTRO": "Usare BloxSwaps è semplice. La piattaforma gestisce tutto il lavoro tecnico mentre tu ti concentri sulla selezione degli oggetti che vuoi. Ecco come puoi usarla:",
+          "STEPS": {
+            "1": "Vai alla <tradePageLink>pagina di scambio BloxSwaps</tradePageLink>.",
+            "2": "Clicca su \"Inizia a scambiare\".",
+            "3": "Inserisci il tuo nome utente Roblox e clicca su \"Continua\".",
+            "4": "Se il nome utente è corretto, seleziona \"Sì, sono io\". Altrimenti riprova con il nome utente corretto.",
+            "5": "Verifica il tuo account copiando le parole chiave mostrate nella sezione informazioni del tuo account Roblox.",
+            "6": "Clicca su \"Verifica\".",
+            "7": "Seleziona gli oggetti che ti servono dalla nostra collezione (Ricevi) e gli oggetti che scambierai (La tua offerta), poi clicca su \"Avvia scambio\".",
+            "8": "Entra nella lobby del bot per finalizzare lo scambio."
+          },
+          "OUTRO": "Assicurati che lo scambio sia equilibrato. Se stai pagando di più, il resto sarà convertito in monete del sito che potrai usare nei tuoi scambi futuri. La maggior parte degli scambi viene completata in meno di due minuti dalla verifica alla ricezione degli oggetti, eliminando le ore passate a trovare trader e negoziare su altre piattaforme."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Come posso usare le mie monete BloxSwaps?",
+          "PARAGRAPH_1": "Quando scambi, a volte lo scambio potrebbe non essere pari. Il valore degli oggetti che dai potrebbe non corrispondere al valore degli oggetti che ricevi. BloxSwaps gestisce automaticamente questa differenza convertendola in monete che puoi usare in qualsiasi scambio futuro.",
+          "INTRO": "Usare le tue monete è semplice:",
+          "STEPS": {
+            "1": "Seleziona gli oggetti che desideri dal nostro inventario.",
+            "2": "Controlla se il \"Valore netto oggetti\" è positivo o uguale a zero.",
+            "3": "Clicca su \"Avvia scambio\".",
+            "4": "Entra nella lobby del bot per finalizzare lo scambio."
+          },
+          "OUTRO": "Una volta completato lo scambio, le monete saranno detratte dal tuo saldo. Eventuali rimanenze restano nel tuo account e possono essere usate in scambi futuri. Questo sistema garantisce che tu non perda mai valore quando scambi oggetti con prezzi diversi, dandoti la flessibilità di ottenere esattamente gli oggetti che vuoi senza preoccuparti di far combaciare perfettamente i valori ogni volta."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "BloxSwaps è sicuro da usare?",
+          "PARAGRAPH_1": "BloxSwaps opera nel pieno rispetto dei Termini di servizio di Roblox. Gli scambi tradizionali tra giocatori ti espongono a truffatori, oggetti duplicati e accordi ingiusti. BloxSwaps elimina completamente questi rischi tramite automazione e verifica. Il bot gestisce tutti gli scambi subito con prezzi trasparenti basati su valori di mercato reali, così sai esattamente cosa riceverai prima di confermare qualsiasi transazione."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Ho bisogno di aiuto con il mio scambio. Cosa devo fare?",
+          "PARAGRAPH_1": "Quando hai bisogno di aiuto, puoi sempre contattarci tramite Discord. Unisciti al nostro server e invia un messaggio spiegando il problema che stai riscontrando; ti risponderemo il prima possibile."
+        },
+        "VALUE_LIST": {
+          "TITLE": "BloxSwaps - La migliore lista valori MM2!",
+          "PARAGRAPH_1": "Capire i valori degli oggetti MM2 è fondamentale per fare buoni scambi. Su BloxSwaps forniamo valori MM2 aggiornati basati sulle liste valori più affidabili e su domanda e offerta. Queste liste vengono aggiornate regolarmente per riflettere il mercato di scambio attuale in Murder Mystery 2, così saprai sempre se stai ottenendo uno scambio equo.",
+          "PARAGRAPH_2": "Dai coltelli Godly alle pistole rare, ti aiutiamo a capire il valore di ogni oggetto così puoi scambiare con fiducia!"
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Godly gratis",
+      "DESCRIPTION": "Inserisci il codice del tuo creator preferito qui sotto e inizia a scambiare i tuoi oggetti.",
+      "INPUT_PLACEHOLDER": "Inserisci codice",
+      "CLAIM_BUTTON": "Richiedi"
+    },
+    "SUCCESS": {
+      "TITLE": "Codice riscattato correttamente",
+      "DESCRIPTION": "Il tuo codice creator è stato applicato! Ora puoi iniziare a scambiare e guadagnare ricompense."
+    },
+    "ERROR": {
+      "TITLE": "Riscatto codice non riuscito",
+      "DESCRIPTION": "Impossibile riscattare il codice creator. Controlla il codice e riprova."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Progressi codice creator",
+        "DEFAULT_SUBTITLE": "Monitora i tuoi traguardi di scambio"
+      },
+      "TRADING_GOALS": "Obiettivi di scambio",
+      "UNITS": {
+        "COINS": "monete",
+        "BONUS_COINS": "monete bonus"
+      },
+      "STATUS": {
+        "COMPLETE": "Completato",
+        "PERCENT_COMPLETE": "% completato",
+        "TO_GO": "rimanenti",
+        "MAX": "Max!",
+        "REWARD": "Ricompensa:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Ricompense totali guadagnate"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Progressi codice creator",
+        "CURRENT_MILESTONE_PROGRESS": "Progressi traguardo attuale",
+        "PROGRESS_TO_AMOUNT": "Progressi verso {amount} monete"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profilo",
+    "LOGOUT": "Esci",
+    "START_TRADING": "Inizia a scambiare",
+    "BALANCE": "Saldo"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps è una piattaforma affidabile per tutte le tue esigenze di scambio, con transazioni sicure e supporto clienti eccellente.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Termini di servizio",
+      "PRIVACY_POLICY": "Informativa sulla privacy",
+      "REFUND_POLICY": "Politica di rimborso"
+    },
+    "RESOURCES": "Risorse",
+    "SUPPORT": "Supporto",
+    "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
+      "MM2_VALUES": "Lista valori MM2",
+      "TRADE": "Scambio MM2",
+      "AFFILIATE": "Affiliato",
+      "TRADE_CHECKER": "Controllo scambi MM2"
+    },
+    "SOCIALS": {
+      "TITLE": "Social media",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "YouTube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "Programma affiliati BloxSwaps - Guadagna il 10% di commissione sui referral MM2",
+      "DESCRIPTION": "Unisciti al programma affiliati BloxSwaps e guadagna il 10% di commissione su ogni scambio MM2 effettuato dai tuoi referral. Crea il tuo codice referral personalizzato e inizia oggi a guadagnare reddito passivo dagli scambi Murder Mystery 2!",
+      "KEYWORDS": "affiliato BloxSwaps, programma referral MM2, commissione Murder Mystery 2, guadagnare MM2, affiliate marketing, ricompense referral, reddito passivo trading, programma affiliati MM2"
+    },
+    "PAGE": {
+      "TITLE": "Programma affiliati",
+      "SUBTITLE": "Guadagna ricompense condividendo BloxSwaps con la tua rete"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Scambi totali",
+      "TOTAL_PROFIT": "Profitto totale",
+      "UNCLAIMED_PROFIT": "Profitto non richiesto",
+      "CLAIM_BUTTON": "Richiedi"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Il tuo link referral",
+      "TITLE_CREATE": "Crea link referral",
+      "GUIDELINES": {
+        "TITLE": "Linee guida codice referral",
+        "MAX_LENGTH": "Fino a 25 caratteri",
+        "ALPHANUMERIC_ONLY": "Solo lettere e numeri",
+        "NO_SPECIAL_CHARS": "Nessun carattere speciale o spazio",
+        "CANNOT_EDIT_WARNING": "Non può essere modificato dopo la creazione!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Input codice referral",
+        "PLACEHOLDER": "IlTuoCodice123",
+        "DESCRIPTION_LOCKED": "Il tuo codice affiliato è bloccato e non può essere modificato. Condividi questo link per guadagnare commissioni!",
+        "DESCRIPTION_EDITING": "Clicca sul segno di spunta per salvare il codice!",
+        "DESCRIPTION_CREATE": "Crea il tuo codice affiliato personalizzato per iniziare a guadagnare il 10% di commissione sugli scambi referral"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Il codice referral non può essere vuoto",
+        "LENGTH_ERROR": "Il codice non può superare 25 caratteri",
+        "INVALID_CHARS_ERROR": "Sono consentiti solo lettere e numeri"
+      },
+      "COPY": {
+        "TOOLTIP": "Copia link referral",
+        "COPIED_TOOLTIP": "Copiato!",
+        "COPIED_ARIA": "Link copiato",
+        "COPY_ARIA": "Copia link referral"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Crea codice referral",
+        "SAVE_TOOLTIP": "Salva modifiche",
+        "CANCEL_TOOLTIP": "Annulla modifica",
+        "SAVE_CANCEL_ARIA": "Salva o annulla modifiche",
+        "CREATE_ARIA": "Crea codice referral"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Modifiche non salvate"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Conferma codice affiliato",
+      "SUBTITLE": "Pronto a creare il tuo codice permanente?",
+      "REFERRAL_CODE_SECTION": "Il tuo codice referral",
+      "NOTICE_SECTION": "Avviso importante",
+      "NOTICE_TEXT": "Questo codice affiliato non può essere modificato o eliminato dopo la creazione. Sarà il tuo identificatore referral permanente per guadagnare il 10% di commissione sugli scambi.",
+      "CANCEL_BUTTON": "Annulla",
+      "CREATE_BUTTON": "Crea codice"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Codice bloccato",
+      "DESCRIPTION": "Il tuo codice affiliato è attivo e non può essere modificato. Puoi copiare il link per condividerlo con altri."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Codice affiliato applicato",
+      "DESCRIPTION_EMPTY": "Inserisci il codice affiliato di un altro utente per attribuirgli il credito dei tuoi scambi.",
+      "DESCRIPTION_APPLIED": "Stai attribuendo gli scambi a questo affiliato. Modifica e riapplica per cambiarlo.",
+      "PLACEHOLDER": "CodiceAmico123",
+      "APPLY_BUTTON": "Applica",
+      "APPLY_TOOLTIP": "Applica questo codice affiliato",
+      "EMPTY_LABEL": "Nessun codice applicato"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Impossibile modificare il codice",
+        "DESCRIPTION": "I codici affiliato non possono essere modificati dopo la creazione. Puoi solo copiare il codice esistente."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Operazione riuscita",
+        "DESCRIPTION": "Il tuo codice affiliato è stato creato correttamente!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Errore",
+        "DESCRIPTION": "Impossibile creare il codice affiliato"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Codice applicato",
+        "DESCRIPTION": "I tuoi scambi accrediteranno ora questo affiliato."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Impossibile applicare il codice",
+        "DESCRIPTION": "Impossibile applicare il codice affiliato"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Operazione riuscita",
+        "DESCRIPTION": "Entrate affiliato richieste correttamente!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Errore",
+        "DESCRIPTION": "Impossibile richiedere le entrate affiliato"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Sezioni profilo",
+    "SIDEBAR": {
+      "OPEN_NAV": "Apri navigazione profilo",
+      "NAV_ARIA": "Sezioni profilo"
+    },
+    "TABS": {
+      "OVERVIEW": "Panoramica",
+      "TRANSACTIONS": "Transazioni",
+      "TRADE_HISTORY": "Cronologia scambi",
+      "AFFILIATE": "Affiliato",
+      "SETTINGS": "Impostazioni"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profilo",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Apri profilo Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Vedi profilo Roblox",
+      "APPLIED_CODE_LABEL": "Codice applicato:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Codice affiliato applicato",
+      "NO_CODE_APPLIED": "Nessun codice applicato",
+      "TOTAL_INVENTORY_VALUE": "Valore totale inventario",
+      "NO_TRADES": "Nessuno scambio ancora. Inizia a scambiare per vedere qui le tue statistiche.",
+      "TOTAL_TRADES": "Scambi totali",
+      "COMPLETION_RATE": "Tasso di completamento",
+      "TOTAL_VALUE_TRADED": "Valore totale scambiato",
+      "TRADE_STATUS_BREAKDOWN": "Ripartizione stato scambi",
+      "TRADES_LABEL": "scambi",
+      "STATUS": {
+        "COMPLETED": "Completato",
+        "CANCELLED": "Annullato",
+        "PARTIALLY_COMPLETED": "Parziale",
+        "IN_PROGRESS": "In corso"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Nessuna transazione ancora.",
+      "NO_MATCHES": "Nessuna transazione corrisponde ai filtri selezionati.",
+      "FOUND_COUNT": "{count, plural, =0 {Nessuna transazione trovata} one {1 transazione trovata} other {# transazioni trovate}}",
+      "TABLE_ARIA": "Tabella transazioni",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Data",
+        "AMOUNT": "Importo",
+        "REASON": "Motivo",
+        "TYPE": "Tipo",
+        "STARTING": "Iniziale",
+        "ENDING": "Finale",
+        "RELATED": "Correlato"
+      },
+      "FILTER_BY_REASON": "Filtra per tipo",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Incolla ID scambio completo o parziale",
+      "SEARCH_TRADE_ID_TITLE": "Cerca per ID scambio",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# correlato} other {# correlati}}",
+      "HIDE_RELATED": "Nascondi correlati",
+      "OTHER_COUNT": "{count, plural, one {# altro} other {# altri}}",
+      "SHOW_DETAILS": "Mostra dettagli",
+      "HIDE_DETAILS": "Nascondi dettagli",
+      "MODAL_TITLE": "Dettagli transazione",
+      "MODAL_TRADE_DETAILS": "Scambio collegato",
+      "COPY_SUCCESS_TITLE": "Copiato!",
+      "COPY_SUCCESS_DESC": "ID scambio copiato negli appunti.",
+      "COPY_FAILED_TITLE": "Copia non riuscita",
+      "COPY_FAILED_DESC": "Impossibile copiare l'ID scambio.",
+      "SHOWING_RANGE": "Mostrati {start, number} - {end, number} di {total, number}",
+      "SHOWING_TOTAL": "({total, number} totali)",
+      "ROWS_PER_PAGE_ARIA": "Righe per pagina",
+      "ROWS_LABEL": "{count, number} righe",
+      "PREVIOUS": "Precedente",
+      "NEXT": "Successivo"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Caricamento dettagli scambio...",
+      "FAILED": "Impossibile caricare lo scambio: {message}",
+      "UNKNOWN_ERROR": "Errore sconosciuto",
+      "NOT_FOUND": "Scambio non trovato"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabella cronologia scambi",
+      "COLUMNS": {
+        "TRADE_ID": "ID scambio",
+        "STATUS": "Stato",
+        "REASON": "Motivo",
+        "UPDATED": "Aggiornato",
+        "USER_ITEMS_VALUE": "Valore oggetti utente",
+        "APP_ITEMS_VALUE": "Valore oggetti app",
+        "BOT_TRADES": "Scambi bot"
+      },
+      "FILTER_BY_STATUS": "Filtra per stato",
+      "STATUSES": {
+        "COMPLETED": "Completato",
+        "CANCELLED": "Annullato",
+        "PARTIALLY_COMPLETED": "Parzialmente completato",
+        "IN_PROGRESS": "In corso"
+      },
+      "COPY_SUCCESS_TITLE": "Copiato!",
+      "COPY_SUCCESS_DESC": "ID scambio copiato negli appunti.",
+      "COPY_FAILED_TITLE": "Copia non riuscita",
+      "COPY_FAILED_DESC": "Impossibile copiare l'ID scambio.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Nessuno scambio corrisponde ai filtri attuali",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Cerca per ID scambio, oggetto, rarità…",
+      "SEARCH_TRADE_ID_TITLE": "Cerca scambi",
+      "SHOW_DETAILS": "Mostra dettagli",
+      "HIDE_DETAILS": "Nascondi dettagli",
+      "SHOWING_RANGE": "Mostrati {start, number} - {end, number} di {total, number}",
+      "SHOWING_TOTAL": "({total, number} totali)",
+      "ROWS_PER_PAGE_ARIA": "Righe per pagina",
+      "ROWS_LABEL": "{count, number} righe",
+      "PREVIOUS": "Precedente",
+      "NEXT": "Successivo",
+      "BOT_TRADE": {
+        "USER_GAVE": "Utente ha dato",
+        "USER_RECEIVED": "Utente ha ricevuto",
+        "NO_ITEMS": "Nessun oggetto",
+        "THIS_TRANSACTION": "Questa transazione",
+        "HIDE_OTHER_TRADES": "Nascondi altri scambi bot",
+        "SHOW_OTHER_TRADES_ONE": "Mostra {count, number} altro scambio bot",
+        "SHOW_OTHER_TRADES_MANY": "Mostra {count, number} altri scambi bot"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Profilo pubblico",
+      "PUBLIC_PROFILE_DESCRIPTION": "Consenti ad altri di vedere il tuo profilo, inventario e statistiche di scambio.",
+      "SHARE_LINK": "Condividi link",
+      "COPY_LINK": "Copia link",
+      "LINK_COPIED": "Link copiato!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Profilo privato",
+    "PRIVATE_DESCRIPTION": "Questo utente ha scelto di mantenere privato il proprio profilo.",
+    "USER_NOT_FOUND": "Utente non trovato",
+    "USER_NOT_FOUND_DESCRIPTION": "Non abbiamo trovato un utente con quel nome utente.",
+    "INVENTORY": "Inventario",
+    "NO_INVENTORY": "Nessun oggetto nell'inventario",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Valore totale inventario",
+      "COMPLETED_TRADES": "Scambi completati",
+      "TOTAL_VALUE_TRADED": "Valore totale scambiato"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar di {name}",
+      "OPEN_ROBLOX_PROFILE": "Vedi profilo Roblox"
+    },
+    "SEO": {
+      "TITLE": "Profilo di {username} - BloxSwaps",
+      "DESCRIPTION": "Vedi l'inventario MM2, le statistiche di scambio e il profilo di {username} su BloxSwaps."
+    }
+  }
+}

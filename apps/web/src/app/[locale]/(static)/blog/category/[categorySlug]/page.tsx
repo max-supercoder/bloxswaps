@@ -234,11 +234,9 @@ export default async function CategoryPage({
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
                 {category.title}
               </h1>
-              {category.description && (
-                <p className="text-xl text-white/80 max-w-3xl">
-                  {category.description}
-                </p>
-              )}
+              <p className="text-xl text-white/80 max-w-3xl">
+                {t("HERO.DEFAULT_DESCRIPTION")}
+              </p>
             </div>
           </div>
         </div>
@@ -260,13 +258,13 @@ export default async function CategoryPage({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {pagePosts.map((post) => {
               if (!post?.slug) return null;
+              const postLocale = (post.locale as string) ?? locale;
+              const postPrefix =
+                postLocale === routing.defaultLocale ? "" : `${postLocale}/`;
               return (
                 <BlogPostCard
                   key={post.sys.id}
-                  href={{
-                    pathname: "/blog/[slug]",
-                    params: { slug: post.slug },
-                  }}
+                  href={`/${postPrefix}blog/${post.slug}`}
                   title={post.title}
                   description={post.description}
                   imageUrl={post.image?.url}
@@ -278,7 +276,7 @@ export default async function CategoryPage({
                   imageContainerClass="aspect-square"
                   badge={category.title || undefined}
                   date={post.sys.firstPublishedAt}
-                  locale={(post.locale as string) ?? locale}
+                  locale={postLocale}
                   readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
                 />
               );

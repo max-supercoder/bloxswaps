@@ -425,7 +425,7 @@
         "TITLE": "MM2-Artikel handeln",
         "PAGE_CONTENT": {
           "INTRO": {
-            "PARAGRAPH_1": "MM2 hat eine der aktivsten Handels-Communities auf Roblox. Spieler handeln mit Messern, Waffen und Pets, die von gewöhnlichen Drops bis hin zu einigen der seltensten Gegenstände im Spiel reichen, darunter Godlies, Chromas und Ancients.",
+            "PARAGRAPH_1": "MM2 hat eine der aktivsten Handels-Communities auf Roblox. Spieler handeln mit <knives>Messern</knives>, <guns>Waffen</guns> und <pets>Pets</pets>, die von gewöhnlichen Drops bis hin zu einigen der seltensten Gegenstände im Spiel reichen, darunter <godly>Godlies</godly>, <chroma>Chromas</chroma> und <ancient>Ancients</ancient>.",
             "PARAGRAPH_2": "Die Werte der Gegenstände ändern sich je nach Nachfrage, Seltenheit und Spiel-Updates, daher gehört das Verfolgen fairer Handelskurse für jeden ernsthaften MM2-Spieler zum Alltag. Viele Trades gehen einfach deshalb schief, weil eine Seite nicht über die aktuellen Werte informiert war – eine frustrierende Situation, wenn man nur sein Inventar aufbauen möchte.",
             "PARAGRAPH_3": "BloxSwaps nimmt die Unsicherheit aus dem Prozess. Mit automatisiertem Handel, sicheren Transaktionen und über 2,5 Millionen abgeschlossenen Trades kannst du MM2-Gegenstände handeln, ohne dir Sorgen über Betrug oder unfaire Deals machen zu müssen."
           },
@@ -683,7 +683,8 @@
         "DEFAULT_CATEGORY_TITLE": "Kategorie"
       },
       "HERO": {
-        "DEFAULT_CATEGORY_IMAGE_ALT": "Kategorie Bild"
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Kategorie Bild",
+        "DEFAULT_DESCRIPTION": "Diese Kategorie vereint MM2-Guides, Trading-Tipps und Ressourcen, die Spielern aller Stufen helfen, das Spiel besser zu verstehen. Es werden regelmäßig neue Inhalte hinzugefügt, um mit Updates und Änderungen Schritt zu halten, sobald sie erscheinen."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",

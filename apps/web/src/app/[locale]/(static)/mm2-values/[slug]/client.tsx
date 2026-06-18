@@ -244,17 +244,23 @@ export default function ItemDetailClient({
                 </button>
               </div>
 
-              <dl className="mt-auto flex flex-col gap-2 text-xs">
+              <div className="mt-auto flex flex-col gap-2 text-xs">
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
                   <dt className="text-white/55">{t("CATEGORY")}</dt>
                   <dd className="font-medium text-white">
                     {item.type ? (
-                      <Link
-                        href={`/mm2-values/${item.type.toLowerCase()}` as never}
-                        className="hover:text-accent transition-colors"
-                      >
-                        {item.type}
-                      </Link>
+                      item.type.toLowerCase() === "misc" ? (
+                        item.type
+                      ) : (
+                        <Link
+                          href={
+                            `/mm2-values/${item.type.toLowerCase()}` as never
+                          }
+                          className="hover:text-accent transition-colors"
+                        >
+                          {item.type}
+                        </Link>
+                      )
                     ) : (
                       "-"
                     )}
@@ -295,7 +301,7 @@ export default function ItemDetailClient({
                     {t(`DEMAND_LEVELS.${demandKey}`)}
                   </dd>
                 </div>
-              </dl>
+              </div>
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { Button, Dropdown } from "@heroui/react";
 import { GlobeIcon } from "@phosphor-icons/react";
 import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
 import { usePathname } from "@web/src/i18n/navigation";
+import { routing } from "@web/src/i18n/routing";
 import type { Locale } from "@web/src/i18n/utils";
 import { useBlogAlternatesStore } from "@web/src/stores/blogAlternates";
 import { useLocaleStore } from "@web/src/stores/locale";
@@ -48,7 +49,7 @@ export default function MobileLanguageDropdown() {
     }
 
     const withoutLocale = window.location.pathname.replace(
-      /^\/(en|es|fr|de|pt|ru|pl|ar)(\/|$)/,
+      new RegExp(`^/(${routing.locales.join("|")})(/|$)`),
       "/",
     );
     const target =

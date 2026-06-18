@@ -23,7 +23,7 @@ function basicAuth(request: NextRequest): NextResponse | null {
 export function proxy(request: NextRequest) {
   // Protect /translate-blog with Basic Auth
   const rawPath = request.nextUrl.pathname.replace(
-    /^\/(en|es|fr|de|pt|ru|pl|ar)\//,
+    new RegExp(`^/(${routing.locales.join("|")})/`),
     "/",
   );
   if (rawPath === "/translate-blog" || rawPath.startsWith("/translate-blog/")) {

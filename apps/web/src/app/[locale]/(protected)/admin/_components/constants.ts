@@ -81,6 +81,11 @@ export const SYSTEM_TAB_ITEMS: TabItem[] = [
     title: "Price Management",
     allowedRoles: [Role.ADMIN],
   },
+  {
+    key: SystemTab.GROUPS,
+    title: "Item Groups",
+    allowedRoles: [Role.ADMIN],
+  },
 ];
 
 // Tab descriptions

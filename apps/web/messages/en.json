@@ -425,7 +425,7 @@
         "TITLE": "Trade MM2 Items",
         "PAGE_CONTENT": {
           "INTRO": {
-            "PARAGRAPH_1": "MM2 has one of the most active trading communities on Roblox. Players trade knives, guns, and pets ranging from common drops to some of the rarest items in the game, including Godlies, Chromas, and Ancients.",
+            "PARAGRAPH_1": "MM2 has one of the most active trading communities on Roblox. Players trade <knives>knives</knives>, <guns>guns</guns>, and <pets>pets</pets> ranging from common drops to some of the rarest items in the game, including <godly>Godlies</godly>, <chroma>Chromas</chroma>, and <ancient>Ancients</ancient>.",
             "PARAGRAPH_2": "Item values shift based on demand, rarity, and game updates, so keeping track of fair trade rates is something every serious MM2 player deals with. Many trades go wrong simply because one side wasn't up to date on current values, which is a frustrating situation when you're just trying to build your inventory.",
             "PARAGRAPH_3": "BloxSwaps takes the uncertainty out of the process. With automated trading, secure transactions, and over 2.5 million trades completed, you can trade MM2 items without worrying about scams or unfair deals."
           },
@@ -683,7 +683,8 @@
         "DEFAULT_CATEGORY_TITLE": "Category"
       },
       "HERO": {
-        "DEFAULT_CATEGORY_IMAGE_ALT": "Category image"
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Category image",
+        "DEFAULT_DESCRIPTION": "This category brings together MM2 guides, trading tips, and resources written to help players at every level get a better understanding of the game. New content is added regularly to keep up with updates and changes as they happen."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",

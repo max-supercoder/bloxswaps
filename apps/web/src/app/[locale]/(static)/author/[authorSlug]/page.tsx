@@ -8,6 +8,7 @@ import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import {
   generateBreadcrumbListSchema,
   generateCanonicalUrl,
+  generateHreflangAlternates,
 } from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -73,6 +74,11 @@ export async function generateMetadata({
     locale,
     routing.defaultLocale,
   );
+  const languages = generateHreflangAlternates(
+    `/author/${authorSlug}`,
+    routing.locales,
+    routing.defaultLocale,
+  );
 
   return {
     title,
@@ -81,7 +87,7 @@ export async function generateMetadata({
       currentPage > 1
         ? { index: false, follow: true }
         : { index: true, follow: true },
-    alternates: { canonical: canonicalUrl },
+    alternates: { canonical: canonicalUrl, languages },
     openGraph: {
       title,
       description,
@@ -348,10 +354,7 @@ export default async function AuthorPage({
                 return (
                   <BlogPostCard
                     key={post.sys.id}
-                    href={{
-                      pathname: "/blog/[slug]",
-                      params: { slug: post.slug },
-                    }}
+                    href={`/${localePrefix}blog/${post.slug}`}
                     title={post.title}
                     description={post.description}
                     imageUrl={post.image?.url}

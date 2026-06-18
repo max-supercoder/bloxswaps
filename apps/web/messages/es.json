@@ -425,7 +425,7 @@
         "TITLE": "Intercambia artículos MM2",
         "PAGE_CONTENT": {
           "INTRO": {
-            "PARAGRAPH_1": "MM2 cuenta con una de las comunidades de intercambio más activas de Roblox. Los jugadores intercambian cuchillos, armas y mascotas que van desde objetos comunes hasta algunos de los más raros del juego, incluidos Godlies, Chromas y Ancients.",
+            "PARAGRAPH_1": "MM2 cuenta con una de las comunidades de intercambio más activas de Roblox. Los jugadores intercambian <knives>cuchillos</knives>, <guns>armas</guns> y <pets>mascotas</pets> que van desde objetos comunes hasta algunos de los más raros del juego, incluidos <godly>Godlies</godly>, <chroma>Chromas</chroma> y <ancient>Ancients</ancient>.",
             "PARAGRAPH_2": "Los valores de los objetos cambian según la demanda, la rareza y las actualizaciones del juego, por lo que llevar un control de las tasas de intercambio justas es algo a lo que se enfrenta todo jugador serio de MM2. Muchos intercambios salen mal simplemente porque una de las partes no estaba al día con los valores actuales, una situación frustrante cuando solo intentas ampliar tu inventario.",
             "PARAGRAPH_3": "BloxSwaps elimina la incertidumbre del proceso. Con intercambios automatizados, transacciones seguras y más de 2.5 millones de intercambios completados, puedes intercambiar objetos de MM2 sin preocuparte por estafas ni tratos injustos."
           },
@@ -683,7 +683,8 @@
         "DEFAULT_CATEGORY_TITLE": "Categoría"
       },
       "HERO": {
-        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoría imagen"
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoría imagen",
+        "DEFAULT_DESCRIPTION": "Esta categoría reúne guías de MM2, consejos de trading y recursos escritos para ayudar a los jugadores de todos los niveles a comprender mejor el juego. Se añade contenido nuevo con regularidad para mantenerse al día con las actualizaciones y los cambios a medida que ocurren."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",

@@ -1,0 +1,1689 @@
+{
+  "COMMON": {
+    "MENU": "Meniu",
+    "YES": "Da",
+    "NO": "Nu",
+    "CONFIRM": "Confirmă",
+    "CLOSE": "Închide",
+    "NAVIGATION": "Navigare",
+    "RETURN_TO_HOME": "Înapoi acasă",
+    "SIGN_IN_VIA_ROBLOX": "Autentificare prin Roblox",
+    "ITEM": "{count, plural, =0 {Niciun obiect} one {1 obiect} other {# obiecte}}",
+    "KEEP": "Păstrează",
+    "NEXT": "Următorul",
+    "RESET": "Resetează",
+    "REFRESH": "Reîmprospătează",
+    "CANCEL": "Anulează",
+    "HOW_IT_WORKS": "Cum funcționează",
+    "CLICK": "Clic",
+    "ENGLISH_ONLY_TOOLTIP": "Această pagină este disponibilă doar în engleză",
+    "LANGUAGE": "Limbă",
+    "CHANGE": "Schimbă",
+    "LOADING": "Se încarcă",
+    "SUCCESS": "Succes",
+    "ERROR": "Eroare",
+    "FAILED": "Eșuat",
+    "NO_ITEMS_SELECTED": "Niciun obiect selectat",
+    "ERROR_ENCOUNTERED": "Eroare întâlnită",
+    "UNKNOWN_ERROR": "Eroare necunoscută",
+    "OOPS_SOMETHING_WENT_WRONG": "Ups! Ceva nu a mers bine",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Am întâmpinat o eroare neașteptată în timp ce încercam să procesăm solicitarea ta.",
+    "RECENT_TRADES_LOADED": "Schimburile recente au fost încărcate",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Nu s-au putut prelua schimburile recente",
+    "BOT_RESTART_INITIATED": "Repornirea botului a fost inițiată",
+    "FAILED_TO_RESTART_BOT": "Nu s-a putut reporni botul",
+    "GIVEN_ITEMS": "Obiecte oferite",
+    "RECEIVED_ITEMS": "Obiecte primite",
+    "TRADE": "Schimb",
+    "TRADES": "Schimburi",
+    "USERS": "Utilizatori",
+    "SYSTEM": "Sistem",
+    "VIEW_TRADE": "Vezi schimbul",
+    "JOIN_TRADE": "Intră în schimb",
+    "CANCEL_TRADE": "Anulează schimbul",
+    "START_TRADE": "Începe schimbul",
+    "BREADCRUMBS": {
+      "HOME": "Acasă"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Rânduri pe pagină",
+      "ROWS_LABEL": "{count, number} rânduri",
+      "SHOWING_RANGE": "Se afișează {start, number}–{end, number} din {total, number} obiecte",
+      "PREVIOUS": "Pagina anterioară",
+      "NEXT": "Pagina următoare",
+      "GO_TO_PAGE": "Mergi la pagina {page, number}",
+      "JUMP_BACK": "Sari înapoi {count, number} pagini",
+      "JUMP_FORWARD": "Sari înainte {count, number} pagini"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Câștigă monede",
+    "SUBTITLE": "Modalități de a obține monede pe BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Giveaway-uri Discord",
+      "DESCRIPTION": "Intră pe Discordul nostru pentru giveaway-uri regulate cu monede și evenimente ale comunității."
+    },
+    "CREATOR": {
+      "TITLE": "Program de afiliere",
+      "DESCRIPTION": "Aplică un cod de creator și fă schimburi pentru a atinge praguri.",
+      "CREATE_CODE": "Sau creează-ți propriul cod și câștigă din schimburile altora."
+    },
+    "DEPOSIT": {
+      "TITLE": "Depune obiecte",
+      "DESCRIPTION": "Depune obiecte MM2 pentru a primi monede în funcție de valoarea lor."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Autentificare cu Roblox",
+    "ENTER_USERNAME": "Introdu numele tău de utilizator Roblox pentru a continua",
+    "ROBLOX_USERNAME": "Nume de utilizator Roblox",
+    "USERNAME_PLACEHOLDER": "Introdu numele de utilizator",
+    "PRESS_ENTER_TO_CONTINUE": "Apasă Enter pentru a continua",
+    "IS_THIS_YOUR_ACCOUNT": "Acesta este contul tău Roblox?",
+    "VIEW_ROBLOX_PROFILE": "Vezi profilul Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Apasă „Da, sunt eu” pentru a continua sau „Nu, încearcă din nou” pentru a introduce alt nume de utilizator.",
+    "PRESS_ENTER_TO_CONFIRM": "Apasă Enter pentru a confirma",
+    "VERIFICATION_INSTRUCTIONS": "Pentru a-ți verifica contul, adaugă următoarea frază de acces în profilul tău Roblox:",
+    "COPY_PASSPHRASE": "Copiază fraza de acces",
+    "GET_NEW_PASSPHRASE": "Obține o frază de acces nouă",
+    "INSTRUCTIONS": "Instrucțiuni:",
+    "STEP_1": "Copiază fraza de acces de mai sus",
+    "STEP_2": "Mergi la profilul tău Roblox",
+    "STEP_3": "Lipește-o în secțiunea About",
+    "STEP_4": "Apasă verifică mai jos când ai terminat",
+    "OPEN_ROBLOX_PROFILE": "Deschide profilul Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Apasă Enter pentru verificare după ce ai terminat",
+    "CONTINUE": "Continuă",
+    "YES_ITS_ME": "Da, sunt eu",
+    "NO_TRY_AGAIN": "Nu, încearcă din nou",
+    "VERIFY": "Verifică",
+    "BACK": "Înapoi",
+    "INVALID_USERNAME_ERROR": "Nume de utilizator Roblox invalid sau utilizator negăsit. Verifică și încearcă din nou.",
+    "FETCH_PROFILE_ERROR": "A apărut o eroare la preluarea profilului tău Roblox. Încearcă din nou.",
+    "USER_NOT_FOUND_ERROR": "Utilizator Roblox negăsit sau eroare API.",
+    "FETCH_IDENTITY_ERROR": "Nu s-a putut prelua identitatea Roblox (Eroare {status}). Încearcă din nou.",
+    "CONNECTION_ERROR": "A apărut o eroare la preluarea identității Roblox. Verifică-ți conexiunea."
+  },
+  "NAV": {
+    "FAQ": "FAQ",
+    "CREATOR_CODE": "Cod creator",
+    "VALUES": "Valori",
+    "TRADE_CHECKER": "Verificator de schimburi"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Bot instant de schimburi MM2 – Schimbă obiecte Murder Mystery 2",
+        "DESC": "Schimbă arme MM2 instant cu botul nostru automat 24/7. Schimburi Murder Mystery 2 rapide, sigure și fără bătăi de cap.",
+        "KEYWORDS": "schimburi MM2, Murder Mystery 2, schimb de obiecte, BloxSwaps, obiecte MM2, bot de schimburi, arme MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imagine principală"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "Schimbă obiecte MM2 instant - schimburi 24/7",
+        "DESC": "Răsfoiește mii de obiecte MM2 și schimbă instant. Sistemul automat cu bot finalizează schimburile în mai puțin de 2 minute. Schimburi sigure, rapide și fără țepe."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Oferta ta",
+        "YOU_RECEIVE": "Primești",
+        "YOU_PROVIDE": "Oferi",
+        "SEND": "Trimite",
+        "RECEIVE": "Primește",
+        "MY_SKINS": "Skinurile mele",
+        "ALL_SKINS": "Toate skinurile",
+        "RESET_FILTERS": "Resetează filtrele",
+        "REMOVE": "Elimină",
+        "CART": "Coș",
+        "IMPORT_INVENTORY": "Importă<br></br> inventarul",
+        "OVERSTOCK": "Suprastoc",
+        "OUT_OF_STOCK": "Stoc epuizat",
+        "CLEAR_CART": "Golește coșul",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Valoare netă obiecte}}",
+        "IN_CART": "În coș",
+        "JOIN_LOBBY": "Intră în lobby"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Eroare la încărcarea schimbului",
+        "TRADE_LOADING_ERROR_MESSAGE": "A apărut o eroare la încărcarea paginii de schimb."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Schimb creat",
+          "DESCRIPTION": "Schimbul tău a fost creat cu succes. Îl poți vedea acum în istoricul schimburilor."
+        },
+        "ERROR": {
+          "TITLE": "Eroare la crearea schimbului",
+          "GENERIC": {
+            "TITLE": "Eroare la crearea schimbului",
+            "DESCRIPTION": "A apărut o eroare la crearea schimbului. Încearcă din nou."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Se încarcă toate godly-urile"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Caută obiectele tale...",
+        "PIN_FILTERS": "Fixează filtrele la reîncărcare",
+        "SORT": {
+          "PRICE_HIGH": "Preț: mare → mic",
+          "PRICE_LOW": "Preț: mic → mare",
+          "NAME_ASC": "Nume: A → Z",
+          "NAME_DESC": "Nume: Z → A",
+          "STOCK_HIGH": "Stoc: mare → mic",
+          "STOCK_LOW": "Stoc: mic → mare"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Anulează schimbul",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Confirmă anularea",
+          "DESCRIPTION": "Sigur vrei să anulezi schimbul?",
+          "COOLDOWN_PREFIX": "După anulare, trebuie să aștepți",
+          "COOLDOWN_SUFFIX": "înainte de a începe un schimb nou."
+        },
+        "SUCCESS": {
+          "TITLE": "Schimb anulat",
+          "DESCRIPTION": "Schimbul tău a fost anulat cu succes. Îl poți vedea acum în istoricul schimburilor."
+        },
+        "ERROR": {
+          "TITLE": "Eroare la anularea schimbului",
+          "GENERIC": {
+            "TITLE": "Eroare la anularea schimbului",
+            "DESCRIPTION": "A apărut o eroare la anularea schimbului. Încearcă din nou."
+          },
+          "JOINED": {
+            "TITLE": "Eroare la anularea schimbului",
+            "DESCRIPTION": "Nu poți anula un schimb după ce ai intrat în joc. Ieși din joc pentru a-l anula."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Limita maximă de obiecte atinsă",
+          "DESCRIPTION": "Nu mai ai acest obiect în inventar"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Limita de suprastoc a fost atinsă",
+          "DESCRIPTION": "Poți avea doar {availableQuantity}x{displayName} în coș"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Obiect deja adăugat",
+          "DESCRIPTION": "{displayName} este deja în oferta ta"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Obiect deja adăugat",
+          "DESCRIPTION": "{displayName} este deja în lista de primire"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Obiect eliminat din coș",
+          "DESCRIPTION": "{displayName} este acum epuizat"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Cantitatea din coș a fost ajustată",
+          "DESCRIPTION": "{displayName} redus la {availableQuantity} (stoc limitat)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Cooldown activ",
+        "DESCRIPTION": "Poți începe un schimb nou în {seconds} secunde"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Schimb activ în desfășurare",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Finalizează schimbul curent înainte de a începe unul nou.",
+        "NO_ITEMS_FOUND": "Nu s-au găsit obiecte",
+        "TRY_ADJUSTING_FILTERS": "Încearcă să ajustezi filtrele sau criteriile de căutare.",
+        "FAILED_TO_LOAD": "Nu s-au putut încărca obiectele",
+        "TRY_AGAIN": "Încearcă din nou"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Filtrează obiectele de primit",
+        "FILTER_SEND_ITEMS": "Filtrează obiectele de trimis",
+        "TITLE": "Filtrează obiecte",
+        "HIDE_OUT_OF_STOCK": "Ascunde obiectele fără stoc",
+        "HIDE_OVERSTOCK": "Ascunde suprastocul",
+        "RESET_ALL_WARNING": "Aceasta va reseta filtrele pe ambele părți.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Vizibilitatea obiectelor",
+          "SHOW_FAVORITES_ONLY": "Afișează doar favoritele",
+          "FAVORITES_INFO": "Atinge pictograma inimă de pe obiecte pentru a le adăuga la favorite. Activează opțiunea pentru a afișa doar obiectele favorite.",
+          "FAVORITES_INFO_DESKTOP": "Apasă pictograma inimă de pe obiecte pentru a le adăuga la favorite. Activează opțiunea pentru a afișa doar obiectele favorite."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Selector de preț",
+          "DESCRIPTION": "Selectează intervalul de preț pentru care vrei să faci schimb."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Schimbă-ți armele MM2 instant",
+          "SUBTITLE": "Autentifică-te pentru a vedea inventarul tău MM2. Selectează armele pe care vrei să le schimbi pentru obiectele MM2 dorite. Alege dintre mii de obiecte și primește-le instant din inventarul boților noștri."
+        },
+        "TITLE": "Oferta ta",
+        "SUBTITLE": "Adaugă obiectele pe care vrei să le schimbi din inventarul tău.",
+        "BODY": "Răsfoiește obiectele tale din stânga pentru a-ți construi oferta.",
+        "MOBILE_EMPTY_STATE": "Adaugă obiecte în oferta ta pentru a începe schimbul!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Primești",
+        "SUBTITLE": "Alege obiectele pe care vrei să le primești din inventarul nostru.",
+        "BODY": "Alege obiectele MM2 dorite din dreapta pentru a finaliza schimbul.",
+        "MOBILE_EMPTY_STATE": "Alege obiectele pe care vrei să le primești de la noi!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Sold după",
+        "DEPOSIT_NEEDED": "Depunere necesară",
+        "CURRENT_BALANCE": "Sold curent",
+        "AFTER_TRADE": "După schimb",
+        "ADDITIONAL_COINS_NEEDED": "Monede suplimentare necesare",
+        "YOUR_OFFER": "Oferta ta",
+        "YOU_RECEIVE": "Primești"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Limita coșului a fost atinsă",
+        "DESCRIPTION": "Poți păstra doar patru obiecte în {sideLabel}. Alege unul de înlocuit sau anulează selecția nouă.",
+        "INCOMING_ITEM_LABEL": "Obiect nou",
+        "REPLACE_PROMPT": "Înlocuiește un obiect existent",
+        "REPLACE_BUTTON": "Înlocuiește obiectul"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Adaugă obiecte în oferta ta pentru a începe schimbul!",
+        "CHOOSE_ITEMS_MESSAGE": "Alege obiectele pe care vrei să le primești de la noi!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Obiecte oferite",
+        "RECEIVED_ITEMS": "Obiecte primite"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Cerere inventar",
+        "STEP_1": {
+          "TITLE": "Pasul 1: Găsește și intră la botul nostru",
+          "BODY": "Mai întâi, trebuie să găsești și să intri la botul nostru în Murder Mystery 2. Acesta este botul care îți va scana inventarul și îți va trimite obiectele dorite.",
+          "TRADING_BOT_NAME": "Bot de schimburi",
+          "TRADING_BOT_DESCRIPTION": "Adaugă botul ca prieten din profilul lui și intră în jocul lui.",
+          "TRADING_BOT_LINK": "Intră în lobby privat"
+        },
+        "STEP_2": {
+          "TITLE": "Pasul 2: Scanare automată și revenire",
+          "BODY": "După ce ai intrat, botul îți scanează automat inventarul și te deconectează (nu este nevoie de schimb). Revino aici după aceea.",
+          "BODY_2": "Inventarul tău ar trebui să se încarce automat. Dacă nu, apasă reîmprospătează.",
+          "REFRESH_INVENTORY": "Reîmprospătează inventarul"
+        },
+        "STEP_3": {
+          "TITLE": "Pasul 3: Primește obiectele",
+          "BODY": "După ce botul ți-a scanat inventarul, vei primi obiectele dorite."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Verifică înainte de adăugare",
+        "DESCRIPTION": "Ai grijă la scammeri și imitatori. Verifică mereu că adaugi botul corect și faci schimb cu contul potrivit.",
+        "VERIFY_BOT": "Ești pe cale să adaugi:",
+        "NEVER_SHOW_AGAIN": "Nu mai afișa niciodată"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Se anulează..."
+        },
+        "TITLE": "Schimb activ",
+        "DESCRIPTION": "Adaugă botul și acceptă cererea de schimb în joc.",
+        "YOU_PROVIDE": "OFERI",
+        "YOU_RECEIVE": "PRIMEȘTI",
+        "ADD_BOT": "Adaugă bot",
+        "JOIN_LOBBY": "Intră în lobby",
+        "STEP": "Pasul {order, number}",
+        "NO_STEPS_FOUND": "Nu s-au găsit pași de schimb.",
+        "PREV": "Înapoi",
+        "NEXT": "Următorul"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Prezentare schimb",
+        "NO_ITEMS_SELECTED": "Niciun obiect selectat",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Apasă pe o secțiune pentru a vedea toate obiectele",
+        "QTY": "Cant.",
+        "ITEM_ALT": "Obiect",
+        "UNNAMED_ITEM": "Obiect fără nume"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Bot instant de schimburi MM2 – Schimbă obiecte Murder Mystery 2",
+        "DESC": "Schimbă arme MM2 instant cu botul nostru automat 24/7. Schimburi Murder Mystery 2 rapide, sigure și fără bătăi de cap.",
+        "KEYWORDS": "schimburi MM2, Murder Mystery 2, schimb de obiecte, BloxSwaps, obiecte MM2, bot de schimburi, arme MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imagine principală"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Schimb finalizat",
+          "DESCRIPTION": "Obiectele tale au fost schimbate cu succes.",
+          "YOU_GAVE": "Ai oferit",
+          "YOU_RECEIVED": "Ai primit",
+          "NET_VALUE": "Valoare netă",
+          "DONE": "Gata",
+          "NO_ITEMS": "Niciun obiect"
+        },
+        "CANCELLED": {
+          "TITLE": "Schimb anulat",
+          "PARTIALLY_COMPLETED_TITLE": "Schimb parțial finalizat",
+          "DESCRIPTION": "Schimbul tău nu a putut fi finalizat.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Unele obiecte au fost schimbate, dar schimbul nu s-a putut finaliza complet. Ai primit monede pentru schimburile finalizate.",
+          "GOT_IT": "Am înțeles",
+          "REASON_LABEL": "Motiv"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Ceva nu a mers bine",
+            "DESCRIPTION": "Schimbul tău a fost anulat neașteptat. Încearcă să începi un schimb nou — dacă se repetă, contactează-ne pe Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Ai anulat schimbul",
+            "DESCRIPTION": "Ai anulat acest schimb de pe site."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Schimb refuzat în joc",
+            "DESCRIPTION": "Schimbul a fost refuzat sau nu a putut fi finalizat în fereastra de schimb MM2. Asigură-te că trimiți botului o cerere de schimb și o finalizezi."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Ai părăsit jocul",
+            "DESCRIPTION": "Ai părăsit serverul botului înainte ca schimbul să se termine. Rămâi în joc până când botul finalizează schimbul cu tine."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Schimbul anterior a fost anulat",
+            "DESCRIPTION": "O parte anterioară a schimbului tău a fost anulată, așa că părțile rămase au fost oprite. Începe un schimb nou pentru a încerca din nou."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Marcat de securitate",
+            "DESCRIPTION": "Sistemul nostru a detectat o schimbare suspectă a soldului în timpul acestui schimb. Dacă crezi că este o greșeală, contactează-ne pe Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Obiectele nu se potriveau",
+            "DESCRIPTION": "Botul a adăugat obiecte greșite în fereastra de schimb. Acest lucru a fost detectat automat pentru a-ți proteja schimbul. Încearcă din nou."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Îți lipsesc obiecte",
+            "DESCRIPTION": "Unele obiecte din oferta ta nu au fost găsite în inventarul tău MM2. Inventarul tău se sincronizează automat."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Botului îi lipsesc obiecte",
+            "DESCRIPTION": "Botul nu a putut găsi obiectele necesare în inventarul său. Se poate întâmpla dacă un alt schimb s-a finalizat în același timp. Încearcă din nou."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Botul nu a putut încărca inventarul",
+            "DESCRIPTION": "Botul nu și-a putut încărca inventarul. De obicei este temporar — încearcă din nou peste puțin timp."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Schimbul a expirat",
+            "DESCRIPTION": "Fereastra de schimb a rămas deschisă prea mult fără finalizare. Asigură-te că obiectele sunt pregătite și confirmă rapid schimbul."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Schimb expirat",
+            "DESCRIPTION": "Acest schimb a expirat înainte de a putea fi finalizat. Începe un schimb nou când ești gata."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Schimbă obiecte MM2",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 are una dintre cele mai active comunități de schimburi de pe Roblox. Jucătorii schimbă <knives>cuțite</knives>, <guns>pistoale</guns> și <pets>pet-uri</pets>, de la dropuri comune până la unele dintre cele mai rare obiecte din joc, inclusiv <godly>Godly</godly>, <chroma>Chroma</chroma> și <ancient>Ancient</ancient>.",
+            "PARAGRAPH_2": "Valorile obiectelor se schimbă în funcție de cerere, raritate și actualizări ale jocului, așa că urmărirea ratelor corecte de schimb este ceva cu care se confruntă orice jucător MM2 serios. Multe schimburi merg prost doar pentru că una dintre părți nu era la curent cu valorile actuale, o situație frustrantă când încerci doar să-ți construiești inventarul.",
+            "PARAGRAPH_3": "BloxSwaps elimină incertitudinea din proces. Cu schimburi automate, tranzacții sigure și peste 2,5 milioane de schimburi finalizate, poți schimba obiecte MM2 fără să-ți faci griji pentru țepe sau oferte incorecte."
+          },
+          "SECTION_1": {
+            "HEADING": "Ce rarități au obiectele MM2?",
+            "PARAGRAPH_1": "Obiectele MM2 sunt împărțite în opt niveluri de raritate care determină cât de greu se găsesc și la ce valoare se schimbă.",
+            "LIST_ITEMS": {
+              "1": "Comun",
+              "2": "Neobișnuit",
+              "3": "Rar",
+              "4": "Legendar",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unic"
+            },
+            "PARAGRAPH_2": "Obiectele comune sunt numeroase și au valoare mică. Obiectele Godly și Ancient sunt raritățile de top standard, iar Unique acoperă cadouri unice de la dezvoltatori."
+          },
+          "SECTION_2": {
+            "HEADING": "Cum faci schimb în MM2",
+            "PARAGRAPH_1": "Trebuie să ajungi la nivelul 10 înainte ca butonul de schimb să se deblocheze. După ce poți face schimb, urmează acești pași:",
+            "STEP_ITEMS": {
+              "1": "Pornește Roblox și intră pe orice server MM2.",
+              "2": "Deschide lista de jucători (dreapta sus) și apasă pe utilizatorul cu care vrei să faci schimb.",
+              "3": "Alege „Trade” și așteaptă să accepte.",
+              "4": "Adaugă până la patru obiecte în fereastră și verifică oferta lui.",
+              "5": "Apasă „Accept” după numărătoarea inversă dacă schimbul pare corect."
+            },
+            "PARAGRAPH_2": "MM2 limitează schimburile la patru obiecte, așa că schimburile mai mari necesită mai multe ferestre de schimb sau un serviciu automat precum BloxSwaps."
+          },
+          "SECTION_3": {
+            "HEADING": "Care este cel mai rar obiect din MM2?",
+            "PARAGRAPH_1": "Cel mai rar obiect din MM2 este Nik's Scythe, un cuțit de raritate Ancient rezervat creatorului jocului, Nikilis, și câtorva utilizatori de încredere. Nu a putut fi obținut niciodată din crate-uri, evenimente sau crafting.",
+            "PARAGRAPH_2": "Există doar câteva exemplare, așa că apare pe site-uri de schimb precum BloxSwaps doar când un proprietar alege să îl schimbe, ceea ce face disponibilitatea imprevizibilă."
+          },
+          "SECTION_4": {
+            "HEADING": "Cum obții Godly în Murder Mystery 2",
+            "PARAGRAPH_1": "Obiectele Godly sunt rare, așa că majoritatea jucătorilor combină mai multe metode pentru a le obține:",
+            "LIST_ITEMS": {
+              "1": "Deschiderea anumitor crate-uri de arme, deși șansele sunt sub 1%.",
+              "2": "Rețete de crafting care consumă materiale recuperabile.",
+              "3": "Evenimente de sărbători sau cu durată limitată care oferă Godly exclusive.",
+              "4": "Schimburi între jucători pentru a ținti un anumit obiect dorit.",
+              "5": "Schimburi prin BloxSwaps pentru a transforma instant obiectele nedorite într-un Godly."
+            },
+            "PARAGRAPH_2": "Schimbul prin BloxSwaps este de obicei cea mai rapidă cale dacă ai în minte un anumit Godly."
+          },
+          "SECTION_5": {
+            "HEADING": "Țepe de schimb MM2 la care să fii atent",
+            "INTRO": "Schimburile MM2 vin cu riscuri reale, iar scammerii sunt activi în comunitate. Acestea sunt cele mai comune lucruri de urmărit.",
+            "PARAGRAPH_1": "Sharking este una dintre cele mai frecvente tactici: cineva te convinge că obiectul tău valorează mult mai puțin decât în realitate, folosind <valuesLink>valori MM2</valuesLink> false sau depășite. Verifică mereu prețurile obiectelor dintr-o sursă de încredere înainte de a accepta un schimb și folosește un <checkerLink>verificator de schimburi</checkerLink> pentru a confirma că oferta este corectă înainte de a te angaja.",
+            "PARAGRAPH_2": "Schimbarea obiectului în ultima secundă are loc chiar înainte ca timerul de acceptare să expire, înlocuind un obiect valoros cu unul mult mai ieftin. Nu te grăbi pe ecranul de confirmare; acordă o secundă pentru a verifica dacă totul de pe ambele părți corespunde cu ce s-a convenit.",
+            "PARAGRAPH_3": "Linkurile de phishing și uneltele false de duplicare sunt și ele comune. Sunt concepute pentru a-ți fura cookie-ul contului Roblox, oferindu-le scammerilor acces complet la contul tău. Nicio unealtă legitimă nu poate duplica obiecte, așa că evită orice susține contrariul.",
+            "PARAGRAPH_4": "Verifică de două ori fiecare ofertă înainte de acceptare și folosește platforme de încredere pentru a-ți păstra inventarul în siguranță."
+          }
+        },
+        "FAQ_TITLE": "Întrebări frecvente",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "BloxSwaps este legitim?",
+            "PARAGRAPH_1": "Da. BloxSwaps este o platformă legitimă de schimburi MM2, cu peste 2,5 milioane de schimburi finalizate. Toate schimburile sunt gestionate printr-un sistem automat, eliminând nevoia de a interacționa cu jucători individuali și riscurile asociate. Platforma oferă și suport 24/7 în cazul în care apare ceva în timpul unui schimb."
+          },
+          "ITEM_2": {
+            "QUESTION": "Cum funcționează schimburile MM2 automate pe BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps funcționează pe baza unui sistem de inventar cu boți. Răsfoiești obiectele MM2 disponibile pe platformă, alegi obiectul dorit, apoi adaugi obiecte din inventarul tău care corespund prețului listat. După ce ambele părți sunt completate, confirmi, iar schimbul se finalizează instant."
+          },
+          "ITEM_3": {
+            "QUESTION": "Ce obiecte MM2 pot schimba pe BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps acceptă schimburi pentru o gamă largă de obiecte MM2, inclusiv Godly, Chroma, Ancient, Vintage și Legendary. Poți răsfoi inventarul disponibil pe platformă pentru a vedea exact ce este în stoc înainte de a confirma un schimb."
+          },
+          "ITEM_4": {
+            "QUESTION": "Ce se întâmplă dacă obiectele mele valorează mai mult decât obiectul pentru care vreau să le schimb?",
+            "PARAGRAPH_1": "Dacă obiectele pe care le oferi depășesc valoarea a ceea ce iei din inventarul BloxSwaps, valoarea rămasă este convertită în monede BloxSwaps. Aceste monede sunt stocate în contul tău și pot fi folosite pentru schimburi viitoare pe platformă."
+          },
+          "ITEM_5": {
+            "QUESTION": "Cât durează un schimb MM2 pe BloxSwaps?",
+            "PARAGRAPH_1": "Majoritatea schimburilor sunt finalizate în câteva secunde prin sistemul automat. După ce confirmi oferta, intri în lobby-ul botului, iar obiectele sunt disponibile, schimbul se finalizează fără perioadă de așteptare."
+          },
+          "ITEM_6": {
+            "QUESTION": "Am probleme la schimburi pe BloxSwaps. Ce ar trebui să fac?",
+            "PARAGRAPH_1": "Dacă întâmpini probleme, contactează direct echipa de suport BloxSwaps prin serverul Discord. Echipa este disponibilă 24/7 și poate ajuta la rezolvarea problemelor de schimb, poate răspunde la întrebări despre obiecte specifice sau te poate asista cu orice altceva ai nevoie."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Întrebări frecvente",
+      "META_TITLE": "BloxSwaps - Întrebări frecvente",
+      "META_DESCRIPTION": "Găsește răspunsuri la toate întrebările tale despre BloxSwaps - platforma supremă de schimburi Murder Mystery 2",
+      "META_KEYWORDS": "schimburi MM2, obiecte Murder Mystery 2, FAQ BloxSwaps, MM2 Godly, MM2 Chroma, schimburi MM2 sigure, schimburi MM2 instant",
+      "QUESTIONS": {
+        "Q1": "Ce este BloxSwaps?",
+        "A1": "Bloxswaps este platforma supremă de schimburi <b> Murder Mystery 2 (MM2)</b>. Dacă vrei o modalitate rapidă, sigură și fără bătăi de cap de a-ți schimba obiectele MM2 pe altele pe care le preferi, BloxSwaps te ajută. Schimbă cu ușurință cuțitele și pistoalele nedorite și upgradează-le la <b>godly</b>-ul visat, rămânând protejat de țepe. Hai să vedem ce face din BloxSwaps alegerea de top pentru comunitatea <b>MM2</b>. <br></br> BloxSwaps este o platformă unde jucătorii <b>Murder Mystery 2</b> pot schimba instant obiectele din joc pe altele dorite. Fie că vânezi un cuțit Godly sau vrei să schimbi un pistol rar, BloxSwaps oferă o soluție fluentă și sigură pentru nevoile tale de trading. Platforma noastră este creată pentru <b>MM2</b>, asigurând schimburi rapide, cu transparență și securitate complete.",
+        "Q2": "Cum faci schimb în Murder Mystery 2",
+        "A2": "Schimburile în Murder Mystery 2 sunt una dintre principalele metode de a colecționa obiecte rare și valoroase. Pentru a face schimb cu alți jucători: <br></br><ol><li>Deschide jocul MM2 pe Roblox.</li><li>Găsește un jucător cu care vrei să faci schimb.</li><li>Apasă pe profilul lui și selectează opțiunea de schimb.</li><li>Ambii jucători pot oferi obiecte, iar după acord, schimbul se finalizează.</li></ol><br></br>Deși schimburile în MM2 pot fi interesante, nu este mereu ușor să găsești jucători de încredere și oferte bune. Aici intervine <b>BloxSwaps</b>!",
+        "Q3": "Cum folosești BloxSwaps?",
+        "A3": "Folosirea BloxSwaps este simplă, rapidă și eficientă. Iată un ghid pas cu pas pentru început: <ol><li><b>Autentificare:</b> Începe prin a te autentifica, poți face asta prin Roblox.</li> <li><b>Selectează obiectele:</b> Alege din inventarul tău obiectele pe care vrei să le schimbi în secțiunea „Oferta ta”.</li> <li><b>Răsfoiește inventarul nostru:</b> Răsfoiește secțiunea „Primești”, care afișează inventarul vast Bloxswaps, cu fiecare obiect disponibil, astfel încât să ai obiectele dorite!</li> <li><b>Schimb instant:</b> După ce găsești schimbul perfect, confirmă schimbul, adaugă botul ca prieten, intră în lobby și finalizează instant schimbul.</li></ol><br></br>Este atât de simplu! Fără așteptare nesfârșită sau căutare de parteneri de schimb de încredere.",
+        "Q4": "BloxSwaps este legitim?",
+        "A4": "Da, BloxSwaps este 100% legitim și de încredere pentru mii de jucători MM2. Sistemul nostru sigur garantează că fiecare schimb este corect și că toate părțile își primesc obiectele instant. Prioritizăm siguranța obiectelor și conturilor tale, asigurându-ne că toate schimburile se fac fără risc. <br></br> La BloxSwaps aplicăm și măsuri anti-scam, asigurând transparența fiecărei tranzacții. Cu platforma noastră, poți schimba cu încredere, știind că obiectele tale sunt în siguranță.",
+        "Q5": "Ce obiecte pot schimba pe BloxSwaps?",
+        "A5": "BloxSwaps este specializat în obiecte Murder Mystery 2 (MM2). Poți schimba o gamă largă de obiecte MM2, inclusiv Godly, Chroma, Ancient, Vintage și altele. Platforma noastră menține un inventar complet de obiecte rare și căutate, ca să găsești ușor exact ce cauți.",
+        "Q6": "Cum asigură BloxSwaps securitatea schimburilor?",
+        "A6": "BloxSwaps implementează mai multe niveluri de securitate pentru schimburi sigure. Sistemul nostru folosește metode sigure de autentificare, procese transparente de tranzacționare și verificare în timp real. Fiecare schimb este monitorizat pentru prevenirea fraudei, iar sistemul nostru de schimburi este conceput să execute schimburi doar când ambele părți își îndeplinesc partea din acord.",
+        "Q7": "Ce se întâmplă dacă un schimb eșuează?",
+        "A7": "În cazul rar în care un schimb eșuează din cauza unor probleme tehnice, BloxSwaps se asigură că nu îți pierzi obiectele. Sistemul nostru returnează automat obiectele proprietarilor dacă schimbul nu poate fi finalizat. În plus, echipa noastră de suport este disponibilă pentru orice problemă legată de schimburi și va lucra rapid pentru rezolvare.",
+        "Q8": "Cum sunt evaluate obiectele MM2 pe BloxSwaps?",
+        "A8": "BloxSwaps evaluează obiectele MM2 pe baza rarității, cererii și tendințelor pieței. Sistemul nostru de prețuri este actualizat regulat pentru a reflecta valorile actuale ale pieței, asigurând oferte de schimb corecte. Pentru obiecte speciale precum Godly și Chroma, luăm în calcul factori suplimentari precum vechimea, disponibilitatea limitată și cererea colecționarilor.",
+        "Q9": "Pot găsi obiecte MM2 în ediție limitată pe BloxSwaps?",
+        "A9": "Da! BloxSwaps are adesea disponibile pentru schimb obiecte MM2 în ediție limitată și exclusive de eveniment. Acestea includ Godly sezoniere din evenimentele de Halloween și Crăciun, precum și alte obiecte promoționale rare. Inventarul nostru este actualizat constant pe măsură ce apar obiecte noi sau utilizatorii adaugă descoperirile lor rare în fondul de schimburi.",
+        "Q10": "Cum funcționează BloxSwaps?",
+        "A10": "BloxSwaps îți permite să schimbi instant obiectele MM2 existente pe obiectele visate, aflate în inventarul nostru URIAȘ de pe site. Selectează obiectele Murder Mystery 2, răsfoiește inventarul disponibil și inițiază un schimb. Procesul este ușor, sigur și instant!",
+        "Q11": "Există o taxă pentru schimburi?",
+        "A11": "BloxSwaps funcționează ca un trader MM2 normal, ceea ce înseamnă că cumpără și vinde obiecte. Taxele variază de la obiect la obiect, ținând cont de cerere și ofertă. Prețurile de pe Bloxswaps sunt finale și instant, economisind timp și asigurând o experiență de schimb corectă! Taxele mici reținute acoperă costurile operaționale, care ajută la menținerea securității și eficienței platformei.",
+        "Q12": "Ce obiecte pot schimba pe BloxSwaps?",
+        "A12": "BloxSwaps îți permite să schimbi orice obiect Murder Mystery 2, de la comune până la godly-ul preferat! BloxSwaps are mii de obiecte în stoc, asigurând că fiecare își poate găsi obiectul visat!",
+        "Q13": "De ce sunt obiectele mele în suprastoc?",
+        "A13": "Deși Bloxswaps spune că achiziționează fiecare obiect MM2, asta nu înseamnă că achiziționăm o cantitate nelimitată. Suprastocul se schimbă în funcție de creșterea site-ului și ține cont și de cerere și ofertă. Suprastocul asigură că, odată ce avem o cantitate stabilită dintr-un anumit obiect, nu mai cumpărăm până nu îl vindem din inventarul nostru. Astfel avem fiecare obiect în stoc, iar inventarul nostru nu se umple cu obiecte pe care nu le dorește nimeni.",
+        "Q14": "Cât durează finalizarea unui schimb?",
+        "A14": "Schimburile se finalizează instant. Selectează obiectele MM2 pe Bloxswaps sau importă-ți inventarul (acest lucru îți afișează obiectele pe site, economisind timp față de căutarea individuală). Apoi, selectează obiectele pe care vrei să le schimbi și alege obiectul visat din inventarul site-ului. Confirmă schimbul, intră în lobby și primește obiectele!",
+        "Q15": "Este inventarul tău în siguranță pe Bloxswaps?",
+        "A15": "Da, inventarul tău este în siguranță pe Bloxswaps, deoarece nu îți păstrăm niciodată obiectele! De asemenea, nu cerem niciodată informațiile contului tău Roblox! Dacă cineva îți cere să schimbi descrierea profilului Roblox, NU o face!",
+        "Q16": "De ce nu pot intra în lobby?",
+        "A16": "Poți observa că atunci când inițiezi schimbul ai două opțiuni: link de intrare în lobby și adăugarea botului ca prieten. Prima opțiune este cea mai ușoară, cu un singur clic ești în lobby! Totuși, poate apărea eroarea „You don't have permission to join”. Dacă primești asta, înseamnă că ai contul sub 13 ani. Pentru a rezolva, selectează a doua opțiune, prin care trimiți botului o cerere de prietenie. După ce botul te adaugă, intră în lobby din profil și finalizează schimbul!",
+        "Q17": "Bloxswaps este o țeapă?",
+        "A17": "Nu! Bloxswaps nu este o țeapă, iar mulți creatori de conținut l-au promovat ca mod sigur de a schimba obiecte MM2. Nu cerem niciodată acces la contul tău Roblox; suntem doar o platformă de schimburi. În plus, toate prețurile sunt afișate clar pe site, fără taxe ascunse!",
+        "Q18": "Pot primi refund pentru schimb?",
+        "A18": "Din păcate, nu poți inversa schimbul după ce a fost finalizat. Asta deoarece imediat ce ne dai un obiect, acesta este pus la vânzare și devine disponibil pentru altcineva la schimb. Acest lucru face imposibilă inversarea schimburilor. Înainte de a finaliza un schimb, asigură-te că ești mulțumit de obiectele pe care le vei primi!",
+        "Q19": "De ce botul nu face schimb cu mine?",
+        "A19": "Dacă botul nu face schimb cu tine, pot exista câteva motive. Mai întâi trebuie să verifici dacă botul vorbește în chat. Dacă vorbește și discută cu alți jucători, înseamnă că botul funcționează. Motivul pentru care nu face schimb cu tine poate fi: alți jucători sunt înaintea ta în coada de schimb, deci trebuie să ai răbdare; încearcă să ieși și să reintri în lobby; anulează schimbul pe site și reîncearcă. Dacă botul stă inactiv în lobby și nu vorbește în chat, atunci există o problemă cu botul. Anunță „Support” pe serverul Discord pentru a fi reparat cât mai repede.",
+        "Q20": "De ce botul nu este în lobby?",
+        "A20": "Dacă botul nu este în lobby, este posibil să se repornească. După câteva minute, dacă tot nu a intrat, contactează „Support” pe Discord ca să îl reparăm cât mai repede!",
+        "Q21": "De ce obiectele nu sunt în stoc?",
+        "A21": "La Bloxswaps încercăm să păstrăm fiecare obiect în stoc, dar dacă un obiect este constant indisponibil, este posibil să fie nevoie să ajustăm unele prețuri. Fii sigur că vom încerca să avem obiectele tale preferate în stoc!",
+        "Q22": "De ce botul nu mă adaugă",
+        "A22": "Este posibil să trebuiască să reîmprospătezi pagina pentru a vedea că botul te-a adăugat. Adăugarea ar trebui să fie instant, așa că dacă nu este, atunci problema este de partea noastră și poate fi nevoie să încerci mai târziu. Pe măsură ce creștem, este posibil să trebuiască să ne îmbunătățim serviciile pentru a susține baza noastră de utilizatori, ceea ce va rezolva aceste probleme.",
+        "Q23": "De ce mă blochează botul?",
+        "A23": "După ce finalizezi un schimb / schimbul expiră, ești blocat. Blocarea ne permite să te scoatem de pe server pentru a elibera spațiu pentru alți utilizatori. Totuși, nu-ți face griji, vei fi deblocat imediat ca să poți continua să folosești site-ul.",
+        "Q24": "Nu am primit soldul de pe site",
+        "A24": "Dacă nu ai primit soldul de pe site, reîmprospătează site-ul și așteaptă câteva minute. Dacă trece ceva timp și tot nu apare, contactează „Support” pe Discord.",
+        "Q25": "Cum verificăm limitele de stoc pentru anumite obiecte?",
+        "A25": "Dacă vrei să verifici câte obiecte ne poți vinde, mergi la „Toate skinurile” și introdu obiectul despre care ești curios. Acest lucru îți va arăta limita de suprastoc pentru obiect, deoarece nu vei mai putea adăuga acel obiect după ce limita este atinsă."
+      },
+      "HERO_SUBTITLE": "Găsește răspunsuri la toate întrebările tale despre BloxSwaps - platforma supremă de schimburi Murder Mystery 2",
+      "SEARCH_PLACEHOLDER": "Caută întrebări...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Șterge căutarea",
+      "CHIP_TEXT": "FAQ",
+      "CATEGORY_GENERAL": "General",
+      "CATEGORY_TRADING": "Schimburi",
+      "CATEGORY_SECURITY": "Securitate",
+      "CATEGORY_ITEMS": "Obiecte MM2",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Toate întrebările",
+      "BROWSE_BY_CATEGORY": "Răsfoiește toate întrebările frecvente după categorie",
+      "SEARCH_RESULTS_TITLE": "Rezultatele căutării",
+      "SEARCH_RESULTS_COUNT": "S-au găsit {count, plural, one {# rezultat} other {# rezultate}} pentru „{searchTerm}”.",
+      "NO_RESULTS_FOUND": "Nu s-au găsit întrebări care se potrivesc căutării tale.",
+      "DISCORD_SUPPORT_TITLE": "Mai ai întrebări? Intră în comunitatea noastră!",
+      "DISCORD_SUPPORT_PROMPT": "Primește ajutor de la comunitatea noastră prietenoasă și de la echipa de suport pe Discord.",
+      "DISCORD_SUPPORT_BUTTON": "Intră pe Discordul nostru",
+      "POPULAR_QUESTIONS_TITLE": "Întrebări populare",
+      "POPULAR_QUESTIONS_SUBTITLE": "Găsește răspunsuri rapide la cele mai frecvente întrebări despre BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Pagina nu a fost găsită",
+      "ERROR_CODE": "Eroare 404",
+      "MESSAGE": "Nu am găsit pagina pe care o căutai. Este posibil să fi fost mutată sau ștearsă.",
+      "RETURN_TO_HOME": "Înapoi acasă",
+      "MASCOT_ALT": "Mascotă 404"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "A apărut o eroare neașteptată. Echipa noastră a fost notificată.",
+      "TRY_AGAIN": "Încearcă din nou",
+      "SOMETHING_WENT_WRONG": "Ceva nu a mers bine"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Postarea nu a fost găsită",
+        "POST_NOT_FOUND_DESCRIPTION": "Postarea de blog pe care o cauți nu a putut fi găsită.",
+        "DEFAULT_POST_TITLE": "Postare de blog",
+        "DEFAULT_POST_DESCRIPTION": "Citește această postare de blog interesantă."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Categorie fără titlu",
+        "UNTITLED_POST": "Postare fără titlu"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Cuprins"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Înapoi la blog",
+        "DEFAULT_COVER_IMAGE_ALT": "Imagine copertă postare blog",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
+        "BY_AUTHOR_PREFIX": "De ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "S-ar putea să îți ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "placă",
+        "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
+        "READ_ARTICLE_LINK": "Citește articolul",
+        "ARTICLE_BADGE": "Articol",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Mod previzualizare activ",
+        "DESCRIPTION": "Vizualizezi conținut draft."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog BloxSwaps – Ghiduri Roblox, știri și sfaturi",
+        "DESCRIPTION": "Explorează cele mai recente informații, actualizări și povești de la echipa BloxSwaps. Descoperă sfaturi de schimb, actualizări ale platformei și momente din comunitate.",
+        "DESCRIPTION_PREFIX": "Explorează cele mai recente informații, actualizări și povești. Găsește articole despre",
+        "DESCRIPTION_SUFFIX": "și altele.",
+        "OG_IMAGE_ALT": "Imagine principală blog"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Blogul",
+        "MAIN_TITLE_PART_2": "nostru",
+        "MAIN_SUBTITLE": "Descoperă cele mai recente informații, actualizări și povești de la echipa noastră",
+        "LATEST_POST_TITLE_PART_1": "Cea mai recentă",
+        "LATEST_POST_TITLE_PART_2": "postare",
+        "MORE_ARTICLES_TITLE_PART_1": "Mai multe",
+        "MORE_ARTICLES_TITLE_PART_2": "articole",
+        "PAGE_ARTICLES_TITLE_PART_1": "Pagina",
+        "PAGE_ARTICLES_TITLE_PART_2": "Articole"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Momentan nu s-au găsit postări de blog.",
+        "CHECK_BACK": "Revino curând pentru conținut nou!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Următorul"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Citește articolul",
+        "BY_AUTHOR_PREFIX": "De "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Categoria nu a fost găsită",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Categoria pe care o cauți nu a putut fi găsită.",
+        "TITLE_SUFFIX": "Categorie blog",
+        "DESCRIPTION_PREFIX": "Răsfoiește toate postările din"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Categorie"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Imagine categorie",
+        "DEFAULT_DESCRIPTION": "Această categorie reunește ghiduri MM2, sfaturi de schimb și resurse scrise pentru a ajuta jucătorii de orice nivel să înțeleagă mai bine jocul. Conținut nou este adăugat regulat pentru a ține pasul cu actualizările și schimbările pe măsură ce apar."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Postări în",
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
+        "READ_ARTICLE_LINK": "Citește articolul",
+        "UNKNOWN_DATE": "Dată necunoscută"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nu s-au găsit postări în această categorie.",
+        "BACK_TO_BLOG_LINK": "Înapoi la blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Următorul"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autorul nu a fost găsit",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Autorul pe care îl cauți nu a putut fi găsit.",
+        "TITLE_PREFIX": "Articole de",
+        "DESCRIPTION_PREFIX": "Citește toate articolele scrise de",
+        "DESCRIPTION": "Răsfoiește toate articolele BloxSwaps de {name}. Citește știrile lor Roblox, ghidurile MM2, sfaturile de schimb și analizele valorilor obiectelor MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Imagine profil autor",
+        "ARTICLE_SINGULAR": "articol",
+        "ARTICLE_PLURAL": "articole"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Articole de",
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
+        "READ_ARTICLE_LINK": "Citește articolul"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nu s-au găsit articole pentru acest autor.",
+        "BACK_TO_BLOG_LINK": "Înapoi la blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Următorul"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Lista valorilor MM2",
+      "SUBTITLE": "Prețuri, cerere și ofertă MM2 live, reîmprospătate orar.",
+      "SEO": {
+        "TITLE": "Lista valorilor MM2 - toate valorile de schimb ale obiectelor",
+        "DESC": "Verifică valorile actuale pentru toate obiectele MM2. Prețuri actualizate pentru cuțite, pistoale și pet-uri. Folosește valori exacte pentru schimburi corecte și pentru a-ți crește colecția."
+      },
+      "FILTERS": {
+        "TRIGGER": "Filtre",
+        "EXPAND": "Afișează filtrele",
+        "COLLAPSE": "Ascunde filtrele",
+        "SEARCH_PLACEHOLDER": "Caută după nume...",
+        "RARITY": "Raritate",
+        "TYPE": "Tip",
+        "PRICE": "Preț",
+        "SORT": "Sortează",
+        "RESET": "Șterge filtrele",
+        "BROWSE_ALL": "Toate",
+        "SCROLL_PREV": "Derulează înapoi",
+        "SCROLL_NEXT": "Derulează înainte"
+      },
+      "SORT": {
+        "MARKET_DESC": "Valoare de piață: mare → mică",
+        "MARKET_ASC": "Valoare de piață: mică → mare",
+        "DEMAND_DESC": "Cerere: mare → mică",
+        "DEMAND_ASC": "Cerere: mică → mare",
+        "NAME_ASC": "Nume: A → Z",
+        "NAME_DESC": "Nume: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Obiect",
+        "COL_NAME": "Nume",
+        "COL_TYPE": "Tip",
+        "COL_RARITY": "Raritate",
+        "COL_DEMAND": "Cerere",
+        "COL_MARKET": "Valoare de piață",
+        "EMPTY": "Nu există obiecte de afișat.",
+        "EMPTY_FILTERED": "Niciun obiect nu se potrivește acestor filtre.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Informații obiect",
+        "ALL": "Toate",
+        "DEMAND": "Cerere",
+        "EMPTY": "Încă nu există istoric de preț.",
+        "EMPTY_VOLUME": "Încă nu există schimburi.",
+        "LOWEST_VALUE": "Cea mai mică valoare",
+        "HIGHEST_VALUE": "Cea mai mare valoare",
+        "CURRENT_VALUE": "Valoare curentă",
+        "PRICE": "Preț",
+        "VALUE": "Valoare",
+        "VOLUME": "Volum",
+        "BUY_VOLUME": "Volum cumpărare",
+        "SELL_VALUE": "Valoare vânzare",
+        "SELL_VOLUME": "Volum vânzare",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Vezi mai mult",
+        "DELTA_FLAT": "Nicio schimbare",
+        "DELTA_UNAVAILABLE": "Listare nouă"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Toate obiectele de raritate {rarity} cu valori MM2 live, cerere și istoric.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "Valori MM2 Unique",
+            "SEO_TITLE": "Lista valorilor MM2 Unique",
+            "SEO_DESC": "Răsfoiește lista completă de valori MM2 Unique cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Unique în MM2?",
+                "PARAGRAPH": "Unique este cel mai înalt nivel de raritate din MM2, aflat peste Ancient. Majoritatea obiectelor Unique au fost obținute prin clasări în leaderboard-uri de eveniment, ceea ce le face extrem de greu de obținut. Marea majoritate a obiectelor Unique nu pot fi schimbate, motiv pentru care apar foarte puține în listele de valori. Corrupt este singura armă Unique care poate fi schimbată, oferită inițial jucătorilor afectați de Data Loss Glitch din 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Unique",
+                "PARAGRAPH": "Deoarece aproape toate obiectele Unique nu pot fi schimbate, valorile afișate pe această pagină reflectă doar obiectele care pot trece efectiv de la un jucător la altul. Prețurile sunt determinate exclusiv de cât de rar sunt dispuși proprietarii să le schimbe, cu puțin spațiu pentru mișcări regulate ale pieței."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Unique în MM2",
+                "PARAGRAPH": "Schimbul pentru un obiect Unique este neobișnuit și necesită de obicei o ofertă puternică de obiecte de nivel înalt. Folosește verificatorul de schimburi MM2 pentru a te asigura că oferta ta se potrivește cu valoarea obiectului înainte de a confirma. Răsfoiește obiectele Unique disponibile pe BloxSwaps pentru a vedea ce este în stoc."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "Valori MM2 Chroma",
+            "SEO_TITLE": "Lista valorilor MM2 Chroma",
+            "SEO_DESC": "Răsfoiește lista completă de valori MM2 Chroma cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect Chroma și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Chroma în MM2?",
+                "PARAGRAPH": "Obiectele Chroma se numără printre cele mai căutate arme din MM2. Au efecte animate de schimbare a culorii care le diferențiază vizual de orice alt nivel de raritate. Armele Chroma pot fi obținute prin deschiderea anumitor crate-uri, deși șansele sunt foarte mici, ceea ce face schimbul cea mai practică opțiune pentru majoritatea jucătorilor."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Chroma",
+                "PARAGRAPH": "Obiectele Chroma se află aproape de vârful pieței de schimb MM2. Valorile sunt determinate de cererea mare și oferta limitată și se schimbă regulat în funcție de cât de activ sunt schimbate anumite obiecte. Lista de pe această pagină reflectă valorile actuale ale pieței, actualizate pe baza activității reale de schimb."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Chroma în MM2",
+                "PARAGRAPH": "Obiectele Chroma își păstrează bine valoarea datorită cererii constante, fiind active fiabile în schimburi. Majoritatea schimburilor cu arme Chroma necesită oferirea mai multor obiecte Godly de valoare mare sau a altor arme Chroma în schimb. Folosește verificatorul de schimburi MM2 pentru a compara valorile înainte de orice ofertă și răsfoiește obiectele Chroma disponibile pe BloxSwaps pentru schimb instant."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "Valori MM2 Vintage",
+            "SEO_TITLE": "Lista valorilor MM2 Vintage",
+            "SEO_DESC": "Verifică lista de valori MM2 Vintage cu prețuri, cerere și ofertă live, reîmprospătate regulat. Află cât valorează fiecare obiect Vintage și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Vintage în MM2?",
+                "PARAGRAPH": "Obiectele Vintage sunt arme din perioade mai vechi ale MM2 care nu mai sunt disponibile prin gameplay normal. Nu pot fi obținute din crate-uri sau crafting, ceea ce înseamnă că schimbul este singura modalitate de a le obține. Oferta fixă și importanța istorică a acestor obiecte sunt cele care le determină valoarea pe piața actuală."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Vintage",
+                "PARAGRAPH": "Deoarece obiectele Vintage nu pot fi obținute prin nicio metodă activă, valorile lor sunt determinate strict de cererea de schimb și de cât de des sunt dispuși proprietarii să renunțe la ele. Valorile de pe această pagină sunt actualizate regulat pentru a reflecta activitatea actuală a pieței."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Vintage în MM2",
+                "PARAGRAPH": "Obiectele Vintage se schimbă mai rar decât Godly-urile sau armele Chroma, așa că răbdarea contează când cauți o ofertă. Verifică valorile actuale cu verificatorul de schimburi MM2 înainte de a face o ofertă și răsfoiește disponibilitatea Vintage pe BloxSwaps pentru a găsi opțiuni fără negociere directă cu alți jucători."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "Valori MM2 Ancient",
+            "SEO_TITLE": "Lista valorilor MM2 Ancient",
+            "SEO_DESC": "Verifică lista de valori MM2 Ancient cu prețuri, cerere și ofertă live, reîmprospătate regulat. Află cât valorează fiecare obiect Ancient și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Ancient în MM2?",
+                "PARAGRAPH": "Obiectele Ancient sunt arme de nivel înalt care nu mai pot fi obținute prin gameplay normal. Sunt sub Chroma ca prestigiu și valoare, iar pentru că nu pot fi obținute din crate-uri sau crafting, schimbul este singura modalitate de a le obține. Disponibilitatea limitată le menține prețurile ridicate, deși valorile se pot schimba în funcție de cerere și de lansările de obiecte noi."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Ancient",
+                "PARAGRAPH": "Obiectele Ancient sunt printre cele mai valoroase arme din MM2. Prețurile lor tind să fie mai volatile decât ale Godly-urilor, deoarece oferta este cu adevărat fixă, iar schimbările cererii pot avea un impact mai mare. Valorile afișate pe această pagină reflectă datele actuale ale pieței pe baza înregistrărilor active de schimb."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Ancient în MM2",
+                "PARAGRAPH": "Schimbul pentru un obiect Ancient necesită de obicei o combinație puternică de arme Godly sau Chroma. Verifică mereu dacă schimbul este corect folosind verificatorul de schimburi MM2 înainte de a accepta orice ofertă. Poți, de asemenea, să răsfoiești obiectele Ancient disponibile pe BloxSwaps și să finalizezi schimbul instant, fără negocieri înainte și înapoi."
+              }
+            }
+          },
+          "godly": {
+            "H1": "Valori MM2 Godly",
+            "SEO_TITLE": "Lista valorilor MM2 Godly",
+            "SEO_DESC": "Verifică lista actuală de valori MM2 Godly cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare Godly și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Godly în MM2?",
+                "PARAGRAPH": "Obiectele Godly sunt nucleul schimburilor MM2. Sunt cele mai schimbate arme de valoare mare din joc și pot fi obținute prin deschiderea crate-urilor, crafting, evenimente cu durată limitată și schimburi între jucători. Majoritatea schimburilor de nivel înalt sunt construite în jurul armelor Godly, ceea ce le face moneda standard pentru traderii serioși."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Godly",
+                "PARAGRAPH": "Valorile Godly variază mult în funcție de obiectul specific, cererea pentru el și modul în care a fost obținut. Godly-urile exclusive de eveniment tind să aibă valori mai mari decât cele craftabile datorită disponibilității limitate. Lista de pe această pagină acoperă toate obiectele Godly actuale, cu valori actualizate regulat pe baza activității reale de schimb."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Godly în MM2",
+                "PARAGRAPH": "Obiectele Godly sunt cele mai lichide active din schimburile MM2, adică sunt mai ușor de mutat decât nivelurile mai rare. Sunt folosite frecvent pentru a urca spre obiecte Chroma sau Ancient sau pentru a coborî și a obține mai multe obiecte de nivel mai mic. Folosește verificatorul de schimburi MM2 pentru a evalua orice ofertă înainte de acceptare și verifică BloxSwaps pentru a schimba obiecte Godly instant."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "Valori MM2 Legendary",
+            "SEO_TITLE": "Lista valorilor MM2 Legendary",
+            "SEO_DESC": "Răsfoiește lista completă de valori MM2 Legendary cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Legendary în MM2?",
+                "PARAGRAPH": "Obiectele Legendary sunt cu un nivel sub Godly în MM2. Au o șansă de 5% de a fi obținute din crate-uri și pot fi, de asemenea, create folosind douăsprezece shard-uri rare sau obținute prin evenimente. În prezent există peste 50 de arme Legendary în joc, între cuțite și pistoale, ceea ce le face unul dintre nivelurile de raritate mai populate."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Legendary",
+                "PARAGRAPH": "Valorile Legendary sunt mai stabile decât cele ale nivelurilor superioare, deoarece oferta este mai constantă. Cererea joacă totuși un rol, anumite obiecte Legendary având valori vizibil mai mari decât altele în funcție de aspect și de modul în care au fost obținute inițial. Valorile de pe această pagină reflectă datele actuale ale pieței."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Legendary în MM2",
+                "PARAGRAPH": "Obiectele Legendary sunt folosite frecvent în schimburi cu mai multe obiecte pentru a egala valoarea unei singure arme de nivel superior. Înainte de schimb, verifică în verificatorul de schimburi MM2 că totalul se aliniază corect pe ambele părți. Poți găsi și schimba obiecte Legendary direct pe BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "Valori MM2 Rare",
+            "SEO_TITLE": "Lista valorilor MM2 Rare",
+            "SEO_DESC": "Răsfoiește lista completă de valori MM2 Rare cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Rare în MM2?",
+                "PARAGRAPH": "Obiectele Rare sunt arme de nivel mediu în MM2, aflate deasupra Uncommon și Common, dar mult sub Legendary și Godly. Pot fi obținute din crate-uri și schimburi și sunt suficient de comune încât nu este greu să găsești unul. Majoritatea obiectelor Rare au valori modeste și sunt folosite mai ales ca umplutură în schimburi sau de jucătorii care abia își construiesc inventarul."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Rare",
+                "PARAGRAPH": "Valorile obiectelor Rare sunt în general mici, doar câteva obiecte remarcabile având o valoare de schimb semnificativă. Valorile sunt menținute actualizate pe această pagină pe baza activității actuale a pieței, deși variațiile mari de preț sunt neobișnuite la acest nivel."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Rare în MM2",
+                "PARAGRAPH": "Obiectele Rare sunt utile mai ales pentru a fi grupate împreună pentru a egala valoarea unui singur obiect de nivel superior. Folosește verificatorul de schimburi MM2 pentru a verifica dacă ceea ce oferi este corect înainte de a confirma o înțelegere. Dacă vrei să urci rapid, BloxSwaps îți permite să schimbi obiecte Rare pe arme de valoare mai mare instant."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "Valori MM2 Uncommon",
+            "SEO_TITLE": "Lista valorilor MM2 Uncommon",
+            "SEO_DESC": "Răsfoiește lista completă de valori MM2 Uncommon cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Uncommon în MM2?",
+                "PARAGRAPH": "Obiectele Uncommon sunt arme de nivel inferior în MM2, ușor de obținut prin crate-uri și gameplay obișnuit. Au valoare minimă de schimb pe cont propriu și rareori sunt centrul schimburilor serioase. Majoritatea jucătorilor întâlnesc obiecte Uncommon frecvent când deschid crate-uri și le folosesc ca mici adăugiri în oferte mai mari."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Uncommon",
+                "PARAGRAPH": "Obiectele Uncommon au unele dintre cele mai mici valori din MM2 și nu fluctuează mult. Valorile afișate pe această pagină se bazează pe datele actuale ale pieței, deși la acest nivel prețurile tind să rămână constante în timp."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Uncommon în MM2?",
+                "PARAGRAPH": "Obiectele Uncommon rareori merită schimbate individual. Sunt cele mai utile când sunt grupate în oferte mai mari pentru a ajuta la egalarea valorii unui obiect de nivel mediu. Verifică verificatorul de schimburi MM2 înainte de a le adăuga în orice ofertă și răsfoiește BloxSwaps dacă vrei să le schimbi spre ceva mai bun."
+              }
+            }
+          },
+          "common": {
+            "H1": "Valori MM2 Common",
+            "SEO_TITLE": "Lista valorilor MM2 Common",
+            "SEO_DESC": "Răsfoiește lista completă de valori MM2 Common cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce este raritatea Common în MM2?",
+                "PARAGRAPH": "Obiectele Common sunt cele mai frecvent obținute arme în MM2. Pică regulat din crate-uri și sunt disponibile practic pentru orice jucător, ceea ce le menține valoarea de schimb minimă. Obiectele Common sunt rareori folosite în schimburi serioase, dar pot servi ca mici adăugiri pentru a rotunji o ofertă."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 Common",
+                "PARAGRAPH": "Obiectele Common au cele mai mici valori din joc. Oferta lor este mare și cererea este mică, așa că prețurile rămân plate, cu puțină mișcare. Valorile de pe această pagină sunt actualizate regulat, deși schimbările la acest nivel sunt neobișnuite."
+              },
+              "SECTION_3": {
+                "HEADING": "Cum schimbi obiecte Common în MM2",
+                "PARAGRAPH": "Obiectele Common au utilizare limitată în schimburi pe cont propriu. Sunt adăugate ocazional în oferte mai mari pentru a apropia valoarea totală de o înțelegere corectă. Folosește verificatorul de schimburi MM2 pentru a vedea cum influențează o ofertă și verifică BloxSwaps dacă vrei să le schimbi spre obiecte de valoare mai mare."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "Valori crate-uri și chei MM2 de Crăciun",
+            "SEO_TITLE": "Lista valorilor crate-urilor și cheilor MM2 de Crăciun",
+            "SEO_DESC": "Verifică valorile actuale ale crate-urilor și cheilor MM2 de Crăciun, inclusiv cutii de hârtie de împachetat și chei sezoniere. Prețuri, cerere și ofertă live pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce sunt obiectele Misc de Crăciun în MM2?",
+                "PARAGRAPH": "Obiectele misc de Crăciun sunt colecționabile sezoniere din evenimentele de Crăciun MM2, inclusiv chei și obiecte cadou. Au fost disponibile doar în perioada evenimentului și sunt toate încadrate ca Misc. După încheierea evenimentului, schimbul este singura modalitate de a le obține."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 de Crăciun",
+                "PARAGRAPH": "Majoritatea obiectelor misc de Crăciun au valori individuale mici, iar obiectele mai vechi de eveniment, precum Snowflake Key 2018, valorează puțin mai mult datorită ofertei mai reduse. Valorile de pe această pagină sunt actualizate regulat pe baza activității actuale de schimb."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "Valori crate-uri și chei MM2 de Halloween",
+            "SEO_TITLE": "Lista valorilor crate-urilor și cheilor MM2 de Halloween",
+            "SEO_DESC": "Verifică valorile actuale ale crate-urilor și cheilor MM2 de Halloween, inclusiv chei schelet și bomboane. Prețuri, cerere și ofertă live, orar, pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ce sunt obiectele Misc de Halloween în MM2?",
+                "PARAGRAPH": "Obiectele misc de Halloween sunt colecționabile sezoniere din evenimentele de Halloween MM2, inclusiv chei și bomboane. Toate sunt încadrate ca Misc și au putut fi obținute doar în perioada evenimentului. Schimbul este acum singura modalitate de a le obține."
+              },
+              "SECTION_2": {
+                "HEADING": "Valori MM2 de Halloween",
+                "PARAGRAPH": "Obiectele misc de Halloween au în general valori mici, deși cheile de eveniment precum Skeleton Key 2018 au o cerere puțin mai mare decât alte obiecte din categorie. Valorile de pe această pagină reflectă date actuale de piață, cu actualizări regulate."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Toate obiectele MM2 {type} cu valori live, cerere și istoric de preț.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "Valori pistoale MM2",
+            "SEO_TITLE": "Lista valorilor pistoalelor MM2",
+            "SEO_DESC": "Răsfoiește lista completă de valori ale pistoalelor MM2 cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valori pistoale MM2",
+                "PARAGRAPH": "Pistoalele sunt arme la distanță în MM2 și una dintre cele trei categorii principale de obiecte, alături de cuțite și pet-uri. Sunt disponibile în toate nivelurile de raritate, de la dropuri Common până la unele dintre cele mai valoroase obiecte Chroma și Ancient din joc. Valorile afișate pe această pagină acoperă fiecare pistol din MM2, actualizate regulat pe baza activității actuale a pieței."
+              },
+              "SECTION_2": {
+                "HEADING": "Cum obții pistoale MM2",
+                "PARAGRAPH": "Pistoalele MM2 pot fi obținute prin deschiderea crate-urilor, crafting, evenimente cu durată limitată și schimburi. Pistoalele de raritate mai mare, precum Chroma, au șanse foarte mici din crate-uri, ceea ce face schimbul cea mai fiabilă cale pentru a ținti o anumită armă. Poți răsfoi pistoalele disponibile și le poți schimba instant pe BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "Valori cuțite MM2",
+            "SEO_TITLE": "Lista valorilor cuțitelor MM2",
+            "SEO_DESC": "Răsfoiește lista completă de valori ale cuțitelor MM2 cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valori cuțite MM2",
+                "PARAGRAPH": "Cuțitele sunt arma principală în MM2 și cea mai schimbată categorie de obiecte din joc. Acoperă fiecare nivel de raritate și reprezintă cea mai mare parte a pieței de schimb MM2. Valorile de pe această pagină acoperă lista completă a cuțitelor MM2, actualizată regulat pentru a reflecta prețurile actuale ale pieței."
+              },
+              "SECTION_2": {
+                "HEADING": "Cum obții cuțite MM2",
+                "PARAGRAPH": "Cuțitele pot fi obținute prin crate-uri, crafting, evenimente și schimburi. Cuțitele rare și foarte căutate sunt greu de obținut în afara schimburilor, ceea ce face schimbul cea mai practică opțiune pentru construirea unei colecții puternice. Răsfoiește cuțitele disponibile și schimbă-le direct pe BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "Valori pet-uri MM2",
+            "SEO_TITLE": "Lista valorilor pet-urilor MM2",
+            "SEO_DESC": "Răsfoiește lista completă de valori ale pet-urilor MM2 cu prețuri, cerere și ofertă live, actualizate regulat. Vezi cât valorează acum fiecare obiect și schimbă pe BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Valori pet-uri MM2",
+                "PARAGRAPH": "Pet-urile sunt companioni cosmetici în MM2 care îți urmează personajul în timpul jocului. Nu afectează gameplay-ul, dar sunt colecționate și schimbate activ, iar pet-urile mai rare au valoare semnificativă. La fel ca armele, pet-urile sunt disponibile pe mai multe niveluri de raritate, iar valorile lor sunt afișate pe această pagină cu actualizări regulate pe baza activității pieței."
+              },
+              "SECTION_2": {
+                "HEADING": "Cum obții pet-uri MM2",
+                "PARAGRAPH": "Pet-urile pot fi obținute prin deschiderea anumitor crate-uri și prin schimburi. Pet-urile de raritate mai mare sunt greu de obținut doar prin deschidere din cauza șanselor mici, așa că schimbul este cea mai eficientă metodă pentru a ținti unul. Poți răsfoi pet-urile disponibile și finaliza schimbul instant pe BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Acasă",
+          "VALUES": "Valori MM2"
+        },
+        "BACK": "Înapoi la valori",
+        "SEARCH_PLACEHOLDER": "Caută obiecte...",
+        "SEARCH_EMPTY": "Niciun obiect nu se potrivește căutării tale",
+        "MARKET_VALUE": "Valoare de piață",
+        "TRADE_FOR": "Schimbă pentru {name}",
+        "COPY_LINK": "Copiază linkul",
+        "LINK_COPIED": "Link copiat!",
+        "CATEGORY": "Categorie",
+        "RARITY": "Raritate",
+        "DEMAND": "Cerere",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Scăzută",
+          "MEDIUM": "Medie",
+          "HIGH": "Mare",
+          "VERY_HIGH": "Foarte mare"
+        },
+        "VALUE_HISTORY": "Istoric VALOARE",
+        "SIMILAR_ITEMS": "Obiecte similare",
+        "SIMILAR_ITEMS_EMPTY": "Niciun obiect similar",
+        "NOT_FOUND_TITLE": "Obiect negăsit",
+        "SEO_TITLE": "Valoarea {name} în Murder Mystery 2",
+        "SEO_DESC": "Verifică valoarea actuală {name} în MM2 și decide dacă merită schimbat pe BloxSwaps, cu tranzacții sigure, automate și livrare rapidă.",
+        "FAQ_TITLE": "FAQ",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Cât valorează {name} în MM2?",
+            "ANSWER": "{name} valorează în prezent {value} în MM2. Valoarea se bazează pe activitatea de schimb activă și se actualizează regulat pentru a reflecta piața curentă."
+          },
+          "ITEM_2": {
+            "QUESTION": "Ce raritate are {name} în MM2?",
+            "ANSWER": "{name} este un obiect de raritate {rarity} în MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Este {name} un obiect bun de schimb în MM2?",
+            "ANSWER_VERY_HIGH": "{name} are cerere foarte mare, ceea ce îl face unul dintre obiectele de valoare mare mai ușor de schimbat.",
+            "ANSWER_HIGH": "{name} are cerere mare, așa că găsirea unui partener de schimb nu ar trebui să fie dificilă.",
+            "ANSWER_MEDIUM": "{name} are cerere moderată. Poate fi schimbat, dar poate dura mai mult să găsești oferta potrivită.",
+            "ANSWER_LOW": "{name} are cerere scăzută, ceea ce înseamnă că schimburile pot fi mai greu de finalizat și valorile pot fluctua.",
+            "ANSWER_NONE": "{name} nu are încă un nivel de cerere urmărit, așa că activitatea de schimb depinde de interesul actual al jucătorilor."
+          },
+          "ITEM_4": {
+            "QUESTION": "Cât de des se schimbă valorile obiectelor MM2?",
+            "ANSWER": "Valorile obiectelor MM2 se schimbă în funcție de cerere, ofertă și actualizările jocului. BloxSwaps actualizează valorile regulat pentru a reflecta activitatea reală de schimb, astfel încât prețurile afișate rămân aliniate cu piața curentă."
+          },
+          "ITEM_5": {
+            "QUESTION": "Unde pot schimba {name} în MM2?",
+            "ANSWER": "Poți schimba {name} direct pe BloxSwaps. Răsfoiește inventarul disponibil, adaugă obiecte din contul tău care corespund prețului listat, iar schimbul se finalizează instant prin sistemul automat."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Valori de schimb MM2",
+            "PARAGRAPH_1": "Valorile MM2 sunt scoruri numerice atribuite fiecărui obiect schimbabil din joc, acoperind cuțite, pistoale și pet-uri. Aceste numere reflectă cât valorează în prezent fiecare obiect pe piața jucătorilor, iar ambele părți ale unui schimb le folosesc pentru a decide dacă oferta este corectă, dezechilibrată sau nu merită acceptată.",
+            "PARAGRAPH_2": "Fiecare obiect are propriul scor, iar aceste scoruri se schimbă în timp. Un godly care valora o anumită sumă luna trecută poate valora mai mult sau mai puțin astăzi, în funcție de cerere și activitatea pieței."
+          },
+          "SECTION_2": {
+            "HEADING": "Rarități obiecte MM2",
+            "INTRO": "Obiectele MM2 sunt împărțite pe niveluri de raritate și, deși nivelul joacă un rol important în valoare, cererea și disponibilitatea contează la fel de mult.",
+            "LIST_ITEMS": {
+              "1": "<b>Unique</b> (ex., Corrupt): cea mai mare raritate, dar majoritatea sunt acordate ca premii și nu pot fi schimbate, deci apar rar în schimburi.",
+              "2": "<b>Ancient</b> (ex., Elderwood Scythe): extrem de rare, cu foarte puține obiecte în nivel, oferindu-le unele dintre cele mai mari valori din joc.",
+              "3": "<b>Chroma</b> (ex., Chroma Luger): variante cu schimbare de culoare ale obiectelor Godly, mai rare decât Godly-urile standard și evaluate semnificativ mai sus.",
+              "4": "<b>Godly</b> (ex., Luger): cele mai active obiecte de nivel înalt la schimb. Majoritatea traderilor experimentați dețin mai multe, iar acestea formează majoritatea schimburilor de valoare mare.",
+              "5": "<b>Vintage</b> (ex., Ghost): arme preluate din jocul original Murder Mystery care nu mai pot fi obținute în niciun alt mod. Valoarea lor vine strict din raritate.",
+              "6": "<b>Legendary</b> (ex., Cotton Candy): sunt sub Godly și sunt folosite în principal ca pași intermediari, jucătorii grupând mai multe pentru a schimba spre un singur Godly.",
+              "7": "<b>Rare, Uncommon și Common</b>: nivelurile de jos, cu valori mici, folosite mai ales în schimburile timpurii sau grupate pentru obiecte de nivel superior.",
+              "8": "<b>Pets</b> (ex., Mr. Reindeer): au propriile niveluri de raritate. Sunt pur cosmetice și nu afectează gameplay-ul, dar pot fi schimbate, iar valorile lor sunt determinate de raritate și cerere."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Cum folosești lista valorilor MM2",
+            "PARAGRAPH_1": "Lista de valori MM2 BloxSwaps acoperă fiecare obiect schimbabil din joc și se actualizează automat pe baza tendințelor reale de schimb. Pentru a verifica un obiect, deschide lista și caută după nume. Fiecare intrare afișează valoarea curentă, raritatea și scorul de cerere.",
+            "PARAGRAPH_2": "Înainte de orice schimb, verifică valorile fiecărui obiect de pe ambele părți și compară totalurile. Dacă partea ta iese mai mare, pierzi valoare. Dacă ambele părți sunt apropiate, schimbul este corect. Dacă celălalt jucător oferă mai mult, schimbul este în avantajul tău. Pentru o metodă mai rapidă, folosește <link>verificatorul nostru de schimburi MM2</link> pentru a introduce obiectele de pe ambele părți și a primi instant un rezultat Win, Fair sau Loss."
+          },
+          "SECTION_4": {
+            "HEADING": "Cum sunt determinate valorile?",
+            "PARAGRAPH_1": "MM2 nu are un sistem oficial de prețuri în joc. Toate valorile sunt determinate de comunitate, pe baza activității reale de schimb, nu de ceva stabilit de dezvoltatori.",
+            "PARAGRAPH_2": "Mai mulți factori influențează valoarea unui obiect. Raritatea joacă cel mai mare rol, deoarece obiectele mai greu de obținut obțin natural scoruri mai mari. Cererea contează la fel de mult, deoarece un obiect poate fi rar și totuși să aibă valoare mică dacă puțini jucători îl vor. Modul de obținere are și el impact, obiectele disponibile doar prin schimb având de obicei scoruri mai mari decât cele care încă pot fi obținute din crate-uri. Obiectele sezoniere și limitate tind să fluctueze mai mult decât cele standard, deoarece oferta se oprește în momentul în care evenimentul sau perioada limitată se încheie.",
+            "PARAGRAPH_3": "Piața se mișcă regulat și nicio valoare nu rămâne fixă. Obiectele cresc și scad în funcție de lansări noi, schimbări în interesul comunității și modificări ale modului în care jucătorii fac schimburi activ."
+          }
+        },
+        "FAQ_TITLE": "FAQ",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Ce sunt valorile MM2?",
+            "ANSWER": "Valorile MM2 sunt prețuri determinate de comunitate care reprezintă cât valorează un obiect în schimburile Murder Mystery 2. Nu sunt stabilite de dezvoltatorii jocului, așa că se schimbă în funcție de cât de activ este schimbat un obiect, cât de rar este și câți jucători îl vor."
+          },
+          "ITEM_2": {
+            "QUESTION": "Care este cel mai valoros obiect din MM2?",
+            "ANSWER": "Nik's Scythe este cel mai valoros obiect din MM2, listat în prezent la 1.100.000. Este un cuțit de raritate Ancient care nu a fost niciodată disponibil prin crate-uri, evenimente sau crafting și a fost oferit doar creatorului jocului, Nikilis, și unui număr mic de jucători de încredere."
+          },
+          "ITEM_3": {
+            "QUESTION": "Cât de des sunt actualizate valorile MM2 pe BloxSwaps?",
+            "ANSWER": "Valorile de pe BloxSwaps se actualizează regulat pe baza activității actuale de schimb. Prețurile reflectă ceea ce se schimbă efectiv la un moment dat, astfel încât lucrezi mereu cu date de piață exacte, nu cu estimări depășite."
+          },
+          "ITEM_4": {
+            "QUESTION": "Care este diferența dintre cerere și valoare în MM2?",
+            "ANSWER": "Valoarea este prețul pe care îl are un obiect într-un schimb. Cererea reflectă cât de activ caută jucătorii acel obiect. Un obiect de valoare mare poate avea cerere mică dacă mai puțini jucători îl caută activ, iar un obiect de valoare mai mică poate avea cerere mare dacă este foarte căutat. Ambii factori contează când decizi dacă merită să accepți un schimb."
+          }
+        }
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "Verificator schimburi MM2 | Calculator schimburi Murder Mystery 2",
+        "DESC": "Verifică instant valorile schimburilor MM2. Compară obiecte, vezi dacă schimburile sunt corecte și evită pierderile cu verificatorul nostru precis de schimburi Murder Mystery 2."
+      },
+      "TITLE": "Verificator schimburi MM2",
+      "SUBTITLE": "Calculator valori MM2 - verifică instant dacă schimburile sunt corecte",
+      "YOUR_OFFER": "Oferta ta",
+      "THEIR_OFFER": "Oferta lor",
+      "ADD_ITEM": "Adaugă obiect",
+      "CLEAR_ALL": "Șterge",
+      "TOTAL_VALUE": "Valoare",
+      "RESULT": {
+        "WIN": "Câștig",
+        "FAIR": "Corect",
+        "LOSS": "Pierdere",
+        "EMPTY": "Adaugă obiecte pe ambele părți pentru verificare"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Caută obiecte",
+        "PLACEHOLDER": "Caută după nume...",
+        "NO_RESULTS": "Nu s-au găsit obiecte",
+        "ALREADY_ADDED": "Deja adăugat"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Editează obiectul",
+        "QUANTITY": "Cantitate",
+        "REMOVE": "Elimină obiectul"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "Calculator valori MM2",
+        "PARAGRAPH_1": "Verificatoarele de schimburi te ajută să vezi dacă un schimb merită înainte de a-l accepta. Ele compară valoarea totală a obiectelor pe care le oferi cu valoarea totală a obiectelor pe care le oferă celălalt jucător și îți arată dacă oferta este câștig, corectă sau pierdere.",
+        "PARAGRAPH_1B": "BloxSwaps Trade Checker folosește cele mai precise valori pe baza activității actuale a pieței, asigurând date în timp real care reflectă cât valorează obiectele în schimburile active. Poți testa diferite combinații de schimb până găsești o ofertă în avantajul tău, ceea ce facilitează negocierea inteligentă și evitarea pierderii obiectelor valoroase din decizii slabe.",
+        "HEADING_2": "Cum folosești MM2 Trade Checker",
+        "PARAGRAPH_2_INTRO": "Folosirea BloxSwaps Trade Checker este simplă. Iată cum se face:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Mergi la MM2 Trade Checker",
+          "2": "Introdu obiectele pe care le oferi în secțiunea „Oferta ta”",
+          "3": "Introdu obiectele oferite de celălalt trader în secțiunea „Oferta lor”",
+          "4": "Valoarea totală apare în partea de sus a fiecărei secțiuni"
+        },
+        "PARAGRAPH_2_OUTRO": "După ce vezi ambele valori, compară-le pentru a decide dacă schimbul merită. Dacă partea ta are o valoare mai mică decât a lor, câștigi schimbul. Dacă ambele valori sunt egale sau foarte apropiate, este o ofertă corectă. Dacă partea ta are o valoare mai mare, pierzi și ar trebui să reconsideri sau să negociezi pentru obiecte mai bune. Folosește aceste informații înainte de a accepta orice schimb pentru a evita să dai obiecte valoroase pe mai puțin decât valorează.",
+        "HEADING_3": "Cum verifici valorile obiectelor",
+        "PARAGRAPH_3": "Valorile obiectelor reprezintă cât valorează un obiect în comunitatea de schimburi MM2. Aceste valori sunt folosite de site-uri în verificatoare de schimburi pentru a compara și calcula schimburi. Valorile sunt determinate de mai mulți factori, inclusiv raritate, cerere, ofertă și cât de greu este obiectul de obținut.",
+        "PARAGRAPH_3B": "Godly-urile cu cerere mare și disponibilitate limitată vor avea valori mai mari, iar obiectele comune ușor de obținut vor avea valori mai mici. Jucătorii pot folosi <valuesLink>lista de valori MM2</valuesLink> pentru a rămâne la curent cu tendințele actuale ale pieței și pentru a verifica cât valorează orice obiect. Lista se actualizează regulat pentru a reflecta activitatea reală de schimb, oferindu-ți informații fiabile.",
+        "FAQ_TITLE": "Întrebări frecvente",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Ce este un schimb MM2 corect?",
+            "PARAGRAPH_1": "Un schimb MM2 corect este unul în care valoarea totală a obiectelor de pe ambele părți este egală sau foarte apropiată. Folosește BloxSwaps Trade Checker pentru a compara ambele părți înainte de a accepta ceva."
+          },
+          "ITEM_2": {
+            "QUESTION": "Cât de precise sunt valorile din BloxSwaps Trade Checker?",
+            "PARAGRAPH_1": "BloxSwaps Trade Checker folosește valori bazate pe activitatea actuală a pieței, astfel că reflectă la cât se schimbă efectiv obiectele în orice moment. Valorile se actualizează regulat pentru a rămâne aliniate cu schimbările de cerere și lansările de obiecte noi."
+          },
+          "ITEM_3": {
+            "QUESTION": "Pot folosi verificatorul de schimburi fără cont?",
+            "PARAGRAPH_1": "Da, BloxSwaps Trade Checker este gratuit și nu necesită cont. Doar adaugă obiectele pe ambele părți, iar calculatorul se ocupă de restul."
+          },
+          "ITEM_4": {
+            "QUESTION": "De ce se schimbă valorile obiectelor MM2?",
+            "PARAGRAPH_1": "Valorile se schimbă în funcție de ofertă, cerere și actualizări ale jocului. Un eveniment nou poate crește cererea pentru anumite obiecte, iar un obiect care devine mai ușor de obținut își va pierde de obicei valoarea. Verificarea valorilor înainte de fiecare schimb te ține la curent."
+          },
+          "ITEM_5": {
+            "QUESTION": "Care este diferența dintre un verificator de schimburi și o listă de valori?",
+            "PARAGRAPH_1": "O listă de valori îți arată cât valorează obiectele individuale. Un verificator de schimburi ia acele valori și compară totalul de pe ambele părți ale unui schimb, oferindu-ți o imagine clară dacă o ofertă este corectă, câștig sau pierdere."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Site de schimburi MM2 instant",
+        "DESC": "Schimbă instant obiecte MM2 cu BloxSwaps. Sistem automat cu bot 24/7, mii de obiecte și schimburi finalizate în mai puțin de 2 minute. Sigur și protejat."
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>SIGUR & INSTANT</accent> SCHIMBURI DE OBIECTE MM2!",
+        "SUBTITLE": "Obține obiectele MM2 dorite <accent>fără țepe, rapid și ușor.</accent>",
+        "DESCRIPTION": "Alătură-te miilor de traderi de pe cel mai avansat site de schimburi MM2. Fă schimburi instant cu sistemul nostru de boți 24/7, accesează arme rare și finalizează schimburi sigure în mai puțin de 2 minute.",
+        "CTA_BUTTON": "Începe schimbul",
+        "STATS": {
+          "TRADES_COMPLETED": "Schimburi finalizate",
+          "REGISTERED_USERS": "Utilizatori înregistrați",
+          "MM2_ITEMS_AVAILABLE": "Obiecte MM2 disponibile",
+          "LIVE_SUPPORT": "Suport live"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "DE ÎNCREDERE PENTRU <accent>CREATORII TĂI PREFERAȚI</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "CELE MAI <accent>SCHIMBATE OBIECTE MM2</accent> ALE NOASTRE"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "ÎNCEPE SCHIMBUL ÎN <accent>3 PAȘI SIMPLI!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Progres video",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Conectează-ți contul",
+            "DESCRIPTION": "Autentifică-te cu numele tău de utilizator Roblox pentru a începe. Este 100% sigur (nu îți cerem niciodată parola!) și îți scanăm inventarul instant."
+          },
+          "STEP_2": {
+            "HEADING": "Alege schimbul",
+            "DESCRIPTION": "Selectează obiectele vechi pe care vrei să le schimbi, apoi alege obiectele noi visate pe care vrei să le primești din magazinul nostru uriaș."
+          },
+          "STEP_3": {
+            "HEADING": "Schimb instant",
+            "DESCRIPTION": "Apasă confirmă și adaugă botul nostru ca prieten pe Roblox sau intră direct pe serverul de joc, iar botul îți va schimba instant obiectele noi!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "FĂRĂ\nSCAMMERI",
+            "DESCRIPTION": "Schimburile cu străini pot fi înfricoșătoare. Boții noștri de schimb sunt programați să fie corecți de fiecare dată. Nu trebuie să îți faci niciodată griji că vei fi păcălit aici."
+          },
+          "CARD_2": {
+            "TITLE": "INVENTAR\nURIAȘ",
+            "DESCRIPTION": "Avem mii de obiecte și milioane de valoare în stoc chiar acum! Spune ce cauți și probabil avem exact acel lucru."
+          },
+          "CARD_3": {
+            "TITLE": "FULGERĂTOR\nRAPID",
+            "DESCRIPTION": "Nu pierde timp căutând oameni cu care să faci schimb. Sistemul nostru funcționează automat 24/7. Primești obiectele noi imediat ce apeși butonul."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "CELE MAI NOI DE PE <accent>BLOGUL</accent> NOSTRU",
+        "SUBTITLE": "Sfaturi, ghiduri și actualizări pentru schimburi mai inteligente.",
+        "READ_ARTICLE": "Citește articolul",
+        "VIEW_ALL": "Vezi toate articolele"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "ÎNCEPE SĂ ÎȚI UPGRADEZI",
+        "HEADING_LINE_2": "INVENTARUL",
+        "DESCRIPTION": "Nu mai pierde timp așteptând în lobby-uri. Folosește botul nostru pentru a obține instant obiectele visate chiar acum!",
+        "CTA_BUTTON": "Începe schimbul",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope în spatele personajului",
+          "CHARACTER_ALT": "Personaj CTA",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope în fundal"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Ce este BloxSwaps?",
+          "PARAGRAPH_1": "BloxSwaps este primul site de schimburi MM2 complet automatizat. Platforma îți oferă acces instant la mii de cuțite, pistoale și alte arme MM2 verificate printr-un sistem automat cu bot 24/7.",
+          "PARAGRAPH_2": "BloxSwaps deservește zilnic mii de jucători MM2 care vor schimburi rapide și sigure fără a interacționa cu scammeri sau a pierde ore întregi căutând și negociind cu traderi individuali. Platforma oferă prețuri transparente bazate pe valori reale de piață, astfel încât știi exact ce schimbi, fără oferte subevaluate sau înțelegeri incorecte."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Cum pot folosi BloxSwaps?",
+          "INTRO": "Folosirea BloxSwaps este simplă. Platforma gestionează toată partea tehnică, iar tu te concentrezi pe selectarea obiectelor dorite. Iată cum o poți folosi:",
+          "STEPS": {
+            "1": "Mergi la <tradePageLink>pagina de schimburi BloxSwaps</tradePageLink>.",
+            "2": "Apasă „Începe schimbul”.",
+            "3": "Introdu numele tău de utilizator Roblox și apasă „Continuă”.",
+            "4": "Dacă este numele de utilizator corect, selectează „Da, sunt eu”. Altfel, încearcă din nou cu numele corect.",
+            "5": "Verifică-ți contul copiind cuvintele afișate în secțiunea about a contului tău Roblox.",
+            "6": "Apasă „Verifică”.",
+            "7": "Selectează obiectele de care ai nevoie din colecția noastră (Primești) și obiectele pe care le vei schimba (Oferta ta), apoi apasă „Începe schimbul”.",
+            "8": "Intră în lobby-ul botului pentru a finaliza schimbul."
+          },
+          "OUTRO": "Asigură-te că schimbul este echilibrat. Dacă plătești în plus, restul va fi convertit în monede de site pe care le poți folosi în schimburile viitoare. Majoritatea schimburilor sunt finalizate în mai puțin de două minute de la verificare până la primirea obiectelor, eliminând orele petrecute căutând traderi și negociind pe alte platforme."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Cum pot folosi monedele BloxSwaps?",
+          "PARAGRAPH_1": "În timpul schimburilor, uneori schimbul poate să nu fie echilibrat. Valoarea obiectelor pe care le oferi poate să nu se potrivească cu valoarea obiectelor pe care le primești. BloxSwaps gestionează automat acest lucru convertind diferența în monede pe care le poți folosi în oricare dintre schimburile tale viitoare.",
+          "INTRO": "Folosirea monedelor este simplă:",
+          "STEPS": {
+            "1": "Selectează obiectele dorite din inventarul nostru.",
+            "2": "Verifică dacă „Valoarea netă a obiectelor” este pozitivă sau egală cu zero.",
+            "3": "Apasă „Începe schimbul”.",
+            "4": "Intră în lobby-ul botului pentru a finaliza schimbul."
+          },
+          "OUTRO": "După finalizarea schimbului, monedele vor fi deduse din soldul tău. Orice rest rămâne în cont și poate fi folosit în schimburi viitoare. Acest sistem asigură că nu pierzi niciodată valoare când schimbi obiecte cu prețuri diferite, oferindu-ți flexibilitatea de a obține exact obiectele dorite fără să îți faci griji că valorile se potrivesc perfect de fiecare dată."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "BloxSwaps este sigur de folosit?",
+          "PARAGRAPH_1": "BloxSwaps funcționează în deplină conformitate cu Termenii de utilizare Roblox. Schimburile tradiționale între jucători te expun la scammeri, obiecte duplicate și oferte incorecte. BloxSwaps elimină complet aceste riscuri prin automatizare și verificare. Botul gestionează toate schimburile instant, cu prețuri transparente bazate pe valori reale de piață, astfel încât știi exact ce primești înainte de a confirma orice tranzacție."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Am nevoie de ajutor cu schimbul meu. Ce ar trebui să fac?",
+          "PARAGRAPH_1": "Ori de câte ori ai nevoie de ajutor, ne poți contacta prin Discord. Intră pe serverul nostru și trimite un mesaj care explică problema întâmpinată, iar noi îți vom răspunde cât mai curând posibil."
+        },
+        "VALUE_LIST": {
+          "TITLE": "Bloxswaps - Cea mai bună listă de valori MM2!",
+          "PARAGRAPH_1": "Înțelegerea valorilor obiectelor MM2 este esențială pentru schimburi bune. La BloxSwaps, oferim valori MM2 actualizate pe baza celor mai fiabile liste de valori, precum și pe cerere și ofertă. Aceste liste sunt actualizate regulat pentru a reflecta piața actuală de schimb din Murder Mystery 2, astfel încât să știi mereu dacă primești un schimb corect.",
+          "PARAGRAPH_2": "De la cuțite Godly la pistoale rare, te ajutăm să înțelegi valoarea fiecărui obiect ca să poți face schimburi cu încredere!"
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Godly gratuit",
+      "DESCRIPTION": "Introdu mai jos codul creatorului tău preferat și începe să îți schimbi obiectele.",
+      "INPUT_PLACEHOLDER": "Introdu codul",
+      "CLAIM_BUTTON": "Revendică"
+    },
+    "SUCCESS": {
+      "TITLE": "Cod valorificat cu succes",
+      "DESCRIPTION": "Codul tău de creator a fost aplicat! Acum poți începe să faci schimburi și să câștigi recompense."
+    },
+    "ERROR": {
+      "TITLE": "Valorificarea codului a eșuat",
+      "DESCRIPTION": "Codul de creator nu a putut fi valorificat. Verifică-l și încearcă din nou."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Progres cod creator",
+        "DEFAULT_SUBTITLE": "Urmărește pragurile tale de schimb"
+      },
+      "TRADING_GOALS": "Obiective de schimb",
+      "UNITS": {
+        "COINS": "monede",
+        "BONUS_COINS": "monede bonus"
+      },
+      "STATUS": {
+        "COMPLETE": "Complet",
+        "PERCENT_COMPLETE": "% complet",
+        "TO_GO": "rămas",
+        "MAX": "Max!",
+        "REWARD": "Recompensă:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Total recompense câștigate"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Progres cod creator",
+        "CURRENT_MILESTONE_PROGRESS": "Progres prag curent",
+        "PROGRESS_TO_AMOUNT": "Progres până la {amount} monede"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profil",
+    "LOGOUT": "Deconectare",
+    "START_TRADING": "Începe schimbul",
+    "BALANCE": "Sold"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps este o platformă de încredere pentru toate nevoile tale de schimb, cu tranzacții sigure și suport clienți excelent.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Termeni de utilizare",
+      "PRIVACY_POLICY": "Politica de confidențialitate",
+      "REFUND_POLICY": "Politica de rambursare"
+    },
+    "RESOURCES": "Resurse",
+    "SUPPORT": "Suport",
+    "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
+      "MM2_VALUES": "Lista valorilor MM2",
+      "TRADE": "Schimb MM2",
+      "AFFILIATE": "Afiliere",
+      "TRADE_CHECKER": "Verificator schimburi MM2"
+    },
+    "SOCIALS": {
+      "TITLE": "Social media",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "Programul de afiliere BloxSwaps - câștigă comision de 10% din recomandări MM2",
+      "DESCRIPTION": "Intră în programul de afiliere BloxSwaps și câștigă comision de 10% pentru fiecare schimb MM2 făcut de recomandările tale. Creează codul tău personalizat de recomandare și începe să câștigi venit pasiv din schimburi Murder Mystery 2 chiar azi!",
+      "KEYWORDS": "afiliere BloxSwaps, program recomandări MM2, comision Murder Mystery 2, câștigă bani MM2, marketing afiliat, recompense recomandări, venit pasiv trading, program afiliere MM2"
+    },
+    "PAGE": {
+      "TITLE": "Program de afiliere",
+      "SUBTITLE": "Câștigă recompense distribuind Bloxswaps în rețeaua ta"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Total schimburi",
+      "TOTAL_PROFIT": "Profit total",
+      "UNCLAIMED_PROFIT": "Profit nerevendicat",
+      "CLAIM_BUTTON": "Revendică"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Linkul tău de recomandare",
+      "TITLE_CREATE": "Creează link de recomandare",
+      "GUIDELINES": {
+        "TITLE": "Reguli pentru codul de recomandare",
+        "MAX_LENGTH": "Până la 25 de caractere",
+        "ALPHANUMERIC_ONLY": "Doar litere și cifre",
+        "NO_SPECIAL_CHARS": "Fără caractere speciale sau spații",
+        "CANNOT_EDIT_WARNING": "Nu poate fi editat după creare!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Input cod de recomandare",
+        "PLACEHOLDER": "CodulTauPersonalizat123",
+        "DESCRIPTION_LOCKED": "Codul tău de afiliat este blocat și nu poate fi schimbat. Distribuie acest link pentru a câștiga comisioane!",
+        "DESCRIPTION_EDITING": "Apasă bifa pentru a salva codul!",
+        "DESCRIPTION_CREATE": "Creează codul tău personalizat de afiliat pentru a începe să câștigi comision de 10% din schimburile recomandate"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Codul de recomandare nu poate fi gol",
+        "LENGTH_ERROR": "Codul nu poate depăși 25 de caractere",
+        "INVALID_CHARS_ERROR": "Sunt permise doar litere și cifre"
+      },
+      "COPY": {
+        "TOOLTIP": "Copiază linkul de recomandare",
+        "COPIED_TOOLTIP": "Copiat!",
+        "COPIED_ARIA": "Link copiat",
+        "COPY_ARIA": "Copiază linkul de recomandare"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Creează cod de recomandare",
+        "SAVE_TOOLTIP": "Salvează modificările",
+        "CANCEL_TOOLTIP": "Anulează editarea",
+        "SAVE_CANCEL_ARIA": "Salvează sau anulează modificările",
+        "CREATE_ARIA": "Creează cod de recomandare"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Modificări nesalvate"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Confirmă codul de afiliat",
+      "SUBTITLE": "Ești gata să creezi codul permanent?",
+      "REFERRAL_CODE_SECTION": "Codul tău de recomandare",
+      "NOTICE_SECTION": "Notificare importantă",
+      "NOTICE_TEXT": "Acest cod de afiliat nu poate fi schimbat sau șters după creare. Va fi identificatorul tău permanent de recomandare pentru câștigarea comisionului de 10% din schimburi.",
+      "CANCEL_BUTTON": "Anulează",
+      "CREATE_BUTTON": "Creează cod"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Cod blocat",
+      "DESCRIPTION": "Codul tău de afiliat este activ și nu poate fi modificat. Îți poți copia linkul pentru a-l distribui altora."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Cod afiliat aplicat",
+      "DESCRIPTION_EMPTY": "Introdu codul de afiliat al altui utilizator pentru a-i acorda credit pentru schimburile tale.",
+      "DESCRIPTION_APPLIED": "Atribui schimburile acestui afiliat. Editează și reaplică pentru a-l schimba.",
+      "PLACEHOLDER": "CodPrieten123",
+      "APPLY_BUTTON": "Aplică",
+      "APPLY_TOOLTIP": "Aplică acest cod de afiliat",
+      "EMPTY_LABEL": "Niciun cod aplicat"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Codul nu poate fi editat",
+        "DESCRIPTION": "Codurile de afiliat nu pot fi editate după creare. Poți doar să copiezi codul existent."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Succes",
+        "DESCRIPTION": "Codul tău de afiliat a fost creat cu succes!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Eroare",
+        "DESCRIPTION": "Nu s-a putut crea codul de afiliat"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Cod aplicat",
+        "DESCRIPTION": "Schimburile tale vor credita acum acest afiliat."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Codul nu a putut fi aplicat",
+        "DESCRIPTION": "Nu s-a putut aplica codul de afiliat"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Succes",
+        "DESCRIPTION": "Venitul din afiliere a fost revendicat cu succes!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Eroare",
+        "DESCRIPTION": "Nu s-a putut revendica venitul din afiliere"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Secțiuni profil",
+    "SIDEBAR": {
+      "OPEN_NAV": "Deschide navigarea profilului",
+      "NAV_ARIA": "Secțiuni profil"
+    },
+    "TABS": {
+      "OVERVIEW": "Prezentare generală",
+      "TRANSACTIONS": "Tranzacții",
+      "TRADE_HISTORY": "Istoric schimburi",
+      "AFFILIATE": "Afiliere",
+      "SETTINGS": "Setări"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Deschide profilul Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Vezi profilul Roblox",
+      "APPLIED_CODE_LABEL": "Cod aplicat:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Cod afiliat aplicat",
+      "NO_CODE_APPLIED": "Niciun cod aplicat",
+      "TOTAL_INVENTORY_VALUE": "Valoare totală inventar",
+      "NO_TRADES": "Încă nu există schimburi. Începe să faci schimburi pentru a-ți vedea statisticile aici.",
+      "TOTAL_TRADES": "Total schimburi",
+      "COMPLETION_RATE": "Rată de finalizare",
+      "TOTAL_VALUE_TRADED": "Valoare totală schimbată",
+      "TRADE_STATUS_BREAKDOWN": "Defalcare status schimburi",
+      "TRADES_LABEL": "schimburi",
+      "STATUS": {
+        "COMPLETED": "Finalizate",
+        "CANCELLED": "Anulate",
+        "PARTIALLY_COMPLETED": "Parțial",
+        "IN_PROGRESS": "În desfășurare"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Încă nu există tranzacții.",
+      "NO_MATCHES": "Nicio tranzacție nu corespunde filtrelor selectate.",
+      "FOUND_COUNT": "{count, plural, =0 {Nu s-au găsit tranzacții} one {1 tranzacție găsită} other {# tranzacții găsite}}",
+      "TABLE_ARIA": "Tabel tranzacții",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Dată",
+        "AMOUNT": "Sumă",
+        "REASON": "Motiv",
+        "TYPE": "Tip",
+        "STARTING": "Inițial",
+        "ENDING": "Final",
+        "RELATED": "Asociat"
+      },
+      "FILTER_BY_REASON": "Filtrează după tip",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Lipește ID-ul complet sau parțial al schimbului",
+      "SEARCH_TRADE_ID_TITLE": "Caută după ID schimb",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# asociat} other {# asociate}}",
+      "HIDE_RELATED": "Ascunde asociate",
+      "OTHER_COUNT": "{count, plural, one {# altul} other {# altele}}",
+      "SHOW_DETAILS": "Afișează detalii",
+      "HIDE_DETAILS": "Ascunde detalii",
+      "MODAL_TITLE": "Detalii tranzacție",
+      "MODAL_TRADE_DETAILS": "Schimb asociat",
+      "COPY_SUCCESS_TITLE": "Copiat!",
+      "COPY_SUCCESS_DESC": "ID-ul schimbului a fost copiat în clipboard.",
+      "COPY_FAILED_TITLE": "Copiere eșuată",
+      "COPY_FAILED_DESC": "ID-ul schimbului nu a putut fi copiat.",
+      "SHOWING_RANGE": "Se afișează {start, number} - {end, number} din {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
+      "ROWS_PER_PAGE_ARIA": "Rânduri pe pagină",
+      "ROWS_LABEL": "{count, number} rânduri",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Următorul"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Se încarcă detaliile schimbului...",
+      "FAILED": "Nu s-a putut încărca schimbul: {message}",
+      "UNKNOWN_ERROR": "Eroare necunoscută",
+      "NOT_FOUND": "Schimb negăsit"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabel istoric schimburi",
+      "COLUMNS": {
+        "TRADE_ID": "ID schimb",
+        "STATUS": "Status",
+        "REASON": "Motiv",
+        "UPDATED": "Actualizat",
+        "USER_ITEMS_VALUE": "Valoare obiecte utilizator",
+        "APP_ITEMS_VALUE": "Valoare obiecte aplicație",
+        "BOT_TRADES": "Schimburi bot"
+      },
+      "FILTER_BY_STATUS": "Filtrează după status",
+      "STATUSES": {
+        "COMPLETED": "Finalizate",
+        "CANCELLED": "Anulate",
+        "PARTIALLY_COMPLETED": "Parțial finalizate",
+        "IN_PROGRESS": "În desfășurare"
+      },
+      "COPY_SUCCESS_TITLE": "Copiat!",
+      "COPY_SUCCESS_DESC": "ID-ul schimbului a fost copiat în clipboard.",
+      "COPY_FAILED_TITLE": "Copiere eșuată",
+      "COPY_FAILED_DESC": "ID-ul schimbului nu a putut fi copiat.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Niciun schimb nu corespunde filtrelor curente",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Caută după ID schimb, obiect, raritate…",
+      "SEARCH_TRADE_ID_TITLE": "Caută schimburi",
+      "SHOW_DETAILS": "Afișează detalii",
+      "HIDE_DETAILS": "Ascunde detalii",
+      "SHOWING_RANGE": "Se afișează {start, number} - {end, number} din {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
+      "ROWS_PER_PAGE_ARIA": "Rânduri pe pagină",
+      "ROWS_LABEL": "{count, number} rânduri",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Următorul",
+      "BOT_TRADE": {
+        "USER_GAVE": "Utilizatorul a oferit",
+        "USER_RECEIVED": "Utilizatorul a primit",
+        "NO_ITEMS": "Niciun obiect",
+        "THIS_TRANSACTION": "Această tranzacție",
+        "HIDE_OTHER_TRADES": "Ascunde alte schimburi ale botului",
+        "SHOW_OTHER_TRADES_ONE": "Afișează {count, number} alt schimb al botului",
+        "SHOW_OTHER_TRADES_MANY": "Afișează {count, number} alte schimburi ale botului"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Profil public",
+      "PUBLIC_PROFILE_DESCRIPTION": "Permite altora să îți vadă profilul, inventarul și statisticile de schimb.",
+      "SHARE_LINK": "Distribuie linkul",
+      "COPY_LINK": "Copiază linkul",
+      "LINK_COPIED": "Link copiat!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Profil privat",
+    "PRIVATE_DESCRIPTION": "Acest utilizator a ales să își păstreze profilul privat.",
+    "USER_NOT_FOUND": "Utilizator negăsit",
+    "USER_NOT_FOUND_DESCRIPTION": "Nu am găsit un utilizator cu acel nume.",
+    "INVENTORY": "Inventar",
+    "NO_INVENTORY": "Niciun obiect în inventar",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Valoare totală inventar",
+      "COMPLETED_TRADES": "Schimburi finalizate",
+      "TOTAL_VALUE_TRADED": "Valoare totală schimbată"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatarul lui {name}",
+      "OPEN_ROBLOX_PROFILE": "Vezi profilul Roblox"
+    },
+    "SEO": {
+      "TITLE": "Profilul lui {username} - BloxSwaps",
+      "DESCRIPTION": "Vezi inventarul MM2, statisticile de schimb și profilul lui {username} pe BloxSwaps."
+    }
+  }
+}
