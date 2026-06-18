@@ -1,11 +1,29 @@
 import type {
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
+  ItemQuantityMessageDto,
 } from "@bloxswaps/dto";
-import type { ItemQuantityUpdate } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import Decimal from "decimal.js";
 import { create } from "zustand";
 import { useProductFiltersStore } from "./productFilters";
+
+// Dispatched after a batch of SSE item-quantity updates is applied so the cart
+// store can clamp receive-item quantities — kept as a window event to keep the
+// products store decoupled from cart internals.
+export const ITEM_QUANTITY_UPDATE = "item:quantity-update";
+
+export type ItemQuantityUpdate = Pick<
+  ItemQuantityMessageDto,
+  "appAvailableQuantity" | "userAvailableQuantity"
+>;
+
+/** Batch SSE updates over this window to avoid per-message re-renders */
+const BATCH_FLUSH_MS = 100;
+
+// SSE item-quantity updates are buffered here (outside reactive state) and
+// flushed in one pass — much cheaper than applying each message individually.
+const pendingUpdates = new Map<string, ItemQuantityUpdate>();
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 // allSendItems can hold either site stock (`/items`) or the user's own
 // inventory (`/inventory`) depending on the active sendTradeActiveTab.
@@ -28,6 +46,8 @@ interface ProductsActions {
     quantities: ItemQuantityUpdate,
   ) => void;
   batchUpdateQuantities: (updates: Map<string, ItemQuantityUpdate>) => void;
+  enqueueItemQuantityUpdate: (payload: ItemQuantityMessageDto) => void;
+  flushItemQuantityUpdates: () => void;
 }
 
 const calculatePriceRanges = (
@@ -63,7 +83,7 @@ const calculatePriceRanges = (
 };
 
 export const useProductsStore = create<ProductsState & ProductsActions>(
-  (set) => ({
+  (set, get) => ({
     allItems: [],
     allSendItems: [],
     allReceiveItems: [],
@@ -139,5 +159,38 @@ export const useProductsStore = create<ProductsState & ProductsActions>(
           }),
         };
       }),
+    enqueueItemQuantityUpdate: ({
+      itemDetailsId,
+      appAvailableQuantity,
+      userAvailableQuantity,
+    }) => {
+      pendingUpdates.set(itemDetailsId, {
+        appAvailableQuantity,
+        userAvailableQuantity,
+      });
+      if (!flushTimer) {
+        flushTimer = setTimeout(get().flushItemQuantityUpdates, BATCH_FLUSH_MS);
+      }
+    },
+    flushItemQuantityUpdates: () => {
+      if (flushTimer) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+      if (pendingUpdates.size === 0) return;
+
+      get().batchUpdateQuantities(pendingUpdates);
+
+      // Dispatch events for cart clamping (lightweight listeners).
+      for (const [itemDetailsId, quantities] of pendingUpdates) {
+        window.dispatchEvent(
+          new CustomEvent(ITEM_QUANTITY_UPDATE, {
+            detail: { itemDetailsId, ...quantities },
+          }),
+        );
+      }
+
+      pendingUpdates.clear();
+    },
   }),
 );

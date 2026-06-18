@@ -369,7 +369,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           return;
         }
 
-        if (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) {
+        if (
+          (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) &&
+          bot.lobbyOwner
+        ) {
           this.logger.log(
             `[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`,
           );
