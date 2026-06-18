@@ -15,6 +15,7 @@ import {
 import type { TradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 import type { GameData, TradeItem, TradeStartedMessage } from "../../schemas";
+import { currentBotTrade } from "../../utils/current-bot-trade";
 import { performFraudCheck } from "../../utils/fraud-detection";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
@@ -250,10 +251,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     message: TradeStartedMessage,
   ): Promise<void> {
     const { botId, userId, username } = message;
-    const nextPending = userTrade.botTrades
-      .sort((a, b) => a.executionOrder - b.executionOrder)
-      .find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
-
+    const nextPending = currentBotTrade(userTrade.botTrades);
     if (!nextPending || nextPending.botId === botId) return;
 
     const nextBot = await this.ctx.prisma.bot.findUnique({
@@ -274,8 +272,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         },
       }),
     );
-    // Fire-and-forget all Lua/API calls — no DB mutation in this path
+    // Fire-and-forget all Lua/API calls — no DB mutation in this path. Decline is
+    // listed first so its WS frame is sent ahead of the chat, closing the wrong-order
+    // window promptly (rejectTrade fire-and-forgets the Lua decline internally).
     void Promise.all([
+      this.rejectTrade(botId, { targetUserId: message.userId }),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.CHAT_MESSAGE,
@@ -299,7 +300,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         .catch((e: unknown) =>
           this.logger.error("Failed to send friend request", e),
         ),
-      this.rejectTrade(botId, { targetUserId: message.userId }),
     ]).catch((e: unknown) =>
       this.logger.warn("Fire-and-forget execution order rejection failed", e),
     );
