@@ -311,19 +311,20 @@ export class TradeService implements OnModuleInit {
     } else {
       // Recovery (CANCELLED parent + late completion): promote only if still
       // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.
-      const promoted = await this.prisma.trade.updateMany({
+      await this.prisma.trade.updateMany({
         where: { id: parent.id, status: TradeStatus.CANCELLED },
         data: { status: TradeStatus.PARTIALLY_COMPLETED },
       });
-      if (promoted.count > 0)
-        this.pubSub
-          .publish("trade:status", {
-            tradeId: parent.id,
-            userId: parent.userId,
-          })
-          .catch((error) =>
-            this.logger.error("Failed to publish trade:status", error),
-          );
+      // This leg's bot_trade flipped to COMPLETED — announce per-leg progress so
+      // multi-leg clients refresh and can advance to the next bot.
+      this.pubSub
+        .publish("trade:status", {
+          tradeId: parent.id,
+          userId: parent.userId,
+        })
+        .catch((error) =>
+          this.logger.error("Failed to publish trade:status", error),
+        );
     }
 
     // Decoupled from the event queue so a slow redis can't stall the handler,
