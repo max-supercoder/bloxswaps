@@ -5,7 +5,6 @@ import type {
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
   SessionResponseDto,
-  UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import axios from "axios";
@@ -88,10 +87,4 @@ export async function getUserAppliedCode() {
     "affiliate/codes/applied",
   );
   return data.data.code;
-}
-
-export async function getUserBalance() {
-  const { data } =
-    await axios.get<ApiResponse<UserBalanceResponseDto>>("user/balance");
-  return data.data.siteBalance;
 }

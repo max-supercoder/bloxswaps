@@ -67,7 +67,7 @@ export const useActiveTradeQuery = () => {
   );
 
   // This query only recovers an active trade on page load.
-  // After that, trade state is managed by createTrade + polling.
+  // After that, trade state is pushed via the realtime SSE stream.
   const queryResult = useQuery({
     queryKey: ["activeTrade"],
     queryFn: () => apiService.trades.getActive(),
