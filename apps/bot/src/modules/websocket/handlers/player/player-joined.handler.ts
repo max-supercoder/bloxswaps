@@ -119,6 +119,17 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       return this.robloxBlockQueueService.blockUser(playerId, botId);
     }
 
+    // Refresh this allowed user's stored profile from Roblox — throttled, non-blocking
+    if (user)
+      void this.ctx.userService
+        .syncUserIdentityIfStale(user, playerId, username, displayName)
+        .catch((error) =>
+          this.log("error", "Failed to sync user identity", {
+            playerId: String(playerId),
+            error,
+          }),
+        );
+
     if (userTrade) await this.ctx.tradeService.markTradeJoined(userTrade.id);
 
     if (recentRequestId) {
