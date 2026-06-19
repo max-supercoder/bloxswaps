@@ -16,6 +16,7 @@ import {
   CopyIcon,
   SignOutIcon,
   UserIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
@@ -35,6 +36,7 @@ interface UserIdentity {
   displayName?: string;
   avatarUrl?: string;
   userId?: string;
+  isImpersonator?: boolean;
 }
 
 const PASSPHRASE_SKELETON_KEYS = Array.from(
@@ -107,6 +109,7 @@ export default function LoginModal() {
           displayName: data.displayName || nextUsername,
           avatarUrl: data.avatarUrl || "",
           userId: data.userId || "",
+          isImpersonator: Boolean(data.isImpersonator),
         };
       } catch (error) {
         console.error("Error fetching Roblox identity:", error);
@@ -349,6 +352,13 @@ export default function LoginModal() {
                   <p className="text-center text-sm text-white/80">
                     {t("IS_THIS_YOUR_ACCOUNT")}
                   </p>
+
+                  {userIdentity.isImpersonator ? (
+                    <div className="flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm text-accent">
+                      <WarningIcon className="mt-0.5 shrink-0" size={18} />
+                      <span>{t("IMPERSONATION_WARNING")}</span>
+                    </div>
+                  ) : null}
 
                   <div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-white/5 p-6">
                     <RobloxAvatar

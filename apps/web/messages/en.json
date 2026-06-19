@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Enter your username",
     "PRESS_ENTER_TO_CONTINUE": "Press Enter to continue",
     "IS_THIS_YOUR_ACCOUNT": "Is this your Roblox account?",
+    "IMPERSONATION_WARNING": "This username looks like an official BloxSwaps account. Accounts that impersonate BloxSwaps staff or bots can't be used to log in — please sign in with a different Roblox account.",
     "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
     "CONFIRM_ACCOUNT_MESSAGE": "Click \"Yes, it's me\" to continue or \"No, try again\" to enter a different username.",
     "PRESS_ENTER_TO_CONFIRM": "Press Enter to confirm",

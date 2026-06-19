@@ -1,3 +1,4 @@
+import { isImpersonatingOfficial } from "@bloxswaps/common";
 import { env } from "@web/env.mts";
 import { fetchWithRetry } from "@web/src/utils/roblox";
 import { type NextRequest, NextResponse } from "next/server";
@@ -7,6 +8,7 @@ export interface RobloxIdentityResponse {
   displayName: string;
   userId: string;
   avatarUrl: string;
+  isImpersonator: boolean;
 }
 
 /**
@@ -71,6 +73,7 @@ export async function GET(
             displayName: username,
             userId: "",
             avatarUrl: "",
+            isImpersonator: false,
           },
           {
             headers: {
@@ -141,6 +144,7 @@ export async function GET(
         displayName: displayName,
         userId: resolvedUserId,
         avatarUrl,
+        isImpersonator: isImpersonatingOfficial(resolvedUsername, displayName),
       },
       {
         headers: {
