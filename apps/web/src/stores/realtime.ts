@@ -1,8 +1,5 @@
-import {
-  type ItemQuantityMessageDto,
-  REALTIME_EVENTS,
-  type RealtimeEvent,
-} from "@bloxswaps/dto";
+import { REALTIME_EVENTS } from "@bloxswaps/common";
+import type { ItemQuantityMessageDto, RealtimeEvent } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { useAuthStore } from "./auth";
 import { useInventoryStore } from "./inventory";
