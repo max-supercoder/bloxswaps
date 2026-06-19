@@ -18,6 +18,11 @@ function normalizeRobloxName(name: string): string {
     .replace(NORMALIZATION_MAP.repeatLetters, "$1");
 }
 
+// Stems normalized up front so the checks compare in the same space as the input.
+const NORMALIZED_BOT_NAME_STEMS = BOT_NAME_STEMS.map((stem) =>
+  normalizeRobloxName(stem),
+);
+
 const REMAINING_DIGITS = /\d+/g;
 
 function stripDigits(name: string): string {
@@ -52,12 +57,15 @@ function levenshtein(a: string, b: string): number {
 }
 
 function isCloseToBotName(normalizedName: string): boolean {
-  if (!normalizedName.startsWith("b")) return false;
-
   const stripped = stripDigits(normalizedName);
+  const startsLikeBot = normalizedName.startsWith("b");
 
-  for (const stem of BOT_NAME_STEMS) {
-    if (levenshtein(stripped, stem) <= EDIT_DISTANCE_THRESHOLD) return true;
+  for (const stem of NORMALIZED_BOT_NAME_STEMS) {
+    // A name that contains a bot name outright is an instant match.
+    if (stripped.includes(stem)) return true;
+    // Otherwise catch near-misses (homoglyph/typo variants) by edit distance.
+    if (startsLikeBot && levenshtein(stripped, stem) <= EDIT_DISTANCE_THRESHOLD)
+      return true;
   }
 
   return false;
