@@ -144,7 +144,7 @@ export default function LoginModal() {
   }, [fetchRobloxIdentity, t, username]);
 
   const handleConfirmIdentity = useCallback(async () => {
-    if (!userIdentity) return;
+    if (!userIdentity || userIdentity.isImpersonator) return;
 
     try {
       await getPassphrase(userIdentity.username);
@@ -542,6 +542,7 @@ export default function LoginModal() {
                   <Button
                     fullWidth
                     className="h-10 rounded-[12px] border border-roblox bg-btn-grad font-semibold text-white"
+                    isDisabled={userIdentity?.isImpersonator}
                     isPending={isPassphraseLoading}
                     onPress={handleConfirmIdentity}
                   >
