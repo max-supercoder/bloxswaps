@@ -74,7 +74,10 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           if (user) {
             const robloxUsername = user.robloxUsername;
 
-            if (user.robloxUserId) {
+            // Prefer the stored avatar; fall back to a live fetch only if absent
+            if (user.avatarUrl) {
+              set({ avatarUrl: user.avatarUrl });
+            } else if (user.robloxUserId) {
               get()
                 .fetchAvatar()
                 .catch(() => {});
@@ -151,6 +154,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               robloxUsername: username,
               robloxDisplayName: userData.robloxDisplayName || username,
               robloxUserId: userData.robloxUserId,
+              avatarUrl: userData.avatarUrl,
               roles: userData.roles || [],
               appliedCode: appliedCode ? appliedCode.code : undefined,
             };
@@ -159,11 +163,13 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               siteBalance: balance.toNumber(),
               isAuthenticated: true,
               passphrase: null,
+              avatarUrl: userData.avatarUrl ?? undefined,
             });
 
-            if (user.robloxUserId) {
+            // Fall back to a live Roblox fetch only when no avatar is stored yet
+            if (!userData.avatarUrl && user.robloxUserId) {
               const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
-              set({ user, avatarUrl });
+              set({ avatarUrl });
             }
             return true;
           } catch (error: unknown) {
