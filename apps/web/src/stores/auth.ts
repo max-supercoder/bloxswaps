@@ -149,12 +149,13 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             ]);
 
             const userData = loginData.user || {};
+            const avatarUrl = userData.avatarUrl ?? undefined;
             const user: AuthUser = {
               id: userData.id,
               robloxUsername: username,
               robloxDisplayName: userData.robloxDisplayName || username,
               robloxUserId: userData.robloxUserId,
-              avatarUrl: userData.avatarUrl,
+              avatarUrl,
               roles: userData.roles || [],
               appliedCode: appliedCode ? appliedCode.code : undefined,
             };
@@ -163,13 +164,13 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               siteBalance: balance.toNumber(),
               isAuthenticated: true,
               passphrase: null,
-              avatarUrl: userData.avatarUrl ?? undefined,
+              avatarUrl,
             });
 
             // Fall back to a live Roblox fetch only when no avatar is stored yet
-            if (!userData.avatarUrl && user.robloxUserId) {
-              const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
-              set({ avatarUrl });
+            if (!avatarUrl && user.robloxUserId) {
+              const fetched = await fetchRobloxAvatar(user.robloxUserId);
+              set({ avatarUrl: fetched });
             }
             return true;
           } catch (error: unknown) {
