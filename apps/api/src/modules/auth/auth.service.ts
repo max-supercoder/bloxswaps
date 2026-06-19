@@ -91,74 +91,45 @@ export class AuthService {
     return user;
   }
 
-  // Identify by roblox ID since usernames can change. New users get their avatar
-  // fetched once; returning users refresh their name (and, once a day, their avatar).
+  // Identify by roblox ID since usernames can change. The name refreshes every login;
+  // the avatar is (re)fetched on signup and at most once a day thereafter.
   private async findOrCreateUser(robloxUser: RobloxApi.GetUserResponse) {
     const robloxUserId = robloxUser.id.toString();
     const existing = await this.prisma.user.findUnique({
       where: { robloxUserId },
-      select: { id: true, profileUpdatedAt: true },
+      select: { profileUpdatedAt: true },
     });
 
-    if (!existing) return this.createUser(robloxUser);
-
-    return this.refreshUserIdentity(existing, robloxUser);
-  }
-
-  private async createUser(robloxUser: RobloxApi.GetUserResponse) {
-    const robloxUserId = robloxUser.id.toString();
-    const avatarUrl = await this.fetchAvatarBestEffort(robloxUserId);
-
-    return this.prisma.user.create({
-      data: {
-        robloxUserId,
-        robloxUsername: robloxUser.name,
-        robloxDisplayName: robloxUser.displayName,
-        avatarUrl,
-        profileUpdatedAt: new Date(),
-      },
-    });
-  }
-
-  // Returning users: refresh their (free) name every login, and re-fetch the avatar
-  // at most once a day (gated on profileUpdatedAt) so we don't hit Roblox each login.
-  private async refreshUserIdentity(
-    existing: Pick<User, "id" | "profileUpdatedAt">,
-    robloxUser: RobloxApi.GetUserResponse,
-  ) {
     const stale =
-      !existing.profileUpdatedAt ||
+      !existing?.profileUpdatedAt ||
       Date.now() - existing.profileUpdatedAt.getTime() >= DAY_MS;
 
-    const refreshedAvatar = stale
-      ? {
-          avatarUrl: await this.fetchAvatarBestEffort(robloxUser.id.toString()),
-          profileUpdatedAt: new Date(),
-        }
-      : {};
-
-    return this.prisma.user.update({
-      where: { id: existing.id },
-      data: {
-        robloxUsername: robloxUser.name,
-        robloxDisplayName: robloxUser.displayName,
-        ...refreshedAvatar,
-      },
-    });
-  }
-
-  // Best-effort avatar fetch — a Roblox hiccup shouldn't block login or signup.
-  private async fetchAvatarBestEffort(
-    robloxUserId: User["robloxUserId"],
-  ): Promise<User["avatarUrl"]> {
-    try {
-      return await this.userService.getUserAvatarUrl(robloxUserId);
-    } catch (error) {
-      this.logger.warn(
-        `Failed to fetch avatar for user ${robloxUserId}: ${error}`,
-      );
-      return null;
+    // Best-effort avatar refresh — a Roblox hiccup logs and leaves it null rather
+    // than blocking login. Skipped when the user was already synced within the day.
+    let avatar: Pick<User, "avatarUrl" | "profileUpdatedAt"> | undefined;
+    if (stale) {
+      let avatarUrl: User["avatarUrl"] = null;
+      try {
+        avatarUrl = await this.userService.getUserAvatarUrl(robloxUserId);
+      } catch (error) {
+        this.logger.warn(
+          `Failed to fetch avatar for user ${robloxUserId}: ${error}`,
+        );
+      }
+      avatar = { avatarUrl, profileUpdatedAt: new Date() };
     }
+
+    const identity = {
+      robloxUsername: robloxUser.name,
+      robloxDisplayName: robloxUser.displayName,
+      ...avatar,
+    };
+
+    return this.prisma.user.upsert({
+      where: { robloxUserId },
+      create: { robloxUserId, ...identity },
+      update: identity,
+    });
   }
 
   // Generate a sequence of random words to use for login verification
