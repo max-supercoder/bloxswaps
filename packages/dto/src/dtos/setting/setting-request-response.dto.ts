@@ -1,5 +1,5 @@
 import { Expose } from "class-transformer";
-import { IsBoolean, IsOptional } from "class-validator";
+import { IsBoolean, IsNumber, IsOptional, Max, Min } from "class-validator";
 
 export class SettingRequestResponseDto {
   @IsOptional()
@@ -11,4 +11,11 @@ export class SettingRequestResponseDto {
   @IsBoolean()
   @Expose()
   "inventory.requestsEnabled": boolean;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  @Expose()
+  "price.spread": number;
 }
