@@ -108,7 +108,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "ITEM_DATABASE": "Database ng mga Item"
   },
   "PAGES": {
     "SEO": {
@@ -1229,6 +1230,98 @@
         }
       }
     },
+    "ITEM_DATABASE": {
+      "SEO": {
+        "TITLE": "MM2 Database ng mga Item | Umikot na Suplay at Mga May-ari ng Item",
+        "DESC": "Galugarin ang database ng mga item ng MM2. Tingnan ang kumpirmadong circulating supply ng bawat item, kung gaano talaga ito kadalang, at kung sino ang may pinakamaraming hawak sa lahat ng sinusubaybayang imbentaryo."
+      },
+      "TITLE": "Database ng mga Item ng MM2",
+      "SUBTITLE": "Tuklasin kung gaano talaga ka-bihira ang bawat MM2 na item batay sa nakumpirmang circulating supply nito, at tingnan kung sino ang may pinakamaraming hawak.",
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Natatanging mga item na sinusubaybayan",
+        "TOTAL_COPIES": "Kabuuang mga kopya na sinusubaybayan"
+      },
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Maghanap ng mga item...",
+        "TYPE": "Uri",
+        "RARITY": "Bihira",
+        "RESET": "I-reset ang mga filter",
+        "TRIGGER": "Mga filter",
+        "EXPAND": "Palawakin ang mga filter",
+        "COLLAPSE": "Isara ang mga filter",
+        "CLEAR": "Burahin ang {filter}"
+      },
+      "TABLE": {
+        "COL_ITEM": "Bagay",
+        "COL_NAME": "Pangalan",
+        "COL_RARITY": "Bihira",
+        "COL_HOLDERS": "Mga May-ari",
+        "COL_SUPPLY": "Suplay",
+        "EMPTY": "Walang nasubaybayang mga item pa",
+        "EMPTY_FILTERED": "Walang mga item na tumutugma sa iyong mga filter"
+      },
+      "DETAIL": {
+        "SEO_TITLE": "{name} Suplay at mga May-ari | Database ng mga Item ng MM2",
+        "SEO_DESC": "Tingnan ang nakumpirmang umiikot na suplay ng {name}, kung gaano ito bihira, at ang mga nangungunang may-ari sa lahat ng sinusubaybayang imbentaryo ng MM2.",
+        "NOT_FOUND_TITLE": "Hindi Natagpuan ang Item | Database ng Item ng MM2",
+        "CIRCULATING_SUPPLY": "Suplay na umiikot",
+        "HOLDERS": "Mga May-ari",
+        "AVG_PER_OWNER": "Karaniwang Kita Bawat May-ari",
+        "TOP_HOLDERS": "Mga Nangungunang Tagahawak",
+        "PUBLIC_ONLY_NOTE": "Bilang ng suplay ay binibilang ang bawat nakumpirmang kopya. Tanging ang mga may-ari na may pampublikong profile lamang ang nakalista.",
+        "NO_HOLDERS": "Walang pampublikong may-ari ng item na ito.",
+        "BREADCRUMBS": {
+          "HOME": "Punuan",
+          "DATABASE": "Database ng mga Item"
+        }
+      },
+      "SEO_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Ano ang MM2 Item Database?",
+          "PARAGRAPH_1": "Pinagsasama ng MM2 Item Database ang lahat ng na-import na imbentaryo sa BloxSwaps sa isang tanawin ng kumpirmadong umiikot na suplay. Sa halip na hulaan kung gaano kabihira ang isang godly o chroma, makikita mo ang kabuuang bilang ng mga kopya na kumpirmadong umiiral sa lahat ng mga manlalarong sinusubaybayan.",
+          "PARAGRAPH_2": "Bawat item ay nagpapakita ng kabuuang bilang ng mga yunit na umiiral at kung ilang magkakaibang may-ari ang may hawak nito. Buksan ang anumang item upang makita ang mga manlalaro na may pinakamaraming kopya, at i-click ang kanilang pampublikong profile upang makita ang buong imbentaryo nila."
+        },
+        "SECTION_2": {
+          "HEADING": "Paano Gamitin Ito Para sa Trading",
+          "PARAGRAPH_1": "Ang circulating supply ay isa sa pinakamalinaw na palatandaan ng tunay na pagka-bihira. Ang mga item na may napakakaunting kumpirmadong kopya ay mas mahirap hanapin at karaniwang nananatili o tumataas ang halaga, habang ang mga item na may malaking suplay ay mas madaling makuha. Gamitin ang database para hanapin ang mga item na gusto mo, tasahin kung gaano sila bihira bago ka makipagpalitan, at alamin kung sino sa mga mangangalakal ang may-ari ng mga item na hinahanap mo."
+        },
+        "FAQ_TITLE": "Madalas Itanong na Mga Katanungan",
+        "FAQ": {
+          "1": {
+            "QUESTION": "Ano ang ibig sabihin ng circulating supply?",
+            "ANSWER": "Ang circulating supply ay ang kabuuang bilang ng mga nakumpirmang kopya ng isang item sa bawat imbentaryong na-import sa BloxSwaps. Bibilangin nito ang bawat may-ari, kabilang ang mga may pribadong profile, kaya't ito ang tunay na nasusubaybayang suplay."
+          },
+          "2": {
+            "QUESTION": "Bakit hindi ko makita ang ilang may-ari?",
+            "ANSWER": "Ang mga may-ari lamang ang nakalista kung mayroon silang pampublikong profile. Ang mga manlalaro na may pribadong profile ay kasama pa rin sa kabuuang umiikot na suplay, ngunit nakatago ang kanilang pagkakakilanlan sa listahan ng mga may hawak."
+          },
+          "3": {
+            "QUESTION": "Paano tinutukoy ang kasalatan?",
+            "ANSWER": "Ang rarity dito ay batay sa nakumpirmang circulating supply at hindi sa opinyon. Kapag mas kaunti ang mga kopya sa lahat ng sinusubaybayang imbentaryo, mas bihira ang item sa praktis."
+          },
+          "4": {
+            "QUESTION": "Gaano kadalas na ina-update ang datos?",
+            "ANSWER": "Regular na na-re-refresh ang mga bilang ng suplay habang ini-import ng mga manlalaro ang kanilang imbentaryo. Kapag mas maraming imbentaryo ang na-import, mas kumpleto at mas tumpak ang database."
+          }
+        }
+      },
+      "SEARCH_PLACEHOLDER": "Maghanap ng mga item...",
+      "EMPTY": "Walang item na tumutugma sa iyong paghahanap",
+      "PAGINATION": "Pahina {page} ng {total}",
+      "STATS": {
+        "DISTINCT_ITEMS": "Natatanging mga item na sinusubaybayan",
+        "TOTAL_UNITS": "Kabuuang mga kopya na nasubaybayan"
+      },
+      "SORT": {
+        "SUPPLY_HIGH": "Pinakamaraming Suplay",
+        "SUPPLY_LOW": "Pinaka-bihira",
+        "HOLDERS": "Karamihan sa mga may-ari",
+        "NAME": "Pangalan"
+      },
+      "CARD": {
+        "SUPPLY": "Umikot na suplay"
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Website",
@@ -1411,6 +1504,7 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "MM2 Values List",
+      "ITEM_DATABASE": "Database ng Mga Bagay ng MM2",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2 Trade Checker"

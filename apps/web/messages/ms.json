@@ -108,7 +108,8 @@
     "FAQ": "Soalan Lazim",
     "CREATOR_CODE": "Kod Pencipta",
     "VALUES": "Nilai",
-    "TRADE_CHECKER": "Pemeriksa Dagangan"
+    "TRADE_CHECKER": "Pemeriksa Dagangan",
+    "ITEM_DATABASE": "Pangkalan Data Item"
   },
   "PAGES": {
     "SEO": {
@@ -1229,6 +1230,98 @@
         }
       }
     },
+    "ITEM_DATABASE": {
+      "SEO": {
+        "TITLE": "Pangkalan Data Barangan MM2 | Bekalan Beredar & Pemilik Barangan",
+        "DESC": "Terokai pangkalan data item MM2. Lihat bekalan beredar yang disahkan bagi setiap item, betapa jarangnya setiap satu sebenarnya, dan siapa yang memiliki paling banyak merentasi semua inventori yang dijejaki."
+      },
+      "TITLE": "Pangkalan Data Barangan MM2",
+      "SUBTITLE": "Temui betapa langkanya setiap item MM2 sebenarnya berdasarkan bekalan beredar yang disahkan, dan lihat siapa yang memiliki paling banyak.",
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Item unik yang dijejaki",
+        "TOTAL_COPIES": "Jumlah salinan yang dijejaki"
+      },
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Cari item...",
+        "TYPE": "Jenis",
+        "RARITY": "Keterjadian",
+        "RESET": "Reset penapis",
+        "TRIGGER": "Penapis",
+        "EXPAND": "Perluas penapis",
+        "COLLAPSE": "Sembunyikan penapis",
+        "CLEAR": "Padam {filter}"
+      },
+      "TABLE": {
+        "COL_ITEM": "Item",
+        "COL_NAME": "Nama",
+        "COL_RARITY": "Keterjadian",
+        "COL_HOLDERS": "Pemilik",
+        "COL_SUPPLY": "Bekalan",
+        "EMPTY": "Tiada item yang dijejaki lagi",
+        "EMPTY_FILTERED": "Tiada item yang sepadan dengan penapis anda"
+      },
+      "DETAIL": {
+        "SEO_TITLE": "{name} Bekalan & Pemilik | Pangkalan Data Barangan MM2",
+        "SEO_DESC": "Lihat bekalan beredar yang disahkan bagi {name}, betapa terhadnya ia, dan pemilik teratas merentasi semua inventori MM2 yang dijejaki.",
+        "NOT_FOUND_TITLE": "Item Tidak Ditemui | Pangkalan Data Item MM2",
+        "CIRCULATING_SUPPLY": "Bekalan Beredar",
+        "HOLDERS": "Pemilik",
+        "AVG_PER_OWNER": "Purata per pemilik",
+        "TOP_HOLDERS": "Pemegang Teratas",
+        "PUBLIC_ONLY_NOTE": "Bekalan mengambil kira setiap salinan yang disahkan. Hanya pemilik dengan profil awam akan disenaraikan.",
+        "NO_HOLDERS": "Tiada pemilik awam bagi item ini setakat ini.",
+        "BREADCRUMBS": {
+          "HOME": "Home",
+          "DATABASE": "Pangkalan Data Item"
+        }
+      },
+      "SEO_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Apakah Pangkalan Data Barangan MM2?",
+          "PARAGRAPH_1": "Pangkalan Data Barangan MM2 mengumpulkan semua inventori yang diimport di BloxSwaps ke dalam satu paparan bekalan beredar yang disahkan. Daripada meneka betapa jarangnya godly atau chroma, anda boleh melihat jumlah keseluruhan salinan yang disahkan wujud bagi semua pemain yang dijejaki.",
+          "PARAGRAPH_2": "Setiap item memaparkan jumlah keseluruhan unit yang wujud dan berapa ramai pemilik berbeza memilikinya. Buka mana-mana item untuk melihat pemain yang memiliki paling banyak salinan, dan klik untuk ke profil awam bagi melihat inventori penuh mereka."
+        },
+        "SECTION_2": {
+          "HEADING": "Cara Menggunakannya untuk Perdagangan",
+          "PARAGRAPH_1": "Bekalan beredar adalah salah satu isyarat paling jelas tentang kelangkaan sebenar. Barangan dengan hanya beberapa salinan yang disahkan sukar ditemui dan cenderung mengekalkan atau meningkat nilainya, manakala barangan dengan bekalan besar lebih mudah diperoleh. Gunakan pangkalan data untuk mencari barangan yang anda mahukan, menilai sejauh mana kelangkaannya sebelum membuat pertukaran, dan mengetahui pedagang mana yang memiliki barangan yang anda cari."
+        },
+        "FAQ_TITLE": "Soalan Lazim",
+        "FAQ": {
+          "1": {
+            "QUESTION": "Apakah maksud bekalan beredar?",
+            "ANSWER": "Bekalan beredar ialah jumlah keseluruhan salinan yang disahkan bagi sesuatu item dalam setiap inventori yang diimport ke BloxSwaps. Ia mengira setiap pemilik, termasuk mereka yang mempunyai profil peribadi, jadi ia mencerminkan bekalan sebenar yang dijejaki."
+          },
+          "2": {
+            "QUESTION": "Mengapa saya tidak dapat melihat beberapa pemilik?",
+            "ANSWER": "Pemilik hanya akan disenaraikan jika mereka mempunyai profil awam. Pemain dengan profil peribadi masih dikira dalam jumlah bekalan beredar keseluruhan, tetapi identiti mereka disembunyikan daripada senarai pemegang."
+          },
+          "3": {
+            "QUESTION": "Bagaimana kelangkaan ditentukan?",
+            "ANSWER": "Kelangkaan di sini berdasarkan bekalan beredar yang disahkan, bukan pendapat. Semakin sedikit salinan yang wujud dalam inventori yang dijejaki, semakin jarang item itu dalam praktik."
+          },
+          "4": {
+            "QUESTION": "Sejauh mana kerap data dikemas kini?",
+            "ANSWER": "Angka bekalan dikemas kini secara berkala apabila pemain mengimport inventori mereka. Semakin banyak inventori yang diimport, semakin lengkap dan tepat pangkalan data itu."
+          }
+        }
+      },
+      "SEARCH_PLACEHOLDER": "Cari item...",
+      "EMPTY": "Tiada item yang sepadan dengan carian anda",
+      "PAGINATION": "Halaman {page} daripada {total}",
+      "STATS": {
+        "DISTINCT_ITEMS": "Item Unik Dilacak",
+        "TOTAL_UNITS": "Jumlah Salinan Dilacak"
+      },
+      "SORT": {
+        "SUPPLY_HIGH": "Bekalan Terbanyak",
+        "SUPPLY_LOW": "Yang paling jarang",
+        "HOLDERS": "Kebanyakan Pemilik",
+        "NAME": "Nama"
+      },
+      "CARD": {
+        "SUPPLY": "Bekalan beredar"
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Laman Dagangan MM2 Segera",
@@ -1411,6 +1504,7 @@
       "FAQ": "Soalan Lazim",
       "BLOG": "Blog",
       "MM2_VALUES": "Senarai Nilai MM2",
+      "ITEM_DATABASE": "Pangkalan Data Barangan MM2",
       "TRADE": "Dagangan MM2",
       "AFFILIATE": "Ahli Gabungan",
       "TRADE_CHECKER": "Pemeriksa Dagangan MM2"

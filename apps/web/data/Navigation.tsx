@@ -1,6 +1,7 @@
 import {
   ArrowsLeftRightIcon,
   CoinsIcon,
+  DatabaseIcon,
   LifebuoyIcon,
   SparkleIcon,
   SwapIcon,
@@ -70,6 +71,14 @@ export const Header = (
           path: "/mm2-values",
           icon: <CoinsIcon size={18} weight="duotone" />,
           isActive: isPathActive("mm2-values"),
+          perms: 0,
+        },
+        {
+          kind: "link",
+          name: t("NAV.ITEM_DATABASE"),
+          path: "/item-database",
+          icon: <DatabaseIcon size={18} weight="duotone" />,
+          isActive: isPathActive("item-database"),
           perms: 0,
         },
         {

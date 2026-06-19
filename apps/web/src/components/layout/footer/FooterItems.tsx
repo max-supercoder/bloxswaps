@@ -62,6 +62,11 @@ export default function FooterItems() {
           href: "/mm2-values",
           label: t("ROUTES.MM2_VALUES"),
         },
+        {
+          kind: "internal",
+          href: "/item-database",
+          label: t("ROUTES.ITEM_DATABASE"),
+        },
         { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
         {
           kind: "internal",

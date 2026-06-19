@@ -108,7 +108,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
-    "TRADE_CHECKER": "Verificator de schimburi"
+    "TRADE_CHECKER": "Verificator de schimburi",
+    "ITEM_DATABASE": "Baza de date a articolelor"
   },
   "PAGES": {
     "SEO": {
@@ -1229,6 +1230,98 @@
         }
       }
     },
+    "ITEM_DATABASE": {
+      "SEO": {
+        "TITLE": "Baza de date a obiectelor MM2 | Oferta în circulație și proprietarii obiectelor",
+        "DESC": "Explorați baza de date a articolelor MM2. Vedeți oferta circulantă confirmată pentru fiecare articol, cât de rar este fiecare dintre ele și cine deține cele mai multe exemplare din toate stocurile monitorizate."
+      },
+      "TITLE": "Baza de date a articolelor MM2",
+      "SUBTITLE": "Descoperiți cât de rar este fiecare articol MM2 în realitate, pe baza ofertei sale confirmate în circulație, și vedeți cine deține cea mai mare cantitate.",
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Articole unice monitorizate",
+        "TOTAL_COPIES": "Numărul total de texte monitorizate"
+      },
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Căutați elemente...",
+        "TYPE": "Tip",
+        "RARITY": "Raritate",
+        "RESET": "Resetează filtrele",
+        "TRIGGER": "Filtre",
+        "EXPAND": "Extindeți filtrele",
+        "COLLAPSE": "Ascunde filtrele",
+        "CLEAR": "Șterge {filter}"
+      },
+      "TABLE": {
+        "COL_ITEM": "Element",
+        "COL_NAME": "Nume",
+        "COL_RARITY": "Raritate",
+        "COL_HOLDERS": "Proprietari",
+        "COL_SUPPLY": "Furnizați",
+        "EMPTY": "Nu există încă elemente urmărite",
+        "EMPTY_FILTERED": "Nu există articole care să corespundă filtrelor dvs."
+      },
+      "DETAIL": {
+        "SEO_TITLE": "{name} Oferta și proprietari | Baza de date a articolelor MM2",
+        "SEO_DESC": "Vedeți oferta circulantă confirmată de {name}, cât de rară este aceasta și principalii deținători din toate stocurile MM2 monitorizate.",
+        "NOT_FOUND_TITLE": "Element neidentificat | Baza de date a elementelor MM2",
+        "CIRCULATING_SUPPLY": "Oferta în circulație",
+        "HOLDERS": "Proprietari",
+        "AVG_PER_OWNER": "Media pe proprietar",
+        "TOP_HOLDERS": "Cei mai mari deținători",
+        "PUBLIC_ONLY_NOTE": "Se ia în calcul fiecare text confirmat. Sunt afișați doar proprietarii cu profil public.",
+        "NO_HOLDERS": "Nu există încă proprietari publici ai acestui element.",
+        "BREADCRUMBS": {
+          "HOME": "Acasă",
+          "DATABASE": "Baza de date a articolelor"
+        }
+      },
+      "SEO_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Ce este baza de date a articolelor MM2?",
+          "PARAGRAPH_1": "Baza de date a obiectelor MM2 agregă toate inventarele importate pe BloxSwaps într-o singură vizualizare a ofertei circulante confirmate. În loc să ghicești cât de rar este de fapt un obiect „godly” sau „chroma”, poți vedea numărul total de exemplare a căror existență a fost confirmată la toți jucătorii monitorizați.",
+          "PARAGRAPH_2": "Fiecare obiect afișează numărul total de unități existente și numărul de proprietari diferiți care îl dețin. Deschideți orice obiect pentru a vedea jucătorii care dețin cele mai multe exemplare și faceți clic pe profilul public al acestora pentru a le vizualiza inventarul complet."
+        },
+        "SECTION_2": {
+          "HEADING": "Cum se utilizează pentru tranzacționare",
+          "PARAGRAPH_1": "Oferta în circulație este unul dintre cele mai clare semnale ale rarității reale. Obiectele cu foarte puține exemplare confirmate sunt mai greu de găsit și tind să-și mențină sau să-și crească valoarea, în timp ce obiectele cu o ofertă mare sunt mai ușor de achiziționat. Folosește baza de date pentru a găsi obiectele dorite, evaluează cât de rare sunt înainte de a efectua un schimb și descoperă care sunt comercianții care dețin obiectele pe care le cauți."
+        },
+        "FAQ_TITLE": "Întrebări frecvente",
+        "FAQ": {
+          "1": {
+            "QUESTION": "Ce înseamnă „oferta în circulație”?",
+            "ANSWER": "Oferta în circulație reprezintă numărul total de exemplare confirmate ale unui articol din toate stocurile importate în BloxSwaps. Aceasta include toți deținătorii, inclusiv cei cu profiluri private, reflectând astfel oferta reală monitorizată."
+          },
+          "2": {
+            "QUESTION": "De ce nu pot vedea unii proprietari?",
+            "ANSWER": "Proprietarii sunt afișați doar dacă au un profil public. Jucătorii cu profiluri private sunt totuși incluși în oferta totală în circulație, dar identitatea lor nu apare în lista deținătorilor."
+          },
+          "3": {
+            "QUESTION": "Cum se determină raritatea?",
+            "ANSWER": "Raritatea este determinată aici pe baza ofertei circulante confirmate, nu pe baza unei opinii. Cu cât există mai puține exemplare în stocurile monitorizate, cu atât obiectul este mai rar în practică."
+          },
+          "4": {
+            "QUESTION": "Cât de des sunt actualizate datele?",
+            "ANSWER": "Cifrele privind oferta se actualizează periodic pe măsură ce jucătorii își importă inventarele. Cu cât sunt importate mai multe inventare, cu atât baza de date devine mai completă și mai precisă."
+          }
+        }
+      },
+      "SEARCH_PLACEHOLDER": "Căutați elemente...",
+      "EMPTY": "Nu există rezultate care să corespundă căutării dvs.",
+      "PAGINATION": "Pagina {page} din {total}",
+      "STATS": {
+        "DISTINCT_ITEMS": "Articole unice monitorizate",
+        "TOTAL_UNITS": "Număr total de texte urmărite"
+      },
+      "SORT": {
+        "SUPPLY_HIGH": "Cea mai mare ofertă",
+        "SUPPLY_LOW": "Cele mai rare",
+        "HOLDERS": "Majoritatea proprietarilor",
+        "NAME": "Nume"
+      },
+      "CARD": {
+        "SUPPLY": "Oferta în circulație"
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Site de schimburi MM2 instant",
@@ -1411,6 +1504,7 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "Lista valorilor MM2",
+      "ITEM_DATABASE": "Baza de date a articolelor MM2",
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
       "TRADE_CHECKER": "Verificator schimburi MM2"

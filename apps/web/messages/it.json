@@ -108,7 +108,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Codice creator",
     "VALUES": "Valori",
-    "TRADE_CHECKER": "Controllo scambi"
+    "TRADE_CHECKER": "Controllo scambi",
+    "ITEM_DATABASE": "Database degli articoli"
   },
   "PAGES": {
     "SEO": {
@@ -1229,6 +1230,98 @@
         }
       }
     },
+    "ITEM_DATABASE": {
+      "SEO": {
+        "TITLE": "Database degli oggetti MM2 | Offerta in circolazione e proprietari degli oggetti",
+        "DESC": "Esplora il database degli oggetti di MM2. Scopri l’offerta circolante confermata di ogni oggetto, quanto sia realmente raro ciascuno di essi e chi ne possiede il maggior numero tra tutti gli inventari monitorati."
+      },
+      "TITLE": "Database degli oggetti MM2",
+      "SUBTITLE": "Scopri quanto è davvero raro ogni oggetto MM2 in base alla sua offerta circolante confermata e scopri chi ne possiede di più.",
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Oggetti unici monitorati",
+        "TOTAL_COPIES": "Totale testi monitorati"
+      },
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Cerca elementi...",
+        "TYPE": "Tipo",
+        "RARITY": "Rarità",
+        "RESET": "Reimposta i filtri",
+        "TRIGGER": "Filtri",
+        "EXPAND": "Espandi i filtri",
+        "COLLAPSE": "Nascondi i filtri",
+        "CLEAR": "Cancella {filter}"
+      },
+      "TABLE": {
+        "COL_ITEM": "Elemento",
+        "COL_NAME": "Nome",
+        "COL_RARITY": "Rarità",
+        "COL_HOLDERS": "Proprietari",
+        "COL_SUPPLY": "Fornire",
+        "EMPTY": "Nessun elemento monitorato al momento",
+        "EMPTY_FILTERED": "Nessun risultato corrisponde ai tuoi filtri"
+      },
+      "DETAIL": {
+        "SEO_TITLE": "{name} Offerta e proprietari | Database degli oggetti MM2",
+        "SEO_DESC": "Scopri l'offerta circolante confermata di {name}, quanto sia rara e i principali possessori in tutti gli inventari MM2 monitorati.",
+        "NOT_FOUND_TITLE": "Elemento non trovato | Database degli elementi MM2",
+        "CIRCULATING_SUPPLY": "Offerta in circolazione",
+        "HOLDERS": "Proprietari",
+        "AVG_PER_OWNER": "Media per proprietario",
+        "TOP_HOLDERS": "Principali detentori",
+        "PUBLIC_ONLY_NOTE": "Il conteggio include ogni testo confermato. Vengono elencati solo i proprietari con un profilo pubblico.",
+        "NO_HOLDERS": "Non ci sono ancora proprietari pubblici di questo elemento.",
+        "BREADCRUMBS": {
+          "HOME": "Home",
+          "DATABASE": "Database degli articoli"
+        }
+      },
+      "SEO_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Che cos'è il database degli articoli MM2?",
+          "PARAGRAPH_1": "Il database degli oggetti MM2 aggrega tutti gli inventari importati su BloxSwaps in un'unica vista dell'offerta circolante confermata. Invece di cercare di indovinare quanto sia raro un oggetto \"godly\" o \"chroma\", puoi vedere il numero totale di copie la cui esistenza è stata confermata tra tutti i giocatori monitorati.",
+          "PARAGRAPH_2": "Per ogni oggetto vengono indicati il numero totale di unità esistenti e il numero di proprietari distinti che ne sono in possesso. Apri qualsiasi oggetto per vedere i giocatori che ne possiedono il maggior numero di copie e clicca sul profilo pubblico per visualizzare il loro inventario completo."
+        },
+        "SECTION_2": {
+          "HEADING": "Come utilizzarla per il trading",
+          "PARAGRAPH_1": "L'offerta in circolazione è uno dei segnali più evidenti della vera rarità. Gli oggetti di cui esistono pochissime copie confermate sono più difficili da trovare e tendono a mantenere o aumentare il proprio valore, mentre quelli con un'offerta abbondante sono più facili da acquisire. Utilizza il database per trovare gli oggetti che desideri, valuta la loro rarità prima di effettuare uno scambio e scopri quali trader possiedono gli oggetti che stai cercando."
+        },
+        "FAQ_TITLE": "Domande frequenti",
+        "FAQ": {
+          "1": {
+            "QUESTION": "Cosa significa \"offerta circolante\"?",
+            "ANSWER": "L'offerta circolante è il numero totale di copie confermate di un oggetto presenti in tutti gli inventari importati su BloxSwaps. Include tutti i proprietari, compresi quelli con profili privati, e riflette quindi l'effettiva offerta monitorata."
+          },
+          "2": {
+            "QUESTION": "Perché non riesco a visualizzare alcuni proprietari?",
+            "ANSWER": "I proprietari vengono elencati solo se dispongono di un profilo pubblico. I giocatori con profili privati vengono comunque conteggiati nell'offerta circolante totale, ma la loro identità rimane nascosta nell'elenco dei possessori."
+          },
+          "3": {
+            "QUESTION": "Come viene determinata la rarità?",
+            "ANSWER": "In questo caso, la rarità si basa sull’offerta circolante confermata piuttosto che su un’opinione. Meno copie esistono negli inventari monitorati, più raro è l’oggetto nella pratica."
+          },
+          "4": {
+            "QUESTION": "Con quale frequenza vengono aggiornati i dati?",
+            "ANSWER": "I dati relativi all'offerta vengono aggiornati regolarmente man mano che i giocatori importano i propri inventari. Più inventari vengono importati, più il database diventa completo e accurato."
+          }
+        }
+      },
+      "SEARCH_PLACEHOLDER": "Cerca elementi...",
+      "EMPTY": "Nessun risultato corrisponde alla tua ricerca",
+      "PAGINATION": "Pagina {page} di {total}",
+      "STATS": {
+        "DISTINCT_ITEMS": "Oggetti unici monitorati",
+        "TOTAL_UNITS": "Totale testi monitorati"
+      },
+      "SORT": {
+        "SUPPLY_HIGH": "Offerta massima",
+        "SUPPLY_LOW": "I più rari",
+        "HOLDERS": "La maggior parte dei proprietari",
+        "NAME": "Nome"
+      },
+      "CARD": {
+        "SUPPLY": "Offerta in circolazione"
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Sito di scambio MM2 istantaneo",
@@ -1411,6 +1504,7 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "Lista valori MM2",
+      "ITEM_DATABASE": "Database degli oggetti MM2",
       "TRADE": "Scambio MM2",
       "AFFILIATE": "Affiliato",
       "TRADE_CHECKER": "Controllo scambi MM2"
