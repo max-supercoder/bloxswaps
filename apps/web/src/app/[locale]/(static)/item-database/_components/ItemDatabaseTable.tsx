@@ -144,7 +144,7 @@ export default function ItemDatabaseTable({
   return (
     <div className="flex flex-col gap-3">
       {sortBar}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-0.5 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]">
         {items.map((i) => {
           const color = rarityHex(i.rarity, i.chroma);
           const accent = i.chroma ? "#FE02D3" : color;
@@ -155,55 +155,66 @@ export default function ItemDatabaseTable({
                 pathname: "/item-database/[slug]",
                 params: { slug: itemHrefSlug(i) },
               }}
-              className="group flex flex-col overflow-hidden rounded-xl bg-surface transition-transform duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-0.5 motion-reduce:transition-none"
+              className="group flex flex-col overflow-hidden rounded-sm bg-surface transition-transform duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-0.5 motion-reduce:transition-none"
             >
               <div
-                className="relative aspect-square p-4"
+                className="relative flex aspect-square flex-col overflow-hidden p-3"
                 style={{
                   background: `radial-gradient(120% 88% at 50% 0%, ${hexToRgba(accent, i.chroma ? 0.26 : 0.32)}, transparent 72%), var(--overlay)`,
                 }}
               >
-                <span className="absolute start-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
-                  <span
+                <div className="absolute inset-0 z-0">
+                  {i.image ? (
+                    <Image
+                      fill
+                      unoptimized
+                      alt={i.displayName}
+                      className="-translate-y-[6%] scale-[0.55] object-contain object-center drop-shadow-[0_8px_12px_rgba(0,0,0,0.55)]"
+                      loading="lazy"
+                      sizes="160px"
+                      src={i.image}
+                    />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center text-xs text-white/40">
+                      N/A
+                    </div>
+                  )}
+                </div>
+                <div className="relative z-10 flex">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-[3px]"
+                      style={{
+                        background: i.chroma ? CHROMA_CONIC : color,
+                        boxShadow: `0 0 6px ${hexToRgba(accent, 0.35)}`,
+                      }}
+                    />
+                    {i.chroma ? "Chroma" : i.rarity}
+                  </span>
+                </div>
+                <div className="relative z-10 mt-auto">
+                  <div
                     aria-hidden="true"
-                    className="h-2 w-2 rounded-[3px]"
-                    style={{
-                      background: i.chroma ? CHROMA_CONIC : color,
-                      boxShadow: `0 0 6px ${hexToRgba(accent, 0.35)}`,
-                    }}
+                    className="pointer-events-none absolute inset-x-[-12px] bottom-[-12px] -z-10 h-[150%] bg-gradient-to-t from-[rgba(2,3,7,0.74)] from-30% to-transparent"
                   />
-                  {i.chroma ? "Chroma" : i.rarity}
-                </span>
-                {i.image ? (
-                  <Image
-                    fill
-                    unoptimized
-                    alt={i.displayName}
-                    className="object-contain p-8 drop-shadow-[0_8px_12px_rgba(0,0,0,0.55)]"
-                    loading="lazy"
-                    sizes="200px"
-                    src={i.image}
-                  />
-                ) : (
-                  <div className="grid h-full w-full place-items-center text-xs text-white/40">
-                    N/A
+                  <div className="truncate text-[15px] font-bold leading-[1.1] tracking-[-0.01em] text-white">
+                    {itemName(i)}
                   </div>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5 p-3 pt-2.5">
-                <span className="truncate text-[13px] font-semibold text-white">
-                  {itemName(i)}
-                </span>
-                <div className="flex items-end justify-between gap-2">
-                  <span className="text-lg font-bold leading-none tabular-nums text-white">
-                    {i.circulatingSupply.toLocaleString()}
-                    <span className="ms-1 text-[10px] font-semibold text-white/40">
+                  <div className="mt-[5px] flex items-baseline gap-3">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.04em] text-white/50">
+                      <span className="mr-[3px] font-bold tabular-nums text-white">
+                        {i.circulatingSupply.toLocaleString()}
+                      </span>
                       {t("COL_SUPPLY")}
                     </span>
-                  </span>
-                  <span className="truncate text-[11px] tabular-nums text-white/50">
-                    {i.holderCount.toLocaleString()} {t("COL_HOLDERS")}
-                  </span>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.04em] text-white/50">
+                      <span className="mr-[3px] font-bold tabular-nums text-white">
+                        {i.holderCount.toLocaleString()}
+                      </span>
+                      {t("COL_HOLDERS")}
+                    </span>
+                  </div>
                 </div>
               </div>
             </Link>

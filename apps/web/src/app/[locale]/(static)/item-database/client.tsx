@@ -6,6 +6,7 @@ import { CaretDoubleRightIcon } from "@phosphor-icons/react";
 import type { Href } from "@web/data/Navigation";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";
+import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import type { Locale } from "@web/src/i18n/utils";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import type { Route } from "next";
@@ -24,6 +25,9 @@ type Props = {
   items: ItemSupplyResponseDto[];
   initialPage?: number;
 };
+
+// Grid-friendly page sizes — 24 fills a desktop block, 10 keeps mobile light
+const PAGE_SIZE_OPTIONS = [10, 24, 48, 96] as const;
 
 export default function Client({ items, initialPage = 1 }: Props) {
   const locale = useLocale() as Locale;
@@ -98,11 +102,19 @@ export default function Client({ items, initialPage = 1 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const deviceType = useDeviceType();
   const [pageSize, setPageSize] = useState(10);
+  const [pageSizeTouched, setPageSizeTouched] = useState(false);
   const [currentPage, setCurrentPage] = useState(initialPage);
   useEffect(() => {
     setCurrentPage(initialPage);
   }, [initialPage]);
+
+  // Default rows per page by device until the user picks a size explicitly
+  useEffect(() => {
+    if (pageSizeTouched || !deviceType) return;
+    setPageSize(deviceType === "mobile" ? 10 : 24);
+  }, [deviceType, pageSizeTouched]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(currentPage, pageCount);
@@ -259,8 +271,10 @@ export default function Client({ items, initialPage = 1 }: Props) {
               pageCount={pageCount}
               pagedCount={paged.length}
               pageSize={pageSize}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
               getPageHref={buildHrefForPage}
               onPageSizeChange={(size) => {
+                setPageSizeTouched(true);
                 setPageSize(size);
                 resetToFirstPage();
               }}
