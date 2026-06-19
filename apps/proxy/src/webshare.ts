@@ -154,7 +154,9 @@ export async function makeWebshareRequest(
       typeof axiosInstance.defaults.proxy === "object"
         ? axiosInstance.defaults.proxy
         : null;
-    const proxyIp = proxyObj?.host;
+    // Failure tracking keys on the backbone slot port — the per-slot id carried on the proxy
+    // object. The host (p.webshare.io) is shared across slots, so the port is what's unique.
+    const proxySlot = proxyObj?.port;
     const proxyHost = proxyObj
       ? `${proxyObj.host}:${proxyObj.port}`
       : "unknown";
@@ -181,7 +183,7 @@ export async function makeWebshareRequest(
         console.error(
           `[ERR] ${req.method} ${targetUrl} via ${proxyHost} — HTTP ${response.status} (attempt ${attempt}/${retries})`,
         );
-        if (proxyIp) markProxyFailure(proxyIp);
+        if (proxySlot) markProxyFailure(proxySlot);
         if (sessionKey) invalidateSession(sessionKey);
         recreateHttpsAgentIfNeeded();
         needsNewInstance = true;
@@ -189,7 +191,7 @@ export async function makeWebshareRequest(
         continue;
       }
 
-      if (proxyIp) markProxySuccess(proxyIp);
+      if (proxySlot) markProxySuccess(proxySlot);
       cleanIdleSockets();
       return response;
     } catch (error: unknown) {
@@ -205,7 +207,7 @@ export async function makeWebshareRequest(
       );
 
       if (isConnReset) {
-        if (proxyIp) markProxyFailure(proxyIp);
+        if (proxySlot) markProxyFailure(proxySlot);
         if (sessionKey) invalidateSession(sessionKey);
         recreateHttpsAgentIfNeeded();
         needsNewInstance = true;
