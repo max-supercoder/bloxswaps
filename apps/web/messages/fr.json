@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Principaux détenteurs",
         "PUBLIC_ONLY_NOTE": "Le nombre de contributions correspond au nombre de copies validées. Seuls les propriétaires disposant d'un profil public sont répertoriés.",
         "NO_HOLDERS": "Aucun propriétaire public n'a encore été désigné pour cet élément.",
+        "HOLDER_COLUMN": "Détenteur",
+        "SHARE_COLUMN": "Partager",
+        "OWNED_COLUMN": "Réalisé",
         "BREADCRUMBS": {
           "HOME": "Accueil",
           "DATABASE": "Base de données des objets"

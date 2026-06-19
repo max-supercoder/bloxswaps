@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Principali detentori",
         "PUBLIC_ONLY_NOTE": "Il conteggio include ogni testo confermato. Vengono elencati solo i proprietari con un profilo pubblico.",
         "NO_HOLDERS": "Non ci sono ancora proprietari pubblici di questo elemento.",
+        "HOLDER_COLUMN": "Titolare",
+        "SHARE_COLUMN": "Condividi",
+        "OWNED_COLUMN": "Completato",
         "BREADCRUMBS": {
           "HOME": "Home",
           "DATABASE": "Database degli articoli"

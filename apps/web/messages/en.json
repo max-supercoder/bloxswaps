@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Top Holders",
         "PUBLIC_ONLY_NOTE": "Supply counts every confirmed copy. Only owners with a public profile are listed.",
         "NO_HOLDERS": "No public owners of this item yet.",
+        "HOLDER_COLUMN": "Holder",
+        "SHARE_COLUMN": "Share",
+        "OWNED_COLUMN": "Owned",
         "BREADCRUMBS": {
           "HOME": "Home",
           "DATABASE": "Item Database"

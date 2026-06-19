@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Najwięksi posiadacze",
         "PUBLIC_ONLY_NOTE": "Liczba dostaw obejmuje wszystkie potwierdzone kopie. Na liście znajdują się wyłącznie właściciele posiadający publiczny profil.",
         "NO_HOLDERS": "Nie ma jeszcze żadnych publicznych właścicieli tego elementu.",
+        "HOLDER_COLUMN": "Posiadacz",
+        "SHARE_COLUMN": "Udostępnij",
+        "OWNED_COLUMN": "Zrealizowano",
         "BREADCRUMBS": {
           "HOME": "Strona główna",
           "DATABASE": "Baza danych przedmiotów"

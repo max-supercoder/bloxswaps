@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Mga Nangungunang Tagahawak",
         "PUBLIC_ONLY_NOTE": "Bilang ng suplay ay binibilang ang bawat nakumpirmang kopya. Tanging ang mga may-ari na may pampublikong profile lamang ang nakalista.",
         "NO_HOLDERS": "Walang pampublikong may-ari ng item na ito.",
+        "HOLDER_COLUMN": "Tagapanghawak",
+        "SHARE_COLUMN": "Ibahagi",
+        "OWNED_COLUMN": "Pag-aari",
         "BREADCRUMBS": {
           "HOME": "Punuan",
           "DATABASE": "Database ng mga Item"

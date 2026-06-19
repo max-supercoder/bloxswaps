@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Principales titulares",
         "PUBLIC_ONLY_NOTE": "El recuento incluye todas las traducciones confirmadas. Solo aparecen los propietarios con un perfil público.",
         "NO_HOLDERS": "Aún no hay propietarios públicos de este elemento.",
+        "HOLDER_COLUMN": "Titular",
+        "SHARE_COLUMN": "Compartir",
+        "OWNED_COLUMN": "Realizado",
         "BREADCRUMBS": {
           "HOME": "Inicio",
           "DATABASE": "Base de datos de artículos"

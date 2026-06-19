@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Pemegang Teratas",
         "PUBLIC_ONLY_NOTE": "Jumlah kontribusi dihitung berdasarkan setiap teks yang telah dikonfirmasi. Hanya pemilik dengan profil publik yang terdaftar.",
         "NO_HOLDERS": "Belum ada pemilik publik untuk item ini.",
+        "HOLDER_COLUMN": "Pemegang",
+        "SHARE_COLUMN": "Bagikan",
+        "OWNED_COLUMN": "Dimiliki",
         "BREADCRUMBS": {
           "HOME": "Beranda",
           "DATABASE": "Basis Data Item"

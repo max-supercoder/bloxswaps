@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Topbezitters",
         "PUBLIC_ONLY_NOTE": "Elke bevestigde tekst wordt meegeteld. Alleen eigenaren met een openbaar profiel worden vermeld.",
         "NO_HOLDERS": "Er zijn nog geen openbare eigenaren van dit item.",
+        "HOLDER_COLUMN": "Holder",
+        "SHARE_COLUMN": "Delen",
+        "OWNED_COLUMN": "In bezit",
         "BREADCRUMBS": {
           "HOME": "Home",
           "DATABASE": "Itemdatabase"

@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Pemegang Teratas",
         "PUBLIC_ONLY_NOTE": "Bekalan mengambil kira setiap salinan yang disahkan. Hanya pemilik dengan profil awam akan disenaraikan.",
         "NO_HOLDERS": "Tiada pemilik awam bagi item ini setakat ini.",
+        "HOLDER_COLUMN": "Pemegang",
+        "SHARE_COLUMN": "Kongsi",
+        "OWNED_COLUMN": "Dimiliki",
         "BREADCRUMBS": {
           "HOME": "Home",
           "DATABASE": "Pangkalan Data Item"

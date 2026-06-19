@@ -6,7 +6,7 @@ import type {
   ItemSupplyResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
-import { ArrowSquareOutIcon, CrownIcon } from "@phosphor-icons/react";
+import { CrownIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import {
   CHROMA_BORDER,
@@ -23,7 +23,6 @@ import type { ReactNode } from "react";
 
 const RANK_COLORS = ["#FFD700", "#C0C0C0", "#CD7F32"];
 const SKELETON_ROWS = ["a", "b", "c", "d", "e"];
-const ROW_STAGGER = 0.06;
 
 export default function Client({
   item,
@@ -122,25 +121,27 @@ export default function Client({
       </div>
 
       <div className="mt-8">
-        <div className="flex items-center gap-2">
-          <CrownIcon size={20} weight="duotone" className="text-accent" />
-          <h2 className="text-lg font-semibold text-white">
-            {t("TOP_HOLDERS")}
-          </h2>
+        <div className="flex items-baseline justify-between">
+          <div className="flex items-center gap-2">
+            <CrownIcon size={18} weight="duotone" className="text-accent" />
+            <h2 className="text-lg font-semibold text-white">
+              {t("TOP_HOLDERS")}
+            </h2>
+          </div>
           {!isLoading && holders.length > 0 && (
-            <span className="text-sm tabular-nums text-white/40">
-              {holders.length}
+            <span className="text-[11px] uppercase tracking-wider tabular-nums text-white/35">
+              {holders.length} {t("HOLDERS")}
             </span>
           )}
         </div>
         <p className="mt-1 text-xs text-white/45">{t("PUBLIC_ONLY_NOTE")}</p>
 
         {isLoading ? (
-          <ul className="mt-4 flex flex-col gap-2">
+          <ul className="mt-4 flex flex-col gap-1">
             {SKELETON_ROWS.map((id) => (
               <li
                 key={id}
-                className="h-15 animate-pulse rounded-lg bg-white/4"
+                className="h-10 animate-pulse rounded-md bg-white/4"
               />
             ))}
           </ul>
@@ -149,100 +150,75 @@ export default function Client({
             {t("NO_HOLDERS")}
           </p>
         ) : (
-          <ul className="mt-4 flex flex-col gap-2">
-            {holders.map((holder, index) => (
-              <HolderRow
-                key={holder.robloxUsername}
-                holder={holder}
-                rank={index + 1}
-                index={index}
-                share={
-                  circulatingSupply > 0
-                    ? (holder.quantity / circulatingSupply) * 100
-                    : 0
-                }
-              />
-            ))}
-          </ul>
+          <div className="mt-4 overflow-hidden rounded-lg border border-border bg-overlay">
+            <div className="flex items-center gap-3 border-b border-separator px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-white/30">
+              <span className="w-4 text-center">#</span>
+              <span className="flex-1">{t("HOLDER_COLUMN")}</span>
+              <span className="hidden w-28 sm:block">{t("SHARE_COLUMN")}</span>
+              <span className="w-16 text-right">{t("OWNED_COLUMN")}</span>
+            </div>
+            {holders.map((holder, index) => {
+              const name = holder.robloxDisplayName || holder.robloxUsername;
+              const share =
+                circulatingSupply > 0
+                  ? (holder.quantity / circulatingSupply) * 100
+                  : 0;
+              const shareLabel =
+                share >= 10 ? Math.round(share) : Math.round(share * 10) / 10;
+              const medal = RANK_COLORS[index];
+              const filled = Math.max(1, Math.round((share / 100) * 10));
+              return (
+                <Link
+                  key={holder.robloxUsername}
+                  href={{
+                    pathname: "/users/[username]",
+                    params: { username: holder.robloxUsername },
+                  }}
+                  className={cn(
+                    "group flex animate-slide-fade-in items-center gap-3 px-3 py-1 transition-colors hover:bg-white/4",
+                    index > 0 && "border-t border-separator",
+                  )}
+                  style={{ animationDelay: `${0.03 * index}s` }}
+                >
+                  <span
+                    className="w-4 text-center text-xs font-bold tabular-nums"
+                    style={{ color: medal ?? "rgba(255,255,255,0.4)" }}
+                  >
+                    {index + 1}
+                  </span>
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <HolderAvatar userId={holder.robloxUserId} name={name} />
+                    <p className="truncate text-sm font-medium text-white">
+                      {name}
+                    </p>
+                  </div>
+                  <div className="hidden w-28 items-center gap-2 sm:flex">
+                    <span className="flex gap-1">
+                      {Array.from({ length: 10 }).map((_, i) => (
+                        <span
+                          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length static meter
+                          key={i}
+                          className={cn(
+                            "size-2 rounded-[2px]",
+                            i < filled ? "bg-white/70" : "bg-white/10",
+                          )}
+                        />
+                      ))}
+                    </span>
+                    <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-white/40">
+                      {shareLabel}%
+                    </span>
+                  </div>
+                  <span className="w-16 text-right text-sm font-bold tabular-nums text-white">
+                    {holder.quantity.toLocaleString()}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>
-  );
-}
-
-function HolderRow({
-  holder,
-  rank,
-  index,
-  share,
-}: {
-  holder: ItemHolderResponseDto;
-  rank: number;
-  index: number;
-  share: number;
-}) {
-  const medal = RANK_COLORS[rank - 1];
-  const name = holder.robloxDisplayName || holder.robloxUsername;
-  const shareLabel =
-    share >= 10 ? Math.round(share) : Math.round(share * 10) / 10;
-
-  return (
-    <li
-      className="animate-slide-fade-in"
-      style={{ animationDelay: `${index * ROW_STAGGER}s` }}
-    >
-      <Link
-        href={{
-          pathname: "/users/[username]",
-          params: { username: holder.robloxUsername },
-        }}
-        className="group flex items-center gap-3 rounded-lg border border-border bg-overlay px-3 py-2.5 transition-colors hover:border-white/12 hover:bg-white/4"
-      >
-        <span
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums"
-          style={{
-            backgroundColor: medal ? `${medal}22` : "rgba(255,255,255,0.05)",
-            color: medal ?? "rgba(255,255,255,0.5)",
-          }}
-        >
-          {rank}
-        </span>
-
-        <HolderAvatar userId={holder.robloxUserId} name={name} />
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
-            <p className="truncate text-sm font-medium text-white">{name}</p>
-            {holder.robloxDisplayName !== holder.robloxUsername && (
-              <p className="hidden truncate text-xs text-white/40 sm:block">
-                @{holder.robloxUsername}
-              </p>
-            )}
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/8">
-              <span
-                className="block h-full rounded-full bg-white/60"
-                style={{ width: `${Math.max(share, 2)}%` }}
-              />
-            </span>
-            <span className="shrink-0 text-[11px] tabular-nums text-white/40">
-              {shareLabel}%
-            </span>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="text-sm font-bold tabular-nums text-white">
-            {holder.quantity.toLocaleString()}
-          </span>
-          <ArrowSquareOutIcon
-            size={14}
-            className="text-white/25 transition-colors group-hover:text-white/60"
-          />
-        </div>
-      </Link>
-    </li>
   );
 }
 

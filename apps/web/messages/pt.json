@@ -1270,6 +1270,9 @@
         "TOP_HOLDERS": "Principais detentores",
         "PUBLIC_ONLY_NOTE": "A contagem de contribuições inclui todas as cópias confirmadas. Apenas os proprietários com um perfil público são listados.",
         "NO_HOLDERS": "Ainda não há proprietários públicos deste item.",
+        "HOLDER_COLUMN": "Titular",
+        "SHARE_COLUMN": "Partilhar",
+        "OWNED_COLUMN": "Concluído",
         "BREADCRUMBS": {
           "HOME": "Página inicial",
           "DATABASE": "Base de dados de itens"
