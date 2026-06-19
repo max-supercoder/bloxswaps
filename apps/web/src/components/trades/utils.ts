@@ -1,6 +1,6 @@
 import { BotTradeStatus, TradeStatus } from "@bloxswaps/database";
 
-export const getTradeStatusColor = (status: string) => {
+export const getTradeStatusColor = (status: TradeStatus) => {
   switch (status) {
     case TradeStatus.COMPLETED:
       return {
@@ -35,7 +35,7 @@ export const getTradeStatusColor = (status: string) => {
   }
 };
 
-export const getBotTradeStatusColor = (status: string) => {
+export const getBotTradeStatusColor = (status: BotTradeStatus) => {
   switch (status) {
     case BotTradeStatus.COMPLETED:
       return "success";
@@ -53,9 +53,4 @@ export const formatDate = (date: Date | string) => {
   return d.toLocaleString();
 };
 
-export const ALL_STATUSES = [
-  TradeStatus.IN_PROGRESS,
-  TradeStatus.PARTIALLY_COMPLETED,
-  TradeStatus.COMPLETED,
-  TradeStatus.CANCELLED,
-] as const;
+export const ALL_STATUSES = Object.values(TradeStatus);
