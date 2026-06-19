@@ -9,6 +9,10 @@ export const routing = defineRouting({
   defaultLocale: defaultLocale,
   localePrefix: "as-needed",
 
+  // Hreflang is emitted as `<link rel="alternate">` tags in <head>; disable the
+  // duplicate `Link` response header the middleware would otherwise add.
+  alternateLinks: false,
+
   pathnames: {
     "/trade-mm2": "/trade-mm2",
     "/": "/",
@@ -27,6 +31,7 @@ export const routing = defineRouting({
     "/mm2-values": "/mm2-values",
     "/mm2-values/[slug]": "/mm2-values/[slug]",
     "/mm2-trade-checker": "/mm2-trade-checker",
+    "/users/[username]": "/users/[username]",
     "/translate-blog": "/translate-blog",
   },
 });
