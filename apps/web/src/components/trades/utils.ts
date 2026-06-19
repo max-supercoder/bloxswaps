@@ -1,24 +1,26 @@
+import { BotTradeStatus, TradeStatus } from "@bloxswaps/database";
+
 export const getTradeStatusColor = (status: string) => {
   switch (status) {
-    case "COMPLETED":
+    case TradeStatus.COMPLETED:
       return {
         bg: "bg-green-900/30",
         border: "border-green-500/30",
         text: "text-green-400",
       };
-    case "PARTIALLY_COMPLETED":
+    case TradeStatus.PARTIALLY_COMPLETED:
       return {
         bg: "bg-yellow-900/30",
         border: "border-yellow-500/30",
         text: "text-yellow-400",
       };
-    case "IN_PROGRESS":
+    case TradeStatus.IN_PROGRESS:
       return {
         bg: "bg-blue-900/30",
         border: "border-blue-500/30",
         text: "text-blue-400",
       };
-    case "CANCELLED":
+    case TradeStatus.CANCELLED:
       return {
         bg: "bg-red-900/30",
         border: "border-red-500/30",
@@ -35,11 +37,11 @@ export const getTradeStatusColor = (status: string) => {
 
 export const getBotTradeStatusColor = (status: string) => {
   switch (status) {
-    case "COMPLETED":
+    case BotTradeStatus.COMPLETED:
       return "success";
-    case "IN_PROGRESS":
+    case BotTradeStatus.IN_PROGRESS:
       return "accent";
-    case "CANCELLED":
+    case BotTradeStatus.CANCELLED:
       return "danger";
     default:
       return "default";
@@ -52,8 +54,8 @@ export const formatDate = (date: Date | string) => {
 };
 
 export const ALL_STATUSES = [
-  "IN_PROGRESS",
-  "PARTIALLY_COMPLETED",
-  "COMPLETED",
-  "CANCELLED",
+  TradeStatus.IN_PROGRESS,
+  TradeStatus.PARTIALLY_COMPLETED,
+  TradeStatus.COMPLETED,
+  TradeStatus.CANCELLED,
 ] as const;
