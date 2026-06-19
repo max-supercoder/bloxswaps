@@ -63,21 +63,19 @@ export class AuthService {
     if (
       !passphrase ||
       new Date() > addMilliseconds(passphrase.createdAt, PASSPHRASE_TTL)
-    ) {
+    )
       throw new UnauthorizedException(
         "Passphrase has expired or doesn't exist",
       );
-    }
 
     const robloxUser =
       await this.userService.getRobloxUserByUsername(robloxUsername);
 
     // Block accounts whose name or display name impersonates an official BloxSwaps account
-    if (isImpersonatingOfficial(robloxUser.name, robloxUser.displayName)) {
+    if (isImpersonatingOfficial(robloxUser.name, robloxUser.displayName))
       throw new ForbiddenException(
         "This account name impersonates an official BloxSwaps account and cannot be used to log in.",
       );
-    }
 
     // Check if user exists in the db / has logged in with us before. Must identify by roblox ID as username can change.
     // If not found, create a user with the given roblox user id
