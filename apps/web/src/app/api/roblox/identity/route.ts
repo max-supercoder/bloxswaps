@@ -1,5 +1,6 @@
 import { isImpersonatingOfficial } from "@bloxswaps/common";
 import { env } from "@web/env.mts";
+import { ROBLOX_HEADSHOT_SIZE } from "@web/src/app/api/roblox/constants";
 import { fetchWithRetry } from "@web/src/utils/roblox";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -114,7 +115,7 @@ export async function GET(
     const displayName = userData?.displayName || userData?.name;
 
     const avatarResponse = await fetchWithRetry(
-      `${env.ROBLOX_PROXY_URL}/v1/users/avatar-headshot?userIds=${resolvedUserId}&size=150x150&format=Png&isCircular=false`,
+      `${env.ROBLOX_PROXY_URL}/v1/users/avatar-headshot?userIds=${resolvedUserId}&size=${ROBLOX_HEADSHOT_SIZE}&format=Png&isCircular=false`,
       {
         headers: {
           Accept: "application/json",
