@@ -1,4 +1,4 @@
-import { DAY_MS, MIN_MS } from "@api/src/constants/time.constants";
+import { DAY_MS, MIN_MS } from "@bloxswaps/common";
 
 export const TOP_ITEMS_COUNT = 30;
 export const TRENDING_ITEMS_COUNT = 30;

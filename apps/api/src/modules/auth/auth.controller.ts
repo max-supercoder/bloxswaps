@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from "@api/src/modules/auth/auth.constants";
+import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
 import { RobloxUsernameRequestDto, SessionResponseDto } from "@bloxswaps/dto";
 import {
   BadRequestException,

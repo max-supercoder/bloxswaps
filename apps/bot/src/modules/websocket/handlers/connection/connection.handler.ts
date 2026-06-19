@@ -1,3 +1,4 @@
+import { checkImpersonation } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -10,7 +11,6 @@ import { TaskManagerService } from "../../../task/task-manager.service";
 import type { GameSessionManagerService } from "../../game-session-manager.service";
 import type { OnConnectMessage } from "../../schemas";
 import { currentBotTrade } from "../../utils/current-bot-trade";
-import { checkImpersonation } from "../../utils/impersonation-detection";
 import { WebSocketManagerService } from "../../websocket-manager.service";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";

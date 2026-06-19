@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE_SPREAD } from "@bloxswaps/common";
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { Button, Card, SearchField, Spinner, Switch } from "@heroui/react";
 import {
@@ -22,8 +23,6 @@ import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 const INPUT_CLASSNAME =
   "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
-
-const PRICE_SPREAD = 0.05;
 
 function calcBuySell(market: number) {
   const half = PRICE_SPREAD / 2;

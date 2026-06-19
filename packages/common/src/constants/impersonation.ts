@@ -14,6 +14,15 @@ export const NORMALIZATION_MAP = {
   repeatLetters: /([a-z])\1+/g,
 } as const;
 
-export const BOT_NAME_STEMS = ["boxswap", "bloxswap", "bloxswaps"] as const;
+export const BOT_NAME_STEMS = [
+  "boxswap",
+  "bloxswap",
+  "bloxswaps",
+  "boxtrade",
+  "bottrade",
+  "botswaps",
+  "boxtrader",
+  "boxbot",
+] as const;
 
 export const EDIT_DISTANCE_THRESHOLD = 2;

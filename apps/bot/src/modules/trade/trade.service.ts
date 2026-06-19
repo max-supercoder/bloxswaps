@@ -1,3 +1,4 @@
+import { PROGRESS_GOALS } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
@@ -21,7 +22,6 @@ import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
   AFFILIATE_COMMISSION_RATE,
-  PROGRESS_GOALS,
   TRADE_COMPLETION_RETRY_DELAYS_MS,
   TRADE_COMPLETION_TX_MAX_WAIT_MS,
   TRADE_COMPLETION_TX_TIMEOUT_MS,

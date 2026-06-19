@@ -1,3 +1,4 @@
+import { checkImpersonation } from "@bloxswaps/common";
 import { Injectable } from "@nestjs/common";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
 import {
@@ -6,7 +7,6 @@ import {
 } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerJoinedMessage } from "../../schemas";
-import { checkImpersonation } from "../../utils/impersonation-detection";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
 
