@@ -1,12 +1,11 @@
+import { SSE_KEEPALIVE_INTERVAL_MS, SSE_PING_EVENT } from "@bloxswaps/common";
 import { create } from "zustand";
 
 const RECONNECT_BASE_MS = 1000;
 // Backoff ceiling — a persistently dead endpoint retries here, not in a tight loop.
 const RECONNECT_MAX_MS = 30_000;
-// Reconnect if no event (data or keepalive ping) arrives within this window —
-// catches half-open sockets a proxy dropped without firing onerror. ~2.4× the
-// server's 25s keepalive, so two missed pings trip it.
-const STALE_TIMEOUT_MS = 60_000;
+// Reconnect after two missed keepalive pings plus a margin.
+const STALE_TIMEOUT_MS = SSE_KEEPALIVE_INTERVAL_MS * 2 + 10_000;
 
 export type SseStatus = "connecting" | "open" | "reconnecting" | "closed";
 
@@ -113,7 +112,7 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
       es.onmessage = (event) => parse(event.data);
     }
     // Keepalive pings exist only to reset the watchdog — never routed to onPayload.
-    es.addEventListener("ping", bumpHeartbeat);
+    es.addEventListener(SSE_PING_EVENT, bumpHeartbeat);
 
     es.onerror = () => reconnect(key);
   };
