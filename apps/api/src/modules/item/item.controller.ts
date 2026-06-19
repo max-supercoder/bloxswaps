@@ -1,5 +1,7 @@
 import {
   ItemDetailsQuantityResponseDto,
+  ItemHoldersResponseDto,
+  ItemSupplyResponseDto,
   RelatedItemsResponseDto,
 } from "@bloxswaps/dto";
 import { Controller, Get, Param, SerializeOptions, Sse } from "@nestjs/common";
@@ -25,10 +27,24 @@ export class ItemController {
     return this.itemsService.getItemQuantityUpdates();
   }
 
+  @Get("supply")
+  @Public()
+  @SerializeOptions({ type: ItemSupplyResponseDto })
+  async getItemsSupply() {
+    return await this.itemsService.getItemsSupply();
+  }
+
   @Get(":itemDetailsId/related")
   @Public()
   @SerializeOptions({ type: RelatedItemsResponseDto })
   async getRelatedItems(@Param("itemDetailsId") itemDetailsId: string) {
     return await this.itemsService.getRelatedItems(itemDetailsId);
+  }
+
+  @Get(":itemDetailsId/holders")
+  @Public()
+  @SerializeOptions({ type: ItemHoldersResponseDto })
+  async getItemHolders(@Param("itemDetailsId") itemDetailsId: string) {
+    return await this.itemsService.getItemHolders(itemDetailsId);
   }
 }

@@ -4,3 +4,9 @@ export const ITEM_DETAILS_CACHE_TTL = 60 * 1000;
 export const QUANTITIES_CACHE_TTL = 250;
 // Related items cache ttl in ms, they don't change often. Refresh every hour
 export const RELATED_ITEMS_TTL_MS = 60 * 60 * 1000;
+// Circulating supply aggregation cache ttl in ms. Heavy groupBy, refresh every 5 minutes
+export const SUPPLY_CACHE_TTL = 5 * 60 * 1000;
+// Per-item top holders cache ttl in ms. Refresh every 5 minutes
+export const ITEM_HOLDERS_TTL_MS = 5 * 60 * 1000;
+// Maximum number of public holders returned for a single item
+export const TOP_HOLDERS_LIMIT = 100;

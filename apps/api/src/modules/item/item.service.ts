@@ -3,6 +3,7 @@ import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
 import { ItemDetails, ItemGroupType } from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
+  ItemHoldersResponseDto,
   ItemWithGroupsResponseDto,
   RelatedItemsResponseDto,
   UpdateItemGroupRequestDto,
@@ -22,8 +23,11 @@ import {
 import { Subject } from "rxjs";
 import {
   ITEM_DETAILS_CACHE_TTL,
+  ITEM_HOLDERS_TTL_MS,
   QUANTITIES_CACHE_TTL,
   RELATED_ITEMS_TTL_MS,
+  SUPPLY_CACHE_TTL,
+  TOP_HOLDERS_LIMIT,
 } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
 import { buildItemSlugMap } from "./item-slug.util";
@@ -47,6 +51,16 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private quantitiesCache = new DataCache(
     () => this.fetchQuantities(),
     QUANTITIES_CACHE_TTL,
+  );
+  private supplyCache = new DataCache(
+    () => this.fetchSupply(),
+    SUPPLY_CACHE_TTL,
+    true,
+  );
+  private holdersCaches = new KeyedDataCache<ItemHoldersResponseDto>(
+    (itemDetailsId) => this.fetchHolders(itemDetailsId),
+    ITEM_HOLDERS_TTL_MS,
+    true,
   );
 
   constructor(
@@ -125,6 +139,89 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   getItemQuantityUpdates() {
     return this.itemQuantityUpdates.asObservable();
+  }
+
+  // Item catalog merged with circulating supply across every imported inventory
+  async getItemsSupply() {
+    const items = await this.itemDetailsCache.get();
+    const supplyMap = await this.supplyCache.get();
+    return items.map((item) => {
+      const supply = supplyMap[item.id] ?? {
+        circulatingSupply: 0,
+        holderCount: 0,
+      };
+      return { ...item, ...supply };
+    });
+  }
+
+  private async fetchSupply() {
+    const groups = await this.prisma.userInventory.groupBy({
+      by: ["itemDetailsId"],
+      _sum: { quantity: true },
+      _count: { userId: true },
+    });
+
+    const result: Record<
+      ItemDetails["id"],
+      { circulatingSupply: number; holderCount: number }
+    > = {};
+    for (const group of groups) {
+      result[group.itemDetailsId] = {
+        circulatingSupply: group._sum.quantity ?? 0,
+        holderCount: group._count.userId,
+      };
+    }
+    return result;
+  }
+
+  async getItemHolders(itemDetailsId: ItemDetails["id"]) {
+    const item = await this.prisma.itemDetails.findUnique({
+      where: { id: itemDetailsId },
+      select: { id: true },
+    });
+
+    if (!item) throw new NotFoundException("Item not found");
+
+    return this.holdersCaches.get(itemDetailsId);
+  }
+
+  // Total supply counts every owner; the holders list is public profiles only
+  private async fetchHolders(
+    itemDetailsId: ItemDetails["id"],
+  ): Promise<ItemHoldersResponseDto> {
+    const [totals, holders] = await Promise.all([
+      this.prisma.userInventory.aggregate({
+        where: { itemDetailsId },
+        _sum: { quantity: true },
+        _count: { userId: true },
+      }),
+      this.prisma.userInventory.findMany({
+        where: { itemDetailsId, user: { publicProfile: true } },
+        orderBy: { quantity: "desc" },
+        take: TOP_HOLDERS_LIMIT,
+        select: {
+          quantity: true,
+          user: {
+            select: {
+              robloxUsername: true,
+              robloxDisplayName: true,
+              robloxUserId: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      circulatingSupply: totals._sum.quantity ?? 0,
+      holderCount: totals._count.userId,
+      holders: holders.map((holder) => ({
+        robloxUsername: holder.user.robloxUsername,
+        robloxDisplayName: holder.user.robloxDisplayName,
+        robloxUserId: holder.user.robloxUserId,
+        quantity: holder.quantity,
+      })),
+    };
   }
 
   async updateItemManualPrice(
