@@ -192,6 +192,10 @@ model User {
   robloxUserId            String                   @unique @map("roblox_user_id")
   robloxUsername          String                   @unique @map("roblox_username") @db.Citext // Make case insensitive text for efficient lookups
   robloxDisplayName       String                   @map("roblox_display_name")
+  avatarUrl               String?                  @map("avatar_url") // Roblox headshot URL; set on signup, refreshed on game join
+  // Last identity (username/displayName/avatar) sync — throttles the once-a-day join refresh.
+  // Manual (intentionally NOT @updatedAt) so site-balance / trade writes don't reset the window.
+  profileUpdatedAt        DateTime?                @map("profile_updated_at")
   publicProfile           Boolean                  @default(true) @map("public_profile")
   siteBalance             Decimal                  @default(0) @map("site_balance") @db.Decimal(1000, 2)
   roles                   Role[]                   @default([])
