@@ -251,6 +251,13 @@ export class TradeService implements OnModuleInit {
           });
           if (updated.count === 0) return null;
 
+          // Denormalize the completion onto this trade's items so volume queries
+          // can filter on trade_item.completed without joining bot_trade.
+          await tx.tradeItem.updateMany({
+            where: { botTradeId: botTrade.id },
+            data: { completed: true },
+          });
+
           this.logger.log(
             `Net value for bot trade ${botTrade.id}: ${net.toString()}`,
           );

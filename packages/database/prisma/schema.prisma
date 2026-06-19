@@ -159,10 +159,13 @@ model TradeItem {
   price         Price       @relation(fields: [priceId], references: [id]) // Will be set when the trade item is created
   botTrade      BotTrade    @relation(fields: [botTradeId], references: [id])
   botTradeId    Int         @map("bot_trade_id")
+  createdAt     DateTime    @default(now()) @map("created_at") // Denormalized from the parent Trade so volume queries can bucket by date without joining the trade table
+  completed     Boolean     @default(false) @map("completed") // Denormalized from BotTrade.status == COMPLETED, flipped in the same txn that completes the bot trade. Lets volume queries exclude incomplete trades without joining bot_trade
 
   @@index([itemDetailsId, botTradeId, tradeRole, quantity])
   @@index([botTradeId])
   @@index([tradeRole, itemDetailsId, botTradeId])
+  @@index([itemDetailsId, completed, createdAt, tradeRole, quantity])
   @@map("trade_item")
 }
 
