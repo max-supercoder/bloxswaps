@@ -3,7 +3,7 @@ import {
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
 } from "@api/src/modules/auth/auth.constants";
-import { isImpersonatingOfficial } from "@bloxswaps/common";
+import { DAY_MS, isImpersonatingOfficial } from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
@@ -91,39 +91,23 @@ export class AuthService {
     return user;
   }
 
-  // Identify by roblox ID since usernames can change. Returning users just
-  // refresh their name; new users are created with their avatar fetched once.
+  // Identify by roblox ID since usernames can change. New users get their avatar
+  // fetched once; returning users refresh their name (and, once a day, their avatar).
   private async findOrCreateUser(robloxUser: RobloxApi.GetUserResponse) {
     const robloxUserId = robloxUser.id.toString();
     const existing = await this.prisma.user.findUnique({
       where: { robloxUserId },
-      select: { id: true },
+      select: { id: true, profileUpdatedAt: true },
     });
 
-    if (existing)
-      return this.prisma.user.update({
-        where: { robloxUserId },
-        data: {
-          robloxUsername: robloxUser.name,
-          robloxDisplayName: robloxUser.displayName,
-        },
-      });
+    if (!existing) return this.createUser(robloxUser);
 
-    return this.createUser(robloxUser);
+    return this.refreshUserIdentity(existing, robloxUser);
   }
 
   private async createUser(robloxUser: RobloxApi.GetUserResponse) {
     const robloxUserId = robloxUser.id.toString();
-
-    let avatarUrl: User["avatarUrl"] = null;
-    try {
-      avatarUrl = await this.userService.getUserAvatarUrl(robloxUserId);
-    } catch (error) {
-      // Avatar is best-effort on signup — log and proceed so a Roblox hiccup can't block account creation.
-      this.logger.warn(
-        `Failed to fetch avatar for new user ${robloxUserId}: ${error}`,
-      );
-    }
+    const avatarUrl = await this.fetchAvatarBestEffort(robloxUserId);
 
     return this.prisma.user.create({
       data: {
@@ -134,6 +118,47 @@ export class AuthService {
         profileUpdatedAt: new Date(),
       },
     });
+  }
+
+  // Returning users: refresh their (free) name every login, and re-fetch the avatar
+  // at most once a day (gated on profileUpdatedAt) so we don't hit Roblox each login.
+  private async refreshUserIdentity(
+    existing: Pick<User, "id" | "profileUpdatedAt">,
+    robloxUser: RobloxApi.GetUserResponse,
+  ) {
+    const stale =
+      !existing.profileUpdatedAt ||
+      Date.now() - existing.profileUpdatedAt.getTime() >= DAY_MS;
+
+    const refreshedAvatar = stale
+      ? {
+          avatarUrl: await this.fetchAvatarBestEffort(robloxUser.id.toString()),
+          profileUpdatedAt: new Date(),
+        }
+      : {};
+
+    return this.prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        robloxUsername: robloxUser.name,
+        robloxDisplayName: robloxUser.displayName,
+        ...refreshedAvatar,
+      },
+    });
+  }
+
+  // Best-effort avatar fetch — a Roblox hiccup shouldn't block login or signup.
+  private async fetchAvatarBestEffort(
+    robloxUserId: User["robloxUserId"],
+  ): Promise<User["avatarUrl"]> {
+    try {
+      return await this.userService.getUserAvatarUrl(robloxUserId);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to fetch avatar for user ${robloxUserId}: ${error}`,
+      );
+      return null;
+    }
   }
 
   // Generate a sequence of random words to use for login verification
