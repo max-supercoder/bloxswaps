@@ -11,7 +11,7 @@ import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-// import PriceHistoryCard from "./PriceHistoryCard";
+import PriceHistoryCard from "./PriceHistoryCard";
 import {
   formatPercent,
   type RangeKey,
@@ -189,14 +189,14 @@ export default function ItemDetailsModal({
                 <>
                   <TickerHero item={item} range={range} isOpen={isOpen} />
 
-                  {/* <PriceHistoryCard
+                  <PriceHistoryCard
                     flush
                     itemId={item.id}
                     enabled={isOpen}
                     currentPrice={item.currentPrices?.marketPrice}
                     range={range}
                     onRangeChange={setRange}
-                  /> */}
+                  />
                 </>
               )}
             </Modal.Body>
