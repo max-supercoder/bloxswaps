@@ -1,6 +1,8 @@
 import {
+  PROXIED_AVATAR_HEADSHOT_ENDPOINT,
   PROXIED_USER_ID_LOOKUP_ENDPOINT,
   PROXIED_USERNAME_LOOKUP_ENDPOINT,
+  ROBLOX_HEADSHOT_SIZE,
 } from "@api/src/constants/endpoints.constants";
 import {
   Prisma,
@@ -40,6 +42,11 @@ import { InventoryService } from "../inventory/inventory.service";
 export class UserService implements OnModuleInit, OnModuleDestroy {
   private USERS_API_PROXY_HEADERS = {
     hostname: "users.roblox.com",
+    proxykey: this.configService.getOrThrow("PROXY_KEY"),
+    "x-country": "ca",
+  };
+  private THUMBNAILS_API_PROXY_HEADERS = {
+    hostname: "thumbnails.roblox.com",
     proxykey: this.configService.getOrThrow("PROXY_KEY"),
     "x-country": "ca",
   };
@@ -102,6 +109,31 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     this.checkForUserFetchError(response);
 
     return await response.json();
+  }
+
+  async getUserAvatarUrl(
+    robloxUserId: User["robloxUserId"],
+  ): Promise<NonNullable<User["avatarUrl"]>> {
+    const response = await fetch(
+      `${PROXIED_AVATAR_HEADSHOT_ENDPOINT}?userIds=${robloxUserId}&size=${ROBLOX_HEADSHOT_SIZE}&format=Png&isCircular=false`,
+      { headers: this.THUMBNAILS_API_PROXY_HEADERS },
+    );
+
+    if (!response.ok)
+      throw new InternalServerErrorException(
+        "Could not get user avatar from Roblox",
+      );
+
+    const result: RobloxApi.SuccessfulMultiApiResponse<RobloxApi.AvatarHeadshotEntry> =
+      await response.json();
+    const imageUrl = result.data[0]?.imageUrl;
+
+    if (!imageUrl)
+      throw new InternalServerErrorException(
+        "Roblox returned no avatar for the user",
+      );
+
+    return imageUrl;
   }
 
   async getUserByRobloxUsername(

@@ -1,10 +1,15 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import { PRICE_SPREAD } from "@bloxswaps/common";
+import type {
+  ItemDetailsQuantityResponseDto,
+  SettingRequestResponseDto,
+} from "@bloxswaps/dto";
 import { Button, Card, SearchField, Spinner, Switch } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
   CurrencyCircleDollarIcon,
+  PercentIcon,
   SparkleIcon,
   TagIcon,
 } from "@phosphor-icons/react";
@@ -14,7 +19,9 @@ import {
   useCreatePrice,
   useRescrapePrices,
   useUpdateManualPrice,
+  useUpdateSpread,
 } from "@web/src/hooks/admin/useAdminMutations";
+import { useAdminSettings } from "@web/src/hooks/admin/useAdminSettingsQuery";
 import { motion } from "motion/react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
@@ -23,10 +30,11 @@ import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 const INPUT_CLASSNAME =
   "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
 
-const PRICE_SPREAD = 0.05;
-
-function calcBuySell(market: number) {
-  const half = PRICE_SPREAD / 2;
+function calcBuySell(
+  market: number,
+  spread: SettingRequestResponseDto["price.spread"],
+) {
+  const half = spread / 2;
   return {
     buy: +(market * (1 - half)).toFixed(2),
     sell: +(market * (1 + half)).toFixed(2),
@@ -74,11 +82,83 @@ function NumberField({
   );
 }
 
+function SpreadManager({
+  currentSpread,
+}: {
+  currentSpread: SettingRequestResponseDto["price.spread"];
+}) {
+  const updateSpread = useUpdateSpread();
+  const currentPercent = Number((currentSpread * 100).toFixed(2));
+  const [percent, setPercent] = useState(String(currentPercent));
+
+  const parsed = parseFloat(percent);
+  const isValid = !Number.isNaN(parsed) && parsed >= 0 && parsed <= 100;
+  const isUnchanged = isValid && parsed === currentPercent;
+
+  const handleSave = () => {
+    if (!isValid || isUnchanged) return;
+    updateSpread.mutate(Number((parsed / 100).toFixed(4)));
+  };
+
+  return (
+    <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+            <PercentIcon className="text-accent" size={20} />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-white">Price Spread</h3>
+            <p className="text-sm text-gray-400">
+              The margin applied around each item's market price when scraping.
+              Buy sits {(parsed / 2 || 0).toFixed(2)}% below market, sell{" "}
+              {(parsed / 2 || 0).toFixed(2)}% above.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-end gap-3">
+          <div className="flex-1">
+            <NumberField
+              label="Spread (%)"
+              max="100"
+              min="0"
+              placeholder="5"
+              step="0.01"
+              value={percent}
+              onChange={setPercent}
+            />
+          </div>
+
+          <Button
+            className="h-11 border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
+            isDisabled={!isValid || isUnchanged}
+            isPending={updateSpread.isPending}
+            onPress={handleSave}
+          >
+            {({ isPending }) => (isPending ? "Saving..." : "Save Spread")}
+          </Button>
+        </div>
+
+        <p className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
+          A new spread only applies the next time prices are scraped. Use
+          Rescrape Prices below to apply it now. Locked items keep their manual
+          prices and are unaffected.
+        </p>
+      </div>
+    </Card>
+  );
+}
+
 export default function PriceManagement() {
   const rescrapePrices = useRescrapePrices();
   const updateManualPrice = useUpdateManualPrice();
   const createPrice = useCreatePrice();
   const queryClient = useQueryClient();
+
+  const { data: settingsData, isPending: isLoadingSettings } =
+    useAdminSettings();
+  const spread = settingsData?.["price.spread"] ?? PRICE_SPREAD;
 
   const { data: items, isPending: isLoadingItems } = useAdminItemsQuery();
 
@@ -128,7 +208,7 @@ export default function PriceManagement() {
     setMarketPrice(value);
     const num = parseFloat(value);
     if (!Number.isNaN(num) && num > 0) {
-      const { buy, sell } = calcBuySell(num);
+      const { buy, sell } = calcBuySell(num, spread);
       setBuyPrice(String(buy));
       setSellPrice(String(sell));
     }
@@ -138,7 +218,7 @@ export default function PriceManagement() {
     setBuyPrice(value);
     const num = parseFloat(value);
     if (!Number.isNaN(num) && num > 0) {
-      setSellPrice(String(+(num * (1 + PRICE_SPREAD)).toFixed(2)));
+      setSellPrice(String(+(num * (1 + spread)).toFixed(2)));
     }
   };
 
@@ -215,6 +295,19 @@ export default function PriceManagement() {
       variants={ADMIN_ANIMATION_VARIANTS.container}
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
+        {isLoadingSettings ? (
+          <Card className="flex items-center justify-center border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+            <Spinner color="current" size="sm" />
+            <span className="ml-3 text-sm text-gray-400">
+              Loading spread...
+            </span>
+          </Card>
+        ) : (
+          <SpreadManager key={spread} currentSpread={spread} />
+        )}
+      </motion.div>
+
+      <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
         <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-3">
@@ -222,11 +315,9 @@ export default function PriceManagement() {
                 <SparkleIcon className="text-accent" size={20} />
               </div>
               <div>
-                {/* TODO i18n */}
                 <h3 className="text-lg font-semibold text-white">
                   Scrape Prices
                 </h3>
-                {/* TODO i18n */}
                 <p className="text-sm text-gray-400">
                   Refresh market values for every item. Items with their price
                   locked (see below) are skipped.
@@ -332,7 +423,6 @@ export default function PriceManagement() {
                             {item.displayName}
                           </span>
                           {item.manualPrice ? (
-                            // TODO i18n
                             <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
                               LOCKED
                             </span>
@@ -433,14 +523,11 @@ export default function PriceManagement() {
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <div className="mb-1 inline-flex items-center gap-1.5 rounded bg-overlay px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                          {/* TODO i18n */}
                           <span>Step 1</span>
                         </div>
-                        {/* TODO i18n */}
                         <h4 className="text-sm font-medium text-white">
                           Lock price from auto-scrapes
                         </h4>
-                        {/* TODO i18n */}
                         <p className="mt-0.5 text-xs text-gray-400">
                           {selectedItem.manualPrice
                             ? "Locked. This item's price stays exactly as you set it - auto-scrapes skip it."
@@ -469,14 +556,11 @@ export default function PriceManagement() {
                   <div className="space-y-4 rounded-md border border-border/40 bg-background p-4">
                     <div>
                       <div className="mb-1 inline-flex items-center gap-1.5 rounded bg-overlay px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                        {/* TODO i18n */}
                         <span>Step 2</span>
                       </div>
-                      {/* TODO i18n */}
                       <h4 className="text-sm font-medium text-white">
                         Set new price values
                       </h4>
-                      {/* TODO i18n */}
                       <p className="mt-0.5 text-xs text-gray-400">
                         Saves a new price record for this item. Editing market
                         updates buy & sell; editing buy updates sell. Edit sell
@@ -484,7 +568,6 @@ export default function PriceManagement() {
                       </p>
                       {!selectedItem.manualPrice ? (
                         <p className="mt-2 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
-                          {/* TODO i18n */}
                           Price is unlocked. The next auto-scrape will overwrite
                           these values - turn on "Lock price" above to keep
                           them.

@@ -35,6 +35,11 @@ interface StickySession {
 
 // --- Pool state ---
 const WEBSHARE_API_TOKEN = process.env.WEBSHARE_API_TOKEN;
+// Webshare backbone gateway — a stable hostname that survives proxy-IP replacement.
+// We connect to p.webshare.io:<slot port> instead of the raw exit IP, so a refreshed/rotated
+// list never strands us on a dead address; Webshare swaps the residential IP behind each
+// slot (identified by its port) transparently.
+const BACKBONE_PROXY_HOST = "p.webshare.io";
 const PROXY_REFRESH_INTERVAL_MS = Number(
   process.env.PROXY_REFRESH_INTERVAL || 5 * 60 * 1000,
 );
@@ -55,17 +60,20 @@ let sessionCleanupTimer: ReturnType<typeof setInterval> | null = null;
 const FAILURE_THRESHOLD = 3;
 // Dead proxies are likely just rate-limited upstream — revive them after a cooldown.
 const DEAD_PROXY_COOLDOWN_MS = 5 * 60 * 1000;
-const failureMap = new Map<string, number>();
-const deadMap = new Map<string, number>();
+// Keyed by backbone slot port, not the exit IP — the port identifies a slot stably across
+// IP replacement, so a slot stays marked dead even after Webshare swaps its IP. We key on
+// port because it's the slot id the axios proxy object already carries (host/port/auth).
+const failureMap = new Map<WebshareProxy["port"], number>();
+const deadMap = new Map<WebshareProxy["port"], number>();
 let onProxyDead: ((deadCount: number) => void) | null = null;
 let deadCleanupTimer: ReturnType<typeof setInterval> | null = null;
 
-function isDead(ip: string): boolean {
-  const deadAt = deadMap.get(ip);
+function isDead(slot: WebshareProxy["port"]): boolean {
+  const deadAt = deadMap.get(slot);
   if (deadAt === undefined) return false;
   if (Date.now() - deadAt >= DEAD_PROXY_COOLDOWN_MS) {
-    deadMap.delete(ip);
-    failureMap.delete(ip);
+    deadMap.delete(slot);
+    failureMap.delete(slot);
     return false;
   }
   return true;
@@ -73,11 +81,11 @@ function isDead(ip: string): boolean {
 
 function reviveExpiredDeadProxies(): void {
   const now = Date.now();
-  for (const [ip, deadAt] of deadMap) {
+  for (const [slot, deadAt] of deadMap) {
     if (now - deadAt >= DEAD_PROXY_COOLDOWN_MS) {
-      deadMap.delete(ip);
-      failureMap.delete(ip);
-      console.log(`[Pool] Proxy ${ip} revived after cooldown.`);
+      deadMap.delete(slot);
+      failureMap.delete(slot);
+      console.log(`[Pool] Proxy ${slot} revived after cooldown.`);
     }
   }
 }
@@ -131,8 +139,10 @@ async function fetchProxyList(): Promise<WebshareProxy[]> {
   if (!WEBSHARE_API_TOKEN) throw new Error("WEBSHARE_API_TOKEN is not set.");
 
   const allProxies: WebshareProxy[] = [];
+  // mode=backbone — each result is a stable slot (port + "user-N") reachable via
+  // BACKBONE_PROXY_HOST, rather than a raw exit IP that goes stale on replacement.
   let url: string | null =
-    "https://proxy.webshare.io/api/v2/proxy/list/?mode=direct&page=1&page_size=100";
+    "https://proxy.webshare.io/api/v2/proxy/list/?mode=backbone&page=1&page_size=100";
 
   while (url) {
     try {
@@ -223,7 +233,7 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
       existing.requestCount++;
       return {
         protocol: "http" as const,
-        host: existing.proxy.proxy_address,
+        host: BACKBONE_PROXY_HOST,
         port: existing.proxy.port,
         auth: {
           username: existing.proxy.username,
@@ -233,7 +243,7 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
     }
   }
 
-  let candidates = proxyPool.filter((p) => !isDead(p.proxy_address));
+  let candidates = proxyPool.filter((p) => !isDead(p.port));
   if (candidates.length === 0) {
     console.warn("[Pool] All proxies are dead. Using full pool as fallback.");
     candidates = proxyPool;
@@ -270,7 +280,7 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
 
   return {
     protocol: "http" as const,
-    host: proxy.proxy_address,
+    host: BACKBONE_PROXY_HOST,
     port: proxy.port,
     auth: { username: proxy.username, password: proxy.password },
   };
@@ -284,33 +294,33 @@ export function setOnProxyDead(callback: (deadCount: number) => void) {
 }
 
 /**
- * Increments failure count for a proxy IP. Marks it dead after FAILURE_THRESHOLD.
+ * Increments failure count for a backbone slot. Marks it dead after FAILURE_THRESHOLD.
  */
-export function markProxyFailure(ip: string): void {
-  const count = (failureMap.get(ip) || 0) + 1;
-  failureMap.set(ip, count);
-  if (count >= FAILURE_THRESHOLD && !deadMap.has(ip)) {
-    deadMap.set(ip, Date.now());
+export function markProxyFailure(slot: WebshareProxy["port"]): void {
+  const count = (failureMap.get(slot) || 0) + 1;
+  failureMap.set(slot, count);
+  if (count >= FAILURE_THRESHOLD && !deadMap.has(slot)) {
+    deadMap.set(slot, Date.now());
     console.log(
-      `[Pool] Proxy ${ip} marked DEAD after ${count} consecutive failures (cooldown ${DEAD_PROXY_COOLDOWN_MS / 1000}s).`,
+      `[Pool] Proxy ${slot} marked DEAD after ${count} consecutive failures (cooldown ${DEAD_PROXY_COOLDOWN_MS / 1000}s).`,
     );
     if (onProxyDead) onProxyDead(deadMap.size);
   }
 }
 
 /**
- * Resets failure count on successful request through a proxy.
+ * Resets failure count on successful request through a slot.
  */
-export function markProxySuccess(ip: string): void {
-  if (failureMap.has(ip)) failureMap.delete(ip);
-  if (deadMap.has(ip)) deadMap.delete(ip);
+export function markProxySuccess(slot: WebshareProxy["port"]): void {
+  if (failureMap.has(slot)) failureMap.delete(slot);
+  if (deadMap.has(slot)) deadMap.delete(slot);
 }
 
 /**
- * Returns full proxy details for all currently-dead proxies (excludes any whose cooldown has expired).
+ * Returns full proxy details for all currently-dead slots (excludes any whose cooldown has expired).
  */
 export function getDeadProxyDetails(): WebshareProxy[] {
-  return proxyPool.filter((p) => isDead(p.proxy_address));
+  return proxyPool.filter((p) => isDead(p.port));
 }
 
 export function stopTimers() {

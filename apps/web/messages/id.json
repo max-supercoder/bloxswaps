@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Masukkan username Anda",
     "PRESS_ENTER_TO_CONTINUE": "Tekan Enter untuk melanjutkan",
     "IS_THIS_YOUR_ACCOUNT": "Apakah ini akun Roblox Anda?",
+    "IMPERSONATION_WARNING": "Nama pengguna ini tampak seperti akun resmi BloxSwaps. Akun yang menyamar sebagai staf atau bot BloxSwaps tidak dapat digunakan untuk masuk — silakan masuk menggunakan akun Roblox yang lain.",
     "VIEW_ROBLOX_PROFILE": "Lihat Profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Klik \"Ya, ini saya\" untuk melanjutkan atau \"Tidak, coba lagi\" untuk memasukkan username lain.",
     "PRESS_ENTER_TO_CONFIRM": "Tekan Enter untuk konfirmasi",

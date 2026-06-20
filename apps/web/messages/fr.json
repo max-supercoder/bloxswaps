@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Entrez votre nom d'utilisateur",
     "PRESS_ENTER_TO_CONTINUE": "Appuyez sur la touche Entrée pour continuer",
     "IS_THIS_YOUR_ACCOUNT": "Est-ce votre compte Roblox ?",
+    "IMPERSONATION_WARNING": "Ce nom d'utilisateur semble correspondre à un compte officiel BloxSwaps. Les comptes usurpant l'identité de membres du personnel ou de bots BloxSwaps ne peuvent pas être utilisés pour se connecter — veuillez vous connecter avec un autre compte Roblox.",
     "VIEW_ROBLOX_PROFILE": "Voir le profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Cliquez sur \"Oui, c'est moi\" pour continuer ou sur \"Non, réessayez\" pour entrer un autre nom d'utilisateur.",
     "PRESS_ENTER_TO_CONFIRM": "Appuyez sur Enter pour confirmer",

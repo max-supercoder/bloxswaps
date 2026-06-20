@@ -1,9 +1,5 @@
-import type {
-  InventoryRequestResponseDto,
-  ItemQuantityMessageDto,
-  TradeResponseDto,
-  UserBalanceResponseDto,
-} from "@bloxswaps/dto";
+import { REALTIME_EVENTS } from "@bloxswaps/common";
+import type { ItemQuantityMessageDto, RealtimeEvent } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { useAuthStore } from "./auth";
 import { useInventoryStore } from "./inventory";
@@ -12,18 +8,6 @@ import { useSseStore } from "./sse";
 import { useTradeStore } from "./trade";
 
 const API = env.NEXT_PUBLIC_API_BASE_URI;
-
-type RealtimeUpdate =
-  | { type: "trade"; data: TradeResponseDto }
-  | { type: "inventory-request"; data: InventoryRequestResponseDto }
-  | { type: "balance"; data: UserBalanceResponseDto }
-  | { type: "ping"; data: "" };
-
-const REALTIME_EVENTS = [
-  "trade",
-  "inventory-request",
-  "balance",
-] as const satisfies readonly RealtimeUpdate["type"][];
 
 let initialized = false;
 
@@ -60,7 +44,7 @@ export function initRealtime() {
       sse.disconnect("realtime:updates");
       return;
     }
-    sse.connect<RealtimeUpdate>("realtime:updates", {
+    sse.connect<RealtimeEvent>("realtime:updates", {
       url: `${API}/realtime/updates`,
       withCredentials: true,
       events: REALTIME_EVENTS,

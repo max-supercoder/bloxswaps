@@ -1,6 +1,7 @@
 import type {
   CreateItemGroupRequestDto,
   ItemGroupResponseDto,
+  SettingRequestResponseDto,
   UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
@@ -9,6 +10,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
 import { adminItemGroupKeys } from "./useAdminItemGroupsQuery";
+import { ADMIN_SETTINGS_QUERY_KEY } from "./useAdminSettingsQuery";
 
 const onError = (error: unknown) => {
   console.error(error);
@@ -213,6 +215,21 @@ export function useDeleteItemGroup() {
       queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
       toast.success("Group deleted", {
         description: "The similar items group has been removed",
+      });
+    },
+    onError,
+  });
+}
+
+export function useUpdateSpread() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (spread: SettingRequestResponseDto["price.spread"]) =>
+      admin.updateSettings({ "price.spread": spread }),
+    onSuccess: (_, spread) => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_QUERY_KEY });
+      toast.success("Price spread updated", {
+        description: `New prices will use a ${Number((spread * 100).toFixed(2))}% spread`,
       });
     },
     onError,

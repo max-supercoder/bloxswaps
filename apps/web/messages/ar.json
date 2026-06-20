@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "أدخل اسم المستخدم",
     "PRESS_ENTER_TO_CONTINUE": "اضغط Enter للمتابعة",
     "IS_THIS_YOUR_ACCOUNT": "هل هذا حسابك على Roblox؟",
+    "IMPERSONATION_WARNING": "يبدو أن اسم المستخدم هذا ينتمي إلى حساب رسمي تابع لـ BloxSwaps. لا يمكن استخدام الحسابات التي تنتحل صفة موظفي BloxSwaps أو الروبوتات لتسجيل الدخول — يرجى تسجيل الدخول باستخدام حساب Roblox آخر.",
     "VIEW_ROBLOX_PROFILE": "عرض ملف Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "اضغط \"نعم، أنا هو\" للمتابعة أو \"لا، حاول مجدداً\" لإدخال اسم مستخدم مختلف.",
     "PRESS_ENTER_TO_CONFIRM": "اضغط Enter للتأكيد",

@@ -1,5 +1,6 @@
 "use client";
 
+import { DAY_MS } from "@bloxswaps/common";
 import type { TradeVolumePointResponseDto } from "@bloxswaps/dto";
 import { useItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
 import { MAX_STAT_DAYS } from "@web/src/lib/api/stats";
@@ -26,8 +27,6 @@ const EMPTY: TradeVolumeMetrics = {
   hasVolume: false,
   granularity: "day",
 };
-
-const DAY_MS = 86_400_000;
 
 // Keep bars readable by widening the bucket as the span grows: daily up to a
 // month, weekly up to ~6 months, monthly beyond. Mirrors how the 7D view looks.

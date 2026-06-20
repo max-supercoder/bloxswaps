@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Masukkan nama pengguna anda",
     "PRESS_ENTER_TO_CONTINUE": "Tekan Enter untuk meneruskan",
     "IS_THIS_YOUR_ACCOUNT": "Adakah ini akaun Roblox anda?",
+    "IMPERSONATION_WARNING": "Nama pengguna ini kelihatan seperti akaun rasmi BloxSwaps. Akaun yang menyamar sebagai kakitangan BloxSwaps atau bot tidak boleh digunakan untuk log masuk — sila log masuk dengan akaun Roblox yang lain.",
     "VIEW_ROBLOX_PROFILE": "Lihat Profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Klik \"Ya, ini saya\" untuk meneruskan atau \"Tidak, cuba lagi\" untuk memasukkan nama pengguna lain.",
     "PRESS_ENTER_TO_CONFIRM": "Tekan Enter untuk mengesahkan",

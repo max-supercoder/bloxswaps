@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Ilagay ang iyong username",
     "PRESS_ENTER_TO_CONTINUE": "Pindutin ang Enter para magpatuloy",
     "IS_THIS_YOUR_ACCOUNT": "Ito ba ang iyong Roblox account?",
+    "IMPERSONATION_WARNING": "Ang username na ito ay mukhang opisyal na account ng BloxSwaps. Ang mga account na nagpapanggap bilang kawani o bot ng BloxSwaps ay hindi maaaring gamitin para mag-log in — mangyaring mag-sign in gamit ang ibang Roblox account.",
     "VIEW_ROBLOX_PROFILE": "Tingnan ang Roblox Profile",
     "CONFIRM_ACCOUNT_MESSAGE": "I-click ang \"Oo, ako ito\" para magpatuloy o \"Hindi, subukan muli\" para maglagay ng ibang username.",
     "PRESS_ENTER_TO_CONFIRM": "Pindutin ang Enter para kumpirmahin",

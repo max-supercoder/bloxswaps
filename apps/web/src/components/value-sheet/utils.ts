@@ -1,3 +1,4 @@
+import { slugifyName } from "@bloxswaps/common";
 import { ItemRarity } from "@web/src/utils/constants";
 import Decimal from "decimal.js";
 
@@ -37,14 +38,6 @@ export function rarityHex(rarity?: string, chroma?: boolean) {
 
 export function itemHrefSlug(item: { slug: string; id?: string }) {
   return item.slug;
-}
-
-function slugifyName(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 export function itemSeoName(item: {
