@@ -13,6 +13,16 @@ All generated code must match Ben's conventions — derived from the existing co
 export const TRADE_VALIDITY_TIMEOUT = 5 * 60;
 ```
 
+## Shared Code (`@bloxswaps/common`)
+
+- Cross-cutting constants and helpers live in `@bloxswaps/common` (consumed by `api`, `bot`, and `web`). Reach for it before redefining a value or util locally.
+- Time units (`MIN_MS`, `DAY_MS`), session/cookie names, event name lists, pricing constants (`PRICE_SPREAD`), and name helpers (`slugifyName`, `checkImpersonation`) already live there — import them, don't re-derive `24 * 60 * 60 * 1000` or copy a regex.
+- If a constant/util is needed in two+ workspaces, promote it to `@bloxswaps/common` rather than duplicating.
+
+```ts
+import { DAY_MS } from "@bloxswaps/common";
+```
+
 ## NestJS Modules
 
 - One file per concern: `*.module.ts`, `*.controller.ts`, `*.service.ts`.

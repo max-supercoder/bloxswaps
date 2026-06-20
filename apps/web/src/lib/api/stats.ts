@@ -1,7 +1,9 @@
+import type { ItemDetails } from "@bloxswaps/database";
 import type {
   HomepageStatsResponseDto,
   ItemDetailsResponseDto,
   PriceHistoryPointResponseDto,
+  PricePredictionResponseDto,
   TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
@@ -23,7 +25,7 @@ export const stats = {
       throw handleError(error, "Failed to fetch homepage stats");
     }
   },
-  getPriceHistory: async (itemDetailsId: string, days?: number) => {
+  getPriceHistory: async (itemDetailsId: ItemDetails["id"], days?: number) => {
     try {
       const response = await api.get<{ data: PriceHistoryPointResponseDto[] }>(
         `/stats/items/${itemDetailsId}/price-history`,
@@ -34,7 +36,7 @@ export const stats = {
       throw handleError(error, "Failed to fetch price history");
     }
   },
-  getTradeVolume: async (itemDetailsId: string, days?: number) => {
+  getTradeVolume: async (itemDetailsId: ItemDetails["id"], days?: number) => {
     try {
       const response = await api.get<{ data: TradeVolumePointResponseDto[] }>(
         `/stats/items/${itemDetailsId}/trade-volume`,
@@ -43,6 +45,16 @@ export const stats = {
       return response.data.data ?? [];
     } catch (error) {
       throw handleError(error, "Failed to fetch trade volume");
+    }
+  },
+  getPricePrediction: async (itemDetailsId: ItemDetails["id"]) => {
+    try {
+      const response = await api.get<{ data: PricePredictionResponseDto }>(
+        `/stats/items/${itemDetailsId}/price-prediction`,
+      );
+      return response.data.data;
+    } catch (error) {
+      throw handleError(error, "Failed to fetch price prediction");
     }
   },
 };
@@ -91,7 +103,7 @@ export async function getTopItemsCached(): Promise<ItemDetailsResponseDto[]> {
 }
 
 export async function getPriceHistoryCached(
-  itemDetailsId: string,
+  itemDetailsId: ItemDetails["id"],
 ): Promise<PriceHistoryPointResponseDto[]> {
   try {
     const res = await fetch(
@@ -106,10 +118,26 @@ export async function getPriceHistoryCached(
   }
 }
 
+export async function getPricePredictionCached(
+  itemDetailsId: ItemDetails["id"],
+): Promise<PricePredictionResponseDto | null> {
+  try {
+    const res = await fetch(
+      `${env.NEXT_PUBLIC_API_BASE_URI}/stats/items/${itemDetailsId}/price-prediction`,
+      { next: { revalidate: ONE_HOUR_SECONDS } },
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data: PricePredictionResponseDto };
+    return json.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // Fetch the full daily series (the endpoint defaults to 30 days, so request the
 // max explicitly); the chart slices each range from it locally.
 export async function getTradeVolumeCached(
-  itemDetailsId: string,
+  itemDetailsId: ItemDetails["id"],
 ): Promise<TradeVolumePointResponseDto[]> {
   try {
     const res = await fetch(

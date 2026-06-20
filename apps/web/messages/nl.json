@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Meer bekijken",
         "DELTA_FLAT": "Geen wijziging",
-        "DELTA_UNAVAILABLE": "Nieuwe vermelding"
+        "DELTA_UNAVAILABLE": "Nieuwe vermelding",
+        "CUSTOM_RANGE": "Aangepast bereik",
+        "CHOOSE_DATES": "Kies datums",
+        "CLEAR_RANGE": "Bereik wissen",
+        "FORECAST": "Prognose",
+        "FORECAST_RISING": "Stijgend",
+        "FORECAST_STABLE": "Stabiel",
+        "FORECAST_DROPPING": "Verwijderen",
+        "FORECAST_RISING_REASON": "Er zijn meer kopers dan verkopers",
+        "FORECAST_STABLE_REASON": "Evenwicht tussen kopen en verkopen",
+        "FORECAST_DROPPING_REASON": "Het aantal verkopers overtreft het aantal kopers"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Alle items met {rarity}-zeldzaamheid met live MM2-waarden, vraag en geschiedenis.",

@@ -15,6 +15,7 @@ import {
 } from "@web/src/lib/api/inventory";
 import {
   getPriceHistoryCached,
+  getPricePredictionCached,
   getTradeVolumeCached,
 } from "@web/src/lib/api/stats";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
@@ -282,10 +283,11 @@ export default async function ItemDetailPage({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
-  const [similar, priceHistory, tradeVolume] = await Promise.all([
+  const [similar, priceHistory, tradeVolume, prediction] = await Promise.all([
     getSimilar(items, item),
     getPriceHistoryCached(item.id),
     getTradeVolumeCached(item.id),
+    getPricePredictionCached(item.id),
   ]);
   const name = itemSeoName(item);
 
@@ -324,6 +326,7 @@ export default async function ItemDetailPage({
         allItems={items}
         priceHistory={priceHistory}
         tradeVolume={tradeVolume}
+        prediction={prediction}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}

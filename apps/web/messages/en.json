@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "View More",
         "DELTA_FLAT": "No change",
-        "DELTA_UNAVAILABLE": "New listing"
+        "DELTA_UNAVAILABLE": "New listing",
+        "CUSTOM_RANGE": "Custom range",
+        "CHOOSE_DATES": "Choose dates",
+        "CLEAR_RANGE": "Clear range",
+        "FORECAST": "Forecast",
+        "FORECAST_RISING": "Rising",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Dropping",
+        "FORECAST_RISING_REASON": "Buyers are outpacing sellers",
+        "FORECAST_STABLE_REASON": "Balanced buying and selling",
+        "FORECAST_DROPPING_REASON": "Sellers are outpacing buyers"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "All {rarity}-rarity items with live MM2 values, demand, and history.",

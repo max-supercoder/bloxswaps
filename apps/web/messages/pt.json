@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Ver mais",
         "DELTA_FLAT": "Nenhuma alteração",
-        "DELTA_UNAVAILABLE": "Nova listagem"
+        "DELTA_UNAVAILABLE": "Nova listagem",
+        "CUSTOM_RANGE": "Intervalo personalizado",
+        "CHOOSE_DATES": "Escolha as datas",
+        "CLEAR_RANGE": "Intervalo claro",
+        "FORECAST": "Previsão",
+        "FORECAST_RISING": "Em ascensão",
+        "FORECAST_STABLE": "Estável",
+        "FORECAST_DROPPING": "Eliminar",
+        "FORECAST_RISING_REASON": "Os compradores estão a superar os vendedores",
+        "FORECAST_STABLE_REASON": "Compra e venda equilibradas",
+        "FORECAST_DROPPING_REASON": "Os vendedores estão a superar os compradores"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Todos os itens de raridade {rarity} com valores, demanda e histórico no MM2.",

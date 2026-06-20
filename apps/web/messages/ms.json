@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Lihat Lagi",
         "DELTA_FLAT": "Tiada perubahan",
-        "DELTA_UNAVAILABLE": "Senarai baharu"
+        "DELTA_UNAVAILABLE": "Senarai baharu",
+        "CUSTOM_RANGE": "Julat tersuai",
+        "CHOOSE_DATES": "Pilih tarikh",
+        "CLEAR_RANGE": "Julat jelas",
+        "FORECAST": "Ramalan",
+        "FORECAST_RISING": "Meningkat",
+        "FORECAST_STABLE": "Stabil",
+        "FORECAST_DROPPING": "Menjatuhkan",
+        "FORECAST_RISING_REASON": "Para pembeli mengatasi penjual",
+        "FORECAST_STABLE_REASON": "Pembelian dan penjualan yang seimbang",
+        "FORECAST_DROPPING_REASON": "Penjual mengatasi pembeli"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Semua item kelangkaan {rarity} dengan nilai MM2, permintaan dan sejarah langsung.",

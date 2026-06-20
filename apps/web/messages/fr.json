@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Voir plus",
         "DELTA_FLAT": "Aucune modification",
-        "DELTA_UNAVAILABLE": "Nouvelle cotation"
+        "DELTA_UNAVAILABLE": "Nouvelle cotation",
+        "CUSTOM_RANGE": "Plage personnalisée",
+        "CHOOSE_DATES": "Choisissez les dates",
+        "CLEAR_RANGE": "Plage claire",
+        "FORECAST": "Prévisions",
+        "FORECAST_RISING": "En hausse",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Supprimer",
+        "FORECAST_RISING_REASON": "Les acheteurs sont plus nombreux que les vendeurs",
+        "FORECAST_STABLE_REASON": "Équilibre entre l'achat et la vente",
+        "FORECAST_DROPPING_REASON": "Les vendeurs sont plus nombreux que les acheteurs"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Tous les objets de rareté {rarity} avec les valeurs MM2 en temps réel, la demande et l'historique.",

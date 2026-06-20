@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Zobacz więcej",
         "DELTA_FLAT": "Bez zmian",
-        "DELTA_UNAVAILABLE": "Nowa lista"
+        "DELTA_UNAVAILABLE": "Nowa lista",
+        "CUSTOM_RANGE": "Zakres niestandardowy",
+        "CHOOSE_DATES": "Wybierz daty",
+        "CLEAR_RANGE": "Wyczyść zakres",
+        "FORECAST": "Prognoza",
+        "FORECAST_RISING": "Wzrost",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Usunięcie",
+        "FORECAST_RISING_REASON": "Liczba kupujących przewyższa liczbę sprzedających",
+        "FORECAST_STABLE_REASON": "Zrównoważony handel kupnem i sprzedażą",
+        "FORECAST_DROPPING_REASON": "Liczba sprzedających przewyższa liczbę kupujących"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Wszystkie [[[P0]] przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",

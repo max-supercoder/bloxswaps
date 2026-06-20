@@ -20,7 +20,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import ChartRangeCalendar from "./ChartRangeCalendar";
 import {
+  type DayWindow,
   RANGE_OPTIONS,
   type RangeKey,
   usePriceMetrics,
@@ -387,6 +389,7 @@ export default function PriceHistoryCard({
   const setRange = onRangeChange ?? setInternalRange;
   const [view, setView] = useState<View>("VALUE");
   const [showDemand, setShowDemand] = useState(false);
+  const [customRange, setCustomRange] = useState<DayWindow | null>(null);
 
   const { series, stats, hasDemand, isLoading, displayPrice } = usePriceMetrics(
     itemId,
@@ -394,6 +397,7 @@ export default function PriceHistoryCard({
     currentPrice,
     enabled,
     priceHistory,
+    customRange ?? undefined,
   );
 
   const {
@@ -401,7 +405,30 @@ export default function PriceHistoryCard({
     isLoading: volumeLoading,
     hasVolume,
     granularity: volumeGranularity,
-  } = useTradeVolume(itemId, range, enabled && view === "VOLUME", tradeVolume);
+  } = useTradeVolume(
+    itemId,
+    range,
+    enabled && view === "VOLUME",
+    tradeVolume,
+    customRange ?? undefined,
+  );
+
+  // The calendar slices the full prefetched series, so it only applies when the
+  // active view has one locally (the detail page); the modal fetches per-range.
+  const localSeries = view === "VALUE" ? priceHistory : tradeVolume;
+  const showRangeCalendar = itemId !== null && localSeries !== undefined;
+
+  // Bound the picker to the days the active view actually carries: price history
+  // runs all-time, volume is capped at the zero-filled MAX_STAT_DAYS window.
+  const calendarMax = new Date();
+  const firstTimestamp =
+    view === "VALUE" ? priceHistory?.[0]?.timestamp : tradeVolume?.[0]?.date;
+  const calendarMin = firstTimestamp ? new Date(firstTimestamp) : calendarMax;
+
+  const selectPreset = (key: RangeKey) => {
+    setRange(key);
+    setCustomRange(null);
+  };
 
   // Trend-semantic line color: rising series renders green, falling renders
   // red. Avoids the prior "all-red line on a rising market" mismatch.
@@ -410,32 +437,47 @@ export default function PriceHistoryCard({
   const lineColor = trendUp ? COLOR_SUCCESS : COLOR_DANGER;
 
   const rangeControl = (
-    <div
-      role="tablist"
-      aria-label="Time range"
-      className="inline-flex items-center gap-0.5 rounded-lg bg-surface/60 p-1 ring-1 ring-inset ring-border/80"
-    >
-      {RANGE_OPTIONS.map(({ key }) => {
-        const active = range === key;
-        return (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => setRange(key)}
-            className={cn(
-              "relative min-w-11 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold tabular-nums transition-colors",
-              "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
-              active
-                ? "bg-surface-tertiary text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
-                : "text-muted hover:text-foreground",
-            )}
-          >
-            {key === "ALL" ? t("ALL") : key}
-          </button>
-        );
-      })}
+    <div className="inline-flex items-center gap-2">
+      <div
+        role="tablist"
+        aria-label="Time range"
+        className="inline-flex items-center gap-0.5 rounded-lg bg-surface/60 p-1 ring-1 ring-inset ring-border/80"
+      >
+        {RANGE_OPTIONS.map(({ key }) => {
+          // A custom range deselects every preset so the row reads unambiguously.
+          const active = customRange === null && range === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => selectPreset(key)}
+              className={cn(
+                "relative min-w-11 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold tabular-nums transition-colors",
+                "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
+                active
+                  ? "bg-surface-tertiary text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+                  : "text-muted hover:text-foreground",
+              )}
+            >
+              {key === "ALL" ? t("ALL") : key}
+            </button>
+          );
+        })}
+      </div>
+
+      {showRangeCalendar && (
+        <ChartRangeCalendar
+          value={customRange}
+          onChange={setCustomRange}
+          minDate={calendarMin}
+          maxDate={calendarMax}
+          label={t("CUSTOM_RANGE")}
+          chooseLabel={t("CHOOSE_DATES")}
+          clearLabel={t("CLEAR_RANGE")}
+        />
+      )}
     </div>
   );
 

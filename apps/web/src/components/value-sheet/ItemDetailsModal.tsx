@@ -7,11 +7,13 @@ import {
   TrendDownIcon,
   TrendUpIcon,
 } from "@phosphor-icons/react";
+import { useItemPricePrediction } from "@web/src/hooks/inventory/useItemPricePrediction";
 import { usePrefetchItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import ForecastBadge from "./ForecastBadge";
 import PriceHistoryCard from "./PriceHistoryCard";
 import {
   formatPercent,
@@ -78,6 +80,7 @@ function TickerHero({
     isOpen,
     [],
   );
+  const { data: prediction } = useItemPricePrediction(item.id, isOpen);
 
   const rangeLabel = range === "ALL" ? t("ALL") : range;
   const priceText =
@@ -121,6 +124,7 @@ function TickerHero({
         <h3 className="truncate text-xl font-semibold leading-tight text-foreground">
           {item.displayName}
         </h3>
+        <ForecastBadge prediction={prediction} className="self-start" />
       </div>
 
       <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">

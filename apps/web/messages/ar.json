@@ -792,7 +792,17 @@
         "CHROMA_NAME": "كروما {name}",
         "VIEW_MORE": "عرض المزيد",
         "DELTA_FLAT": "لا تغيير",
-        "DELTA_UNAVAILABLE": "قائمة جديدة"
+        "DELTA_UNAVAILABLE": "قائمة جديدة",
+        "CUSTOM_RANGE": "نطاق مخصص",
+        "CHOOSE_DATES": "اختر التواريخ",
+        "CLEAR_RANGE": "نطاق واضح",
+        "FORECAST": "التوقعات",
+        "FORECAST_RISING": "صاعد",
+        "FORECAST_STABLE": "مستقرة",
+        "FORECAST_DROPPING": "إسقاط",
+        "FORECAST_RISING_REASON": "يتفوق عدد المشترين على عدد البائعين",
+        "FORECAST_STABLE_REASON": "توازن بين الشراء والبيع",
+        "FORECAST_DROPPING_REASON": "يتفوق البائعون على المشترين"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "جميع عناصر {rarity} - الندرة مع قيم MM2 الحية والطلب والتاريخ.",
