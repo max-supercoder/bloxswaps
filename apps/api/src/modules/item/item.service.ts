@@ -1,6 +1,6 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
-import { ItemDetails, ItemGroupType } from "@bloxswaps/database";
+import { ItemDetails, ItemGroup, ItemGroupType } from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
   ItemWithGroupsResponseDto,
@@ -129,7 +129,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   async updateItemManualPrice(
     itemDetailsId: ItemDetails["id"],
-    manualPrice: boolean,
+    manualPrice: ItemDetails["manualPrice"],
   ) {
     return await this.prisma.itemDetails.update({
       where: { id: itemDetailsId },
@@ -137,7 +137,17 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  async getRelatedItems(itemDetailsId: string) {
+  async updateItemStockLimit(
+    itemDetailsId: ItemDetails["id"],
+    stockLimit: ItemDetails["stockLimit"],
+  ) {
+    return await this.prisma.itemDetails.update({
+      where: { id: itemDetailsId },
+      data: { stockLimit },
+    });
+  }
+
+  async getRelatedItems(itemDetailsId: ItemDetails["id"]) {
     const item = await this.prisma.itemDetails.findUnique({
       where: { id: itemDetailsId },
       select: { id: true },
@@ -149,7 +159,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async fetchRelatedItems(
-    itemDetailsId: string,
+    itemDetailsId: ItemDetails["id"],
   ): Promise<RelatedItemsResponseDto> {
     // 1. Get all public groups this item belongs to
     const memberships = await this.prisma.itemGroupMember.findMany({
@@ -176,10 +186,10 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
     // 3. Deduplicate items, collecting all groups each one shares with the queried item
     const itemMap = new Map<
-      string,
+      ItemDetails["id"],
       {
         details: ItemDetails;
-        groupIds: Set<string>;
+        groupIds: Set<ItemGroup["id"]>;
       }
     >();
 
@@ -240,7 +250,10 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     return group;
   }
 
-  async updateItemGroup(groupId: string, dto: UpdateItemGroupRequestDto) {
+  async updateItemGroup(
+    groupId: ItemGroup["id"],
+    dto: UpdateItemGroupRequestDto,
+  ) {
     const group = await this.prisma.itemGroup.findUnique({
       where: { id: groupId },
     });
@@ -285,7 +298,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     return updated;
   }
 
-  async deleteItemGroup(groupId: string) {
+  async deleteItemGroup(groupId: ItemGroup["id"]) {
     const group = await this.prisma.itemGroup.findUnique({
       where: { id: groupId },
     });
