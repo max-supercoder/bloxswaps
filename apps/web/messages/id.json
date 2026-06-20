@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Lihat Lainnya",
         "DELTA_FLAT": "Tidak berubah",
-        "DELTA_UNAVAILABLE": "Listing baru"
+        "DELTA_UNAVAILABLE": "Listing baru",
+        "CUSTOM_RANGE": "Rentang khusus",
+        "CHOOSE_DATES": "Pilih tanggal",
+        "CLEAR_RANGE": "Rentang yang jelas",
+        "FORECAST": "Perkiraan",
+        "FORECAST_RISING": "Meningkat",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Dropping",
+        "FORECAST_RISING_REASON": "Jumlah pembeli melampaui jumlah penjual",
+        "FORECAST_STABLE_REASON": "Keseimbangan antara pembelian dan penjualan",
+        "FORECAST_DROPPING_REASON": "Jumlah penjual melampaui jumlah pembeli"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Semua item rarity {rarity} dengan nilai, permintaan, dan riwayat MM2 live.",

@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Mehr anzeigen",
         "DELTA_FLAT": "Keine Änderung",
-        "DELTA_UNAVAILABLE": "Neue Notierung"
+        "DELTA_UNAVAILABLE": "Neue Notierung",
+        "CUSTOM_RANGE": "Benutzerdefinierter Bereich",
+        "CHOOSE_DATES": "Daten auswählen",
+        "CLEAR_RANGE": "Bereich löschen",
+        "FORECAST": "Prognose",
+        "FORECAST_RISING": "Steigend",
+        "FORECAST_STABLE": "Stabil",
+        "FORECAST_DROPPING": "Entfernen",
+        "FORECAST_RISING_REASON": "Die Käufer übertreffen die Verkäufer",
+        "FORECAST_STABLE_REASON": "Ausgewogenes Kauf- und Verkaufsverhältnis",
+        "FORECAST_DROPPING_REASON": "Die Verkäufer übertreffen die Käufer"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Alle {rarity}-Seltenheitsgegenstände mit aktuellen MM2-Werten, Nachfrage und Verlauf.",

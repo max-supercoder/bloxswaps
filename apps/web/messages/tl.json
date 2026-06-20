@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Tingnan Pa",
         "DELTA_FLAT": "Walang pagbabago",
-        "DELTA_UNAVAILABLE": "Bagong listing"
+        "DELTA_UNAVAILABLE": "Bagong listing",
+        "CUSTOM_RANGE": "Pasadyang saklaw",
+        "CHOOSE_DATES": "Pumili ng mga petsa",
+        "CLEAR_RANGE": "Malinaw na saklaw",
+        "FORECAST": "Pag-aasahan",
+        "FORECAST_RISING": "Umaakyat",
+        "FORECAST_STABLE": "Matatag",
+        "FORECAST_DROPPING": "Pagbagsak",
+        "FORECAST_RISING_REASON": "Nauungusan ng mga mamimili ang mga nagbebenta",
+        "FORECAST_STABLE_REASON": "Balanse sa pagbili at pagbebenta",
+        "FORECAST_DROPPING_REASON": "Nauungusan ng mga nagbebenta ang mga bumibili"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Lahat ng {rarity}-rarity items na may live MM2 values, demand, at history.",

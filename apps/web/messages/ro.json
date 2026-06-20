@@ -792,7 +792,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Vezi mai mult",
         "DELTA_FLAT": "Nicio schimbare",
-        "DELTA_UNAVAILABLE": "Listare nouă"
+        "DELTA_UNAVAILABLE": "Listare nouă",
+        "CUSTOM_RANGE": "Interval personalizat",
+        "CHOOSE_DATES": "Alegeți datele",
+        "CLEAR_RANGE": "Interval clar",
+        "FORECAST": "Previziune",
+        "FORECAST_RISING": "În creștere",
+        "FORECAST_STABLE": "Stabil",
+        "FORECAST_DROPPING": "Eliminare",
+        "FORECAST_RISING_REASON": "Cumpărătorii îi depășesc pe vânzători",
+        "FORECAST_STABLE_REASON": "Cumpărare și vânzare echilibrate",
+        "FORECAST_DROPPING_REASON": "Vânzătorii îi depășesc pe cumpărători"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Toate obiectele de raritate {rarity} cu valori MM2 live, cerere și istoric.",
