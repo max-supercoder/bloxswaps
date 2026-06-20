@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { inventory } from "@web/src/lib/api/inventory";
 
-const adminItemKeys = {
+export const adminItemKeys = {
   all: ["adminItems"] as const,
 };
 

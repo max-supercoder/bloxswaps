@@ -20,6 +20,7 @@ export * from "./item/item-with-groups-response.dto";
 export * from "./item/related-items-response.dto";
 export * from "./item/update-item-group-request.dto";
 export * from "./item/update-item-manual-price-request.dto";
+export * from "./item/update-item-stock-limit-request.dto";
 export * from "./pagination/offset-pagination-meta.dto";
 export * from "./pagination/offset-pagination-query.dto";
 export * from "./pagination/paginated-response.dto";

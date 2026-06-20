@@ -1,6 +1,7 @@
 "use client";
 
 import { PRICE_SPREAD } from "@bloxswaps/common";
+import type { ItemDetails } from "@bloxswaps/database";
 import type {
   ItemDetailsQuantityResponseDto,
   SettingRequestResponseDto,
@@ -14,12 +15,16 @@ import {
   TagIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAdminItemsQuery } from "@web/src/hooks/admin/useAdminItemsQuery";
+import {
+  adminItemKeys,
+  useAdminItemsQuery,
+} from "@web/src/hooks/admin/useAdminItemsQuery";
 import {
   useCreatePrice,
   useRescrapePrices,
   useUpdateManualPrice,
   useUpdateSpread,
+  useUpdateStockLimit,
 } from "@web/src/hooks/admin/useAdminMutations";
 import { useAdminSettings } from "@web/src/hooks/admin/useAdminSettingsQuery";
 import { motion } from "motion/react";
@@ -31,6 +36,7 @@ const INPUT_CLASSNAME =
   "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70";
 
 function calcBuySell(
+  // market is the Price.marketPrice Decimal column passed as a number
   market: number,
   spread: SettingRequestResponseDto["price.spread"],
 ) {
@@ -153,6 +159,7 @@ function SpreadManager({
 export default function PriceManagement() {
   const rescrapePrices = useRescrapePrices();
   const updateManualPrice = useUpdateManualPrice();
+  const updateStockLimit = useUpdateStockLimit();
   const createPrice = useCreatePrice();
   const queryClient = useQueryClient();
 
@@ -169,6 +176,7 @@ export default function PriceManagement() {
   const [buyPrice, setBuyPrice] = useState("");
   const [sellPrice, setSellPrice] = useState("");
   const [demand, setDemand] = useState("");
+  const [stockLimit, setStockLimit] = useState("");
 
   const filteredItems = useMemo(() => {
     if (!items) return [];
@@ -186,6 +194,7 @@ export default function PriceManagement() {
 
   const handleSelectItem = (item: ItemDetailsQuantityResponseDto) => {
     setSelectedItem(item);
+    setStockLimit(String(item.stockLimit));
 
     const currentPrices = item.currentPrices;
     setMarketPrice(
@@ -222,7 +231,7 @@ export default function PriceManagement() {
     }
   };
 
-  const handleToggleManualPrice = (checked: boolean) => {
+  const handleToggleManualPrice = (checked: ItemDetails["manualPrice"]) => {
     if (!selectedItem) return;
 
     updateManualPrice.mutate(
@@ -232,6 +241,30 @@ export default function PriceManagement() {
           queryClient.invalidateQueries({ queryKey: ["adminItems"] });
           setSelectedItem((previous) =>
             previous ? { ...previous, manualPrice: checked } : null,
+          );
+        },
+      },
+    );
+  };
+
+  const parsedStockLimit = parseInt(stockLimit, 10);
+  const isStockLimitValid =
+    Number.isInteger(parsedStockLimit) && parsedStockLimit >= 0;
+  const isStockLimitUnchanged =
+    selectedItem != null &&
+    isStockLimitValid &&
+    parsedStockLimit === selectedItem.stockLimit;
+
+  const handleSaveStockLimit = () => {
+    if (!selectedItem || !isStockLimitValid || isStockLimitUnchanged) return;
+
+    updateStockLimit.mutate(
+      { itemDetailsId: selectedItem.id, stockLimit: parsedStockLimit },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: adminItemKeys.all });
+          setSelectedItem((previous) =>
+            previous ? { ...previous, stockLimit: parsedStockLimit } : null,
           );
         },
       },
@@ -624,6 +657,43 @@ export default function PriceManagement() {
                         </>
                       )}
                     </Button>
+                  </div>
+
+                  <div className="space-y-4 rounded-md border border-border/40 bg-background p-4">
+                    <div>
+                      <h4 className="text-sm font-medium text-white">
+                        Stock Limit
+                      </h4>
+                      <p className="mt-0.5 text-xs text-gray-400">
+                        The maximum quantity of this item the site will hold.
+                        Users can't deposit past this cap. Applies to new trades
+                        immediately.
+                      </p>
+                    </div>
+
+                    <div className="flex items-end gap-3">
+                      <div className="flex-1">
+                        <NumberField
+                          label="Stock Limit"
+                          min="0"
+                          placeholder="189"
+                          step="1"
+                          value={stockLimit}
+                          onChange={setStockLimit}
+                        />
+                      </div>
+
+                      <Button
+                        className="h-11 border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
+                        isDisabled={!isStockLimitValid || isStockLimitUnchanged}
+                        isPending={updateStockLimit.isPending}
+                        onPress={handleSaveStockLimit}
+                      >
+                        {({ isPending }) =>
+                          isPending ? "Saving..." : "Save Stock"
+                        }
+                      </Button>
+                    </div>
                   </div>
                 </>
               )}
