@@ -120,6 +120,21 @@ const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
 
 ## Types
 
+- **STRICT (enforced on review, file-wide):** every function parameter, return type, and object-field type that corresponds to a model column MUST be derived from the Prisma model — `ItemDetails["id"]`, `User["robloxUsername"]`, `ItemDetails["manualPrice"]` — never a bare `string`/`number`/`boolean`. This is not advisory: a reviewer must flag *any* bare primitive where a `Model["field"]` derivation exists, in **every** function in the file, not only the ones touched by the current change. The same applies to `@Param`/`@Body` handler args, API-client function params, TanStack Query/mutation variable shapes, and Zustand action args.
+  - When the value is a request/response payload field rather than a model column, derive from the DTO instead (`BanUserRequestDto["reason"]`, `SettingRequestResponseDto["price.spread"]`).
+  - Keep an explicit primitive ONLY when the wire type genuinely differs from the Prisma scalar — e.g. a `Decimal` column sent/received as a plain `number`. Note the reason inline if non-obvious.
+
+```ts
+// ✅ API-layer params derived from the model
+const updateItemStockLimit = (
+  itemDetailsId: ItemDetails["id"],
+  stockLimit: ItemDetails["stockLimit"],
+) => api.patch(`/admin/items/${itemDetailsId}/stock-limit`, { stockLimit });
+
+// ❌ bare primitives where a model field exists
+const updateItemStockLimit = (itemDetailsId: string, stockLimit: number) => ...
+```
+
 - Use `Pick<Model, "field">` or `Model["field"]` to derive from Prisma types — don't redeclare.
 - Derive *everywhere* the value is a model field — not just declarations, but function **parameters** and **return types** (including fields of returned object shapes): `botId: Bot["id"]`, `Promise<{ joinCode: NonNullable<Bot["linkCode"]> }>` — not bare `string`.
 - Type `Map`/`Set`/`Record` keys and values with the Prisma type when the data is a model field — `Map<Bot["id"], BotWebSocket>`, `Map<Bot["ip"], number>` — not bare `string`/`number`, for clarity.
