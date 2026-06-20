@@ -17,7 +17,7 @@ module "database" {
   api_sg_id       = module.api.api_sg_id
   grafana_sg_id   = module.grafana.grafana_sg_id
   bot_api_sg_id   = module.bot_api.bot_api_sg_id
-  instance_class  = "db.t4g.small"
+  instance_class  = "db.r7g.large"
 }
 
 module "vpn" {
