@@ -60,6 +60,7 @@ module "db" {
   family               = "postgres17"
   major_engine_version = "17"
   instance_class       = var.instance_class
+  apply_immediately    = true
 
   allocated_storage     = 20
   max_allocated_storage = 100
