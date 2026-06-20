@@ -7,10 +7,11 @@ import {
   TrendDownIcon,
   TrendUpIcon,
 } from "@phosphor-icons/react";
+import { usePrefetchItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PriceHistoryCard from "./PriceHistoryCard";
 import {
   formatPercent,
@@ -170,6 +171,13 @@ export default function ItemDetailsModal({
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAILS");
   const [range, setRange] = useState<RangeKey>("ALL");
+
+  // The modal opens for arbitrary items with no SSR series, so warm the volume
+  // cache on open to keep the first VOLUME tab switch instant.
+  const prefetchVolume = usePrefetchItemTradeVolume();
+  useEffect(() => {
+    if (isOpen && item) prefetchVolume(item.id);
+  }, [isOpen, item, prefetchVolume]);
 
   return (
     <Modal>

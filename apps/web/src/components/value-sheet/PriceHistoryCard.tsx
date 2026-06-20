@@ -5,10 +5,9 @@ import type {
   TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
 import { Checkbox, cn, Label } from "@heroui/react";
-import { usePrefetchItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
 import type Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Area,
   Bar,
@@ -403,13 +402,6 @@ export default function PriceHistoryCard({
     hasVolume,
     granularity: volumeGranularity,
   } = useTradeVolume(itemId, range, enabled && view === "VOLUME", tradeVolume);
-
-  // Warm the volume cache while the user is on the VALUE tab so the first
-  // VOLUME open is instant. Skipped when the series is supplied locally.
-  const prefetchVolume = usePrefetchItemTradeVolume();
-  useEffect(() => {
-    if (itemId && enabled && tradeVolume === undefined) prefetchVolume(itemId);
-  }, [itemId, enabled, tradeVolume, prefetchVolume]);
 
   // Trend-semantic line color: rising series renders green, falling renders
   // red. Avoids the prior "all-red line on a rising market" mismatch.

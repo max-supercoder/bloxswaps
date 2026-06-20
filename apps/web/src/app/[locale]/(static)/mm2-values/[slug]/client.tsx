@@ -3,6 +3,7 @@
 import type {
   ItemDetailsQuantityResponseDto,
   PriceHistoryPointResponseDto,
+  TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
@@ -29,6 +30,7 @@ type Props = {
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
+  tradeVolume: TradeVolumePointResponseDto[];
   breadcrumbs?: ReactNode;
 };
 
@@ -57,6 +59,7 @@ export default function ItemDetailClient({
   similar,
   allItems,
   priceHistory,
+  tradeVolume,
   breadcrumbs,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAIL_PAGE");
@@ -335,6 +338,7 @@ export default function ItemDetailClient({
             currentPrice={item.currentPrices?.marketPrice}
             hideStats
             priceHistory={priceHistory}
+            tradeVolume={tradeVolume}
           />
         </div>
       </div>

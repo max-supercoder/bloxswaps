@@ -105,3 +105,21 @@ export async function getPriceHistoryCached(
     return [];
   }
 }
+
+// Fetch the full daily series (the endpoint defaults to 30 days, so request the
+// max explicitly); the chart slices each range from it locally.
+export async function getTradeVolumeCached(
+  itemDetailsId: string,
+): Promise<TradeVolumePointResponseDto[]> {
+  try {
+    const res = await fetch(
+      `${env.NEXT_PUBLIC_API_BASE_URI}/stats/items/${itemDetailsId}/trade-volume?days=${MAX_STAT_DAYS}`,
+      { next: { revalidate: ONE_HOUR_SECONDS } },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data: TradeVolumePointResponseDto[] };
+    return json.data ?? [];
+  } catch {
+    return [];
+  }
+}
