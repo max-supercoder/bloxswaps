@@ -181,7 +181,11 @@ module "ecs_service" {
   # that fails its health check would otherwise take the API down). Scale out
   # earlier too: the default 75% average-CPU target missed bursts that pegged
   # 100% and tripped health checks (incident 2026-06-20).
+  # NOTE: this module sets the scaling-target floor to
+  # min(autoscaling_min_capacity, desired_count), so desired_count must also be
+  # >= 2 or the floor silently stays at 1.
   enable_autoscaling       = true
+  desired_count            = 2
   autoscaling_min_capacity = 2
   autoscaling_max_capacity = 10
 
