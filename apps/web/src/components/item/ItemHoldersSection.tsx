@@ -52,8 +52,8 @@ export default function ItemHoldersSection({
   ];
 
   return (
-    <div>
-      <div className="flex overflow-hidden rounded-lg border border-border bg-overlay">
+    <div className="flex flex-col lg:absolute lg:inset-0">
+      <div className="flex shrink-0 overflow-hidden rounded-lg border border-border bg-overlay">
         {stats.map((stat, index) => (
           <div
             key={stat.label}
@@ -72,101 +72,102 @@ export default function ItemHoldersSection({
         ))}
       </div>
 
-      <div className="mt-8">
-        <div className="flex items-baseline justify-between">
-          <div className="flex items-center gap-2">
-            <CrownIcon size={18} weight="duotone" className="text-accent" />
-            <h2 className="text-lg font-semibold text-white">
-              {t("TOP_HOLDERS")}
-            </h2>
+      <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-overlay">
+        <div className="shrink-0 px-5 pt-5 pb-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <CrownIcon size={22} weight="fill" className="text-accent" />
+              <h2 className="text-lg font-bold text-white">
+                {t("TOP_HOLDERS")}
+              </h2>
+            </div>
+            {!isLoading && holders.length > 0 && (
+              <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider tabular-nums text-white/35">
+                {holders.length} {t("HOLDERS")}
+              </span>
+            )}
           </div>
-          {!isLoading && holders.length > 0 && (
-            <span className="text-[11px] uppercase tracking-wider tabular-nums text-white/35">
-              {holders.length} {t("HOLDERS")}
-            </span>
-          )}
+          <p className="mt-2 text-xs text-white/45">{t("PUBLIC_ONLY_NOTE")}</p>
         </div>
-        <p className="mt-1 text-xs text-white/45">{t("PUBLIC_ONLY_NOTE")}</p>
 
         {isLoading ? (
-          <ul className="mt-4 flex flex-col gap-1">
+          <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-5 pb-5">
             {SKELETON_ROWS.map((id) => (
               <li
                 key={id}
-                className="h-10 animate-pulse rounded-md bg-white/4"
+                className="h-12 shrink-0 animate-pulse rounded-md bg-white/4"
               />
             ))}
           </ul>
         ) : holders.length === 0 ? (
-          <p className="py-16 text-center text-sm text-white/50">
+          <p className="grid flex-1 place-items-center px-5 py-16 text-center text-sm text-white/50">
             {t("NO_HOLDERS")}
           </p>
         ) : (
-          <div className="mt-4 overflow-hidden rounded-lg border border-border bg-overlay">
-            <div className="flex items-center gap-3 border-b border-separator px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-white/30">
+          <div className="flex min-h-0 flex-1 flex-col border-t border-separator">
+            <div className="flex shrink-0 items-center gap-3 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-white/30">
               <span className="w-4 text-center">#</span>
               <span className="flex-1">{t("HOLDER_COLUMN")}</span>
               <span className="hidden w-28 sm:block">{t("SHARE_COLUMN")}</span>
               <span className="w-16 text-right">{t("OWNED_COLUMN")}</span>
             </div>
-            {holders.map((holder, index) => {
-              const name = holder.robloxDisplayName || holder.robloxUsername;
-              const share =
-                circulatingSupply > 0
-                  ? (holder.quantity / circulatingSupply) * 100
-                  : 0;
-              const shareLabel =
-                share >= 10 ? Math.round(share) : Math.round(share * 10) / 10;
-              const medal = RANK_COLORS[index];
-              const filled = Math.max(1, Math.round((share / 100) * 10));
-              return (
-                <Link
-                  key={holder.robloxUsername}
-                  href={{
-                    pathname: "/users/[username]",
-                    params: { username: holder.robloxUsername },
-                  }}
-                  className={cn(
-                    "group flex animate-slide-fade-in items-center gap-3 px-3 py-1 transition-colors hover:bg-white/4",
-                    index > 0 && "border-t border-separator",
-                  )}
-                  style={{ animationDelay: `${0.03 * index}s` }}
-                >
-                  <span
-                    className="w-4 text-center text-xs font-bold tabular-nums"
-                    style={{ color: medal ?? "rgba(255,255,255,0.4)" }}
+            <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin [scrollbar-color:rgba(255,255,255,0.15)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
+              {holders.map((holder, index) => {
+                const name = holder.robloxDisplayName || holder.robloxUsername;
+                const share =
+                  circulatingSupply > 0
+                    ? (holder.quantity / circulatingSupply) * 100
+                    : 0;
+                const shareLabel =
+                  share >= 10 ? Math.round(share) : Math.round(share * 10) / 10;
+                const medal = RANK_COLORS[index];
+                const filled = Math.max(1, Math.round((share / 100) * 10));
+                return (
+                  <Link
+                    key={holder.robloxUsername}
+                    href={{
+                      pathname: "/users/[username]",
+                      params: { username: holder.robloxUsername },
+                    }}
+                    className="group flex animate-slide-fade-in items-center gap-3 border-t border-separator px-3 py-2 transition-colors hover:bg-white/4"
+                    style={{ animationDelay: `${0.03 * index}s` }}
                   >
-                    {index + 1}
-                  </span>
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <HolderAvatar userId={holder.robloxUserId} name={name} />
-                    <p className="truncate text-sm font-medium text-white">
-                      {name}
-                    </p>
-                  </div>
-                  <div className="hidden w-28 items-center gap-2 sm:flex">
-                    <span className="flex gap-1">
-                      {Array.from({ length: 10 }).map((_, i) => (
-                        <span
-                          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length static meter
-                          key={i}
-                          className={cn(
-                            "size-2 rounded-[2px]",
-                            i < filled ? "bg-white/70" : "bg-white/10",
-                          )}
-                        />
-                      ))}
+                    <span
+                      className="w-4 text-center text-xs font-bold tabular-nums"
+                      style={{ color: medal ?? "rgba(255,255,255,0.4)" }}
+                    >
+                      {index + 1}
                     </span>
-                    <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-white/40">
-                      {shareLabel}%
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <HolderAvatar userId={holder.robloxUserId} name={name} />
+                      <p className="truncate text-sm font-medium text-white">
+                        {name}
+                      </p>
+                    </div>
+                    <div className="hidden w-36 items-center gap-2.5 sm:flex">
+                      <span className="flex gap-1">
+                        {Array.from({ length: 10 }).map((_, i) => (
+                          <span
+                            // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length static meter
+                            key={i}
+                            className={cn(
+                              "size-2 rounded-[2px]",
+                              i < filled ? "bg-white/70" : "bg-white/10",
+                            )}
+                          />
+                        ))}
+                      </span>
+                      <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-white/40">
+                        {shareLabel}%
+                      </span>
+                    </div>
+                    <span className="w-16 text-right text-sm font-bold tabular-nums text-white">
+                      {holder.quantity.toLocaleString()}
                     </span>
-                  </div>
-                  <span className="w-16 text-right text-sm font-bold tabular-nums text-white">
-                    {holder.quantity.toLocaleString()}
-                  </span>
-                </Link>
-              );
-            })}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
