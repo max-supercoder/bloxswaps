@@ -1,3 +1,4 @@
+import { PRICE_SPREAD as DEFAULT_PRICE_SPREAD } from "@bloxswaps/common";
 import { z } from "zod";
 
 // How long it takes for the config cache in the cache service to timeout in ms
@@ -17,4 +18,8 @@ const transformers = {
 export const settingsSchema = z.object({
   "trade.active": transformers.boolean.default(true),
   "inventory.requestsEnabled": transformers.boolean.default(true),
+  // Fractional buy/sell spread applied around an item's market price. 0 = no spread, 1 = ±50%.
+  "price.spread": z
+    .preprocess((val) => Number(val), z.number().finite().min(0).max(1))
+    .default(DEFAULT_PRICE_SPREAD),
 });

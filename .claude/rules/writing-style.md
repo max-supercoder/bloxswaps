@@ -13,6 +13,16 @@ All generated code must match Ben's conventions — derived from the existing co
 export const TRADE_VALIDITY_TIMEOUT = 5 * 60;
 ```
 
+## Shared Code (`@bloxswaps/common`)
+
+- Cross-cutting constants and helpers live in `@bloxswaps/common` (consumed by `api`, `bot`, and `web`). Reach for it before redefining a value or util locally.
+- Time units (`MIN_MS`, `DAY_MS`), session/cookie names, event name lists, pricing constants (`PRICE_SPREAD`), and name helpers (`slugifyName`, `checkImpersonation`) already live there — import them, don't re-derive `24 * 60 * 60 * 1000` or copy a regex.
+- If a constant/util is needed in two+ workspaces, promote it to `@bloxswaps/common` rather than duplicating.
+
+```ts
+import { DAY_MS } from "@bloxswaps/common";
+```
+
 ## NestJS Modules
 
 - One file per concern: `*.module.ts`, `*.controller.ts`, `*.service.ts`.
@@ -109,6 +119,21 @@ const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
 ```
 
 ## Types
+
+- **STRICT (enforced on review, file-wide):** every function parameter, return type, and object-field type that corresponds to a model column MUST be derived from the Prisma model — `ItemDetails["id"]`, `User["robloxUsername"]`, `ItemDetails["manualPrice"]` — never a bare `string`/`number`/`boolean`. This is not advisory: a reviewer must flag *any* bare primitive where a `Model["field"]` derivation exists, in **every** function in the file, not only the ones touched by the current change. The same applies to `@Param`/`@Body` handler args, API-client function params, TanStack Query/mutation variable shapes, and Zustand action args.
+  - When the value is a request/response payload field rather than a model column, derive from the DTO instead (`BanUserRequestDto["reason"]`, `SettingRequestResponseDto["price.spread"]`).
+  - Keep an explicit primitive ONLY when the wire type genuinely differs from the Prisma scalar — e.g. a `Decimal` column sent/received as a plain `number`. Note the reason inline if non-obvious.
+
+```ts
+// ✅ API-layer params derived from the model
+const updateItemStockLimit = (
+  itemDetailsId: ItemDetails["id"],
+  stockLimit: ItemDetails["stockLimit"],
+) => api.patch(`/admin/items/${itemDetailsId}/stock-limit`, { stockLimit });
+
+// ❌ bare primitives where a model field exists
+const updateItemStockLimit = (itemDetailsId: string, stockLimit: number) => ...
+```
 
 - Use `Pick<Model, "field">` or `Model["field"]` to derive from Prisma types — don't redeclare.
 - Derive *everywhere* the value is a model field — not just declarations, but function **parameters** and **return types** (including fields of returned object shapes): `botId: Bot["id"]`, `Promise<{ joinCode: NonNullable<Bot["linkCode"]> }>` — not bare `string`.

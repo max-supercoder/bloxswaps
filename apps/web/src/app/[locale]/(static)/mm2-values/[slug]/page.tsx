@@ -20,7 +20,12 @@ import {
   getItemHoldersCached,
   getItemSupplyCached,
 } from "@web/src/lib/api/itemDatabase";
-// import { getPriceHistoryCached } from "@web/src/lib/api/stats";
+
+import {
+  getPriceHistoryCached,
+  getPricePredictionCached,
+  getTradeVolumeCached,
+} from "@web/src/lib/api/stats";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO, {
@@ -286,10 +291,14 @@ export default async function ItemDetailPage({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
-  const similar = await getSimilar(items, item);
-  const initialHolders = await getItemHoldersCached(item.id).catch(
-    () => undefined,
-  );
+  const [similar, priceHistory, tradeVolume, prediction, initialHolders] =
+    await Promise.all([
+      getSimilar(items, item),
+      getPriceHistoryCached(item.id),
+      getTradeVolumeCached(item.id),
+      getPricePredictionCached(item.id),
+      getItemHoldersCached(item.id),
+    ]);
   const name = itemSeoName(item);
 
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -325,8 +334,9 @@ export default async function ItemDetailPage({
         item={item}
         similar={similar}
         allItems={items}
-        priceHistory={[]}
-        initialHolders={initialHolders}
+        priceHistory={priceHistory}
+        tradeVolume={tradeVolume}
+        prediction={prediction}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}

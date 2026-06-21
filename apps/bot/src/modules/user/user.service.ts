@@ -1,11 +1,17 @@
+import { DAY_MS } from "@bloxswaps/common";
+import type { User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
+import { RobloxClient } from "@bloxswaps/roblox";
 import { Injectable, Logger } from "@nestjs/common";
 
 @Injectable()
 export class UserService {
   private readonly logger = new Logger(UserService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly roblox: RobloxClient,
+  ) {}
 
   /**
    * Get a user by their Roblox username
@@ -24,10 +30,38 @@ export class UserService {
         robloxUserId: true,
         robloxUsername: true,
         robloxDisplayName: true,
+        profileUpdatedAt: true,
         roles: true,
       },
     });
     return user || null;
+  }
+
+  // Refresh stored identity (username/displayName/avatar) from Roblox at most once
+  // per day. Best-effort — callers invoke it fire-and-forget.
+  async syncUserIdentityIfStale(
+    user: Pick<User, "robloxUserId" | "profileUpdatedAt">,
+    playerId: number,
+    username: User["robloxUsername"],
+    displayName: User["robloxDisplayName"],
+  ): Promise<void> {
+    if (
+      user.profileUpdatedAt &&
+      Date.now() - user.profileUpdatedAt.getTime() < DAY_MS
+    )
+      return;
+
+    const headshots = await this.roblox.getUserHeadshots([playerId]);
+
+    await this.prisma.user.update({
+      where: { robloxUserId: user.robloxUserId },
+      data: {
+        robloxUsername: username,
+        robloxDisplayName: displayName,
+        avatarUrl: headshots.get(playerId) ?? null,
+        profileUpdatedAt: new Date(),
+      },
+    });
   }
 
   /**

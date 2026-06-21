@@ -1,5 +1,7 @@
 "use client";
 
+import { DAY_MS } from "@bloxswaps/common";
+import type { ItemDetails } from "@bloxswaps/database";
 import type { PriceHistoryPointResponseDto } from "@bloxswaps/dto";
 import { useItemPriceHistory } from "@web/src/hooks/inventory/useItemPriceHistory";
 import Decimal from "decimal.js";
@@ -13,6 +15,10 @@ export const RANGE_OPTIONS: { key: RangeKey; days: number | undefined }[] = [
   { key: "1Y", days: 365 },
   { key: "ALL", days: undefined },
 ];
+
+// A custom calendar selection: inclusive day bounds at local midnight. Overrides
+// the preset `days` window in both the price and volume charts when present.
+export type DayWindow = { startMs: number; endMs: number };
 
 export type ChartPoint = {
   ts: number;
@@ -66,6 +72,44 @@ function sliceHistoryToRange(
   if (!firstInWindow || new Date(firstInWindow.timestamp).getTime() > sinceMs) {
     const before = history.at(-windowed.length - 1);
     if (before) return [{ ...before, timestamp: since }, ...windowed];
+  }
+  return windowed;
+}
+
+/**
+ * Slice the full history to an explicit [start, end] day window (end inclusive).
+ * Unlike `sliceHistoryToRange` the window can sit mid-series, so the baseline is
+ * located by index rather than from the tail. Prepends the last pre-window point
+ * stamped at the window start so the line has an edge value to anchor to.
+ */
+function sliceHistoryToWindow(
+  history: PriceHistoryPointResponseDto[],
+  { startMs, endMs }: DayWindow,
+): PriceHistoryPointResponseDto[] {
+  const untilMs = endMs + DAY_MS;
+  const startIdx = history.findIndex(
+    (p) => new Date(p.timestamp).getTime() >= startMs,
+  );
+  if (startIdx === -1) {
+    const before = history.at(-1);
+    return before ? [{ ...before, timestamp: new Date(startMs) }] : [];
+  }
+
+  let endIdx = startIdx - 1;
+  for (let i = startIdx; i < history.length; i++) {
+    const p = history[i];
+    if (!p || new Date(p.timestamp).getTime() >= untilMs) break;
+    endIdx = i;
+  }
+  const windowed =
+    endIdx >= startIdx ? history.slice(startIdx, endIdx + 1) : [];
+
+  const [firstInWindow] = windowed;
+  const needsBaseline =
+    !firstInWindow || new Date(firstInWindow.timestamp).getTime() > startMs;
+  const before = history[startIdx - 1];
+  if (needsBaseline && before) {
+    return [{ ...before, timestamp: new Date(startMs) }, ...windowed];
   }
   return windowed;
 }
@@ -149,13 +193,17 @@ export type PriceMetrics = Derived & {
  *   Used by the detail page which prefetches the full series on the server.
  * - `priceHistory` omitted → fetch per-range via TanStack Query.
  *   Used by the modal, which opens for arbitrary items not pre-fetched.
+ *
+ * `customRange` overrides the preset window with explicit day bounds — only
+ * honoured in local mode, since it slices the full prefetched series.
  */
 export function usePriceMetrics(
-  itemId: string | null,
+  itemId: ItemDetails["id"] | null,
   range: RangeKey,
   currentPrice: Decimal | number | string | null | undefined,
   enabled = true,
   priceHistory?: PriceHistoryPointResponseDto[],
+  customRange?: DayWindow,
 ): PriceMetrics {
   const days = RANGE_OPTIONS.find((r) => r.key === range)?.days;
   const hasLocalHistory = priceHistory !== undefined;
@@ -167,14 +215,16 @@ export function usePriceMetrics(
   );
 
   const prices = hasLocalHistory
-    ? sliceHistoryToRange(priceHistory, days)
+    ? customRange
+      ? sliceHistoryToWindow(priceHistory, customRange)
+      : sliceHistoryToRange(priceHistory, days)
     : fetched;
 
   const derived = prices ? derive(prices) : EMPTY_DERIVED;
 
   const liveNum =
     currentPrice != null &&
-    !(currentPrice instanceof Decimal && (currentPrice as Decimal).isNaN())
+    !(currentPrice instanceof Decimal && currentPrice.isNaN())
       ? new Decimal(currentPrice).toNumber()
       : null;
   const displayPrice =

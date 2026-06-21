@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "أدخل اسم المستخدم",
     "PRESS_ENTER_TO_CONTINUE": "اضغط Enter للمتابعة",
     "IS_THIS_YOUR_ACCOUNT": "هل هذا حسابك على Roblox؟",
+    "IMPERSONATION_WARNING": "يبدو أن اسم المستخدم هذا ينتمي إلى حساب رسمي تابع لـ BloxSwaps. لا يمكن استخدام الحسابات التي تنتحل صفة موظفي BloxSwaps أو الروبوتات لتسجيل الدخول — يرجى تسجيل الدخول باستخدام حساب Roblox آخر.",
     "VIEW_ROBLOX_PROFILE": "عرض ملف Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "اضغط \"نعم، أنا هو\" للمتابعة أو \"لا، حاول مجدداً\" لإدخال اسم مستخدم مختلف.",
     "PRESS_ENTER_TO_CONFIRM": "اضغط Enter للتأكيد",
@@ -797,7 +798,17 @@
         "CHROMA_NAME": "كروما {name}",
         "VIEW_MORE": "عرض المزيد",
         "DELTA_FLAT": "لا تغيير",
-        "DELTA_UNAVAILABLE": "قائمة جديدة"
+        "DELTA_UNAVAILABLE": "قائمة جديدة",
+        "CUSTOM_RANGE": "نطاق مخصص",
+        "CHOOSE_DATES": "اختر التواريخ",
+        "CLEAR_RANGE": "نطاق واضح",
+        "FORECAST": "التوقعات",
+        "FORECAST_RISING": "صاعد",
+        "FORECAST_STABLE": "مستقرة",
+        "FORECAST_DROPPING": "إسقاط",
+        "FORECAST_RISING_REASON": "يتفوق عدد المشترين على عدد البائعين",
+        "FORECAST_STABLE_REASON": "توازن بين الشراء والبيع",
+        "FORECAST_DROPPING_REASON": "يتفوق البائعون على المشترين"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "جميع عناصر {rarity} - الندرة مع قيم MM2 الحية والطلب والتاريخ.",

@@ -14,6 +14,7 @@
     "lint:fix": "biome check --write ."
   },
   "dependencies": {
+    "@bloxswaps/common": "workspace:^",
     "@bloxswaps/database": "workspace:^",
     "@bloxswaps/nest": "workspace:^",
     "@bloxswaps/pubsub": "workspace:^",

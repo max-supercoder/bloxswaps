@@ -1,3 +1,4 @@
+import { checkImpersonation } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -9,7 +10,7 @@ import { InventorySyncTask } from "../../../task/inventory-sync.task";
 import { TaskManagerService } from "../../../task/task-manager.service";
 import type { GameSessionManagerService } from "../../game-session-manager.service";
 import type { OnConnectMessage } from "../../schemas";
-import { checkImpersonation } from "../../utils/impersonation-detection";
+import { currentBotTrade } from "../../utils/current-bot-trade";
 import { WebSocketManagerService } from "../../websocket-manager.service";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
@@ -274,11 +275,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         statuses
           .filter(
             (p) =>
-              p.userTrade?.botTrades.some(
-                (bt) =>
-                  bt.botId === botId &&
-                  bt.status === BotTradeStatus.IN_PROGRESS,
-              ) &&
+              currentBotTrade(p.userTrade?.botTrades ?? [])?.botId === botId &&
               !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
           )
           .map((p) => p.username),

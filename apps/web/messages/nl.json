@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Voer je gebruikersnaam in",
     "PRESS_ENTER_TO_CONTINUE": "Druk op Enter om door te gaan",
     "IS_THIS_YOUR_ACCOUNT": "Is dit je Roblox-account?",
+    "IMPERSONATION_WARNING": "Deze gebruikersnaam lijkt op een officieel BloxSwaps-account. Accounts die zich voordoen als BloxSwaps-medewerkers of -bots kunnen niet worden gebruikt om in te loggen — log alstublieft in met een ander Roblox-account.",
     "VIEW_ROBLOX_PROFILE": "Roblox-profiel bekijken",
     "CONFIRM_ACCOUNT_MESSAGE": "Klik op \"Ja, dit ben ik\" om door te gaan of \"Nee, probeer opnieuw\" om een andere gebruikersnaam in te voeren.",
     "PRESS_ENTER_TO_CONFIRM": "Druk op Enter om te bevestigen",
@@ -797,7 +798,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Meer bekijken",
         "DELTA_FLAT": "Geen wijziging",
-        "DELTA_UNAVAILABLE": "Nieuwe vermelding"
+        "DELTA_UNAVAILABLE": "Nieuwe vermelding",
+        "CUSTOM_RANGE": "Aangepast bereik",
+        "CHOOSE_DATES": "Kies datums",
+        "CLEAR_RANGE": "Bereik wissen",
+        "FORECAST": "Prognose",
+        "FORECAST_RISING": "Stijgend",
+        "FORECAST_STABLE": "Stabiel",
+        "FORECAST_DROPPING": "Verwijderen",
+        "FORECAST_RISING_REASON": "Er zijn meer kopers dan verkopers",
+        "FORECAST_STABLE_REASON": "Evenwicht tussen kopen en verkopen",
+        "FORECAST_DROPPING_REASON": "Het aantal verkopers overtreft het aantal kopers"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Alle items met {rarity}-zeldzaamheid met live MM2-waarden, vraag en geschiedenis.",

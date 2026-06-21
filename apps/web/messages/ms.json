@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Masukkan nama pengguna anda",
     "PRESS_ENTER_TO_CONTINUE": "Tekan Enter untuk meneruskan",
     "IS_THIS_YOUR_ACCOUNT": "Adakah ini akaun Roblox anda?",
+    "IMPERSONATION_WARNING": "Nama pengguna ini kelihatan seperti akaun rasmi BloxSwaps. Akaun yang menyamar sebagai kakitangan BloxSwaps atau bot tidak boleh digunakan untuk log masuk — sila log masuk dengan akaun Roblox yang lain.",
     "VIEW_ROBLOX_PROFILE": "Lihat Profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Klik \"Ya, ini saya\" untuk meneruskan atau \"Tidak, cuba lagi\" untuk memasukkan nama pengguna lain.",
     "PRESS_ENTER_TO_CONFIRM": "Tekan Enter untuk mengesahkan",
@@ -797,7 +798,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Lihat Lagi",
         "DELTA_FLAT": "Tiada perubahan",
-        "DELTA_UNAVAILABLE": "Senarai baharu"
+        "DELTA_UNAVAILABLE": "Senarai baharu",
+        "CUSTOM_RANGE": "Julat tersuai",
+        "CHOOSE_DATES": "Pilih tarikh",
+        "CLEAR_RANGE": "Julat jelas",
+        "FORECAST": "Ramalan",
+        "FORECAST_RISING": "Meningkat",
+        "FORECAST_STABLE": "Stabil",
+        "FORECAST_DROPPING": "Menjatuhkan",
+        "FORECAST_RISING_REASON": "Para pembeli mengatasi penjual",
+        "FORECAST_STABLE_REASON": "Pembelian dan penjualan yang seimbang",
+        "FORECAST_DROPPING_REASON": "Penjual mengatasi pembeli"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Semua item kelangkaan {rarity} dengan nilai MM2, permintaan dan sejarah langsung.",

@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Inserisci il tuo nome utente",
     "PRESS_ENTER_TO_CONTINUE": "Premi Invio per continuare",
     "IS_THIS_YOUR_ACCOUNT": "È questo il tuo account Roblox?",
+    "IMPERSONATION_WARNING": "Questo nome utente sembra appartenere a un account ufficiale di BloxSwaps. Gli account che si spacciano per membri dello staff o bot di BloxSwaps non possono essere utilizzati per effettuare l'accesso: si prega di effettuare l'accesso con un altro account Roblox.",
     "VIEW_ROBLOX_PROFILE": "Vedi profilo Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Clicca \"Sì, sono io\" per continuare o \"No, riprova\" per inserire un altro nome utente.",
     "PRESS_ENTER_TO_CONFIRM": "Premi Invio per confermare",
@@ -797,7 +798,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Vedi altro",
         "DELTA_FLAT": "Nessuna variazione",
-        "DELTA_UNAVAILABLE": "Nuovo annuncio"
+        "DELTA_UNAVAILABLE": "Nuovo annuncio",
+        "CUSTOM_RANGE": "Intervallo personalizzato",
+        "CHOOSE_DATES": "Scegliere le date",
+        "CLEAR_RANGE": "Intervallo chiaro",
+        "FORECAST": "Previsione",
+        "FORECAST_RISING": "In aumento",
+        "FORECAST_STABLE": "Stabile",
+        "FORECAST_DROPPING": "Eliminazione",
+        "FORECAST_RISING_REASON": "Gli acquirenti stanno superando i venditori",
+        "FORECAST_STABLE_REASON": "Equilibrio tra acquisti e vendite",
+        "FORECAST_DROPPING_REASON": "I venditori stanno superando gli acquirenti"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Tutti gli oggetti di rarità {rarity} con valori MM2, domanda e cronologia live.",

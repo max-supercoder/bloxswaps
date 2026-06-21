@@ -7,11 +7,14 @@ import {
   TrendDownIcon,
   TrendUpIcon,
 } from "@phosphor-icons/react";
+import { useItemPricePrediction } from "@web/src/hooks/inventory/useItemPricePrediction";
+import { usePrefetchItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-// import PriceHistoryCard from "./PriceHistoryCard";
+import { useEffect, useState } from "react";
+import ForecastBadge from "./ForecastBadge";
+import PriceHistoryCard from "./PriceHistoryCard";
 import {
   formatPercent,
   type RangeKey,
@@ -77,6 +80,7 @@ function TickerHero({
     isOpen,
     [],
   );
+  const { data: prediction } = useItemPricePrediction(item.id, isOpen);
 
   const rangeLabel = range === "ALL" ? t("ALL") : range;
   const priceText =
@@ -120,6 +124,7 @@ function TickerHero({
         <h3 className="truncate text-xl font-semibold leading-tight text-foreground">
           {item.displayName}
         </h3>
+        <ForecastBadge prediction={prediction} className="self-start" />
       </div>
 
       <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
@@ -171,6 +176,13 @@ export default function ItemDetailsModal({
   const t = useTranslations("PAGES.VALUE_SHEET.DETAILS");
   const [range, setRange] = useState<RangeKey>("ALL");
 
+  // The modal opens for arbitrary items with no SSR series, so warm the volume
+  // cache on open to keep the first VOLUME tab switch instant.
+  const prefetchVolume = usePrefetchItemTradeVolume();
+  useEffect(() => {
+    if (isOpen && item) prefetchVolume(item.id);
+  }, [isOpen, item, prefetchVolume]);
+
   return (
     <Modal>
       <Modal.Backdrop
@@ -189,14 +201,14 @@ export default function ItemDetailsModal({
                 <>
                   <TickerHero item={item} range={range} isOpen={isOpen} />
 
-                  {/* <PriceHistoryCard
+                  <PriceHistoryCard
                     flush
                     itemId={item.id}
                     enabled={isOpen}
                     currentPrice={item.currentPrices?.marketPrice}
                     range={range}
                     onRangeChange={setRange}
-                  /> */}
+                  />
                 </>
               )}
             </Modal.Body>

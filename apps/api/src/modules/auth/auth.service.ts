@@ -3,11 +3,14 @@ import {
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
 } from "@api/src/modules/auth/auth.constants";
-import { User } from "@bloxswaps/database";
+import { DAY_MS, isImpersonatingOfficial } from "@bloxswaps/common";
+import type { User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   UnauthorizedException,
 } from "@nestjs/common";
 import { addMilliseconds } from "date-fns";
@@ -15,6 +18,8 @@ import { UserService } from "../user/user.service";
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private prisma: PrismaService,
     private userService: UserService,
@@ -61,40 +66,70 @@ export class AuthService {
     if (
       !passphrase ||
       new Date() > addMilliseconds(passphrase.createdAt, PASSPHRASE_TTL)
-    ) {
+    )
       throw new UnauthorizedException(
         "Passphrase has expired or doesn't exist",
       );
-    }
 
     const robloxUser =
       await this.userService.getRobloxUserByUsername(robloxUsername);
 
-    // Check if user exists in the db / has logged in with us before. Must identify by roblox ID as username can change.
-    // If not found, create a user with the given roblox user id
-    const user = await this.prisma.user.upsert({
-      where: {
-        robloxUserId: robloxUser.id.toString(),
-      },
-      update: {
-        robloxUsername: robloxUser.name,
-        robloxDisplayName: robloxUser.displayName,
-      },
-      create: {
-        robloxUserId: robloxUser.id.toString(),
-        robloxUsername: robloxUser.name,
-        robloxDisplayName: robloxUser.displayName,
-      },
-    });
+    // Block accounts whose name or display name impersonates an official BloxSwaps account
+    if (isImpersonatingOfficial(robloxUser.name, robloxUser.displayName))
+      throw new ForbiddenException(
+        "This account name impersonates an official BloxSwaps account and cannot be used to log in.",
+      );
+
+    const user = await this.findOrCreateUser(robloxUser);
 
     // Check that their bio includes the passphrase we previously granted
-    if (robloxUser.description.includes(passphrase.passphrase)) {
-      return user;
-    } else {
+    if (!robloxUser.description.includes(passphrase.passphrase))
       throw new UnauthorizedException(
         "Login failed. Check that the passphrase is in your bio",
       );
+
+    return user;
+  }
+
+  // Identify by roblox ID since usernames can change. The name refreshes every login;
+  // the avatar is (re)fetched on signup and at most once a day thereafter.
+  private async findOrCreateUser(robloxUser: RobloxApi.GetUserResponse) {
+    const robloxUserId = robloxUser.id.toString();
+    const existing = await this.prisma.user.findUnique({
+      where: { robloxUserId },
+      select: { profileUpdatedAt: true },
+    });
+
+    const stale =
+      !existing?.profileUpdatedAt ||
+      Date.now() - existing.profileUpdatedAt.getTime() >= DAY_MS;
+
+    // Best-effort avatar refresh — a Roblox hiccup logs and leaves it null rather
+    // than blocking login. Skipped when the user was already synced within the day.
+    let avatar: Pick<User, "avatarUrl" | "profileUpdatedAt"> | undefined;
+    if (stale) {
+      let avatarUrl: User["avatarUrl"] = null;
+      try {
+        avatarUrl = await this.userService.getUserAvatarUrl(robloxUserId);
+      } catch (error) {
+        this.logger.warn(
+          `Failed to fetch avatar for user ${robloxUserId}: ${error}`,
+        );
+      }
+      avatar = { avatarUrl, profileUpdatedAt: new Date() };
     }
+
+    const identity = {
+      robloxUsername: robloxUser.name,
+      robloxDisplayName: robloxUser.displayName,
+      ...avatar,
+    };
+
+    return this.prisma.user.upsert({
+      where: { robloxUserId },
+      create: { robloxUserId, ...identity },
+      update: identity,
+    });
   }
 
   // Generate a sequence of random words to use for login verification

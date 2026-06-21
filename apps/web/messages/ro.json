@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Introdu numele de utilizator",
     "PRESS_ENTER_TO_CONTINUE": "Apasă Enter pentru a continua",
     "IS_THIS_YOUR_ACCOUNT": "Acesta este contul tău Roblox?",
+    "IMPERSONATION_WARNING": "Acest nume de utilizator pare a fi un cont oficial BloxSwaps. Conturile care se dau drept membri ai echipei BloxSwaps sau roboți nu pot fi utilizate pentru autentificare — vă rugăm să vă autentificați cu un alt cont Roblox.",
     "VIEW_ROBLOX_PROFILE": "Vezi profilul Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Apasă „Da, sunt eu” pentru a continua sau „Nu, încearcă din nou” pentru a introduce alt nume de utilizator.",
     "PRESS_ENTER_TO_CONFIRM": "Apasă Enter pentru a confirma",
@@ -797,7 +798,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Vezi mai mult",
         "DELTA_FLAT": "Nicio schimbare",
-        "DELTA_UNAVAILABLE": "Listare nouă"
+        "DELTA_UNAVAILABLE": "Listare nouă",
+        "CUSTOM_RANGE": "Interval personalizat",
+        "CHOOSE_DATES": "Alegeți datele",
+        "CLEAR_RANGE": "Interval clar",
+        "FORECAST": "Previziune",
+        "FORECAST_RISING": "În creștere",
+        "FORECAST_STABLE": "Stabil",
+        "FORECAST_DROPPING": "Eliminare",
+        "FORECAST_RISING_REASON": "Cumpărătorii îi depășesc pe vânzători",
+        "FORECAST_STABLE_REASON": "Cumpărare și vânzare echilibrate",
+        "FORECAST_DROPPING_REASON": "Vânzătorii îi depășesc pe cumpărători"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Toate obiectele de raritate {rarity} cu valori MM2 live, cerere și istoric.",

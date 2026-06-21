@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Wprowadź swoją nazwę użytkownika",
     "PRESS_ENTER_TO_CONTINUE": "Naciśnij Enter, aby kontynuować",
     "IS_THIS_YOUR_ACCOUNT": "Czy to twoje konto Roblox?",
+    "IMPERSONATION_WARNING": "Ta nazwa użytkownika wygląda jak oficjalne konto BloxSwaps. Konta podszywające się pod pracowników BloxSwaps lub boty nie mogą być używane do logowania — zaloguj się przy użyciu innego konta Roblox.",
     "VIEW_ROBLOX_PROFILE": "Zobacz profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Kliknij \"Tak, to ja\", aby kontynuować lub \"Nie, spróbuj ponownie\", aby wprowadzić inną nazwę użytkownika.",
     "PRESS_ENTER_TO_CONFIRM": "Naciśnij Enter, aby potwierdzić",
@@ -797,7 +798,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Zobacz więcej",
         "DELTA_FLAT": "Bez zmian",
-        "DELTA_UNAVAILABLE": "Nowa lista"
+        "DELTA_UNAVAILABLE": "Nowa lista",
+        "CUSTOM_RANGE": "Zakres niestandardowy",
+        "CHOOSE_DATES": "Wybierz daty",
+        "CLEAR_RANGE": "Wyczyść zakres",
+        "FORECAST": "Prognoza",
+        "FORECAST_RISING": "Wzrost",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Usunięcie",
+        "FORECAST_RISING_REASON": "Liczba kupujących przewyższa liczbę sprzedających",
+        "FORECAST_STABLE_REASON": "Zrównoważony handel kupnem i sprzedażą",
+        "FORECAST_DROPPING_REASON": "Liczba sprzedających przewyższa liczbę kupujących"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Wszystkie [[[P0]] przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",

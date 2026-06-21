@@ -5,6 +5,24 @@ import { CHANNELS, type ChannelName } from "./channels";
 type RedisClient = ReturnType<typeof createClient>;
 type MessageType<C extends ChannelName> = z.infer<(typeof CHANNELS)[C]>;
 
+// A publish is best-effort and must never block its caller — bound connect + send.
+const PUBLISH_TIMEOUT_MS = 5000;
+const CONNECT_TIMEOUT_MS = 4000;
+
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 export class PubSubClient {
   // Connection url
   private readonly url: string;
@@ -21,11 +39,20 @@ export class PubSubClient {
    * Lazy in case this instance is only publishing or only subscribing
    */
   private async getPublisher(): Promise<RedisClient> {
-    if (!this.publisher) {
-      this.publisher = createClient({ url: this.url });
-      await this.publisher.connect();
-    }
-    return this.publisher;
+    if (this.publisher) return this.publisher;
+    const client = createClient({
+      url: this.url,
+      socket: {
+        connectTimeout: CONNECT_TIMEOUT_MS,
+        reconnectStrategy: (retries) => Math.min(retries * 200, 3000),
+      },
+    });
+    // node-redis throws on an unhandled "error" — failures surface via the publish timeout.
+    client.on("error", () => undefined);
+    await client.connect();
+    // Cache only after a successful connect so a failed attempt isn't reused.
+    this.publisher = client;
+    return client;
   }
 
   /**
@@ -49,8 +76,13 @@ export class PubSubClient {
   ): Promise<void> {
     const schema = CHANNELS[channel];
     const validated = schema.parse(data);
-    const client = await this.getPublisher();
-    await client.publish(channel, JSON.stringify(validated));
+    await withTimeout(
+      this.getPublisher().then((client) =>
+        client.publish(channel, JSON.stringify(validated)),
+      ),
+      PUBLISH_TIMEOUT_MS,
+      `pub/sub publish to "${channel}" timed out`,
+    );
   }
 
   /**

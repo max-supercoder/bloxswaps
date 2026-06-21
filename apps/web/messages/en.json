@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Enter your username",
     "PRESS_ENTER_TO_CONTINUE": "Press Enter to continue",
     "IS_THIS_YOUR_ACCOUNT": "Is this your Roblox account?",
+    "IMPERSONATION_WARNING": "This username looks like an official BloxSwaps account. Accounts that impersonate BloxSwaps staff or bots can't be used to log in — please sign in with a different Roblox account.",
     "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
     "CONFIRM_ACCOUNT_MESSAGE": "Click \"Yes, it's me\" to continue or \"No, try again\" to enter a different username.",
     "PRESS_ENTER_TO_CONFIRM": "Press Enter to confirm",
@@ -797,7 +798,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "View More",
         "DELTA_FLAT": "No change",
-        "DELTA_UNAVAILABLE": "New listing"
+        "DELTA_UNAVAILABLE": "New listing",
+        "CUSTOM_RANGE": "Custom range",
+        "CHOOSE_DATES": "Choose dates",
+        "CLEAR_RANGE": "Clear range",
+        "FORECAST": "Forecast",
+        "FORECAST_RISING": "Rising",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Dropping",
+        "FORECAST_RISING_REASON": "Buyers are outpacing sellers",
+        "FORECAST_STABLE_REASON": "Balanced buying and selling",
+        "FORECAST_DROPPING_REASON": "Sellers are outpacing buyers"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "All {rarity}-rarity items with live MM2 values, demand, and history.",

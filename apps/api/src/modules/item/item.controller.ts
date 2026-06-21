@@ -1,11 +1,15 @@
 import {
+  type SsePingEvent,
+  sseKeepalive$,
+} from "@api/src/constants/sse.constants";
+import {
   ItemDetailsQuantityResponseDto,
   ItemHoldersResponseDto,
   ItemSupplyResponseDto,
   RelatedItemsResponseDto,
 } from "@bloxswaps/dto";
 import { Controller, Get, Param, SerializeOptions, Sse } from "@nestjs/common";
-import { Observable } from "rxjs";
+import { merge, Observable } from "rxjs";
 import { Public } from "../auth/public.decorator";
 import { ItemService } from "./item.service";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
@@ -23,8 +27,10 @@ export class ItemController {
 
   @Sse("updates")
   @Public()
-  getItemQuantityUpdates(): Observable<ItemQuantityMessageEvent> {
-    return this.itemsService.getItemQuantityUpdates();
+  getItemQuantityUpdates(): Observable<
+    ItemQuantityMessageEvent | SsePingEvent
+  > {
+    return merge(this.itemsService.getItemQuantityUpdates(), sseKeepalive$);
   }
 
   @Get("supply")

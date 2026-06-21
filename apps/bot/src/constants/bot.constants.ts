@@ -4,6 +4,9 @@
 
 export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
 
+// Max time an event handler may run before the per-bot queue abandons it and moves on - 2 minutes
+export const HANDLER_TIMEOUT_MS = 120 * 1000;
+
 // How often the websocket pings each bot to detect dead connections - 30 seconds
 export const WS_HEARTBEAT_INTERVAL = 30000;
 

@@ -1,3 +1,4 @@
+import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
 import { RedisService } from "@bloxswaps/nest";
 import { ClassSerializerInterceptor } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
@@ -6,10 +7,7 @@ import { RedisStore } from "connect-redis";
 import session from "express-session";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
-import {
-  SESSION_COOKIE_NAME,
-  SESSION_TTL,
-} from "./modules/auth/auth.constants";
+import { SESSION_TTL } from "./modules/auth/auth.constants";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);

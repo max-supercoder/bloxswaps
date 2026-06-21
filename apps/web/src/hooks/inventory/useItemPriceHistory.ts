@@ -1,14 +1,15 @@
+import type { ItemDetails } from "@bloxswaps/database";
 import { useQuery } from "@tanstack/react-query";
 import { apiService } from "../../lib/api";
 
 export const itemPriceKeys = {
   all: ["item-prices"] as const,
-  detail: (itemDetailsId: string, days: number | "all") =>
+  detail: (itemDetailsId: ItemDetails["id"], days: number | "all") =>
     [...itemPriceKeys.all, itemDetailsId, days] as const,
 };
 
 export function useItemPriceHistory(
-  itemDetailsId: string | null,
+  itemDetailsId: ItemDetails["id"] | null,
   days: number | undefined,
   enabled = true,
 ) {

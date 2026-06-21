@@ -1,9 +1,15 @@
 "use client";
 
+import { DAY_MS } from "@bloxswaps/common";
+import type { ItemDetails } from "@bloxswaps/database";
 import type { TradeVolumePointResponseDto } from "@bloxswaps/dto";
 import { useItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
 import { MAX_STAT_DAYS } from "@web/src/lib/api/stats";
-import { RANGE_OPTIONS, type RangeKey } from "./usePriceMetrics";
+import {
+  type DayWindow,
+  RANGE_OPTIONS,
+  type RangeKey,
+} from "./usePriceMetrics";
 
 export type VolumeGranularity = "day" | "week" | "month";
 
@@ -26,8 +32,6 @@ const EMPTY: TradeVolumeMetrics = {
   hasVolume: false,
   granularity: "day",
 };
-
-const DAY_MS = 86_400_000;
 
 // Keep bars readable by widening the bucket as the span grows: daily up to a
 // month, weekly up to ~6 months, monthly beyond. Mirrors how the 7D view looks.
@@ -85,10 +89,11 @@ function bucketize(
  * unbounded request to 30 days).
  */
 export function useTradeVolume(
-  itemId: string | null,
+  itemId: ItemDetails["id"] | null,
   range: RangeKey,
   enabled = true,
   tradeVolume?: TradeVolumePointResponseDto[],
+  customRange?: DayWindow,
 ): TradeVolumeMetrics {
   const days =
     RANGE_OPTIONS.find((r) => r.key === range)?.days ?? MAX_STAT_DAYS;
@@ -103,7 +108,16 @@ export function useTradeVolume(
   const full = hasLocal ? tradeVolume : fetched;
   if (!full) return { ...EMPTY, isLoading };
 
-  let daily: VolumePoint[] = full.slice(-days).map((p) => ({
+  // A custom calendar window slices by snapped local day so the bounds line up
+  // with how each bar is bucketed below; otherwise take the preset day tail.
+  const windowed = customRange
+    ? full.filter((p) => {
+        const dayMs = bucketStart(new Date(p.date).getTime(), "day");
+        return dayMs >= customRange.startMs && dayMs <= customRange.endMs;
+      })
+    : full.slice(-days);
+
+  let daily: VolumePoint[] = windowed.map((p) => ({
     ts: new Date(p.date).getTime(),
     buys: p.buys,
     sells: p.sells,
