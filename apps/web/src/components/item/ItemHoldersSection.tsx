@@ -58,7 +58,7 @@ export default function ItemHoldersSection({
           <div
             key={stat.label}
             className={cn(
-              "flex-1 px-4 py-3 text-center",
+              "flex flex-1 flex-col justify-center px-2 py-3 text-center sm:px-4",
               index > 0 && "border-s border-separator",
             )}
           >
