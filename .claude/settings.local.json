@@ -3,13 +3,7 @@
     "allow": [
       "Bash(find:*)",
       "Bash(git mv:*)",
-      "Bash(npx tsc:*)",
-      "Bash(node .claude/skills/impeccable/scripts/live.mjs)",
-      "Bash(node .claude/skills/impeccable/scripts/live-poll.mjs)",
-      "Bash(node .claude/skills/impeccable/scripts/live-wrap.mjs --id 1003ddde --count 4 --classes \"relative,flex,aspect-square,flex-col,p-3\" --tag \"div\" --text \"ANCIENT5Supply1OwnersIcepiercer\" --file \"apps/web/src/app/[locale]/\\(static\\)/item-database/_components/ItemDatabaseTable.tsx\")",
-      "Bash(node .claude/skills/impeccable/scripts/live-poll.mjs --reply 1003ddde done --file \"apps/web/src/app/[locale]/\\(static\\)/item-database/_components/ItemDatabaseTable.tsx\")",
-      "Bash(node .claude/skills/impeccable/scripts/live-server.mjs stop)",
-      "Bash(node .claude/skills/impeccable/scripts/live-wrap.mjs --id 21484a4b --count 4 --classes \"mt-8\" --tag \"div\" --text \"Top Holders\")"
+      "Bash(npx tsc:*)"
     ]
   }
 }
