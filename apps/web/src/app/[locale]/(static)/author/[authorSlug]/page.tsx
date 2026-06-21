@@ -39,6 +39,21 @@ const POSTS_PER_PAGE = 15;
 export const revalidate = 86400;
 export const dynamicParams = true;
 
+// Resolve an author by slug, falling back to the default locale so the author
+// page stays accessible for locales that don't have posts by this author yet
+async function findAuthorBySlug(authorSlug: string, locale: string) {
+  const authorFromPosts = (
+    posts: Awaited<ReturnType<typeof getAllBlogPosts>>,
+  ) =>
+    posts
+      .map((p) => p?.author)
+      .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+
+  const author = authorFromPosts(await getAllBlogPosts(locale, false));
+  if (author?.name || locale === routing.defaultLocale) return author;
+  return authorFromPosts(await getAllBlogPosts(routing.defaultLocale, false));
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -55,10 +70,7 @@ export async function generateMetadata({
     namespace: "PAGES.BLOG_AUTHOR.METADATA",
   });
 
-  const allPosts = await getAllBlogPosts(locale, false);
-  const author = allPosts
-    .map((p) => p?.author)
-    .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+  const author = await findAuthorBySlug(authorSlug, locale);
 
   if (!author?.name)
     return {
@@ -140,16 +152,16 @@ export default async function AuthorPage({
     namespace: "PAGES.BLOG_AUTHOR",
   });
 
-  const allPosts = await getAllBlogPosts(locale, false);
+  const author = await findAuthorBySlug(authorSlug, locale);
 
-  // Find the author and their posts
+  if (!author?.name) return permanentRedirect({ href: "/blog", locale });
+
+  // Posts for this locale only — when the author has none here yet, the grid
+  // falls back to the empty state rather than redirecting away.
+  const allPosts = await getAllBlogPosts(locale, false);
   const authorPosts = allPosts.filter(
     (p) => p?.author?.name && authorNameToSlug(p.author.name) === authorSlug,
   );
-
-  const author = authorPosts[0]?.author;
-
-  if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
   // Sort newest first
   const sortedPosts = sortPostsByDate(authorPosts);
