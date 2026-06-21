@@ -108,8 +108,7 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
-    "TRADE_CHECKER": "Tradechecker",
-    "ITEM_DATABASE": "Itemdatabase"
+    "TRADE_CHECKER": "Tradechecker"
   },
   "PAGES": {
     "SEO": {
@@ -762,6 +761,10 @@
         "NAME_ASC": "Naam: A → Z",
         "NAME_DESC": "Naam: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Bijgehouden unieke items",
+        "TOTAL_COPIES": "Totaal aantal bijgehouden teksten"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Naam",
@@ -769,6 +772,8 @@
         "COL_RARITY": "Zeldzaamheid",
         "COL_DEMAND": "Vraag",
         "COL_MARKET": "Marktwaarde",
+        "COL_SUPPLY": "Aanleveren",
+        "COL_HOLDERS": "Eigenaren",
         "EMPTY": "Geen items om weer te geven.",
         "EMPTY_FILTERED": "Geen items komen overeen met deze filters.",
         "CHROMA": "CHROMA"
@@ -1158,6 +1163,17 @@
             "ANSWER": "Waarde is de prijs die een item waard is in een trade. Vraag geeft aan hoe actief spelers naar dat item zoeken. Een high-value item kan lage vraag hebben als minder spelers er actief voor traden, en een lager gewaardeerd item kan hoge vraag hebben als het breed gewild is. Beide factoren zijn belangrijk bij het bepalen of een trade de moeite waard is."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Circulerende voorraad",
+        "HOLDERS": "Eigenaren",
+        "AVG_PER_OWNER": "Gemiddelde per eigenaar",
+        "TOP_HOLDERS": "Topbezitters",
+        "PUBLIC_ONLY_NOTE": "Elke bevestigde tekst wordt meegeteld. Alleen eigenaren met een openbaar profiel worden vermeld.",
+        "NO_HOLDERS": "Er zijn nog geen openbare eigenaren van dit item.",
+        "HOLDER_COLUMN": "Holder",
+        "SHARE_COLUMN": "Delen",
+        "OWNED_COLUMN": "In bezit"
       }
     },
     "TRADE_CHECKER": {
@@ -1228,101 +1244,6 @@
             "PARAGRAPH_1": "Een waardelijst laat zien hoeveel individuele items waard zijn. Een tradechecker gebruikt die waarden en vergelijkt het totaal aan beide kanten van een trade, zodat je duidelijk ziet of een deal eerlijk, winst of verlies is."
           }
         }
-      }
-    },
-    "ITEM_DATABASE": {
-      "SEO": {
-        "TITLE": "MM2-itemdatabase | Circulerende voorraad en itembezitters",
-        "DESC": "Verken de MM2-itemdatabase. Bekijk de bevestigde circulerende voorraad van elk item, hoe zeldzaam elk item werkelijk is en wie de meeste items bezit in alle bijgehouden inventarissen."
-      },
-      "TITLE": "MM2-itemdatabase",
-      "SUBTITLE": "Ontdek hoe zeldzaam elk MM2-item werkelijk is aan de hand van de bevestigde circulerende voorraad, en bekijk wie de meeste bezit.",
-      "TOTALS": {
-        "UNIQUE_ITEMS": "Bijgehouden unieke items",
-        "TOTAL_COPIES": "Totaal aantal bijgehouden teksten"
-      },
-      "FILTERS": {
-        "SEARCH_PLACEHOLDER": "Zoek items...",
-        "TYPE": "Type",
-        "RARITY": "Zeldzaamheid",
-        "RESET": "Filters resetten",
-        "TRIGGER": "Filters",
-        "EXPAND": "Filters uitvouwen",
-        "COLLAPSE": "Filters verbergen",
-        "CLEAR": "{filter} wissen"
-      },
-      "TABLE": {
-        "COL_ITEM": "Item",
-        "COL_NAME": "Naam",
-        "COL_RARITY": "Zeldzaamheid",
-        "COL_HOLDERS": "Eigenaren",
-        "COL_SUPPLY": "Aanleveren",
-        "EMPTY": "Nog geen bijgehouden items",
-        "EMPTY_FILTERED": "Er zijn geen resultaten die aan uw filters voldoen"
-      },
-      "DETAIL": {
-        "SEO_TITLE": "{name} Aanbod & Eigenaren | MM2-itemdatabase",
-        "SEO_DESC": "Bekijk de bevestigde circulerende voorraad van {name}, hoe zeldzaam deze is en de grootste eigenaren in alle bijgehouden MM2-inventarissen.",
-        "NOT_FOUND_TITLE": "Item niet gevonden | MM2-itemdatabase",
-        "CIRCULATING_SUPPLY": "Circulerende voorraad",
-        "HOLDERS": "Eigenaren",
-        "AVG_PER_OWNER": "Gemiddelde per eigenaar",
-        "TOP_HOLDERS": "Topbezitters",
-        "PUBLIC_ONLY_NOTE": "Elke bevestigde tekst wordt meegeteld. Alleen eigenaren met een openbaar profiel worden vermeld.",
-        "NO_HOLDERS": "Er zijn nog geen openbare eigenaren van dit item.",
-        "HOLDER_COLUMN": "Holder",
-        "SHARE_COLUMN": "Delen",
-        "OWNED_COLUMN": "In bezit",
-        "BREADCRUMBS": {
-          "HOME": "Home",
-          "DATABASE": "Itemdatabase"
-        }
-      },
-      "SEO_CONTENT": {
-        "SECTION_1": {
-          "HEADING": "Wat is de MM2-itemdatabase?",
-          "PARAGRAPH_1": "De MM2-itemdatabase bundelt alle geïmporteerde inventaris op BloxSwaps in één overzicht van de bevestigde circulerende voorraad. In plaats van te gissen hoe zeldzaam een ‘godly’ of ‘chroma’ werkelijk is, kun je het totale aantal exemplaren zien waarvan het bestaan is bevestigd bij alle bijgehouden spelers.",
-          "PARAGRAPH_2": "Bij elk item wordt het totale aantal bestaande exemplaren weergegeven en hoeveel verschillende eigenaren het in bezit hebben. Open een item om te zien welke spelers de meeste exemplaren bezitten, en klik door naar een openbaar profiel om hun volledige inventaris te bekijken."
-        },
-        "SECTION_2": {
-          "HEADING": "Hoe u het kunt gebruiken voor het handelen",
-          "PARAGRAPH_1": "Het circulerende aanbod is een van de duidelijkste indicatoren van echte zeldzaamheid. Items waarvan slechts een zeer beperkt aantal exemplaren is bevestigd, zijn moeilijker te vinden en behouden doorgaans hun waarde of stijgen in waarde, terwijl items met een groot aanbod gemakkelijker te verkrijgen zijn. Gebruik de database om de items te vinden die je zoekt, beoordeel hoe zeldzaam ze zijn voordat je een ruil doet, en ontdek welke handelaren de items bezitten waarnaar je op zoek bent."
-        },
-        "FAQ_TITLE": "Veelgestelde vragen",
-        "FAQ": {
-          "1": {
-            "QUESTION": "Wat betekent 'circulating supply'?",
-            "ANSWER": "De circulerende voorraad is het totale aantal bevestigde exemplaren van een item in alle voorraden die in BloxSwaps zijn geïmporteerd. Hierbij wordt elke eigenaar meegeteld, ook die met een privéprofiel, zodat dit de werkelijke, bijgehouden voorraad weergeeft."
-          },
-          "2": {
-            "QUESTION": "Waarom zie ik sommige eigenaren niet?",
-            "ANSWER": "Eigenaren worden alleen vermeld als ze een openbaar profiel hebben. Spelers met een privéprofiel tellen nog steeds mee voor de totale circulerende voorraad, maar hun identiteit wordt verborgen gehouden in de lijst met houders."
-          },
-          "3": {
-            "QUESTION": "Hoe wordt de zeldzaamheid bepaald?",
-            "ANSWER": "De zeldzaamheid is hier gebaseerd op de bevestigde circulerende voorraad en niet op een mening. Hoe minder exemplaren er in de bijgehouden voorraden voorkomen, hoe zeldzamer het item in de praktijk is."
-          },
-          "4": {
-            "QUESTION": "Hoe vaak worden de gegevens bijgewerkt?",
-            "ANSWER": "De cijfers worden regelmatig bijgewerkt naarmate spelers hun inventarissen importeren. Hoe meer inventarissen er worden geïmporteerd, hoe vollediger en nauwkeuriger de database wordt."
-          }
-        }
-      },
-      "SEARCH_PLACEHOLDER": "Zoek items...",
-      "EMPTY": "Er zijn geen resultaten gevonden die aan uw zoekopdracht voldoen",
-      "PAGINATION": "Pagina {page} van {total}",
-      "STATS": {
-        "DISTINCT_ITEMS": "Bijgehouden unieke items",
-        "TOTAL_UNITS": "Totaal aantal bijgehouden teksten"
-      },
-      "SORT": {
-        "SUPPLY_HIGH": "Grootste aanbod",
-        "SUPPLY_LOW": "Zeldzaamste",
-        "HOLDERS": "De meeste eigenaren",
-        "NAME": "Naam"
-      },
-      "CARD": {
-        "SUPPLY": "Circulerende voorraad"
       }
     },
     "HOME_PAGE": {
@@ -1507,7 +1428,6 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "MM2-waardelijst",
-      "ITEM_DATABASE": "MM2-itemdatabase",
       "TRADE": "MM2-trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2-tradechecker"

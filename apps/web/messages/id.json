@@ -108,8 +108,7 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
-    "TRADE_CHECKER": "Pemeriksa Trade",
-    "ITEM_DATABASE": "Basis Data Item"
+    "TRADE_CHECKER": "Pemeriksa Trade"
   },
   "PAGES": {
     "SEO": {
@@ -762,6 +761,10 @@
         "NAME_ASC": "Nama: A → Z",
         "NAME_DESC": "Nama: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Item unik yang dilacak",
+        "TOTAL_COPIES": "Jumlah teks yang dilacak"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Nama",
@@ -769,6 +772,8 @@
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Permintaan",
         "COL_MARKET": "Nilai Pasar",
+        "COL_SUPPLY": "Pasokan",
+        "COL_HOLDERS": "Pemilik",
         "EMPTY": "Tidak ada item untuk ditampilkan.",
         "EMPTY_FILTERED": "Tidak ada item yang cocok dengan filter ini.",
         "CHROMA": "CHROMA"
@@ -1158,6 +1163,17 @@
             "ANSWER": "Nilai adalah harga sebuah item dalam trade. Permintaan mencerminkan seberapa aktif pemain mencari item tersebut. Item bernilai tinggi bisa memiliki permintaan rendah jika lebih sedikit pemain aktif mencarinya, dan item bernilai lebih rendah bisa memiliki permintaan tinggi jika banyak dicari. Kedua faktor penting saat memutuskan apakah trade layak diambil."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Pasokan yang Beredar",
+        "HOLDERS": "Pemilik",
+        "AVG_PER_OWNER": "Rata-rata per Pemilik",
+        "TOP_HOLDERS": "Pemegang Teratas",
+        "PUBLIC_ONLY_NOTE": "Jumlah kontribusi dihitung berdasarkan setiap teks yang telah dikonfirmasi. Hanya pemilik dengan profil publik yang terdaftar.",
+        "NO_HOLDERS": "Belum ada pemilik publik untuk item ini.",
+        "HOLDER_COLUMN": "Pemegang",
+        "SHARE_COLUMN": "Bagikan",
+        "OWNED_COLUMN": "Dimiliki"
       }
     },
     "TRADE_CHECKER": {
@@ -1228,101 +1244,6 @@
             "PARAGRAPH_1": "Daftar nilai menunjukkan berapa nilai item individual. Pemeriksa trade mengambil nilai tersebut dan membandingkan total di kedua sisi trade, memberi gambaran jelas apakah deal adil, menang, atau rugi."
           }
         }
-      }
-    },
-    "ITEM_DATABASE": {
-      "SEO": {
-        "TITLE": "Basis Data Item MM2 | Pasokan yang Beredar & Pemilik Item",
-        "DESC": "Jelajahi basis data item MM2. Lihat pasokan yang beredar yang telah dikonfirmasi untuk setiap item, seberapa langka masing-masing item tersebut sebenarnya, dan siapa yang memiliki jumlah terbanyak di seluruh inventaris yang dilacak."
-      },
-      "TITLE": "Basis Data Item MM2",
-      "SUBTITLE": "Temukan seberapa langka setiap item MM2 sebenarnya berdasarkan jumlah pasokan yang beredar yang telah dikonfirmasi, dan lihat siapa yang memiliki jumlah terbanyak.",
-      "TOTALS": {
-        "UNIQUE_ITEMS": "Item unik yang dilacak",
-        "TOTAL_COPIES": "Jumlah teks yang dilacak"
-      },
-      "FILTERS": {
-        "SEARCH_PLACEHOLDER": "Cari item...",
-        "TYPE": "Jenis",
-        "RARITY": "Kelangkaan",
-        "RESET": "Atur ulang filter",
-        "TRIGGER": "Filter",
-        "EXPAND": "Perluas filter",
-        "COLLAPSE": "Sembunyikan filter",
-        "CLEAR": "Hapus {filter}"
-      },
-      "TABLE": {
-        "COL_ITEM": "Item",
-        "COL_NAME": "Nama",
-        "COL_RARITY": "Kelangkaan",
-        "COL_HOLDERS": "Pemilik",
-        "COL_SUPPLY": "Pasokan",
-        "EMPTY": "Belum ada item yang dilacak",
-        "EMPTY_FILTERED": "Tidak ada item yang sesuai dengan filter Anda"
-      },
-      "DETAIL": {
-        "SEO_TITLE": "{name} Pasokan & Pemilik | Basis Data Item MM2",
-        "SEO_DESC": "Lihat pasokan beredar yang telah dikonfirmasi dari {name}, seberapa langkanya, dan pemilik teratas di seluruh inventaris MM2 yang dipantau.",
-        "NOT_FOUND_TITLE": "Item Tidak Ditemukan | Basis Data Item MM2",
-        "CIRCULATING_SUPPLY": "Pasokan yang Beredar",
-        "HOLDERS": "Pemilik",
-        "AVG_PER_OWNER": "Rata-rata per Pemilik",
-        "TOP_HOLDERS": "Pemegang Teratas",
-        "PUBLIC_ONLY_NOTE": "Jumlah kontribusi dihitung berdasarkan setiap teks yang telah dikonfirmasi. Hanya pemilik dengan profil publik yang terdaftar.",
-        "NO_HOLDERS": "Belum ada pemilik publik untuk item ini.",
-        "HOLDER_COLUMN": "Pemegang",
-        "SHARE_COLUMN": "Bagikan",
-        "OWNED_COLUMN": "Dimiliki",
-        "BREADCRUMBS": {
-          "HOME": "Beranda",
-          "DATABASE": "Basis Data Item"
-        }
-      },
-      "SEO_CONTENT": {
-        "SECTION_1": {
-          "HEADING": "Apa Itu Basis Data Item MM2?",
-          "PARAGRAPH_1": "Basis Data Item MM2 mengumpulkan semua inventaris yang diimpor ke BloxSwaps ke dalam tampilan tunggal mengenai pasokan yang beredar dan telah dikonfirmasi. Alih-alih menebak seberapa langka sebenarnya item \"godly\" atau \"chroma\", Anda dapat melihat jumlah total salinan yang telah dikonfirmasi keberadaannya di seluruh pemain yang dilacak.",
-          "PARAGRAPH_2": "Setiap item menampilkan jumlah total unit yang ada dan berapa banyak pemilik berbeda yang memilikinya. Buka item mana pun untuk melihat pemain yang memiliki salinan terbanyak, dan klik untuk membuka profil publik mereka guna melihat inventaris lengkapnya."
-        },
-        "SECTION_2": {
-          "HEADING": "Cara Menggunakannya untuk Perdagangan",
-          "PARAGRAPH_1": "Pasokan yang beredar merupakan salah satu indikator paling jelas dari kelangkaan yang sesungguhnya. Item dengan jumlah salinan yang sangat sedikit lebih sulit ditemukan dan cenderung mempertahankan atau meningkatkan nilainya, sedangkan item dengan pasokan besar lebih mudah diperoleh. Gunakan basis data untuk menemukan item yang Anda inginkan, menilai seberapa langka item tersebut sebelum melakukan perdagangan, dan temukan pedagang mana yang memiliki item yang Anda cari."
-        },
-        "FAQ_TITLE": "Pertanyaan yang Sering Diajukan",
-        "FAQ": {
-          "1": {
-            "QUESTION": "Apa yang dimaksud dengan \"circulating supply\"?",
-            "ANSWER": "Pasokan yang beredar adalah jumlah total salinan terkonfirmasi dari suatu item di seluruh inventaris yang diimpor ke BloxSwaps. Angka ini mencakup setiap pemilik, termasuk mereka yang memiliki profil pribadi, sehingga mencerminkan pasokan yang sebenarnya yang tercatat."
-          },
-          "2": {
-            "QUESTION": "Mengapa saya tidak bisa melihat beberapa pemilik?",
-            "ANSWER": "Pemilik hanya akan terdaftar jika mereka memiliki profil publik. Pemain dengan profil pribadi tetap dihitung dalam total pasokan yang beredar, namun identitas mereka disembunyikan dari daftar pemegang."
-          },
-          "3": {
-            "QUESTION": "Bagaimana tingkat kelangkaan ditentukan?",
-            "ANSWER": "Kekurangan di sini didasarkan pada pasokan yang beredar yang telah dikonfirmasi, bukan sekadar pendapat. Semakin sedikit jumlah salinan yang ada di seluruh inventaris yang dilacak, semakin langka item tersebut dalam praktiknya."
-          },
-          "4": {
-            "QUESTION": "Seberapa sering data diperbarui?",
-            "ANSWER": "Angka persediaan diperbarui secara berkala seiring pemain mengimpor inventaris mereka. Semakin banyak inventaris yang diimpor, semakin lengkap dan akurat pula basis data tersebut."
-          }
-        }
-      },
-      "SEARCH_PLACEHOLDER": "Cari item...",
-      "EMPTY": "Tidak ada hasil yang sesuai dengan pencarian Anda",
-      "PAGINATION": "Halaman {page} dari {total}",
-      "STATS": {
-        "DISTINCT_ITEMS": "Item Unik yang Dilacak",
-        "TOTAL_UNITS": "Jumlah Teks yang Dipantau"
-      },
-      "SORT": {
-        "SUPPLY_HIGH": "Pasokan Terbanyak",
-        "SUPPLY_LOW": "Terkurang",
-        "HOLDERS": "Sebagian besar Pemilik",
-        "NAME": "Nama"
-      },
-      "CARD": {
-        "SUPPLY": "Pasokan yang beredar"
       }
     },
     "HOME_PAGE": {
@@ -1507,7 +1428,6 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "Daftar Nilai MM2",
-      "ITEM_DATABASE": "Basis Data Item MM2",
       "TRADE": "Trade MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Pemeriksa Trade MM2"

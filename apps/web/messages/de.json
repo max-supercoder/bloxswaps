@@ -108,8 +108,7 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker",
-    "ITEM_DATABASE": "Artikel-Datenbank"
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
@@ -762,6 +761,10 @@
         "NAME_ASC": "Name: A → Z",
         "NAME_DESC": "Name: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Verfolgte einzigartige Artikel",
+        "TOTAL_COPIES": "Gesamtzahl der erfassten Texte"
+      },
       "TABLE": {
         "COL_ITEM": "Artikel",
         "COL_NAME": "Name",
@@ -769,6 +772,8 @@
         "COL_RARITY": "Rarität",
         "COL_DEMAND": "Nachfrage",
         "COL_MARKET": "Marktwert",
+        "COL_SUPPLY": "Lieferumfang",
+        "COL_HOLDERS": "Eigentümer",
         "EMPTY": "Keine Artikel zum Anzeigen.",
         "EMPTY_FILTERED": "Es wurden keine Ergebnisse gefunden, die diesen Filtern entsprechen.",
         "CHROMA": "CHROMA"
@@ -1158,6 +1163,17 @@
             "ANSWER": "Der Wert ist der Preis, den ein Gegenstand beim Handel hat. Die Nachfrage zeigt, wie viele Spieler ihn suchen. Ein teurer Gegenstand kann wenig Nachfrage haben, wenn nur wenige handeln, ein billiger dagegen viel, wenn er begehrt ist. Beide Faktoren helfen entscheiden, ob sich ein Handel lohnt."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Umlaufende Menge",
+        "HOLDERS": "Eigentümer",
+        "AVG_PER_OWNER": "Durchschnitt pro Eigentümer",
+        "TOP_HOLDERS": "Top-Inhaber",
+        "PUBLIC_ONLY_NOTE": "Als „Supply“ gilt jede bestätigte Kopie. Es werden nur Eigentümer mit einem öffentlichen Profil aufgeführt.",
+        "NO_HOLDERS": "Bisher gibt es noch keine öffentlichen Eigentümer dieses Artikels.",
+        "HOLDER_COLUMN": "Inhaber",
+        "SHARE_COLUMN": "Teilen",
+        "OWNED_COLUMN": "Erledigt"
       }
     },
     "TRADE_CHECKER": {
@@ -1228,101 +1244,6 @@
             "PARAGRAPH_1": "Eine Value List zeigt dir, wie viel einzelne Items wert sind. Ein Trade Checker nimmt diese Werte und vergleicht die Gesamtsumme auf beiden Seiten eines Trades, sodass du klar erkennst, ob ein Deal fair ist, ein Gewinn oder ein Verlust."
           }
         }
-      }
-    },
-    "ITEM_DATABASE": {
-      "SEO": {
-        "TITLE": "MM2-Gegenstandsdatenbank | Umlaufende Menge & Gegenstandseigentümer",
-        "DESC": "Entdecken Sie die MM2-Item-Datenbank. Sehen Sie sich den bestätigten Umlaufbestand jedes Items an, wie selten jedes einzelne tatsächlich ist und wer über alle erfassten Bestände hinweg die meisten davon besitzt."
-      },
-      "TITLE": "MM2-Gegenstandsdatenbank",
-      "SUBTITLE": "Erfahren Sie anhand des bestätigten Umlaufbestands, wie selten jeder MM2-Gegenstand tatsächlich ist, und sehen Sie, wer die meisten davon besitzt.",
-      "TOTALS": {
-        "UNIQUE_ITEMS": "Verfolgte einzigartige Artikel",
-        "TOTAL_COPIES": "Gesamtzahl der erfassten Texte"
-      },
-      "FILTERS": {
-        "SEARCH_PLACEHOLDER": "Suchbegriffe...",
-        "TYPE": "Typ",
-        "RARITY": "Seltenheit",
-        "RESET": "Filter zurücksetzen",
-        "TRIGGER": "Filter",
-        "EXPAND": "Filter erweitern",
-        "COLLAPSE": "Filter ausblenden",
-        "CLEAR": "{filter} löschen"
-      },
-      "TABLE": {
-        "COL_ITEM": "Punkt",
-        "COL_NAME": "Name",
-        "COL_RARITY": "Seltenheit",
-        "COL_HOLDERS": "Eigentümer",
-        "COL_SUPPLY": "Lieferumfang",
-        "EMPTY": "Noch keine nachverfolgten Elemente",
-        "EMPTY_FILTERED": "Es wurden keine Ergebnisse gefunden, die Ihren Filtern entsprechen."
-      },
-      "DETAIL": {
-        "SEO_TITLE": "{name} Angebot & Eigentümer | MM2-Gegenstandsdatenbank",
-        "SEO_DESC": "Sehen Sie sich den bestätigten Umlaufbestand von {name} an, wie selten es ist und wer die größten Inhaber in allen erfassten MM2-Beständen sind.",
-        "NOT_FOUND_TITLE": "Artikel nicht gefunden | MM2-Artikel-Datenbank",
-        "CIRCULATING_SUPPLY": "Umlaufende Menge",
-        "HOLDERS": "Eigentümer",
-        "AVG_PER_OWNER": "Durchschnitt pro Eigentümer",
-        "TOP_HOLDERS": "Top-Inhaber",
-        "PUBLIC_ONLY_NOTE": "Als „Supply“ gilt jede bestätigte Kopie. Es werden nur Eigentümer mit einem öffentlichen Profil aufgeführt.",
-        "NO_HOLDERS": "Bisher gibt es noch keine öffentlichen Eigentümer dieses Artikels.",
-        "HOLDER_COLUMN": "Inhaber",
-        "SHARE_COLUMN": "Teilen",
-        "OWNED_COLUMN": "Erledigt",
-        "BREADCRUMBS": {
-          "HOME": "Startseite",
-          "DATABASE": "Artikel-Datenbank"
-        }
-      },
-      "SEO_CONTENT": {
-        "SECTION_1": {
-          "HEADING": "Was ist die MM2-Item-Datenbank?",
-          "PARAGRAPH_1": "Die MM2-Item-Datenbank fasst alle auf BloxSwaps importierten Inventare zu einer einzigen Übersicht über den bestätigten Umlaufbestand zusammen. Anstatt zu raten, wie selten ein „Godly“- oder „Chroma“-Item wirklich ist, können Sie die Gesamtzahl der Exemplare einsehen, deren Existenz bei allen erfassten Spielern bestätigt wurde.",
-          "PARAGRAPH_2": "Bei jedem Gegenstand werden die Gesamtzahl der vorhandenen Exemplare und die Anzahl der verschiedenen Besitzer angezeigt. Öffne einen beliebigen Gegenstand, um zu sehen, welche Spieler die meisten Exemplare besitzen, und klicke dich zu einem öffentlichen Profil durch, um deren vollständiges Inventar einzusehen."
-        },
-        "SECTION_2": {
-          "HEADING": "So nutzen Sie die Plattform für den Handel",
-          "PARAGRAPH_1": "Das zirkulierende Angebot ist eines der deutlichsten Anzeichen für echte Seltenheit. Gegenstände mit nur sehr wenigen bestätigten Exemplaren sind schwerer zu finden und behalten in der Regel ihren Wert oder gewinnen sogar an Wert, während Gegenstände mit großem Angebot leichter zu erwerben sind. Nutze die Datenbank, um gewünschte Gegenstände zu finden, schätze vor einem Handel ein, wie selten sie sind, und finde heraus, welche Händler die von dir gesuchten Gegenstände besitzen."
-        },
-        "FAQ_TITLE": "Häufig gestellte Fragen",
-        "FAQ": {
-          "1": {
-            "QUESTION": "Was bedeutet „Circulating Supply“?",
-            "ANSWER": "Der zirkulierende Bestand ist die Gesamtzahl der bestätigten Exemplare eines Gegenstands aus allen in BloxSwaps importierten Beständen. Dabei werden alle Besitzer gezählt, auch diejenigen mit privaten Profilen, sodass der tatsächlich erfasste Bestand widergespiegelt wird."
-          },
-          "2": {
-            "QUESTION": "Warum kann ich einige Eigentümer nicht sehen?",
-            "ANSWER": "Inhaber werden nur aufgeführt, wenn sie ein öffentliches Profil haben. Spieler mit privaten Profilen werden weiterhin zum gesamten Umlaufbestand gezählt, ihre Identität erscheint jedoch nicht in der Inhaberliste."
-          },
-          "3": {
-            "QUESTION": "Wie wird die Seltenheit bestimmt?",
-            "ANSWER": "Die Seltenheit basiert auf dem bestätigten Umlaufbestand, nicht auf Schätzungen. Je weniger Exemplare in den erfassten Beständen sind, desto seltener ist der Gegenstand."
-          },
-          "4": {
-            "QUESTION": "Wie oft werden die Daten aktualisiert?",
-            "ANSWER": "Die Angebotszahlen werden regelmäßig aktualisiert, sobald Spieler ihre Inventare importieren. Je mehr Inventare importiert werden, desto vollständiger und genauer wird die Datenbank."
-          }
-        }
-      },
-      "SEARCH_PLACEHOLDER": "Suchbegriffe...",
-      "EMPTY": "Es wurden keine Ergebnisse gefunden, die Ihrer Suche entsprechen.",
-      "PAGINATION": "Seite {page} von {total}",
-      "STATS": {
-        "DISTINCT_ITEMS": "Erfasste einzigartige Gegenstände",
-        "TOTAL_UNITS": "Gesamtzahl der erfassten Texte"
-      },
-      "SORT": {
-        "SUPPLY_HIGH": "Größtes Angebot",
-        "SUPPLY_LOW": "Seltenstes",
-        "HOLDERS": "Die meisten Eigentümer",
-        "NAME": "Name"
-      },
-      "CARD": {
-        "SUPPLY": "Umlaufende Menge"
       }
     },
     "HOME_PAGE": {
@@ -1507,7 +1428,6 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "MM2-Werteliste",
-      "ITEM_DATABASE": "MM2-Gegenstandsdatenbank",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Tochtergesellschaft",
       "TRADE_CHECKER": "MM2 Trade Checker"

@@ -108,8 +108,7 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Código do Criador",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker",
-    "ITEM_DATABASE": "Base de dados de itens"
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
@@ -762,6 +761,10 @@
         "NAME_ASC": "Nome: A → Z",
         "NAME_DESC": "Nome: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Itens exclusivos monitorizados",
+        "TOTAL_COPIES": "Total de textos monitorizados"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Nome",
@@ -769,6 +772,8 @@
         "COL_RARITY": "Raridade",
         "COL_DEMAND": "Procura",
         "COL_MARKET": "Valor de mercado",
+        "COL_SUPPLY": "Conteúdo",
+        "COL_HOLDERS": "Proprietários",
         "EMPTY": "Não há itens a exibir.",
         "EMPTY_FILTERED": "Nenhum item corresponde a estes filtros.",
         "CHROMA": "CROMA"
@@ -1158,6 +1163,17 @@
             "ANSWER": "Valor é o preço que um item vale numa troca. A procura reflecte o quão ativamente os jogadores estão à procura desse item. Um objeto de valor elevado pode ter uma procura baixa se houver menos jogadores a negociar ativamente por ele, e um objeto de valor mais baixo pode ter uma procura elevada se for muito procurado. Ambos os factores são importantes para decidir se vale a pena aceitar uma troca."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Oferta em circulação",
+        "HOLDERS": "Proprietários",
+        "AVG_PER_OWNER": "Média por proprietário",
+        "TOP_HOLDERS": "Principais detentores",
+        "PUBLIC_ONLY_NOTE": "A contagem de contribuições inclui todas as cópias confirmadas. Apenas os proprietários com um perfil público são listados.",
+        "NO_HOLDERS": "Ainda não há proprietários públicos deste item.",
+        "HOLDER_COLUMN": "Titular",
+        "SHARE_COLUMN": "Partilhar",
+        "OWNED_COLUMN": "Concluído"
       }
     },
     "TRADE_CHECKER": {
@@ -1228,101 +1244,6 @@
             "PARAGRAPH_1": "Uma lista de valores mostra quanto valem os itens individualmente. Um trade checker pega nesses valores e compara o total de ambos os lados de uma troca, dando-lhe uma noção clara de se um negócio é justo, um ganho ou uma perda."
           }
         }
-      }
-    },
-    "ITEM_DATABASE": {
-      "SEO": {
-        "TITLE": "Base de dados de itens do MM2 | Oferta em circulação e proprietários dos itens",
-        "DESC": "Explore a base de dados de itens do MM2. Veja a oferta circulante confirmada de cada item, a verdadeira raridade de cada um e quem detém a maior quantidade em todos os inventários monitorizados."
-      },
-      "TITLE": "Base de dados de itens do MM2",
-      "SUBTITLE": "Descubra a verdadeira raridade de cada item MM2 através da sua oferta em circulação confirmada e veja quem detém a maior quantidade.",
-      "TOTALS": {
-        "UNIQUE_ITEMS": "Itens exclusivos monitorizados",
-        "TOTAL_COPIES": "Total de textos monitorizados"
-      },
-      "FILTERS": {
-        "SEARCH_PLACEHOLDER": "Pesquisar itens...",
-        "TYPE": "Tipo",
-        "RARITY": "Raridade",
-        "RESET": "Repor filtros",
-        "TRIGGER": "Filtros",
-        "EXPAND": "Expandir filtros",
-        "COLLAPSE": "Ocultar filtros",
-        "CLEAR": "Limpar {filter}"
-      },
-      "TABLE": {
-        "COL_ITEM": "Item",
-        "COL_NAME": "Nome",
-        "COL_RARITY": "Raridade",
-        "COL_HOLDERS": "Proprietários",
-        "COL_SUPPLY": "Conteúdo",
-        "EMPTY": "Ainda não há itens a acompanhar",
-        "EMPTY_FILTERED": "Não existem itens que correspondam aos seus filtros"
-      },
-      "DETAIL": {
-        "SEO_TITLE": "{name} Oferta e Proprietários | Base de dados de itens do MM2",
-        "SEO_DESC": "Veja a oferta circulante confirmada de {name}, a sua raridade e os principais detentores em todos os inventários MM2 monitorizados.",
-        "NOT_FOUND_TITLE": "Item não encontrado | Base de dados de itens do MM2",
-        "CIRCULATING_SUPPLY": "Oferta em circulação",
-        "HOLDERS": "Proprietários",
-        "AVG_PER_OWNER": "Média por proprietário",
-        "TOP_HOLDERS": "Principais detentores",
-        "PUBLIC_ONLY_NOTE": "A contagem de contribuições inclui todas as cópias confirmadas. Apenas os proprietários com um perfil público são listados.",
-        "NO_HOLDERS": "Ainda não há proprietários públicos deste item.",
-        "HOLDER_COLUMN": "Titular",
-        "SHARE_COLUMN": "Partilhar",
-        "OWNED_COLUMN": "Concluído",
-        "BREADCRUMBS": {
-          "HOME": "Página inicial",
-          "DATABASE": "Base de dados de itens"
-        }
-      },
-      "SEO_CONTENT": {
-        "SECTION_1": {
-          "HEADING": "O que é a base de dados de itens do MM2?",
-          "PARAGRAPH_1": "A Base de Dados de Itens MM2 agrega todo o inventário importado para a BloxSwaps numa única visualização da oferta circulante confirmada. Em vez de ter de adivinhar quão raro um «godly» ou «chroma» realmente é, pode ver o número total de exemplares cuja existência está confirmada entre todos os jogadores monitorizados.",
-          "PARAGRAPH_2": "Cada item apresenta o total de unidades existentes e o número de proprietários distintos que o possuem. Abra qualquer item para ver os jogadores que possuem mais cópias e clique para aceder ao perfil público e visualizar o seu inventário completo."
-        },
-        "SECTION_2": {
-          "HEADING": "Como utilizá-la para negociar",
-          "PARAGRAPH_1": "A oferta em circulação é um dos sinais mais claros de verdadeira raridade. Os itens com muito poucas cópias confirmadas são mais difíceis de encontrar e tendem a manter ou aumentar o seu valor, enquanto os itens com grande oferta são mais fáceis de adquirir. Utilize a base de dados para encontrar os itens que deseja, avalie a sua raridade antes de uma transação e descubra quais os negociantes que possuem os itens que procura."
-        },
-        "FAQ_TITLE": "Perguntas frequentes",
-        "FAQ": {
-          "1": {
-            "QUESTION": "O que significa «oferta em circulação»?",
-            "ANSWER": "A oferta em circulação é o número total de cópias confirmadas de um item em todos os inventários importados para a BloxSwaps. Contabiliza todos os proprietários, incluindo aqueles com perfis privados, pelo que reflete a verdadeira oferta registada."
-          },
-          "2": {
-            "QUESTION": "Porque é que não consigo ver alguns proprietários?",
-            "ANSWER": "Os proprietários só são listados se tiverem um perfil público. Os jogadores com perfis privados continuam a contar para a oferta total em circulação, mas a sua identidade fica oculta na lista de detentores."
-          },
-          "3": {
-            "QUESTION": "Como é determinada a raridade?",
-            "ANSWER": "A raridade aqui baseia-se na oferta em circulação confirmada, e não numa opinião. Quanto menos exemplares existirem nos inventários monitorizados, mais raro é o item na prática."
-          },
-          "4": {
-            "QUESTION": "Com que frequência são atualizados os dados?",
-            "ANSWER": "Os números relativos à oferta são atualizados regularmente à medida que os jogadores importam os seus inventários. Quanto mais inventários forem importados, mais completa e precisa se torna a base de dados."
-          }
-        }
-      },
-      "SEARCH_PLACEHOLDER": "Pesquisar itens...",
-      "EMPTY": "Não foram encontrados resultados correspondentes à sua pesquisa",
-      "PAGINATION": "Página {page} de {total}",
-      "STATS": {
-        "DISTINCT_ITEMS": "Itens únicos monitorizados",
-        "TOTAL_UNITS": "Total de textos monitorizados"
-      },
-      "SORT": {
-        "SUPPLY_HIGH": "Maior oferta",
-        "SUPPLY_LOW": "Mais raras",
-        "HOLDERS": "A maioria dos proprietários",
-        "NAME": "Nome"
-      },
-      "CARD": {
-        "SUPPLY": "Oferta em circulação"
       }
     },
     "HOME_PAGE": {
@@ -1507,7 +1428,6 @@
       "FAQ": "FAQ",
       "BLOG": "Blogue",
       "MM2_VALUES": "Lista de valores da MM2",
-      "ITEM_DATABASE": "Base de dados de itens do MM2",
       "TRADE": "MM2 Negociar",
       "AFFILIATE": "Filial",
       "TRADE_CHECKER": "MM2 Verificador de Negociação"

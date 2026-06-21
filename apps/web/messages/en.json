@@ -108,8 +108,7 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker",
-    "ITEM_DATABASE": "Item Database"
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
@@ -762,6 +761,10 @@
         "NAME_ASC": "Name: A → Z",
         "NAME_DESC": "Name: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Unique items tracked",
+        "TOTAL_COPIES": "Total copies tracked"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Name",
@@ -769,6 +772,8 @@
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Demand",
         "COL_MARKET": "Market Value",
+        "COL_SUPPLY": "Supply",
+        "COL_HOLDERS": "Owners",
         "EMPTY": "No items to display.",
         "EMPTY_FILTERED": "No items match these filters.",
         "CHROMA": "CHROMA"
@@ -1158,6 +1163,17 @@
             "ANSWER": "Value is the price an item is worth in a trade. Demand reflects how actively players are looking for that item. A high-value item can have low demand if fewer players are actively trading for it, and a lower-value item can have high demand if it's widely sought after. Both factors matter when deciding whether a trade is worth taking."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Circulating Supply",
+        "HOLDERS": "Owners",
+        "AVG_PER_OWNER": "Avg Per Owner",
+        "TOP_HOLDERS": "Top Holders",
+        "PUBLIC_ONLY_NOTE": "Supply counts every confirmed copy. Only owners with a public profile are listed.",
+        "NO_HOLDERS": "No public owners of this item yet.",
+        "HOLDER_COLUMN": "Holder",
+        "SHARE_COLUMN": "Share",
+        "OWNED_COLUMN": "Owned"
       }
     },
     "TRADE_CHECKER": {
@@ -1226,85 +1242,6 @@
           "ITEM_5": {
             "QUESTION": "What's the difference between a trade checker and a value list?",
             "PARAGRAPH_1": "A value list shows you how much individual items are worth. A trade checker takes those values and compares the total on both sides of a trade, giving you a clear picture of whether a deal is fair, a win, or a loss."
-          }
-        }
-      }
-    },
-    "ITEM_DATABASE": {
-      "SEO": {
-        "TITLE": "MM2 Item Database | Circulating Supply & Item Owners",
-        "DESC": "Explore the MM2 item database. See the confirmed circulating supply of every item, how rare each one truly is, and who owns the most across all tracked inventories."
-      },
-      "TITLE": "MM2 Item Database",
-      "SUBTITLE": "Discover how rare every MM2 item really is by its confirmed circulating supply, and see who owns the most.",
-      "TOTALS": {
-        "UNIQUE_ITEMS": "Unique items tracked",
-        "TOTAL_COPIES": "Total copies tracked"
-      },
-      "FILTERS": {
-        "SEARCH_PLACEHOLDER": "Search items...",
-        "TYPE": "Type",
-        "RARITY": "Rarity",
-        "RESET": "Reset filters",
-        "TRIGGER": "Filters",
-        "EXPAND": "Expand filters",
-        "COLLAPSE": "Collapse filters",
-        "CLEAR": "Clear {filter}"
-      },
-      "TABLE": {
-        "COL_ITEM": "Item",
-        "COL_NAME": "Name",
-        "COL_RARITY": "Rarity",
-        "COL_HOLDERS": "Owners",
-        "COL_SUPPLY": "Supply",
-        "EMPTY": "No tracked items yet",
-        "EMPTY_FILTERED": "No items match your filters"
-      },
-      "DETAIL": {
-        "SEO_TITLE": "{name} Supply & Owners | MM2 Item Database",
-        "SEO_DESC": "See the confirmed circulating supply of {name}, how rare it is, and the top owners across all tracked MM2 inventories.",
-        "NOT_FOUND_TITLE": "Item Not Found | MM2 Item Database",
-        "CIRCULATING_SUPPLY": "Circulating Supply",
-        "HOLDERS": "Owners",
-        "AVG_PER_OWNER": "Avg Per Owner",
-        "TOP_HOLDERS": "Top Holders",
-        "PUBLIC_ONLY_NOTE": "Supply counts every confirmed copy. Only owners with a public profile are listed.",
-        "NO_HOLDERS": "No public owners of this item yet.",
-        "HOLDER_COLUMN": "Holder",
-        "SHARE_COLUMN": "Share",
-        "OWNED_COLUMN": "Owned",
-        "BREADCRUMBS": {
-          "HOME": "Home",
-          "DATABASE": "Item Database"
-        }
-      },
-      "SEO_CONTENT": {
-        "SECTION_1": {
-          "HEADING": "What Is the MM2 Item Database?",
-          "PARAGRAPH_1": "The MM2 Item Database aggregates every imported inventory on BloxSwaps into a single view of confirmed circulating supply. Instead of guessing how rare a godly or chroma really is, you can see the total number of copies that are confirmed to exist across all tracked players.",
-          "PARAGRAPH_2": "Each item shows its total units in existence and how many distinct owners hold it. Open any item to see the players who own the most copies, and click through to a public profile to view their full inventory."
-        },
-        "SECTION_2": {
-          "HEADING": "How To Use It For Trading",
-          "PARAGRAPH_1": "Circulating supply is one of the clearest signals of true rarity. Items with very few confirmed copies are harder to find and tend to hold or grow in value, while items with large supplies are easier to acquire. Use the database to find items you want, gauge how rare they are before a trade, and discover which traders own the items you're hunting for."
-        },
-        "FAQ_TITLE": "Frequently Asked Questions",
-        "FAQ": {
-          "1": {
-            "QUESTION": "What does circulating supply mean?",
-            "ANSWER": "Circulating supply is the total number of confirmed copies of an item across every inventory imported into BloxSwaps. It counts every owner, including those with private profiles, so it reflects the true tracked supply."
-          },
-          "2": {
-            "QUESTION": "Why can't I see some owners?",
-            "ANSWER": "Owners are only listed if they have a public profile. Players with private profiles still count toward the total circulating supply, but their identity is hidden from the holders list."
-          },
-          "3": {
-            "QUESTION": "How is rarity determined?",
-            "ANSWER": "Rarity here is based on confirmed circulating supply rather than an opinion. The fewer copies that exist across tracked inventories, the rarer the item is in practice."
-          },
-          "4": {
-            "QUESTION": "How often is the data updated?",
-            "ANSWER": "Supply figures refresh regularly as players import their inventories. The more inventories that are imported, the more complete and accurate the database becomes."
           }
         }
       }
@@ -1491,7 +1428,6 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "MM2 Values List",
-      "ITEM_DATABASE": "MM2 Item Database",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2 Trade Checker"

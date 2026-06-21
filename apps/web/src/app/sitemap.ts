@@ -284,13 +284,10 @@ export default async function sitemap(props: {
   for (const typeSlug of ["gun", "knife", "pet"]) {
     mm2ValueSlugs.add(typeSlug);
   }
-  const itemSlugs = new Set<string>();
   try {
     const items = await getSiteItemsCached(3600);
     for (const item of items) {
-      const slug = itemHrefSlug(item);
-      mm2ValueSlugs.add(slug);
-      itemSlugs.add(slug);
+      mm2ValueSlugs.add(itemHrefSlug(item));
     }
   } catch (error) {
     console.error("Error fetching items for sitemap:", error);
@@ -305,19 +302,6 @@ export default async function sitemap(props: {
       priority: 0.6,
       alternates: {
         languages: buildAlternates(valueRoutePath),
-      },
-    });
-  }
-
-  for (const itemSlug of itemSlugs) {
-    const itemRoutePath = `/item-database/${itemSlug}`;
-    sitemapEntries.push({
-      url: buildUrl(locale, itemRoutePath),
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.6,
-      alternates: {
-        languages: buildAlternates(itemRoutePath),
       },
     });
   }

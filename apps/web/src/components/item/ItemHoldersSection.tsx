@@ -7,48 +7,38 @@ import type {
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { CrownIcon } from "@phosphor-icons/react";
-import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import {
-  CHROMA_BORDER,
-  CHROMA_COLOR,
-  getRarityColor,
-  getRarityGradient,
-} from "@web/src/components/trade/cards/utils/color";
 import { useItemHolders } from "@web/src/hooks/itemDatabase/useItemDatabaseQueries";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 
 const RANK_COLORS = ["#FFD700", "#C0C0C0", "#CD7F32"];
 const SKELETON_ROWS = ["a", "b", "c", "d", "e"];
 
-export default function Client({
-  item,
-  initialHolders,
-  breadcrumbs,
-}: {
-  item: ItemSupplyResponseDto;
+type Props = {
+  itemId: ItemSupplyResponseDto["id"];
+  // Server-rendered totals shown until the live holders query resolves
+  circulatingSupplyFallback?: number;
+  holderCountFallback?: number;
   initialHolders?: ItemHoldersResponseDto;
-  breadcrumbs: ReactNode;
-}) {
-  const t = useTranslations("PAGES.ITEM_DATABASE.DETAIL");
+};
+
+export default function ItemHoldersSection({
+  itemId,
+  circulatingSupplyFallback = 0,
+  holderCountFallback = 0,
+  initialHolders,
+}: Props) {
+  const t = useTranslations("PAGES.VALUE_SHEET.HOLDERS");
   const { data: holdersData, isLoading } = useItemHolders(
-    item.id,
+    itemId,
     initialHolders,
   );
 
-  const rarity = (item.rarity || "").toUpperCase();
-  const rarityColor = item.chroma ? CHROMA_COLOR : getRarityColor(rarity);
-  const rarityGradient = getRarityGradient(rarity);
-  const displayName = item.chroma
-    ? `Chroma ${item.displayName}`
-    : item.displayName;
-
   const circulatingSupply =
-    holdersData?.circulatingSupply ?? item.circulatingSupply;
-  const holderCount = holdersData?.holderCount ?? item.holderCount;
+    holdersData?.circulatingSupply ?? circulatingSupplyFallback;
+  const holderCount = holdersData?.holderCount ?? holderCountFallback;
   const holders = holdersData?.holders ?? [];
   const avgPerOwner =
     holderCount > 0 ? Math.round(circulatingSupply / holderCount) : 0;
@@ -62,46 +52,8 @@ export default function Client({
   ];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-      {breadcrumbs}
-
-      <div className="mt-4 flex items-center gap-4 sm:gap-5">
-        <div
-          className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-28 sm:w-28"
-          style={{
-            background: rarityGradient,
-          }}
-        >
-          {item.chroma && (
-            <div
-              className="absolute inset-x-0 bottom-0 z-10 h-0.5"
-              style={{ background: CHROMA_BORDER }}
-            />
-          )}
-          <Image
-            width={88}
-            height={88}
-            unoptimized
-            alt={displayName}
-            className="object-contain"
-            src={item.image || fallbackImage}
-          />
-        </div>
-
-        <div className="min-w-0">
-          <p
-            className="text-xs font-semibold uppercase tracking-wide"
-            style={{ color: rarityColor }}
-          >
-            {item.rarity} · {item.type}
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-            {displayName}
-          </h1>
-        </div>
-      </div>
-
-      <div className="mt-6 flex overflow-hidden rounded-lg border border-border bg-overlay">
+    <div>
+      <div className="flex overflow-hidden rounded-lg border border-border bg-overlay">
         {stats.map((stat, index) => (
           <div
             key={stat.label}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { ItemSupplyResponseDto } from "@bloxswaps/dto";
 import { Modal } from "@heroui/react";
 import {
   ArrowRightIcon,
@@ -20,7 +20,7 @@ import {
 import { itemHrefSlug, rarityHex } from "./utils";
 
 type Props = {
-  item: ItemDetailsQuantityResponseDto | null;
+  item: ItemSupplyResponseDto | null;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 };
@@ -58,7 +58,7 @@ function TickerHero({
   range,
   isOpen,
 }: {
-  item: ItemDetailsQuantityResponseDto;
+  item: ItemSupplyResponseDto;
   range: RangeKey;
   isOpen: boolean;
 }) {

@@ -108,8 +108,7 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker",
-    "ITEM_DATABASE": "Baza danych przedmiotów"
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
@@ -762,6 +761,10 @@
         "NAME_ASC": "Nazwa: A → Z",
         "NAME_DESC": "Nazwa: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Śledzenie unikalnych pozycji",
+        "TOTAL_COPIES": "Łączna liczba tekstów poddanych weryfikacji"
+      },
       "TABLE": {
         "COL_ITEM": "Pozycja",
         "COL_NAME": "Nazwa",
@@ -769,6 +772,8 @@
         "COL_RARITY": "Rzadkość",
         "COL_DEMAND": "Zapotrzebowanie",
         "COL_MARKET": "Wartość rynkowa",
+        "COL_SUPPLY": "Dostawa",
+        "COL_HOLDERS": "Właściciele",
         "EMPTY": "Brak elementów do wyświetlenia.",
         "EMPTY_FILTERED": "Żadne elementy nie pasują do tych filtrów.",
         "CHROMA": "CHROMA"
@@ -1158,6 +1163,17 @@
             "ANSWER": "Wartość to cena, jaką przedmiot jest wart w transakcji. Popyt odzwierciedla, jak aktywnie gracze szukają tego przedmiotu. Przedmiot o wysokiej wartości może mieć niski popyt, jeśli mniej graczy aktywnie nim handluje, a przedmiot o niższej wartości może mieć wysoki popyt, jeśli jest powszechnie poszukiwany. Oba czynniki mają znaczenie przy podejmowaniu decyzji, czy warto dokonać transakcji."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Podaż w obiegu",
+        "HOLDERS": "Właściciele",
+        "AVG_PER_OWNER": "Średnia na właściciela",
+        "TOP_HOLDERS": "Najwięksi posiadacze",
+        "PUBLIC_ONLY_NOTE": "Liczba dostaw obejmuje wszystkie potwierdzone kopie. Na liście znajdują się wyłącznie właściciele posiadający publiczny profil.",
+        "NO_HOLDERS": "Nie ma jeszcze żadnych publicznych właścicieli tego elementu.",
+        "HOLDER_COLUMN": "Posiadacz",
+        "SHARE_COLUMN": "Udostępnij",
+        "OWNED_COLUMN": "Zrealizowano"
       }
     },
     "TRADE_CHECKER": {
@@ -1228,101 +1244,6 @@
             "PARAGRAPH_1": "Lista wartości pokazuje, ile warte są poszczególne przedmioty. Trade checker bierze te wartości i porównuje sumę po obu stronach wymiany, dając jasny obraz tego, czy transakcja jest uczciwa, korzystna, czy stratna."
           }
         }
-      }
-    },
-    "ITEM_DATABASE": {
-      "SEO": {
-        "TITLE": "Baza danych przedmiotów MM2 | Podaż w obiegu i właściciele przedmiotów",
-        "DESC": "Zapoznaj się z bazą danych przedmiotów MM2. Sprawdź potwierdzoną podaż w obiegu każdego przedmiotu, jego rzeczywistą rzadkość oraz to, kto posiada najwięcej egzemplarzy we wszystkich monitorowanych zasobach."
-      },
-      "TITLE": "Baza danych przedmiotów MM2",
-      "SUBTITLE": "Dowiedz się, jak rzadki jest naprawdę każdy przedmiot MM2 na podstawie jego potwierdzonej podaży w obiegu i sprawdź, kto posiada ich najwięcej.",
-      "TOTALS": {
-        "UNIQUE_ITEMS": "Śledzone unikalne pozycje",
-        "TOTAL_COPIES": "Łączna liczba tekstów podlegających monitorowaniu"
-      },
-      "FILTERS": {
-        "SEARCH_PLACEHOLDER": "Wyszukaj elementy...",
-        "TYPE": "Typ",
-        "RARITY": "Rzadkość",
-        "RESET": "Zresetuj filtry",
-        "TRIGGER": "Filtry",
-        "EXPAND": "Rozwiń filtry",
-        "COLLAPSE": "Zwiń filtry",
-        "CLEAR": "Wyczyść {filter}"
-      },
-      "TABLE": {
-        "COL_ITEM": "Pozycja",
-        "COL_NAME": "Nazwa",
-        "COL_RARITY": "Rzadkość",
-        "COL_HOLDERS": "Właściciele",
-        "COL_SUPPLY": "Dostawa",
-        "EMPTY": "Brak śledzonych pozycji",
-        "EMPTY_FILTERED": "Brak wyników spełniających podane kryteria"
-      },
-      "DETAIL": {
-        "SEO_TITLE": "{name} Podaż i właściciele | Baza danych przedmiotów MM2",
-        "SEO_DESC": "Sprawdź potwierdzoną podaż w obiegu {name}, jej rzadkość oraz największych posiadaczy we wszystkich monitorowanych zasobach MM2.",
-        "NOT_FOUND_TITLE": "Nie znaleziono pozycji | Baza danych pozycji MM2",
-        "CIRCULATING_SUPPLY": "Podaż w obiegu",
-        "HOLDERS": "Właściciele",
-        "AVG_PER_OWNER": "Średnia na właściciela",
-        "TOP_HOLDERS": "Najwięksi posiadacze",
-        "PUBLIC_ONLY_NOTE": "Liczba dostaw obejmuje wszystkie potwierdzone kopie. Na liście znajdują się wyłącznie właściciele posiadający publiczny profil.",
-        "NO_HOLDERS": "Nie ma jeszcze żadnych publicznych właścicieli tego elementu.",
-        "HOLDER_COLUMN": "Posiadacz",
-        "SHARE_COLUMN": "Udostępnij",
-        "OWNED_COLUMN": "Zrealizowano",
-        "BREADCRUMBS": {
-          "HOME": "Strona główna",
-          "DATABASE": "Baza danych przedmiotów"
-        }
-      },
-      "SEO_CONTENT": {
-        "SECTION_1": {
-          "HEADING": "Czym jest baza danych przedmiotów MM2?",
-          "PARAGRAPH_1": "Baza danych przedmiotów MM2 agreguje wszystkie zasoby zaimportowane do serwisu BloxSwaps, tworząc jeden widok potwierdzonej podaży w obiegu. Zamiast zgadywać, jak rzadki jest dany przedmiot typu „godly” lub „chroma”, możesz sprawdzić całkowitą liczbę egzemplarzy, których istnienie zostało potwierdzone u wszystkich śledzonych graczy.",
-          "PARAGRAPH_2": "Przy każdej pozycji podana jest łączna liczba istniejących egzemplarzy oraz liczba różnych właścicieli, którzy ją posiadają. Otwórz dowolną pozycję, aby zobaczyć graczy posiadających najwięcej egzemplarzy, a następnie kliknij, aby przejść do publicznego profilu i wyświetlić ich pełny ekwipunek."
-        },
-        "SECTION_2": {
-          "HEADING": "Jak korzystać z platformy do handlu",
-          "PARAGRAPH_1": "Podaż w obiegu jest jednym z najwyraźniejszych wskaźników prawdziwej rzadkości. Przedmioty, których potwierdzono bardzo niewiele egzemplarzy, są trudniejsze do znalezienia i zazwyczaj utrzymują swoją wartość lub zyskują na wartości, podczas gdy przedmioty o dużej podaży są łatwiejsze do zdobycia. Skorzystaj z bazy danych, aby znaleźć interesujące Cię przedmioty, ocenić ich rzadkość przed transakcją oraz dowiedzieć się, którzy handlowcy posiadają przedmioty, których szukasz."
-        },
-        "FAQ_TITLE": "Najczęściej zadawane pytania",
-        "FAQ": {
-          "1": {
-            "QUESTION": "Co oznacza termin „podaż w obiegu”?",
-            "ANSWER": "Podaż w obiegu to łączna liczba potwierdzonych egzemplarzy danego przedmiotu we wszystkich zasobach zaimportowanych do BloxSwaps. Uwzględnia ona wszystkich właścicieli, w tym tych z prywatnymi profilami, dzięki czemu odzwierciedla rzeczywistą, śledzoną podaż."
-          },
-          "2": {
-            "QUESTION": "Dlaczego nie widzę niektórych właścicieli?",
-            "ANSWER": "Właściciele są wyświetleni na liście tylko wtedy, gdy mają profil publiczny. Gracze z profilami prywatnymi nadal wliczają się do całkowitej podaży w obiegu, ale ich tożsamość jest ukryta na liście posiadaczy."
-          },
-          "3": {
-            "QUESTION": "Jak określa się rzadkość?",
-            "ANSWER": "Rzadkość jest tutaj określana na podstawie potwierdzonej podaży w obiegu, a nie na podstawie subiektywnej oceny. Im mniej egzemplarzy znajduje się w monitorowanych zasobach, tym rzadszy jest dany przedmiot w praktyce."
-          },
-          "4": {
-            "QUESTION": "Jak często aktualizowane są dane?",
-            "ANSWER": "Dane dotyczące zasobów są regularnie aktualizowane w miarę importowania ekwipunków przez graczy. Im więcej ekwipunków zostanie zaimportowanych, tym bardziej kompletna i dokładna staje się baza danych."
-          }
-        }
-      },
-      "SEARCH_PLACEHOLDER": "Wyszukaj elementy...",
-      "EMPTY": "Nie znaleziono wyników odpowiadających Twojemu zapytaniu",
-      "PAGINATION": "Strona {page} z {total}",
-      "STATS": {
-        "DISTINCT_ITEMS": "Śledzone unikalne przedmioty",
-        "TOTAL_UNITS": "Łączna liczba tekstów podlegających monitorowaniu"
-      },
-      "SORT": {
-        "SUPPLY_HIGH": "Największa podaż",
-        "SUPPLY_LOW": "Najrzadsze",
-        "HOLDERS": "Większość właścicieli",
-        "NAME": "Nazwa"
-      },
-      "CARD": {
-        "SUPPLY": "Podaż w obiegu"
       }
     },
     "HOME_PAGE": {
@@ -1507,7 +1428,6 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "MM2_VALUES": "Lista wartości MM2",
-      "ITEM_DATABASE": "Baza danych przedmiotów MM2",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
       "TRADE_CHECKER": "MM2 Trade Checker"

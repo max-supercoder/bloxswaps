@@ -1,4 +1,7 @@
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type {
+  ItemDetailsQuantityResponseDto,
+  ItemSupplyResponseDto,
+} from "@bloxswaps/dto";
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
@@ -13,6 +16,10 @@ import {
   getRelatedItemsCached,
   getSiteItemsCached,
 } from "@web/src/lib/api/inventory";
+import {
+  getItemHoldersCached,
+  getItemSupplyCached,
+} from "@web/src/lib/api/itemDatabase";
 // import { getPriceHistoryCached } from "@web/src/lib/api/stats";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
@@ -230,9 +237,9 @@ export default async function ItemDetailPage({
   if (rarity) {
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
-    let items: ItemDetailsQuantityResponseDto[] = [];
+    let items: ItemSupplyResponseDto[] = [];
     try {
-      items = await getSiteItemsCached(3600);
+      items = await getItemSupplyCached(3600);
     } catch (e) {
       console.error(e);
       items = [];
@@ -253,9 +260,9 @@ export default async function ItemDetailPage({
   if (type) {
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
-    let items: ItemDetailsQuantityResponseDto[] = [];
+    let items: ItemSupplyResponseDto[] = [];
     try {
-      items = await getSiteItemsCached(3600);
+      items = await getItemSupplyCached(3600);
     } catch (e) {
       console.error(e);
       items = [];
@@ -280,7 +287,9 @@ export default async function ItemDetailPage({
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
   const similar = await getSimilar(items, item);
-  // const priceHistory = await getPriceHistoryCached(item.id);
+  const initialHolders = await getItemHoldersCached(item.id).catch(
+    () => undefined,
+  );
   const name = itemSeoName(item);
 
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -317,6 +326,7 @@ export default async function ItemDetailPage({
         similar={similar}
         allItems={items}
         priceHistory={[]}
+        initialHolders={initialHolders}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}

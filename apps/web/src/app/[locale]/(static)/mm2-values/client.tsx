@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { ItemSupplyResponseDto } from "@bloxswaps/dto";
 import { cn, Drawer } from "@heroui/react";
 import { CaretDoubleRightIcon } from "@phosphor-icons/react";
 import FilterBar from "@web/src/components/value-sheet/FilterBar";
@@ -22,7 +22,7 @@ import { useDebounce } from "use-debounce";
 import CategoryLinks from "./_components/CategoryLinks";
 
 type Props = {
-  items: ItemDetailsQuantityResponseDto[];
+  items: ItemSupplyResponseDto[];
   initialRarity?: string;
   initialType?: string;
   initialPage?: number;
@@ -47,6 +47,17 @@ export default function Client({
 
   const locale = useLocale() as Locale;
   const tFilters = useTranslations("PAGES.VALUE_SHEET.FILTERS");
+
+  // Totals reflect the whole list, independent of the active filters
+  const { uniqueItems, totalCopies } = useMemo(() => {
+    let unique = 0;
+    let copies = 0;
+    for (const item of items) {
+      if (item.circulatingSupply > 0) unique += 1;
+      copies += item.circulatingSupply;
+    }
+    return { uniqueItems: unique, totalCopies: copies };
+  }, [items]);
 
   const priceBounds = useMemo<[number, number]>(() => {
     if (items.length === 0) return [0, 0];
@@ -102,9 +113,9 @@ export default function Client({
       });
     }
 
-    const marketValue = (i: ItemDetailsQuantityResponseDto) =>
+    const marketValue = (i: ItemSupplyResponseDto) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
-    const demandValue = (i: ItemDetailsQuantityResponseDto) => {
+    const demandValue = (i: ItemSupplyResponseDto) => {
       const value = i.currentPrices?.demand;
       return typeof value === "number" && !Number.isNaN(value) ? value : null;
     };
@@ -123,6 +134,10 @@ export default function Client({
           if (bDemand === null) return -1;
           return dir === "asc" ? aDemand - bDemand : bDemand - aDemand;
         }
+        case "supply":
+          return dir === "asc"
+            ? a.circulatingSupply - b.circulatingSupply
+            : b.circulatingSupply - a.circulatingSupply;
         default:
           return dir === "asc"
             ? marketValue(a).comparedTo(marketValue(b))
@@ -267,6 +282,8 @@ export default function Client({
             locale={locale}
             rarity={initialRarity}
             type={initialType}
+            uniqueItems={uniqueItems}
+            totalCopies={totalCopies}
           />
         </div>
         <div

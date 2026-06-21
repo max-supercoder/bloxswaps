@@ -2,10 +2,12 @@
 
 import type {
   ItemDetailsQuantityResponseDto,
+  ItemHoldersResponseDto,
   PriceHistoryPointResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
+import ItemHoldersSection from "@web/src/components/item/ItemHoldersSection";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
 // import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
@@ -29,6 +31,7 @@ type Props = {
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
+  initialHolders?: ItemHoldersResponseDto;
   breadcrumbs?: ReactNode;
 };
 
@@ -57,6 +60,7 @@ export default function ItemDetailClient({
   similar,
   allItems,
   priceHistory,
+  initialHolders,
   breadcrumbs,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAIL_PAGE");
@@ -328,6 +332,10 @@ export default function ItemDetailClient({
         </div>
 
         <div className="min-w-0 lg:col-span-2 lg:row-start-2">
+          <ItemHoldersSection
+            itemId={item.id}
+            initialHolders={initialHolders}
+          />
           {/* <PriceHistoryCard
             itemId={item.id}
             title={t("VALUE_HISTORY")}

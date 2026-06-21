@@ -108,8 +108,7 @@
     "FAQ": "Preguntas Frecuentes",
     "CREATOR_CODE": "Código del creador",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker",
-    "ITEM_DATABASE": "Base de datos de artículos"
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
@@ -762,6 +761,10 @@
         "NAME_ASC": "Nombre: A → Z",
         "NAME_DESC": "Nombre: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Artículos únicos registrados",
+        "TOTAL_COPIES": "Total de textos revisados"
+      },
       "TABLE": {
         "COL_ITEM": "Artículo",
         "COL_NAME": "Nombre",
@@ -769,6 +772,8 @@
         "COL_RARITY": "Rareza",
         "COL_DEMAND": "Demanda",
         "COL_MARKET": "Valor de mercado",
+        "COL_SUPPLY": "Suministro",
+        "COL_HOLDERS": "Propietarios",
         "EMPTY": "No hay artículos para mostrar.",
         "EMPTY_FILTERED": "No hay resultados que coincidan con estos filtros.",
         "CHROMA": "CROMA"
@@ -1158,6 +1163,17 @@
             "ANSWER": "El valor es el precio que tiene un objeto en un intercambio. La demanda refleja el interés que tienen los jugadores por ese objeto. Un objeto de gran valor puede tener poca demanda si hay pocos jugadores que lo busquen activamente, y un objeto de menor valor puede tener mucha demanda si es muy codiciado. Ambos factores son importantes a la hora de decidir si merece la pena realizar un intercambio."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Oferta en circulación",
+        "HOLDERS": "Propietarios",
+        "AVG_PER_OWNER": "Media por propietario",
+        "TOP_HOLDERS": "Principales titulares",
+        "PUBLIC_ONLY_NOTE": "El recuento incluye todas las traducciones confirmadas. Solo aparecen los propietarios con un perfil público.",
+        "NO_HOLDERS": "Aún no hay propietarios públicos de este elemento.",
+        "HOLDER_COLUMN": "Titular",
+        "SHARE_COLUMN": "Compartir",
+        "OWNED_COLUMN": "Realizado"
       }
     },
     "TRADE_CHECKER": {
@@ -1228,101 +1244,6 @@
             "PARAGRAPH_1": "Una lista de valores te muestra cuánto vale cada artículo por separado. Un verificador de intercambios toma esos valores y compara el total de ambos lados de un intercambio, dándote una imagen clara de si el trato es justo, una victoria o una pérdida."
           }
         }
-      }
-    },
-    "ITEM_DATABASE": {
-      "SEO": {
-        "TITLE": "Base de datos de objetos de MM2 | Oferta en circulación y propietarios de objetos",
-        "DESC": "Explora la base de datos de artículos de MM2. Consulta el suministro circulante confirmado de cada artículo, su rareza real y quién posee la mayor cantidad en todos los inventarios registrados."
-      },
-      "TITLE": "Base de datos de artículos de MM2",
-      "SUBTITLE": "Descubre la rareza real de cada artículo de MM2 según su oferta circulante confirmada y comprueba quién posee la mayor cantidad.",
-      "TOTALS": {
-        "UNIQUE_ITEMS": "Artículos únicos registrados",
-        "TOTAL_COPIES": "Total de textos controlados"
-      },
-      "FILTERS": {
-        "SEARCH_PLACEHOLDER": "Buscar elementos...",
-        "TYPE": "Tipo",
-        "RARITY": "Rareza",
-        "RESET": "Restablecer filtros",
-        "TRIGGER": "Filtros",
-        "EXPAND": "Ampliar filtros",
-        "COLLAPSE": "Ocultar filtros",
-        "CLEAR": "Borrar {filter}"
-      },
-      "TABLE": {
-        "COL_ITEM": "Elemento",
-        "COL_NAME": "Nombre",
-        "COL_RARITY": "Rareza",
-        "COL_HOLDERS": "Propietarios",
-        "COL_SUPPLY": "Suministro",
-        "EMPTY": "Aún no hay elementos con seguimiento",
-        "EMPTY_FILTERED": "No hay resultados que se ajusten a tus criterios de búsqueda"
-      },
-      "DETAIL": {
-        "SEO_TITLE": "{name} Oferta y propietarios | Base de datos de artículos de MM2",
-        "SEO_DESC": "Consulta el suministro circulante confirmado de {name}, su grado de escasez y los principales propietarios en todos los inventarios de MM2 objeto de seguimiento.",
-        "NOT_FOUND_TITLE": "Elemento no encontrado | Base de datos de elementos de MM2",
-        "CIRCULATING_SUPPLY": "Oferta en circulación",
-        "HOLDERS": "Propietarios",
-        "AVG_PER_OWNER": "Media por propietario",
-        "TOP_HOLDERS": "Principales titulares",
-        "PUBLIC_ONLY_NOTE": "El recuento incluye todas las traducciones confirmadas. Solo aparecen los propietarios con un perfil público.",
-        "NO_HOLDERS": "Aún no hay propietarios públicos de este elemento.",
-        "HOLDER_COLUMN": "Titular",
-        "SHARE_COLUMN": "Compartir",
-        "OWNED_COLUMN": "Realizado",
-        "BREADCRUMBS": {
-          "HOME": "Inicio",
-          "DATABASE": "Base de datos de artículos"
-        }
-      },
-      "SEO_CONTENT": {
-        "SECTION_1": {
-          "HEADING": "¿Qué es la base de datos de objetos de MM2?",
-          "PARAGRAPH_1": "La base de datos de objetos de MM2 agrupa todo el inventario importado a BloxSwaps en una única vista del suministro circulante confirmado. En lugar de tener que adivinar cuán raro es realmente un objeto «godly» o «chroma», puedes ver el número total de copias cuya existencia está confirmada entre todos los jugadores registrados.",
-          "PARAGRAPH_2": "Cada objeto muestra el número total de unidades existentes y cuántos propietarios distintos lo poseen. Abre cualquier objeto para ver los jugadores que poseen más copias y haz clic en su perfil público para ver su inventario completo."
-        },
-        "SECTION_2": {
-          "HEADING": "Cómo utilizarla para operar",
-          "PARAGRAPH_1": "La oferta en circulación es uno de los indicadores más claros de la verdadera rareza. Los artículos con muy pocas copias confirmadas son más difíciles de encontrar y suelen mantener o aumentar su valor, mientras que los artículos con un gran suministro son más fáciles de adquirir. Utiliza la base de datos para encontrar los artículos que deseas, evalúa su rareza antes de realizar un intercambio y descubre qué usuarios tienen los artículos que estás buscando."
-        },
-        "FAQ_TITLE": "Preguntas frecuentes",
-        "FAQ": {
-          "1": {
-            "QUESTION": "¿Qué significa «oferta en circulación»?",
-            "ANSWER": "El suministro en circulación es el número total de copias confirmadas de un artículo en todos los inventarios importados a BloxSwaps. Se contabiliza a todos los propietarios, incluidos los de perfiles privados, por lo que refleja el suministro real registrado."
-          },
-          "2": {
-            "QUESTION": "¿Por qué no puedo ver a algunos propietarios?",
-            "ANSWER": "Los propietarios solo aparecen en la lista si tienen un perfil público. Los jugadores con perfiles privados siguen contando para el suministro total en circulación, pero su identidad no aparece en la lista de titulares."
-          },
-          "3": {
-            "QUESTION": "¿Cómo se determina la rareza?",
-            "ANSWER": "En este caso, la rareza se basa en el suministro circulante confirmado, y no en una opinión. Cuantas menos unidades existan en los inventarios registrados, más raro es el artículo en la práctica."
-          },
-          "4": {
-            "QUESTION": "¿Con qué frecuencia se actualizan los datos?",
-            "ANSWER": "Las cifras de suministro se actualizan periódicamente a medida que los jugadores importan sus inventarios. Cuantos más inventarios se importen, más completa y precisa será la base de datos."
-          }
-        }
-      },
-      "SEARCH_PLACEHOLDER": "Buscar elementos...",
-      "EMPTY": "No hay resultados que coincidan con tu búsqueda",
-      "PAGINATION": "Página {page} de {total}",
-      "STATS": {
-        "DISTINCT_ITEMS": "Artículos únicos registrados",
-        "TOTAL_UNITS": "Total de textos controlados"
-      },
-      "SORT": {
-        "SUPPLY_HIGH": "Mayor oferta",
-        "SUPPLY_LOW": "Más raras",
-        "HOLDERS": "La mayoría de los propietarios",
-        "NAME": "Nombre"
-      },
-      "CARD": {
-        "SUPPLY": "Oferta en circulación"
       }
     },
     "HOME_PAGE": {
@@ -1507,7 +1428,6 @@
       "FAQ": "Preguntas Frecuentes",
       "BLOG": "Blog",
       "MM2_VALUES": "Lista de valores MM2",
-      "ITEM_DATABASE": "Base de datos de artículos de MM2",
       "TRADE": "MM2 Intercambio",
       "AFFILIATE": "Afiliado",
       "TRADE_CHECKER": "MM2 Comprobador de operaciones"
