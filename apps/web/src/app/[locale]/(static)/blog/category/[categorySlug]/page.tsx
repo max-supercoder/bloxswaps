@@ -68,11 +68,15 @@ export async function generateMetadata({
   const url = localizedUrl(locale, `blog/category/${categorySlug}`);
 
   const postLocales = await getCategoryPostLocales(categorySlug);
-  const languages = Object.fromEntries(
+  const languages: Record<string, string> = Object.fromEntries(
     routing.locales
       .filter((loc) => postLocales.includes(loc))
       .map((loc) => [loc, localizedUrl(loc, `blog/category/${categorySlug}`)]),
   );
+
+  if (Object.keys(languages).length) {
+    languages["x-default"] = languages[routing.defaultLocale] ?? url;
+  }
 
   return {
     title,
