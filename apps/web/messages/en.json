@@ -1706,7 +1706,7 @@
     },
     "HERO": {
       "TITLE": "Free MM2 Godlys",
-      "SUBTITLE": "Complete tasks to earn entries and join daily giveaways for a chance to win free MM2 items."
+      "SUBTITLE": "Complete the tasks to enter and win free MM2 items, no catch."
     },
     "LEADERBOARD": {
       "BADGE": "Live Rankings",
@@ -1727,27 +1727,28 @@
     },
     "RECENT_WINNERS": {
       "TITLE": "Recent winners",
-      "WON": "won {prize}"
+      "WON": "won {prize}",
+      "EMPTY": "No winners yet, be the first to enter."
     },
     "HOW_IT_WORKS": {
       "TITLE": "How it works",
       "STEP": "Step {number}",
       "STEP_1": {
-        "TITLE": "Pick a drop",
-        "DESCRIPTION": "Browse the active giveaways and open the prize you want to win."
+        "TITLE": "Pick a giveaway",
+        "DESCRIPTION": "Browse the active giveaways and open the prize you want."
       },
       "STEP_2": {
-        "TITLE": "Earn entries",
-        "DESCRIPTION": "Complete quick tasks to earn entries. The more you complete, the better your odds."
+        "TITLE": "Complete the tasks",
+        "DESCRIPTION": "Each giveaway has a few quick tasks. Finish them all to enter."
       },
       "STEP_3": {
         "TITLE": "Win it free",
-        "DESCRIPTION": "When the timer ends, winners are drawn at random and the godly is yours."
+        "DESCRIPTION": "When the timer ends, winners are drawn at random and the coins land in your balance."
       }
     },
     "EMPTY": {
       "TITLE": "No active giveaways right now",
-      "DESCRIPTION": "Check back soon — new giveaways drop regularly."
+      "DESCRIPTION": "Check back soon, new giveaways drop regularly."
     },
     "ERROR": {
       "TITLE": "Couldn't load giveaways",
@@ -1763,7 +1764,10 @@
       "ENDED_NOTICE": "This giveaway has ended. Winners have been drawn.",
       "WINNERS_TITLE": "Winners",
       "WINNERS_PENDING": "Winners are being drawn…",
-      "NO_WINNERS": "No winners — this giveaway had no entries."
+      "NO_WINNERS": "No winners, this giveaway had no entries.",
+      "VALUE": "Value",
+      "STARTS_IN": "Starts in",
+      "ENDING_IN": "Ending in"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1777,7 +1781,8 @@
       "CLAIM": "Claim",
       "CLAIMING": "Claiming...",
       "COMPLETED": "Done",
-      "LOGIN_REQUIRED": "Sign in to earn"
+      "LOGIN_REQUIRED": "Sign in to earn",
+      "VERIFYING": "Verifying..."
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {
@@ -1838,6 +1843,23 @@
           "ANSWER": "Each giveaway type resets on its own cycle. The daily giveaway resets every 24 hours, the weekly resets every 7 days, and the monthly resets at the start of each month."
         }
       }
+    },
+    "MORE": {
+      "TITLE": "More giveaways"
+    },
+    "FEATURED": {
+      "BADGE": "Featured giveaway",
+      "WORTH": "Worth"
+    },
+    "ENTRY": {
+      "TITLE": "Complete tasks to enter",
+      "PROGRESS": "{done}/{total} done",
+      "ENTERED": "You’re entered, good luck"
+    },
+    "PRIZES_MORE": "{names} & more!",
+    "CARD": {
+      "JOIN": "Join",
+      "STARTS_SOON": "Starts soon"
     }
   }
 }

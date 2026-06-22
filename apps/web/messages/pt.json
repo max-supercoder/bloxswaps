@@ -1763,7 +1763,8 @@
       "ENDED_NOTICE": "Este sorteio terminou. Os vencedores foram sorteados.",
       "WINNERS_TITLE": "Vencedores",
       "WINNERS_PENDING": "Os vencedores estão a ser sorteados..",
-      "NO_WINNERS": "Não há vencedores - este sorteio não teve inscrições."
+      "NO_WINNERS": "Não há vencedores - este sorteio não teve inscrições.",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {
       "DAYS": "d",

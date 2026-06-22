@@ -1,13 +1,12 @@
 "use client";
 
-import { cn } from "@heroui/react";
 import { CrownIcon, TicketIcon, TrophyIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 
 const STEPS = [
-  { key: "STEP_1", Icon: TrophyIcon, color: "text-warning" },
-  { key: "STEP_2", Icon: TicketIcon, color: "text-accent" },
-  { key: "STEP_3", Icon: CrownIcon, color: "text-warning" },
+  { key: "STEP_1", Icon: TrophyIcon },
+  { key: "STEP_2", Icon: TicketIcon },
+  { key: "STEP_3", Icon: CrownIcon },
 ] as const;
 
 export function HowItWorks() {
@@ -19,21 +18,25 @@ export function HowItWorks() {
         {t("TITLE")}
       </h2>
       <div className="grid gap-4 sm:grid-cols-3">
-        {STEPS.map(({ key, Icon, color }, index) => (
+        {STEPS.map(({ key, Icon }, index) => (
           <div
             key={key}
-            className="rounded-xl border border-border bg-surface p-5"
+            className="relative overflow-hidden rounded-2xl border border-border/60 bg-surface/40 p-6"
           >
-            <div className="mb-3 flex items-center gap-2">
-              <div className="grid size-9 place-items-center rounded-lg bg-background/60">
-                <Icon className={cn("size-5", color)} weight="fill" />
-              </div>
-              <span className="text-xs font-bold text-muted">
-                {t("STEP", { number: String(index + 1) })}
+            <Icon
+              aria-hidden
+              className="pointer-events-none absolute -right-4 -bottom-6 size-36 text-white/[0.05]"
+              weight="fill"
+            />
+            <div className="relative">
+              <span className="text-2xl font-bold tabular-nums text-white/20">
+                {String(index + 1).padStart(2, "0")}
               </span>
+              <h3 className="mt-3 font-bold text-white">{t(`${key}.TITLE`)}</h3>
+              <p className="mt-1 text-sm text-muted">
+                {t(`${key}.DESCRIPTION`)}
+              </p>
             </div>
-            <h3 className="font-bold text-white">{t(`${key}.TITLE`)}</h3>
-            <p className="mt-1 text-sm text-muted">{t(`${key}.DESCRIPTION`)}</p>
           </div>
         ))}
       </div>

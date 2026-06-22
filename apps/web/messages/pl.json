@@ -1763,7 +1763,8 @@
       "ENDED_NOTICE": "Ten konkurs został zakończony. Zwycięzcy zostali wylosowani.",
       "WINNERS_TITLE": "Zwycięzcy",
       "WINNERS_PENDING": "Trwa losowanie zwycięzców..",
-      "NO_WINNERS": "Brak zwycięzców - w tym konkursie nie było zgłoszeń."
+      "NO_WINNERS": "Brak zwycięzców - w tym konkursie nie było zgłoszeń.",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {
       "DAYS": "d",

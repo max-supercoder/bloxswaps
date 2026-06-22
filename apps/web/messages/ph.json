@@ -1696,5 +1696,35 @@
       "TITLE": "Profile ni {username} - BloxSwaps",
       "DESCRIPTION": "Tingnan ang MM2 inventory, trade stats, at profile ni {username} sa BloxSwaps."
     }
+  },
+  "GIVEAWAY": {
+    "MORE": {
+      "TITLE": "More giveaways"
+    },
+    "FEATURED": {
+      "BADGE": "Featured giveaway",
+      "WORTH": "Worth"
+    },
+    "ENTRY": {
+      "TITLE": "Complete tasks to enter",
+      "PROGRESS": "{done}/{total} done",
+      "ENTERED": "You’re entered, good luck"
+    },
+    "DETAIL": {
+      "VALUE": "Value",
+      "STARTS_IN": "Starts in",
+      "ENDING_IN": "Ending in"
+    },
+    "RECENT_WINNERS": {
+      "EMPTY": "No winners yet, be the first to enter."
+    },
+    "PRIZES_MORE": "{names} & more!",
+    "TASK": {
+      "VERIFYING": "Verifying..."
+    },
+    "CARD": {
+      "JOIN": "Join",
+      "STARTS_SOON": "Starts soon"
+    }
   }
 }

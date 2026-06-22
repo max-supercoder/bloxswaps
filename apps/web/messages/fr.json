@@ -1727,7 +1727,8 @@
     },
     "RECENT_WINNERS": {
       "TITLE": "Lauréats récents",
-      "WON": "a remporté {prize}"
+      "WON": "a remporté {prize}",
+      "EMPTY": "Aucun gagnant pour l'instant, soyez le premier à participer."
     },
     "HOW_IT_WORKS": {
       "TITLE": "Comment ça marche",
@@ -1763,7 +1764,11 @@
       "ENDED_NOTICE": "Ce concours est terminé. Les gagnants ont été tirés au sort.",
       "WINNERS_TITLE": "Gagnants",
       "WINNERS_PENDING": "Le tirage au sort des gagnants est en cours…",
-      "NO_WINNERS": "Aucun gagnant — ce concours n'a reçu aucune participation."
+      "NO_WINNERS": "Aucun gagnant — ce concours n'a reçu aucune participation.",
+      "VALUE": "Valeur",
+      "STARTS_IN": "Début à",
+      "ENDING_IN": "Se terminant par",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1777,7 +1782,8 @@
       "CLAIM": "Réclamation",
       "CLAIMING": "En cours de récupération...",
       "COMPLETED": "Terminé",
-      "LOGIN_REQUIRED": "Connectez-vous pour gagner"
+      "LOGIN_REQUIRED": "Connectez-vous pour gagner",
+      "VERIFYING": "Vérification en cours..."
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {
@@ -1838,6 +1844,24 @@
           "ANSWER": "Chaque type de cadeau est réinitialisé selon son propre cycle. Le cadeau quotidien est réinitialisé toutes les 24 heures, le cadeau hebdomadaire toutes les 7 jours et le cadeau mensuel au début de chaque mois."
         }
       }
-    }
+    },
+    "MORE": {
+      "TITLE": "Plus de cadeaux"
+    },
+    "FEATURED": {
+      "BADGE": "Concours en vedette",
+      "WORTH": "Valeur"
+    },
+    "ENTRY": {
+      "TITLE": "Réaliser les tâches pour participer",
+      "PROGRESS": "{done}/{total} terminé",
+      "ENTERED": "Vous êtes inscrit, bonne chance !"
+    },
+    "PRIZES_MORE": "{names} et bien plus encore !",
+    "CARD": {
+      "JOIN": "Rejoindre",
+      "STARTS_SOON": "Lancement prochain"
+    },
+    "BUNDLE": "{count}-lot d'articles"
   }
 }

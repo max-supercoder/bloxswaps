@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
-    "TRADE_CHECKER": "Tradechecker"
+    "TRADE_CHECKER": "Tradechecker",
+    "GIVEAWAY": "Weggeefacties"
   },
   "PAGES": {
     "SEO": {
@@ -1696,5 +1697,171 @@
       "TITLE": "Profiel van {username} - BloxSwaps",
       "DESCRIPTION": "Bekijk de MM2-inventaris, tradestatistieken en het profiel van {username} op BloxSwaps."
     }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Gratis MM2 Godlys | BloxSwaps-weggeefacties",
+      "DESCRIPTION": "Voltooi opdrachten, verdien deelnames en doe mee aan de dagelijkse MM2-weggeefacties om kans te maken op gratis goddelijke items. Hoe meer deelnames je hebt, hoe groter je kansen.",
+      "KEYWORDS": "MM2-weggeefactie, gratis godlys, Murder Mystery 2-weggeefactie, win MM2-items, gratis MM2-items, BloxSwaps-weggeefactie, Roblox-weggeefactie"
+    },
+    "HERO": {
+      "TITLE": "Gratis MM2 Godlys",
+      "SUBTITLE": "Voltooi taken om deelnames te verdienen en doe mee aan dagelijkse weggeefacties om kans te maken op gratis MM2-items."
+    },
+    "LEADERBOARD": {
+      "BADGE": "Live ranglijsten",
+      "WINNERS": "Winnaars",
+      "ENTRIES_AVAILABLE": "Beschikbare items",
+      "ACTIVE": "Actief",
+      "TOP_PRIZES": "Hoofdprijzen",
+      "RANKED_BY_VALUE": "gerangschikt op waarde",
+      "TITLE": "Ranglijst",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Prijs",
+      "COL_VALUE": "Waarde",
+      "COL_ENTRIES": "Bijdragen",
+      "COL_WINNERS": "Winnaars",
+      "COL_ENDS": "Eindigt in",
+      "ENTER": "Enter",
+      "MAX_ENTRIES": "Maximaal {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Recente winnaars",
+      "WON": "won {prize}",
+      "EMPTY": "Er zijn nog geen winnaars, doe als eerste mee."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Hoe het werkt",
+      "STEP": "Stap {number}",
+      "STEP_1": {
+        "TITLE": "Kies een drop",
+        "DESCRIPTION": "Bekijk de lopende weggeefacties en open de prijs die je wilt winnen."
+      },
+      "STEP_2": {
+        "TITLE": "Verdien deelnames",
+        "DESCRIPTION": "Voer snelle taken uit om deelnames te verdienen. Hoe meer je voltooit, hoe groter je kansen."
+      },
+      "STEP_3": {
+        "TITLE": "Win het gratis",
+        "DESCRIPTION": "Zodra de timer afloopt, worden de winnaars willekeurig getrokken en is de goddelijke prijs van jou."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Er zijn momenteel geen actieve weggeefacties",
+      "DESCRIPTION": "Kom snel nog eens terug — er verschijnen regelmatig nieuwe weggeefacties."
+    },
+    "ERROR": {
+      "TITLE": "Giveaways konden niet worden geladen",
+      "DESCRIPTION": "Er is een fout opgetreden. Probeer het over even nog eens."
+    },
+    "DETAIL": {
+      "BACK": "Terug naar weggeefacties",
+      "YOUR_ENTRIES": "Uw inzendingen",
+      "TIME_LEFT": "Resterende tijd",
+      "WINNERS": "Winnaars",
+      "TASKS_TITLE": "Verdien deelnames",
+      "ENDED": "Afgerond",
+      "ENDED_NOTICE": "Deze weggeefactie is afgelopen. De winnaars zijn getrokken.",
+      "WINNERS_TITLE": "Winnaars",
+      "WINNERS_PENDING": "De winnaars worden getrokken…",
+      "NO_WINNERS": "Geen winnaars — er waren geen inzendingen voor deze weggeefactie.",
+      "VALUE": "Waarde",
+      "STARTS_IN": "Begint in",
+      "ENDING_IN": "Eindigt op",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Voltooien",
+      "CLAIM": "Claim",
+      "CLAIMING": "Bezig met ophalen...",
+      "COMPLETED": "Klaar",
+      "LOGIN_REQUIRED": "Log in om te verdienen",
+      "VERIFYING": "Bezig met controleren..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Inzendingen verdiend!",
+        "DESCRIPTION": "Je inzendingen zijn toegevoegd aan de weggeefactie."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Er konden geen items worden toegevoegd",
+        "DESCRIPTION": "Probeer de taak over een momentje nog eens."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Hoe je gratis Godlys kunt krijgen in MM2",
+          "PARAGRAPH_1": "BloxSwaps organiseert te allen tijde drie gelijktijdige weggeefacties: een dagelijkse, een wekelijkse en een maandelijkse. Elke weggeefactie heeft een vaste prijs, en om mee te doen, voer je eenvoudige taken uit waarmee je deelnames verdient. Hoe meer taken je voltooit, hoe meer deelnames je verzamelt en hoe groter je kansen zijn om te winnen. Het werkt als een loterij: per weggeefactie wordt één winnaar getrokken en elke deelname vergroot je kansen."
+        },
+        "SECTION_2": {
+          "HEADING": "Wat je kunt winnen",
+          "PARAGRAPH_1": "De weggeefacties omvatten een breed scala aan MM2-items, waarbij godly-wapens de belangrijkste prijscategorie vormen. Godlys behoren tot de zeldzaamste en meest gewilde items in MM2, en BloxSwaps biedt je een reële kans om ze gratis te winnen. De beschikbare prijzen wisselen per weggeefactie, dus er zijn altijd verschillende items te winnen."
+        },
+        "SECTION_3": {
+          "HEADING": "Hoe doe je mee aan een weggeefactie?",
+          "INTRO": "Deelnemen aan een weggeefactie op BloxSwaps is heel eenvoudig. Elke actieve weggeefactie bestaat uit een reeks opdrachten die je kunt voltooien om deelnames te verdienen. Zo werkt het:",
+          "LIST_ITEMS": {
+            "1": "Bekijk de lopende weggeefacties op deze pagina.",
+            "2": "Kies een weggeefactie waaraan je wilt deelnemen.",
+            "3": "Voltooi de beschikbare taken om deelnames te verdienen.",
+            "4": "Wacht op de loting. Winnaars worden willekeurig gekozen uit alle inzendingen."
+          },
+          "OUTRO": "Hoe meer taken je voltooit, hoe meer inzendingen je verdient en hoe groter je kansen zijn om te winnen."
+        },
+        "SECTION_4": {
+          "HEADING": "Gratis MM2 Godlys",
+          "PARAGRAPH_1": "Godly-items zijn de meest waardevolle wapens in MM2 en staan erom bekend dat ze tijdens het normale spelverloop erg moeilijk te verkrijgen zijn. Bij de weggeefacties van BloxSwaps worden regelmatig godly-messen en -wapens weggegeven, waardoor spelers gratis kans maken op items zoals Corrupt, Elderwood Scythe, Batwing en meer. Er worden dagelijks, wekelijks en maandelijks nieuwe prijzen toegevoegd aan de weggeefacties, dus er is altijd wel iets de moeite waard om mee te doen."
+        }
+      },
+      "FAQ_TITLE": "Veelgestelde vragen",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Hoe worden de winnaars gekozen?",
+          "ANSWER": "Winnaars worden willekeurig geselecteerd uit alle inzendingen die voor deze weggeefactie zijn verzameld. Het werkt als een loterij: hoe meer inzendingen je verzamelt, hoe groter je kans om te winnen."
+        },
+        "ITEM_2": {
+          "QUESTION": "Hoeveel weggeefacties lopen er tegelijkertijd?",
+          "ANSWER": "Er lopen altijd minstens drie weggeefacties tegelijk: een dagelijkse, een wekelijkse en een maandelijkse. Elke actie heeft zijn eigen prijs en deelnemerspool, dus je kunt aan alle drie tegelijk meedoen. Van tijd tot tijd kunnen er ook extra weggeefacties plaatsvinden."
+        },
+        "ITEM_3": {
+          "QUESTION": "Hoeveel vermeldingen kan ik verdienen?",
+          "ANSWER": "Het aantal deelnames dat je kunt verdienen, hangt af van het aantal beschikbare taken per weggeefactie. Hoe meer taken je voltooit, hoe meer deelnames je krijgt."
+        },
+        "ITEM_4": {
+          "QUESTION": "Mag ik aan meer dan één weggeefactie meedoen?",
+          "ANSWER": "Ja, je kunt aan meerdere weggeefacties tegelijk meedoen, zolang ze allemaal actief zijn."
+        },
+        "ITEM_5": {
+          "QUESTION": "Wanneer worden de weggeefacties gereset?",
+          "ANSWER": "Elk type weggeefactie wordt volgens zijn eigen cyclus gereset. De dagelijkse weggeefactie wordt elke 24 uur gereset, de wekelijkse elke 7 dagen en de maandelijkse aan het begin van elke maand."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Meer weggeefacties"
+    },
+    "FEATURED": {
+      "BADGE": "Uitgelichte weggeefactie",
+      "WORTH": "Waarde"
+    },
+    "ENTRY": {
+      "TITLE": "Voer de taken uit om toegang te krijgen",
+      "PROGRESS": "{done}/{total} klaar",
+      "ENTERED": "Je bent aangemeld, veel succes"
+    },
+    "PRIZES_MORE": "{names} & meer!",
+    "CARD": {
+      "JOIN": "Aanmelden",
+      "STARTS_SOON": "Begint binnenkort"
+    },
+    "BUNDLE": "{count}-itembundel"
   }
 }

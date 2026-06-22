@@ -1763,7 +1763,8 @@
       "ENDED_NOTICE": "Этот розыгрыш закончился. Победители уже разыграны.",
       "WINNERS_TITLE": "Победители",
       "WINNERS_PENDING": "Победители разыгрываются..",
-      "NO_WINNERS": "Победителей нет - в этой раздаче не было заявок."
+      "NO_WINNERS": "Победителей нет - в этой раздаче не было заявок.",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {
       "DAYS": "d",

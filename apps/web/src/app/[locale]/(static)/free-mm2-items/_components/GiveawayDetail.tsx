@@ -1,22 +1,31 @@
 "use client";
 
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
-import { cn, Modal } from "@heroui/react";
-import { TicketIcon, TimerIcon, TrophyIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { cn, Modal, Tooltip } from "@heroui/react";
+import { TimerIcon, TrophyIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import { useAuthStore } from "@web/src/stores/auth";
-import { fetchRobloxAvatar } from "@web/src/utils/roblox";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
+import { abbreviatePrice } from "@web/src/lib/utils";
+import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { GiveawayCountdown } from "./GiveawayCountdown";
+import { GiveawayEntryPanel } from "./GiveawayEntryPanel";
 import { GiveawayPrizeShowcase } from "./GiveawayPrizeShowcase";
-import { GiveawayTaskItem } from "./GiveawayTaskItem";
+import {
+  giveawayValue,
+  hasStarted,
+  heroPrize,
+  isEnded,
+  prizeName,
+} from "./giveaway-utils";
 
 type Winner = NonNullable<GiveawayResponseDto["winners"]>[number];
+type GiveawayItem = GiveawayResponseDto["items"][number];
 
-// Gold / silver / bronze for the top three winners, matching the leaderboard.
+// Gold / silver / bronze for the top three winners.
 const MEDAL_COLORS = ["#fbbf24", "#cbd5e1", "#d97706"] as const;
 
 interface Props {
@@ -40,31 +49,7 @@ function Stat({
         {icon}
         <span className="truncate">{label}</span>
       </span>
-      <span className="text-xl font-black tabular-nums text-white">
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function EntriesProgress({ earned, max }: { earned: number; max: number }) {
-  const t = useTranslations("GIVEAWAY.DETAIL");
-  const pct = max > 0 ? Math.min(100, Math.round((earned / max) * 100)) : 0;
-
-  return (
-    <div className="space-y-2">
-      <div className="flex items-baseline justify-between">
-        <h3 className="text-sm font-bold text-white">{t("TASKS_TITLE")}</h3>
-        <span className="text-xs font-semibold tabular-nums text-muted">
-          <span className="text-accent">{earned}</span>/{max}
-        </span>
-      </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
-        <div
-          className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <span className="text-lg font-bold tabular-nums text-white">{value}</span>
     </div>
   );
 }
@@ -80,13 +65,10 @@ function WinnerRow({
   showRank: boolean;
   index: number;
 }) {
-  const { data: avatarUrl } = useQuery({
-    queryKey: ["roblox-avatar", winner.user.robloxUserId],
-    queryFn: () => fetchRobloxAvatar(winner.user.robloxUserId),
-    enabled: !!winner.user.robloxUserId,
-    staleTime: 3_600_000,
-  });
-
+  const avatarUrl = useRobloxAvatar(
+    winner.user.robloxUserId,
+    winner.user.avatarUrl,
+  );
   const medal = MEDAL_COLORS[rank - 1];
   const initial = winner.user.robloxDisplayName.charAt(0).toUpperCase();
 
@@ -96,7 +78,7 @@ function WinnerRow({
       style={{ animationDelay: `${index * 40}ms` }}
     >
       <div
-        className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface text-sm font-black text-muted"
+        className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface text-sm font-bold text-muted"
         style={medal ? { boxShadow: `inset 0 0 0 1.5px ${medal}` } : undefined}
       >
         {avatarUrl ? (
@@ -124,7 +106,7 @@ function WinnerRow({
       {showRank ? (
         <span
           className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-md text-xs font-black tabular-nums",
+            "grid size-6 shrink-0 place-items-center rounded-md text-xs font-bold tabular-nums",
             medal ? "text-black" : "bg-surface text-muted",
           )}
           style={medal ? { backgroundColor: medal } : undefined}
@@ -138,28 +120,92 @@ function WinnerRow({
   );
 }
 
-function PrizeStrip({ giveaway }: { giveaway: GiveawayResponseDto }) {
+function PrizeThumb({
+  item,
+  isSelected,
+  onSelect,
+}: {
+  item: GiveawayItem;
+  isSelected: boolean;
+  onSelect: (itemDetailsId: GiveawayItem["itemDetailsId"]) => void;
+}) {
+  const name = item.itemDetails?.displayName ?? item.itemDetailsId;
+  const marketPrice = item.itemDetails?.currentPrices?.marketPrice;
+  const value = marketPrice
+    ? new Decimal(marketPrice).mul(item.quantity)
+    : null;
+  const select = () => onSelect(item.itemDetailsId);
+
   return (
-    <div className="flex flex-wrap gap-2 px-6 py-3">
-      {giveaway.items.map((item) => (
-        <div
-          key={item.itemDetailsId}
-          className="relative size-12 shrink-0 rounded-lg bg-surface"
-          title={item.itemDetails?.displayName ?? item.itemDetailsId}
-        >
-          <Image
-            alt={item.itemDetails?.displayName ?? "Prize"}
-            className="object-contain p-1"
-            fill
-            sizes="48px"
-            src={item.itemDetails?.image || fallbackImage}
-          />
-          {item.quantity > 1 ? (
-            <span className="absolute -end-1 -top-1 rounded bg-overlay px-1 text-[9px] font-bold tabular-nums text-foreground/90">
-              ×{item.quantity}
+    <Tooltip delay={200}>
+      <Tooltip.Trigger
+        aria-label={name}
+        aria-pressed={isSelected}
+        className={cn(
+          "relative size-12 shrink-0 cursor-pointer rounded-lg bg-surface outline-none ring-inset transition",
+          isSelected
+            ? "ring-2 ring-accent"
+            : "ring-1 ring-border hover:ring-white/25",
+        )}
+        onClick={select}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            select();
+          }
+        }}
+      >
+        <Image
+          alt={name}
+          className="object-contain p-1"
+          fill
+          sizes="48px"
+          src={item.itemDetails?.image || fallbackImage}
+        />
+        {item.quantity > 1 ? (
+          <span className="absolute -end-1 -top-1 rounded bg-overlay px-1 text-[9px] font-bold tabular-nums text-foreground/90">
+            ×{item.quantity}
+          </span>
+        ) : null}
+      </Tooltip.Trigger>
+      <Tooltip.Content className="rounded-lg border border-border bg-overlay/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-foreground">
+            {name}
+            {item.quantity > 1 ? (
+              <span className="ml-1 text-foreground/60">× {item.quantity}</span>
+            ) : null}
+          </span>
+          {value ? (
+            <span className="inline-flex items-center gap-1 text-[11px] text-foreground/60">
+              <CoinIcon className="size-3" />
+              {abbreviatePrice(value.toString())}
             </span>
           ) : null}
         </div>
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
+
+function PrizeStrip({
+  items,
+  selectedId,
+  onSelect,
+}: {
+  items: GiveawayItem[];
+  selectedId: GiveawayItem["itemDetailsId"] | undefined;
+  onSelect: (itemDetailsId: GiveawayItem["itemDetailsId"]) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2 px-6 py-3">
+      {items.map((item) => (
+        <PrizeThumb
+          key={item.itemDetailsId}
+          item={item}
+          isSelected={item.itemDetailsId === selectedId}
+          onSelect={onSelect}
+        />
       ))}
     </div>
   );
@@ -167,23 +213,17 @@ function PrizeStrip({ giveaway }: { giveaway: GiveawayResponseDto }) {
 
 function GiveawayDetailBody({ giveaway }: { giveaway: GiveawayResponseDto }) {
   const t = useTranslations("GIVEAWAY.DETAIL");
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [ended, setEnded] = useState(false);
+  const [started, setStarted] = useState(() => hasStarted(giveaway));
+  const [selectedId, setSelectedId] = useState<
+    GiveawayItem["itemDetailsId"] | undefined
+  >(() => heroPrize(giveaway)?.itemDetailsId);
 
-  const featured = giveaway.items[0];
-  const featuredName =
-    featured?.itemDetails?.displayName ?? featured?.itemDetailsId ?? "Prize";
-
-  const earnedEntries = giveaway.tasks.reduce(
-    (sum, task) => (task.completed ? sum + task.entries : sum),
-    0,
-  );
-  const maxEntries = giveaway.tasks.reduce(
-    (sum, task) => sum + task.entries,
-    0,
-  );
-
-  const closed = ended || new Date(giveaway.endsAt).getTime() <= Date.now();
+  const selectedItem =
+    giveaway.items.find((item) => item.itemDetailsId === selectedId) ??
+    giveaway.items[0];
+  const closed = ended || isEnded(giveaway);
+  const isActive = started && !closed;
   const winners = giveaway.winners ?? [];
   const showRank = giveaway.winnerCount > 1 || winners.length > 1;
   const minsSinceEnd =
@@ -192,31 +232,45 @@ function GiveawayDetailBody({ giveaway }: { giveaway: GiveawayResponseDto }) {
   return (
     <div className="flex max-h-[90vh] flex-col">
       <GiveawayPrizeShowcase
-        itemDetails={featured?.itemDetails}
-        name={featuredName}
-        quantity={featured?.quantity ?? 1}
+        itemDetails={selectedItem?.itemDetails}
+        name={selectedItem?.itemDetails?.displayName ?? prizeName(giveaway)}
+        quantity={selectedItem?.quantity ?? 1}
         variant="detail"
       />
 
       <div className="flex-1 overflow-y-auto">
-        {giveaway.items.length > 1 ? <PrizeStrip giveaway={giveaway} /> : null}
+        {giveaway.items.length > 1 ? (
+          <PrizeStrip
+            items={giveaway.items}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        ) : null}
 
         <div className="grid grid-cols-3 divide-x divide-separator border-y border-border">
           <Stat
-            icon={<TicketIcon className="size-3.5 text-accent" weight="fill" />}
-            label={t("YOUR_ENTRIES")}
-            value={isAuthenticated ? earnedEntries : 0}
+            icon={<CoinIcon className="size-3.5" />}
+            label={t("VALUE")}
+            value={abbreviatePrice(giveawayValue(giveaway).toString())}
           />
           <Stat
             icon={<TimerIcon className="size-3.5 text-muted" weight="fill" />}
-            label={t("TIME_LEFT")}
+            label={started ? t("TIME_LEFT") : t("STARTS_IN")}
             value={
-              closed ? (
+              !started ? (
+                <GiveawayCountdown
+                  endsAt={giveaway.startsAt}
+                  variant="compact"
+                  className="font-sans text-lg"
+                  onEnded={() => setStarted(true)}
+                />
+              ) : closed ? (
                 <span className="text-white/60">{t("ENDED")}</span>
               ) : (
                 <GiveawayCountdown
                   endsAt={giveaway.endsAt}
                   variant="compact"
+                  className="font-sans text-lg"
                   onEnded={() => setEnded(true)}
                 />
               )
@@ -264,14 +318,7 @@ function GiveawayDetailBody({ giveaway }: { giveaway: GiveawayResponseDto }) {
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
-              <EntriesProgress earned={earnedEntries} max={maxEntries} />
-              <div className="divide-y divide-separator">
-                {giveaway.tasks.map((task) => (
-                  <GiveawayTaskItem key={task.id} task={task} isActive />
-                ))}
-              </div>
-            </div>
+            <GiveawayEntryPanel giveaway={giveaway} isActive={isActive} />
           )}
         </div>
       </div>
@@ -288,7 +335,7 @@ export function GiveawayDetail({ giveaway, isOpen, onOpenChange }: Props) {
         onOpenChange={onOpenChange}
       >
         <Modal.Container size="lg" placement="center">
-          <Modal.Dialog className="w-full max-w-xl bg-overlay p-0 rounded-2xl">
+          <Modal.Dialog className="w-full max-w-xl rounded-2xl bg-overlay p-0">
             <Modal.CloseTrigger />
             {giveaway ? <GiveawayDetailBody giveaway={giveaway} /> : null}
           </Modal.Dialog>

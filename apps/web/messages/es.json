@@ -1727,7 +1727,8 @@
     },
     "RECENT_WINNERS": {
       "TITLE": "Ganadores recientes",
-      "WON": "ganó {prize}"
+      "WON": "ganó {prize}",
+      "EMPTY": "Aún no hay ganadores, sé el primero en participar."
     },
     "HOW_IT_WORKS": {
       "TITLE": "Cómo funciona",
@@ -1763,7 +1764,11 @@
       "ENDED_NOTICE": "Este sorteo ha finalizado. Ya se han elegido los ganadores.",
       "WINNERS_TITLE": "Ganadores",
       "WINNERS_PENDING": "Se está realizando el sorteo de los ganadores...",
-      "NO_WINNERS": "No hay ganadores: este sorteo no ha tenido participantes."
+      "NO_WINNERS": "No hay ganadores: este sorteo no ha tenido participantes.",
+      "VALUE": "Valor",
+      "STARTS_IN": "Comienza en",
+      "ENDING_IN": "Termina en",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1777,7 +1782,8 @@
       "CLAIM": "Reclamar",
       "CLAIMING": "Reclamando...",
       "COMPLETED": "Hecho",
-      "LOGIN_REQUIRED": "Inicia sesión para ganar"
+      "LOGIN_REQUIRED": "Inicia sesión para ganar",
+      "VERIFYING": "Comprobando..."
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {
@@ -1838,6 +1844,24 @@
           "ANSWER": "Cada tipo de sorteo se reinicia según su propio ciclo. El sorteo diario se reinicia cada 24 horas, el semanal cada 7 días y el mensual al comienzo de cada mes."
         }
       }
-    }
+    },
+    "MORE": {
+      "TITLE": "Más sorteos"
+    },
+    "FEATURED": {
+      "BADGE": "Sorteo destacado",
+      "WORTH": "Vale la pena"
+    },
+    "ENTRY": {
+      "TITLE": "Completa las tareas para participar",
+      "PROGRESS": "{done}/{total} hecho",
+      "ENTERED": "Ya estás registrado, ¡buena suerte!"
+    },
+    "PRIZES_MORE": "{names} ¡y mucho más!",
+    "CARD": {
+      "JOIN": "Únete",
+      "STARTS_SOON": "Comienza pronto"
+    },
+    "BUNDLE": "{count}-paquete de artículos"
   }
 }

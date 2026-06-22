@@ -1,11 +1,12 @@
 "use client";
 
 import type {
+  GiveawayItemRequestDto,
   GiveawayResponseDto,
   ItemDetailsQuantityResponseDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
-import { Button, Card, cn, Spinner } from "@heroui/react";
+import { Button, Card, cn, NumberField, Spinner } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
   GiftIcon,
@@ -20,15 +21,14 @@ import { useUpdateGiveaway } from "@web/src/hooks/admin/useAdminMutations";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
+import { isValidTaskUrl, TASK_TYPE_LABELS } from "./giveaway-form.shared";
 import {
-  isValidTaskUrl,
-  LANGUAGE_OPTIONS,
-  TASK_TYPE_LABELS,
-  toDatetimeLocal,
-} from "./giveaway-form.shared";
-import {
+  DateTimeField,
   EMPTY_TASK,
+  Field,
   ItemThumb,
+  LanguageField,
+  NUMBER_FIELD_GROUP_CLASS,
   type PrizeDraft,
   PrizePicker,
   type TaskDraft,
@@ -40,15 +40,15 @@ type Status = "scheduled" | "live" | "ended";
 const STATUS_META: Record<Status, { label: string; className: string }> = {
   scheduled: {
     label: "Scheduled",
-    className: "border-blue-400/30 bg-blue-500/10 text-blue-300",
+    className: "border-warning/30 bg-warning/10 text-warning",
   },
   live: {
     label: "Live",
-    className: "border-emerald-400/30 bg-emerald-500/10 text-emerald-300",
+    className: "border-success/30 bg-success/10 text-success",
   },
   ended: {
     label: "Ended",
-    className: "border-white/15 bg-white/5 text-white/50",
+    className: "border-border bg-surface-secondary text-muted",
   },
 };
 
@@ -78,7 +78,10 @@ function EndedGiveawaySummary({
   itemsMap,
 }: {
   giveaway: GiveawayResponseDto;
-  itemsMap: Map<string, ItemDetailsQuantityResponseDto>;
+  itemsMap: Map<
+    ItemDetailsQuantityResponseDto["id"],
+    ItemDetailsQuantityResponseDto
+  >;
 }) {
   const winners = giveaway.winners ?? [];
   const minsSinceEnd =
@@ -86,24 +89,24 @@ function EndedGiveawaySummary({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 rounded-md border border-white/10 bg-overlay px-4 py-3 text-sm text-gray-400">
+      <div className="flex items-center gap-3 rounded-md border border-border bg-overlay px-4 py-3 text-sm text-muted">
         <ArrowCounterClockwiseIcon className="shrink-0" size={18} />
-        This giveaway has ended and its winners are final — it can no longer be
+        This giveaway has ended and its winners are final, it can no longer be
         edited.
       </div>
 
-      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+      <Card className="border border-border bg-overlay p-6">
         <div className="mb-4 flex items-center gap-2">
-          <TrophyIcon className="text-amber-400" size={18} weight="duotone" />
+          <TrophyIcon className="text-foreground" size={18} weight="duotone" />
           <h4 className="text-sm font-bold text-white">Winners</h4>
-          <span className="text-[11px] text-gray-500">
+          <span className="text-[11px] text-muted">
             {winners.length}/{giveaway.winnerCount}
           </span>
         </div>
         {winners.length === 0 ? (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted">
             {minsSinceEnd > 2
-              ? "No winners were drawn — there may have been too few entries."
+              ? "No winners were drawn, there may have been too few entries."
               : "Winners are being drawn…"}
           </p>
         ) : (
@@ -111,10 +114,10 @@ function EndedGiveawaySummary({
             {winners.map((winner) => (
               <div
                 key={winner.user.robloxUserId}
-                className="flex items-center gap-3 rounded-md border border-border/30 bg-background/60 px-3 py-2.5"
+                className="flex items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5"
               >
                 <TrophyIcon
-                  className="shrink-0 text-amber-400"
+                  className="shrink-0 text-foreground"
                   size={16}
                   weight="fill"
                 />
@@ -122,7 +125,7 @@ function EndedGiveawaySummary({
                   <span className="block truncate text-sm font-medium text-white">
                     {winner.user.robloxDisplayName}
                   </span>
-                  <span className="text-[11px] text-gray-500">
+                  <span className="text-[11px] text-muted">
                     @{winner.user.robloxUsername}
                   </span>
                 </div>
@@ -132,7 +135,7 @@ function EndedGiveawaySummary({
         )}
       </Card>
 
-      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+      <Card className="border border-border bg-overlay p-6">
         <div className="mb-4 flex items-center gap-2">
           <GiftIcon className="text-accent" size={18} />
           <h4 className="text-sm font-bold text-white">Prizes</h4>
@@ -143,7 +146,7 @@ function EndedGiveawaySummary({
             return (
               <div
                 key={prize.itemDetailsId}
-                className="flex items-center gap-3 rounded-md border border-border/40 bg-background p-3"
+                className="flex items-center gap-3 rounded-md border border-border bg-background p-3"
               >
                 <ItemThumb meta={meta} size={40} />
                 <div className="min-w-0 flex-1">
@@ -151,7 +154,7 @@ function EndedGiveawaySummary({
                     {meta?.displayName ?? prize.itemDetailsId}
                   </span>
                   {meta ? (
-                    <span className="text-[11px] text-gray-500">
+                    <span className="text-[11px] text-muted">
                       {meta.rarity} · {meta.type}
                     </span>
                   ) : null}
@@ -165,7 +168,7 @@ function EndedGiveawaySummary({
         </div>
       </Card>
 
-      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+      <Card className="border border-border bg-overlay p-6">
         <div className="mb-4 flex items-center gap-2">
           <ListChecksIcon className="text-accent" size={18} />
           <h4 className="text-sm font-bold text-white">Entry tasks</h4>
@@ -174,14 +177,14 @@ function EndedGiveawaySummary({
           {giveaway.tasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center gap-3 rounded-md border border-border/30 bg-background/60 px-3 py-2.5"
+              className="flex items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5"
             >
-              <TicketIcon className="shrink-0 text-gray-500" size={16} />
+              <TicketIcon className="shrink-0 text-muted" size={16} />
               <div className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-white/80">
                   {task.description}
                 </span>
-                <span className="text-[11px] text-gray-500">
+                <span className="text-[11px] text-muted">
                   {TASK_TYPE_LABELS[task.type]} · {task.url}
                 </span>
               </div>
@@ -203,13 +206,20 @@ function GiveawayEditor({
 }: {
   giveaway: GiveawayResponseDto;
   items: ItemDetailsQuantityResponseDto[];
-  itemsMap: Map<string, ItemDetailsQuantityResponseDto>;
+  itemsMap: Map<
+    ItemDetailsQuantityResponseDto["id"],
+    ItemDetailsQuantityResponseDto
+  >;
 }) {
   const updateGiveaway = useUpdateGiveaway();
 
-  const [startsAt, setStartsAt] = useState(toDatetimeLocal(giveaway.startsAt));
-  const [endsAt, setEndsAt] = useState(toDatetimeLocal(giveaway.endsAt));
-  const [winnerCount, setWinnerCount] = useState(String(giveaway.winnerCount));
+  const [startsAt, setStartsAt] = useState<Date | null>(
+    new Date(giveaway.startsAt),
+  );
+  const [endsAt, setEndsAt] = useState<Date | null>(new Date(giveaway.endsAt));
+  const [winnerCount, setWinnerCount] = useState<
+    UpdateGiveawayRequestDto["winnerCount"]
+  >(giveaway.winnerCount);
   const [languageCode, setLanguageCode] = useState(giveaway.languageCode);
   const [prizes, setPrizes] = useState<PrizeDraft[]>(
     giveaway.items.map((item) => ({
@@ -219,7 +229,7 @@ function GiveawayEditor({
   );
   const [newTasks, setNewTasks] = useState<TaskDraft[]>([]);
 
-  const addPrize = (itemDetailsId: string) => {
+  const addPrize = (itemDetailsId: GiveawayItemRequestDto["itemDetailsId"]) => {
     setPrizes((prev) =>
       prev.some((p) => p.itemDetailsId === itemDetailsId)
         ? prev
@@ -227,7 +237,10 @@ function GiveawayEditor({
     );
   };
 
-  const setPrizeQuantity = (itemDetailsId: string, quantity: number) => {
+  const setPrizeQuantity = (
+    itemDetailsId: GiveawayItemRequestDto["itemDetailsId"],
+    quantity: GiveawayItemRequestDto["quantity"],
+  ) => {
     setPrizes((prev) =>
       prev.map((p) =>
         p.itemDetailsId === itemDetailsId ? { ...p, quantity } : p,
@@ -235,7 +248,9 @@ function GiveawayEditor({
     );
   };
 
-  const removePrize = (itemDetailsId: string) => {
+  const removePrize = (
+    itemDetailsId: GiveawayItemRequestDto["itemDetailsId"],
+  ) => {
     setPrizes((prev) => prev.filter((p) => p.itemDetailsId !== itemDetailsId));
   };
 
@@ -251,12 +266,8 @@ function GiveawayEditor({
     setNewTasks((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const startDate = startsAt ? new Date(startsAt) : null;
-  const endDate = endsAt ? new Date(endsAt) : null;
   const validDates =
-    startDate != null &&
-    endDate != null &&
-    endDate.getTime() > startDate.getTime();
+    startsAt != null && endsAt != null && endsAt.getTime() > startsAt.getTime();
   const validNewTasks = newTasks.every(
     (task) =>
       task.description.trim().length > 0 &&
@@ -266,19 +277,19 @@ function GiveawayEditor({
 
   const isValid =
     validDates &&
-    parseInt(winnerCount, 10) > 0 &&
+    winnerCount > 0 &&
     languageCode.length > 0 &&
     prizes.length > 0 &&
     prizes.every((p) => p.quantity > 0) &&
     validNewTasks;
 
   const handleSave = () => {
-    if (!isValid || startDate == null || endDate == null) return;
+    if (!isValid || startsAt == null || endsAt == null) return;
 
     const payload: UpdateGiveawayRequestDto = {
-      startsAt: startDate,
-      endsAt: endDate,
-      winnerCount: parseInt(winnerCount, 10),
+      startsAt,
+      endsAt,
+      winnerCount,
       languageCode,
       items: prizes.map((p) => ({
         itemDetailsId: p.itemDetailsId,
@@ -303,65 +314,45 @@ function GiveawayEditor({
 
   return (
     <div className="space-y-6">
-      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+      <Card className="border border-border bg-overlay p-6">
         <h4 className="mb-4 text-sm font-bold text-white">Schedule</h4>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-white">Starts at</span>
-            <input
-              className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-              type="datetime-local"
-              value={startsAt}
-              onChange={(e) => setStartsAt(e.target.value)}
-            />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-white">Ends at</span>
-            <input
-              className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-              type="datetime-local"
-              value={endsAt}
-              onChange={(e) => setEndsAt(e.target.value)}
-            />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-white">Winners</span>
-            <input
-              className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-              min="1"
-              step="1"
-              type="number"
+          <DateTimeField
+            label="Starts at"
+            value={startsAt}
+            onChange={setStartsAt}
+          />
+          <DateTimeField label="Ends at" value={endsAt} onChange={setEndsAt} />
+          <Field label="Winners">
+            <NumberField
+              aria-label="Winners"
+              className="w-full"
+              minValue={1}
+              step={1}
               value={winnerCount}
-              onChange={(e) => setWinnerCount(e.target.value)}
-            />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-white">Language</span>
-            <select
-              className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-              value={languageCode}
-              onChange={(e) => setLanguageCode(e.target.value)}
+              onChange={(value) =>
+                setWinnerCount(Number.isNaN(value) ? 1 : Math.max(1, value))
+              }
             >
-              {LANGUAGE_OPTIONS.map((option) => (
-                <option key={option.code} value={option.code}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              <NumberField.Group className={NUMBER_FIELD_GROUP_CLASS}>
+                <NumberField.Input className="w-full text-xs" />
+              </NumberField.Group>
+            </NumberField>
+          </Field>
+          <LanguageField value={languageCode} onChange={setLanguageCode} />
         </div>
-        {startDate && endDate && !validDates ? (
-          <p className="mt-3 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
+        {startsAt && endsAt && !validDates ? (
+          <p className="mt-3 rounded border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-[11px] text-warning">
             End time must be after the start time.
           </p>
         ) : null}
       </Card>
 
-      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+      <Card className="border border-border bg-overlay p-6">
         <div className="mb-4 flex items-center gap-2">
           <GiftIcon className="text-accent" size={18} />
           <h4 className="text-sm font-bold text-white">Prizes</h4>
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-muted">
             Saving replaces the entire prize set
           </span>
         </div>
@@ -377,14 +368,14 @@ function GiveawayEditor({
         />
       </Card>
 
-      <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+      <Card className="border border-border bg-overlay p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ListChecksIcon className="text-accent" size={18} />
             <h4 className="text-sm font-bold text-white">Entry tasks</h4>
           </div>
           <Button
-            className="h-9 shrink-0 border border-accent/30 bg-overlay font-medium text-white"
+            className="h-9 shrink-0 bg-default font-medium text-white"
             size="sm"
             onPress={addNewTask}
           >
@@ -397,16 +388,16 @@ function GiveawayEditor({
           {giveaway.tasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center gap-3 rounded-md border border-border/30 bg-background/60 px-3 py-2.5"
+              className="flex items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5"
             >
-              <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+              <span className="rounded bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
                 Locked
               </span>
               <div className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-white/80">
                   {task.description}
                 </span>
-                <span className="text-[11px] text-gray-500">
+                <span className="text-[11px] text-muted">
                   {TASK_TYPE_LABELS[task.type]} · {task.url}
                 </span>
               </div>
@@ -417,15 +408,15 @@ function GiveawayEditor({
           ))}
         </div>
 
-        <p className="mt-3 text-[11px] text-gray-500">
-          Existing tasks can't be removed — users may have already completed
+        <p className="mt-3 text-[11px] text-muted">
+          Existing tasks can't be removed, users may have already completed
           them. You can only add new tasks.
         </p>
 
         {newTasks.length > 0 ? (
           <div className="mt-4">
             <TaskRowsEditor
-              rowClassName="border-accent/20"
+              rowClassName="border-border"
               tasks={newTasks}
               onChange={updateNewTask}
               onRemove={removeNewTask}
@@ -435,7 +426,7 @@ function GiveawayEditor({
       </Card>
 
       <Button
-        className="h-12 w-full border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
+        className="h-12 w-full bg-accent font-medium text-white"
         isDisabled={!isValid}
         isPending={updateGiveaway.isPending}
         onPress={handleSave}
@@ -456,7 +447,9 @@ export default function ManageGiveaways() {
     isFetchingNextPage,
   } = useAdminGiveawaysQuery();
   const { data: items } = useAdminItemsQuery();
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<
+    GiveawayResponseDto["id"] | null
+  >(null);
 
   const giveaways = useMemo(
     () => data?.pages.flatMap((page) => page.items) ?? [],
@@ -478,14 +471,14 @@ export default function ManageGiveaways() {
       variants={ADMIN_ANIMATION_VARIANTS.container}
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+        <Card className="border border-border bg-overlay p-6">
           <div className="mb-4 flex items-center gap-3">
-            <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+            <div className="rounded-lg bg-accent-soft p-2">
               <TrophyIcon className="text-accent" size={20} />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-white">Giveaways</h3>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-muted">
                 Select a giveaway to edit its schedule, prizes, and tasks
               </p>
             </div>
@@ -494,15 +487,15 @@ export default function ManageGiveaways() {
           {isPending ? (
             <div className="flex items-center justify-center py-12">
               <Spinner color="current" size="sm" />
-              <span className="ml-3 text-sm text-gray-400">Loading...</span>
+              <span className="ml-3 text-sm text-muted">Loading...</span>
             </div>
           ) : isError ? (
-            <div className="py-12 text-center text-sm text-red-400">
+            <div className="py-12 text-center text-sm text-danger">
               Failed to load giveaways
             </div>
           ) : giveaways.length === 0 ? (
-            <div className="py-12 text-center text-sm text-gray-500">
-              No giveaways yet — create one from the Create tab
+            <div className="py-12 text-center text-sm text-muted">
+              No giveaways yet, create one from the Create tab
             </div>
           ) : (
             <div className="space-y-2">
@@ -514,8 +507,8 @@ export default function ManageGiveaways() {
                   <button
                     key={giveaway.id}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-md border border-border/40 bg-background px-4 py-3 text-left transition-colors hover:bg-surface/30",
-                      isSelected && "border-accent/50 bg-surface/40",
+                      "flex w-full items-center gap-3 rounded-md border border-border bg-background px-4 py-3 text-left transition-colors hover:bg-surface",
+                      isSelected && "border-accent bg-surface-secondary",
                     )}
                     type="button"
                     onClick={() =>
@@ -534,7 +527,7 @@ export default function ManageGiveaways() {
                       <span className="block truncate text-sm font-medium text-white">
                         #{giveaway.id} · {formatRange(giveaway)}
                       </span>
-                      <span className="text-[11px] text-gray-500">
+                      <span className="text-[11px] text-muted">
                         {giveaway.winnerCount} winner
                         {giveaway.winnerCount === 1 ? "" : "s"} ·{" "}
                         {giveaway.items.length} prize
@@ -549,7 +542,7 @@ export default function ManageGiveaways() {
 
               {hasNextPage ? (
                 <Button
-                  className="mt-1 w-full border border-border/50 bg-overlay font-medium text-white"
+                  className="mt-1 w-full bg-default font-medium text-white"
                   isPending={isFetchingNextPage}
                   size="sm"
                   onPress={() => fetchNextPage()}

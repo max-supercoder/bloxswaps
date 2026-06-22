@@ -1,8 +1,26 @@
 "use client";
 
-import { GiveawayTaskType } from "@bloxswaps/database";
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
-import { Button, cn, SearchField, Spinner } from "@heroui/react";
+import { type Giveaway, GiveawayTaskType } from "@bloxswaps/database";
+import type {
+  GiveawayItemRequestDto,
+  GiveawayTaskRequestDto,
+  ItemDetailsQuantityResponseDto,
+} from "@bloxswaps/dto";
+import {
+  Button,
+  Calendar,
+  cn,
+  DateField,
+  DatePicker,
+  Input,
+  ListBox,
+  NumberField,
+  SearchField,
+  Select,
+  Spinner,
+  TextField,
+} from "@heroui/react";
+import { getLocalTimeZone, now } from "@internationalized/date";
 import {
   PlusIcon,
   TicketIcon,
@@ -10,20 +28,27 @@ import {
   TrophyIcon,
 } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
+import flags from "@web/src/constants/flags";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { isValidTaskUrl, TASK_TYPE_LABELS } from "./giveaway-form.shared";
+import {
+  fromDateValue,
+  isValidTaskUrl,
+  TASK_TYPE_LABELS,
+  toDateValue,
+} from "./giveaway-form.shared";
 
 export interface PrizeDraft {
-  itemDetailsId: string;
-  quantity: number;
+  itemDetailsId: GiveawayItemRequestDto["itemDetailsId"];
+  quantity: GiveawayItemRequestDto["quantity"];
 }
 
 export interface TaskDraft {
   type: GiveawayTaskType;
-  description: string;
+  description: GiveawayTaskRequestDto["description"];
+  // Raw form text, parsed to the DTO's number on submit
   entries: string;
-  url: string;
+  url: GiveawayTaskRequestDto["url"];
 }
 
 export const EMPTY_TASK: TaskDraft = {
@@ -32,6 +57,129 @@ export const EMPTY_TASK: TaskDraft = {
   entries: "",
   url: "",
 };
+
+export const FIELD_INPUT_CLASS =
+  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
+
+// HeroUI's NumberField.Group is already the styled field box (border + bg + shadow). Align it
+// with the other inputs and drop the default shadow; the inner NumberField.Input stays transparent.
+export const NUMBER_FIELD_GROUP_CLASS =
+  "flex items-center rounded-md border border-border/50 bg-background shadow-none focus-within:border-accent/70";
+
+export function Field({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the control is passed in as children
+    <label className="block space-y-1.5">
+      <span className="flex items-center gap-1.5 text-xs font-bold text-white">
+        {icon}
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+export function DateTimeField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: Date | null;
+  onChange: (value: Date | null) => void;
+}) {
+  return (
+    <Field label={label}>
+      <DatePicker
+        aria-label={label}
+        granularity="minute"
+        hourCycle={12}
+        placeholderValue={now(getLocalTimeZone())}
+        value={value ? toDateValue(value) : null}
+        onChange={(next) => onChange(next ? fromDateValue(next) : null)}
+      >
+        <DateField.Group
+          className={cn(FIELD_INPUT_CLASS, "flex items-center gap-1")}
+        >
+          <DateField.Input className="flex flex-1">
+            {(segment) => <DateField.Segment segment={segment} />}
+          </DateField.Input>
+          <DateField.Suffix>
+            <DatePicker.Trigger className="text-gray-400 transition-colors hover:text-white">
+              <DatePicker.TriggerIndicator />
+            </DatePicker.Trigger>
+          </DateField.Suffix>
+        </DateField.Group>
+        <DatePicker.Popover className="rounded-md border border-border/50 bg-overlay p-3 text-white">
+          <Calendar aria-label={label}>
+            <Calendar.Header>
+              <Calendar.YearPickerTrigger>
+                <Calendar.YearPickerTriggerHeading />
+                <Calendar.YearPickerTriggerIndicator />
+              </Calendar.YearPickerTrigger>
+              <Calendar.NavButton slot="previous" />
+              <Calendar.NavButton slot="next" />
+            </Calendar.Header>
+            <Calendar.Grid>
+              <Calendar.GridHeader>
+                {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
+              </Calendar.GridHeader>
+              <Calendar.GridBody>
+                {(date) => <Calendar.Cell date={date} />}
+              </Calendar.GridBody>
+            </Calendar.Grid>
+          </Calendar>
+        </DatePicker.Popover>
+      </DatePicker>
+    </Field>
+  );
+}
+
+export function LanguageField({
+  value,
+  onChange,
+}: {
+  value: Giveaway["languageCode"];
+  onChange: (value: Giveaway["languageCode"]) => void;
+}) {
+  return (
+    <Field label="Language">
+      <Select
+        aria-label="Language"
+        className="w-full"
+        value={value}
+        onChange={(next) => onChange(next as Giveaway["languageCode"])}
+      >
+        <Select.Trigger className={FIELD_INPUT_CLASS}>
+          <Select.Value />
+          <Select.Indicator className="text-gray-500" />
+        </Select.Trigger>
+        <Select.Popover className="rounded-md border border-border/50 bg-overlay text-white">
+          <ListBox>
+            {flags.map((flag) => (
+              <ListBox.Item
+                key={flag.locale}
+                id={flag.locale}
+                textValue={flag.name}
+              >
+                {flag.name}
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>
+    </Field>
+  );
+}
 
 export function ItemThumb({
   meta,
@@ -53,11 +201,17 @@ export function ItemThumb({
 
 interface PrizePickerProps {
   items: ItemDetailsQuantityResponseDto[];
-  itemsMap: Map<string, ItemDetailsQuantityResponseDto>;
+  itemsMap: Map<
+    ItemDetailsQuantityResponseDto["id"],
+    ItemDetailsQuantityResponseDto
+  >;
   prizes: PrizeDraft[];
-  onAdd: (itemDetailsId: string) => void;
-  onRemove: (itemDetailsId: string) => void;
-  onQuantityChange: (itemDetailsId: string, quantity: number) => void;
+  onAdd: (itemDetailsId: GiveawayItemRequestDto["itemDetailsId"]) => void;
+  onRemove: (itemDetailsId: GiveawayItemRequestDto["itemDetailsId"]) => void;
+  onQuantityChange: (
+    itemDetailsId: GiveawayItemRequestDto["itemDetailsId"],
+    quantity: GiveawayItemRequestDto["quantity"],
+  ) => void;
   isLoading?: boolean;
   emptyHint: string;
 }
@@ -134,7 +288,7 @@ export function PrizePicker({
                   key={item.id}
                   className={cn(
                     "flex w-full items-center gap-3 border-b border-border/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-surface/30",
-                    isSelected && "border-l-2 border-l-accent bg-surface/40",
+                    isSelected && "bg-surface/40",
                   )}
                   type="button"
                   onClick={() => onAdd(item.id)}
@@ -187,20 +341,23 @@ export function PrizePicker({
                     </span>
                   ) : null}
                 </div>
-                <input
+                <NumberField
                   aria-label="Quantity"
-                  className="w-16 rounded-md border border-border/50 bg-overlay px-2 py-1.5 text-center text-xs text-white outline-none focus:border-accent/70"
-                  min="1"
-                  step="1"
-                  type="number"
+                  className="w-16"
+                  minValue={1}
+                  step={1}
                   value={prize.quantity}
-                  onChange={(e) =>
+                  onChange={(value) =>
                     onQuantityChange(
                       prize.itemDetailsId,
-                      Math.max(1, parseInt(e.target.value, 10) || 1),
+                      Number.isNaN(value) ? 1 : Math.max(1, value),
                     )
                   }
-                />
+                >
+                  <NumberField.Group className={NUMBER_FIELD_GROUP_CLASS}>
+                    <NumberField.Input className="w-full px-2 py-1.5 text-center text-xs" />
+                  </NumberField.Group>
+                </NumberField>
                 <Button
                   isIconOnly
                   aria-label="Remove prize"
@@ -249,62 +406,91 @@ export function TaskRowsEditor({
               rowClassName,
             )}
           >
-            <select
+            <Select
               aria-label="Task type"
-              className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
+              className="w-full self-start"
               value={task.type}
-              onChange={(e) =>
+              onChange={(value) =>
                 onChange(index, {
-                  type: e.target.value as GiveawayTaskType,
+                  type: value as GiveawayTaskType,
                 })
               }
             >
-              {Object.values(GiveawayTaskType).map((type) => (
-                <option key={type} value={type}>
-                  {TASK_TYPE_LABELS[type]}
-                </option>
-              ))}
-            </select>
+              <Select.Trigger className={FIELD_INPUT_CLASS}>
+                <Select.Value />
+                <Select.Indicator className="text-gray-500" />
+              </Select.Trigger>
+              <Select.Popover className="rounded-md border border-border/50 bg-overlay text-white">
+                <ListBox>
+                  {Object.values(GiveawayTaskType).map((type) => (
+                    <ListBox.Item
+                      key={type}
+                      id={type}
+                      textValue={TASK_TYPE_LABELS[type]}
+                    >
+                      {TASK_TYPE_LABELS[type]}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
 
             <div className="space-y-1.5">
-              <input
-                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                placeholder="Description (e.g. Like our latest video)"
-                type="text"
+              <TextField
+                aria-label="Description"
                 value={task.description}
-                onChange={(e) =>
-                  onChange(index, { description: e.target.value })
-                }
-              />
-              <input
-                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                placeholder="https://..."
-                type="url"
+                onChange={(value) => onChange(index, { description: value })}
+              >
+                <Input
+                  className={FIELD_INPUT_CLASS}
+                  placeholder="Description (e.g. Like our latest video)"
+                  type="text"
+                />
+              </TextField>
+              <TextField
+                aria-label="URL"
+                isInvalid={urlInvalid}
                 value={task.url}
-                onChange={(e) => onChange(index, { url: e.target.value })}
-              />
-              {urlInvalid ? (
-                <span className="text-[11px] text-red-400">
-                  Must be a valid URL starting with http(s)://
-                </span>
-              ) : null}
+                onChange={(value) => onChange(index, { url: value })}
+              >
+                <Input
+                  className={FIELD_INPUT_CLASS}
+                  placeholder="https://..."
+                  type="url"
+                />
+                {urlInvalid ? (
+                  <span className="text-[11px] text-red-400">
+                    Must be a valid URL starting with http(s)://
+                  </span>
+                ) : null}
+              </TextField>
             </div>
 
             <div className="relative self-start">
               <TicketIcon
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-accent"
+                className="pointer-events-none absolute start-2.5 top-1/2 z-10 -translate-y-1/2 text-accent"
                 size={14}
               />
-              <input
+              <NumberField
                 aria-label="Entries"
-                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 pl-7 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                min="1"
-                placeholder="10"
-                step="1"
-                type="number"
-                value={task.entries}
-                onChange={(e) => onChange(index, { entries: e.target.value })}
-              />
+                className="w-full"
+                minValue={1}
+                step={1}
+                value={task.entries === "" ? Number.NaN : Number(task.entries)}
+                onChange={(value) =>
+                  onChange(index, {
+                    entries: Number.isNaN(value) ? "" : String(value),
+                  })
+                }
+              >
+                <NumberField.Group className={NUMBER_FIELD_GROUP_CLASS}>
+                  <NumberField.Input
+                    className="w-full ps-7 text-xs"
+                    placeholder="10"
+                  />
+                </NumberField.Group>
+              </NumberField>
             </div>
 
             <Button

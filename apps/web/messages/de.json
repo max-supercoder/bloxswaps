@@ -1727,7 +1727,8 @@
     },
     "RECENT_WINNERS": {
       "TITLE": "Aktuelle Gewinner",
-      "WON": "gewonnen {prize}"
+      "WON": "gewonnen {prize}",
+      "EMPTY": "Bisher gibt es noch keine Gewinner – seien Sie der Erste, der teilnimmt."
     },
     "HOW_IT_WORKS": {
       "TITLE": "So funktioniert es",
@@ -1763,7 +1764,11 @@
       "ENDED_NOTICE": "Dieses Gewinnspiel ist beendet. Die Gewinner wurden gezogen.",
       "WINNERS_TITLE": "Gewinner",
       "WINNERS_PENDING": "Die Gewinner werden gerade gezogen…",
-      "NO_WINNERS": "Keine Gewinner – für dieses Gewinnspiel gab es keine Einsendungen."
+      "NO_WINNERS": "Keine Gewinner – für dieses Gewinnspiel gab es keine Einsendungen.",
+      "VALUE": "Wert",
+      "STARTS_IN": "Beginnt in",
+      "ENDING_IN": "Endet mit",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1777,7 +1782,8 @@
       "CLAIM": "Behauptung",
       "CLAIMING": "Wird abgerufen...",
       "COMPLETED": "Erledigt",
-      "LOGIN_REQUIRED": "Anmelden und verdienen"
+      "LOGIN_REQUIRED": "Anmelden und verdienen",
+      "VERIFYING": "Wird überprüft..."
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {
@@ -1838,6 +1844,24 @@
           "ANSWER": "Jede Art von Gewinnspiel wird nach einem eigenen Zyklus zurückgesetzt. Das tägliche Gewinnspiel wird alle 24 Stunden zurückgesetzt, das wöchentliche alle 7 Tage und das monatliche zu Beginn jedes Monats."
         }
       }
-    }
+    },
+    "MORE": {
+      "TITLE": "Weitere Werbegeschenke"
+    },
+    "FEATURED": {
+      "BADGE": "Aktuelles Gewinnspiel",
+      "WORTH": "Wert"
+    },
+    "ENTRY": {
+      "TITLE": "Führen Sie die Aufgaben aus, um teilzunehmen",
+      "PROGRESS": "{done}/{total} fertig",
+      "ENTERED": "Sie sind angemeldet, viel Glück!"
+    },
+    "PRIZES_MORE": "{names} & mehr!",
+    "CARD": {
+      "JOIN": "Mitmachen",
+      "STARTS_SOON": "Startet in Kürze"
+    },
+    "BUNDLE": "{count}-Artikelpaket"
   }
 }

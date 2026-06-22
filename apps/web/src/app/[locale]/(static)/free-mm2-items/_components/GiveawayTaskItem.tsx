@@ -10,96 +10,92 @@ import {
 import { useCompleteGiveawayTask } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GIVEAWAY_TASK_META } from "./giveaway-task-meta";
+import { GIVEAWAY_TASK_VERIFY_MS } from "./giveaway-utils";
 
 type GiveawayTask = GiveawayResponseDto["tasks"][number];
 
-interface Props {
+export function GiveawayTaskItem({
+  task,
+  isActive,
+}: {
   task: GiveawayTask;
   isActive: boolean;
-}
-
-export function GiveawayTaskItem({ task, isActive }: Props) {
+}) {
   const t = useTranslations("GIVEAWAY");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const openLoginModal = useAuthStore((s) => s.openLoginModal);
   const completeTask = useCompleteGiveawayTask();
-  const [hasVisited, setHasVisited] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   const { Icon, color } = GIVEAWAY_TASK_META[task.type];
   const completed = task.completed ?? false;
+  const processing = verifying || completeTask.isPending;
 
-  const handleClaim = () => {
-    completeTask.mutate(task.id, {
-      onSuccess: () => {
-        toast.success(t("TOASTS.CLAIM_SUCCESS.TITLE"), {
-          description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
-        });
-      },
-      onError: (error: unknown) => {
-        toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {
-          description:
-            error instanceof Error
-              ? error.message
-              : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
-        });
-      },
-    });
-  };
+  useEffect(
+    () => () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
+  // Opening the task starts a masked verification window, then the task auto-claims.
   const handleAction = () => {
     if (!isAuthenticated) {
       openLoginModal();
       return;
     }
-    if (!hasVisited) {
-      window.open(task.url, "_blank", "noopener,noreferrer");
-      setHasVisited(true);
-      return;
-    }
-    handleClaim();
+    if (processing) return;
+
+    window.open(task.url, "_blank", "noopener,noreferrer");
+    setVerifying(true);
+    timerRef.current = window.setTimeout(() => {
+      completeTask.mutate(task.id, {
+        onSuccess: () =>
+          toast.success(t("TOASTS.CLAIM_SUCCESS.TITLE"), {
+            description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
+          }),
+        onError: (error: unknown) => {
+          setVerifying(false);
+          toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {
+            description:
+              error instanceof Error
+                ? error.message
+                : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
+          });
+        },
+      });
+    }, GIVEAWAY_TASK_VERIFY_MS);
   };
 
   return (
     <div className="flex items-center gap-3 py-3">
-      <div
-        className="grid size-9 shrink-0 place-items-center rounded-lg bg-background/60"
-        style={{ color }}
-      >
-        <Icon size={20} weight="fill" />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-white">
-          {task.description}
-        </p>
-        <p className="text-xs font-bold text-accent">
-          {t("TASK.ENTRIES", { count: task.entries })}
-        </p>
-      </div>
+      <Icon className="size-5 shrink-0" style={{ color }} weight="fill" />
+      <p className="min-w-0 flex-1 truncate text-sm font-medium text-white">
+        {task.description}
+      </p>
 
       {completed ? (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-success">
           <CheckCircleIcon size={18} weight="fill" />
           {t("TASK.COMPLETED")}
         </span>
       ) : (
         <Button
           className="h-8 shrink-0 rounded-md px-3 text-sm font-medium"
-          isDisabled={!isActive || completeTask.isPending}
-          variant={hasVisited && isAuthenticated ? "primary" : "secondary"}
+          isDisabled={!isActive || processing}
+          variant="secondary"
           onPress={handleAction}
         >
-          {completeTask.isPending ? (
+          {processing ? (
             <span className="inline-flex items-center gap-1.5">
               <CircleNotchIcon size={16} className="animate-spin" />
-              {t("TASK.CLAIMING")}
+              {t("TASK.VERIFYING")}
             </span>
           ) : !isAuthenticated ? (
             t("TASK.LOGIN_REQUIRED")
-          ) : hasVisited ? (
-            t("TASK.CLAIM")
           ) : (
             <span className="inline-flex items-center gap-1.5">
               {t("TASK.COMPLETE")}

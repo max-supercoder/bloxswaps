@@ -1,15 +1,11 @@
 import { GiveawayTaskType } from "@bloxswaps/database";
-
-// ISO 639-1 codes for the locales the site ships translations for
-export const LANGUAGE_OPTIONS = [
-  { code: "en", label: "English" },
-  { code: "de", label: "German" },
-  { code: "es", label: "Spanish" },
-  { code: "fr", label: "French" },
-  { code: "pl", label: "Polish" },
-  { code: "pt", label: "Portuguese" },
-  { code: "ru", label: "Russian" },
-];
+import type { GiveawayTaskRequestDto } from "@bloxswaps/dto";
+import {
+  type DateValue,
+  getLocalTimeZone,
+  parseAbsoluteToLocal,
+  type ZonedDateTime,
+} from "@internationalized/date";
 
 export const TASK_TYPE_LABELS: Record<GiveawayTaskType, string> = {
   [GiveawayTaskType.YOUTUBE_LIKE]: "YouTube — Like video",
@@ -28,13 +24,12 @@ export const TASK_TYPE_LABELS: Record<GiveawayTaskType, string> = {
   [GiveawayTaskType.SURVEY]: "Survey",
 };
 
-export const isValidTaskUrl = (url: string) =>
+export const isValidTaskUrl = (url: GiveawayTaskRequestDto["url"]) =>
   /^https?:\/\/.+/.test(url.trim());
 
-// Format an ISO/Date value into the local "YYYY-MM-DDTHH:mm" a datetime-local input expects
-export function toDatetimeLocal(value: string | Date): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const offsetMs = date.getTimezoneOffset() * 60_000;
-  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
-}
+// Bridge the giveaway DTO's `Date` to/from the DatePicker's @internationalized/date value
+export const toDateValue = (value: string | Date): ZonedDateTime =>
+  parseAbsoluteToLocal(new Date(value).toISOString());
+
+export const fromDateValue = (value: DateValue): Date =>
+  "timeZone" in value ? value.toDate() : value.toDate(getLocalTimeZone());

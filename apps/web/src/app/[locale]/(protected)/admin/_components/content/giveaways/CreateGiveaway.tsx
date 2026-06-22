@@ -1,7 +1,10 @@
 "use client";
 
-import type { CreateGiveawayRequestDto } from "@bloxswaps/dto";
-import { Button, Card } from "@heroui/react";
+import type {
+  CreateGiveawayRequestDto,
+  GiveawayItemRequestDto,
+} from "@bloxswaps/dto";
+import { Button, Card, NumberField } from "@heroui/react";
 import {
   CalendarBlankIcon,
   GiftIcon,
@@ -14,44 +17,29 @@ import { useCreateGiveaway } from "@web/src/hooks/admin/useAdminMutations";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
-import { isValidTaskUrl, LANGUAGE_OPTIONS } from "./giveaway-form.shared";
+import { isValidTaskUrl } from "./giveaway-form.shared";
 import {
+  DateTimeField,
   EMPTY_TASK,
+  Field,
+  LanguageField,
+  NUMBER_FIELD_GROUP_CLASS,
   type PrizeDraft,
   PrizePicker,
   type TaskDraft,
   TaskRowsEditor,
 } from "./giveaway-form-fields";
 
-function Field({
-  label,
-  icon,
-  children,
-}: {
-  label: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the control is passed in as children
-    <label className="block space-y-1.5">
-      <span className="flex items-center gap-1.5 text-xs font-bold text-white">
-        {icon}
-        {label}
-      </span>
-      {children}
-    </label>
-  );
-}
-
 export default function CreateGiveaway() {
   const { data: items, isPending: isLoadingItems } = useAdminItemsQuery();
   const createGiveaway = useCreateGiveaway();
 
-  const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
-  const [winnerCount, setWinnerCount] = useState("1");
-  const [languageCode, setLanguageCode] = useState("en");
+  const [startsAt, setStartsAt] = useState<Date | null>(null);
+  const [endsAt, setEndsAt] = useState<Date | null>(null);
+  const [winnerCount, setWinnerCount] =
+    useState<CreateGiveawayRequestDto["winnerCount"]>(1);
+  const [languageCode, setLanguageCode] =
+    useState<CreateGiveawayRequestDto["languageCode"]>("en");
   const [prizes, setPrizes] = useState<PrizeDraft[]>([]);
   const [tasks, setTasks] = useState<TaskDraft[]>([{ ...EMPTY_TASK }]);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
@@ -61,7 +49,7 @@ export default function CreateGiveaway() {
     [items],
   );
 
-  const addPrize = (itemDetailsId: string) => {
+  const addPrize = (itemDetailsId: GiveawayItemRequestDto["itemDetailsId"]) => {
     setPrizes((prev) =>
       prev.some((p) => p.itemDetailsId === itemDetailsId)
         ? prev
@@ -69,7 +57,10 @@ export default function CreateGiveaway() {
     );
   };
 
-  const setPrizeQuantity = (itemDetailsId: string, quantity: number) => {
+  const setPrizeQuantity = (
+    itemDetailsId: GiveawayItemRequestDto["itemDetailsId"],
+    quantity: GiveawayItemRequestDto["quantity"],
+  ) => {
     setPrizes((prev) =>
       prev.map((p) =>
         p.itemDetailsId === itemDetailsId ? { ...p, quantity } : p,
@@ -77,7 +68,9 @@ export default function CreateGiveaway() {
     );
   };
 
-  const removePrize = (itemDetailsId: string) => {
+  const removePrize = (
+    itemDetailsId: GiveawayItemRequestDto["itemDetailsId"],
+  ) => {
     setPrizes((prev) => prev.filter((p) => p.itemDetailsId !== itemDetailsId));
   };
 
@@ -93,12 +86,8 @@ export default function CreateGiveaway() {
     setTasks((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const startDate = startsAt ? new Date(startsAt) : null;
-  const endDate = endsAt ? new Date(endsAt) : null;
   const validDates =
-    startDate != null &&
-    endDate != null &&
-    endDate.getTime() > startDate.getTime();
+    startsAt != null && endsAt != null && endsAt.getTime() > startsAt.getTime();
   const validPrizes = prizes.length > 0 && prizes.every((p) => p.quantity > 0);
   const validTasks =
     tasks.length > 0 &&
@@ -111,7 +100,7 @@ export default function CreateGiveaway() {
 
   const isFormValid =
     validDates &&
-    parseInt(winnerCount, 10) > 0 &&
+    winnerCount > 0 &&
     languageCode.length > 0 &&
     validPrizes &&
     validTasks;
@@ -123,7 +112,7 @@ export default function CreateGiveaway() {
       endsAt &&
       !validDates &&
       "End time must be after the start time",
-    !(parseInt(winnerCount, 10) > 0) && "Enter at least 1 winner",
+    !(winnerCount > 0) && "Enter at least 1 winner",
     prizes.length === 0 && "Add at least one prize",
     !validTasks &&
       "Every task needs a description, a positive entry count, and a valid http(s) URL",
@@ -131,12 +120,12 @@ export default function CreateGiveaway() {
 
   const handleSubmit = () => {
     setAttemptedSubmit(true);
-    if (!isFormValid || startDate == null || endDate == null) return;
+    if (!isFormValid || startsAt == null || endsAt == null) return;
 
     const payload: CreateGiveawayRequestDto = {
-      startsAt: startDate,
-      endsAt: endDate,
-      winnerCount: parseInt(winnerCount, 10),
+      startsAt,
+      endsAt,
+      winnerCount,
       languageCode,
       items: prizes.map((p) => ({
         itemDetailsId: p.itemDetailsId,
@@ -152,9 +141,9 @@ export default function CreateGiveaway() {
 
     createGiveaway.mutate(payload, {
       onSuccess: () => {
-        setStartsAt("");
-        setEndsAt("");
-        setWinnerCount("1");
+        setStartsAt(null);
+        setEndsAt(null);
+        setWinnerCount(1);
         setLanguageCode("en");
         setPrizes([]);
         setTasks([{ ...EMPTY_TASK }]);
@@ -171,9 +160,9 @@ export default function CreateGiveaway() {
       variants={ADMIN_ANIMATION_VARIANTS.container}
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+        <Card className="border border-border/50 bg-overlay p-6">
           <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+            <div className="rounded-lg bg-accent-soft p-2">
               <CalendarBlankIcon className="text-accent" size={20} />
             </div>
             <div>
@@ -185,49 +174,39 @@ export default function CreateGiveaway() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Starts at">
-              <input
-                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                type="datetime-local"
-                value={startsAt}
-                onChange={(e) => setStartsAt(e.target.value)}
-              />
-            </Field>
-            <Field label="Ends at">
-              <input
-                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                type="datetime-local"
-                value={endsAt}
-                onChange={(e) => setEndsAt(e.target.value)}
-              />
-            </Field>
+            <DateTimeField
+              label="Starts at"
+              value={startsAt}
+              onChange={setStartsAt}
+            />
+            <DateTimeField
+              label="Ends at"
+              value={endsAt}
+              onChange={setEndsAt}
+            />
             <Field label="Winners" icon={<TrophyIcon size={14} />}>
-              <input
-                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                min="1"
-                placeholder="1"
-                step="1"
-                type="number"
+              <NumberField
+                aria-label="Winners"
+                className="w-full"
+                minValue={1}
+                step={1}
                 value={winnerCount}
-                onChange={(e) => setWinnerCount(e.target.value)}
-              />
-            </Field>
-            <Field label="Language">
-              <select
-                className="w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 shadow-lg shadow-black/10 outline-none transition-colors focus:border-accent/70"
-                value={languageCode}
-                onChange={(e) => setLanguageCode(e.target.value)}
+                onChange={(value) =>
+                  setWinnerCount(Number.isNaN(value) ? 1 : Math.max(1, value))
+                }
               >
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <option key={option.code} value={option.code}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <NumberField.Group className={NUMBER_FIELD_GROUP_CLASS}>
+                  <NumberField.Input
+                    className="w-full text-xs"
+                    placeholder="1"
+                  />
+                </NumberField.Group>
+              </NumberField>
             </Field>
+            <LanguageField value={languageCode} onChange={setLanguageCode} />
           </div>
-          {startDate && endDate && !validDates ? (
-            <p className="mt-3 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
+          {startsAt && endsAt && !validDates ? (
+            <p className="mt-3 rounded border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-[11px] text-warning">
               End time must be after the start time.
             </p>
           ) : null}
@@ -235,9 +214,9 @@ export default function CreateGiveaway() {
       </motion.div>
 
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+        <Card className="border border-border/50 bg-overlay p-6">
           <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+            <div className="rounded-lg bg-accent-soft p-2">
               <GiftIcon className="text-accent" size={20} />
             </div>
             <div>
@@ -262,10 +241,10 @@ export default function CreateGiveaway() {
       </motion.div>
 
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-border/50 bg-overlay p-6 shadow-2xl shadow-black/30">
+        <Card className="border border-border/50 bg-overlay p-6">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-linear-to-r from-accent/20 to-[#D31027]/20 p-2">
+              <div className="rounded-lg bg-accent-soft p-2">
                 <ListChecksIcon className="text-accent" size={20} />
               </div>
               <div>
@@ -298,17 +277,17 @@ export default function CreateGiveaway() {
 
       {attemptedSubmit && validationIssues.length > 0 ? (
         <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-          <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-300">
+          <div className="rounded-md border border-warning/30 bg-warning/10 p-4">
+            <p className="mb-2 text-xs font-semibold text-warning">
               Before you can create this giveaway
             </p>
             <ul className="space-y-1">
               {validationIssues.map((issue) => (
                 <li
                   key={issue}
-                  className="flex items-start gap-2 text-xs text-amber-200/90"
+                  className="flex items-start gap-2 text-xs text-warning/90"
                 >
-                  <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-400" />
+                  <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-warning" />
                   {issue}
                 </li>
               ))}
@@ -319,7 +298,7 @@ export default function CreateGiveaway() {
 
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
         <Button
-          className="h-12 w-full border border-accent/30 bg-linear-to-r from-accent to-red-600 font-medium text-white shadow-lg transition-all hover:shadow-accent/30"
+          className="h-12 w-full bg-accent font-medium text-white transition-colors"
           isPending={createGiveaway.isPending}
           onPress={handleSubmit}
         >
