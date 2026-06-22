@@ -34,6 +34,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../../packages/common
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../../packages/database
@@ -128,6 +131,9 @@ importers:
 
   apps/bot:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../../packages/common
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../../packages/database
@@ -140,6 +146,9 @@ importers:
       '@bloxswaps/roblox':
         specifier: workspace:^
         version: link:../../packages/roblox
+      '@nestjs/bullmq':
+        specifier: ^11.0.4
+        version: 11.0.4(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.0.12)(bullmq@5.73.0)
       '@nestjs/common':
         specifier: ^11.0.7
         version: 11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -155,6 +164,9 @@ importers:
       axios:
         specifier: ^1.7.0
         version: 1.8.4
+      bullmq:
+        specifier: ^5.73.0
+        version: 5.73.0
       decimal.js:
         specifier: ^10.4.3
         version: 10.5.0
@@ -247,6 +259,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../../packages/common
       '@bloxswaps/dto':
         specifier: workspace:^
         version: file:packages/dto(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
@@ -392,6 +407,12 @@ importers:
       tsconfig:
         specifier: workspace:*
         version: link:../../packages/tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 5.8.3
+
+  packages/common:
+    devDependencies:
       typescript:
         specifier: 'catalog:'
         version: 5.8.3

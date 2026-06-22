@@ -3,12 +3,15 @@
 import type {
   ItemDetailsQuantityResponseDto,
   PriceHistoryPointResponseDto,
+  PricePredictionResponseDto,
+  TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import ForecastBadge from "@web/src/components/value-sheet/ForecastBadge";
 import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
-// import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
+import PriceHistoryCard from "@web/src/components/value-sheet/PriceHistoryCard";
 import {
   formatPercent,
   usePriceMetrics,
@@ -29,6 +32,8 @@ type Props = {
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
+  tradeVolume: TradeVolumePointResponseDto[];
+  prediction: PricePredictionResponseDto | null;
   breadcrumbs?: ReactNode;
 };
 
@@ -57,6 +62,8 @@ export default function ItemDetailClient({
   similar,
   allItems,
   priceHistory,
+  tradeVolume,
+  prediction,
   breadcrumbs,
 }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.DETAIL_PAGE");
@@ -244,17 +251,23 @@ export default function ItemDetailClient({
                 </button>
               </div>
 
-              <dl className="mt-auto flex flex-col gap-2 text-xs">
+              <div className="mt-auto flex flex-col gap-2 text-xs">
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
                   <dt className="text-white/55">{t("CATEGORY")}</dt>
                   <dd className="font-medium text-white">
                     {item.type ? (
-                      <Link
-                        href={`/mm2-values/${item.type.toLowerCase()}` as never}
-                        className="hover:text-accent transition-colors"
-                      >
-                        {item.type}
-                      </Link>
+                      item.type.toLowerCase() === "misc" ? (
+                        item.type
+                      ) : (
+                        <Link
+                          href={
+                            `/mm2-values/${item.type.toLowerCase()}` as never
+                          }
+                          className="hover:text-accent transition-colors"
+                        >
+                          {item.type}
+                        </Link>
+                      )
                     ) : (
                       "-"
                     )}
@@ -295,7 +308,15 @@ export default function ItemDetailClient({
                     {t(`DEMAND_LEVELS.${demandKey}`)}
                   </dd>
                 </div>
-              </dl>
+                {prediction && (
+                  <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
+                    <dt className="text-white/55">{tDetails("FORECAST")}</dt>
+                    <dd>
+                      <ForecastBadge prediction={prediction} />
+                    </dd>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -322,14 +343,15 @@ export default function ItemDetailClient({
         </div>
 
         <div className="min-w-0 lg:col-span-2 lg:row-start-2">
-          {/* <PriceHistoryCard
+          <PriceHistoryCard
             itemId={item.id}
             title={t("VALUE_HISTORY")}
             chartHeightClassName="h-60 sm:h-72"
             currentPrice={item.currentPrices?.marketPrice}
             hideStats
             priceHistory={priceHistory}
-          /> */}
+            tradeVolume={tradeVolume}
+          />
         </div>
       </div>
     </div>

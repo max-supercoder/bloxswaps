@@ -1,4 +1,11 @@
 // biome-ignore-all lint/suspicious/noDebugger: reason
+// biome-ignore-all lint/suspicious/noExplicitAny: vendored marquee component (reactbits LogoLoop)
+// biome-ignore-all lint/performance/noImgElement: renders arbitrary logo sources with srcSet/sizes
+// biome-ignore-all lint/suspicious/useIterableCallbackReturn: vendored marquee component
+// biome-ignore-all lint/correctness/useExhaustiveDependencies: hooks pass deps through from the caller
+// biome-ignore-all lint/a11y/useSemanticElements: vendored marquee component
+// biome-ignore-all lint/a11y/noStaticElementInteractions: hover only pauses the animation
+// biome-ignore-all lint/suspicious/noArrayIndexKey: duplicated logo copies have no stable id
 import React, {
   useCallback,
   useEffect,
@@ -12,6 +19,7 @@ export type LogoItem =
   | {
       node: React.ReactNode;
       href?: string;
+      rel?: string;
       title?: string;
       ariaLabel?: string;
     }
@@ -19,6 +27,7 @@ export type LogoItem =
       src: string;
       alt?: string;
       href?: string;
+      rel?: string;
       title?: string;
       srcSet?: string;
       sizes?: string;
@@ -376,7 +385,9 @@ export const LogoLoop = React.memo<LogoLoopProps>(
             href={(item as any).href}
             aria-label={itemAriaLabel || "logo link"}
             target="_blank"
-            rel="noreferrer noopener"
+            rel={["noreferrer", "noopener", (item as any).rel]
+              .filter(Boolean)
+              .join(" ")}
           >
             {content}
           </a>

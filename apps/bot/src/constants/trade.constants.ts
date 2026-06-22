@@ -1,9 +1,3 @@
-export const PROGRESS_GOALS = [
-  { amount: 100, reward: 5 },
-  { amount: 500, reward: 15 },
-  { amount: 1000, reward: 30 },
-];
-
 export const AFFILIATE_COMMISSION_RATE = 0.1; // 10% of profit goes to affiliate
 
 export const INVENTORY_DETAILS_BATCH_SIZE = 15;
@@ -20,3 +14,12 @@ export const TRADE_COMPLETION_RETRY_DELAYS_MS = [250, 1000];
 // auto-expiring — matches the 15-min trade validity so a missed player_left
 // can't block cancellation forever.
 export const TRADE_JOINED_TTL_MS = 15 * 60 * 1000;
+
+// Bullmq queue + retry config for the post-completion redis settlement.
+// Decoupled from the trade event queue so a slow redis can't stall handlers,
+// but retried so transient blips or worker restarts don't leak the settle.
+export const TRADE_SETTLE_QUEUE_NAME = "bot-trade-settle";
+// 10 attempts × exponential backoff (≈ 1s, 2s, 4s … 512s) covers transient
+// redis issues without piling failures up for sustained outages.
+export const TRADE_SETTLE_JOB_ATTEMPTS = 10;
+export const TRADE_SETTLE_JOB_BACKOFF_MS = 1_000;

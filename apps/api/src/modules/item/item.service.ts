@@ -1,6 +1,6 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
-import { ItemDetails, ItemGroupType } from "@bloxswaps/database";
+import { ItemDetails, ItemGroup, ItemGroupType } from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
   ItemWithGroupsResponseDto,
@@ -26,6 +26,7 @@ import {
   RELATED_ITEMS_TTL_MS,
 } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
+import { buildItemSlugMap } from "./item-slug.util";
 
 @Injectable()
 export class ItemService implements OnModuleInit, OnModuleDestroy {
@@ -40,7 +41,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private unsubscribe?: () => Promise<void>;
 
   private itemDetailsCache = new DataCache(
-    () => this.fetchItemsWithPrices(),
+    () => this.fetchItemsWithSlugs(),
     ITEM_DETAILS_CACHE_TTL,
   );
   private quantitiesCache = new DataCache(
@@ -66,7 +67,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getItemsWithPrices() {
-    // Get cached itemDetails and quantities
+    // Get cached itemDetails (slugs already attached) and quantities
     const items = await this.itemDetailsCache.get();
     const quantitiesMap = await this.quantitiesCache.get();
     // Inject quantities into the item details
@@ -101,27 +102,25 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  // Attach conflict-free URL slugs once per refresh so inGameName stays private
+  private async fetchItemsWithSlugs() {
+    const items = await this.fetchItemsWithPrices();
+    const slugMap = buildItemSlugMap(items);
+    return items.map((item) => ({ ...item, slug: slugMap.get(item.id) }));
+  }
+
   async fetchQuantities() {
     const items = await this.itemDetailsCache.get();
     return this.itemQuantityService.getQuantities(items);
   }
 
+  // Serve from the slug-attached cache, preserving the requested id order
   async getItemsWithPricesByIds(itemIds: ItemDetails["id"][]) {
-    return await this.prisma.itemDetails.findMany({
-      where: {
-        id: {
-          in: itemIds,
-        },
-      },
-      include: {
-        prices: {
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 1,
-        },
-      },
-    });
+    const items = await this.itemDetailsCache.get();
+    const itemsById = new Map<ItemDetails["id"], (typeof items)[number]>(
+      items.map((item) => [item.id, item]),
+    );
+    return itemIds.flatMap((id) => itemsById.get(id) ?? []);
   }
 
   getItemQuantityUpdates() {
@@ -130,7 +129,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   async updateItemManualPrice(
     itemDetailsId: ItemDetails["id"],
-    manualPrice: boolean,
+    manualPrice: ItemDetails["manualPrice"],
   ) {
     return await this.prisma.itemDetails.update({
       where: { id: itemDetailsId },
@@ -138,7 +137,17 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  async getRelatedItems(itemDetailsId: string) {
+  async updateItemStockLimit(
+    itemDetailsId: ItemDetails["id"],
+    stockLimit: ItemDetails["stockLimit"],
+  ) {
+    return await this.prisma.itemDetails.update({
+      where: { id: itemDetailsId },
+      data: { stockLimit },
+    });
+  }
+
+  async getRelatedItems(itemDetailsId: ItemDetails["id"]) {
     const item = await this.prisma.itemDetails.findUnique({
       where: { id: itemDetailsId },
       select: { id: true },
@@ -150,11 +159,11 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async fetchRelatedItems(
-    itemDetailsId: string,
+    itemDetailsId: ItemDetails["id"],
   ): Promise<RelatedItemsResponseDto> {
-    // 1. Get all groups this item belongs to
+    // 1. Get all public groups this item belongs to
     const memberships = await this.prisma.itemGroupMember.findMany({
-      where: { itemDetailsId },
+      where: { itemDetailsId, group: { isPublic: true } },
       include: {
         group: true,
       },
@@ -177,10 +186,10 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
     // 3. Deduplicate items, collecting all groups each one shares with the queried item
     const itemMap = new Map<
-      string,
+      ItemDetails["id"],
       {
         details: ItemDetails;
-        groupIds: Set<string>;
+        groupIds: Set<ItemGroup["id"]>;
       }
     >();
 
@@ -224,7 +233,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   async createItemGroup(dto: CreateItemGroupRequestDto) {
     const { itemIds, ...rest } = dto;
-    return this.prisma.itemGroup.create({
+    const group = await this.prisma.itemGroup.create({
       data: {
         ...rest,
         itemGroupMembers: {
@@ -237,9 +246,14 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
+    this.relatedItemsCaches.invalidate();
+    return group;
   }
 
-  async updateItemGroup(groupId: string, dto: UpdateItemGroupRequestDto) {
+  async updateItemGroup(
+    groupId: ItemGroup["id"],
+    dto: UpdateItemGroupRequestDto,
+  ) {
     const group = await this.prisma.itemGroup.findUnique({
       where: { id: groupId },
     });
@@ -249,7 +263,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       throw new BadRequestException("Cannot modify official SET groups");
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const updated = await this.prisma.$transaction(async (tx) => {
       if (dto.itemIds) {
         // remove memberships that are no longer present
         await tx.itemGroupMember.deleteMany({
@@ -279,9 +293,12 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         },
       });
     });
+
+    this.relatedItemsCaches.invalidate();
+    return updated;
   }
 
-  async deleteItemGroup(groupId: string) {
+  async deleteItemGroup(groupId: ItemGroup["id"]) {
     const group = await this.prisma.itemGroup.findUnique({
       where: { id: groupId },
     });
@@ -290,8 +307,10 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     if (group.type === ItemGroupType.SET)
       throw new BadRequestException("Cannot delete official SET groups");
 
-    return await this.prisma.itemGroup.delete({
+    const deleted = await this.prisma.itemGroup.delete({
       where: { id: groupId },
     });
+    this.relatedItemsCaches.invalidate();
+    return deleted;
   }
 }

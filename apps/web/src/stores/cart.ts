@@ -4,8 +4,8 @@ import type {
   ItemQuantityMessageDto,
 } from "@bloxswaps/dto";
 import type { Messages } from "@web/src/@types/i18n";
-import { ITEM_QUANTITY_UPDATE } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { dispatchLocalizedToast } from "@web/src/lib/toast-events";
+import { ITEM_QUANTITY_UPDATE } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import { create } from "zustand";
 

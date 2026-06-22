@@ -4,4 +4,5 @@ export interface BotWebSocket extends WebSocket {
   id: string;
   name?: string;
   isAuthenticated: boolean;
+  isAlive: boolean;
 }

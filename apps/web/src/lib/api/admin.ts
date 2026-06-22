@@ -1,19 +1,32 @@
 import type {
+  ItemDetails,
+  ItemGroup,
+  Price,
+  Trade,
+  User,
+} from "@bloxswaps/database";
+import type {
+  BanUserRequestDto,
   CreateGiveawayRequestDto,
+  CreateItemGroupRequestDto,
   GiveawayResponseDto,
+  IncrementUserBalanceRequestDto,
+  ItemGroupResponseDto,
   OffsetPaginatedGiveawaysResponseDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
+  SettingRequestResponseDto,
   TradeResponseDto,
   TransactionResponseDto,
   UpdateGiveawayRequestDto,
+  UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import { api, handleError } from "./instance";
 
 const incrementUserBalance = async (
-  robloxUsername: string,
-  siteBalanceIncrement: number,
+  robloxUsername: User["robloxUsername"],
+  siteBalanceIncrement: IncrementUserBalanceRequestDto["siteBalanceIncrement"],
 ) => {
   try {
     const { data } = await api.patch<ApiResponse<UserBalanceResponseDto>>(
@@ -28,7 +41,7 @@ const incrementUserBalance = async (
   }
 };
 
-const getUserBalance = async (robloxUsername: string) => {
+const getUserBalance = async (robloxUsername: User["robloxUsername"]) => {
   try {
     const { data } = await api.get<ApiResponse<UserBalanceResponseDto>>(
       `/admin/users/${robloxUsername}/balance`,
@@ -38,7 +51,10 @@ const getUserBalance = async (robloxUsername: string) => {
     throw handleError(error, "Failed to get user balance");
   }
 };
-const banUser = async (robloxUsername: string, reason?: string) => {
+const banUser = async (
+  robloxUsername: User["robloxUsername"],
+  reason?: BanUserRequestDto["reason"],
+) => {
   try {
     await api.post(`/admin/users/${robloxUsername}/ban`, {
       reason,
@@ -48,7 +64,7 @@ const banUser = async (robloxUsername: string, reason?: string) => {
   }
 };
 
-const unbanUser = async (robloxUsername: string) => {
+const unbanUser = async (robloxUsername: User["robloxUsername"]) => {
   try {
     await api.post(`/admin/users/${robloxUsername}/unban`);
   } catch (error) {
@@ -65,7 +81,7 @@ const rescrapePrices = async () => {
 };
 
 const fetchUserTrades = async (
-  robloxUsername: string,
+  robloxUsername: User["robloxUsername"],
   { page, pageSize }: OffsetPaginationQueryDto,
 ) => {
   try {
@@ -78,7 +94,9 @@ const fetchUserTrades = async (
   }
 };
 
-const fetchUserTransactions = async (robloxUsername: string) => {
+const fetchUserTransactions = async (
+  robloxUsername: User["robloxUsername"],
+) => {
   try {
     const { data } = await api.get<ApiResponse<TransactionResponseDto[]>>(
       `/admin/transactions/user/${robloxUsername}`,
@@ -89,7 +107,7 @@ const fetchUserTransactions = async (robloxUsername: string) => {
   }
 };
 
-const fetchTradeById = async (tradeId: string) => {
+const fetchTradeById = async (tradeId: Trade["id"]) => {
   try {
     const { data } = await api.get<ApiResponse<TradeResponseDto>>(
       `/admin/trades/${tradeId}`,
@@ -103,16 +121,14 @@ const fetchTradeById = async (tradeId: string) => {
 const getSettings = async () => {
   try {
     const { data } =
-      await api.get<ApiResponse<{ "trade.active": boolean }>>(
-        "/admin/settings",
-      );
+      await api.get<ApiResponse<SettingRequestResponseDto>>("/admin/settings");
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to fetch settings");
   }
 };
 
-const updateSettings = async (settings: { "trade.active"?: boolean }) => {
+const updateSettings = async (settings: Partial<SettingRequestResponseDto>) => {
   try {
     await api.patch("/admin/settings", settings);
   } catch (error) {
@@ -121,8 +137,8 @@ const updateSettings = async (settings: { "trade.active"?: boolean }) => {
 };
 
 const updateItemManualPrice = async (
-  itemDetailsId: string,
-  manualPrice: boolean,
+  itemDetailsId: ItemDetails["id"],
+  manualPrice: ItemDetails["manualPrice"],
 ) => {
   try {
     await api.patch(`/admin/items/${itemDetailsId}/manual-price`, {
@@ -133,12 +149,26 @@ const updateItemManualPrice = async (
   }
 };
 
+const updateItemStockLimit = async (
+  itemDetailsId: ItemDetails["id"],
+  stockLimit: ItemDetails["stockLimit"],
+) => {
+  try {
+    await api.patch(`/admin/items/${itemDetailsId}/stock-limit`, {
+      stockLimit,
+    });
+  } catch (error) {
+    throw handleError(error, "Failed to update stock limit");
+  }
+};
+
 const createPrice = async (data: {
-  itemDetailsId: string;
+  itemDetailsId: ItemDetails["id"];
+  // marketPrice/buyPrice/sellPrice are Decimal columns sent over the wire as numbers
   marketPrice: number;
   buyPrice: number;
   sellPrice: number;
-  demand: number;
+  demand: NonNullable<Price["demand"]>;
 }) => {
   try {
     await api.post("/admin/prices", data);
@@ -171,7 +201,7 @@ const listGiveaways = async ({ page, pageSize }: OffsetPaginationQueryDto) => {
 };
 
 const updateGiveaway = async (
-  giveawayId: number,
+  giveawayId: GiveawayResponseDto["id"],
   data: UpdateGiveawayRequestDto,
 ) => {
   try {
@@ -181,6 +211,51 @@ const updateGiveaway = async (
     return response.data;
   } catch (error) {
     throw handleError(error, "Failed to update giveaway");
+  }
+};
+
+const getItemGroups = async () => {
+  try {
+    const { data } =
+      await api.get<ApiResponse<ItemGroupResponseDto[]>>("/admin/item-groups");
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch item groups");
+  }
+};
+
+const createItemGroup = async (dto: CreateItemGroupRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<ItemGroupResponseDto>>(
+      "/admin/item-groups",
+      dto,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create item group");
+  }
+};
+
+const updateItemGroup = async (
+  id: ItemGroup["id"],
+  dto: UpdateItemGroupRequestDto,
+) => {
+  try {
+    const { data } = await api.patch<ApiResponse<ItemGroupResponseDto>>(
+      `/admin/item-groups/${id}`,
+      dto,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update item group");
+  }
+};
+
+const deleteItemGroup = async (id: ItemGroup["id"]) => {
+  try {
+    await api.delete(`/admin/item-groups/${id}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete item group");
   }
 };
 
@@ -196,8 +271,13 @@ export const admin = {
   getSettings,
   updateSettings,
   updateItemManualPrice,
+  updateItemStockLimit,
   createPrice,
   createGiveaway,
   listGiveaways,
   updateGiveaway,
+  getItemGroups,
+  createItemGroup,
+  updateItemGroup,
+  deleteItemGroup,
 };

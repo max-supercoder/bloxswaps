@@ -8,7 +8,7 @@ export const routing = defineRouting({
   // Used when no locale matches
   defaultLocale: defaultLocale,
   localePrefix: "as-needed",
-
+  alternateLinks: false, // https://next-intl.dev/docs/routing/configuration#alternate-links
   pathnames: {
     "/trade-mm2": "/trade-mm2",
     "/": "/",

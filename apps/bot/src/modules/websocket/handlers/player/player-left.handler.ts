@@ -1,8 +1,9 @@
-import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
+import { TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { PLAYER_STATS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerLeftMessage } from "../../schemas";
+import { currentBotTrade } from "../../utils/current-bot-trade";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
 
@@ -83,19 +84,19 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       return;
     }
 
-    // The player left the lobby before starting the in-game trade with this bot.
-    // If they still have a pending bot trade here (i.e. they didn't already finish
-    // this bot and move on to the next), cancel their trade on the website.
+    // Only abandon the trade if they left the bot they should be trading now — leaving
+    // a later bot's lobby is normal multi-bot navigation, not a cancel.
     const userTrade = await this.ctx.tradeService.getUserTrade(username);
-    const hasPendingTradeOnThisBot = userTrade?.botTrades.some(
-      (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
-    );
-    if (!userTrade || !hasPendingTradeOnThisBot) {
-      this.log("info", "Player left but has no pending trade on this bot", {
-        botId,
-        playerId,
-        username,
-      });
+    if (!userTrade || currentBotTrade(userTrade.botTrades)?.botId !== botId) {
+      this.log(
+        "info",
+        "Player left but this bot isn't their current bot trade",
+        {
+          botId,
+          playerId,
+          username,
+        },
+      );
       return;
     }
 

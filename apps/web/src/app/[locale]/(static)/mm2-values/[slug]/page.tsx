@@ -4,10 +4,20 @@ import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
-import { itemSlug } from "@web/src/components/value-sheet/utils";
+import {
+  itemHrefSlug,
+  itemSeoName,
+} from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
-import { getSiteItemsCached } from "@web/src/lib/api/inventory";
-// import { getPriceHistoryCached } from "@web/src/lib/api/stats";
+import {
+  getRelatedItemsCached,
+  getSiteItemsCached,
+} from "@web/src/lib/api/inventory";
+import {
+  getPriceHistoryCached,
+  getPricePredictionCached,
+  getTradeVolumeCached,
+} from "@web/src/lib/api/stats";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO, {
@@ -64,7 +74,7 @@ function parseInitialPage(raw: string | string[] | undefined) {
 async function findBySlug(slug: string) {
   const items = await getSiteItemsCached(3600);
   const decoded = decodeURIComponent(slug).toLowerCase();
-  const item = items.find((i) => itemSlug(i.displayName, i.chroma) === decoded);
+  const item = items.find((i) => itemHrefSlug(i) === decoded);
   return { items, item };
 }
 
@@ -85,10 +95,31 @@ function similarItems(
     .slice(0, SIMILAR_LIMIT);
 }
 
+// Resolve admin-curated related items (which carry no prices) back to the full
+// priced item objects, preserving the backend's shared-group ranking order.
+async function getSimilar(
+  all: ItemDetailsQuantityResponseDto[],
+  current: ItemDetailsQuantityResponseDto,
+) {
+  const related = await getRelatedItemsCached(current.id);
+  if (!related || related.items.length === 0) return similarItems(all, current);
+
+  const byId = new Map<
+    ItemDetailsQuantityResponseDto["id"],
+    ItemDetailsQuantityResponseDto
+  >(all.map((i) => [i.id, i]));
+  return related.items
+    .flatMap((r) => byId.get(r.id) ?? [])
+    .slice(0, SIMILAR_LIMIT);
+}
+
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/[locale]/mm2-values/[slug]">) {
   const { slug, locale } = await params;
+  const { page } = await searchParams;
+  const currentPage = parseInitialPage(page);
   const t = await getTranslations({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
@@ -97,14 +128,12 @@ export async function generateMetadata({
   const messages = await getMessages({ locale });
 
   // hreflang alternates for every locale + an x-default pointing at the English URL
-  const buildLanguages = (pageSlug: string) => {
-    const languages = generateHreflangAlternates(
+  const buildLanguages = (pageSlug: string) =>
+    generateHreflangAlternates(
       `/mm2-values/${pageSlug}`,
       routing.locales,
       routing.defaultLocale,
     );
-    return { ...languages, "x-default": languages[routing.defaultLocale] };
-  };
 
   const buildCategorySEO = (
     category: "RARITY_PAGE" | "TYPE_PAGE",
@@ -120,7 +149,10 @@ export async function generateMetadata({
       title: data.SEO_TITLE,
       description: data.SEO_DESC,
       alternates: { canonical, languages: buildLanguages(pageSlug) },
-      robots: { index: true, follow: true },
+      robots:
+        currentPage > 1
+          ? { index: false, follow: true }
+          : { index: true, follow: true },
       openGraph: { title: data.SEO_TITLE, description: data.SEO_DESC },
       twitter: { title: data.SEO_TITLE, description: data.SEO_DESC },
     });
@@ -146,7 +178,7 @@ export async function generateMetadata({
     };
   }
 
-  const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
+  const name = itemSeoName(item);
   const title = t("SEO_TITLE", { name });
   const description = t("SEO_DESC", { name });
   const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
@@ -157,7 +189,10 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical, languages: buildLanguages(slug) },
-    robots: { index: true, follow: true },
+    robots:
+      currentPage > 1
+        ? { index: false, follow: true }
+        : { index: true, follow: true },
     openGraph: {
       title,
       description,
@@ -181,7 +216,7 @@ export async function generateStaticParams() {
     return [
       ...rarityParams,
       ...typeParams,
-      ...topItems.map((i) => ({ slug: itemSlug(i.displayName, i.chroma) })),
+      ...topItems.map((i) => ({ slug: itemHrefSlug(i) })),
     ];
   } catch {
     return [...rarityParams, ...typeParams];
@@ -248,9 +283,13 @@ export default async function ItemDetailPage({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
-  const similar = similarItems(items, item);
-  // const priceHistory = await getPriceHistoryCached(item.id);
-  const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
+  const [similar, priceHistory, tradeVolume, prediction] = await Promise.all([
+    getSimilar(items, item),
+    getPriceHistoryCached(item.id),
+    getTradeVolumeCached(item.id),
+    getPricePredictionCached(item.id),
+  ]);
+  const name = itemSeoName(item);
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: t("BREADCRUMBS.HOME"), href: "/" },
@@ -285,7 +324,9 @@ export default async function ItemDetailPage({
         item={item}
         similar={similar}
         allItems={items}
-        priceHistory={[]}
+        priceHistory={priceHistory}
+        tradeVolume={tradeVolume}
+        prediction={prediction}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}

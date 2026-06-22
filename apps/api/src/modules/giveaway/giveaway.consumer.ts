@@ -1,5 +1,5 @@
-import { SiteBalanceTransactionReason } from "@bloxswaps/database";
-import { PrismaService } from "@bloxswaps/nest";
+import { SiteBalanceTransactionReason, type User } from "@bloxswaps/database";
+import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import Decimal from "decimal.js";
@@ -13,6 +13,7 @@ export class GiveawayConsumer extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,
     private readonly userService: UserService,
+    private readonly pubSub: PubSubService,
   ) {
     super();
   }
@@ -117,7 +118,7 @@ export class GiveawayConsumer extends WorkerHost {
     );
 
     // Create winners and credit balances atomically
-    await this.prisma.$transaction(async (tx) => {
+    const credited = await this.prisma.$transaction(async (tx) => {
       await tx.giveawayWinner.createMany({
         data: winners.map((winner) => ({
           giveawayId,
@@ -125,18 +126,36 @@ export class GiveawayConsumer extends WorkerHost {
         })),
       });
 
+      const results: {
+        userId: User["id"];
+        siteBalance: User["siteBalance"];
+      }[] = [];
       for (const winner of winners) {
-        await this.userService.incrementUserBalance(
+        const { siteBalance } = await this.userService.incrementUserBalance(
           winner.user_id,
           roundedTotalValue,
           SiteBalanceTransactionReason.GIVEAWAY,
           tx,
         );
+        results.push({ userId: winner.user_id, siteBalance });
       }
+
+      return results;
     });
 
     this.logger.log(
       `Successfully drew ${winners.length} winners for Giveaway ${giveawayId}, credited ${roundedTotalValue} each`,
     );
+
+    // Publish post-commit so a rolled-back credit is never announced.
+    for (const { userId, siteBalance } of credited)
+      this.pubSub
+        .publish("balance:update", {
+          userId,
+          siteBalance: siteBalance.toString(),
+        })
+        .catch((error) =>
+          this.logger.error("Failed to publish balance:update", error),
+        );
   }
 }

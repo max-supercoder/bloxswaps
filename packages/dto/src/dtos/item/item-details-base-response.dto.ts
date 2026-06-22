@@ -3,7 +3,7 @@ import { Expose } from "class-transformer";
 
 @Expose()
 export class ItemDetailsBaseResponseDto
-  implements Omit<ItemDetails, "inGameName" | "assetId" | "stockLimit">
+  implements Omit<ItemDetails, "inGameName" | "assetId">
 {
   @Expose()
   id: ItemDetails["id"];
@@ -25,6 +25,9 @@ export class ItemDetailsBaseResponseDto
 
   @Expose()
   manualPrice: ItemDetails["manualPrice"];
+
+  @Expose()
+  stockLimit: ItemDetails["stockLimit"];
 
   @Expose()
   year: ItemDetails["year"];

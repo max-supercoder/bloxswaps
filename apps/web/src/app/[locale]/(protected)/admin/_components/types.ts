@@ -25,6 +25,7 @@ export enum UserTab {
 export enum SystemTab {
   TRADING = "trading",
   PRICES = "price-management",
+  GROUPS = "item-groups",
 }
 
 export enum GiveawayTab {

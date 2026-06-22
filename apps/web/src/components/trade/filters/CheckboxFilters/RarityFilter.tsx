@@ -141,12 +141,12 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
       hideSeparator
     >
       <Accordion.Item id="rarity" className="rounded-lg bg-transparent">
-        <Accordion.Heading>
+        <div className="flex">
           <Accordion.Trigger className="px-0 py-2.5 text-[13px] font-semibold tracking-wide text-white/80 hover:bg-transparent! data-[hovered=true]:bg-transparent! data-[pressed=true]:bg-transparent!">
             {t("RARITY")}
             <Accordion.Indicator className="text-white/30" />
           </Accordion.Trigger>
-        </Accordion.Heading>
+        </div>
         <Accordion.Panel>
           <Accordion.Body className="px-0 pt-2.5 pb-0">
             <div className="flex w-full flex-col gap-0">

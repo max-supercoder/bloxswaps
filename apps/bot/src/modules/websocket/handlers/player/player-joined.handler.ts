@@ -1,3 +1,4 @@
+import { checkImpersonation } from "@bloxswaps/common";
 import { Injectable } from "@nestjs/common";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
 import {
@@ -6,7 +7,6 @@ import {
 } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerJoinedMessage } from "../../schemas";
-import { checkImpersonation } from "../../utils/impersonation-detection";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
 
@@ -119,6 +119,17 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       return this.robloxBlockQueueService.blockUser(playerId, botId);
     }
 
+    // Refresh this allowed user's stored profile from Roblox — throttled, non-blocking
+    if (user)
+      void this.ctx.userService
+        .syncUserIdentityIfStale(user, playerId, username, displayName)
+        .catch((error) =>
+          this.log("error", "Failed to sync user identity", {
+            playerId: String(playerId),
+            error,
+          }),
+        );
+
     if (userTrade) await this.ctx.tradeService.markTradeJoined(userTrade.id);
 
     if (recentRequestId) {
@@ -126,7 +137,8 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         robloxUsername: username,
       });
 
-      await this.fetchAndUpdateUserInventory(botId, username);
+      // Fire-and-forget — a slow inventory round-trip must not stall the join
+      void this.fetchAndUpdateUserInventory(botId, username);
       if (!userTrade) {
         this.robloxBlockQueueService.addDelayedBlock(playerId, botId);
         setTimeout(() => {

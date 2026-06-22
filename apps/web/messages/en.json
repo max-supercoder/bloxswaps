@@ -51,7 +51,9 @@
       "SHOWING_RANGE": "Showing {start, number}–{end, number} of {total, number} items",
       "PREVIOUS": "Previous page",
       "NEXT": "Next page",
-      "GO_TO_PAGE": "Go to page {page, number}"
+      "GO_TO_PAGE": "Go to page {page, number}",
+      "JUMP_BACK": "Jump back {count, number} pages",
+      "JUMP_FORWARD": "Jump forward {count, number} pages"
     }
   },
   "EARN_COINS_MODAL": {
@@ -78,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Enter your username",
     "PRESS_ENTER_TO_CONTINUE": "Press Enter to continue",
     "IS_THIS_YOUR_ACCOUNT": "Is this your Roblox account?",
+    "IMPERSONATION_WARNING": "This username looks like an official BloxSwaps account. Accounts that impersonate BloxSwaps staff or bots can't be used to log in — please sign in with a different Roblox account.",
     "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
     "CONFIRM_ACCOUNT_MESSAGE": "Click \"Yes, it's me\" to continue or \"No, try again\" to enter a different username.",
     "PRESS_ENTER_TO_CONFIRM": "Press Enter to confirm",
@@ -422,14 +425,14 @@
       },
       "SEO_CONTENT": {
         "TITLE": "Trade MM2 Items",
-        "FAQ_ITEMS": {
-          "ITEM_1": {
-            "QUESTION": "What is the rarest item in MM2?",
-            "PARAGRAPH_1": "The rarest item in MM2 is Nik's Scythe, an Ancient rarity knife reserved for the game's creator, Nikilis, and a handful of trusted users. It has never been obtainable from crates, events, or crafting.",
-            "PARAGRAPH_2": "Because only a few copies exist, it appears on trading sites like BloxSwaps only when an owner chooses to trade it, so availability is unpredictable."
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 has one of the most active trading communities on Roblox. Players trade <knives>knives</knives>, <guns>guns</guns>, and <pets>pets</pets> ranging from common drops to some of the rarest items in the game, including <godly>Godlies</godly>, <chroma>Chromas</chroma>, and <ancient>Ancients</ancient>.",
+            "PARAGRAPH_2": "Item values shift based on demand, rarity, and game updates, so keeping track of fair trade rates is something every serious MM2 player deals with. Many trades go wrong simply because one side wasn't up to date on current values, which is a frustrating situation when you're just trying to build your inventory.",
+            "PARAGRAPH_3": "BloxSwaps takes the uncertainty out of the process. With automated trading, secure transactions, and over 2.5 million trades completed, you can trade MM2 items without worrying about scams or unfair deals."
           },
-          "ITEM_2": {
-            "QUESTION": "What are MM2 item rarities?",
+          "SECTION_1": {
+            "HEADING": "What are MM2 item rarities?",
             "PARAGRAPH_1": "MM2 items are sorted into eight rarity tiers that dictate how hard they are to find and how much they trade for.",
             "LIST_ITEMS": {
               "1": "Common",
@@ -441,10 +444,10 @@
               "7": "Vintage",
               "8": "Unique"
             },
-            "PARAGRAPH_2": "Common items are plentiful and low value. Godly and Ancient items are the standard top rarities, while Unique covers one-off developer gifts."
+            "PARAGRAPH_2": "Common items are plentiful and low-value. Godly and Ancient items are the standard top rarities, while Unique covers one-off developer gifts."
           },
-          "ITEM_3": {
-            "QUESTION": "How to Trade in MM2?",
+          "SECTION_2": {
+            "HEADING": "How to Trade in MM2",
             "PARAGRAPH_1": "You must reach level 10 before the trade button unlocks. Once you can trade, follow these steps:",
             "STEP_ITEMS": {
               "1": "Launch Roblox and join any MM2 server.",
@@ -455,27 +458,57 @@
             },
             "PARAGRAPH_2": "MM2 caps trades at four items, so bigger swaps require multiple trade windows or an automated service like BloxSwaps."
           },
-          "ITEM_4": {
-            "QUESTION": "What are the most common Murder Mystery 2 scams to look out for?",
-            "PARAGRAPH_1": "Stay alert for scams that exploit rushed trades or misinformation.",
-            "LIST_ITEMS": {
-              "1": "Fake value lists (sharking) that convince you your item is worth less than it is.",
-              "2": "Last-second item switching just before the accept timer finishes.",
-              "3": "Phishing links or 'duplication' software that steal your Roblox cookie."
-            },
-            "PARAGRAPH_2": "Use trusted platforms and double-check every offer to avoid these traps."
+          "SECTION_3": {
+            "HEADING": "What is the rarest item in MM2?",
+            "PARAGRAPH_1": "The rarest item in MM2 is Nik's Scythe, an Ancient rarity knife reserved for the game's creator, Nikilis, and a handful of trusted users. It has never been obtainable from crates, events, or crafting.",
+            "PARAGRAPH_2": "Only a few copies exist, so it appears on trading sites like BloxSwaps only when an owner chooses to trade it, so availability is unpredictable."
           },
-          "ITEM_5": {
-            "QUESTION": "How to get Godlys in Murder Mystery 2 (MM2)?",
+          "SECTION_4": {
+            "HEADING": "How to Get Godlys in Murder Mystery 2",
             "PARAGRAPH_1": "Godly items are rare, so most players combine several methods to obtain them:",
             "LIST_ITEMS": {
-              "1": "Unboxing specific weapon crates, though odds are below 1%.",
+              "1": "Unboxing specific weapon crates, though the odds are below 1%.",
               "2": "Crafting recipes that consume salvageable materials.",
               "3": "Holiday or limited-time events that drop exclusive Godlys.",
               "4": "Player trading to target a specific item you want.",
               "5": "Trading through BloxSwaps to upgrade unwanted items into a Godly instantly."
             },
-            "PARAGRAPH_2": "Mix these approaches to grow your collection efficiently."
+            "PARAGRAPH_2": "Trading through BloxSwaps is usually the fastest route if you have a specific Godly in mind."
+          },
+          "SECTION_5": {
+            "HEADING": "MM2 Trading Scams to Look Out For",
+            "INTRO": "MM2 trading comes with real risks, and scammers are active across the community. These are the most common ones to watch for.",
+            "PARAGRAPH_1": "Sharking is one of the most frequent tactics, where someone convinces you that your item is worth far less than it actually is, using fake or outdated <valuesLink>MM2 values</valuesLink>. Always verify item prices from a reliable source before accepting any trade, and use a <checkerLink>trade checker</checkerLink> to confirm the offer is fair before committing.",
+            "PARAGRAPH_2": "Last-second item switching happens just before the accept timer runs out, swapping a high-value item for a much cheaper one. Never rush through the confirmation screen, take a second to check that everything on both sides matches what was agreed.",
+            "PARAGRAPH_3": "Phishing links and fake duplication tools are also common. These are designed to steal your Roblox account cookie, giving scammers full access to your account. No legitimate tool can duplicate items, so avoid anything claiming otherwise.",
+            "PARAGRAPH_4": "Double-check every offer before accepting, and stick to trusted platforms to keep your inventory safe."
+          }
+        },
+        "FAQ_TITLE": "Frequently Asked Questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Is BloxSwaps legit?",
+            "PARAGRAPH_1": "Yes. BloxSwaps is a legitimate MM2 trading platform with over 2.5 million trades completed. All trades are handled through an automated system, removing the need to deal with individual players and the risks that come with it. The platform also offers 24/7 support in case anything comes up during a trade."
+          },
+          "ITEM_2": {
+            "QUESTION": "How does automated MM2 trading work on BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps runs on a bot inventory system. You browse the available MM2 items on the platform, pick the one you want, and then add items from your own inventory that match its listed price. Once both sides are filled, you confirm, and the trade goes through instantly."
+          },
+          "ITEM_3": {
+            "QUESTION": "What MM2 items can I trade on BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps supports trading for a wide range of MM2 items, including Godlies, Chromas, Ancients, Vintages, and Legendaries. You can browse available inventory on the platform to see exactly what's in stock before committing to a trade."
+          },
+          "ITEM_4": {
+            "QUESTION": "What happens if my items are worth more than the item I want to trade for?",
+            "PARAGRAPH_1": "If the items you offer exceed the value of what you're taking from the BloxSwaps inventory, the remaining value is converted into BloxSwaps coins. These coins are stored in your account and can be used toward future trades on the platform."
+          },
+          "ITEM_5": {
+            "QUESTION": "How long does an MM2 trade take on BloxSwaps?",
+            "PARAGRAPH_1": "Most trades are completed in seconds through the automated system. Once you confirm your offer, join the bot lobby, and the items are available, the trade goes through without any waiting period."
+          },
+          "ITEM_6": {
+            "QUESTION": "I'm having trouble trading on BloxSwaps. What should I do?",
+            "PARAGRAPH_1": "If you run into any issues, reach out to the BloxSwaps support team directly through the Discord server. The team is available 24/7 and can help resolve trade issues, answer questions about specific items, or assist with anything else you need."
           }
         }
       }
@@ -652,7 +685,8 @@
         "DEFAULT_CATEGORY_TITLE": "Category"
       },
       "HERO": {
-        "DEFAULT_CATEGORY_IMAGE_ALT": "Category image"
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Category image",
+        "DEFAULT_DESCRIPTION": "This category brings together MM2 guides, trading tips, and resources written to help players at every level get a better understanding of the game. New content is added regularly to keep up with updates and changes as they happen."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",
@@ -759,7 +793,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "View More",
         "DELTA_FLAT": "No change",
-        "DELTA_UNAVAILABLE": "New listing"
+        "DELTA_UNAVAILABLE": "New listing",
+        "CUSTOM_RANGE": "Custom range",
+        "CHOOSE_DATES": "Choose dates",
+        "CLEAR_RANGE": "Clear range",
+        "FORECAST": "Forecast",
+        "FORECAST_RISING": "Rising",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Dropping",
+        "FORECAST_RISING_REASON": "Buyers are outpacing sellers",
+        "FORECAST_STABLE_REASON": "Balanced buying and selling",
+        "FORECAST_DROPPING_REASON": "Sellers are outpacing buyers"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "All {rarity}-rarity items with live MM2 values, demand, and history.",
@@ -1171,7 +1215,30 @@
         "PARAGRAPH_2_OUTRO": "Once you see both values, compare them to determine if the trade is worth it. If your side shows a lower value than their side, you're winning the trade. If both values are equal or very close, it's a fair deal. If your side shows a higher value, you're losing and should reconsider or negotiate for better items. Use this information before accepting any trade to avoid giving away valuable items for less than they're worth.",
         "HEADING_3": "How to Check Item Values",
         "PARAGRAPH_3": "Item values represent how much an item is worth in the MM2 trading community. These values are what websites use in trade checkers to compare and calculate trades. Values are determined by several factors, including rarity, demand, supply, and how difficult the item is to obtain.",
-        "PARAGRAPH_3B": "High-demand godlies with limited availability will have higher values, while common items that are easy to get will have lower values. Players can use the <valuesLink>MM2 Values list</valuesLink> to stay updated with current market trends and check how much any particular item is worth. The list updates regularly to reflect actual trading activity, giving you reliable information."
+        "PARAGRAPH_3B": "High-demand godlies with limited availability will have higher values, while common items that are easy to get will have lower values. Players can use the <valuesLink>MM2 Values list</valuesLink> to stay updated with current market trends and check how much any particular item is worth. The list updates regularly to reflect actual trading activity, giving you reliable information.",
+        "FAQ_TITLE": "Frequently Asked Questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "What is a fair MM2 trade?",
+            "PARAGRAPH_1": "A fair MM2 trade is one where the total value of items on both sides is equal or very close. Use the BloxSwaps Trade Checker to compare both sides before accepting anything."
+          },
+          "ITEM_2": {
+            "QUESTION": "How accurate are the values on the BloxSwaps Trade Checker?",
+            "PARAGRAPH_1": "BloxSwaps Trade Checker uses values based on current market activity, so they reflect what items are actually trading for at any given time. Values update regularly to stay in line with demand shifts and new item releases."
+          },
+          "ITEM_3": {
+            "QUESTION": "Can I use the trade checker without an account?",
+            "PARAGRAPH_1": "Yes, the BloxSwaps Trade Checker is free to use and doesn't require an account. Just add the items to both sides, and the calculator handles the rest."
+          },
+          "ITEM_4": {
+            "QUESTION": "Why do MM2 item values change?",
+            "PARAGRAPH_1": "Values shift based on supply, demand, and game updates. A new event can drive up demand for certain items, while an item becoming easier to obtain will usually drop its value. Checking values before every trade keeps you up to date."
+          },
+          "ITEM_5": {
+            "QUESTION": "What's the difference between a trade checker and a value list?",
+            "PARAGRAPH_1": "A value list shows you how much individual items are worth. A trade checker takes those values and compares the total on both sides of a trade, giving you a clear picture of whether a deal is fair, a win, or a loss."
+          }
+        }
       }
     },
     "HOME_PAGE": {

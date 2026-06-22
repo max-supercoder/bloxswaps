@@ -1,11 +1,11 @@
 "use server";
 
+import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
 import type {
   AffiliateCodeResponseDto,
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
   SessionResponseDto,
-  UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import axios from "axios";
@@ -13,7 +13,7 @@ import { cookies } from "next/headers";
 
 axios.interceptors.request.use(async (req) => {
   const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("bloxswaps.sid");
+  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
 
   if (sessionCookie?.value) {
     req.headers.set(
@@ -56,7 +56,7 @@ export async function getSession() {
 
 export async function deleteAuthCookie() {
   const cookieStore = await cookies();
-  cookieStore.set("bloxswaps.sid", "", {
+  cookieStore.set(SESSION_COOKIE_NAME, "", {
     expires: new Date(0),
     maxAge: 0,
   });
@@ -64,7 +64,7 @@ export async function deleteAuthCookie() {
 
 export async function hasAuthCookie(): Promise<boolean> {
   const cookieStore = await cookies();
-  const authCookie = cookieStore.get("bloxswaps.sid");
+  const authCookie = cookieStore.get(SESSION_COOKIE_NAME);
   return !!authCookie?.value;
 }
 
@@ -88,10 +88,4 @@ export async function getUserAppliedCode() {
     "affiliate/codes/applied",
   );
   return data.data.code;
-}
-
-export async function getUserBalance() {
-  const { data } =
-    await axios.get<ApiResponse<UserBalanceResponseDto>>("user/balance");
-  return data.data.siteBalance;
 }

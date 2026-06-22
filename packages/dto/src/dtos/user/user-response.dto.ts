@@ -11,5 +11,7 @@ export class UserResponseDto implements Partial<User> {
   @Expose()
   robloxUserId: User["robloxUserId"];
   @Expose()
+  avatarUrl: User["avatarUrl"];
+  @Expose()
   roles: Role[];
 }

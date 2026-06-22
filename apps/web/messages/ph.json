@@ -1,0 +1,1700 @@
+{
+  "COMMON": {
+    "MENU": "Menu",
+    "YES": "Oo",
+    "NO": "Hindi",
+    "CONFIRM": "Kumpirmahin",
+    "CLOSE": "Isara",
+    "NAVIGATION": "Navigasyon",
+    "RETURN_TO_HOME": "Bumalik sa Home",
+    "SIGN_IN_VIA_ROBLOX": "Mag-sign in gamit ang Roblox",
+    "ITEM": "{count, plural, =0 {Walang item} one {1 item} other {# item}}",
+    "KEEP": "Panatilihin",
+    "NEXT": "Susunod",
+    "RESET": "I-reset",
+    "REFRESH": "I-refresh",
+    "CANCEL": "Kanselahin",
+    "HOW_IT_WORKS": "Paano ito gumagana",
+    "CLICK": "I-click",
+    "ENGLISH_ONLY_TOOLTIP": "Available lang ang page na ito sa English",
+    "LANGUAGE": "Wika",
+    "CHANGE": "Palitan",
+    "LOADING": "Naglo-load",
+    "SUCCESS": "Tagumpay",
+    "ERROR": "Error",
+    "FAILED": "Nabigo",
+    "NO_ITEMS_SELECTED": "Walang napiling item",
+    "ERROR_ENCOUNTERED": "May Naganap na Error",
+    "UNKNOWN_ERROR": "Hindi kilalang error",
+    "OOPS_SOMETHING_WENT_WRONG": "Oops! May nagkaproblema",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "May hindi inaasahang error habang pinoproseso ang iyong request.",
+    "RECENT_TRADES_LOADED": "Na-load ang mga kamakailang trade",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Nabigong kunin ang mga kamakailang trade",
+    "BOT_RESTART_INITIATED": "Sinimulan ang pag-restart ng bot",
+    "FAILED_TO_RESTART_BOT": "Nabigong i-restart ang bot",
+    "GIVEN_ITEMS": "Mga Ibinigay na Item",
+    "RECEIVED_ITEMS": "Mga Natanggap na Item",
+    "TRADE": "Trade",
+    "TRADES": "Mga Trade",
+    "USERS": "Mga User",
+    "SYSTEM": "System",
+    "VIEW_TRADE": "Tingnan ang Trade",
+    "JOIN_TRADE": "Sumali sa Trade",
+    "CANCEL_TRADE": "Kanselahin ang Trade",
+    "START_TRADE": "Simulan ang Trade",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Rows bawat page",
+      "ROWS_LABEL": "{count, number} row",
+      "SHOWING_RANGE": "Ipinapakita ang {start, number}–{end, number} sa {total, number} item",
+      "PREVIOUS": "Nakaraang page",
+      "NEXT": "Susunod na page",
+      "GO_TO_PAGE": "Pumunta sa page {page, number}",
+      "JUMP_BACK": "Bumalik ng {count, number} page",
+      "JUMP_FORWARD": "Sumulong ng {count, number} page"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Kumita ng Coins",
+    "SUBTITLE": "Mga paraan para makakuha ng coins sa BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Discord Giveaways",
+      "DESCRIPTION": "Sumali sa aming Discord para sa regular na coin giveaways at community events."
+    },
+    "CREATOR": {
+      "TITLE": "Affiliate Program",
+      "DESCRIPTION": "Gumamit ng creator code at mag-trade para maabot ang milestones.",
+      "CREATE_CODE": "O gumawa ng sarili mong code at kumita mula sa trades ng iba."
+    },
+    "DEPOSIT": {
+      "TITLE": "Mag-deposit ng Items",
+      "DESCRIPTION": "Mag-deposit ng MM2 items para makatanggap ng coins batay sa value nito."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Mag-login gamit ang Roblox",
+    "ENTER_USERNAME": "Ilagay ang iyong Roblox username para magpatuloy",
+    "ROBLOX_USERNAME": "Roblox Username",
+    "USERNAME_PLACEHOLDER": "Ilagay ang iyong username",
+    "PRESS_ENTER_TO_CONTINUE": "Pindutin ang Enter para magpatuloy",
+    "IS_THIS_YOUR_ACCOUNT": "Ito ba ang iyong Roblox account?",
+    "IMPERSONATION_WARNING": "Ang username na ito ay mukhang opisyal na account ng BloxSwaps. Ang mga account na nagpapanggap bilang kawani o bot ng BloxSwaps ay hindi maaaring gamitin para mag-log in — mangyaring mag-sign in gamit ang ibang Roblox account.",
+    "VIEW_ROBLOX_PROFILE": "Tingnan ang Roblox Profile",
+    "CONFIRM_ACCOUNT_MESSAGE": "I-click ang \"Oo, ako ito\" para magpatuloy o \"Hindi, subukan muli\" para maglagay ng ibang username.",
+    "PRESS_ENTER_TO_CONFIRM": "Pindutin ang Enter para kumpirmahin",
+    "VERIFICATION_INSTRUCTIONS": "Para i-verify ang iyong account, idagdag ang sumusunod na passphrase sa iyong Roblox profile:",
+    "COPY_PASSPHRASE": "Kopyahin ang passphrase",
+    "GET_NEW_PASSPHRASE": "Kumuha ng bagong passphrase",
+    "INSTRUCTIONS": "Mga tagubilin:",
+    "STEP_1": "Kopyahin ang passphrase sa itaas",
+    "STEP_2": "Pumunta sa iyong Roblox profile",
+    "STEP_3": "I-paste ito sa iyong About section",
+    "STEP_4": "I-click ang verify sa ibaba kapag tapos na",
+    "OPEN_ROBLOX_PROFILE": "Buksan ang Roblox Profile",
+    "PRESS_ENTER_TO_VERIFY": "Pindutin ang Enter para i-verify kapag tapos na",
+    "CONTINUE": "Magpatuloy",
+    "YES_ITS_ME": "Oo, ako ito",
+    "NO_TRY_AGAIN": "Hindi, subukan muli",
+    "VERIFY": "I-verify",
+    "BACK": "Bumalik",
+    "INVALID_USERNAME_ERROR": "Invalid ang Roblox username o hindi nahanap ang user. Pakisuri at subukan muli.",
+    "FETCH_PROFILE_ERROR": "Nagka-error habang kinukuha ang iyong Roblox profile. Pakisubukan muli.",
+    "USER_NOT_FOUND_ERROR": "Hindi nahanap ang Roblox user o may API error.",
+    "FETCH_IDENTITY_ERROR": "Nabigong kunin ang Roblox identity (Error {status}). Pakisubukan muli.",
+    "CONNECTION_ERROR": "Nagka-error habang kinukuha ang Roblox identity. Suriin ang iyong koneksyon."
+  },
+  "NAV": {
+    "FAQ": "FAQ",
+    "CREATOR_CODE": "Creator Code",
+    "VALUES": "Values",
+    "TRADE_CHECKER": "Trade Checker"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Mag-trade ng Murder Mystery 2 Items",
+        "DESC": "Mag-trade agad ng MM2 weapons gamit ang aming 24/7 automated bot. Mabilis, secure, at hassle-free na Murder Mystery 2 trading.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Pangunahing Larawan"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "Mag-trade ng MM2 Items Agad - 24/7 Trading",
+        "DESC": "Mag-browse ng libo-libong MM2 items at mag-trade agad. Tinatapos ng automated bot system ang trades sa ilalim ng 2 minuto. Safe, mabilis, at scam-free trading."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Iyong Offer",
+        "YOU_RECEIVE": "Matatanggap Mo",
+        "YOU_PROVIDE": "Ibibigay Mo",
+        "SEND": "Ipadala",
+        "RECEIVE": "Tumanggap",
+        "MY_SKINS": "Aking Skins",
+        "ALL_SKINS": "Lahat ng Skins",
+        "RESET_FILTERS": "I-reset ang Filters",
+        "REMOVE": "Alisin",
+        "CART": "Cart",
+        "IMPORT_INVENTORY": "I-import<br></br> ang Inventory",
+        "OVERSTOCK": "Overstock",
+        "OUT_OF_STOCK": "Walang Stock",
+        "CLEAR_CART": "I-clear ang Cart",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Value ng Items}}",
+        "IN_CART": "Nasa Cart",
+        "JOIN_LOBBY": "Sumali sa Lobby"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Error sa Pag-load ng Trade",
+        "TRADE_LOADING_ERROR_MESSAGE": "Nagka-error habang nilo-load ang trade page."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Nagawa ang Trade",
+          "DESCRIPTION": "Matagumpay na nagawa ang iyong trade. Maaari mo na itong tingnan sa trade history."
+        },
+        "ERROR": {
+          "TITLE": "Error sa Paggawa ng Trade",
+          "GENERIC": {
+            "TITLE": "Error sa Paggawa ng Trade",
+            "DESCRIPTION": "Nagka-error habang ginagawa ang trade. Pakisubukan muli."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Nilo-load ang lahat ng godlies"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Hanapin ang iyong items...",
+        "PIN_FILTERS": "I-pin ang filters sa reload",
+        "SORT": {
+          "PRICE_HIGH": "Presyo: Mataas → Mababa",
+          "PRICE_LOW": "Presyo: Mababa → Mataas",
+          "NAME_ASC": "Pangalan: A → Z",
+          "NAME_DESC": "Pangalan: Z → A",
+          "STOCK_HIGH": "Stock: Mataas → Mababa",
+          "STOCK_LOW": "Stock: Mababa → Mataas"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Kanselahin ang Trade",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Kumpirmahin ang Pagkansela",
+          "DESCRIPTION": "Sigurado ka bang gusto mong kanselahin ang iyong trade?",
+          "COOLDOWN_PREFIX": "Pagkatapos kanselahin, kailangan mong maghintay",
+          "COOLDOWN_SUFFIX": "bago magsimula ng bagong trade."
+        },
+        "SUCCESS": {
+          "TITLE": "Nakansela ang Trade",
+          "DESCRIPTION": "Matagumpay na nakansela ang iyong trade. Maaari mo na itong tingnan sa trade history."
+        },
+        "ERROR": {
+          "TITLE": "Error sa Pagkansela ng Trade",
+          "GENERIC": {
+            "TITLE": "Error sa Pagkansela ng Trade",
+            "DESCRIPTION": "Nagka-error habang kinakansela ang trade. Pakisubukan muli."
+          },
+          "JOINED": {
+            "TITLE": "Error sa Pagkansela ng Trade",
+            "DESCRIPTION": "Hindi mo makakansela ang trade kapag nakasali ka na sa game. Umalis sa game para kanselahin ito."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Naabot ang max items",
+          "DESCRIPTION": "Wala ka nang dagdag na ganitong item sa iyong inventory"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Naabot ang overstock limit",
+          "DESCRIPTION": "Hanggang {availableQuantity}x{displayName} lang ang puwede sa cart mo"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Nagdagdag na ang item",
+          "DESCRIPTION": "Nasa offer mo na ang {displayName}"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Nagdagdag na ang item",
+          "DESCRIPTION": "Nasa receive list mo na ang {displayName}"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Inalis ang item sa cart",
+          "DESCRIPTION": "Wala nang stock ang {displayName}"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "In-adjust ang dami sa cart",
+          "DESCRIPTION": "Binawasan ang {displayName} sa {availableQuantity} (limitadong stock)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "May Aktibong Cooldown",
+        "DESCRIPTION": "Makakapagsimula ka ng bagong trade sa loob ng {seconds} segundo"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "May Aktibong Trade",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Tapusin muna ang kasalukuyan mong trade bago magsimula ng bago.",
+        "NO_ITEMS_FOUND": "Walang Nahanap na Item",
+        "TRY_ADJUSTING_FILTERS": "Subukang baguhin ang filters o search criteria mo.",
+        "FAILED_TO_LOAD": "Nabigong I-load ang Items",
+        "TRY_AGAIN": "Subukan Muli"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "I-filter ang Items na Matatanggap",
+        "FILTER_SEND_ITEMS": "I-filter ang Items na Ipapadala",
+        "TITLE": "I-filter ang Items",
+        "HIDE_OUT_OF_STOCK": "Itago ang walang stock",
+        "HIDE_OVERSTOCK": "Itago ang overstock",
+        "RESET_ALL_WARNING": "Ire-reset nito ang filters sa parehong panig.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Visibility ng Item",
+          "SHOW_FAVORITES_ONLY": "Favorites lang ang ipakita",
+          "FAVORITES_INFO": "I-tap ang heart icon sa items para i-favorite. I-enable ito para favorites lang ang ipakita.",
+          "FAVORITES_INFO_DESKTOP": "I-click ang heart icon sa items para i-favorite. I-enable ito para favorites lang ang ipakita."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Selector ng Presyo",
+          "DESCRIPTION": "Piliin ang price range na gusto mong i-trade."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "I-trade Agad ang Iyong MM2 Weapons",
+          "SUBTITLE": "Mag-login para makita ang iyong MM2 inventory. Piliin ang weapons na gusto mong i-trade para sa pangarap mong MM2 items. Pumili mula sa libo-libong items na matatanggap agad mula sa inventory ng aming bots."
+        },
+        "TITLE": "Iyong Offer",
+        "SUBTITLE": "Idagdag mula sa inventory mo ang items na gusto mong i-trade.",
+        "BODY": "I-browse ang items mo sa kaliwa para simulan ang offer mo.",
+        "MOBILE_EMPTY_STATE": "Magdagdag ng items sa offer mo para magsimulang mag-trade!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Matatanggap Mo",
+        "SUBTITLE": "Piliin ang items na gusto mong matanggap mula sa aming inventory.",
+        "BODY": "Piliin sa kanan ang pangarap mong MM2 items para makumpleto ang trade.",
+        "MOBILE_EMPTY_STATE": "Piliin ang items na gusto mong matanggap mula sa amin!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Balance Pagkatapos",
+        "DEPOSIT_NEEDED": "Kailangang Deposit",
+        "CURRENT_BALANCE": "Kasalukuyang Balance",
+        "AFTER_TRADE": "Pagkatapos ng Trade",
+        "ADDITIONAL_COINS_NEEDED": "Kailangan pang Coins",
+        "YOUR_OFFER": "Iyong Offer",
+        "YOU_RECEIVE": "Matatanggap Mo"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Naabot ang limit ng cart",
+        "DESCRIPTION": "Apat na item lang ang puwede sa {sideLabel}. Pumili ng papalitan o kanselahin ang bagong pinili.",
+        "INCOMING_ITEM_LABEL": "Papasok na item",
+        "REPLACE_PROMPT": "Palitan ang kasalukuyang item",
+        "REPLACE_BUTTON": "Palitan ang item"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Magdagdag ng items sa offer mo para magsimulang mag-trade!",
+        "CHOOSE_ITEMS_MESSAGE": "Piliin ang items na gusto mong matanggap mula sa amin!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Mga Ibinigay na Item",
+        "RECEIVED_ITEMS": "Mga Natanggap na Item"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Inventory Request",
+        "STEP_1": {
+          "TITLE": "Hakbang 1: Hanapin at Salihan ang Aming Bot",
+          "BODY": "Una, hanapin at salihan ang aming bot sa Murder Mystery 2. Ito ang bot na mag-scan ng iyong inventory at magpapadala ng items na gusto mo.",
+          "TRADING_BOT_NAME": "Trading Bot",
+          "TRADING_BOT_DESCRIPTION": "Idagdag ang bot bilang friend sa profile nito at sumali sa game nito.",
+          "TRADING_BOT_LINK": "Sumali sa Private Lobby"
+        },
+        "STEP_2": {
+          "TITLE": "Hakbang 2: Awtomatikong Scan at Pagbalik",
+          "BODY": "Kapag nakasali ka na, awtomatikong i-scan ng bot ang iyong inventory at idi-disconnect ka (walang kailangang trade). Bumalik dito pagkatapos.",
+          "BODY_2": "Dapat awtomatikong mag-load ang inventory mo. Kung hindi, i-click ang refresh.",
+          "REFRESH_INVENTORY": "I-refresh ang Inventory"
+        },
+        "STEP_3": {
+          "TITLE": "Hakbang 3: Tanggapin ang Iyong Items",
+          "BODY": "Kapag na-scan na ng bot ang inventory mo, matatanggap mo ang items na gusto mo."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "I-verify Bago Magdagdag",
+        "DESCRIPTION": "Mag-ingat sa scammers at nagpapanggap. Laging i-double-check na tamang bot ang idinadagdag mo at tamang account ang ka-trade mo.",
+        "VERIFY_BOT": "Idadagdag mo ang:",
+        "NEVER_SHOW_AGAIN": "Huwag nang ipakita muli"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Kinakansela..."
+        },
+        "TITLE": "Aktibong Trade",
+        "DESCRIPTION": "Idagdag ang bot at tanggapin ang trade request sa loob ng game.",
+        "YOU_PROVIDE": "IBIBIGAY MO",
+        "YOU_RECEIVE": "MATATANGGAP MO",
+        "ADD_BOT": "Idagdag ang Bot",
+        "JOIN_LOBBY": "Sumali sa Lobby",
+        "STEP": "Hakbang {order, number}",
+        "NO_STEPS_FOUND": "Walang nahanap na trade steps.",
+        "PREV": "Nakaraan",
+        "NEXT": "Susunod"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Buod ng Trade",
+        "NO_ITEMS_SELECTED": "Walang napiling item",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "I-click ang section para makita ang lahat ng items",
+        "QTY": "Dami",
+        "ITEM_ALT": "Item",
+        "UNNAMED_ITEM": "Walang Pangalan na Item"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Mag-trade ng Murder Mystery 2 Items",
+        "DESC": "Mag-trade agad ng MM2 weapons gamit ang aming 24/7 automated bot. Mabilis, secure, at hassle-free na Murder Mystery 2 trading.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Pangunahing Larawan"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Nakumpleto ang Trade",
+          "DESCRIPTION": "Matagumpay na naipagpalit ang iyong items.",
+          "YOU_GAVE": "Ibinigay Mo",
+          "YOU_RECEIVED": "Natanggap Mo",
+          "NET_VALUE": "Net Value",
+          "DONE": "Tapos",
+          "NO_ITEMS": "Walang item"
+        },
+        "CANCELLED": {
+          "TITLE": "Nakansela ang Trade",
+          "PARTIALLY_COMPLETED_TITLE": "Bahagyang Nakumpleto ang Trade",
+          "DESCRIPTION": "Hindi nakumpleto ang iyong trade.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "May ilang item na naipagpalit, pero hindi ganap na nakumpleto ang trade. Nakatanggap ka ng coins para sa trades na nakumpleto.",
+          "GOT_IT": "Nakuha ko",
+          "REASON_LABEL": "Dahilan"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "May nagkaproblema",
+            "DESCRIPTION": "Hindi inaasahang nakansela ang iyong trade. Subukang magsimula ng bagong trade — kung patuloy itong nangyayari, makipag-ugnayan sa amin sa Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Kinansela mo ang trade",
+            "DESCRIPTION": "Kinansela mo ang trade na ito mula sa site."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Tinanggihan ang trade sa game",
+            "DESCRIPTION": "Tinanggihan o hindi nakumpleto ang trade sa MM2 trade window. Siguraduhing magpadala ng trade request sa bot at kumpletuhin ito."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Umalis ka sa game",
+            "DESCRIPTION": "Umalis ka sa server ng bot bago matapos ang trade. Manatili sa game hanggang makumpleto ng bot ang trade kasama ka."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Nakansela ang naunang trade",
+            "DESCRIPTION": "Nakansela ang naunang bahagi ng iyong trade, kaya nahinto rin ang mga natitirang bahagi. Magsimula ng bagong trade para subukan muli."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Na-flag ng security",
+            "DESCRIPTION": "May nakita ang system namin na kahina-hinalang pagbabago sa balance habang ginagawa ang trade. Kung sa tingin mo ay mali ito, makipag-ugnayan sa Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Hindi nagtugma ang items",
+            "DESCRIPTION": "Maling items ang idinagdag ng bot sa trade window. Awtomatiko itong nakita para protektahan ang iyong trade. Subukan muli."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "May kulang kang items",
+            "DESCRIPTION": "May ilang item mula sa offer mo na hindi nahanap sa MM2 inventory mo. Awtomatikong nagsi-sync ang inventory mo."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "May kulang na items ang bot",
+            "DESCRIPTION": "Hindi mahanap ng bot ang kinakailangang items sa inventory nito. Maaari itong mangyari kung may ibang trade na nakumpleto kasabay nito. Subukan muli."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Hindi ma-load ng bot ang inventory",
+            "DESCRIPTION": "Hindi na-load ng bot ang inventory nito. Karaniwan itong pansamantala — subukan muli maya-maya."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Nag-time out ang trade",
+            "DESCRIPTION": "Masyadong matagal na bukas ang trade window nang hindi nakukumpleto. Siguraduhing handa ang items mo at kumpirmahin agad ang trade."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Nag-expire ang trade",
+            "DESCRIPTION": "Nag-expire ang trade na ito bago ito makumpleto. Magsimula ng bagong trade kapag handa ka na."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Mag-trade ng MM2 Items",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "Ang MM2 ay may isa sa pinakaaktibong trading communities sa Roblox. Nagti-trade ang players ng <knives>knives</knives>, <guns>guns</guns>, at <pets>pets</pets> mula common drops hanggang sa ilan sa pinakabihirang items sa game, kabilang ang <godly>Godlies</godly>, <chroma>Chromas</chroma>, at <ancient>Ancients</ancient>.",
+            "PARAGRAPH_2": "Nagbabago ang item values batay sa demand, rarity, at game updates, kaya kailangang bantayan ng seryosong MM2 players ang fair trade rates. Maraming trade ang pumapalya dahil hindi updated ang isang panig sa kasalukuyang values, na nakakainis kapag gusto mo lang palakihin ang inventory mo.",
+            "PARAGRAPH_3": "Tinatanggal ng BloxSwaps ang duda sa proseso. Sa automated trading, secure transactions, at mahigit 2.5 milyong trades na nakumpleto, makakapag-trade ka ng MM2 items nang hindi nag-aalala sa scams o unfair deals."
+          },
+          "SECTION_1": {
+            "HEADING": "Ano ang MM2 item rarities?",
+            "PARAGRAPH_1": "Hinahati ang MM2 items sa walong rarity tiers na nagpapakita kung gaano sila kahirap hanapin at gaano kataas ang trade value nila.",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Marami at mababa ang value ng Common items. Godly at Ancient items ang karaniwang top rarities, habang ang Unique ay para sa one-off developer gifts."
+          },
+          "SECTION_2": {
+            "HEADING": "Paano Mag-trade sa MM2",
+            "PARAGRAPH_1": "Kailangan mong umabot sa level 10 bago ma-unlock ang trade button. Kapag puwede ka nang mag-trade, sundin ang mga hakbang na ito:",
+            "STEP_ITEMS": {
+              "1": "Buksan ang Roblox at sumali sa kahit anong MM2 server.",
+              "2": "Buksan ang player list (kanang itaas) at i-click ang user na gusto mong ka-trade.",
+              "3": "Piliin ang 'Trade' at hintaying tanggapin nila.",
+              "4": "Magdagdag ng hanggang apat na items sa window at suriin ang offer nila.",
+              "5": "I-click ang 'Accept' pagkatapos ng countdown kung mukhang patas ang trade."
+            },
+            "PARAGRAPH_2": "Nililimitahan ng MM2 ang trades sa apat na items, kaya kailangan ng maraming trade windows o automated service tulad ng BloxSwaps para sa mas malalaking palitan."
+          },
+          "SECTION_3": {
+            "HEADING": "Ano ang pinakabihirang item sa MM2?",
+            "PARAGRAPH_1": "Ang pinakabihirang item sa MM2 ay ang Nik's Scythe, isang Ancient rarity knife na nakalaan para sa creator ng game na si Nikilis at ilang pinagkakatiwalaang users. Hindi ito kailanman nakuha mula sa crates, events, o crafting.",
+            "PARAGRAPH_2": "Ilang kopya lang ang mayroon, kaya lumalabas lang ito sa trading sites tulad ng BloxSwaps kapag pinili ng may-ari na i-trade ito; hindi tiyak ang availability."
+          },
+          "SECTION_4": {
+            "HEADING": "Paano Kumuha ng Godlys sa Murder Mystery 2",
+            "PARAGRAPH_1": "Bihira ang Godly items, kaya pinagsasama ng karamihan sa players ang ilang paraan para makuha ang mga ito:",
+            "LIST_ITEMS": {
+              "1": "Pag-unbox ng specific weapon crates, kahit mas mababa sa 1% ang odds.",
+              "2": "Crafting recipes na gumagamit ng salvageable materials.",
+              "3": "Holiday o limited-time events na nagbibigay ng exclusive Godlys.",
+              "4": "Player trading para sa specific item na gusto mo.",
+              "5": "Trading sa BloxSwaps para ma-upgrade agad ang hindi gustong items tungo sa Godly."
+            },
+            "PARAGRAPH_2": "Karaniwang pinakamabilis ang trading sa BloxSwaps kung may specific Godly kang hinahanap."
+          },
+          "SECTION_5": {
+            "HEADING": "Mga MM2 Trading Scam na Dapat Bantayan",
+            "INTRO": "May totoong panganib sa MM2 trading, at aktibo ang scammers sa community. Ito ang pinakakaraniwang dapat bantayan.",
+            "PARAGRAPH_1": "Ang sharking ay isa sa pinakakaraniwang taktika, kung saan kinukumbinsi ka ng isang tao na mas mababa ang value ng item mo kaysa sa tunay nitong halaga gamit ang peke o lumang <valuesLink>MM2 values</valuesLink>. Laging i-verify ang item prices mula sa mapagkakatiwalaang source bago tumanggap ng trade, at gumamit ng <checkerLink>trade checker</checkerLink> para kumpirmahing patas ang offer bago mag-commit.",
+            "PARAGRAPH_2": "Nangyayari ang last-second item switching bago matapos ang accept timer, kung saan pinapalitan ang high-value item ng mas murang item. Huwag magmadali sa confirmation screen; maglaan ng sandali para suriin na tugma ang lahat sa parehong panig sa napagkasunduan.",
+            "PARAGRAPH_3": "Karaniwan din ang phishing links at pekeng duplication tools. Ginawa ang mga ito para nakawin ang Roblox account cookie mo at bigyan ang scammers ng full access sa account mo. Walang legitimate tool na nakakapag-duplicate ng items, kaya iwasan ang anumang nagsasabing kaya nito.",
+            "PARAGRAPH_4": "I-double-check ang bawat offer bago tumanggap, at manatili sa trusted platforms para ligtas ang inventory mo."
+          }
+        },
+        "FAQ_TITLE": "Mga Madalas Itanong",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Legit ba ang BloxSwaps?",
+            "PARAGRAPH_1": "Oo. Ang BloxSwaps ay legitimate MM2 trading platform na may mahigit 2.5 milyong trades na nakumpleto. Lahat ng trades ay hinahawakan ng automated system, kaya hindi mo kailangang makipag-deal sa individual players at sa risks na kasama nito. Nag-aalok din ang platform ng 24/7 support kung may mangyari habang nagti-trade."
+          },
+          "ITEM_2": {
+            "QUESTION": "Paano gumagana ang automated MM2 trading sa BloxSwaps?",
+            "PARAGRAPH_1": "Gumagana ang BloxSwaps sa bot inventory system. I-browse mo ang available na MM2 items sa platform, piliin ang gusto mo, at magdagdag ng items mula sa sarili mong inventory na tugma sa nakalistang presyo. Kapag puno na ang parehong panig, kumpirmahin mo, at agad na matutuloy ang trade."
+          },
+          "ITEM_3": {
+            "QUESTION": "Anong MM2 items ang puwede kong i-trade sa BloxSwaps?",
+            "PARAGRAPH_1": "Sinusuportahan ng BloxSwaps ang trading para sa maraming MM2 items, kabilang ang Godlies, Chromas, Ancients, Vintages, at Legendaries. Maaari mong i-browse ang available inventory sa platform para makita kung ano mismo ang may stock bago mag-commit sa trade."
+          },
+          "ITEM_4": {
+            "QUESTION": "Ano ang mangyayari kung mas mataas ang value ng items ko kaysa sa item na gusto kong i-trade?",
+            "PARAGRAPH_1": "Kung ang items na inaalok mo ay mas mataas ang value kaysa sa kukunin mo mula sa BloxSwaps inventory, ang natitirang value ay iko-convert sa BloxSwaps coins. Itinatago ang coins na ito sa account mo at magagamit sa future trades sa platform."
+          },
+          "ITEM_5": {
+            "QUESTION": "Gaano katagal ang isang MM2 trade sa BloxSwaps?",
+            "PARAGRAPH_1": "Karamihan ng trades ay nakukumpleto sa loob ng ilang segundo sa automated system. Kapag na-confirm mo ang offer mo, sumali sa bot lobby, at available ang items, matutuloy ang trade nang walang waiting period."
+          },
+          "ITEM_6": {
+            "QUESTION": "Nagkakaproblema ako sa pag-trade sa BloxSwaps. Ano ang dapat kong gawin?",
+            "PARAGRAPH_1": "Kung may ma-encounter kang issue, direktang makipag-ugnayan sa BloxSwaps support team sa Discord server. Available ang team 24/7 at makakatulong sa trade issues, tanong tungkol sa specific items, o anumang kailangan mo."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Mga Madalas Itanong",
+      "META_TITLE": "BloxSwaps - Mga Madalas Itanong",
+      "META_DESCRIPTION": "Maghanap ng sagot sa lahat ng tanong mo tungkol sa BloxSwaps - ang ultimate Murder Mystery 2 trading platform",
+      "META_KEYWORDS": "MM2 trading, Murder Mystery 2 items, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, secure MM2 trading, instant MM2 trades",
+      "QUESTIONS": {
+        "Q1": "Ano ang BloxSwaps?",
+        "A1": "Ang BloxSwaps ay ang ultimate <b> Murder Mystery 2 (MM2)</b> trading platform. Kung naghahanap ka ng mabilis, secure, at hassle-free na paraan para i-trade ang MM2 items mo para sa mas gusto mong items, sakop ka ng BloxSwaps. I-trade nang madali ang hindi mo gustong knives at guns, at i-upgrade ang mga ito sa pangarap mong <b>godly</b> habang ligtas sa scams. Tingnan natin kung bakit top choice ang BloxSwaps para sa <b>MM2</b> community. <br></br> Ang BloxSwaps ay platform kung saan puwedeng agad ipagpalit ng <b>Murder Mystery 2</b> players ang kanilang in-game items para sa items na gusto nila. Naghahanap ka man ng Godly knife o gusto mong i-trade ang rare gun, nagbibigay ang BloxSwaps ng seamless at secure na solusyon para sa trading needs mo. Ginawa ang platform namin para sa <b>MM2</b>, na nagsisiguro ng mabilis na trades na may ganap na transparency at security.",
+        "Q2": "Paano Mag-trade sa Murder Mystery 2",
+        "A2": "Ang trading sa Murder Mystery 2 ay isa sa mahahalagang paraan para mangolekta ng rare at valuable items. Para mag-trade sa ibang players: <br></br><ol><li>Buksan ang MM2 game sa Roblox.</li><li>Hanapin ang player na gusto mong ka-trade.</li><li>I-click ang profile nila at piliin ang trade option.</li><li>Maaaring mag-offer ng items ang parehong players, at kapag nagkasundo, makukumpleto ang trade.</li></ol><br></br>Kahit exciting ang trading sa MM2, hindi laging madaling humanap ng trustworthy players at magagandang deals. Diyan papasok ang <b>BloxSwaps</b>!",
+        "Q3": "Paano Gamitin ang BloxSwaps?",
+        "A3": "Simple, mabilis, at efficient gamitin ang BloxSwaps. Narito ang step-by-step guide para magsimula: <ol><li><b>Mag-log in:</b> Magsimula sa pag-log in; magagawa mo ito gamit ang Roblox.</li> <li><b>Piliin ang Items Mo:</b> Piliin mula sa inventory mo ang items na gusto mong i-trade sa \"Your Offer\" section.</li> <li><b>I-browse ang Aming Inventory:</b> I-browse ang \"You Receive\" section na nagpapakita ng malawak na inventory ng BloxSwaps, na may available na items para mahanap mo ang gusto mo!</li> <li><b>Instant Swap:</b> Kapag nakita mo ang perpektong trade, kumpirmahin ang swap, idagdag ang bot bilang friend, sumali sa lobby, at agad na kumpletuhin ang trade.</li></ol><br></br>Ganoon lang kadali! Wala nang walang katapusang paghihintay o paghahanap ng trustworthy trading partners.",
+        "Q4": "Legit ba ang BloxSwaps?",
+        "A4": "Oo, 100% legitimate ang BloxSwaps at pinagkakatiwalaan ng libo-libong MM2 players. Tinitiyak ng aming secure system na patas ang bawat trade at natatanggap agad ng lahat ng panig ang kanilang items. Inuuna namin ang kaligtasan ng iyong items at accounts, at sinisiguro na walang risk ang trades. <br></br> Sa BloxSwaps, nagpapatupad din kami ng anti-scam measures para transparent ang bawat transaction. Sa aming platform, makakapag-trade ka nang may kumpiyansa dahil ligtas ang iyong items.",
+        "Q5": "Anong items ang puwede kong i-trade sa BloxSwaps?",
+        "A5": "Specialized ang BloxSwaps sa Murder Mystery 2 (MM2) items. Maaari kang mag-trade ng maraming uri ng MM2 items kabilang ang Godlys, Chromas, Ancients, Vintages, at iba pa. May comprehensive inventory ang platform namin ng rare at in-demand items, kaya madaling mahanap ang eksaktong hinahanap mo.",
+        "Q6": "Paano sinisiguro ng BloxSwaps ang seguridad ng trade?",
+        "A6": "Gumagamit ang BloxSwaps ng maraming security layers para masiguro ang safe trades. Gumagamit ang system namin ng secure authentication methods, transparent transaction processes, at real-time verification. Minomonitor ang bawat trade para maiwasan ang fraud, at idinisenyo ang trading system namin para mag-execute lang ng trades kapag natupad ng parehong panig ang kanilang bahagi ng kasunduan.",
+        "Q7": "Ano ang mangyayari kung mabigo ang trade?",
+        "A7": "Sa bihirang pagkakataong mabigo ang trade dahil sa technical issues, tinitiyak ng BloxSwaps na hindi mawawala ang items mo. Awtomatikong ibinabalik ng system namin ang items sa kanilang owners kung hindi makumpleto ang trade. Bukod dito, available ang customer support team namin para tumulong sa anumang trade-related issues at mabilis na lutasin ang problema.",
+        "Q8": "Paano binibigyan ng value ang MM2 items sa BloxSwaps?",
+        "A8": "Binibigyan ng value ng BloxSwaps ang MM2 items batay sa rarity, demand, at market trends. Regular na ina-update ang pricing system namin para ipakita ang kasalukuyang market values, kaya lagi kang nakakakuha ng fair trade offers. Para sa special items tulad ng Godlys at Chromas, isinasaalang-alang namin ang dagdag na factors gaya ng age, limited availability, at collector demand.",
+        "Q9": "Makakahanap ba ako ng limited edition MM2 items sa BloxSwaps?",
+        "A9": "Oo! Madalas may available na limited edition at event-exclusive MM2 items ang BloxSwaps para sa trade. Kabilang dito ang seasonal Godlys mula sa Halloween at Christmas events, pati iba pang rare promotional items. Patuloy na ina-update ang inventory namin habang may bagong items o habang nagdadagdag ang users ng rare finds sa trading pool.",
+        "Q10": "Paano Gumagana ang BloxSwaps?",
+        "A10": "Pinapayagan ka ng BloxSwaps na agad i-trade ang kasalukuyan mong MM2 items kapalit ng pangarap mong items na nasa aming MALAKING on-site inventory. Piliin lang ang iyong Murder Mystery 2 items, i-browse ang available inventory namin, at simulan ang trade. Madali, secure, at instant ang proseso!",
+        "Q11": "May Fee ba sa Pag-trade?",
+        "A11": "Gumagana ang BloxSwaps bilang normal na MM2 trader, ibig sabihin bumibili at nagbebenta ito ng items. Nag-iiba ang fees bawat item, batay sa supply at demand. Final at instant ang prices sa BloxSwaps, para makatipid ng oras at magkaroon ng fair trading experience! Ang maliit na fees ay para sa operational costs na tumutulong mapanatili ang security at efficiency ng platform.",
+        "Q12": "Anong Items ang Puwede Kong I-trade sa BloxSwaps?",
+        "A12": "Pinapayagan ka ng BloxSwaps na i-trade ang bawat Murder Mystery 2 item, mula commons hanggang sa paborito mong godly! May libo-libong items na nasa stock ang BloxSwaps, kaya lahat ay makakahanap ng pangarap nilang item!",
+        "Q13": "Bakit Overstock ang Items Ko?",
+        "A13": "Kahit ipinagmamalaki ng BloxSwaps na bumibili ito ng bawat MM2 item, hindi ibig sabihin na bumibili kami ng unlimited supply. Nagbabago ang overstock batay sa paglago ng site at isinasaalang-alang din ang supply at demand. Tinitiyak ng overstock na kapag mayroon na kaming nakatakdang dami ng isang specific item, hindi na kami bibili pa hanggang maibenta ito mula sa inventory namin. Tinitiyak nito na mayroon kaming bawat item sa stock at hindi napupuno ang inventory ng items na walang may gusto.",
+        "Q14": "Gaano Katagal Makumpleto ang Trade?",
+        "A14": "Instant na nakukumpleto ang trades. Piliin lang ang MM2 items mo sa BloxSwaps o i-import ang inventory mo (ipapakita nito ang items mo on-site para makatipid sa oras sa paghahanap nang isa-isa). Pagkatapos, piliin ang items na gusto mong i-trade at piliin ang dream item mo mula sa site inventory. Kumpirmahin ang trade, sumali sa lobby, at tanggapin ang items mo!",
+        "Q15": "Ligtas ba ang Inventory Mo sa BloxSwaps?",
+        "A15": "Oo, ligtas ang inventory mo sa BloxSwaps dahil hindi namin kailanman hinahawakan ang items mo! Hindi rin namin kailanman hinihingi ang Roblox account information mo! Kung may nagsasabi sa iyong palitan ang Roblox profile description mo, HUWAG itong gawin!",
+        "Q16": "Bakit Hindi Ako Makasali sa Lobby?",
+        "A16": "Mapapansin mo na kapag sinimulan mo ang trade, may dalawang option ka: Join lobby link o Add Bot as a friend. Ang unang option ang pinakamadali dahil isang click lang at nasa lobby ka na! Pero maaari itong magbigay ng error na \"You don't have permission to join\". Kapag nakuha mo ito, ibig sabihin ay under 13 ang account mo. Para ayusin ito, piliin lang ang 2nd option kung saan magpapadala ka ng friend request sa bot. Kapag in-add ka na ng bot, sumali sa lobby mula sa profile at kumpletuhin ang trade mo!",
+        "Q17": "Scam ba ang BloxSwaps?",
+        "A17": "Hindi! Hindi scam ang BloxSwaps, at maraming content creators ang nag-promote nito bilang safe na paraan para mag-trade ng MM2 items. Hindi namin kailanman hinihingi ang access sa Roblox account mo; trading platform lang kami. Bukod dito, malinaw na nakasaad ang lahat ng presyo sa website, walang hidden fees!",
+        "Q18": "Puwede Ko Bang I-refund ang Trade Ko?",
+        "A18": "Sa kasamaang-palad, hindi mo na maibabalik ang trade matapos itong makumpleto. Ito ay dahil sa sandaling ibigay mo sa amin ang item, ilalagay ito for sale at magiging available para i-trade ng ibang user. Dahil dito, imposibleng i-reverse ang trades. Bago kumpletuhin ang trade, siguraduhing masaya ka sa items na matatanggap mo!",
+        "Q19": "Bakit Hindi Ako Tine-trade ng Bot?",
+        "A19": "Kung hindi ka tine-trade ng bot, maaaring may ilang dahilan. Una, kailangan mong tukuyin kung nagsasalita ang bot sa chat. Kung nagsasalita ito at nakikipag-usap sa ibang players, ibig sabihin gumagana ang bot. Maaaring hindi ka nito tine-trade dahil: may ibang players na nasa trade queue bago ka, kaya kailangan mong maghintay. Subukang umalis at muling sumali sa lobby. Kanselahin ang trade sa site at subukan muli. Kung nakatayo lang ang bot sa lobby, hindi nagsasalita sa chat, ibig sabihin may issue sa bot. Paki-alert ang \"Support\" sa Discord server para maayos ito ASAP.",
+        "Q20": "Bakit Wala ang Bot sa Lobby?",
+        "A20": "Kung wala ang bot sa lobby, maaaring nagre-restart ito. Pagkatapos ng ilang minuto, kung hindi pa rin ito sumali, makipag-ugnayan sa \"Support\" sa Discord para maayos namin ito ASAP!",
+        "Q21": "Bakit Walang Stock ang Items?",
+        "A21": "Sa BloxSwaps, sinusubukan naming panatilihing may stock ang bawat item. Gayunman, kung palaging unavailable ang isang item, maaaring kailangan naming i-adjust ang ilang presyo. Makakaasa kang sisikapin naming magkaroon ng stock ng paborito mong items!",
+        "Q22": "Bakit Hindi Ako Ina-add ng Bot",
+        "A22": "Maaaring kailangan mong i-refresh ang page para makita na in-add ka na ng bot. Dapat instant ang pag-add back, kaya kung hindi, issue iyon sa side namin at maaaring kailangan mong subukan mamaya. Habang lumalaki kami, maaaring kailangan naming i-upgrade ang services namin para suportahan ang lumalaking user-base, na makakalutas sa mga issue na ito.",
+        "Q23": "Bakit Ako Bina-block ng Bot?",
+        "A23": "Pagkatapos mong makumpleto ang trade / mag-expire ang trade, iba-block ka. Ang pag-block ay nagpapahintulot sa amin na i-kick ka mula sa server para magkaroon ng space ang ibang users. Pero huwag mag-alala, agad kang ia-unblock para maipagpatuloy mo ang paggamit ng site.",
+        "Q24": "Hindi Ko Natanggap ang Site Balance Ko",
+        "A24": "Kung hindi mo natanggap ang site balance, siguraduhing i-refresh ang site at bigyan ito ng ilang minuto. Kung lumipas ang ilang oras at hindi pa rin lumalabas, makipag-ugnayan sa \"Support\" sa Discord.",
+        "Q25": "Paano Suriin ang Stock Limits para sa Specific Items?",
+        "A25": "Kung gusto mong tingnan kung ilang items ang maaari mong ibenta sa amin, pumunta sa \"All Skins\" at ilagay ang item na gusto mong malaman. Sasabihin nito sa iyo ang overstock limit para sa item, dahil hindi ka na makakapagdagdag pa ng specific item na iyon kapag naabot ang limit."
+      },
+      "HERO_SUBTITLE": "Maghanap ng sagot sa lahat ng tanong mo tungkol sa BloxSwaps - ang ultimate Murder Mystery 2 trading platform",
+      "SEARCH_PLACEHOLDER": "Maghanap ng mga tanong...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "I-clear ang Search",
+      "CHIP_TEXT": "FAQ",
+      "CATEGORY_GENERAL": "Pangkalahatan",
+      "CATEGORY_TRADING": "Trading",
+      "CATEGORY_SECURITY": "Seguridad",
+      "CATEGORY_ITEMS": "MM2 Items",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Lahat ng Tanong",
+      "BROWSE_BY_CATEGORY": "I-browse ang lahat ng madalas itanong ayon sa category",
+      "SEARCH_RESULTS_TITLE": "Mga Resulta ng Search",
+      "SEARCH_RESULTS_COUNT": "May nahanap na {count, plural, one {# resulta} other {# resulta}} para sa \"{searchTerm}\".",
+      "NO_RESULTS_FOUND": "Walang tanong na tumugma sa iyong search.",
+      "DISCORD_SUPPORT_TITLE": "May tanong pa? Sumali sa aming Community!",
+      "DISCORD_SUPPORT_PROMPT": "Humingi ng tulong sa aming friendly community at support staff sa Discord.",
+      "DISCORD_SUPPORT_BUTTON": "Sumali sa aming Discord",
+      "POPULAR_QUESTIONS_TITLE": "Mga Popular na Tanong",
+      "POPULAR_QUESTIONS_SUBTITLE": "Maghanap ng mabilis na sagot sa pinakakaraniwang tanong tungkol sa BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Hindi Nahanap ang Page",
+      "ERROR_CODE": "404 Error",
+      "MESSAGE": "Hindi namin mahanap ang page na hinahanap mo. Maaaring nailipat o nabura ito.",
+      "RETURN_TO_HOME": "Bumalik sa Home",
+      "MASCOT_ALT": "404 Mascot"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "May hindi inaasahang error. Naabisuhan na ang aming team.",
+      "TRY_AGAIN": "Subukan Muli",
+      "SOMETHING_WENT_WRONG": "May nagkaproblema"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Hindi Nahanap ang Post",
+        "POST_NOT_FOUND_DESCRIPTION": "Hindi nahanap ang blog post na hinahanap mo.",
+        "DEFAULT_POST_TITLE": "Blog Post",
+        "DEFAULT_POST_DESCRIPTION": "Basahin ang blog post na ito."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Walang Pamagat na Category",
+        "UNTITLED_POST": "Walang Pamagat na Post"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Nilalaman"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Bumalik sa Blog",
+        "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
+        "BY_AUTHOR_PREFIX": "Ni ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "Maaari Mo Ring ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Magustuhan",
+        "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabagong ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Mga Artikulo",
+        "READ_ARTICLE_LINK": "Basahin ang artikulo",
+        "ARTICLE_BADGE": "Artikulo",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Larawan ng kaugnay na post"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Aktibo ang Preview Mode",
+        "DESCRIPTION": "Tinitingnan mo ang draft content."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "BloxSwaps Blog – Mga Roblox Guide, Balita at Tips",
+        "DESCRIPTION": "Tuklasin ang pinakabagong insights, updates, at kuwento mula sa BloxSwaps team. Alamin ang trading tips, platform updates, at community highlights.",
+        "DESCRIPTION_PREFIX": "Tuklasin ang pinakabagong insights, updates, at kuwento. Maghanap ng artikulo tungkol sa",
+        "DESCRIPTION_SUFFIX": "at iba pa.",
+        "OG_IMAGE_ALT": "Pangunahing larawan ng blog"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Aming",
+        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_SUBTITLE": "Tuklasin ang pinakabagong insights, updates, at kuwento mula sa aming team",
+        "LATEST_POST_TITLE_PART_1": "Pinakabago",
+        "LATEST_POST_TITLE_PART_2": "Post",
+        "MORE_ARTICLES_TITLE_PART_1": "Higit Pang",
+        "MORE_ARTICLES_TITLE_PART_2": "Mga Artikulo",
+        "PAGE_ARTICLES_TITLE_PART_1": "Page",
+        "PAGE_ARTICLES_TITLE_PART_2": "Mga Artikulo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Walang nahanap na blog post sa ngayon.",
+        "CHECK_BACK": "Bumalik muli para sa bagong content!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Nakaraan",
+        "NEXT": "Susunod"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Basahin ang artikulo",
+        "BY_AUTHOR_PREFIX": "Ni "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Hindi Nahanap ang Category",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Hindi nahanap ang category na hinahanap mo.",
+        "TITLE_SUFFIX": "Blog Category",
+        "DESCRIPTION_PREFIX": "I-browse ang lahat ng post sa"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Category"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Larawan ng category",
+        "DEFAULT_DESCRIPTION": "Pinagsasama ng category na ito ang MM2 guides, trading tips, at resources na isinulat para tulungan ang players sa lahat ng level na mas maunawaan ang game. Regular na nagdaragdag ng bagong content para makasabay sa updates at changes habang nangyayari ang mga ito."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Mga post sa",
+        "DEFAULT_POST_IMAGE_ALT": "Larawan ng post",
+        "READ_ARTICLE_LINK": "Basahin ang artikulo",
+        "UNKNOWN_DATE": "Hindi kilalang petsa"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Walang nahanap na post sa category na ito.",
+        "BACK_TO_BLOG_LINK": "Bumalik sa Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Nakaraan",
+        "NEXT": "Susunod"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Hindi Nahanap ang Author",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Hindi nahanap ang author na hinahanap mo.",
+        "TITLE_PREFIX": "Mga Artikulo ni",
+        "DESCRIPTION_PREFIX": "Basahin ang lahat ng artikulong isinulat ni",
+        "DESCRIPTION": "I-browse ang lahat ng artikulo sa BloxSwaps ni {name}. Basahin ang kanilang Roblox news, MM2 guides, trading tips, at MM2 item value breakdowns."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Profile image ng author",
+        "ARTICLE_SINGULAR": "artikulo",
+        "ARTICLE_PLURAL": "mga artikulo"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Mga Artikulo ni",
+        "DEFAULT_POST_IMAGE_ALT": "Larawan ng post",
+        "READ_ARTICLE_LINK": "Basahin ang artikulo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Walang nahanap na artikulo para sa author na ito.",
+        "BACK_TO_BLOG_LINK": "Bumalik sa Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Nakaraan",
+        "NEXT": "Susunod"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Listahan ng MM2 Values",
+      "SUBTITLE": "Live na presyo, demand, at supply ng MM2, nire-refresh oras-oras.",
+      "SEO": {
+        "TITLE": "MM2 Value List - Lahat ng Trading Values ng Items",
+        "DESC": "Tingnan ang kasalukuyang values ng lahat ng MM2 items. Updated na presyo para sa knives, guns, at pets. Gumamit ng accurate values para sa patas na trades at mapalago ang iyong collection."
+      },
+      "FILTERS": {
+        "TRIGGER": "Filters",
+        "EXPAND": "Ipakita ang filters",
+        "COLLAPSE": "Itago ang filters",
+        "SEARCH_PLACEHOLDER": "Maghanap ayon sa pangalan...",
+        "RARITY": "Rarity",
+        "TYPE": "Type",
+        "PRICE": "Presyo",
+        "SORT": "I-sort",
+        "RESET": "I-clear ang filters",
+        "BROWSE_ALL": "Lahat",
+        "SCROLL_PREV": "Mag-scroll pabalik",
+        "SCROLL_NEXT": "Mag-scroll pasulong"
+      },
+      "SORT": {
+        "MARKET_DESC": "Market Value: Mataas → Mababa",
+        "MARKET_ASC": "Market Value: Mababa → Mataas",
+        "DEMAND_DESC": "Demand: Mataas → Mababa",
+        "DEMAND_ASC": "Demand: Mababa → Mataas",
+        "NAME_ASC": "Pangalan: A → Z",
+        "NAME_DESC": "Pangalan: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Item",
+        "COL_NAME": "Pangalan",
+        "COL_TYPE": "Type",
+        "COL_RARITY": "Rarity",
+        "COL_DEMAND": "Demand",
+        "COL_MARKET": "Market Value",
+        "EMPTY": "Walang item na ipapakita.",
+        "EMPTY_FILTERED": "Walang item na tugma sa filters na ito.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Info ng item",
+        "ALL": "Lahat",
+        "DEMAND": "Demand",
+        "EMPTY": "Wala pang price history.",
+        "EMPTY_VOLUME": "Wala pang trades.",
+        "LOWEST_VALUE": "Pinakamababang Value",
+        "HIGHEST_VALUE": "Pinakamataas na Value",
+        "CURRENT_VALUE": "Kasalukuyang Value",
+        "PRICE": "Presyo",
+        "VALUE": "Value",
+        "VOLUME": "Volume",
+        "BUY_VOLUME": "Buy Volume",
+        "SELL_VALUE": "Sell Value",
+        "SELL_VOLUME": "Sell Volume",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Tingnan Pa",
+        "DELTA_FLAT": "Walang pagbabago",
+        "DELTA_UNAVAILABLE": "Bagong listing",
+        "CUSTOM_RANGE": "Pasadyang saklaw",
+        "CHOOSE_DATES": "Pumili ng mga petsa",
+        "CLEAR_RANGE": "Malinaw na saklaw",
+        "FORECAST": "Pag-aasahan",
+        "FORECAST_RISING": "Umaakyat",
+        "FORECAST_STABLE": "Matatag",
+        "FORECAST_DROPPING": "Pagbagsak",
+        "FORECAST_RISING_REASON": "Nauungusan ng mga mamimili ang mga nagbebenta",
+        "FORECAST_STABLE_REASON": "Balanse sa pagbili at pagbebenta",
+        "FORECAST_DROPPING_REASON": "Nauungusan ng mga nagbebenta ang mga bumibili"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Lahat ng {rarity}-rarity items na may live MM2 values, demand, at history.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "MM2 Unique Values",
+            "SEO_TITLE": "Listahan ng MM2 Unique Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Unique values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Unique Rarity sa MM2?",
+                "PARAGRAPH": "Ang Unique ang pinakamataas na rarity tier sa MM2, mas mataas sa Ancient. Karamihan ng Unique items ay nakuha sa pag-place sa event leaderboard, kaya napakahirap makuha. Halos lahat ng Unique items ay hindi tradeable, kaya kaunti lang ang lumalabas sa value lists. Ang Corrupt lang ang tradeable na Unique weapon, na orihinal na ibinigay sa players na naapektuhan ng Data Loss Glitch noong 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Unique MM2 Values",
+                "PARAGRAPH": "Dahil halos lahat ng Unique items ay hindi tradeable, ang values na nakalista sa page na ito ay tumutukoy lang sa items na talagang puwedeng maipagpalit. Ang presyo ay nakabatay lamang sa kung gaano kabihirang pumayag ang owners na i-trade ang mga ito, kaya maliit ang galaw ng regular market."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Unique Items sa MM2",
+                "PARAGRAPH": "Hindi karaniwan ang pag-trade para sa Unique item at kadalasang kailangan ng malakas na offer ng high-tier items. Gamitin ang MM2 trade checker para siguraduhing tugma ang offer mo sa value ng item bago mag-commit. I-browse ang available Unique items sa BloxSwaps para makita kung ano ang may stock."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2 Chroma Values",
+            "SEO_TITLE": "Listahan ng MM2 Chroma Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Chroma values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat Chroma item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Chroma Rarity sa MM2?",
+                "PARAGRAPH": "Ang Chroma items ay kabilang sa pinaka-in-demand na weapons sa MM2. May animated color-shifting effects ang mga ito na nagpapahiwalay sa kanila sa ibang rarity tier. Maaaring makuha ang Chroma weapons sa pag-unbox ng specific crates, pero napakababa ng odds, kaya trading ang pinaka-praktikal na ruta para sa karamihan ng players."
+              },
+              "SECTION_2": {
+                "HEADING": "Chroma MM2 Values",
+                "PARAGRAPH": "Nasa itaas na bahagi ng MM2 trading market ang Chroma items. Ang values ay hinihimok ng mataas na demand at limitadong supply, at regular itong nagbabago batay sa kung gaano kaaktibong nai-trade ang specific items. Ipinapakita ng listahan sa page na ito ang kasalukuyang market values na ina-update batay sa totoong trading activity."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Chroma Items sa MM2",
+                "PARAGRAPH": "Maayos na napapanatili ng Chroma items ang value nila dahil sa tuloy-tuloy na demand, kaya reliable assets sila sa trades. Kadalasang kailangan ng maraming high-value Godly items o iba pang Chroma weapons kapalit sa trades na may Chroma weapons. Gamitin ang MM2 trade checker para ikumpara ang values bago mag-commit sa offer, at i-browse ang available Chroma items sa BloxSwaps para mag-trade agad."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage Values",
+            "SEO_TITLE": "Listahan ng MM2 Vintage Values",
+            "SEO_DESC": "Tingnan ang MM2 Vintage values list na may live prices, demand, at supply na regular na nire-refresh. Alamin ang value ng bawat Vintage item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Vintage Rarity sa MM2?",
+                "PARAGRAPH": "Ang Vintage items ay weapons mula sa mas maagang panahon ng MM2 na hindi na available sa normal gameplay. Hindi na sila maa-unbox o ma-craft, kaya trading na lang ang paraan para makuha ang mga ito. Ang fixed supply at historical significance ng items na ito ang nagtutulak ng kanilang value sa kasalukuyang market."
+              },
+              "SECTION_2": {
+                "HEADING": "Vintage MM2 Values",
+                "PARAGRAPH": "Dahil hindi na makukuha ang Vintage items sa anumang active method, ang values nila ay nakabatay lang sa trading demand at kung gaano kadalas pumayag ang owners na pakawalan ang mga ito. Regular na ina-update ang values sa page na ito para ipakita ang kasalukuyang market activity."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Vintage Items sa MM2",
+                "PARAGRAPH": "Mas madalang ma-trade ang Vintage items kaysa Godlies o Chroma weapons, kaya mahalaga ang pasensya kapag naghahanap ng deal. Tingnan ang kasalukuyang values gamit ang MM2 trade checker bago mag-offer, at i-browse ang Vintage availability sa BloxSwaps para makahanap ng options nang hindi direktang nakikipag-negotiate sa ibang players."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 Ancient Values",
+            "SEO_TITLE": "Listahan ng MM2 Ancient Values",
+            "SEO_DESC": "Tingnan ang MM2 Ancient values list na may live prices, demand, at supply na regular na nire-refresh. Alamin ang value ng bawat Ancient item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Ancient Rarity sa MM2?",
+                "PARAGRAPH": "Ang Ancient items ay high-tier weapons na hindi na makukuha sa normal gameplay. Nasa ibaba sila ng Chroma pagdating sa prestige at value, at dahil hindi sila maa-unbox o ma-craft, trading lang ang paraan para makuha ang mga ito. Pinapanatiling mataas ng limited availability ang presyo nila, kahit nagbabago ang values depende sa demand at bagong item releases."
+              },
+              "SECTION_2": {
+                "HEADING": "Ancient MM2 Values",
+                "PARAGRAPH": "Kabilang ang Ancient items sa pinakamataas ang value na weapons sa MM2. Mas volatile ang presyo nila kaysa Godlies dahil tunay na fixed ang supply at mas malaki ang epekto ng demand shifts. Ipinapakita ng values sa page na ito ang kasalukuyang market data batay sa active trading records."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Ancient Items sa MM2",
+                "PARAGRAPH": "Karaniwang kailangan ng malakas na kombinasyon ng Godly o Chroma weapons para makapag-trade para sa Ancient item. Laging i-verify na patas ang trade gamit ang MM2 trade checker bago tanggapin ang anumang offer. Maaari mo ring i-browse ang available Ancient items sa BloxSwaps at kumpletuhin agad ang trade nang walang pabalik-balik na negotiation."
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2 Godly Values",
+            "SEO_TITLE": "Listahan ng MM2 Godly Values",
+            "SEO_DESC": "Tingnan ang kasalukuyang MM2 Godly values list na may live prices, demand, at supply na regular na ina-update. Alamin ang value ng bawat Godly at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Godly Rarity sa MM2?",
+                "PARAGRAPH": "Ang Godly items ang core ng MM2 trading. Sila ang pinakaaktibong nai-trade na high-value weapons sa game at maaaring makuha sa unboxing crates, crafting, limited-time events, at player trading. Karamihan ng high-tier exchanges ay umiikot sa Godly weapons, kaya sila ang standard currency para sa serious traders."
+              },
+              "SECTION_2": {
+                "HEADING": "Godly MM2 Values",
+                "PARAGRAPH": "Malaki ang pagkakaiba-iba ng Godly values depende sa specific item, demand nito, at kung paano ito nakuha. Mas mataas ang value ng event-exclusive Godlies kaysa craftable ones dahil sa limited availability. Sakop ng listahan sa page na ito ang lahat ng kasalukuyang Godly items na may values na regular na ina-update batay sa totoong trading activity."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Godly Items sa MM2",
+                "PARAGRAPH": "Ang Godly items ang pinaka-liquid assets sa MM2 trading, ibig sabihin mas madali silang i-trade kaysa rarer tiers. Karaniwan silang ginagamit para mag-trade up patungo sa Chroma o Ancient items, o mag-trade down para makakuha ng maraming lower-tier items. Gamitin ang MM2 trade checker para suriin ang anumang offer bago tanggapin, at tingnan ang BloxSwaps para agad mag-trade ng Godly items."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2 Legendary Values",
+            "SEO_TITLE": "Listahan ng MM2 Legendary Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Legendary values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Legendary Rarity sa MM2?",
+                "PARAGRAPH": "Ang Legendary items ay nasa gitna ng MM2 rarity system, mas mataas sa Rare pero mas mababa sa Godly. Makukuha sila sa crates, events, crafting, at trading. Bagama't hindi sila kasinghalaga ng high-tier Godlies o Chromas, mahalaga pa rin ang mga ito sa trading, lalo na kapag pinagsama-sama para tumugma sa mas mahal na items."
+              },
+              "SECTION_2": {
+                "HEADING": "Legendary MM2 Values",
+                "PARAGRAPH": "Mas stable ang Legendary values kaysa higher tiers dahil mas consistent ang supply. May papel pa rin ang demand, kung saan ang ilang Legendary items ay may kapansin-pansing mas mataas na values kaysa iba batay sa age, availability, at trading activity. Regular na ina-update ang values sa page na ito gamit ang kasalukuyang market data."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Legendary Items sa MM2",
+                "PARAGRAPH": "Karaniwang ginagamit ang Legendary items sa multi-item trades para tumugma sa value ng isang higher-tier weapon. Bago mag-trade, tingnan ang MM2 trade checker para siguraduhing patas ang total value ng offer mo. Maaari ka ring mag-browse ng available Legendary items sa BloxSwaps para mabilis na makumpleto ang trade."
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2 Rare Values",
+            "SEO_TITLE": "Listahan ng MM2 Rare Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Rare values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Rare Rarity sa MM2?",
+                "PARAGRAPH": "Ang Rare items ay mid-tier weapons sa MM2, mas mataas sa Uncommon at Common pero mas mababa sa Legendary at Godly. Makukuha sila sa crates at trading, at sapat ang dami nila kaya karaniwang accessible sa karamihan ng players. May mas mataas silang value kaysa basic tiers, pero karaniwang ginagamit sa bundle trades kaysa bilang pangunahing target."
+              },
+              "SECTION_2": {
+                "HEADING": "Rare MM2 Values",
+                "PARAGRAPH": "Karaniwang mababa ang values ng Rare items, na iilang standout items lang ang may makabuluhang trade worth. Pinapanatiling updated ang values sa page na ito batay sa kasalukuyang market activity para makita mo kung alin ang may demand."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Rare Items sa MM2",
+                "PARAGRAPH": "Pangunahing kapaki-pakinabang ang Rare items kapag pinagsama-sama para tumugma sa value ng isang higher-tier item. Gamitin ang MM2 trade checker para makita kung patas ang inaalok mo bago kumpirmahin ang trade, o mag-browse ng available Rare items sa BloxSwaps."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2 Uncommon Values",
+            "SEO_TITLE": "Listahan ng MM2 Uncommon Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Uncommon values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Uncommon Rarity sa MM2?",
+                "PARAGRAPH": "Ang Uncommon items ay low-tier weapons sa MM2 na madaling makuha sa crates at regular gameplay. Mababa ang trade value nila nang mag-isa at bihirang maging focus ng serious trades. Gayunman, kapaki-pakinabang sila sa mas malalaking offers kapag kailangan mong punan ang maliit na value gap."
+              },
+              "SECTION_2": {
+                "HEADING": "Uncommon MM2 Values",
+                "PARAGRAPH": "Ang Uncommon items ay may ilan sa pinakamababang values sa MM2 at hindi gaanong nagbabago. Ang values sa page na ito ay batay sa kasalukuyang market data, bagama't sa tier na ito, karaniwang nananatiling stable ang presyo."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Uncommon Items sa MM2?",
+                "PARAGRAPH": "Bihirang sulit i-trade nang paisa-isa ang Uncommon items. Pinakamainam sila kapag naka-bundle sa mas malalaking offers para makatulong tumugma sa value ng mid-tier item. Tingnan ang MM2 trade checker bago magsumite ng offer."
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2 Common Values",
+            "SEO_TITLE": "Listahan ng MM2 Common Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Common values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Common Rarity sa MM2?",
+                "PARAGRAPH": "Ang Common items ang pinakamadalas makuhang weapons sa MM2. Regular silang lumalabas mula sa crates at available sa halos bawat player, kaya mababa ang trade value nila. Karaniwang ginagamit ang Common items bilang fillers sa trades kaysa bilang pangunahing trade targets."
+              },
+              "SECTION_2": {
+                "HEADING": "Common MM2 Values",
+                "PARAGRAPH": "Ang Common items ang may pinakamababang values sa game. Mataas ang supply at mababa ang demand, kaya halos hindi gumagalaw ang presyo. Regular na ina-update ang values sa page na ito, kahit maliit lang ang pagbabago sa tier na ito."
+              },
+              "SECTION_3": {
+                "HEADING": "Paano Mag-trade ng Common Items sa MM2",
+                "PARAGRAPH": "Limitado ang gamit ng Common items sa trading kung mag-isa. Paminsan-minsan silang idinadagdag sa mas malalaking offers para ilapit ang total value sa fair deal. Gamitin ang MM2 trade checker para makita kung nakakatulong sila sa offer mo."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2 Christmas Crates & Keys Values",
+            "SEO_TITLE": "Listahan ng MM2 Christmas Crates & Keys Values",
+            "SEO_DESC": "Tingnan ang kasalukuyang MM2 Christmas Crates & Keys values kabilang ang wrapping paper boxes at seasonal keys. Live prices, demand, at supply sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Christmas Misc Items sa MM2?",
+                "PARAGRAPH": "Ang Christmas misc items ay seasonal collectibles mula sa Christmas events ng MM2, kabilang ang keys at gift items. Available lang sila noong event period at lahat ay nakategorya bilang Misc. Kapag natapos ang event, trading na lang ang paraan para makuha ang mga ito."
+              },
+              "SECTION_2": {
+                "HEADING": "Christmas MM2 Values",
+                "PARAGRAPH": "Karamihan ng Christmas misc items ay may mababang individual values, habang ang mas lumang event items tulad ng Snowflake Key 2018 ay may bahagyang mas mataas na value dahil mas mababa ang supply. Regular na ina-update ang values sa page na ito batay sa kasalukuyang trading activity."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2 Halloween Crates & Keys Values",
+            "SEO_TITLE": "Listahan ng MM2 Halloween Crates & Keys Values",
+            "SEO_DESC": "Tingnan ang kasalukuyang MM2 Halloween Crates & Keys values kabilang ang skeleton keys at candies. Live prices, demand, at supply oras-oras sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Ano ang Halloween Misc Items sa MM2?",
+                "PARAGRAPH": "Ang Halloween misc items ay seasonal collectibles mula sa Halloween events ng MM2, kabilang ang keys at candy items. Lahat sila ay nakategorya bilang Misc at makukuha lang noong event period. Trading na lang ang paraan para makuha ang mga ito ngayon."
+              },
+              "SECTION_2": {
+                "HEADING": "Halloween MM2 Values",
+                "PARAGRAPH": "Karaniwang mababa ang value ng Halloween misc items, pero ang event keys tulad ng Skeleton Key 2018 ay may bahagyang mas mataas na demand kaysa ibang items sa category. Ipinapakita ng values sa page na ito ang kasalukuyang market data na may regular updates."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Lahat ng MM2 {type} items na may live values, demand, at price history.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2 Gun Values",
+            "SEO_TITLE": "Listahan ng MM2 Gun Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Gun values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Gun Values",
+                "PARAGRAPH": "Ang guns ay ranged weapons sa MM2 at isa sa tatlong pangunahing item categories kasama ng knives at pets. Available sila sa lahat ng rarity tiers, mula Common drops hanggang sa ilan sa pinakamahalagang Chroma at Ancient items sa game. Sakop ng values sa page na ito ang bawat gun sa MM2, na regular na ina-update batay sa kasalukuyang market activity."
+              },
+              "SECTION_2": {
+                "HEADING": "Paano Kumuha ng MM2 Guns",
+                "PARAGRAPH": "Maaaring makuha ang MM2 guns sa unboxing crates, crafting, limited-time events, at trading. Napakababa ng unbox odds para sa mas mataas na rarity guns tulad ng Chromas, kaya trading ang pinaka-reliable na ruta para sa specific weapon. Maaari mong i-browse ang available guns at i-trade ang mga ito agad sa BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2 Knife Values",
+            "SEO_TITLE": "Listahan ng MM2 Knife Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Knife values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Knife Values",
+                "PARAGRAPH": "Ang knives ang pangunahing weapon sa MM2 at ang pinaka-traded na item category sa game. Sakop nila ang bawat rarity tier at bumubuo sa malaking bahagi ng MM2 trading market. Sakop ng values sa page na ito ang buong listahan ng MM2 knives, na regular na ina-update para ipakita ang kasalukuyang market prices."
+              },
+              "SECTION_2": {
+                "HEADING": "Paano Kumuha ng MM2 Knives",
+                "PARAGRAPH": "Makukuha ang knives sa crates, crafting, events, at trading. Bihirang makuha ang rare at high-demand knives sa labas ng trading, kaya ito ang pinaka-praktikal na option para makabuo ng malakas na collection. I-browse ang available knives at direktang i-trade ang mga ito sa BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2 Pet Values",
+            "SEO_TITLE": "Listahan ng MM2 Pet Values",
+            "SEO_DESC": "I-browse ang buong listahan ng MM2 Pet values na may live prices, demand, at supply na regular na ina-update. Tingnan ang value ng bawat item at mag-trade sa BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Pet Values",
+                "PARAGRAPH": "Ang pets ay cosmetic companions sa MM2 na sumusunod sa character mo habang naglalaro. Hindi nila naaapektuhan ang gameplay pero aktibong kinokolekta at ini-trade ang mga ito, at malaki ang value ng mas rare na pets. Tulad ng weapons, available ang pets sa maraming rarity tiers, at nakalista ang values nila sa page na ito na may regular updates batay sa market activity."
+              },
+              "SECTION_2": {
+                "HEADING": "Paano Kumuha ng MM2 Pets",
+                "PARAGRAPH": "Maaaring makuha ang pets sa pag-unbox ng specific crates at trading. Mahirap makuha ang mas mataas na rarity pets sa unboxing lang dahil mababa ang odds, kaya trading ang pinaka-effective na paraan para sa specific pet. Maaari mong i-browse ang available pets at agad kumpletuhin ang trade sa BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Home",
+          "VALUES": "MM2 Values"
+        },
+        "BACK": "Bumalik sa values",
+        "SEARCH_PLACEHOLDER": "Maghanap ng items...",
+        "SEARCH_EMPTY": "Walang item na tumugma sa search mo",
+        "MARKET_VALUE": "Market Value",
+        "TRADE_FOR": "I-trade para sa {name}",
+        "COPY_LINK": "Kopyahin ang link",
+        "LINK_COPIED": "Nakopya ang link!",
+        "CATEGORY": "Category",
+        "RARITY": "Rarity",
+        "DEMAND": "Demand",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Mababa",
+          "MEDIUM": "Katamtaman",
+          "HIGH": "Mataas",
+          "VERY_HIGH": "Napakataas"
+        },
+        "VALUE_HISTORY": "VALUE History",
+        "SIMILAR_ITEMS": "Katulad na Items",
+        "SIMILAR_ITEMS_EMPTY": "Walang katulad na items",
+        "NOT_FOUND_TITLE": "Hindi nahanap ang item",
+        "SEO_TITLE": "{name} Value sa Murder Mystery 2",
+        "SEO_DESC": "Tingnan ang kasalukuyang {name} value sa MM2 at alamin kung sulit itong i-trade sa BloxSwaps gamit ang secure, automated transactions at mabilis na delivery.",
+        "FAQ_TITLE": "FAQs",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Magkano ang Value ng {name} sa MM2?",
+            "ANSWER": "Ang {name} ay kasalukuyang may value na {value} sa MM2. Ang value ay batay sa active trading activity at regular na ina-update para ipakita ang kasalukuyang market."
+          },
+          "ITEM_2": {
+            "QUESTION": "Anong Rarity ang {name} sa MM2?",
+            "ANSWER": "Ang {name} ay {rarity} rarity item sa MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Magandang Item ba ang {name} para I-trade sa MM2?",
+            "ANSWER_VERY_HIGH": "Napakataas ng demand sa {name}, kaya isa ito sa mas madaling high-value items na i-trade.",
+            "ANSWER_HIGH": "Mataas ang demand sa {name}, kaya hindi dapat mahirap maghanap ng trade partner para rito.",
+            "ANSWER_MEDIUM": "Katamtaman ang demand sa {name}. Tradeable ito pero maaaring mas matagalan bago mahanap ang tamang offer.",
+            "ANSWER_LOW": "Mababa ang demand sa {name}, kaya maaaring mas mahirap makumpleto ang trades at maaaring magbago ang values.",
+            "ANSWER_NONE": "Wala pang tracked demand level ang {name}, kaya nakadepende ang trading activity sa kasalukuyang interes ng players."
+          },
+          "ITEM_4": {
+            "QUESTION": "Gaano Kadalas Nagbabago ang MM2 Item Values?",
+            "ANSWER": "Nagbabago ang MM2 item values batay sa demand, supply, at game updates. Regular na ina-update ng BloxSwaps ang values para ipakita ang totoong trading activity, kaya nakaayon sa kasalukuyang market ang prices na nakikita mo."
+          },
+          "ITEM_5": {
+            "QUESTION": "Saan Ko Maaaring I-trade ang {name} sa MM2?",
+            "ANSWER": "Maaari mong i-trade ang {name} direkta sa BloxSwaps. I-browse ang available inventory, magdagdag ng items mula sa account mo na tugma sa nakalistang presyo, at agad na makukumpleto ang trade sa automated system."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "MM2 Trading Values",
+            "PARAGRAPH_1": "Ang MM2 values ay numerical scores na itinatakda sa bawat tradeable item sa game, kabilang ang knives, guns, at pets. Ipinapakita ng mga numerong ito ang kasalukuyang halaga ng bawat item sa player market, at ginagamit ito ng parehong panig ng trade para malaman kung patas, one-sided, o hindi sulit ang deal.",
+            "PARAGRAPH_2": "May sariling score ang bawat item, at nagbabago ang scores na iyon sa paglipas ng panahon. Ang godly na may isang value noong nakaraang buwan ay maaaring mas mataas o mas mababa ngayon depende sa demand at market activity."
+          },
+          "SECTION_2": {
+            "HEADING": "MM2 Item Rarities",
+            "INTRO": "Nahahati ang MM2 items sa rarity tiers, at kahit malaki ang papel ng tier sa value, kasinghalaga rin ang demand at availability.",
+            "LIST_ITEMS": {
+              "1": "<b>Unique</b> (hal., Corrupt): pinakamataas na rarity, pero karamihan ay awarded at hindi tradeable, kaya bihira silang lumabas sa trades.",
+              "2": "<b>Ancient</b> (hal., Elderwood Scythe): napakabihira at kakaunti ang items sa tier, kaya kabilang sila sa may pinakamataas na values sa game.",
+              "3": "<b>Chroma</b> (hal., Chroma Luger): color-shifting variants ng Godly items, mas bihira kaysa standard Godlies at may mas mataas na value.",
+              "4": "<b>Godly</b> (hal., Luger): pinakaaktibong nai-trade na high-tier items. Karamihan ng experienced traders ay may ilan nito, at bumubuo sila sa karamihan ng high-value trades.",
+              "5": "<b>Vintage</b> (hal., Ghost): weapons mula sa orihinal na Murder Mystery game na hindi na makukuha sa ibang paraan. Ang value nila ay galing lamang sa scarcity.",
+              "6": "<b>Legendary</b> (hal., Cotton Candy): nasa ibaba ng Godlies at kadalasang ginagamit bilang stepping stones, kung saan nag-iipon ang players ng ilan para makapag-trade patungo sa isang Godly.",
+              "7": "<b>Rare, Uncommon, at Common</b>: mababang tiers na may mababang values, kadalasang ginagamit sa early trading o naka-bundle para sa higher-tier items.",
+              "8": "<b>Pets</b> (hal., Mr. Reindeer): may sarili silang rarity tiers. Purely cosmetic at hindi nakakaapekto sa gameplay, pero tradeable sila at ang values nila ay nakabatay sa rarity at demand."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Paano Gamitin ang MM2 Values List",
+            "PARAGRAPH_1": "Sakop ng BloxSwaps MM2 values list ang bawat tradeable item sa game at awtomatikong nag-a-update batay sa totoong trading trends. Para tingnan ang isang item, buksan ang listahan at maghanap ayon sa pangalan. Ipinapakita ng bawat entry ang kasalukuyang value kasama ang rarity at demand score nito.",
+            "PARAGRAPH_2": "Bago pumasok sa anumang trade, tingnan ang values ng bawat item sa magkabilang panig at ikumpara ang totals. Kung mas mataas ang panig mo, nawawalan ka ng value. Kung magkalapit ang dalawang panig, patas ang trade. Kung mas mataas ang offer ng kabilang player, pabor sa iyo ang trade. Para sa mas mabilis na paraan, gamitin ang aming <link>MM2 trade checker</link> para ilagay ang items mula sa parehong panig at agad makakuha ng Win, Fair, o Loss result."
+          },
+          "SECTION_4": {
+            "HEADING": "Paano Tinutukoy ang Values?",
+            "PARAGRAPH_1": "Walang official in-game pricing system ang MM2. Community-driven ang lahat ng values, batay sa totoong trading activity at hindi sa itinakda ng developers.",
+            "PARAGRAPH_2": "Maraming factors ang nakakaapekto sa value ng item. Pinakamalaki ang papel ng rarity dahil mas mataas ang score ng items na mas mahirap makuha. Kasinghalaga rin ang demand dahil maaaring rare ang isang item pero mababa pa rin ang value kung kaunti lang ang may gusto nito. Nakakaapekto rin kung paano nakuha ang item, kung saan mas mataas karaniwan ang score ng trade-only items kaysa sa mga maaari pang ma-unbox. Mas nagbabago ang seasonal at limited items kaysa standard ones dahil humihinto ang supply kapag natapos ang event o limited window.",
+            "PARAGRAPH_3": "Regular na gumagalaw ang market, at walang value na nananatiling fixed. Tumataas at bumababa ang items batay sa bagong releases, pagbabago ng interes ng community, at pagbabago sa aktibong trading ng players."
+          }
+        },
+        "FAQ_TITLE": "MM2 Values FAQs",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Ano ang MM2 values?",
+            "ANSWER": "Ang MM2 values ay numerical prices na ginagamit ng players para ihambing ang tradeable items tulad ng knives, guns, at pets. Tumutulong ang mga ito para malaman kung patas ang trade."
+          },
+          "ITEM_2": {
+            "QUESTION": "Ano ang Pinakamahalagang Item sa MM2?",
+            "ANSWER": "Ang Nik's Scythe ang pinakamahalagang item sa MM2, kasalukuyang nakalista sa 1,100,000. Isa itong Ancient rarity knife na hindi kailanman available sa crates, events, o crafting, at ibinigay lang sa creator ng game na si Nikilis at maliit na bilang ng trusted players."
+          },
+          "ITEM_3": {
+            "QUESTION": "Gaano Kadalas Ina-update ang MM2 Values sa BloxSwaps?",
+            "ANSWER": "Regular na ina-update ang values sa BloxSwaps batay sa kasalukuyang trading activity. Ipinapakita ng prices kung magkano talaga ang trading value ng items sa anumang oras, kaya lagi kang gumagamit ng accurate market data sa halip na lumang estimates."
+          },
+          "ITEM_4": {
+            "QUESTION": "Ano ang Pagkakaiba ng Demand at Value sa MM2?",
+            "ANSWER": "Ang value ay ang presyo ng item sa isang trade. Ipinapakita ng demand kung gaano kaaktibong hinahanap ng players ang item na iyon. Maaaring mababa ang demand ng high-value item kung kaunti lang ang aktibong nagti-trade para rito, at maaaring mataas ang demand ng lower-value item kung marami ang naghahanap nito. Parehong mahalaga ang factors na ito kapag nagpapasya kung sulit tanggapin ang trade."
+          }
+        }
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
+        "DESC": "Suriin agad ang MM2 trade values. Ikumpara ang items, tingnan kung patas ang trades, at iwasan ang losses gamit ang accurate Murder Mystery 2 trade checker namin."
+      },
+      "TITLE": "MM2 Trade Checker",
+      "SUBTITLE": "MM2 value calculator - Suriin agad kung patas ang trades",
+      "YOUR_OFFER": "Iyong Offer",
+      "THEIR_OFFER": "Offer Nila",
+      "ADD_ITEM": "Magdagdag ng Item",
+      "CLEAR_ALL": "I-clear",
+      "TOTAL_VALUE": "Value",
+      "RESULT": {
+        "WIN": "Panalo",
+        "FAIR": "Patas",
+        "LOSS": "Talo",
+        "EMPTY": "Magdagdag ng items sa magkabilang panig para masuri"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Maghanap ng Items",
+        "PLACEHOLDER": "Maghanap ayon sa pangalan...",
+        "NO_RESULTS": "Walang nahanap na items",
+        "ALREADY_ADDED": "Naidagdag Na"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "I-edit ang Item",
+        "QUANTITY": "Dami",
+        "REMOVE": "Alisin ang Item"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "MM2 Value Calculator",
+        "PARAGRAPH_1": "Tinutulungan ka ng trade checkers na suriin kung sulit ang trade bago mo ito tanggapin. Kinukumpara nila ang total value ng items na inaalok mo sa total value ng items na inaalok ng kabilang player at ipinapakita kung panalo, patas, o talo ang deal.",
+        "PARAGRAPH_1B": "Ginagamit ng BloxSwaps Trade Checker ang pinaka-accurate na values batay sa kasalukuyang market activity, kaya real-time data ang gamit mo na nagpapakita ng tunay na worth ng items sa active trading. Maaari mong subukan ang iba't ibang trade combinations hanggang makahanap ka ng deal na pabor sa iyo, na nagpapadali sa smart negotiation at pag-iwas sa pagkawala ng valuable items dahil sa maling desisyon.",
+        "HEADING_2": "Paano Gamitin ang MM2 Trade Checker",
+        "PARAGRAPH_2_INTRO": "Simple gamitin ang BloxSwaps Trade Checker. Ganito ito gawin:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Pumunta sa aming MM2 Trade Checker",
+          "2": "Ilagay ang items na inaalok mo sa \"Your Offer\" section",
+          "3": "Ilagay ang items na inaalok ng kabilang trader sa \"Their Offer\" section",
+          "4": "Lalabas ang total value sa itaas ng bawat section"
+        },
+        "PARAGRAPH_2_OUTRO": "Kapag nakita mo na ang parehong values, ikumpara ang mga ito para malaman kung sulit ang trade. Kung mas mababa ang value ng panig mo kaysa sa kanila, panalo ka sa trade. Kung pantay o halos pareho ang values, patas ang deal. Kung mas mataas ang value ng panig mo, talo ka at dapat mong pag-isipan muli o makipag-negotiate para sa mas magandang items. Gamitin ang impormasyong ito bago tumanggap ng anumang trade para maiwasang maibigay ang valuable items nang mas mababa sa tunay nilang worth.",
+        "HEADING_3": "Paano Suriin ang Item Values",
+        "PARAGRAPH_3": "Ipinapakita ng item values kung magkano ang worth ng item sa MM2 trading community. Ito ang values na ginagamit ng websites sa trade checkers para magkumpara at mag-calculate ng trades. Tinutukoy ang values sa maraming factors, kabilang ang rarity, demand, supply, at kung gaano kahirap makuha ang item.",
+        "PARAGRAPH_3B": "Mas mataas ang values ng high-demand godlies na may limited availability, habang mas mababa ang values ng common items na madaling makuha. Maaaring gamitin ng players ang <valuesLink>MM2 Values list</valuesLink> para manatiling updated sa current market trends at tingnan kung magkano ang worth ng specific item. Regular na ina-update ang listahan para ipakita ang actual trading activity at magbigay ng reliable information.",
+        "FAQ_TITLE": "Mga Madalas Itanong",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Ano ang patas na MM2 trade?",
+            "PARAGRAPH_1": "Ang patas na MM2 trade ay trade kung saan pantay o halos magkapareho ang total value ng items sa parehong panig. Gamitin ang BloxSwaps Trade Checker para ikumpara ang dalawang panig bago tumanggap ng kahit ano."
+          },
+          "ITEM_2": {
+            "QUESTION": "Gaano ka-accurate ang values sa BloxSwaps Trade Checker?",
+            "PARAGRAPH_1": "Gumagamit ang BloxSwaps Trade Checker ng values batay sa kasalukuyang market activity, kaya ipinapakita nito ang tunay na trading value ng items sa anumang oras. Regular na ina-update ang values para sumabay sa demand shifts at bagong item releases."
+          },
+          "ITEM_3": {
+            "QUESTION": "Puwede ko bang gamitin ang trade checker nang walang account?",
+            "PARAGRAPH_1": "Oo, libre gamitin ang BloxSwaps Trade Checker at hindi kailangan ng account. Idagdag lang ang items sa magkabilang panig, at calculator na ang bahala sa iba."
+          },
+          "ITEM_4": {
+            "QUESTION": "Bakit nagbabago ang MM2 item values?",
+            "PARAGRAPH_1": "Nagbabago ang values batay sa supply, demand, at game updates. Maaaring pataasin ng bagong event ang demand para sa ilang items, habang kadalasang bumababa ang value ng item kapag mas madaling makuha ito. Ang pag-check ng values bago ang bawat trade ay nagpapanatili sa iyo na updated."
+          },
+          "ITEM_5": {
+            "QUESTION": "Ano ang pinagkaiba ng trade checker at value list?",
+            "PARAGRAPH_1": "Ipinapakita ng value list kung magkano ang worth ng individual items. Kinukuha ng trade checker ang values na iyon at kinukumpara ang total sa magkabilang panig ng trade, kaya malinaw mong nakikita kung patas, panalo, o talo ang deal."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Instant MM2 Trading Website",
+        "DESC": "Mag-trade agad ng MM2 items sa BloxSwaps. Automated 24/7 bot system, libo-libong items, at trades na nakukumpleto sa ilalim ng 2 minuto. Safe at secure."
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>SAFE AT INSTANT</accent> MM2 ITEMS TRADING!",
+        "SUBTITLE": "Kunin ang MM2 items na gusto mo nang <accent>walang scams, mabilis at madali.</accent>",
+        "DESCRIPTION": "Sumali sa libo-libong traders sa pinaka-advanced na MM2 trading website. Mag-trade agad gamit ang aming 24/7 bot system, makakuha ng rare weapons, at kumpletuhin ang secure trades sa ilalim ng 2 minuto.",
+        "CTA_BUTTON": "Magsimulang Mag-trade",
+        "STATS": {
+          "TRADES_COMPLETED": "Mga Trade na Nakumpleto",
+          "REGISTERED_USERS": "Registered Users",
+          "MM2_ITEMS_AVAILABLE": "Available na MM2 Items",
+          "LIVE_SUPPORT": "Live Support"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "PINAGKAKATIWALAAN NG IYONG <accent>FAVORITE CREATORS</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "AMING <accent>PINAKA-TRADED NA MM2</accent> ITEMS"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "MAGSIMULANG MAG-TRADE SA <accent>3 MADALING HAKBANG!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Progress ng video",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "I-connect ang Account Mo",
+            "DESCRIPTION": "Mag-sign in gamit ang iyong Roblox username para magsimula. 100% safe ito (hindi namin kailanman hinihingi ang password mo!) at agad na ini-scan ang inventory mo."
+          },
+          "STEP_2": {
+            "HEADING": "Piliin ang Trade Mo",
+            "DESCRIPTION": "Piliin ang lumang items na gusto mong i-trade, pagkatapos piliin ang bagong dream items na gusto mong matanggap mula sa aming malaking shop."
+          },
+          "STEP_3": {
+            "HEADING": "Mag-swap Agad",
+            "DESCRIPTION": "I-click ang confirm at idagdag ang aming bot bilang friend sa Roblox o direktang sumali sa game server, at agad na iti-trade sa iyo ng bot ang bagong items mo!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "WALA NANG\nSCAMMERS",
+            "DESCRIPTION": "Nakakatakot minsan makipag-trade sa strangers. Ang trading bots namin ay naka-program para maging patas palagi. Hindi mo kailangang mag-alala na ma-scam dito."
+          },
+          "CARD_2": {
+            "TITLE": "MALAKING\nINVENTORY",
+            "DESCRIPTION": "May libo-libong items at milyun-milyong value kami sa stock ngayon! Sabihin mo lang at malamang mayroon kami ng eksaktong hinahanap mo."
+          },
+          "CARD_3": {
+            "TITLE": "SOBRANG\nBILIS",
+            "DESCRIPTION": "Huwag magsayang ng oras sa paghahanap ng taong makaka-trade. Awtomatikong gumagana ang system namin 24/7. Makukuha mo ang bagong items mo kapag pinindot mo ang button."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "PINAKABAGO MULA SA AMING <accent>BLOG</accent>",
+        "SUBTITLE": "Tips, guides, at updates para matulungan kang mag-trade nang mas smart.",
+        "READ_ARTICLE": "Basahin ang Artikulo",
+        "VIEW_ALL": "Tingnan ang Lahat ng Artikulo"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "SIMULAN ANG PAG-UPGRADE",
+        "HEADING_LINE_2": "NG IYONG INVENTORY",
+        "DESCRIPTION": "Itigil ang pagsasayang ng oras sa paghihintay sa lobbies. Gamitin ang aming bot para makuha agad ngayon ang dream items mo!",
+        "CTA_BUTTON": "Magsimulang Mag-trade",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope behind character",
+          "CHARACTER_ALT": "CTA Character",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope in the background"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Ano ang BloxSwaps?",
+          "PARAGRAPH_1": "Ang BloxSwaps ang unang fully automated MM2 trading website. Binibigyan ka ng platform ng instant access sa libo-libong verified knives, guns, at iba pang MM2 weapons sa pamamagitan ng 24/7 automated bot system.",
+          "PARAGRAPH_2": "Nagsisilbi ang BloxSwaps sa libo-libong MM2 players araw-araw na gusto ng mabilis at safe na trades nang hindi humaharap sa scammers o nagsasayang ng oras sa paghahanap at pakikipag-negotiate sa individual traders. Nagbibigay ang platform ng transparent pricing batay sa totoong market values, kaya alam mo mismo kung ano ang tini-trade mo nang walang lowball offers o unfair deals."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Paano ko magagamit ang BloxSwaps?",
+          "INTRO": "Diretso gamitin ang BloxSwaps. Ang platform ang humahawak sa lahat ng technical work habang nakatuon ka sa pagpili ng items na gusto mo. Ganito mo ito magagamit:",
+          "STEPS": {
+            "1": "Pumunta sa <tradePageLink>BloxSwaps trading page</tradePageLink>.",
+            "2": "I-click ang \"Start Trading.\"",
+            "3": "Ilagay ang Roblox username mo at i-click ang \"Continue.\"",
+            "4": "Kung tama ang username, piliin ang \"Yes, it's me.\" Kung hindi, subukan muli gamit ang tamang username.",
+            "5": "I-verify ang account mo sa pamamagitan ng pagkopya ng ipinakitang keywords sa about section ng Roblox account mo.",
+            "6": "I-click ang \"Verify.\"",
+            "7": "Piliin ang items na kailangan mo mula sa aming collection (You Receive) at ang items na iti-trade mo (Your Offer), pagkatapos i-click ang \"Start Trade.\"",
+            "8": "Sumali sa lobby ng bot para tapusin ang trade."
+          },
+          "OUTRO": "Siguraduhing pantay ang trade. Kung sobra ang binabayad mo, iko-convert ang natitira sa website coins na magagamit mo sa future trades. Karamihan ng trades ay nakukumpleto sa ilalim ng dalawang minuto mula verification hanggang pagtanggap ng items, kaya nawawala ang oras na nasasayang sa paghahanap ng traders at pakikipag-negotiate ng deals sa ibang platforms."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Paano ko magagamit ang BloxSwaps Coins ko?",
+          "PARAGRAPH_1": "Sa trading, minsan hindi pantay ang trade. Maaaring hindi tumugma ang value ng items na ibibigay mo sa value ng items na matatanggap mo. Awtomatikong inaasikaso ito ng BloxSwaps sa pamamagitan ng pag-convert ng difference sa coins na magagamit mo sa anumang future trades.",
+          "INTRO": "Simple gamitin ang coins mo:",
+          "STEPS": {
+            "1": "Piliin ang items na gusto mo mula sa aming inventory.",
+            "2": "Tingnan kung ang \"Net Items Value\" ay positive o equal to zero.",
+            "3": "I-click ang \"Start Trade.\"",
+            "4": "Sumali sa lobby ng bot para tapusin ang trade."
+          },
+          "OUTRO": "Kapag nakumpleto ang trade, ibabawas ang coins sa balance mo. Ang anumang matitira ay mananatili sa account mo at magagamit sa future trades. Tinitiyak ng system na ito na hindi ka mawawalan ng value kapag nagti-trade ng items na magkaiba ang presyo, na nagbibigay sa iyo ng flexibility na kunin ang eksaktong items na gusto mo nang hindi inaalala ang perpektong pagtugma ng values sa bawat pagkakataon."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "Safe bang gamitin ang BloxSwaps?",
+          "PARAGRAPH_1": "Gumagana ang BloxSwaps nang ganap na sumusunod sa Terms of Service ng Roblox. Ang traditional player-to-player trading ay naglalantad sa iyo sa scammers, duplicated items, at unfair deals. Ganap na tinatanggal ng BloxSwaps ang risks na ito sa pamamagitan ng automation at verification. Agad na hinahawakan ng bot ang lahat ng trades gamit ang transparent pricing batay sa totoong market values, kaya alam mo mismo ang makukuha mo bago kumpirmahin ang anumang transaction."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Kailangan ko ng tulong sa trade ko. Ano ang dapat kong gawin?",
+          "PARAGRAPH_1": "Kapag kailangan mo ng tulong, maaari kang makipag-ugnayan sa amin palagi sa Discord. Sumali sa server namin at magpadala ng mensahe na nagpapaliwanag ng issue na nararanasan mo, at babalikan ka namin sa lalong madaling panahon."
+        },
+        "VALUE_LIST": {
+          "TITLE": "BloxSwaps - Best MM2 Value List!",
+          "PARAGRAPH_1": "Mahalaga ang pag-unawa sa MM2 item values para makagawa ng magagandang trades. Sa BloxSwaps, nagbibigay kami ng up-to-date MM2 values batay sa pinaka-reliable na value lists at supply and demand. Regular na ina-update ang mga listahang ito para ipakita ang kasalukuyang trading market sa Murder Mystery 2, kaya lagi mong malalaman kung nakakakuha ka ng fair trade.",
+          "PARAGRAPH_2": "Mula Godly knives hanggang rare guns, tinutulungan ka naming maintindihan ang worth ng bawat item para makapag-trade ka nang may kumpiyansa!"
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Libreng Godly",
+      "DESCRIPTION": "Ilagay sa ibaba ang creator code ng paborito mong creator at magsimulang mag-trade ng items mo.",
+      "INPUT_PLACEHOLDER": "Ilagay ang Code",
+      "CLAIM_BUTTON": "I-claim"
+    },
+    "SUCCESS": {
+      "TITLE": "Matagumpay na Na-redeem ang Code",
+      "DESCRIPTION": "Na-apply na ang creator code mo! Maaari ka nang magsimulang mag-trade at kumita ng rewards."
+    },
+    "ERROR": {
+      "TITLE": "Nabigo ang Pag-redeem ng Code",
+      "DESCRIPTION": "Hindi ma-redeem ang creator code. Pakisuri ang code at subukan muli."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Progress ng Creator Code",
+        "DEFAULT_SUBTITLE": "Subaybayan ang trading milestones mo"
+      },
+      "TRADING_GOALS": "Trading Goals",
+      "UNITS": {
+        "COINS": "coins",
+        "BONUS_COINS": "bonus coins"
+      },
+      "STATUS": {
+        "COMPLETE": "Kumpleto",
+        "PERCENT_COMPLETE": "% Kumpleto",
+        "TO_GO": "natitira",
+        "MAX": "Max!",
+        "REWARD": "Reward:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Kabuuang Rewards na Nakuha"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Progress ng Creator Code",
+        "CURRENT_MILESTONE_PROGRESS": "Progress ng kasalukuyang milestone",
+        "PROGRESS_TO_AMOUNT": "Progress patungo sa {amount} coins"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profile",
+    "LOGOUT": "Mag-logout",
+    "START_TRADING": "Magsimulang Mag-trade",
+    "BALANCE": "Balance"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "Ang BloxSwaps ay trusted platform para sa lahat ng trading needs mo, na may secure transactions at mahusay na customer support.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Terms of Service",
+      "PRIVACY_POLICY": "Privacy Policy",
+      "REFUND_POLICY": "Refund Policy"
+    },
+    "RESOURCES": "Resources",
+    "SUPPORT": "Support",
+    "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
+      "MM2_VALUES": "MM2 Values List",
+      "TRADE": "MM2 Trade",
+      "AFFILIATE": "Affiliate",
+      "TRADE_CHECKER": "MM2 Trade Checker"
+    },
+    "SOCIALS": {
+      "TITLE": "Social Media",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "BloxSwaps Affiliate Program - Kumita ng 10% Commission sa MM2 Referrals",
+      "DESCRIPTION": "Sumali sa BloxSwaps affiliate program at kumita ng 10% commission sa bawat MM2 trade ng referrals mo. Gumawa ng custom referral code at magsimulang kumita ng passive income mula sa Murder Mystery 2 trading ngayon!",
+      "KEYWORDS": "BloxSwaps affiliate, MM2 referral program, Murder Mystery 2 commission, kumita ng pera MM2, affiliate marketing, referral rewards, passive income trading, MM2 affiliate program"
+    },
+    "PAGE": {
+      "TITLE": "Affiliate Program",
+      "SUBTITLE": "Kumita ng rewards sa pag-share ng BloxSwaps sa network mo"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Kabuuang Trades",
+      "TOTAL_PROFIT": "Kabuuang Profit",
+      "UNCLAIMED_PROFIT": "Hindi Na-claim na Profit",
+      "CLAIM_BUTTON": "I-claim"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Iyong Referral Link",
+      "TITLE_CREATE": "Gumawa ng Referral Link",
+      "GUIDELINES": {
+        "TITLE": "Guidelines ng Referral Code",
+        "MAX_LENGTH": "Hanggang 25 characters ang haba",
+        "ALPHANUMERIC_ONLY": "Letters at numbers lang",
+        "NO_SPECIAL_CHARS": "Walang special characters o spaces",
+        "CANNOT_EDIT_WARNING": "Hindi na mae-edit kapag nagawa na!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Input ng referral code",
+        "PLACEHOLDER": "YourCustomCode123",
+        "DESCRIPTION_LOCKED": "Naka-lock ang affiliate code mo at hindi na mababago. I-share ang link na ito para kumita ng commissions!",
+        "DESCRIPTION_EDITING": "I-click ang checkmark para i-save ang code mo!",
+        "DESCRIPTION_CREATE": "Gumawa ng custom affiliate code para magsimulang kumita ng 10% commission sa referral trades"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Hindi maaaring blanko ang referral code",
+        "LENGTH_ERROR": "Hindi maaaring lumampas sa 25 characters ang code",
+        "INVALID_CHARS_ERROR": "Letters at numbers lang ang pinapayagan"
+      },
+      "COPY": {
+        "TOOLTIP": "Kopyahin ang referral link",
+        "COPIED_TOOLTIP": "Nakopya!",
+        "COPIED_ARIA": "Nakopya ang link",
+        "COPY_ARIA": "Kopyahin ang referral link"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Gumawa ng referral code",
+        "SAVE_TOOLTIP": "I-save ang changes",
+        "CANCEL_TOOLTIP": "Kanselahin ang editing",
+        "SAVE_CANCEL_ARIA": "I-save o kanselahin ang changes",
+        "CREATE_ARIA": "Gumawa ng referral code"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Hindi na-save na changes"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Kumpirmahin ang Affiliate Code",
+      "SUBTITLE": "Handa ka na bang gumawa ng permanent code?",
+      "REFERRAL_CODE_SECTION": "Iyong Referral Code",
+      "NOTICE_SECTION": "Mahalagang Paalala",
+      "NOTICE_TEXT": "Hindi maaaring baguhin o tanggalin ang affiliate code na ito kapag nagawa na. Ito ang magiging permanent referral identifier mo para kumita ng 10% commission sa trades.",
+      "CANCEL_BUTTON": "Kanselahin",
+      "CREATE_BUTTON": "Gumawa ng Code"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Naka-lock ang Code",
+      "DESCRIPTION": "Aktibo ang affiliate code mo at hindi na mababago. Maaari mong kopyahin ang link mo para i-share sa iba."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Applied Affiliate Code",
+      "DESCRIPTION_EMPTY": "Ilagay ang affiliate code ng ibang user para bigyan sila ng credit sa trades mo.",
+      "DESCRIPTION_APPLIED": "Kinike-credit mo ang trades sa affiliate na ito. I-edit at i-apply muli para baguhin ito.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "I-apply",
+      "APPLY_TOOLTIP": "I-apply ang affiliate code na ito",
+      "EMPTY_LABEL": "Walang naka-apply na code"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Hindi Ma-edit ang Code",
+        "DESCRIPTION": "Hindi maaaring i-edit ang affiliate codes kapag nagawa na. Maaari mo lang kopyahin ang existing code mo."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Tagumpay",
+        "DESCRIPTION": "Matagumpay na nagawa ang affiliate code mo!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Error",
+        "DESCRIPTION": "Nabigong gumawa ng affiliate code"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Na-apply ang Code",
+        "DESCRIPTION": "Maki-credit na ngayon ang trades mo sa affiliate na ito."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Hindi ma-apply ang code",
+        "DESCRIPTION": "Nabigong i-apply ang affiliate code"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Tagumpay",
+        "DESCRIPTION": "Matagumpay na na-claim ang affiliate income!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Error",
+        "DESCRIPTION": "Nabigong i-claim ang affiliate income"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Mga profile section",
+    "SIDEBAR": {
+      "OPEN_NAV": "Buksan ang profile navigation",
+      "NAV_ARIA": "Mga profile section"
+    },
+    "TABS": {
+      "OVERVIEW": "Buod",
+      "TRANSACTIONS": "Mga Transaction",
+      "TRADE_HISTORY": "Trade History",
+      "AFFILIATE": "Affiliate",
+      "SETTINGS": "Settings"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profile",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Buksan ang Roblox profile",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Tingnan ang Roblox profile",
+      "APPLIED_CODE_LABEL": "Code na-apply:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Applied Affiliate Code",
+      "NO_CODE_APPLIED": "Walang naka-apply na code",
+      "TOTAL_INVENTORY_VALUE": "Kabuuang Inventory Value",
+      "NO_TRADES": "Wala pang trades. Magsimulang mag-trade para makita ang stats mo rito.",
+      "TOTAL_TRADES": "Kabuuang Trades",
+      "COMPLETION_RATE": "Completion Rate",
+      "TOTAL_VALUE_TRADED": "Kabuuang Value na Na-trade",
+      "TRADE_STATUS_BREAKDOWN": "Breakdown ng Trade Status",
+      "TRADES_LABEL": "trades",
+      "STATUS": {
+        "COMPLETED": "Nakumpleto",
+        "CANCELLED": "Nakansela",
+        "PARTIALLY_COMPLETED": "Partial",
+        "IN_PROGRESS": "In Progress"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Wala pang transactions.",
+      "NO_MATCHES": "Walang transactions na tugma sa napiling filters.",
+      "FOUND_COUNT": "{count, plural, =0 {Walang nahanap na transaction} one {1 transaction ang nahanap} other {# transaction ang nahanap}}",
+      "TABLE_ARIA": "Transactions table",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Petsa",
+        "AMOUNT": "Halaga",
+        "REASON": "Dahilan",
+        "TYPE": "Type",
+        "STARTING": "Simula",
+        "ENDING": "Wakas",
+        "RELATED": "Kaugnay"
+      },
+      "FILTER_BY_REASON": "I-filter ayon sa type",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "I-paste ang buo o partial na trade ID",
+      "SEARCH_TRADE_ID_TITLE": "Maghanap gamit ang trade ID",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# kaugnay} other {# kaugnay}}",
+      "HIDE_RELATED": "Itago ang kaugnay",
+      "OTHER_COUNT": "{count, plural, one {# iba} other {# iba}}",
+      "SHOW_DETAILS": "Ipakita ang details",
+      "HIDE_DETAILS": "Itago ang details",
+      "MODAL_TITLE": "Detalye ng transaction",
+      "MODAL_TRADE_DETAILS": "Naka-link na trade",
+      "COPY_SUCCESS_TITLE": "Nakopya!",
+      "COPY_SUCCESS_DESC": "Nakopya ang Trade ID sa clipboard.",
+      "COPY_FAILED_TITLE": "Nabigo ang pagkopya",
+      "COPY_FAILED_DESC": "Hindi makopya ang trade ID.",
+      "SHOWING_RANGE": "Ipinapakita ang {start, number} - {end, number} sa {total, number}",
+      "SHOWING_TOTAL": "({total, number} kabuuan)",
+      "ROWS_PER_PAGE_ARIA": "Rows bawat page",
+      "ROWS_LABEL": "{count, number} row",
+      "PREVIOUS": "Nakaraan",
+      "NEXT": "Susunod"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Nilo-load ang trade details...",
+      "FAILED": "Nabigong i-load ang trade: {message}",
+      "UNKNOWN_ERROR": "Hindi kilalang error",
+      "NOT_FOUND": "Hindi nahanap ang trade"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Trade history table",
+      "COLUMNS": {
+        "TRADE_ID": "Trade ID",
+        "STATUS": "Status",
+        "REASON": "Dahilan",
+        "UPDATED": "Na-update",
+        "USER_ITEMS_VALUE": "Value ng User Items",
+        "APP_ITEMS_VALUE": "Value ng App Items",
+        "BOT_TRADES": "Bot Trades"
+      },
+      "FILTER_BY_STATUS": "I-filter ayon sa status",
+      "STATUSES": {
+        "COMPLETED": "Nakumpleto",
+        "CANCELLED": "Nakansela",
+        "PARTIALLY_COMPLETED": "Bahagyang Nakumpleto",
+        "IN_PROGRESS": "In Progress"
+      },
+      "COPY_SUCCESS_TITLE": "Nakopya!",
+      "COPY_SUCCESS_DESC": "Nakopya ang Trade ID sa clipboard.",
+      "COPY_FAILED_TITLE": "Nabigo ang pagkopya",
+      "COPY_FAILED_DESC": "Hindi makopya ang trade ID.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Walang trades na tugma sa kasalukuyang filters",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Maghanap gamit ang trade ID, item, rarity…",
+      "SEARCH_TRADE_ID_TITLE": "Maghanap ng trades",
+      "SHOW_DETAILS": "Ipakita ang details",
+      "HIDE_DETAILS": "Itago ang details",
+      "SHOWING_RANGE": "Ipinapakita ang {start, number} - {end, number} sa {total, number}",
+      "SHOWING_TOTAL": "({total, number} kabuuan)",
+      "ROWS_PER_PAGE_ARIA": "Rows bawat page",
+      "ROWS_LABEL": "{count, number} row",
+      "PREVIOUS": "Nakaraan",
+      "NEXT": "Susunod",
+      "BOT_TRADE": {
+        "USER_GAVE": "Ibinigay ng User",
+        "USER_RECEIVED": "Natanggap ng User",
+        "NO_ITEMS": "Walang item",
+        "THIS_TRANSACTION": "Transaction na ito",
+        "HIDE_OTHER_TRADES": "Itago ang ibang bot trades",
+        "SHOW_OTHER_TRADES_ONE": "Ipakita ang {count, number} pang bot trade",
+        "SHOW_OTHER_TRADES_MANY": "Ipakita ang {count, number} pang bot trades"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Public Profile",
+      "PUBLIC_PROFILE_DESCRIPTION": "Payagan ang iba na makita ang profile, inventory, at trade stats mo.",
+      "SHARE_LINK": "I-share ang Link",
+      "COPY_LINK": "Kopyahin ang Link",
+      "LINK_COPIED": "Nakopya ang link!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Private Profile",
+    "PRIVATE_DESCRIPTION": "Pinili ng user na panatilihing private ang profile nila.",
+    "USER_NOT_FOUND": "Hindi nahanap ang user",
+    "USER_NOT_FOUND_DESCRIPTION": "Hindi namin mahanap ang user na may username na iyon.",
+    "INVENTORY": "Inventory",
+    "NO_INVENTORY": "Walang items sa inventory",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Kabuuang Inventory Value",
+      "COMPLETED_TRADES": "Nakumpletong Trades",
+      "TOTAL_VALUE_TRADED": "Kabuuang Value na Na-trade"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar ni {name}",
+      "OPEN_ROBLOX_PROFILE": "Tingnan ang Roblox profile"
+    },
+    "SEO": {
+      "TITLE": "Profile ni {username} - BloxSwaps",
+      "DESCRIPTION": "Tingnan ang MM2 inventory, trade stats, at profile ni {username} sa BloxSwaps."
+    }
+  }
+}

@@ -26,10 +26,7 @@ export class DisconnectModalHandler extends BaseEventHandler<DisconnectModalMess
       body: body ?? "",
     });
 
-    // Clear state so reconnect isn't throttled
-    this.ctx.botService.clearReconnectState(botId);
-
-    this.ctx.botService.tryReconnect(botId).catch((err: unknown) => {
+    this.ctx.botService.restartBot(botId).catch((err: unknown) => {
       this.log("error", "Failed to reconnect after disconnect modal", {
         botId,
         error: err instanceof Error ? err.message : String(err),

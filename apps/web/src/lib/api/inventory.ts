@@ -3,6 +3,7 @@ import type {
   InventoryRequestBotResponseDto,
   InventoryRequestResponseDto,
   ItemDetailsQuantityResponseDto,
+  RelatedItemsResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { api, isNotFound } from "./instance";
@@ -62,5 +63,28 @@ export async function getSiteItemsCached(
   const json = (await res.json()) as ApiResponse<
     ItemDetailsQuantityResponseDto[]
   >;
-  return json.data ?? [];
+  const items = json.data ?? [];
+  return items;
+}
+
+// Tag shared by every related-items fetch so an admin can invalidate them all
+// at once after editing item groups — see revalidateValuePages server action.
+export const RELATED_ITEMS_TAG = "related-items";
+
+export async function getRelatedItemsCached(
+  itemDetailsId: ItemDetailsQuantityResponseDto["id"],
+  revalidateSeconds = 3600,
+): Promise<RelatedItemsResponseDto | null> {
+  const res = await fetch(
+    `${env.NEXT_PUBLIC_API_BASE_URI}/items/${itemDetailsId}/related`,
+    {
+      next: { revalidate: revalidateSeconds, tags: [RELATED_ITEMS_TAG] },
+      cache: "force-cache",
+    },
+  );
+
+  if (!res.ok) return null;
+
+  const json = (await res.json()) as ApiResponse<RelatedItemsResponseDto>;
+  return json.data ?? null;
 }

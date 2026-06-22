@@ -8,6 +8,7 @@ import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import {
   generateBreadcrumbListSchema,
   generateCanonicalUrl,
+  generateHreflangAlternates,
 } from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -24,24 +25,39 @@ import {
 } from "react-icons/fa6";
 import { FiGlobe } from "react-icons/fi";
 import { SiRoblox } from "react-icons/si";
-import BlogPagination from "../../_components/BlogPagination";
-import BlogPostCard from "../../_components/BlogPostCard";
-import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
+import BlogPagination from "../../blog/_components/BlogPagination";
+import BlogPostCard from "../../blog/_components/BlogPostCard";
+import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
 import {
   authorNameToSlug,
   getAllBlogPosts,
   sortPostsByDate,
-} from "../../_utils";
+} from "../../blog/_utils";
 
 const POSTS_PER_PAGE = 15;
 
 export const revalidate = 86400;
 export const dynamicParams = true;
 
+// Resolve an author by slug, falling back to the default locale so the author
+// page stays accessible for locales that don't have posts by this author yet
+async function findAuthorBySlug(authorSlug: string, locale: string) {
+  const authorFromPosts = (
+    posts: Awaited<ReturnType<typeof getAllBlogPosts>>,
+  ) =>
+    posts
+      .map((p) => p?.author)
+      .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+
+  const author = authorFromPosts(await getAllBlogPosts(locale, false));
+  if (author?.name || locale === routing.defaultLocale) return author;
+  return authorFromPosts(await getAllBlogPosts(routing.defaultLocale, false));
+}
+
 export async function generateMetadata({
   params,
   searchParams,
-}: PageProps<"/[locale]/blog/author/[authorSlug]">): Promise<Metadata> {
+}: PageProps<"/[locale]/author/[authorSlug]">): Promise<Metadata> {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
@@ -54,10 +70,7 @@ export async function generateMetadata({
     namespace: "PAGES.BLOG_AUTHOR.METADATA",
   });
 
-  const allPosts = await getAllBlogPosts(locale, false);
-  const author = allPosts
-    .map((p) => p?.author)
-    .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+  const author = await findAuthorBySlug(authorSlug, locale);
 
   if (!author?.name)
     return {
@@ -69,8 +82,13 @@ export async function generateMetadata({
   const title = `${author.name} | ${env.NEXT_PUBLIC_SITE_NAME}`;
   const description = t("DESCRIPTION", { name: author.name });
   const canonicalUrl = generateCanonicalUrl(
-    `/blog/author/${authorSlug}`,
+    `/author/${authorSlug}`,
     locale,
+    routing.defaultLocale,
+  );
+  const languages = generateHreflangAlternates(
+    `/author/${authorSlug}`,
+    routing.locales,
     routing.defaultLocale,
   );
 
@@ -81,7 +99,7 @@ export async function generateMetadata({
       currentPage > 1
         ? { index: false, follow: true }
         : { index: true, follow: true },
-    alternates: { canonical: canonicalUrl },
+    alternates: { canonical: canonicalUrl, languages },
     openGraph: {
       title,
       description,
@@ -122,7 +140,7 @@ export async function generateStaticParams() {
 export default async function AuthorPage({
   params,
   searchParams,
-}: PageProps<"/[locale]/blog/author/[authorSlug]">) {
+}: PageProps<"/[locale]/author/[authorSlug]">) {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
@@ -134,16 +152,16 @@ export default async function AuthorPage({
     namespace: "PAGES.BLOG_AUTHOR",
   });
 
-  const allPosts = await getAllBlogPosts(locale, false);
+  const author = await findAuthorBySlug(authorSlug, locale);
 
-  // Find the author and their posts
+  if (!author?.name) return permanentRedirect({ href: "/blog", locale });
+
+  // Posts for this locale only — when the author has none here yet, the grid
+  // falls back to the empty state rather than redirecting away.
+  const allPosts = await getAllBlogPosts(locale, false);
   const authorPosts = allPosts.filter(
     (p) => p?.author?.name && authorNameToSlug(p.author.name) === authorSlug,
   );
-
-  const author = authorPosts[0]?.author;
-
-  if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
   // Sort newest first
   const sortedPosts = sortPostsByDate(authorPosts);
@@ -160,16 +178,16 @@ export default async function AuthorPage({
     page: number,
   ): { pathname: string; query?: { page: number } } =>
     page === 1
-      ? { pathname: `/${localePrefix}blog/author/${authorSlug}` }
+      ? { pathname: `/${localePrefix}author/${authorSlug}` }
       : {
-          pathname: `/${localePrefix}blog/author/${authorSlug}`,
+          pathname: `/${localePrefix}author/${authorSlug}`,
           query: { page },
         };
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tAuthorPage("BREADCRUMBS.HOME"), href: "/" },
     { label: tAuthorPage("BREADCRUMBS.BLOG"), href: "/blog" },
-    { label: author.name, href: `/blog/author/${authorSlug}` as Href },
+    { label: author.name, href: `/author/${authorSlug}` as Href },
   ];
 
   const breadcrumbSchema = generateBreadcrumbListSchema(
@@ -178,7 +196,7 @@ export default async function AuthorPage({
   );
 
   const authorUrl = generateCanonicalUrl(
-    `/blog/author/${authorSlug}`,
+    `/author/${authorSlug}`,
     locale,
     routing.defaultLocale,
   );
@@ -348,10 +366,7 @@ export default async function AuthorPage({
                 return (
                   <BlogPostCard
                     key={post.sys.id}
-                    href={{
-                      pathname: "/blog/[slug]",
-                      params: { slug: post.slug },
-                    }}
+                    href={`/${localePrefix}blog/${post.slug}`}
                     title={post.title}
                     description={post.description}
                     imageUrl={post.image?.url}

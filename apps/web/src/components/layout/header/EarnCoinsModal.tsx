@@ -1,5 +1,6 @@
 "use client";
 
+import { PROGRESS_GOALS } from "@bloxswaps/common";
 import { Modal } from "@heroui/react";
 import {
   ArrowUpIcon,
@@ -89,13 +90,9 @@ export default function EarnCoinsModal({ trigger }: EarnCoinsModalProps) {
                   </p>
                   {/* Milestones as compact inline chips */}
                   <div className="mt-1.5 flex flex-wrap gap-1">
-                    {[
-                      { amount: "100", reward: "5" },
-                      { amount: "500", reward: "25" },
-                      { amount: "1K", reward: "50" },
-                    ].map((m) => (
+                    {PROGRESS_GOALS.map((goal) => (
                       <span
-                        key={m.amount}
+                        key={goal.amount}
                         className="inline-flex items-center gap-1 rounded bg-white/3 px-1.5 py-0.5 text-[10px] text-white/30"
                       >
                         <AnimatedImage
@@ -104,8 +101,10 @@ export default function EarnCoinsModal({ trigger }: EarnCoinsModalProps) {
                           src="/images/coin.png"
                           width={10}
                         />
-                        {m.amount}
-                        <span className="text-yellow-500/50">+{m.reward}</span>
+                        {goal.amount}
+                        <span className="text-yellow-500/50">
+                          +{goal.reward}
+                        </span>
                       </span>
                     ))}
                   </div>

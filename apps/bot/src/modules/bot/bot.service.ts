@@ -1,4 +1,4 @@
-import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
 import {
@@ -31,14 +31,24 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly activeBots = new Map<Bot["id"], BotWebSocket>();
 
   // Simple reconnection tracking
-  private readonly reconnecting = new Set<string>();
-  private readonly reconnectAttempts = new Map<string, number>();
-  private readonly lastReconnectTime = new Map<string, number>();
+  // Token-owned so only the attempt that set it can clear it — a concurrent
+  // clear or finally must not release a lock another attempt holds
+  private readonly reconnecting = new Map<Bot["id"], symbol>();
+  private readonly reconnectAttempts = new Map<Bot["id"], number>();
+  private readonly lastReconnectTime = new Map<Bot["id"], number>();
+
+  private liveSyncChain: Promise<void> = Promise.resolve();
+
+  // Per-host launch stagger: in-flight launch count + reconnects queued for a slot
+  private readonly hostLaunchActive = new Map<Bot["ip"], number>();
+  private readonly hostLaunchWaiters = new Map<Bot["ip"], Array<() => void>>();
 
   // Configuration
   private readonly maxReconnectAttempts = 5;
   private readonly reconnectDelay = 30000; // 30 seconds between reconnect attempts
   private readonly checkIntervalMs = 30000; // 30 seconds between periodic checks
+  // Max concurrent Roblox launches per host so simultaneous reconnects don't thrash the GPU
+  private readonly maxConcurrentLaunchesPerHost = 5;
 
   private checkIntervalRef: ReturnType<typeof setInterval> | null = null;
 
@@ -84,7 +94,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   /**
    * Get the active bots map
    */
-  getActiveBots(): Map<string, BotWebSocket> {
+  getActiveBots(): Map<Bot["id"], BotWebSocket> {
     return this.activeBots;
   }
 
@@ -93,7 +103,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * @param botId - The ID of the bot to handle connection for
    * @param ws - The WebSocket connection for the bot
    */
-  handleConnection(botId: string, ws?: BotWebSocket): void {
+  handleConnection(botId: Bot["id"], ws?: BotWebSocket): void {
     this.logger.log(
       `[HANDLE_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`,
     );
@@ -129,7 +139,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * Handle bot disconnection
    * @param botId - The ID of the bot to handle disconnection for
    */
-  handleDisconnection(botId: string): void {
+  handleDisconnection(botId: Bot["id"], ws?: BotWebSocket): void {
+    if (ws && this.activeBots.get(botId) !== ws) return;
     if (this.activeBots.has(botId)) this.activeBots.delete(botId);
     this.logger.log(`Bot ${botId} disconnected`);
     this.syncRedisLiveSet();
@@ -155,11 +166,14 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * a transient redis failure here is corrected by the next periodic refresh.
    */
   private syncRedisLiveSet(): void {
-    this.redis
-      .setBotsLive([...this.activeBots.keys()], BOTS_LIVE_TTL_SECONDS)
+    const snapshot = [...this.activeBots.keys()];
+    this.liveSyncChain = this.liveSyncChain
+      .then(() => this.redis.setBotsLive(snapshot, BOTS_LIVE_TTL_SECONDS))
       .catch((err) => this.logger.error("Failed to sync bots:live:", err));
   }
 
+  // Seed bots:load with the bot's IN_PROGRESS count on connect. NX so we never
+  // clobber the live score the API mutates via ZINCRBY on allocate/settle.
   private initRedisBotLoad(botId: Bot["id"]): void {
     this.prisma.botTrade
       .count({ where: { botId, status: BotTradeStatus.IN_PROGRESS } })
@@ -243,18 +257,18 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // Registered set is permanent — counts disabled bots' inventories toward
   // stock-limit checks, so we SADD every bot id (no enabled filter).
   private async refreshRedisBotPresence(): Promise<void> {
+    this.syncRedisLiveSet();
     const rows = await this.prisma.bot.findMany({ select: { id: true } });
     await this.redis.getClient().sAdd(
       "bots:registered",
       rows.map((r) => r.id),
     );
-    this.syncRedisLiveSet();
   }
 
   /**
    * Clear all reconnection state for a bot, allowing a fresh restart
    */
-  clearReconnectState(botId: string): void {
+  clearReconnectState(botId: Bot["id"]): void {
     this.reconnecting.delete(botId);
     this.reconnectAttempts.delete(botId);
     this.lastReconnectTime.delete(botId);
@@ -262,10 +276,48 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
+   * Force a fresh restart. Drop any live connection first so tryReconnect's
+   * self-heal guard doesn't no-op on a "connected" bot. If an auto-reconnect
+   * is already in flight we let it finish rather than launching a duplicate.
+   */
+  async restartBot(botId: Bot["id"]): Promise<void> {
+    this.activeBots.get(botId)?.terminate();
+    this.activeBots.delete(botId);
+    this.reconnectAttempts.delete(botId);
+    this.lastReconnectTime.delete(botId);
+    this.syncRedisLiveSet();
+    await this.tryReconnect(botId, true);
+  }
+
+  private acquireLaunchSlot(host: Bot["ip"]): Promise<void> {
+    const active = this.hostLaunchActive.get(host) ?? 0;
+    if (active < this.maxConcurrentLaunchesPerHost) {
+      this.hostLaunchActive.set(host, active + 1);
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const waiters = this.hostLaunchWaiters.get(host) ?? [];
+      waiters.push(resolve);
+      this.hostLaunchWaiters.set(host, waiters);
+    });
+  }
+
+  // Hand the slot to the next queued reconnect if one is waiting, else free it
+  private releaseLaunchSlot(host: Bot["ip"]): void {
+    const next = this.hostLaunchWaiters.get(host)?.shift();
+    if (next) {
+      next();
+      return;
+    }
+    const active = this.hostLaunchActive.get(host) ?? 1;
+    this.hostLaunchActive.set(host, Math.max(0, active - 1));
+  }
+
+  /**
    * Try to reconnect a bot
    * @param botId - The ID of the bot to reconnect
    */
-  async tryReconnect(botId: string): Promise<void> {
+  async tryReconnect(botId: Bot["id"], force = false): Promise<void> {
     if (this.reconnecting.has(botId)) return;
 
     const attempts = this.reconnectAttempts.get(botId) || 0;
@@ -291,7 +343,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     if (Date.now() - (this.lastReconnectTime.get(botId) || 0) < backoffDelay)
       return;
 
-    this.reconnecting.add(botId);
+    const token = Symbol();
+    this.reconnecting.set(botId, token);
     this.lastReconnectTime.set(botId, Date.now());
 
     try {
@@ -299,50 +352,75 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         `[RECONNECT] Starting attempt for bot ${botId} (${attempts + 1}/${this.maxReconnectAttempts})`,
       );
 
-      if (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) {
-        this.logger.log(
-          `[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`,
-        );
-        try {
-          await this.resetVipServer(botId);
-        } catch (err) {
-          this.logger.warn(
-            `[RECONNECT] VIP server reset failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
+      const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
+      if (!bot) throw new Error(`Bot ${botId} not found in database`);
+      if (!bot.ip) throw new Error(`Bot ${botId} has no ip configured`);
+
+      // Cap concurrent launches per host so reconnect storms don't thrash the GPU
+      await this.acquireLaunchSlot(bot.ip);
+      try {
+        // The bot may have self-healed (its own WS reconnect) while queued for a
+        // slot — don't reset its VIP server or relaunch a bot that's already live.
+        // A forced restart overrides this: a socket reconnect ≠ in-game health.
+        if (!force && this.activeBots.has(botId)) {
+          this.logger.log(
+            `[RECONNECT] Bot ${botId} reconnected while queued, skipping relaunch`,
           );
+          return;
         }
-      }
 
-      await this.initializeBot(botId);
-
-      this.logger.log(
-        `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
-      );
-      await this.waitForConnection(botId);
-
-      this.reconnectAttempts.delete(botId);
-      this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
-
-      this.prisma.bot
-        .findUnique({ where: { id: botId } })
-        .then((bot) => {
-          if (!bot) return;
-          this._notificationService.sendBotNotification(
-            bot,
-            "Successfully reconnected and back online.",
-            VIP_SERVER_WEBHOOK,
-            0x57f287,
+        if (
+          (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) &&
+          bot.lobbyOwner
+        ) {
+          this.logger.log(
+            `[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`,
           );
-        })
-        .catch(() => {});
+          try {
+            const { joinCode } = await this.resetVipServer(botId);
+            bot.linkCode = joinCode;
+          } catch (err) {
+            this.logger.warn(
+              `[RECONNECT] VIP server reset failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
+            );
+          }
+        }
+
+        await this.initializeBot(bot);
+        this.logger.log(
+          `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
+        );
+        await this.waitForConnection(botId);
+
+        this.reconnectAttempts.delete(botId);
+        this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
+
+        this.prisma.bot
+          .findUnique({ where: { id: botId } })
+          .then((b) => {
+            if (!b) return;
+            this._notificationService.sendBotNotification(
+              b,
+              "Successfully reconnected and back online.",
+              VIP_SERVER_WEBHOOK,
+              0x57f287,
+            );
+          })
+          .catch(() => {});
+      } finally {
+        this.releaseLaunchSlot(bot.ip);
+      }
     } catch (error) {
-      this.reconnectAttempts.set(botId, attempts + 1);
+      const current = this.reconnectAttempts.get(botId) ?? 0;
+      this.reconnectAttempts.set(botId, current + 1);
       throw error;
     } finally {
-      this.reconnecting.delete(botId);
+      if (this.reconnecting.get(botId) === token)
+        this.reconnecting.delete(botId);
     }
   }
 
-  private waitForConnection(botId: string): Promise<void> {
+  private waitForConnection(botId: Bot["id"]): Promise<void> {
     return new Promise((resolve, reject) => {
       const interval = setInterval(() => {
         if (!this.activeBots.has(botId)) return;
@@ -367,107 +445,68 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * @param botId - The ID of the bot to reconnect
    * @returns True if the bot was successfully reconnected, false otherwise
    */
-  private async initializeBot(botId: string): Promise<void> {
-    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
-    if (!bot) throw new Error(`Bot ${botId} not found in database`);
-
-    const attempts = this.reconnectAttempts.get(botId) || 0;
+  private async initializeBot(bot: Bot): Promise<void> {
+    const attempts = this.reconnectAttempts.get(bot.id) || 0;
     this.logger.log(
       `Reconnecting bot ${bot.name} (attempt ${attempts}/${this.maxReconnectAttempts})`,
     );
 
-    const validationResult = validateBotConnection(bot);
-    if (!validationResult.success)
-      throw new Error(
-        `Bot ${bot.name} validation failed: ${validationResult.errors}`,
+    const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
+
+    await this.adbService.connectToDevice(ip, adbPort);
+
+    const cookie = await this.getValidatedCookie(bot);
+
+    try {
+      await this.adbService.injectCookie(ip, adbPort, cookie);
+    } catch {
+      this.logger.warn(
+        `Cookie injection failed for bot ${bot.name}, proceeding anyway`,
       );
+    }
 
-    const { ip, adbPort, placeId, linkCode } = validationResult.data;
+    await this.adbService.launchRoblox(ip, adbPort, placeId, linkCode);
 
-    const connected = await this.adbService.connectToDevice(ip, adbPort);
-    if (!connected)
-      throw new Error(`Failed to connect to ADB device for bot ${bot.name}`);
+    await this.adbService.pushLuaScript(ip, adbPort);
+  }
 
+  private async getBotCookie(bot: Bot): Promise<BotCookie["cookie"]> {
     const cookies = await this.prisma.botCookie.findMany({
       where: { botId: bot.id },
       select: { cookie: true },
     });
     const cookie = cookies[0]?.cookie;
-    const activeLinkCode = linkCode;
-
     if (!cookie) {
       this._notificationService.sendDiscordNotification(
         `**Bot Cookie Missing** — ${bot.name} (${bot.id}) has no cookie in the database.`,
         VIP_SERVER_WEBHOOK,
       );
-      throw new Error(
-        `No cookies found for bot ${bot.name}, cannot authenticate`,
-      );
+      throw new Error(`No cookie found for bot ${bot.name}`);
     }
+    return cookie;
+  }
 
+  private async getValidatedCookie(bot: Bot): Promise<BotCookie["cookie"]> {
+    const cookie = await this.getBotCookie(bot);
     const cookieValid = await this.validateCookie(cookie, bot.name, bot.id);
     if (!cookieValid)
       throw new Error(`Cookie expired or invalid for bot ${bot.name}`);
-
-    {
-      const injected = await this.adbService.injectCookie(ip, adbPort, cookie);
-      if (!injected)
-        this.logger.warn(
-          `Cookie injection failed for bot ${bot.name}, proceeding anyway`,
-        );
-    }
-
-    const launchedRoblox = await this.adbService.launchRoblox(
-      ip,
-      adbPort,
-      placeId,
-      activeLinkCode,
-    );
-    if (!launchedRoblox)
-      throw new Error(`Failed to launch Roblox for bot ${bot.name}`);
-
-    const luaPushed = await this.adbService.pushLuaScript(ip, adbPort);
-    if (!luaPushed)
-      throw new Error(`Failed to push Lua script for bot ${bot.name}`);
+    return cookie;
   }
 
-  async resetVipServer(botId: string): Promise<{ joinCode: string }> {
+  async resetVipServer(
+    botId: Bot["id"],
+  ): Promise<{ joinCode: NonNullable<Bot["linkCode"]> }> {
     const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
-
-    const validationResult = validateBotConnection(bot);
-    if (!validationResult.success)
-      throw new Error(`Bot validation failed: ${validationResult.errors}`);
-
-    const { placeId } = validationResult.data;
-    const cookies = await this.prisma.botCookie.findMany({
-      where: { botId },
-      select: { cookie: true },
-    });
-    const cookie = cookies[0]?.cookie;
-    if (!cookie) throw new Error(`No cookie found for bot ${bot.name}`);
-
-    const vipServerId = await this.vipServerService.getVipServerId(
-      placeId,
-      botId,
-      cookie,
-    );
-    const { joinCode } = await this.vipServerService.resetVipServer(
-      bot.name,
-      vipServerId,
-      cookie,
-    );
-    await this.prisma.bot.update({
-      where: { id: botId },
-      data: { linkCode: joinCode },
-    });
-    return { joinCode };
+    const cookie = await this.getBotCookie(bot);
+    return this.vipServerService.resetForBot(bot, cookie);
   }
 
   private async validateCookie(
-    cookie: string,
-    botName: string,
-    botId: string,
+    cookie: BotCookie["cookie"],
+    botName: Bot["name"],
+    botId: Bot["id"],
   ): Promise<boolean> {
     try {
       await this.roblox.getAuthenticatedUser(cookie);

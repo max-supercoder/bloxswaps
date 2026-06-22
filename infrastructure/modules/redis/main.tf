@@ -29,6 +29,7 @@ resource "aws_elasticache_cluster" "redis" {
   engine               = "redis"
   node_type            = var.node_type
   num_cache_nodes      = 1
+  apply_immediately    = true
   parameter_group_name = "default.redis7"
   engine_version       = "7.1"
   port                 = 6379

@@ -51,7 +51,9 @@
       "SHOWING_RANGE": "Afficher {start, number}-{end, number} des éléments {total, number}",
       "PREVIOUS": "Page précédente",
       "NEXT": "Page suivante",
-      "GO_TO_PAGE": "Aller à la page {page, number}"
+      "GO_TO_PAGE": "Aller à la page {page, number}",
+      "JUMP_BACK": "Reculer de {count, number} pages",
+      "JUMP_FORWARD": "Avancer de {count, number} pages"
     }
   },
   "EARN_COINS_MODAL": {
@@ -78,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Entrez votre nom d'utilisateur",
     "PRESS_ENTER_TO_CONTINUE": "Appuyez sur la touche Entrée pour continuer",
     "IS_THIS_YOUR_ACCOUNT": "Est-ce votre compte Roblox ?",
+    "IMPERSONATION_WARNING": "Ce nom d'utilisateur semble correspondre à un compte officiel BloxSwaps. Les comptes usurpant l'identité de membres du personnel ou de bots BloxSwaps ne peuvent pas être utilisés pour se connecter — veuillez vous connecter avec un autre compte Roblox.",
     "VIEW_ROBLOX_PROFILE": "Voir le profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Cliquez sur \"Oui, c'est moi\" pour continuer ou sur \"Non, réessayez\" pour entrer un autre nom d'utilisateur.",
     "PRESS_ENTER_TO_CONFIRM": "Appuyez sur Enter pour confirmer",
@@ -422,18 +425,18 @@
       },
       "SEO_CONTENT": {
         "TITLE": "Échanger des objets MM2",
-        "FAQ_ITEMS": {
-          "ITEM_1": {
-            "QUESTION": "Quel est l'objet le plus rare dans MM2 ?",
-            "PARAGRAPH_1": "L'objet le plus rare dans MM2 est la faux de Nik, un couteau Ancient réservé au créateur du jeu, Nikilis, et à une poignée d'utilisateurs de confiance. Il n'a jamais été possible de l'obtenir dans des caisses, lors d'événements ou en le fabriquant.",
-            "PARAGRAPH_2": "Comme il n'existe que quelques exemplaires, il n'apparaît sur les sites de trading comme BloxSwaps que lorsqu'un propriétaire décide de le vendre, sa disponibilité est donc imprévisible."
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 possède l'une des communautés de trading les plus actives de Roblox. Les joueurs échangent des <knives>couteaux</knives>, des <guns>armes</guns> et des <pets>animaux</pets> allant des drops communs à certains des objets les plus rares du jeu, notamment les <godly>Godlies</godly>, les <chroma>Chromas</chroma> et les <ancient>Ancients</ancient>.",
+            "PARAGRAPH_2": "La valeur des objets fluctue en fonction de la demande, de la rareté et des mises à jour du jeu, si bien que suivre des taux d'échange équitables fait partie du quotidien de tout joueur MM2 sérieux. De nombreux échanges tournent mal simplement parce que l'une des parties n'était pas à jour sur les valeurs actuelles, une situation frustrante quand on essaie simplement d'étoffer son inventaire.",
+            "PARAGRAPH_3": "BloxSwaps élimine l'incertitude du processus. Grâce au trading automatisé, aux transactions sécurisées et à plus de 2,5 millions d'échanges réalisés, vous pouvez échanger des objets MM2 sans craindre les arnaques ni les transactions inéquitables."
           },
-          "ITEM_2": {
-            "QUESTION": "Que sont les raretés des objets MM2 ?",
-            "PARAGRAPH_1": "Les objets MM2 sont classés en huit niveaux de rareté qui déterminent leur difficulté à trouver et leur valeur marchande.",
+          "SECTION_1": {
+            "HEADING": "Quelles sont les raretés des objets MM2 ?",
+            "PARAGRAPH_1": "Les objets MM2 sont répartis en huit niveaux de rareté qui déterminent leur difficulté à obtenir et leur valeur d'échange.",
             "LIST_ITEMS": {
               "1": "Commun",
-              "2": "Peu courant",
+              "2": "Peu commun",
               "3": "Rare",
               "4": "Légendaire",
               "5": "Godly",
@@ -441,41 +444,71 @@
               "7": "Vintage",
               "8": "Unique"
             },
-            "PARAGRAPH_2": "Les objets communs sont nombreux et de faible valeur. Les objets Godly et Ancient sont les objets rares standard, tandis que les objets uniques correspondent à des cadeaux ponctuels offerts par les développeurs."
+            "PARAGRAPH_2": "Les objets communs sont abondants et de faible valeur. Les objets Godly et Ancient constituent les raretés les plus élevées habituelles, tandis que la catégorie Unique regroupe les cadeaux uniques des développeurs."
           },
-          "ITEM_3": {
-            "QUESTION": "Comment trader sur MM2 ?",
-            "PARAGRAPH_1": "Vous devez atteindre le niveau 10 avant que le bouton de trading ne se débloque. Une fois que vous pouvez trader, suivez ces étapes :",
+          "SECTION_2": {
+            "HEADING": "Comment échanger dans MM2",
+            "PARAGRAPH_1": "Vous devez atteindre le niveau 10 avant que le bouton d'échange ne se débloque. Une fois que vous pouvez échanger, suivez ces étapes :",
             "STEP_ITEMS": {
               "1": "Lancez Roblox et rejoignez n'importe quel serveur MM2.",
-              "2": "Ouvrez la liste des joueurs (en haut à droite) et cliquez sur l'utilisateur avec lequel vous souhaitez échanger.",
-              "3": "Sélectionnez « Trade » et attendez qu'ils acceptent.",
-              "4": "Ajoutez jusqu'à quatre éléments à la fenêtre et examinez leur offre.",
-              "5": "Cliquez sur « Accepter » après le compte à rebours si la transaction vous semble équitable."
+              "2": "Ouvrez la liste des joueurs (en haut à droite) et cliquez sur l'utilisateur avec qui vous voulez échanger.",
+              "3": "Sélectionnez « Trade » et attendez qu'il accepte.",
+              "4": "Ajoutez jusqu'à quatre objets dans la fenêtre et examinez son offre.",
+              "5": "Cliquez sur « Accept » après le compte à rebours si l'échange semble équitable."
             },
-            "PARAGRAPH_2": "MM2 limite les transactions à quatre éléments, donc les échanges plus importants nécessitent plusieurs fenêtres de transaction ou un service automatisé comme BloxSwaps."
+            "PARAGRAPH_2": "MM2 limite les échanges à quatre objets, les échanges plus importants nécessitent donc plusieurs fenêtres d'échange ou un service automatisé comme BloxSwaps."
           },
-          "ITEM_4": {
-            "QUESTION": "Quelles sont les arnaques les plus courantes à surveiller dans Murder Mystery 2 ?",
-            "PARAGRAPH_1": "Restez vigilant face aux escroqueries qui exploitent les transactions précipitées ou les fausses informations.",
-            "LIST_ITEMS": {
-              "1": "Fausses listes de valeurs (sharking) qui vous convainquent que votre article vaut moins que sa valeur réelle.",
-              "2": "Changement de produit à la dernière seconde, juste avant la fin du délai d'acceptation.",
-              "3": "Liens de phishing ou logiciels de « duplication » qui volent votre cookie Roblox."
-            },
-            "PARAGRAPH_2": "Utilisez des plateformes fiables et vérifiez chaque offre afin d'éviter ces pièges."
+          "SECTION_3": {
+            "HEADING": "Quel est l'objet le plus rare dans MM2 ?",
+            "PARAGRAPH_1": "L'objet le plus rare dans MM2 est Nik's Scythe, un couteau de rareté Ancient réservé au créateur du jeu, Nikilis, et à une poignée d'utilisateurs de confiance. Il n'a jamais été possible de l'obtenir dans des caisses, lors d'événements ou par la fabrication.",
+            "PARAGRAPH_2": "Il n'en existe que quelques exemplaires, il n'apparaît donc sur les sites d'échange comme BloxSwaps que lorsqu'un propriétaire choisit de l'échanger, sa disponibilité est donc imprévisible."
           },
-          "ITEM_5": {
-            "QUESTION": "Comment obtenir des Godlys dans Murder Mystery 2 (MM2) ?",
+          "SECTION_4": {
+            "HEADING": "Comment obtenir des Godlys dans Murder Mystery 2",
             "PARAGRAPH_1": "Les objets Godly sont rares, c'est pourquoi la plupart des joueurs combinent plusieurs méthodes pour les obtenir :",
             "LIST_ITEMS": {
-              "1": "Déballage de caisses d'armes spécifiques, bien que les chances soient inférieures à 1 %.",
-              "2": "Création de recettes qui utilisent des matériaux récupérables.",
-              "3": "Événements saisonniers ou à durée limitée qui permettent d'obtenir des Godlys exclusifs.",
-              "4": "Joueur négociant pour cibler un article spécifique que vous souhaitez.",
-              "5": "Négociez via BloxSwaps pour transformer instantanément les objets indésirables en objets divins."
+              "1": "Ouvrir des caisses d'armes spécifiques, même si les chances sont inférieures à 1 %.",
+              "2": "Des recettes de fabrication qui consomment des matériaux récupérables.",
+              "3": "Des événements festifs ou à durée limitée qui distribuent des Godlys exclusifs.",
+              "4": "Les échanges entre joueurs pour viser un objet précis que vous voulez.",
+              "5": "Échanger via BloxSwaps pour transformer instantanément des objets indésirables en un Godly."
             },
-            "PARAGRAPH_2": "Combinez ces approches pour développer efficacement votre collection."
+            "PARAGRAPH_2": "Échanger via BloxSwaps est généralement la voie la plus rapide si vous avez un Godly précis en tête."
+          },
+          "SECTION_5": {
+            "HEADING": "Arnaques de trading MM2 à surveiller",
+            "INTRO": "Le trading MM2 comporte de réels risques, et les arnaqueurs sont actifs dans toute la communauté. Voici les plus courants à surveiller.",
+            "PARAGRAPH_1": "Le sharking est l'une des techniques les plus fréquentes : quelqu'un vous convainc que votre objet vaut bien moins qu'il ne le vaut réellement, en s'appuyant sur des <valuesLink>valeurs MM2</valuesLink> fausses ou obsolètes. Vérifiez toujours le prix des objets auprès d'une source fiable avant d'accepter un échange, et utilisez un <checkerLink>vérificateur d'échange</checkerLink> pour confirmer que l'offre est équitable avant de vous engager.",
+            "PARAGRAPH_2": "Le changement d'objet à la dernière seconde se produit juste avant la fin du minuteur d'acceptation, en remplaçant un objet de grande valeur par un objet bien moins cher. Ne vous précipitez jamais sur l'écran de confirmation, prenez une seconde pour vérifier que tout, des deux côtés, correspond à ce qui a été convenu.",
+            "PARAGRAPH_3": "Les liens de phishing et les faux outils de duplication sont également courants. Ils sont conçus pour voler le cookie de votre compte Roblox, donnant aux arnaqueurs un accès complet à votre compte. Aucun outil légitime ne peut dupliquer des objets, évitez donc tout ce qui prétend le contraire.",
+            "PARAGRAPH_4": "Vérifiez deux fois chaque offre avant d'accepter et tenez-vous-en aux plateformes de confiance pour garder votre inventaire en sécurité."
+          }
+        },
+        "FAQ_TITLE": "Questions fréquemment posées",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "BloxSwaps est-il fiable ?",
+            "PARAGRAPH_1": "Oui. BloxSwaps est une plateforme de trading MM2 légitime avec plus de 2,5 millions d'échanges réalisés. Tous les échanges sont gérés par un système automatisé, ce qui élimine le besoin de traiter avec des joueurs individuels et les risques qui en découlent. La plateforme propose également une assistance 24/7 au cas où un problème surviendrait pendant un échange."
+          },
+          "ITEM_2": {
+            "QUESTION": "Comment fonctionne le trading MM2 automatisé sur BloxSwaps ?",
+            "PARAGRAPH_1": "BloxSwaps fonctionne avec un système d'inventaire de bots. Vous parcourez les objets MM2 disponibles sur la plateforme, choisissez celui que vous voulez, puis ajoutez des objets de votre propre inventaire correspondant à son prix affiché. Une fois les deux côtés remplis, vous confirmez, et l'échange se fait instantanément."
+          },
+          "ITEM_3": {
+            "QUESTION": "Quels objets MM2 puis-je échanger sur BloxSwaps ?",
+            "PARAGRAPH_1": "BloxSwaps prend en charge l'échange d'une large gamme d'objets MM2, notamment les Godlies, les Chromas, les Ancients, les Vintages et les Legendaries. Vous pouvez parcourir l'inventaire disponible sur la plateforme pour voir exactement ce qui est en stock avant de vous engager dans un échange."
+          },
+          "ITEM_4": {
+            "QUESTION": "Que se passe-t-il si mes objets valent plus que l'objet que je veux échanger ?",
+            "PARAGRAPH_1": "Si les objets que vous proposez dépassent la valeur de ce que vous prenez dans l'inventaire BloxSwaps, la valeur restante est convertie en coins BloxSwaps. Ces coins sont stockés dans votre compte et peuvent être utilisés pour de futurs échanges sur la plateforme."
+          },
+          "ITEM_5": {
+            "QUESTION": "Combien de temps prend un échange MM2 sur BloxSwaps ?",
+            "PARAGRAPH_1": "La plupart des échanges sont réalisés en quelques secondes grâce au système automatisé. Une fois que vous avez confirmé votre offre, rejoint le lobby du bot et que les objets sont disponibles, l'échange se fait sans aucun temps d'attente."
+          },
+          "ITEM_6": {
+            "QUESTION": "J'ai des difficultés à échanger sur BloxSwaps. Que dois-je faire ?",
+            "PARAGRAPH_1": "Si vous rencontrez le moindre problème, contactez directement l'équipe d'assistance de BloxSwaps via le serveur Discord. L'équipe est disponible 24/7 et peut vous aider à résoudre les problèmes d'échange, répondre aux questions sur des objets spécifiques ou vous aider pour tout autre besoin."
           }
         }
       }
@@ -652,7 +685,8 @@
         "DEFAULT_CATEGORY_TITLE": "Catégorie"
       },
       "HERO": {
-        "DEFAULT_CATEGORY_IMAGE_ALT": "Image de catégorie"
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Image de catégorie",
+        "DEFAULT_DESCRIPTION": "Cette catégorie rassemble des guides MM2, des conseils de trading et des ressources rédigés pour aider les joueurs de tous niveaux à mieux comprendre le jeu. De nouveaux contenus sont ajoutés régulièrement pour suivre les mises à jour et les changements dès qu'ils surviennent."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postes en",
@@ -759,7 +793,17 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Voir plus",
         "DELTA_FLAT": "Aucune modification",
-        "DELTA_UNAVAILABLE": "Nouvelle cotation"
+        "DELTA_UNAVAILABLE": "Nouvelle cotation",
+        "CUSTOM_RANGE": "Plage personnalisée",
+        "CHOOSE_DATES": "Choisissez les dates",
+        "CLEAR_RANGE": "Plage claire",
+        "FORECAST": "Prévisions",
+        "FORECAST_RISING": "En hausse",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Supprimer",
+        "FORECAST_RISING_REASON": "Les acheteurs sont plus nombreux que les vendeurs",
+        "FORECAST_STABLE_REASON": "Équilibre entre l'achat et la vente",
+        "FORECAST_DROPPING_REASON": "Les vendeurs sont plus nombreux que les acheteurs"
       },
       "RARITY_PAGE": {
         "SUBTITLE": "Tous les objets de rareté {rarity} avec les valeurs MM2 en temps réel, la demande et l'historique.",
@@ -1171,7 +1215,30 @@
         "PARAGRAPH_2_OUTRO": "Une fois que vous voyez les deux valeurs, comparez-les pour déterminer si l'échange en vaut la peine. Si votre côté affiche une valeur inférieure à celle de l'autre côté, vous gagnez l'échange. Si les deux valeurs sont égales ou très proches, c'est un échange équitable. Si votre côté affiche une valeur supérieure, vous perdez et devriez reconsidérer ou négocier pour obtenir de meilleurs objets. Utilisez ces informations avant d'accepter tout échange afin d'éviter de céder des objets de valeur pour moins que leur valeur réelle.",
         "HEADING_3": "Comment vérifier la valeur des articles",
         "PARAGRAPH_3": "Les valeurs des articles représentent la valeur d'un article dans la communauté commerciale MM2. Ces valeurs sont utilisées par les sites web dans les vérificateurs commerciaux pour comparer et calculer les transactions. Les valeurs sont déterminées par plusieurs facteurs, notamment la rareté, la demande, l'offre et la difficulté à obtenir l'article.",
-        "PARAGRAPH_3B": "Les objets rares très recherchés auront une valeur plus élevée, tandis que les objets courants faciles à obtenir auront une valeur plus faible. Les joueurs peuvent utiliser la <valuesLink>liste des valeurs BloxSwaps MM2</valuesLink> pour se tenir informés des tendances actuelles du marché et vérifier la valeur d'un objet particulier. La liste est régulièrement mise à jour afin de refléter l'activité réelle du marché, vous fournissant ainsi des informations fiables."
+        "PARAGRAPH_3B": "Les objets rares très recherchés auront une valeur plus élevée, tandis que les objets courants faciles à obtenir auront une valeur plus faible. Les joueurs peuvent utiliser la <valuesLink>liste des valeurs BloxSwaps MM2</valuesLink> pour se tenir informés des tendances actuelles du marché et vérifier la valeur d'un objet particulier. La liste est régulièrement mise à jour afin de refléter l'activité réelle du marché, vous fournissant ainsi des informations fiables.",
+        "FAQ_TITLE": "Questions fréquemment posées",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Qu'est-ce qu'un échange MM2 équitable ?",
+            "PARAGRAPH_1": "Un échange MM2 équitable est un échange où la valeur totale des objets des deux côtés est égale ou très proche. Utilisez le BloxSwaps Trade Checker pour comparer les deux côtés avant d'accepter quoi que ce soit."
+          },
+          "ITEM_2": {
+            "QUESTION": "Quelle est la précision des valeurs sur le BloxSwaps Trade Checker ?",
+            "PARAGRAPH_1": "Le BloxSwaps Trade Checker utilise des valeurs basées sur l'activité actuelle du marché, qui reflètent donc ce que les objets s'échangent réellement à un moment donné. Les valeurs sont mises à jour régulièrement pour rester en phase avec les évolutions de la demande et les sorties de nouveaux objets."
+          },
+          "ITEM_3": {
+            "QUESTION": "Puis-je utiliser le vérificateur d'échange sans compte ?",
+            "PARAGRAPH_1": "Oui, le BloxSwaps Trade Checker est gratuit et ne nécessite pas de compte. Ajoutez simplement les objets des deux côtés, et le calculateur s'occupe du reste."
+          },
+          "ITEM_4": {
+            "QUESTION": "Pourquoi la valeur des objets MM2 change-t-elle ?",
+            "PARAGRAPH_1": "Les valeurs évoluent en fonction de l'offre, de la demande et des mises à jour du jeu. Un nouvel événement peut faire grimper la demande pour certains objets, tandis qu'un objet devenant plus facile à obtenir verra généralement sa valeur baisser. Vérifier les valeurs avant chaque échange vous permet de rester à jour."
+          },
+          "ITEM_5": {
+            "QUESTION": "Quelle est la différence entre un vérificateur d'échange et une liste de valeurs ?",
+            "PARAGRAPH_1": "Une liste de valeurs vous indique la valeur de chaque objet individuellement. Un vérificateur d'échange reprend ces valeurs et compare le total des deux côtés d'un échange, vous donnant une image claire de la question de savoir si l'accord est équitable, avantageux ou perdant."
+          }
+        }
       }
     },
     "HOME_PAGE": {

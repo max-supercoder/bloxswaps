@@ -1,0 +1,1700 @@
+{
+  "COMMON": {
+    "MENU": "Menu",
+    "YES": "Ya",
+    "NO": "Tidak",
+    "CONFIRM": "Sahkan",
+    "CLOSE": "Tutup",
+    "NAVIGATION": "Navigasi",
+    "RETURN_TO_HOME": "Kembali ke Laman Utama",
+    "SIGN_IN_VIA_ROBLOX": "Log Masuk melalui Roblox",
+    "ITEM": "{count, plural, =0 {Tiada item} one {1 item} other {# item}}",
+    "KEEP": "Kekalkan",
+    "NEXT": "Seterusnya",
+    "RESET": "Tetapkan Semula",
+    "REFRESH": "Muat Semula",
+    "CANCEL": "Batal",
+    "HOW_IT_WORKS": "Cara ia berfungsi",
+    "CLICK": "Klik",
+    "ENGLISH_ONLY_TOOLTIP": "Halaman ini hanya tersedia dalam bahasa Inggeris",
+    "LANGUAGE": "Bahasa",
+    "CHANGE": "Tukar",
+    "LOADING": "Memuatkan",
+    "SUCCESS": "Berjaya",
+    "ERROR": "Ralat",
+    "FAILED": "Gagal",
+    "NO_ITEMS_SELECTED": "Tiada item dipilih",
+    "ERROR_ENCOUNTERED": "Ralat Berlaku",
+    "UNKNOWN_ERROR": "Ralat tidak diketahui",
+    "OOPS_SOMETHING_WENT_WRONG": "Aduh! Sesuatu telah berlaku",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Kami mengalami ralat yang tidak dijangka semasa cuba memproses permintaan anda.",
+    "RECENT_TRADES_LOADED": "Dagangan terkini dimuatkan",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Gagal mendapatkan dagangan terkini",
+    "BOT_RESTART_INITIATED": "Mulakan semula bot telah dimulakan",
+    "FAILED_TO_RESTART_BOT": "Gagal memulakan semula bot",
+    "GIVEN_ITEMS": "Item Diberikan",
+    "RECEIVED_ITEMS": "Item Diterima",
+    "TRADE": "Dagangan",
+    "TRADES": "Dagangan",
+    "USERS": "Pengguna",
+    "SYSTEM": "Sistem",
+    "VIEW_TRADE": "Lihat Dagangan",
+    "JOIN_TRADE": "Sertai Dagangan",
+    "CANCEL_TRADE": "Batalkan Dagangan",
+    "START_TRADE": "Mulakan Dagangan",
+    "BREADCRUMBS": {
+      "HOME": "Laman Utama"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Baris setiap halaman",
+      "ROWS_LABEL": "{count, number} baris",
+      "SHOWING_RANGE": "Memaparkan {start, number}–{end, number} daripada {total, number} item",
+      "PREVIOUS": "Halaman sebelumnya",
+      "NEXT": "Halaman seterusnya",
+      "GO_TO_PAGE": "Pergi ke halaman {page, number}",
+      "JUMP_BACK": "Lompat ke belakang {count, number} halaman",
+      "JUMP_FORWARD": "Lompat ke hadapan {count, number} halaman"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Dapatkan Syiling",
+    "SUBTITLE": "Cara mendapatkan syiling di BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Hadiah Discord",
+      "DESCRIPTION": "Sertai Discord kami untuk hadiah syiling berkala dan acara komuniti."
+    },
+    "CREATOR": {
+      "TITLE": "Program Ahli Gabungan",
+      "DESCRIPTION": "Gunakan kod pencipta dan berdagang untuk mencapai pencapaian.",
+      "CREATE_CODE": "Atau cipta kod anda sendiri dan jana daripada dagangan orang lain."
+    },
+    "DEPOSIT": {
+      "TITLE": "Deposit Item",
+      "DESCRIPTION": "Deposit item MM2 untuk menerima syiling berdasarkan nilainya."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Log Masuk dengan Roblox",
+    "ENTER_USERNAME": "Masukkan nama pengguna Roblox anda untuk meneruskan",
+    "ROBLOX_USERNAME": "Nama Pengguna Roblox",
+    "USERNAME_PLACEHOLDER": "Masukkan nama pengguna anda",
+    "PRESS_ENTER_TO_CONTINUE": "Tekan Enter untuk meneruskan",
+    "IS_THIS_YOUR_ACCOUNT": "Adakah ini akaun Roblox anda?",
+    "IMPERSONATION_WARNING": "Nama pengguna ini kelihatan seperti akaun rasmi BloxSwaps. Akaun yang menyamar sebagai kakitangan BloxSwaps atau bot tidak boleh digunakan untuk log masuk — sila log masuk dengan akaun Roblox yang lain.",
+    "VIEW_ROBLOX_PROFILE": "Lihat Profil Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Klik \"Ya, ini saya\" untuk meneruskan atau \"Tidak, cuba lagi\" untuk memasukkan nama pengguna lain.",
+    "PRESS_ENTER_TO_CONFIRM": "Tekan Enter untuk mengesahkan",
+    "VERIFICATION_INSTRUCTIONS": "Untuk mengesahkan akaun anda, sila tambah frasa laluan berikut pada profil Roblox anda:",
+    "COPY_PASSPHRASE": "Salin frasa laluan",
+    "GET_NEW_PASSPHRASE": "Dapatkan frasa laluan baharu",
+    "INSTRUCTIONS": "Arahan:",
+    "STEP_1": "Salin frasa laluan di atas",
+    "STEP_2": "Pergi ke profil Roblox anda",
+    "STEP_3": "Tampalkannya dalam bahagian Tentang anda",
+    "STEP_4": "Klik sahkan di bawah apabila selesai",
+    "OPEN_ROBLOX_PROFILE": "Buka Profil Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Tekan Enter untuk mengesahkan setelah selesai",
+    "CONTINUE": "Teruskan",
+    "YES_ITS_ME": "Ya, ini saya",
+    "NO_TRY_AGAIN": "Tidak, cuba lagi",
+    "VERIFY": "Sahkan",
+    "BACK": "Kembali",
+    "INVALID_USERNAME_ERROR": "Nama pengguna Roblox tidak sah atau pengguna tidak ditemui. Sila semak dan cuba lagi.",
+    "FETCH_PROFILE_ERROR": "Ralat berlaku semasa mendapatkan profil Roblox anda. Sila cuba lagi.",
+    "USER_NOT_FOUND_ERROR": "Pengguna Roblox tidak ditemui atau ralat API.",
+    "FETCH_IDENTITY_ERROR": "Gagal mendapatkan identiti Roblox (Ralat {status}). Sila cuba lagi.",
+    "CONNECTION_ERROR": "Ralat berlaku semasa mendapatkan identiti Roblox. Semak sambungan anda."
+  },
+  "NAV": {
+    "FAQ": "Soalan Lazim",
+    "CREATOR_CODE": "Kod Pencipta",
+    "VALUES": "Nilai",
+    "TRADE_CHECKER": "Pemeriksa Dagangan"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Bot Dagangan MM2 Segera – Dagang Item Murder Mystery 2",
+        "DESC": "Dagang senjata MM2 serta-merta dengan bot automatik 24/7 kami. Dagangan Murder Mystery 2 yang pantas, selamat dan mudah.",
+        "KEYWORDS": "dagangan MM2, Murder Mystery 2, dagangan item, BloxSwaps, item MM2, bot dagangan, senjata MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imej Utama"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "Dagang Item MM2 Serta-merta - Dagangan 24/7",
+        "DESC": "Lihat ribuan item MM2 dan berdagang serta-merta. Sistem bot automatik melengkapkan dagangan dalam kurang daripada 2 minit. Dagangan selamat, pantas dan bebas penipuan."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Tawaran Anda",
+        "YOU_RECEIVE": "Anda Terima",
+        "YOU_PROVIDE": "Anda Sediakan",
+        "SEND": "Hantar",
+        "RECEIVE": "Terima",
+        "MY_SKINS": "Skin Saya",
+        "ALL_SKINS": "Semua Skin",
+        "RESET_FILTERS": "Tetapkan Semula Penapis",
+        "REMOVE": "Alih Keluar",
+        "CART": "Troli",
+        "IMPORT_INVENTORY": "Import<br></br> Inventori",
+        "OVERSTOCK": "Stok Berlebihan",
+        "OUT_OF_STOCK": "Kehabisan Stok",
+        "CLEAR_CART": "Kosongkan Troli",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Bersih:} other {Nilai Item Bersih}}",
+        "IN_CART": "Dalam Troli",
+        "JOIN_LOBBY": "Sertai Lobi"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Ralat Memuatkan Dagangan",
+        "TRADE_LOADING_ERROR_MESSAGE": "Ralat berlaku semasa memuatkan halaman dagangan."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Dagangan Dicipta",
+          "DESCRIPTION": "Dagangan anda berjaya dicipta. Anda kini boleh melihatnya dalam sejarah dagangan."
+        },
+        "ERROR": {
+          "TITLE": "Ralat Mencipta Dagangan",
+          "GENERIC": {
+            "TITLE": "Ralat Mencipta Dagangan",
+            "DESCRIPTION": "Ralat berlaku semasa mencipta dagangan. Sila cuba lagi."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Memuatkan semua godly"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Cari item anda...",
+        "PIN_FILTERS": "Pin penapis semasa muat semula",
+        "SORT": {
+          "PRICE_HIGH": "Harga: Tinggi → Rendah",
+          "PRICE_LOW": "Harga: Rendah → Tinggi",
+          "NAME_ASC": "Nama: A → Z",
+          "NAME_DESC": "Nama: Z → A",
+          "STOCK_HIGH": "Stok: Tinggi → Rendah",
+          "STOCK_LOW": "Stok: Rendah → Tinggi"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Batalkan Dagangan",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Sahkan Pembatalan",
+          "DESCRIPTION": "Adakah anda pasti mahu membatalkan dagangan anda?",
+          "COOLDOWN_PREFIX": "Selepas membatalkan, anda mesti menunggu",
+          "COOLDOWN_SUFFIX": "sebelum memulakan dagangan baharu."
+        },
+        "SUCCESS": {
+          "TITLE": "Dagangan Dibatalkan",
+          "DESCRIPTION": "Dagangan anda berjaya dibatalkan. Anda kini boleh melihatnya dalam sejarah dagangan."
+        },
+        "ERROR": {
+          "TITLE": "Ralat Pembatalan Dagangan",
+          "GENERIC": {
+            "TITLE": "Ralat Pembatalan Dagangan",
+            "DESCRIPTION": "Ralat berlaku semasa membatalkan dagangan. Sila cuba lagi."
+          },
+          "JOINED": {
+            "TITLE": "Ralat Pembatalan Dagangan",
+            "DESCRIPTION": "Anda tidak boleh membatalkan dagangan selepas menyertai permainan. Tinggalkan permainan untuk membatalkannya."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Had maksimum item dicapai",
+          "DESCRIPTION": "Anda tiada lagi item ini dalam inventori anda"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Had stok berlebihan dicapai",
+          "DESCRIPTION": "Anda hanya boleh mempunyai {availableQuantity}x{displayName} dalam troli anda"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Item sudah ditambah",
+          "DESCRIPTION": "{displayName} sudah ada dalam tawaran anda"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Item sudah ditambah",
+          "DESCRIPTION": "{displayName} sudah ada dalam senarai terima anda"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Item dialih keluar daripada troli",
+          "DESCRIPTION": "{displayName} kini kehabisan stok"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Kuantiti troli dilaraskan",
+          "DESCRIPTION": "{displayName} dikurangkan kepada {availableQuantity} (stok terhad)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Cooldown Aktif",
+        "DESCRIPTION": "Anda boleh memulakan dagangan baharu dalam {seconds} saat"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Dagangan Aktif Sedang Berjalan",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Sila selesaikan dagangan semasa anda sebelum memulakan yang baharu.",
+        "NO_ITEMS_FOUND": "Tiada Item Ditemui",
+        "TRY_ADJUSTING_FILTERS": "Cuba laraskan penapis atau kriteria carian anda.",
+        "FAILED_TO_LOAD": "Gagal Memuatkan Item",
+        "TRY_AGAIN": "Cuba Lagi"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Tapis Item Terima",
+        "FILTER_SEND_ITEMS": "Tapis Item Hantar",
+        "TITLE": "Tapis Item",
+        "HIDE_OUT_OF_STOCK": "Sembunyikan kehabisan stok",
+        "HIDE_OVERSTOCK": "Sembunyikan stok berlebihan",
+        "RESET_ALL_WARNING": "Ini akan menetapkan semula penapis pada kedua-dua sisi.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Keterlihatan Item",
+          "SHOW_FAVORITES_ONLY": "Tunjukkan kegemaran sahaja",
+          "FAVORITES_INFO": "Ketik ikon hati pada item untuk menjadikannya kegemaran. Aktifkan ini untuk hanya menunjukkan item kegemaran.",
+          "FAVORITES_INFO_DESKTOP": "Klik ikon hati pada item untuk menjadikannya kegemaran. Aktifkan ini untuk hanya menunjukkan item kegemaran."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Pemilih Harga",
+          "DESCRIPTION": "Pilih julat harga yang anda mahu dagangkan."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Dagang Senjata MM2 Anda Serta-merta",
+          "SUBTITLE": "Log masuk untuk melihat inventori MM2 anda. Pilih senjata yang anda mahu dagangkan untuk item MM2 impian anda. Pilih daripada ribuan item untuk diterima serta-merta daripada inventori bot kami."
+        },
+        "TITLE": "Tawaran Anda",
+        "SUBTITLE": "Tambah item yang anda mahu dagangkan daripada inventori anda.",
+        "BODY": "Lihat item anda di sebelah kiri untuk mula membina tawaran anda.",
+        "MOBILE_EMPTY_STATE": "Tambah beberapa item pada tawaran anda untuk mula berdagang!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Anda Terima",
+        "SUBTITLE": "Pilih item yang anda mahu terima daripada inventori kami.",
+        "BODY": "Pilih item MM2 impian anda dari sebelah kanan untuk melengkapkan dagangan.",
+        "MOBILE_EMPTY_STATE": "Pilih item yang anda mahu terima daripada kami!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Baki Selepas",
+        "DEPOSIT_NEEDED": "Deposit Diperlukan",
+        "CURRENT_BALANCE": "Baki Semasa",
+        "AFTER_TRADE": "Selepas Dagangan",
+        "ADDITIONAL_COINS_NEEDED": "Syiling Tambahan Diperlukan",
+        "YOUR_OFFER": "Tawaran Anda",
+        "YOU_RECEIVE": "Anda Terima"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Had troli dicapai",
+        "DESCRIPTION": "Anda hanya boleh menyimpan empat item dalam {sideLabel}. Pilih satu untuk diganti atau batalkan pilihan baharu.",
+        "INCOMING_ITEM_LABEL": "Item masuk",
+        "REPLACE_PROMPT": "Ganti item sedia ada",
+        "REPLACE_BUTTON": "Ganti item"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Tambah beberapa item pada tawaran anda untuk mula berdagang!",
+        "CHOOSE_ITEMS_MESSAGE": "Pilih item yang anda mahu terima daripada kami!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Item Diberikan",
+        "RECEIVED_ITEMS": "Item Diterima"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Permintaan Inventori",
+        "STEP_1": {
+          "TITLE": "Langkah 1: Cari & Sertai Bot Kami",
+          "BODY": "Mula-mula, anda perlu mencari dan menyertai bot kami dalam Murder Mystery 2. Bot ini akan mengimbas inventori anda dan menghantar item yang anda mahu.",
+          "TRADING_BOT_NAME": "Bot Dagangan",
+          "TRADING_BOT_DESCRIPTION": "Tambah bot sebagai rakan melalui profilnya dan sertai permainannya.",
+          "TRADING_BOT_LINK": "Sertai Lobi Peribadi"
+        },
+        "STEP_2": {
+          "TITLE": "Langkah 2: Imbasan Automatik & Kembali",
+          "BODY": "Selepas anda menyertai, bot akan mengimbas inventori anda secara automatik dan memutuskan sambungan anda (tiada dagangan diperlukan). Kembali ke sini selepas itu.",
+          "BODY_2": "Inventori anda sepatutnya dimuatkan secara automatik. Jika tidak, klik muat semula.",
+          "REFRESH_INVENTORY": "Muat Semula Inventori"
+        },
+        "STEP_3": {
+          "TITLE": "Langkah 3: Terima Item Anda",
+          "BODY": "Selepas bot mengimbas inventori anda, anda akan menerima item yang anda mahu."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Sahkan Sebelum Menambah",
+        "DESCRIPTION": "Berhati-hati dengan penipu dan penyamar. Sentiasa semak semula bahawa anda menambah bot yang betul dan berdagang dengan akaun yang betul.",
+        "VERIFY_BOT": "Anda akan menambah:",
+        "NEVER_SHOW_AGAIN": "Jangan tunjukkan lagi"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Membatalkan..."
+        },
+        "TITLE": "Dagangan Aktif",
+        "DESCRIPTION": "Tambah bot dan terima permintaan dagangan dalam permainan.",
+        "YOU_PROVIDE": "ANDA SEDIAKAN",
+        "YOU_RECEIVE": "ANDA TERIMA",
+        "ADD_BOT": "Tambah Bot",
+        "JOIN_LOBBY": "Sertai Lobi",
+        "STEP": "Langkah {order, number}",
+        "NO_STEPS_FOUND": "Tiada langkah dagangan ditemui.",
+        "PREV": "Sebelumnya",
+        "NEXT": "Seterusnya"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Gambaran Dagangan",
+        "NO_ITEMS_SELECTED": "Tiada item dipilih",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Klik pada bahagian untuk melihat semua item",
+        "QTY": "Kuantiti",
+        "ITEM_ALT": "Item",
+        "UNNAMED_ITEM": "Item Tanpa Nama"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Bot Dagangan MM2 Segera – Dagang Item Murder Mystery 2",
+        "DESC": "Dagang senjata MM2 serta-merta dengan bot automatik 24/7 kami. Dagangan Murder Mystery 2 yang pantas, selamat dan mudah.",
+        "KEYWORDS": "dagangan MM2, Murder Mystery 2, dagangan item, BloxSwaps, item MM2, bot dagangan, senjata MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imej Utama"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Dagangan Selesai",
+          "DESCRIPTION": "Item anda berjaya ditukar.",
+          "YOU_GAVE": "Anda Beri",
+          "YOU_RECEIVED": "Anda Terima",
+          "NET_VALUE": "Nilai Bersih",
+          "DONE": "Selesai",
+          "NO_ITEMS": "Tiada item"
+        },
+        "CANCELLED": {
+          "TITLE": "Dagangan Dibatalkan",
+          "PARTIALLY_COMPLETED_TITLE": "Dagangan Selesai Sebahagian",
+          "DESCRIPTION": "Dagangan anda tidak dapat diselesaikan.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Beberapa item telah ditukar, tetapi dagangan tidak dapat diselesaikan sepenuhnya. Anda telah menerima syiling untuk dagangan yang telah selesai.",
+          "GOT_IT": "Faham",
+          "REASON_LABEL": "Sebab"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Sesuatu telah berlaku",
+            "DESCRIPTION": "Dagangan anda dibatalkan tanpa dijangka. Cuba mulakan dagangan baharu — jika ini terus berlaku, hubungi kami di Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Anda membatalkan dagangan",
+            "DESCRIPTION": "Anda membatalkan dagangan ini daripada laman web."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Dagangan ditolak dalam permainan",
+            "DESCRIPTION": "Dagangan ditolak atau tidak dapat diselesaikan dalam tetingkap dagangan MM2. Pastikan anda menghantar permintaan dagangan kepada bot dan melengkapkannya."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Anda meninggalkan permainan",
+            "DESCRIPTION": "Anda meninggalkan pelayan bot sebelum dagangan selesai. Kekal dalam permainan sehingga bot menyelesaikan dagangan dengan anda."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Dagangan sebelumnya dibatalkan",
+            "DESCRIPTION": "Bahagian awal dagangan anda telah dibatalkan, jadi bahagian yang tinggal turut dihentikan. Mulakan dagangan baharu untuk cuba lagi."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Ditandai oleh keselamatan",
+            "DESCRIPTION": "Sistem kami mengesan perubahan baki yang mencurigakan semasa dagangan ini. Jika anda fikir ini satu kesilapan, hubungi kami di Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Item tidak sepadan",
+            "DESCRIPTION": "Bot menambah item yang salah pada tetingkap dagangan. Ini dikesan secara automatik untuk melindungi dagangan anda. Cuba lagi."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Anda kekurangan item",
+            "DESCRIPTION": "Beberapa item daripada tawaran anda tidak ditemui dalam inventori MM2 anda. Inventori anda disegerakkan secara automatik."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Bot kekurangan item",
+            "DESCRIPTION": "Bot tidak dapat mencari item yang diperlukan dalam inventorinya. Ini boleh berlaku jika dagangan lain selesai pada masa yang sama. Cuba lagi."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Bot tidak dapat memuatkan inventori",
+            "DESCRIPTION": "Bot tidak dapat memuatkan inventorinya. Ini biasanya sementara — cuba lagi sebentar lagi."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Dagangan tamat masa",
+            "DESCRIPTION": "Tetingkap dagangan terbuka terlalu lama tanpa diselesaikan. Pastikan item anda sudah sedia dan sahkan dagangan dengan cepat."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Dagangan tamat tempoh",
+            "DESCRIPTION": "Dagangan ini tamat tempoh sebelum dapat diselesaikan. Mulakan dagangan baharu apabila anda bersedia."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Dagang Item MM2",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 mempunyai salah satu komuniti dagangan paling aktif di Roblox. Pemain berdagang <knives>pisau</knives>, <guns>pistol</guns> dan <pets>haiwan peliharaan</pets> daripada item biasa hingga beberapa item paling jarang dalam permainan, termasuk <godly>Godly</godly>, <chroma>Chroma</chroma> dan <ancient>Ancient</ancient>.",
+            "PARAGRAPH_2": "Nilai item berubah berdasarkan permintaan, kelangkaan dan kemas kini permainan, jadi menjejak kadar dagangan yang adil ialah perkara yang perlu dilakukan oleh setiap pemain MM2 yang serius. Banyak dagangan menjadi bermasalah kerana satu pihak tidak mengikuti nilai semasa, yang mengecewakan apabila anda hanya mahu membina inventori anda.",
+            "PARAGRAPH_3": "BloxSwaps menghilangkan ketidakpastian daripada proses ini. Dengan dagangan automatik, transaksi selamat dan lebih 2.5 juta dagangan selesai, anda boleh berdagang item MM2 tanpa risau tentang penipuan atau tawaran tidak adil."
+          },
+          "SECTION_1": {
+            "HEADING": "Apakah kelangkaan item MM2?",
+            "PARAGRAPH_1": "Item MM2 disusun dalam lapan tahap kelangkaan yang menentukan betapa sukarnya item ditemui dan nilai dagangannya.",
+            "LIST_ITEMS": {
+              "1": "Biasa",
+              "2": "Tidak Biasa",
+              "3": "Jarang",
+              "4": "Legenda",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unik"
+            },
+            "PARAGRAPH_2": "Item biasa banyak dan bernilai rendah. Item Godly dan Ancient ialah kelangkaan tertinggi standard, manakala Unique meliputi hadiah pembangun sekali sahaja."
+          },
+          "SECTION_2": {
+            "HEADING": "Cara Berdagang dalam MM2",
+            "PARAGRAPH_1": "Anda mesti mencapai tahap 10 sebelum butang dagangan dibuka. Setelah anda boleh berdagang, ikut langkah ini:",
+            "STEP_ITEMS": {
+              "1": "Lancarkan Roblox dan sertai mana-mana pelayan MM2.",
+              "2": "Buka senarai pemain (kanan atas) dan klik pengguna yang anda mahu berdagang dengannya.",
+              "3": "Pilih 'Trade' dan tunggu mereka menerimanya.",
+              "4": "Tambah hingga empat item ke tetingkap dan semak tawaran mereka.",
+              "5": "Klik 'Accept' selepas kira detik jika dagangan kelihatan adil."
+            },
+            "PARAGRAPH_2": "MM2 mengehadkan dagangan kepada empat item, jadi pertukaran lebih besar memerlukan beberapa tetingkap dagangan atau perkhidmatan automatik seperti BloxSwaps."
+          },
+          "SECTION_3": {
+            "HEADING": "Apakah item paling jarang dalam MM2?",
+            "PARAGRAPH_1": "Item paling jarang dalam MM2 ialah Nik's Scythe, pisau kelangkaan Ancient yang dikhaskan untuk pencipta permainan, Nikilis, dan beberapa pengguna dipercayai. Ia tidak pernah boleh diperoleh daripada peti, acara atau crafting.",
+            "PARAGRAPH_2": "Hanya beberapa salinan wujud, jadi ia hanya muncul di tapak dagangan seperti BloxSwaps apabila pemilik memilih untuk mendagangkannya, menjadikan ketersediaannya tidak dapat dijangka."
+          },
+          "SECTION_4": {
+            "HEADING": "Cara Mendapatkan Godly dalam Murder Mystery 2",
+            "PARAGRAPH_1": "Item Godly jarang, jadi kebanyakan pemain menggabungkan beberapa kaedah untuk mendapatkannya:",
+            "LIST_ITEMS": {
+              "1": "Membuka peti senjata tertentu, walaupun peluangnya di bawah 1%.",
+              "2": "Resipi crafting yang menggunakan bahan yang boleh diselamatkan.",
+              "3": "Acara percutian atau masa terhad yang menggugurkan Godly eksklusif.",
+              "4": "Dagangan pemain untuk menyasarkan item tertentu yang anda mahu.",
+              "5": "Berdagang melalui BloxSwaps untuk menaik taraf item tidak diingini kepada Godly serta-merta."
+            },
+            "PARAGRAPH_2": "Berdagang melalui BloxSwaps biasanya laluan terpantas jika anda menyasarkan Godly tertentu."
+          },
+          "SECTION_5": {
+            "HEADING": "Penipuan Dagangan MM2 yang Perlu Diperhatikan",
+            "INTRO": "Dagangan MM2 mempunyai risiko sebenar, dan penipu aktif dalam komuniti. Ini ialah yang paling biasa untuk diperhatikan.",
+            "PARAGRAPH_1": "Sharking ialah salah satu taktik paling kerap, apabila seseorang meyakinkan anda bahawa item anda bernilai jauh lebih rendah daripada nilai sebenar menggunakan <valuesLink>nilai MM2</valuesLink> palsu atau lapuk. Sentiasa sahkan harga item daripada sumber yang boleh dipercayai sebelum menerima apa-apa dagangan, dan gunakan <checkerLink>pemeriksa dagangan</checkerLink> untuk mengesahkan tawaran itu adil sebelum meneruskan.",
+            "PARAGRAPH_2": "Penukaran item saat akhir berlaku sejurus sebelum pemasa terima tamat, apabila item bernilai tinggi ditukar dengan item yang jauh lebih murah. Jangan tergesa-gesa melalui skrin pengesahan; luangkan sedikit masa untuk memeriksa bahawa semuanya di kedua-dua pihak sepadan dengan persetujuan.",
+            "PARAGRAPH_3": "Pautan phishing dan alat penduaan palsu juga biasa. Ia direka untuk mencuri cookie akaun Roblox anda, memberikan penipu akses penuh kepada akaun anda. Tiada alat sah boleh menggandakan item, jadi elakkan apa sahaja yang mendakwa sebaliknya.",
+            "PARAGRAPH_4": "Semak semula setiap tawaran sebelum menerima, dan gunakan platform dipercayai untuk memastikan inventori anda selamat."
+          }
+        },
+        "FAQ_TITLE": "Soalan Lazim",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Adakah BloxSwaps sah?",
+            "PARAGRAPH_1": "Ya. BloxSwaps ialah platform dagangan MM2 yang sah dengan lebih 2.5 juta dagangan selesai. Semua dagangan dikendalikan melalui sistem automatik, menghapuskan keperluan berurusan dengan pemain individu dan risiko yang datang bersamanya. Platform ini juga menawarkan sokongan 24/7 sekiranya apa-apa berlaku semasa dagangan."
+          },
+          "ITEM_2": {
+            "QUESTION": "Bagaimanakah dagangan MM2 automatik berfungsi di BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps beroperasi menggunakan sistem inventori bot. Anda melayari item MM2 yang tersedia di platform, memilih item yang anda mahu, kemudian menambah item daripada inventori anda sendiri yang sepadan dengan harga tersenarai. Setelah kedua-dua pihak diisi, anda mengesahkan, dan dagangan diproses serta-merta."
+          },
+          "ITEM_3": {
+            "QUESTION": "Apakah item MM2 yang boleh saya dagangkan di BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps menyokong dagangan pelbagai item MM2, termasuk Godly, Chroma, Ancient, Vintage dan Legendary. Anda boleh melihat inventori yang tersedia di platform untuk mengetahui stok semasa sebelum meneruskan dagangan."
+          },
+          "ITEM_4": {
+            "QUESTION": "Apa yang berlaku jika item saya bernilai lebih tinggi daripada item yang saya mahu dagangkan?",
+            "PARAGRAPH_1": "Jika item yang anda tawarkan melebihi nilai item yang anda ambil daripada inventori BloxSwaps, baki nilai akan ditukar kepada syiling BloxSwaps. Syiling ini disimpan dalam akaun anda dan boleh digunakan untuk dagangan akan datang di platform."
+          },
+          "ITEM_5": {
+            "QUESTION": "Berapa lama dagangan MM2 mengambil masa di BloxSwaps?",
+            "PARAGRAPH_1": "Kebanyakan dagangan selesai dalam beberapa saat melalui sistem automatik. Setelah anda mengesahkan tawaran, menyertai lobi bot dan item tersedia, dagangan akan diproses tanpa tempoh menunggu."
+          },
+          "ITEM_6": {
+            "QUESTION": "Saya menghadapi masalah berdagang di BloxSwaps. Apa yang perlu saya lakukan?",
+            "PARAGRAPH_1": "Jika anda menghadapi sebarang isu, hubungi terus pasukan sokongan BloxSwaps melalui pelayan Discord. Pasukan tersedia 24/7 dan boleh membantu menyelesaikan isu dagangan, menjawab soalan tentang item tertentu atau membantu perkara lain yang anda perlukan."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Soalan Lazim",
+      "META_TITLE": "BloxSwaps - Soalan Lazim",
+      "META_DESCRIPTION": "Cari jawapan untuk semua soalan anda tentang BloxSwaps - platform dagangan Murder Mystery 2 terbaik",
+      "META_KEYWORDS": "dagangan MM2, item Murder Mystery 2, Soalan Lazim BloxSwaps, MM2 Godly, MM2 Chroma, dagangan MM2 selamat, dagangan MM2 segera",
+      "QUESTIONS": {
+        "Q1": "Apakah BloxSwaps?",
+        "A1": "BloxSwaps ialah platform dagangan <b> Murder Mystery 2 (MM2)</b> terbaik. Jika anda mencari cara yang pantas, selamat dan mudah untuk menukar item MM2 anda kepada item lain yang anda mahukan, BloxSwaps menyediakannya. Dagang pisau dan pistol yang tidak diingini dengan mudah dan naik taraf kepada <b>godly</b> impian anda sambil kekal selamat daripada penipuan. Mari lihat perkara yang menjadikan BloxSwaps pilihan utama komuniti <b>MM2</b>. <br></br> BloxSwaps ialah platform tempat pemain <b>Murder Mystery 2</b> boleh menukar item dalam permainan mereka serta-merta kepada item lain yang diingini. Sama ada anda memburu pisau Godly atau mahu menukar pistol rare, BloxSwaps menyediakan penyelesaian yang lancar dan selamat untuk keperluan dagangan anda. Platform kami disesuaikan untuk <b>MM2</b>, memastikan dagangan pantas dengan ketelusan dan keselamatan penuh.",
+        "Q2": "Cara Berdagang dalam Murder Mystery 2",
+        "A2": "Dagangan dalam Murder Mystery 2 ialah salah satu cara utama untuk mengumpul item rare dan bernilai. Untuk berdagang dengan pemain lain: <br></br><ol><li>Buka permainan MM2 di Roblox.</li><li>Cari pemain yang anda mahu berdagang dengannya.</li><li>Klik profil mereka dan pilih pilihan dagangan.</li><li>Kedua-dua pemain boleh menawarkan item, dan setelah dipersetujui, dagangan selesai.</li></ol><br></br>Walaupun dagangan dalam MM2 boleh menyeronokkan, mencari pemain yang boleh dipercayai dan tawaran yang baik tidak selalu mudah. Di sinilah <b>BloxSwaps</b> membantu!",
+        "Q3": "Cara Menggunakan BloxSwaps?",
+        "A3": "Menggunakan BloxSwaps adalah mudah, pantas dan cekap. Berikut panduan langkah demi langkah untuk bermula: <ol><li><b>Log masuk:</b> Mulakan dengan log masuk melalui Roblox.</li> <li><b>Pilih Item Anda:</b> Pilih item daripada inventori anda yang ingin didagangkan dalam bahagian \"Tawaran Anda\".</li> <li><b>Lihat Inventori Kami:</b> Lihat bahagian \"Anda Terima\" yang memaparkan inventori besar BloxSwaps dengan setiap item tersedia supaya anda dapat mencari item yang diingini!</li> <li><b>Pertukaran Segera:</b> Setelah anda menemui dagangan yang sesuai, sahkan pertukaran, tambah bot sebagai rakan, sertai lobi dan selesaikan dagangan serta-merta.</li></ol><br></br>Semudah itu! Tiada lagi menunggu lama atau mencari rakan dagangan yang boleh dipercayai.",
+        "Q4": "Adakah BloxSwaps Sah?",
+        "A4": "Ya, BloxSwaps 100% sah dan dipercayai oleh ribuan pemain MM2. Sistem selamat kami memastikan setiap dagangan adil dan semua pihak menerima item mereka serta-merta. Kami mengutamakan keselamatan item dan akaun anda, memastikan semua dagangan dilakukan tanpa risiko. <br></br> Di BloxSwaps, kami juga melaksanakan langkah anti-penipuan, memastikan setiap transaksi telus. Dengan platform kami, anda boleh berdagang dengan yakin mengetahui item anda berada dalam tangan yang selamat.",
+        "Q5": "Apakah item yang boleh saya dagangkan di BloxSwaps?",
+        "A5": "BloxSwaps mengkhusus dalam item Murder Mystery 2 (MM2). Anda boleh berdagang pelbagai item MM2 termasuk Godly, Chroma, Ancient, Vintage dan banyak lagi. Platform kami mengekalkan inventori lengkap item rare dan bernilai tinggi, memudahkan anda mencari perkara yang anda mahukan.",
+        "Q6": "Bagaimanakah BloxSwaps memastikan keselamatan dagangan?",
+        "A6": "BloxSwaps melaksanakan beberapa lapisan keselamatan untuk memastikan dagangan selamat. Sistem kami menggunakan kaedah pengesahan selamat, proses transaksi telus dan pengesahan masa nyata. Setiap dagangan dipantau untuk mencegah penipuan, dan sistem dagangan kami direka untuk melaksanakan dagangan hanya apabila kedua-dua pihak memenuhi bahagian perjanjian mereka.",
+        "Q7": "Apa yang berlaku jika dagangan gagal?",
+        "A7": "Dalam keadaan jarang berlaku apabila dagangan gagal akibat isu teknikal, BloxSwaps memastikan anda tidak kehilangan item anda. Sistem kami mengembalikan item kepada pemiliknya secara automatik jika dagangan tidak dapat diselesaikan. Selain itu, pasukan sokongan pelanggan kami tersedia untuk membantu sebarang isu berkaitan dagangan dan akan berusaha menyelesaikan masalah dengan cepat.",
+        "Q8": "Bagaimanakah item MM2 dinilai di BloxSwaps?",
+        "A8": "BloxSwaps menilai item MM2 berdasarkan kelangkaan, permintaan dan trend pasaran. Sistem harga kami dikemas kini secara berkala untuk mencerminkan nilai pasaran semasa, memastikan anda sentiasa mendapat tawaran dagangan yang adil. Untuk item istimewa seperti Godly dan Chroma, kami mempertimbangkan faktor tambahan seperti usia, ketersediaan terhad dan permintaan pengumpul.",
+        "Q9": "Bolehkah saya mencari item MM2 edisi terhad di BloxSwaps?",
+        "A9": "Ya! BloxSwaps kerap mempunyai item MM2 edisi terhad dan eksklusif acara yang tersedia untuk dagangan. Ini termasuk Godly bermusim daripada acara Halloween dan Krismas, serta item promosi rare lain. Inventori kami sentiasa dikemas kini apabila item baharu tersedia atau apabila pengguna menambah penemuan rare mereka ke kolam dagangan.",
+        "Q10": "Bagaimanakah BloxSwaps Berfungsi?",
+        "A10": "BloxSwaps membolehkan anda menukar item MM2 sedia ada serta-merta dengan item impian anda yang tersedia dalam inventori tapak kami yang BESAR. Pilih sahaja item Murder Mystery 2 anda, lihat inventori tersedia kami dan mulakan dagangan. Prosesnya mudah, selamat dan segera!",
+        "Q11": "Adakah Terdapat Yuran Untuk Berdagang?",
+        "A11": "BloxSwaps beroperasi seperti pedagang MM2 biasa, iaitu membeli dan menjual item. Yuran berbeza mengikut item, mengambil kira bekalan dan permintaan. Harga di BloxSwaps adalah muktamad dan segera, menjimatkan masa serta memastikan pengalaman dagangan yang adil! Yuran kecil yang diambil menampung kos operasi, membantu mengekalkan keselamatan dan kecekapan platform.",
+        "Q12": "Apakah Item Yang Boleh Saya Dagangkan Di BloxSwaps?",
+        "A12": "BloxSwaps membolehkan anda berdagang setiap item Murder Mystery 2, daripada common hingga godly kegemaran anda! BloxSwaps mempunyai ribuan item dalam stok, memastikan semua orang dapat mencari item impian mereka!",
+        "Q13": "Mengapa Item Saya Dalam Stok Berlebihan?",
+        "A13": "Walaupun BloxSwaps membeli setiap item MM2, ini tidak bermaksud kami membeli bekalan tanpa had. Stok berlebihan berubah berdasarkan pertumbuhan laman dan juga mengambil kira bekalan dan permintaan. Stok berlebihan memastikan bahawa setelah kami mempunyai jumlah tertentu untuk item tertentu, kami tidak akan membeli lebih banyak sehingga kami menjualnya daripada inventori kami. Ini memastikan kami mempunyai setiap item dalam stok dan inventori kami tidak dipenuhi item yang tiada siapa mahukan.",
+        "Q14": "Berapa Lama Untuk Menyelesaikan Dagangan?",
+        "A14": "Dagangan diselesaikan serta-merta. Pilih sahaja item MM2 anda di BloxSwaps atau import inventori anda (ini akan memaparkan item anda di tapak, menjimatkan masa daripada mencarinya satu persatu). Seterusnya, pilih item yang mahu anda dagangkan dan pilih item impian anda daripada inventori tapak. Sahkan dagangan, sertai lobi dan terima item anda!",
+        "Q15": "Adakah Inventori Anda Selamat Di BloxSwaps?",
+        "A15": "Ya, inventori anda selamat di BloxSwaps kerana kami tidak pernah memegang item anda! Kami juga tidak pernah memerlukan maklumat akaun Roblox anda! Jika seseorang meminta anda menukar penerangan profil Roblox anda, JANGAN lakukannya!",
+        "Q16": "Mengapa Saya Tidak Boleh Sertai Lobi?",
+        "A16": "Apabila anda memulakan dagangan, anda mungkin melihat dua pilihan: pautan sertai lobi dan tambah bot sebagai rakan. Pilihan pertama paling mudah kerana satu klik butang sudah membawa anda ke lobi. Namun, ia mungkin memberi ralat \"You don't have permission to join\". Jika ini berlaku, ini bermaksud akaun anda berumur bawah 13 tahun. Untuk menyelesaikannya, pilih pilihan ke-2 iaitu menghantar permintaan rakan kepada bot. Setelah bot menambah anda kembali, sertai lobi daripada profil dan selesaikan dagangan anda!",
+        "Q17": "Adakah BloxSwaps Satu Penipuan?",
+        "A17": "Tidak! BloxSwaps bukan penipuan, dan ramai pencipta kandungan telah mempromosikannya sebagai cara selamat untuk berdagang item MM2. Kami tidak pernah memerlukan akses kepada akaun Roblox anda; kami hanyalah platform dagangan. Selain itu, semua harga dinyatakan dengan jelas di laman web, tiada yuran tersembunyi!",
+        "Q18": "Bolehkah Saya Membatalkan Semula Dagangan Saya?",
+        "A18": "Malangnya, anda tidak boleh membalikkan dagangan selepas ia selesai. Ini kerana sebaik sahaja anda memberi kami item, item itu akan dijual dan tersedia untuk orang lain berdagang. Ini menjadikan dagangan mustahil untuk dibalikkan. Sebelum melengkapkan dagangan, pastikan anda berpuas hati dengan item yang akan anda terima!",
+        "Q19": "Mengapa Bot Tidak Berdagang Dengan Saya?",
+        "A19": "Jika bot tidak berdagang dengan anda, terdapat beberapa kemungkinan. Pertama, kenal pasti sama ada bot bercakap dalam chat. Jika ia bercakap dan berinteraksi dengan pemain lain, itu menunjukkan bot berfungsi. Sebab ia tidak berdagang dengan anda mungkin kerana: pemain lain berada dalam giliran dagangan sebelum anda, jadi anda perlu bersabar. Cuba keluar dan masuk semula ke lobi. Batalkan dagangan di tapak dan cuba semula. Jika bot berdiri diam di lobi dan tidak bercakap dalam chat, itu bermaksud terdapat isu dengan bot. Sila maklumkan \"Support\" dalam pelayan Discord supaya ia dapat dibaiki secepat mungkin.",
+        "Q20": "Mengapa Bot Tidak Ada Di Lobi?",
+        "A20": "Jika bot tiada di lobi, mungkin ia sedang dimulakan semula. Selepas beberapa minit, jika ia masih belum menyertai, sila hubungi \"Support\" di Discord supaya kami boleh membaikinya secepat mungkin!",
+        "Q21": "Mengapa Item Tiada Dalam Stok?",
+        "A21": "Di BloxSwaps, kami cuba memastikan setiap item ada dalam stok. Namun, jika sesuatu item sentiasa tidak tersedia, mungkin kami perlu melaraskan beberapa harga. Kami akan berusaha untuk mendapatkan item kegemaran anda dalam stok!",
+        "Q22": "Mengapa Bot Tidak Menambah Saya",
+        "A22": "Anda mungkin perlu memuat semula halaman untuk melihat bahawa bot telah menambah anda kembali. Penambahan semula sepatutnya segera, jadi jika tidak, itu mungkin isu di pihak kami dan anda mungkin perlu cuba kemudian. Apabila kami berkembang, kami mungkin perlu menaik taraf perkhidmatan untuk menyokong pangkalan pengguna yang semakin besar, yang akan menyelesaikan isu ini.",
+        "Q23": "Mengapa Bot Menyekat Saya?",
+        "A23": "Selepas anda menyelesaikan dagangan / dagangan tamat tempoh, anda akan disekat. Sekatan membolehkan kami mengeluarkan anda daripada pelayan untuk mengosongkan ruang bagi pengguna lain. Namun jangan risau, anda akan segera dinyahsekat supaya anda boleh terus menggunakan tapak.",
+        "Q24": "Saya Tidak Mendapat Baki Tapak Saya",
+        "A24": "Jika anda tidak menerima baki tapak, pastikan anda memuat semula tapak dan tunggu beberapa minit. Jika masa berlalu dan ia masih tidak muncul, sila hubungi \"Support\" di Discord.",
+        "Q25": "Bagaimana Kami Menyemak Had Stok Untuk Item Tertentu?",
+        "A25": "Jika anda mahu menyemak berapa banyak item yang boleh anda jual kepada kami, pergi ke \"Semua Skin\" dan masukkan item yang anda ingin tahu. Ini akan memberitahu anda had stok berlebihan untuk item itu, kerana anda tidak akan dapat menambah item khusus itu lagi selepas had dicapai."
+      },
+      "HERO_SUBTITLE": "Cari jawapan untuk semua soalan anda tentang BloxSwaps - platform dagangan Murder Mystery 2 terbaik",
+      "SEARCH_PLACEHOLDER": "Cari soalan...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Kosongkan Carian",
+      "CHIP_TEXT": "Soalan Lazim",
+      "CATEGORY_GENERAL": "Umum",
+      "CATEGORY_TRADING": "Dagangan",
+      "CATEGORY_SECURITY": "Keselamatan",
+      "CATEGORY_ITEMS": "Item MM2",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Semua Soalan",
+      "BROWSE_BY_CATEGORY": "Lihat semua soalan lazim mengikut kategori",
+      "SEARCH_RESULTS_TITLE": "Hasil Carian",
+      "SEARCH_RESULTS_COUNT": "Menemui {count, plural, one {# hasil} other {# hasil}} untuk \"{searchTerm}\".",
+      "NO_RESULTS_FOUND": "Tiada soalan ditemui sepadan dengan carian anda.",
+      "DISCORD_SUPPORT_TITLE": "Masih ada soalan? Sertai Komuniti kami!",
+      "DISCORD_SUPPORT_PROMPT": "Dapatkan bantuan daripada komuniti mesra dan staf sokongan kami di Discord.",
+      "DISCORD_SUPPORT_BUTTON": "Sertai Discord kami",
+      "POPULAR_QUESTIONS_TITLE": "Soalan Popular",
+      "POPULAR_QUESTIONS_SUBTITLE": "Cari jawapan pantas untuk soalan paling biasa tentang BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Halaman Tidak Ditemui",
+      "ERROR_CODE": "Ralat 404",
+      "MESSAGE": "Kami tidak dapat mencari halaman yang anda cari. Ia mungkin telah dialihkan atau dipadam.",
+      "RETURN_TO_HOME": "Kembali ke Laman Utama",
+      "MASCOT_ALT": "Maskot 404"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Ralat tidak dijangka berlaku. Pasukan kami telah dimaklumkan.",
+      "TRY_AGAIN": "Cuba Lagi",
+      "SOMETHING_WENT_WRONG": "Sesuatu telah berlaku"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Siaran Tidak Ditemui",
+        "POST_NOT_FOUND_DESCRIPTION": "Siaran blog yang anda cari tidak dapat ditemui.",
+        "DEFAULT_POST_TITLE": "Siaran Blog",
+        "DEFAULT_POST_DESCRIPTION": "Baca siaran blog menarik ini."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Laman Utama",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Kategori Tanpa Tajuk",
+        "UNTITLED_POST": "Siaran Tanpa Tajuk"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Kandungan"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Kembali ke Blog",
+        "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan siaran blog",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Penulis",
+        "BY_AUTHOR_PREFIX": "Oleh ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "Anda Mungkin Juga ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
+        "LATEST_ARTICLES_TITLE_PREFIX": "Terkini ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikel",
+        "READ_ARTICLE_LINK": "Baca artikel",
+        "ARTICLE_BADGE": "Artikel",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej siaran berkaitan"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Mod Pratonton Aktif",
+        "DESCRIPTION": "Anda sedang melihat kandungan draf."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog BloxSwaps – Panduan, Berita & Tip Roblox",
+        "DESCRIPTION": "Terokai pandangan, kemas kini dan cerita terkini daripada pasukan BloxSwaps. Temui tip dagangan, kemas kini platform dan sorotan komuniti.",
+        "DESCRIPTION_PREFIX": "Terokai pandangan, kemas kini dan cerita terkini kami. Cari artikel tentang",
+        "DESCRIPTION_SUFFIX": "dan banyak lagi.",
+        "OG_IMAGE_ALT": "Imej utama blog"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Laman Utama",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Blog",
+        "MAIN_TITLE_PART_2": "Kami",
+        "MAIN_SUBTITLE": "Temui pandangan, kemas kini dan cerita terkini daripada pasukan kami",
+        "LATEST_POST_TITLE_PART_1": "Siaran",
+        "LATEST_POST_TITLE_PART_2": "Terkini",
+        "MORE_ARTICLES_TITLE_PART_1": "Lebih Banyak",
+        "MORE_ARTICLES_TITLE_PART_2": "Artikel",
+        "PAGE_ARTICLES_TITLE_PART_1": "Halaman",
+        "PAGE_ARTICLES_TITLE_PART_2": "Artikel"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Tiada siaran blog ditemui buat masa ini.",
+        "CHECK_BACK": "Semak semula tidak lama lagi untuk kandungan baharu!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Sebelumnya",
+        "NEXT": "Seterusnya"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Baca artikel",
+        "BY_AUTHOR_PREFIX": "Oleh "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Kategori Tidak Ditemui",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Kategori yang anda cari tidak dapat ditemui.",
+        "TITLE_SUFFIX": "Kategori Blog",
+        "DESCRIPTION_PREFIX": "Lihat semua siaran dalam"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Laman Utama",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Kategori"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Imej kategori",
+        "DEFAULT_DESCRIPTION": "Kategori ini menghimpunkan panduan MM2, tip dagangan dan sumber yang ditulis untuk membantu pemain di setiap tahap memahami permainan dengan lebih baik. Kandungan baharu ditambah secara berkala untuk mengikuti kemas kini dan perubahan apabila ia berlaku."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Siaran dalam",
+        "DEFAULT_POST_IMAGE_ALT": "Imej siaran",
+        "READ_ARTICLE_LINK": "Baca artikel",
+        "UNKNOWN_DATE": "Tarikh tidak diketahui"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Tiada siaran ditemui dalam kategori ini.",
+        "BACK_TO_BLOG_LINK": "Kembali ke Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Sebelumnya",
+        "NEXT": "Seterusnya"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Penulis Tidak Ditemui",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Penulis yang anda cari tidak dapat ditemui.",
+        "TITLE_PREFIX": "Artikel oleh",
+        "DESCRIPTION_PREFIX": "Baca semua artikel yang ditulis oleh",
+        "DESCRIPTION": "Lihat semua artikel BloxSwaps oleh {name}. Baca berita Roblox, panduan MM2, tip dagangan dan pecahan nilai item MM2 mereka."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Laman Utama",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Imej profil penulis",
+        "ARTICLE_SINGULAR": "artikel",
+        "ARTICLE_PLURAL": "artikel"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artikel oleh",
+        "DEFAULT_POST_IMAGE_ALT": "Imej siaran",
+        "READ_ARTICLE_LINK": "Baca artikel"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Tiada artikel ditemui untuk penulis ini.",
+        "BACK_TO_BLOG_LINK": "Kembali ke Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Sebelumnya",
+        "NEXT": "Seterusnya"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Senarai Nilai MM2",
+      "SUBTITLE": "Harga, permintaan dan bekalan MM2 langsung, dimuat semula setiap jam.",
+      "SEO": {
+        "TITLE": "Senarai Nilai MM2 - Semua Nilai Dagangan Item",
+        "DESC": "Semak nilai semasa untuk semua item MM2. Harga terkini untuk pisau, pistol dan haiwan peliharaan. Gunakan nilai tepat untuk membuat dagangan adil dan mengembangkan koleksi anda."
+      },
+      "FILTERS": {
+        "TRIGGER": "Penapis",
+        "EXPAND": "Tunjukkan penapis",
+        "COLLAPSE": "Sembunyikan penapis",
+        "SEARCH_PLACEHOLDER": "Cari mengikut nama...",
+        "RARITY": "Kelangkaan",
+        "TYPE": "Jenis",
+        "PRICE": "Harga",
+        "SORT": "Isih",
+        "RESET": "Kosongkan penapis",
+        "BROWSE_ALL": "Semua",
+        "SCROLL_PREV": "Skrol sebelumnya",
+        "SCROLL_NEXT": "Skrol seterusnya"
+      },
+      "SORT": {
+        "MARKET_DESC": "Nilai Pasaran: Tinggi → Rendah",
+        "MARKET_ASC": "Nilai Pasaran: Rendah → Tinggi",
+        "DEMAND_DESC": "Permintaan: Tinggi → Rendah",
+        "DEMAND_ASC": "Permintaan: Rendah → Tinggi",
+        "NAME_ASC": "Nama: A → Z",
+        "NAME_DESC": "Nama: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Item",
+        "COL_NAME": "Nama",
+        "COL_TYPE": "Jenis",
+        "COL_RARITY": "Kelangkaan",
+        "COL_DEMAND": "Permintaan",
+        "COL_MARKET": "Nilai Pasaran",
+        "EMPTY": "Tiada item untuk dipaparkan.",
+        "EMPTY_FILTERED": "Tiada item sepadan dengan penapis ini.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Maklumat item",
+        "ALL": "Semua",
+        "DEMAND": "Permintaan",
+        "EMPTY": "Tiada sejarah harga lagi.",
+        "EMPTY_VOLUME": "Tiada dagangan lagi.",
+        "LOWEST_VALUE": "Nilai Terendah",
+        "HIGHEST_VALUE": "Nilai Tertinggi",
+        "CURRENT_VALUE": "Nilai Semasa",
+        "PRICE": "Harga",
+        "VALUE": "Nilai",
+        "VOLUME": "Volum",
+        "BUY_VOLUME": "Volum Beli",
+        "SELL_VALUE": "Nilai Jual",
+        "SELL_VOLUME": "Volum Jual",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Lihat Lagi",
+        "DELTA_FLAT": "Tiada perubahan",
+        "DELTA_UNAVAILABLE": "Senarai baharu",
+        "CUSTOM_RANGE": "Julat tersuai",
+        "CHOOSE_DATES": "Pilih tarikh",
+        "CLEAR_RANGE": "Julat jelas",
+        "FORECAST": "Ramalan",
+        "FORECAST_RISING": "Meningkat",
+        "FORECAST_STABLE": "Stabil",
+        "FORECAST_DROPPING": "Menjatuhkan",
+        "FORECAST_RISING_REASON": "Para pembeli mengatasi penjual",
+        "FORECAST_STABLE_REASON": "Pembelian dan penjualan yang seimbang",
+        "FORECAST_DROPPING_REASON": "Penjual mengatasi pembeli"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Semua item kelangkaan {rarity} dengan nilai MM2, permintaan dan sejarah langsung.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "Nilai Unique MM2",
+            "SEO_TITLE": "Senarai Nilai Unique MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Unique MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Unique dalam MM2?",
+                "PARAGRAPH": "Unique ialah tahap kelangkaan tertinggi dalam MM2, berada di atas Ancient. Kebanyakan item Unique diperoleh dengan menempatkan diri di papan pendahulu acara, menjadikannya sangat sukar diperoleh. Sebahagian besar item Unique tidak boleh didagangkan, sebab itu hanya sedikit muncul dalam senarai nilai. Corrupt ialah satu-satunya senjata Unique yang boleh didagangkan, asalnya diberikan kepada pemain yang terjejas oleh Data Loss Glitch pada tahun 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Unique MM2",
+                "PARAGRAPH": "Kerana hampir semua item Unique tidak boleh didagangkan, nilai yang disenaraikan di halaman ini hanya mencerminkan item yang benar-benar boleh bertukar tangan. Harga didorong semata-mata oleh betapa jarangnya pemilik sanggup mendagangkannya, dengan ruang kecil untuk pergerakan pasaran biasa."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Unique dalam MM2",
+                "PARAGRAPH": "Berdagang untuk item Unique jarang berlaku dan biasanya memerlukan tawaran kuat berisi item tahap tinggi. Gunakan pemeriksa dagangan MM2 untuk memastikan tawaran anda sepadan dengan nilai item sebelum meneruskan. Lihat item Unique yang tersedia di BloxSwaps untuk mencari stok semasa."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "Nilai Chroma MM2",
+            "SEO_TITLE": "Senarai Nilai Chroma MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Chroma MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item Chroma dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Chroma dalam MM2?",
+                "PARAGRAPH": "Item Chroma antara senjata paling dicari dalam MM2. Ia mempunyai kesan animasi perubahan warna yang membezakannya secara visual daripada tahap kelangkaan lain. Senjata Chroma boleh diperoleh melalui pembukaan peti tertentu, walaupun peluangnya sangat rendah, menjadikan dagangan laluan paling praktikal untuk kebanyakan pemain."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Chroma MM2",
+                "PARAGRAPH": "Item Chroma berada berhampiran puncak pasaran dagangan MM2. Nilai didorong oleh permintaan tinggi dan bekalan terhad, dan ia berubah secara berkala berdasarkan seberapa aktif item tertentu didagangkan. Senarai di halaman ini mencerminkan nilai pasaran semasa yang dikemas kini berdasarkan aktiviti dagangan sebenar."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Chroma dalam MM2",
+                "PARAGRAPH": "Item Chroma mengekalkan nilainya dengan baik kerana permintaan yang konsisten, menjadikannya aset yang boleh dipercayai dalam dagangan. Kebanyakan dagangan melibatkan senjata Chroma memerlukan beberapa item Godly bernilai tinggi atau senjata Chroma lain sebagai balasan. Gunakan pemeriksa dagangan MM2 untuk membandingkan nilai sebelum menerima apa-apa tawaran, dan lihat item Chroma yang tersedia di BloxSwaps untuk berdagang serta-merta."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "Nilai Vintage MM2",
+            "SEO_TITLE": "Senarai Nilai Vintage MM2",
+            "SEO_DESC": "Semak senarai nilai Vintage MM2 dengan harga langsung, permintaan dan bekalan yang dimuat semula secara berkala. Cari nilai setiap item Vintage dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Vintage dalam MM2?",
+                "PARAGRAPH": "Item Vintage ialah senjata daripada tempoh awal MM2 yang tidak lagi tersedia melalui permainan biasa. Ia tidak boleh diperoleh daripada peti atau crafting, jadi dagangan ialah satu-satunya cara mendapatkannya. Bekalan tetap dan kepentingan sejarah item ini mendorong nilainya dalam pasaran semasa."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Vintage MM2",
+                "PARAGRAPH": "Kerana item Vintage tidak boleh diperoleh melalui kaedah aktif, nilainya ditentukan semata-mata oleh permintaan dagangan dan seberapa kerap pemilik sanggup melepaskannya. Nilai di halaman ini dikemas kini secara berkala untuk mencerminkan aktiviti pasaran semasa."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Vintage dalam MM2",
+                "PARAGRAPH": "Item Vintage didagangkan kurang kerap berbanding senjata Godly atau Chroma, jadi kesabaran penting apabila mencari tawaran. Semak nilai semasa menggunakan pemeriksa dagangan MM2 sebelum membuat tawaran, dan lihat ketersediaan Vintage di BloxSwaps untuk mencari pilihan tanpa berunding terus dengan pemain lain."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "Nilai Ancient MM2",
+            "SEO_TITLE": "Senarai Nilai Ancient MM2",
+            "SEO_DESC": "Semak senarai nilai Ancient MM2 dengan harga langsung, permintaan dan bekalan yang dimuat semula secara berkala. Cari nilai setiap item Ancient dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Ancient dalam MM2?",
+                "PARAGRAPH": "Item Ancient ialah senjata tahap tinggi yang tidak lagi boleh diperoleh melalui permainan biasa. Ia berada di bawah Chroma dari segi prestij dan nilai, dan kerana ia tidak boleh diperoleh daripada peti atau crafting, dagangan ialah satu-satunya cara mendapatkannya. Ketersediaan terhad mengekalkan harga tinggi, walaupun nilai boleh berubah bergantung pada permintaan dan keluaran item baharu."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Ancient MM2",
+                "PARAGRAPH": "Item Ancient antara senjata bernilai tertinggi dalam MM2. Harga cenderung lebih berubah-ubah berbanding Godly kerana bekalan benar-benar tetap dan perubahan permintaan boleh memberi kesan lebih besar. Nilai yang disenaraikan di halaman ini mencerminkan data pasaran semasa berdasarkan rekod dagangan aktif."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Ancient dalam MM2",
+                "PARAGRAPH": "Berdagang untuk item Ancient biasanya memerlukan gabungan kuat senjata Godly atau Chroma. Sentiasa sahkan bahawa dagangan adil menggunakan pemeriksa dagangan MM2 sebelum menerima apa-apa tawaran. Anda juga boleh melihat item Ancient yang tersedia di BloxSwaps dan menyelesaikan dagangan serta-merta tanpa rundingan berulang-alik."
+              }
+            }
+          },
+          "godly": {
+            "H1": "Nilai Godly MM2",
+            "SEO_TITLE": "Senarai Nilai Godly MM2",
+            "SEO_DESC": "Semak senarai nilai Godly MM2 semasa dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap Godly dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Godly dalam MM2?",
+                "PARAGRAPH": "Item Godly ialah teras dagangan MM2. Ia merupakan senjata bernilai tinggi yang paling aktif didagangkan dalam permainan dan boleh diperoleh melalui pembukaan peti, crafting, acara masa terhad dan dagangan pemain. Kebanyakan pertukaran tahap tinggi dibina sekitar senjata Godly, menjadikannya mata wang standard untuk pedagang serius."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Godly MM2",
+                "PARAGRAPH": "Nilai Godly berbeza-beza bergantung pada item tertentu, permintaannya dan cara ia diperoleh. Godly eksklusif acara cenderung mengekalkan nilai lebih tinggi berbanding yang boleh dicraft kerana ketersediaan terhad. Senarai di halaman ini meliputi semua item Godly semasa dengan nilai yang dikemas kini secara berkala berdasarkan aktiviti dagangan sebenar."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Godly dalam MM2",
+                "PARAGRAPH": "Item Godly ialah aset paling cair dalam dagangan MM2, bermaksud ia lebih mudah dipindahkan berbanding tahap yang lebih jarang. Ia biasa digunakan untuk menaik taraf ke item Chroma atau Ancient, atau menukar ke bawah untuk mendapatkan beberapa item tahap lebih rendah. Gunakan pemeriksa dagangan MM2 untuk menilai apa-apa tawaran sebelum menerima, dan semak BloxSwaps untuk berdagang item Godly serta-merta."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "Nilai Legendary MM2",
+            "SEO_TITLE": "Senarai Nilai Legendary MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Legendary MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Legendary dalam MM2?",
+                "PARAGRAPH": "Item Legendary berada satu tahap di bawah Godly dalam MM2. Ia mempunyai peluang 5% untuk diperoleh daripada peti dan juga boleh dicraft menggunakan dua belas shard rare atau diperoleh melalui acara. Kini terdapat lebih 50 senjata Legendary dalam permainan merangkumi pisau dan pistol, menjadikannya salah satu tahap kelangkaan yang lebih padat."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Legendary MM2",
+                "PARAGRAPH": "Nilai Legendary lebih stabil berbanding tahap lebih tinggi kerana bekalan lebih konsisten. Permintaan masih memainkan peranan, dengan item Legendary tertentu mempunyai nilai lebih tinggi berdasarkan rupa dan cara asal ia diperoleh. Nilai di halaman ini mencerminkan data pasaran semasa."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Legendary dalam MM2",
+                "PARAGRAPH": "Item Legendary biasa digunakan dalam dagangan berbilang item untuk menyamai nilai satu senjata tahap lebih tinggi. Sebelum berdagang, semak pemeriksa dagangan MM2 untuk memastikan jumlahnya seimbang secara adil di kedua-dua pihak. Anda juga boleh mencari dan berdagang item Legendary terus di BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "Nilai Rare MM2",
+            "SEO_TITLE": "Senarai Nilai Rare MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Rare MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Rare dalam MM2?",
+                "PARAGRAPH": "Item Rare ialah senjata tahap pertengahan dalam MM2, berada di atas Uncommon dan Common tetapi jauh di bawah Legendary dan Godly. Ia boleh diperoleh melalui peti dan dagangan serta cukup biasa sehingga tidak sukar ditemui. Kebanyakan item Rare mempunyai nilai sederhana dan kebanyakannya digunakan sebagai pengisi dalam dagangan atau untuk pemain yang baru membina inventori."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Rare MM2",
+                "PARAGRAPH": "Nilai item Rare biasanya rendah, dengan hanya beberapa item menonjol yang mempunyai nilai dagangan bermakna. Nilai dikemas kini di halaman ini berdasarkan aktiviti pasaran semasa, walaupun perubahan harga besar jarang berlaku pada tahap ini."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Rare dalam MM2",
+                "PARAGRAPH": "Item Rare terutamanya berguna untuk digabungkan bagi menyamai nilai satu item tahap lebih tinggi. Gunakan pemeriksa dagangan MM2 untuk menyemak sama ada tawaran anda adil sebelum mengesahkan apa-apa perjanjian. Jika anda mahu menaik taraf dengan cepat, BloxSwaps membolehkan anda menukar item Rare kepada senjata bernilai lebih tinggi serta-merta."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "Nilai Uncommon MM2",
+            "SEO_TITLE": "Senarai Nilai Uncommon MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Uncommon MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Uncommon dalam MM2?",
+                "PARAGRAPH": "Item Uncommon ialah senjata tahap rendah dalam MM2, mudah diperoleh melalui peti dan permainan biasa. Nilai dagangannya sendiri sangat kecil dan jarang menjadi fokus dagangan serius. Kebanyakan pemain kerap menemui item Uncommon ketika membuka peti dan menggunakannya sebagai tambahan kecil dalam tawaran dagangan lebih besar."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Uncommon MM2",
+                "PARAGRAPH": "Item Uncommon mempunyai antara nilai terendah dalam MM2 dan tidak banyak berubah. Nilai yang disenaraikan di halaman ini berdasarkan data pasaran semasa, walaupun pada tahap ini harga cenderung kekal konsisten dari masa ke masa."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Uncommon dalam MM2?",
+                "PARAGRAPH": "Item Uncommon jarang berbaloi didagangkan secara individu. Ia paling berguna apabila digabungkan dalam tawaran lebih besar untuk membantu menyamai nilai item tahap pertengahan. Semak pemeriksa dagangan MM2 sebelum menambahkannya ke mana-mana tawaran, dan lihat BloxSwaps jika anda mahu menukarnya kepada sesuatu yang lebih baik."
+              }
+            }
+          },
+          "common": {
+            "H1": "Nilai Common MM2",
+            "SEO_TITLE": "Senarai Nilai Common MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Common MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Kelangkaan Common dalam MM2?",
+                "PARAGRAPH": "Item Common ialah senjata yang paling kerap diperoleh dalam MM2. Ia kerap jatuh daripada peti dan tersedia kepada hampir semua pemain, menjadikan nilai dagangannya minimum. Item Common jarang digunakan dalam dagangan serius tetapi boleh menjadi tambahan kecil untuk melengkapkan tawaran."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Common MM2",
+                "PARAGRAPH": "Item Common mempunyai nilai terendah dalam permainan. Bekalannya tinggi dan permintaannya rendah, jadi harga kekal rata dengan sedikit pergerakan. Nilai di halaman ini dikemas kini secara berkala, walaupun perubahan pada tahap ini jarang berlaku."
+              },
+              "SECTION_3": {
+                "HEADING": "Cara Berdagang Item Common dalam MM2",
+                "PARAGRAPH": "Item Common mempunyai kegunaan terhad dalam dagangan secara sendiri. Ia kadang-kadang ditambah pada tawaran lebih besar untuk membawa jumlah nilai lebih hampir kepada perjanjian adil. Gunakan pemeriksa dagangan MM2 untuk melihat peranannya dalam tawaran, dan semak BloxSwaps jika anda mahu menukarnya kepada item bernilai lebih tinggi."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "Nilai Peti & Kunci Krismas MM2",
+            "SEO_TITLE": "Senarai Nilai Peti & Kunci Krismas MM2",
+            "SEO_DESC": "Semak nilai Peti & Kunci Krismas MM2 semasa termasuk kotak kertas pembalut dan kunci bermusim. Harga langsung, permintaan dan bekalan di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Item Misc Krismas dalam MM2?",
+                "PARAGRAPH": "Item misc Krismas ialah koleksi bermusim daripada acara Krismas MM2, termasuk kunci dan item hadiah. Ia hanya tersedia semasa tempoh acara dan semuanya dikategorikan sebagai Misc. Setelah acara tamat, dagangan ialah satu-satunya cara mendapatkannya."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Krismas MM2",
+                "PARAGRAPH": "Kebanyakan item misc Krismas mempunyai nilai individu rendah, dengan item acara lama seperti Snowflake Key 2018 bernilai sedikit lebih tinggi kerana bekalan lebih rendah. Nilai di halaman ini dikemas kini secara berkala berdasarkan aktiviti dagangan semasa."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "Nilai Peti & Kunci Halloween MM2",
+            "SEO_TITLE": "Senarai Nilai Peti & Kunci Halloween MM2",
+            "SEO_DESC": "Semak nilai Peti & Kunci Halloween MM2 semasa termasuk kunci rangka dan gula-gula. Harga langsung, permintaan dan bekalan setiap jam di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Apakah Item Misc Halloween dalam MM2?",
+                "PARAGRAPH": "Item misc Halloween ialah koleksi bermusim daripada acara Halloween MM2, termasuk kunci dan item gula-gula. Semuanya dikategorikan sebagai Misc dan hanya boleh diperoleh semasa tempoh acara. Dagangan ialah satu-satunya cara mendapatkannya sekarang."
+              },
+              "SECTION_2": {
+                "HEADING": "Nilai Halloween MM2",
+                "PARAGRAPH": "Item misc Halloween biasanya mempunyai nilai rendah, walaupun kunci acara seperti Skeleton Key 2018 mempunyai permintaan sedikit lebih tinggi daripada item lain dalam kategori. Nilai di halaman ini mencerminkan data pasaran semasa dengan kemas kini berkala."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Semua item MM2 {type} dengan nilai langsung, permintaan dan sejarah harga.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "Nilai Pistol MM2",
+            "SEO_TITLE": "Senarai Nilai Pistol MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Pistol MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Nilai Pistol MM2",
+                "PARAGRAPH": "Pistol ialah senjata jarak jauh dalam MM2 dan salah satu daripada tiga kategori item utama bersama pisau dan haiwan peliharaan. Ia tersedia merentasi semua tahap kelangkaan, daripada jatuhan Common hingga beberapa item Chroma dan Ancient paling bernilai dalam permainan. Nilai yang disenaraikan di halaman ini meliputi setiap pistol dalam MM2, dikemas kini secara berkala berdasarkan aktiviti pasaran semasa."
+              },
+              "SECTION_2": {
+                "HEADING": "Cara Mendapatkan Pistol MM2",
+                "PARAGRAPH": "Pistol MM2 boleh diperoleh melalui pembukaan peti, crafting, acara masa terhad dan dagangan. Pistol kelangkaan lebih tinggi seperti Chroma mempunyai peluang buka peti yang sangat rendah, menjadikan dagangan laluan paling boleh dipercayai untuk menyasarkan senjata tertentu. Anda boleh melihat pistol tersedia dan berdagang untuknya serta-merta di BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "Nilai Pisau MM2",
+            "SEO_TITLE": "Senarai Nilai Pisau MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Pisau MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Nilai Pisau MM2",
+                "PARAGRAPH": "Pisau ialah senjata utama dalam MM2 dan kategori item paling banyak didagangkan dalam permainan. Ia merangkumi setiap tahap kelangkaan dan membentuk sebahagian besar pasaran dagangan MM2. Nilai di halaman ini meliputi senarai penuh pisau MM2, dikemas kini secara berkala untuk mencerminkan harga pasaran semasa."
+              },
+              "SECTION_2": {
+                "HEADING": "Cara Mendapatkan Pisau MM2",
+                "PARAGRAPH": "Pisau boleh diperoleh melalui peti, crafting, acara dan dagangan. Pisau rare dan permintaan tinggi jarang boleh diperoleh di luar dagangan, menjadikannya pilihan paling praktikal untuk membina koleksi kuat. Lihat pisau tersedia dan berdagang untuknya terus di BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "Nilai Haiwan Peliharaan MM2",
+            "SEO_TITLE": "Senarai Nilai Haiwan Peliharaan MM2",
+            "SEO_DESC": "Lihat senarai penuh nilai Haiwan Peliharaan MM2 dengan harga langsung, permintaan dan bekalan yang dikemas kini secara berkala. Lihat nilai semasa setiap item dan berdagang di BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Nilai Haiwan Peliharaan MM2",
+                "PARAGRAPH": "Haiwan peliharaan ialah teman kosmetik dalam MM2 yang mengikuti watak anda semasa permainan. Ia tidak menjejaskan gameplay tetapi aktif dikumpul dan didagangkan, dengan haiwan peliharaan yang lebih rare mempunyai nilai ketara. Seperti senjata, haiwan peliharaan tersedia merentasi beberapa tahap kelangkaan, dan nilainya disenaraikan di halaman ini dengan kemas kini berkala berdasarkan aktiviti pasaran."
+              },
+              "SECTION_2": {
+                "HEADING": "Cara Mendapatkan Haiwan Peliharaan MM2",
+                "PARAGRAPH": "Haiwan peliharaan boleh diperoleh melalui pembukaan peti tertentu dan dagangan. Haiwan peliharaan kelangkaan lebih tinggi sukar diperoleh melalui pembukaan peti sahaja kerana peluang rendah, jadi dagangan ialah kaedah paling berkesan untuk menyasarkannya. Anda boleh melihat haiwan peliharaan tersedia dan menyelesaikan dagangan serta-merta di BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Laman Utama",
+          "VALUES": "Nilai MM2"
+        },
+        "BACK": "Kembali ke nilai",
+        "SEARCH_PLACEHOLDER": "Cari item...",
+        "SEARCH_EMPTY": "Tiada item sepadan dengan carian anda",
+        "MARKET_VALUE": "Nilai Pasaran",
+        "TRADE_FOR": "Dagang untuk {name}",
+        "COPY_LINK": "Salin pautan",
+        "LINK_COPIED": "Pautan disalin!",
+        "CATEGORY": "Kategori",
+        "RARITY": "Kelangkaan",
+        "DEMAND": "Permintaan",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Rendah",
+          "MEDIUM": "Sederhana",
+          "HIGH": "Tinggi",
+          "VERY_HIGH": "Sangat Tinggi"
+        },
+        "VALUE_HISTORY": "Sejarah Nilai",
+        "SIMILAR_ITEMS": "Item Serupa",
+        "SIMILAR_ITEMS_EMPTY": "Tiada item serupa",
+        "NOT_FOUND_TITLE": "Item tidak ditemui",
+        "SEO_TITLE": "Nilai {name} dalam Murder Mystery 2",
+        "SEO_DESC": "Semak nilai {name} semasa dalam MM2 dan tentukan sama ada ia berbaloi untuk didagangkan di BloxSwaps dengan transaksi selamat, automatik dan penghantaran pantas.",
+        "FAQ_TITLE": "Soalan Lazim",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Berapakah Nilai {name} dalam MM2?",
+            "ANSWER": "{name} kini bernilai {value} dalam MM2. Nilai ini berdasarkan aktiviti dagangan aktif dan dikemas kini secara berkala untuk mencerminkan pasaran semasa."
+          },
+          "ITEM_2": {
+            "QUESTION": "Apakah Kelangkaan {name} dalam MM2?",
+            "ANSWER": "{name} ialah item kelangkaan {rarity} dalam MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Adakah {name} Item yang Baik untuk Didagangkan dalam MM2?",
+            "ANSWER_VERY_HIGH": "{name} mempunyai permintaan sangat tinggi, menjadikannya salah satu item bernilai tinggi yang lebih mudah dipindahkan dalam dagangan.",
+            "ANSWER_HIGH": "{name} mempunyai permintaan tinggi, jadi mencari rakan dagangan untuknya tidak sepatutnya sukar.",
+            "ANSWER_MEDIUM": "{name} mempunyai permintaan sederhana. Ia boleh didagangkan tetapi mungkin mengambil masa lebih lama untuk mencari tawaran yang sesuai.",
+            "ANSWER_LOW": "{name} mempunyai permintaan rendah, bermaksud dagangan mungkin lebih sukar diselesaikan dan nilai boleh berubah.",
+            "ANSWER_NONE": "{name} belum mempunyai tahap permintaan yang dijejaki, jadi aktiviti dagangan bergantung pada minat pemain semasa."
+          },
+          "ITEM_4": {
+            "QUESTION": "Berapa Kerap Nilai Item MM2 Berubah?",
+            "ANSWER": "Nilai item MM2 berubah berdasarkan permintaan, bekalan dan kemas kini permainan. BloxSwaps mengemas kini nilai secara berkala untuk mencerminkan aktiviti dagangan sebenar, jadi harga yang anda lihat selaras dengan pasaran semasa."
+          },
+          "ITEM_5": {
+            "QUESTION": "Di Mana Saya Boleh Berdagang {name} dalam MM2?",
+            "ANSWER": "Anda boleh berdagang {name} terus di BloxSwaps. Lihat inventori tersedia, tambah item daripada akaun anda yang sepadan dengan harga tersenarai, dan dagangan selesai serta-merta melalui sistem automatik."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Nilai Dagangan MM2",
+            "PARAGRAPH_1": "Nilai MM2 ialah skor berangka yang diberikan kepada setiap item yang boleh didagangkan dalam permainan, meliputi pisau, pistol dan haiwan peliharaan. Nombor ini mencerminkan nilai semasa setiap item dalam pasaran pemain, dan kedua-dua pihak dalam dagangan menggunakannya untuk menentukan sama ada perjanjian itu adil, berat sebelah atau tidak berbaloi.",
+            "PARAGRAPH_2": "Setiap item mempunyai skor sendiri, dan skor itu berubah dari masa ke masa. Godly yang bernilai jumlah tertentu bulan lalu mungkin bernilai lebih atau kurang hari ini, bergantung pada permintaan dan aktiviti pasaran."
+          },
+          "SECTION_2": {
+            "HEADING": "Kelangkaan Item MM2",
+            "INTRO": "Item MM2 dibahagikan kepada tahap kelangkaan, dan walaupun tahap memainkan peranan besar dalam nilai, permintaan dan ketersediaan juga sama penting.",
+            "LIST_ITEMS": {
+              "1": "<b>Unique</b> (cth., Corrupt): kelangkaan tertinggi, tetapi kebanyakannya diberi sebagai ganjaran dan tidak boleh didagangkan, jadi ia jarang muncul dalam dagangan.",
+              "2": "<b>Ancient</b> (cth., Elderwood Scythe): sangat rare dengan sangat sedikit item dalam tahap ini, memberi mereka antara nilai tertinggi dalam permainan.",
+              "3": "<b>Chroma</b> (cth., Chroma Luger): varian item Godly yang berubah warna, lebih rare daripada Godly biasa dan bernilai jauh lebih tinggi.",
+              "4": "<b>Godly</b> (cth., Luger): item tahap tinggi yang paling aktif didagangkan. Kebanyakan pedagang berpengalaman memiliki beberapa, dan ia membentuk majoriti dagangan bernilai tinggi.",
+              "5": "<b>Vintage</b> (cth., Ghost): senjata yang dibawa daripada permainan Murder Mystery asal dan tidak lagi boleh diperoleh dengan cara lain. Nilainya datang semata-mata daripada kelangkaan.",
+              "6": "<b>Legendary</b> (cth., Cotton Candy): berada di bawah Godly dan kebanyakannya digunakan sebagai batu loncatan, dengan pemain mengumpulkan beberapa untuk berdagang ke arah satu Godly.",
+              "7": "<b>Rare, Uncommon dan Common</b>: tahap terbawah dengan nilai rendah, kebanyakannya digunakan dalam dagangan awal atau digabungkan untuk item tahap lebih tinggi.",
+              "8": "<b>Pets</b> (cth., Mr. Reindeer): mengikuti tahap kelangkaan mereka sendiri. Semata-mata kosmetik dan tidak menjejaskan gameplay, tetapi boleh didagangkan, dan nilainya didorong oleh kelangkaan dan permintaan."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Cara Menggunakan Senarai Nilai MM2",
+            "PARAGRAPH_1": "Senarai nilai MM2 BloxSwaps meliputi setiap item yang boleh didagangkan dalam permainan dan dikemas kini secara automatik berdasarkan trend dagangan sebenar. Untuk menyemak item, buka senarai dan cari mengikut nama. Setiap entri menunjukkan nilai semasa bersama skor kelangkaan dan permintaan.",
+            "PARAGRAPH_2": "Sebelum memasuki apa-apa dagangan, semak nilai setiap item di kedua-dua pihak dan bandingkan jumlahnya. Jika pihak anda lebih tinggi, anda kehilangan nilai. Jika kedua-dua pihak hampir sama, dagangan itu adil. Jika pemain lain menawarkan lebih, dagangan memihak kepada anda. Untuk cara lebih cepat, gunakan <link>pemeriksa dagangan MM2</link> kami untuk memasukkan item daripada kedua-dua pihak dan mendapat keputusan Menang, Adil atau Rugi serta-merta."
+          },
+          "SECTION_4": {
+            "HEADING": "Bagaimanakah Nilai Ditentukan?",
+            "PARAGRAPH_1": "MM2 tidak mempunyai sistem harga rasmi dalam permainan. Semua nilai digerakkan komuniti, berdasarkan aktiviti dagangan sebenar dan bukan sesuatu yang ditetapkan oleh pembangun.",
+            "PARAGRAPH_2": "Beberapa faktor mempengaruhi nilai sesuatu item. Kelangkaan memainkan peranan terbesar kerana item yang lebih sukar diperoleh secara semula jadi mendapat skor lebih tinggi. Permintaan juga sama penting kerana item boleh menjadi rare tetapi masih bernilai rendah jika sedikit pemain mahukannya. Cara item diperoleh juga memberi kesan, dengan item khusus dagangan biasanya mempunyai skor lebih tinggi berbanding item yang masih boleh diperoleh daripada peti. Item bermusim dan terhad cenderung lebih banyak berubah kerana bekalan berhenti sebaik sahaja acara atau tetingkap terhad ditutup.",
+            "PARAGRAPH_3": "Pasaran bergerak secara berkala, dan tiada nilai kekal tetap. Item naik dan turun berdasarkan keluaran baharu, perubahan minat komuniti dan cara pemain aktif berdagang."
+          }
+        },
+        "FAQ_TITLE": "Soalan Lazim",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Apakah Nilai MM2?",
+            "ANSWER": "Nilai MM2 ialah harga yang digerakkan komuniti yang mewakili nilai sesuatu item dalam dagangan Murder Mystery 2. Ia tidak ditetapkan oleh pembangun permainan, jadi ia berubah berdasarkan seberapa aktif item didagangkan, betapa rarenya item itu dan berapa ramai pemain mahukannya."
+          },
+          "ITEM_2": {
+            "QUESTION": "Apakah Item Paling Bernilai dalam MM2?",
+            "ANSWER": "Nik's Scythe ialah item paling bernilai dalam MM2, kini disenaraikan pada 1,100,000. Ia ialah pisau kelangkaan Ancient yang tidak pernah tersedia melalui peti, acara atau crafting, dan hanya diberikan kepada pencipta permainan, Nikilis, serta sebilangan kecil pemain dipercayai."
+          },
+          "ITEM_3": {
+            "QUESTION": "Berapa Kerap Nilai MM2 Dikemas Kini di BloxSwaps?",
+            "ANSWER": "Nilai di BloxSwaps dikemas kini secara berkala berdasarkan aktiviti dagangan semasa. Harga mencerminkan nilai sebenar item dalam dagangan pada bila-bila masa, jadi anda sentiasa menggunakan data pasaran yang tepat dan bukan anggaran lapuk."
+          },
+          "ITEM_4": {
+            "QUESTION": "Apakah Perbezaan Antara Permintaan dan Nilai dalam MM2?",
+            "ANSWER": "Nilai ialah harga sesuatu item dalam dagangan. Permintaan mencerminkan seberapa aktif pemain mencari item itu. Item bernilai tinggi boleh mempunyai permintaan rendah jika kurang pemain aktif berdagang untuknya, dan item bernilai lebih rendah boleh mempunyai permintaan tinggi jika ia dicari ramai. Kedua-dua faktor penting apabila memutuskan sama ada sesuatu dagangan berbaloi diterima."
+          }
+        }
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "Pemeriksa Dagangan MM2 | Kalkulator Dagangan Murder Mystery 2",
+        "DESC": "Semak nilai dagangan MM2 serta-merta. Bandingkan item, lihat sama ada dagangan adil dan elakkan kerugian dengan pemeriksa dagangan Murder Mystery 2 kami yang tepat."
+      },
+      "TITLE": "Pemeriksa Dagangan MM2",
+      "SUBTITLE": "Kalkulator nilai MM2 - Semak sama ada dagangan adil serta-merta",
+      "YOUR_OFFER": "Tawaran Anda",
+      "THEIR_OFFER": "Tawaran Mereka",
+      "ADD_ITEM": "Tambah Item",
+      "CLEAR_ALL": "Kosongkan",
+      "TOTAL_VALUE": "Nilai",
+      "RESULT": {
+        "WIN": "Menang",
+        "FAIR": "Adil",
+        "LOSS": "Rugi",
+        "EMPTY": "Tambah item pada kedua-dua pihak untuk menyemak"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Cari Item",
+        "PLACEHOLDER": "Cari mengikut nama...",
+        "NO_RESULTS": "Tiada item ditemui",
+        "ALREADY_ADDED": "Sudah Ditambah"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Edit Item",
+        "QUANTITY": "Kuantiti",
+        "REMOVE": "Alih Keluar Item"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "Kalkulator Nilai MM2",
+        "PARAGRAPH_1": "Pemeriksa dagangan membantu anda menyemak sama ada sesuatu dagangan berbaloi sebelum anda menerimanya. Ia membandingkan jumlah nilai item yang anda tawarkan dengan jumlah nilai item yang ditawarkan oleh pemain lain dan menunjukkan sama ada perjanjian itu menang, adil atau rugi.",
+        "PARAGRAPH_1B": "Pemeriksa Dagangan BloxSwaps menggunakan nilai paling tepat berdasarkan aktiviti pasaran semasa, memastikan anda menggunakan data masa nyata yang mencerminkan nilai sebenar item dalam dagangan aktif. Anda boleh menguji gabungan dagangan berbeza sehingga menemui perjanjian yang memihak kepada anda, memudahkan rundingan dagangan bijak dan mengelakkan kehilangan item bernilai akibat keputusan buruk.",
+        "HEADING_2": "Cara Menggunakan Pemeriksa Dagangan MM2",
+        "PARAGRAPH_2_INTRO": "Menggunakan Pemeriksa Dagangan BloxSwaps adalah mudah. Begini caranya:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Pergi ke Pemeriksa Dagangan MM2 kami",
+          "2": "Masukkan item yang anda tawarkan dalam bahagian \"Tawaran Anda\"",
+          "3": "Masukkan item yang ditawarkan pedagang lain dalam bahagian \"Tawaran Mereka\"",
+          "4": "Jumlah nilai muncul di bahagian atas setiap seksyen"
+        },
+        "PARAGRAPH_2_OUTRO": "Setelah anda melihat kedua-dua nilai, bandingkannya untuk menentukan sama ada dagangan berbaloi. Jika pihak anda menunjukkan nilai lebih rendah daripada pihak mereka, anda menang dalam dagangan. Jika kedua-dua nilai sama atau sangat hampir, ia perjanjian adil. Jika pihak anda menunjukkan nilai lebih tinggi, anda rugi dan patut mempertimbangkan semula atau berunding untuk item yang lebih baik. Gunakan maklumat ini sebelum menerima apa-apa dagangan untuk mengelakkan pemberian item bernilai dengan harga kurang daripada nilainya.",
+        "HEADING_3": "Cara Menyemak Nilai Item",
+        "PARAGRAPH_3": "Nilai item mewakili berapa nilai sesuatu item dalam komuniti dagangan MM2. Nilai ini digunakan oleh laman web dalam pemeriksa dagangan untuk membandingkan dan mengira dagangan. Nilai ditentukan oleh beberapa faktor, termasuk kelangkaan, permintaan, bekalan dan betapa sukarnya item diperoleh.",
+        "PARAGRAPH_3B": "Godly permintaan tinggi dengan ketersediaan terhad akan mempunyai nilai lebih tinggi, manakala item biasa yang mudah diperoleh akan mempunyai nilai lebih rendah. Pemain boleh menggunakan <valuesLink>senarai Nilai MM2</valuesLink> untuk kekal dikemas kini dengan trend pasaran semasa dan menyemak nilai mana-mana item tertentu. Senarai ini dikemas kini secara berkala untuk mencerminkan aktiviti dagangan sebenar, memberikan anda maklumat yang boleh dipercayai.",
+        "FAQ_TITLE": "Soalan Lazim",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Apakah dagangan MM2 yang adil?",
+            "PARAGRAPH_1": "Dagangan MM2 yang adil ialah dagangan di mana jumlah nilai item pada kedua-dua pihak sama atau sangat hampir. Gunakan Pemeriksa Dagangan BloxSwaps untuk membandingkan kedua-dua pihak sebelum menerima apa-apa."
+          },
+          "ITEM_2": {
+            "QUESTION": "Sejauh mana tepat nilai dalam Pemeriksa Dagangan BloxSwaps?",
+            "PARAGRAPH_1": "Pemeriksa Dagangan BloxSwaps menggunakan nilai berdasarkan aktiviti pasaran semasa, jadi ia mencerminkan nilai sebenar item dalam dagangan pada bila-bila masa. Nilai dikemas kini secara berkala untuk kekal selaras dengan perubahan permintaan dan keluaran item baharu."
+          },
+          "ITEM_3": {
+            "QUESTION": "Bolehkah saya menggunakan pemeriksa dagangan tanpa akaun?",
+            "PARAGRAPH_1": "Ya, Pemeriksa Dagangan BloxSwaps percuma digunakan dan tidak memerlukan akaun. Tambah sahaja item pada kedua-dua pihak, dan kalkulator akan mengurus selebihnya."
+          },
+          "ITEM_4": {
+            "QUESTION": "Mengapa nilai item MM2 berubah?",
+            "PARAGRAPH_1": "Nilai berubah berdasarkan bekalan, permintaan dan kemas kini permainan. Acara baharu boleh menaikkan permintaan untuk item tertentu, manakala item yang menjadi lebih mudah diperoleh biasanya akan jatuh nilainya. Menyemak nilai sebelum setiap dagangan memastikan anda sentiasa terkini."
+          },
+          "ITEM_5": {
+            "QUESTION": "Apakah perbezaan antara pemeriksa dagangan dan senarai nilai?",
+            "PARAGRAPH_1": "Senarai nilai menunjukkan berapa nilai item individu. Pemeriksa dagangan mengambil nilai tersebut dan membandingkan jumlah pada kedua-dua pihak dagangan, memberikan gambaran jelas sama ada perjanjian itu adil, menang atau rugi."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Laman Dagangan MM2 Segera",
+        "DESC": "Dagang item MM2 serta-merta dengan BloxSwaps. Sistem bot automatik 24/7, ribuan item, dan dagangan selesai dalam kurang daripada 2 minit. Selamat dan terjamin."
+      },
+      "HERO_SECTION": {
+        "HEADING": "DAGANGAN ITEM MM2 <accent>SELAMAT & SEGERA</accent>!",
+        "SUBTITLE": "Dapatkan item MM2 yang anda mahu dengan <accent>tiada penipuan, pantas dan mudah.</accent>",
+        "DESCRIPTION": "Sertai ribuan pedagang di laman dagangan MM2 paling maju. Berdagang serta-merta dengan sistem bot 24/7 kami, akses senjata rare dan selesaikan dagangan selamat dalam kurang daripada 2 minit.",
+        "CTA_BUTTON": "Mula Berdagang",
+        "STATS": {
+          "TRADES_COMPLETED": "Dagangan Selesai",
+          "REGISTERED_USERS": "Pengguna Berdaftar",
+          "MM2_ITEMS_AVAILABLE": "Item MM2 Tersedia",
+          "LIVE_SUPPORT": "Sokongan Langsung"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "DIPERCAYAI OLEH <accent>PENCIPTA KEGEMARAN ANDA</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "ITEM <accent>MM2 PALING BANYAK DIDAGANGKAN</accent> KAMI"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "MULA BERDAGANG DALAM <accent>3 LANGKAH MUDAH!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Kemajuan video",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Sambungkan Akaun Anda",
+            "DESCRIPTION": "Log masuk dengan nama pengguna Roblox anda untuk bermula. Ia 100% selamat (kami tidak pernah meminta kata laluan anda!) dan inventori anda diimbas serta-merta."
+          },
+          "STEP_2": {
+            "HEADING": "Pilih Dagangan Anda",
+            "DESCRIPTION": "Pilih item lama yang anda mahu dagangkan keluar, kemudian pilih item impian baharu yang mahu anda terima daripada kedai besar kami."
+          },
+          "STEP_3": {
+            "HEADING": "Tukar Serta-merta",
+            "DESCRIPTION": "Klik sahkan dan tambah bot kami sebagai rakan di Roblox atau sertai pelayan permainan secara langsung, kemudian bot akan mendagangkan item baharu anda kepada anda serta-merta!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "TIADA LAGI\nPENIPU",
+            "DESCRIPTION": "Berdagang dengan orang tidak dikenali boleh menakutkan. Bot dagangan kami diprogramkan untuk sentiasa adil. Anda tidak perlu risau ditipu di sini."
+          },
+          "CARD_2": {
+            "TITLE": "INVENTORI\nBESAR",
+            "DESCRIPTION": "Kami mempunyai ribuan item dan jutaan nilai dalam stok sekarang! Nyatakan sahaja, dan kami mungkin ada tepat apa yang anda cari."
+          },
+          "CARD_3": {
+            "TITLE": "SANGAT\nPANTAS",
+            "DESCRIPTION": "Jangan bazir masa mencari orang untuk berdagang. Sistem kami berfungsi secara automatik 24/7. Anda mendapat item baharu sebaik sahaja menekan butang."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "TERKINI DARIPADA <accent>BLOG</accent> KAMI",
+        "SUBTITLE": "Tip, panduan dan kemas kini untuk membantu anda berdagang dengan lebih bijak.",
+        "READ_ARTICLE": "Baca Artikel",
+        "VIEW_ALL": "Lihat Semua Artikel"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "MULA NAIK TARAF",
+        "HEADING_LINE_2": "INVENTORI ANDA",
+        "DESCRIPTION": "Berhenti membazir masa menunggu di lobi. Gunakan bot kami untuk mendapatkan item impian anda serta-merta sekarang!",
+        "CTA_BUTTON": "Mula Berdagang",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope di belakang watak",
+          "CHARACTER_ALT": "Watak CTA",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope di latar belakang"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Apakah BloxSwaps?",
+          "PARAGRAPH_1": "BloxSwaps ialah laman dagangan MM2 automatik sepenuhnya yang pertama. Platform ini memberi anda akses segera kepada ribuan pisau, pistol dan senjata MM2 lain yang disahkan melalui sistem bot automatik 24/7.",
+          "PARAGRAPH_2": "BloxSwaps melayani ribuan pemain MM2 setiap hari yang mahukan dagangan pantas dan selamat tanpa berurusan dengan penipu atau membazir berjam-jam mencari dan berunding dengan pedagang individu. Platform ini menyediakan harga telus berdasarkan nilai pasaran sebenar, jadi anda tahu tepat apa yang anda dagangkan tanpa tawaran terlalu rendah atau perjanjian tidak adil."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Bagaimana saya boleh menggunakan BloxSwaps?",
+          "INTRO": "Menggunakan BloxSwaps adalah mudah. Platform mengurus semua kerja teknikal sementara anda fokus memilih item yang anda mahu. Begini cara menggunakannya:",
+          "STEPS": {
+            "1": "Pergi ke <tradePageLink>halaman dagangan BloxSwaps</tradePageLink>.",
+            "2": "Klik \"Mula Berdagang.\"",
+            "3": "Masukkan nama pengguna Roblox anda dan klik \"Teruskan.\"",
+            "4": "Jika nama pengguna betul, pilih \"Ya, ini saya.\" Jika tidak, cuba lagi dengan nama pengguna yang betul.",
+            "5": "Sahkan akaun anda dengan menyalin kata kunci yang dipaparkan ke bahagian tentang akaun Roblox anda.",
+            "6": "Klik \"Sahkan.\"",
+            "7": "Pilih item yang anda perlukan daripada koleksi kami (Anda Terima) dan item yang akan anda dagangkan (Tawaran Anda), kemudian klik \"Mulakan Dagangan.\"",
+            "8": "Sertai lobi bot untuk memuktamadkan dagangan."
+          },
+          "OUTRO": "Pastikan dagangan seimbang. Jika anda membayar lebih, bakinya akan ditukar kepada syiling laman web yang boleh anda gunakan dalam dagangan akan datang. Kebanyakan dagangan selesai dalam kurang daripada dua minit daripada pengesahan hingga penerimaan item anda, menghapuskan masa berjam-jam mencari pedagang dan berunding di platform lain."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Bagaimana saya boleh menggunakan Syiling BloxSwaps saya?",
+          "PARAGRAPH_1": "Semasa berdagang, kadangkala dagangan mungkin tidak seimbang. Nilai item yang anda berikan mungkin tidak sepadan dengan nilai item yang anda terima. BloxSwaps menguruskannya secara automatik dengan menukar perbezaan kepada syiling yang boleh anda gunakan dalam mana-mana dagangan akan datang.",
+          "INTRO": "Menggunakan syiling anda mudah:",
+          "STEPS": {
+            "1": "Pilih item yang anda mahu daripada inventori kami.",
+            "2": "Semak sama ada \"Nilai Item Bersih\" positif atau sama dengan sifar.",
+            "3": "Klik \"Mulakan Dagangan.\"",
+            "4": "Sertai lobi bot untuk memuktamadkan dagangan."
+          },
+          "OUTRO": "Selepas dagangan selesai, syiling akan ditolak daripada baki anda. Sebarang baki kekal dalam akaun anda dan boleh digunakan dalam dagangan akan datang. Sistem ini memastikan anda tidak kehilangan nilai apabila berdagang item dengan harga berbeza, memberi anda fleksibiliti untuk mendapatkan item tepat yang anda mahu tanpa risau memadankan nilai dengan sempurna setiap kali."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "Adakah BloxSwaps selamat digunakan?",
+          "PARAGRAPH_1": "BloxSwaps beroperasi sepenuhnya mematuhi Terma Perkhidmatan Roblox. Dagangan tradisional pemain-ke-pemain mendedahkan anda kepada penipu, item pendua dan perjanjian tidak adil. BloxSwaps menghapuskan risiko ini sepenuhnya melalui automasi dan pengesahan. Bot mengendalikan semua dagangan serta-merta dengan harga telus berdasarkan nilai pasaran sebenar, jadi anda tahu tepat apa yang anda akan dapat sebelum mengesahkan sebarang transaksi."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Saya perlukan bantuan dengan dagangan saya. Apa yang perlu saya lakukan?",
+          "PARAGRAPH_1": "Apabila anda memerlukan bantuan, anda sentiasa boleh menghubungi kami melalui Discord. Sertai pelayan kami dan hantar mesej yang menjelaskan isu yang anda alami, dan kami akan membalas secepat mungkin."
+        },
+        "VALUE_LIST": {
+          "TITLE": "BloxSwaps - Senarai Nilai MM2 Terbaik!",
+          "PARAGRAPH_1": "Memahami nilai item MM2 penting untuk membuat dagangan yang baik. Di BloxSwaps, kami menyediakan nilai MM2 terkini berdasarkan senarai nilai paling boleh dipercayai serta bekalan dan permintaan. Senarai ini dikemas kini secara berkala untuk mencerminkan pasaran dagangan semasa dalam Murder Mystery 2, jadi anda sentiasa tahu sama ada anda mendapat dagangan yang adil.",
+          "PARAGRAPH_2": "Daripada pisau Godly hingga pistol rare, kami membantu anda memahami nilai setiap item supaya anda boleh berdagang dengan yakin!"
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Godly Percuma",
+      "DESCRIPTION": "Masukkan kod pencipta kegemaran anda di bawah dan mula berdagang item anda.",
+      "INPUT_PLACEHOLDER": "Masukkan Kod",
+      "CLAIM_BUTTON": "Tuntut"
+    },
+    "SUCCESS": {
+      "TITLE": "Kod Berjaya Ditebus",
+      "DESCRIPTION": "Kod pencipta anda telah digunakan! Anda kini boleh mula berdagang dan memperoleh ganjaran."
+    },
+    "ERROR": {
+      "TITLE": "Penebusan Kod Gagal",
+      "DESCRIPTION": "Tidak dapat menebus kod pencipta. Sila semak kod dan cuba lagi."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Kemajuan Kod Pencipta",
+        "DEFAULT_SUBTITLE": "Jejak pencapaian dagangan anda"
+      },
+      "TRADING_GOALS": "Matlamat Dagangan",
+      "UNITS": {
+        "COINS": "syiling",
+        "BONUS_COINS": "syiling bonus"
+      },
+      "STATUS": {
+        "COMPLETE": "Selesai",
+        "PERCENT_COMPLETE": "% Selesai",
+        "TO_GO": "lagi",
+        "MAX": "Maks!",
+        "REWARD": "Ganjaran:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Jumlah Ganjaran Diperoleh"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Kemajuan Kod Pencipta",
+        "CURRENT_MILESTONE_PROGRESS": "Kemajuan pencapaian semasa",
+        "PROGRESS_TO_AMOUNT": "Kemajuan ke {amount} syiling"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profil",
+    "LOGOUT": "Log keluar",
+    "START_TRADING": "Mula Berdagang",
+    "BALANCE": "Baki"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps ialah platform dipercayai untuk semua keperluan dagangan anda dengan transaksi selamat dan sokongan pelanggan cemerlang.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Terma Perkhidmatan",
+      "PRIVACY_POLICY": "Dasar Privasi",
+      "REFUND_POLICY": "Dasar Bayaran Balik"
+    },
+    "RESOURCES": "Sumber",
+    "SUPPORT": "Sokongan",
+    "ROUTES": {
+      "FAQ": "Soalan Lazim",
+      "BLOG": "Blog",
+      "MM2_VALUES": "Senarai Nilai MM2",
+      "TRADE": "Dagangan MM2",
+      "AFFILIATE": "Ahli Gabungan",
+      "TRADE_CHECKER": "Pemeriksa Dagangan MM2"
+    },
+    "SOCIALS": {
+      "TITLE": "Media Sosial",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "Program Ahli Gabungan BloxSwaps - Jana Komisen 10% untuk Rujukan MM2",
+      "DESCRIPTION": "Sertai program ahli gabungan BloxSwaps dan jana komisen 10% untuk setiap dagangan MM2 yang dibuat oleh rujukan anda. Cipta kod rujukan tersuai anda dan mula menjana pendapatan pasif daripada dagangan Murder Mystery 2 hari ini!",
+      "KEYWORDS": "affiliate BloxSwaps, program rujukan MM2, komisen Murder Mystery 2, jana wang MM2, pemasaran affiliate, ganjaran rujukan, pendapatan pasif dagangan, program affiliate MM2"
+    },
+    "PAGE": {
+      "TITLE": "Program Ahli Gabungan",
+      "SUBTITLE": "Jana ganjaran dengan berkongsi BloxSwaps dengan rangkaian anda"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Jumlah Dagangan",
+      "TOTAL_PROFIT": "Jumlah Keuntungan",
+      "UNCLAIMED_PROFIT": "Keuntungan Belum Dituntut",
+      "CLAIM_BUTTON": "Tuntut"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Pautan Rujukan Anda",
+      "TITLE_CREATE": "Cipta Pautan Rujukan",
+      "GUIDELINES": {
+        "TITLE": "Garis Panduan Kod Rujukan",
+        "MAX_LENGTH": "Sehingga 25 aksara panjang",
+        "ALPHANUMERIC_ONLY": "Huruf dan nombor sahaja",
+        "NO_SPECIAL_CHARS": "Tiada aksara khas atau ruang",
+        "CANNOT_EDIT_WARNING": "Tidak boleh diedit selepas dicipta!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Input kod rujukan",
+        "PLACEHOLDER": "KodTersuaiAnda123",
+        "DESCRIPTION_LOCKED": "Kod ahli gabungan anda dikunci dan tidak boleh diubah. Kongsi pautan ini untuk memperoleh komisen!",
+        "DESCRIPTION_EDITING": "Klik tanda semak untuk menyimpan kod anda!",
+        "DESCRIPTION_CREATE": "Cipta kod ahli gabungan tersuai anda untuk mula menjana komisen 10% daripada dagangan rujukan"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Kod rujukan tidak boleh kosong",
+        "LENGTH_ERROR": "Kod tidak boleh melebihi 25 aksara",
+        "INVALID_CHARS_ERROR": "Hanya huruf dan nombor dibenarkan"
+      },
+      "COPY": {
+        "TOOLTIP": "Salin pautan rujukan",
+        "COPIED_TOOLTIP": "Disalin!",
+        "COPIED_ARIA": "Pautan disalin",
+        "COPY_ARIA": "Salin pautan rujukan"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Cipta kod rujukan",
+        "SAVE_TOOLTIP": "Simpan perubahan",
+        "CANCEL_TOOLTIP": "Batalkan pengeditan",
+        "SAVE_CANCEL_ARIA": "Simpan atau batalkan perubahan",
+        "CREATE_ARIA": "Cipta kod rujukan"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Perubahan belum disimpan"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Sahkan Kod Ahli Gabungan",
+      "SUBTITLE": "Sedia untuk mencipta kod kekal anda?",
+      "REFERRAL_CODE_SECTION": "Kod Rujukan Anda",
+      "NOTICE_SECTION": "Notis Penting",
+      "NOTICE_TEXT": "Kod ahli gabungan ini tidak boleh diubah atau dipadam selepas dicipta. Ia akan menjadi pengenal rujukan kekal anda untuk menjana komisen 10% daripada dagangan.",
+      "CANCEL_BUTTON": "Batal",
+      "CREATE_BUTTON": "Cipta Kod"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Kod Dikunci",
+      "DESCRIPTION": "Kod ahli gabungan anda aktif dan tidak boleh diubah. Anda boleh menyalin pautan anda untuk dikongsi dengan orang lain."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Kod Ahli Gabungan Digunakan",
+      "DESCRIPTION_EMPTY": "Masukkan kod ahli gabungan pengguna lain untuk memberi mereka kredit bagi dagangan anda.",
+      "DESCRIPTION_APPLIED": "Anda sedang memberi kredit dagangan kepada ahli gabungan ini. Edit dan gunakan semula untuk menukarnya.",
+      "PLACEHOLDER": "KodRakan123",
+      "APPLY_BUTTON": "Gunakan",
+      "APPLY_TOOLTIP": "Gunakan kod ahli gabungan ini",
+      "EMPTY_LABEL": "Tiada kod digunakan"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Tidak Boleh Edit Kod",
+        "DESCRIPTION": "Kod ahli gabungan tidak boleh diedit selepas dicipta. Anda hanya boleh menyalin kod sedia ada anda."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Berjaya",
+        "DESCRIPTION": "Kod ahli gabungan anda berjaya dicipta!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Ralat",
+        "DESCRIPTION": "Gagal mencipta kod ahli gabungan"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Kod digunakan",
+        "DESCRIPTION": "Dagangan anda kini akan memberi kredit kepada ahli gabungan ini."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Tidak dapat menggunakan kod",
+        "DESCRIPTION": "Gagal menggunakan kod ahli gabungan"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Berjaya",
+        "DESCRIPTION": "Pendapatan ahli gabungan berjaya dituntut!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Ralat",
+        "DESCRIPTION": "Gagal menuntut pendapatan ahli gabungan"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Bahagian profil",
+    "SIDEBAR": {
+      "OPEN_NAV": "Buka navigasi profil",
+      "NAV_ARIA": "Bahagian profil"
+    },
+    "TABS": {
+      "OVERVIEW": "Gambaran Keseluruhan",
+      "TRANSACTIONS": "Transaksi",
+      "TRADE_HISTORY": "Sejarah Dagangan",
+      "AFFILIATE": "Ahli Gabungan",
+      "SETTINGS": "Tetapan"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Buka profil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Lihat profil Roblox",
+      "APPLIED_CODE_LABEL": "Kod digunakan:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Kod Ahli Gabungan Digunakan",
+      "NO_CODE_APPLIED": "Tiada kod digunakan",
+      "TOTAL_INVENTORY_VALUE": "Jumlah Nilai Inventori",
+      "NO_TRADES": "Belum ada dagangan. Mula berdagang untuk melihat statistik anda di sini.",
+      "TOTAL_TRADES": "Jumlah Dagangan",
+      "COMPLETION_RATE": "Kadar Penyelesaian",
+      "TOTAL_VALUE_TRADED": "Jumlah Nilai Didagangkan",
+      "TRADE_STATUS_BREAKDOWN": "Pecahan Status Dagangan",
+      "TRADES_LABEL": "dagangan",
+      "STATUS": {
+        "COMPLETED": "Selesai",
+        "CANCELLED": "Dibatalkan",
+        "PARTIALLY_COMPLETED": "Sebahagian",
+        "IN_PROGRESS": "Sedang Berjalan"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Belum ada transaksi.",
+      "NO_MATCHES": "Tiada transaksi sepadan dengan penapis yang dipilih.",
+      "FOUND_COUNT": "{count, plural, =0 {Tiada transaksi ditemui} one {1 transaksi ditemui} other {# transaksi ditemui}}",
+      "TABLE_ARIA": "Jadual transaksi",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Tarikh",
+        "AMOUNT": "Jumlah",
+        "REASON": "Sebab",
+        "TYPE": "Jenis",
+        "STARTING": "Permulaan",
+        "ENDING": "Akhir",
+        "RELATED": "Berkaitan"
+      },
+      "FILTER_BY_REASON": "Tapis mengikut jenis",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Tampal ID dagangan penuh atau separa",
+      "SEARCH_TRADE_ID_TITLE": "Cari mengikut ID dagangan",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# berkaitan} other {# berkaitan}}",
+      "HIDE_RELATED": "Sembunyikan berkaitan",
+      "OTHER_COUNT": "{count, plural, one {# lain} other {# lain}}",
+      "SHOW_DETAILS": "Tunjukkan butiran",
+      "HIDE_DETAILS": "Sembunyikan butiran",
+      "MODAL_TITLE": "Butiran transaksi",
+      "MODAL_TRADE_DETAILS": "Dagangan terpaut",
+      "COPY_SUCCESS_TITLE": "Disalin!",
+      "COPY_SUCCESS_DESC": "ID dagangan disalin ke papan keratan.",
+      "COPY_FAILED_TITLE": "Salinan gagal",
+      "COPY_FAILED_DESC": "Tidak dapat menyalin ID dagangan.",
+      "SHOWING_RANGE": "Memaparkan {start, number} - {end, number} daripada {total, number}",
+      "SHOWING_TOTAL": "({total, number} jumlah)",
+      "ROWS_PER_PAGE_ARIA": "Baris setiap halaman",
+      "ROWS_LABEL": "{count, number} baris",
+      "PREVIOUS": "Sebelumnya",
+      "NEXT": "Seterusnya"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Memuatkan butiran dagangan...",
+      "FAILED": "Gagal memuatkan dagangan: {message}",
+      "UNKNOWN_ERROR": "Ralat tidak diketahui",
+      "NOT_FOUND": "Dagangan tidak ditemui"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Jadual sejarah dagangan",
+      "COLUMNS": {
+        "TRADE_ID": "ID Dagangan",
+        "STATUS": "Status",
+        "REASON": "Sebab",
+        "UPDATED": "Dikemas Kini",
+        "USER_ITEMS_VALUE": "Nilai Item Pengguna",
+        "APP_ITEMS_VALUE": "Nilai Item Aplikasi",
+        "BOT_TRADES": "Dagangan Bot"
+      },
+      "FILTER_BY_STATUS": "Tapis mengikut status",
+      "STATUSES": {
+        "COMPLETED": "Selesai",
+        "CANCELLED": "Dibatalkan",
+        "PARTIALLY_COMPLETED": "Selesai Sebahagian",
+        "IN_PROGRESS": "Sedang Berjalan"
+      },
+      "COPY_SUCCESS_TITLE": "Disalin!",
+      "COPY_SUCCESS_DESC": "ID dagangan disalin ke papan keratan.",
+      "COPY_FAILED_TITLE": "Salinan gagal",
+      "COPY_FAILED_DESC": "Tidak dapat menyalin ID dagangan.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Tiada dagangan sepadan dengan penapis semasa",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Cari mengikut ID dagangan, item, kelangkaan…",
+      "SEARCH_TRADE_ID_TITLE": "Cari dagangan",
+      "SHOW_DETAILS": "Tunjukkan butiran",
+      "HIDE_DETAILS": "Sembunyikan butiran",
+      "SHOWING_RANGE": "Memaparkan {start, number} - {end, number} daripada {total, number}",
+      "SHOWING_TOTAL": "({total, number} jumlah)",
+      "ROWS_PER_PAGE_ARIA": "Baris setiap halaman",
+      "ROWS_LABEL": "{count, number} baris",
+      "PREVIOUS": "Sebelumnya",
+      "NEXT": "Seterusnya",
+      "BOT_TRADE": {
+        "USER_GAVE": "Pengguna Beri",
+        "USER_RECEIVED": "Pengguna Terima",
+        "NO_ITEMS": "Tiada item",
+        "THIS_TRANSACTION": "Transaksi ini",
+        "HIDE_OTHER_TRADES": "Sembunyikan dagangan bot lain",
+        "SHOW_OTHER_TRADES_ONE": "Tunjukkan {count, number} dagangan bot lain",
+        "SHOW_OTHER_TRADES_MANY": "Tunjukkan {count, number} dagangan bot lain"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Profil Awam",
+      "PUBLIC_PROFILE_DESCRIPTION": "Benarkan orang lain melihat profil, inventori dan statistik dagangan anda.",
+      "SHARE_LINK": "Kongsi Pautan",
+      "COPY_LINK": "Salin Pautan",
+      "LINK_COPIED": "Pautan disalin!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Profil Peribadi",
+    "PRIVATE_DESCRIPTION": "Pengguna ini telah memilih untuk merahsiakan profil mereka.",
+    "USER_NOT_FOUND": "Pengguna tidak ditemui",
+    "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat mencari pengguna dengan nama pengguna itu.",
+    "INVENTORY": "Inventori",
+    "NO_INVENTORY": "Tiada item dalam inventori",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Jumlah Nilai Inventori",
+      "COMPLETED_TRADES": "Dagangan Selesai",
+      "TOTAL_VALUE_TRADED": "Jumlah Nilai Didagangkan"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "avatar {name}",
+      "OPEN_ROBLOX_PROFILE": "Lihat profil Roblox"
+    },
+    "SEO": {
+      "TITLE": "Profil {username} - BloxSwaps",
+      "DESCRIPTION": "Lihat inventori MM2, statistik dagangan dan profil {username} di BloxSwaps."
+    }
+  }
+}

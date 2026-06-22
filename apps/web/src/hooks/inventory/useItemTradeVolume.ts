@@ -1,3 +1,4 @@
+import type { ItemDetails } from "@bloxswaps/database";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { apiService } from "../../lib/api";
@@ -5,14 +6,14 @@ import { MAX_STAT_DAYS } from "../../lib/api/stats";
 
 export const tradeVolumeKeys = {
   all: ["item-trade-volume"] as const,
-  detail: (itemDetailsId: string) =>
+  detail: (itemDetailsId: ItemDetails["id"]) =>
     [...tradeVolumeKeys.all, itemDetailsId] as const,
 };
 
 // Fetch the item's full daily series once; consumers slice each range locally
 // (mirrors how price history is sliced from the SSR prop). Keyed by item only,
 // so switching ranges never refetches.
-function itemTradeVolumeOptions(itemDetailsId: string) {
+function itemTradeVolumeOptions(itemDetailsId: ItemDetails["id"]) {
   return {
     queryKey: tradeVolumeKeys.detail(itemDetailsId),
     queryFn: () =>
@@ -23,7 +24,7 @@ function itemTradeVolumeOptions(itemDetailsId: string) {
 }
 
 export function useItemTradeVolume(
-  itemDetailsId: string | null,
+  itemDetailsId: ItemDetails["id"] | null,
   enabled = true,
 ) {
   return useQuery({
@@ -37,7 +38,7 @@ export function useItemTradeVolume(
 export function usePrefetchItemTradeVolume() {
   const queryClient = useQueryClient();
   return useCallback(
-    (itemDetailsId: string) =>
+    (itemDetailsId: ItemDetails["id"]) =>
       queryClient.prefetchQuery(itemTradeVolumeOptions(itemDetailsId)),
     [queryClient],
   );

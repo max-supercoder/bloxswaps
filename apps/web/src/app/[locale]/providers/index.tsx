@@ -11,6 +11,7 @@ import MicrosoftClarity from "@web/src/components/analytics/Clarity";
 import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
 import CrispChat from "@web/src/components/layout/Crisp";
 import LocalizedToasts from "@web/src/components/layout/LocalizedToasts";
+import { initRealtime } from "@web/src/stores/realtime";
 import dynamic from "next/dynamic";
 import {
   type AbstractIntlMessages,
@@ -54,6 +55,12 @@ export default function Providers({
   useEffect(() => {
     hydrate(queryClient, {});
   }, [queryClient]);
+
+  // Open all SSE streams once on page load. Idempotent — the store guards
+  // against re-init (StrictMode double-invoke, re-renders).
+  useEffect(() => {
+    initRealtime();
+  }, []);
 
   return (
     <>

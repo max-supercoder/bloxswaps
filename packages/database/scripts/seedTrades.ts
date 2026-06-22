@@ -263,6 +263,8 @@ async function main() {
           itemDetailsId: itemId,
           priceId,
           botTradeId: botTrade.id,
+          createdAt: tradeDate,
+          completed: botTrade.status === BotTradeStatus.COMPLETED,
         })),
         ...Array.from({ length: scenario.sellsPerDay }, () => ({
           quantity: 1,
@@ -270,6 +272,8 @@ async function main() {
           itemDetailsId: itemId,
           priceId,
           botTradeId: botTrade.id,
+          createdAt: tradeDate,
+          completed: botTrade.status === BotTradeStatus.COMPLETED,
         })),
       ];
 

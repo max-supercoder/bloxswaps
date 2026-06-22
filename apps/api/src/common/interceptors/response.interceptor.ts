@@ -5,12 +5,22 @@ import {
   Injectable,
   NestInterceptor,
 } from "@nestjs/common";
+import { SSE_METADATA } from "@nestjs/common/constants";
+import { Reflector } from "@nestjs/core";
 import { Observable } from "rxjs";
 import { catchError, map } from "rxjs/operators";
 
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
+  constructor(private readonly reflector: Reflector) {}
+
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    // SSE handlers emit MessageEvents that NestJS serialises into native
+    // event/data lines. Wrapping them in { success, data } would break that
+    // shape and bury the event type, so leave SSE streams untouched.
+    if (this.reflector.get<boolean>(SSE_METADATA, context.getHandler()))
+      return next.handle();
+
     // Wrap successful responses in a 'data' property, with a 'success' property as true
     return next.handle().pipe(
       map((data) => {

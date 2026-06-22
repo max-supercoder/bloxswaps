@@ -1,3 +1,4 @@
+import { slugifyName } from "@bloxswaps/common";
 import { ItemRarity } from "@web/src/utils/constants";
 import Decimal from "decimal.js";
 
@@ -35,13 +36,23 @@ export function rarityHex(rarity?: string, chroma?: boolean) {
   }
 }
 
-export function itemSlug(displayName: string, chroma?: boolean) {
-  const base = chroma ? `chroma ${displayName}` : displayName;
-  return base
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+export function itemHrefSlug(item: { slug: string; id?: string }) {
+  return item.slug;
+}
+
+export function itemSeoName(item: {
+  displayName: string;
+  chroma: boolean;
+  slug: string;
+}) {
+  const displayName = item.chroma
+    ? `Chroma ${item.displayName}`
+    : item.displayName;
+  if (item.slug === slugifyName(displayName)) return displayName;
+  return item.slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 export function hexToRgba(hex: string, alpha = 1) {

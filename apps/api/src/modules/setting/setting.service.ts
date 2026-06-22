@@ -51,7 +51,10 @@ export class SettingService implements OnModuleInit {
 
   async updateSettings(rawSettings: Partial<Settings>) {
     const validatedSettings = settingsSchema.partial().parse(rawSettings);
-    const keys = Object.keys(validatedSettings) as Array<keyof Settings>;
+    // Omitted DTO fields arrive as undefined keys through partial() — drop them or prisma upsert rejects on missing value.
+    const keys = (
+      Object.keys(validatedSettings) as Array<keyof Settings>
+    ).filter((k) => validatedSettings[k] !== undefined);
 
     // Update the settings that are being changed - in transaction so all apply or none apply
     await this.prisma.$transaction(
