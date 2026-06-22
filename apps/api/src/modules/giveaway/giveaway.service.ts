@@ -11,6 +11,7 @@ import { Queue } from "bullmq";
 import {
   GIVEAWAY_DRAW_JOB_BACKOFF_MS,
   GIVEAWAY_FEED_LIMIT,
+  RECENT_WINNERS_LIMIT,
 } from "./giveaway.constants";
 import { GiveawayDrawJobData } from "./giveaway.types";
 
@@ -40,7 +41,7 @@ export class GiveawayService {
   }
 
   async updateGiveaway(
-    giveawayId: number,
+    giveawayId: Giveaway["id"],
     { items, tasks, ...data }: UpdateGiveawayRequestDto,
   ) {
     const giveaway = await this.prisma.giveaway.update({
@@ -141,13 +142,19 @@ export class GiveawayService {
     };
   }
 
-  async getGiveawayFeed(userId: User["id"] | undefined = undefined) {
+  async getActiveGiveaways(
+    userId: User["id"] | undefined = undefined,
+    languageCode: Giveaway["languageCode"] | undefined = undefined,
+  ) {
     const now = new Date();
+    // English giveaways show everywhere; localised ones only on their own language page
+    const languageCodes =
+      languageCode && languageCode !== "en" ? ["en", languageCode] : ["en"];
     const giveaways = await this.prisma.giveaway.findMany({
+      // Include upcoming giveaways too; the client shows them but blocks entry until they start
       where: {
-        startsAt: {
-          lte: now,
-        },
+        endsAt: { gt: now },
+        languageCode: { in: languageCodes },
       },
       include: {
         items: {
@@ -171,18 +178,33 @@ export class GiveawayService {
             : {},
         },
       },
-      orderBy: { endsAt: "desc" },
+      // Soonest-ending first
+      orderBy: { endsAt: "asc" },
       take: GIVEAWAY_FEED_LIMIT,
     });
 
-    // Display order: live giveaways first then ended ones
-    const nowMs = now.getTime();
-    const isLive = (giveaway: Giveaway) => giveaway.endsAt.getTime() > nowMs;
+    return giveaways;
+  }
 
-    return giveaways.sort((a, b) => {
-      if (isLive(a) !== isLive(b)) return isLive(a) ? -1 : 1;
-      const direction = isLive(a) ? 1 : -1;
-      return direction * (a.endsAt.getTime() - b.endsAt.getTime());
+  async getRecentWinners() {
+    return this.prisma.giveaway.findMany({
+      where: {
+        endsAt: { lt: new Date() },
+        winners: { some: {} },
+      },
+      include: {
+        items: {
+          include: {
+            itemDetails: {
+              include: { prices: { orderBy: { createdAt: "desc" }, take: 1 } },
+            },
+          },
+        },
+        winners: { include: { user: true } },
+        tasks: true,
+      },
+      orderBy: { endsAt: "desc" },
+      take: RECENT_WINNERS_LIMIT,
     });
   }
 
