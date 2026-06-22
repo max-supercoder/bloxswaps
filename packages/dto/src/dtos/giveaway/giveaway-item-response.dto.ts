@@ -1,8 +1,8 @@
 import { Expose, Type } from "class-transformer";
 import { ItemDetailsResponseDto } from "../item/item-details-response.dto";
-import { GiveawayItemsRequestResponseDto } from "./giveaway-items-request-response.dto";
+import { GiveawayItemRequestDto } from "./giveaway-item-request.dto";
 
-export class GiveawayItemResponseDto extends GiveawayItemsRequestResponseDto {
+export class GiveawayItemResponseDto extends GiveawayItemRequestDto {
   @Expose()
   @Type(() => ItemDetailsResponseDto)
   itemDetails: ItemDetailsResponseDto;

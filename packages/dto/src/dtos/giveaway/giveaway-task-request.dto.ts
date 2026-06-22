@@ -13,21 +13,21 @@ export class GiveawayTaskRequestDto implements Partial<GiveawayTask> {
   @Expose()
   @IsNotEmpty()
   @IsEnum(GiveawayTaskType)
-  type: GiveawayTaskType;
+  type: GiveawayTask["type"];
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  description: string;
+  description: GiveawayTask["description"];
 
   @Expose()
   @IsInt()
   @IsPositive()
-  entries: number;
+  entries: GiveawayTask["entries"];
 
   @Expose()
   @IsNotEmpty()
   @IsString()
   @IsUrl()
-  url: string;
+  url: GiveawayTask["url"];
 }

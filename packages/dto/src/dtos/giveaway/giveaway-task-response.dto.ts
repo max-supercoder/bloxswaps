@@ -1,4 +1,4 @@
-import type { GiveawayTask } from "@bloxswaps/database";
+import type { GiveawayTask, GiveawayTaskCompletion } from "@bloxswaps/database";
 import { Expose, Transform } from "class-transformer";
 import { GiveawayTaskRequestDto } from "./giveaway-task-request.dto";
 
@@ -7,9 +7,9 @@ export class GiveawayTaskResponseDto
   implements Partial<GiveawayTask>
 {
   @Expose()
-  id: number;
+  id: GiveawayTask["id"];
 
-  giveawayTaskCompletions?: GiveawayTask[];
+  giveawayTaskCompletions?: GiveawayTaskCompletion[];
 
   @Expose()
   @Transform(
