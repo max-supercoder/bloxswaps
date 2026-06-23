@@ -1,8 +1,16 @@
+import type { GiveawayItem } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import { ItemDetailsResponseDto } from "../item/item-details-response.dto";
-import { GiveawayItemRequestDto } from "./giveaway-item-request.dto";
 
-export class GiveawayItemResponseDto extends GiveawayItemRequestDto {
+export class GiveawayItemResponseDto
+  implements Pick<GiveawayItem, "itemDetailsId" | "quantity">
+{
+  @Expose()
+  itemDetailsId: GiveawayItem["itemDetailsId"];
+
+  @Expose()
+  quantity: GiveawayItem["quantity"];
+
   @Expose()
   @Type(() => ItemDetailsResponseDto)
   itemDetails: ItemDetailsResponseDto;
