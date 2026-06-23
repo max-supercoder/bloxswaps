@@ -219,6 +219,16 @@ export class RobloxClient {
     return data;
   }
 
+  async getVipServer(vipServerId: number, cookie: string): Promise<VipServer> {
+    const { data } = await request<VipServer>(this.ctx, {
+      host: GAMES_HOST,
+      path: `/v1/vip-servers/${vipServerId}`,
+      method: "GET",
+      cookie,
+    });
+    return data;
+  }
+
   private async fetchThumbnails(
     ids: number[],
     buildPath: (batch: number[]) => string,
