@@ -9,6 +9,7 @@ import LogoLoop, {
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useRecentWinners } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
+import { Link } from "@web/src/i18n/navigation";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -102,7 +103,13 @@ function WinnerCard({ winner, prize, value, image, rarity }: RecentWinner) {
   const rarityColor = getRarityColor(rarity ?? "");
 
   return (
-    <div className="flex w-[240px] items-center gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3">
+    <Link
+      href={{
+        pathname: "/users/[username]",
+        params: { username: winner.user.robloxUsername },
+      }}
+      className="flex w-[240px] items-center gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3 transition-colors hover:border-accent/40 hover:bg-surface/70"
+    >
       <div className="relative size-12 shrink-0">
         <div
           aria-hidden
@@ -142,6 +149,6 @@ function WinnerCard({ winner, prize, value, image, rarity }: RecentWinner) {
         <CoinIcon className="size-3.5" />
         {abbreviatePrice(value)}
       </span>
-    </div>
+    </Link>
   );
 }
