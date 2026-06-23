@@ -53,12 +53,5 @@ export function hasStarted(giveaway: GiveawayResponseDto): boolean {
   return new Date(giveaway.startsAt).getTime() <= Date.now();
 }
 
-// All tasks completed; `completed` is only populated for the signed-in user.
-export function isEntered(giveaway: GiveawayResponseDto): boolean {
-  return (
-    giveaway.tasks.length > 0 && giveaway.tasks.every((task) => task.completed)
-  );
-}
-
 // Masked delay before a visited task auto-claims, mimicking server-side verification.
 export const GIVEAWAY_TASK_VERIFY_MS = 20_000;

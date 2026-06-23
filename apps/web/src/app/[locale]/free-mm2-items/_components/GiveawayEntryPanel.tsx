@@ -2,6 +2,7 @@
 
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { CheckCircleIcon } from "@phosphor-icons/react";
+import { useGiveawayTaskCompletions } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useTranslations } from "next-intl";
 import { GiveawayTaskItem } from "./GiveawayTaskItem";
@@ -15,9 +16,10 @@ export function GiveawayEntryPanel({
 }) {
   const t = useTranslations("GIVEAWAY.ENTRY");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { data: completedTaskIds } = useGiveawayTaskCompletions(giveaway.id);
 
   const tasks = giveaway.tasks;
-  const done = tasks.filter((task) => task.completed).length;
+  const done = tasks.filter(({ id }) => completedTaskIds?.has(id)).length;
   const total = tasks.length;
   const entered = isAuthenticated && total > 0 && done === total;
 
@@ -34,7 +36,13 @@ export function GiveawayEntryPanel({
 
       <div className="divide-y divide-separator">
         {tasks.map((task) => (
-          <GiveawayTaskItem key={task.id} task={task} isActive={isActive} />
+          <GiveawayTaskItem
+            key={task.id}
+            giveawayId={giveaway.id}
+            task={task}
+            isActive={isActive}
+            completed={completedTaskIds?.has(task.id) ?? false}
+          />
         ))}
       </div>
 

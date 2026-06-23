@@ -6,6 +6,7 @@ import { TimerIcon, TrophyIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { useGiveawayTaskCompletions } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -15,7 +16,6 @@ import {
   hasStarted,
   heroPrize,
   isEnded,
-  isEntered,
   prizeNames,
 } from "./giveaway-utils";
 
@@ -29,9 +29,12 @@ export function GiveawayCard({
   const t = useTranslations("GIVEAWAY");
   const prize = heroPrize(giveaway);
   const color = getRarityColor(prize?.itemDetails?.rarity ?? "");
+  const { data: completedTaskIds } = useGiveawayTaskCompletions(giveaway.id);
   const ended = isEnded(giveaway);
   const started = hasStarted(giveaway);
-  const entered = isEntered(giveaway);
+  const entered =
+    giveaway.tasks.length > 0 &&
+    giveaway.tasks.every(({ id }) => completedTaskIds?.has(id));
   const value = giveawayValue(giveaway).toString();
   const title = prizeNames(giveaway);
 

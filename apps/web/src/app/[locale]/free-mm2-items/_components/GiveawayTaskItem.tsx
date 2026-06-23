@@ -17,11 +17,15 @@ import { GIVEAWAY_TASK_VERIFY_MS } from "./giveaway-utils";
 type GiveawayTask = GiveawayResponseDto["tasks"][number];
 
 export function GiveawayTaskItem({
+  giveawayId,
   task,
   isActive,
+  completed,
 }: {
+  giveawayId: GiveawayResponseDto["id"];
   task: GiveawayTask;
   isActive: boolean;
+  completed: boolean;
 }) {
   const t = useTranslations("GIVEAWAY");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -31,7 +35,6 @@ export function GiveawayTaskItem({
   const timerRef = useRef<number | null>(null);
 
   const { Icon, color } = GIVEAWAY_TASK_META[task.type];
-  const completed = task.completed ?? false;
   const processing = verifying || completeTask.isPending;
 
   useEffect(
@@ -52,21 +55,24 @@ export function GiveawayTaskItem({
     window.open(task.url, "_blank", "noopener,noreferrer");
     setVerifying(true);
     timerRef.current = window.setTimeout(() => {
-      completeTask.mutate(task.id, {
-        onSuccess: () =>
-          toast.success(t("TOASTS.CLAIM_SUCCESS.TITLE"), {
-            description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
-          }),
-        onError: (error: unknown) => {
-          setVerifying(false);
-          toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {
-            description:
-              error instanceof Error
-                ? error.message
-                : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
-          });
+      completeTask.mutate(
+        { giveawayId, giveawayTaskId: task.id },
+        {
+          onSuccess: () =>
+            toast.success(t("TOASTS.CLAIM_SUCCESS.TITLE"), {
+              description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
+            }),
+          onError: (error: unknown) => {
+            setVerifying(false);
+            toast.danger(t("TOASTS.CLAIM_ERROR.TITLE"), {
+              description:
+                error instanceof Error
+                  ? error.message
+                  : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
+            });
+          },
         },
-      });
+      );
     }, GIVEAWAY_TASK_VERIFY_MS);
   };
 
