@@ -1,7 +1,13 @@
 import type { User } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
 
-export class GiveawayWinnerUserResponseDto implements Partial<User> {
+export class GiveawayWinnerUserResponseDto
+  implements
+    Pick<
+      User,
+      "robloxUsername" | "robloxDisplayName" | "robloxUserId" | "avatarUrl"
+    >
+{
   @Expose()
   robloxUsername: User["robloxUsername"];
 
