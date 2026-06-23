@@ -1,5 +1,6 @@
 import type { Bot } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { TRADE_ACTION_TIMEOUT_MS } from "../../constants/bot.constants";
 import type { MessageType } from "../../constants/messaging.constants";
 import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
@@ -140,7 +141,7 @@ export class GameSessionManagerService implements OnModuleInit {
     botId: string,
     action: BotAction,
     data?: Record<string, unknown>,
-    timeoutMs = 30000,
+    timeoutMs = TRADE_ACTION_TIMEOUT_MS,
   ): Promise<unknown> {
     // Create bot action request and send directly via WebSocket manager
     const messageId = generateMessageId();
