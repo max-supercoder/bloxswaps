@@ -2,12 +2,12 @@
 
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { Button } from "@heroui/react";
-import { TimerIcon, TrophyIcon } from "@phosphor-icons/react";
+import { TicketIcon, TimerIcon, TrophyIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useGiveawayTaskCompletions } from "@web/src/hooks/giveaway/useGiveawayQueries";
-import { abbreviatePrice } from "@web/src/lib/utils";
+import { abbreviateCount, abbreviatePrice } from "@web/src/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -117,12 +117,28 @@ export function GiveawayCard({
             />
           )}
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <TrophyIcon className="size-4 shrink-0 text-warning" weight="fill" />
-          <span className="font-bold tabular-nums text-white">
-            {giveaway.winnerCount}
+        <div className="flex items-center gap-3">
+          {giveaway.totalEntries != null ? (
+            <span className="inline-flex items-center gap-1.5">
+              <TicketIcon
+                className="size-4 shrink-0 text-accent"
+                weight="fill"
+              />
+              <span className="font-bold tabular-nums text-white">
+                {abbreviateCount(giveaway.totalEntries)}
+              </span>
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-1.5">
+            <TrophyIcon
+              className="size-4 shrink-0 text-warning"
+              weight="fill"
+            />
+            <span className="font-bold tabular-nums text-white">
+              {giveaway.winnerCount}
+            </span>
           </span>
-        </span>
+        </div>
       </div>
 
       <Button

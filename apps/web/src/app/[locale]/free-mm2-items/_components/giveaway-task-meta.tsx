@@ -3,9 +3,12 @@ import {
   ClipboardTextIcon,
   DiscordLogoIcon,
   EnvelopeSimpleIcon,
+  GameControllerIcon,
   type Icon,
   InstagramLogoIcon,
   TiktokLogoIcon,
+  UserPlusIcon,
+  UsersThreeIcon,
   XLogoIcon,
   YoutubeLogoIcon,
 } from "@phosphor-icons/react";
@@ -46,6 +49,15 @@ export const GIVEAWAY_TASK_META: Record<GiveawayTaskType, TaskMeta> = {
   [GiveawayTaskType.DISCORD_JOIN_SERVER]: {
     Icon: DiscordLogoIcon,
     color: "#5865F2",
+  },
+  [GiveawayTaskType.ROBLOX_JOIN_GROUP]: {
+    Icon: UsersThreeIcon,
+    color: "#E2231A",
+  },
+  [GiveawayTaskType.ROBLOX_FOLLOW]: { Icon: UserPlusIcon, color: "#E2231A" },
+  [GiveawayTaskType.ROBLOX_PLAY_GAME]: {
+    Icon: GameControllerIcon,
+    color: "#E2231A",
   },
   [GiveawayTaskType.EMAIL_SIGNUP]: {
     Icon: EnvelopeSimpleIcon,

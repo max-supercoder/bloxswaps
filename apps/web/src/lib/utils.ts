@@ -14,3 +14,12 @@ export const abbreviatePrice = (price: string) => {
     return decimaledPrice.toDP(2).toString();
   }
 };
+
+// Compact formatter for whole-number counts (entries, etc.) — no forced decimals
+// like abbreviatePrice. Fixed locale keeps SSR and client output identical.
+const compactCount = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+export const abbreviateCount = (value: number) => compactCount.format(value);

@@ -4,6 +4,7 @@ import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import { useGiveawayTaskCompletions } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { useAuthStore } from "@web/src/stores/auth";
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { GiveawayTaskItem } from "./GiveawayTaskItem";
 
@@ -16,12 +17,17 @@ export function GiveawayEntryPanel({
 }) {
   const t = useTranslations("GIVEAWAY.ENTRY");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const reduce = useReducedMotion();
   const { data: completedTaskIds } = useGiveawayTaskCompletions(giveaway.id);
 
   const tasks = giveaway.tasks;
   const done = tasks.filter(({ id }) => completedTaskIds?.has(id)).length;
   const total = tasks.length;
   const entered = isAuthenticated && total > 0 && done === total;
+
+  // Reveal tasks one at a time: every completed task plus the next one to do.
+  const nextIndex = tasks.findIndex(({ id }) => !completedTaskIds?.has(id));
+  const visibleTasks = nextIndex === -1 ? tasks : tasks.slice(0, nextIndex + 1);
 
   return (
     <div>
@@ -35,14 +41,20 @@ export function GiveawayEntryPanel({
       </div>
 
       <div className="divide-y divide-separator">
-        {tasks.map((task) => (
-          <GiveawayTaskItem
+        {visibleTasks.map((task) => (
+          <motion.div
             key={task.id}
-            giveawayId={giveaway.id}
-            task={task}
-            isActive={isActive}
-            completed={completedTaskIds?.has(task.id) ?? false}
-          />
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <GiveawayTaskItem
+              giveawayId={giveaway.id}
+              task={task}
+              isActive={isActive}
+              completed={completedTaskIds?.has(task.id) ?? false}
+            />
+          </motion.div>
         ))}
       </div>
 

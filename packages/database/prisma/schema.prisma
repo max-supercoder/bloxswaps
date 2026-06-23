@@ -104,6 +104,9 @@ enum GiveawayTaskType {
   X_FOLLOW
   X_REPOST
   DISCORD_JOIN_SERVER
+  ROBLOX_JOIN_GROUP
+  ROBLOX_FOLLOW
+  ROBLOX_PLAY_GAME
   EMAIL_SIGNUP // Sign up for email marketing
   SURVEY // Complete a survey
 }

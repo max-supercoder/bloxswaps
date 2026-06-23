@@ -171,7 +171,29 @@ export class GiveawayService {
       take: GIVEAWAY_FEED_LIMIT,
     });
 
-    return giveaways;
+    // Total entry pool per giveaway = sum of each completed task's entry weight.
+    const completionCounts = await this.prisma.giveawayTaskCompletion.groupBy({
+      by: ["giveawayTaskId"],
+      where: {
+        giveawayTask: { giveawayId: { in: giveaways.map((g) => g.id) } },
+      },
+      _count: { giveawayTaskId: true },
+    });
+    const completionsByTask = new Map<GiveawayTask["id"], number>(
+      completionCounts.map((row) => [
+        row.giveawayTaskId,
+        row._count.giveawayTaskId,
+      ]),
+    );
+
+    return giveaways.map((giveaway) => ({
+      ...giveaway,
+      totalEntries: giveaway.tasks.reduce(
+        (sum, task) =>
+          sum + task.entries * (completionsByTask.get(task.id) ?? 0),
+        0,
+      ),
+    }));
   }
 
   async getGiveawayTaskCompletions(
