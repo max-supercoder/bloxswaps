@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Completa tareas para ganar participaciones y únete a los sorteos diarios para tener la oportunidad de ganar artículos MM2 gratis.",
       "BADGE_DAILY": "Sorteos diarios",
       "BADGE_FREE": "Participación gratuita",
-      "BADGE_INSTANT": "Gana monedas gratis",
-      "KICKER": "Ya está disponible"
+      "BADGE_INSTANT": "Gana monedas gratis"
     },
     "LEADERBOARD": {
       "BADGE": "Clasificaciones en directo",
@@ -1771,7 +1770,6 @@
       "NO_WINNERS": "No hay ganadores: este sorteo no ha tenido participantes.",
       "VALUE": "Valor",
       "STARTS_IN": "Comienza en",
-      "ENDING_IN": "Termina en",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

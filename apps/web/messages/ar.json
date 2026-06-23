@@ -1710,8 +1710,7 @@
       "SUBTITLE": "أكمل المهام لكسب فرص المشاركة وانضم إلى السحوبات اليومية للحصول على فرصة الفوز بعناصر MM2 مجانية.",
       "BADGE_DAILY": "هدايا يومية",
       "BADGE_FREE": "المشاركة مجانية",
-      "BADGE_INSTANT": "اربح عملات مجانية",
-      "KICKER": "متاح الآن"
+      "BADGE_INSTANT": "اربح عملات مجانية"
     },
     "LEADERBOARD": {
       "BADGE": "التصنيفات الحية",
@@ -1772,7 +1771,6 @@
       "NO_WINNERS": "لا يوجد فائزين - لم يكن لهذه الهبة أي مشاركات.",
       "VALUE": "القيمة",
       "STARTS_IN": "يبدأ في",
-      "ENDING_IN": "تنتهي بـ",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

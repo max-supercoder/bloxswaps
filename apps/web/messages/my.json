@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Selesaikan tugasan untuk masuk dan menang item MM2 percuma, tanpa syarat tersembunyi.",
       "BADGE_DAILY": "နေ့စဉ် လက်ဆောင်များ",
       "BADGE_FREE": "ဝင်ရောက်ရန် အခမဲ့",
-      "BADGE_INSTANT": "အခမဲ့ ကွိုင်များ ရယူပါ",
-      "KICKER": "ယခုတိုက်ရိုက်"
+      "BADGE_INSTANT": "အခမဲ့ ကွိုင်များ ရယူပါ"
     },
     "LEADERBOARD": {
       "BADGE": "Kedudukan Langsung",
@@ -1770,8 +1769,7 @@
       "WINNERS_PENDING": "Pemenang sedang dipilih…",
       "NO_WINNERS": "Tiada pemenang, giveaway ini tiada penyertaan.",
       "VALUE": "Nilai",
-      "STARTS_IN": "Bermula dalam",
-      "ENDING_IN": "Berakhir dalam"
+      "STARTS_IN": "Bermula dalam"
     },
     "COUNTDOWN": {
       "DAYS": "h",

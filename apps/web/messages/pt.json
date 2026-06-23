@@ -1767,7 +1767,6 @@
       "NO_WINNERS": "Não há vencedores - este sorteio não teve inscrições.",
       "VALUE": "Valor",
       "STARTS_IN": "Começa em",
-      "ENDING_IN": "Terminando em",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

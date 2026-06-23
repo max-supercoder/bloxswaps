@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Completa le attività per guadagnare partecipazioni e partecipare ai concorsi a premi giornalieri per avere la possibilità di vincere oggetti MM2 gratuiti.",
       "BADGE_DAILY": "Omaggi giornalieri",
       "BADGE_FREE": "Partecipazione gratuita",
-      "BADGE_INSTANT": "Vinci monete gratis",
-      "KICKER": "Ora online"
+      "BADGE_INSTANT": "Vinci monete gratis"
     },
     "LEADERBOARD": {
       "BADGE": "Classifiche in tempo reale",
@@ -1771,7 +1770,6 @@
       "NO_WINNERS": "Nessun vincitore: questo concorso a premi non ha ricevuto alcuna partecipazione.",
       "VALUE": "Valore",
       "STARTS_IN": "Inizia in",
-      "ENDING_IN": "Termina con",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Erledigen Sie Aufgaben, um Teilnahmekarten zu sammeln, und nehmen Sie an den täglichen Gewinnspielen teil, um kostenlose MM2-Gegenstände zu gewinnen.",
       "BADGE_DAILY": "Tägliche Gewinnspiele",
       "BADGE_FREE": "Teilnahme kostenlos",
-      "BADGE_INSTANT": "Gewinnen Sie kostenlose Coins",
-      "KICKER": "Jetzt live"
+      "BADGE_INSTANT": "Gewinnen Sie kostenlose Coins"
     },
     "LEADERBOARD": {
       "BADGE": "Live-Ranglisten",
@@ -1771,7 +1770,6 @@
       "NO_WINNERS": "Keine Gewinner – für dieses Gewinnspiel gab es keine Einsendungen.",
       "VALUE": "Wert",
       "STARTS_IN": "Beginnt in",
-      "ENDING_IN": "Endet mit",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

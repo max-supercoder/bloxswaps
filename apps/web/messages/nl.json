@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Voltooi taken om deelnames te verdienen en doe mee aan dagelijkse weggeefacties om kans te maken op gratis MM2-items.",
       "BADGE_DAILY": "Dagelijkse weggeefacties",
       "BADGE_FREE": "Deelname is gratis",
-      "BADGE_INSTANT": "Win gratis munten",
-      "KICKER": "Nu live"
+      "BADGE_INSTANT": "Win gratis munten"
     },
     "LEADERBOARD": {
       "BADGE": "Live ranglijsten",
@@ -1771,7 +1770,6 @@
       "NO_WINNERS": "Geen winnaars — er waren geen inzendingen voor deze weggeefactie.",
       "VALUE": "Waarde",
       "STARTS_IN": "Begint in",
-      "ENDING_IN": "Eindigt op",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

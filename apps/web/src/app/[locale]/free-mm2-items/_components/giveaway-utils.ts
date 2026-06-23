@@ -1,7 +1,7 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import Decimal from "decimal.js";
 
-export function featuredPrize(giveaway: GiveawayResponseDto) {
+function featuredPrize(giveaway: GiveawayResponseDto) {
   return giveaway.items[0];
 }
 

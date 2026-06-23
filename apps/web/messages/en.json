@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Complete the tasks to enter and win free MM2 items, no catch.",
       "BADGE_DAILY": "Daily giveaways",
       "BADGE_FREE": "Free to enter",
-      "BADGE_INSTANT": "Win free coins",
-      "KICKER": "Live now"
+      "BADGE_INSTANT": "Win free coins"
     },
     "LEADERBOARD": {
       "BADGE": "Live Rankings",
@@ -1770,8 +1769,7 @@
       "WINNERS_PENDING": "Winners are being drawn…",
       "NO_WINNERS": "No winners, this giveaway had no entries.",
       "VALUE": "Value",
-      "STARTS_IN": "Starts in",
-      "ENDING_IN": "Ending in"
+      "STARTS_IN": "Starts in"
     },
     "COUNTDOWN": {
       "DAYS": "d",

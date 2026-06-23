@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Kumpletuhin ang tasks para sumali at manalo ng free MM2 items, walang catch.",
       "BADGE_DAILY": "Daily giveaways",
       "BADGE_FREE": "Free to enter",
-      "BADGE_INSTANT": "Win free coins",
-      "KICKER": "Live now"
+      "BADGE_INSTANT": "Win free coins"
     },
     "LEADERBOARD": {
       "BADGE": "Live Rankings",
@@ -1770,8 +1769,7 @@
       "WINNERS_PENDING": "Pinipili na ang winners…",
       "NO_WINNERS": "Walang winners, walang entries ang giveaway na ito.",
       "VALUE": "Value",
-      "STARTS_IN": "Magsisimula sa",
-      "ENDING_IN": "Matatapos sa"
+      "STARTS_IN": "Magsisimula sa"
     },
     "COUNTDOWN": {
       "DAYS": "d",

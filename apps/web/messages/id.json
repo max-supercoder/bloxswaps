@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Selesaikan tugas untuk mendapatkan entri dan ikuti undian harian untuk kesempatan memenangkan item MM2 gratis.",
       "BADGE_DAILY": "Hadiah harian",
       "BADGE_FREE": "Bebas untuk berpartisipasi",
-      "BADGE_INSTANT": "Menangkan koin gratis",
-      "KICKER": "Sudah tersedia"
+      "BADGE_INSTANT": "Menangkan koin gratis"
     },
     "LEADERBOARD": {
       "BADGE": "Peringkat Langsung",
@@ -1771,7 +1770,6 @@
       "NO_WINNERS": "Tidak ada pemenang — undian ini tidak menerima peserta.",
       "VALUE": "Nilai",
       "STARTS_IN": "Dimulai pada",
-      "ENDING_IN": "Berakhir dengan",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

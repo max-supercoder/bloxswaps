@@ -1709,8 +1709,7 @@
       "SUBTITLE": "Accomplissez des tâches pour gagner des participations et participez aux tirages au sort quotidiens pour tenter de remporter des objets MM2 gratuits.",
       "BADGE_DAILY": "Cadeaux quotidiens",
       "BADGE_FREE": "Participation gratuite",
-      "BADGE_INSTANT": "Gagnez des pièces gratuites",
-      "KICKER": "Déjà en ligne"
+      "BADGE_INSTANT": "Gagnez des pièces gratuites"
     },
     "LEADERBOARD": {
       "BADGE": "Classements en direct",
@@ -1771,7 +1770,6 @@
       "NO_WINNERS": "Aucun gagnant — ce concours n'a reçu aucune participation.",
       "VALUE": "Valeur",
       "STARTS_IN": "Début à",
-      "ENDING_IN": "Se terminant par",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {

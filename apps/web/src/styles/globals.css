@@ -410,43 +410,6 @@
   animation: giveaway-sheen 900ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
-/* Rarity-hued conic glow ring revealed on giveaway-card hover (the variant-2
-   "spotlight"). --gw-ring is set per card to the item's rarity color; it
-   rotates only while hovered and is masked to a thin frame so it never covers
-   card content. Falls back to the accent when no rarity color is supplied. */
-@utility giveaway-spotlight {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    padding: 1.5px;
-    border-radius: inherit;
-    background: conic-gradient(
-      from var(--giveaway-ring-angle),
-      transparent 0 52%,
-      var(--gw-ring, var(--accent)) 68%,
-      color-mix(in oklch, var(--gw-ring, var(--accent)) 55%, white) 74%,
-      transparent 90%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 300ms cubic-bezier(0.25, 1, 0.5, 1);
-    pointer-events: none;
-  }
-
-  &:hover::before {
-    opacity: 1;
-    animation: giveaway-ring-spin 6s linear infinite;
-  }
-}
-
 @utility no-spinners {
   -moz-appearance: textfield;
 
@@ -577,20 +540,6 @@
 
   to {
     transform: translateX(360%) skewX(-12deg);
-  }
-}
-
-/* Drives the rotation of the giveaway-card hover spotlight ring. Registered so
-   the angle can interpolate; the global reduced-motion rule zeroes it. */
-@property --giveaway-ring-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes giveaway-ring-spin {
-  to {
-    --giveaway-ring-angle: 360deg;
   }
 }
 
