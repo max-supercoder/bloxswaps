@@ -4,18 +4,17 @@ import type {
   CreateGiveawayRequestDto,
   GiveawayItemRequestDto,
 } from "@bloxswaps/dto";
-import { Button, Card, NumberField } from "@heroui/react";
+import { Alert, Button, Card, NumberField } from "@heroui/react";
 import {
-  CalendarBlankIcon,
+  CheckCircleIcon,
   GiftIcon,
-  ListChecksIcon,
   PlusIcon,
   TrophyIcon,
 } from "@phosphor-icons/react";
 import { useAdminItemsQuery } from "@web/src/hooks/admin/useAdminItemsQuery";
 import { useCreateGiveaway } from "@web/src/hooks/admin/useAdminMutations";
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 import { isValidTaskUrl } from "./giveaway-form.shared";
 import {
@@ -29,6 +28,44 @@ import {
   type TaskDraft,
   TaskRowsEditor,
 } from "./giveaway-form-fields";
+
+function SectionCard({
+  step,
+  title,
+  description,
+  action,
+  children,
+}: {
+  step: string;
+  title: string;
+  description: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Card className="gap-5 border border-border/50 bg-overlay p-6">
+      <Card.Header>
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-baseline gap-3">
+            <span className="text-sm font-bold tabular-nums text-accent/80">
+              {step}
+            </span>
+            <div className="space-y-0.5">
+              <Card.Title className="text-base font-semibold text-white">
+                {title}
+              </Card.Title>
+              <Card.Description className="text-sm text-gray-400">
+                {description}
+              </Card.Description>
+            </div>
+          </div>
+          {action}
+        </div>
+      </Card.Header>
+      <Card.Content>{children}</Card.Content>
+    </Card>
+  );
+}
 
 export default function CreateGiveaway() {
   const { data: items, isPending: isLoadingItems } = useAdminItemsQuery();
@@ -155,24 +192,16 @@ export default function CreateGiveaway() {
   return (
     <motion.div
       animate="show"
-      className="space-y-6"
+      className="space-y-6 pb-4"
       initial="hidden"
       variants={ADMIN_ANIMATION_VARIANTS.container}
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-border/50 bg-overlay p-6">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-lg bg-accent-soft p-2">
-              <CalendarBlankIcon className="text-accent" size={20} />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-white">Details</h3>
-              <p className="text-sm text-gray-400">
-                Schedule the giveaway window and how many winners are drawn
-              </p>
-            </div>
-          </div>
-
+        <SectionCard
+          step="01"
+          title="Details"
+          description="Schedule the giveaway window and how many winners are drawn."
+        >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <DateTimeField
               label="Starts at"
@@ -206,27 +235,19 @@ export default function CreateGiveaway() {
             <LanguageField value={languageCode} onChange={setLanguageCode} />
           </div>
           {startsAt && endsAt && !validDates ? (
-            <p className="mt-3 rounded border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-[11px] text-warning">
+            <p className="mt-3 text-xs text-warning">
               End time must be after the start time.
             </p>
           ) : null}
-        </Card>
+        </SectionCard>
       </motion.div>
 
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-border/50 bg-overlay p-6">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-lg bg-accent-soft p-2">
-              <GiftIcon className="text-accent" size={20} />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-white">Prizes</h3>
-              <p className="text-sm text-gray-400">
-                Pick the items winners receive and set quantities
-              </p>
-            </div>
-          </div>
-
+        <SectionCard
+          step="02"
+          title="Prizes"
+          description="Pick the items winners receive and set quantities."
+        >
           <PrizePicker
             emptyHint="Select items to add them as prizes"
             isLoading={isLoadingItems}
@@ -237,25 +258,15 @@ export default function CreateGiveaway() {
             onQuantityChange={setPrizeQuantity}
             onRemove={removePrize}
           />
-        </Card>
+        </SectionCard>
       </motion.div>
 
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-        <Card className="border border-border/50 bg-overlay p-6">
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-accent-soft p-2">
-                <ListChecksIcon className="text-accent" size={20} />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-white">
-                  Entry tasks
-                </h3>
-                <p className="text-sm text-gray-400">
-                  Each completed task grants its entry count toward the draw
-                </p>
-              </div>
-            </div>
+        <SectionCard
+          step="03"
+          title="Entry tasks"
+          description="Each completed task grants its entry count toward the draw."
+          action={
             <Button
               className="h-9 shrink-0 border border-accent/30 bg-overlay font-medium text-white"
               size="sm"
@@ -264,52 +275,63 @@ export default function CreateGiveaway() {
               <PlusIcon size={16} />
               Add task
             </Button>
-          </div>
-
+          }
+        >
           <TaskRowsEditor
             minRows={1}
             tasks={tasks}
             onChange={updateTask}
             onRemove={removeTask}
           />
-        </Card>
+        </SectionCard>
       </motion.div>
 
       {attemptedSubmit && validationIssues.length > 0 ? (
         <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
-          <div className="rounded-md border border-warning/30 bg-warning/10 p-4">
-            <p className="mb-2 text-xs font-semibold text-warning">
-              Before you can create this giveaway
-            </p>
-            <ul className="space-y-1">
-              {validationIssues.map((issue) => (
-                <li
-                  key={issue}
-                  className="flex items-start gap-2 text-xs text-warning/90"
-                >
-                  <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-warning" />
-                  {issue}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Alert status="warning">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>Finish these before publishing</Alert.Title>
+              <Alert.Description>
+                <ul className="mt-1 space-y-1">
+                  {validationIssues.map((issue) => (
+                    <li key={issue} className="flex items-start gap-2">
+                      <span className="mt-1.5 size-1 shrink-0 rounded-full bg-current" />
+                      {issue}
+                    </li>
+                  ))}
+                </ul>
+              </Alert.Description>
+            </Alert.Content>
+          </Alert>
         </motion.div>
       ) : null}
 
-      <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
+      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-4 rounded-xl border border-border/50 bg-overlay px-4 py-3">
+        {isFormValid ? (
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
+            <CheckCircleIcon size={16} weight="fill" />
+            Ready to publish
+          </span>
+        ) : (
+          <span className="text-sm text-gray-400">
+            {validationIssues.length}{" "}
+            {validationIssues.length === 1 ? "item" : "items"} left to finish
+          </span>
+        )}
         <Button
-          className="h-12 w-full bg-accent font-medium text-white transition-colors"
+          className="h-10 bg-accent font-medium text-white"
           isPending={createGiveaway.isPending}
           onPress={handleSubmit}
         >
           {({ isPending }) => (
             <>
-              {isPending ? null : <GiftIcon size={18} />}
-              {isPending ? "Creating..." : "Create Giveaway"}
+              {isPending ? null : <GiftIcon size={16} />}
+              {isPending ? "Creating..." : "Create giveaway"}
             </>
           )}
         </Button>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

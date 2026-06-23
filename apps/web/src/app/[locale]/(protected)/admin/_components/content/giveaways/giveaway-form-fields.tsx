@@ -54,7 +54,7 @@ export interface TaskDraft {
 export const EMPTY_TASK: TaskDraft = {
   type: GiveawayTaskType.YOUTUBE_LIKE,
   description: "",
-  entries: "",
+  entries: "1",
   url: "",
 };
 
