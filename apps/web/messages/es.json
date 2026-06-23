@@ -1399,7 +1399,7 @@
       "ARIA_LABELS": {
         "CREATOR_CODE_PROGRESS": "Código creador progreso",
         "CURRENT_MILESTONE_PROGRESS": "Progreso actual de los hitos",
-        "PROGRESS_TO_AMOUNT": "Progresar hasta {cantidad} monedas"
+        "PROGRESS_TO_AMOUNT": "Progresar hasta {amount} monedas"
       }
     }
   },

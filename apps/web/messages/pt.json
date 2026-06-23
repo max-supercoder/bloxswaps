@@ -333,7 +333,7 @@
         "YOU_RECEIVE": "VOCÊ RECEBE",
         "ADD_BOT": "Adicionar Bot",
         "JOIN_LOBBY": "Junte-se ao lobby",
-        "STEP": "Passo {displayName}",
+        "STEP": "Passo {order, number}",
         "NO_STEPS_FOUND": "Não foram encontradas etapas de negociação.",
         "PREV": "Anterior",
         "NEXT": "Próximo"
@@ -1091,12 +1091,12 @@
         "FAQ_TITLE": "FAQs",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Quanto vale o [[[P0]] Vale na MM2?",
+            "QUESTION": "Quanto vale o {name} Vale na MM2?",
             "ANSWER": "{name} vale atualmente {value} na MM2. O valor é baseado na atividade de negociação ativa e é atualizado regularmente para refletir o mercado atual."
           },
           "ITEM_2": {
             "QUESTION": "Qual é a Raridade do {name} na MM2?",
-            "ANSWER": "{name} é um item de raridade [[[P0]] na MM2."
+            "ANSWER": "{name} é um item de raridade {rarity} na MM2."
           },
           "ITEM_3": {
             "QUESTION": "O {name} é um bom item para negociar no MM2?",
@@ -1399,7 +1399,7 @@
       "ARIA_LABELS": {
         "CREATOR_CODE_PROGRESS": "Criador Progresso do código",
         "CURRENT_MILESTONE_PROGRESS": "Progresso atual das etapas",
-        "PROGRESS_TO_AMOUNT": "Progresso para {montante} de moedas"
+        "PROGRESS_TO_AMOUNT": "Progresso para {amount} de moedas"
       }
     }
   },

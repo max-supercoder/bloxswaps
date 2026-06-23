@@ -208,7 +208,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Osiągnięto limit zapasów",
-          "DESCRIPTION": "W koszyku może znajdować się tylko {displayName} x {displayName}"
+          "DESCRIPTION": "W koszyku może znajdować się tylko {availableQuantity} x {displayName}"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Element już dodany",
@@ -224,7 +224,7 @@
         },
         "QUANTITY_ADJUSTED": {
           "TITLE": "Dostosowano ilość w koszyku",
-          "DESCRIPTION": "{displayName} zmniejszono do {displayName} (ograniczone zapasy)"
+          "DESCRIPTION": "{displayName} zmniejszono do {availableQuantity} (ograniczone zapasy)"
         }
       },
       "COOLDOWN_BANNER": {
@@ -805,7 +805,7 @@
         "FORECAST_DROPPING_REASON": "Liczba sprzedających przewyższa liczbę kupujących"
       },
       "RARITY_PAGE": {
-        "SUBTITLE": "Wszystkie [[[P0]] przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",
+        "SUBTITLE": "Wszystkie {rarity} przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",
         "BY_SLUG": {
           "unique": {
             "H1": "Unikalne wartości MM2",
@@ -1091,7 +1091,7 @@
         "FAQ_TITLE": "Najczęściej zadawane pytania",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Ile jest warte {name} P0]] w MM2?",
+            "QUESTION": "Ile jest warte {name} w MM2?",
             "ANSWER": "{name} jest obecnie warte {value} w MM2. Wartość ta opiera się na aktywnej działalności handlowej i jest regularnie aktualizowana w celu odzwierciedlenia bieżącego rynku."
           },
           "ITEM_2": {
@@ -1100,11 +1100,11 @@
           },
           "ITEM_3": {
             "QUESTION": "Czy {name} jest dobrym przedmiotem do handlu w MM2?",
-            "ANSWER_VERY_HIGH": "[[P0]] cieszy się bardzo dużym popytem, co czyni go jednym z najłatwiejszych w handlu przedmiotów o wysokiej wartości.",
-            "ANSWER_HIGH": "[[P0]] cieszy się dużym popytem, więc znalezienie partnera handlowego nie powinno być trudne.",
-            "ANSWER_MEDIUM": "[[P0]] ma umiarkowany popyt. Można nim handlować, ale znalezienie odpowiedniej oferty może zająć więcej czasu.",
-            "ANSWER_LOW": "[[P0]] ma niski popyt, co oznacza, że transakcje mogą być trudniejsze do zrealizowania, a wartości mogą się wahać.",
-            "ANSWER_NONE": "[[P0]] nie ma jeszcze śledzonego poziomu popytu, więc aktywność handlowa zależy od aktualnego zainteresowania graczy."
+            "ANSWER_VERY_HIGH": "{name} cieszy się bardzo dużym popytem, co czyni go jednym z najłatwiejszych w handlu przedmiotów o wysokiej wartości.",
+            "ANSWER_HIGH": "{name} cieszy się dużym popytem, więc znalezienie partnera handlowego nie powinno być trudne.",
+            "ANSWER_MEDIUM": "{name} ma umiarkowany popyt. Można nim handlować, ale znalezienie odpowiedniej oferty może zająć więcej czasu.",
+            "ANSWER_LOW": "{name} ma niski popyt, co oznacza, że transakcje mogą być trudniejsze do zrealizowania, a wartości mogą się wahać.",
+            "ANSWER_NONE": "{name} nie ma jeszcze śledzonego poziomu popytu, więc aktywność handlowa zależy od aktualnego zainteresowania graczy."
           },
           "ITEM_4": {
             "QUESTION": "Jak często zmieniają się wartości przedmiotów MM2?",
@@ -1399,7 +1399,7 @@
       "ARIA_LABELS": {
         "CREATOR_CODE_PROGRESS": "Postęp kodu twórcy",
         "CURRENT_MILESTONE_PROGRESS": "Bieżący postęp kamieni milowych",
-        "PROGRESS_TO_AMOUNT": "Postęp do {ilość} monet"
+        "PROGRESS_TO_AMOUNT": "Postęp do {amount} monet"
       }
     }
   },
@@ -1693,7 +1693,7 @@
       "OPEN_ROBLOX_PROFILE": "Zobacz profil Roblox"
     },
     "SEO": {
-      "TITLE": "[Profil [[P0]] - BloxSwaps",
+      "TITLE": "Profil {username} - BloxSwaps",
       "DESCRIPTION": "Zobacz ekwipunek MM2, statystyki handlowe i profil {username} na BloxSwaps."
     }
   }

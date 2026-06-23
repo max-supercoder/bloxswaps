@@ -1399,7 +1399,7 @@
       "ARIA_LABELS": {
         "CREATOR_CODE_PROGRESS": "Ersteller Code Fortschritt",
         "CURRENT_MILESTONE_PROGRESS": "Aktueller Stand der Meilensteine",
-        "PROGRESS_TO_AMOUNT": "Fortschritt zu {Anzahl} Münzen"
+        "PROGRESS_TO_AMOUNT": "Fortschritt zu {amount} Münzen"
       }
     }
   },

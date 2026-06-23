@@ -102,7 +102,7 @@
     "INVALID_USERNAME_ERROR": "Nom d'utilisateur Roblox invalide ou utilisateur non trouvé. Veuillez vérifier et réessayer.",
     "FETCH_PROFILE_ERROR": "Une erreur s'est produite lors de la récupération de votre profil Roblox. Veuillez réessayer.",
     "USER_NOT_FOUND_ERROR": "Utilisateur Roblox introuvable ou erreur API.",
-    "FETCH_IDENTITY_ERROR": "Échec de la récupération de l'identité Roblox (Erreur {état}). Veuillez réessayer.",
+    "FETCH_IDENTITY_ERROR": "Échec de la récupération de l'identité Roblox (Erreur {status}). Veuillez réessayer.",
     "CONNECTION_ERROR": "Une erreur s'est produite lors de la récupération de l'identité Roblox. Vérifiez votre connexion."
   },
   "NAV": {
@@ -1399,7 +1399,7 @@
       "ARIA_LABELS": {
         "CREATOR_CODE_PROGRESS": "Code créateur progrès",
         "CURRENT_MILESTONE_PROGRESS": "Progression des étapes actuelles",
-        "PROGRESS_TO_AMOUNT": "Progression jusqu'à {montant} pièces"
+        "PROGRESS_TO_AMOUNT": "Progression jusqu'à {amount} pièces"
       }
     }
   },
