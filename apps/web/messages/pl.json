@@ -1706,7 +1706,10 @@
     },
     "HERO": {
       "TITLE": "Darmowe MM2 Godlys",
-      "SUBTITLE": "Wykonuj zadania, aby zdobywać zgłoszenia i brać udział w codziennych konkursach z nagrodami, w których możesz wygrać darmowe przedmioty MM2."
+      "SUBTITLE": "Wykonuj zadania, aby zdobywać zgłoszenia i brać udział w codziennych konkursach z nagrodami, w których możesz wygrać darmowe przedmioty MM2.",
+      "BADGE_DAILY": "Codzienne rozdania",
+      "BADGE_FREE": "Darmowy udział",
+      "BADGE_INSTANT": "Wygraj darmowe monety"
     },
     "LEADERBOARD": {
       "BADGE": "Rankingi na żywo",

@@ -1706,7 +1706,10 @@
     },
     "HERO": {
       "TITLE": "MM2 Godlys gratuito",
-      "SUBTITLE": "Conclua tarefas para ganhar participações e participe nos sorteios diários para ter a oportunidade de ganhar itens MM2 gratuitos."
+      "SUBTITLE": "Conclua tarefas para ganhar participações e participe nos sorteios diários para ter a oportunidade de ganhar itens MM2 gratuitos.",
+      "BADGE_DAILY": "Sorteios diários",
+      "BADGE_FREE": "Participação gratuita",
+      "BADGE_INSTANT": "Ganhe moedas grátis"
     },
     "LEADERBOARD": {
       "BADGE": "Classificações em tempo real",

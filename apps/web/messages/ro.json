@@ -1706,7 +1706,10 @@
     },
     "HERO": {
       "TITLE": "MM2 Godlys gratuit",
-      "SUBTITLE": "Îndepliniți sarcinile pentru a participa și a câștiga obiecte MM2 gratuite, fără nicio capcană."
+      "SUBTITLE": "Îndepliniți sarcinile pentru a participa și a câștiga obiecte MM2 gratuite, fără nicio capcană.",
+      "BADGE_DAILY": "Tombole zilnice",
+      "BADGE_FREE": "Participare gratuită",
+      "BADGE_INSTANT": "Câștigă monede gratuite"
     },
     "LEADERBOARD": {
       "BADGE": "Clasamente în timp real",
