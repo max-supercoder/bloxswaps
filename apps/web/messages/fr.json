@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "MM2 Godlys gratuit",
-      "SUBTITLE": "Accomplissez des tâches pour gagner des participations et participez aux tirages au sort quotidiens pour tenter de remporter des objets MM2 gratuits."
+      "SUBTITLE": "Accomplissez des tâches pour gagner des participations et participez aux tirages au sort quotidiens pour tenter de remporter des objets MM2 gratuits.",
+      "BADGE_DAILY": "Cadeaux quotidiens",
+      "BADGE_FREE": "Participation gratuite",
+      "BADGE_INSTANT": "Gagnez des pièces gratuites",
+      "KICKER": "Déjà en ligne"
     },
     "LEADERBOARD": {
       "BADGE": "Classements en direct",
@@ -1860,7 +1864,8 @@
     "PRIZES_MORE": "{names} et bien plus encore !",
     "CARD": {
       "JOIN": "Rejoindre",
-      "STARTS_SOON": "Lancement prochain"
+      "STARTS_SOON": "Lancement prochain",
+      "JOINED": "Rejoint"
     },
     "BUNDLE": "{count}-lot d'articles"
   }

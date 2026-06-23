@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "MM2 Godlys Percuma",
-      "SUBTITLE": "Selesaikan tugasan untuk masuk dan menang item MM2 percuma, tanpa syarat tersembunyi."
+      "SUBTITLE": "Selesaikan tugasan untuk masuk dan menang item MM2 percuma, tanpa syarat tersembunyi.",
+      "BADGE_DAILY": "နေ့စဉ် လက်ဆောင်များ",
+      "BADGE_FREE": "ဝင်ရောက်ရန် အခမဲ့",
+      "BADGE_INSTANT": "အခမဲ့ ကွိုင်များ ရယူပါ",
+      "KICKER": "ယခုတိုက်ရိုက်"
     },
     "LEADERBOARD": {
       "BADGE": "Kedudukan Langsung",
@@ -1859,7 +1863,8 @@
     "PRIZES_MORE": "{names} & lagi!",
     "CARD": {
       "JOIN": "Sertai",
-      "STARTS_SOON": "Bermula nanti"
+      "STARTS_SOON": "Bermula nanti",
+      "JOINED": "ဝင်ရောက်ပြီး"
     }
   }
 }

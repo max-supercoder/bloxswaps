@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "Kostenloses MM2 Godlys",
-      "SUBTITLE": "Erledigen Sie Aufgaben, um Teilnahmekarten zu sammeln, und nehmen Sie an den täglichen Gewinnspielen teil, um kostenlose MM2-Gegenstände zu gewinnen."
+      "SUBTITLE": "Erledigen Sie Aufgaben, um Teilnahmekarten zu sammeln, und nehmen Sie an den täglichen Gewinnspielen teil, um kostenlose MM2-Gegenstände zu gewinnen.",
+      "BADGE_DAILY": "Tägliche Gewinnspiele",
+      "BADGE_FREE": "Teilnahme kostenlos",
+      "BADGE_INSTANT": "Gewinnen Sie kostenlose Coins",
+      "KICKER": "Jetzt live"
     },
     "LEADERBOARD": {
       "BADGE": "Live-Ranglisten",
@@ -1860,7 +1864,8 @@
     "PRIZES_MORE": "{names} & mehr!",
     "CARD": {
       "JOIN": "Mitmachen",
-      "STARTS_SOON": "Startet in Kürze"
+      "STARTS_SOON": "Startet in Kürze",
+      "JOINED": "Beigetreten"
     },
     "BUNDLE": "{count}-Artikelpaket"
   }

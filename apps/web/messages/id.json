@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "MM2 Godlys Gratis",
-      "SUBTITLE": "Selesaikan tugas untuk mendapatkan entri dan ikuti undian harian untuk kesempatan memenangkan item MM2 gratis."
+      "SUBTITLE": "Selesaikan tugas untuk mendapatkan entri dan ikuti undian harian untuk kesempatan memenangkan item MM2 gratis.",
+      "BADGE_DAILY": "Hadiah harian",
+      "BADGE_FREE": "Bebas untuk berpartisipasi",
+      "BADGE_INSTANT": "Menangkan koin gratis",
+      "KICKER": "Sudah tersedia"
     },
     "LEADERBOARD": {
       "BADGE": "Peringkat Langsung",
@@ -1860,7 +1864,8 @@
     "PRIZES_MORE": "{names} & lainnya!",
     "CARD": {
       "JOIN": "Bergabunglah",
-      "STARTS_SOON": "Segera dimulai"
+      "STARTS_SOON": "Segera dimulai",
+      "JOINED": "Bergabung"
     },
     "BUNDLE": "{count}-paket item"
   }

@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "Free MM2 Godlys",
-      "SUBTITLE": "Complete the tasks to enter and win free MM2 items, no catch."
+      "SUBTITLE": "Complete the tasks to enter and win free MM2 items, no catch.",
+      "BADGE_DAILY": "Daily giveaways",
+      "BADGE_FREE": "Free to enter",
+      "BADGE_INSTANT": "Win free coins",
+      "KICKER": "Live now"
     },
     "LEADERBOARD": {
       "BADGE": "Live Rankings",
@@ -1859,7 +1863,8 @@
     "PRIZES_MORE": "{names} & more!",
     "CARD": {
       "JOIN": "Join",
-      "STARTS_SOON": "Starts soon"
+      "STARTS_SOON": "Starts soon",
+      "JOINED": "Joined"
     }
   }
 }

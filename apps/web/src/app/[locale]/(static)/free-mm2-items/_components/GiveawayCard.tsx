@@ -15,6 +15,7 @@ import {
   hasStarted,
   heroPrize,
   isEnded,
+  isEntered,
   prizeNames,
 } from "./giveaway-utils";
 
@@ -30,9 +31,16 @@ export function GiveawayCard({
   const color = getRarityColor(prize?.itemDetails?.rarity ?? "");
   const ended = isEnded(giveaway);
   const started = hasStarted(giveaway);
+  const entered = isEntered(giveaway);
   const value = giveawayValue(giveaway).toString();
   const title = prizeNames(giveaway);
-  const rarity = prize?.itemDetails?.rarity;
+
+  const actionLabel = (() => {
+    if (!started) return t("CARD.STARTS_SOON");
+    if (ended) return t("DETAIL.ENDED");
+    if (entered) return t("CARD.JOINED");
+    return t("CARD.JOIN");
+  })();
 
   return (
     <div className="group flex w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-border/60 bg-surface/40 p-5 transition-colors hover:border-border">
@@ -53,14 +61,6 @@ export function GiveawayCard({
         </div>
       </div>
 
-      {rarity ? (
-        <span
-          className="text-[11px] font-bold uppercase tracking-[0.12em]"
-          style={{ color }}
-        >
-          {rarity}
-        </span>
-      ) : null}
       <h3 className="truncate text-lg font-bold text-white">
         {title.hasMore ? t("PRIZES_MORE", { names: title.text }) : title.text}
       </h3>
@@ -95,15 +95,11 @@ export function GiveawayCard({
 
       <Button
         className="mt-4 w-full"
-        variant="primary"
+        variant={entered ? "secondary" : "primary"}
         isDisabled={!started || ended}
         onPress={() => onSelect(giveaway.id)}
       >
-        {!started
-          ? t("CARD.STARTS_SOON")
-          : ended
-            ? t("DETAIL.ENDED")
-            : t("CARD.JOIN")}
+        {actionLabel}
       </Button>
     </div>
   );

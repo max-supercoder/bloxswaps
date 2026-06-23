@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "Free MM2 Godlys",
-      "SUBTITLE": "Kumpletuhin ang tasks para sumali at manalo ng free MM2 items, walang catch."
+      "SUBTITLE": "Kumpletuhin ang tasks para sumali at manalo ng free MM2 items, walang catch.",
+      "BADGE_DAILY": "Daily giveaways",
+      "BADGE_FREE": "Free to enter",
+      "BADGE_INSTANT": "Win free coins",
+      "KICKER": "Live now"
     },
     "LEADERBOARD": {
       "BADGE": "Live Rankings",
@@ -1859,7 +1863,8 @@
     "PRIZES_MORE": "{names} at iba pa!",
     "CARD": {
       "JOIN": "Sumali",
-      "STARTS_SOON": "Magsisimula na"
+      "STARTS_SOON": "Magsisimula na",
+      "JOINED": "Joined"
     }
   }
 }

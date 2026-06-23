@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "Gratis MM2 Godlys",
-      "SUBTITLE": "Voltooi taken om deelnames te verdienen en doe mee aan dagelijkse weggeefacties om kans te maken op gratis MM2-items."
+      "SUBTITLE": "Voltooi taken om deelnames te verdienen en doe mee aan dagelijkse weggeefacties om kans te maken op gratis MM2-items.",
+      "BADGE_DAILY": "Dagelijkse weggeefacties",
+      "BADGE_FREE": "Deelname is gratis",
+      "BADGE_INSTANT": "Win gratis munten",
+      "KICKER": "Nu live"
     },
     "LEADERBOARD": {
       "BADGE": "Live ranglijsten",
@@ -1860,7 +1864,8 @@
     "PRIZES_MORE": "{names} & meer!",
     "CARD": {
       "JOIN": "Aanmelden",
-      "STARTS_SOON": "Begint binnenkort"
+      "STARTS_SOON": "Begint binnenkort",
+      "JOINED": "Aangesloten"
     },
     "BUNDLE": "{count}-itembundel"
   }

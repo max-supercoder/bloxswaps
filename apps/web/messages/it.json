@@ -1706,7 +1706,11 @@
     },
     "HERO": {
       "TITLE": "MM2 Godlys gratuito",
-      "SUBTITLE": "Completa le attività per guadagnare partecipazioni e partecipare ai concorsi a premi giornalieri per avere la possibilità di vincere oggetti MM2 gratuiti."
+      "SUBTITLE": "Completa le attività per guadagnare partecipazioni e partecipare ai concorsi a premi giornalieri per avere la possibilità di vincere oggetti MM2 gratuiti.",
+      "BADGE_DAILY": "Omaggi giornalieri",
+      "BADGE_FREE": "Partecipazione gratuita",
+      "BADGE_INSTANT": "Vinci monete gratis",
+      "KICKER": "Ora online"
     },
     "LEADERBOARD": {
       "BADGE": "Classifiche in tempo reale",
@@ -1860,7 +1864,8 @@
     "PRIZES_MORE": "{names} e altro ancora!",
     "CARD": {
       "JOIN": "Iscriviti",
-      "STARTS_SOON": "A breve"
+      "STARTS_SOON": "A breve",
+      "JOINED": "Iscritto"
     },
     "BUNDLE": "{count}-pacchetto di articoli"
   }

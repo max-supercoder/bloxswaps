@@ -3,6 +3,9 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
+import LogoLoop, {
+  type LogoItem,
+} from "@web/src/components/ui/common/LogoLoop";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useRecentWinners } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
@@ -58,36 +61,38 @@ export function RecentWinners() {
 
   if (isLoading || recentWinners.length === 0) return null;
 
+  const logos: LogoItem[] = recentWinners.map((recentWinner) => ({
+    node: <WinnerCard {...recentWinner} />,
+  }));
+
   return (
-    <section className="mt-14">
-      <h2 className="mb-5 text-xl font-bold tracking-tight text-white">
+    <section className="relative mt-14 overflow-hidden py-8">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 select-none text-center text-[13vw] font-black leading-none tracking-tighter text-white/[0.03]"
+      >
+        WINNERS
+      </span>
+      <h2 className="mb-6 text-center text-xl font-bold tracking-tight text-white">
         {t("TITLE")}
       </h2>
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
-        {recentWinners.map(({ winner, prize, value, image, rarity }, index) => (
-          <WinnerCard
-            key={`${winner.user.robloxUserId}-${prize}`}
-            winner={winner}
-            prize={prize}
-            value={value}
-            image={image}
-            rarity={rarity}
-            index={index}
-          />
-        ))}
-      </ul>
+      <div className="overflow-hidden" dir="ltr">
+        <LogoLoop
+          logos={logos}
+          speed={40}
+          gap={12}
+          logoHeight={72}
+          pauseOnHover
+          fadeOut
+          fadeOutColor="#06080d"
+          ariaLabel={t("TITLE")}
+        />
+      </div>
     </section>
   );
 }
 
-function WinnerCard({
-  winner,
-  prize,
-  value,
-  image,
-  rarity,
-  index,
-}: RecentWinner & { index: number }) {
+function WinnerCard({ winner, prize, value, image, rarity }: RecentWinner) {
   const t = useTranslations("GIVEAWAY.RECENT_WINNERS");
   const avatarUrl = useRobloxAvatar(
     winner.user.robloxUserId,
@@ -97,10 +102,7 @@ function WinnerCard({
   const rarityColor = getRarityColor(rarity ?? "");
 
   return (
-    <li
-      className="flex w-[240px] shrink-0 animate-slide-fade-in snap-start items-center gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3"
-      style={{ animationDelay: `${index * 40}ms` }}
-    >
+    <div className="flex w-[240px] items-center gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3">
       <div className="relative size-12 shrink-0">
         <div
           aria-hidden
@@ -140,6 +142,6 @@ function WinnerCard({
         <CoinIcon className="size-3.5" />
         {abbreviatePrice(value)}
       </span>
-    </li>
+    </div>
   );
 }
