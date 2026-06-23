@@ -12,7 +12,7 @@ import {
   IsString,
   ValidateNested,
 } from "class-validator";
-import { GiveawayItemsRequestResponseDto } from "./giveaway-items-request-response.dto";
+import { GiveawayItemRequestDto } from "./giveaway-item-request.dto";
 import { GiveawayTaskRequestDto } from "./giveaway-task-request.dto";
 
 export class UpdateGiveawayRequestDto implements Partial<Giveaway> {
@@ -21,20 +21,20 @@ export class UpdateGiveawayRequestDto implements Partial<Giveaway> {
   @IsNotEmpty()
   @IsDate()
   @Type(() => Date)
-  startsAt?: Date;
+  startsAt?: Giveaway["startsAt"];
 
   @Expose()
   @IsOptional()
   @IsNotEmpty()
   @IsDate()
   @Type(() => Date)
-  endsAt?: Date;
+  endsAt?: Giveaway["endsAt"];
 
   @Expose()
   @IsOptional()
   @IsInt()
   @IsPositive()
-  winnerCount?: number;
+  winnerCount?: Giveaway["winnerCount"];
 
   @Expose()
   @IsOptional()
@@ -49,13 +49,13 @@ export class UpdateGiveawayRequestDto implements Partial<Giveaway> {
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
-  @Type(() => GiveawayItemsRequestResponseDto)
-  items?: GiveawayItemsRequestResponseDto[];
+  @Type(() => GiveawayItemRequestDto)
+  items?: GiveawayItemRequestDto[];
 
   @Expose()
   @IsOptional()
   @IsNotEmpty()
   @IsString()
   @IsISO6391()
-  languageCode?: string;
+  languageCode?: Giveaway["languageCode"];
 }

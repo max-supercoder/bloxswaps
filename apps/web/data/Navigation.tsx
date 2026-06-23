@@ -1,6 +1,7 @@
 import {
   ArrowsLeftRightIcon,
   CoinsIcon,
+  GiftIcon,
   LifebuoyIcon,
   SparkleIcon,
   SwapIcon,
@@ -88,6 +89,14 @@ export const Header = (
       path: "/faq",
       icon: <LifebuoyIcon size={18} weight="duotone" />,
       isActive: isPathActive("faq"),
+      perms: 0,
+    },
+    {
+      kind: "link",
+      name: t("NAV.GIVEAWAY"),
+      path: "/free-mm2-items",
+      icon: <GiftIcon size={18} weight="duotone" />,
+      isActive: isPathActive("free-mm2-items"),
       perms: 0,
     },
   ];

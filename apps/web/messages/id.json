@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
-    "TRADE_CHECKER": "Pemeriksa Trade"
+    "TRADE_CHECKER": "Pemeriksa Trade",
+    "GIVEAWAY": "Hadiah"
   },
   "PAGES": {
     "SEO": {
@@ -1780,5 +1781,174 @@
       "TITLE": "Profil {username} - BloxSwaps",
       "DESCRIPTION": "Lihat inventaris MM2, statistik trade, dan profil {username} di BloxSwaps."
     }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "MM2 Godlys Gratis | Hadiah dari BloxSwaps",
+      "DESCRIPTION": "Selesaikan tugas, dapatkan entri, dan ikuti undian harian MM2 untuk kesempatan memenangkan item langka secara gratis. Semakin banyak entri yang Anda miliki, semakin besar peluang Anda.",
+      "KEYWORDS": "Giveaway MM2, hadiah gratis, giveaway Murder Mystery 2, menangkan item MM2, item MM2 gratis, giveaway BloxSwaps, giveaway Roblox"
+    },
+    "HERO": {
+      "TITLE": "MM2 Godlys Gratis",
+      "SUBTITLE": "Selesaikan tugas untuk mendapatkan entri dan ikuti undian harian untuk kesempatan memenangkan item MM2 gratis.",
+      "BADGE_DAILY": "Hadiah harian",
+      "BADGE_FREE": "Bebas untuk berpartisipasi",
+      "BADGE_INSTANT": "Menangkan koin gratis"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Peringkat Langsung",
+      "WINNERS": "Pemenang",
+      "ENTRIES_AVAILABLE": "Entri yang tersedia",
+      "ACTIVE": "Aktif",
+      "TOP_PRIZES": "Hadiah utama",
+      "RANKED_BY_VALUE": "diurutkan berdasarkan nilai",
+      "TITLE": "Papan Peringkat",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Hadiah",
+      "COL_VALUE": "Nilai",
+      "COL_ENTRIES": "Entri",
+      "COL_WINNERS": "Pemenang",
+      "COL_ENDS": "Berakhir pada",
+      "ENTER": "Masukkan",
+      "MAX_ENTRIES": "Hingga {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Pemenang terbaru",
+      "WON": "menang {prize}",
+      "EMPTY": "Belum ada pemenang, jadilah yang pertama untuk berpartisipasi."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Cara kerjanya",
+      "STEP": "Langkah {number}",
+      "STEP_1": {
+        "TITLE": "Pilih opsi",
+        "DESCRIPTION": "Telusuri giveaway yang sedang berlangsung dan pilih hadiah yang ingin Anda menangkan."
+      },
+      "STEP_2": {
+        "TITLE": "Dapatkan entri",
+        "DESCRIPTION": "Selesaikan tugas-tugas singkat untuk mendapatkan kesempatan undian. Semakin banyak yang Anda selesaikan, semakin besar peluang Anda."
+      },
+      "STEP_3": {
+        "TITLE": "Menangkan secara gratis",
+        "DESCRIPTION": "Saat waktu habis, pemenang akan dipilih secara acak dan hadiah luar biasa itu menjadi milik Anda."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Saat ini tidak ada giveaway yang sedang berlangsung",
+      "DESCRIPTION": "Kunjungi kembali segera — hadiah baru sering dirilis."
+    },
+    "ERROR": {
+      "TITLE": "Tidak dapat memuat hadiah",
+      "DESCRIPTION": "Terjadi kesalahan. Silakan coba lagi sebentar lagi."
+    },
+    "DETAIL": {
+      "BACK": "Kembali ke giveaway",
+      "YOUR_ENTRIES": "Entri Anda",
+      "TIME_LEFT": "Waktu Tersisa",
+      "WINNERS": "Pemenang",
+      "TASKS_TITLE": "Dapatkan entri",
+      "ENDED": "Selesai",
+      "ENDED_NOTICE": "Undian ini telah berakhir. Pemenang telah diundi.",
+      "WINNERS_TITLE": "Pemenang",
+      "WINNERS_PENDING": "Pengundian pemenang sedang berlangsung…",
+      "NO_WINNERS": "Tidak ada pemenang — undian ini tidak menerima peserta.",
+      "VALUE": "Nilai",
+      "STARTS_IN": "Dimulai pada",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Selesaikan",
+      "CLAIM": "Klaim",
+      "CLAIMING": "Sedang memproses...",
+      "COMPLETED": "Selesai",
+      "LOGIN_REQUIRED": "Masuk untuk mendapatkan hadiah",
+      "VERIFYING": "Memverifikasi..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Entri telah diperoleh!",
+        "DESCRIPTION": "Entri Anda telah ditambahkan ke undian."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Tidak dapat menambahkan entri",
+        "DESCRIPTION": "Silakan coba tugas ini lagi sebentar lagi."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Cara Mendapatkan Godlys Gratis di MM2",
+          "PARAGRAPH_1": "BloxSwaps selalu menyelenggarakan tiga undian secara bersamaan, yaitu undian harian, mingguan, dan bulanan. Setiap undian memiliki hadiah yang telah ditentukan, dan untuk berpartisipasi, Anda cukup menyelesaikan tugas-tugas sederhana yang akan memberi Anda entri. Semakin banyak tugas yang Anda selesaikan, semakin banyak entri yang Anda kumpulkan, dan semakin tinggi peluang Anda untuk menang. Sistem ini bekerja seperti undian, di mana satu pemenang dipilih per undian, dan setiap entri meningkatkan peluang Anda."
+        },
+        "SECTION_2": {
+          "HEADING": "Hadiah yang Bisa Anda Menangkan",
+          "PARAGRAPH_1": "Hadiah-hadiah yang ditawarkan mencakup berbagai item MM2, dengan senjata \"Godly\" sebagai kategori hadiah utama. Senjata \"Godly\" termasuk di antara item paling langka dan paling dicari di MM2, dan BloxSwaps memberi Anda kesempatan nyata untuk memenangkannya secara gratis. Hadiah yang tersedia berganti-ganti di setiap undian, sehingga selalu ada item berbeda yang bisa Anda menangkan."
+        },
+        "SECTION_3": {
+          "HEADING": "Cara Mengikuti Giveaway",
+          "INTRO": "Ikut serta dalam giveaway di BloxSwaps sangat mudah. Setiap giveaway yang sedang berlangsung memiliki serangkaian tugas yang dapat Anda selesaikan untuk mendapatkan entri. Begini cara kerjanya:",
+          "LIST_ITEMS": {
+            "1": "Lihat hadiah yang sedang berlangsung di halaman ini.",
+            "2": "Pilih giveaway yang ingin Anda ikuti.",
+            "3": "Selesaikan tugas-tugas yang tersedia untuk mendapatkan kesempatan mengikuti undian.",
+            "4": "Tunggu pengundiannya. Pemenang dipilih secara acak dari semua peserta."
+          },
+          "OUTRO": "Semakin banyak tugas yang Anda selesaikan, semakin banyak entri yang Anda peroleh, dan semakin besar peluang Anda untuk menang."
+        },
+        "SECTION_4": {
+          "HEADING": "MM2 Godlys Gratis",
+          "PARAGRAPH_1": "Item \"Godly\" adalah senjata dengan nilai tertinggi di MM2, dan sangat sulit didapatkan melalui permainan biasa. Giveaway BloxSwaps secara rutin menampilkan pisau dan senjata api \"Godly\", sehingga pemain berkesempatan mendapatkan item seperti Corrupt, Elderwood Scythe, Batwing, dan lainnya secara gratis. Hadiah-hadiah baru ditambahkan dalam undian harian, mingguan, dan bulanan, sehingga selalu ada sesuatu yang layak untuk diikuti."
+        }
+      },
+      "FAQ_TITLE": "Pertanyaan yang Sering Diajukan",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Bagaimana pemenangnya dipilih?",
+          "ANSWER": "Pemenang dipilih secara acak dari semua entri yang terkumpul untuk giveaway tersebut. Cara kerjanya mirip undian, jadi semakin banyak entri yang Anda kumpulkan, semakin besar peluang Anda untuk menang."
+        },
+        "ITEM_2": {
+          "QUESTION": "Berapa banyak giveaway yang berlangsung sekaligus?",
+          "ANSWER": "Selalu ada setidaknya tiga giveaway yang berlangsung secara bersamaan, yaitu giveaway harian, mingguan, dan bulanan. Masing-masing memiliki hadiah dan kumpulan peserta tersendiri, sehingga Anda dapat mengikuti ketiganya secara bersamaan. Giveaway tambahan juga mungkin diadakan dari waktu ke waktu."
+        },
+        "ITEM_3": {
+          "QUESTION": "Berapa banyak entri yang bisa saya dapatkan?",
+          "ANSWER": "Jumlah entri yang dapat Anda peroleh bergantung pada jumlah tugas yang tersedia untuk setiap giveaway. Semakin banyak tugas yang Anda selesaikan, semakin banyak entri yang Anda dapatkan."
+        },
+        "ITEM_4": {
+          "QUESTION": "Apakah saya boleh mengikuti lebih dari satu undian?",
+          "ANSWER": "Ya, Anda dapat mengikuti beberapa undian sekaligus selama masing-masing undian tersebut masih aktif."
+        },
+        "ITEM_5": {
+          "QUESTION": "Kapan giveaway direset?",
+          "ANSWER": "Setiap jenis giveaway memiliki siklus resetnya sendiri. Giveaway harian direset setiap 24 jam, giveaway mingguan direset setiap 7 hari, dan giveaway bulanan direset pada awal setiap bulan."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Hadiah lainnya"
+    },
+    "FEATURED": {
+      "BADGE": "Hadiah unggulan",
+      "WORTH": "Nilai"
+    },
+    "ENTRY": {
+      "TITLE": "Selesaikan tugas-tugas berikut:",
+      "PROGRESS": "{done, number}/{total, number} selesai",
+      "ENTERED": "Anda sudah terdaftar, semoga sukses"
+    },
+    "PRIZES_MORE": "{names} & lainnya!",
+    "CARD": {
+      "JOIN": "Bergabunglah",
+      "STARTS_SOON": "Segera dimulai",
+      "JOINED": "Bergabung"
+    },
+    "BUNDLE": "{count}-paket item"
   }
 }

@@ -6,6 +6,7 @@ export enum MainTab {
   TRADES = "trades",
   USERS = "users",
   SYSTEM = "system",
+  GIVEAWAYS = "giveaways",
 }
 
 // Subtab types for each main tab
@@ -25,6 +26,11 @@ export enum SystemTab {
   TRADING = "trading",
   PRICES = "price-management",
   GROUPS = "item-groups",
+}
+
+export enum GiveawayTab {
+  CREATE = "create-giveaway",
+  MANAGE = "manage-giveaways",
 }
 
 // Navigation item interface

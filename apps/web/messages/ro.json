@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
-    "TRADE_CHECKER": "Verificator de schimburi"
+    "TRADE_CHECKER": "Verificator de schimburi",
+    "GIVEAWAY": "Cadouri"
   },
   "PAGES": {
     "SEO": {
@@ -1779,6 +1780,172 @@
     "SEO": {
       "TITLE": "Profilul lui {username} - BloxSwaps",
       "DESCRIPTION": "Vezi inventarul MM2, statisticile de schimb și profilul lui {username} pe BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "MM2 Godlys gratuite | Cadouri BloxSwaps",
+      "DESCRIPTION": "Finalizează sarcinile, câștigă participări și participă la tombolele zilnice MM2 pentru a avea șansa de a câștiga obiecte divine gratuite. Cu cât ai mai multe participări, cu atât ai șanse mai mari.",
+      "KEYWORDS": "Concurs MM2, cadouri gratuite, Concurs Murder Mystery 2, câștigați obiecte MM2, obiecte MM2 gratuite, Concurs BloxSwaps, concurs Roblox"
+    },
+    "HERO": {
+      "TITLE": "MM2 Godlys gratuit",
+      "SUBTITLE": "Îndepliniți sarcinile pentru a participa și a câștiga obiecte MM2 gratuite, fără nicio capcană.",
+      "BADGE_DAILY": "Tombole zilnice",
+      "BADGE_FREE": "Participare gratuită",
+      "BADGE_INSTANT": "Câștigă monede gratuite"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Clasamente în timp real",
+      "WINNERS": "Câștigători",
+      "ENTRIES_AVAILABLE": "Intrări disponibile",
+      "ACTIVE": "Activ",
+      "TOP_PRIZES": "Premiile principale",
+      "RANKED_BY_VALUE": "clasificate după valoare",
+      "TITLE": "Clasament",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Premiu",
+      "COL_VALUE": "Valoare",
+      "COL_ENTRIES": "Intrări",
+      "COL_WINNERS": "Câștigători",
+      "COL_ENDS": "Se termină în",
+      "ENTER": "Introduceți",
+      "MAX_ENTRIES": "Până la {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Câștigătorii recenți",
+      "WON": "a câștigat {prize}",
+      "EMPTY": "Nu există încă câștigători, fii primul care participă."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Cum funcționează",
+      "STEP": "Pasul {number}",
+      "STEP_1": {
+        "TITLE": "Alegeți un cadou",
+        "DESCRIPTION": "Răsfoiți promoțiile active și alegeți premiul dorit."
+      },
+      "STEP_2": {
+        "TITLE": "Finalizați sarcinile",
+        "DESCRIPTION": "Fiecare concurs are câteva sarcini rapide. Finalizați-le pe toate pentru a participa."
+      },
+      "STEP_3": {
+        "TITLE": "Câștigați-l gratuit",
+        "DESCRIPTION": "La expirarea timpului, câștigătorii sunt aleși la întâmplare, iar monedele vor fi creditate în soldul dvs."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "În prezent nu există promoții active",
+      "DESCRIPTION": "Reveniți în curând, apar regulat noi cadouri."
+    },
+    "ERROR": {
+      "TITLE": "Nu s-au putut încărca cadourile",
+      "DESCRIPTION": "A apărut o eroare. Vă rugăm să încercați din nou în câteva momente."
+    },
+    "DETAIL": {
+      "BACK": "Înapoi la cadouri",
+      "YOUR_ENTRIES": "Răspunsurile dumneavoastră",
+      "TIME_LEFT": "Timp rămas",
+      "WINNERS": "Câștigători",
+      "TASKS_TITLE": "Câștigați participări",
+      "ENDED": "Finalizat",
+      "ENDED_NOTICE": "Această campanie promoțională s-a încheiat. Câștigătorii au fost desemnați.",
+      "WINNERS_TITLE": "Câștigători",
+      "WINNERS_PENDING": "Se efectuează tragerea la sorți a câștigătorilor…",
+      "NO_WINNERS": "Nu există câștigători, această tombolă nu a avut participanți.",
+      "VALUE": "Valoare",
+      "STARTS_IN": "Începe în"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Finalizați",
+      "CLAIM": "Revendicare",
+      "CLAIMING": "Se încarcă...",
+      "COMPLETED": "Gata",
+      "LOGIN_REQUIRED": "Conectați-vă pentru a câștiga",
+      "VERIFYING": "Se verifică..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Puncte câștigate!",
+        "DESCRIPTION": "Înscrierile dvs. au fost adăugate la tombola."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Nu s-au putut adăuga intrări",
+        "DESCRIPTION": "Vă rugăm să încercați din nou sarcina peste câteva momente."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Cum să obțineți Godlys gratuit în MM2",
+          "PARAGRAPH_1": "BloxSwaps organizează în permanență trei tombole simultane: una zilnică, una săptămânală și una lunară. Fiecare tombolă are un premiu stabilit, iar pentru a participa, trebuie să îndepliniți sarcini simple care vă aduc bilete de participare. Cu cât îndepliniți mai multe sarcini, cu atât acumulați mai multe participări și cu atât crește șansa dvs. de a câștiga. Funcționează ca o tombolă: se extrage un câștigător pentru fiecare campanie, iar fiecare participare vă sporește șansele."
+        },
+        "SECTION_2": {
+          "HEADING": "Ce puteți câștiga",
+          "PARAGRAPH_1": "Cadourile acoperă o gamă variată de obiecte din MM2, armele „godly” reprezentând categoria principală de premii. Armele „godly” se numără printre cele mai rare și mai căutate obiecte din MM2, iar BloxSwaps îți oferă o șansă reală de a le câștiga gratuit. Premiile disponibile se schimbă de la o campanie la alta, astfel încât există întotdeauna obiecte diferite de câștigat."
+        },
+        "SECTION_3": {
+          "HEADING": "Cum să participați la un concurs cu premii",
+          "INTRO": "Participarea la un concurs pe BloxSwaps este simplă. Fiecare concurs activ are o serie de sarcini pe care le poți îndeplini pentru a câștiga participări. Iată cum funcționează:",
+          "LIST_ITEMS": {
+            "1": "Răsfoiți promoțiile active de pe această pagină.",
+            "2": "Alegeți un concurs la care doriți să participați.",
+            "3": "Finalizați sarcinile disponibile pentru a câștiga participări.",
+            "4": "Așteptați rezultatul tragerii la sorți. Câștigătorii sunt selectați aleatoriu dintre toți participanții."
+          },
+          "OUTRO": "Cu cât finalizați mai multe sarcini, cu atât câștigați mai multe participări și cu atât aveți șanse mai mari de a câștiga."
+        },
+        "SECTION_4": {
+          "HEADING": "MM2 Godlys gratuit",
+          "PARAGRAPH_1": "Obiectele „divine” sunt armele cu cea mai mare valoare din MM2 și sunt extrem de greu de obținut în cadrul jocului normal. Concursurile BloxSwaps oferă în mod regulat cuțite și arme de foc „divine”, oferind jucătorilor șansa de a câștiga gratuit obiecte precum Corrupt, Elderwood Scythe, Batwing și multe altele. Se adaugă premii noi în cadrul campaniilor de cadouri zilnice, săptămânale și lunare, așa că există întotdeauna ceva pentru care merită să participi."
+        }
+      },
+      "FAQ_TITLE": "Întrebări frecvente",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Cum sunt aleși câștigătorii?",
+          "ANSWER": "Câștigătorii sunt selectați aleatoriu dintre toate înscrierile colectate pentru acest concurs. Funcționează ca o tombolă, așa că, cu cât acumulați mai multe înscrieri, cu atât aveți șanse mai mari de a câștiga."
+        },
+        "ITEM_2": {
+          "QUESTION": "Câte campanii de cadouri se desfășoară simultan?",
+          "ANSWER": "Există întotdeauna cel puțin trei concursuri cu premii care se desfășoară simultan: unul zilnic, unul săptămânal și unul lunar. Fiecare are propriul premiu și propriul fond de premii, astfel încât puteți participa la toate trei în același timp. Din când în când pot fi organizate și alte concursuri cu premii."
+        },
+        "ITEM_3": {
+          "QUESTION": "Câte intrări pot obține?",
+          "ANSWER": "Numărul de participări pe care le puteți câștiga depinde de numărul de sarcini disponibile pentru fiecare tombolă. Cu cât finalizați mai multe sarcini, cu atât veți obține mai multe participări."
+        },
+        "ITEM_4": {
+          "QUESTION": "Pot participa la mai multe concursuri cu premii?",
+          "ANSWER": "Da, puteți participa la mai multe concursuri cu premii în același timp, atâta timp cât fiecare dintre ele este activ."
+        },
+        "ITEM_5": {
+          "QUESTION": "Când se resetează cadourile promoționale?",
+          "ANSWER": "Fiecare tip de promoție se resetează conform propriului ciclu. Promoția zilnică se resetează la fiecare 24 de ore, cea săptămânală la fiecare 7 zile, iar cea lunară la începutul fiecărei luni."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Mai multe cadouri"
+    },
+    "FEATURED": {
+      "BADGE": "Concurs cu premii",
+      "WORTH": "Valoare"
+    },
+    "ENTRY": {
+      "TITLE": "Finalizați sarcinile pentru a participa",
+      "PROGRESS": "{done, number}/{total, number} gata",
+      "ENTERED": "V-ați înregistrat, mult succes!"
+    },
+    "PRIZES_MORE": "{names} și multe altele!",
+    "CARD": {
+      "JOIN": "Alăturați-vă",
+      "STARTS_SOON": "Începe în curând"
     }
   }
 }

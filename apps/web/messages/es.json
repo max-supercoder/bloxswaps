@@ -109,7 +109,8 @@
     "FAQ": "Preguntas Frecuentes",
     "CREATOR_CODE": "Código del creador",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Sorteos"
   },
   "PAGES": {
     "SEO": {
@@ -1780,5 +1781,174 @@
       "TITLE": "Perfil de {username} - BloxSwaps",
       "DESCRIPTION": "Ver el inventario MM2, las estadísticas de operaciones y el perfil de {username} en BloxSwaps."
     }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Godlys MM2 gratis | Sorteos de BloxSwaps",
+      "DESCRIPTION": "Completa tareas, gana participaciones y participa en los sorteos diarios de MM2 para tener la oportunidad de ganar objetos Godly gratis. Cuantas más participaciones tengas, mayores serán tus posibilidades.",
+      "KEYWORDS": "Sorteo de MM2, godlys gratis, sorteo de Murder Mystery 2, gana artículos de MM2, artículos de MM2 gratis, sorteo de BloxSwaps, sorteo de Roblox"
+    },
+    "HERO": {
+      "TITLE": "MM2 Godlys gratis",
+      "SUBTITLE": "Completa tareas para ganar participaciones y únete a los sorteos diarios para tener la oportunidad de ganar artículos MM2 gratis.",
+      "BADGE_DAILY": "Sorteos diarios",
+      "BADGE_FREE": "Participación gratuita",
+      "BADGE_INSTANT": "Gana monedas gratis"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Clasificaciones en directo",
+      "WINNERS": "Ganadores",
+      "ENTRIES_AVAILABLE": "Entradas disponibles",
+      "ACTIVE": "Activos",
+      "TOP_PRIZES": "Premios principales",
+      "RANKED_BY_VALUE": "clasificados por valor",
+      "TITLE": "Clasificación",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Premio",
+      "COL_VALUE": "Valor",
+      "COL_ENTRIES": "Entradas",
+      "COL_WINNERS": "Ganadores",
+      "COL_ENDS": "Termina en",
+      "ENTER": "Introducir",
+      "MAX_ENTRIES": "Hasta {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Ganadores recientes",
+      "WON": "ganó {prize}",
+      "EMPTY": "Aún no hay ganadores, sé el primero en participar."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Cómo funciona",
+      "STEP": "Paso {number}",
+      "STEP_1": {
+        "TITLE": "Elige una opción",
+        "DESCRIPTION": "Echa un vistazo a los sorteos activos y elige el premio que te gustaría ganar."
+      },
+      "STEP_2": {
+        "TITLE": "Gana participaciones",
+        "DESCRIPTION": "Completa tareas rápidas para ganar participaciones. Cuantas más completes, mayores serán tus posibilidades."
+      },
+      "STEP_3": {
+        "TITLE": "Gánalo gratis",
+        "DESCRIPTION": "Cuando termine el tiempo, se sortearán los ganadores al azar y lo divino será tuyo."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "No hay sorteos activos en este momento",
+      "DESCRIPTION": "Vuelve pronto: publicamos sorteos nuevos con regularidad."
+    },
+    "ERROR": {
+      "TITLE": "No se han podido cargar los sorteos",
+      "DESCRIPTION": "Ha ocurrido un error. Inténtalo de nuevo en unos momentos."
+    },
+    "DETAIL": {
+      "BACK": "Participa en más sorteos",
+      "YOUR_ENTRIES": "Tus entradas",
+      "TIME_LEFT": "Tiempo restante",
+      "WINNERS": "Ganadores",
+      "TASKS_TITLE": "Gana participaciones",
+      "ENDED": "Finalizado",
+      "ENDED_NOTICE": "Este sorteo ha finalizado. Ya se han elegido los ganadores.",
+      "WINNERS_TITLE": "Ganadores",
+      "WINNERS_PENDING": "Se está realizando el sorteo de los ganadores...",
+      "NO_WINNERS": "No hay ganadores: este sorteo no ha tenido participantes.",
+      "VALUE": "Valor",
+      "STARTS_IN": "Comienza en",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Completar",
+      "CLAIM": "Reclamar",
+      "CLAIMING": "Reclamando...",
+      "COMPLETED": "Hecho",
+      "LOGIN_REQUIRED": "Inicia sesión para ganar",
+      "VERIFYING": "Comprobando..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "¡Entradas ganadas!",
+        "DESCRIPTION": "Tus participaciones se han añadido al sorteo."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "No se han podido añadir entradas",
+        "DESCRIPTION": "Intenta realizar la tarea de nuevo en unos momentos."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Cómo conseguir Godlys gratis en MM2",
+          "PARAGRAPH_1": "BloxSwaps organiza tres sorteos simultáneos en todo momento: uno diario, uno semanal y uno mensual. Cada sorteo tiene un premio fijo y, para participar, hay que completar tareas sencillas que te dan participaciones. Cuantas más tareas completes, más participaciones obtendrás y mayores serán tus posibilidades de ganar. Funciona como una rifa: se sortea un ganador por sorteo y cada participación aumenta tus probabilidades."
+        },
+        "SECTION_2": {
+          "HEADING": "Lo que puedes ganar",
+          "PARAGRAPH_1": "Los sorteos incluyen una amplia gama de artículos de MM2, siendo las armas Godly el nivel de premios principal. Las armas Godly se encuentran entre los artículos más raros y codiciados de MM2, y BloxSwaps te ofrece una oportunidad real de ganarlas gratis. Los premios disponibles van rotando entre los distintos sorteos, por lo que siempre hay artículos diferentes en juego."
+        },
+        "SECTION_3": {
+          "HEADING": "Cómo participar en un sorteo",
+          "INTRO": "Participar en un sorteo en BloxSwaps es muy sencillo. Cada sorteo activo tiene una serie de tareas que puedes completar para ganar participaciones. Así es como funciona:",
+          "LIST_ITEMS": {
+            "1": "Echa un vistazo a los sorteos activos en esta página.",
+            "2": "Selecciona el sorteo en el que quieres participar.",
+            "3": "Completa las tareas disponibles para ganar participaciones.",
+            "4": "Espera al sorteo. Los ganadores se seleccionan al azar entre todas las participaciones."
+          },
+          "OUTRO": "Cuantas más tareas completes, más participaciones ganarás y mayores serán tus posibilidades de ganar."
+        },
+        "SECTION_4": {
+          "HEADING": "MM2 Godlys gratis",
+          "PARAGRAPH_1": "Los objetos «Godly» son las armas de mayor valor en MM2, y son muy difíciles de conseguir en el juego normal. Los sorteos de BloxSwaps incluyen regularmente cuchillos y pistolas «Godly», lo que ofrece a los jugadores la oportunidad de ganar gratis objetos como Corrupt, Elderwood Scythe, Batwing y muchos más. Se añaden nuevos premios a los sorteos diarios, semanales y mensuales, por lo que siempre hay algo por lo que merece la pena participar."
+        }
+      },
+      "FAQ_TITLE": "Preguntas frecuentes",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "¿Cómo se eligen los ganadores?",
+          "ANSWER": "Los ganadores se seleccionan al azar entre todas las participaciones recibidas para ese sorteo. Funciona como una rifa, por lo que cuantas más participaciones consigas, mayores serán tus posibilidades de ganar."
+        },
+        "ITEM_2": {
+          "QUESTION": "¿Cuántos sorteos se celebran a la vez?",
+          "ANSWER": "Siempre hay al menos tres sorteos en marcha al mismo tiempo: uno diario, uno semanal y uno mensual. Cada uno tiene su propio premio y su propio fondo de premios, por lo que puedes participar en los tres a la vez. De vez en cuando también pueden celebrarse sorteos adicionales."
+        },
+        "ITEM_3": {
+          "QUESTION": "¿Cuántas entradas puedo ganar?",
+          "ANSWER": "El número de participaciones que puedes ganar depende de cuántas tareas haya disponibles para cada sorteo. Cuantas más tareas completes, más participaciones obtendrás."
+        },
+        "ITEM_4": {
+          "QUESTION": "¿Puedo participar en más de un sorteo?",
+          "ANSWER": "Sí, puedes participar en varios sorteos al mismo tiempo, siempre y cuando cada uno de ellos esté activo."
+        },
+        "ITEM_5": {
+          "QUESTION": "¿Cuándo se reinician los sorteos?",
+          "ANSWER": "Cada tipo de sorteo se reinicia según su propio ciclo. El sorteo diario se reinicia cada 24 horas, el semanal cada 7 días y el mensual al comienzo de cada mes."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Más sorteos"
+    },
+    "FEATURED": {
+      "BADGE": "Sorteo destacado",
+      "WORTH": "Vale la pena"
+    },
+    "ENTRY": {
+      "TITLE": "Completa las tareas para participar",
+      "PROGRESS": "{done, number}/{total, number} hecho",
+      "ENTERED": "Ya estás registrado, ¡buena suerte!"
+    },
+    "PRIZES_MORE": "{names} ¡y mucho más!",
+    "CARD": {
+      "JOIN": "Únete",
+      "STARTS_SOON": "Comienza pronto",
+      "JOINED": "Se ha unido"
+    },
+    "BUNDLE": "{count}-paquete de artículos"
   }
 }

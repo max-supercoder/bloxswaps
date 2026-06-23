@@ -1,14 +1,16 @@
+import type { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
+import type { Giveaway, GiveawayTask } from "@bloxswaps/database";
 import {
-  AuthenticatedSession,
-  PartialSession,
-} from "@api/src/modules/auth/auth.types";
-import { GiveawayResponseDto } from "@bloxswaps/dto";
+  GiveawayResponseDto,
+  GiveawayTaskCompletionResponseDto,
+} from "@bloxswaps/dto";
 import {
   Controller,
   Get,
   Param,
   ParseIntPipe,
   Post,
+  Query,
   SerializeOptions,
   Session,
 } from "@nestjs/common";
@@ -21,7 +23,7 @@ export class GiveawayController {
 
   @Post("tasks/:giveawayTaskId/completions")
   async completeGiveawayTask(
-    @Param("giveawayTaskId", ParseIntPipe) giveawayTaskId: number,
+    @Param("giveawayTaskId", ParseIntPipe) giveawayTaskId: GiveawayTask["id"],
     @Session() session: AuthenticatedSession,
   ) {
     await this.giveawayService.completeGiveawayTask(
@@ -33,7 +35,28 @@ export class GiveawayController {
   @Get("active")
   @Public()
   @SerializeOptions({ type: GiveawayResponseDto })
-  async getActiveGiveaways(@Session() session: PartialSession) {
-    return await this.giveawayService.getActiveGiveaways(session.user?.id);
+  async getActiveGiveaways(
+    @Query("languageCode") languageCode?: Giveaway["languageCode"],
+  ) {
+    return await this.giveawayService.getActiveGiveaways(languageCode);
+  }
+
+  @Get(":giveawayId/completions")
+  @SerializeOptions({ type: GiveawayTaskCompletionResponseDto })
+  async getGiveawayTaskCompletions(
+    @Param("giveawayId", ParseIntPipe) giveawayId: Giveaway["id"],
+    @Session() session: AuthenticatedSession,
+  ) {
+    return await this.giveawayService.getGiveawayTaskCompletions(
+      giveawayId,
+      session.user.id,
+    );
+  }
+
+  @Get("winners")
+  @Public()
+  @SerializeOptions({ type: GiveawayResponseDto })
+  async getRecentWinners() {
+    return await this.giveawayService.getRecentWinners();
   }
 }

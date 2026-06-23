@@ -7,14 +7,18 @@ import type {
 } from "@bloxswaps/database";
 import type {
   BanUserRequestDto,
+  CreateGiveawayRequestDto,
   CreateItemGroupRequestDto,
+  GiveawayResponseDto,
   IncrementUserBalanceRequestDto,
   ItemGroupResponseDto,
+  OffsetPaginatedGiveawaysResponseDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
   SettingRequestResponseDto,
   TradeResponseDto,
   TransactionResponseDto,
+  UpdateGiveawayRequestDto,
   UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
@@ -173,6 +177,43 @@ const createPrice = async (data: {
   }
 };
 
+const createGiveaway = async (data: CreateGiveawayRequestDto) => {
+  try {
+    const { data: response } = await api.post<ApiResponse<GiveawayResponseDto>>(
+      "/admin/giveaways",
+      data,
+    );
+    return response.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create giveaway");
+  }
+};
+
+const listGiveaways = async ({ page, pageSize }: OffsetPaginationQueryDto) => {
+  try {
+    const { data } = await api.get<
+      ApiResponse<OffsetPaginatedGiveawaysResponseDto>
+    >("/admin/giveaways", { params: { page, pageSize } });
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch giveaways");
+  }
+};
+
+const updateGiveaway = async (
+  giveawayId: GiveawayResponseDto["id"],
+  data: UpdateGiveawayRequestDto,
+) => {
+  try {
+    const { data: response } = await api.patch<
+      ApiResponse<GiveawayResponseDto>
+    >(`/admin/giveaways/${giveawayId}`, data);
+    return response.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update giveaway");
+  }
+};
+
 const getItemGroups = async () => {
   try {
     const { data } =
@@ -232,6 +273,9 @@ export const admin = {
   updateItemManualPrice,
   updateItemStockLimit,
   createPrice,
+  createGiveaway,
+  listGiveaways,
+  updateGiveaway,
   getItemGroups,
   createItemGroup,
   updateItemGroup,

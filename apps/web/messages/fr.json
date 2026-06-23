@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Code créateur",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Cadeaux"
   },
   "PAGES": {
     "SEO": {
@@ -1780,5 +1781,174 @@
       "TITLE": "Profil de {username} - BloxSwaps",
       "DESCRIPTION": "Consultez l'inventaire MM2, les statistiques de trading et le profil de {username} sur BloxSwaps."
     }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Godlys MM2 gratuits | Cadeaux BloxSwaps",
+      "DESCRIPTION": "Accomplissez des tâches, gagnez des participations et participez aux tirages au sort quotidiens MM2 pour tenter de remporter des objets divins gratuits. Plus vous avez de participations, plus vos chances sont élevées.",
+      "KEYWORDS": "Concours MM2, Godlys gratuits, concours Murder Mystery 2, gagner des objets MM2, objets MM2 gratuits, concours BloxSwaps, concours Roblox"
+    },
+    "HERO": {
+      "TITLE": "MM2 Godlys gratuit",
+      "SUBTITLE": "Accomplissez des tâches pour gagner des participations et participez aux tirages au sort quotidiens pour tenter de remporter des objets MM2 gratuits.",
+      "BADGE_DAILY": "Cadeaux quotidiens",
+      "BADGE_FREE": "Participation gratuite",
+      "BADGE_INSTANT": "Gagnez des pièces gratuites"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Classements en direct",
+      "WINNERS": "Gagnants",
+      "ENTRIES_AVAILABLE": "Entrées disponibles",
+      "ACTIVE": "Actifs",
+      "TOP_PRIZES": "Les meilleurs prix",
+      "RANKED_BY_VALUE": "classés par valeur",
+      "TITLE": "Classement",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Récompense",
+      "COL_VALUE": "Valeur",
+      "COL_ENTRIES": "Entrées",
+      "COL_WINNERS": "Gagnants",
+      "COL_ENDS": "Se termine par",
+      "ENTER": "Entrer",
+      "MAX_ENTRIES": "Jusqu'à {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Lauréats récents",
+      "WON": "a remporté {prize}",
+      "EMPTY": "Aucun gagnant pour l'instant, soyez le premier à participer."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Comment ça marche",
+      "STEP": "Étape {number}",
+      "STEP_1": {
+        "TITLE": "Choisissez un menu déroulant",
+        "DESCRIPTION": "Parcourez les concours en cours et sélectionnez le prix que vous souhaitez gagner."
+      },
+      "STEP_2": {
+        "TITLE": "Gagner des participations",
+        "DESCRIPTION": "Réalisez des tâches rapides pour gagner des participations. Plus vous en réalisez, plus vous augmentez vos chances."
+      },
+      "STEP_3": {
+        "TITLE": "Gagnez-la gratuitement",
+        "DESCRIPTION": "À la fin du compte à rebours, les gagnants sont tirés au sort et le butin est à vous."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Aucune offre promotionnelle en cours pour le moment",
+      "DESCRIPTION": "Revenez bientôt — de nouveaux cadeaux sont régulièrement mis en ligne."
+    },
+    "ERROR": {
+      "TITLE": "Impossible de charger les cadeaux",
+      "DESCRIPTION": "Une erreur s'est produite. Veuillez réessayer dans quelques instants."
+    },
+    "DETAIL": {
+      "BACK": "Participez à d'autres concours",
+      "YOUR_ENTRIES": "Vos contributions",
+      "TIME_LEFT": "Temps restant",
+      "WINNERS": "Gagnants",
+      "TASKS_TITLE": "Gagner des participations",
+      "ENDED": "Terminé",
+      "ENDED_NOTICE": "Ce concours est terminé. Les gagnants ont été tirés au sort.",
+      "WINNERS_TITLE": "Gagnants",
+      "WINNERS_PENDING": "Le tirage au sort des gagnants est en cours…",
+      "NO_WINNERS": "Aucun gagnant — ce concours n'a reçu aucune participation.",
+      "VALUE": "Valeur",
+      "STARTS_IN": "Début à",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Terminer",
+      "CLAIM": "Réclamation",
+      "CLAIMING": "En cours de récupération...",
+      "COMPLETED": "Terminé",
+      "LOGIN_REQUIRED": "Connectez-vous pour gagner",
+      "VERIFYING": "Vérification en cours..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Entrées gagnées !",
+        "DESCRIPTION": "Vos participations ont été ajoutées au concours."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Impossible d'ajouter des entrées",
+        "DESCRIPTION": "Veuillez réessayer dans quelques instants."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Comment obtenir des Godlys gratuits dans MM2",
+          "PARAGRAPH_1": "BloxSwaps organise en permanence trois concours simultanés : un quotidien, un hebdomadaire et un mensuel. Chaque concours offre un prix défini, et pour y participer, vous devez accomplir des tâches simples qui vous rapportent des participations. Plus vous accomplissez de tâches, plus vous accumulez de participations, et plus vos chances de gagner sont élevées. Cela fonctionne comme une tombola : un gagnant est tiré au sort par concours, et chaque participation augmente vos chances."
+        },
+        "SECTION_2": {
+          "HEADING": "Ce que vous pouvez gagner",
+          "PARAGRAPH_1": "Les concours couvrent toute une gamme d'objets MM2, les armes Godly constituant le niveau de prix principal. Les objets Godly comptent parmi les plus rares et les plus recherchés dans MM2, et BloxSwaps vous offre une chance réelle de les gagner gratuitement. Les prix disponibles varient d'un concours à l'autre, il y a donc toujours des objets différents à gagner."
+        },
+        "SECTION_3": {
+          "HEADING": "Comment participer à un concours",
+          "INTRO": "Participer à un concours sur BloxSwaps est très simple. Chaque concours en cours comporte une série de tâches à accomplir pour gagner des participations. Voici comment cela fonctionne :",
+          "LIST_ITEMS": {
+            "1": "Parcourez les concours en cours sur cette page.",
+            "2": "Choisissez le concours auquel vous souhaitez participer.",
+            "3": "Réalisez les tâches disponibles pour gagner des participations.",
+            "4": "Attendez le tirage au sort. Les gagnants sont sélectionnés au hasard parmi toutes les participations."
+          },
+          "OUTRO": "Plus vous accomplissez de tâches, plus vous gagnez de participations, et plus vous augmentez vos chances de gagner."
+        },
+        "SECTION_4": {
+          "HEADING": "MM2 Godlys gratuit",
+          "PARAGRAPH_1": "Les objets « Godly » sont les armes les plus puissantes de MM2, réputées difficiles à obtenir en jeu. Les concours BloxSwaps proposent régulièrement des couteaux et pistolets « Godly », offrant aux joueurs une chance de gagner gratuitement des items comme Corrupt, Elderwood Scythe, Batwing et bien d'autres. De nouveaux prix sont ajoutés aux concours quotidiens, hebdomadaires et mensuels, il y a donc toujours quelque chose qui vaut la peine d'être gagné."
+        }
+      },
+      "FAQ_TITLE": "FAQ",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Comment les gagnants sont-ils sélectionnés ?",
+          "ANSWER": "Les gagnants sont sélectionnés au hasard parmi toutes les participations recueillies pour ce concours. Cela fonctionne comme une tombola : plus vous accumulez de participations, plus vos chances de gagner sont élevées."
+        },
+        "ITEM_2": {
+          "QUESTION": "Combien de concours sont organisés simultanément ?",
+          "ANSWER": "Il y a toujours au moins trois concours en cours simultanément : un quotidien, un hebdomadaire et un mensuel. Chacun dispose de son propre prix et de son propre pool de participants, vous pouvez donc participer aux trois en même temps. D'autres concours peuvent également être organisés de temps à autre."
+        },
+        "ITEM_3": {
+          "QUESTION": "Combien d'entrées puis-je gagner ?",
+          "ANSWER": "Le nombre de participations que vous pouvez obtenir dépend du nombre de tâches disponibles pour chaque concours. Plus vous effectuez de tâches, plus vous obtenez de participations."
+        },
+        "ITEM_4": {
+          "QUESTION": "Puis-je participer à plusieurs concours ?",
+          "ANSWER": "Oui, vous pouvez participer à plusieurs concours simultanément, à condition que chacun soit actif."
+        },
+        "ITEM_5": {
+          "QUESTION": "Quand les cadeaux promotionnels sont-ils réinitialisés ?",
+          "ANSWER": "Chaque type de cadeau est réinitialisé selon son propre cycle. Le cadeau quotidien est réinitialisé toutes les 24 heures, le cadeau hebdomadaire toutes les 7 jours et le cadeau mensuel au début de chaque mois."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Plus de cadeaux"
+    },
+    "FEATURED": {
+      "BADGE": "Concours en vedette",
+      "WORTH": "Valeur"
+    },
+    "ENTRY": {
+      "TITLE": "Réaliser les tâches pour participer",
+      "PROGRESS": "{done, number}/{total, number} terminé",
+      "ENTERED": "Vous êtes inscrit, bonne chance !"
+    },
+    "PRIZES_MORE": "{names} et bien plus encore !",
+    "CARD": {
+      "JOIN": "Rejoindre",
+      "STARTS_SOON": "Lancement prochain",
+      "JOINED": "Rejoint"
+    },
+    "BUNDLE": "{count}-lot d'articles"
   }
 }
