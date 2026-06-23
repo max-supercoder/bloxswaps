@@ -20,6 +20,10 @@ export class GiveawayResponseDto implements Partial<Giveaway> {
   @Expose()
   languageCode: Giveaway["languageCode"];
 
+  // Aggregate entry pool across all participants; computed for the active feed.
+  @Expose()
+  totalEntries?: number;
+
   @Expose()
   @Type(() => GiveawayItemResponseDto)
   items: GiveawayItemResponseDto[];
