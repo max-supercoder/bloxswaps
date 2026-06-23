@@ -20,6 +20,9 @@ export const TASK_TYPE_LABELS: Record<GiveawayTaskType, string> = {
   [GiveawayTaskType.X_FOLLOW]: "X — Follow",
   [GiveawayTaskType.X_REPOST]: "X — Repost",
   [GiveawayTaskType.DISCORD_JOIN_SERVER]: "Discord — Join server",
+  [GiveawayTaskType.ROBLOX_JOIN_GROUP]: "Roblox — Join group",
+  [GiveawayTaskType.ROBLOX_FOLLOW]: "Roblox — Follow account",
+  [GiveawayTaskType.ROBLOX_PLAY_GAME]: "Roblox — Play game",
   [GiveawayTaskType.EMAIL_SIGNUP]: "Email — Sign up",
   [GiveawayTaskType.SURVEY]: "Survey",
 };
