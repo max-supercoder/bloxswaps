@@ -62,7 +62,13 @@ function GiveawayHero() {
 function GiveawayEmpty() {
   const t = useTranslations("GIVEAWAY.EMPTY");
   return (
-    <div className="flex flex-col items-center py-20 text-center">
+    <div className="relative flex flex-col items-center overflow-hidden py-20 text-center">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 select-none text-center text-[22vw] font-black leading-none tracking-tighter text-white/[0.03]"
+      >
+        SOON
+      </span>
       <GiftIcon className="size-10 text-muted/50" weight="duotone" />
       <h2 className="mt-4 text-lg font-semibold text-white">{t("TITLE")}</h2>
       <p className="mt-1 text-sm text-muted">{t("DESCRIPTION")}</p>
