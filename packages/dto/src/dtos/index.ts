@@ -7,6 +7,7 @@ export * from "./giveaway/create-giveaway-request.dto";
 export * from "./giveaway/giveaway-item-request.dto";
 export * from "./giveaway/giveaway-item-response.dto";
 export * from "./giveaway/giveaway-response.dto";
+export * from "./giveaway/giveaway-task-completion-response.dto";
 export * from "./giveaway/giveaway-task-request.dto";
 export * from "./giveaway/giveaway-task-response.dto";
 export * from "./giveaway/giveaway-winner-response.dto";

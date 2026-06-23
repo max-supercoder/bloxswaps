@@ -1,9 +1,9 @@
+import type { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
+import type { Giveaway, GiveawayTask } from "@bloxswaps/database";
 import {
-  AuthenticatedSession,
-  PartialSession,
-} from "@api/src/modules/auth/auth.types";
-import { Giveaway, GiveawayTask } from "@bloxswaps/database";
-import { GiveawayResponseDto } from "@bloxswaps/dto";
+  GiveawayResponseDto,
+  GiveawayTaskCompletionResponseDto,
+} from "@bloxswaps/dto";
 import {
   Controller,
   Get,
@@ -36,12 +36,20 @@ export class GiveawayController {
   @Public()
   @SerializeOptions({ type: GiveawayResponseDto })
   async getActiveGiveaways(
-    @Session() session: PartialSession,
     @Query("languageCode") languageCode?: Giveaway["languageCode"],
   ) {
-    return await this.giveawayService.getActiveGiveaways(
-      session.user?.id,
-      languageCode,
+    return await this.giveawayService.getActiveGiveaways(languageCode);
+  }
+
+  @Get(":giveawayId/completions")
+  @SerializeOptions({ type: GiveawayTaskCompletionResponseDto })
+  async getGiveawayTaskCompletions(
+    @Param("giveawayId", ParseIntPipe) giveawayId: Giveaway["id"],
+    @Session() session: AuthenticatedSession,
+  ) {
+    return await this.giveawayService.getGiveawayTaskCompletions(
+      giveawayId,
+      session.user.id,
     );
   }
 

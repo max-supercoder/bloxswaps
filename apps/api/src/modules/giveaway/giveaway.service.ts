@@ -1,5 +1,5 @@
-import { Giveaway, GiveawayTask, User } from "@bloxswaps/database";
-import {
+import type { Giveaway, GiveawayTask, User } from "@bloxswaps/database";
+import type {
   CreateGiveawayRequestDto,
   OffsetPaginationQueryDto,
   UpdateGiveawayRequestDto,
@@ -13,7 +13,7 @@ import {
   GIVEAWAY_FEED_LIMIT,
   RECENT_WINNERS_LIMIT,
 } from "./giveaway.constants";
-import { GiveawayDrawJobData } from "./giveaway.types";
+import type { GiveawayDrawJobData } from "./giveaway.types";
 
 @Injectable()
 export class GiveawayService {
@@ -143,7 +143,6 @@ export class GiveawayService {
   }
 
   async getActiveGiveaways(
-    userId: User["id"] | undefined = undefined,
     languageCode: Giveaway["languageCode"] | undefined = undefined,
   ) {
     const now = new Date();
@@ -165,18 +164,7 @@ export class GiveawayService {
           },
         },
         winners: { include: { user: true } },
-        tasks: {
-          // Filter task completions by user id if we are given one, otherwise don't include in response
-          include: userId
-            ? {
-                giveawayTaskCompletions: {
-                  where: {
-                    userId,
-                  },
-                },
-              }
-            : {},
-        },
+        tasks: true,
       },
       // Soonest-ending first
       orderBy: { endsAt: "asc" },
@@ -184,6 +172,23 @@ export class GiveawayService {
     });
 
     return giveaways;
+  }
+
+  async getGiveawayTaskCompletions(
+    giveawayId: Giveaway["id"],
+    userId: User["id"],
+  ) {
+    return this.prisma.giveawayTaskCompletion.findMany({
+      where: {
+        userId,
+        giveawayTask: {
+          giveawayId,
+        },
+      },
+      select: {
+        giveawayTaskId: true,
+      },
+    });
   }
 
   async getRecentWinners() {
