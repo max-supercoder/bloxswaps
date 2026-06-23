@@ -31,10 +31,8 @@ export function GiveawayPrizeShowcase({
 }: Props) {
   const rarity = itemDetails?.rarity ?? "";
   const isDetail = variant === "detail";
-  const marketPrice = itemDetails?.currentPrices?.marketPrice;
-  const totalValue = marketPrice
-    ? new Decimal(marketPrice).mul(quantity)
-    : null;
+  const sellPrice = itemDetails?.currentPrices?.sellPrice;
+  const totalValue = sellPrice ? new Decimal(sellPrice).mul(quantity) : null;
 
   const rarityColor = getRarityColor(rarity);
 

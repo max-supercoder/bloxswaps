@@ -14,10 +14,10 @@ export function prizeName(giveaway: GiveawayResponseDto): string {
 export function heroPrize(giveaway: GiveawayResponseDto) {
   return giveaway.items.reduce((best, item) => {
     const value = new Decimal(
-      item.itemDetails?.currentPrices?.marketPrice ?? 0,
+      item.itemDetails?.currentPrices?.sellPrice ?? 0,
     ).mul(item.quantity);
     const bestValue = new Decimal(
-      best?.itemDetails?.currentPrices?.marketPrice ?? 0,
+      best?.itemDetails?.currentPrices?.sellPrice ?? 0,
     ).mul(best?.quantity ?? 0);
     return value.gt(bestValue) ? item : best;
   }, giveaway.items[0]);
@@ -39,9 +39,9 @@ export function prizeNames(
 
 export function giveawayValue(giveaway: GiveawayResponseDto): Decimal {
   return giveaway.items.reduce((sum, item) => {
-    const marketPrice = item.itemDetails?.currentPrices?.marketPrice;
-    if (!marketPrice) return sum;
-    return sum.add(new Decimal(marketPrice).mul(item.quantity));
+    const sellPrice = item.itemDetails?.currentPrices?.sellPrice;
+    if (!sellPrice) return sum;
+    return sum.add(new Decimal(sellPrice).mul(item.quantity));
   }, new Decimal(0));
 }
 

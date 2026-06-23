@@ -130,10 +130,8 @@ function PrizeThumb({
   onSelect: (itemDetailsId: GiveawayItem["itemDetailsId"]) => void;
 }) {
   const name = item.itemDetails?.displayName ?? item.itemDetailsId;
-  const marketPrice = item.itemDetails?.currentPrices?.marketPrice;
-  const value = marketPrice
-    ? new Decimal(marketPrice).mul(item.quantity)
-    : null;
+  const sellPrice = item.itemDetails?.currentPrices?.sellPrice;
+  const value = sellPrice ? new Decimal(sellPrice).mul(item.quantity) : null;
   const select = () => onSelect(item.itemDetailsId);
 
   return (
