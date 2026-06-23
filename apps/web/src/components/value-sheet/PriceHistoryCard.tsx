@@ -774,9 +774,9 @@ export default function PriceHistoryCard({
       <div className="rounded-xl border border-white/8 bg-overlay p-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           {title && (
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted me-auto">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted me-auto">
               {title}
-            </h2>
+            </span>
           )}
           {rangeControl}
           {view === "VALUE" && demandControl}
