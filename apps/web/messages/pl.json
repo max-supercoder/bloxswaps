@@ -1727,7 +1727,8 @@
     },
     "RECENT_WINNERS": {
       "TITLE": "Ostatni zwycięzcy",
-      "WON": "wygrana {prize}"
+      "WON": "wygrana {prize}",
+      "EMPTY": "Nie ma jeszcze zwycięzców – zgłoś się jako pierwszy."
     },
     "HOW_IT_WORKS": {
       "TITLE": "Jak to działa",
@@ -1764,6 +1765,9 @@
       "WINNERS_TITLE": "Zwycięzcy",
       "WINNERS_PENDING": "Trwa losowanie zwycięzców..",
       "NO_WINNERS": "Brak zwycięzców - w tym konkursie nie było zgłoszeń.",
+      "VALUE": "Wartość",
+      "STARTS_IN": "Zaczyna się od",
+      "ENDING_IN": "Kończąc na",
       "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
     },
     "COUNTDOWN": {
@@ -1778,7 +1782,8 @@
       "CLAIM": "Roszczenie",
       "CLAIMING": "Twierdzenie...",
       "COMPLETED": "Gotowe",
-      "LOGIN_REQUIRED": "Zaloguj się, aby zarabiać"
+      "LOGIN_REQUIRED": "Zaloguj się, aby zarabiać",
+      "VERIFYING": "Sprawdzanie..."
     },
     "TOASTS": {
       "CLAIM_SUCCESS": {
@@ -1839,6 +1844,23 @@
           "ANSWER": "Każdy rodzaj promocji resetuje się według własnego cyklu. Promocja dzienna resetuje się co 24 godziny, tygodniowa co 7 dni, a miesięczna na początku każdego miesiąca."
         }
       }
+    },
+    "MORE": {
+      "TITLE": "Więcej prezentów"
+    },
+    "FEATURED": {
+      "BADGE": "Prezentacja konkursu z nagrodami",
+      "WORTH": "Warto"
+    },
+    "ENTRY": {
+      "TITLE": "Wykonaj zadania, aby uzyskać dostęp",
+      "PROGRESS": "{done, number}/{total, number} gotowe",
+      "ENTERED": "Zarejestrowałeś się, powodzenia"
+    },
+    "PRIZES_MORE": "{names} i nie tylko!",
+    "CARD": {
+      "JOIN": "Dołącz",
+      "STARTS_SOON": "Wkrótce ruszamy"
     }
   }
 }

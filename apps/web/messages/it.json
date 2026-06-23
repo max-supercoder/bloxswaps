@@ -1854,7 +1854,7 @@
     },
     "ENTRY": {
       "TITLE": "Completare le attività per accedere",
-      "PROGRESS": "{done}/{total} fatto",
+      "PROGRESS": "{done, number}/{total, number} fatto",
       "ENTERED": "Hai effettuato l'accesso, buona fortuna"
     },
     "PRIZES_MORE": "{names} e altro ancora!",

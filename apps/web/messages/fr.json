@@ -1854,7 +1854,7 @@
     },
     "ENTRY": {
       "TITLE": "Réaliser les tâches pour participer",
-      "PROGRESS": "{done}/{total} terminé",
+      "PROGRESS": "{done, number}/{total, number} terminé",
       "ENTERED": "Vous êtes inscrit, bonne chance !"
     },
     "PRIZES_MORE": "{names} et bien plus encore !",

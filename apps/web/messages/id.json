@@ -1854,7 +1854,7 @@
     },
     "ENTRY": {
       "TITLE": "Selesaikan tugas-tugas berikut:",
-      "PROGRESS": "{done}/{total} selesai",
+      "PROGRESS": "{done, number}/{total, number} selesai",
       "ENTERED": "Anda sudah terdaftar, semoga sukses"
     },
     "PRIZES_MORE": "{names} & lainnya!",

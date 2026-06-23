@@ -1854,7 +1854,7 @@
     },
     "ENTRY": {
       "TITLE": "Voer de taken uit om toegang te krijgen",
-      "PROGRESS": "{done}/{total} klaar",
+      "PROGRESS": "{done, number}/{total, number} klaar",
       "ENTERED": "Je bent aangemeld, veel succes"
     },
     "PRIZES_MORE": "{names} & meer!",

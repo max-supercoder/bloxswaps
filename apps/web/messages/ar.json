@@ -1855,7 +1855,7 @@
     },
     "ENTRY": {
       "TITLE": "أكمل المهام للدخول",
-      "PROGRESS": "{done}/{total} تم",
+      "PROGRESS": "{done, number}/{total, number} تم",
       "ENTERED": "لقد تم تسجيلك، حظًا سعيدًا"
     },
     "PRIZES_MORE": "{names} والمزيد!",

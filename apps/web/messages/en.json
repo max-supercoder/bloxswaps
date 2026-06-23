@@ -1853,7 +1853,7 @@
     },
     "ENTRY": {
       "TITLE": "Complete tasks to enter",
-      "PROGRESS": "{done}/{total} done",
+      "PROGRESS": "{done, number}/{total, number} done",
       "ENTERED": "You’re entered, good luck"
     },
     "PRIZES_MORE": "{names} & more!",
