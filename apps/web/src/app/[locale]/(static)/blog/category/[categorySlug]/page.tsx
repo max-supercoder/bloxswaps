@@ -16,12 +16,7 @@ import { getTranslations } from "next-intl/server";
 import BlogPagination from "../../_components/BlogPagination";
 import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
-import {
-  getCategory,
-  getCategoryPostLocales,
-  getCategoryPosts,
-  sortPostsByDate,
-} from "../../_utils";
+import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
 
 const POSTS_PER_PAGE = 15;
 
@@ -67,16 +62,13 @@ export async function generateMetadata({
     category.description || `${t("DESCRIPTION_PREFIX")} ${category.title}`;
   const url = localizedUrl(locale, `blog/category/${categorySlug}`);
 
-  const postLocales = await getCategoryPostLocales(categorySlug);
   const languages: Record<string, string> = Object.fromEntries(
-    routing.locales
-      .filter((loc) => postLocales.includes(loc))
-      .map((loc) => [loc, localizedUrl(loc, `blog/category/${categorySlug}`)]),
+    routing.locales.map((loc) => [
+      loc,
+      localizedUrl(loc, `blog/category/${categorySlug}`),
+    ]),
   );
-
-  if (Object.keys(languages).length) {
-    languages["x-default"] = languages[routing.defaultLocale] ?? url;
-  }
+  languages["x-default"] = languages[routing.defaultLocale] ?? url;
 
   return {
     title,
@@ -87,7 +79,7 @@ export async function generateMetadata({
         : { index: true, follow: true },
     alternates: {
       canonical: url,
-      languages: Object.keys(languages).length ? languages : undefined,
+      languages,
     },
     openGraph: {
       title,
@@ -136,10 +128,6 @@ export default async function CategoryPage({
   }
 
   const posts = await getCategoryPosts(categorySlug, locale, false);
-
-  if (posts.length === 0) {
-    return redirect({ href: "/blog", locale });
-  }
 
   // Sort posts by publication date (newest first)
   const sortedPosts = sortPostsByDate(posts as Blog[]);
