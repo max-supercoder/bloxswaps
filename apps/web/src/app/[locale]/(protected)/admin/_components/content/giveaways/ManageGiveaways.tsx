@@ -218,7 +218,7 @@ function GiveawayEditor({
   );
   const [endsAt, setEndsAt] = useState<Date | null>(new Date(giveaway.endsAt));
   const [winnerCount, setWinnerCount] = useState<
-    UpdateGiveawayRequestDto["winnerCount"]
+    GiveawayResponseDto["winnerCount"]
   >(giveaway.winnerCount);
   const [languageCode, setLanguageCode] = useState(giveaway.languageCode);
   const [prizes, setPrizes] = useState<PrizeDraft[]>(
