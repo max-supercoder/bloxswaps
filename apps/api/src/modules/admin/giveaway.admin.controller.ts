@@ -1,4 +1,4 @@
-import { Role } from "@bloxswaps/database";
+import { type Giveaway, Role } from "@bloxswaps/database";
 import {
   CreateGiveawayRequestDto,
   GiveawayResponseDto,
@@ -47,7 +47,7 @@ export class GiveawayAdminController {
   @Patch(":giveawayId")
   @SerializeOptions({ type: GiveawayResponseDto })
   async updateGiveaway(
-    @Param("giveawayId", ParseIntPipe) giveawayId: number,
+    @Param("giveawayId", ParseIntPipe) giveawayId: Giveaway["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: UpdateGiveawayRequestDto,
   ) {
