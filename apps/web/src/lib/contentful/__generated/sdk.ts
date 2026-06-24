@@ -2348,7 +2348,7 @@ export const GetBlogPostBySlugDocument = gql`
             }
           }
         }
-        alternatesCollection(limit: 10) {
+        alternatesCollection(limit: 20) {
           items {
             ... on Blog {
               sys {
