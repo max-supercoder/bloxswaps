@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "MM2-handelsservers | Actieve Murder Mystery 2-handelsservers",
+        "DESC": "Word lid van actieve MM2-handelsservers en vind spelers die klaar zijn om te ruilen. Een volledige lijst met werkende Murder Mystery 2-handelsservers voor mobiel, tablet en pc."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2-servers",
+        "TITLE": "Actieve <accent>MM2-handelsservers</accent>",
+        "SUBTITLE": "Het kan lastig zijn om spelers te vinden die daadwerkelijk willen handelen. We hebben alle actieve MM2-handelsservers verzameld, zodat je direct terechtkomt op een server vol handelaren.",
+        "TAG_DEVICES": "Werkt op mobiel, tablet en pc",
+        "TAG_ACTIVE": "Actieve handelaren",
+        "TAG_FREE": "Gratis lid worden"
+      },
+      "FEATURED": {
+        "BADGE": "Officiële server van BloxSwaps",
+        "NAME": "BloxSwaps-handelsserver",
+        "DESCRIPTION": "Onze eigen gemodereerde MM2-server. Doe mee en handel veilig met de BloxSwaps-community, die is opgezet voor snelle, eerlijke swaps.",
+        "STAT_MODERATED": "Gemodereerd",
+        "BADGE_SHORT": "Officiële server"
+      },
+      "SERVERS_HEADING": "MM2-handelsservers voor de community",
+      "SERVERS_SUBHEADING": "Kies een van de onderstaande servers om mee te doen. Als er een vol is, probeer dan gewoon een andere.",
+      "SERVER_NAME": "Handelsserver {number}",
+      "JOIN": "Word lid van de server",
+      "COPY": "Tekst",
+      "COPIED": "Gekopieerd",
+      "SEO_CONTENT": {
+        "HEADING_1": "Wat zijn MM2-handelsservers?",
+        "PARAGRAPH_1": "MM2-handelsservers zijn privé-servers voor Murder Mystery 2 waar elke speler hetzelfde doel heeft: handelen. In plaats van in een willekeurige openbare wedstrijd terecht te komen waar de meeste mensen gewoon het spel willen spelen, sluit je je aan bij een server vol handelaren die actief op zoek zijn naar messen, wapens en huisdieren om te ruilen.",
+        "PARAGRAPH_1B": "Het beste is dat deze handelsservers werken, ongeacht het apparaat waarop je speelt. Of je nu op je mobiel, tablet of pc zit, elke server op deze pagina wordt op dezelfde manier geladen, zodat je overal kunt handelen.",
+        "HEADING_2": "Hoe sluit je je aan bij een MM2-handelsserver?",
+        "PARAGRAPH_2_INTRO": "Het aansluiten bij een handelsserver duurt slechts enkele seconden. Dat gaat als volgt:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Zorg ervoor dat de Roblox-app is geïnstalleerd en dat je bent ingelogd",
+          "2": "Kies een willekeurige server uit de bovenstaande lijst",
+          "3": "Druk op \"Join\" om de link naar de privéserver in Roblox te openen, of op \"Copy\" om deze te delen",
+          "4": "Zodra je bent ingelogd, zoek je een handelaar en begin je met onderhandelen"
+        },
+        "PARAGRAPH_2_OUTRO": "Mocht een server vol zijn, maak je dan geen zorgen. Ga gewoon terug en probeer een andere uit de lijst. Met zoveel actieve servers is er altijd wel ergens een plekje vrij.",
+        "HEADING_3": "Sla het wachten over en handel direct",
+        "PARAGRAPH_3": "Handelsservers zijn ideaal om met echte spelers te onderhandelen, maar ze kunnen traag zijn als je op zoek bent naar een specifiek item of een eerlijke deal. Daar komt BloxSwaps om de hoek kijken.",
+        "PARAGRAPH_3B": "Met BloxSwaps kun je <tradeLink>MM2-items direct verhandelen</tradeLink> via ons geautomatiseerde botsysteem, zonder te hoeven wachten tot de juiste speler zich aandient. Je kunt ook de meest recente <valuesLink>MM2-waarden</valuesLink> bekijken voordat je een transactie uitvoert, zodat je altijd weet wat je items werkelijk waard zijn.",
+        "FAQ_TITLE": "Veelgestelde vragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Wat is een MM2-handelsserver?",
+            "PARAGRAPH_1": "Een MM2-handelsserver is een privé-server voor Murder Mystery 2 waar iedereen aanwezig is om te ruilen. Zo hoef je niet in openbare wedstrijden te zoeken naar spelers die daadwerkelijk items willen ruilen."
+          },
+          "ITEM_2": {
+            "QUESTION": "Is deelname aan deze MM2-handelsservers gratis?",
+            "PARAGRAPH_1": "Ja. Alle hier vermelde handelsservers zijn volledig gratis. Klik gewoon op ‘Join’ of kopieer de link, en je wordt direct naar de server in Roblox geleid."
+          },
+          "ITEM_3": {
+            "QUESTION": "Werken de MM2-handelsservers op mobiele apparaten?",
+            "PARAGRAPH_1": "Dat klopt. Deze handelsservers werken op mobiele apparaten, tablets en pc's, dus het maakt niet uit op welk apparaat je Murder Mystery 2 speelt."
+          },
+          "ITEM_4": {
+            "QUESTION": "Wat moet ik doen als een handelsserver vol is?",
+            "PARAGRAPH_1": "Als een server vol is, ga dan gewoon terug en sluit je aan bij een andere server uit de lijst. We houden meerdere actieve servers beschikbaar, zodat er altijd wel ergens gehandeld kan worden."
+          },
+          "ITEM_5": {
+            "QUESTION": "Is er een snellere manier om MM2-items te verhandelen?",
+            "PARAGRAPH_1": "Ja. In plaats van te wachten op de juiste speler op een handelsserver, kun je BloxSwaps gebruiken om op elk moment van de dag direct MM2-items te verhandelen met onze geautomatiseerde bots."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Website voor directe MM2-trading",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "MM2-waardelijst",
       "TRADE": "MM2-trade",
       "AFFILIATE": "Affiliate",
-      "TRADE_CHECKER": "MM2-tradechecker"
+      "TRADE_CHECKER": "MM2-tradechecker",
+      "TRADING_SERVERS": "MM2-handelsservers"
     },
     "SOCIALS": {
       "TITLE": "Sociale media",

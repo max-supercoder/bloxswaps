@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Serwery handlowe MM2 | Aktywne serwery handlowe Murder Mystery 2",
+        "DESC": "Dołącz do aktywnych serwerów handlowych MM2 i znajdź graczy gotowych do wymiany. Pełna lista działających serwerów handlowych Murder Mystery 2 na telefony komórkowe, tablety i komputery PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Serwery MM2",
+        "TITLE": "Aktywne <accent>serwery transakcyjne MM2</accent>",
+        "SUBTITLE": "Znalezienie graczy, którzy faktycznie chcą handlować, może być trudne. Zebraliśmy wszystkie aktywne serwery handlowe MM2, dzięki czemu możesz od razu dołączyć do serwera pełnego handlowców.",
+        "TAG_DEVICES": "Działa na urządzeniach mobilnych, tabletach i komputerach stacjonarnych",
+        "TAG_ACTIVE": "Aktywni inwestorzy",
+        "TAG_FREE": "Rejestracja jest bezpłatna"
+      },
+      "FEATURED": {
+        "BADGE": "Oficjalny serwer",
+        "NAME": "Serwer transakcyjny BloxSwaps",
+        "DESCRIPTION": "BloxSwaps to zautomatyzowana platforma handlowa MM2, która pozwala natychmiast wymienić zbędne przedmioty na te, które naprawdę chcesz. Wolisz negocjować z prawdziwymi graczami? Dołącz do naszego serwera handlowego i handluj bezpośrednio ze społecznością.",
+        "STAT_MODERATED": "Zatwierdzono",
+        "BADGE_SHORT": "Oficjalny serwer"
+      },
+      "SERVERS_HEADING": "Serwery handlowe MM2 społeczności",
+      "SERVERS_SUBHEADING": "Wybierz dowolny serwer poniżej, aby dołączyć. Jeśli jeden jest pełny, po prostu spróbuj innego.",
+      "SERVER_NAME": "Serwer transakcyjny {number}",
+      "JOIN": "Dołącz",
+      "COPY": "Tekst",
+      "COPIED": "Skopiowano",
+      "SEO_CONTENT": {
+        "HEADING_1": "Czym są serwery transakcyjne MM2?",
+        "PARAGRAPH_1": "Serwery handlowe MM2 to prywatne serwery gry Murder Mystery 2, na których wszyscy gracze mają ten sam cel: handel. Zamiast dołączać do losowej publicznej rozgrywki, w której większość osób chce po prostu pograć, dołączasz do serwera pełnego handlarzy, którzy aktywnie poszukują okazji do wymiany noży, broni i zwierzaków.",
+        "PARAGRAPH_1B": "Największą zaletą jest to, że te serwery handlowe działają niezależnie od urządzenia, na którym grasz. Niezależnie od tego, czy korzystasz z telefonu komórkowego, tabletu czy komputera, każdy serwer na tej stronie ładuje się w ten sam sposób, dzięki czemu możesz handlować z dowolnego miejsca.",
+        "HEADING_2": "Jak dołączyć do serwera handlowego MM2",
+        "PARAGRAPH_2_INTRO": "Dołączenie do serwera transakcyjnego zajmuje zaledwie kilka sekund. Oto jak to zrobić:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Upewnij się, że masz zainstalowaną aplikację Roblox i jesteś zalogowany",
+          "2": "Wybierz dowolny serwer z powyższej listy",
+          "3": "Naciśnij „Dołącz”, aby otworzyć link do serwera prywatnego w Roblox, lub „Kopiuj”, aby go udostępnić",
+          "4": "Po zalogowaniu się znajdź tradera i rozpocznij negocjacje"
+        },
+        "PARAGRAPH_2_OUTRO": "Jeśli któryś z serwerów jest właśnie zajęty, nie martw się. Po prostu wróć i spróbuj na innym z listy. Przy tak dużej liczbie aktywnych serwerów zawsze gdzieś znajdzie się wolne miejsce.",
+        "HEADING_3": "Nie czekaj – zacznij handlować od razu",
+        "PARAGRAPH_3": "Serwery handlowe świetnie nadają się do negocjacji z prawdziwymi graczami, ale mogą działać wolno, gdy szukasz konkretnego przedmiotu lub korzystnej oferty. Właśnie wtedy z pomocą przychodzi BloxSwaps.",
+        "PARAGRAPH_3B": "Dzięki BloxSwaps możesz <tradeLink>natychmiast handlować przedmiotami MM2</tradeLink> za pośrednictwem naszego zautomatyzowanego systemu botów, bez czekania na pojawienie się odpowiedniego gracza. Przed każdą transakcją możesz również sprawdzić aktualne <valuesLink>wartości MM2</valuesLink>, dzięki czemu zawsze wiesz, ile naprawdę warte są Twoje przedmioty.",
+        "FAQ_TITLE": "Najczęściej zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Czym jest serwer transakcyjny MM2?",
+            "PARAGRAPH_1": "Serwer handlowy MM2 to prywatny serwer gry Murder Mystery 2, na którym wszyscy gracze są po to, by wymieniać się przedmiotami. Dzięki temu nie musisz szukać w publicznych rozgrywkach graczy, którzy faktycznie chcą wymienić się przedmiotami."
+          },
+          "ITEM_2": {
+            "QUESTION": "Czy dołączenie do serwerów handlowych MM2 jest bezpłatne?",
+            "PARAGRAPH_1": "Tak. Każdy z wymienionych tutaj serwerów handlowych jest całkowicie bezpłatny. Wystarczy kliknąć „Dołącz” lub skopiować link, a zostaniesz przeniesiony bezpośrednio na serwer w Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Czy serwery transakcyjne MM2 działają na urządzeniach mobilnych?",
+            "PARAGRAPH_1": "Tak jest. Te serwery handlowe działają na telefonach komórkowych, tabletach i komputerach, więc nie ma znaczenia, na jakim urządzeniu grasz w Murder Mystery 2."
+          },
+          "ITEM_4": {
+            "QUESTION": "Co mam zrobić, jeśli serwer transakcyjny jest pełny?",
+            "PARAGRAPH_1": "Jeśli serwer jest pełny, po prostu wróć i dołącz do innego z listy. Utrzymujemy wiele aktywnych serwerów, dzięki czemu zawsze jest gdzie handlować."
+          },
+          "ITEM_5": {
+            "QUESTION": "Czy istnieje szybszy sposób na handel przedmiotami MM2?",
+            "PARAGRAPH_1": "Tak. Zamiast czekać na odpowiedniego gracza na serwerze handlowym, możesz skorzystać z BloxSwaps, aby natychmiast wymieniać przedmioty z gry MM2 za pomocą naszych zautomatyzowanych botów o każdej porze dnia."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Natychmiastowa strona handlowa MM2",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "Lista wartości MM2",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "TRADING_SERVERS": "Serwery transakcyjne MM2"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",
@@ -1946,7 +2014,8 @@
     "PRIZES_MORE": "{names} i nie tylko!",
     "CARD": {
       "JOIN": "Dołącz",
-      "STARTS_SOON": "Wkrótce ruszamy"
+      "STARTS_SOON": "Wkrótce ruszamy",
+      "JOINED": "Dołączyłem"
     }
   }
 }

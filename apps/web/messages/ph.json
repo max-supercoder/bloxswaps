@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "MM2 Trading Servers | Aktibong Murder Mystery 2 Trade Servers",
+        "DESC": "Sumali sa mga aktibong MM2 trading server at hanapin ang mga manlalaro na handang magpalitan. Isang kumpletong listahan ng mga gumaganang Murder Mystery 2 trading server para sa mobile, tablet, at PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Mga server ng MM2",
+        "TITLE": "Aktibong <accent>MM2 Trading Servers</accent>",
+        "SUBTITLE": "Mahirap makahanap ng mga manlalaro na talagang gustong magpalitan. Nangalap namin ang lahat ng aktibong MM2 trading server para makapasok ka agad sa isang server na puno ng mga mangangalakal.",
+        "TAG_DEVICES": "Gumagana sa mobile, tablet, at PC",
+        "TAG_ACTIVE": "Aktibong mangangalakal",
+        "TAG_FREE": "Libreng sumali"
+      },
+      "FEATURED": {
+        "BADGE": "Opisyal na Server",
+        "NAME": "BloxSwaps Trading Server",
+        "DESCRIPTION": "Ang BloxSwaps ay isang awtomatikong MM2 trading platform na nagpapahintulot sa iyo na agad na ipagpalit ang iyong mga hindi kailangan na item para sa mga talagang gusto mo. Mas gusto mo bang makipagnegosasyon sa mga totoong manlalaro? Sumali sa aming trading server at makipagpalitan nang direkta sa komunidad.",
+        "STAT_MODERATED": "Pinamamahalaan",
+        "BADGE_SHORT": "Opisyal na server"
+      },
+      "SERVERS_HEADING": "Mga Server ng Komunidad para sa MM2 Trading",
+      "SERVERS_SUBHEADING": "Pumili ng alinmang server sa ibaba para sumali. Kung puno na ang isa, subukan lang ang iba.",
+      "SERVER_NAME": "Server ng Kalakalan {number}",
+      "JOIN": "Sumali",
+      "COPY": "Kopya",
+      "COPIED": "Kinopya",
+      "SEO_CONTENT": {
+        "HEADING_1": "Ano ang mga MM2 Trading Server?",
+        "PARAGRAPH_1": "Ang mga MM2 trading server ay mga pribadong Murder Mystery 2 server kung saan ang bawat manlalaro ay may iisang layunin: ang pangangalakal. Sa halip na pumasok sa isang random na pampublikong labanan kung saan karamihan ay gusto lang maglaro, sumasali ka sa isang server na puno ng mga mangangalakal na aktibong naghahanap ng palitan ng mga kutsilyo, baril, at alagang hayop.",
+        "PARAGRAPH_1B": "Ang pinakamagandang bahagi ay gumagana ang mga trading server na ito kahit anong device ang ginagamit mo. Kung nasa mobile, tablet, o PC ka man, pareho ang pag-load ng bawat server sa pahinang ito, kaya makakapag-trade ka kahit saan.",
+        "HEADING_2": "Paano Sumali sa MM2 Trading Server",
+        "PARAGRAPH_2_INTRO": "Ang pag-join sa trading server ay tumatagal lamang ng ilang segundo. Narito kung paano:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Siguraduhing naka-install ang Roblox app at naka-log in ka",
+          "2": "Pumili ng anumang server mula sa listahan sa itaas",
+          "3": "Pindutin ang \"Join\" para buksan ang link ng pribadong server sa Roblox, o \"Copy\" para i-share ito",
+          "4": "Kapag nakapasok ka na, hanapin ang isang mangangalakal at simulan ang pakikipagnegosasyon"
+        },
+        "PARAGRAPH_2_OUTRO": "Kung puno ang isang server, huwag mag-alala. Bumalik ka lang at subukan ang isa pa mula sa listahan. Sa dami ng aktibong server, palaging may bakanteng puwesto kahit saan.",
+        "HEADING_3": "Laktawan ang Paghihintay at Mag-trade kaagad",
+        "PARAGRAPH_3": "Magaling ang mga trading server para makipagnegosyo sa totoong mga manlalaro, pero maaaring mabagal kapag naghahanap ka ng partikular na item o patas na alok. Dito pumapasok ang BloxSwaps.",
+        "PARAGRAPH_3B": "Sa BloxSwaps, maaari kang <tradeLink>agad makipagpalitan ng MM2 na mga item</tradeLink> sa pamamagitan ng aming awtomatikong bot system, hindi na kailangang maghintay para lumitaw ang tamang manlalaro.  Maaari mo ring tingnan ang pinakabagong <valuesLink>MM2 na halaga </valuesLink> bago ang anumang kalakalan para palagi mong malaman kung magkano talaga ang halaga ng iyong mga item.",
+        "FAQ_TITLE": "Madalas Itanong na Mga Katanungan",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Ano ang MM2 trading server?",
+            "PARAGRAPH_1": "Ang MM2 trading server ay isang pribadong Murder Mystery 2 server kung saan lahat ay nandiyan para magpalitan ng mga item. Tinutulungan ka nito na hindi na maghanap sa mga pampublikong laban ng mga manlalaro na talagang gustong magpalitan ng mga item."
+          },
+          "ITEM_2": {
+            "QUESTION": "Libre bang sumali sa mga MM2 trading server na ito?",
+            "PARAGRAPH_1": "Oo. Lahat ng trading server na nakalista dito ay ganap na libre. I-click lang ang \"join\" o kopyahin ang link, at diretso kang mapupunta sa server sa Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Gumagana ba ang mga MM2 trading server sa mobile?",
+            "PARAGRAPH_1": "Ganoon nga. Gumagana ang mga trading server na ito sa mobile, tablet, at PC, kaya hindi mahalaga kung anong device ang ginagamit mo para maglaro ng Murder Mystery 2."
+          },
+          "ITEM_4": {
+            "QUESTION": "Ano ang gagawin ko kung puno na ang trading server?",
+            "PARAGRAPH_1": "Kung puno na ang server, bumalik ka lang at sumali sa isa pa mula sa listahan. Mayroon kaming maraming aktibong server para laging may lugar para magpalitan."
+          },
+          "ITEM_5": {
+            "QUESTION": "May mas mabilis bang paraan para magpalitan ng mga MM2 na item?",
+            "PARAGRAPH_1": "Oo. Sa halip na maghintay ng tamang manlalaro sa trading server, maaari mong gamitin ang BloxSwaps para agad makipagpalitan ng mga MM2 na item gamit ang aming mga awtomatikong bot, anumang oras ng araw."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Website",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "MM2 Values List",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "TRADING_SERVERS": "Mga Server ng Kalakalan ng MM2"
     },
     "SOCIALS": {
       "TITLE": "Social Media",

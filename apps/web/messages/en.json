@@ -1325,6 +1325,72 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "MM2 Trading Servers | Active Murder Mystery 2 Trade Servers",
+        "DESC": "Join active MM2 trading servers and find players ready to trade. A full list of working Murder Mystery 2 trading servers for mobile, tablet, and PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2 servers",
+        "TITLE": "Active <accent>MM2 Trading Servers</accent>",
+        "SUBTITLE": "Finding players who actually want to trade can be tough. We've gathered every active MM2 trading server so you can jump straight into a server full of traders.",
+        "TAG_DEVICES": "Works on Mobile, Tablet & PC",
+        "TAG_ACTIVE": "Active traders",
+        "TAG_FREE": "Free to join"
+      },
+      "FEATURED": {
+        "BADGE": "BloxSwaps Official Server",
+        "NAME": "BloxSwaps Trading Server",
+        "DESCRIPTION": "Our own moderated MM2 server. Jump in to trade safely with the BloxSwaps community, built for fast, fair swaps.",
+        "STAT_MODERATED": "Moderated"
+      },
+      "SERVERS_HEADING": "Community MM2 Trading Servers",
+      "SERVERS_SUBHEADING": "Pick any server below to join. If one is full, just try another.",
+      "SERVER_NAME": "Trading Server {number}",
+      "JOIN": "Join server",
+      "COPY": "Copy",
+      "COPIED": "Copied",
+      "SEO_CONTENT": {
+        "HEADING_1": "What Are MM2 Trading Servers?",
+        "PARAGRAPH_1": "MM2 trading servers are private Murder Mystery 2 servers where every player has the same goal: trading. Instead of dropping into a random public match where most people just want to play the game, you join a server full of traders who are actively looking to swap knives, guns, and pets.",
+        "PARAGRAPH_1B": "The best part is that these trading servers work no matter what device you play on. Whether you're on Mobile, tablet, or PC, every server on this page will load the same way, so you can trade from anywhere.",
+        "HEADING_2": "How to Join an MM2 Trading Server",
+        "PARAGRAPH_2_INTRO": "Joining a trading server takes only a few seconds. Here's how:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Make sure the Roblox app is installed and you're logged in",
+          "2": "Pick any server from the list above",
+          "3": "Press \"Join\" to open the private server link in Roblox, or \"Copy\" to share it",
+          "4": "Once you're in, find a trader and start negotiating"
+        },
+        "PARAGRAPH_2_OUTRO": "If a server happens to be full, don't worry. Just head back and try another one from the list. With this many active servers, there's always a spot open somewhere.",
+        "HEADING_3": "Skip the Wait and Trade Instantly",
+        "PARAGRAPH_3": "Trading servers are great for negotiating with real players, but they can be slow when you're hunting for a specific item or a fair deal. That's where BloxSwaps comes in.",
+        "PARAGRAPH_3B": "With BloxSwaps you can <tradeLink>trade MM2 items instantly</tradeLink> through our automated bot system, no waiting around for the right player to show up. You can also check the latest <valuesLink>MM2 values</valuesLink> before any trade so you always know what your items are really worth.",
+        "FAQ_TITLE": "Frequently Asked Questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "What is an MM2 trading server?",
+            "PARAGRAPH_1": "An MM2 trading server is a private Murder Mystery 2 server where everyone is there to trade. It saves you from searching public matches for players who actually want to swap items."
+          },
+          "ITEM_2": {
+            "QUESTION": "Are these MM2 trading servers free to join?",
+            "PARAGRAPH_1": "Yes. Every trading server listed here is completely free. Just click join or copy the link, and you'll be taken straight into the server in Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Do MM2 trading servers work on mobile?",
+            "PARAGRAPH_1": "They do. These trading servers work on Mobile, tablet, and PC, so it doesn't matter what device you play Murder Mystery 2 on."
+          },
+          "ITEM_4": {
+            "QUESTION": "What do I do if a trading server is full?",
+            "PARAGRAPH_1": "If a server is full, simply go back and join a different one from the list. We keep multiple active servers available so there's always somewhere to trade."
+          },
+          "ITEM_5": {
+            "QUESTION": "Is there a faster way to trade MM2 items?",
+            "PARAGRAPH_1": "Yes. Instead of waiting for the right player in a trading server, you can use BloxSwaps to trade MM2 items instantly with our automated bots, any time of day."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Website",
@@ -1509,7 +1575,8 @@
       "MM2_VALUES": "MM2 Values List",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "TRADING_SERVERS": "MM2 Trading Servers"
     },
     "SOCIALS": {
       "TITLE": "Social Media",

@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Servidores de juego MM2 | Servidores activos de Murder Mystery 2",
+        "DESC": "Únete a servidores activos de intercambio de MM2 y encuentra jugadores dispuestos a intercambiar. Una lista completa de servidores de intercambio de Murder Mystery 2 que funcionan para móvil, tableta y PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Servidores MM2",
+        "TITLE": "Servidores de trading <accent>MM2 activos</accent>",
+        "SUBTITLE": "Encontrar jugadores que realmente quieran hacer intercambios puede resultar complicado. Hemos recopilado todos los servidores activos de intercambio de MM2 para que puedas entrar directamente en un servidor lleno de jugadores que intercambian.",
+        "TAG_DEVICES": "Funciona en móviles, tabletas y ordenadores.",
+        "TAG_ACTIVE": "Operadores activos",
+        "TAG_FREE": "Inscripción gratuita"
+      },
+      "FEATURED": {
+        "BADGE": "Servidor oficial de BloxSwaps",
+        "NAME": "Servidor de operaciones de BloxSwaps",
+        "DESCRIPTION": "Nuestro propio servidor MM2 moderado. Únete para operar con seguridad junto a la comunidad de BloxSwaps, diseñada para intercambios rápidos y justos.",
+        "STAT_MODERATED": "Moderado",
+        "BADGE_SHORT": "Servidor oficial"
+      },
+      "SERVERS_HEADING": "Servidores comunitarios de trading MM2",
+      "SERVERS_SUBHEADING": "Elige cualquiera de los servidores que aparecen a continuación para unirte. Si uno está lleno, prueba con otro.",
+      "SERVER_NAME": "Servidor de operaciones {number}",
+      "JOIN": "Unirse al servidor",
+      "COPY": "Texto",
+      "COPIED": "Copiado",
+      "SEO_CONTENT": {
+        "HEADING_1": "¿Qué son los servidores de trading MM2?",
+        "PARAGRAPH_1": "Los servidores de intercambio MM2 son servidores privados de Murder Mystery 2 donde todos los jugadores comparten un objetivo: intercambiar. En lugar de unirte a una partida pública aleatoria donde la mayoría solo quiere jugar, te unes a un servidor lleno de comerciantes que buscan activamente intercambiar cuchillos, armas y mascotas.",
+        "PARAGRAPH_1B": "Lo mejor es que estos servidores de trading funcionan independientemente del dispositivo que utilices. Ya sea en el móvil, la tableta o el ordenador, todos los servidores de esta página se cargarán de la misma forma, por lo que podrás operar desde cualquier lugar.",
+        "HEADING_2": "Cómo unirse a un servidor de trading MM2",
+        "PARAGRAPH_2_INTRO": "Unirse a un servidor de trading solo lleva unos segundos. A continuación te explicamos cómo hacerlo:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Asegúrate de que tienes instalada la aplicación de Roblox y de que has iniciado sesión.",
+          "2": "Elige cualquier servidor de la lista anterior",
+          "3": "Pulsa «Unirse» para abrir el enlace del servidor privado en Roblox, o «Copiar» para compartirlo.",
+          "4": "Una vez que hayas entrado, busca un operador y empieza a negociar"
+        },
+        "PARAGRAPH_2_OUTRO": "Si por casualidad un servidor está lleno, no te preocupes. Simplemente vuelve atrás y prueba con otro de la lista. Con tantos servidores activos, siempre hay una plaza libre en algún sitio.",
+        "HEADING_3": "Olvídate de las esperas y opera al instante",
+        "PARAGRAPH_3": "Los servidores de intercambio son geniales para negociar con jugadores reales, pero pueden resultar lentos cuando buscas un objeto concreto o un trato justo. Ahí es donde entra en juego BloxSwaps.",
+        "PARAGRAPH_3B": "Con BloxSwaps puedes <tradeLink>intercambiar objetos MM2 al instante</tradeLink> a través de nuestro sistema automatizado de bots, sin esperar al jugador adecuado. También puedes consultar los últimos <valuesLink>valores de MM2</valuesLink> antes de cualquier intercambio, para saber siempre cuál es el valor real de tus objetos.",
+        "FAQ_TITLE": "Preguntas frecuentes",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "¿Qué es un servidor de operaciones MM2?",
+            "PARAGRAPH_1": "Un servidor de intercambio MM2 es un servidor privado de Murder Mystery 2 donde todos los usuarios están para intercambiar objetos. Te ahorra buscar en partidas públicas jugadores que realmente quieran intercambiar."
+          },
+          "ITEM_2": {
+            "QUESTION": "¿Es gratuito unirse a estos servidores de trading MM2?",
+            "PARAGRAPH_1": "Sí. Todos los servidores de trading que aparecen aquí son totalmente gratuitos. Solo tienes que hacer clic en «Unirse» o copiar el enlace, y accederás directamente al servidor en Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "¿Funcionan los servidores de trading de MM2 en dispositivos móviles?",
+            "PARAGRAPH_1": "Así es. Estos servidores de trading funcionan en móviles, tabletas y ordenadores, por lo que da igual en qué dispositivo juegues a Murder Mystery 2."
+          },
+          "ITEM_4": {
+            "QUESTION": "¿Qué hago si un servidor de operaciones está completo?",
+            "PARAGRAPH_1": "Si un servidor está lleno, vuelve atrás y únete a otro de la lista. Mantenemos varios servidores activos para que siempre haya donde operar."
+          },
+          "ITEM_5": {
+            "QUESTION": "¿Hay alguna forma más rápida de intercambiar objetos de MM2?",
+            "PARAGRAPH_1": "Sí. En lugar de esperar a encontrar al jugador adecuado en un servidor de intercambio, puedes utilizar BloxSwaps para intercambiar objetos de MM2 al instante con nuestros bots automatizados, a cualquier hora del día."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Sitio web de trading instantáneo MM2",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "Lista de valores MM2",
       "TRADE": "MM2 Intercambio",
       "AFFILIATE": "Afiliado",
-      "TRADE_CHECKER": "MM2 Comprobador de operaciones"
+      "TRADE_CHECKER": "MM2 Comprobador de operaciones",
+      "TRADING_SERVERS": "Servidores de operaciones MM2"
     },
     "SOCIALS": {
       "TITLE": "Redes Sociales",

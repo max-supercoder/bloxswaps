@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "MM2-Handelsserver | Aktive „Murder Mystery 2“-Handelsserver",
+        "DESC": "Tritt aktiven MM2-Handelsservern bei und finde Spieler zum Handeln. Vollständige Liste funktionierender „Murder Mystery 2“-Handelsserver für Smartphone, Tablet und PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2-Server",
+        "TITLE": "Aktive <accent>MM2-Handelsserver</accent>",
+        "SUBTITLE": "Es kann schwierig sein, Spieler zu finden, die tatsächlich handeln möchten. Wir haben alle aktiven MM2-Handelsserver zusammengestellt, damit du direkt in einen Server voller Händler einsteigen kannst.",
+        "TAG_DEVICES": "Funktioniert auf Smartphone, Tablet und PC",
+        "TAG_ACTIVE": "Aktive Trader",
+        "TAG_FREE": "Die Anmeldung ist kostenlos"
+      },
+      "FEATURED": {
+        "BADGE": "Offizieller BloxSwaps-Server",
+        "NAME": "BloxSwaps-Handelsserver",
+        "DESCRIPTION": "Unser eigener, moderierter MM2-Server. Steigen Sie ein und handeln Sie sicher mit der BloxSwaps-Community, die auf schnelle und faire Swaps ausgelegt ist.",
+        "STAT_MODERATED": "Moderiert",
+        "BADGE_SHORT": "Offizieller Server"
+      },
+      "SERVERS_HEADING": "MM2-Handelsserver der Community",
+      "SERVERS_SUBHEADING": "Wähle einen der unten aufgeführten Server aus, um beizutreten. Sollte einer voll sein, versuche es einfach mit einem anderen.",
+      "SERVER_NAME": "Handelsserver {number}",
+      "JOIN": "Dem Server beitreten",
+      "COPY": "Text",
+      "COPIED": "Kopiert",
+      "SEO_CONTENT": {
+        "HEADING_1": "Was sind MM2-Handelsserver?",
+        "PARAGRAPH_1": "MM2-Handelsserver sind private „Murder Mystery 2“-Server, auf denen alle Spieler dasselbe Ziel verfolgen: den Handel. Anstatt in ein zufälliges öffentliches Spiel zu gelangen, in dem die meisten Spieler einfach nur das Spiel spielen wollen, trittst du einem Server bei, der voller Händler ist, die aktiv nach Möglichkeiten suchen, Messer, Waffen und Haustiere zu tauschen.",
+        "PARAGRAPH_1B": "Das Beste: Diese Handelsserver funktionieren unabhängig davon, auf welchem Gerät Sie spielen. Egal, ob Smartphone, Tablet oder PC – jeder Server wird gleich geladen, sodass Sie von überall handeln können.",
+        "HEADING_2": "So treten Sie einem MM2-Handelsserver bei",
+        "PARAGRAPH_2_INTRO": "Der Beitritt zu einem Handelsserver dauert nur wenige Sekunden. So geht’s:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Stelle sicher, dass die Roblox-App installiert ist und du angemeldet bist",
+          "2": "Wählen Sie einen beliebigen Server aus der obigen Liste aus",
+          "3": "Klicke auf „Beitreten“, um den Link zum privaten Server in Roblox zu öffnen, oder auf „Kopieren“, um ihn zu teilen.",
+          "4": "Sobald Sie angemeldet sind, suchen Sie sich einen Händler und beginnen Sie mit den Verhandlungen"
+        },
+        "PARAGRAPH_2_OUTRO": "Sollte ein Server einmal voll sein, mach dir keine Sorgen. Geh einfach zurück und probier einen anderen aus der Liste aus. Bei so vielen aktiven Servern ist immer irgendwo ein Platz frei.",
+        "HEADING_3": "Keine Wartezeit – sofort handeln",
+        "PARAGRAPH_3": "Handelsserver eignen sich hervorragend für Verhandlungen mit echten Spielern, können jedoch langsam sein, wenn man auf der Suche nach einem bestimmten Gegenstand oder einem fairen Geschäft ist. Hier kommt BloxSwaps ins Spiel.",
+        "PARAGRAPH_3B": "Mit BloxSwaps kannst du <tradeLink>MM2-Gegenstände sofort</tradeLink> über unser automatisiertes Bot-System handeln, ohne darauf warten zu müssen, dass der richtige Spieler auftaucht. Außerdem kannst du vor jedem Handel die aktuellen <valuesLink>MM2-Werte</valuesLink> überprüfen, damit du immer weißt, was deine Gegenstände wirklich wert sind.",
+        "FAQ_TITLE": "Häufig gestellte Fragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Was ist ein MM2-Handelsserver?",
+            "PARAGRAPH_1": "Ein MM2-Handelsserver ist ein privater „Murder Mystery 2“-Server, auf dem sich alle zum Tauschen treffen. So ersparst du dir die Suche in öffentlichen Matches nach Spielern, die tatsächlich Gegenstände tauschen möchten."
+          },
+          "ITEM_2": {
+            "QUESTION": "Ist die Teilnahme an diesen MM2-Handelsservern kostenlos?",
+            "PARAGRAPH_1": "Ja. Jeder hier aufgeführte Handelsserver ist kostenlos. Klicke auf „Beitreten“ oder kopiere den Link, um direkt zum Server in Roblox zu gelangen."
+          },
+          "ITEM_3": {
+            "QUESTION": "Funktionieren die MM2-Handelsserver auf Mobilgeräten?",
+            "PARAGRAPH_1": "Das tun sie. Diese Handelsserver laufen auf Smartphones, Tablets und PCs, daher spielt es keine Rolle, auf welchem Gerät du „Murder Mystery 2“ spielst."
+          },
+          "ITEM_4": {
+            "QUESTION": "Was mache ich, wenn ein Handelsserver voll ist?",
+            "PARAGRAPH_1": "Wenn ein Server voll ist, kehren Sie einfach zurück und wählen Sie einen anderen aus der Liste aus. Wir halten mehrere aktive Server bereit, sodass Sie immer einen Ort zum Handeln finden."
+          },
+          "ITEM_5": {
+            "QUESTION": "Gibt es eine schnellere Möglichkeit, MM2-Gegenstände zu tauschen?",
+            "PARAGRAPH_1": "Ja. Anstatt auf den richtigen Spieler in einem Handelsserver zu warten, kannst du BloxSwaps nutzen, um MM2-Gegenstände sofort und zu jeder Tageszeit mit unseren automatisierten Bots zu handeln."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps – Website für sofortigen MM2-Handel",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "MM2-Werteliste",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Tochtergesellschaft",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "TRADING_SERVERS": "MM2-Handelsserver"
     },
     "SOCIALS": {
       "TITLE": "Soziale Medien",

@@ -68,6 +68,11 @@ export default function FooterItems() {
           href: "/mm2-trade-checker",
           label: t("ROUTES.TRADE_CHECKER"),
         },
+        {
+          kind: "internal",
+          href: "/mm2-trading-servers",
+          label: t("ROUTES.TRADING_SERVERS"),
+        },
       ],
     },
   ];

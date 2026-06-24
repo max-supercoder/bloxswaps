@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Servere de tranzacționare MM2 | Servere active de tranzacționare Murder Mystery 2",
+        "DESC": "Alăturați-vă serverelor active de tranzacționare MM2 și găsiți jucători dispuși să tranzacționeze. O listă completă a serverelor de tranzacționare Murder Mystery 2 funcționale pentru mobil, tabletă și PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Servere MM2",
+        "TITLE": "Servere active de tranzacționare <accent>MM2</accent>",
+        "SUBTITLE": "Găsirea jucătorilor care doresc cu adevărat să tranzacționeze poate fi dificilă. Am adunat toate serverele active de tranzacționare MM2, astfel încât să poți intra direct într-un server plin de tranzacționari.",
+        "TAG_DEVICES": "Funcționează pe mobil, tabletă și PC",
+        "TAG_ACTIVE": "Traderi activi",
+        "TAG_FREE": "Înscrierea este gratuită"
+      },
+      "FEATURED": {
+        "BADGE": "Server oficial",
+        "NAME": "Serverul de tranzacționare BloxSwaps",
+        "DESCRIPTION": "BloxSwaps este o platformă automatizată de tranzacționare MM2 care îți permite să schimbi instantaneu obiectele de care nu ai nevoie cu cele pe care ți le dorești cu adevărat. Preferi să negociezi cu jucători reali? Alătură-te serverului nostru de tranzacționare și tranzacționează direct cu comunitatea.",
+        "STAT_MODERATED": "Moderat",
+        "BADGE_SHORT": "Server oficial"
+      },
+      "SERVERS_HEADING": "Servere comunitare de tranzacționare MM2",
+      "SERVERS_SUBHEADING": "Alegeți oricare dintre serverele de mai jos pentru a vă alătura. Dacă unul este plin, încercați altul.",
+      "SERVER_NAME": "Server de tranzacționare {number}",
+      "JOIN": "Alăturați-vă",
+      "COPY": "Text",
+      "COPIED": "Copiat",
+      "SEO_CONTENT": {
+        "HEADING_1": "Ce sunt serverele de tranzacționare MM2?",
+        "PARAGRAPH_1": "Serverele de tranzacționare MM2 sunt servere private Murder Mystery 2 în care fiecare jucător are același obiectiv: tranzacționarea. În loc să intri într-un meci public aleatoriu, unde majoritatea oamenilor vor doar să joace jocul, te alături unui server plin de tranzacționari care caută în mod activ să schimbe cuțite, arme și animale de companie.",
+        "PARAGRAPH_1B": "Cel mai bun lucru este că aceste servere de tranzacționare funcționează indiferent de dispozitivul pe care joci. Fie că folosești un telefon mobil, o tabletă sau un PC, fiecare server de pe această pagină se va încărca la fel, astfel încât să poți tranzacționa de oriunde.",
+        "HEADING_2": "Cum să vă alăturați unui server de tranzacționare MM2",
+        "PARAGRAPH_2_INTRO": "Alăturarea la un server de tranzacționare durează doar câteva secunde. Iată cum se procedează:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Asigurați-vă că aplicația Roblox este instalată și că sunteți autentificat",
+          "2": "Alegeți orice server din lista de mai sus",
+          "3": "Apăsați „Join” pentru a deschide linkul către serverul privat în Roblox sau „Copy” pentru a-l partaja",
+          "4": "Odată ce ați intrat, găsiți un trader și începeți negocierile"
+        },
+        "PARAGRAPH_2_OUTRO": "Dacă un server este plin, nu-ți face griji. Întoarce-te și încearcă altul din listă. Cu atâtea servere active, există întotdeauna un loc liber undeva.",
+        "HEADING_3": "Nu mai așteptați și tranzacționați instantaneu",
+        "PARAGRAPH_3": "Serverele de tranzacționare sunt excelente pentru negocierea cu jucători reali, dar pot fi lente atunci când ești în căutarea unui obiect specific sau a unei tranzacții echitabile. Aici intervine BloxSwaps.",
+        "PARAGRAPH_3B": "Cu BloxSwaps poți <tradeLink>tranzacționa instantaneu obiecte MM2</tradeLink> prin sistemul nostru automatizat de boți, fără a mai aștepta apariția jucătorului potrivit. De asemenea, poți verifica cele mai recente <valuesLink>valori MM2</valuesLink> înainte de orice tranzacție, astfel încât să știi întotdeauna cât valorează cu adevărat obiectele tale.",
+        "FAQ_TITLE": "Întrebări frecvente",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Ce este un server de tranzacționare MM2?",
+            "PARAGRAPH_1": "Un server de tranzacționare MM2 este un server privat Murder Mystery 2 unde toți jucătorii sunt acolo pentru a face schimburi. Vă scutește de efortul de a căuta în meciurile publice jucători care doresc cu adevărat să facă schimb de obiecte."
+          },
+          "ITEM_2": {
+            "QUESTION": "Înscrierea la aceste servere de tranzacționare MM2 este gratuită?",
+            "PARAGRAPH_1": "Da. Fiecare server de tranzacționare listat aici este complet gratuit. Trebuie doar să dai clic pe „Alătură-te” sau să copiezi linkul, iar vei fi redirecționat direct către serverul din Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Serverele de tranzacționare MM2 funcționează pe dispozitive mobile?",
+            "PARAGRAPH_1": "Da, funcționează. Aceste servere de tranzacționare funcționează pe mobil, tabletă și PC, așa că nu contează pe ce dispozitiv joci Murder Mystery 2."
+          },
+          "ITEM_4": {
+            "QUESTION": "Ce trebuie să fac dacă un server de tranzacționare este plin?",
+            "PARAGRAPH_1": "Dacă un server este plin, pur și simplu reveniți și alăturați-vă unui alt server din listă. Menținem mai multe servere active disponibile, astfel încât să existe întotdeauna un loc unde să tranzacționați."
+          },
+          "ITEM_5": {
+            "QUESTION": "Există o modalitate mai rapidă de a tranzacționa obiectele MM2?",
+            "PARAGRAPH_1": "Da. În loc să aștepți jucătorul potrivit pe un server de tranzacționare, poți folosi BloxSwaps pentru a tranzacționa instantaneu obiecte MM2 cu ajutorul bot-urilor noastre automate, la orice oră din zi."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Site de schimburi MM2 instant",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "Lista valorilor MM2",
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
-      "TRADE_CHECKER": "Verificator schimburi MM2"
+      "TRADE_CHECKER": "Verificator schimburi MM2",
+      "TRADING_SERVERS": "Servere de tranzacționare MM2"
     },
     "SOCIALS": {
       "TITLE": "Social media",
@@ -1945,7 +2013,8 @@
     "PRIZES_MORE": "{names} și multe altele!",
     "CARD": {
       "JOIN": "Alăturați-vă",
-      "STARTS_SOON": "Începe în curând"
+      "STARTS_SOON": "Începe în curând",
+      "JOINED": "S-a alăturat"
     }
   }
 }

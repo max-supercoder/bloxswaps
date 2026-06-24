@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Servidores de negociação MM2 | Servidores ativos de negociação do Murder Mystery 2",
+        "DESC": "Junte-se a servidores de trocas ativos do MM2 e encontre jogadores prontos para trocar. Uma lista completa de servidores de trocas do Murder Mystery 2 em funcionamento para telemóvel, tablet e PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Servidores MM2",
+        "TITLE": "Servidores de negociação <accent>MM2 ativos</accent>",
+        "SUBTITLE": "Encontrar jogadores que realmente queiram negociar pode ser difícil. Reunimos todos os servidores de negociação MM2 ativos para que possas entrar diretamente num servidor repleto de negociadores.",
+        "TAG_DEVICES": "Funciona em telemóveis, tablets e computadores",
+        "TAG_ACTIVE": "Trader ativos",
+        "TAG_FREE": "Inscrição gratuita"
+      },
+      "FEATURED": {
+        "BADGE": "Servidor oficial",
+        "NAME": "Servidor de Negociação BloxSwaps",
+        "DESCRIPTION": "A BloxSwaps é uma plataforma de trocas MM2 automatizada que lhe permite trocar instantaneamente os seus itens que não utiliza pelos que realmente deseja. Prefere negociar com jogadores reais? Junte-se ao nosso servidor de trocas e negocie diretamente com a comunidade.",
+        "STAT_MODERATED": "Moderado",
+        "BADGE_SHORT": "Servidor oficial"
+      },
+      "SERVERS_HEADING": "Servidores comunitários de negociação MM2",
+      "SERVERS_SUBHEADING": "Escolha qualquer servidor abaixo para participar. Se um estiver cheio, experimente outro.",
+      "SERVER_NAME": "Servidor de negociação {number}",
+      "JOIN": "Junte-se a nós",
+      "COPY": "Texto",
+      "COPIED": "Copiado",
+      "SEO_CONTENT": {
+        "HEADING_1": "O que são os servidores de negociação MM2?",
+        "PARAGRAPH_1": "Os servidores de trocas MM2 são servidores privados do Murder Mystery 2 onde todos os jogadores têm o mesmo objetivo: fazer trocas. Em vez de entrar numa partida pública aleatória, onde a maioria das pessoas só quer jogar, junta-se a um servidor repleto de negociadores que procuram ativamente trocar facas, armas e animais de estimação.",
+        "PARAGRAPH_1B": "A melhor parte é que estes servidores de negociação funcionam independentemente do dispositivo em que estiver a jogar. Quer esteja num telemóvel, num tablet ou num PC, todos os servidores desta página serão carregados da mesma forma, para que possa negociar a partir de qualquer lugar.",
+        "HEADING_2": "Como aderir a um servidor de negociação MM2",
+        "PARAGRAPH_2_INTRO": "Entrar num servidor de negociação demora apenas alguns segundos. Eis como fazer:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Certifique-se de que a aplicação Roblox está instalada e de que está com a sessão iniciada",
+          "2": "Escolha qualquer servidor da lista acima",
+          "3": "Clique em «Juntar-se» para abrir o link do servidor privado no Roblox ou em «Copiar» para o partilhar",
+          "4": "Assim que entrar, encontre um negociador e comece a negociar"
+        },
+        "PARAGRAPH_2_OUTRO": "Se por acaso um servidor estiver cheio, não te preocupes. Basta voltares atrás e experimentares outro da lista. Com tantos servidores ativos, há sempre uma vaga disponível algures.",
+        "HEADING_3": "Esquece a espera e negocia instantaneamente",
+        "PARAGRAPH_3": "Os servidores de negociação são ótimos para negociar com jogadores reais, mas podem ser lentos quando se está à procura de um item específico ou de um negócio justo. É aí que entra o BloxSwaps.",
+        "PARAGRAPH_3B": "Com o BloxSwaps, pode <tradeLink>negociar itens MM2 instantaneamente</tradeLink> através do nosso sistema automatizado de bots, sem ter de esperar que apareça o jogador certo. Também pode consultar os valores mais recentes <valuesLink>do MM2</valuesLink> antes de qualquer transação, para saber sempre quanto valem realmente os seus itens.",
+        "FAQ_TITLE": "Perguntas frequentes",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "O que é um servidor de negociação MM2?",
+            "PARAGRAPH_1": "Um servidor de trocas MM2 é um servidor privado do Murder Mystery 2 onde todos estão lá para fazer trocas. Evita que tenhas de procurar em partidas públicas por jogadores que realmente queiram trocar itens."
+          },
+          "ITEM_2": {
+            "QUESTION": "A adesão a estes servidores de negociação MM2 é gratuita?",
+            "PARAGRAPH_1": "Sim. Todos os servidores de negociação aqui listados são totalmente gratuitos. Basta clicar em «Juntar-se» ou copiar o link, e serás redirecionado diretamente para o servidor no Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Os servidores de negociação MM2 funcionam em dispositivos móveis?",
+            "PARAGRAPH_1": "Sim, funcionam. Estes servidores de negociação funcionam em telemóveis, tablets e computadores, por isso não importa em que dispositivo jogues o Murder Mystery 2."
+          },
+          "ITEM_4": {
+            "QUESTION": "O que devo fazer se um servidor de negociação estiver cheio?",
+            "PARAGRAPH_1": "Se um servidor estiver cheio, basta voltar atrás e juntar-se a outro da lista. Mantemos vários servidores ativos disponíveis para que haja sempre um local onde negociar."
+          },
+          "ITEM_5": {
+            "QUESTION": "Existe alguma forma mais rápida de negociar itens MM2?",
+            "PARAGRAPH_1": "Sim. Em vez de esperar pelo jogador certo num servidor de trocas, pode utilizar o BloxSwaps para trocar itens do MM2 instantaneamente com os nossos bots automatizados, a qualquer hora do dia."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Site de Negociação Instantânea MM2",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "Lista de valores da MM2",
       "TRADE": "MM2 Negociar",
       "AFFILIATE": "Filial",
-      "TRADE_CHECKER": "MM2 Verificador de Negociação"
+      "TRADE_CHECKER": "MM2 Verificador de Negociação",
+      "TRADING_SERVERS": "Servidores de negociação MM2"
     },
     "SOCIALS": {
       "TITLE": "Mídia Social",
@@ -1946,7 +2014,8 @@
     "PRIZES_MORE": "{names} e muito mais!",
     "CARD": {
       "JOIN": "Junte-se a nós",
-      "STARTS_SOON": "Começa em breve"
+      "STARTS_SOON": "Começa em breve",
+      "JOINED": "Juntou-se"
     }
   }
 }

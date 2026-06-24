@@ -1325,6 +1325,73 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Serveurs de trading MM2 | Serveurs de trading Murder Mystery 2 actifs",
+        "DESC": "Rejoignez des serveurs de trading MM2 actifs et trouvez des joueurs prêts à échanger. Liste complète des serveurs de trading Murder Mystery 2 fonctionnels pour mobile, tablette et PC."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Serveurs MM2",
+        "TITLE": "Serveurs de trading MM2 actifs <accent></accent>",
+        "SUBTITLE": "Il peut être difficile de trouver des joueurs qui souhaitent réellement faire du trading. Nous avons répertorié tous les serveurs de trading MM2 actifs afin que vous puissiez rejoindre directement un serveur regorgeant de traders.",
+        "TAG_DEVICES": "Fonctionne sur mobile, tablette et PC",
+        "TAG_ACTIVE": "Traders actifs",
+        "TAG_FREE": "Inscription gratuite"
+      },
+      "FEATURED": {
+        "BADGE": "Serveur officiel de BloxSwaps",
+        "NAME": "Serveur de trading BloxSwaps",
+        "DESCRIPTION": "Notre propre serveur MM2 modéré. Rejoignez-nous pour trader en toute sécurité avec la communauté BloxSwaps, conçue pour des échanges rapides et équitables.",
+        "STAT_MODERATED": "Modéré",
+        "BADGE_SHORT": "Serveur officiel"
+      },
+      "SERVERS_HEADING": "Serveurs de trading communautaires MM2",
+      "SERVERS_SUBHEADING": "Choisissez l'un des serveurs ci-dessous pour vous connecter. Si l'un d'entre eux est complet, essayez-en simplement un autre.",
+      "SERVER_NAME": "Serveur de trading {number}",
+      "JOIN": "Rejoindre le serveur",
+      "COPY": "Texte",
+      "COPIED": "Copié",
+      "SEO_CONTENT": {
+        "HEADING_1": "Que sont les serveurs de trading MM2 ?",
+        "PARAGRAPH_1": "Les serveurs de trading MM2 sont des serveurs privés de Murder Mystery 2 où tous les joueurs partagent le même objectif : le trading. Au lieu de vous retrouver dans une partie publique aléatoire où la plupart des joueurs souhaitent simplement jouer, vous rejoignez un serveur rempli de traders qui cherchent activement à échanger des couteaux, des armes à feu et des familiers.",
+        "PARAGRAPH_1B": "Le plus intéressant, c'est que ces serveurs de trading fonctionnent quel que soit l'appareil que vous utilisez. Que vous soyez sur mobile, tablette ou PC, tous les serveurs de cette page se chargeront de la même manière, ce qui vous permettra de trader où que vous soyez.",
+        "HEADING_2": "Comment rejoindre un serveur de trading MM2",
+        "PARAGRAPH_2_INTRO": "Rejoindre un serveur de trading ne prend que quelques secondes. Voici comment procéder :",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Assurez-vous que l'application Roblox est installée et que vous êtes connecté.",
+          "2": "Choisissez n'importe quel serveur dans la liste ci-dessus",
+          "3": "Cliquez sur « Rejoindre » pour ouvrir le lien vers le serveur privé dans Roblox, ou sur « Copier » pour le partager.",
+          "4": "Une fois connecté, trouvez un trader et commencez à négocier"
+        },
+        "PARAGRAPH_2_OUTRO": "Si un serveur est complet, pas de panique. Revenez simplement en arrière et essayez-en un autre dans la liste. Avec autant de serveurs actifs, il y a toujours une place disponible quelque part.",
+        "HEADING_3": "Ne perdez pas de temps et négociez instantanément",
+        "PARAGRAPH_3": "Les serveurs d'échange sont parfaits pour négocier avec de vrais joueurs, mais ils peuvent être lents lorsque vous recherchez un objet spécifique ou une bonne affaire. C'est là que BloxSwaps entre en jeu.",
+        "PARAGRAPH_3B": "Avec BloxSwaps, vous pouvez <tradeLink>échanger instantanément des objets MM2</tradeLink> grâce à notre système de bots automatisé, sans avoir à attendre que le bon joueur se présente. Consultez aussi les dernières <valuesLink>valeurs MM2</valuesLink> avant toute transaction pour connaître la valeur réelle de vos objets.",
+        "FAQ_TITLE": "Foire aux questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Qu'est-ce qu'un serveur de trading MM2 ?",
+            "PARAGRAPH_1": "Un serveur de trading MM2 est un serveur privé de Murder Mystery 2 où tout le monde est là pour échanger des objets. Cela vous évite de devoir chercher, dans les parties publiques, des joueurs qui souhaitent réellement échanger des objets."
+          },
+          "ITEM_2": {
+            "QUESTION": "L'accès à ces serveurs de trading MM2 est-il gratuit ?",
+            "PARAGRAPH_1": "Oui. Tous les serveurs de trading listés ici sont gratuits. Cliquez sur « Rejoindre » ou copiez le lien pour être redirigé vers le serveur dans Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Les serveurs de trading MM2 fonctionnent-ils sur mobile ?",
+            "PARAGRAPH_1": "C'est le cas. Ces serveurs de trading fonctionnent sur mobile, tablette et PC ; peu importe donc l'appareil sur lequel vous jouez à Murder Mystery 2."
+          },
+          "ITEM_4": {
+            "QUESTION": "Que faire si un serveur de trading est saturé ?",
+            "PARAGRAPH_1": "Si un serveur est complet, revenez en arrière et rejoignez un autre serveur de la liste. Nous mettons à disposition plusieurs serveurs actifs afin que vous puissiez toujours trader."
+          },
+          "ITEM_5": {
+            "QUESTION": "Existe-t-il un moyen plus rapide d'échanger des objets MM2 ?",
+            "PARAGRAPH_1": "Oui. Au lieu d'attendre le bon joueur sur un serveur d'échange, vous pouvez utiliser BloxSwaps pour échanger instantanément des objets MM2 grâce à nos bots automatisés, à toute heure de la journée."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Site Web de trading instantané MM2",
@@ -1509,7 +1576,8 @@
       "MM2_VALUES": "Liste des valeurs MM2",
       "TRADE": "MM2 Échange",
       "AFFILIATE": "Affiliation",
-      "TRADE_CHECKER": "MM2 Vérificateur de transaction"
+      "TRADE_CHECKER": "MM2 Vérificateur de transaction",
+      "TRADING_SERVERS": "Serveurs de trading MM2"
     },
     "SOCIALS": {
       "TITLE": "Réseaux Sociaux",
