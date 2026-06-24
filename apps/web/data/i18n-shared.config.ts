@@ -16,12 +16,12 @@ export const locales = <const>[
 ];
 export const defaultLocale = "en";
 
-// Country-based locale codes need an explicit BCP-47 language-region tag for hreflang.
+// Country-based locale codes map to their ISO 639-1 language code for hreflang.
 const hreflangByLocale: Record<string, string> = {
-  ph: "tl-PH",
-  my: "ms-MY",
+  ph: "tl",
+  my: "ms",
 };
 
-// URLs keep the locale code (/ph, /my); hreflang attributes use the BCP-47 tag.
+// URLs keep the locale code (/ph, /my); hreflang attributes use the language code.
 export const toHreflang = (locale: string) =>
   hreflangByLocale[locale] ?? locale;
