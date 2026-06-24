@@ -1,3 +1,4 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
@@ -64,7 +65,7 @@ export async function generateMetadata({
 
   const languages: Record<string, string> = Object.fromEntries(
     routing.locales.map((loc) => [
-      loc,
+      toHreflang(loc),
       localizedUrl(loc, `blog/category/${categorySlug}`),
     ]),
   );

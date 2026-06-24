@@ -1,3 +1,4 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import env from "@web/env.mts";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
@@ -36,7 +37,7 @@ export const generateMetadata = async ({
 
   const languages: Record<string, string> = Object.fromEntries(
     routing.locales.map((lang) => [
-      lang,
+      toHreflang(lang),
       `${siteDomain}${getLocalePath(lang)}`,
     ]),
   );
