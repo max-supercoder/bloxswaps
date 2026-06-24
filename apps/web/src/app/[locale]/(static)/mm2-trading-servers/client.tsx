@@ -10,7 +10,6 @@ import {
   ShieldCheckIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
-import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -134,11 +133,7 @@ export default function TradingServersClient() {
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
+          <div className="animate-slide-fade-in">
             <div className="relative overflow-hidden rounded-2xl border border-white/8 bg-white/[0.03] p-6 sm:p-8">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-accent to-accent/0" />
               <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent uppercase tracking-wide whitespace-nowrap">
@@ -173,7 +168,7 @@ export default function TradingServersClient() {
                 />
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Community servers */}
