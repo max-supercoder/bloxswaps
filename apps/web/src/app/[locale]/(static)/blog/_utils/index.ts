@@ -1,7 +1,25 @@
 import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
+import { ClientError } from "graphql-request";
 import { unstable_cache } from "next/cache";
 import type { BlogPageItem } from "./types";
+
+// Contentful returns UNRESOLVABLE_LINK errors (e.g. an alternate that points at an
+// unpublished or deleted entry) alongside usable partial data; graphql-request
+// throws on any GraphQL error. Recover the partial data so one bad link can't
+// crash the page or the static build.
+async function queryWithPartialData<T>(
+  run: () => Promise<T>,
+): Promise<T | null> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof ClientError && error.response?.data) {
+      return error.response.data as T;
+    }
+    throw error;
+  }
+}
 
 async function fetchAllBlogPosts(locale: string) {
   const client = getContentfulClient({ preview: false });
@@ -23,12 +41,10 @@ async function fetchBlogPost(
   locale: string,
 ): Promise<BlogPageItem | null> {
   const client = getContentfulClient({ preview: false });
-  const result = await client.GetBlogPostBySlug({
-    slug,
-    preview: false,
-    locale,
-  });
-  const post = result.blogCollection?.items?.[0];
+  const result = await queryWithPartialData(() =>
+    client.GetBlogPostBySlug({ slug, preview: false, locale }),
+  );
+  const post = result?.blogCollection?.items?.[0];
   return (post as BlogPageItem | null) ?? null;
 }
 
@@ -154,12 +170,10 @@ const getBlogPost = async (
 ): Promise<BlogPageItem | null> => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
-    const result = await client.GetBlogPostBySlug({
-      slug,
-      preview: true,
-      locale,
-    });
-    const post = result.blogCollection?.items?.[0];
+    const result = await queryWithPartialData(() =>
+      client.GetBlogPostBySlug({ slug, preview: true, locale }),
+    );
+    const post = result?.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
   }
   return cachedGetBlogPost(slug, locale);
