@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Seguinte"
+      },
+      "BIOS": {
+        "AUTHOR_1": "O Mustafa é redator de conteúdos SEO e especialista em marketing digital, com foco em plataformas de jogos. Aborda guias de trocas, atualizações de jogos e conteúdos da plataforma, ajudando os jogadores a dominar as ferramentas e os sistemas que utilizam todos os dias."
       }
     },
     "VALUE_SHEET": {
@@ -1584,6 +1587,7 @@
       "TRADE": "MM2 Negociar",
       "AFFILIATE": "Filial",
       "TRADE_CHECKER": "MM2 Verificador de Negociação",
+      "GIVEAWAYS": "Ofertas",
       "TRADING_SERVERS": "Servidores de negociação MM2"
     },
     "SOCIALS": {

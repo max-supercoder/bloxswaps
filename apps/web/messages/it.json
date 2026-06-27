@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Precedente",
         "NEXT": "Successivo"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa è un content writer SEO e specialista di marketing digitale con un focus sulle piattaforme di gaming. Si occupa di guide al trading, aggiornamenti dei giochi e contenuti della piattaforma, aiutando i giocatori a orientarsi tra gli strumenti e i sistemi che usano ogni giorno."
       }
     },
     "VALUE_SHEET": {
@@ -1584,6 +1587,7 @@
       "TRADE": "Scambio MM2",
       "AFFILIATE": "Affiliato",
       "TRADE_CHECKER": "Controllo scambi MM2",
+      "GIVEAWAYS": "Omaggi",
       "TRADING_SERVERS": "Server di trading MM2"
     },
     "SOCIALS": {

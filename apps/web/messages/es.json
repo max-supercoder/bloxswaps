@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Siguiente"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa es redactor de contenidos SEO y especialista en marketing digital centrado en las plataformas de juego. Cubre guías de intercambio, novedades de juegos y contenido de la plataforma, ayudando a los jugadores a manejar las herramientas y los sistemas que usan a diario."
       }
     },
     "VALUE_SHEET": {
@@ -1584,6 +1587,7 @@
       "TRADE": "MM2 Intercambio",
       "AFFILIATE": "Afiliado",
       "TRADE_CHECKER": "MM2 Comprobador de operaciones",
+      "GIVEAWAYS": "Sorteos",
       "TRADING_SERVERS": "Servidores de operaciones MM2"
     },
     "SOCIALS": {
