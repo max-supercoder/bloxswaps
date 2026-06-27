@@ -1,3 +1,4 @@
+import { checkImpersonation } from "@bloxswaps/common";
 import {
   type FriendRequestListener,
   RobloxClient,
@@ -9,7 +10,6 @@ import { NotificationService } from "../notification/notification.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
-import { checkImpersonation } from "../websocket/utils/impersonation-detection";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";

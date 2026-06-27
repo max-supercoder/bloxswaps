@@ -1,4 +1,5 @@
 // Assuming your seo utils are here
+import { toHreflang } from "@web/data/i18n-shared.config";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
@@ -32,11 +33,22 @@ import {
 export const revalidate = 86400;
 export const dynamicParams = true;
 
+// Non-ASCII slugs (Cyrillic, Arabic) reach us percent-encoded; a malformed raw
+// path would throw in decodeURIComponent and surface as a 500, so fall back to
+// the raw value and let the missing-post lookup handle it.
+function decodeSlug(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug);
+  } catch {
+    return rawSlug;
+  }
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {
   const { slug: rawSlug, locale } = await params;
-  const slug = decodeURIComponent(rawSlug);
+  const slug = decodeSlug(rawSlug);
   if (!hasLocale(routing.locales, locale)) return notFound();
 
   const t = await getTranslations({
@@ -58,21 +70,24 @@ export async function generateMetadata({
 
   const title = post.title || t("DEFAULT_POST_TITLE");
   const description = post.description || t("DEFAULT_POST_DESCRIPTION");
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}blog/${slug}`;
+  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}blog/${encodeURIComponent(slug)}`;
   const imageUrl = post.image?.url;
   const publishedTime = post.sys.firstPublishedAt;
   const authorName = post.author?.name;
 
   // Build hreflang alternates from Contentful alternates field
-  const languages: Record<string, string> = { [locale]: url };
+  const languages: Record<string, string> = { [toHreflang(locale)]: url };
   const alternates = post.alternatesCollection?.items;
   if (alternates) {
     for (const alt of alternates) {
       if (!alt?.slug || !alt.locale) continue;
-      const altUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${alt.locale === "en" ? "" : `${alt.locale}/`}blog/${alt.slug}`;
-      languages[alt.locale] = altUrl;
+      const altUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${alt.locale === "en" ? "" : `${alt.locale}/`}blog/${encodeURIComponent(alt.slug)}`;
+      languages[toHreflang(alt.locale)] = altUrl;
     }
   }
+
+  // x-default points at the English version when available, else the current URL
+  languages["x-default"] = languages.en ?? url;
 
   return {
     title,
@@ -135,7 +150,7 @@ export default async function BlogPostPage({
   params,
 }: PageProps<"/[locale]/blog/[slug]">) {
   const { slug: rawSlug, locale } = await params;
-  const slug = decodeURIComponent(rawSlug);
+  const slug = decodeSlug(rawSlug);
 
   if (!hasLocale(routing.locales, locale)) return notFound();
 
@@ -146,6 +161,7 @@ export default async function BlogPostPage({
   }
 
   const latestPosts = await getLatestPosts(locale, slug, false);
+  const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
   const { title, sys, image, body, author, category, description } = post;
   const tContent = await getTranslations({
     locale,
@@ -215,7 +231,7 @@ export default async function BlogPostPage({
     description: description,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}blog/${slug}`,
+      "@id": `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}blog/${encodeURIComponent(slug)}`,
     },
   };
 
@@ -297,7 +313,7 @@ export default async function BlogPostPage({
                   <div className="flex items-center mr-6 mb-2">
                     <Link
                       className="flex items-center group/author"
-                      href={`/${locale === "en" ? "" : `${locale}/`}blog/author/${authorNameToSlug(author.name ?? "")}`}
+                      href={`/${locale === "en" ? "" : `${locale}/`}author/${authorNameToSlug(author.name ?? "")}`}
                     >
                       <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
                         <Image
@@ -402,6 +418,24 @@ export default async function BlogPostPage({
                                     }
                                   : {}),
                               })) || [],
+                          inline:
+                            body.links?.entries?.inline
+                              ?.filter(
+                                (e): e is NonNullable<typeof e> =>
+                                  !!e && !!e.sys && !!e.__typename,
+                              )
+                              .map((e) => ({
+                                __typename: e.__typename,
+                                sys: e.sys,
+                                ...(e.__typename === "Cta" &&
+                                "url" in e &&
+                                "content" in e
+                                  ? {
+                                      url: e.url ?? undefined,
+                                      content: e.content ?? undefined,
+                                    }
+                                  : {}),
+                              })) || [],
                         },
                       }}
                       options={richTextOptions}
@@ -460,10 +494,7 @@ export default async function BlogPostPage({
                   return (
                     <BlogPostCard
                       key={recPost.sys.id}
-                      href={{
-                        pathname: "/blog/[slug]",
-                        params: { slug: recPost.slug },
-                      }}
+                      href={`/${localePrefix}blog/${recPost.slug}`}
                       title={recPost.title}
                       imageUrl={recPost.image?.url}
                       imageAlt={

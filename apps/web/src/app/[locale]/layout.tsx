@@ -1,4 +1,3 @@
-import "@web/src/styles/globals.css";
 import { cn } from "@heroui/react";
 import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
 import { env } from "@web/env.mts";
@@ -6,6 +5,7 @@ import Providers from "@web/src/app/[locale]/providers";
 import { ContentLayout } from "@web/src/components/layout/ContentLayout";
 import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
 import { routing } from "@web/src/i18n/routing";
+import "@web/src/styles/globals.css";
 import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -122,12 +122,6 @@ export default async function Layout({
           className="min-h-screen overflow-x-hidden bg-background text-foreground"
           dir={dir}
         >
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-200 focus:px-4 focus:py-2 focus:bg-accent focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold"
-          >
-            Skip to content
-          </a>
           <Providers
             locale={
               isEnglishOnly && locale !== "en"

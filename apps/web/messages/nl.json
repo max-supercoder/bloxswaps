@@ -1,0 +1,1954 @@
+{
+  "COMMON": {
+    "MENU": "Menu",
+    "YES": "Ja",
+    "NO": "Nee",
+    "CONFIRM": "Bevestigen",
+    "CLOSE": "Sluiten",
+    "NAVIGATION": "Navigatie",
+    "RETURN_TO_HOME": "Terug naar home",
+    "SIGN_IN_VIA_ROBLOX": "Inloggen via Roblox",
+    "ITEM": "{count, plural, =0 {Geen items} one {1 item} other {# items}}",
+    "KEEP": "Behouden",
+    "NEXT": "Volgende",
+    "RESET": "Resetten",
+    "REFRESH": "Vernieuwen",
+    "CANCEL": "Annuleren",
+    "HOW_IT_WORKS": "Hoe het werkt",
+    "CLICK": "Klik",
+    "ENGLISH_ONLY_TOOLTIP": "Deze pagina is alleen beschikbaar in het Engels",
+    "LANGUAGE": "Taal",
+    "CHANGE": "Wijzigen",
+    "LOADING": "Laden",
+    "SUCCESS": "Gelukt",
+    "ERROR": "Fout",
+    "FAILED": "Mislukt",
+    "NO_ITEMS_SELECTED": "Geen items geselecteerd",
+    "ERROR_ENCOUNTERED": "Fout opgetreden",
+    "UNKNOWN_ERROR": "Onbekende fout",
+    "OOPS_SOMETHING_WENT_WRONG": "Oeps! Er is iets misgegaan",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Er is een onverwachte fout opgetreden tijdens het verwerken van je verzoek.",
+    "RECENT_TRADES_LOADED": "Recente trades geladen",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Kon recente trades niet ophalen",
+    "BOT_RESTART_INITIATED": "Bot-herstart gestart",
+    "FAILED_TO_RESTART_BOT": "Kon bot niet herstarten",
+    "GIVEN_ITEMS": "Gegeven items",
+    "RECEIVED_ITEMS": "Ontvangen items",
+    "TRADE": "Trade",
+    "TRADES": "Trades",
+    "USERS": "Gebruikers",
+    "SYSTEM": "Systeem",
+    "VIEW_TRADE": "Trade bekijken",
+    "JOIN_TRADE": "Trade deelnemen",
+    "CANCEL_TRADE": "Trade annuleren",
+    "START_TRADE": "Trade starten",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Rijen per pagina",
+      "ROWS_LABEL": "{count, number} rijen",
+      "SHOWING_RANGE": "Toont {start, number}–{end, number} van {total, number} items",
+      "PREVIOUS": "Vorige pagina",
+      "NEXT": "Volgende pagina",
+      "GO_TO_PAGE": "Ga naar pagina {page, number}",
+      "JUMP_BACK": "Spring {count, number} pagina's terug",
+      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Coins verdienen",
+    "SUBTITLE": "Manieren om coins te krijgen op BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Discord-giveaways",
+      "DESCRIPTION": "Word lid van onze Discord voor regelmatige coin-giveaways en community-events."
+    },
+    "CREATOR": {
+      "TITLE": "Affiliateprogramma",
+      "DESCRIPTION": "Gebruik een creatorcode en trade om mijlpalen te halen.",
+      "CREATE_CODE": "Of maak je eigen code en verdien aan trades van anderen."
+    },
+    "DEPOSIT": {
+      "TITLE": "Items storten",
+      "DESCRIPTION": "Stort MM2-items om coins te ontvangen op basis van hun waarde."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Inloggen met Roblox",
+    "ENTER_USERNAME": "Voer je Roblox-gebruikersnaam in om door te gaan",
+    "ROBLOX_USERNAME": "Roblox-gebruikersnaam",
+    "USERNAME_PLACEHOLDER": "Voer je gebruikersnaam in",
+    "PRESS_ENTER_TO_CONTINUE": "Druk op Enter om door te gaan",
+    "IS_THIS_YOUR_ACCOUNT": "Is dit je Roblox-account?",
+    "IMPERSONATION_WARNING": "Deze gebruikersnaam lijkt op een officieel BloxSwaps-account. Accounts die zich voordoen als BloxSwaps-medewerkers of -bots kunnen niet worden gebruikt om in te loggen — log alstublieft in met een ander Roblox-account.",
+    "VIEW_ROBLOX_PROFILE": "Roblox-profiel bekijken",
+    "CONFIRM_ACCOUNT_MESSAGE": "Klik op \"Ja, dit ben ik\" om door te gaan of \"Nee, probeer opnieuw\" om een andere gebruikersnaam in te voeren.",
+    "PRESS_ENTER_TO_CONFIRM": "Druk op Enter om te bevestigen",
+    "VERIFICATION_INSTRUCTIONS": "Voeg de volgende wachtzin toe aan je Roblox-profiel om je account te verifiëren:",
+    "COPY_PASSPHRASE": "Wachtzin kopiëren",
+    "GET_NEW_PASSPHRASE": "Nieuwe wachtzin ophalen",
+    "INSTRUCTIONS": "Instructies:",
+    "STEP_1": "Kopieer de wachtzin hierboven",
+    "STEP_2": "Ga naar je Roblox-profiel",
+    "STEP_3": "Plak deze in je Over-mij-sectie",
+    "STEP_4": "Klik hieronder op verifiëren wanneer je klaar bent",
+    "OPEN_ROBLOX_PROFILE": "Roblox-profiel openen",
+    "PRESS_ENTER_TO_VERIFY": "Druk op Enter om te verifiëren zodra je klaar bent",
+    "CONTINUE": "Doorgaan",
+    "YES_ITS_ME": "Ja, dit ben ik",
+    "NO_TRY_AGAIN": "Nee, probeer opnieuw",
+    "VERIFY": "Verifiëren",
+    "BACK": "Terug",
+    "INVALID_USERNAME_ERROR": "Ongeldige Roblox-gebruikersnaam of gebruiker niet gevonden. Controleer dit en probeer opnieuw.",
+    "FETCH_PROFILE_ERROR": "Er is een fout opgetreden bij het ophalen van je Roblox-profiel. Probeer opnieuw.",
+    "USER_NOT_FOUND_ERROR": "Roblox-gebruiker niet gevonden of API-fout.",
+    "FETCH_IDENTITY_ERROR": "Kon Roblox-identiteit niet ophalen (fout {status}). Probeer opnieuw.",
+    "CONNECTION_ERROR": "Er is een fout opgetreden bij het ophalen van de Roblox-identiteit. Controleer je verbinding."
+  },
+  "NAV": {
+    "FAQ": "FAQ",
+    "CREATOR_CODE": "Creatorcode",
+    "VALUES": "Waarden",
+    "TRADE_CHECKER": "Tradechecker",
+    "GIVEAWAY": "Weggeefacties"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Directe MM2-tradingbot – Trade Murder Mystery 2-items",
+        "DESC": "Trade MM2-wapens direct met onze geautomatiseerde 24/7-bot. Snel, veilig en probleemloos traden in Murder Mystery 2.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, tradebot, MM2 wapens, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Hoofdafbeelding"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "Trade MM2-items direct - 24/7 trading",
+        "DESC": "Bekijk duizenden MM2-items en trade direct. Het geautomatiseerde botsysteem voltooit trades binnen 2 minuten. Veilig, snel en zonder scams."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Jouw aanbod",
+        "YOU_RECEIVE": "Jij ontvangt",
+        "YOU_PROVIDE": "Jij geeft",
+        "SEND": "Versturen",
+        "RECEIVE": "Ontvangen",
+        "MY_SKINS": "Mijn skins",
+        "ALL_SKINS": "Alle skins",
+        "RESET_FILTERS": "Filters resetten",
+        "REMOVE": "Verwijderen",
+        "CART": "Winkelwagen",
+        "IMPORT_INVENTORY": "Inventaris<br></br> importeren",
+        "OVERSTOCK": "Overstock",
+        "OUT_OF_STOCK": "Niet op voorraad",
+        "CLEAR_CART": "Winkelwagen legen",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto itemwaarde}}",
+        "IN_CART": "In winkelwagen",
+        "JOIN_LOBBY": "Lobby joinen"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Fout bij laden van trade",
+        "TRADE_LOADING_ERROR_MESSAGE": "Er is een fout opgetreden bij het laden van de tradepagina."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Trade aangemaakt",
+          "DESCRIPTION": "Je trade is succesvol aangemaakt. Je kunt deze nu bekijken in de tradegeschiedenis."
+        },
+        "ERROR": {
+          "TITLE": "Fout bij aanmaken van trade",
+          "GENERIC": {
+            "TITLE": "Fout bij aanmaken van trade",
+            "DESCRIPTION": "Er is een fout opgetreden bij het aanmaken van de trade. Probeer opnieuw."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Alle godlies laden"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Zoek naar je items...",
+        "PIN_FILTERS": "Filters vastzetten bij herladen",
+        "SORT": {
+          "PRICE_HIGH": "Prijs: hoog → laag",
+          "PRICE_LOW": "Prijs: laag → hoog",
+          "NAME_ASC": "Naam: A → Z",
+          "NAME_DESC": "Naam: Z → A",
+          "STOCK_HIGH": "Voorraad: hoog → laag",
+          "STOCK_LOW": "Voorraad: laag → hoog"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Trade annuleren",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Annulering bevestigen",
+          "DESCRIPTION": "Weet je zeker dat je je trade wilt annuleren?",
+          "COOLDOWN_PREFIX": "Na annuleren moet je wachten",
+          "COOLDOWN_SUFFIX": "voordat je een nieuwe trade start."
+        },
+        "SUCCESS": {
+          "TITLE": "Trade geannuleerd",
+          "DESCRIPTION": "Je trade is succesvol geannuleerd. Je kunt deze nu bekijken in de tradegeschiedenis."
+        },
+        "ERROR": {
+          "TITLE": "Fout bij annuleren van trade",
+          "GENERIC": {
+            "TITLE": "Fout bij annuleren van trade",
+            "DESCRIPTION": "Er is een fout opgetreden bij het annuleren van de trade. Probeer opnieuw."
+          },
+          "JOINED": {
+            "TITLE": "Fout bij annuleren van trade",
+            "DESCRIPTION": "Je kunt een trade niet annuleren zodra je de game hebt gejoind. Verlaat de game om deze te annuleren."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Maximum aantal items bereikt",
+          "DESCRIPTION": "Je hebt geen extra exemplaren van dit item in je inventaris"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Overstocklimiet bereikt",
+          "DESCRIPTION": "Je kunt slechts {availableQuantity}x {displayName} in je winkelwagen hebben"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Item al toegevoegd",
+          "DESCRIPTION": "{displayName} staat al in je aanbod"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Item al toegevoegd",
+          "DESCRIPTION": "{displayName} staat al in je ontvangstlijst"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Item verwijderd uit winkelwagen",
+          "DESCRIPTION": "{displayName} is nu niet op voorraad"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Aantal in winkelwagen aangepast",
+          "DESCRIPTION": "{displayName} verlaagd naar {availableQuantity} (beperkte voorraad)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Cooldown actief",
+        "DESCRIPTION": "Je kunt over {seconds} seconden een nieuwe trade starten"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Actieve trade bezig",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Rond je huidige trade af voordat je een nieuwe start.",
+        "NO_ITEMS_FOUND": "Geen items gevonden",
+        "TRY_ADJUSTING_FILTERS": "Pas je filters of zoekcriteria aan.",
+        "FAILED_TO_LOAD": "Kon items niet laden",
+        "TRY_AGAIN": "Probeer opnieuw"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Ontvangstitems filteren",
+        "FILTER_SEND_ITEMS": "Verzenditems filteren",
+        "TITLE": "Items filteren",
+        "HIDE_OUT_OF_STOCK": "Niet-op-voorraad verbergen",
+        "HIDE_OVERSTOCK": "Overstock verbergen",
+        "RESET_ALL_WARNING": "Dit reset de filters aan beide kanten.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Itemzichtbaarheid",
+          "SHOW_FAVORITES_ONLY": "Alleen favorieten tonen",
+          "FAVORITES_INFO": "Tik op het harticoon bij items om ze als favoriet te markeren. Schakel dit in om alleen favorieten te tonen.",
+          "FAVORITES_INFO_DESKTOP": "Klik op het harticoon bij items om ze als favoriet te markeren. Schakel dit in om alleen favorieten te tonen."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Prijskiezer",
+          "DESCRIPTION": "Selecteer de prijsklasse waarvoor je wilt traden."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Trade je MM2-wapens direct",
+          "SUBTITLE": "Log in om je MM2-inventaris te bekijken. Selecteer wapens die je wilt ruilen voor je droom-MM2-items. Kies uit duizenden items die je direct uit de inventaris van onze bot ontvangt."
+        },
+        "TITLE": "Jouw aanbod",
+        "SUBTITLE": "Voeg de items toe die je uit je inventaris wilt traden.",
+        "BODY": "Blader links door je items om je aanbod samen te stellen.",
+        "MOBILE_EMPTY_STATE": "Voeg items toe aan je aanbod om te beginnen met traden!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Jij ontvangt",
+        "SUBTITLE": "Kies de items die je uit onze inventaris wilt ontvangen.",
+        "BODY": "Kies rechts je droom-MM2-items om de trade af te ronden.",
+        "MOBILE_EMPTY_STATE": "Kies de items die je van ons wilt ontvangen!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Saldo na afloop",
+        "DEPOSIT_NEEDED": "Storting nodig",
+        "CURRENT_BALANCE": "Huidig saldo",
+        "AFTER_TRADE": "Na trade",
+        "ADDITIONAL_COINS_NEEDED": "Extra coins nodig",
+        "YOUR_OFFER": "Jouw aanbod",
+        "YOU_RECEIVE": "Jij ontvangt"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Winkelwagenlimiet bereikt",
+        "DESCRIPTION": "Je kunt maar vier items in {sideLabel} houden. Kies er één om te vervangen of annuleer de nieuwe selectie.",
+        "INCOMING_ITEM_LABEL": "Binnenkomend item",
+        "REPLACE_PROMPT": "Bestaand item vervangen",
+        "REPLACE_BUTTON": "Item vervangen"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Voeg items toe aan je aanbod om te beginnen met traden!",
+        "CHOOSE_ITEMS_MESSAGE": "Kies de items die je van ons wilt ontvangen!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Gegeven items",
+        "RECEIVED_ITEMS": "Ontvangen items"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Inventarisverzoek",
+        "STEP_1": {
+          "TITLE": "Stap 1: Zoek en join onze bot",
+          "BODY": "Eerst moet je onze bot in Murder Mystery 2 vinden en joinen. Deze bot scant je inventaris en stuurt je de items die je wilt.",
+          "TRADING_BOT_NAME": "Tradebot",
+          "TRADING_BOT_DESCRIPTION": "Voeg de bot via zijn profiel toe als vriend en join zijn game.",
+          "TRADING_BOT_LINK": "Privélobby joinen"
+        },
+        "STEP_2": {
+          "TITLE": "Stap 2: Automatische scan en terugkeer",
+          "BODY": "Zodra je gejoind bent, scant de bot automatisch je inventaris en verbreekt hij je verbinding (geen trade nodig). Kom daarna hier terug.",
+          "BODY_2": "Je inventaris zou automatisch moeten laden. Zo niet, klik op vernieuwen.",
+          "REFRESH_INVENTORY": "Inventaris vernieuwen"
+        },
+        "STEP_3": {
+          "TITLE": "Stap 3: Ontvang je items",
+          "BODY": "Zodra de bot je inventaris heeft gescand, ontvang je de items die je wilt."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Controleer vóór toevoegen",
+        "DESCRIPTION": "Pas op voor scammers en imitators. Controleer altijd of je de juiste bot toevoegt en met het juiste account tradet.",
+        "VERIFY_BOT": "Je staat op het punt toe te voegen:",
+        "NEVER_SHOW_AGAIN": "Dit niet meer tonen"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Annuleren..."
+        },
+        "TITLE": "Actieve trade",
+        "DESCRIPTION": "Voeg de bot toe en accepteer het tradeverzoek in de game.",
+        "YOU_PROVIDE": "JIJ GEEFT",
+        "YOU_RECEIVE": "JIJ ONTVANGT",
+        "ADD_BOT": "Bot toevoegen",
+        "JOIN_LOBBY": "Lobby joinen",
+        "STEP": "Stap {order, number}",
+        "NO_STEPS_FOUND": "Geen tradestappen gevonden.",
+        "PREV": "Vorige",
+        "NEXT": "Volgende"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Tradeoverzicht",
+        "NO_ITEMS_SELECTED": "Geen items geselecteerd",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Klik op een sectie om alle items te bekijken",
+        "QTY": "Aantal",
+        "ITEM_ALT": "Item",
+        "UNNAMED_ITEM": "Naamloos item"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Directe MM2-tradingbot – Trade Murder Mystery 2-items",
+        "DESC": "Trade MM2-wapens direct met onze geautomatiseerde 24/7-bot. Snel, veilig en probleemloos traden in Murder Mystery 2.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, tradebot, MM2 wapens, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Hoofdafbeelding"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Trade voltooid",
+          "DESCRIPTION": "Je items zijn succesvol geruild.",
+          "YOU_GAVE": "Jij gaf",
+          "YOU_RECEIVED": "Jij ontving",
+          "NET_VALUE": "Nettowaarde",
+          "DONE": "Klaar",
+          "NO_ITEMS": "Geen items"
+        },
+        "CANCELLED": {
+          "TITLE": "Trade geannuleerd",
+          "PARTIALLY_COMPLETED_TITLE": "Trade deels voltooid",
+          "DESCRIPTION": "Je trade kon niet worden voltooid.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Sommige items zijn geruild, maar de trade kon niet volledig worden voltooid. Je hebt coins ontvangen voor de trades die zijn voltooid.",
+          "GOT_IT": "Begrepen",
+          "REASON_LABEL": "Reden"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Er is iets misgegaan",
+            "DESCRIPTION": "Je trade is onverwacht geannuleerd. Probeer een nieuwe trade te starten — als dit blijft gebeuren, neem contact met ons op via Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Je hebt de trade geannuleerd",
+            "DESCRIPTION": "Je hebt deze trade via de site geannuleerd."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Trade geweigerd in de game",
+            "DESCRIPTION": "De trade is geweigerd of kon niet worden voltooid in het MM2-tradevenster. Zorg dat je de bot een tradeverzoek stuurt en dit afrondt."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Je hebt de game verlaten",
+            "DESCRIPTION": "Je hebt de server van de bot verlaten voordat de trade klaar was. Blijf in de game totdat de bot de trade met je voltooit."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Vorige trade is geannuleerd",
+            "DESCRIPTION": "Een eerder deel van je trade is geannuleerd, dus de resterende delen zijn ook gestopt. Start een nieuwe trade om het opnieuw te proberen."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Gemarkeerd door beveiliging",
+            "DESCRIPTION": "Ons systeem detecteerde een verdachte saldowijziging tijdens deze trade. Denk je dat dit een fout is, neem dan contact op via Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Items kwamen niet overeen",
+            "DESCRIPTION": "De bot voegde de verkeerde items toe aan het tradevenster. Dit is automatisch gedetecteerd om je trade te beschermen. Probeer opnieuw."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Je mist items",
+            "DESCRIPTION": "Sommige items uit je aanbod zijn niet gevonden in je MM2-inventaris. Je inventaris synchroniseert automatisch."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Bot mist items",
+            "DESCRIPTION": "De bot kon de vereiste items niet vinden in zijn inventaris. Dit kan gebeuren als er tegelijk een andere trade is voltooid. Probeer opnieuw."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Bot kon inventaris niet laden",
+            "DESCRIPTION": "De bot kon zijn inventaris niet laden. Dit is meestal tijdelijk — probeer het zo opnieuw."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Trade verlopen",
+            "DESCRIPTION": "Het tradevenster stond te lang open zonder voltooid te worden. Zorg dat je items klaarstaan en bevestig de trade snel."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Trade verlopen",
+            "DESCRIPTION": "Deze trade verliep voordat deze kon worden voltooid. Start een nieuwe trade wanneer je klaar bent."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "MM2-items traden",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 heeft een van de actiefste tradingcommunity’s op Roblox. Spelers traden <knives>messen</knives>, <guns>guns</guns> en <pets>pets</pets>, van common drops tot enkele van de zeldzaamste items in de game, waaronder <godly>Godlies</godly>, <chroma>Chromas</chroma> en <ancient>Ancients</ancient>.",
+            "PARAGRAPH_2": "Itemwaarden veranderen door vraag, zeldzaamheid en game-updates. Daarom is het bijhouden van eerlijke traderates iets waar elke serieuze MM2-speler mee te maken heeft. Veel trades gaan mis doordat één kant niet op de hoogte is van actuele waarden, wat frustrerend is wanneer je gewoon je inventaris wilt opbouwen.",
+            "PARAGRAPH_3": "BloxSwaps haalt de onzekerheid uit het proces. Met geautomatiseerde trading, veilige transacties en meer dan 2,5 miljoen voltooide trades kun je MM2-items traden zonder je zorgen te maken over scams of oneerlijke deals."
+          },
+          "SECTION_1": {
+            "HEADING": "Wat zijn MM2-itemzeldzaamheden?",
+            "PARAGRAPH_1": "MM2-items zijn verdeeld over acht zeldzaamheidsniveaus die bepalen hoe moeilijk ze te vinden zijn en hoeveel ze waard zijn in trades.",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Common-items zijn ruim beschikbaar en hebben een lage waarde. Godly- en Ancient-items zijn de standaard topzeldzaamheden, terwijl Unique bedoeld is voor eenmalige ontwikkelaarsgeschenken."
+          },
+          "SECTION_2": {
+            "HEADING": "Hoe traden in MM2",
+            "PARAGRAPH_1": "Je moet level 10 bereiken voordat de tradeknop wordt ontgrendeld. Zodra je kunt traden, volg je deze stappen:",
+            "STEP_ITEMS": {
+              "1": "Start Roblox en join een willekeurige MM2-server.",
+              "2": "Open de spelerslijst (rechtsboven) en klik op de gebruiker met wie je wilt traden.",
+              "3": "Kies 'Trade' en wacht tot de ander accepteert.",
+              "4": "Voeg maximaal vier items toe aan het venster en controleer hun aanbod.",
+              "5": "Klik na de countdown op 'Accept' als de trade eerlijk lijkt."
+            },
+            "PARAGRAPH_2": "MM2 beperkt trades tot vier items, dus grotere swaps vereisen meerdere tradevensters of een geautomatiseerde service zoals BloxSwaps."
+          },
+          "SECTION_3": {
+            "HEADING": "Wat is het zeldzaamste item in MM2?",
+            "PARAGRAPH_1": "Het zeldzaamste item in MM2 is Nik's Scythe, een Ancient-mes dat is gereserveerd voor de maker van de game, Nikilis, en een kleine groep vertrouwde gebruikers. Het is nooit verkrijgbaar geweest via crates, events of crafting.",
+            "PARAGRAPH_2": "Er bestaan maar een paar exemplaren, waardoor het alleen op tradingsites zoals BloxSwaps verschijnt wanneer een eigenaar besluit het te traden. De beschikbaarheid is daardoor onvoorspelbaar."
+          },
+          "SECTION_4": {
+            "HEADING": "Hoe krijg je Godlys in Murder Mystery 2",
+            "PARAGRAPH_1": "Godly-items zijn zeldzaam, dus de meeste spelers combineren meerdere methoden om ze te krijgen:",
+            "LIST_ITEMS": {
+              "1": "Specifieke weapon crates openen, al liggen de kansen onder 1%.",
+              "2": "Craftingrecepten gebruiken die salvage-materialen verbruiken.",
+              "3": "Holiday- of tijdelijke events die exclusieve Godlys droppen.",
+              "4": "Player trading om een specifiek item te krijgen dat je wilt.",
+              "5": "Traden via BloxSwaps om ongewenste items direct te upgraden naar een Godly."
+            },
+            "PARAGRAPH_2": "Traden via BloxSwaps is meestal de snelste route als je een specifieke Godly op het oog hebt."
+          },
+          "SECTION_5": {
+            "HEADING": "MM2-tradingscams om op te letten",
+            "INTRO": "MM2-trading brengt echte risico’s met zich mee, en scammers zijn actief in de community. Dit zijn de meest voorkomende scams om op te letten.",
+            "PARAGRAPH_1": "Sharking is een van de meest voorkomende tactieken: iemand overtuigt je dat je item veel minder waard is dan het werkelijk is, vaak met neppe of verouderde <valuesLink>MM2-waarden</valuesLink>. Controleer itemprijzen altijd via een betrouwbare bron voordat je een trade accepteert en gebruik een <checkerLink>tradechecker</checkerLink> om te bevestigen dat het aanbod eerlijk is voordat je doorgaat.",
+            "PARAGRAPH_2": "Itemwissels op het laatste moment gebeuren vlak voordat de accepttimer afloopt, waarbij een waardevol item wordt vervangen door een veel goedkoper item. Haast je nooit door het bevestigingsscherm en neem even de tijd om te controleren of alles aan beide kanten overeenkomt met wat is afgesproken.",
+            "PARAGRAPH_3": "Phishinglinks en neppe duplicatietools komen ook vaak voor. Ze zijn ontworpen om je Roblox-accountcookie te stelen, waardoor scammers volledige toegang tot je account krijgen. Geen enkele legitieme tool kan items dupliceren, dus vermijd alles dat dit beweert.",
+            "PARAGRAPH_4": "Controleer elk aanbod dubbel voordat je accepteert en gebruik vertrouwde platforms om je inventaris veilig te houden."
+          }
+        },
+        "FAQ_TITLE": "Veelgestelde vragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Is BloxSwaps legitiem?",
+            "PARAGRAPH_1": "Ja. BloxSwaps is een legitiem MM2-tradingplatform met meer dan 2,5 miljoen voltooide trades. Alle trades verlopen via een geautomatiseerd systeem, waardoor je niet met individuele spelers en de bijbehorende risico’s hoeft om te gaan. Het platform biedt ook 24/7-support voor het geval er tijdens een trade iets gebeurt."
+          },
+          "ITEM_2": {
+            "QUESTION": "Hoe werkt geautomatiseerde MM2-trading op BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps werkt met een bot-inventarissysteem. Je bekijkt de beschikbare MM2-items op het platform, kiest wat je wilt en voegt vervolgens items uit je eigen inventaris toe die overeenkomen met de vermelde prijs. Zodra beide kanten gevuld zijn, bevestig je en wordt de trade direct uitgevoerd."
+          },
+          "ITEM_3": {
+            "QUESTION": "Welke MM2-items kan ik traden op BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps ondersteunt trading voor een breed scala aan MM2-items, waaronder Godlies, Chromas, Ancients, Vintages en Legendaries. Je kunt de beschikbare inventaris op het platform bekijken om precies te zien wat op voorraad is voordat je een trade bevestigt."
+          },
+          "ITEM_4": {
+            "QUESTION": "Wat gebeurt er als mijn items meer waard zijn dan het item waarvoor ik wil traden?",
+            "PARAGRAPH_1": "Als de items die je aanbiedt meer waard zijn dan wat je uit de BloxSwaps-inventaris neemt, wordt de resterende waarde omgezet in BloxSwaps-coins. Deze coins worden in je account opgeslagen en kunnen worden gebruikt voor toekomstige trades op het platform."
+          },
+          "ITEM_5": {
+            "QUESTION": "Hoe lang duurt een MM2-trade op BloxSwaps?",
+            "PARAGRAPH_1": "De meeste trades worden binnen enkele seconden voltooid via het geautomatiseerde systeem. Zodra je je aanbod bevestigt, de botlobby joint en de items beschikbaar zijn, gaat de trade door zonder wachttijd."
+          },
+          "ITEM_6": {
+            "QUESTION": "Ik heb problemen met traden op BloxSwaps. Wat moet ik doen?",
+            "PARAGRAPH_1": "Loop je ergens tegenaan, neem dan rechtstreeks contact op met het BloxSwaps-supportteam via de Discord-server. Het team is 24/7 beschikbaar en kan helpen met tradeproblemen, vragen over specifieke items of andere hulp die je nodig hebt."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Veelgestelde vragen",
+      "META_TITLE": "BloxSwaps - Veelgestelde vragen",
+      "META_DESCRIPTION": "Vind antwoorden op al je vragen over BloxSwaps - het ultieme Murder Mystery 2-tradingplatform",
+      "META_KEYWORDS": "MM2 trading, Murder Mystery 2 items, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, veilige MM2 trading, directe MM2 trades",
+      "QUESTIONS": {
+        "Q1": "Wat is BloxSwaps?",
+        "A1": "BloxSwaps is het ultieme <b>Murder Mystery 2 (MM2)</b>-tradingplatform. Zoek je een snelle, veilige en probleemloze manier om je MM2-items te traden voor items die je liever wilt, dan helpt BloxSwaps je verder. Trade je ongewenste messen en guns met gemak en upgrade ze naar je droom-<b>godly</b>, terwijl je veilig blijft voor scams. Laten we bekijken wat BloxSwaps de beste keuze maakt voor de <b>MM2</b>-community. <br></br> BloxSwaps is een platform waar <b>Murder Mystery 2</b>-spelers hun in-game items direct kunnen omruilen voor andere items die ze willen. Of je nu op zoek bent naar een Godly-mes of een rare gun wilt traden, BloxSwaps biedt een soepele en veilige oplossing voor je tradingbehoeften. Ons platform is afgestemd op <b>MM2</b> en zorgt voor snelle trades met volledige transparantie en veiligheid.",
+        "Q2": "Hoe trade je in Murder Mystery 2",
+        "A2": "Traden in Murder Mystery 2 is een van de belangrijkste manieren om zeldzame en waardevolle items te verzamelen. Zo trade je met andere spelers: <br></br><ol><li>Open de MM2-game op Roblox.</li><li>Zoek een speler met wie je wilt traden.</li><li>Klik op diens profiel en selecteer de tradeoptie.</li><li>Beide spelers kunnen items aanbieden en zodra er akkoord is, wordt de trade voltooid.</li></ol><br></br>Hoewel traden in MM2 spannend kan zijn, is het niet altijd makkelijk om betrouwbare spelers en goede deals te vinden. Daar komt <b>BloxSwaps</b> van pas!",
+        "Q3": "Hoe gebruik je BloxSwaps?",
+        "A3": "BloxSwaps gebruiken is eenvoudig, snel en efficiënt. Zo begin je stap voor stap: <ol><li><b>Log in:</b> Begin door in te loggen; dit kan via Roblox.</li> <li><b>Selecteer je items:</b> Kies de items uit je inventaris die je wilt traden in de sectie \"Jouw aanbod\".</li> <li><b>Bekijk onze inventaris:</b> Blader door de sectie \"Jij ontvangt\", waar de grote BloxSwaps-inventaris wordt getoond. We zorgen ervoor dat de items die je zoekt beschikbaar zijn!</li> <li><b>Directe swap:</b> Zodra je de perfecte trade vindt, bevestig je de swap, voeg je de bot toe als vriend, join je de lobby en voltooi je de trade direct.</li></ol><br></br>Zo simpel is het! Geen eindeloos wachten of zoeken naar betrouwbare tradepartners meer.",
+        "Q4": "Is BloxSwaps legitiem?",
+        "A4": "Ja, BloxSwaps is 100% legitiem en wordt vertrouwd door duizenden MM2-spelers. Ons veilige systeem zorgt ervoor dat elke trade eerlijk is en dat alle partijen hun items direct ontvangen. We geven prioriteit aan de veiligheid van je items en accounts en zorgen dat alle trades zonder risico worden uitgevoerd. <br></br> Bij BloxSwaps hanteren we ook anti-scammaatregelen, zodat elke transactie transparant is. Met ons platform kun je met vertrouwen traden, wetend dat je items in veilige handen zijn.",
+        "Q5": "Welke items kan ik traden op BloxSwaps?",
+        "A5": "BloxSwaps is gespecialiseerd in Murder Mystery 2 (MM2)-items. Je kunt een brede variatie aan MM2-items traden, waaronder Godlys, Chromas, Ancients, Vintages en meer. Ons platform heeft een uitgebreide inventaris met zeldzame en gewilde items, waardoor je makkelijk precies vindt wat je zoekt.",
+        "Q6": "Hoe zorgt BloxSwaps voor tradeveiligheid?",
+        "A6": "BloxSwaps gebruikt meerdere beveiligingslagen om veilige trades te garanderen. Ons systeem gebruikt veilige authenticatiemethoden, transparante transactieprocessen en realtime verificatie. Elke trade wordt gemonitord om fraude te voorkomen, en ons tradingsysteem is ontworpen om trades alleen uit te voeren wanneer beide partijen hun deel van de afspraak nakomen.",
+        "Q7": "Wat gebeurt er als een trade mislukt?",
+        "A7": "In het zeldzame geval dat een trade door technische problemen mislukt, zorgt BloxSwaps ervoor dat je je items niet verliest. Ons systeem stuurt items automatisch terug naar hun eigenaren als een trade niet kan worden voltooid. Daarnaast is ons supportteam beschikbaar om te helpen met tradegerelateerde problemen en werkt het snel aan een oplossing.",
+        "Q8": "Hoe worden MM2-items gewaardeerd op BloxSwaps?",
+        "A8": "BloxSwaps waardeert MM2-items op basis van zeldzaamheid, vraag en markttrends. Ons prijssysteem wordt regelmatig bijgewerkt om actuele marktwaarden te weerspiegelen, zodat je altijd eerlijke tradeaanbiedingen krijgt. Voor speciale items zoals Godlys en Chromas houden we rekening met extra factoren zoals leeftijd, beperkte beschikbaarheid en verzamelvraag.",
+        "Q9": "Kan ik limited edition MM2-items vinden op BloxSwaps?",
+        "A9": "Ja! BloxSwaps heeft vaak limited edition en event-exclusieve MM2-items beschikbaar voor trades. Hieronder vallen seizoensgebonden Godlys van Halloween- en kerstevents, plus andere zeldzame promotie-items. Onze inventaris wordt constant bijgewerkt wanneer nieuwe items beschikbaar komen of gebruikers hun zeldzame vondsten aan de tradepool toevoegen.",
+        "Q10": "Hoe werkt BloxSwaps?",
+        "A10": "BloxSwaps laat je je bestaande MM2-items direct traden voor je droomitems uit onze ENORME inventaris op de site. Selecteer simpelweg je Murder Mystery 2-items, bekijk onze beschikbare inventaris en start een trade. Het proces is eenvoudig, veilig en direct!",
+        "Q11": "Zijn er kosten voor traden?",
+        "A11": "BloxSwaps werkt als een normale MM2-trader, wat betekent dat het items koopt en verkoopt. De kosten verschillen per item en houden rekening met vraag en aanbod. De prijzen op BloxSwaps zijn definitief en direct, wat tijd bespaart en een eerlijke tradingervaring garandeert. De kleine kosten dekken operationele kosten en helpen de veiligheid en efficiëntie van het platform te behouden.",
+        "Q12": "Welke items kan ik traden op BloxSwaps?",
+        "A12": "Met BloxSwaps kun je elk Murder Mystery 2-item traden, van commons tot je favoriete godly. BloxSwaps heeft duizenden items op voorraad, zodat iedereen zijn droomitem kan vinden!",
+        "Q13": "Waarom zijn mijn items in overstock?",
+        "A13": "Hoewel BloxSwaps elk MM2-item wil kopen, betekent dit niet dat we een onbeperkte voorraad kopen. Overstock verandert op basis van de groei van de site en houdt ook rekening met vraag en aanbod. Overstock zorgt ervoor dat zodra we een bepaald aantal van een specifiek item hebben, we er geen meer kopen totdat we het uit onze inventaris verkopen. Zo houden we elk item op voorraad zonder dat onze inventaris volloopt met items die niemand wil.",
+        "Q14": "Hoe lang duurt het om een trade te voltooien?",
+        "A14": "Trades worden direct voltooid. Selecteer simpelweg je MM2-items op BloxSwaps of importeer je inventaris (hierdoor worden je items op de site getoond en hoef je ze niet één voor één te zoeken). Selecteer daarna de items die je wilt traden en kies je droomitem uit de inventaris van de site. Bevestig de trade, join de lobby en ontvang je items!",
+        "Q15": "Is je inventaris veilig op BloxSwaps?",
+        "A15": "Ja, je inventaris is veilig op BloxSwaps omdat we je items nooit vasthouden. We vragen ook nooit om je Roblox-accountgegevens. Als iemand je vraagt om je Roblox-profielbeschrijving te wijzigen, doe dat NIET!",
+        "Q16": "Waarom kan ik de lobby niet joinen?",
+        "A16": "Wanneer je de trade start, zie je mogelijk twee opties: lobbylink joinen of bot als vriend toevoegen. De eerste optie is veruit het makkelijkst: met één klik zit je in de lobby. Soms krijg je echter een foutmelding zoals \"Je hebt geen toestemming om te joinen\". Als je dit krijgt, betekent dit dat je account jonger dan 13 jaar is. Kies dan de tweede optie en stuur de bot een vriendschapsverzoek. Zodra de bot je heeft teruggevoegd, join je de lobby via het profiel en voltooi je je trade!",
+        "Q17": "Is BloxSwaps een scam?",
+        "A17": "Nee! BloxSwaps is geen scam, en veel contentcreators hebben het gepromoot als een veilige manier om MM2-items te traden. We vragen nooit toegang tot je Roblox-account; we zijn simpelweg een tradingplatform. Bovendien staan alle prijzen duidelijk op de website, zonder verborgen kosten!",
+        "Q18": "Kan ik mijn trade terugdraaien?",
+        "A18": "Helaas kun je je trade niet terugdraaien nadat deze is voltooid. Zodra je ons een item geeft, wordt het namelijk te koop gezet en beschikbaar voor iemand anders om te traden. Daardoor is terugdraaien onmogelijk. Controleer voordat je een trade voltooit of je tevreden bent met de items die je ontvangt!",
+        "Q19": "Waarom tradet de bot niet met mij?",
+        "A19": "Als de bot niet met je tradet, kan dat meerdere redenen hebben. Controleer eerst of de bot in de chat praat. Als hij praat en met andere spelers communiceert, werkt de bot. De reden dat hij niet met jou tradet kan zijn: andere spelers staan vóór jou in de tradewachtrij, dus wees geduldig; probeer de lobby te verlaten en opnieuw te joinen; annuleer de trade op de site en probeer opnieuw. Als de bot stil in de lobby staat en niet in de chat praat, is er een probleem met de bot. Meld dit zo snel mogelijk bij \"Support\" in de Discord-server zodat het opgelost kan worden.",
+        "Q20": "Waarom is de bot niet in de lobby?",
+        "A20": "Als de bot niet in de lobby is, kan hij aan het herstarten zijn. Als hij na een paar minuten nog steeds niet is gejoind, neem dan contact op met \"Support\" op Discord zodat we dit zo snel mogelijk kunnen oplossen!",
+        "Q21": "Waarom zijn items niet op voorraad?",
+        "A21": "Bij BloxSwaps proberen we elk item op voorraad te houden. Als een item echter voortdurend niet beschikbaar is, kan het zijn dat we enkele prijzen moeten aanpassen. We doen ons best om je favoriete items op voorraad te krijgen!",
+        "Q22": "Waarom voegt de bot mij niet toe?",
+        "A22": "Mogelijk moet je je pagina vernieuwen om te zien dat de bot je heeft teruggevoegd. Teruggevoegd worden zou direct moeten gebeuren. Als dat niet zo is, ligt er waarschijnlijk een probleem aan onze kant en moet je het later opnieuw proberen. Naarmate we groeien, moeten we mogelijk onze services upgraden om onze groeiende gebruikersbasis te ondersteunen, wat deze problemen zal oplossen.",
+        "Q23": "Waarom blokkeert de bot mij?",
+        "A23": "Nadat je een trade voltooit of een trade verloopt, word je geblokkeerd. Door te blokkeren kunnen we je uit de server kicken om ruimte vrij te maken voor andere gebruikers. Maak je geen zorgen: je wordt direct weer gedeblokkeerd zodat je de site kunt blijven gebruiken.",
+        "Q24": "Ik heb mijn sitesaldo niet gekregen",
+        "A24": "Als je geen sitesaldo hebt ontvangen, vernieuw dan de site en wacht een paar minuten. Als het na enige tijd nog steeds niet verschijnt, neem dan contact op met \"Support\" op Discord.",
+        "Q25": "Hoe controleren we voorraadlimieten voor specifieke items?",
+        "A25": "Wil je controleren hoeveel items je aan ons kunt verkopen, ga dan naar \"Alle skins\" en voer het item in waar je benieuwd naar bent. Dit toont de overstocklimiet voor dat item, omdat je geen extra exemplaren van dat specifieke item kunt toevoegen zodra de limiet is bereikt."
+      },
+      "HERO_SUBTITLE": "Vind antwoorden op al je vragen over BloxSwaps - het ultieme Murder Mystery 2-tradingplatform",
+      "SEARCH_PLACEHOLDER": "Zoek naar vragen...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Zoekopdracht wissen",
+      "CHIP_TEXT": "FAQ",
+      "CATEGORY_GENERAL": "Algemeen",
+      "CATEGORY_TRADING": "Traden",
+      "CATEGORY_SECURITY": "Beveiliging",
+      "CATEGORY_ITEMS": "MM2-items",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Alle vragen",
+      "BROWSE_BY_CATEGORY": "Bekijk alle veelgestelde vragen per categorie",
+      "SEARCH_RESULTS_TITLE": "Zoekresultaten",
+      "SEARCH_RESULTS_COUNT": "Gevonden: {count, plural, one {# resultaat} other {# resultaten}} voor \"{searchTerm}\".",
+      "NO_RESULTS_FOUND": "Geen vragen gevonden die overeenkomen met je zoekopdracht.",
+      "DISCORD_SUPPORT_TITLE": "Nog vragen? Word lid van onze community!",
+      "DISCORD_SUPPORT_PROMPT": "Krijg hulp van onze vriendelijke community en supportmedewerkers op Discord.",
+      "DISCORD_SUPPORT_BUTTON": "Join onze Discord",
+      "POPULAR_QUESTIONS_TITLE": "Populaire vragen",
+      "POPULAR_QUESTIONS_SUBTITLE": "Vind snelle antwoorden op de meestgestelde vragen over BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Pagina niet gevonden",
+      "ERROR_CODE": "404-fout",
+      "MESSAGE": "We konden de pagina die je zoekt niet vinden. Mogelijk is deze verplaatst of verwijderd.",
+      "RETURN_TO_HOME": "Terug naar home",
+      "MASCOT_ALT": "404-mascotte"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Er is een onverwachte fout opgetreden. Ons team is op de hoogte gebracht.",
+      "TRY_AGAIN": "Probeer opnieuw",
+      "SOMETHING_WENT_WRONG": "Er is iets misgegaan"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "Bloxswaps - Privacybeleid",
+      "META_DESCRIPTION": "Ontdek hoe we je gegevens beschermen en gebruiken bij het gebruik van onze MM2-handelsbot. Jouw privacy en veiligheid zijn onze prioriteit. Lees hier ons volledige beleid.",
+      "TITLE": "Privacybeleid",
+      "EFFECTIVE_DATE": "Ingangsdatum: 1 mei 2025",
+      "INTRO": "Bij Bloxswaps is jouw privacy belangrijk voor ons. Dit Privacybeleid beschrijft hoe we je gegevens verzamelen, gebruiken en beschermen.",
+      "SECTION_COLLECT_TITLE": "1. Wat we verzamelen",
+      "SECTION_COLLECT_BODY_1": "We kunnen de volgende gegevens verzamelen:",
+      "SECTION_COLLECT_ITEM_1": "Je Roblox-gebruikersnaam",
+      "SECTION_COLLECT_ITEM_2": "Je IP-adres",
+      "SECTION_COLLECT_ITEM_3": "Gebruiksgegevens (bezochte pagina's, uitgevoerde acties, enz.)",
+      "SECTION_COLLECT_ITEM_4": "Cookies om je ervaring te verbeteren",
+      "SECTION_COLLECT_BODY_2": "We verzamelen niet:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Je Roblox-wachtwoord",
+      "SECTION_COLLECT_NOT_ITEM_2": "Gevoelige persoonlijke of financiële informatie",
+      "SECTION_USE_TITLE": "2. Hoe we je gegevens gebruiken",
+      "SECTION_USE_BODY_1": "We gebruiken je gegevens om:",
+      "SECTION_USE_ITEM_1": "Het platform te beheren en te verbeteren",
+      "SECTION_USE_ITEM_2": "Misbruik te voorkomen en de beveiliging te waarborgen",
+      "SECTION_USE_ITEM_3": "Trades te volgen en te verifiëren",
+      "SECTION_USE_BODY_2": "We verkopen of delen je persoonlijke gegevens niet met derden.",
+      "SECTION_COOKIES_TITLE": "3. Cookies",
+      "SECTION_COOKIES_BODY_1": "Bloxswaps kan cookies gebruiken om:",
+      "SECTION_COOKIES_ITEM_1": "Sessiegegevens op te slaan",
+      "SECTION_COOKIES_ITEM_2": "Het sitegebruik te volgen voor verbeteringen",
+      "SECTION_COOKIES_BODY_2": "Je kunt cookies uitschakelen in je browser, maar sommige functies werken dan mogelijk niet goed.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Gegevensbescherming",
+      "SECTION_DATA_PROTECTION_BODY": "We nemen redelijke maatregelen om je gegevens te beschermen met beveiligingsmethoden volgens de industriestandaard. Geen enkele verzendmethode via internet is echter 100% veilig.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Links van derden",
+      "SECTION_THIRD_PARTY_BODY": "Onze dienst kan links naar externe sites bevatten. Wij zijn niet verantwoordelijk voor de inhoud of het privacybeleid van die sites.",
+      "SECTION_CHILDREN_TITLE": "6. Privacy van kinderen",
+      "SECTION_CHILDREN_BODY": "We verzamelen niet bewust gegevens van kinderen onder de 13 jaar. Als we ons bewust worden van een dergelijke verzameling, zullen we deze verwijderen.",
+      "SECTION_CHANGES_TITLE": "7. Wijzigingen in dit beleid",
+      "SECTION_CHANGES_BODY": "We kunnen dit beleid periodiek bijwerken. Voortgezet gebruik van de dienst impliceert acceptatie van het bijgewerkte beleid.",
+      "SECTION_CONTACT_TITLE": "8. Neem contact met ons op",
+      "SECTION_CONTACT_BODY": "Voor vragen over dit beleid kun je ons e-mailen op:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "Bloxswaps - Restitutiebeleid",
+      "META_DESCRIPTION": "Lees ons restitutiebeleid voor MM2-bottrades. Begrijp de voorwaarden voor aanmerking en hoe je een restitutie kunt aanvragen voor in aanmerking komende gevallen.",
+      "TITLE": "Restitutiebeleid",
+      "HEADLINE": "Er worden geen restituties of terugdraaiingen van trades toegekend.",
+      "PARAGRAPH_1": "Bloxswaps is een handelsplatform waarmee gebruikers direct hun favoriete MM2-items kunnen kopen en verkopen. Zodra je een trade voltooit, worden je items op de site vermeld, waardoor andere gebruikers ze kunnen verhandelen.",
+      "PARAGRAPH_2": "Hierdoor is het onmogelijk om je trade terug te draaien, aangezien je items mogelijk al verkocht zijn.",
+      "NOTICE": "Doe voordat je een trade voltooit eerst je onderzoek en zorg ervoor dat je tevreden bent!",
+      "CONTACT_TITLE": "Neem contact met ons op",
+      "CONTACT_TEXT": "Als je vragen hebt over ons restitutiebeleid, neem dan contact met ons op via:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "Bloxswaps - Servicevoorwaarden",
+      "META_DESCRIPTION": "Bekijk onze servicevoorwaarden voordat je de MM2-bot gebruikt. Begrijp je rechten, verantwoordelijkheden en hoe we omgaan met geschillen of misbruik.",
+      "TITLE": "Servicevoorwaarden",
+      "EFFECTIVE_DATE": "Ingangsdatum: 1 mei 2025",
+      "INTRO": "Welkom bij Bloxswaps. Door onze website te bezoeken of te gebruiken, ga je ermee akkoord de volgende Servicevoorwaarden na te leven en eraan gebonden te zijn. Als je niet akkoord gaat, gebruik de site dan niet.",
+      "SECTION_OVERVIEW_TITLE": "1. Overzicht",
+      "SECTION_OVERVIEW_BODY_1": "Bloxswaps is een onafhankelijk geautomatiseerd handelsplatform dat is ontworpen voor spelers van het Roblox-spel Murder Mystery 2 (MM2). Onze dienst faciliteert het verhandelen van items in een gestructureerde, gebruiksvriendelijke omgeving.",
+      "SECTION_OVERVIEW_BODY_2": "Belangrijk: Bloxswaps is niet gelieerd aan, onderschreven door of beheerd door Roblox Corporation, Murder Mystery 2 of bijbehorende ontwikkelaars.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Geschiktheid",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 vereist dat je 13+ bent, tenzij je toestemming hebt van een ouder. Hetzelfde geldt voor Bloxswaps. Als je jonger bent dan 18, moet je toestemming hebben van een ouder of voogd.",
+      "SECTION_ACCOUNT_TITLE": "3. Account en gebruik",
+      "SECTION_ACCOUNT_BODY_1": "Je bent verantwoordelijk voor je Roblox-account en alle activiteiten die via Bloxswaps worden uitgevoerd. Je erkent dat Bloxswaps geen toegang heeft tot je Roblox-account en dat de veiligheid van je account jouw verantwoordelijkheid is.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Je gaat ermee akkoord om niet:",
+      "SECTION_ACCOUNT_ITEM_1": "Te proberen het platform te misbruiken, te hacken of te reverse-engineeren.",
+      "SECTION_ACCOUNT_ITEM_2": "Geautomatiseerde tools (bots/scripts) te gebruiken die de dienst verstoren.",
+      "SECTION_ACCOUNT_ITEM_3": "Je in te laten met oplichting, bedrieglijk gedrag of misbruik van andere gebruikers.",
+      "SECTION_TRADING_TITLE": "4. Handelsdisclaimer",
+      "SECTION_TRADING_BODY": "Bloxswaps faciliteert trades met behulp van in-game mechanismen, maar kan de beschikbaarheid, waarde of duurzaamheid van in-game items niet garanderen.",
+      "SECTION_TRADING_ITEM_1": "Alle trades zijn definitief zodra ze zijn verwerkt.",
+      "SECTION_TRADING_ITEM_2": "Wij zijn niet verantwoordelijk voor in-game wijzigingen of bans gerelateerd aan het beleid van Roblox of MM2.",
+      "SECTION_AFFILIATION_TITLE": "5. Geen gelieerdheid",
+      "SECTION_AFFILIATION_BODY": "Bloxswaps is een onafhankelijke dienst. Wij zijn niet verbonden met:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Ontwikkelaars of studio's die met deze entiteiten zijn verbonden",
+      "SECTION_MODIFICATIONS_TITLE": "6. Wijzigingen",
+      "SECTION_MODIFICATIONS_BODY": "We behouden ons het recht voor om deze Voorwaarden op elk moment bij te werken of te wijzigen. Voortgezet gebruik van de dienst geeft acceptatie van de herziene voorwaarden aan.",
+      "SECTION_LIABILITY_TITLE": "7. Beperking van aansprakelijkheid",
+      "SECTION_LIABILITY_BODY": "Voor zover maximaal toegestaan door de wet is Bloxswaps niet aansprakelijk voor:",
+      "SECTION_LIABILITY_ITEM_1": "Verloren virtuele items",
+      "SECTION_LIABILITY_ITEM_2": "Account-bans/-schorsingen",
+      "SECTION_LIABILITY_ITEM_3": "Platformuitval of servicefouten",
+      "SECTION_CONTACT_TITLE": "8. Contact",
+      "SECTION_CONTACT_BODY": "Voor vragen of zorgen kun je contact met ons opnemen via:"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Post niet gevonden",
+        "POST_NOT_FOUND_DESCRIPTION": "De blogpost die je zoekt kon niet worden gevonden.",
+        "DEFAULT_POST_TITLE": "Blogpost",
+        "DEFAULT_POST_DESCRIPTION": "Lees deze interessante blogpost."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Categorie zonder titel",
+        "UNTITLED_POST": "Post zonder titel"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Inhoud"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Terug naar blog",
+        "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Auteur",
+        "BY_AUTHOR_PREFIX": "Door ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "Misschien vind je dit ook ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Interessant",
+        "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
+        "READ_ARTICLE_LINK": "Artikel lezen",
+        "ARTICLE_BADGE": "Artikel",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Voorbeeldmodus actief",
+        "DESCRIPTION": "Je bekijkt conceptinhoud."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "BloxSwaps-blog – Roblox-gidsen, nieuws en tips",
+        "DESCRIPTION": "Ontdek de nieuwste inzichten, updates en verhalen van het BloxSwaps-team. Vind tradingtips, platformupdates en community-highlights.",
+        "DESCRIPTION_PREFIX": "Ontdek onze nieuwste inzichten, updates en verhalen. Vind artikelen over",
+        "DESCRIPTION_SUFFIX": "en meer.",
+        "OG_IMAGE_ALT": "Hoofdafbeelding blog"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Onze",
+        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_SUBTITLE": "Ontdek de nieuwste inzichten, updates en verhalen van ons team",
+        "LATEST_POST_TITLE_PART_1": "Nieuwste",
+        "LATEST_POST_TITLE_PART_2": "Post",
+        "MORE_ARTICLES_TITLE_PART_1": "Meer",
+        "MORE_ARTICLES_TITLE_PART_2": "Artikelen",
+        "PAGE_ARTICLES_TITLE_PART_1": "Pagina",
+        "PAGE_ARTICLES_TITLE_PART_2": "Artikelen"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Momenteel geen blogposts gevonden.",
+        "CHECK_BACK": "Kom binnenkort terug voor nieuwe content!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Vorige",
+        "NEXT": "Volgende"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Artikel lezen",
+        "BY_AUTHOR_PREFIX": "Door "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Categorie niet gevonden",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "De categorie die je zoekt kon niet worden gevonden.",
+        "TITLE_SUFFIX": "Blogcategorie",
+        "DESCRIPTION_PREFIX": "Bekijk alle posts in"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Categorie"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Categorieafbeelding",
+        "DEFAULT_DESCRIPTION": "Deze categorie bundelt MM2-gidsen, tradingtips en bronnen die spelers op elk niveau helpen de game beter te begrijpen. Er wordt regelmatig nieuwe content toegevoegd om updates en wijzigingen bij te houden zodra ze plaatsvinden."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posts in",
+        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding",
+        "READ_ARTICLE_LINK": "Artikel lezen",
+        "UNKNOWN_DATE": "Onbekende datum"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Geen posts gevonden in deze categorie.",
+        "BACK_TO_BLOG_LINK": "Terug naar blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Vorige",
+        "NEXT": "Volgende"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Auteur niet gevonden",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "De auteur die je zoekt kon niet worden gevonden.",
+        "TITLE_PREFIX": "Artikelen van",
+        "DESCRIPTION_PREFIX": "Lees alle artikelen geschreven door",
+        "DESCRIPTION": "Bekijk alle BloxSwaps-artikelen van {name}. Lees hun Roblox-nieuws, MM2-gidsen, tradingtips en waardebreakdowns van MM2-items."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Profielfoto auteur",
+        "ARTICLE_SINGULAR": "artikel",
+        "ARTICLE_PLURAL": "artikelen"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artikelen van",
+        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding",
+        "READ_ARTICLE_LINK": "Artikel lezen"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Geen artikelen gevonden voor deze auteur.",
+        "BACK_TO_BLOG_LINK": "Terug naar blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Vorige",
+        "NEXT": "Volgende"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "MM2-waardelijst",
+      "SUBTITLE": "Live MM2-prijzen, vraag en aanbod, elk uur vernieuwd.",
+      "SEO": {
+        "TITLE": "MM2-waardelijst - Alle itemwaarden voor trading",
+        "DESC": "Controleer actuele waarden voor alle MM2-items. Bijgewerkte prijzen voor messen, guns en pets. Gebruik nauwkeurige waarden om eerlijke trades te maken en je collectie te laten groeien."
+      },
+      "FILTERS": {
+        "TRIGGER": "Filters",
+        "EXPAND": "Filters tonen",
+        "COLLAPSE": "Filters verbergen",
+        "SEARCH_PLACEHOLDER": "Zoeken op naam...",
+        "RARITY": "Zeldzaamheid",
+        "TYPE": "Type",
+        "PRICE": "Prijs",
+        "SORT": "Sorteren",
+        "RESET": "Filters wissen",
+        "BROWSE_ALL": "Alles",
+        "SCROLL_PREV": "Terug scrollen",
+        "SCROLL_NEXT": "Verder scrollen"
+      },
+      "SORT": {
+        "MARKET_DESC": "Marktwaarde: hoog → laag",
+        "MARKET_ASC": "Marktwaarde: laag → hoog",
+        "DEMAND_DESC": "Vraag: hoog → laag",
+        "DEMAND_ASC": "Vraag: laag → hoog",
+        "NAME_ASC": "Naam: A → Z",
+        "NAME_DESC": "Naam: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Item",
+        "COL_NAME": "Naam",
+        "COL_TYPE": "Type",
+        "COL_RARITY": "Zeldzaamheid",
+        "COL_DEMAND": "Vraag",
+        "COL_MARKET": "Marktwaarde",
+        "EMPTY": "Geen items om weer te geven.",
+        "EMPTY_FILTERED": "Geen items komen overeen met deze filters.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Iteminfo",
+        "ALL": "Alles",
+        "DEMAND": "Vraag",
+        "EMPTY": "Nog geen prijsgeschiedenis.",
+        "EMPTY_VOLUME": "Nog geen trades.",
+        "LOWEST_VALUE": "Laagste waarde",
+        "HIGHEST_VALUE": "Hoogste waarde",
+        "CURRENT_VALUE": "Huidige waarde",
+        "PRICE": "Prijs",
+        "VALUE": "Waarde",
+        "VOLUME": "Volume",
+        "BUY_VOLUME": "Koopvolume",
+        "SELL_VALUE": "Verkoopwaarde",
+        "SELL_VOLUME": "Verkoopvolume",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Meer bekijken",
+        "DELTA_FLAT": "Geen wijziging",
+        "DELTA_UNAVAILABLE": "Nieuwe vermelding",
+        "CUSTOM_RANGE": "Aangepast bereik",
+        "CHOOSE_DATES": "Kies datums",
+        "CLEAR_RANGE": "Bereik wissen",
+        "FORECAST": "Prognose",
+        "FORECAST_RISING": "Stijgend",
+        "FORECAST_STABLE": "Stabiel",
+        "FORECAST_DROPPING": "Verwijderen",
+        "FORECAST_RISING_REASON": "Er zijn meer kopers dan verkopers",
+        "FORECAST_STABLE_REASON": "Evenwicht tussen kopen en verkopen",
+        "FORECAST_DROPPING_REASON": "Het aantal verkopers overtreft het aantal kopers"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Alle items met {rarity}-zeldzaamheid met live MM2-waarden, vraag en geschiedenis.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "MM2 Unique-waarden",
+            "SEO_TITLE": "MM2 Unique-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Unique-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Unique-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Unique is het hoogste zeldzaamheidsniveau in MM2 en staat boven Ancient. De meeste Unique-items zijn verdiend door op een eventleaderboard te eindigen, waardoor ze extreem moeilijk te verkrijgen zijn. Het overgrote deel van de Unique-items is niet verhandelbaar, waardoor er zo weinig op waardelijsten staan. Corrupt is het enige verhandelbare Unique-wapen en werd oorspronkelijk gegeven aan spelers die getroffen waren door de Data Loss Glitch van 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Unique MM2-waarden",
+                "PARAGRAPH": "Omdat bijna alle Unique-items niet verhandelbaar zijn, weerspiegelen de waarden op deze pagina alleen items die daadwerkelijk van eigenaar kunnen wisselen. Prijzen worden volledig bepaald door hoe zelden eigenaren bereid zijn ze te traden, met weinig ruimte voor normale marktbewegingen."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Unique-items in MM2?",
+                "PARAGRAPH": "Traden voor een Unique-item komt weinig voor en vereist meestal een sterk aanbod met high-tier items. Gebruik de MM2-tradechecker om te controleren of je aanbod overeenkomt met de waarde van het item voordat je doorgaat. Bekijk beschikbare Unique-items op BloxSwaps om te zien wat op voorraad is."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2 Chroma-waarden",
+            "SEO_TITLE": "MM2 Chroma-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Chroma-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk Chroma-item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Chroma-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Chroma-items behoren tot de meest gewilde wapens in MM2. Ze hebben geanimeerde kleurverschuivende effecten waardoor ze visueel opvallen ten opzichte van elk ander zeldzaamheidsniveau. Chroma-wapens kunnen worden verkregen door specifieke crates te openen, maar de kans is erg laag, waardoor traden voor de meeste spelers de meest praktische route is."
+              },
+              "SECTION_2": {
+                "HEADING": "Chroma MM2-waarden",
+                "PARAGRAPH": "Chroma-items staan dicht bij de top van de MM2-tradingmarkt. Waarden worden gedreven door hoge vraag en beperkt aanbod en veranderen regelmatig op basis van hoe actief specifieke items worden verhandeld. De lijst op deze pagina weerspiegelt actuele marktwaarden die worden bijgewerkt op basis van echte tradingactiviteit."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Chroma-items in MM2?",
+                "PARAGRAPH": "Chroma-items behouden hun waarde goed door constante vraag, waardoor ze betrouwbare assets zijn in trades. De meeste trades met Chroma-wapens vereisen meerdere waardevolle Godly-items of andere Chroma-wapens in ruil. Gebruik de MM2-tradechecker om waarden te vergelijken voordat je een aanbod accepteert en bekijk beschikbare Chroma-items op BloxSwaps om direct te traden."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage-waarden",
+            "SEO_TITLE": "MM2 Vintage-waardelijst",
+            "SEO_DESC": "Bekijk de MM2 Vintage-waardelijst met live prijzen, vraag en aanbod die regelmatig worden vernieuwd. Ontdek wat elk Vintage-item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Vintage-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Vintage-items zijn wapens uit eerdere periodes van MM2 die niet meer via normale gameplay verkrijgbaar zijn. Ze kunnen niet uit crates komen of worden gecraft, wat betekent dat traden de enige manier is om ze te krijgen. Het vaste aanbod en de historische betekenis van deze items bepalen hun waarde in de huidige markt."
+              },
+              "SECTION_2": {
+                "HEADING": "Vintage MM2-waarden",
+                "PARAGRAPH": "Omdat Vintage-items via geen enkele actieve methode meer verkrijgbaar zijn, worden hun waarden puur bepaald door tradingvraag en hoe vaak eigenaren bereid zijn afstand te doen van hun items. De waarden op deze pagina worden regelmatig bijgewerkt om actuele marktactiviteit te weerspiegelen."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Vintage-items in MM2?",
+                "PARAGRAPH": "Vintage-items worden minder vaak getraded dan Godlies of Chroma-wapens, dus geduld is belangrijk bij het zoeken naar een deal. Controleer actuele waarden met de MM2-tradechecker voordat je een aanbod doet en bekijk Vintage-beschikbaarheid op BloxSwaps om opties te vinden zonder rechtstreeks met andere spelers te onderhandelen."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 Ancient-waarden",
+            "SEO_TITLE": "MM2 Ancient-waardelijst",
+            "SEO_DESC": "Bekijk de MM2 Ancient-waardelijst met live prijzen, vraag en aanbod die regelmatig worden vernieuwd. Ontdek wat elk Ancient-item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Ancient-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Ancient-items zijn high-tier wapens die niet meer via normale gameplay verkrijgbaar zijn. Ze staan onder Chroma qua prestige en waarde, en omdat ze niet uit crates komen of kunnen worden gecraft, is traden de enige manier om ze te krijgen. Beperkte beschikbaarheid houdt hun prijzen hoog, al kunnen waarden veranderen afhankelijk van vraag en nieuwe itemreleases."
+              },
+              "SECTION_2": {
+                "HEADING": "Ancient MM2-waarden",
+                "PARAGRAPH": "Ancient-items behoren tot de meest waardevolle wapens in MM2. Hun prijzen zijn vaak volatieler dan Godlies omdat het aanbod echt vastligt en verschuivingen in vraag meer impact kunnen hebben. De waarden op deze pagina weerspiegelen actuele marktdata op basis van actieve traderecords."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Ancient-items in MM2?",
+                "PARAGRAPH": "Traden voor een Ancient-item vereist meestal een sterke combinatie van Godly- of Chroma-wapens. Controleer altijd met de MM2-tradechecker of de trade eerlijk is voordat je een aanbod accepteert. Je kunt ook beschikbare Ancient-items op BloxSwaps bekijken en de trade direct voltooien zonder heen-en-weer onderhandelen."
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2 Godly-waarden",
+            "SEO_TITLE": "MM2 Godly-waardelijst",
+            "SEO_DESC": "Bekijk de actuele MM2 Godly-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elke Godly waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Godly-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Godly-items vormen de kern van MM2-trading. Het zijn de meest actief verhandelde waardevolle wapens in de game en ze kunnen worden verkregen via crates, crafting, tijdelijke events en player trading. De meeste high-tier exchanges draaien om Godly-wapens, waardoor ze de standaardvaluta zijn voor serieuze traders."
+              },
+              "SECTION_2": {
+                "HEADING": "Godly MM2-waarden",
+                "PARAGRAPH": "Godly-waarden verschillen sterk per specifiek item, de vraag ernaar en hoe het is verkregen. Event-exclusieve Godlies behouden vaak hogere waarden dan craftable items door beperkte beschikbaarheid. De lijst op deze pagina bevat alle huidige Godly-items met waarden die regelmatig worden bijgewerkt op basis van echte tradingactiviteit."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Godly-items in MM2?",
+                "PARAGRAPH": "Godly-items zijn de meest liquide assets in MM2-trading, wat betekent dat ze makkelijker te verplaatsen zijn dan zeldzamere tiers. Ze worden vaak gebruikt om omhoog te traden naar Chroma- of Ancient-items, of om omlaag te traden en meerdere lower-tier items te krijgen. Gebruik de MM2-tradechecker om elk aanbod te evalueren voordat je accepteert en check BloxSwaps om Godly-items direct te traden."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2 Legendary-waarden",
+            "SEO_TITLE": "MM2 Legendary-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Legendary-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Legendary-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Legendary-items staan in MM2 één tier onder Godly. Ze hebben een kans van 5% om uit crates te komen en kunnen ook worden gecraft met twaalf rare shards of via events worden verkregen. Er zijn momenteel meer dan 50 Legendary-wapens in de game, verdeeld over messen en guns, waardoor dit een van de grotere zeldzaamheidstiers is."
+              },
+              "SECTION_2": {
+                "HEADING": "Legendary MM2-waarden",
+                "PARAGRAPH": "Legendary-waarden zijn stabieler dan hogere tiers omdat het aanbod consistenter is. Vraag speelt nog steeds een rol, waarbij bepaalde Legendary-items duidelijk hogere waarden hebben door uiterlijk en oorspronkelijke verkrijgingswijze. De waarden op deze pagina weerspiegelen actuele marktdata."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Legendary-items in MM2?",
+                "PARAGRAPH": "Legendary-items worden vaak gebruikt in trades met meerdere items om de waarde van één higher-tier wapen te evenaren. Controleer vóór het traden met de MM2-tradechecker of het totaal aan beide kanten eerlijk klopt. Je kunt Legendary-items ook direct vinden en traden op BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2 Rare-waarden",
+            "SEO_TITLE": "MM2 Rare-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Rare-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Rare-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Rare-items zijn mid-tier wapens in MM2, boven Uncommon en Common maar ruim onder Legendary en Godly. Ze zijn verkrijgbaar via crates en trading en komen vaak genoeg voor dat het niet moeilijk is er één te vinden. De meeste Rare-items hebben bescheiden waarden en worden vooral gebruikt als opvulling in trades of door spelers die net hun inventaris opbouwen."
+              },
+              "SECTION_2": {
+                "HEADING": "Rare MM2-waarden",
+                "PARAGRAPH": "Rare-itemwaarden zijn over het algemeen laag, met slechts enkele opvallende items die betekenisvolle tradewaarde hebben. Waarden worden op deze pagina up-to-date gehouden op basis van actuele marktactiviteit, al zijn grote prijsschommelingen op dit niveau ongebruikelijk."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Rare-items in MM2?",
+                "PARAGRAPH": "Rare-items zijn vooral nuttig om te bundelen en zo de waarde van één higher-tier item te benaderen. Gebruik de MM2-tradechecker om te controleren of je aanbod eerlijk is voordat je een deal bevestigt. Wil je snel omhoog traden, dan kun je met BloxSwaps Rare-items direct omruilen voor waardevollere wapens."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2 Uncommon-waarden",
+            "SEO_TITLE": "MM2 Uncommon-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Uncommon-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Uncommon-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Uncommon-items zijn low-tier wapens in MM2 en makkelijk te verkrijgen via crates en normale gameplay. Ze hebben op zichzelf minimale tradewaarde en zijn zelden het middelpunt van serieuze trades. De meeste spelers komen Uncommon-items vaak tegen bij het openen van crates en gebruiken ze als kleine toevoegingen aan grotere tradeaanbiedingen."
+              },
+              "SECTION_2": {
+                "HEADING": "Uncommon MM2-waarden",
+                "PARAGRAPH": "Uncommon-items hebben enkele van de laagste waarden in MM2 en fluctueren weinig. De waarden op deze pagina zijn gebaseerd op actuele marktdata, al blijven prijzen op dit niveau meestal consistent door de tijd heen."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Uncommon-items in MM2?",
+                "PARAGRAPH": "Uncommon-items zijn zelden de moeite waard om los te traden. Ze zijn het nuttigst wanneer ze worden gebundeld in grotere aanbiedingen om de waarde van een mid-tier item te benaderen. Controleer met de MM2-tradechecker voordat je ze aan een aanbod toevoegt en bekijk BloxSwaps als je ze wilt traden voor iets beters."
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2 Common-waarden",
+            "SEO_TITLE": "MM2 Common-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Common-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat is Common-zeldzaamheid in MM2?",
+                "PARAGRAPH": "Common-items zijn de meest voorkomende wapens in MM2. Ze droppen regelmatig uit crates en zijn beschikbaar voor vrijwel elke speler, waardoor hun tradewaarde minimaal blijft. Common-items worden zelden gebruikt in serieuze trades, maar kunnen dienen als kleine toevoegingen om een aanbod af te ronden."
+              },
+              "SECTION_2": {
+                "HEADING": "Common MM2-waarden",
+                "PARAGRAPH": "Common-items hebben de laagste waarden in de game. Hun aanbod is hoog en de vraag laag, waardoor prijzen vlak blijven met weinig beweging. De waarden op deze pagina worden regelmatig bijgewerkt, al zijn veranderingen op dit niveau ongebruikelijk."
+              },
+              "SECTION_3": {
+                "HEADING": "Hoe trade je Common-items in MM2?",
+                "PARAGRAPH": "Common-items hebben op zichzelf beperkte waarde in trading. Ze worden soms toegevoegd aan grotere aanbiedingen om de totale waarde dichter bij een eerlijke deal te brengen. Gebruik de MM2-tradechecker om te zien hoe ze meetellen in een aanbod en check BloxSwaps als je ze wilt traden voor waardevollere items."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2 Christmas Crates & Keys-waarden",
+            "SEO_TITLE": "MM2 Christmas Crates & Keys-waardelijst",
+            "SEO_DESC": "Bekijk de actuele MM2 Christmas Crates & Keys-waarden, inclusief wrapping paper boxes en seizoenssleutels. Live prijzen, vraag en aanbod op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat zijn Christmas Misc-items in MM2?",
+                "PARAGRAPH": "Christmas misc-items zijn seizoensgebonden collectibles uit MM2-kerstevents, waaronder keys en gift-items. Ze waren alleen beschikbaar tijdens de eventperiode en vallen allemaal onder Misc. Zodra het event eindigt, is traden de enige manier om ze te krijgen."
+              },
+              "SECTION_2": {
+                "HEADING": "Christmas MM2-waarden",
+                "PARAGRAPH": "De meeste Christmas misc-items hebben lage individuele waarden, waarbij oudere eventitems zoals de Snowflake Key 2018 iets meer waard zijn door lager aanbod. De waarden op deze pagina worden regelmatig bijgewerkt op basis van actuele tradingactiviteit."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2 Halloween Crates & Keys-waarden",
+            "SEO_TITLE": "MM2 Halloween Crates & Keys-waardelijst",
+            "SEO_DESC": "Bekijk de actuele MM2 Halloween Crates & Keys-waarden, inclusief skeleton keys en candies. Live prijzen, vraag en aanbod per uur op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Wat zijn Halloween Misc-items in MM2?",
+                "PARAGRAPH": "Halloween misc-items zijn seizoensgebonden collectibles uit MM2-Halloween-events, waaronder keys en candy-items. Ze vallen allemaal onder Misc en waren alleen verkrijgbaar tijdens de eventperiode. Traden is nu de enige manier om ze te krijgen."
+              },
+              "SECTION_2": {
+                "HEADING": "Halloween MM2-waarden",
+                "PARAGRAPH": "Halloween misc-items hebben over het algemeen lage waarden, al hebben event keys zoals de Skeleton Key 2018 iets meer vraag dan andere items in de categorie. De waarden op deze pagina weerspiegelen actuele marktdata met regelmatige updates."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Alle MM2 {type}-items met live waarden, vraag en prijsgeschiedenis.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2 Gun-waarden",
+            "SEO_TITLE": "MM2 Gun-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Gun-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Gun-waarden",
+                "PARAGRAPH": "Guns zijn afstandswapens in MM2 en een van de drie hoofditemcategorieën naast messen en pets. Ze bestaan in alle zeldzaamheidsniveaus, van Common drops tot enkele van de meest waardevolle Chroma- en Ancient-items in de game. De waarden op deze pagina dekken elke gun in MM2 en worden regelmatig bijgewerkt op basis van actuele marktactiviteit."
+              },
+              "SECTION_2": {
+                "HEADING": "Hoe krijg je MM2 Guns?",
+                "PARAGRAPH": "MM2-guns kunnen worden verkregen via crates, crafting, tijdelijke events en trading. Guns met hogere zeldzaamheid zoals Chromas hebben een zeer lage kans uit crates, waardoor traden de betrouwbaarste route is om een specifiek wapen te krijgen. Je kunt beschikbare guns bekijken en er direct voor traden op BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2 Knife-waarden",
+            "SEO_TITLE": "MM2 Knife-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Knife-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Knife-waarden",
+                "PARAGRAPH": "Messen zijn het primaire wapen in MM2 en de meest verhandelde itemcategorie in de game. Ze bestaan in elke zeldzaamheidstier en vormen het grootste deel van de MM2-tradingmarkt. De waarden op deze pagina omvatten de volledige lijst met MM2-messen en worden regelmatig bijgewerkt om actuele marktprijzen te weerspiegelen."
+              },
+              "SECTION_2": {
+                "HEADING": "Hoe krijg je MM2 Knives?",
+                "PARAGRAPH": "Messen zijn verkrijgbaar via crates, crafting, events en trading. Zeldzame en veelgevraagde messen zijn buiten trading nauwelijks verkrijgbaar, waardoor traden de meest praktische optie is om een sterke collectie op te bouwen. Bekijk beschikbare messen en trade er direct voor op BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2 Pet-waarden",
+            "SEO_TITLE": "MM2 Pet-waardelijst",
+            "SEO_DESC": "Bekijk de volledige MM2 Pet-waardelijst met live prijzen, vraag en aanbod die regelmatig worden bijgewerkt. Zie wat elk item momenteel waard is en trade op BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Pet-waarden",
+                "PARAGRAPH": "Pets zijn cosmetische companions in MM2 die je personage tijdens gameplay volgen. Ze beïnvloeden de gameplay niet, maar worden actief verzameld en getraded, waarbij zeldzamere pets aanzienlijke waarde hebben. Net als wapens bestaan pets in meerdere zeldzaamheidstiers, en hun waarden staan op deze pagina met regelmatige updates op basis van marktactiviteit."
+              },
+              "SECTION_2": {
+                "HEADING": "Hoe krijg je MM2 Pets?",
+                "PARAGRAPH": "Pets kunnen worden verkregen via specifieke crates en trading. Pets met hogere zeldzaamheid zijn moeilijk te krijgen via crates alleen door lage kansen, dus traden is de effectiefste methode om er gericht één te krijgen. Je kunt beschikbare pets bekijken en de trade direct voltooien op BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Home",
+          "VALUES": "MM2-waarden"
+        },
+        "BACK": "Terug naar waarden",
+        "SEARCH_PLACEHOLDER": "Items zoeken...",
+        "SEARCH_EMPTY": "Geen items komen overeen met je zoekopdracht",
+        "MARKET_VALUE": "Marktwaarde",
+        "TRADE_FOR": "Trade voor {name}",
+        "COPY_LINK": "Link kopiëren",
+        "LINK_COPIED": "Link gekopieerd!",
+        "CATEGORY": "Categorie",
+        "RARITY": "Zeldzaamheid",
+        "DEMAND": "Vraag",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Laag",
+          "MEDIUM": "Gemiddeld",
+          "HIGH": "Hoog",
+          "VERY_HIGH": "Zeer hoog"
+        },
+        "VALUE_HISTORY": "WAARDEgeschiedenis",
+        "SIMILAR_ITEMS": "Vergelijkbare items",
+        "SIMILAR_ITEMS_EMPTY": "Geen vergelijkbare items",
+        "NOT_FOUND_TITLE": "Item niet gevonden",
+        "SEO_TITLE": "{name}-waarde in Murder Mystery 2",
+        "SEO_DESC": "Controleer de actuele waarde van {name} in MM2 en bepaal of traden op BloxSwaps de moeite waard is met veilige, geautomatiseerde transacties en snelle levering.",
+        "FAQ_TITLE": "FAQ's",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Hoeveel is {name} waard in MM2?",
+            "ANSWER": "{name} is momenteel {value} waard in MM2. De waarde is gebaseerd op actieve tradingactiviteit en wordt regelmatig bijgewerkt om de huidige markt te weerspiegelen."
+          },
+          "ITEM_2": {
+            "QUESTION": "Welke zeldzaamheid heeft {name} in MM2?",
+            "ANSWER": "{name} is een item met {rarity}-zeldzaamheid in MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Is {name} een goed item om te traden in MM2?",
+            "ANSWER_VERY_HIGH": "{name} heeft zeer hoge vraag, waardoor het een van de makkelijker te traden high-value items is.",
+            "ANSWER_HIGH": "{name} heeft hoge vraag, dus een tradepartner vinden zou niet moeilijk moeten zijn.",
+            "ANSWER_MEDIUM": "{name} heeft gematigde vraag. Het is verhandelbaar, maar het kan langer duren om het juiste aanbod te vinden.",
+            "ANSWER_LOW": "{name} heeft lage vraag, waardoor trades moeilijker te voltooien kunnen zijn en waarden kunnen fluctueren.",
+            "ANSWER_NONE": "{name} heeft nog geen bijgehouden vraagniveau, dus tradingactiviteit hangt af van de huidige interesse van spelers."
+          },
+          "ITEM_4": {
+            "QUESTION": "Hoe vaak veranderen MM2-itemwaarden?",
+            "ANSWER": "MM2-itemwaarden veranderen op basis van vraag, aanbod en game-updates. BloxSwaps werkt waarden regelmatig bij om echte tradingactiviteit te weerspiegelen, zodat de prijzen die je ziet in lijn blijven met de huidige markt."
+          },
+          "ITEM_5": {
+            "QUESTION": "Waar kan ik {name} traden in MM2?",
+            "ANSWER": "Je kunt {name} rechtstreeks op BloxSwaps traden. Bekijk de beschikbare inventaris, voeg items uit je account toe die overeenkomen met de vermelde prijs en de trade wordt direct voltooid via het geautomatiseerde systeem."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "MM2-tradingwaarden",
+            "PARAGRAPH_1": "MM2-waarden zijn numerieke scores die aan elk verhandelbaar item in de game worden toegekend, waaronder messen, guns en pets. Deze cijfers geven weer wat elk item momenteel waard is in de spelersmarkt, en beide kanten van een trade gebruiken ze om te bepalen of een deal eerlijk, eenzijdig of helemaal niet de moeite waard is.",
+            "PARAGRAPH_2": "Elk item heeft zijn eigen score, en die scores veranderen na verloop van tijd. Een godly die vorige maand een bepaalde waarde had, kan vandaag meer of minder waard zijn, afhankelijk van vraag en marktactiviteit."
+          },
+          "SECTION_2": {
+            "HEADING": "MM2-itemzeldzaamheden",
+            "INTRO": "MM2-items zijn verdeeld in zeldzaamheidstiers. Hoewel de tier een grote rol speelt in de waarde, zijn vraag en beschikbaarheid net zo belangrijk.",
+            "LIST_ITEMS": {
+              "1": "<b>Unique</b> (bijv. Corrupt): hoogste zeldzaamheid, maar de meeste zijn toegekend en niet verhandelbaar, waardoor ze zelden in trades verschijnen.",
+              "2": "<b>Ancient</b> (bijv. Elderwood Scythe): extreem zeldzaam met zeer weinig items in de tier, wat ze enkele van de hoogste waarden in de game geeft.",
+              "3": "<b>Chroma</b> (bijv. Chroma Luger): kleurverschuivende varianten van Godly-items, zeldzamer dan standaard Godlies en aanzienlijk hoger gewaardeerd.",
+              "4": "<b>Godly</b> (bijv. Luger): meest actief verhandelde high-tier items. De meeste ervaren traders bezitten er meerdere en ze vormen het grootste deel van high-value trades.",
+              "5": "<b>Vintage</b> (bijv. Ghost): wapens die zijn meegenomen uit de originele Murder Mystery-game en niet meer op een andere manier verkrijgbaar zijn. Hun waarde komt puur uit schaarste.",
+              "6": "<b>Legendary</b> (bijv. Cotton Candy): staan onder Godlies en worden meestal gebruikt als tussenstap, waarbij spelers meerdere items stapelen om naar één Godly toe te traden.",
+              "7": "<b>Rare, Uncommon en Common</b>: onderste tiers met lage waarden, vooral gebruikt in vroege trading of gebundeld voor higher-tier items.",
+              "8": "<b>Pets</b> (bijv. Mr. Reindeer): volgen hun eigen zeldzaamheidstiers. Ze zijn puur cosmetisch en beïnvloeden gameplay niet, maar zijn verhandelbaar en hun waarden worden bepaald door zeldzaamheid en vraag."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Hoe gebruik je de MM2-waardelijst?",
+            "PARAGRAPH_1": "De BloxSwaps MM2-waardelijst bevat elk verhandelbaar item in de game en wordt automatisch bijgewerkt op basis van echte tradingtrends. Om een item te controleren, open je de lijst en zoek je op naam. Elke vermelding toont de huidige waarde samen met zeldzaamheid en vraagscore.",
+            "PARAGRAPH_2": "Controleer vóór elke trade de waarden van elk item aan beide kanten en vergelijk de totalen. Als jouw kant hoger uitkomt, verlies je waarde. Liggen beide kanten dicht bij elkaar, dan is de trade eerlijk. Biedt de andere speler meer, dan werkt de trade in jouw voordeel. Voor een snellere manier gebruik je onze <link>MM2-tradechecker</link> om items van beide kanten in te voeren en direct een Win-, Fair- of Loss-resultaat te krijgen."
+          },
+          "SECTION_4": {
+            "HEADING": "Hoe worden waarden bepaald?",
+            "PARAGRAPH_1": "MM2 heeft geen officieel prijssysteem in de game. Alle waarden worden door de community bepaald, op basis van echte tradingactiviteit in plaats van iets dat door de ontwikkelaars is ingesteld.",
+            "PARAGRAPH_2": "Meerdere factoren beïnvloeden wat een item waard is. Zeldzaamheid speelt de grootste rol, omdat items die moeilijker te verkrijgen zijn vanzelf hoger scoren. Vraag is net zo belangrijk, want een item kan zeldzaam zijn maar toch een lage waarde hebben als weinig spelers het willen. De manier waarop een item wordt verkregen heeft ook invloed, waarbij trade-only items meestal hoger scoren dan items die nog uit crates kunnen komen. Seizoensgebonden en limited items schommelen vaak meer dan standaarditems, omdat het aanbod stopt zodra het event of tijdelijke venster sluit.",
+            "PARAGRAPH_3": "De markt beweegt regelmatig en geen enkele waarde blijft vast. Items stijgen en dalen door nieuwe releases, veranderende community-interesse en wijzigingen in hoe spelers actief traden."
+          }
+        },
+        "FAQ_TITLE": "FAQ's",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Wat zijn MM2-waarden?",
+            "ANSWER": "MM2-waarden zijn door de community bepaalde prijzen die aangeven hoeveel een item waard is in Murder Mystery 2-trading. Ze worden niet ingesteld door de ontwikkelaars van de game, dus ze veranderen op basis van hoe actief een item wordt verhandeld, hoe zeldzaam het is en hoeveel spelers het willen."
+          },
+          "ITEM_2": {
+            "QUESTION": "Wat is het meest waardevolle item in MM2?",
+            "ANSWER": "Nik's Scythe is het meest waardevolle item in MM2 en staat momenteel op 1.100.000. Het is een Ancient-mes dat nooit verkrijgbaar was via crates, events of crafting en alleen is gegeven aan de maker van de game, Nikilis, en een klein aantal vertrouwde spelers."
+          },
+          "ITEM_3": {
+            "QUESTION": "Hoe vaak worden MM2-waarden bijgewerkt op BloxSwaps?",
+            "ANSWER": "Waarden op BloxSwaps worden regelmatig bijgewerkt op basis van actuele tradingactiviteit. Prijzen weerspiegelen waar items op dat moment daadwerkelijk voor worden getraded, zodat je altijd werkt met accurate marktdata in plaats van verouderde schattingen."
+          },
+          "ITEM_4": {
+            "QUESTION": "Wat is het verschil tussen vraag en waarde in MM2?",
+            "ANSWER": "Waarde is de prijs die een item waard is in een trade. Vraag geeft aan hoe actief spelers naar dat item zoeken. Een high-value item kan lage vraag hebben als minder spelers er actief voor traden, en een lager gewaardeerd item kan hoge vraag hebben als het breed gewild is. Beide factoren zijn belangrijk bij het bepalen of een trade de moeite waard is."
+          }
+        }
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2 Tradechecker | Murder Mystery 2 Tradecalculator",
+        "DESC": "Controleer MM2-tradewaarden direct. Vergelijk items, zie of trades eerlijk zijn en voorkom verlies met onze nauwkeurige Murder Mystery 2-tradechecker."
+      },
+      "TITLE": "MM2 Tradechecker",
+      "SUBTITLE": "MM2-waardecalculator - Controleer direct of trades eerlijk zijn",
+      "YOUR_OFFER": "Jouw aanbod",
+      "THEIR_OFFER": "Hun aanbod",
+      "ADD_ITEM": "Item toevoegen",
+      "CLEAR_ALL": "Wissen",
+      "TOTAL_VALUE": "Waarde",
+      "RESULT": {
+        "WIN": "Winst",
+        "FAIR": "Eerlijk",
+        "LOSS": "Verlies",
+        "EMPTY": "Voeg items aan beide kanten toe om te controleren"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Items zoeken",
+        "PLACEHOLDER": "Zoeken op naam...",
+        "NO_RESULTS": "Geen items gevonden",
+        "ALREADY_ADDED": "Al toegevoegd"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Item bewerken",
+        "QUANTITY": "Aantal",
+        "REMOVE": "Item verwijderen"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "MM2-waardecalculator",
+        "PARAGRAPH_1": "Tradecheckers helpen je controleren of een trade de moeite waard is voordat je deze accepteert. Ze vergelijken de totale waarde van de items die jij aanbiedt met de totale waarde van de items die de andere speler aanbiedt en tonen of de deal winst, eerlijk of verlies is.",
+        "PARAGRAPH_1B": "BloxSwaps Tradechecker gebruikt de meest nauwkeurige waarden op basis van actuele marktactiviteit, zodat je werkt met realtime data die weerspiegelt wat items daadwerkelijk waard zijn in actieve trading. Je kunt verschillende tradecombinaties testen totdat je een deal vindt die in jouw voordeel werkt, waardoor slim onderhandelen makkelijker wordt en je voorkomt dat je waardevolle items verliest door slechte beslissingen.",
+        "HEADING_2": "Hoe gebruik je de MM2 Tradechecker?",
+        "PARAGRAPH_2_INTRO": "De BloxSwaps Tradechecker gebruiken is eenvoudig. Zo werkt het:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Ga naar onze MM2 Tradechecker",
+          "2": "Voer de items die jij aanbiedt in bij de sectie \"Jouw aanbod\"",
+          "3": "Voer de items die de andere trader aanbiedt in bij de sectie \"Hun aanbod\"",
+          "4": "De totale waarde verschijnt boven elke sectie"
+        },
+        "PARAGRAPH_2_OUTRO": "Zodra je beide waarden ziet, vergelijk je ze om te bepalen of de trade de moeite waard is. Als jouw kant een lagere waarde toont dan hun kant, win je de trade. Als beide waarden gelijk of bijna gelijk zijn, is het een eerlijke deal. Als jouw kant hoger is, verlies je en moet je heroverwegen of onderhandelen voor betere items. Gebruik deze informatie voordat je een trade accepteert om te voorkomen dat je waardevolle items weggeeft voor minder dan ze waard zijn.",
+        "HEADING_3": "Hoe controleer je itemwaarden?",
+        "PARAGRAPH_3": "Itemwaarden geven aan hoeveel een item waard is binnen de MM2-tradingcommunity. Dit zijn de waarden die websites gebruiken in tradecheckers om trades te vergelijken en berekenen. Waarden worden bepaald door meerdere factoren, waaronder zeldzaamheid, vraag, aanbod en hoe moeilijk het item te verkrijgen is.",
+        "PARAGRAPH_3B": "Godlies met hoge vraag en beperkte beschikbaarheid hebben hogere waarden, terwijl common items die makkelijk te krijgen zijn lagere waarden hebben. Spelers kunnen de <valuesLink>MM2-waardelijst</valuesLink> gebruiken om op de hoogte te blijven van actuele markttrends en te controleren hoeveel een specifiek item waard is. De lijst wordt regelmatig bijgewerkt op basis van echte tradingactiviteit, wat je betrouwbare informatie geeft.",
+        "FAQ_TITLE": "Veelgestelde vragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Wat is een eerlijke MM2-trade?",
+            "PARAGRAPH_1": "Een eerlijke MM2-trade is een trade waarbij de totale waarde van items aan beide kanten gelijk of bijna gelijk is. Gebruik de BloxSwaps Tradechecker om beide kanten te vergelijken voordat je iets accepteert."
+          },
+          "ITEM_2": {
+            "QUESTION": "Hoe nauwkeurig zijn de waarden op de BloxSwaps Tradechecker?",
+            "PARAGRAPH_1": "BloxSwaps Tradechecker gebruikt waarden op basis van actuele marktactiviteit, waardoor ze weerspiegelen waar items op dat moment daadwerkelijk voor worden getraded. Waarden worden regelmatig bijgewerkt om in lijn te blijven met veranderingen in vraag en nieuwe itemreleases."
+          },
+          "ITEM_3": {
+            "QUESTION": "Kan ik de tradechecker gebruiken zonder account?",
+            "PARAGRAPH_1": "Ja, de BloxSwaps Tradechecker is gratis te gebruiken en vereist geen account. Voeg gewoon items aan beide kanten toe en de calculator doet de rest."
+          },
+          "ITEM_4": {
+            "QUESTION": "Waarom veranderen MM2-itemwaarden?",
+            "PARAGRAPH_1": "Waarden veranderen op basis van aanbod, vraag en game-updates. Een nieuw event kan de vraag naar bepaalde items verhogen, terwijl een item dat makkelijker te verkrijgen wordt meestal in waarde daalt. Waarden vóór elke trade controleren houdt je up-to-date."
+          },
+          "ITEM_5": {
+            "QUESTION": "Wat is het verschil tussen een tradechecker en een waardelijst?",
+            "PARAGRAPH_1": "Een waardelijst laat zien hoeveel individuele items waard zijn. Een tradechecker gebruikt die waarden en vergelijkt het totaal aan beide kanten van een trade, zodat je duidelijk ziet of een deal eerlijk, winst of verlies is."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Website voor directe MM2-trading",
+        "DESC": "Trade MM2-items direct met BloxSwaps. Geautomatiseerd 24/7-botsysteem, duizenden items en trades voltooid binnen 2 minuten. Veilig en betrouwbaar."
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>VEILIG & DIRECT</accent> MM2-ITEMS TRADEN!",
+        "SUBTITLE": "Krijg de MM2-items die je wilt met <accent>geen scams, snel en makkelijk.</accent>",
+        "DESCRIPTION": "Sluit je aan bij duizenden traders op de meest geavanceerde MM2-tradingwebsite. Trade direct met ons 24/7-botsysteem, krijg toegang tot zeldzame wapens en voltooi veilige trades binnen 2 minuten.",
+        "CTA_BUTTON": "Begin met traden",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades voltooid",
+          "REGISTERED_USERS": "Geregistreerde gebruikers",
+          "MM2_ITEMS_AVAILABLE": "MM2-items beschikbaar",
+          "LIVE_SUPPORT": "Live support"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "VERTROUWD DOOR JE <accent>FAVORIETE CREATORS</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "ONZE <accent>MEEST GETRADE MM2</accent>-ITEMS"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "BEGIN MET TRADEN IN <accent>3 SIMPELE STAPPEN!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Videovoortgang",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Verbind je account",
+            "DESCRIPTION": "Log in met je Roblox-gebruikersnaam om te beginnen. Het is 100% veilig (we vragen nooit om je wachtwoord!) en scant je inventaris direct."
+          },
+          "STEP_2": {
+            "HEADING": "Kies je trade",
+            "DESCRIPTION": "Selecteer de oude items die je wilt wegtraden en kies daarna de nieuwe droomitems die je uit onze grote shop wilt ontvangen."
+          },
+          "STEP_3": {
+            "HEADING": "Direct swappen",
+            "DESCRIPTION": "Klik op bevestigen en voeg onze bot toe als vriend op Roblox of join de gameserver direct. De bot tradet je nieuwe items meteen naar je!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "GEEN\nSCAMMERS MEER",
+            "DESCRIPTION": "Traden met vreemden kan riskant zijn. Onze tradingbots zijn geprogrammeerd om elke keer eerlijk te zijn. Je hoeft je hier nooit zorgen te maken dat je wordt gescamd."
+          },
+          "CARD_2": {
+            "TITLE": "ENORME\nINVENTARIS",
+            "DESCRIPTION": "We hebben nu duizenden items en miljoenen aan waarde op voorraad. Noem het maar en we hebben waarschijnlijk precies wat je zoekt."
+          },
+          "CARD_3": {
+            "TITLE": "BLIKSEM\nSNEL",
+            "DESCRIPTION": "Verspil geen tijd met zoeken naar mensen om mee te traden. Ons systeem werkt automatisch 24/7. Je krijgt je nieuwe items zodra je op de knop drukt."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "NIEUWSTE VAN ONZE <accent>BLOG</accent>",
+        "SUBTITLE": "Tips, gidsen en updates om slimmer te traden.",
+        "READ_ARTICLE": "Artikel lezen",
+        "VIEW_ALL": "Alle artikelen bekijken"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "BEGIN MET UPGRADEN",
+        "HEADING_LINE_2": "VAN JE INVENTARIS",
+        "DESCRIPTION": "Stop met tijd verspillen in lobbies. Gebruik onze bot om je droomitems nu direct te krijgen!",
+        "CTA_BUTTON": "Begin met traden",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope achter personage",
+          "CHARACTER_ALT": "CTA-personage",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope op de achtergrond"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Wat is BloxSwaps?",
+          "PARAGRAPH_1": "BloxSwaps is de eerste volledig geautomatiseerde MM2-tradingwebsite. Het platform geeft je direct toegang tot duizenden geverifieerde messen, guns en andere MM2-wapens via een geautomatiseerd 24/7-botsysteem.",
+          "PARAGRAPH_2": "BloxSwaps helpt dagelijks duizenden MM2-spelers die snelle, veilige trades willen zonder met scammers om te gaan of uren te verspillen aan het vinden van en onderhandelen met individuele traders. Het platform biedt transparante prijzen op basis van echte marktwaarden, zodat je precies weet wat je tradet zonder lowball-aanbiedingen of oneerlijke deals."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Hoe kan ik BloxSwaps gebruiken?",
+          "INTRO": "BloxSwaps gebruiken is eenvoudig. Het platform regelt al het technische werk terwijl jij je richt op het kiezen van de items die je wilt. Zo gebruik je het:",
+          "STEPS": {
+            "1": "Ga naar de <tradePageLink>BloxSwaps-tradingpagina</tradePageLink>.",
+            "2": "Klik op \"Begin met traden\".",
+            "3": "Voer je Roblox-gebruikersnaam in en klik op \"Doorgaan\".",
+            "4": "Is het de juiste gebruikersnaam, selecteer dan \"Ja, dit ben ik\". Probeer anders opnieuw met de juiste gebruikersnaam.",
+            "5": "Verifieer je account door de weergegeven trefwoorden te kopiëren naar de about-sectie van je Roblox-account.",
+            "6": "Klik op \"Verifiëren\".",
+            "7": "Selecteer de items die je nodig hebt uit onze collectie (Jij ontvangt) en de items die je gaat traden (Jouw aanbod), en klik daarna op \"Trade starten\".",
+            "8": "Join de lobby van de bot om de trade af te ronden."
+          },
+          "OUTRO": "Zorg dat de trade gelijkwaardig is. Als je te veel betaalt, wordt de rest omgezet in website-coins die je in toekomstige trades kunt gebruiken. De meeste trades worden binnen twee minuten voltooid, van verificatie tot het ontvangen van je items, zodat je geen uren kwijt bent aan het zoeken naar traders en onderhandelen op andere platforms."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Hoe kan ik mijn BloxSwaps-coins gebruiken?",
+          "PARAGRAPH_1": "Bij trading is een trade soms niet precies gelijk. De waarde van de items die je geeft kan afwijken van de waarde van de items die je ontvangt. BloxSwaps verwerkt dit automatisch door het verschil om te zetten in coins die je in toekomstige trades kunt gebruiken.",
+          "INTRO": "Je coins gebruiken is eenvoudig:",
+          "STEPS": {
+            "1": "Selecteer de items die je wilt uit onze inventaris.",
+            "2": "Controleer of de \"Netto itemwaarde\" positief of gelijk aan nul is.",
+            "3": "Klik op \"Trade starten\".",
+            "4": "Join de lobby van de bot om de trade af te ronden."
+          },
+          "OUTRO": "Zodra de trade is voltooid, worden de coins van je saldo afgetrokken. Eventuele resterende coins blijven in je account en kunnen worden gebruikt voor toekomstige trades. Dit systeem zorgt ervoor dat je nooit waarde verliest wanneer je items met verschillende prijzen tradet, en geeft je de flexibiliteit om precies de items te krijgen die je wilt zonder elke keer perfect gelijkwaardige waarden te hoeven matchen."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "Is BloxSwaps veilig om te gebruiken?",
+          "PARAGRAPH_1": "BloxSwaps werkt volledig volgens de Servicevoorwaarden van Roblox. Traditionele player-to-player trading stelt je bloot aan scammers, gedupliceerde items en oneerlijke deals. BloxSwaps verwijdert deze risico’s volledig via automatisering en verificatie. De bot verwerkt alle trades direct met transparante prijzen op basis van echte marktwaarden, zodat je precies weet wat je krijgt voordat je een transactie bevestigt."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Ik heb hulp nodig met mijn trade. Wat moet ik doen?",
+          "PARAGRAPH_1": "Wanneer je hulp nodig hebt, kun je altijd contact met ons opnemen via Discord. Join onze server en stuur een bericht waarin je het probleem uitlegt, dan reageren we zo snel mogelijk."
+        },
+        "VALUE_LIST": {
+          "TITLE": "BloxSwaps - Beste MM2-waardelijst!",
+          "PARAGRAPH_1": "MM2-itemwaarden begrijpen is essentieel om goede trades te maken. Bij BloxSwaps bieden we up-to-date MM2-waarden op basis van de betrouwbaarste waardelijsten en vraag en aanbod. Deze lijsten worden regelmatig bijgewerkt om de huidige tradingmarkt in Murder Mystery 2 te weerspiegelen, zodat je altijd weet of je een eerlijke trade krijgt.",
+          "PARAGRAPH_2": "Van Godly-messen tot rare guns: we helpen je de waarde van elk item te begrijpen zodat je met vertrouwen kunt traden!"
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Gratis Godly",
+      "DESCRIPTION": "Voer hieronder de code van je favoriete creator in en begin met het traden van je items.",
+      "INPUT_PLACEHOLDER": "Code invoeren",
+      "CLAIM_BUTTON": "Claimen"
+    },
+    "SUCCESS": {
+      "TITLE": "Code succesvol ingewisseld",
+      "DESCRIPTION": "Je creatorcode is toegepast! Je kunt nu beginnen met traden en rewards verdienen."
+    },
+    "ERROR": {
+      "TITLE": "Code inwisselen mislukt",
+      "DESCRIPTION": "Kan de creatorcode niet inwisselen. Controleer de code en probeer opnieuw."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Voortgang creatorcode",
+        "DEFAULT_SUBTITLE": "Volg je tradingmijlpalen"
+      },
+      "TRADING_GOALS": "Tradingdoelen",
+      "UNITS": {
+        "COINS": "coins",
+        "BONUS_COINS": "bonuscoins"
+      },
+      "STATUS": {
+        "COMPLETE": "Voltooid",
+        "PERCENT_COMPLETE": "% voltooid",
+        "TO_GO": "te gaan",
+        "MAX": "Max!",
+        "REWARD": "Reward:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Totaal verdiende rewards"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Voortgang creatorcode",
+        "CURRENT_MILESTONE_PROGRESS": "Voortgang huidige mijlpaal",
+        "PROGRESS_TO_AMOUNT": "Voortgang naar {amount} coins"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profiel",
+    "LOGOUT": "Uitloggen",
+    "START_TRADING": "Begin met traden",
+    "BALANCE": "Saldo"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps is een vertrouwd platform voor al je tradingbehoeften, met veilige transacties en uitstekende klantenservice.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Servicevoorwaarden",
+      "PRIVACY_POLICY": "Privacybeleid",
+      "REFUND_POLICY": "Restitutiebeleid"
+    },
+    "RESOURCES": "Bronnen",
+    "SUPPORT": "Support",
+    "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
+      "MM2_VALUES": "MM2-waardelijst",
+      "TRADE": "MM2-trade",
+      "AFFILIATE": "Affiliate",
+      "TRADE_CHECKER": "MM2-tradechecker"
+    },
+    "SOCIALS": {
+      "TITLE": "Sociale media",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "YouTube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "BloxSwaps-affiliateprogramma - Verdien 10% commissie op MM2-referrals",
+      "DESCRIPTION": "Word lid van het BloxSwaps-affiliateprogramma en verdien 10% commissie op elke MM2-trade die je referrals maken. Maak je eigen referralcode en begin vandaag met passief inkomen verdienen via Murder Mystery 2-trading!",
+      "KEYWORDS": "BloxSwaps affiliate, MM2 referralprogramma, Murder Mystery 2 commissie, geld verdienen MM2, affiliate marketing, referral rewards, passief inkomen trading, MM2 affiliateprogramma"
+    },
+    "PAGE": {
+      "TITLE": "Affiliateprogramma",
+      "SUBTITLE": "Verdien rewards door BloxSwaps te delen met je netwerk"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Totaal aantal trades",
+      "TOTAL_PROFIT": "Totale winst",
+      "UNCLAIMED_PROFIT": "Niet-geclaimde winst",
+      "CLAIM_BUTTON": "Claimen"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Je verwijzingslink",
+      "TITLE_CREATE": "Verwijzingslink maken",
+      "GUIDELINES": {
+        "TITLE": "Richtlijnen voor verwijzingscode",
+        "MAX_LENGTH": "Maximaal 25 tekens lang",
+        "ALPHANUMERIC_ONLY": "Alleen letters en cijfers",
+        "NO_SPECIAL_CHARS": "Geen speciale tekens of spaties",
+        "CANNOT_EDIT_WARNING": "Kan na aanmaken niet worden bewerkt!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Invoer verwijzingscode",
+        "PLACEHOLDER": "JouwEigenCode123",
+        "DESCRIPTION_LOCKED": "Je affiliatecode is vergrendeld en kan niet worden gewijzigd. Deel deze link om commissies te verdienen!",
+        "DESCRIPTION_EDITING": "Klik op het vinkje om je code op te slaan!",
+        "DESCRIPTION_CREATE": "Maak je eigen affiliatecode om 10% commissie te verdienen op referral-trades"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Verwijzingscode mag niet leeg zijn",
+        "LENGTH_ERROR": "Code mag maximaal 25 tekens bevatten",
+        "INVALID_CHARS_ERROR": "Alleen letters en cijfers zijn toegestaan"
+      },
+      "COPY": {
+        "TOOLTIP": "Verwijzingslink kopiëren",
+        "COPIED_TOOLTIP": "Gekopieerd!",
+        "COPIED_ARIA": "Link gekopieerd",
+        "COPY_ARIA": "Verwijzingslink kopiëren"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Verwijzingscode maken",
+        "SAVE_TOOLTIP": "Wijzigingen opslaan",
+        "CANCEL_TOOLTIP": "Bewerken annuleren",
+        "SAVE_CANCEL_ARIA": "Wijzigingen opslaan of annuleren",
+        "CREATE_ARIA": "Verwijzingscode maken"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Niet-opgeslagen wijzigingen"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Affiliatecode bevestigen",
+      "SUBTITLE": "Klaar om je permanente code aan te maken?",
+      "REFERRAL_CODE_SECTION": "Je verwijzingscode",
+      "NOTICE_SECTION": "Belangrijke melding",
+      "NOTICE_TEXT": "Deze affiliatecode kan na aanmaak niet worden gewijzigd of verwijderd. Dit wordt je permanente verwijzings-ID om 10% commissie op trades te verdienen.",
+      "CANCEL_BUTTON": "Annuleren",
+      "CREATE_BUTTON": "Code maken"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Code vergrendeld",
+      "DESCRIPTION": "Je affiliatecode is actief en kan niet worden aangepast. Je kunt je link kopiëren om met anderen te delen."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Toegepaste affiliatecode",
+      "DESCRIPTION_EMPTY": "Voer de affiliatecode van een andere gebruiker in om hun credits te geven voor je trades.",
+      "DESCRIPTION_APPLIED": "Je schrijft trades toe aan deze affiliate. Bewerk en pas opnieuw toe om dit te wijzigen.",
+      "PLACEHOLDER": "VriendenCode123",
+      "APPLY_BUTTON": "Toepassen",
+      "APPLY_TOOLTIP": "Deze affiliatecode toepassen",
+      "EMPTY_LABEL": "Geen code toegepast"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Code kan niet worden bewerkt",
+        "DESCRIPTION": "Affiliatecodes kunnen na aanmaak niet worden bewerkt. Je kunt alleen je bestaande code kopiëren."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Gelukt",
+        "DESCRIPTION": "Je affiliatecode is succesvol aangemaakt!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Fout",
+        "DESCRIPTION": "Kon affiliatecode niet aanmaken"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Code toegepast",
+        "DESCRIPTION": "Je trades worden nu aan deze affiliate toegeschreven."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Kon code niet toepassen",
+        "DESCRIPTION": "Kon affiliatecode niet toepassen"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Gelukt",
+        "DESCRIPTION": "Affiliate-inkomsten succesvol geclaimd!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Fout",
+        "DESCRIPTION": "Kon affiliate-inkomsten niet claimen"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Profielsecties",
+    "SIDEBAR": {
+      "OPEN_NAV": "Profielnavigatie openen",
+      "NAV_ARIA": "Profielsecties"
+    },
+    "TABS": {
+      "OVERVIEW": "Overzicht",
+      "TRANSACTIONS": "Transacties",
+      "TRADE_HISTORY": "Tradegeschiedenis",
+      "AFFILIATE": "Affiliate",
+      "SETTINGS": "Instellingen"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profiel",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Roblox-profiel openen",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Roblox-profiel bekijken",
+      "APPLIED_CODE_LABEL": "Code toegepast:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Toegepaste affiliatecode",
+      "NO_CODE_APPLIED": "Geen code toegepast",
+      "TOTAL_INVENTORY_VALUE": "Totale inventariswaarde",
+      "NO_TRADES": "Nog geen trades. Begin met traden om hier je statistieken te zien.",
+      "TOTAL_TRADES": "Totaal aantal trades",
+      "COMPLETION_RATE": "Voltooiingspercentage",
+      "TOTAL_VALUE_TRADED": "Totale verhandelde waarde",
+      "TRADE_STATUS_BREAKDOWN": "Uitsplitsing tradestatus",
+      "TRADES_LABEL": "trades",
+      "STATUS": {
+        "COMPLETED": "Voltooid",
+        "CANCELLED": "Geannuleerd",
+        "PARTIALLY_COMPLETED": "Deels",
+        "IN_PROGRESS": "Bezig"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Nog geen transacties.",
+      "NO_MATCHES": "Geen transacties komen overeen met de geselecteerde filters.",
+      "FOUND_COUNT": "{count, plural, =0 {Geen transacties gevonden} one {1 transactie gevonden} other {# transacties gevonden}}",
+      "TABLE_ARIA": "Transactietabel",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Datum",
+        "AMOUNT": "Bedrag",
+        "REASON": "Reden",
+        "TYPE": "Type",
+        "STARTING": "Begin",
+        "ENDING": "Eind",
+        "RELATED": "Gerelateerd"
+      },
+      "FILTER_BY_REASON": "Filteren op type",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Plak volledige of gedeeltelijke trade-ID",
+      "SEARCH_TRADE_ID_TITLE": "Zoeken op trade-ID",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# gerelateerd} other {# gerelateerd}}",
+      "HIDE_RELATED": "Gerelateerde verbergen",
+      "OTHER_COUNT": "{count, plural, one {# andere} other {# andere}}",
+      "SHOW_DETAILS": "Details tonen",
+      "HIDE_DETAILS": "Details verbergen",
+      "MODAL_TITLE": "Transactiedetails",
+      "MODAL_TRADE_DETAILS": "Gekoppelde trade",
+      "COPY_SUCCESS_TITLE": "Gekopieerd!",
+      "COPY_SUCCESS_DESC": "Trade-ID gekopieerd naar klembord.",
+      "COPY_FAILED_TITLE": "Kopiëren mislukt",
+      "COPY_FAILED_DESC": "Kan trade-ID niet kopiëren.",
+      "SHOWING_RANGE": "Toont {start, number} - {end, number} van {total, number}",
+      "SHOWING_TOTAL": "({total, number} totaal)",
+      "ROWS_PER_PAGE_ARIA": "Rijen per pagina",
+      "ROWS_LABEL": "{count, number} rijen",
+      "PREVIOUS": "Vorige",
+      "NEXT": "Volgende"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Tradedetails laden...",
+      "FAILED": "Kon trade niet laden: {message}",
+      "UNKNOWN_ERROR": "Onbekende fout",
+      "NOT_FOUND": "Trade niet gevonden"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tradegeschiedenistabel",
+      "COLUMNS": {
+        "TRADE_ID": "Trade-ID",
+        "STATUS": "Status",
+        "REASON": "Reden",
+        "UPDATED": "Bijgewerkt",
+        "USER_ITEMS_VALUE": "Waarde gebruikersitems",
+        "APP_ITEMS_VALUE": "Waarde app-items",
+        "BOT_TRADES": "Bottrades"
+      },
+      "FILTER_BY_STATUS": "Filteren op status",
+      "STATUSES": {
+        "COMPLETED": "Voltooid",
+        "CANCELLED": "Geannuleerd",
+        "PARTIALLY_COMPLETED": "Deels voltooid",
+        "IN_PROGRESS": "Bezig"
+      },
+      "COPY_SUCCESS_TITLE": "Gekopieerd!",
+      "COPY_SUCCESS_DESC": "Trade-ID gekopieerd naar klembord.",
+      "COPY_FAILED_TITLE": "Kopiëren mislukt",
+      "COPY_FAILED_DESC": "Kan trade-ID niet kopiëren.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Geen trades komen overeen met de huidige filters",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Zoeken op trade-ID, item, zeldzaamheid…",
+      "SEARCH_TRADE_ID_TITLE": "Trades zoeken",
+      "SHOW_DETAILS": "Details tonen",
+      "HIDE_DETAILS": "Details verbergen",
+      "SHOWING_RANGE": "Toont {start, number} - {end, number} van {total, number}",
+      "SHOWING_TOTAL": "({total, number} totaal)",
+      "ROWS_PER_PAGE_ARIA": "Rijen per pagina",
+      "ROWS_LABEL": "{count, number} rijen",
+      "PREVIOUS": "Vorige",
+      "NEXT": "Volgende",
+      "BOT_TRADE": {
+        "USER_GAVE": "Gebruiker gaf",
+        "USER_RECEIVED": "Gebruiker ontving",
+        "NO_ITEMS": "Geen items",
+        "THIS_TRANSACTION": "Deze transactie",
+        "HIDE_OTHER_TRADES": "Andere bottrades verbergen",
+        "SHOW_OTHER_TRADES_ONE": "Toon {count, number} andere bottrade",
+        "SHOW_OTHER_TRADES_MANY": "Toon {count, number} andere bottrades"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Openbaar profiel",
+      "PUBLIC_PROFILE_DESCRIPTION": "Sta anderen toe je profiel, inventaris en tradestatistieken te bekijken.",
+      "SHARE_LINK": "Link delen",
+      "COPY_LINK": "Link kopiëren",
+      "LINK_COPIED": "Link gekopieerd!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Privéprofiel",
+    "PRIVATE_DESCRIPTION": "Deze gebruiker heeft ervoor gekozen zijn profiel privé te houden.",
+    "USER_NOT_FOUND": "Gebruiker niet gevonden",
+    "USER_NOT_FOUND_DESCRIPTION": "We konden geen gebruiker met die gebruikersnaam vinden.",
+    "INVENTORY": "Inventaris",
+    "NO_INVENTORY": "Geen items in inventaris",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Totale inventariswaarde",
+      "COMPLETED_TRADES": "Voltooide trades",
+      "TOTAL_VALUE_TRADED": "Totale verhandelde waarde"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar van {name}",
+      "OPEN_ROBLOX_PROFILE": "Roblox-profiel bekijken"
+    },
+    "SEO": {
+      "TITLE": "Profiel van {username} - BloxSwaps",
+      "DESCRIPTION": "Bekijk de MM2-inventaris, tradestatistieken en het profiel van {username} op BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Gratis MM2 Godlys | BloxSwaps-weggeefacties",
+      "DESCRIPTION": "Voltooi opdrachten, verdien deelnames en doe mee aan de dagelijkse MM2-weggeefacties om kans te maken op gratis goddelijke items. Hoe meer deelnames je hebt, hoe groter je kansen.",
+      "KEYWORDS": "MM2-weggeefactie, gratis godlys, Murder Mystery 2-weggeefactie, win MM2-items, gratis MM2-items, BloxSwaps-weggeefactie, Roblox-weggeefactie"
+    },
+    "HERO": {
+      "TITLE": "Gratis MM2 Godlys",
+      "SUBTITLE": "Voltooi taken om deelnames te verdienen en doe mee aan dagelijkse weggeefacties om kans te maken op gratis MM2-items.",
+      "BADGE_DAILY": "Dagelijkse weggeefacties",
+      "BADGE_FREE": "Deelname is gratis",
+      "BADGE_INSTANT": "Win gratis munten"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Live ranglijsten",
+      "WINNERS": "Winnaars",
+      "ENTRIES_AVAILABLE": "Beschikbare items",
+      "ACTIVE": "Actief",
+      "TOP_PRIZES": "Hoofdprijzen",
+      "RANKED_BY_VALUE": "gerangschikt op waarde",
+      "TITLE": "Ranglijst",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Prijs",
+      "COL_VALUE": "Waarde",
+      "COL_ENTRIES": "Bijdragen",
+      "COL_WINNERS": "Winnaars",
+      "COL_ENDS": "Eindigt in",
+      "ENTER": "Enter",
+      "MAX_ENTRIES": "Maximaal {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Recente winnaars",
+      "WON": "won {prize}",
+      "EMPTY": "Er zijn nog geen winnaars, doe als eerste mee."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Hoe het werkt",
+      "STEP": "Stap {number}",
+      "STEP_1": {
+        "TITLE": "Kies een drop",
+        "DESCRIPTION": "Bekijk de lopende weggeefacties en open de prijs die je wilt winnen."
+      },
+      "STEP_2": {
+        "TITLE": "Verdien deelnames",
+        "DESCRIPTION": "Voer snelle taken uit om deelnames te verdienen. Hoe meer je voltooit, hoe groter je kansen."
+      },
+      "STEP_3": {
+        "TITLE": "Win het gratis",
+        "DESCRIPTION": "Zodra de timer afloopt, worden de winnaars willekeurig getrokken en is de goddelijke prijs van jou."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Er zijn momenteel geen actieve weggeefacties",
+      "DESCRIPTION": "Kom snel nog eens terug — er verschijnen regelmatig nieuwe weggeefacties."
+    },
+    "ERROR": {
+      "TITLE": "Giveaways konden niet worden geladen",
+      "DESCRIPTION": "Er is een fout opgetreden. Probeer het over even nog eens."
+    },
+    "DETAIL": {
+      "BACK": "Terug naar weggeefacties",
+      "YOUR_ENTRIES": "Uw inzendingen",
+      "TIME_LEFT": "Resterende tijd",
+      "WINNERS": "Winnaars",
+      "TASKS_TITLE": "Verdien deelnames",
+      "ENDED": "Afgerond",
+      "ENDED_NOTICE": "Deze weggeefactie is afgelopen. De winnaars zijn getrokken.",
+      "WINNERS_TITLE": "Winnaars",
+      "WINNERS_PENDING": "De winnaars worden getrokken…",
+      "NO_WINNERS": "Geen winnaars — er waren geen inzendingen voor deze weggeefactie.",
+      "VALUE": "Waarde",
+      "STARTS_IN": "Begint in",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Voltooien",
+      "CLAIM": "Claim",
+      "CLAIMING": "Bezig met ophalen...",
+      "COMPLETED": "Klaar",
+      "LOGIN_REQUIRED": "Log in om te verdienen",
+      "VERIFYING": "Bezig met controleren..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Inzendingen verdiend!",
+        "DESCRIPTION": "Je inzendingen zijn toegevoegd aan de weggeefactie."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Er konden geen items worden toegevoegd",
+        "DESCRIPTION": "Probeer de taak over een momentje nog eens."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Hoe je gratis Godlys kunt krijgen in MM2",
+          "PARAGRAPH_1": "BloxSwaps organiseert te allen tijde drie gelijktijdige weggeefacties: een dagelijkse, een wekelijkse en een maandelijkse. Elke weggeefactie heeft een vaste prijs, en om mee te doen, voer je eenvoudige taken uit waarmee je deelnames verdient. Hoe meer taken je voltooit, hoe meer deelnames je verzamelt en hoe groter je kansen zijn om te winnen. Het werkt als een loterij: per weggeefactie wordt één winnaar getrokken en elke deelname vergroot je kansen."
+        },
+        "SECTION_2": {
+          "HEADING": "Wat je kunt winnen",
+          "PARAGRAPH_1": "De weggeefacties omvatten een breed scala aan MM2-items, waarbij godly-wapens de belangrijkste prijscategorie vormen. Godlys behoren tot de zeldzaamste en meest gewilde items in MM2, en BloxSwaps biedt je een reële kans om ze gratis te winnen. De beschikbare prijzen wisselen per weggeefactie, dus er zijn altijd verschillende items te winnen."
+        },
+        "SECTION_3": {
+          "HEADING": "Hoe doe je mee aan een weggeefactie?",
+          "INTRO": "Deelnemen aan een weggeefactie op BloxSwaps is heel eenvoudig. Elke actieve weggeefactie bestaat uit een reeks opdrachten die je kunt voltooien om deelnames te verdienen. Zo werkt het:",
+          "LIST_ITEMS": {
+            "1": "Bekijk de lopende weggeefacties op deze pagina.",
+            "2": "Kies een weggeefactie waaraan je wilt deelnemen.",
+            "3": "Voltooi de beschikbare taken om deelnames te verdienen.",
+            "4": "Wacht op de loting. Winnaars worden willekeurig gekozen uit alle inzendingen."
+          },
+          "OUTRO": "Hoe meer taken je voltooit, hoe meer inzendingen je verdient en hoe groter je kansen zijn om te winnen."
+        },
+        "SECTION_4": {
+          "HEADING": "Gratis MM2 Godlys",
+          "PARAGRAPH_1": "Godly-items zijn de meest waardevolle wapens in MM2 en staan erom bekend dat ze tijdens het normale spelverloop erg moeilijk te verkrijgen zijn. Bij de weggeefacties van BloxSwaps worden regelmatig godly-messen en -wapens weggegeven, waardoor spelers gratis kans maken op items zoals Corrupt, Elderwood Scythe, Batwing en meer. Er worden dagelijks, wekelijks en maandelijks nieuwe prijzen toegevoegd aan de weggeefacties, dus er is altijd wel iets de moeite waard om mee te doen."
+        }
+      },
+      "FAQ_TITLE": "Veelgestelde vragen",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Hoe worden de winnaars gekozen?",
+          "ANSWER": "Winnaars worden willekeurig geselecteerd uit alle inzendingen die voor deze weggeefactie zijn verzameld. Het werkt als een loterij: hoe meer inzendingen je verzamelt, hoe groter je kans om te winnen."
+        },
+        "ITEM_2": {
+          "QUESTION": "Hoeveel weggeefacties lopen er tegelijkertijd?",
+          "ANSWER": "Er lopen altijd minstens drie weggeefacties tegelijk: een dagelijkse, een wekelijkse en een maandelijkse. Elke actie heeft zijn eigen prijs en deelnemerspool, dus je kunt aan alle drie tegelijk meedoen. Van tijd tot tijd kunnen er ook extra weggeefacties plaatsvinden."
+        },
+        "ITEM_3": {
+          "QUESTION": "Hoeveel vermeldingen kan ik verdienen?",
+          "ANSWER": "Het aantal deelnames dat je kunt verdienen, hangt af van het aantal beschikbare taken per weggeefactie. Hoe meer taken je voltooit, hoe meer deelnames je krijgt."
+        },
+        "ITEM_4": {
+          "QUESTION": "Mag ik aan meer dan één weggeefactie meedoen?",
+          "ANSWER": "Ja, je kunt aan meerdere weggeefacties tegelijk meedoen, zolang ze allemaal actief zijn."
+        },
+        "ITEM_5": {
+          "QUESTION": "Wanneer worden de weggeefacties gereset?",
+          "ANSWER": "Elk type weggeefactie wordt volgens zijn eigen cyclus gereset. De dagelijkse weggeefactie wordt elke 24 uur gereset, de wekelijkse elke 7 dagen en de maandelijkse aan het begin van elke maand."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Meer weggeefacties"
+    },
+    "FEATURED": {
+      "BADGE": "Uitgelichte weggeefactie",
+      "WORTH": "Waarde"
+    },
+    "ENTRY": {
+      "TITLE": "Voer de taken uit om toegang te krijgen",
+      "PROGRESS": "{done, number}/{total, number} klaar",
+      "ENTERED": "Je bent aangemeld, veel succes"
+    },
+    "PRIZES_MORE": "{names} & meer!",
+    "CARD": {
+      "JOIN": "Aanmelden",
+      "STARTS_SOON": "Begint binnenkort",
+      "JOINED": "Aangesloten"
+    },
+    "BUNDLE": "{count}-itembundel"
+  }
+}

@@ -1,10 +1,12 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import env from "@web/env.mts";
+import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
 import {
   getHomepageStatsCached,
   getTopItemsCached,
 } from "@web/src/lib/api/stats";
-import generateSEO from "@web/src/utils/seo";
+import generateSEO, { generateOrganizationSchema } from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import CreatorsSection from "./_components/CreatorsSection";
@@ -33,12 +35,14 @@ export const generateMetadata = async ({
   const canonicalUrl = `${siteDomain}${getLocalePath(currentLocale)}`;
   const ogImageUrl = `${siteDomain}/images/og.jpg`;
 
-  const languages = Object.fromEntries(
+  const languages: Record<string, string> = Object.fromEntries(
     routing.locales.map((lang) => [
-      lang,
+      toHreflang(lang),
       `${siteDomain}${getLocalePath(lang)}`,
     ]),
   );
+  languages["x-default"] =
+    `${siteDomain}${getLocalePath(routing.defaultLocale)}`;
 
   const title = t("HOME_PAGE.SEO.TITLE");
   const description = t("HOME_PAGE.SEO.DESC");
@@ -88,6 +92,7 @@ export default async function HomePage() {
 
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-16">
+      <JsonLd data={generateOrganizationSchema()} />
       {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
       <HeroSection stats={stats} />
       <MostTradedSection items={topItems} />

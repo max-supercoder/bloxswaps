@@ -1,3 +1,4 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
@@ -19,6 +20,11 @@ import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
 import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
 
 const POSTS_PER_PAGE = 15;
+
+const localizedUrl = (locale: string, path: string) =>
+  `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+    locale === routing.defaultLocale ? "" : `${locale}/`
+  }${path}`;
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -55,9 +61,15 @@ export async function generateMetadata({
   const title = `${category.title} - ${t("TITLE_SUFFIX")}`;
   const description =
     category.description || `${t("DESCRIPTION_PREFIX")} ${category.title}`;
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-    locale === "en" ? "" : `${locale}/`
-  }blog/category/${categorySlug}`;
+  const url = localizedUrl(locale, `blog/category/${categorySlug}`);
+
+  const languages: Record<string, string> = Object.fromEntries(
+    routing.locales.map((loc) => [
+      toHreflang(loc),
+      localizedUrl(loc, `blog/category/${categorySlug}`),
+    ]),
+  );
+  languages["x-default"] = languages[routing.defaultLocale] ?? url;
 
   return {
     title,
@@ -68,6 +80,7 @@ export async function generateMetadata({
         : { index: true, follow: true },
     alternates: {
       canonical: url,
+      languages,
     },
     openGraph: {
       title,
@@ -117,10 +130,6 @@ export default async function CategoryPage({
 
   const posts = await getCategoryPosts(categorySlug, locale, false);
 
-  if (posts.length === 0) {
-    return redirect({ href: "/blog", locale });
-  }
-
   // Sort posts by publication date (newest first)
   const sortedPosts = sortPostsByDate(posts as Blog[]);
 
@@ -156,9 +165,7 @@ export default async function CategoryPage({
     locale,
   );
 
-  const categoryUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-    locale === "en" ? "" : `${locale}/`
-  }blog/category/${categorySlug}`;
+  const categoryUrl = localizedUrl(locale, `blog/category/${categorySlug}`);
 
   const collectionPageSchema = {
     "@type": "CollectionPage",
@@ -181,9 +188,7 @@ export default async function CategoryPage({
     hasPart: sortedPosts.filter(Boolean).map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
-      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-        post.locale === "en" ? "" : `${post.locale}/`
-      }blog/${post.slug}`,
+      url: localizedUrl(post.locale ?? locale, `blog/${post.slug}`),
       ...(post.sys.firstPublishedAt && {
         datePublished: post.sys.firstPublishedAt,
       }),
@@ -222,11 +227,9 @@ export default async function CategoryPage({
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
                 {category.title}
               </h1>
-              {category.description && (
-                <p className="text-xl text-white/80 max-w-3xl">
-                  {category.description}
-                </p>
-              )}
+              <p className="text-xl text-white/80 max-w-3xl">
+                {t("HERO.DEFAULT_DESCRIPTION")}
+              </p>
             </div>
           </div>
         </div>
@@ -248,13 +251,13 @@ export default async function CategoryPage({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {pagePosts.map((post) => {
               if (!post?.slug) return null;
+              const postLocale = (post.locale as string) ?? locale;
+              const postPrefix =
+                postLocale === routing.defaultLocale ? "" : `${postLocale}/`;
               return (
                 <BlogPostCard
                   key={post.sys.id}
-                  href={{
-                    pathname: "/blog/[slug]",
-                    params: { slug: post.slug },
-                  }}
+                  href={`/${postPrefix}blog/${post.slug}`}
                   title={post.title}
                   description={post.description}
                   imageUrl={post.image?.url}
@@ -266,7 +269,7 @@ export default async function CategoryPage({
                   imageContainerClass="aspect-square"
                   badge={category.title || undefined}
                   date={post.sys.firstPublishedAt}
-                  locale={(post.locale as string) ?? locale}
+                  locale={postLocale}
                   readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
                 />
               );
@@ -301,7 +304,7 @@ export async function generateStaticParams() {
     const result = await client.GetCategoryCollection({
       limit: 100,
       preview: false,
-      locale: "en",
+      locale: routing.defaultLocale,
     });
     const slugs = (result.categoryCollection?.items ?? []).flatMap((c) =>
       c?.slug ? [c.slug] : [],

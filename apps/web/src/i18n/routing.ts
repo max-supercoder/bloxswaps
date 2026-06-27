@@ -8,11 +8,12 @@ export const routing = defineRouting({
   // Used when no locale matches
   defaultLocale: defaultLocale,
   localePrefix: "as-needed",
-
+  alternateLinks: false, // https://next-intl.dev/docs/routing/configuration#alternate-links
   pathnames: {
     "/trade-mm2": "/trade-mm2",
     "/": "/",
     "/faq": "/faq",
+    "/free-mm2-items": "/free-mm2-items",
     "/admin": "/admin",
     "/admin/users": "/admin/users",
     "/admin/trades": "/admin/trades",
@@ -28,5 +29,6 @@ export const routing = defineRouting({
     "/mm2-values/[slug]": "/mm2-values/[slug]",
     "/mm2-trade-checker": "/mm2-trade-checker",
     "/translate-blog": "/translate-blog",
+    "/users/[username]": "/users/[username]",
   },
 });

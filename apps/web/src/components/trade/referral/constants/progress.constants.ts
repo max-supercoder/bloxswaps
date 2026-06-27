@@ -1,3 +1,4 @@
+import { PROGRESS_GOALS } from "@bloxswaps/common";
 import { CrownIcon, GiftIcon, TrendUpIcon } from "@phosphor-icons/react";
 
 export interface ProgressGoalConfig {
@@ -8,29 +9,33 @@ export interface ProgressGoalConfig {
   gradient: string;
 }
 
-export const PROGRESS_GOALS_CONFIG: ProgressGoalConfig[] = [
+// Display metadata per milestone, positionally matched to the shared PROGRESS_GOALS.
+const GOAL_DISPLAY: Omit<ProgressGoalConfig, "amount" | "reward">[] = [
   {
-    amount: 100,
-    reward: 5,
     iconName: "Gift",
     color: "#FFD700",
     gradient: "from-yellow-400/20 to-amber-600/20",
   },
   {
-    amount: 500,
-    reward: 15,
     iconName: "TrendingUp",
     color: "#FFA500",
     gradient: "from-orange-400/20 to-yellow-600/20",
   },
   {
-    amount: 1000,
-    reward: 30,
     iconName: "Crown",
     color: "#DAA520",
     gradient: "from-amber-400/20 to-yellow-700/20",
   },
 ];
+
+export const PROGRESS_GOALS_CONFIG: ProgressGoalConfig[] = PROGRESS_GOALS.map(
+  (goal, index) => {
+    const display = GOAL_DISPLAY[index];
+    if (!display)
+      throw new Error(`Missing display for milestone ${goal.amount}`);
+    return { ...goal, ...display };
+  },
+);
 
 export const ICON_MAP = {
   Gift: GiftIcon,

@@ -1,3 +1,4 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import { routing } from "@web/src/i18n/routing";
@@ -19,6 +20,7 @@ const defaultSEO: Metadata = {
     images: [
       {
         url: "/images/og.jpg",
+        secureUrl: "/images/og.jpg",
         alt: "bloxswaps Logo",
       },
     ],
@@ -30,6 +32,19 @@ const defaultSEO: Metadata = {
   },
   // themeColor: '#2e40db'
 };
+
+export function generateOrganizationSchema(): object {
+  const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN ?? "http://localhost:3000";
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: env.NEXT_PUBLIC_SITE_NAME,
+    url: siteUrl,
+    logo: `${siteUrl}/images/logo.png`,
+    email: "support@bloxswaps.com",
+  };
+}
 
 export interface BreadcrumbItemSchema {
   label: string;
@@ -75,11 +90,12 @@ export function generateBreadcrumbListSchema(
 }
 
 /**
- * Generate optimized hreflang alternate URLs for internationalization
+ * Generate optimized hreflang alternate URLs for internationalization.
+ * Includes an x-default entry pointing at the default-locale URL.
  * @param pathname - The current pathname without locale prefix
  * @param locales - Array of supported locales
  * @param defaultLocale - The default locale
- * @returns Object with locale keys and full URLs
+ * @returns Object with locale keys (plus x-default) and full URLs
  */
 export function generateHreflangAlternates(
   pathname: string,
@@ -97,8 +113,11 @@ export function generateHreflangAlternates(
 
   for (const locale of locales) {
     const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
-    alternates[locale] = `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
+    alternates[toHreflang(locale)] =
+      `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
   }
+
+  alternates["x-default"] = `${cleanBaseUrl}${cleanPathname}`;
 
   return alternates;
 }
@@ -130,10 +149,20 @@ export default function generateSEO(props: Metadata = {}): Metadata {
   // Merge the default and provided so that overwriting any mirrored-from fields propagates
   const seo: Metadata = { ...defaultSEO, ...props };
 
+  // Mirror the canonical URL into og:url so social URLs match the canonical
+  const canonical = seo.alternates?.canonical;
+  const canonicalUrl =
+    typeof canonical === "string"
+      ? canonical
+      : canonical instanceof URL
+        ? canonical.toString()
+        : canonical?.url?.toString();
+
   // Populate OpenGraph with fallbacks
   seo.openGraph = {
     ...defaultSEO.openGraph,
     ...seo.openGraph,
+    url: props.openGraph?.url ?? canonicalUrl ?? defaultSEO.openGraph?.url,
     title: (seo.title || defaultSEO.title || undefined) as string | undefined,
     description: (seo.description || defaultSEO.description || undefined) as
       | string

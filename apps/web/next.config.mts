@@ -127,6 +127,18 @@ const config = new Config({
         destination: "/:locale/mm2-values",
         permanent: true,
       },
+      {
+        source: "/blog/author/:authorSlug",
+        destination: "/author/:authorSlug",
+        permanent: true,
+      },
+      {
+        source: "/:locale/blog/author/:authorSlug",
+        destination: "/:locale/author/:authorSlug",
+        permanent: true,
+      },
+      { source: "/tl/:path*", destination: "/ph/:path*", permanent: true },
+      { source: "/ms/:path*", destination: "/my/:path*", permanent: true },
     ];
   },
 })

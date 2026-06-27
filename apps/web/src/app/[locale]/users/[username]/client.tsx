@@ -13,8 +13,8 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
 import { user } from "@web/src/lib/api/user";
-import { fetchRobloxAvatar } from "@web/src/utils/roblox";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
 import { motion } from "motion/react";
@@ -63,12 +63,10 @@ export default function PublicProfileClient({
     retry: false,
   });
 
-  const { data: avatarUrl } = useQuery({
-    queryKey: ["roblox-avatar", profile?.robloxUserId],
-    queryFn: () => fetchRobloxAvatar(String(profile?.robloxUserId)),
-    enabled: !!profile?.robloxUserId,
-    staleTime: 3600_000,
-  });
+  const avatarUrl = useRobloxAvatar(
+    profile?.robloxUserId ?? "",
+    profile?.avatarUrl ?? null,
+  );
 
   const inventory = useMemo(
     () => profile?.inventory ?? [],

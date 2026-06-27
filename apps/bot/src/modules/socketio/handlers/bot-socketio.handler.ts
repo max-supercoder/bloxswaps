@@ -129,8 +129,7 @@ export class BotSocketIoHandler {
       }
 
       this.logger.log(`Restart bot request received for bot: ${data.botId}`);
-      this.botService.clearReconnectState(data.botId);
-      await this.botService.tryReconnect(data.botId);
+      await this.botService.restartBot(data.botId);
 
       if (callback)
         callback({

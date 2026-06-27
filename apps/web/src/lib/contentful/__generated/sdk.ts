@@ -1960,6 +1960,24 @@ export type GetBlogPostBySlugQuery = {
                 }
               | null
             >;
+            inline: Array<
+              | {
+                  __typename: "Author";
+                  sys: { __typename?: "Sys"; id: string };
+                }
+              | { __typename: "Blog"; sys: { __typename?: "Sys"; id: string } }
+              | {
+                  __typename: "Category";
+                  sys: { __typename?: "Sys"; id: string };
+                }
+              | {
+                  __typename: "Cta";
+                  url?: string | null;
+                  content?: { __typename?: "CtaContent"; json: any } | null;
+                  sys: { __typename?: "Sys"; id: string };
+                }
+              | null
+            >;
           };
         };
       } | null;
@@ -2277,6 +2295,18 @@ export const GetBlogPostBySlugDocument = gql`
                   }
                 }
               }
+              inline {
+                __typename
+                sys {
+                  id
+                }
+                ... on Cta {
+                  url
+                  content {
+                    json
+                  }
+                }
+              }
             }
           }
         }
@@ -2318,7 +2348,7 @@ export const GetBlogPostBySlugDocument = gql`
             }
           }
         }
-        alternatesCollection(limit: 10) {
+        alternatesCollection(limit: 20) {
           items {
             ... on Blog {
               sys {

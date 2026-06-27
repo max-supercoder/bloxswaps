@@ -1,5 +1,7 @@
+import type { Bot } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { BotWebSocket } from "../../common/types/connection.types";
+import { HANDLER_TIMEOUT_MS } from "../../constants/bot.constants";
 import type { BaseEventHandler } from "./handlers/base.handler";
 import { ConnectionHandler } from "./handlers/connection/connection.handler";
 import { DisconnectModalHandler } from "./handlers/connection/disconnect-modal.handler";
@@ -178,11 +180,10 @@ export class EventManagerService implements OnModuleInit {
         return false;
       }
 
-      await handler.handle(message, ws);
-
-      this.logger.log(
-        `Successfully handled ${eventType} event`,
-        messageContext,
+      await this.withHandlerTimeout(
+        eventType,
+        message.botId,
+        handler.handle(message, ws),
       );
       return true;
     } catch (error) {
@@ -198,6 +199,28 @@ export class EventManagerService implements OnModuleInit {
           `[SLOW_HANDLER] ${eventType} for bot ${message.botId} ran for ${runtimeMs}ms`,
         );
     }
+  }
+
+  // Bound a handler so a hung await (redis/emulator) can't freeze the bot's serial
+  // queue. On timeout the work is abandoned (not cancelled) and the queue moves on.
+  private withHandlerTimeout(
+    eventType: EventType,
+    botId: Bot["id"],
+    work: Promise<void>,
+  ): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () =>
+          reject(
+            new Error(
+              `[HANDLER_TIMEOUT] ${eventType} for bot ${botId} exceeded ${HANDLER_TIMEOUT_MS}ms`,
+            ),
+          ),
+        HANDLER_TIMEOUT_MS,
+      );
+    });
+    return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
   }
 
   /**

@@ -1,3 +1,4 @@
+import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
 import { routing } from "@web/src/i18n/routing";
 import { type NextRequest, NextResponse } from "next/server";
 import { hasLocale } from "next-intl";
@@ -23,7 +24,7 @@ function basicAuth(request: NextRequest): NextResponse | null {
 export function proxy(request: NextRequest) {
   // Protect /translate-blog with Basic Auth
   const rawPath = request.nextUrl.pathname.replace(
-    /^\/(en|es|fr|de|pt|ru|pl|ar)\//,
+    new RegExp(`^/(${routing.locales.join("|")})/`),
     "/",
   );
   if (rawPath === "/translate-blog" || rawPath.startsWith("/translate-blog/")) {
@@ -31,7 +32,7 @@ export function proxy(request: NextRequest) {
     if (denied) return denied;
   }
 
-  const hasSessionCookie = request.cookies.has("bloxswaps.sid");
+  const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
   const hasNextRouterPrefetchHeader = request.headers.has(
     "next-router-prefetch",
   );

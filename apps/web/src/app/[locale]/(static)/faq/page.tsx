@@ -1,7 +1,10 @@
-import env from "@web/env.mts";
 import type { Messages } from "@web/src/@types/i18n";
+import { routing } from "@web/src/i18n/routing";
 import type { Locale } from "@web/src/i18n/utils";
-import generateSEO from "@web/src/utils/seo";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
 import { getMessages, getTranslations } from "next-intl/server";
 import FAQPageClient from "./client"; // Renamed import for clarity
 
@@ -88,17 +91,21 @@ export const generateMetadata = async ({
   const { locale } = await params;
   // Fetch translations for metadata
   const t = await getTranslations({ locale, namespace: "PAGES.FAQ" });
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}faq`;
+  const canonical = generateCanonicalUrl("/faq", locale, routing.defaultLocale);
+  const languages = generateHreflangAlternates(
+    "/faq",
+    routing.locales,
+    routing.defaultLocale,
+  );
 
-  const baseMetadata = generateSEO({
+  return generateSEO({
     title: t("META_TITLE"),
     description: t("META_DESCRIPTION"),
     alternates: {
-      canonical: url,
+      canonical,
+      languages,
     },
   });
-
-  return baseMetadata;
 };
 
 export default async function FAQPageWrapper({

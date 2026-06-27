@@ -1,8 +1,9 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
 import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
-import { itemSlug } from "../components/value-sheet/utils";
+import { itemHrefSlug } from "../components/value-sheet/utils";
 import { routing } from "../i18n/routing";
 import { getSiteItemsCached } from "../lib/api/inventory";
 import type { Blog, Category } from "../lib/contentful/__generated/sdk";
@@ -116,7 +117,7 @@ export default async function sitemap(props: {
   const buildAlternates = (routePath: string): Record<string, string> => {
     const languages: Record<string, string> = {};
     for (const loc of routing.locales) {
-      languages[loc] = buildUrl(loc, routePath);
+      languages[toHreflang(loc)] = buildUrl(loc, routePath);
     }
     return languages;
   };
@@ -224,8 +225,9 @@ export default async function sitemap(props: {
 
   const blogs = await cachedGetBlogs(locale);
   for (const blog of blogs) {
+    if (!blog.slug) continue;
     sitemapEntries.push({
-      url: `${baseUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}/blog/${blog.slug}`,
+      url: `${baseUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}/blog/${encodeURIComponent(blog.slug)}`,
       lastModified: new Date(blog.sys.firstPublishedAt),
       changeFrequency: "weekly",
       priority: 0.8,
@@ -264,7 +266,7 @@ export default async function sitemap(props: {
   }
 
   for (const authorSlug of allAuthorSlugs) {
-    const authorRoutePath = `/blog/author/${authorSlug}`;
+    const authorRoutePath = `/author/${authorSlug}`;
     sitemapEntries.push({
       url: buildUrl(locale, authorRoutePath),
       lastModified: new Date(),
@@ -286,7 +288,7 @@ export default async function sitemap(props: {
   try {
     const items = await getSiteItemsCached(3600);
     for (const item of items) {
-      mm2ValueSlugs.add(itemSlug(item.displayName, item.chroma));
+      mm2ValueSlugs.add(itemHrefSlug(item));
     }
   } catch (error) {
     console.error("Error fetching items for mm2-values sitemap:", error);

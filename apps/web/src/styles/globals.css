@@ -406,6 +406,10 @@
   animation: slide-fade-in 400ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
+@utility animate-giveaway-sheen {
+  animation: giveaway-sheen 900ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
 @utility no-spinners {
   -moz-appearance: textfield;
 
@@ -522,6 +526,20 @@
 
   100% {
     background-position: 100% 100%;
+  }
+}
+
+/* One-shot diagonal light band that sweeps the giveaway prize tile on hover.
+   Unlike glare-sweep, this slides a skewed band via transform (left → right)
+   a single time (`both` holds the end state). The global reduced-motion rule
+   zeroes its duration. */
+@keyframes giveaway-sheen {
+  from {
+    transform: translateX(-130%) skewX(-12deg);
+  }
+
+  to {
+    transform: translateX(360%) skewX(-12deg);
   }
 }
 

@@ -1,17 +1,53 @@
-import generateSEO from "@web/src/utils/seo";
+import { routing } from "@web/src/i18n/routing";
+import type { Locale } from "@web/src/i18n/utils";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
+import { getTranslations } from "next-intl/server";
 
-export const generateMetadata = async () => {
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) => {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale,
+    namespace: "PAGES.PRIVACY_POLICY",
+  });
   return generateSEO({
-    title: "Bloxswaps - Privacy Policy",
-    description:
-      "See how we protect and use your data when using our MM2 trading bot. Your privacy and security are our priority. Read our full policy here.",
+    title: t("META_TITLE"),
+    description: t("META_DESCRIPTION"),
+    alternates: {
+      canonical: generateCanonicalUrl(
+        "/privacy-policy",
+        locale,
+        routing.defaultLocale,
+      ),
+      languages: generateHreflangAlternates(
+        "/privacy-policy",
+        routing.locales,
+        routing.defaultLocale,
+      ),
+    },
   });
 };
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale,
+    namespace: "PAGES.PRIVACY_POLICY",
+  });
+
   return (
     <main
-      dir="ltr"
+      dir={locale === "ar" ? "rtl" : "ltr"}
       className="bg-primary min-h-screen pb-16 px-0 md:px-4 lg:px-8 relative"
     >
       {/* Background elements */}
@@ -24,138 +60,121 @@ export default function PrivacyPolicyPage() {
       <section className="relative z-10 container mx-auto px-4 py-12 sm:py-16 md:py-20 max-w-4xl">
         <div className="text-center mb-10">
           <h1 className="h1 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 tracking-tight">
-            Privacy Policy
+            {t("TITLE")}
           </h1>
           <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto">
-            Effective Date: 1st May 2025
+            {t("EFFECTIVE_DATE")}
           </p>
         </div>
 
         <div className="bg-dark-blue-two rounded-xl border border-accent/10 p-6 sm:p-8 md:p-10 backdrop-blur-sm text-white/90 shadow-lg">
-          <p className="mb-6 text-zinc-300">
-            At Bloxswaps, your privacy is important to us. This Privacy Policy
-            outlines how we collect, use, and protect your information.
-          </p>
+          <p className="mb-6 text-zinc-300">{t("INTRO")}</p>
 
           <div className="space-y-8">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                 <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
-                  1. What We Collect
+                  {t("SECTION_COLLECT_TITLE")}
                 </span>
               </h2>
               <p className="mb-3 text-zinc-300">
-                We may collect the following information:
+                {t("SECTION_COLLECT_BODY_1")}
               </p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
-                <li>Your Roblox username</li>
-                <li>Your IP address</li>
-                <li>Usage data (pages visited, actions taken, etc.)</li>
-                <li>Cookies to enhance your experience</li>
+                <li>{t("SECTION_COLLECT_ITEM_1")}</li>
+                <li>{t("SECTION_COLLECT_ITEM_2")}</li>
+                <li>{t("SECTION_COLLECT_ITEM_3")}</li>
+                <li>{t("SECTION_COLLECT_ITEM_4")}</li>
               </ul>
 
-              <p className="mb-3 text-zinc-300">We do not collect:</p>
+              <p className="mb-3 text-zinc-300">
+                {t("SECTION_COLLECT_BODY_2")}
+              </p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
-                <li>Your Roblox password</li>
-                <li>Sensitive personal or financial information</li>
+                <li>{t("SECTION_COLLECT_NOT_ITEM_1")}</li>
+                <li>{t("SECTION_COLLECT_NOT_ITEM_2")}</li>
               </ul>
             </div>
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                 <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
-                  2. How We Use Your Information
+                  {t("SECTION_USE_TITLE")}
                 </span>
               </h2>
-              <p className="mb-3 text-zinc-300">We use your data to:</p>
+              <p className="mb-3 text-zinc-300">{t("SECTION_USE_BODY_1")}</p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
-                <li>Operate and improve the platform</li>
-                <li>Prevent abuse and maintain security</li>
-                <li>Track and verify trades</li>
+                <li>{t("SECTION_USE_ITEM_1")}</li>
+                <li>{t("SECTION_USE_ITEM_2")}</li>
+                <li>{t("SECTION_USE_ITEM_3")}</li>
               </ul>
 
-              <p className="text-zinc-300">
-                We do not sell or share your personal data with third parties.
-              </p>
+              <p className="text-zinc-300">{t("SECTION_USE_BODY_2")}</p>
             </div>
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                 <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
-                  3. Cookies
+                  {t("SECTION_COOKIES_TITLE")}
                 </span>
               </h2>
               <p className="mb-3 text-zinc-300">
-                Bloxswaps may use cookies to:
+                {t("SECTION_COOKIES_BODY_1")}
               </p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
-                <li>Store session information</li>
-                <li>Track site usage for improvements</li>
+                <li>{t("SECTION_COOKIES_ITEM_1")}</li>
+                <li>{t("SECTION_COOKIES_ITEM_2")}</li>
               </ul>
 
+              <p className="text-zinc-300">{t("SECTION_COOKIES_BODY_2")}</p>
+            </div>
+
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
+                  {t("SECTION_DATA_PROTECTION_TITLE")}
+                </span>
+              </h2>
               <p className="text-zinc-300">
-                You may disable cookies in your browser, but some features may
-                not work properly.
+                {t("SECTION_DATA_PROTECTION_BODY")}
               </p>
             </div>
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                 <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
-                  4. Data Protection
+                  {t("SECTION_THIRD_PARTY_TITLE")}
                 </span>
               </h2>
-              <p className="text-zinc-300">
-                We take reasonable steps to protect your data using
-                industry-standard security practices. However, no method of
-                transmission over the internet is 100% secure.
-              </p>
+              <p className="text-zinc-300">{t("SECTION_THIRD_PARTY_BODY")}</p>
             </div>
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                 <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
-                  5. Third-Party Links
+                  {t("SECTION_CHILDREN_TITLE")}
                 </span>
               </h2>
-              <p className="text-zinc-300">
-                Our service may contain links to external sites. We are not
-                responsible for the content or privacy practices of those sites.
-              </p>
+              <p className="text-zinc-300">{t("SECTION_CHILDREN_BODY")}</p>
             </div>
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                 <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
-                  6. Children's Privacy
+                  {t("SECTION_CHANGES_TITLE")}
                 </span>
               </h2>
-              <p className="text-zinc-300">
-                We do not knowingly collect information from children under 13.
-                If we become aware of such collection, we will delete it.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)]g-clip-text text-transparent">
-                  7. Changes to This Policy
-                </span>
-              </h2>
-              <p className="text-zinc-300">
-                We may update this policy periodically. Continued use of the
-                service implies acceptance of the updated policy.
-              </p>
+              <p className="text-zinc-300">{t("SECTION_CHANGES_BODY")}</p>
             </div>
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                 <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
-                  8. Contact Us
+                  {t("SECTION_CONTACT_TITLE")}
                 </span>
               </h2>
               <p className="text-zinc-300">
-                For questions about this policy, email us at:{" "}
+                {t("SECTION_CONTACT_BODY")}{" "}
                 <a
                   className="text-accent hover:text-accent/80 hover:underline transition-all"
                   href="mailto:Support@bloxswaps.com"

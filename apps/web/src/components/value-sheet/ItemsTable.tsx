@@ -21,7 +21,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ItemDetailsModal from "./ItemDetailsModal";
 import { formatPercent } from "./usePriceMetrics";
-import { formatValue, hexToRgba, itemSlug, rarityHex } from "./utils";
+import { formatValue, hexToRgba, itemHrefSlug, rarityHex } from "./utils";
 
 type Props = {
   items: ItemDetailsQuantityResponseDto[];
@@ -251,7 +251,7 @@ export default function ItemsTable({
                       <Link
                         href={{
                           pathname: "/mm2-values/[slug]",
-                          params: { slug: itemSlug(i.displayName, i.chroma) },
+                          params: { slug: itemHrefSlug(i) },
                         }}
                         onClick={(e) => {
                           if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -463,7 +463,7 @@ export default function ItemsTable({
                               href={{
                                 pathname: "/mm2-values/[slug]",
                                 params: {
-                                  slug: itemSlug(i.displayName, i.chroma),
+                                  slug: itemHrefSlug(i),
                                 },
                               }}
                               onClick={(e) => {

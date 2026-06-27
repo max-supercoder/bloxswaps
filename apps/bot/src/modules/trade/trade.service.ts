@@ -1,3 +1,4 @@
+import { PROGRESS_GOALS } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
@@ -10,19 +11,24 @@ import {
 } from "@bloxswaps/database";
 import {
   PrismaService,
+  PubSubService,
   RedisService,
   TradeCancellationService,
 } from "@bloxswaps/nest";
+import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Queue } from "bullmq";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
   AFFILIATE_COMMISSION_RATE,
-  PROGRESS_GOALS,
   TRADE_COMPLETION_RETRY_DELAYS_MS,
   TRADE_COMPLETION_TX_MAX_WAIT_MS,
   TRADE_COMPLETION_TX_TIMEOUT_MS,
   TRADE_JOINED_TTL_MS,
+  TRADE_SETTLE_JOB_ATTEMPTS,
+  TRADE_SETTLE_JOB_BACKOFF_MS,
+  TRADE_SETTLE_QUEUE_NAME,
 } from "../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import type {
@@ -30,6 +36,7 @@ import type {
   TradeCompleteData,
   TradeWithAllRelations,
 } from "./trade.types";
+import type { TradeSettleJobData } from "./trade-settle.types";
 
 const TRANSIENT_PRISMA_ERROR_CODES = new Set([
   "P2024", // Timed out fetching a connection from the pool
@@ -106,6 +113,13 @@ export class TradeService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly tradeCancellationService: TradeCancellationService,
+    private readonly pubSub: PubSubService,
+    @InjectQueue(TRADE_SETTLE_QUEUE_NAME)
+    private readonly tradeSettleQueue: Queue<
+      TradeSettleJobData,
+      void,
+      "settle"
+    >,
   ) {}
 
   async markTradeJoined(tradeId: Trade["id"]) {
@@ -222,9 +236,10 @@ export class TradeService implements OnModuleInit {
       .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
     // Three writes, atomic. Retried on transient Prisma errors. The status guard
-    // makes this idempotent — a duplicate event/retry returns false and the
-    // post-commit work below is skipped.
-    const botTradePromoted = await this.withIdempotentTxnRetry(() =>
+    // makes this idempotent — a duplicate event/retry returns null and the
+    // post-commit work below is skipped. Returns the new balance so it can be
+    // published after the commit.
+    const endingSiteBalance = await this.withIdempotentTxnRetry(() =>
       this.prisma.$transaction(
         async (tx) => {
           const updated = await tx.botTrade.updateMany({
@@ -234,7 +249,14 @@ export class TradeService implements OnModuleInit {
             },
             data: { status: BotTradeStatus.COMPLETED },
           });
-          if (updated.count === 0) return false;
+          if (updated.count === 0) return null;
+
+          // Denormalize the completion onto this trade's items so volume queries
+          // can filter on trade_item.completed without joining bot_trade.
+          await tx.tradeItem.updateMany({
+            where: { botTradeId: botTrade.id },
+            data: { completed: true },
+          });
 
           this.logger.log(
             `Net value for bot trade ${botTrade.id}: ${net.toString()}`,
@@ -258,7 +280,8 @@ export class TradeService implements OnModuleInit {
               reason: SiteBalanceTransactionReason.TRADE,
             },
           });
-          return true;
+
+          return endingSiteBalance;
         },
         {
           maxWait: TRADE_COMPLETION_TX_MAX_WAIT_MS,
@@ -268,7 +291,18 @@ export class TradeService implements OnModuleInit {
     );
 
     // Skip side-effects on duplicate events — settleTradeItemQuantitiesOnComplete is not idempotent.
-    if (!botTradePromoted) return { success: true };
+    if (!endingSiteBalance) return { success: true };
+
+    // Publish post-commit so a rolled-back balance is never announced. Best-effort:
+    // a publish failure must never abort the settle-job enqueue below.
+    this.pubSub
+      .publish("balance:update", {
+        userId: parent.userId,
+        siteBalance: endingSiteBalance.toString(),
+      })
+      .catch((error) =>
+        this.logger.error("Failed to publish balance:update", error),
+      );
 
     // Compute parent-completion intent post-commit; consumers below are the only readers.
     const incompleteBotTradesCount = await this.prisma.botTrade.count({
@@ -288,47 +322,66 @@ export class TradeService implements OnModuleInit {
         where: { id: parent.id, status: TradeStatus.CANCELLED },
         data: { status: TradeStatus.PARTIALLY_COMPLETED },
       });
+      // This leg's bot_trade flipped to COMPLETED — announce per-leg progress so
+      // multi-leg clients refresh and can advance to the next bot.
+      this.pubSub
+        .publish("trade:status", {
+          tradeId: parent.id,
+          userId: parent.userId,
+        })
+        .catch((error) =>
+          this.logger.error("Failed to publish trade:status", error),
+        );
     }
 
-    // Net-zero on availableQuantity, so no quantity publish needed.
-    // Inventory swap always; reservation release only when the trade was
-    // actively reserved (recovery from CANCELLED skips it — deallocate ran).
-    const settlementOps: Promise<void>[] = [
-      this.redis.settleBotTradeInventory(botTrade),
-    ];
-    if (botTrade.status === BotTradeStatus.IN_PROGRESS) {
-      settlementOps.push(
-        this.redis.deallocateTrade({
-          [botId]: {
-            executionOrder: botTrade.executionOrder,
-            items: botTrade.items.map((i) => ({
-              itemDetailsId: i.itemDetailsId,
-              quantity: i.quantity,
-              tradeRole: i.tradeRole,
-            })),
-          },
-        }),
-      );
-    }
-    Promise.all(settlementOps).catch((error: unknown) => {
-      this.logger.error(`Failed to apply trade settlement in redis`, {
-        botId,
-        tradeId: botTradeId,
+    // Decoupled from the event queue so a slow redis can't stall the handler,
+    // but enqueued (not fire-and-forget) so a process crash between commit and
+    // settle doesn't silently leak phantom items in bot:*:inventory. Idempotency
+    // is enforced inside apply_settlement.lua via a marker key.
+    await this.enqueueSettleJob({
+      botTradeId: botTrade.id,
+      botId,
+      items: botTrade.items.map((i) => ({
+        itemDetailsId: i.itemDetailsId,
+        quantity: i.quantity,
+        tradeRole: i.tradeRole,
+      })),
+      deallocate: botTrade.status === BotTradeStatus.IN_PROGRESS,
+    });
+
+    return { success: true };
+  }
+
+  /**
+   * Enqueue the post-completion redis settlement. Enqueue failures (redis
+   * unreachable) are swallowed + alerted — the DB is already consistent and
+   * propagating would misattribute the failure as a DB settlement issue.
+   */
+  private async enqueueSettleJob(data: TradeSettleJobData): Promise<void> {
+    try {
+      await this.tradeSettleQueue.add("settle", data, {
+        jobId: `settle-${data.botTradeId}`,
+        attempts: TRADE_SETTLE_JOB_ATTEMPTS,
+        backoff: { type: "exponential", delay: TRADE_SETTLE_JOB_BACKOFF_MS },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      });
+    } catch (error: unknown) {
+      this.logger.error(`Failed to enqueue settle job`, {
+        botId: data.botId,
+        botTradeId: data.botTradeId,
         error,
       });
       sendDiscordNotification(
         [
-          `**WARNING: Redis Settle Failed**`,
-          `- **Bot ID:** ${botId}`,
-          `- **Bot Trade ID:** ${botTradeId}`,
-          `- **Parent Trade ID:** ${parent.id}`,
+          "**WARNING: Redis Settle Enqueue Failed**",
+          `- **Bot ID:** ${data.botId}`,
+          `- **Bot Trade ID:** ${data.botTradeId}`,
           `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
         ].join("\n"),
         TRADE_INTEGRITY_WEBHOOK,
       );
-    });
-
-    return { success: true };
+    }
   }
 
   /**
@@ -539,6 +592,14 @@ export class TradeService implements OnModuleInit {
         data: { status, cancelReason: resolvedReason },
       });
 
+      // Announce the committed status now so a later affiliate-tx failure can't
+      // prevent SSE clients from seeing a status that did persist.
+      this.pubSub
+        .publish("trade:status", { tradeId: id, userId: trade.userId })
+        .catch((error) =>
+          this.logger.error("Failed to publish trade:status", error),
+        );
+
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
         const user = trade.user;
 
@@ -565,67 +626,85 @@ export class TradeService implements OnModuleInit {
 
         let nowMaxed = false;
 
-        await this.prisma.$transaction(async (tx) => {
-          if (!this.maxedAffiliateUserIds.has(user.id)) {
-            const previousTotalTradeValue =
-              (
-                await tx.affiliateTrade.aggregate({
-                  _sum: { tradeGiveValue: true },
-                  where: { userId: user.id },
-                })
-              )._sum.tradeGiveValue || new Decimal(0);
+        const bonusEndingBalance = await this.prisma.$transaction(
+          async (tx) => {
+            let bonusBalance: Decimal | null = null;
 
-            const newTotalTradeValue =
-              previousTotalTradeValue.plus(givenItemsValue);
+            if (!this.maxedAffiliateUserIds.has(user.id)) {
+              const previousTotalTradeValue =
+                (
+                  await tx.affiliateTrade.aggregate({
+                    _sum: { tradeGiveValue: true },
+                    where: { userId: user.id },
+                  })
+                )._sum.tradeGiveValue || new Decimal(0);
 
-            for (const goal of PROGRESS_GOALS) {
-              if (
-                previousTotalTradeValue.lessThan(goal.amount) &&
-                newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
-              ) {
-                const { siteBalance: endingSiteBalance } = await tx.user.update(
-                  {
-                    where: { id: user.id },
-                    data: { siteBalance: { increment: goal.reward } },
-                  },
-                );
+              const newTotalTradeValue =
+                previousTotalTradeValue.plus(givenItemsValue);
 
-                await tx.siteBalanceTransaction.create({
-                  data: {
-                    userId: user.id,
-                    amount: goal.reward,
-                    startingSiteBalance: endingSiteBalance.minus(goal.reward),
-                    endingSiteBalance,
-                    tradeId: trade.id,
-                    reason: SiteBalanceTransactionReason.BONUS,
-                  },
-                });
+              for (const goal of PROGRESS_GOALS) {
+                if (
+                  previousTotalTradeValue.lessThan(goal.amount) &&
+                  newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
+                ) {
+                  const { siteBalance: endingSiteBalance } =
+                    await tx.user.update({
+                      where: { id: user.id },
+                      data: { siteBalance: { increment: goal.reward } },
+                    });
 
-                this.logger.log(
-                  `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
-                );
+                  await tx.siteBalanceTransaction.create({
+                    data: {
+                      userId: user.id,
+                      amount: goal.reward,
+                      startingSiteBalance: endingSiteBalance.minus(goal.reward),
+                      endingSiteBalance,
+                      tradeId: trade.id,
+                      reason: SiteBalanceTransactionReason.BONUS,
+                    },
+                  });
+
+                  bonusBalance = endingSiteBalance;
+
+                  this.logger.log(
+                    `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
+                  );
+                }
               }
+
+              const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
+              if (newTotalTradeValue.greaterThanOrEqualTo(maxGoal.amount))
+                nowMaxed = true;
             }
 
-            const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
-            if (newTotalTradeValue.greaterThanOrEqualTo(maxGoal.amount))
-              nowMaxed = true;
-          }
+            await this.handleAffiliateCalculations(
+              tx,
+              trade,
+              totalProfit,
+              givenItemsValue,
+            );
 
-          await this.handleAffiliateCalculations(
-            tx,
-            trade,
-            totalProfit,
-            givenItemsValue,
-          );
+            await tx.trade.update({
+              where: { id },
+              data: { status, cancelReason: resolvedReason },
+            });
 
-          await tx.trade.update({
-            where: { id },
-            data: { status, cancelReason: resolvedReason },
-          });
-        });
+            return bonusBalance;
+          },
+        );
 
         if (nowMaxed) this.maxedAffiliateUserIds.add(user.id);
+
+        // Publish post-commit; the bonus stacks on top of the trade settlement.
+        if (bonusEndingBalance)
+          this.pubSub
+            .publish("balance:update", {
+              userId: user.id,
+              siteBalance: bonusEndingBalance.toString(),
+            })
+            .catch((error) =>
+              this.logger.error("Failed to publish balance:update", error),
+            );
       }
 
       return { success: true };

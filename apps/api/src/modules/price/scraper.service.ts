@@ -1,5 +1,4 @@
 import { ITEM_ENDPOINT_DETAILS } from "@api/src/constants/endpoints.constants";
-import { PRICE_SPREAD } from "@api/src/modules/price/price.constants";
 import {
   PAGE_SCRAPE_DELAY,
   PAGE_SCRAPE_RETRIES,
@@ -11,6 +10,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import * as cheerio from "cheerio";
 import Decimal from "decimal.js";
+import { SettingService } from "../setting/setting.service";
 import { ScrapedPrice } from "./price.interface";
 import { PriceService } from "./price.service";
 
@@ -21,6 +21,7 @@ export class ScraperService {
   constructor(
     private prisma: PrismaService,
     private priceService: PriceService,
+    private settingService: SettingService,
   ) {}
 
   private getRandomUserAgent() {
@@ -131,10 +132,11 @@ export class ScraperService {
   }
 
   /**
-   * Calculates buy and sell prices based on market price using spread, then clamps.
+   * Calculates buy and sell prices based on market price using the admin-configured spread, then clamps.
    */
-  private getPrices(marketPrice: number) {
-    const spreadModifier = PRICE_SPREAD.div(2);
+  private async getPrices(marketPrice: number) {
+    const spread = await this.settingService.getSetting("price.spread");
+    const spreadModifier = new Decimal(spread).div(2);
     const midPrice = new Decimal(marketPrice);
     return this.priceService.clampPrices({
       buyPrice: midPrice.times(new Decimal(1).minus(spreadModifier)),
@@ -205,7 +207,7 @@ export class ScraperService {
         return;
       }
 
-      const newPrices = this.getPrices(scrapedPrice.marketPrice);
+      const newPrices = await this.getPrices(scrapedPrice.marketPrice);
 
       // To update the price we must have new prices, and there must be either no existing prices
       // or the existing prices must not be equal to the new prices.

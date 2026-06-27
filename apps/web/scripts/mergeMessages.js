@@ -4,7 +4,11 @@ const path = require("node:path");
 const axios = require("axios");
 const dotenv = require("dotenv");
 
-const DEEPL_ENDPOINT = "https://api-free.deepl.com/v2/translate";
+// Free API keys end in ":fx" and use the free host; Pro keys use the paid host
+const resolveDeepLEndpoint = (apiKey) =>
+  apiKey.endsWith(":fx")
+    ? "https://api-free.deepl.com/v2/translate"
+    : "https://api.deepl.com/v2/translate";
 const DEFAULT_LOCALE = "en";
 const BATCH_SIZE = 40;
 const RETRY_CONFIG = {
@@ -21,6 +25,10 @@ const TARGET_LANG_MAP = {
   pl: "PL",
   pt: "PT-PT",
   ru: "RU",
+  // Locale codes that don't match DeepL's language codes: "PH" is not a DeepL
+  // code (Filipino is "TL"), and "MY" is Burmese while our `my` locale is Malay.
+  ph: "TL",
+  my: "MS",
 };
 
 const CUSTOM_INSTRUCTION_LANGS = new Set(["DE", "ES", "FR"]);
@@ -281,9 +289,11 @@ function isRetryableError(error) {
 }
 
 async function requestDeepL(payload, apiKey) {
+  const endpoint = resolveDeepLEndpoint(apiKey);
+
   for (let attempt = 0; attempt <= RETRY_CONFIG.maxRetries; attempt += 1) {
     try {
-      return await axios.post(DEEPL_ENDPOINT, payload, {
+      return await axios.post(endpoint, payload, {
         headers: {
           Authorization: `DeepL-Auth-Key ${apiKey}`,
           "Content-Type": "application/json",
