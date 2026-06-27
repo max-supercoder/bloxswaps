@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
-    "TRADE_CHECKER": "Pemeriksa Trade"
+    "TRADE_CHECKER": "Pemeriksa Trade",
+    "GIVEAWAY": "Hadiah"
   },
   "PAGES": {
     "SEO": {
@@ -600,6 +601,90 @@
       "UNEXPECTED_ERROR_MESSAGE": "Terjadi error tak terduga. Tim kami telah diberi tahu.",
       "TRY_AGAIN": "Coba Lagi",
       "SOMETHING_WENT_WRONG": "Ada yang salah"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "Bloxswaps - Kebijakan Privasi",
+      "META_DESCRIPTION": "Lihat bagaimana kami melindungi dan menggunakan data Anda saat menggunakan bot trading MM2 kami. Privasi dan keamanan Anda adalah prioritas kami. Baca kebijakan lengkap kami di sini.",
+      "TITLE": "Kebijakan Privasi",
+      "EFFECTIVE_DATE": "Tanggal Berlaku: 1 Mei 2025",
+      "INTRO": "Di Bloxswaps, privasi Anda penting bagi kami. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.",
+      "SECTION_COLLECT_TITLE": "1. Apa yang Kami Kumpulkan",
+      "SECTION_COLLECT_BODY_1": "Kami dapat mengumpulkan informasi berikut:",
+      "SECTION_COLLECT_ITEM_1": "Nama pengguna Roblox Anda",
+      "SECTION_COLLECT_ITEM_2": "Alamat IP Anda",
+      "SECTION_COLLECT_ITEM_3": "Data penggunaan (halaman yang dikunjungi, tindakan yang diambil, dll.)",
+      "SECTION_COLLECT_ITEM_4": "Cookie untuk meningkatkan pengalaman Anda",
+      "SECTION_COLLECT_BODY_2": "Kami tidak mengumpulkan:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Kata sandi Roblox Anda",
+      "SECTION_COLLECT_NOT_ITEM_2": "Informasi pribadi atau finansial yang sensitif",
+      "SECTION_USE_TITLE": "2. Bagaimana Kami Menggunakan Informasi Anda",
+      "SECTION_USE_BODY_1": "Kami menggunakan data Anda untuk:",
+      "SECTION_USE_ITEM_1": "Mengoperasikan dan meningkatkan platform",
+      "SECTION_USE_ITEM_2": "Mencegah penyalahgunaan dan menjaga keamanan",
+      "SECTION_USE_ITEM_3": "Melacak dan memverifikasi trade",
+      "SECTION_USE_BODY_2": "Kami tidak menjual atau membagikan data pribadi Anda kepada pihak ketiga.",
+      "SECTION_COOKIES_TITLE": "3. Cookie",
+      "SECTION_COOKIES_BODY_1": "Bloxswaps dapat menggunakan cookie untuk:",
+      "SECTION_COOKIES_ITEM_1": "Menyimpan informasi sesi",
+      "SECTION_COOKIES_ITEM_2": "Melacak penggunaan situs untuk peningkatan",
+      "SECTION_COOKIES_BODY_2": "Anda dapat menonaktifkan cookie di browser Anda, tetapi beberapa fitur mungkin tidak berfungsi dengan baik.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Perlindungan Data",
+      "SECTION_DATA_PROTECTION_BODY": "Kami mengambil langkah-langkah yang wajar untuk melindungi data Anda menggunakan praktik keamanan standar industri. Namun, tidak ada metode transmisi melalui internet yang 100% aman.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Tautan Pihak Ketiga",
+      "SECTION_THIRD_PARTY_BODY": "Layanan kami mungkin berisi tautan ke situs eksternal. Kami tidak bertanggung jawab atas konten atau praktik privasi situs-situs tersebut.",
+      "SECTION_CHILDREN_TITLE": "6. Privasi Anak-Anak",
+      "SECTION_CHILDREN_BODY": "Kami tidak dengan sengaja mengumpulkan informasi dari anak-anak di bawah usia 13 tahun. Jika kami mengetahui adanya pengumpulan tersebut, kami akan menghapusnya.",
+      "SECTION_CHANGES_TITLE": "7. Perubahan pada Kebijakan Ini",
+      "SECTION_CHANGES_BODY": "Kami dapat memperbarui kebijakan ini secara berkala. Penggunaan layanan yang berkelanjutan menyiratkan persetujuan terhadap kebijakan yang diperbarui.",
+      "SECTION_CONTACT_TITLE": "8. Hubungi Kami",
+      "SECTION_CONTACT_BODY": "Untuk pertanyaan tentang kebijakan ini, kirim email kepada kami di:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "Bloxswaps - Kebijakan Pengembalian Dana",
+      "META_DESCRIPTION": "Baca kebijakan pengembalian dana kami untuk trade bot MM2. Pahami kelayakan, ketentuan, dan cara mengajukan pengembalian dana untuk kasus yang memenuhi syarat.",
+      "TITLE": "Kebijakan Pengembalian Dana",
+      "HEADLINE": "Tidak ada pengembalian dana atau pembatalan trade yang akan diberikan.",
+      "PARAGRAPH_1": "Bloxswaps adalah platform trading yang memungkinkan pengguna untuk langsung membeli dan menjual item MM2 favorit mereka. Segera setelah Anda menyelesaikan trade, item Anda akan terdaftar di situs, sehingga pengguna lain dapat mentradekannya.",
+      "PARAGRAPH_2": "Hal ini membuat Anda tidak mungkin membatalkan trade Anda, karena item Anda mungkin sudah terjual.",
+      "NOTICE": "Sebelum menyelesaikan trade, harap lakukan riset Anda dan pastikan Anda puas!",
+      "CONTACT_TITLE": "Hubungi Kami",
+      "CONTACT_TEXT": "Jika Anda memiliki pertanyaan tentang kebijakan pengembalian dana kami, silakan hubungi kami di:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "Bloxswaps - Ketentuan Layanan",
+      "META_DESCRIPTION": "Tinjau ketentuan layanan kami sebelum menggunakan bot MM2. Pahami hak, tanggung jawab Anda, dan bagaimana kami menangani sengketa atau penyalahgunaan.",
+      "TITLE": "Ketentuan Layanan",
+      "EFFECTIVE_DATE": "Tanggal Berlaku: 1 Mei 2025",
+      "INTRO": "Selamat datang di Bloxswaps. Dengan mengakses atau menggunakan situs web kami, Anda setuju untuk mematuhi dan terikat oleh Ketentuan Layanan berikut. Jika Anda tidak setuju, harap jangan gunakan situs ini.",
+      "SECTION_OVERVIEW_TITLE": "1. Ikhtisar",
+      "SECTION_OVERVIEW_BODY_1": "Bloxswaps adalah platform trading otomatis independen yang dirancang untuk pemain game Roblox Murder Mystery 2 (MM2). Layanan kami memfasilitasi trading item dalam lingkungan yang terstruktur dan ramah pengguna.",
+      "SECTION_OVERVIEW_BODY_2": "Penting: Bloxswaps tidak berafiliasi dengan, didukung oleh, atau dioperasikan oleh Roblox Corporation, Murder Mystery 2, atau pengembang terkait mana pun.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Kelayakan",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 mengharuskan Anda berusia 13+ kecuali Anda memiliki izin orang tua. Hal yang sama berlaku untuk Bloxswaps. Jika Anda berusia di bawah 18 tahun, Anda harus memiliki izin dari orang tua atau wali.",
+      "SECTION_ACCOUNT_TITLE": "3. Akun dan Penggunaan",
+      "SECTION_ACCOUNT_BODY_1": "Anda bertanggung jawab atas akun Roblox Anda dan setiap aktivitas yang dilakukan melalui Bloxswaps. Anda mengakui bahwa Bloxswaps tidak mengakses akun Roblox Anda, dan keamanan akun Anda adalah tanggung jawab Anda.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Anda setuju untuk tidak:",
+      "SECTION_ACCOUNT_ITEM_1": "Mencoba mengeksploitasi, meretas, atau merekayasa balik platform.",
+      "SECTION_ACCOUNT_ITEM_2": "Menggunakan alat otomatis (bot/skrip) yang mengganggu layanan.",
+      "SECTION_ACCOUNT_ITEM_3": "Terlibat dalam penipuan, perilaku menyesatkan, atau penyalahgunaan pengguna lain.",
+      "SECTION_TRADING_TITLE": "4. Penafian Trading",
+      "SECTION_TRADING_BODY": "Bloxswaps memfasilitasi trade menggunakan mekanik dalam game tetapi tidak dapat menjamin ketersediaan, nilai, atau keberlanjutan item dalam game.",
+      "SECTION_TRADING_ITEM_1": "Semua trade bersifat final setelah diproses.",
+      "SECTION_TRADING_ITEM_2": "Kami tidak bertanggung jawab atas perubahan dalam game atau pemblokiran yang terkait dengan kebijakan Roblox atau MM2.",
+      "SECTION_AFFILIATION_TITLE": "5. Tidak Ada Afiliasi",
+      "SECTION_AFFILIATION_BODY": "Bloxswaps adalah layanan independen. Kami tidak terkait dengan:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Pengembang atau studio mana pun yang terhubung dengan entitas-entitas ini",
+      "SECTION_MODIFICATIONS_TITLE": "6. Modifikasi",
+      "SECTION_MODIFICATIONS_BODY": "Kami berhak untuk memperbarui atau mengubah Ketentuan ini kapan saja. Penggunaan layanan yang berkelanjutan menunjukkan penerimaan terhadap ketentuan yang direvisi.",
+      "SECTION_LIABILITY_TITLE": "7. Pembatasan Tanggung Jawab",
+      "SECTION_LIABILITY_BODY": "Sejauh diizinkan oleh hukum, Bloxswaps tidak bertanggung jawab atas:",
+      "SECTION_LIABILITY_ITEM_1": "Item virtual yang hilang",
+      "SECTION_LIABILITY_ITEM_2": "Pemblokiran/penangguhan akun",
+      "SECTION_LIABILITY_ITEM_3": "Waktu henti platform atau kesalahan layanan",
+      "SECTION_CONTACT_TITLE": "8. Kontak",
+      "SECTION_CONTACT_BODY": "Untuk pertanyaan atau kekhawatiran, hubungi kami di:"
     },
     "BLOG_POST": {
       "METADATA": {
@@ -1713,5 +1798,174 @@
       "TITLE": "Profil {username} - BloxSwaps",
       "DESCRIPTION": "Lihat inventaris MM2, statistik trade, dan profil {username} di BloxSwaps."
     }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "MM2 Godlys Gratis | Hadiah dari BloxSwaps",
+      "DESCRIPTION": "Selesaikan tugas, dapatkan entri, dan ikuti undian harian MM2 untuk kesempatan memenangkan item langka secara gratis. Semakin banyak entri yang Anda miliki, semakin besar peluang Anda.",
+      "KEYWORDS": "Giveaway MM2, hadiah gratis, giveaway Murder Mystery 2, menangkan item MM2, item MM2 gratis, giveaway BloxSwaps, giveaway Roblox"
+    },
+    "HERO": {
+      "TITLE": "MM2 Godlys Gratis",
+      "SUBTITLE": "Selesaikan tugas untuk mendapatkan entri dan ikuti undian harian untuk kesempatan memenangkan item MM2 gratis.",
+      "BADGE_DAILY": "Hadiah harian",
+      "BADGE_FREE": "Bebas untuk berpartisipasi",
+      "BADGE_INSTANT": "Menangkan koin gratis"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Peringkat Langsung",
+      "WINNERS": "Pemenang",
+      "ENTRIES_AVAILABLE": "Entri yang tersedia",
+      "ACTIVE": "Aktif",
+      "TOP_PRIZES": "Hadiah utama",
+      "RANKED_BY_VALUE": "diurutkan berdasarkan nilai",
+      "TITLE": "Papan Peringkat",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Hadiah",
+      "COL_VALUE": "Nilai",
+      "COL_ENTRIES": "Entri",
+      "COL_WINNERS": "Pemenang",
+      "COL_ENDS": "Berakhir pada",
+      "ENTER": "Masukkan",
+      "MAX_ENTRIES": "Hingga {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Pemenang terbaru",
+      "WON": "menang {prize}",
+      "EMPTY": "Belum ada pemenang, jadilah yang pertama untuk berpartisipasi."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Cara kerjanya",
+      "STEP": "Langkah {number}",
+      "STEP_1": {
+        "TITLE": "Pilih opsi",
+        "DESCRIPTION": "Telusuri giveaway yang sedang berlangsung dan pilih hadiah yang ingin Anda menangkan."
+      },
+      "STEP_2": {
+        "TITLE": "Dapatkan entri",
+        "DESCRIPTION": "Selesaikan tugas-tugas singkat untuk mendapatkan kesempatan undian. Semakin banyak yang Anda selesaikan, semakin besar peluang Anda."
+      },
+      "STEP_3": {
+        "TITLE": "Menangkan secara gratis",
+        "DESCRIPTION": "Saat waktu habis, pemenang akan dipilih secara acak dan hadiah luar biasa itu menjadi milik Anda."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Saat ini tidak ada giveaway yang sedang berlangsung",
+      "DESCRIPTION": "Kunjungi kembali segera — hadiah baru sering dirilis."
+    },
+    "ERROR": {
+      "TITLE": "Tidak dapat memuat hadiah",
+      "DESCRIPTION": "Terjadi kesalahan. Silakan coba lagi sebentar lagi."
+    },
+    "DETAIL": {
+      "BACK": "Kembali ke giveaway",
+      "YOUR_ENTRIES": "Entri Anda",
+      "TIME_LEFT": "Waktu Tersisa",
+      "WINNERS": "Pemenang",
+      "TASKS_TITLE": "Dapatkan entri",
+      "ENDED": "Selesai",
+      "ENDED_NOTICE": "Undian ini telah berakhir. Pemenang telah diundi.",
+      "WINNERS_TITLE": "Pemenang",
+      "WINNERS_PENDING": "Pengundian pemenang sedang berlangsung…",
+      "NO_WINNERS": "Tidak ada pemenang — undian ini tidak menerima peserta.",
+      "VALUE": "Nilai",
+      "STARTS_IN": "Dimulai pada",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Selesaikan",
+      "CLAIM": "Klaim",
+      "CLAIMING": "Sedang memproses...",
+      "COMPLETED": "Selesai",
+      "LOGIN_REQUIRED": "Masuk untuk mendapatkan hadiah",
+      "VERIFYING": "Memverifikasi..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Entri telah diperoleh!",
+        "DESCRIPTION": "Entri Anda telah ditambahkan ke undian."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Tidak dapat menambahkan entri",
+        "DESCRIPTION": "Silakan coba tugas ini lagi sebentar lagi."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Cara Mendapatkan Godlys Gratis di MM2",
+          "PARAGRAPH_1": "BloxSwaps selalu menyelenggarakan tiga undian secara bersamaan, yaitu undian harian, mingguan, dan bulanan. Setiap undian memiliki hadiah yang telah ditentukan, dan untuk berpartisipasi, Anda cukup menyelesaikan tugas-tugas sederhana yang akan memberi Anda entri. Semakin banyak tugas yang Anda selesaikan, semakin banyak entri yang Anda kumpulkan, dan semakin tinggi peluang Anda untuk menang. Sistem ini bekerja seperti undian, di mana satu pemenang dipilih per undian, dan setiap entri meningkatkan peluang Anda."
+        },
+        "SECTION_2": {
+          "HEADING": "Hadiah yang Bisa Anda Menangkan",
+          "PARAGRAPH_1": "Hadiah-hadiah yang ditawarkan mencakup berbagai item MM2, dengan senjata \"Godly\" sebagai kategori hadiah utama. Senjata \"Godly\" termasuk di antara item paling langka dan paling dicari di MM2, dan BloxSwaps memberi Anda kesempatan nyata untuk memenangkannya secara gratis. Hadiah yang tersedia berganti-ganti di setiap undian, sehingga selalu ada item berbeda yang bisa Anda menangkan."
+        },
+        "SECTION_3": {
+          "HEADING": "Cara Mengikuti Giveaway",
+          "INTRO": "Ikut serta dalam giveaway di BloxSwaps sangat mudah. Setiap giveaway yang sedang berlangsung memiliki serangkaian tugas yang dapat Anda selesaikan untuk mendapatkan entri. Begini cara kerjanya:",
+          "LIST_ITEMS": {
+            "1": "Lihat hadiah yang sedang berlangsung di halaman ini.",
+            "2": "Pilih giveaway yang ingin Anda ikuti.",
+            "3": "Selesaikan tugas-tugas yang tersedia untuk mendapatkan kesempatan mengikuti undian.",
+            "4": "Tunggu pengundiannya. Pemenang dipilih secara acak dari semua peserta."
+          },
+          "OUTRO": "Semakin banyak tugas yang Anda selesaikan, semakin banyak entri yang Anda peroleh, dan semakin besar peluang Anda untuk menang."
+        },
+        "SECTION_4": {
+          "HEADING": "MM2 Godlys Gratis",
+          "PARAGRAPH_1": "Item \"Godly\" adalah senjata dengan nilai tertinggi di MM2, dan sangat sulit didapatkan melalui permainan biasa. Giveaway BloxSwaps secara rutin menampilkan pisau dan senjata api \"Godly\", sehingga pemain berkesempatan mendapatkan item seperti Corrupt, Elderwood Scythe, Batwing, dan lainnya secara gratis. Hadiah-hadiah baru ditambahkan dalam undian harian, mingguan, dan bulanan, sehingga selalu ada sesuatu yang layak untuk diikuti."
+        }
+      },
+      "FAQ_TITLE": "Pertanyaan yang Sering Diajukan",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Bagaimana pemenangnya dipilih?",
+          "ANSWER": "Pemenang dipilih secara acak dari semua entri yang terkumpul untuk giveaway tersebut. Cara kerjanya mirip undian, jadi semakin banyak entri yang Anda kumpulkan, semakin besar peluang Anda untuk menang."
+        },
+        "ITEM_2": {
+          "QUESTION": "Berapa banyak giveaway yang berlangsung sekaligus?",
+          "ANSWER": "Selalu ada setidaknya tiga giveaway yang berlangsung secara bersamaan, yaitu giveaway harian, mingguan, dan bulanan. Masing-masing memiliki hadiah dan kumpulan peserta tersendiri, sehingga Anda dapat mengikuti ketiganya secara bersamaan. Giveaway tambahan juga mungkin diadakan dari waktu ke waktu."
+        },
+        "ITEM_3": {
+          "QUESTION": "Berapa banyak entri yang bisa saya dapatkan?",
+          "ANSWER": "Jumlah entri yang dapat Anda peroleh bergantung pada jumlah tugas yang tersedia untuk setiap giveaway. Semakin banyak tugas yang Anda selesaikan, semakin banyak entri yang Anda dapatkan."
+        },
+        "ITEM_4": {
+          "QUESTION": "Apakah saya boleh mengikuti lebih dari satu undian?",
+          "ANSWER": "Ya, Anda dapat mengikuti beberapa undian sekaligus selama masing-masing undian tersebut masih aktif."
+        },
+        "ITEM_5": {
+          "QUESTION": "Kapan giveaway direset?",
+          "ANSWER": "Setiap jenis giveaway memiliki siklus resetnya sendiri. Giveaway harian direset setiap 24 jam, giveaway mingguan direset setiap 7 hari, dan giveaway bulanan direset pada awal setiap bulan."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Hadiah lainnya"
+    },
+    "FEATURED": {
+      "BADGE": "Hadiah unggulan",
+      "WORTH": "Nilai"
+    },
+    "ENTRY": {
+      "TITLE": "Selesaikan tugas-tugas berikut:",
+      "PROGRESS": "{done, number}/{total, number} selesai",
+      "ENTERED": "Anda sudah terdaftar, semoga sukses"
+    },
+    "PRIZES_MORE": "{names} & lainnya!",
+    "CARD": {
+      "JOIN": "Bergabunglah",
+      "STARTS_SOON": "Segera dimulai",
+      "JOINED": "Bergabung"
+    },
+    "BUNDLE": "{count}-paket item"
   }
 }

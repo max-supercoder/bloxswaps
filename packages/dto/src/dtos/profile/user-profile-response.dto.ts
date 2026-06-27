@@ -15,6 +15,9 @@ export class UserProfileResponseDto implements Partial<User> {
   robloxUserId: User["robloxUserId"];
 
   @Expose()
+  avatarUrl: User["avatarUrl"];
+
+  @Expose()
   @DecimalTransform()
   totalInventoryValue: Decimal;
 

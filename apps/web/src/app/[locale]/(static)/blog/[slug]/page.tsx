@@ -1,4 +1,5 @@
 // Assuming your seo utils are here
+import { toHreflang } from "@web/data/i18n-shared.config";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
@@ -75,13 +76,13 @@ export async function generateMetadata({
   const authorName = post.author?.name;
 
   // Build hreflang alternates from Contentful alternates field
-  const languages: Record<string, string> = { [locale]: url };
+  const languages: Record<string, string> = { [toHreflang(locale)]: url };
   const alternates = post.alternatesCollection?.items;
   if (alternates) {
     for (const alt of alternates) {
       if (!alt?.slug || !alt.locale) continue;
       const altUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${alt.locale === "en" ? "" : `${alt.locale}/`}blog/${encodeURIComponent(alt.slug)}`;
-      languages[alt.locale] = altUrl;
+      languages[toHreflang(alt.locale)] = altUrl;
     }
   }
 

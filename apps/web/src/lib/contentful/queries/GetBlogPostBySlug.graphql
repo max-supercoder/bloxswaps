@@ -98,7 +98,7 @@ query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
             }
           }
         }
-        alternatesCollection(limit: 10) {
+        alternatesCollection(limit: 20) {
           items {
             ... on Blog {
               sys {

@@ -1,3 +1,4 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
@@ -116,7 +117,7 @@ export default async function sitemap(props: {
   const buildAlternates = (routePath: string): Record<string, string> => {
     const languages: Record<string, string> = {};
     for (const loc of routing.locales) {
-      languages[loc] = buildUrl(loc, routePath);
+      languages[toHreflang(loc)] = buildUrl(loc, routePath);
     }
     return languages;
   };

@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
-    "TRADE_CHECKER": "Tradechecker"
+    "TRADE_CHECKER": "Tradechecker",
+    "GIVEAWAY": "Weggeefacties"
   },
   "PAGES": {
     "SEO": {
@@ -600,6 +601,90 @@
       "UNEXPECTED_ERROR_MESSAGE": "Er is een onverwachte fout opgetreden. Ons team is op de hoogte gebracht.",
       "TRY_AGAIN": "Probeer opnieuw",
       "SOMETHING_WENT_WRONG": "Er is iets misgegaan"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "Bloxswaps - Privacybeleid",
+      "META_DESCRIPTION": "Ontdek hoe we je gegevens beschermen en gebruiken bij het gebruik van onze MM2-handelsbot. Jouw privacy en veiligheid zijn onze prioriteit. Lees hier ons volledige beleid.",
+      "TITLE": "Privacybeleid",
+      "EFFECTIVE_DATE": "Ingangsdatum: 1 mei 2025",
+      "INTRO": "Bij Bloxswaps is jouw privacy belangrijk voor ons. Dit Privacybeleid beschrijft hoe we je gegevens verzamelen, gebruiken en beschermen.",
+      "SECTION_COLLECT_TITLE": "1. Wat we verzamelen",
+      "SECTION_COLLECT_BODY_1": "We kunnen de volgende gegevens verzamelen:",
+      "SECTION_COLLECT_ITEM_1": "Je Roblox-gebruikersnaam",
+      "SECTION_COLLECT_ITEM_2": "Je IP-adres",
+      "SECTION_COLLECT_ITEM_3": "Gebruiksgegevens (bezochte pagina's, uitgevoerde acties, enz.)",
+      "SECTION_COLLECT_ITEM_4": "Cookies om je ervaring te verbeteren",
+      "SECTION_COLLECT_BODY_2": "We verzamelen niet:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Je Roblox-wachtwoord",
+      "SECTION_COLLECT_NOT_ITEM_2": "Gevoelige persoonlijke of financiële informatie",
+      "SECTION_USE_TITLE": "2. Hoe we je gegevens gebruiken",
+      "SECTION_USE_BODY_1": "We gebruiken je gegevens om:",
+      "SECTION_USE_ITEM_1": "Het platform te beheren en te verbeteren",
+      "SECTION_USE_ITEM_2": "Misbruik te voorkomen en de beveiliging te waarborgen",
+      "SECTION_USE_ITEM_3": "Trades te volgen en te verifiëren",
+      "SECTION_USE_BODY_2": "We verkopen of delen je persoonlijke gegevens niet met derden.",
+      "SECTION_COOKIES_TITLE": "3. Cookies",
+      "SECTION_COOKIES_BODY_1": "Bloxswaps kan cookies gebruiken om:",
+      "SECTION_COOKIES_ITEM_1": "Sessiegegevens op te slaan",
+      "SECTION_COOKIES_ITEM_2": "Het sitegebruik te volgen voor verbeteringen",
+      "SECTION_COOKIES_BODY_2": "Je kunt cookies uitschakelen in je browser, maar sommige functies werken dan mogelijk niet goed.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Gegevensbescherming",
+      "SECTION_DATA_PROTECTION_BODY": "We nemen redelijke maatregelen om je gegevens te beschermen met beveiligingsmethoden volgens de industriestandaard. Geen enkele verzendmethode via internet is echter 100% veilig.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Links van derden",
+      "SECTION_THIRD_PARTY_BODY": "Onze dienst kan links naar externe sites bevatten. Wij zijn niet verantwoordelijk voor de inhoud of het privacybeleid van die sites.",
+      "SECTION_CHILDREN_TITLE": "6. Privacy van kinderen",
+      "SECTION_CHILDREN_BODY": "We verzamelen niet bewust gegevens van kinderen onder de 13 jaar. Als we ons bewust worden van een dergelijke verzameling, zullen we deze verwijderen.",
+      "SECTION_CHANGES_TITLE": "7. Wijzigingen in dit beleid",
+      "SECTION_CHANGES_BODY": "We kunnen dit beleid periodiek bijwerken. Voortgezet gebruik van de dienst impliceert acceptatie van het bijgewerkte beleid.",
+      "SECTION_CONTACT_TITLE": "8. Neem contact met ons op",
+      "SECTION_CONTACT_BODY": "Voor vragen over dit beleid kun je ons e-mailen op:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "Bloxswaps - Restitutiebeleid",
+      "META_DESCRIPTION": "Lees ons restitutiebeleid voor MM2-bottrades. Begrijp de voorwaarden voor aanmerking en hoe je een restitutie kunt aanvragen voor in aanmerking komende gevallen.",
+      "TITLE": "Restitutiebeleid",
+      "HEADLINE": "Er worden geen restituties of terugdraaiingen van trades toegekend.",
+      "PARAGRAPH_1": "Bloxswaps is een handelsplatform waarmee gebruikers direct hun favoriete MM2-items kunnen kopen en verkopen. Zodra je een trade voltooit, worden je items op de site vermeld, waardoor andere gebruikers ze kunnen verhandelen.",
+      "PARAGRAPH_2": "Hierdoor is het onmogelijk om je trade terug te draaien, aangezien je items mogelijk al verkocht zijn.",
+      "NOTICE": "Doe voordat je een trade voltooit eerst je onderzoek en zorg ervoor dat je tevreden bent!",
+      "CONTACT_TITLE": "Neem contact met ons op",
+      "CONTACT_TEXT": "Als je vragen hebt over ons restitutiebeleid, neem dan contact met ons op via:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "Bloxswaps - Servicevoorwaarden",
+      "META_DESCRIPTION": "Bekijk onze servicevoorwaarden voordat je de MM2-bot gebruikt. Begrijp je rechten, verantwoordelijkheden en hoe we omgaan met geschillen of misbruik.",
+      "TITLE": "Servicevoorwaarden",
+      "EFFECTIVE_DATE": "Ingangsdatum: 1 mei 2025",
+      "INTRO": "Welkom bij Bloxswaps. Door onze website te bezoeken of te gebruiken, ga je ermee akkoord de volgende Servicevoorwaarden na te leven en eraan gebonden te zijn. Als je niet akkoord gaat, gebruik de site dan niet.",
+      "SECTION_OVERVIEW_TITLE": "1. Overzicht",
+      "SECTION_OVERVIEW_BODY_1": "Bloxswaps is een onafhankelijk geautomatiseerd handelsplatform dat is ontworpen voor spelers van het Roblox-spel Murder Mystery 2 (MM2). Onze dienst faciliteert het verhandelen van items in een gestructureerde, gebruiksvriendelijke omgeving.",
+      "SECTION_OVERVIEW_BODY_2": "Belangrijk: Bloxswaps is niet gelieerd aan, onderschreven door of beheerd door Roblox Corporation, Murder Mystery 2 of bijbehorende ontwikkelaars.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Geschiktheid",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 vereist dat je 13+ bent, tenzij je toestemming hebt van een ouder. Hetzelfde geldt voor Bloxswaps. Als je jonger bent dan 18, moet je toestemming hebben van een ouder of voogd.",
+      "SECTION_ACCOUNT_TITLE": "3. Account en gebruik",
+      "SECTION_ACCOUNT_BODY_1": "Je bent verantwoordelijk voor je Roblox-account en alle activiteiten die via Bloxswaps worden uitgevoerd. Je erkent dat Bloxswaps geen toegang heeft tot je Roblox-account en dat de veiligheid van je account jouw verantwoordelijkheid is.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Je gaat ermee akkoord om niet:",
+      "SECTION_ACCOUNT_ITEM_1": "Te proberen het platform te misbruiken, te hacken of te reverse-engineeren.",
+      "SECTION_ACCOUNT_ITEM_2": "Geautomatiseerde tools (bots/scripts) te gebruiken die de dienst verstoren.",
+      "SECTION_ACCOUNT_ITEM_3": "Je in te laten met oplichting, bedrieglijk gedrag of misbruik van andere gebruikers.",
+      "SECTION_TRADING_TITLE": "4. Handelsdisclaimer",
+      "SECTION_TRADING_BODY": "Bloxswaps faciliteert trades met behulp van in-game mechanismen, maar kan de beschikbaarheid, waarde of duurzaamheid van in-game items niet garanderen.",
+      "SECTION_TRADING_ITEM_1": "Alle trades zijn definitief zodra ze zijn verwerkt.",
+      "SECTION_TRADING_ITEM_2": "Wij zijn niet verantwoordelijk voor in-game wijzigingen of bans gerelateerd aan het beleid van Roblox of MM2.",
+      "SECTION_AFFILIATION_TITLE": "5. Geen gelieerdheid",
+      "SECTION_AFFILIATION_BODY": "Bloxswaps is een onafhankelijke dienst. Wij zijn niet verbonden met:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Ontwikkelaars of studio's die met deze entiteiten zijn verbonden",
+      "SECTION_MODIFICATIONS_TITLE": "6. Wijzigingen",
+      "SECTION_MODIFICATIONS_BODY": "We behouden ons het recht voor om deze Voorwaarden op elk moment bij te werken of te wijzigen. Voortgezet gebruik van de dienst geeft acceptatie van de herziene voorwaarden aan.",
+      "SECTION_LIABILITY_TITLE": "7. Beperking van aansprakelijkheid",
+      "SECTION_LIABILITY_BODY": "Voor zover maximaal toegestaan door de wet is Bloxswaps niet aansprakelijk voor:",
+      "SECTION_LIABILITY_ITEM_1": "Verloren virtuele items",
+      "SECTION_LIABILITY_ITEM_2": "Account-bans/-schorsingen",
+      "SECTION_LIABILITY_ITEM_3": "Platformuitval of servicefouten",
+      "SECTION_CONTACT_TITLE": "8. Contact",
+      "SECTION_CONTACT_BODY": "Voor vragen of zorgen kun je contact met ons opnemen via:"
     },
     "BLOG_POST": {
       "METADATA": {
@@ -1713,5 +1798,174 @@
       "TITLE": "Profiel van {username} - BloxSwaps",
       "DESCRIPTION": "Bekijk de MM2-inventaris, tradestatistieken en het profiel van {username} op BloxSwaps."
     }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Gratis MM2 Godlys | BloxSwaps-weggeefacties",
+      "DESCRIPTION": "Voltooi opdrachten, verdien deelnames en doe mee aan de dagelijkse MM2-weggeefacties om kans te maken op gratis goddelijke items. Hoe meer deelnames je hebt, hoe groter je kansen.",
+      "KEYWORDS": "MM2-weggeefactie, gratis godlys, Murder Mystery 2-weggeefactie, win MM2-items, gratis MM2-items, BloxSwaps-weggeefactie, Roblox-weggeefactie"
+    },
+    "HERO": {
+      "TITLE": "Gratis MM2 Godlys",
+      "SUBTITLE": "Voltooi taken om deelnames te verdienen en doe mee aan dagelijkse weggeefacties om kans te maken op gratis MM2-items.",
+      "BADGE_DAILY": "Dagelijkse weggeefacties",
+      "BADGE_FREE": "Deelname is gratis",
+      "BADGE_INSTANT": "Win gratis munten"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Live ranglijsten",
+      "WINNERS": "Winnaars",
+      "ENTRIES_AVAILABLE": "Beschikbare items",
+      "ACTIVE": "Actief",
+      "TOP_PRIZES": "Hoofdprijzen",
+      "RANKED_BY_VALUE": "gerangschikt op waarde",
+      "TITLE": "Ranglijst",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Prijs",
+      "COL_VALUE": "Waarde",
+      "COL_ENTRIES": "Bijdragen",
+      "COL_WINNERS": "Winnaars",
+      "COL_ENDS": "Eindigt in",
+      "ENTER": "Enter",
+      "MAX_ENTRIES": "Maximaal {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Recente winnaars",
+      "WON": "won {prize}",
+      "EMPTY": "Er zijn nog geen winnaars, doe als eerste mee."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Hoe het werkt",
+      "STEP": "Stap {number}",
+      "STEP_1": {
+        "TITLE": "Kies een drop",
+        "DESCRIPTION": "Bekijk de lopende weggeefacties en open de prijs die je wilt winnen."
+      },
+      "STEP_2": {
+        "TITLE": "Verdien deelnames",
+        "DESCRIPTION": "Voer snelle taken uit om deelnames te verdienen. Hoe meer je voltooit, hoe groter je kansen."
+      },
+      "STEP_3": {
+        "TITLE": "Win het gratis",
+        "DESCRIPTION": "Zodra de timer afloopt, worden de winnaars willekeurig getrokken en is de goddelijke prijs van jou."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Er zijn momenteel geen actieve weggeefacties",
+      "DESCRIPTION": "Kom snel nog eens terug — er verschijnen regelmatig nieuwe weggeefacties."
+    },
+    "ERROR": {
+      "TITLE": "Giveaways konden niet worden geladen",
+      "DESCRIPTION": "Er is een fout opgetreden. Probeer het over even nog eens."
+    },
+    "DETAIL": {
+      "BACK": "Terug naar weggeefacties",
+      "YOUR_ENTRIES": "Uw inzendingen",
+      "TIME_LEFT": "Resterende tijd",
+      "WINNERS": "Winnaars",
+      "TASKS_TITLE": "Verdien deelnames",
+      "ENDED": "Afgerond",
+      "ENDED_NOTICE": "Deze weggeefactie is afgelopen. De winnaars zijn getrokken.",
+      "WINNERS_TITLE": "Winnaars",
+      "WINNERS_PENDING": "De winnaars worden getrokken…",
+      "NO_WINNERS": "Geen winnaars — er waren geen inzendingen voor deze weggeefactie.",
+      "VALUE": "Waarde",
+      "STARTS_IN": "Begint in",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Voltooien",
+      "CLAIM": "Claim",
+      "CLAIMING": "Bezig met ophalen...",
+      "COMPLETED": "Klaar",
+      "LOGIN_REQUIRED": "Log in om te verdienen",
+      "VERIFYING": "Bezig met controleren..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Inzendingen verdiend!",
+        "DESCRIPTION": "Je inzendingen zijn toegevoegd aan de weggeefactie."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Er konden geen items worden toegevoegd",
+        "DESCRIPTION": "Probeer de taak over een momentje nog eens."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Hoe je gratis Godlys kunt krijgen in MM2",
+          "PARAGRAPH_1": "BloxSwaps organiseert te allen tijde drie gelijktijdige weggeefacties: een dagelijkse, een wekelijkse en een maandelijkse. Elke weggeefactie heeft een vaste prijs, en om mee te doen, voer je eenvoudige taken uit waarmee je deelnames verdient. Hoe meer taken je voltooit, hoe meer deelnames je verzamelt en hoe groter je kansen zijn om te winnen. Het werkt als een loterij: per weggeefactie wordt één winnaar getrokken en elke deelname vergroot je kansen."
+        },
+        "SECTION_2": {
+          "HEADING": "Wat je kunt winnen",
+          "PARAGRAPH_1": "De weggeefacties omvatten een breed scala aan MM2-items, waarbij godly-wapens de belangrijkste prijscategorie vormen. Godlys behoren tot de zeldzaamste en meest gewilde items in MM2, en BloxSwaps biedt je een reële kans om ze gratis te winnen. De beschikbare prijzen wisselen per weggeefactie, dus er zijn altijd verschillende items te winnen."
+        },
+        "SECTION_3": {
+          "HEADING": "Hoe doe je mee aan een weggeefactie?",
+          "INTRO": "Deelnemen aan een weggeefactie op BloxSwaps is heel eenvoudig. Elke actieve weggeefactie bestaat uit een reeks opdrachten die je kunt voltooien om deelnames te verdienen. Zo werkt het:",
+          "LIST_ITEMS": {
+            "1": "Bekijk de lopende weggeefacties op deze pagina.",
+            "2": "Kies een weggeefactie waaraan je wilt deelnemen.",
+            "3": "Voltooi de beschikbare taken om deelnames te verdienen.",
+            "4": "Wacht op de loting. Winnaars worden willekeurig gekozen uit alle inzendingen."
+          },
+          "OUTRO": "Hoe meer taken je voltooit, hoe meer inzendingen je verdient en hoe groter je kansen zijn om te winnen."
+        },
+        "SECTION_4": {
+          "HEADING": "Gratis MM2 Godlys",
+          "PARAGRAPH_1": "Godly-items zijn de meest waardevolle wapens in MM2 en staan erom bekend dat ze tijdens het normale spelverloop erg moeilijk te verkrijgen zijn. Bij de weggeefacties van BloxSwaps worden regelmatig godly-messen en -wapens weggegeven, waardoor spelers gratis kans maken op items zoals Corrupt, Elderwood Scythe, Batwing en meer. Er worden dagelijks, wekelijks en maandelijks nieuwe prijzen toegevoegd aan de weggeefacties, dus er is altijd wel iets de moeite waard om mee te doen."
+        }
+      },
+      "FAQ_TITLE": "Veelgestelde vragen",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Hoe worden de winnaars gekozen?",
+          "ANSWER": "Winnaars worden willekeurig geselecteerd uit alle inzendingen die voor deze weggeefactie zijn verzameld. Het werkt als een loterij: hoe meer inzendingen je verzamelt, hoe groter je kans om te winnen."
+        },
+        "ITEM_2": {
+          "QUESTION": "Hoeveel weggeefacties lopen er tegelijkertijd?",
+          "ANSWER": "Er lopen altijd minstens drie weggeefacties tegelijk: een dagelijkse, een wekelijkse en een maandelijkse. Elke actie heeft zijn eigen prijs en deelnemerspool, dus je kunt aan alle drie tegelijk meedoen. Van tijd tot tijd kunnen er ook extra weggeefacties plaatsvinden."
+        },
+        "ITEM_3": {
+          "QUESTION": "Hoeveel vermeldingen kan ik verdienen?",
+          "ANSWER": "Het aantal deelnames dat je kunt verdienen, hangt af van het aantal beschikbare taken per weggeefactie. Hoe meer taken je voltooit, hoe meer deelnames je krijgt."
+        },
+        "ITEM_4": {
+          "QUESTION": "Mag ik aan meer dan één weggeefactie meedoen?",
+          "ANSWER": "Ja, je kunt aan meerdere weggeefacties tegelijk meedoen, zolang ze allemaal actief zijn."
+        },
+        "ITEM_5": {
+          "QUESTION": "Wanneer worden de weggeefacties gereset?",
+          "ANSWER": "Elk type weggeefactie wordt volgens zijn eigen cyclus gereset. De dagelijkse weggeefactie wordt elke 24 uur gereset, de wekelijkse elke 7 dagen en de maandelijkse aan het begin van elke maand."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Meer weggeefacties"
+    },
+    "FEATURED": {
+      "BADGE": "Uitgelichte weggeefactie",
+      "WORTH": "Waarde"
+    },
+    "ENTRY": {
+      "TITLE": "Voer de taken uit om toegang te krijgen",
+      "PROGRESS": "{done, number}/{total, number} klaar",
+      "ENTERED": "Je bent aangemeld, veel succes"
+    },
+    "PRIZES_MORE": "{names} & meer!",
+    "CARD": {
+      "JOIN": "Aanmelden",
+      "STARTS_SOON": "Begint binnenkort",
+      "JOINED": "Aangesloten"
+    },
+    "BUNDLE": "{count}-itembundel"
   }
 }

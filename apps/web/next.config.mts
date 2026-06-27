@@ -137,6 +137,8 @@ const config = new Config({
         destination: "/:locale/author/:authorSlug",
         permanent: true,
       },
+      { source: "/tl/:path*", destination: "/ph/:path*", permanent: true },
+      { source: "/ms/:path*", destination: "/my/:path*", permanent: true },
     ];
   },
 })

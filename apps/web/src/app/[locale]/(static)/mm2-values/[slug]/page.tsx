@@ -337,6 +337,7 @@ export default async function ItemDetailPage({
         priceHistory={priceHistory}
         tradeVolume={tradeVolume}
         prediction={prediction}
+        initialHolders={initialHolders}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}

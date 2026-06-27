@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Werbegeschenke"
   },
   "PAGES": {
     "SEO": {
@@ -600,6 +601,90 @@
       "UNEXPECTED_ERROR_MESSAGE": "Es ist ein unerwarteter Fehler aufgetreten. Unser Team wurde benachrichtigt.",
       "TRY_AGAIN": "Erneut versuchen",
       "SOMETHING_WENT_WRONG": "Etwas ist schief gelaufen"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "Bloxswaps - Datenschutzrichtlinie",
+      "META_DESCRIPTION": "Erfahre, wie wir deine Daten bei der Nutzung unseres MM2-Trading-Bots schützen und verwenden. Dein Datenschutz und deine Sicherheit haben für uns Priorität. Lies hier unsere vollständige Richtlinie.",
+      "TITLE": "Datenschutzrichtlinie",
+      "EFFECTIVE_DATE": "Gültig ab: 1. Mai 2025",
+      "INTRO": "Bei Bloxswaps ist uns dein Datenschutz wichtig. Diese Datenschutzrichtlinie erläutert, wie wir deine Daten erheben, verwenden und schützen.",
+      "SECTION_COLLECT_TITLE": "1. Was wir erheben",
+      "SECTION_COLLECT_BODY_1": "Wir erheben möglicherweise die folgenden Informationen:",
+      "SECTION_COLLECT_ITEM_1": "Deinen Roblox-Benutzernamen",
+      "SECTION_COLLECT_ITEM_2": "Deine IP-Adresse",
+      "SECTION_COLLECT_ITEM_3": "Nutzungsdaten (besuchte Seiten, durchgeführte Aktionen usw.)",
+      "SECTION_COLLECT_ITEM_4": "Cookies zur Verbesserung deines Erlebnisses",
+      "SECTION_COLLECT_BODY_2": "Wir erheben nicht:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Dein Roblox-Passwort",
+      "SECTION_COLLECT_NOT_ITEM_2": "Sensible persönliche oder finanzielle Informationen",
+      "SECTION_USE_TITLE": "2. Wie wir deine Daten verwenden",
+      "SECTION_USE_BODY_1": "Wir verwenden deine Daten, um:",
+      "SECTION_USE_ITEM_1": "Die Plattform zu betreiben und zu verbessern",
+      "SECTION_USE_ITEM_2": "Missbrauch zu verhindern und die Sicherheit zu gewährleisten",
+      "SECTION_USE_ITEM_3": "Trades zu verfolgen und zu überprüfen",
+      "SECTION_USE_BODY_2": "Wir verkaufen oder teilen deine persönlichen Daten nicht mit Dritten.",
+      "SECTION_COOKIES_TITLE": "3. Cookies",
+      "SECTION_COOKIES_BODY_1": "Bloxswaps verwendet möglicherweise Cookies, um:",
+      "SECTION_COOKIES_ITEM_1": "Sitzungsinformationen zu speichern",
+      "SECTION_COOKIES_ITEM_2": "Die Seitennutzung für Verbesserungen zu verfolgen",
+      "SECTION_COOKIES_BODY_2": "Du kannst Cookies in deinem Browser deaktivieren, einige Funktionen funktionieren dann jedoch möglicherweise nicht richtig.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Datenschutz",
+      "SECTION_DATA_PROTECTION_BODY": "Wir treffen angemessene Maßnahmen zum Schutz deiner Daten unter Verwendung branchenüblicher Sicherheitspraktiken. Allerdings ist keine Methode der Übertragung über das Internet zu 100% sicher.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Links zu Drittanbietern",
+      "SECTION_THIRD_PARTY_BODY": "Unser Dienst kann Links zu externen Seiten enthalten. Wir sind nicht für die Inhalte oder Datenschutzpraktiken dieser Seiten verantwortlich.",
+      "SECTION_CHILDREN_TITLE": "6. Datenschutz für Kinder",
+      "SECTION_CHILDREN_BODY": "Wir erheben wissentlich keine Informationen von Kindern unter 13 Jahren. Sollten wir von einer solchen Erhebung Kenntnis erlangen, werden wir diese löschen.",
+      "SECTION_CHANGES_TITLE": "7. Änderungen dieser Richtlinie",
+      "SECTION_CHANGES_BODY": "Wir können diese Richtlinie regelmäßig aktualisieren. Die fortgesetzte Nutzung des Dienstes gilt als Zustimmung zur aktualisierten Richtlinie.",
+      "SECTION_CONTACT_TITLE": "8. Kontaktiere uns",
+      "SECTION_CONTACT_BODY": "Bei Fragen zu dieser Richtlinie schreibe uns eine E-Mail an:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "Bloxswaps - Rückerstattungsrichtlinie",
+      "META_DESCRIPTION": "Lies unsere Rückerstattungsrichtlinie für MM2-Bot-Trades. Verstehe die Voraussetzungen, Bedingungen und wie du in berechtigten Fällen eine Rückerstattung beantragst.",
+      "TITLE": "Rückerstattungsrichtlinie",
+      "HEADLINE": "Es werden keine Rückerstattungen oder Trade-Rückabwicklungen gewährt.",
+      "PARAGRAPH_1": "Bloxswaps ist eine Trading-Plattform, die es Nutzern ermöglicht, ihre liebsten MM2-Items sofort zu kaufen und zu verkaufen. Sobald du einen Trade abschließt, werden deine Items auf der Seite gelistet, sodass andere Nutzer dafür traden können.",
+      "PARAGRAPH_2": "Dadurch ist es dir unmöglich, deinen Trade rückgängig zu machen, da deine Items möglicherweise bereits verkauft wurden.",
+      "NOTICE": "Bevor du einen Trade abschließt, informiere dich bitte und stelle sicher, dass du zufrieden bist!",
+      "CONTACT_TITLE": "Kontaktiere uns",
+      "CONTACT_TEXT": "Wenn du Fragen zu unserer Rückerstattungsrichtlinie hast, kontaktiere uns bitte unter:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "Bloxswaps - Nutzungsbedingungen",
+      "META_DESCRIPTION": "Lies unsere Nutzungsbedingungen, bevor du den MM2-Bot verwendest. Verstehe deine Rechte, Pflichten und wie wir mit Streitigkeiten oder Missbrauch umgehen.",
+      "TITLE": "Nutzungsbedingungen",
+      "EFFECTIVE_DATE": "Gültig ab: 1. Mai 2025",
+      "INTRO": "Willkommen bei Bloxswaps. Durch den Zugriff auf oder die Nutzung unserer Website erklärst du dich damit einverstanden, die folgenden Nutzungsbedingungen einzuhalten und an sie gebunden zu sein. Wenn du nicht einverstanden bist, nutze die Seite bitte nicht.",
+      "SECTION_OVERVIEW_TITLE": "1. Überblick",
+      "SECTION_OVERVIEW_BODY_1": "Bloxswaps ist eine unabhängige automatisierte Trading-Plattform für Spieler des Roblox-Spiels Murder Mystery 2 (MM2). Unser Dienst ermöglicht das Traden von Items in einer strukturierten, benutzerfreundlichen Umgebung.",
+      "SECTION_OVERVIEW_BODY_2": "Wichtig: Bloxswaps ist nicht mit Roblox Corporation, Murder Mystery 2 oder zugehörigen Entwicklern verbunden, wird von diesen nicht unterstützt und nicht betrieben.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Teilnahmeberechtigung",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 setzt voraus, dass du mindestens 13 Jahre alt bist, sofern du nicht die Erlaubnis eines Elternteils hast. Dasselbe gilt für Bloxswaps. Wenn du unter 18 Jahre alt bist, benötigst du die Erlaubnis eines Elternteils oder Erziehungsberechtigten.",
+      "SECTION_ACCOUNT_TITLE": "3. Konto und Nutzung",
+      "SECTION_ACCOUNT_BODY_1": "Du bist für dein Roblox-Konto und jegliche über Bloxswaps durchgeführte Aktivität verantwortlich. Du erkennst an, dass Bloxswaps nicht auf dein Roblox-Konto zugreift und dass die Sicherheit deines Kontos in deiner Verantwortung liegt.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Du verpflichtest dich, nicht:",
+      "SECTION_ACCOUNT_ITEM_1": "Zu versuchen, die Plattform auszunutzen, zu hacken oder zurückzuentwickeln.",
+      "SECTION_ACCOUNT_ITEM_2": "Automatisierte Tools (Bots/Skripte) zu verwenden, die den Dienst stören.",
+      "SECTION_ACCOUNT_ITEM_3": "Betrug, betrügerisches Verhalten oder Missbrauch anderer Nutzer zu betreiben.",
+      "SECTION_TRADING_TITLE": "4. Trading-Haftungsausschluss",
+      "SECTION_TRADING_BODY": "Bloxswaps ermöglicht Trades über die Spielmechaniken im Spiel, kann jedoch die Verfügbarkeit, den Wert oder die Beständigkeit von Items im Spiel nicht garantieren.",
+      "SECTION_TRADING_ITEM_1": "Alle Trades sind nach der Verarbeitung endgültig.",
+      "SECTION_TRADING_ITEM_2": "Wir sind nicht verantwortlich für Änderungen im Spiel oder Sperren im Zusammenhang mit den Richtlinien von Roblox oder MM2.",
+      "SECTION_AFFILIATION_TITLE": "5. Keine Verbindung",
+      "SECTION_AFFILIATION_BODY": "Bloxswaps ist ein unabhängiger Dienst. Wir stehen in keiner Verbindung zu:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Jeglichen Entwicklern oder Studios, die mit diesen Unternehmen verbunden sind",
+      "SECTION_MODIFICATIONS_TITLE": "6. Änderungen",
+      "SECTION_MODIFICATIONS_BODY": "Wir behalten uns das Recht vor, diese Bedingungen jederzeit zu aktualisieren oder zu ändern. Die fortgesetzte Nutzung des Dienstes gilt als Zustimmung zu den geänderten Bedingungen.",
+      "SECTION_LIABILITY_TITLE": "7. Haftungsbeschränkung",
+      "SECTION_LIABILITY_BODY": "Im größtmöglichen gesetzlich zulässigen Umfang haftet Bloxswaps nicht für:",
+      "SECTION_LIABILITY_ITEM_1": "Verlorene virtuelle Items",
+      "SECTION_LIABILITY_ITEM_2": "Kontosperren/-suspendierungen",
+      "SECTION_LIABILITY_ITEM_3": "Ausfallzeiten der Plattform oder Dienstfehler",
+      "SECTION_CONTACT_TITLE": "8. Kontakt",
+      "SECTION_CONTACT_BODY": "Bei Fragen oder Anliegen kontaktiere uns unter:"
     },
     "BLOG_POST": {
       "METADATA": {
@@ -1416,7 +1501,7 @@
       "ARIA_LABELS": {
         "CREATOR_CODE_PROGRESS": "Ersteller Code Fortschritt",
         "CURRENT_MILESTONE_PROGRESS": "Aktueller Stand der Meilensteine",
-        "PROGRESS_TO_AMOUNT": "Fortschritt zu {Anzahl} Münzen"
+        "PROGRESS_TO_AMOUNT": "Fortschritt zu {amount} Münzen"
       }
     }
   },
@@ -1713,5 +1798,174 @@
       "TITLE": "{username}s Profil – BloxSwaps",
       "DESCRIPTION": "Zeigen Sie {username}s MM2-Bestand, Handelsstatistiken und Profil auf BloxSwaps an."
     }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Kostenlose MM2 Godlys | BloxSwaps-Gewinnspiele",
+      "DESCRIPTION": "Erledige Aufgaben, sammle Teilnahmen und nimm an den täglichen MM2-Gewinnspielen teil, um die Chance auf kostenlose, fantastische Gegenstände zu erhalten. Je mehr Teilnahmen du hast, desto besser sind deine Gewinnchancen.",
+      "KEYWORDS": "MM2-Gewinnspiel, kostenlose Godlys, Murder Mystery 2-Gewinnspiel, MM2-Gegenstände gewinnen, kostenlose MM2-Gegenstände, BloxSwaps-Gewinnspiel, Roblox-Gewinnspiel"
+    },
+    "HERO": {
+      "TITLE": "Kostenloses MM2 Godlys",
+      "SUBTITLE": "Erledigen Sie Aufgaben, um Teilnahmekarten zu sammeln, und nehmen Sie an den täglichen Gewinnspielen teil, um kostenlose MM2-Gegenstände zu gewinnen.",
+      "BADGE_DAILY": "Tägliche Gewinnspiele",
+      "BADGE_FREE": "Teilnahme kostenlos",
+      "BADGE_INSTANT": "Gewinnen Sie kostenlose Coins"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Live-Ranglisten",
+      "WINNERS": "Gewinner",
+      "ENTRIES_AVAILABLE": "Verfügbare Einträge",
+      "ACTIVE": "Aktiv",
+      "TOP_PRIZES": "Hauptpreise",
+      "RANKED_BY_VALUE": "nach Wert sortiert",
+      "TITLE": "Rangliste",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Preis",
+      "COL_VALUE": "Wert",
+      "COL_ENTRIES": "Einträge",
+      "COL_WINNERS": "Gewinner",
+      "COL_ENDS": "Endet in",
+      "ENTER": "Eingabe",
+      "MAX_ENTRIES": "Bis zu {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Aktuelle Gewinner",
+      "WON": "gewonnen {prize}",
+      "EMPTY": "Bisher gibt es noch keine Gewinner – seien Sie der Erste, der teilnimmt."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "So funktioniert es",
+      "STEP": "Schritt {number}",
+      "STEP_1": {
+        "TITLE": "Wählen Sie eine Option",
+        "DESCRIPTION": "Durchsuchen Sie die laufenden Gewinnspiele und öffnen Sie den Preis, den Sie gewinnen möchten."
+      },
+      "STEP_2": {
+        "TITLE": "Einträge verdienen",
+        "DESCRIPTION": "Erledige kurze Aufgaben, um Teilnahmemöglichkeiten zu verdienen. Je mehr du erledigst, desto besser sind deine Chancen."
+      },
+      "STEP_3": {
+        "TITLE": "Gewinnen Sie es kostenlos",
+        "DESCRIPTION": "Wenn der Timer abgelaufen ist, werden die Gewinner zufällig gezogen und der Gewinn gehört dir."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Derzeit finden keine Gewinnspiele statt",
+      "DESCRIPTION": "Schauen Sie bald wieder vorbei – es gibt regelmäßig neue Gewinnspiele."
+    },
+    "ERROR": {
+      "TITLE": "Giveaways konnten nicht geladen werden",
+      "DESCRIPTION": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es in Kürze erneut."
+    },
+    "DETAIL": {
+      "BACK": "An weiteren Gewinnspielen teilnehmen",
+      "YOUR_ENTRIES": "Ihre Beiträge",
+      "TIME_LEFT": "Verbleibende Zeit",
+      "WINNERS": "Gewinner",
+      "TASKS_TITLE": "Einträge verdienen",
+      "ENDED": "Beendet",
+      "ENDED_NOTICE": "Dieses Gewinnspiel ist beendet. Die Gewinner wurden gezogen.",
+      "WINNERS_TITLE": "Gewinner",
+      "WINNERS_PENDING": "Die Gewinner werden gerade gezogen…",
+      "NO_WINNERS": "Keine Gewinner – für dieses Gewinnspiel gab es keine Einsendungen.",
+      "VALUE": "Wert",
+      "STARTS_IN": "Beginnt in",
+      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Fertigstellen",
+      "CLAIM": "Behauptung",
+      "CLAIMING": "Wird abgerufen...",
+      "COMPLETED": "Erledigt",
+      "LOGIN_REQUIRED": "Anmelden und verdienen",
+      "VERIFYING": "Wird überprüft..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Einträge verdient!",
+        "DESCRIPTION": "Ihre Beiträge wurden zum Gewinnspiel hinzugefügt."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Einträge konnten nicht hinzugefügt werden",
+        "DESCRIPTION": "Bitte versuchen Sie es in einem Moment erneut."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "So erhalten Sie kostenlose Godlys in MM2",
+          "PARAGRAPH_1": "BloxSwaps veranstaltet jederzeit drei Gewinnspiele gleichzeitig: ein tägliches, ein wöchentliches und ein monatliches. Jedes Gewinnspiel hat einen festgelegten Preis, und um teilzunehmen, müssen Sie einfache Aufgaben erledigen, für die Sie Teilnahmekarten erhalten. Je mehr Aufgaben du erledigst, desto mehr Teilnahmemöglichkeiten sammelst du und desto höher sind deine Gewinnchancen. Es funktioniert wie eine Verlosung: Pro Gewinnspiel wird ein Gewinner gezogen, und jede Teilnahmemöglichkeit erhöht deine Gewinnchancen."
+        },
+        "SECTION_2": {
+          "HEADING": "Was Sie gewinnen können",
+          "PARAGRAPH_1": "Die Gewinnspiele umfassen eine Reihe von MM2-Gegenständen, wobei Godly-Waffen die Hauptpreisstufe bilden. Godly-Waffen gehören zu den seltensten und begehrtesten Gegenständen in MM2, und BloxSwaps bietet dir eine echte Chance, sie kostenlos zu gewinnen. Die verfügbaren Preise wechseln von Gewinnspiel zu Gewinnspiel, sodass immer andere Gegenstände zu gewinnen sind."
+        },
+        "SECTION_3": {
+          "HEADING": "So nehmen Sie an einem Gewinnspiel teil",
+          "INTRO": "Die Teilnahme an einem Gewinnspiel auf BloxSwaps ist ganz einfach. Jedes aktive Gewinnspiel umfasst eine Reihe von Aufgaben, die du erfüllen kannst, um Teilnahmemöglichkeiten zu erhalten. So funktioniert es:",
+          "LIST_ITEMS": {
+            "1": "Sehen Sie sich die aktuellen Gewinnspiele auf dieser Seite an.",
+            "2": "Wählen Sie ein Gewinnspiel aus, an dem Sie teilnehmen möchten.",
+            "3": "Erledigen Sie die verfügbaren Aufgaben, um Teilnahmemöglichkeiten zu erhalten.",
+            "4": "Warten Sie auf die Verlosung. Die Gewinner werden zufällig aus allen Einsendungen ausgewählt."
+          },
+          "OUTRO": "Je mehr Aufgaben Sie erledigen, desto mehr Teilnahmen erhalten Sie und desto besser sind Ihre Gewinnchancen."
+        },
+        "SECTION_4": {
+          "HEADING": "Kostenloses MM2 Godlys",
+          "PARAGRAPH_1": "„Godly“-Gegenstände sind die wertvollsten Waffen in MM2 und im normalen Spielverlauf bekanntermaßen schwer zu bekommen. Bei den BloxSwaps-Gewinnspielen gibt es regelmäßig „Godly“-Messer und -Waffen zu gewinnen, sodass Spieler die Chance haben, Gegenstände wie „Corrupt“, „Elderwood Scythe“, „Batwing“ und mehr kostenlos zu ergattern. Bei den täglichen, wöchentlichen und monatlichen Gewinnspielen kommen ständig neue Preise hinzu, sodass es immer etwas gibt, für das sich eine Teilnahme lohnt."
+        }
+      },
+      "FAQ_TITLE": "Häufig gestellte Fragen",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Wie werden die Gewinner ausgewählt?",
+          "ANSWER": "Die Gewinner werden nach dem Zufallsprinzip aus allen für dieses Gewinnspiel gesammelten Einsendungen ausgewählt. Es funktioniert wie eine Verlosung: Je mehr Einsendungen du sammelst, desto höher sind deine Gewinnchancen."
+        },
+        "ITEM_2": {
+          "QUESTION": "Wie viele Gewinnspiele laufen gleichzeitig?",
+          "ANSWER": "Es laufen immer mindestens drei Gewinnspiele gleichzeitig: ein tägliches, ein wöchentliches und ein monatliches. Jedes hat seinen eigenen Preis und Teilnehmerpool, sodass du an allen drei gleichzeitig teilnehmen kannst. Von Zeit zu Zeit können auch zusätzliche Gewinnspiele stattfinden."
+        },
+        "ITEM_3": {
+          "QUESTION": "Wie viele Einträge kann ich verdienen?",
+          "ANSWER": "Die Anzahl der Teilnahmen, die Sie erhalten können, hängt davon ab, wie viele Aufgaben für jedes Gewinnspiel verfügbar sind. Je mehr Aufgaben Sie erledigen, desto mehr Teilnahmen erhalten Sie."
+        },
+        "ITEM_4": {
+          "QUESTION": "Kann ich an mehr als einem Gewinnspiel teilnehmen?",
+          "ANSWER": "Ja, du kannst an mehreren Gewinnspielen gleichzeitig teilnehmen, solange jedes einzelne aktiv ist."
+        },
+        "ITEM_5": {
+          "QUESTION": "Wann werden die Gewinnspiele zurückgesetzt?",
+          "ANSWER": "Jede Art von Gewinnspiel wird nach einem eigenen Zyklus zurückgesetzt. Das tägliche Gewinnspiel wird alle 24 Stunden zurückgesetzt, das wöchentliche alle 7 Tage und das monatliche zu Beginn jedes Monats."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Weitere Werbegeschenke"
+    },
+    "FEATURED": {
+      "BADGE": "Aktuelles Gewinnspiel",
+      "WORTH": "Wert"
+    },
+    "ENTRY": {
+      "TITLE": "Führen Sie die Aufgaben aus, um teilzunehmen",
+      "PROGRESS": "{done, number}/{total, number} fertig",
+      "ENTERED": "Sie sind angemeldet, viel Glück!"
+    },
+    "PRIZES_MORE": "{names} & mehr!",
+    "CARD": {
+      "JOIN": "Mitmachen",
+      "STARTS_SOON": "Startet in Kürze",
+      "JOINED": "Beigetreten"
+    },
+    "BUNDLE": "{count}-Artikelpaket"
   }
 }

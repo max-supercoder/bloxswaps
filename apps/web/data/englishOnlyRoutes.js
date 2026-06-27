@@ -1,9 +1,3 @@
-const routes = [
-  "/admin",
-  "/terms-of-service",
-  "/privacy-policy",
-  "/refund-policy",
-  "/translate-blog",
-];
+const routes = ["/admin", "/translate-blog"];
 
 module.exports = routes;

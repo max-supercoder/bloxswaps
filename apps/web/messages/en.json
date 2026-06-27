@@ -109,7 +109,8 @@
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker"
+    "TRADE_CHECKER": "Trade Checker",
+    "GIVEAWAY": "Giveaways"
   },
   "PAGES": {
     "SEO": {
@@ -600,6 +601,90 @@
       "UNEXPECTED_ERROR_MESSAGE": "An unexpected error occurred. Our team has been notified.",
       "TRY_AGAIN": "Try Again",
       "SOMETHING_WENT_WRONG": "Something went wrong"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "Bloxswaps - Privacy Policy",
+      "META_DESCRIPTION": "See how we protect and use your data when using our MM2 trading bot. Your privacy and security are our priority. Read our full policy here.",
+      "TITLE": "Privacy Policy",
+      "EFFECTIVE_DATE": "Effective Date: 1st May 2025",
+      "INTRO": "At Bloxswaps, your privacy is important to us. This Privacy Policy outlines how we collect, use, and protect your information.",
+      "SECTION_COLLECT_TITLE": "1. What We Collect",
+      "SECTION_COLLECT_BODY_1": "We may collect the following information:",
+      "SECTION_COLLECT_ITEM_1": "Your Roblox username",
+      "SECTION_COLLECT_ITEM_2": "Your IP address",
+      "SECTION_COLLECT_ITEM_3": "Usage data (pages visited, actions taken, etc.)",
+      "SECTION_COLLECT_ITEM_4": "Cookies to enhance your experience",
+      "SECTION_COLLECT_BODY_2": "We do not collect:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Your Roblox password",
+      "SECTION_COLLECT_NOT_ITEM_2": "Sensitive personal or financial information",
+      "SECTION_USE_TITLE": "2. How We Use Your Information",
+      "SECTION_USE_BODY_1": "We use your data to:",
+      "SECTION_USE_ITEM_1": "Operate and improve the platform",
+      "SECTION_USE_ITEM_2": "Prevent abuse and maintain security",
+      "SECTION_USE_ITEM_3": "Track and verify trades",
+      "SECTION_USE_BODY_2": "We do not sell or share your personal data with third parties.",
+      "SECTION_COOKIES_TITLE": "3. Cookies",
+      "SECTION_COOKIES_BODY_1": "Bloxswaps may use cookies to:",
+      "SECTION_COOKIES_ITEM_1": "Store session information",
+      "SECTION_COOKIES_ITEM_2": "Track site usage for improvements",
+      "SECTION_COOKIES_BODY_2": "You may disable cookies in your browser, but some features may not work properly.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Data Protection",
+      "SECTION_DATA_PROTECTION_BODY": "We take reasonable steps to protect your data using industry-standard security practices. However, no method of transmission over the internet is 100% secure.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Third-Party Links",
+      "SECTION_THIRD_PARTY_BODY": "Our service may contain links to external sites. We are not responsible for the content or privacy practices of those sites.",
+      "SECTION_CHILDREN_TITLE": "6. Children's Privacy",
+      "SECTION_CHILDREN_BODY": "We do not knowingly collect information from children under 13. If we become aware of such collection, we will delete it.",
+      "SECTION_CHANGES_TITLE": "7. Changes to This Policy",
+      "SECTION_CHANGES_BODY": "We may update this policy periodically. Continued use of the service implies acceptance of the updated policy.",
+      "SECTION_CONTACT_TITLE": "8. Contact Us",
+      "SECTION_CONTACT_BODY": "For questions about this policy, email us at:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "Bloxswaps - Refund Policy",
+      "META_DESCRIPTION": "Read our refund policy for MM2 bot trades. Understand eligibility, conditions, and how to request a refund for eligible cases.",
+      "TITLE": "Refund Policy",
+      "HEADLINE": "No refunds or trade reversals will be granted.",
+      "PARAGRAPH_1": "Bloxswaps is a trading platform which allows users to instantly buy and sell their favourite MM2 items. As soon as you complete a trade, your items are then listed on the site, making it possible for other users to trade for them.",
+      "PARAGRAPH_2": "This makes it impossible for you to reverse your trade, as your items might have already been sold.",
+      "NOTICE": "Before completing a trade, please do your research and make sure you are satisfied!",
+      "CONTACT_TITLE": "Contact Us",
+      "CONTACT_TEXT": "If you have any questions about our refund policy, please contact us at:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "Bloxswaps - Terms of Service",
+      "META_DESCRIPTION": "Review our terms of service before using the MM2 bot. Understand your rights, responsibilities, and how we handle disputes or misuse.",
+      "TITLE": "Terms of Service",
+      "EFFECTIVE_DATE": "Effective Date: 1st May 2025",
+      "INTRO": "Welcome to Bloxswaps. By accessing or using our website, you agree to comply with and be bound by the following Terms of Service. If you do not agree, please do not use the site.",
+      "SECTION_OVERVIEW_TITLE": "1. Overview",
+      "SECTION_OVERVIEW_BODY_1": "Bloxswaps is an independent automated trading platform designed for players of the Roblox game Murder Mystery 2 (MM2). Our service facilitates item trading in a structured, user-friendly environment.",
+      "SECTION_OVERVIEW_BODY_2": "Important: Bloxswaps is not affiliated with, endorsed by, or operated by Roblox Corporation, Murder Mystery 2, or any associated developers.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Eligibility",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 requires you to be 13+ unless you have a parent's permission. The same applies to Bloxswaps. If you are under 18, you must have permission from a parent or guardian.",
+      "SECTION_ACCOUNT_TITLE": "3. Account and Use",
+      "SECTION_ACCOUNT_BODY_1": "You are responsible for your Roblox account and any activity conducted via Bloxswaps. You recognise that Bloxswaps DOES not access your Roblox account, and the safety of your account is your responsibility.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "You agree not to:",
+      "SECTION_ACCOUNT_ITEM_1": "Attempt to exploit, hack, or reverse-engineer the platform.",
+      "SECTION_ACCOUNT_ITEM_2": "Use automated tools (bots/scripts) that disrupt the service.",
+      "SECTION_ACCOUNT_ITEM_3": "Engage in scamming, deceptive behavior, or abuse of other users.",
+      "SECTION_TRADING_TITLE": "4. Trading Disclaimer",
+      "SECTION_TRADING_BODY": "Bloxswaps facilitates trades using in-game mechanics but cannot guarantee the availability, value, or permanence of in-game items.",
+      "SECTION_TRADING_ITEM_1": "All trades are final once processed.",
+      "SECTION_TRADING_ITEM_2": "We are not responsible for in-game changes or bans related to Roblox or MM2's policies.",
+      "SECTION_AFFILIATION_TITLE": "5. No Affiliation",
+      "SECTION_AFFILIATION_BODY": "Bloxswaps is an independent service. We are not associated with:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Any developers or studios connected to these entities",
+      "SECTION_MODIFICATIONS_TITLE": "6. Modifications",
+      "SECTION_MODIFICATIONS_BODY": "We reserve the right to update or modify these Terms at any time. Continued use of the service indicates acceptance of the revised terms.",
+      "SECTION_LIABILITY_TITLE": "7. Limitation of Liability",
+      "SECTION_LIABILITY_BODY": "To the maximum extent permitted by law, Bloxswaps is not liable for:",
+      "SECTION_LIABILITY_ITEM_1": "Lost virtual items",
+      "SECTION_LIABILITY_ITEM_2": "Account bans/suspensions",
+      "SECTION_LIABILITY_ITEM_3": "Platform downtime or service errors",
+      "SECTION_CONTACT_TITLE": "8. Contact",
+      "SECTION_CONTACT_BODY": "For questions or concerns, contact us at:"
     },
     "BLOG_POST": {
       "METADATA": {
@@ -1712,6 +1797,173 @@
     "SEO": {
       "TITLE": "{username}'s Profile - BloxSwaps",
       "DESCRIPTION": "View {username}'s MM2 inventory, trade stats, and profile on BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Free MM2 Godlys | BloxSwaps Giveaways",
+      "DESCRIPTION": "Complete tasks, earn entries, and join daily MM2 giveaways for a chance to win free godly items. The more entries you have, the better your odds.",
+      "KEYWORDS": "MM2 giveaway, free godlys, Murder Mystery 2 giveaway, win MM2 items, free MM2 items, BloxSwaps giveaway, roblox giveaway"
+    },
+    "HERO": {
+      "TITLE": "Free MM2 Godlys",
+      "SUBTITLE": "Complete the tasks to enter and win free MM2 items, no catch.",
+      "BADGE_DAILY": "Daily giveaways",
+      "BADGE_FREE": "Free to enter",
+      "BADGE_INSTANT": "Win free coins"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Live Rankings",
+      "WINNERS": "Winners",
+      "ENTRIES_AVAILABLE": "Entries available",
+      "ACTIVE": "Active",
+      "TOP_PRIZES": "Top prizes",
+      "RANKED_BY_VALUE": "ranked by value",
+      "TITLE": "Leaderboard",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Prize",
+      "COL_VALUE": "Value",
+      "COL_ENTRIES": "Entries",
+      "COL_WINNERS": "Winners",
+      "COL_ENDS": "Ends in",
+      "ENTER": "Enter",
+      "MAX_ENTRIES": "Up to {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Recent winners",
+      "WON": "won {prize}",
+      "EMPTY": "No winners yet, be the first to enter."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "How it works",
+      "STEP": "Step {number}",
+      "STEP_1": {
+        "TITLE": "Pick a giveaway",
+        "DESCRIPTION": "Browse the active giveaways and open the prize you want."
+      },
+      "STEP_2": {
+        "TITLE": "Complete the tasks",
+        "DESCRIPTION": "Each giveaway has a few quick tasks. Finish them all to enter."
+      },
+      "STEP_3": {
+        "TITLE": "Win it free",
+        "DESCRIPTION": "When the timer ends, winners are drawn at random and the coins land in your balance."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "No active giveaways right now",
+      "DESCRIPTION": "Check back soon, new giveaways drop regularly."
+    },
+    "ERROR": {
+      "TITLE": "Couldn't load giveaways",
+      "DESCRIPTION": "Something went wrong. Please try again in a moment."
+    },
+    "DETAIL": {
+      "BACK": "Back to giveaways",
+      "YOUR_ENTRIES": "Your Entries",
+      "TIME_LEFT": "Time Left",
+      "WINNERS": "Winners",
+      "TASKS_TITLE": "Earn entries",
+      "ENDED": "Ended",
+      "ENDED_NOTICE": "This giveaway has ended. Winners have been drawn.",
+      "WINNERS_TITLE": "Winners",
+      "WINNERS_PENDING": "Winners are being drawn…",
+      "NO_WINNERS": "No winners, this giveaway had no entries.",
+      "VALUE": "Value",
+      "STARTS_IN": "Starts in"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Complete",
+      "CLAIM": "Claim",
+      "CLAIMING": "Claiming...",
+      "COMPLETED": "Done",
+      "LOGIN_REQUIRED": "Sign in to earn",
+      "VERIFYING": "Verifying..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Entries earned!",
+        "DESCRIPTION": "Your entries have been added to the giveaway."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Couldn't add entries",
+        "DESCRIPTION": "Please try the task again in a moment."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "How to Get Free Godlys in MM2",
+          "PARAGRAPH_1": "BloxSwaps runs three concurrent giveaways at all times, a daily, a weekly, and a monthly. Each giveaway has a set prize, and to enter, you complete simple tasks that earn you entries. The more tasks you complete, the more entries you collect, and the higher your chances of winning. It works like a raffle, one winner is drawn per giveaway, and every entry increases your odds."
+        },
+        "SECTION_2": {
+          "HEADING": "What You Can Win",
+          "PARAGRAPH_1": "The giveaways cover a range of MM2 items, with godly weapons being the main prize tier. Godlys are among the rarest and most sought-after items in MM2, and BloxSwaps gives you a legitimate chance at winning them for free. The available prizes rotate across giveaways, so there are always different items up for grabs."
+        },
+        "SECTION_3": {
+          "HEADING": "How to Enter a Giveaway",
+          "INTRO": "Entering a giveaway on BloxSwaps is straightforward. Each active giveaway has a set of tasks you can complete to earn entries. Here's how it works:",
+          "LIST_ITEMS": {
+            "1": "Browse the active giveaways on this page.",
+            "2": "Select a giveaway you want to enter.",
+            "3": "Complete the available tasks to earn entries.",
+            "4": "Wait for the draw. Winners are selected randomly from all entries."
+          },
+          "OUTRO": "The more tasks you complete, the more entries you earn, and the better your chances of winning."
+        },
+        "SECTION_4": {
+          "HEADING": "Free MM2 Godlys",
+          "PARAGRAPH_1": "Godly items are the highest-value weapons in MM2, and they are notoriously hard to get through normal gameplay. BloxSwaps giveaways regularly feature godly knives and guns, giving players a free shot at items like Corrupt, Elderwood Scythe, Batwing, and more. New prizes are added across daily, weekly, and monthly giveaways, so there is always something worth entering for."
+        }
+      },
+      "FAQ_TITLE": "FAQs",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "How are winners chosen?",
+          "ANSWER": "Winners are selected randomly from all entries collected for that giveaway. It works like a raffle, so the more entries you earn, the higher your chances of winning."
+        },
+        "ITEM_2": {
+          "QUESTION": "How many giveaways run at a time?",
+          "ANSWER": "There are always at least three giveaways running at the same time, a daily, a weekly, and a monthly. Each one has its own prize and entry pool, so you can enter all three simultaneously. Additional giveaways may also run from time to time."
+        },
+        "ITEM_3": {
+          "QUESTION": "How many entries can I earn?",
+          "ANSWER": "The number of entries you can earn depends on how many tasks are available for each giveaway. Completing more tasks gives you more entries."
+        },
+        "ITEM_4": {
+          "QUESTION": "Can I enter more than one giveaway?",
+          "ANSWER": "Yes, you can enter multiple giveaways at the same time as long as each one is active."
+        },
+        "ITEM_5": {
+          "QUESTION": "When do giveaways reset?",
+          "ANSWER": "Each giveaway type resets on its own cycle. The daily giveaway resets every 24 hours, the weekly resets every 7 days, and the monthly resets at the start of each month."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "More giveaways"
+    },
+    "FEATURED": {
+      "BADGE": "Featured giveaway",
+      "WORTH": "Worth"
+    },
+    "ENTRY": {
+      "TITLE": "Complete tasks to enter",
+      "PROGRESS": "{done, number}/{total, number} done",
+      "ENTERED": "You’re entered, good luck"
+    },
+    "PRIZES_MORE": "{names} & more!",
+    "CARD": {
+      "JOIN": "Join",
+      "STARTS_SOON": "Starts soon",
+      "JOINED": "Joined"
     }
   }
 }

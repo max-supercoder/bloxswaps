@@ -1,10 +1,13 @@
 import type { ItemDetails, Price, User } from "@bloxswaps/database";
 import type {
   BanUserRequestDto,
+  CreateGiveawayRequestDto,
   CreateItemGroupRequestDto,
+  GiveawayResponseDto,
   IncrementUserBalanceRequestDto,
   ItemGroupResponseDto,
   SettingRequestResponseDto,
+  UpdateGiveawayRequestDto,
   UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
@@ -12,6 +15,8 @@ import { toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
+import { giveawayKeys } from "../giveaway/useGiveawayQueries";
+import { adminGiveawayKeys } from "./useAdminGiveawaysQuery";
 import { adminItemGroupKeys } from "./useAdminItemGroupsQuery";
 import { ADMIN_SETTINGS_QUERY_KEY } from "./useAdminSettingsQuery";
 
@@ -178,6 +183,43 @@ export function useCreatePrice() {
     onSuccess: () => {
       toast.success("Price created", {
         description: "New price has been set for this item",
+      });
+    },
+    onError,
+  });
+}
+
+export function useCreateGiveaway() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateGiveawayRequestDto) => admin.createGiveaway(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: giveawayKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminGiveawayKeys.all });
+      toast.success("Giveaway created", {
+        description:
+          "It's scheduled and will draw winners automatically when it ends.",
+      });
+    },
+    onError,
+  });
+}
+
+export function useUpdateGiveaway() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      giveawayId,
+      data,
+    }: {
+      giveawayId: GiveawayResponseDto["id"];
+      data: UpdateGiveawayRequestDto;
+    }) => admin.updateGiveaway(giveawayId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: giveawayKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminGiveawayKeys.all });
+      toast.success("Giveaway updated", {
+        description: "Your changes have been saved.",
       });
     },
     onError,

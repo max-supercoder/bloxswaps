@@ -8,10 +8,20 @@ export const locales = <const>[
   "pl",
   "ar",
   "ro",
-  "tl",
-  "ms",
+  "ph",
+  "my",
   "it",
   "id",
   "nl",
 ];
 export const defaultLocale = "en";
+
+// Country-based locale codes map to their ISO 639-1 language code for hreflang.
+const hreflangByLocale: Record<string, string> = {
+  ph: "tl",
+  my: "ms",
+};
+
+// URLs keep the locale code (/ph, /my); hreflang attributes use the language code.
+export const toHreflang = (locale: string) =>
+  hreflangByLocale[locale] ?? locale;

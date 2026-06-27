@@ -63,7 +63,10 @@ export default function PublicProfileClient({
     retry: false,
   });
 
-  const { data: avatarUrl } = useRobloxAvatar(profile?.robloxUserId);
+  const avatarUrl = useRobloxAvatar(
+    profile?.robloxUserId ?? "",
+    profile?.avatarUrl ?? null,
+  );
 
   const inventory = useMemo(
     () => profile?.inventory ?? [],
