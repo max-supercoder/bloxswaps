@@ -1509,7 +1509,8 @@
       "MM2_VALUES": "MM2-waardelijst",
       "TRADE": "MM2-trade",
       "AFFILIATE": "Affiliate",
-      "TRADE_CHECKER": "MM2-tradechecker"
+      "TRADE_CHECKER": "MM2-tradechecker",
+      "GIVEAWAYS": "Weggeefacties"
     },
     "SOCIALS": {
       "TITLE": "Sociale media",

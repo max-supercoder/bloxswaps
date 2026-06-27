@@ -68,6 +68,11 @@ export default function FooterItems() {
           href: "/mm2-trade-checker",
           label: t("ROUTES.TRADE_CHECKER"),
         },
+        {
+          kind: "internal",
+          href: "/free-mm2-items",
+          label: t("ROUTES.GIVEAWAYS"),
+        },
       ],
     },
   ];

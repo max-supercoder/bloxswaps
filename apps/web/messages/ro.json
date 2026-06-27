@@ -1509,7 +1509,8 @@
       "MM2_VALUES": "Lista valorilor MM2",
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
-      "TRADE_CHECKER": "Verificator schimburi MM2"
+      "TRADE_CHECKER": "Verificator schimburi MM2",
+      "GIVEAWAYS": "Cadouri"
     },
     "SOCIALS": {
       "TITLE": "Social media",
@@ -1945,7 +1946,8 @@
     "PRIZES_MORE": "{names} și multe altele!",
     "CARD": {
       "JOIN": "Alăturați-vă",
-      "STARTS_SOON": "Începe în curând"
+      "STARTS_SOON": "Începe în curând",
+      "JOINED": "S-a alăturat"
     }
   }
 }

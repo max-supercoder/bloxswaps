@@ -1509,7 +1509,8 @@
       "MM2_VALUES": "Lista wartości MM2",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "GIVEAWAYS": "Prezenty"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",
@@ -1946,7 +1947,8 @@
     "PRIZES_MORE": "{names} i nie tylko!",
     "CARD": {
       "JOIN": "Dołącz",
-      "STARTS_SOON": "Wkrótce ruszamy"
+      "STARTS_SOON": "Wkrótce ruszamy",
+      "JOINED": "Dołączyłem"
     }
   }
 }
