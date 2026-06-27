@@ -127,8 +127,13 @@ const config = new Config({
         permanent: true,
       },
       {
-        source: "/:locale/blog/mm2-trading-servers",
-        destination: "/:locale/mm2-trading-servers",
+        source: "/es/blog/servidores-de-intercambio-mm2",
+        destination: "/es/mm2-trading-servers",
+        permanent: true,
+      },
+      {
+        source: "/pt/blog/servidores-de-troca-mm2",
+        destination: "/pt/mm2-trading-servers",
         permanent: true,
       },
       { source: "/values", destination: "/mm2-values", permanent: true },

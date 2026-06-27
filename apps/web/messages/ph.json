@@ -1327,12 +1327,12 @@
     },
     "TRADING_SERVERS": {
       "SEO": {
-        "TITLE": "MM2 Trading Servers | Aktibong Murder Mystery 2 Trade Servers",
-        "DESC": "Sumali sa mga aktibong MM2 trading server at hanapin ang mga manlalaro na handang magpalitan. Isang kumpletong listahan ng mga gumaganang Murder Mystery 2 trading server para sa mobile, tablet, at PC."
+        "TITLE": "Lahat ng Aktibong MM2 Trading Server",
+        "DESC": "Hanapin ang lahat ng aktibong MM2 trading server sa isang lugar. Kumonekta sa tamang komunidad sa pangangalakal at magsagawa ng ligtas at awtomatikong kalakalan sa BloxSwaps."
       },
       "HERO": {
         "EYEBROW": "BloxSwaps · Mga server ng MM2",
-        "TITLE": "Aktibong <accent>MM2 Trading Servers</accent>",
+        "TITLE": "MM2 <accent>Mga Server ng Kalakalan</accent>",
         "SUBTITLE": "Mahirap makahanap ng mga manlalaro na talagang gustong magpalitan. Nangalap namin ang lahat ng aktibong MM2 trading server para makapasok ka agad sa isang server na puno ng mga mangangalakal.",
         "TAG_DEVICES": "Gumagana sa mobile, tablet, at PC",
         "TAG_ACTIVE": "Aktibong mangangalakal",
@@ -1342,8 +1342,7 @@
         "BADGE": "Opisyal na Server",
         "NAME": "BloxSwaps Trading Server",
         "DESCRIPTION": "Ang BloxSwaps ay isang awtomatikong MM2 trading platform na nagpapahintulot sa iyo na agad na ipagpalit ang iyong mga hindi kailangan na item para sa mga talagang gusto mo. Mas gusto mo bang makipagnegosasyon sa mga totoong manlalaro? Sumali sa aming trading server at makipagpalitan nang direkta sa komunidad.",
-        "STAT_MODERATED": "Pinamamahalaan",
-        "BADGE_SHORT": "Opisyal na server"
+        "STAT_MODERATED": "Pinamamahalaan"
       },
       "SERVERS_HEADING": "Mga Server ng Komunidad para sa MM2 Trading",
       "SERVERS_SUBHEADING": "Pumili ng alinmang server sa ibaba para sumali. Kung puno na ang isa, subukan lang ang iba.",
@@ -1352,42 +1351,50 @@
       "COPY": "Kopya",
       "COPIED": "Kinopya",
       "SEO_CONTENT": {
+        "INTRO_HEADING": "Mga Server ng Kalakalan sa MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 ay may built-in na trading system sa laro, ngunit ang mga regular na server ay hindi palaging pinakamainam na lugar para makahanap ng aktibong mangangalakal. Karamihan sa mga manlalaro sa standard na server ay nandiyan para maglaro ng mga laban, hindi para mag-browse ng mga imbentaryo, kaya mahirap makahanap ng taong handang huminto at makipagkasundo sa isang transaksyon.",
+        "INTRO_PARAGRAPH_2": "Ang mga trading server ay nilikha mismo para doon. Nagbibigay ito sa mga manlalaro ng isang nakalaang lugar kung saan lahat ng naroroon ay nandiyan para magpalitan, isang lobby na puno ng mga manlalaro na naghahanap ng pakikipagpalitan sa mga kutsilyo, baril, at iba pang mga bagay.",
+        "INTRO_PARAGRAPH_3": "Na-a-access ang mga ito sa pamamagitan ng direktang link, at may dose-dosenang mga ito na magagamit, ngunit malaki ang pagkakaiba-iba ng kalidad. Ang ilan ay hindi aktibo, ang ilan ay may luma nang mga link, at hindi palaging madaling makahanap ng patas na palitan sa pagitan ng mga estranghero. Maraming server ang magagamit, ngunit madalas namamatay ang mga link at nagiging hindi aktibo ang mga server. Ang bawat server na nakalista sa pahinang ito ay napatunayan at pinananatiling napapanahon, kaya palagi kang may gumaganang link na handa nang gamitin.",
         "HEADING_1": "Ano ang mga MM2 Trading Server?",
-        "PARAGRAPH_1": "Ang mga MM2 trading server ay mga pribadong Murder Mystery 2 server kung saan ang bawat manlalaro ay may iisang layunin: ang pangangalakal. Sa halip na pumasok sa isang random na pampublikong labanan kung saan karamihan ay gusto lang maglaro, sumasali ka sa isang server na puno ng mga mangangalakal na aktibong naghahanap ng palitan ng mga kutsilyo, baril, at alagang hayop.",
-        "PARAGRAPH_1B": "Ang pinakamagandang bahagi ay gumagana ang mga trading server na ito kahit anong device ang ginagamit mo. Kung nasa mobile, tablet, o PC ka man, pareho ang pag-load ng bawat server sa pahinang ito, kaya makakapag-trade ka kahit saan.",
-        "HEADING_2": "Paano Sumali sa MM2 Trading Server",
+        "PARAGRAPH_1": "Ang mga MM2 trading server ay mga pribadong server na nakalaan lamang para sa pag-trade ng mga item. Mukhang kapareho sila ng mga regular na MM2 server ngunit maa-access lamang sa pamamagitan ng direktang link sa halip na sa karaniwang server browser.",
+        "PARAGRAPH_1B": "Bagaman pamilyar ang kapaligiran, iba ang paggana ng mga server na ito kumpara sa karaniwan. Hindi lumalabas ang mga coins, walang pagtaas ng XP, at hindi available ang mga mode tulad ng hardcore at assassin. Nakatuon lamang sa trading ang lahat, na nagpapanatili ng pagiging tuwiran at pumipigil sa mga manlalaro na ituring ito bilang karaniwang gameplay server.",
+        "PARAGRAPH_1C": "Dahil ang bawat manlalaro sa lobby ay aktibong naghahanap ng pakikipagpalitan, makakakuha ka ng mas malaking bilang ng mga alok kaysa sa isang karaniwang server. Pumapasok ang mga manlalaro na naghahanap ng mga partikular na godly knives, mga bihirang item, o simpleng patas na pag-upgrade, kaya ito ang pinaka-aktibong kapaligiran sa kalakalan na iniaalok ng MM2.",
+        "HEADING_2": "Paano Sumali sa MM2 Trading Servers",
         "PARAGRAPH_2_INTRO": "Ang pag-join sa trading server ay tumatagal lamang ng ilang segundo. Narito kung paano:",
         "PARAGRAPH_2_STEPS": {
-          "1": "Siguraduhing naka-install ang Roblox app at naka-log in ka",
-          "2": "Pumili ng anumang server mula sa listahan sa itaas",
-          "3": "Pindutin ang \"Join\" para buksan ang link ng pribadong server sa Roblox, o \"Copy\" para i-share ito",
-          "4": "Kapag nakapasok ka na, hanapin ang isang mangangalakal at simulan ang pakikipagnegosasyon"
+          "1": "Buksan ang iyong Roblox settings at itakda ang \"Sino ang maaaring mag-imbita sa akin sa mga pribadong server?\" sa \"Lahat.\" Kung wala ito, hindi gagana ang mga link ng server.",
+          "2": "Siguraduhing ang iyong MM2 account ay nasa antas 10 o mas mataas. Naka-lock ang trading hanggang maabot mo ang nasabing antas. Kung nakarehistro ang iyong account bilang wala pang 13, hindi ka makakasali sa mga trading server link dahil sa mga paghihigpit sa privacy ng Roblox.",
+          "3": "Pumili ng anumang server mula sa listahan sa itaas at i-click ang link para makasali nang direkta sa pamamagitan ng Roblox.",
+          "4": "Kapag nasa lobby ka na, i-click ang pangalan ng anumang manlalaro at piliin ang \"Trade\" para magpadala ng kahilingan sa pakikipagpalitan.",
+          "5": "Kung puno na ang server, bumalik ka na lang at subukan ang isa pa mula sa listahan."
         },
-        "PARAGRAPH_2_OUTRO": "Kung puno ang isang server, huwag mag-alala. Bumalik ka lang at subukan ang isa pa mula sa listahan. Sa dami ng aktibong server, palaging may bakanteng puwesto kahit saan.",
-        "HEADING_3": "Laktawan ang Paghihintay at Mag-trade kaagad",
-        "PARAGRAPH_3": "Magaling ang mga trading server para makipagnegosyo sa totoong mga manlalaro, pero maaaring mabagal kapag naghahanap ka ng partikular na item o patas na alok. Dito pumapasok ang BloxSwaps.",
-        "PARAGRAPH_3B": "Sa BloxSwaps, maaari kang <tradeLink>agad makipagpalitan ng MM2 na mga item</tradeLink> sa pamamagitan ng aming awtomatikong bot system, hindi na kailangang maghintay para lumitaw ang tamang manlalaro.  Maaari mo ring tingnan ang pinakabagong <valuesLink>MM2 na halaga </valuesLink> bago ang anumang kalakalan para palagi mong malaman kung magkano talaga ang halaga ng iyong mga item.",
-        "FAQ_TITLE": "Madalas Itanong na Mga Katanungan",
+        "HEADING_3": "Mga tip para sa pangangalakal sa mga MM2 Trading Server",
+        "TIPS_INTRO": "Inilalagay ka ng mga trading server sa isang lobby na puno ng mga aktibong mangangalakal, na maganda, ngunit mas masama ang masamang kalakalan kaysa walang kalakalan. Malaking kaibahan kung alam mo kung ano ang dapat bantayan bago ka sumabak.",
+        "TIPS_VALUES": "Ang pinakakaraniwang pagkakamali ng mga bagong manlalaro ay hindi tingnan kung magkano ang halaga ng kanilang mga item bago magpalitan. Maaaring mababa ang halaga ng isang item na mukhang kahanga-hanga, habang ang isang simpleng itsura ng item ay maaaring mas mataas ang halaga. Laging suriin ang na-update na pahina ng <valuesLink>MM2 values</valuesLink> bago tanggapin ang anumang alok.",
+        "TIPS_DEMAND": "Ang demand ay kasinghalaga ng nakalistang halaga. Maaaring mataas ang halaga ng isang bagay sa papel, ngunit mahirap ipagpalit dahil sa mababang demand. Ang mga bagay na mataas ang demand ay mas madaling ipagpalit at karaniwang mas matatag ang halaga.",
+        "TIPS_CHECKER": "Kapag ang isang kalakalan ay kinapapalooban ng maraming item sa bawat panig, mahirap kalkulahin sa isip ang mga halaga. Laging siguraduhing gamitin ang <checkerLink>MM2 trade checker</checkerLink> upang mabilis na makita kung patas ang kasunduan bago ka magkomit.",
+        "TIPS_SCAMS": "Dapat ding bantayan ang mga scam. Karaniwan rito ang last-second swap, kung saan inaalis ng trader ang isang mataas na halagang item bago mo pa man makumpirma ang trade. Palaging suriin nang mabuti ang magkabilang panig bago pindutin ang accept, at huwag kailanman mag-trust-trade kahit gaano pa ka-kumbinsing ang isang player. Kung nais mo ng mas ligtas na karanasan sa trading sa pangkalahatan, maaari kang <tradeLink>mag-trade ng mga MM2 item</tradeLink> sa pamamagitan ng aming awtomatikong sistema.",
+        "FAQ_TITLE": "Madalas Itanong",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Ano ang MM2 trading server?",
-            "PARAGRAPH_1": "Ang MM2 trading server ay isang pribadong Murder Mystery 2 server kung saan lahat ay nandiyan para magpalitan ng mga item. Tinutulungan ka nito na hindi na maghanap sa mga pampublikong laban ng mga manlalaro na talagang gustong magpalitan ng mga item."
+            "QUESTION": "Kailangan ko bang nasa isang tiyak na antas para makipagkalakalan sa MM2?",
+            "PARAGRAPH_1": "Oo, kailangan mong maging hindi bababa sa antas 10 sa MM2 bago ka makapag-trade. Kapag naabot mo na ang antas na iyon, awtomatikong magbubukas ang trading nang walang karagdagang hakbang."
           },
           "ITEM_2": {
-            "QUESTION": "Libre bang sumali sa mga MM2 trading server na ito?",
-            "PARAGRAPH_1": "Oo. Lahat ng trading server na nakalista dito ay ganap na libre. I-click lang ang \"join\" o kopyahin ang link, at diretso kang mapupunta sa server sa Roblox."
+            "QUESTION": "Bakit hindi ako makasali sa isang MM2 trading server?",
+            "PARAGRAPH_1": "Ang pinaka-karaniwang dahilan ay ang iyong mga setting ng privacy sa Roblox. Tiyaking nakatakda ang \"Sino ang maaaring mag-imbita sa akin sa mga pribadong server?\" sa \"Lahat\" sa iyong mga setting ng account sa Roblox. Kung nakarehistro ang iyong account bilang wala pang 13 taong gulang, hindi ka makakasali sa mga link ng trading server dahil sa mga paghihigpit sa privacy ng Roblox."
           },
           "ITEM_3": {
-            "QUESTION": "Gumagana ba ang mga MM2 trading server sa mobile?",
-            "PARAGRAPH_1": "Ganoon nga. Gumagana ang mga trading server na ito sa mobile, tablet, at PC, kaya hindi mahalaga kung anong device ang ginagamit mo para maglaro ng Murder Mystery 2."
+            "QUESTION": "Paano ko malalaman kung patas ang isang kalakalan sa MM2?",
+            "PARAGRAPH_1": "Suriin ang halaga ng bawat kasamang item bago tumanggap ng anumang bagay. Maaari mong gamitin ang listahan ng mga halaga ng BloxSwaps MM2 para hanapin ang halaga ng bawat indibidwal na item, o ang MM2 trade checker tool kung ang kalakalan ay may kasamang maraming item sa bawat panig."
           },
           "ITEM_4": {
-            "QUESTION": "Ano ang gagawin ko kung puno na ang trading server?",
-            "PARAGRAPH_1": "Kung puno na ang server, bumalik ka lang at sumali sa isa pa mula sa listahan. Mayroon kaming maraming aktibong server para laging may lugar para magpalitan."
+            "QUESTION": "Maaari ba akong manakawan sa mga MM2 trading server?",
+            "PARAGRAPH_1": "Nangyayari ang mga scam. Ang pinakakaraniwan ay ang last-second swap, kung saan inaalis ng mangangalakal ang isang mataas na halagang item bago mo pa man makumpirma, at ang sharking, kung saan sinadyang nagbibigay ng mababang alok ang isang bihasang mangangalakal sa isang bagong manlalaro na hindi alam ang halaga ng kanyang mga item. Laging suriin ang mga halaga bago tumanggap ng anumang bagay, pag-aralan nang mabuti ang magkabilang panig bago pindutin ang 'tanggapin', at huwag kailanman mag-trust-trade."
           },
           "ITEM_5": {
-            "QUESTION": "May mas mabilis bang paraan para magpalitan ng mga MM2 na item?",
-            "PARAGRAPH_1": "Oo. Sa halip na maghintay ng tamang manlalaro sa trading server, maaari mong gamitin ang BloxSwaps para agad makipagpalitan ng mga MM2 na item gamit ang aming mga awtomatikong bot, anumang oras ng araw."
+            "QUESTION": "Anong mga item ang maaari kong ipagpalit sa MM2?",
+            "PARAGRAPH_1": "Maaari mong ipagpalit ang karamihan sa mga item, kabilang ang mga kutsilyo, baril, at mga alagang hayop. Ang ilang mga item ay hindi maaaring ipagpalit, tulad ng ilang gantimpala sa event at mga default na item. Kung ang isang item ay hindi lumalabas sa trade window, hindi ito maaaring ipagpalit."
           }
         }
       }

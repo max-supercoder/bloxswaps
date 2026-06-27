@@ -30,16 +30,27 @@ export default async function TradingServersSEOContent() {
 
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-relaxed space-y-10">
-          {/* Section 1: What are MM2 trading servers */}
+          {/* Section 1: Intro */}
+          <div className="space-y-4">
+            <h2 className="font-semibold text-white text-2xl">
+              {t("INTRO_HEADING")}
+            </h2>
+            <p className="text-gray-400">{t("INTRO_PARAGRAPH_1")}</p>
+            <p className="text-gray-400">{t("INTRO_PARAGRAPH_2")}</p>
+            <p className="text-gray-400">{t("INTRO_PARAGRAPH_3")}</p>
+          </div>
+
+          {/* Section 2: What are MM2 trading servers */}
           <div className="space-y-4">
             <h2 className="font-semibold text-white text-2xl">
               {t("HEADING_1")}
             </h2>
             <p className="text-gray-400">{t("PARAGRAPH_1")}</p>
             <p className="text-gray-400">{t("PARAGRAPH_1B")}</p>
+            <p className="text-gray-400">{t("PARAGRAPH_1C")}</p>
           </div>
 
-          {/* Section 2: How to join */}
+          {/* Section 3: How to join */}
           <div className="space-y-4">
             <h2 className="font-semibold text-white text-2xl">
               {t("HEADING_2")}
@@ -50,26 +61,18 @@ export default async function TradingServersSEOContent() {
               <li>{t("PARAGRAPH_2_STEPS.2")}</li>
               <li>{t("PARAGRAPH_2_STEPS.3")}</li>
               <li>{t("PARAGRAPH_2_STEPS.4")}</li>
+              <li>{t("PARAGRAPH_2_STEPS.5")}</li>
             </ol>
-            <p className="text-gray-400">{t("PARAGRAPH_2_OUTRO")}</p>
           </div>
 
-          {/* Section 3: Trade instantly with BloxSwaps */}
+          {/* Section 4: Tips for trading */}
           <div className="space-y-4">
             <h2 className="font-semibold text-white text-2xl">
               {t("HEADING_3")}
             </h2>
-            <p className="text-gray-400">{t("PARAGRAPH_3")}</p>
+            <p className="text-gray-400">{t("TIPS_INTRO")}</p>
             <p className="text-gray-400">
-              {t.rich("PARAGRAPH_3B", {
-                tradeLink: (chunks) => (
-                  <Link
-                    href="/trade-mm2"
-                    className="text-accent hover:underline"
-                  >
-                    {chunks}
-                  </Link>
-                ),
+              {t.rich("TIPS_VALUES", {
                 valuesLink: (chunks) => (
                   <Link
                     href="/mm2-values"
@@ -80,9 +83,34 @@ export default async function TradingServersSEOContent() {
                 ),
               })}
             </p>
+            <p className="text-gray-400">{t("TIPS_DEMAND")}</p>
+            <p className="text-gray-400">
+              {t.rich("TIPS_CHECKER", {
+                checkerLink: (chunks) => (
+                  <Link
+                    href="/mm2-trade-checker"
+                    className="text-accent hover:underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+            <p className="text-gray-400">
+              {t.rich("TIPS_SCAMS", {
+                tradeLink: (chunks) => (
+                  <Link
+                    href="/trade-mm2"
+                    className="text-accent hover:underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
           </div>
 
-          {/* Section 4: FAQs */}
+          {/* Section 5: FAQs */}
           <div className="space-y-4">
             <h2 className="font-semibold text-white text-2xl">
               {t("FAQ_TITLE")}

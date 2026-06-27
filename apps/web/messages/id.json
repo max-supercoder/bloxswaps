@@ -1327,12 +1327,12 @@
     },
     "TRADING_SERVERS": {
       "SEO": {
-        "TITLE": "Server Perdagangan MM2 | Server Perdagangan Murder Mystery 2 yang Aktif",
-        "DESC": "Bergabunglah dengan server perdagangan MM2 yang aktif dan temukan pemain yang siap bertransaksi. Daftar lengkap server perdagangan Murder Mystery 2 yang berfungsi untuk perangkat seluler, tablet, dan PC."
+        "TITLE": "Semua Server Perdagangan MM2 yang Aktif",
+        "DESC": "Temukan semua server perdagangan MM2 yang aktif di satu tempat. Bergabunglah dengan komunitas perdagangan yang tepat dan lakukan perdagangan otomatis yang aman di BloxSwaps."
       },
       "HERO": {
         "EYEBROW": "BloxSwaps · Server MM2",
-        "TITLE": "Server Perdagangan MM2 yang Aktif <accent></accent>",
+        "TITLE": "MM2 <accent>Server Perdagangan</accent>",
         "SUBTITLE": "Menemukan pemain yang benar-benar ingin berdagang bisa jadi sulit. Kami telah mengumpulkan semua server perdagangan MM2 yang aktif sehingga Anda dapat langsung bergabung ke server yang penuh dengan para pedagang.",
         "TAG_DEVICES": "Dapat digunakan di ponsel, tablet, dan PC",
         "TAG_ACTIVE": "Trader aktif",
@@ -1342,8 +1342,7 @@
         "BADGE": "Server Resmi BloxSwaps",
         "NAME": "Server Perdagangan BloxSwaps",
         "DESCRIPTION": "Server MM2 kami yang dimoderasi. Bergabunglah untuk bertransaksi dengan aman bersama komunitas BloxSwaps, yang dirancang untuk pertukaran yang cepat dan adil.",
-        "STAT_MODERATED": "Telah dimoderasi",
-        "BADGE_SHORT": "Server resmi"
+        "STAT_MODERATED": "Telah dimoderasi"
       },
       "SERVERS_HEADING": "Server Perdagangan MM2 Komunitas",
       "SERVERS_SUBHEADING": "Pilih salah satu server di bawah ini untuk bergabung. Jika salah satunya sudah penuh, coba saja yang lain.",
@@ -1352,42 +1351,50 @@
       "COPY": "Teks",
       "COPIED": "Disalin",
       "SEO_CONTENT": {
+        "INTRO_HEADING": "Server Perdagangan di MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 memiliki sistem perdagangan yang terintegrasi dalam game, tetapi server reguler tidak selalu menjadi tempat terbaik untuk menemukan pedagang aktif. Sebagian besar pemain di server standar berada di sana untuk bermain pertandingan, bukan untuk menelusuri inventaris, sehingga sulit menemukan seseorang yang bersedia berhenti sejenak dan menegosiasikan kesepakatan.",
+        "INTRO_PARAGRAPH_2": "Server perdagangan dibuat khusus untuk mengatasi hal tersebut. Server ini menyediakan ruang khusus bagi para pemain di mana semua yang hadir berada di sana untuk berdagang—sebuah lobi yang dipenuhi pemain yang ingin menegosiasikan transaksi untuk pisau, senjata, dan barang-barang lainnya.",
+        "INTRO_PARAGRAPH_3": "Server-server tersebut dapat diakses melalui tautan langsung, dan ada puluhan di antaranya yang tersedia, namun kualitasnya sangat bervariasi. Beberapa tidak aktif, beberapa memiliki tautan yang sudah kadaluwarsa, dan menemukan pertukaran yang adil di antara orang asing tidak selalu mudah. Ada banyak server yang tersedia, tetapi tautan sering mati dan server sering tidak aktif. Setiap server yang tercantum di halaman ini telah diverifikasi dan selalu diperbarui, sehingga Anda selalu memiliki tautan yang berfungsi dan siap digunakan.",
         "HEADING_1": "Apa Itu Server Perdagangan MM2?",
-        "PARAGRAPH_1": "Server perdagangan MM2 adalah server Murder Mystery 2 pribadi di mana setiap pemain memiliki tujuan yang sama: berdagang. Alih-alih bergabung ke pertandingan publik acak di mana kebanyakan orang hanya ingin bermain game, Anda bergabung ke server yang dipenuhi para pedagang yang secara aktif mencari untuk menukar pisau, senjata, dan hewan peliharaan.",
-        "PARAGRAPH_1B": "Bagian terbaiknya adalah server perdagangan ini berfungsi di perangkat apa pun yang Anda gunakan. Baik Anda menggunakan ponsel, tablet, atau PC, setiap server di halaman ini akan dimuat dengan cara yang sama, sehingga Anda dapat berdagang dari mana saja.",
+        "PARAGRAPH_1": "Server perdagangan MM2 adalah server pribadi yang sepenuhnya didedikasikan untuk perdagangan item. Server ini tampak identik dengan server MM2 biasa, tetapi hanya dapat diakses melalui tautan langsung, bukan melalui browser server standar.",
+        "PARAGRAPH_1B": "Meskipun lingkungannya terlihat familiar, server-server ini beroperasi secara berbeda dari server standar. Koin tidak muncul secara otomatis, tidak ada perolehan XP, dan mode seperti hardcore dan assassin tidak tersedia. Fokus utamanya adalah pada perdagangan, yang membuat segalanya tetap sederhana dan mencegah pemain memperlakukannya seperti server permainan biasa.",
+        "PARAGRAPH_1C": "Karena setiap pemain di lobi sedang aktif mencari kesempatan untuk bertukar barang, Anda akan mendapatkan akses ke kumpulan penawaran yang jauh lebih besar daripada yang ada di server biasa. Para pemain datang untuk mencari pisau dewa tertentu, barang langka, atau sekadar peningkatan yang adil, sehingga menjadikannya lingkungan perdagangan paling aktif yang ditawarkan MM2.",
         "HEADING_2": "Cara Bergabung dengan Server Perdagangan MM2",
         "PARAGRAPH_2_INTRO": "Bergabung dengan server perdagangan hanya membutuhkan beberapa detik. Berikut caranya:",
         "PARAGRAPH_2_STEPS": {
-          "1": "Pastikan aplikasi Roblox sudah terpasang dan Anda sudah masuk ke akun",
-          "2": "Pilih server mana pun dari daftar di atas",
-          "3": "Tekan \"Gabung\" untuk membuka tautan server pribadi di Roblox, atau \"Salin\" untuk membagikannya",
-          "4": "Setelah masuk, cari seorang trader dan mulailah bernegosiasi"
+          "1": "Buka pengaturan Roblox Anda dan atur \"Siapa yang dapat mengundang saya ke server pribadi?\" menjadi \"Semua orang.\" Tanpa pengaturan ini, tautan server tidak akan berfungsi.",
+          "2": "Pastikan akun MM2 Anda berada di level 10 atau lebih tinggi. Aktivitas perdagangan akan terkunci hingga Anda mencapai ambang batas tersebut. Jika akun Anda terdaftar sebagai pengguna di bawah 13 tahun, Anda sama sekali tidak akan dapat bergabung dengan tautan server perdagangan karena batasan privasi Roblox.",
+          "3": "Pilih server mana pun dari daftar di atas dan klik tautannya untuk bergabung langsung melalui Roblox.",
+          "4": "Setelah Anda berada di lobi, klik nama pemain mana pun dan pilih \"Trade\" untuk mengirim permintaan perdagangan.",
+          "5": "Jika server sudah penuh, silakan kembali dan coba server lain dari daftar."
         },
-        "PARAGRAPH_2_OUTRO": "Jika suatu server kebetulan penuh, jangan khawatir. Cukup kembali dan coba server lain dari daftar. Dengan banyaknya server aktif, pasti selalu ada slot kosong di suatu tempat.",
-        "HEADING_3": "Lewati Waktu Tunggu dan Lakukan Perdagangan Seketika",
-        "PARAGRAPH_3": "Server perdagangan memang bagus untuk bernegosiasi dengan pemain sungguhan, tetapi bisa jadi lambat saat Anda sedang mencari item tertentu atau penawaran yang adil. Di situlah BloxSwaps berperan.",
-        "PARAGRAPH_3B": "Dengan BloxSwaps, Anda dapat <tradeLink>menukar item MM2 secara instan</tradeLink> melalui sistem bot otomatis kami, tanpa perlu menunggu pemain yang tepat muncul. Anda juga dapat memeriksa nilai <valuesLink>MM2 terbaru</valuesLink> sebelum melakukan perdagangan apa pun sehingga Anda selalu tahu nilai sebenarnya dari item Anda.",
+        "HEADING_3": "Tips untuk Berdagang di Server Perdagangan MM2",
+        "TIPS_INTRO": "Server perdagangan akan membawa Anda ke lobi yang dipenuhi oleh para pedagang aktif, yang memang bagus, tetapi transaksi yang buruk lebih buruk daripada tidak melakukan transaksi sama sekali. Mengetahui hal-hal yang perlu diperhatikan sebelum terjun ke dalamnya akan membuat perbedaan yang besar.",
+        "TIPS_VALUES": "Kesalahan paling umum yang dilakukan pemain baru adalah tidak memeriksa nilai item mereka sebelum melakukan perdagangan. Item yang terlihat mengesankan mungkin memiliki nilai rendah, sementara item yang tampak biasa saja bisa jadi bernilai jauh lebih tinggi. Selalu periksa halaman <valuesLink>nilai MM2</valuesLink> yang terbaru sebelum menerima tawaran apa pun.",
+        "TIPS_DEMAND": "Permintaan sama pentingnya dengan nilai yang tercantum. Sebuah barang mungkin memiliki nilai tinggi di atas kertas, tetapi sulit untuk diperdagangkan karena permintaan yang rendah. Barang dengan permintaan tinggi lebih mudah diperdagangkan dan cenderung mempertahankan nilainya dengan lebih stabil.",
+        "TIPS_CHECKER": "Ketika sebuah transaksi melibatkan beberapa item di masing-masing sisi, nilainya sulit dihitung secara mental. Pastikan selalu menggunakan <checkerLink>pemeriksa transaksi MM2</checkerLink> untuk segera memastikan apakah Anda mendapatkan penawaran yang adil sebelum memutuskan.",
+        "TIPS_SCAMS": "Penipuan juga merupakan hal yang perlu diwaspadai. Salah satu yang umum adalah \"last-second swap\", di mana seorang trader menarik item bernilai tinggi tepat sebelum Anda mengonfirmasi transaksi. Selalu periksa kembali kedua belah pihak sebelum menekan tombol \"setuju\", dan jangan pernah melakukan \"trust-trade\" terlepas seberapa meyakinkannya seorang pemain. Jika Anda menginginkan pengalaman perdagangan yang lebih aman secara keseluruhan, Anda dapat <tradeLink>berdagang item MM2</tradeLink> melalui sistem otomatis kami sebagai gantinya.",
         "FAQ_TITLE": "Pertanyaan yang Sering Diajukan",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Apa itu server perdagangan MM2?",
-            "PARAGRAPH_1": "Server perdagangan MM2 adalah server Murder Mystery 2 pribadi di mana semua orang berada di sana untuk bertukar barang. Hal ini menghemat waktu Anda dari mencari pemain yang benar-benar ingin bertukar barang di pertandingan publik."
+            "QUESTION": "Apakah saya harus mencapai level tertentu untuk bisa berdagang di MM2?",
+            "PARAGRAPH_1": "Ya, Anda harus mencapai setidaknya level 10 di MM2 sebelum dapat melakukan perdagangan. Setelah mencapai ambang batas tersebut, fitur perdagangan akan terbuka secara otomatis tanpa perlu langkah tambahan."
           },
           "ITEM_2": {
-            "QUESTION": "Apakah server perdagangan MM2 ini gratis untuk bergabung?",
-            "PARAGRAPH_1": "Ya. Setiap server perdagangan yang tercantum di sini sepenuhnya gratis. Cukup klik \"join\" atau salin tautannya, dan Anda akan langsung diarahkan ke server tersebut di Roblox."
+            "QUESTION": "Mengapa saya tidak bisa bergabung dengan server perdagangan MM2?",
+            "PARAGRAPH_1": "Alasan paling umum adalah pengaturan privasi Roblox Anda. Pastikan opsi \"Siapa yang dapat mengundang saya ke server pribadi?\" disetel ke \"Semua Orang\" di pengaturan akun Roblox Anda. Jika akun Anda terdaftar sebagai pengguna di bawah 13 tahun, Anda tidak akan dapat bergabung dengan tautan server perdagangan karena batasan privasi Roblox."
           },
           "ITEM_3": {
-            "QUESTION": "Apakah server perdagangan MM2 dapat digunakan di perangkat seluler?",
-            "PARAGRAPH_1": "Benar. Server perdagangan ini dapat diakses melalui ponsel, tablet, dan PC, jadi tidak masalah perangkat apa yang Anda gunakan untuk memainkan Murder Mystery 2."
+            "QUESTION": "Bagaimana cara mengetahui apakah suatu transaksi di MM2 adil?",
+            "PARAGRAPH_1": "Periksa nilai setiap item yang terlibat sebelum menyetujui apa pun. Anda dapat menggunakan daftar nilai BloxSwaps MM2 untuk mencari nilai item individu, atau alat pemeriksa perdagangan MM2 jika perdagangan tersebut melibatkan beberapa item di masing-masing pihak."
           },
           "ITEM_4": {
-            "QUESTION": "Apa yang harus saya lakukan jika server perdagangan sudah penuh?",
-            "PARAGRAPH_1": "Jika sebuah server sudah penuh, cukup kembali dan bergabunglah dengan server lain dari daftar. Kami menyediakan beberapa server aktif sehingga selalu ada tempat untuk bertransaksi."
+            "QUESTION": "Apakah saya bisa menjadi korban penipuan di server perdagangan MM2?",
+            "PARAGRAPH_1": "Penipuan memang bisa terjadi. Penipuan yang paling umum adalah \"last-second swap\", di mana seorang trader menarik barang bernilai tinggi tepat sebelum Anda mengonfirmasi, dan \"sharking\", di mana trader berpengalaman dengan sengaja menawarkan harga sangat rendah kepada pemain baru yang tidak mengetahui nilai barangnya. Selalu periksa nilai barang sebelum menerima tawaran apa pun, tinjau kedua belah pihak dengan cermat sebelum menekan tombol \"terima\", dan jangan pernah melakukan \"trust-trade\"."
           },
           "ITEM_5": {
-            "QUESTION": "Apakah ada cara yang lebih cepat untuk memperdagangkan item MM2?",
-            "PARAGRAPH_1": "Ya. Daripada menunggu pemain yang tepat di server perdagangan, Anda dapat menggunakan BloxSwaps untuk bertukar item MM2 secara instan dengan bot otomatis kami, kapan saja sepanjang hari."
+            "QUESTION": "Apa saja item yang bisa saya perdagangkan di MM2?",
+            "PARAGRAPH_1": "Anda dapat menukar sebagian besar item, termasuk pisau, senjata api, dan hewan peliharaan. Beberapa item tidak dapat ditukar, seperti hadiah acara tertentu dan item bawaan. Jika suatu item tidak muncul di jendela pertukaran, item tersebut tidak dapat ditukar."
           }
         }
       }
@@ -1921,8 +1928,7 @@
       "WINNERS_PENDING": "Pengundian pemenang sedang berlangsung…",
       "NO_WINNERS": "Tidak ada pemenang — undian ini tidak menerima peserta.",
       "VALUE": "Nilai",
-      "STARTS_IN": "Dimulai pada",
-      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+      "STARTS_IN": "Dimulai pada"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -2016,7 +2022,6 @@
       "JOIN": "Bergabunglah",
       "STARTS_SOON": "Segera dimulai",
       "JOINED": "Bergabung"
-    },
-    "BUNDLE": "{count}-paket item"
+    }
   }
 }

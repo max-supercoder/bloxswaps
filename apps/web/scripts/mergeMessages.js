@@ -25,8 +25,6 @@ const TARGET_LANG_MAP = {
   pl: "PL",
   pt: "PT-PT",
   ru: "RU",
-  // Locale codes that don't match DeepL's language codes: "PH" is not a DeepL
-  // code (Filipino is "TL"), and "MY" is Burmese while our `my` locale is Malay.
   ph: "TL",
   my: "MS",
 };

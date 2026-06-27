@@ -1327,12 +1327,12 @@
     },
     "TRADING_SERVERS": {
       "SEO": {
-        "TITLE": "MM2 ကုန်သွယ်ဆာဗာများ | လက်ရှိ Murder Mystery 2 ကုန်သွယ်ဆာဗာများ",
-        "DESC": "လှုပ်ရှားနေသော MM2 ကုန်သွယ်ဆာဗာများတွင် ဝင်ရောက်ပြီး ကုန်သွယ်ရန် အသင့်ရှိသော ကစားသမားများကို ရှာပါ။ မိုဘိုင်း၊ တက်ဘလက်နှင့် PC အတွက် လည်ပတ်နေသော Murder Mystery 2 ကုန်သွယ်ဆာဗာများ၏ ပြည့်စုံသော စာရင်း။"
+        "TITLE": "Semua Pelayan Dagangan MM2 Aktif",
+        "DESC": "Temui semua pelayan dagangan MM2 aktif di satu tempat. Sambung dengan komuniti dagangan yang tepat dan buat dagangan automatik yang selamat di BloxSwaps."
       },
       "HERO": {
         "EYEBROW": "BloxSwaps · MM2 ဆာဗာများ",
-        "TITLE": "လက်ရှိ <accent>MM2 ကုန်သွယ်မှုဆာဗာများ</accent>",
+        "TITLE": "MM2 <accent>Pelayan Perdagangan </accent>",
         "SUBTITLE": "အရောင်းအဝယ်လုပ်ချင်သူတွေကို ရှာဖွေရတာ ခက်ခဲနိုင်ပါတယ်။ ကျွန်ုပ်တို့က လက်ရှိအသုံးပြုနေတဲ့ MM2 ကုန်သွယ်မှုဆာဗာအားလုံးကို စုဆောင်းပြီးသားဖြစ်လို့ သင်တိုက်ရိုက် ကုန်သည်များပြည့်နှက်နေတဲ့ ဆာဗာထဲ ဝင်ရောက်နိုင်ပါပြီ။",
         "TAG_DEVICES": "မိုဘိုင်း၊ တက်ဘလက်နှင့် ကွန်ပျူတာတွင် အသုံးပြုနိုင်ပါသည်။",
         "TAG_ACTIVE": "တက်ကြွစွာ ကုန်သွယ်သူများ",
@@ -1342,8 +1342,7 @@
         "BADGE": "BloxSwaps တရားဝင်ဆာဗာ",
         "NAME": "BloxSwaps ကုန်သွယ်မှုဆာဗာ",
         "DESCRIPTION": "ကျွန်ုပ်တို့ပိုင် စီမံခန့်ခွဲထားသော MM2 ဆာဗာ။ BloxSwaps အသိုင်းအဝိုင်းနှင့်အတူ လုံခြုံစိတ်ချစွာ ကူးပြောင်းရောင်းဝယ်ရန် ဝင်ရောက်လိုက်ပါ။ မြန်ဆန်ပြီး တရားမျှတသော ကူးပြောင်းမှုများအတွက် တည်ဆောက်ထားပါသည်။",
-        "STAT_MODERATED": "စိစစ်ပြီး",
-        "BADGE_SHORT": "Pelayan rasmi"
+        "STAT_MODERATED": "စိစစ်ပြီး"
       },
       "SERVERS_HEADING": "အသိုင်းအဝိုင်း MM2 ကုန်သွယ်မှု ဆာဗာများ",
       "SERVERS_SUBHEADING": "အောက်တွင် မည်သည့်ဆာဗာကိုမဆို ရွေး၍ ဝင်ပါ။ တစ်ခုပြည့်နေပါက အခြားတစ်ခုကို ကြိုးစားပါ။",
@@ -1352,42 +1351,50 @@
       "COPY": "ကူးယူ",
       "COPIED": "ကူးယူပြီးပါပြီ",
       "SEO_CONTENT": {
+        "INTRO_HEADING": "Pelayan Perdagangan dalam MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 mempunyai sistem dagangan terbina dalam permainan, tetapi pelayan biasa tidak selalu menjadi tempat terbaik untuk mencari pedagang aktif. Kebanyakan pemain di pelayan standard berada di sana untuk bermain perlawanan, bukan menelusuri inventori, yang menyukarkan untuk mencari seseorang yang bersedia berhenti dan berunding perjanjian.",
+        "INTRO_PARAGRAPH_2": "Server dagangan wujud khusus untuk tujuan itu. Ia memberikan pemain ruang khusus di mana semua yang hadir di sana untuk berdagang, seperti sebuah lobi penuh pemain yang ingin membuat perjanjian mengenai pisau, senjata api, dan barangan lain.",
+        "INTRO_PARAGRAPH_3": "Mereka diakses melalui pautan terus, dan terdapat puluhan daripadanya, tetapi kualitinya sangat berbeza. Sesetengahnya tidak aktif, sesetengahnya mempunyai pautan lapuk, dan mencari pertukaran yang adil antara orang asing tidak selalu mudah. Terdapat banyak pelayan tersedia, tetapi pautan sering mati dan pelayan sering menjadi tidak aktif. Setiap pelayan yang disenaraikan di halaman ini telah disahkan dan dikemas kini, jadi anda sentiasa mempunyai pautan berfungsi yang sedia digunakan.",
         "HEADING_1": "MM2 ကုန်သွယ်မှုဆာဗာများဆိုတာဘာလဲ?",
-        "PARAGRAPH_1": "MM2 ကုန်သွယ်ရေးဆာဗာများသည် ပုဂ္ဂလိက Murder Mystery 2 ဆာဗာများဖြစ်ပြီး ကစားသမားတိုင်း၏ ရည်မှန်းချက်မှာ ကုန်သွယ်ခြင်းတစ်ခုတည်းဖြစ်သည်။ လူအများစုက ဂိမ်းကစားချင်သေးသော မည်သည့် အများပြည်သူဆိုင်ရာ ပြိုင်ပွဲထဲမဆို မဝင်ဘဲ၊ ဓား၊ လက်နက်နှင့် တိရစ္ဆာန်များကို လဲလှယ်ရန် တက်ကြွစွာ ရှာဖွေနေသည့် ကုန်သည်များဖြင့် ပြည့်နှက်နေသော ဆာဗာတစ်ခုကို သင်ဝင်ရောက်ပါသည်။",
-        "PARAGRAPH_1B": "အကောင်းဆုံးအချက်ကတော့ ဒီ ကုန်သွယ်မှုဆာဗာတွေဟာ မည်သည့်စက်ပစ္စည်းပေါ်မှာမဆို အလုပ်လုပ်နိုင်တာပါ။ မိုဘိုင်း၊ တက်ဘလက် သို့မဟုတ် ကွန်ပျူတာပေါ်မှာမဆို ဒီစာမျက်နှာရှိ ဆာဗာတိုင်းဟာ တူညီစွာ လိုဒ်ဖြစ်ပြီး မည်သည့်နေရာကနေမဆို ကုန်သွယ်နိုင်ပါသည်။",
-        "HEADING_2": "MM2 ကုန်သွယ်မှုဆာဗာကို မည်သို့ ဝင်ရောက်ရမည်",
-        "PARAGRAPH_2_INTRO": "ကုန်သွယ်ရေးဆာဗာတစ်ခုသို့ ချိတ်ဆက်ရန် စက္ကန့်အနည်းငယ်သာ ကြာပါသည်။ အောက်တွင် နည်းလမ်းကို ဖော်ပြထားပါသည်။",
+        "PARAGRAPH_1": "Pelayan dagangan MM2 adalah pelayan peribadi yang dikhaskan sepenuhnya untuk perdagangan item. Ia kelihatan sama seperti pelayan MM2 biasa tetapi hanya boleh diakses melalui pautan terus dan bukan melalui pelayar pelayan standard.",
+        "PARAGRAPH_1B": "Walaupun persekitarannya kelihatan biasa, pelayan ini berfungsi secara berbeza daripada pelayan standard. Syiling tidak akan muncul, tiada pengumpulan XP, dan mod seperti hardcore dan assassin tidak tersedia. Tumpuan sepenuhnya adalah pada perdagangan, yang menjadikan segala-galanya mudah dan menghalang pemain daripada menganggapnya seperti pelayan permainan biasa.",
+        "PARAGRAPH_1C": "Oleh kerana setiap pemain di lobi sedang aktif mencari pertukaran, anda mendapat akses kepada kumpulan tawaran yang jauh lebih besar berbanding pelayan biasa. Pemain datang mencari pisau dewa tertentu, barangan jarang, atau sekadar peningkatan yang adil, menjadikannya persekitaran perdagangan paling aktif yang ditawarkan oleh MM2.",
+        "HEADING_2": "Cara Menyertai Pelayan Perdagangan MM2",
+        "PARAGRAPH_2_INTRO": "Sertai pelayan dagangan hanya mengambil beberapa saat. Berikut caranya:",
         "PARAGRAPH_2_STEPS": {
-          "1": "Roblox အက်ပ်ကို ထည့်သွင်းပြီး လော့ဂ်အင်ဝင်ထားကြောင်း သေချာပါစေ။",
-          "2": "အထက်ပါစာရင်းမှ မည်သည့်ဆာဗာကိုမဆို ရွေးပါ။",
-          "3": "Roblox တွင် ပုဂ္ဂိုလ်ရေးဆာဗာလင့်ခ်ကို ဖွင့်ရန် \"Join\" ကို နှိပ်ပါ၊ မျှဝေရန် \"Copy\" ကို နှိပ်ပါ",
-          "4": "ဝင်ပြီးနောက် ကုန်သည်တစ်ဦးကို ရှာပြီး ညှိနှိုင်းစတင်ပါ။"
+          "1": "Buka tetapan Roblox anda dan tetapkan \"Siapa boleh menjemput saya ke pelayan persendirian?\" kepada \"Semua orang.\" Tanpa ini, pautan pelayan tidak akan berfungsi.",
+          "2": "Pastikan akaun MM2 anda berada pada tahap 10 atau ke atas. Perdagangan akan dikunci sehingga anda mencapai ambang tersebut. Jika akaun anda didaftarkan sebagai di bawah 13 tahun, anda sama sekali tidak akan dapat menyertai pautan pelayan dagangan kerana sekatan privasi Roblox.",
+          "3": "Pilih mana-mana pelayan daripada senarai di atas dan klik pautan untuk menyertai terus melalui Roblox.",
+          "4": "Setelah anda berada di lobi, klik pada nama mana-mana pemain dan pilih \"Trade\" untuk menghantar permintaan dagangan.",
+          "5": "Jika pelayan penuh, kembali dan cuba pelayan lain daripada senarai."
         },
-        "PARAGRAPH_2_OUTRO": "ဆာဗာတစ်ခု ပြည့်နေခဲ့ရင် စိတ်မပူပါနဲ့။ ပြန်သွားပြီး စာရင်းထဲက တစ်ခုကို ကြိုးစားကြည့်ပါ။ ဆာဗာများစွာ လည်ပတ်နေတဲ့အတွက် တစ်နေရာမှာတော့ အမြဲတမ်း နေရာလွတ် ရှိနေပါလိမ့်မယ်။",
-        "HEADING_3": "စောင့်ဆိုင်းမှုကို ကျော်ကာ ချက်ချင်း ကုန်သွယ်ပါ",
-        "PARAGRAPH_3": " ကုန်သွယ်ဆာဗာတွေက တကယ့်ကစားသူတွေနဲ့ ညှိနှိုင်းရန်အတွက်ကောင်းပေမယ့် သတ်မှတ်ထားတဲ့ပစ္စည်းတစ်ခု သို့မဟုတ် တန်ဖိုးမှန်တဲ့ ကမ်းလှမ်းချက်တစ်ခု ရှာဖွေရာမှာ နှေးကွေးတတ်ပါတယ်။ ဒီမှာ BloxSwaps က ဝင်ကူညီပေးပါတယ်။",
-        "PARAGRAPH_3B": "BloxSwaps ဖြင့် သင်သည် ကျွန်ုပ်တို့၏ အလိုအလျောက် bot စနစ်မှတဆင့် <tradeLink>MM2 ပစ္စည်းများကို ချက်ချင်း </tradeLink> ကူးပြောင်းနိုင်ပြီး မှန်ကန်သော ကစားသမားပေါ်လာရန် စောင့်ဆိုင်းစရာ မလိုပါ။ မည်သည့် ကုန်သွယ်မှုမဆို စတင်မပြုမီ နောက်ဆုံး <valuesLink>MM2 တန်ဖိုးများ</valuesLink> ကို ကြိုတင်စစ်ဆေးနိုင်ပြီး သင့်ပစ္စည်းများ၏ တကယ့်တန်ဖိုးကို အမြဲသိရှိနိုင်ပါသည်။",
-        "FAQ_TITLE": "မေးလေ့ရှိသော မေးခွန်းများ",
+        "HEADING_3": "Petua untuk Berdagang di Pelayan Dagangan MM2",
+        "TIPS_INTRO": "Pelayan dagangan menempatkan anda di lobi yang penuh dengan pedagang aktif, yang bagus, tetapi dagangan yang buruk lebih teruk daripada tiada dagangan langsung. Mengetahui perkara yang perlu diperhatikan sebelum anda terjun membuat perbezaan besar.",
+        "TIPS_VALUES": "Kesilapan paling biasa yang dilakukan oleh pemain baru ialah tidak menyemak nilai barangan mereka sebelum berdagang. Barangan yang kelihatan mengagumkan mungkin mempunyai nilai rendah, manakala barangan yang kelihatan biasa mungkin bernilai jauh lebih tinggi. Sentiasa semak halaman nilai <valuesLink>MM2 yang dikemas kini sebelum menerima sebarang tawaran.",
+        "TIPS_DEMAND": "Permintaan sama pentingnya dengan nilai yang tersenarai. Sesuatu item mungkin mempunyai nilai tinggi di atas kertas tetapi sukar untuk diperdagangkan kerana permintaan yang rendah. Item yang mendapat permintaan tinggi lebih mudah dijual dan cenderung mengekalkan nilainya dengan lebih boleh dipercayai.",
+        "TIPS_CHECKER": "Apabila satu dagangan melibatkan beberapa item di setiap pihak, nilai sukar dikira dalam kepala. Sentiasa pastikan menggunakan <checkerLink>pemeriksa dagangan MM2</checkerLink> untuk melihat dengan cepat sama ada anda mendapat tawaran yang adil sebelum membuat komitmen.",
+        "TIPS_SCAMS": "Penipuan juga perlu diwaspadai. Satu contoh biasa ialah pertukaran saat akhir, di mana pedagang mengeluarkan item bernilai tinggi tepat sebelum anda mengesahkan pertukaran. Sentiasa semak kedua-dua pihak sebelum menekan terima, dan jangan sekali-kali mempercayai pertukaran tanpa jaminan tidak kira betapa meyakinkannya pemain itu. Jika anda mahukan pengalaman dagangan yang lebih selamat secara keseluruhan, anda boleh <tradeLink>berdagang item MM2</tradeLink> melalui sistem automatik kami sebaliknya.",
+        "FAQ_TITLE": "Soalan Lazim",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "MM2 ကုန်သွယ်မှုဆာဗာဆိုတာဘာလဲ?",
-            "PARAGRAPH_1": "MM2 ကုန်သွယ်ဆာဗာဆိုသည်မှာ လူတိုင်း ကုန်ပစ္စည်းလဲလှယ်ရန် ရောက်ရှိနေသော ပုဂ္ဂလိက Murder Mystery 2 ဆာဗာတစ်ခုဖြစ်သည်။ ၎င်းက အမှန်တကယ် ပစ္စည်းလဲလိုသူများကို ရှာဖွေရန် အများပြည်သူပြိုင်ပွဲများတွင် ရှာဖွေရန် မလိုအပ်စေပါ။"
+            "QUESTION": "Adakah saya perlu berada pada tahap tertentu untuk berdagang di MM2?",
+            "PARAGRAPH_1": "Ya, anda perlu sekurang-kurangnya tahap 10 dalam MM2 sebelum anda boleh berdagang. Setelah anda mencapai ambang itu, dagangan akan terbuka secara automatik tanpa sebarang langkah tambahan diperlukan."
           },
           "ITEM_2": {
-            "QUESTION": "ဒီ MM2 ကုန်သွယ်ဆာဗာတွေကို ဝင်ရောက်အသုံးပြုဖို့ အခမဲ့လား?",
-            "PARAGRAPH_1": "ဟုတ်ကဲ့။ ဒီမှာ ဖော်ပြထားတဲ့ ကုန်သွယ်မှုဆာဗာတိုင်းကို အပြည့်အဝ အခမဲ့ အသုံးပြုနိုင်ပါတယ်။ Join ကို နှိပ်ပါ၊ ဒါမှမဟုတ် လင့်ခ်ကို ကူးယူပြီး Roblox ထဲမှာ တိုက်ရိုက် ဆာဗာထဲ ဝင်ရောက်နိုင်ပါပြီ။"
+            "QUESTION": "Mengapa saya tidak dapat menyertai pelayan dagangan MM2?",
+            "PARAGRAPH_1": "Punca paling biasa ialah tetapan privasi Roblox anda. Pastikan \"Siapa boleh menjemput saya ke pelayan peribadi?\" diset kepada \"Semua orang\" dalam tetapan akaun Roblox anda. Jika akaun anda didaftarkan sebagai di bawah 13 tahun, anda tidak akan dapat menyertai pautan pelayan dagangan kerana sekatan privasi Roblox."
           },
           "ITEM_3": {
-            "QUESTION": "MM2 ကုန်သွယ်မှုဆာဗာများကို မိုဘိုင်းပေါ်တွင် အသုံးပြုနိုင်ပါသလား။",
-            "PARAGRAPH_1": "သူတို့ လုပ်တယ်။ ဒီ ကုန်သွယ်မှု ဆာဗာတွေက မိုဘိုင်း၊ တက်ဘလက်နဲ့ PC ပေါ်မှာ အလုပ်လုပ်တာကြောင့် Murder Mystery 2 ကို မည်သည့် စက်ပေါ်မှာမဆို ကစားနိုင်ပါတယ်။"
+            "QUESTION": "Bagaimana saya tahu jika dagangan adalah adil di MM2?",
+            "PARAGRAPH_1": "Semak nilai setiap item yang terlibat sebelum menerima apa-apa. Anda boleh menggunakan senarai nilai BloxSwaps MM2 untuk mencari nilai item individu, atau alat pemeriksa dagangan MM2 jika dagangan melibatkan beberapa item di setiap pihak."
           },
           "ITEM_4": {
-            "QUESTION": "ကုန်သွယ်မှုဆာဗာ ပြည့်နေပါက ဘာလုပ်ရမလဲ?",
-            "PARAGRAPH_1": "ဆာဗာပြည့်နေပါက စာရင်းထဲမှ အခြားဆာဗာတစ်ခုကို ပြန်ရွေး၍ ဝင်ပါ။ ကျွန်ုပ်တို့တွင် အမြဲတမ်း လုပ်ငန်းဆောင်ရွက်နိုင်သည့် ဆာဗာများစွာကို ထားရှိထားသောကြောင့် အမြဲတမ်း ကုန်သွယ်နိုင်မည့် နေရာတစ်ခု ရှိနေပါသည်။"
+            "QUESTION": "Adakah saya boleh ditipu di pelayan dagangan MM2?",
+            "PARAGRAPH_1": "Penipuan memang berlaku. Yang paling biasa ialah pertukaran saat akhir, di mana pedagang mengeluarkan item bernilai tinggi tepat sebelum anda mengesahkan, dan sharking, di mana pedagang berpengalaman sengaja menawarkan harga terlalu rendah kepada pemain baharu yang tidak mengetahui nilai item mereka. Sentiasa semak nilai sebelum menerima apa-apa, semak kedua-dua pihak dengan teliti sebelum menekan terima, dan jangan sekali-kali melakukan perdagangan kepercayaan."
           },
           "ITEM_5": {
-            "QUESTION": "MM2 ပစ္စည်းများကို ပိုမိုလျင်မြန်စွာ ကူးသန်းရောင်းဝယ်နိုင်မည့် နည်းလမ်း ရှိပါသလား။",
-            "PARAGRAPH_1": "ဟုတ်ကဲ့။ ကုန်သွယ်ဆာဗာမှာ မှန်ကန်တဲ့ ကစားသမားကို စောင့်ဆိုင်းစရာမလိုဘဲ၊ BloxSwaps ကို အသုံးပြုပြီး အလိုအလျောက်ဘော့များဖြင့် နေ့စဉ် မည်သည့်အချိန်တွင်မဆို MM2 ပစ္စည်းများကို ချက်ချင်း လဲလှယ်နိုင်ပါသည်။"
+            "QUESTION": "Apakah item yang boleh saya dagangkan di MM2?",
+            "PARAGRAPH_1": "Anda boleh berdagang kebanyakan item termasuk pisau, senjata api, dan haiwan peliharaan. Sesetengah item tidak boleh didagangkan, seperti ganjaran acara tertentu dan item lalai. Jika sesuatu item tidak muncul di tetingkap dagangan, ia tidak boleh didagangkan."
           }
         }
       }

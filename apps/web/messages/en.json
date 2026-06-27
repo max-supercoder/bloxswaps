@@ -1327,12 +1327,12 @@
     },
     "TRADING_SERVERS": {
       "SEO": {
-        "TITLE": "MM2 Trading Servers | Active Murder Mystery 2 Trade Servers",
-        "DESC": "Join active MM2 trading servers and find players ready to trade. A full list of working Murder Mystery 2 trading servers for mobile, tablet, and PC."
+        "TITLE": "All Active MM2 Trading Servers",
+        "DESC": "Find all active MM2 trading servers in one place. Connect with the right trading communities and make secure, automated trades on BloxSwaps."
       },
       "HERO": {
         "EYEBROW": "BloxSwaps · MM2 servers",
-        "TITLE": "Active <accent>MM2 Trading Servers</accent>",
+        "TITLE": "MM2 <accent>Trading Servers</accent>",
         "SUBTITLE": "Finding players who actually want to trade can be tough. We've gathered every active MM2 trading server so you can jump straight into a server full of traders.",
         "TAG_DEVICES": "Works on Mobile, Tablet & PC",
         "TAG_ACTIVE": "Active traders",
@@ -1351,42 +1351,50 @@
       "COPY": "Copy",
       "COPIED": "Copied",
       "SEO_CONTENT": {
+        "INTRO_HEADING": "Trading Servers in MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 has a trading system built into the game, but regular servers aren't always the best place to find active traders. Most players in standard servers are there to play matches, not browse inventories, which makes it hard to find someone willing to stop and negotiate a deal.",
+        "INTRO_PARAGRAPH_2": "Trading servers exist specifically to fix that. They give players a dedicated space where everyone present is there to trade, just a lobby full of players looking to work out deals on knives, guns, and other items.",
+        "INTRO_PARAGRAPH_3": "They are accessed through direct links, and there are dozens of them available, but the quality varies a lot. Some are inactive, some have outdated links, and finding a fair trade among strangers is not always straightforward. There are plenty of servers available, but links go dead and servers go inactive all the time. Every server listed on this page is verified and kept up to date, so you always have a working link ready to go.",
         "HEADING_1": "What Are MM2 Trading Servers?",
-        "PARAGRAPH_1": "MM2 trading servers are private Murder Mystery 2 servers where every player has the same goal: trading. Instead of dropping into a random public match where most people just want to play the game, you join a server full of traders who are actively looking to swap knives, guns, and pets.",
-        "PARAGRAPH_1B": "The best part is that these trading servers work no matter what device you play on. Whether you're on Mobile, tablet, or PC, every server on this page will load the same way, so you can trade from anywhere.",
-        "HEADING_2": "How to Join an MM2 Trading Server",
-        "PARAGRAPH_2_INTRO": "Joining a trading server takes only a few seconds. Here's how:",
+        "PARAGRAPH_1": "MM2 trading servers are private servers dedicated entirely to item trading. They look identical to regular MM2 servers but can only be accessed through a direct link rather than the standard server browser.",
+        "PARAGRAPH_1B": "While the environment looks familiar, these servers work differently from standard ones. Coins do not spawn, there is no XP gain, and modes like hardcore and assassin are not available. The entire focus is on trading, which keeps things straightforward and stops players from treating them like regular gameplay servers.",
+        "PARAGRAPH_1C": "Since every player in the lobby is actively looking to trade, you get access to a much larger pool of offers than you would in a normal server. Players come in looking for specific godly knives, rare items, or just a fair upgrade, making it the most active trading environment MM2 has to offer.",
+        "HEADING_2": "How to Join MM2 Trading Servers",
+        "PARAGRAPH_2_INTRO": "Joining a trading server only takes a few seconds. Here's how:",
         "PARAGRAPH_2_STEPS": {
-          "1": "Make sure the Roblox app is installed and you're logged in",
-          "2": "Pick any server from the list above",
-          "3": "Press \"Join\" to open the private server link in Roblox, or \"Copy\" to share it",
-          "4": "Once you're in, find a trader and start negotiating"
+          "1": "Open your Roblox settings and set \"Who can invite me to private servers?\" to \"Everyone.\" Without this, the server links will not work.",
+          "2": "Make sure your MM2 account is level 10 or above. Trading is locked until you reach that threshold. If your account is registered as under 13, you will not be able to join trading server links at all due to Roblox's privacy restrictions.",
+          "3": "Pick any server from the list above and click the link to join directly through Roblox.",
+          "4": "Once you're in the lobby, click on any player's name and select \"Trade\" to send a trade request.",
+          "5": "If a server is full, just head back and try another one from the list."
         },
-        "PARAGRAPH_2_OUTRO": "If a server happens to be full, don't worry. Just head back and try another one from the list. With this many active servers, there's always a spot open somewhere.",
-        "HEADING_3": "Skip the Wait and Trade Instantly",
-        "PARAGRAPH_3": "Trading servers are great for negotiating with real players, but they can be slow when you're hunting for a specific item or a fair deal. That's where BloxSwaps comes in.",
-        "PARAGRAPH_3B": "With BloxSwaps you can <tradeLink>trade MM2 items instantly</tradeLink> through our automated bot system, no waiting around for the right player to show up. You can also check the latest <valuesLink>MM2 values</valuesLink> before any trade so you always know what your items are really worth.",
-        "FAQ_TITLE": "Frequently Asked Questions",
+        "HEADING_3": "Tips for Trading in MM2 Trading Servers",
+        "TIPS_INTRO": "Trading servers put you in a lobby full of active traders, which is great, but a bad trade is worse than no trade at all. Knowing what to look out for before you jump in makes a big difference.",
+        "TIPS_VALUES": "The most common mistake new players make is not checking what their items are worth before trading. An item that looks impressive might have low value, while a plain-looking item could be worth considerably more. Always check an updated <valuesLink>MM2 values</valuesLink> page before accepting any offer.",
+        "TIPS_DEMAND": "Demand matters just as much as listed value. An item might have a high value on paper but be difficult to trade away due to low demand. High-demand items are easier to move and tend to hold their value more reliably.",
+        "TIPS_CHECKER": "When a trade involves multiple items on each side, the values are hard to calculate in your head. Always make sure to use the <checkerLink>MM2 trade checker</checkerLink> to quickly see if you are getting a fair deal before committing.",
+        "TIPS_SCAMS": "Scams are also something to watch out for. A common one is the last-second swap, where a trader removes a high-value item right before you confirm the trade. Always double-check both sides before hitting accept, and never trust-trade regardless of how convincing a player seems. If you want a safer trading experience altogether, you can <tradeLink>trade MM2 items</tradeLink> through our automated system instead.",
+        "FAQ_TITLE": "FAQs",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "What is an MM2 trading server?",
-            "PARAGRAPH_1": "An MM2 trading server is a private Murder Mystery 2 server where everyone is there to trade. It saves you from searching public matches for players who actually want to swap items."
+            "QUESTION": "Do I need to be a certain level to trade in MM2?",
+            "PARAGRAPH_1": "Yes, you need to be at least level 10 in MM2 before you can trade. Once you hit that threshold, trading unlocks automatically with no extra steps needed."
           },
           "ITEM_2": {
-            "QUESTION": "Are these MM2 trading servers free to join?",
-            "PARAGRAPH_1": "Yes. Every trading server listed here is completely free. Just click join or copy the link, and you'll be taken straight into the server in Roblox."
+            "QUESTION": "Why can't I join an MM2 trading server?",
+            "PARAGRAPH_1": "The most common reason is your Roblox privacy settings. Make sure \"Who can invite me to private servers?\" is set to \"Everyone\" in your Roblox account settings. If your account is registered as under 13, you will not be able to join trading server links due to Roblox's privacy restrictions."
           },
           "ITEM_3": {
-            "QUESTION": "Do MM2 trading servers work on mobile?",
-            "PARAGRAPH_1": "They do. These trading servers work on Mobile, tablet, and PC, so it doesn't matter what device you play Murder Mystery 2 on."
+            "QUESTION": "How do I know if a trade is fair in MM2?",
+            "PARAGRAPH_1": "Check the value of every item involved before accepting anything. You can use BloxSwaps MM2 values list to look up individual item values, or the MM2 trade checker tool if the trade involves multiple items on each side."
           },
           "ITEM_4": {
-            "QUESTION": "What do I do if a trading server is full?",
-            "PARAGRAPH_1": "If a server is full, simply go back and join a different one from the list. We keep multiple active servers available so there's always somewhere to trade."
+            "QUESTION": "Can I get scammed in MM2 trading servers?",
+            "PARAGRAPH_1": "Scams do happen. The most common ones are the last-second swap, where a trader removes a high-value item right before you confirm, and sharking, where an experienced trader deliberately lowballs a newer player who does not know the value of their items. Always check values before accepting anything, review both sides carefully before hitting accept, and never trust-trade."
           },
           "ITEM_5": {
-            "QUESTION": "Is there a faster way to trade MM2 items?",
-            "PARAGRAPH_1": "Yes. Instead of waiting for the right player in a trading server, you can use BloxSwaps to trade MM2 items instantly with our automated bots, any time of day."
+            "QUESTION": "What items can I trade in MM2?",
+            "PARAGRAPH_1": "You can trade most items including knives, guns, and pets. Some items are untradeable, such as certain event rewards and default items. If an item does not appear in the trade window, it cannot be traded."
           }
         }
       }

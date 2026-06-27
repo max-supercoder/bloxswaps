@@ -1327,12 +1327,12 @@
     },
     "TRADING_SERVERS": {
       "SEO": {
-        "TITLE": "Serveurs de trading MM2 | Serveurs de trading Murder Mystery 2 actifs",
-        "DESC": "Rejoignez des serveurs de trading MM2 actifs et trouvez des joueurs prêts à échanger. Liste complète des serveurs de trading Murder Mystery 2 fonctionnels pour mobile, tablette et PC."
+        "TITLE": "Tous les serveurs de trading MM2 actifs",
+        "DESC": "Retrouvez tous les serveurs de trading MM2 actifs en un seul endroit. Rejoignez les communautés de trading qui vous correspondent et effectuez des transactions sécurisées et automatisées sur BloxSwaps."
       },
       "HERO": {
         "EYEBROW": "BloxSwaps · Serveurs MM2",
-        "TITLE": "Serveurs de trading MM2 actifs <accent></accent>",
+        "TITLE": "MM2 <accent>Serveurs de trading</accent>",
         "SUBTITLE": "Il peut être difficile de trouver des joueurs qui souhaitent réellement faire du trading. Nous avons répertorié tous les serveurs de trading MM2 actifs afin que vous puissiez rejoindre directement un serveur regorgeant de traders.",
         "TAG_DEVICES": "Fonctionne sur mobile, tablette et PC",
         "TAG_ACTIVE": "Traders actifs",
@@ -1342,8 +1342,7 @@
         "BADGE": "Serveur officiel de BloxSwaps",
         "NAME": "Serveur de trading BloxSwaps",
         "DESCRIPTION": "Notre propre serveur MM2 modéré. Rejoignez-nous pour trader en toute sécurité avec la communauté BloxSwaps, conçue pour des échanges rapides et équitables.",
-        "STAT_MODERATED": "Modéré",
-        "BADGE_SHORT": "Serveur officiel"
+        "STAT_MODERATED": "Modéré"
       },
       "SERVERS_HEADING": "Serveurs de trading communautaires MM2",
       "SERVERS_SUBHEADING": "Choisissez l'un des serveurs ci-dessous pour vous connecter. Si l'un d'entre eux est complet, essayez-en simplement un autre.",
@@ -1352,42 +1351,50 @@
       "COPY": "Texte",
       "COPIED": "Copié",
       "SEO_CONTENT": {
+        "INTRO_HEADING": "Serveurs de trading dans MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 intègre un système d'échange, mais les serveurs classiques ne sont pas toujours l'endroit idéal pour trouver des échangeurs actifs. La plupart des joueurs présents sur les serveurs standard sont là pour disputer des parties, et non pour parcourir les inventaires, ce qui rend difficile de trouver quelqu'un disposé à s'arrêter pour négocier une transaction.",
+        "INTRO_PARAGRAPH_2": "Les serveurs de trading existent justement pour remédier à cela. Ils offrent aux joueurs un espace dédié où tous les participants sont là pour échanger : un simple salon rempli de joueurs cherchant à conclure des transactions sur des couteaux, des armes à feu et d’autres objets.",
+        "INTRO_PARAGRAPH_3": "On y accède via des liens directs, et il en existe des dizaines, mais leur qualité varie considérablement. Certains sont inactifs, d’autres comportent des liens obsolètes, et trouver un échange équitable entre inconnus n’est pas toujours simple. Il existe de nombreux serveurs disponibles, mais les liens deviennent inactifs et les serveurs cessent de fonctionner en permanence. Tous les serveurs listés ici sont vérifiés et mis à jour régulièrement, vous assurant un lien toujours fonctionnel.",
         "HEADING_1": "Que sont les serveurs de trading MM2 ?",
-        "PARAGRAPH_1": "Les serveurs de trading MM2 sont des serveurs privés de Murder Mystery 2 où tous les joueurs partagent le même objectif : le trading. Au lieu de vous retrouver dans une partie publique aléatoire où la plupart des joueurs souhaitent simplement jouer, vous rejoignez un serveur rempli de traders qui cherchent activement à échanger des couteaux, des armes à feu et des familiers.",
-        "PARAGRAPH_1B": "Le plus intéressant, c'est que ces serveurs de trading fonctionnent quel que soit l'appareil que vous utilisez. Que vous soyez sur mobile, tablette ou PC, tous les serveurs de cette page se chargeront de la même manière, ce qui vous permettra de trader où que vous soyez.",
-        "HEADING_2": "Comment rejoindre un serveur de trading MM2",
+        "PARAGRAPH_1": "Les serveurs de trading MM2 sont des serveurs privés entièrement dédiés au trading d'objets. Ils ont l'air identiques aux serveurs MM2 classiques, mais ne sont accessibles que via un lien direct, et non via le navigateur de serveurs standard.",
+        "PARAGRAPH_1B": "Bien que l'environnement semble familier, ces serveurs fonctionnent différemment des serveurs standard. Les pièces n'apparaissent pas, il n'y a pas de gain d'XP, et les modes tels que « hardcore » et « assassin » ne sont pas disponibles. L'accent est entièrement mis sur le trading, ce qui simplifie les choses et empêche les joueurs de les considérer comme des serveurs de jeu classiques.",
+        "PARAGRAPH_1C": "Comme tous les joueurs présents dans le lobby cherchent activement à échanger, vous avez accès à un choix d’offres bien plus vaste que sur un serveur classique. Les joueurs viennent à la recherche de couteaux légendaires spécifiques, d’objets rares ou simplement d’une amélioration intéressante, ce qui en fait l’environnement d’échange le plus actif que MM2 ait à offrir.",
+        "HEADING_2": "Comment rejoindre les serveurs de trading MM2",
         "PARAGRAPH_2_INTRO": "Rejoindre un serveur de trading ne prend que quelques secondes. Voici comment procéder :",
         "PARAGRAPH_2_STEPS": {
-          "1": "Assurez-vous que l'application Roblox est installée et que vous êtes connecté.",
-          "2": "Choisissez n'importe quel serveur dans la liste ci-dessus",
-          "3": "Cliquez sur « Rejoindre » pour ouvrir le lien vers le serveur privé dans Roblox, ou sur « Copier » pour le partager.",
-          "4": "Une fois connecté, trouvez un trader et commencez à négocier"
+          "1": "Ouvrez vos paramètres Roblox et réglez l'option « Qui peut m'inviter sur des serveurs privés ? » sur « Tout le monde ». Sans cela, les liens vers les serveurs ne fonctionneront pas.",
+          "2": "Assurez-vous que votre compte MM2 est de niveau 10 ou plus. Le trading est désactivé tant que vous n'avez pas atteint ce seuil. Si votre compte est enregistré comme appartenant à une personne de moins de 13 ans, vous ne pourrez pas du tout rejoindre les liens vers les serveurs de trading en raison des restrictions de confidentialité de Roblox.",
+          "3": "Choisissez n'importe quel serveur dans la liste ci-dessus et cliquez sur le lien pour vous connecter directement via Roblox.",
+          "4": "Une fois dans le hall, cliquez sur le nom d'un joueur et sélectionnez « Échanger » pour envoyer une demande d'échange.",
+          "5": "Si un serveur est complet, revenez simplement en arrière et essayez-en un autre dans la liste."
         },
-        "PARAGRAPH_2_OUTRO": "Si un serveur est complet, pas de panique. Revenez simplement en arrière et essayez-en un autre dans la liste. Avec autant de serveurs actifs, il y a toujours une place disponible quelque part.",
-        "HEADING_3": "Ne perdez pas de temps et négociez instantanément",
-        "PARAGRAPH_3": "Les serveurs d'échange sont parfaits pour négocier avec de vrais joueurs, mais ils peuvent être lents lorsque vous recherchez un objet spécifique ou une bonne affaire. C'est là que BloxSwaps entre en jeu.",
-        "PARAGRAPH_3B": "Avec BloxSwaps, vous pouvez <tradeLink>échanger instantanément des objets MM2</tradeLink> grâce à notre système de bots automatisé, sans avoir à attendre que le bon joueur se présente. Consultez aussi les dernières <valuesLink>valeurs MM2</valuesLink> avant toute transaction pour connaître la valeur réelle de vos objets.",
+        "HEADING_3": "Conseils pour trader sur les serveurs MM2",
+        "TIPS_INTRO": "Les serveurs de trading vous placent dans un salon rempli de traders actifs, ce qui est formidable, mais une mauvaise transaction est pire que pas de transaction du tout. Savoir ce qu’il faut surveiller avant de se lancer fait toute la différence.",
+        "TIPS_VALUES": "L'erreur la plus courante commise par les nouveaux joueurs est de ne pas vérifier la valeur de leurs objets avant de les échanger. Un objet qui semble impressionnant peut avoir une faible valeur, tandis qu'un objet d'apparence banale peut valoir considérablement plus. Consultez toujours la page mise à jour <valuesLink>des valeurs MM2</valuesLink> avant d'accepter une offre.",
+        "TIPS_DEMAND": "La demande compte autant que la valeur affichée. Un objet peut sembler cher mais rester difficile à échanger si la demande est faible. Les objets très demandés se vendent plus vite et conservent mieux leur valeur.",
+        "TIPS_CHECKER": "Lorsqu'une transaction porte sur plusieurs objets de chaque côté, il est difficile de calculer les valeurs de tête. Veillez toujours à utiliser le <checkerLink>vérificateur de transactions MM2</checkerLink> pour vérifier rapidement si l'échange est équitable avant de vous engager.",
+        "TIPS_SCAMS": "Il faut également se méfier des arnaques. L'une des plus courantes est l'échange de dernière minute, où un joueur retire un objet de grande valeur juste avant que vous ne confirmiez l'échange. Vérifiez toujours les deux côtés avant de cliquer sur « Accepter », et ne faites jamais d'échange en toute confiance, même si un joueur semble très convaincant. Si vous souhaitez une expérience d'échange globalement plus sûre, vous pouvez plutôt <tradeLink>échanger des objets MM2</tradeLink> via notre système automatisé.",
         "FAQ_TITLE": "Foire aux questions",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Qu'est-ce qu'un serveur de trading MM2 ?",
-            "PARAGRAPH_1": "Un serveur de trading MM2 est un serveur privé de Murder Mystery 2 où tout le monde est là pour échanger des objets. Cela vous évite de devoir chercher, dans les parties publiques, des joueurs qui souhaitent réellement échanger des objets."
+            "QUESTION": "Dois-je avoir atteint un certain niveau pour pouvoir trader sur MM2 ?",
+            "PARAGRAPH_1": "Oui, vous devez avoir atteint au moins le niveau 10 dans MM2 avant de pouvoir effectuer des transactions. Une fois ce seuil atteint, la fonctionnalité de trading se débloque automatiquement, sans aucune étape supplémentaire."
           },
           "ITEM_2": {
-            "QUESTION": "L'accès à ces serveurs de trading MM2 est-il gratuit ?",
-            "PARAGRAPH_1": "Oui. Tous les serveurs de trading listés ici sont gratuits. Cliquez sur « Rejoindre » ou copiez le lien pour être redirigé vers le serveur dans Roblox."
+            "QUESTION": "Pourquoi ne puis-je pas rejoindre un serveur de trading MM2 ?",
+            "PARAGRAPH_1": "La raison la plus courante est liée à vos paramètres de confidentialité Roblox. Assurez-vous que l'option « Qui peut m'inviter sur des serveurs privés ? » est réglée sur « Tout le monde » dans les paramètres de votre compte Roblox. Si votre compte est enregistré comme appartenant à un utilisateur de moins de 13 ans, vous ne pourrez pas rejoindre les liens vers les serveurs de trading en raison des restrictions de confidentialité de Roblox."
           },
           "ITEM_3": {
-            "QUESTION": "Les serveurs de trading MM2 fonctionnent-ils sur mobile ?",
-            "PARAGRAPH_1": "C'est le cas. Ces serveurs de trading fonctionnent sur mobile, tablette et PC ; peu importe donc l'appareil sur lequel vous jouez à Murder Mystery 2."
+            "QUESTION": "Comment savoir si une transaction est équitable dans MM2 ?",
+            "PARAGRAPH_1": "Vérifiez la valeur de chaque objet concerné avant d'accepter quoi que ce soit. Vous pouvez utiliser la liste des valeurs de BloxSwaps MM2 pour consulter la valeur de chaque objet, ou l'outil de vérification des échanges MM2 si l'échange implique plusieurs objets de chaque côté."
           },
           "ITEM_4": {
-            "QUESTION": "Que faire si un serveur de trading est saturé ?",
-            "PARAGRAPH_1": "Si un serveur est complet, revenez en arrière et rejoignez un autre serveur de la liste. Nous mettons à disposition plusieurs serveurs actifs afin que vous puissiez toujours trader."
+            "QUESTION": "Puis-je me faire arnaquer sur les serveurs de trading MM2 ?",
+            "PARAGRAPH_1": "Les arnaques existent bel et bien. Les plus courantes sont l’échange de dernière minute, où un joueur retire un objet de grande valeur juste avant que vous ne confirmiez, et le « sharking », où un joueur expérimenté propose délibérément un prix dérisoire à un nouveau joueur qui ne connaît pas la valeur de ses objets. Vérifiez toujours les valeurs avant d’accepter quoi que ce soit, examinez attentivement les deux côtés avant de cliquer sur « Accepter », et ne faites jamais d’échange en toute confiance."
           },
           "ITEM_5": {
-            "QUESTION": "Existe-t-il un moyen plus rapide d'échanger des objets MM2 ?",
-            "PARAGRAPH_1": "Oui. Au lieu d'attendre le bon joueur sur un serveur d'échange, vous pouvez utiliser BloxSwaps pour échanger instantanément des objets MM2 grâce à nos bots automatisés, à toute heure de la journée."
+            "QUESTION": "Quels objets puis-je échanger dans MM2 ?",
+            "PARAGRAPH_1": "Vous pouvez échanger la plupart des objets, notamment les couteaux, les armes à feu et les familiers. Certains objets ne peuvent pas être échangés, comme certaines récompenses d'événements et les objets par défaut. Si un objet n'apparaît pas dans la fenêtre d'échange, cela signifie qu'il ne peut pas être échangé."
           }
         }
       }
@@ -1921,8 +1928,7 @@
       "WINNERS_PENDING": "Le tirage au sort des gagnants est en cours…",
       "NO_WINNERS": "Aucun gagnant — ce concours n'a reçu aucune participation.",
       "VALUE": "Valeur",
-      "STARTS_IN": "Début à",
-      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+      "STARTS_IN": "Début à"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -2016,7 +2022,6 @@
       "JOIN": "Rejoindre",
       "STARTS_SOON": "Lancement prochain",
       "JOINED": "Rejoint"
-    },
-    "BUNDLE": "{count}-lot d'articles"
+    }
   }
 }
