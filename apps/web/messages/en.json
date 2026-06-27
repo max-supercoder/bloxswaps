@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Previous",
         "NEXT": "Next"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa is an SEO content writer and digital marketing specialist with a focus on gaming platforms. He covers trading guides, game updates, and platform content, helping players navigate the tools and systems they use every day."
       }
     },
     "VALUE_SHEET": {
@@ -1509,7 +1512,8 @@
       "MM2_VALUES": "MM2 Values List",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "GIVEAWAYS": "Giveaways"
     },
     "SOCIALS": {
       "TITLE": "Social Media",

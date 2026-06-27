@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Sebelumnya",
         "NEXT": "Berikutnya"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa adalah penulis konten SEO dan spesialis pemasaran digital dengan fokus pada platform gaming. Ia membahas panduan trading, pembaruan game, dan konten platform, membantu para pemain memahami alat dan sistem yang mereka gunakan setiap hari."
       }
     },
     "VALUE_SHEET": {
@@ -1509,7 +1512,8 @@
       "MM2_VALUES": "Daftar Nilai MM2",
       "TRADE": "Trade MM2",
       "AFFILIATE": "Afiliasi",
-      "TRADE_CHECKER": "Pemeriksa Trade MM2"
+      "TRADE_CHECKER": "Pemeriksa Trade MM2",
+      "GIVEAWAYS": "Hadiah"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",

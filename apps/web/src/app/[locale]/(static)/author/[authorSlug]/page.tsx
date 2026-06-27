@@ -117,6 +117,13 @@ export async function generateMetadata({
           ]
         : [],
     },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+      images: author.profileImage?.url ? [author.profileImage.url] : [],
+      creator: env.NEXT_PUBLIC_SITE_X,
+    },
   };
 }
 
@@ -343,11 +350,9 @@ export default async function AuthorPage({
                     {author.jobTitle}
                   </p>
                 )}
-                {author.bio && (
-                  <p className="text-white/70 text-sm leading-relaxed">
-                    {author.bio}
-                  </p>
-                )}
+                <p className="text-white/70 text-sm leading-relaxed">
+                  {tAuthorPage("BIOS.AUTHOR_1")}
+                </p>
               </div>
             </div>
           </div>
