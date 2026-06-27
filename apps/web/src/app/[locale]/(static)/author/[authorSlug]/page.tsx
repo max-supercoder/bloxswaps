@@ -350,11 +350,9 @@ export default async function AuthorPage({
                     {author.jobTitle}
                   </p>
                 )}
-                {author.bio && (
-                  <p className="text-white/70 text-sm leading-relaxed">
-                    {author.bio}
-                  </p>
-                )}
+                <p className="text-white/70 text-sm leading-relaxed">
+                  {tAuthorPage("BIOS.AUTHOR_1")}
+                </p>
               </div>
             </div>
           </div>

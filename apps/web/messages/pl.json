@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Poprzedni",
         "NEXT": "Następny"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa jest autorem treści SEO i specjalistą ds. marketingu cyfrowego, skupionym na platformach gamingowych. Zajmuje się poradnikami o tradingu, aktualizacjami gier i treściami o platformie, pomagając graczom poruszać się po narzędziach i systemach, których używają na co dzień."
       }
     },
     "VALUE_SHEET": {
