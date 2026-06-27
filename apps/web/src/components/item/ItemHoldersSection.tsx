@@ -182,7 +182,7 @@ function HolderAvatar({
   userId: ItemHolderResponseDto["robloxUserId"];
   name: string;
 }) {
-  const { data: url } = useRobloxAvatar(userId);
+  const url = useRobloxAvatar(userId, null);
 
   return (
     <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/5">
