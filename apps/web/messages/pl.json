@@ -1328,6 +1328,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Wszystkie aktywne serwery transakcyjne MM2",
+        "DESC": "Znajdź wszystkie aktywne serwery handlowe MM2 w jednym miejscu. Dołącz do odpowiednich społeczności handlowych i przeprowadzaj bezpieczne, zautomatyzowane transakcje na platformie BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Serwery MM2",
+        "TITLE": "MM2 <accent>Serwery transakcyjne</accent>",
+        "SUBTITLE": "Znalezienie graczy, którzy faktycznie chcą handlować, może być trudne. Zebraliśmy wszystkie aktywne serwery handlowe MM2, dzięki czemu możesz od razu dołączyć do serwera pełnego handlowców.",
+        "TAG_DEVICES": "Działa na urządzeniach mobilnych, tabletach i komputerach stacjonarnych",
+        "TAG_ACTIVE": "Aktywni inwestorzy",
+        "TAG_FREE": "Rejestracja jest bezpłatna"
+      },
+      "FEATURED": {
+        "BADGE": "Oficjalny serwer",
+        "NAME": "Serwer transakcyjny BloxSwaps",
+        "DESCRIPTION": "BloxSwaps to zautomatyzowana platforma handlowa MM2, która pozwala natychmiast wymienić zbędne przedmioty na te, które naprawdę chcesz. Wolisz negocjować z prawdziwymi graczami? Dołącz do naszego serwera handlowego i handluj bezpośrednio ze społecznością.",
+        "STAT_MODERATED": "Zatwierdzono"
+      },
+      "SERVERS_HEADING": "Serwery handlowe MM2 społeczności",
+      "SERVERS_SUBHEADING": "Wybierz dowolny serwer poniżej, aby dołączyć. Jeśli jeden jest pełny, po prostu spróbuj innego.",
+      "SERVER_NAME": "Serwer transakcyjny {number}",
+      "JOIN": "Dołącz",
+      "COPY": "Tekst",
+      "COPIED": "Skopiowano",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Serwery handlowe w MM2",
+        "INTRO_PARAGRAPH_1": "Gra Murder Mystery 2 posiada wbudowany system handlu, jednak zwykłe serwery nie zawsze są najlepszym miejscem do znalezienia aktywnych handlowców. Większość graczy na standardowych serwerach jest tam po to, by rozgrywać mecze, a nie przeglądać ekwipunki, co utrudnia znalezienie kogoś chętnego do zatrzymania się i wynegocjowania transakcji.",
+        "INTRO_PARAGRAPH_2": "Serwery handlowe istnieją właśnie po to, by to naprawić. Dają one graczom dedykowaną przestrzeń, w której wszyscy obecni są po to, by handlować – po prostu lobby pełne graczy pragnących zawrzeć transakcje dotyczące noży, broni i innych przedmiotów.",
+        "INTRO_PARAGRAPH_3": "Dostęp do nich odbywa się poprzez bezpośrednie linki, a dostępnych jest ich kilkadziesiąt, jednak ich jakość jest bardzo zróżnicowana. Niektóre są nieaktywne, inne zawierają nieaktualne linki, a znalezienie uczciwej transakcji wśród nieznajomych nie zawsze jest proste. Dostępnych jest wiele serwerów, ale linki często przestają działać, a serwery stają się nieaktywne. Każdy serwer wymieniony na tej stronie jest zweryfikowany i na bieżąco aktualizowany, dzięki czemu zawsze masz pod ręką działający link.",
+        "HEADING_1": "Czym są serwery transakcyjne MM2?",
+        "PARAGRAPH_1": "Serwery handlowe MM2 to prywatne serwery przeznaczone wyłącznie do handlu przedmiotami. Wyglądają identycznie jak zwykłe serwery MM2, ale dostęp do nich można uzyskać wyłącznie poprzez bezpośredni link, a nie za pomocą standardowej przeglądarki serwerów.",
+        "PARAGRAPH_1B": "Chociaż otoczenie wygląda znajomo, serwery te działają inaczej niż standardowe. Monety nie pojawiają się, nie ma możliwości zdobywania XP, a tryby takie jak hardcore i assassin są niedostępne. Cała uwaga skupia się na handlu, co sprawia, że wszystko jest proste i zapobiega traktowaniu tych serwerów przez graczy jak zwykłych serwerów do gry.",
+        "PARAGRAPH_1C": "Ponieważ każdy gracz w lobby aktywnie poszukuje okazji do wymiany, masz dostęp do znacznie większej puli ofert niż na zwykłym serwerze. Gracze przychodzą tu w poszukiwaniu konkretnych, boskich noży, rzadkich przedmiotów lub po prostu uczciwego ulepszenia, co sprawia, że jest to najbardziej aktywne środowisko handlowe, jakie ma do zaoferowania MM2.",
+        "HEADING_2": "Jak dołączyć do serwerów handlowych MM2",
+        "PARAGRAPH_2_INTRO": "Dołączenie do serwera transakcyjnego zajmuje zaledwie kilka sekund. Oto jak to zrobić:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Otwórz ustawienia Roblox i ustaw opcję „Kto może zapraszać mnie na serwery prywatne?” na „Wszyscy”. Bez tego linki do serwerów nie będą działać.",
+          "2": "Upewnij się, że Twoje konto MM2 ma poziom 10 lub wyższy. Handel jest zablokowany do momentu osiągnięcia tego progu. Jeśli Twoje konto jest zarejestrowane jako należące do osoby poniżej 13 roku życia, nie będziesz w ogóle mógł dołączać do serwerów handlowych ze względu na ograniczenia dotyczące prywatności obowiązujące w serwisie Roblox.",
+          "3": "Wybierz dowolny serwer z powyższej listy i kliknij link, aby dołączyć bezpośrednio przez Roblox.",
+          "4": "Po wejściu do lobby kliknij nazwę dowolnego gracza i wybierz opcję „Wymiana”, aby wysłać prośbę o wymianę.",
+          "5": "Jeśli serwer jest zajęty, po prostu wróć i spróbuj innego z listy."
+        },
+        "HEADING_3": "Wskazówki dotyczące handlu na serwerach MM2",
+        "TIPS_INTRO": "Serwery transakcyjne przenoszą Cię do lobby pełnego aktywnych inwestorów, co jest świetne, ale zła transakcja jest gorsza niż brak transakcji w ogóle. Świadomość tego, na co należy zwrócić uwagę przed rozpoczęciem handlu, ma ogromne znaczenie.",
+        "TIPS_VALUES": "Najczęstszym błędem popełnianym przez nowych graczy jest brak sprawdzenia wartości posiadanych przedmiotów przed dokonaniem wymiany. Przedmiot, który wygląda imponująco, może mieć niską wartość, podczas gdy ten o niepozornym wyglądzie może być wart znacznie więcej. Zawsze sprawdzaj aktualną stronę <valuesLink>wartości MM2</valuesLink> przed przyjęciem jakiejkolwiek oferty.",
+        "TIPS_DEMAND": "Popyt ma równie duże znaczenie jak podana wartość. Przedmiot może mieć wysoką wartość na papierze, ale trudno go sprzedać ze względu na niski popyt. Przedmioty cieszące się dużym popytem łatwiej się sprzedają i zazwyczaj bardziej stabilnie utrzymują swoją wartość.",
+        "TIPS_CHECKER": "Gdy transakcja obejmuje wiele pozycji po każdej ze stron, trudno jest obliczyć wartości w pamięci. Zawsze korzystaj z narzędzia <checkerLink>MM2 trade checker</checkerLink>, aby szybko sprawdzić, czy oferta jest korzystna, zanim ją zaakceptujesz.",
+        "TIPS_SCAMS": "Należy również uważać na oszustwa. Jednym z najczęstszych jest „wymiana w ostatniej chwili”, polegająca na tym, że gracz usuwa przedmiot o wysokiej wartości tuż przed potwierdzeniem transakcji. Zawsze dokładnie sprawdzaj obie strony przed kliknięciem „zaakceptuj” i nigdy nie zawieraj transakcji na zaufaniu, niezależnie od tego, jak przekonujący wydaje się dany gracz. Jeśli chcesz zapewnić sobie całkowicie bezpieczne doświadczenie handlowe, możesz zamiast tego <tradeLink>handlować przedmiotami MM2</tradeLink> za pośrednictwem naszego zautomatyzowanego systemu.",
+        "FAQ_TITLE": "Często zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Czy muszę mieć określony poziom, aby handlować na MM2?",
+            "PARAGRAPH_1": "Tak, aby móc handlować, musisz osiągnąć co najmniej poziom 10 w MM2. Po osiągnięciu tego progu handel zostanie odblokowany automatycznie, bez konieczności wykonywania dodatkowych czynności."
+          },
+          "ITEM_2": {
+            "QUESTION": "Dlaczego nie mogę dołączyć do serwera transakcyjnego MM2?",
+            "PARAGRAPH_1": "Najczęstszą przyczyną są ustawienia prywatności w serwisie Roblox. Upewnij się, że w ustawieniach konta Roblox opcja „Kto może zapraszać mnie na prywatne serwery?” jest ustawiona na „Wszyscy”. Jeśli Twoje konto jest zarejestrowane jako konto osoby poniżej 13 roku życia, nie będziesz mógł dołączać do serwerów handlowych z powodu ograniczeń dotyczących prywatności obowiązujących w serwisie Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Skąd mam wiedzieć, czy transakcja w MM2 jest uczciwa?",
+            "PARAGRAPH_1": "Przed zaakceptowaniem jakiejkolwiek transakcji sprawdź wartość każdego z przedmiotów biorących w niej udział. Możesz skorzystać z listy wartości BloxSwaps MM2, aby sprawdzić wartość poszczególnych przedmiotów, lub z narzędzia do sprawdzania transakcji MM2, jeśli transakcja obejmuje wiele przedmiotów po każdej ze stron."
+          },
+          "ITEM_4": {
+            "QUESTION": "Czy na serwerach handlowych MM2 można paść ofiarą oszustwa?",
+            "PARAGRAPH_1": "Oszustwa się zdarzają. Najczęstsze z nich to „swap w ostatniej chwili”, kiedy to inwestor usuwa przedmiot o wysokiej wartości tuż przed potwierdzeniem transakcji, oraz „sharking”, czyli celowe zaniżanie ceny przez doświadczonego inwestora wobec nowicjusza, który nie zna wartości swoich przedmiotów. Zawsze sprawdzaj wartości przed zaakceptowaniem jakiejkolwiek transakcji, dokładnie przejrzyj obie strony przed kliknięciem „zaakceptuj” i nigdy nie zawieraj transakcji na zaufaniu."
+          },
+          "ITEM_5": {
+            "QUESTION": "Jakimi przedmiotami mogę handlować w MM2?",
+            "PARAGRAPH_1": "Możesz wymieniać większość przedmiotów, w tym noże, broń palną i zwierzęta domowe. Niektóre przedmioty nie podlegają wymianie, np. niektóre nagrody z wydarzeń oraz przedmioty domyślne. Jeśli przedmiot nie pojawia się w oknie wymiany, nie można go wymienić."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Natychmiastowa strona handlowa MM2",
@@ -1513,7 +1587,8 @@
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
       "TRADE_CHECKER": "MM2 Trade Checker",
-      "GIVEAWAYS": "Prezenty"
+      "GIVEAWAYS": "Prezenty",
+      "TRADING_SERVERS": "Serwery transakcyjne MM2"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",
@@ -1857,8 +1932,7 @@
       "WINNERS_PENDING": "Trwa losowanie zwycięzców..",
       "NO_WINNERS": "Brak zwycięzców - w tym konkursie nie było zgłoszeń.",
       "VALUE": "Wartość",
-      "STARTS_IN": "Zaczyna się od",
-      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+      "STARTS_IN": "Zaczyna się od"
     },
     "COUNTDOWN": {
       "DAYS": "d",

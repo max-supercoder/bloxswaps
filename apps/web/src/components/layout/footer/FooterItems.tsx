@@ -73,6 +73,11 @@ export default function FooterItems() {
           href: "/free-mm2-items",
           label: t("ROUTES.GIVEAWAYS"),
         },
+        {
+          kind: "internal",
+          href: "/mm2-trading-servers",
+          label: t("ROUTES.TRADING_SERVERS"),
+        },
       ],
     },
   ];

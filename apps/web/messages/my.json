@@ -1328,6 +1328,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Semua Pelayan Dagangan MM2 Aktif",
+        "DESC": "Temui semua pelayan dagangan MM2 aktif di satu tempat. Sambung dengan komuniti dagangan yang tepat dan buat dagangan automatik yang selamat di BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2 ဆာဗာများ",
+        "TITLE": "MM2 <accent>Pelayan Perdagangan </accent>",
+        "SUBTITLE": "အရောင်းအဝယ်လုပ်ချင်သူတွေကို ရှာဖွေရတာ ခက်ခဲနိုင်ပါတယ်။ ကျွန်ုပ်တို့က လက်ရှိအသုံးပြုနေတဲ့ MM2 ကုန်သွယ်မှုဆာဗာအားလုံးကို စုဆောင်းပြီးသားဖြစ်လို့ သင်တိုက်ရိုက် ကုန်သည်များပြည့်နှက်နေတဲ့ ဆာဗာထဲ ဝင်ရောက်နိုင်ပါပြီ။",
+        "TAG_DEVICES": "မိုဘိုင်း၊ တက်ဘလက်နှင့် ကွန်ပျူတာတွင် အသုံးပြုနိုင်ပါသည်။",
+        "TAG_ACTIVE": "တက်ကြွစွာ ကုန်သွယ်သူများ",
+        "TAG_FREE": "ဝင်ရောက်ရန် အခမဲ့"
+      },
+      "FEATURED": {
+        "BADGE": "BloxSwaps တရားဝင်ဆာဗာ",
+        "NAME": "BloxSwaps ကုန်သွယ်မှုဆာဗာ",
+        "DESCRIPTION": "ကျွန်ုပ်တို့ပိုင် စီမံခန့်ခွဲထားသော MM2 ဆာဗာ။ BloxSwaps အသိုင်းအဝိုင်းနှင့်အတူ လုံခြုံစိတ်ချစွာ ကူးပြောင်းရောင်းဝယ်ရန် ဝင်ရောက်လိုက်ပါ။ မြန်ဆန်ပြီး တရားမျှတသော ကူးပြောင်းမှုများအတွက် တည်ဆောက်ထားပါသည်။",
+        "STAT_MODERATED": "စိစစ်ပြီး"
+      },
+      "SERVERS_HEADING": "အသိုင်းအဝိုင်း MM2 ကုန်သွယ်မှု ဆာဗာများ",
+      "SERVERS_SUBHEADING": "အောက်တွင် မည်သည့်ဆာဗာကိုမဆို ရွေး၍ ဝင်ပါ။ တစ်ခုပြည့်နေပါက အခြားတစ်ခုကို ကြိုးစားပါ။",
+      "SERVER_NAME": "ကုန်သွယ်မှုဆာဗာ {number}",
+      "JOIN": "ဆာဗာသို့ ဝင်ပါ",
+      "COPY": "ကူးယူ",
+      "COPIED": "ကူးယူပြီးပါပြီ",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Pelayan Perdagangan dalam MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 mempunyai sistem dagangan terbina dalam permainan, tetapi pelayan biasa tidak selalu menjadi tempat terbaik untuk mencari pedagang aktif. Kebanyakan pemain di pelayan standard berada di sana untuk bermain perlawanan, bukan menelusuri inventori, yang menyukarkan untuk mencari seseorang yang bersedia berhenti dan berunding perjanjian.",
+        "INTRO_PARAGRAPH_2": "Server dagangan wujud khusus untuk tujuan itu. Ia memberikan pemain ruang khusus di mana semua yang hadir di sana untuk berdagang, seperti sebuah lobi penuh pemain yang ingin membuat perjanjian mengenai pisau, senjata api, dan barangan lain.",
+        "INTRO_PARAGRAPH_3": "Mereka diakses melalui pautan terus, dan terdapat puluhan daripadanya, tetapi kualitinya sangat berbeza. Sesetengahnya tidak aktif, sesetengahnya mempunyai pautan lapuk, dan mencari pertukaran yang adil antara orang asing tidak selalu mudah. Terdapat banyak pelayan tersedia, tetapi pautan sering mati dan pelayan sering menjadi tidak aktif. Setiap pelayan yang disenaraikan di halaman ini telah disahkan dan dikemas kini, jadi anda sentiasa mempunyai pautan berfungsi yang sedia digunakan.",
+        "HEADING_1": "MM2 ကုန်သွယ်မှုဆာဗာများဆိုတာဘာလဲ?",
+        "PARAGRAPH_1": "Pelayan dagangan MM2 adalah pelayan peribadi yang dikhaskan sepenuhnya untuk perdagangan item. Ia kelihatan sama seperti pelayan MM2 biasa tetapi hanya boleh diakses melalui pautan terus dan bukan melalui pelayar pelayan standard.",
+        "PARAGRAPH_1B": "Walaupun persekitarannya kelihatan biasa, pelayan ini berfungsi secara berbeza daripada pelayan standard. Syiling tidak akan muncul, tiada pengumpulan XP, dan mod seperti hardcore dan assassin tidak tersedia. Tumpuan sepenuhnya adalah pada perdagangan, yang menjadikan segala-galanya mudah dan menghalang pemain daripada menganggapnya seperti pelayan permainan biasa.",
+        "PARAGRAPH_1C": "Oleh kerana setiap pemain di lobi sedang aktif mencari pertukaran, anda mendapat akses kepada kumpulan tawaran yang jauh lebih besar berbanding pelayan biasa. Pemain datang mencari pisau dewa tertentu, barangan jarang, atau sekadar peningkatan yang adil, menjadikannya persekitaran perdagangan paling aktif yang ditawarkan oleh MM2.",
+        "HEADING_2": "Cara Menyertai Pelayan Perdagangan MM2",
+        "PARAGRAPH_2_INTRO": "Sertai pelayan dagangan hanya mengambil beberapa saat. Berikut caranya:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Buka tetapan Roblox anda dan tetapkan \"Siapa boleh menjemput saya ke pelayan persendirian?\" kepada \"Semua orang.\" Tanpa ini, pautan pelayan tidak akan berfungsi.",
+          "2": "Pastikan akaun MM2 anda berada pada tahap 10 atau ke atas. Perdagangan akan dikunci sehingga anda mencapai ambang tersebut. Jika akaun anda didaftarkan sebagai di bawah 13 tahun, anda sama sekali tidak akan dapat menyertai pautan pelayan dagangan kerana sekatan privasi Roblox.",
+          "3": "Pilih mana-mana pelayan daripada senarai di atas dan klik pautan untuk menyertai terus melalui Roblox.",
+          "4": "Setelah anda berada di lobi, klik pada nama mana-mana pemain dan pilih \"Trade\" untuk menghantar permintaan dagangan.",
+          "5": "Jika pelayan penuh, kembali dan cuba pelayan lain daripada senarai."
+        },
+        "HEADING_3": "Petua untuk Berdagang di Pelayan Dagangan MM2",
+        "TIPS_INTRO": "Pelayan dagangan menempatkan anda di lobi yang penuh dengan pedagang aktif, yang bagus, tetapi dagangan yang buruk lebih teruk daripada tiada dagangan langsung. Mengetahui perkara yang perlu diperhatikan sebelum anda terjun membuat perbezaan besar.",
+        "TIPS_VALUES": "Kesilapan paling biasa yang dilakukan oleh pemain baru ialah tidak menyemak nilai barangan mereka sebelum berdagang. Barangan yang kelihatan mengagumkan mungkin mempunyai nilai rendah, manakala barangan yang kelihatan biasa mungkin bernilai jauh lebih tinggi. Sentiasa semak halaman nilai <valuesLink>MM2 yang dikemas kini sebelum menerima sebarang tawaran.",
+        "TIPS_DEMAND": "Permintaan sama pentingnya dengan nilai yang tersenarai. Sesuatu item mungkin mempunyai nilai tinggi di atas kertas tetapi sukar untuk diperdagangkan kerana permintaan yang rendah. Item yang mendapat permintaan tinggi lebih mudah dijual dan cenderung mengekalkan nilainya dengan lebih boleh dipercayai.",
+        "TIPS_CHECKER": "Apabila satu dagangan melibatkan beberapa item di setiap pihak, nilai sukar dikira dalam kepala. Sentiasa pastikan menggunakan <checkerLink>pemeriksa dagangan MM2</checkerLink> untuk melihat dengan cepat sama ada anda mendapat tawaran yang adil sebelum membuat komitmen.",
+        "TIPS_SCAMS": "Penipuan juga perlu diwaspadai. Satu contoh biasa ialah pertukaran saat akhir, di mana pedagang mengeluarkan item bernilai tinggi tepat sebelum anda mengesahkan pertukaran. Sentiasa semak kedua-dua pihak sebelum menekan terima, dan jangan sekali-kali mempercayai pertukaran tanpa jaminan tidak kira betapa meyakinkannya pemain itu. Jika anda mahukan pengalaman dagangan yang lebih selamat secara keseluruhan, anda boleh <tradeLink>berdagang item MM2</tradeLink> melalui sistem automatik kami sebaliknya.",
+        "FAQ_TITLE": "Soalan Lazim",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Adakah saya perlu berada pada tahap tertentu untuk berdagang di MM2?",
+            "PARAGRAPH_1": "Ya, anda perlu sekurang-kurangnya tahap 10 dalam MM2 sebelum anda boleh berdagang. Setelah anda mencapai ambang itu, dagangan akan terbuka secara automatik tanpa sebarang langkah tambahan diperlukan."
+          },
+          "ITEM_2": {
+            "QUESTION": "Mengapa saya tidak dapat menyertai pelayan dagangan MM2?",
+            "PARAGRAPH_1": "Punca paling biasa ialah tetapan privasi Roblox anda. Pastikan \"Siapa boleh menjemput saya ke pelayan peribadi?\" diset kepada \"Semua orang\" dalam tetapan akaun Roblox anda. Jika akaun anda didaftarkan sebagai di bawah 13 tahun, anda tidak akan dapat menyertai pautan pelayan dagangan kerana sekatan privasi Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Bagaimana saya tahu jika dagangan adalah adil di MM2?",
+            "PARAGRAPH_1": "Semak nilai setiap item yang terlibat sebelum menerima apa-apa. Anda boleh menggunakan senarai nilai BloxSwaps MM2 untuk mencari nilai item individu, atau alat pemeriksa dagangan MM2 jika dagangan melibatkan beberapa item di setiap pihak."
+          },
+          "ITEM_4": {
+            "QUESTION": "Adakah saya boleh ditipu di pelayan dagangan MM2?",
+            "PARAGRAPH_1": "Penipuan memang berlaku. Yang paling biasa ialah pertukaran saat akhir, di mana pedagang mengeluarkan item bernilai tinggi tepat sebelum anda mengesahkan, dan sharking, di mana pedagang berpengalaman sengaja menawarkan harga terlalu rendah kepada pemain baharu yang tidak mengetahui nilai item mereka. Sentiasa semak nilai sebelum menerima apa-apa, semak kedua-dua pihak dengan teliti sebelum menekan terima, dan jangan sekali-kali melakukan perdagangan kepercayaan."
+          },
+          "ITEM_5": {
+            "QUESTION": "Apakah item yang boleh saya dagangkan di MM2?",
+            "PARAGRAPH_1": "Anda boleh berdagang kebanyakan item termasuk pisau, senjata api, dan haiwan peliharaan. Sesetengah item tidak boleh didagangkan, seperti ganjaran acara tertentu dan item lalai. Jika sesuatu item tidak muncul di tetingkap dagangan, ia tidak boleh didagangkan."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Laman Dagangan MM2 Segera",
@@ -1513,7 +1587,8 @@
       "TRADE": "Dagangan MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Penyemak Dagangan MM2",
-      "GIVEAWAYS": "Pemberian percuma"
+      "GIVEAWAYS": "Pemberian percuma",
+      "TRADING_SERVERS": "Pelayan Perdagangan MM2"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",

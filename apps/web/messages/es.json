@@ -1328,6 +1328,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Todos los servidores de trading MM2 activos",
+        "DESC": "Encuentra todos los servidores de trading MM2 activos en un solo lugar. Conéctate con las comunidades de trading adecuadas y realiza operaciones seguras y automatizadas en BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Servidores MM2",
+        "TITLE": "MM2 <accent>Servidores de operaciones</accent>",
+        "SUBTITLE": "Encontrar jugadores que realmente quieran hacer intercambios puede resultar complicado. Hemos recopilado todos los servidores activos de intercambio de MM2 para que puedas entrar directamente en un servidor lleno de jugadores que intercambian.",
+        "TAG_DEVICES": "Funciona en móviles, tabletas y ordenadores.",
+        "TAG_ACTIVE": "Operadores activos",
+        "TAG_FREE": "Inscripción gratuita"
+      },
+      "FEATURED": {
+        "BADGE": "Servidor oficial de BloxSwaps",
+        "NAME": "Servidor de operaciones de BloxSwaps",
+        "DESCRIPTION": "Nuestro propio servidor MM2 moderado. Únete para operar con seguridad junto a la comunidad de BloxSwaps, diseñada para intercambios rápidos y justos.",
+        "STAT_MODERATED": "Moderado"
+      },
+      "SERVERS_HEADING": "Servidores comunitarios de trading MM2",
+      "SERVERS_SUBHEADING": "Elige cualquiera de los servidores que aparecen a continuación para unirte. Si uno está lleno, prueba con otro.",
+      "SERVER_NAME": "Servidor de operaciones {number}",
+      "JOIN": "Unirse al servidor",
+      "COPY": "Texto",
+      "COPIED": "Copiado",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Servidores de operaciones en MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 cuenta con un sistema de intercambio integrado en el juego, pero los servidores normales no siempre son el mejor lugar para encontrar jugadores activos en el intercambio. La mayoría de los jugadores de los servidores estándar están ahí para disputar partidas, no para revisar inventarios, lo que dificulta encontrar a alguien dispuesto a detenerse y negociar un trato.",
+        "INTRO_PARAGRAPH_2": "Los servidores de intercambio existen precisamente para solucionar eso. Ofrecen a los jugadores un espacio específico donde todos los presentes están allí para intercambiar, simplemente una sala llena de jugadores que buscan cerrar tratos sobre cuchillos, armas y otros objetos.",
+        "INTRO_PARAGRAPH_3": "Se accede a ellos a través de enlaces directos, y hay docenas disponibles, pero la calidad varía mucho. Algunos están inactivos, otros tienen enlaces obsoletos, y encontrar un intercambio justo entre desconocidos no siempre es sencillo. Hay muchos servidores disponibles, pero los enlaces dejan de funcionar y los servidores se desactivan constantemente. Todos los servidores que aparecen en esta página están verificados y se mantienen actualizados, por lo que siempre tendrás un enlace operativo listo para usar.",
+        "HEADING_1": "¿Qué son los servidores de trading MM2?",
+        "PARAGRAPH_1": "Los servidores de intercambio de MM2 son servidores privados dedicados exclusivamente al intercambio de objetos. Tienen el mismo aspecto que los servidores normales de MM2, pero solo se puede acceder a ellos a través de un enlace directo, en lugar de mediante el navegador de servidores estándar.",
+        "PARAGRAPH_1B": "Aunque el entorno resulte familiar, estos servidores funcionan de forma diferente a los estándar. No aparecen monedas, no se gana XP y no están disponibles modos como «hardcore» o «assassin». Toda la atención se centra en el intercambio, lo que mantiene las cosas sencillas y evita que los jugadores los traten como servidores de juego normales.",
+        "PARAGRAPH_1C": "Dado que todos los jugadores del lobby buscan activamente realizar intercambios, tendrás acceso a un abanico de ofertas mucho más amplio que en un servidor normal. Los jugadores acuden en busca de cuchillos legendarios específicos, objetos raros o simplemente una mejora decente, lo que lo convierte en el entorno de intercambio más activo que ofrece MM2.",
+        "HEADING_2": "Cómo unirse a los servidores de trading de MM2",
+        "PARAGRAPH_2_INTRO": "Unirse a un servidor de trading solo lleva unos segundos. A continuación te explicamos cómo hacerlo:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Abre la configuración de Roblox y establece «¿Quién puede invitarme a servidores privados?» en «Todo el mundo». Si no lo haces, los enlaces a los servidores no funcionarán.",
+          "2": "Asegúrate de que tu cuenta de MM2 sea de nivel 10 o superior. Las operaciones estarán bloqueadas hasta que alcances ese umbral. Si tu cuenta está registrada como menor de 13 años, no podrás unirte en absoluto a los enlaces de los servidores de operaciones debido a las restricciones de privacidad de Roblox.",
+          "3": "Elige cualquier servidor de la lista anterior y haz clic en el enlace para unirte directamente a través de Roblox.",
+          "4": "Una vez en el vestíbulo, haz clic en el nombre de cualquier jugador y selecciona «Intercambiar» para enviar una solicitud de intercambio.",
+          "5": "Si un servidor está lleno, simplemente vuelve atrás y prueba con otro de la lista."
+        },
+        "HEADING_3": "Consejos para operar en los servidores de trading de MM2",
+        "TIPS_INTRO": "Los servidores de trading te sitúan en una sala llena de operadores activos, lo cual es estupendo, pero una operación mala es peor que no hacer ninguna. Saber en qué fijarse antes de lanzarse marca una gran diferencia.",
+        "TIPS_VALUES": "El error más común que cometen los jugadores noveles es no comprobar el valor de sus objetos antes de intercambiarlos. Un objeto que parezca impresionante puede tener poco valor, mientras que uno de aspecto sencillo podría valer considerablemente más. Consulta siempre la página actualizada de <valuesLink>valores de MM2</valuesLink> antes de aceptar cualquier oferta.",
+        "TIPS_DEMAND": "La demanda importa tanto como el valor indicado. Un artículo puede tener un valor elevado sobre el papel, pero resultar difícil de intercambiar debido a la escasa demanda. Los artículos con alta demanda se venden más fácilmente y suelen mantener su valor de forma más fiable.",
+        "TIPS_CHECKER": "Cuando una operación implica varios artículos en cada lado, resulta difícil calcular los valores de cabeza. Asegúrate siempre de utilizar el <checkerLink>verificador de operaciones MM2</checkerLink> para comprobar rápidamente si estás obteniendo un trato justo antes de confirmar la operación.",
+        "TIPS_SCAMS": "También hay que tener cuidado con las estafas. Una muy habitual es el intercambio de última hora, en el que un jugador retira un objeto de gran valor justo antes de que confirmes el intercambio. Comprueba siempre bien ambos lados antes de pulsar «Aceptar» y nunca realices intercambios por confianza, por muy convincente que parezca un jugador. Si buscas una experiencia de intercambio más segura, puedes <tradeLink>intercambiar objetos de MM2</tradeLink> a través de nuestro sistema automatizado.",
+        "FAQ_TITLE": "Preguntas frecuentes",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "¿Tengo que tener un nivel determinado para operar en MM2?",
+            "PARAGRAPH_1": "Sí, debes tener al menos el nivel 10 en MM2 para poder operar. Una vez alcanzado ese umbral, la función de trading se desbloquea automáticamente sin necesidad de realizar ningún paso adicional."
+          },
+          "ITEM_2": {
+            "QUESTION": "¿Por qué no puedo unirme a un servidor de trading MM2?",
+            "PARAGRAPH_1": "La razón más habitual son tus ajustes de privacidad de Roblox. Asegúrate de que la opción «¿Quién puede invitarme a servidores privados?» esté configurada como «Todo el mundo» en los ajustes de tu cuenta de Roblox. Si tu cuenta está registrada como menor de 13 años, no podrás unirte a los enlaces de los servidores de trading debido a las restricciones de privacidad de Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "¿Cómo puedo saber si una operación es justa en MM2?",
+            "PARAGRAPH_1": "Comprueba el valor de cada objeto implicado antes de aceptar nada. Puedes utilizar la lista de valores de BloxSwaps MM2 para consultar el valor de cada objeto, o la herramienta de verificación de intercambios de MM2 si el intercambio implica varios objetos por cada parte."
+          },
+          "ITEM_4": {
+            "QUESTION": "¿Puedo ser víctima de una estafa en los servidores de trading de MM2?",
+            "PARAGRAPH_1": "Las estafas ocurren. Las más comunes son el «intercambio de última hora», en el que un usuario retira un artículo de gran valor justo antes de que confirmes la operación, y el «sharking», en el que un usuario experimentado ofrece deliberadamente un precio muy bajo a un jugador novato que no conoce el valor de sus artículos. Comprueba siempre los valores antes de aceptar nada, revisa cuidadosamente ambas partes antes de pulsar «aceptar» y nunca realices intercambios por confianza."
+          },
+          "ITEM_5": {
+            "QUESTION": "¿Qué artículos puedo intercambiar en MM2?",
+            "PARAGRAPH_1": "Puedes intercambiar la mayoría de los objetos, incluidos cuchillos, armas de fuego y mascotas. Algunos objetos no se pueden intercambiar, como ciertas recompensas de eventos y objetos predeterminados. Si un objeto no aparece en la ventana de intercambio, no se puede intercambiar."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Sitio web de trading instantáneo MM2",
@@ -1513,7 +1587,8 @@
       "TRADE": "MM2 Intercambio",
       "AFFILIATE": "Afiliado",
       "TRADE_CHECKER": "MM2 Comprobador de operaciones",
-      "GIVEAWAYS": "Sorteos"
+      "GIVEAWAYS": "Sorteos",
+      "TRADING_SERVERS": "Servidores de operaciones MM2"
     },
     "SOCIALS": {
       "TITLE": "Redes Sociales",
@@ -1857,8 +1932,7 @@
       "WINNERS_PENDING": "Se está realizando el sorteo de los ganadores...",
       "NO_WINNERS": "No hay ganadores: este sorteo no ha tenido participantes.",
       "VALUE": "Valor",
-      "STARTS_IN": "Comienza en",
-      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+      "STARTS_IN": "Comienza en"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1952,7 +2026,6 @@
       "JOIN": "Únete",
       "STARTS_SOON": "Comienza pronto",
       "JOINED": "Se ha unido"
-    },
-    "BUNDLE": "{count}-paquete de artículos"
+    }
   }
 }
