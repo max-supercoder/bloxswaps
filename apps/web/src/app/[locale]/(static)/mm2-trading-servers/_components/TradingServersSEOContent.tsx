@@ -61,8 +61,8 @@ export default async function TradingServersSEOContent() {
               <li>{t("PARAGRAPH_2_STEPS.2")}</li>
               <li>{t("PARAGRAPH_2_STEPS.3")}</li>
               <li>{t("PARAGRAPH_2_STEPS.4")}</li>
-              <li>{t("PARAGRAPH_2_STEPS.5")}</li>
             </ol>
+            <p className="text-gray-400">{t("PARAGRAPH_2_STEPS.5")}</p>
           </div>
 
           {/* Section 4: Tips for trading */}
