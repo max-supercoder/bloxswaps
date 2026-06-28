@@ -18,6 +18,11 @@ resource "aws_secretsmanager_secret_version" "session_secret" {
   })
 }
 
+resource "aws_secretsmanager_secret" "vapid" {
+  name        = "bloxswaps/${var.environment}/vapid"
+  description = "Bloxswaps ${var.environment} VAPID keys for web push"
+}
+
 resource "aws_security_group" "alb" {
   name        = "bloxswaps-${var.environment}-api-alb-sg"
   description = "Allow HTTP/HTTPS from the internet"
@@ -194,7 +199,8 @@ module "ecs_service" {
       resources = [
         var.db_secret_arn,
         var.proxy_secret_arn,
-        aws_secretsmanager_secret.session_secret.arn
+        aws_secretsmanager_secret.session_secret.arn,
+        aws_secretsmanager_secret.vapid.arn
       ]
     },
     {
@@ -253,6 +259,18 @@ module "ecs_service" {
         {
           name      = "PROXY_KEY"
           valueFrom = "${var.proxy_secret_arn}:key::"
+        },
+        {
+          name      = "VAPID_PUBLIC_KEY"
+          valueFrom = "${aws_secretsmanager_secret.vapid.arn}:publicKey::"
+        },
+        {
+          name      = "VAPID_PRIVATE_KEY"
+          valueFrom = "${aws_secretsmanager_secret.vapid.arn}:privateKey::"
+        },
+        {
+          name      = "VAPID_SUBJECT"
+          valueFrom = "${aws_secretsmanager_secret.vapid.arn}:subject::"
         }
       ]
 
