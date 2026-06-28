@@ -151,14 +151,13 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
    * Get the newest inventory unfulfilled inventory request for a user
    */
   async getActiveInventoryRequest(userId: User["id"]) {
-    try {
-      const inventoryRequest = await this.findActiveInventoryRequest(userId);
-      const bot = await this.prisma.bot.findFirstOrThrow();
+    const inventoryRequest = await this.findActiveInventoryRequest(userId);
 
-      return new InventoryRequestBotResponseDto(inventoryRequest, bot);
-    } catch (_e) {
-      throw new NotFoundException("Active inventory request does not exist");
-    }
+    const bot = (await this.botService.getBotsOrderedByLoad()).at(0);
+    if (!bot)
+      throw new NotFoundException("No bots available for inventory request");
+
+    return new InventoryRequestBotResponseDto(inventoryRequest, bot);
   }
 
   async findActiveInventoryRequest(
