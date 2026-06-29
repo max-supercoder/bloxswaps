@@ -1,6 +1,11 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
-import { ItemDetails, ItemGroup, ItemGroupType } from "@bloxswaps/database";
+import {
+  ItemDetails,
+  ItemGroup,
+  ItemGroupType,
+  Price,
+} from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
   ItemWithGroupsResponseDto,
@@ -86,23 +91,24 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async fetchItemsWithPrices() {
-    const items = await this.prisma.itemDetails.findMany({
-      where: {
-        prices: {
-          some: {},
-        },
-      },
-      include: {
-        prices: {
-          orderBy: {
-            createdAt: "desc",
+    const [items, previousPrices] = await Promise.all([
+      this.prisma.itemDetails.findMany({
+        where: {
+          prices: {
+            some: {},
           },
-          take: 1,
         },
-      },
-    });
-
-    const previousPrices = await this.fetchPreviousMarketPrices();
+        include: {
+          prices: {
+            orderBy: {
+              createdAt: "desc",
+            },
+            take: 1,
+          },
+        },
+      }),
+      this.fetchPreviousMarketPrices(),
+    ]);
 
     // Attach the 24h market-price delta so the value list can render and sort
     return items.map((item) => {
@@ -126,7 +132,9 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       select: { itemDetailsId: true, marketPrice: true },
     });
 
-    return new Map(rows.map((r) => [r.itemDetailsId, r.marketPrice]));
+    return new Map<Price["itemDetailsId"], Price["marketPrice"]>(
+      rows.map((r) => [r.itemDetailsId, r.marketPrice]),
+    );
   }
 
   // Attach conflict-free URL slugs once per refresh so inGameName stays private
