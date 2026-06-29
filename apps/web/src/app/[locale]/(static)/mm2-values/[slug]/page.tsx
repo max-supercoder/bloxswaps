@@ -291,7 +291,7 @@ export default async function ItemDetailPage({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
-  const [similar, priceHistory, tradeVolume, prediction, initialHolders] =
+  const [similar, priceHistory, tradeVolume, prediction, holders] =
     await Promise.all([
       getSimilar(items, item),
       getPriceHistoryCached(item.id),
@@ -337,7 +337,7 @@ export default async function ItemDetailPage({
         priceHistory={priceHistory}
         tradeVolume={tradeVolume}
         prediction={prediction}
-        initialHolders={initialHolders}
+        holders={holders}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}

@@ -3,20 +3,6 @@ import type {
   ItemSupplyResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
-import { api, handleError } from "./instance";
-
-export const itemDatabase = {
-  getHolders: async (itemDetailsId: ItemSupplyResponseDto["id"]) => {
-    try {
-      const response = await api.get<ApiResponse<ItemHoldersResponseDto>>(
-        `/items/${itemDetailsId}/holders`,
-      );
-      return response.data.data;
-    } catch (error) {
-      throw handleError(error, "Failed to fetch item holders");
-    }
-  },
-};
 
 export async function getItemSupplyCached(
   revalidateSeconds = 300,

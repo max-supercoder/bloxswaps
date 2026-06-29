@@ -3,43 +3,23 @@
 import type {
   ItemHolderResponseDto,
   ItemHoldersResponseDto,
-  ItemSupplyResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { CrownIcon } from "@phosphor-icons/react";
-import { useItemHolders } from "@web/src/hooks/itemDatabase/useItemDatabaseQueries";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 const RANK_COLORS = ["#FFD700", "#C0C0C0", "#CD7F32"];
-const SKELETON_ROWS = ["a", "b", "c", "d", "e"];
 
 type Props = {
-  itemId: ItemSupplyResponseDto["id"];
-  // Server-rendered totals shown until the live holders query resolves
-  circulatingSupplyFallback?: number;
-  holderCountFallback?: number;
-  initialHolders?: ItemHoldersResponseDto;
+  holdersData: ItemHoldersResponseDto;
 };
 
-export default function ItemHoldersSection({
-  itemId,
-  circulatingSupplyFallback = 0,
-  holderCountFallback = 0,
-  initialHolders,
-}: Props) {
+export default function ItemHoldersSection({ holdersData }: Props) {
   const t = useTranslations("PAGES.VALUE_SHEET.HOLDERS");
-  const { data: holdersData, isLoading } = useItemHolders(
-    itemId,
-    initialHolders,
-  );
-
-  const circulatingSupply =
-    holdersData?.circulatingSupply ?? circulatingSupplyFallback;
-  const holderCount = holdersData?.holderCount ?? holderCountFallback;
-  const holders = holdersData?.holders ?? [];
+  const { circulatingSupply, holderCount, holders } = holdersData;
   const avgPerOwner =
     holderCount > 0 ? Math.round(circulatingSupply / holderCount) : 0;
 
@@ -81,7 +61,7 @@ export default function ItemHoldersSection({
                 {t("TOP_HOLDERS")}
               </h2>
             </div>
-            {!isLoading && holders.length > 0 && (
+            {holders.length > 0 && (
               <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider tabular-nums text-white/35">
                 {holders.length} {t("HOLDERS")}
               </span>
@@ -90,16 +70,7 @@ export default function ItemHoldersSection({
           <p className="mt-2 text-xs text-white/45">{t("PUBLIC_ONLY_NOTE")}</p>
         </div>
 
-        {isLoading ? (
-          <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-5 pb-5">
-            {SKELETON_ROWS.map((id) => (
-              <li
-                key={id}
-                className="h-12 shrink-0 animate-pulse rounded-md bg-white/4"
-              />
-            ))}
-          </ul>
-        ) : holders.length === 0 ? (
+        {holders.length === 0 ? (
           <p className="grid flex-1 place-items-center px-5 py-16 text-center text-sm text-white/50">
             {t("NO_HOLDERS")}
           </p>
