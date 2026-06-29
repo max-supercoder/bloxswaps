@@ -1,6 +1,11 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
-import { ItemDetails, ItemGroup, ItemGroupType } from "@bloxswaps/database";
+import {
+  ItemDetails,
+  ItemGroup,
+  ItemGroupType,
+  UserInventory,
+} from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
   ItemHoldersResponseDto,
@@ -22,11 +27,11 @@ import {
 } from "@nestjs/common";
 import { Subject } from "rxjs";
 import {
-  ITEM_DETAILS_CACHE_TTL,
+  ITEM_DETAILS_CACHE_TTL_MS,
   ITEM_HOLDERS_TTL_MS,
-  QUANTITIES_CACHE_TTL,
+  QUANTITIES_CACHE_TTL_MS,
   RELATED_ITEMS_TTL_MS,
-  SUPPLY_CACHE_TTL,
+  SUPPLY_CACHE_TTL_MS,
   TOP_HOLDERS_LIMIT,
 } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
@@ -46,15 +51,15 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   private itemDetailsCache = new DataCache(
     () => this.fetchItemsWithSlugs(),
-    ITEM_DETAILS_CACHE_TTL,
+    ITEM_DETAILS_CACHE_TTL_MS,
   );
   private quantitiesCache = new DataCache(
     () => this.fetchQuantities(),
-    QUANTITIES_CACHE_TTL,
+    QUANTITIES_CACHE_TTL_MS,
   );
   private supplyCache = new DataCache(
     () => this.fetchSupply(),
-    SUPPLY_CACHE_TTL,
+    SUPPLY_CACHE_TTL_MS,
     true,
   );
   private holdersCaches = new KeyedDataCache<ItemHoldersResponseDto>(
@@ -163,7 +168,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
     const result: Record<
       ItemDetails["id"],
-      { circulatingSupply: number; holderCount: number }
+      { circulatingSupply: UserInventory["quantity"]; holderCount: number }
     > = {};
     for (const group of groups) {
       result[group.itemDetailsId] = {
@@ -197,30 +202,16 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       }),
       this.prisma.userInventory.findMany({
         where: { itemDetailsId, user: { publicProfile: true } },
-        orderBy: { quantity: "desc" },
+        orderBy: [{ quantity: "desc" }, { userId: "asc" }],
         take: TOP_HOLDERS_LIMIT,
-        select: {
-          quantity: true,
-          user: {
-            select: {
-              robloxUsername: true,
-              robloxDisplayName: true,
-              robloxUserId: true,
-            },
-          },
-        },
+        select: { quantity: true, user: true },
       }),
     ]);
 
     return {
       circulatingSupply: totals._sum.quantity ?? 0,
       holderCount: totals._count.userId,
-      holders: holders.map((holder) => ({
-        robloxUsername: holder.user.robloxUsername,
-        robloxDisplayName: holder.user.robloxDisplayName,
-        robloxUserId: holder.user.robloxUserId,
-        quantity: holder.quantity,
-      })),
+      holders,
     };
   }
 

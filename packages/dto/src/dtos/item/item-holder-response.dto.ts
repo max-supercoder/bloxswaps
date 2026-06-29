@@ -1,16 +1,12 @@
-import type { User, UserInventory } from "@bloxswaps/database";
-import { Expose } from "class-transformer";
+import type { UserInventory } from "@bloxswaps/database";
+import { Expose, Type } from "class-transformer";
+import { ItemHolderUserResponseDto } from "./item-holder-user-response.dto";
 
 export class ItemHolderResponseDto {
   @Expose()
-  robloxUsername: User["robloxUsername"];
-
-  @Expose()
-  robloxDisplayName: User["robloxDisplayName"];
-
-  @Expose()
-  robloxUserId: User["robloxUserId"];
-
-  @Expose()
   quantity: UserInventory["quantity"];
+
+  @Expose()
+  @Type(() => ItemHolderUserResponseDto)
+  user: ItemHolderUserResponseDto;
 }

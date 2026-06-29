@@ -1,15 +1,15 @@
+import type { UserInventory } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import { ItemHolderResponseDto } from "./item-holder-response.dto";
 
 export class ItemHoldersResponseDto {
-  // Total units across every import (public and private profiles)
   @Expose()
-  circulatingSupply: number;
+  circulatingSupply: UserInventory["quantity"];
 
-  // Distinct owners across every import (public and private profiles)
   @Expose()
   holderCount: number;
 
+  // Public profiles only and capped, so holders.length can be below holderCount
   @Expose()
   @Type(() => ItemHolderResponseDto)
   holders: ItemHolderResponseDto[];

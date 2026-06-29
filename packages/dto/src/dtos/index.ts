@@ -24,6 +24,7 @@ export * from "./item/item-details-response.dto";
 export * from "./item/item-group-metadata-response.dto";
 export * from "./item/item-group-response.dto";
 export * from "./item/item-holder-response.dto";
+export * from "./item/item-holder-user-response.dto";
 export * from "./item/item-holders-response.dto";
 export * from "./item/item-quantity-message.dto";
 export * from "./item/item-supply-response.dto";

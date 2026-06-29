@@ -84,7 +84,8 @@ export default function ItemHoldersSection({ holdersData }: Props) {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin [scrollbar-color:rgba(255,255,255,0.15)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
               {holders.map((holder, index) => {
-                const name = holder.robloxDisplayName || holder.robloxUsername;
+                const name =
+                  holder.user.robloxDisplayName || holder.user.robloxUsername;
                 const share =
                   circulatingSupply > 0
                     ? (holder.quantity / circulatingSupply) * 100
@@ -95,10 +96,10 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                 const filled = Math.max(1, Math.round((share / 100) * 10));
                 return (
                   <Link
-                    key={holder.robloxUsername}
+                    key={holder.user.robloxUsername}
                     href={{
                       pathname: "/users/[username]",
-                      params: { username: holder.robloxUsername },
+                      params: { username: holder.user.robloxUsername },
                     }}
                     className="group flex animate-slide-fade-in items-center gap-3 border-t border-separator px-3 py-2 transition-colors hover:bg-white/4"
                     style={{ animationDelay: `${0.03 * index}s` }}
@@ -110,7 +111,11 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                       {index + 1}
                     </span>
                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <HolderAvatar userId={holder.robloxUserId} name={name} />
+                      <HolderAvatar
+                        userId={holder.user.robloxUserId}
+                        avatarUrl={holder.user.avatarUrl}
+                        name={name}
+                      />
                       <p className="truncate text-sm font-medium text-white">
                         {name}
                       </p>
@@ -148,12 +153,14 @@ export default function ItemHoldersSection({ holdersData }: Props) {
 
 function HolderAvatar({
   userId,
+  avatarUrl,
   name,
 }: {
-  userId: ItemHolderResponseDto["robloxUserId"];
-  name: string;
+  userId: ItemHolderResponseDto["user"]["robloxUserId"];
+  avatarUrl: ItemHolderResponseDto["user"]["avatarUrl"];
+  name: ItemHolderResponseDto["user"]["robloxUsername"];
 }) {
-  const url = useRobloxAvatar(userId, null);
+  const url = useRobloxAvatar(userId, avatarUrl);
 
   return (
     <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/5">
@@ -167,7 +174,7 @@ function HolderAvatar({
         />
       ) : (
         <span className="grid h-full w-full place-items-center text-xs font-semibold text-white/50">
-          {name.charAt(0).toUpperCase()}
+          {name}
         </span>
       )}
     </div>
