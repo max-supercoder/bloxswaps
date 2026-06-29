@@ -130,12 +130,15 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Latest recorded market price at or before 24h ago, per item.
+   * Latest market price within the 24-48h window, used as the 24h-change
+   * baseline. Anything older is too stale to count as a daily move, so those
+   * items get no baseline (and a null priceChange24h).
    */
   private async fetchPreviousMarketPrices() {
     const cutoff = subHours(new Date(), 24);
+    const oldestAllowed = subHours(cutoff, 24);
     const rows = await this.prisma.price.findMany({
-      where: { createdAt: { lte: cutoff } },
+      where: { createdAt: { gte: oldestAllowed, lte: cutoff } },
       orderBy: [{ itemDetailsId: "asc" }, { createdAt: "desc" }],
       distinct: ["itemDetailsId"],
       select: { itemDetailsId: true, marketPrice: true },
