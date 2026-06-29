@@ -3,7 +3,7 @@ import { Expose } from "class-transformer";
 import { DecimalTransform } from "../../decorators/decimal-transform.decorator";
 import { ItemDetailsResponseDto } from "./item-details-response.dto";
 
-export class ItemSupplyResponseDto extends ItemDetailsResponseDto {
+export class ValueSheetItemResponseDto extends ItemDetailsResponseDto {
   @Expose()
   circulatingSupply: UserInventory["quantity"];
 

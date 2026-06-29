@@ -31,6 +31,7 @@ import { Subject } from "rxjs";
 import {
   ITEM_DETAILS_CACHE_TTL_MS,
   ITEM_HOLDERS_TTL_MS,
+  PREVIOUS_MARKET_PRICES_CACHE_TTL_MS,
   QUANTITIES_CACHE_TTL_MS,
   RELATED_ITEMS_TTL_MS,
   SUPPLY_CACHE_TTL_MS,
@@ -62,6 +63,11 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private supplyCache = new DataCache(
     () => this.fetchSupply(),
     SUPPLY_CACHE_TTL_MS,
+    true,
+  );
+  private previousMarketPricesCache = new DataCache(
+    () => this.fetchPreviousMarketPrices(),
+    PREVIOUS_MARKET_PRICES_CACHE_TTL_MS,
     true,
   );
   private holdersCaches = new KeyedDataCache<ItemHoldersResponseDto>(
@@ -106,32 +112,20 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async fetchItemsWithPrices() {
-    const [items, previousPrices] = await Promise.all([
-      this.prisma.itemDetails.findMany({
-        where: {
-          prices: {
-            some: {},
-          },
+    return await this.prisma.itemDetails.findMany({
+      where: {
+        prices: {
+          some: {},
         },
-        include: {
-          prices: {
-            orderBy: {
-              createdAt: "desc",
-            },
-            take: 1,
+      },
+      include: {
+        prices: {
+          orderBy: {
+            createdAt: "desc",
           },
+          take: 1,
         },
-      }),
-      this.fetchPreviousMarketPrices(),
-    ]);
-
-    // Attach the 24h market-price delta so the value list can render and sort
-    return items.map((item) => {
-      const current = item.prices[0]?.marketPrice ?? null;
-      const previous = previousPrices.get(item.id) ?? null;
-      const priceChange24h =
-        current && previous ? current.minus(previous) : null;
-      return { ...item, priceChange24h };
+      },
     });
   }
 
@@ -177,16 +171,23 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     return this.itemQuantityUpdates.asObservable();
   }
 
-  // Item catalog merged with circulating supply across every imported inventory
-  async getItemsSupply() {
-    const items = await this.itemDetailsCache.get();
-    const supplyMap = await this.supplyCache.get();
+  // Item catalog merged with circulating supply and the 24h market-price delta for the value sheet
+  async getValueSheetItems() {
+    const [items, supplyMap, previousPrices] = await Promise.all([
+      this.itemDetailsCache.get(),
+      this.supplyCache.get(),
+      this.previousMarketPricesCache.get(),
+    ]);
     return items.map((item) => {
       const supply = supplyMap[item.id] ?? {
         circulatingSupply: 0,
         holderCount: 0,
       };
-      return { ...item, ...supply };
+      const current = item.prices[0]?.marketPrice ?? null;
+      const previous = previousPrices.get(item.id) ?? null;
+      const priceChange24h =
+        current && previous ? current.minus(previous) : null;
+      return { ...item, ...supply, priceChange24h };
     });
   }
 

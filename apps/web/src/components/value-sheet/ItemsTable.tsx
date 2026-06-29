@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemSupplyResponseDto } from "@bloxswaps/dto";
+import type { ValueSheetItemResponseDto } from "@bloxswaps/dto";
 import { cn, Table } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
@@ -24,7 +24,7 @@ import { formatPercent } from "./usePriceMetrics";
 import { formatValue, hexToRgba, itemHrefSlug, rarityHex } from "./utils";
 
 type Props = {
-  items: ItemSupplyResponseDto[];
+  items: ValueSheetItemResponseDto[];
   sort: SortKey;
   dir: SortDir;
   hasActiveFilters: boolean;
@@ -78,9 +78,9 @@ function PriceDelta({
   marketPrice,
   compact,
 }: {
-  change: ItemSupplyResponseDto["priceChange24h"];
+  change: ValueSheetItemResponseDto["priceChange24h"];
   marketPrice:
-    | ItemSupplyResponseDto["currentPrices"]["marketPrice"]
+    | ValueSheetItemResponseDto["currentPrices"]["marketPrice"]
     | undefined;
   compact?: boolean;
 }) {
@@ -177,11 +177,10 @@ export default function ItemsTable({
   const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
   const device = useDeviceType();
   const isMobile = device === "mobile";
-  const [activeItem, setActiveItem] = useState<ItemSupplyResponseDto | null>(
-    null,
-  );
+  const [activeItem, setActiveItem] =
+    useState<ValueSheetItemResponseDto | null>(null);
 
-  const openItem = (item: ItemSupplyResponseDto) => setActiveItem(item);
+  const openItem = (item: ValueSheetItemResponseDto) => setActiveItem(item);
 
   const handleSortClick = (key: SortKey) => {
     if (sort === key) {

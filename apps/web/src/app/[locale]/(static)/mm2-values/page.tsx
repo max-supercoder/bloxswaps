@@ -1,10 +1,10 @@
-import type { ItemSupplyResponseDto } from "@bloxswaps/dto";
+import type { ValueSheetItemResponseDto } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
 import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
 import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
-import { getItemSupplyCached } from "@web/src/lib/api/itemDatabase";
+import { getValueSheetItemsCached } from "@web/src/lib/api/itemDatabase";
 import { getTrendingItemsCached } from "@web/src/lib/api/stats";
 import generateSEO, {
   generateCanonicalUrl,
@@ -79,11 +79,11 @@ export default async function ValueSheetPage({
   const { page } = await searchParams;
   const initialPage = parseInitialPage(page);
 
-  let items: ItemSupplyResponseDto[] = [];
+  let items: ValueSheetItemResponseDto[] = [];
   let trendingIds: string[] = [];
   try {
     const [supplyItems, trending] = await Promise.all([
-      getItemSupplyCached(3600),
+      getValueSheetItemsCached(3600),
       getTrendingItemsCached(),
     ]);
     items = supplyItems;

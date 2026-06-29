@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemSupplyResponseDto } from "@bloxswaps/dto";
+import type { ValueSheetItemResponseDto } from "@bloxswaps/dto";
 import { cn, Drawer } from "@heroui/react";
 import { CaretDoubleRightIcon } from "@phosphor-icons/react";
 import FilterBar from "@web/src/components/value-sheet/FilterBar";
@@ -22,7 +22,7 @@ import { useDebounce } from "use-debounce";
 import CategoryLinks from "./_components/CategoryLinks";
 
 type Props = {
-  items: ItemSupplyResponseDto[];
+  items: ValueSheetItemResponseDto[];
   trendingIds?: string[];
   initialRarity?: string;
   initialType?: string;
@@ -125,13 +125,13 @@ export default function Client({
       });
     }
 
-    const marketValue = (i: ItemSupplyResponseDto) =>
+    const marketValue = (i: ValueSheetItemResponseDto) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
-    const demandValue = (i: ItemSupplyResponseDto) => {
+    const demandValue = (i: ValueSheetItemResponseDto) => {
       const value = i.currentPrices?.demand;
       return typeof value === "number" && !Number.isNaN(value) ? value : null;
     };
-    const changeValue = (i: ItemSupplyResponseDto) => {
+    const changeValue = (i: ValueSheetItemResponseDto) => {
       const value = i.priceChange24h;
       if (value === null || value === undefined) return null;
       const n = new Decimal(value).toNumber();
