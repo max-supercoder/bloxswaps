@@ -297,7 +297,8 @@ export default async function ItemDetailPage({
       getPriceHistoryCached(item.id),
       getTradeVolumeCached(item.id),
       getPricePredictionCached(item.id),
-      getItemHoldersCached(item.id),
+      // Non-critical widget — never let a holders fetch failure fail the page prerender
+      getItemHoldersCached(item.id).catch(() => null),
     ]);
   const name = itemSeoName(item);
 

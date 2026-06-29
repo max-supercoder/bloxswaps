@@ -34,7 +34,7 @@ type Props = {
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
-  holders: ItemHoldersResponseDto;
+  holders: ItemHoldersResponseDto | null;
   tradeVolume: TradeVolumePointResponseDto[];
   prediction: PricePredictionResponseDto | null;
   breadcrumbs?: ReactNode;
@@ -347,7 +347,7 @@ export default function ItemDetailClient({
         </div>
 
         <div className="min-w-0 lg:col-start-3 lg:row-start-2 lg:relative">
-          <ItemHoldersSection holdersData={holders} />
+          {holders && <ItemHoldersSection holdersData={holders} />}
         </div>
 
         <div className="min-w-0 lg:col-span-2 lg:row-start-2">
