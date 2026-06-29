@@ -850,6 +850,10 @@
         "NAME_ASC": "Nome: A → Z",
         "NAME_DESC": "Nome: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Oggetti unici monitorati",
+        "TOTAL_COPIES": "Totale dei testi monitorati"
+      },
       "TABLE": {
         "COL_ITEM": "Oggetto",
         "COL_NAME": "Nome",
@@ -857,6 +861,8 @@
         "COL_RARITY": "Rarità",
         "COL_DEMAND": "Domanda",
         "COL_MARKET": "Valore di mercato",
+        "COL_SUPPLY": "Fornire",
+        "COL_HOLDERS": "Proprietari",
         "EMPTY": "Nessun oggetto da mostrare.",
         "EMPTY_FILTERED": "Nessun oggetto corrisponde a questi filtri.",
         "CHROMA": "CHROMA"
@@ -1256,6 +1262,17 @@
             "ANSWER": "Il valore è il prezzo che un oggetto vale in uno scambio. La domanda riflette quanto attivamente i giocatori stanno cercando quell'oggetto. Un oggetto di alto valore può avere domanda bassa se meno giocatori lo stanno cercando, mentre un oggetto di valore inferiore può avere domanda alta se è molto desiderato. Entrambi i fattori contano quando decidi se uno scambio conviene."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Offerta in circolazione",
+        "HOLDERS": "Proprietari",
+        "AVG_PER_OWNER": "Media per proprietario",
+        "TOP_HOLDERS": "Principali detentori",
+        "PUBLIC_ONLY_NOTE": "Il conteggio include ogni testo confermato. Vengono elencati solo i proprietari con un profilo pubblico.",
+        "NO_HOLDERS": "Non ci sono ancora proprietari pubblici di questo elemento.",
+        "HOLDER_COLUMN": "Titolare",
+        "SHARE_COLUMN": "Condividi",
+        "OWNED_COLUMN": "Completato"
       }
     },
     "TRADE_CHECKER": {

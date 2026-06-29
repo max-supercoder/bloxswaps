@@ -851,6 +851,10 @@
         "NAME_ASC": "Nazwa: A → Z",
         "NAME_DESC": "Nazwa: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Śledzenie unikalnych pozycji",
+        "TOTAL_COPIES": "Łączna liczba tekstów poddanych weryfikacji"
+      },
       "TABLE": {
         "COL_ITEM": "Pozycja",
         "COL_NAME": "Nazwa",
@@ -861,6 +865,8 @@
         "COL_CHANGE": "Zmiana 24h",
         "COL_CHANGE_SHORT": "24h",
         "CHANGE_NEW": "Nowy",
+        "COL_SUPPLY": "Dostawa",
+        "COL_HOLDERS": "Właściciele",
         "EMPTY": "Brak elementów do wyświetlenia.",
         "EMPTY_FILTERED": "Żadne elementy nie pasują do tych filtrów.",
         "CHROMA": "CHROMA"
@@ -1260,6 +1266,17 @@
             "ANSWER": "Wartość to cena, jaką przedmiot jest wart w transakcji. Popyt odzwierciedla, jak aktywnie gracze szukają tego przedmiotu. Przedmiot o wysokiej wartości może mieć niski popyt, jeśli mniej graczy aktywnie nim handluje, a przedmiot o niższej wartości może mieć wysoki popyt, jeśli jest powszechnie poszukiwany. Oba czynniki mają znaczenie przy podejmowaniu decyzji, czy warto dokonać transakcji."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Podaż w obiegu",
+        "HOLDERS": "Właściciele",
+        "AVG_PER_OWNER": "Średnia na właściciela",
+        "TOP_HOLDERS": "Najwięksi posiadacze",
+        "PUBLIC_ONLY_NOTE": "Liczba dostaw obejmuje wszystkie potwierdzone kopie. Na liście znajdują się wyłącznie właściciele posiadający publiczny profil.",
+        "NO_HOLDERS": "Nie ma jeszcze żadnych publicznych właścicieli tego elementu.",
+        "HOLDER_COLUMN": "Posiadacz",
+        "SHARE_COLUMN": "Udostępnij",
+        "OWNED_COLUMN": "Zrealizowano"
       }
     },
     "TRADE_CHECKER": {

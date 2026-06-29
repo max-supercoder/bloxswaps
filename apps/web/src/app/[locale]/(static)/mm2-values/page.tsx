@@ -1,10 +1,10 @@
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { ItemSupplyResponseDto } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
 import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
 import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
-import { getSiteItemsCached } from "@web/src/lib/api/inventory";
+import { getItemSupplyCached } from "@web/src/lib/api/itemDatabase";
 import { getTrendingItemsCached } from "@web/src/lib/api/stats";
 import generateSEO, {
   generateCanonicalUrl,
@@ -79,14 +79,14 @@ export default async function ValueSheetPage({
   const { page } = await searchParams;
   const initialPage = parseInitialPage(page);
 
-  let items: ItemDetailsQuantityResponseDto[] = [];
+  let items: ItemSupplyResponseDto[] = [];
   let trendingIds: string[] = [];
   try {
-    const [siteItems, trending] = await Promise.all([
-      getSiteItemsCached(3600),
+    const [supplyItems, trending] = await Promise.all([
+      getItemSupplyCached(3600),
       getTrendingItemsCached(),
     ]);
-    items = siteItems;
+    items = supplyItems;
     trendingIds = Array.isArray(trending) ? trending.map((i) => i.id) : [];
   } catch (e) {
     console.error(e);

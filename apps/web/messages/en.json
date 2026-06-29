@@ -851,6 +851,10 @@
         "NAME_ASC": "Name: A → Z",
         "NAME_DESC": "Name: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Unique items tracked",
+        "TOTAL_COPIES": "Total copies tracked"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Name",
@@ -861,6 +865,8 @@
         "COL_CHANGE": "24h Change",
         "COL_CHANGE_SHORT": "24h",
         "CHANGE_NEW": "New",
+        "COL_SUPPLY": "Supply",
+        "COL_HOLDERS": "Owners",
         "EMPTY": "No items to display.",
         "EMPTY_FILTERED": "No items match these filters.",
         "CHROMA": "CHROMA"
@@ -1260,6 +1266,17 @@
             "ANSWER": "Value is the price an item is worth in a trade. Demand reflects how actively players are looking for that item. A high-value item can have low demand if fewer players are actively trading for it, and a lower-value item can have high demand if it's widely sought after. Both factors matter when deciding whether a trade is worth taking."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Circulating Supply",
+        "HOLDERS": "Owners",
+        "AVG_PER_OWNER": "Avg Per Owner",
+        "TOP_HOLDERS": "Top Holders",
+        "PUBLIC_ONLY_NOTE": "Supply counts every confirmed copy. Only owners with a public profile are listed.",
+        "NO_HOLDERS": "No public owners of this item yet.",
+        "HOLDER_COLUMN": "Holder",
+        "SHARE_COLUMN": "Share",
+        "OWNED_COLUMN": "Owned"
       }
     },
     "TRADE_CHECKER": {

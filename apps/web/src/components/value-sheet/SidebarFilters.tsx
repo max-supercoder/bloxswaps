@@ -10,7 +10,7 @@ import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo } from "react";
 
-export type SortKey = "name" | "market" | "demand" | "change";
+export type SortKey = "name" | "market" | "demand" | "change" | "supply";
 export type SortDir = "asc" | "desc";
 
 const RARITY_ORDER: Array<{ name: string; value: ItemRarity }> = [
