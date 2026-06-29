@@ -8,5 +8,5 @@ export const RELATED_ITEMS_TTL_MS = 60 * 60 * 1000;
 export const SUPPLY_CACHE_TTL_MS = 5 * 60 * 1000;
 // Per-item top holders cache ttl in ms. Refresh every 5 minutes
 export const ITEM_HOLDERS_TTL_MS = 5 * 60 * 1000;
-// Maximum number of public holders returned for a single item
-export const TOP_HOLDERS_LIMIT = 100;
+// Size of the public top-holders leaderboard returned per item
+export const TOP_HOLDERS_LIMIT = 5;
