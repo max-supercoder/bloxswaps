@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
     "TRADE_CHECKER": "Verificator de schimburi",
-    "GIVEAWAY": "Cadouri"
+    "FREE_MM2_ITEMS": "Articole MM2 gratuite"
   },
   "PAGES": {
     "SEO": {
@@ -1578,6 +1578,7 @@
       "PRIVACY_POLICY": "Politica de confidențialitate",
       "REFUND_POLICY": "Politica de rambursare"
     },
+    "MM2": "MM2",
     "RESOURCES": "Resurse",
     "SUPPORT": "Suport",
     "ROUTES": {
@@ -1587,8 +1588,8 @@
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
       "TRADE_CHECKER": "Verificator schimburi MM2",
-      "GIVEAWAYS": "Cadouri",
-      "TRADING_SERVERS": "Servere de tranzacționare MM2"
+      "TRADING_SERVERS": "Servere de tranzacționare MM2",
+      "FREE_MM2_ITEMS": "Articole MM2 gratuite"
     },
     "SOCIALS": {
       "TITLE": "Social media",

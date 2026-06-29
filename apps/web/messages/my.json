@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Kod Pencipta",
     "VALUES": "Nilai",
     "TRADE_CHECKER": "Penyemak Dagangan",
-    "GIVEAWAY": "Giveaway"
+    "FREE_MM2_ITEMS": "Barangan MM2 Percuma"
   },
   "PAGES": {
     "SEO": {
@@ -1578,6 +1578,7 @@
       "PRIVACY_POLICY": "Dasar Privasi",
       "REFUND_POLICY": "Dasar Refund"
     },
+    "MM2": "MM2",
     "RESOURCES": "Sumber",
     "SUPPORT": "Sokongan",
     "ROUTES": {
@@ -1587,8 +1588,8 @@
       "TRADE": "Dagangan MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Penyemak Dagangan MM2",
-      "GIVEAWAYS": "Pemberian percuma",
-      "TRADING_SERVERS": "Pelayan Perdagangan MM2"
+      "TRADING_SERVERS": "Pelayan Perdagangan MM2",
+      "FREE_MM2_ITEMS": "Barangan MM2 Percuma"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",

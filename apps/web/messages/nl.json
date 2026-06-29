@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
     "TRADE_CHECKER": "Tradechecker",
-    "GIVEAWAY": "Weggeefacties"
+    "FREE_MM2_ITEMS": "Gratis MM2-items"
   },
   "PAGES": {
     "SEO": {
@@ -1578,6 +1578,7 @@
       "PRIVACY_POLICY": "Privacybeleid",
       "REFUND_POLICY": "Restitutiebeleid"
     },
+    "MM2": "MM2",
     "RESOURCES": "Bronnen",
     "SUPPORT": "Support",
     "ROUTES": {
@@ -1587,8 +1588,8 @@
       "TRADE": "MM2-trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2-tradechecker",
-      "GIVEAWAYS": "Weggeefacties",
-      "TRADING_SERVERS": "MM2-handelsservers"
+      "TRADING_SERVERS": "MM2-handelsservers",
+      "FREE_MM2_ITEMS": "Gratis MM2-items"
     },
     "SOCIALS": {
       "TITLE": "Sociale media",

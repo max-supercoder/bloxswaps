@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Код создателя",
     "VALUES": "Values",
     "TRADE_CHECKER": "Trade Checker",
-    "GIVEAWAY": "Подарки"
+    "FREE_MM2_ITEMS": "Бесплатные предметы MM2"
   },
   "PAGES": {
     "SEO": {
@@ -1578,6 +1578,7 @@
       "PRIVACY_POLICY": "Политика конфиденциальности",
       "REFUND_POLICY": "Политика возврата"
     },
+    "MM2": "MM2",
     "RESOURCES": "Ресурсы",
     "SUPPORT": "Поддержка",
     "ROUTES": {
@@ -1587,8 +1588,8 @@
       "TRADE": "MM2 Торговля",
       "AFFILIATE": "Партнерская программа",
       "TRADE_CHECKER": "MM2 Торговый чекер",
-      "GIVEAWAYS": "Розыгрыши",
-      "TRADING_SERVERS": "Торговые серверы MM2"
+      "TRADING_SERVERS": "Торговые серверы MM2",
+      "FREE_MM2_ITEMS": "Бесплатные предметы MM2"
     },
     "SOCIALS": {
       "TITLE": "Социальные сети",

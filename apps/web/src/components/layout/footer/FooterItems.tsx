@@ -43,25 +43,8 @@ export default function FooterItems() {
 
   const menuItems: FooterColumn[] = [
     {
-      colLabel: t("SUPPORT"),
+      colLabel: t("MM2"),
       items: [
-        { kind: "internal", href: "/faq", label: t("ROUTES.FAQ") },
-        {
-          kind: "external",
-          url: env.NEXT_PUBLIC_SITE_DISCORD,
-          label: t("SOCIALS.DISCORD"),
-        },
-      ],
-    },
-    {
-      colLabel: t("RESOURCES"),
-      items: [
-        { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
-        {
-          kind: "internal",
-          href: "/mm2-values",
-          label: t("ROUTES.MM2_VALUES"),
-        },
         { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
         {
           kind: "internal",
@@ -70,13 +53,33 @@ export default function FooterItems() {
         },
         {
           kind: "internal",
-          href: "/free-mm2-items",
-          label: t("ROUTES.GIVEAWAYS"),
+          href: "/mm2-values",
+          label: t("ROUTES.MM2_VALUES"),
         },
         {
           kind: "internal",
           href: "/mm2-trading-servers",
           label: t("ROUTES.TRADING_SERVERS"),
+        },
+        {
+          kind: "internal",
+          href: "/free-mm2-items",
+          label: t("ROUTES.FREE_MM2_ITEMS"),
+        },
+      ],
+    },
+    {
+      colLabel: t("RESOURCES"),
+      items: [{ kind: "internal", href: "/blog", label: t("ROUTES.BLOG") }],
+    },
+    {
+      colLabel: t("SUPPORT"),
+      items: [
+        { kind: "internal", href: "/faq", label: t("ROUTES.FAQ") },
+        {
+          kind: "external",
+          url: env.NEXT_PUBLIC_SITE_DISCORD,
+          label: t("SOCIALS.DISCORD"),
         },
       ],
     },

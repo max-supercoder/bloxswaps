@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Codice creator",
     "VALUES": "Valori",
     "TRADE_CHECKER": "Controllo scambi",
-    "GIVEAWAY": "Omaggi"
+    "FREE_MM2_ITEMS": "Oggetti MM2 gratuiti"
   },
   "PAGES": {
     "SEO": {
@@ -1578,6 +1578,7 @@
       "PRIVACY_POLICY": "Informativa sulla privacy",
       "REFUND_POLICY": "Politica di rimborso"
     },
+    "MM2": "MM2",
     "RESOURCES": "Risorse",
     "SUPPORT": "Supporto",
     "ROUTES": {
@@ -1587,8 +1588,8 @@
       "TRADE": "Scambio MM2",
       "AFFILIATE": "Affiliato",
       "TRADE_CHECKER": "Controllo scambi MM2",
-      "GIVEAWAYS": "Omaggi",
-      "TRADING_SERVERS": "Server di trading MM2"
+      "TRADING_SERVERS": "Server di trading MM2",
+      "FREE_MM2_ITEMS": "Oggetti MM2 gratuiti"
     },
     "SOCIALS": {
       "TITLE": "Social media",

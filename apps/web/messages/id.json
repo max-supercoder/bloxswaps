@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
     "TRADE_CHECKER": "Pemeriksa Trade",
-    "GIVEAWAY": "Hadiah"
+    "FREE_MM2_ITEMS": "Item MM2 Gratis"
   },
   "PAGES": {
     "SEO": {
@@ -1578,6 +1578,7 @@
       "PRIVACY_POLICY": "Kebijakan Privasi",
       "REFUND_POLICY": "Kebijakan Refund"
     },
+    "MM2": "MM2",
     "RESOURCES": "Sumber Daya",
     "SUPPORT": "Dukungan",
     "ROUTES": {
@@ -1587,8 +1588,8 @@
       "TRADE": "Trade MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Pemeriksa Trade MM2",
-      "GIVEAWAYS": "Hadiah",
-      "TRADING_SERVERS": "Server Perdagangan MM2"
+      "TRADING_SERVERS": "Server Perdagangan MM2",
+      "FREE_MM2_ITEMS": "Item MM2 Gratis"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",

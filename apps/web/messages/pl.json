@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
     "TRADE_CHECKER": "Trade Checker",
-    "GIVEAWAY": "Prezenty"
+    "FREE_MM2_ITEMS": "Darmowe przedmioty MM2"
   },
   "PAGES": {
     "SEO": {
@@ -1578,6 +1578,7 @@
       "PRIVACY_POLICY": "Polityka Prywatności",
       "REFUND_POLICY": "Polityka Zwrotów"
     },
+    "MM2": "MM2",
     "RESOURCES": "Zasoby",
     "SUPPORT": "Wsparcie",
     "ROUTES": {
@@ -1587,8 +1588,8 @@
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
       "TRADE_CHECKER": "MM2 Trade Checker",
-      "GIVEAWAYS": "Prezenty",
-      "TRADING_SERVERS": "Serwery transakcyjne MM2"
+      "TRADING_SERVERS": "Serwery transakcyjne MM2",
+      "FREE_MM2_ITEMS": "Darmowe przedmioty MM2"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",
