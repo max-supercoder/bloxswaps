@@ -6,6 +6,7 @@ All generated code must match Ben's conventions — derived from the existing co
 
 - Minimal code. No abstractions until repetition forces it.
 - No comments on obvious code. One-line comment only when there's a gotcha or non-obvious intent.
+- Avoid nested ternaries — a ternary whose branch is itself another ternary. Extract a helper, use early-return guard clauses, a lookup object, or intermediate variables. Enforced by Biome `noNestedTernary`.
 - Constants go in a dedicated `constants/` file with a one-line comment if the value isn't self-explanatory.
 
 ```ts
@@ -181,6 +182,7 @@ export type Prices = Pick<Price, "buyPrice" | "sellPrice" | "marketPrice">;
 
 - Throw on failure. Never return `null`/`false`/a status object for the caller to re-check. The failing function throws with a specific message; the caller just calls it. A function returning `boolean` paired with a caller doing `if (!ok) throw` is the anti-pattern — move the throw inside. Same for validators: throw and return the data, don't return a `{ success, data }` result the caller unwraps.
 - Guard clauses at the top, happy path at the bottom.
+- Inline single-statement `if` bodies — no braces when the body is one statement: `if (!res.ok) throw new Error(...)`, not `if (!res.ok) { throw ... }`. (A long inner expression may wrap across lines; keep it brace-free.)
 - Silent skips (backoff, already in progress) use bare `return` — they aren't errors.
 
 ```ts

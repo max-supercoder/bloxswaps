@@ -150,6 +150,25 @@ export const affiliate = {
 - Derive types from DTOs and Prisma models. Don't redeclare.
 - Use `as const` for literal tuples (query keys, route arrays, config objects).
 - Use `import type` for type-only imports.
+- Avoid nested ternaries — a ternary whose branch is itself another ternary, in JSX or logic. Extract a helper, use early returns / `if`, a lookup object, or intermediate variables. Enforced by Biome `noNestedTernary`.
+- Inline single-statement `if` bodies — no braces when the body is one statement: `if (!res.ok) throw new Error(...)`, not `if (...) { throw ... }`.
+
+```tsx
+// ❌ nested ternary
+const tone = ok ? "green" : warn ? "amber" : "red";
+const Icon = loading ? <Spinner /> : error ? <ErrorIcon /> : <CheckIcon />;
+
+// ✅ lookup / intermediate variable
+const tone = TONE_BY_STATE[state];
+const Icon = STATUS_ICON[status];
+
+// ✅ early returns in a tiny helper
+function StatusIcon({ status }: { status: Status }) {
+  if (status === "loading") return <Spinner />;
+  if (status === "error") return <ErrorIcon />;
+  return <CheckIcon />;
+}
+```
 
 ```tsx
 // ✅ Discriminated union for trade wizard state
