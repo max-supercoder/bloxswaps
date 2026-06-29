@@ -2,6 +2,7 @@ import {
   type SsePingEvent,
   sseKeepalive$,
 } from "@api/src/constants/sse.constants";
+import type { ItemDetails } from "@bloxswaps/database";
 import {
   ItemDetailsQuantityResponseDto,
   ItemHoldersResponseDto,
@@ -43,14 +44,18 @@ export class ItemController {
   @Get(":itemDetailsId/related")
   @Public()
   @SerializeOptions({ type: RelatedItemsResponseDto })
-  async getRelatedItems(@Param("itemDetailsId") itemDetailsId: string) {
+  async getRelatedItems(
+    @Param("itemDetailsId") itemDetailsId: ItemDetails["id"],
+  ) {
     return await this.itemsService.getRelatedItems(itemDetailsId);
   }
 
   @Get(":itemDetailsId/holders")
   @Public()
   @SerializeOptions({ type: ItemHoldersResponseDto })
-  async getItemHolders(@Param("itemDetailsId") itemDetailsId: string) {
+  async getItemHolders(
+    @Param("itemDetailsId") itemDetailsId: ItemDetails["id"],
+  ) {
     return await this.itemsService.getItemHolders(itemDetailsId);
   }
 }
