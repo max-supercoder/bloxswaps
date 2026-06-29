@@ -13,6 +13,7 @@ import CreatorsSection from "./_components/CreatorsSection";
 import CTASection from "./_components/CTASection";
 import ExpandedFAQsSEOSection from "./_components/ExpandedFAQsSEOSection";
 import HeroSection from "./_components/HeroSection";
+import HomeFAQSection from "./_components/HomeFAQSection";
 import HowItWorksSection from "./_components/HowItWorksSection";
 import LatestBlogsSection from "./_components/LatestBlogsSection";
 import MostTradedSection from "./_components/MostTradedSection";
@@ -99,6 +100,7 @@ export default async function HomePage() {
       <HowItWorksSection />
       <CreatorsSection />
       <LatestBlogsSection />
+      <HomeFAQSection />
       <CTASection />
       <ExpandedFAQsSEOSection />
     </div>

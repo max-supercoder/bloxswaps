@@ -121,6 +121,21 @@ const config = new Config({
         destination: "/:locale/mm2-trade-checker",
         permanent: true,
       },
+      {
+        source: "/blog/mm2-trading-servers",
+        destination: "/mm2-trading-servers",
+        permanent: true,
+      },
+      {
+        source: "/es/blog/servidores-de-intercambio-mm2",
+        destination: "/es/mm2-trading-servers",
+        permanent: true,
+      },
+      {
+        source: "/pt/blog/servidores-de-troca-mm2",
+        destination: "/pt/mm2-trading-servers",
+        permanent: true,
+      },
       { source: "/values", destination: "/mm2-values", permanent: true },
       {
         source: "/:locale/values",

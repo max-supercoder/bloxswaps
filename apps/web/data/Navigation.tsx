@@ -93,7 +93,7 @@ export const Header = (
     },
     {
       kind: "link",
-      name: t("NAV.GIVEAWAY"),
+      name: t("NAV.FREE_MM2_ITEMS"),
       path: "/free-mm2-items",
       icon: <GiftIcon size={18} weight="duotone" />,
       isActive: isPathActive("free-mm2-items"),

@@ -26,6 +26,8 @@ const TARGET_LANG_MAP = {
   pl: "PL",
   pt: "PT-PT",
   ru: "RU",
+  ph: "TL",
+  my: "MS",
 };
 
 const CUSTOM_INSTRUCTION_LANGS = new Set(["DE", "ES", "FR"]);

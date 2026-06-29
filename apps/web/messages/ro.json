@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
     "TRADE_CHECKER": "Verificator de schimburi",
-    "GIVEAWAY": "Cadouri"
+    "FREE_MM2_ITEMS": "Articole MM2 gratuite"
   },
   "PAGES": {
     "SEO": {
@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Următorul"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa este creator de conținut SEO și specialist în marketing digital, cu accent pe platformele de gaming. Acoperă ghiduri de trading, noutăți despre jocuri și conținut despre platformă, ajutând jucătorii să se descurce cu instrumentele și sistemele pe care le folosesc zilnic."
       }
     },
     "VALUE_SHEET": {
@@ -1218,14 +1221,14 @@
             "HEADING": "Rarități obiecte MM2",
             "INTRO": "Obiectele MM2 sunt împărțite pe niveluri de raritate și, deși nivelul joacă un rol important în valoare, cererea și disponibilitatea contează la fel de mult.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (ex., Corrupt): cea mai mare raritate, dar majoritatea sunt acordate ca premii și nu pot fi schimbate, deci apar rar în schimburi.",
-              "2": "<b>Ancient</b> (ex., Elderwood Scythe): extrem de rare, cu foarte puține obiecte în nivel, oferindu-le unele dintre cele mai mari valori din joc.",
-              "3": "<b>Chroma</b> (ex., Chroma Luger): variante cu schimbare de culoare ale obiectelor Godly, mai rare decât Godly-urile standard și evaluate semnificativ mai sus.",
-              "4": "<b>Godly</b> (ex., Luger): cele mai active obiecte de nivel înalt la schimb. Majoritatea traderilor experimentați dețin mai multe, iar acestea formează majoritatea schimburilor de valoare mare.",
-              "5": "<b>Vintage</b> (ex., Ghost): arme preluate din jocul original Murder Mystery care nu mai pot fi obținute în niciun alt mod. Valoarea lor vine strict din raritate.",
-              "6": "<b>Legendary</b> (ex., Cotton Candy): sunt sub Godly și sunt folosite în principal ca pași intermediari, jucătorii grupând mai multe pentru a schimba spre un singur Godly.",
-              "7": "<b>Rare, Uncommon și Common</b>: nivelurile de jos, cu valori mici, folosite mai ales în schimburile timpurii sau grupate pentru obiecte de nivel superior.",
-              "8": "<b>Pets</b> (ex., Mr. Reindeer): au propriile niveluri de raritate. Sunt pur cosmetice și nu afectează gameplay-ul, dar pot fi schimbate, iar valorile lor sunt determinate de raritate și cerere."
+              "1": "<unique>Unique</unique> (ex., Corrupt): cea mai mare raritate, dar majoritatea sunt acordate ca premii și nu pot fi schimbate, deci apar rar în schimburi.",
+              "2": "<ancient>Ancient</ancient> (ex., Elderwood Scythe): extrem de rare, cu foarte puține obiecte în nivel, oferindu-le unele dintre cele mai mari valori din joc.",
+              "3": "<chroma>Chroma</chroma> (ex., Chroma Luger): variante cu schimbare de culoare ale obiectelor Godly, mai rare decât Godly-urile standard și evaluate semnificativ mai sus.",
+              "4": "<godly>Godly</godly> (ex., Luger): cele mai active obiecte de nivel înalt la schimb. Majoritatea traderilor experimentați dețin mai multe, iar acestea formează majoritatea schimburilor de valoare mare.",
+              "5": "<vintage>Vintage</vintage> (ex., Ghost): arme preluate din jocul original Murder Mystery care nu mai pot fi obținute în niciun alt mod. Valoarea lor vine strict din raritate.",
+              "6": "<legendary>Legendary</legendary> (ex., Cotton Candy): sunt sub Godly și sunt folosite în principal ca pași intermediari, jucătorii grupând mai multe pentru a schimba spre un singur Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> și <common>Common</common>: nivelurile de jos, cu valori mici, folosite mai ales în schimburile timpurii sau grupate pentru obiecte de nivel superior.",
+              "8": "<pet>Pets</pet> (ex., Mr. Reindeer): au propriile niveluri de raritate. Sunt pur cosmetice și nu afectează gameplay-ul, dar pot fi schimbate, iar valorile lor sunt determinate de raritate și cerere."
             }
           },
           "SECTION_3": {
@@ -1342,6 +1345,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Toate serverele active de tranzacționare MM2",
+        "DESC": "Găsiți toate serverele de tranzacționare MM2 active într-un singur loc. Alăturați-vă comunităților de tranzacționare potrivite și efectuați tranzacții sigure și automatizate pe BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Servere MM2",
+        "TITLE": "MM2 <accent>Servere de tranzacționare</accent>",
+        "SUBTITLE": "Găsirea jucătorilor care doresc cu adevărat să tranzacționeze poate fi dificilă. Am adunat toate serverele active de tranzacționare MM2, astfel încât să poți intra direct într-un server plin de tranzacționari.",
+        "TAG_DEVICES": "Funcționează pe mobil, tabletă și PC",
+        "TAG_ACTIVE": "Traderi activi",
+        "TAG_FREE": "Înscrierea este gratuită"
+      },
+      "FEATURED": {
+        "BADGE": "Server oficial",
+        "NAME": "Serverul de tranzacționare BloxSwaps",
+        "DESCRIPTION": "BloxSwaps este o platformă automatizată de tranzacționare MM2 care îți permite să schimbi instantaneu obiectele de care nu ai nevoie cu cele pe care ți le dorești cu adevărat. Preferi să negociezi cu jucători reali? Alătură-te serverului nostru de tranzacționare și tranzacționează direct cu comunitatea.",
+        "STAT_MODERATED": "Moderat"
+      },
+      "SERVERS_HEADING": "Servere comunitare de tranzacționare MM2",
+      "SERVERS_SUBHEADING": "Alegeți oricare dintre serverele de mai jos pentru a vă alătura. Dacă unul este plin, încercați altul.",
+      "SERVER_NAME": "Server de tranzacționare {number}",
+      "JOIN": "Alăturați-vă",
+      "COPY": "Text",
+      "COPIED": "Copiat",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Servere de tranzacționare în MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 are un sistem de tranzacționare integrat în joc, dar serverele obișnuite nu sunt întotdeauna locul ideal pentru a găsi comercianți activi. Majoritatea jucătorilor de pe serverele standard sunt acolo pentru a juca meciuri, nu pentru a răsfoi inventarele, ceea ce face dificilă găsirea cuiva dispus să se oprească și să negocieze o tranzacție.",
+        "INTRO_PARAGRAPH_2": "Serverele de tranzacționare există tocmai pentru a remedia această problemă. Ele oferă jucătorilor un spațiu dedicat în care toți cei prezenți sunt acolo pentru a face tranzacții, pur și simplu un lobby plin de jucători care doresc să încheie tranzacții cu cuțite, arme și alte obiecte.",
+        "INTRO_PARAGRAPH_3": "Acestea sunt accesibile prin linkuri directe, iar numărul lor se ridică la zeci, însă calitatea lor variază foarte mult. Unele sunt inactive, altele au linkuri învechite, iar găsirea unui schimb echitabil între persoane necunoscute nu este întotdeauna simplă. Există numeroase servere disponibile, dar linkurile devin nefuncționale și serverele se dezactivează tot timpul. Fiecare server listat pe această pagină este verificat și actualizat, astfel încât să aveți întotdeauna la îndemână un link funcțional.",
+        "HEADING_1": "Ce sunt serverele de tranzacționare MM2?",
+        "PARAGRAPH_1": "Serverele de tranzacționare MM2 sunt servere private dedicate exclusiv tranzacționării de obiecte. Acestea arată identic cu serverele MM2 obișnuite, dar pot fi accesate doar printr-un link direct, nu prin browserul standard de servere.",
+        "PARAGRAPH_1B": "Deși mediul pare familiar, aceste servere funcționează diferit față de cele standard. Monedele nu apar, nu se câștigă XP, iar modurile precum „hardcore” și „assassin” nu sunt disponibile. Accentul se pune exclusiv pe tranzacționare, ceea ce simplifică lucrurile și îi împiedică pe jucători să le trateze ca pe niște servere obișnuite de joc.",
+        "PARAGRAPH_1C": "Deoarece fiecare jucător din lobby caută în mod activ să facă schimburi, ai acces la un număr mult mai mare de oferte decât pe un server obișnuit. Jucătorii vin în căutarea unor cuțite legendare specifice, a unor obiecte rare sau pur și simplu a unui upgrade echitabil, ceea ce face ca acesta să fie cel mai activ mediu de tranzacționare pe care MM2 îl are de oferit.",
+        "HEADING_2": "Cum să vă alăturați serverelor de tranzacționare MM2",
+        "PARAGRAPH_2_INTRO": "Alăturarea la un server de tranzacționare durează doar câteva secunde. Iată cum se procedează:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Deschideți setările Roblox și setați opțiunea „Cine mă poate invita pe servere private?” la „Toată lumea”. Fără această setare, linkurile către servere nu vor funcționa.",
+          "2": "Asigură-te că contul tău MM2 are nivelul 10 sau mai mare. Tranzacționarea este blocată până când atingi acest prag. Dacă contul tău este înregistrat ca având vârsta sub 13 ani, nu vei putea accesa deloc linkurile către serverele de tranzacționare din cauza restricțiilor de confidențialitate impuse de Roblox.",
+          "3": "Alegeți orice server din lista de mai sus și faceți clic pe link pentru a vă alătura direct prin Roblox.",
+          "4": "Odată ce vă aflați în lobby, faceți clic pe numele oricărui jucător și selectați „Trade” pentru a trimite o cerere de tranzacție.",
+          "5": "Dacă un server este plin, întoarce-te și încearcă altul din listă."
+        },
+        "HEADING_3": "Sfaturi pentru tranzacționarea pe serverele de tranzacționare MM2",
+        "TIPS_INTRO": "Serverele de tranzacționare te plasează într-un lobby plin de traderi activi, ceea ce este excelent, dar o tranzacție proastă este mai rea decât lipsa tranzacțiilor. A ști la ce să fii atent înainte de a te lansa face o mare diferență.",
+        "TIPS_VALUES": "Cea mai frecventă greșeală pe care o fac jucătorii începători este aceea de a nu verifica valoarea obiectelor înainte de a le tranzacționa. Un obiect care pare impresionant ar putea avea o valoare redusă, în timp ce unul cu aspect banal ar putea valora considerabil mai mult. Verificați întotdeauna pagina actualizată cu <valuesLink>valorile MM2</valuesLink> înainte de a accepta orice ofertă.",
+        "TIPS_DEMAND": "Cererea este la fel de importantă ca și valoarea afișată. Un articol poate avea o valoare ridicată pe hârtie, dar poate fi dificil de tranzacționat din cauza cererii scăzute. Articolele cu cerere mare se vând mai ușor și tind să-și păstreze valoarea într-un mod mai fiabil.",
+        "TIPS_CHECKER": "Atunci când o tranzacție implică mai multe elemente de fiecare parte, valorile sunt greu de calculat din cap. Asigurați-vă întotdeauna că utilizați <checkerLink>verificatorul de tranzacții MM2</checkerLink> pentru a vedea rapid dacă obțineți o tranzacție echitabilă înainte de a vă angaja.",
+        "TIPS_SCAMS": "De asemenea, trebuie să fiți atenți la escrocherii. Una dintre cele mai frecvente este schimbul de ultim moment, în care un trader retrage un obiect de mare valoare chiar înainte de a confirma tranzacția. Verificați întotdeauna ambele părți înainte de a apăsa „Accept” și nu efectuați niciodată tranzacții pe bază de încredere, indiferent cât de convingător pare un jucător. Dacă doriți o experiență de tranzacționare mai sigură, puteți <tradeLink>tranzacționa obiecte MM2</tradeLink> prin sistemul nostru automatizat.",
+        "FAQ_TITLE": "Întrebări frecvente",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Trebuie să ating un anumit nivel pentru a tranzacționa în MM2?",
+            "PARAGRAPH_1": "Da, trebuie să aveți cel puțin nivelul 10 în MM2 înainte de a putea tranzacționa. Odată ce atingeți acest prag, tranzacționarea se deblochează automat, fără a fi necesari pași suplimentari."
+          },
+          "ITEM_2": {
+            "QUESTION": "De ce nu mă pot alătura unui server de tranzacționare MM2?",
+            "PARAGRAPH_1": "Motivul cel mai frecvent îl reprezintă setările de confidențialitate din contul tău Roblox. Asigură-te că opțiunea „Cine mă poate invita pe servere private?” este setată la „Toată lumea” în setările contului tău Roblox. Dacă contul tău este înregistrat ca fiind al unui utilizator sub 13 ani, nu vei putea accesa linkurile către serverele de tranzacționare din cauza restricțiilor de confidențialitate impuse de Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Cum pot ști dacă o tranzacție este echitabilă în MM2?",
+            "PARAGRAPH_1": "Verificați valoarea fiecărui obiect implicat înainte de a accepta orice tranzacție. Puteți folosi lista de valori BloxSwaps MM2 pentru a verifica valorile individuale ale obiectelor sau instrumentul de verificare a tranzacțiilor MM2 dacă tranzacția implică mai multe obiecte de fiecare parte."
+          },
+          "ITEM_4": {
+            "QUESTION": "Pot fi victima unei escrocherii pe serverele de tranzacționare MM2?",
+            "PARAGRAPH_1": "Escrocheriile există. Cele mai frecvente sunt „schimbul de ultim moment”, în care un trader retrage un obiect de mare valoare chiar înainte de confirmare, și „sharking”, în care un trader experimentat oferă în mod deliberat un preț mult prea mic unui jucător nou, care nu cunoaște valoarea obiectelor sale. Verificați întotdeauna valorile înainte de a accepta ceva, examinați cu atenție ambele părți înainte de a apăsa „Accept” și nu faceți niciodată tranzacții pe bază de încredere."
+          },
+          "ITEM_5": {
+            "QUESTION": "Ce elemente pot tranzacționa în MM2?",
+            "PARAGRAPH_1": "Puteți tranzacționa majoritatea obiectelor, inclusiv cuțite, arme de foc și animale de companie. Unele obiecte nu pot fi tranzacționate, cum ar fi anumite recompense din evenimente și obiectele implicite. Dacă un obiect nu apare în fereastra de tranzacționare, acesta nu poate fi tranzacționat."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Site de schimburi MM2 instant",
@@ -1424,7 +1501,7 @@
           "TITLE": "Cum pot folosi BloxSwaps?",
           "INTRO": "Folosirea BloxSwaps este simplă. Platforma gestionează toată partea tehnică, iar tu te concentrezi pe selectarea obiectelor dorite. Iată cum o poți folosi:",
           "STEPS": {
-            "1": "Mergi la <tradePageLink>pagina de schimburi BloxSwaps</tradePageLink>.",
+            "1": "Accesați pagina <tradePageLink>tranzacționare MM2</tradePageLink>.",
             "2": "Apasă „Începe schimbul”.",
             "3": "Introdu numele tău de utilizator Roblox și apasă „Continuă”.",
             "4": "Dacă este numele de utilizator corect, selectează „Da, sunt eu”. Altfel, încearcă din nou cu numele corect.",
@@ -1453,12 +1530,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Am nevoie de ajutor cu schimbul meu. Ce ar trebui să fac?",
-          "PARAGRAPH_1": "Ori de câte ori ai nevoie de ajutor, ne poți contacta prin Discord. Intră pe serverul nostru și trimite un mesaj care explică problema întâmpinată, iar noi îți vom răspunde cât mai curând posibil."
+          "PARAGRAPH_1": "Oricând aveți nevoie de ajutor, ne puteți contacta oricând <discordLink>prin Discord</discordLink>. Alăturați-vă serverului nostru și trimiteți un mesaj în care explicați problema cu care vă confruntați, iar noi vă vom răspunde cât mai curând posibil."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps - Cea mai bună listă de valori MM2!",
-          "PARAGRAPH_1": "Înțelegerea valorilor obiectelor MM2 este esențială pentru schimburi bune. La BloxSwaps, oferim valori MM2 actualizate pe baza celor mai fiabile liste de valori, precum și pe cerere și ofertă. Aceste liste sunt actualizate regulat pentru a reflecta piața actuală de schimb din Murder Mystery 2, astfel încât să știi mereu dacă primești un schimb corect.",
-          "PARAGRAPH_2": "De la cuțite Godly la pistoale rare, te ajutăm să înțelegi valoarea fiecărui obiect ca să poți face schimburi cu încredere!"
+          "TITLE": "Lista celor mai precise valori MM2",
+          "PARAGRAPH_1": "BloxSwaps menține o pagină actualizată cu <valuesLink>valorile MM2</valuesLink>, bazată pe date de piață fiabile și pe oferta și cererea reale. Valorile sunt revizuite și ajustate periodic pentru a reflecta prețurile reale la care se tranzacționează articolele, nu estimări învechite.",
+          "PARAGRAPH_2": "Înainte de a efectua orice tranzacție, poți verifica valoarea actuală a oricărui obiect din colecție, de la cuțite și arme obișnuite până la obiectele rare de tip „Godlies” și „Ancients”. Acest lucru elimină incertitudinea din tranzacționare și te ajută să îți dai seama dacă o tranzacție este echitabilă înainte de a te angaja în ea.",
+          "PARAGRAPH_3": "Dacă sunteți începător în tranzacționarea MM2, lista de valori reprezintă un punct de plecare solid pentru a învăța despre piață. Dacă aveți experiență, aceasta vă oferă o referință rapidă pentru a confirma valorile fără a depinde de surse terțe."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Întrebări frecvente <accent></accent>",
+        "QUESTIONS": {
+          "Q1": "Trebuie să-mi creez un cont pentru a tranzacționa pe BloxSwaps?",
+          "A1": "Nu este necesară crearea unui cont. Îți verifici identitatea folosind numele de utilizator Roblox, proces care se realizează direct din secțiunea „Despre” a profilului tău Roblox. BloxSwaps nu îți solicită niciodată parola Roblox.",
+          "Q2": "Pot tranzacționa orice obiect MM2 pe BloxSwaps?",
+          "A2": "BloxSwaps oferă mii de articole MM2, inclusiv cuțite, pistoale și alte arme. Disponibilitatea depinde de stocul actual, astfel încât articolele pot varia. Puteți răsfoi întregul inventar pe pagina de tranzacționare pentru a vedea ce este disponibil în prezent.",
+          "Q3": "Ce sunt monedele BloxSwaps și au termen de valabilitate?",
+          "A3": "Monedele BloxSwaps sunt generate automat atunci când valoarea articolelor oferite de dvs. depășește valoarea articolelor pe care le primiți. Diferența este stocată sub formă de monede în contul dvs. Monedele rămase se reportă pe termen nelimitat și pot fi utilizate pentru orice tranzacție viitoare.",
+          "Q4": "BloxSwaps va suporta și alte jocuri în viitor?",
+          "A4": "BloxSwaps lucrează activ la extinderea dincolo de MM2 pentru a suporta mai multe jocuri și a oferi jucătorilor noi oportunități de tranzacționare. Mai multe detalii vor fi anunțate pe măsură ce noi jocuri vor fi adăugate pe platformă.",
+          "Q5": "Pot folosi BloxSwaps pe mobil?",
+          "A5": "Da. BloxSwaps este complet optimizată pentru dispozitive mobile și funcționează pe toate tipurile de dispozitive, inclusiv pe desktop, tabletă și telefon mobil. Puteți răsfoi inventarul, verifica contul și efectua tranzacții de pe orice dispozitiv fără nicio problemă."
         }
       }
     }
@@ -1518,6 +1611,7 @@
       "PRIVACY_POLICY": "Politica de confidențialitate",
       "REFUND_POLICY": "Politica de rambursare"
     },
+    "MM2": "MM2",
     "RESOURCES": "Resurse",
     "SUPPORT": "Suport",
     "ROUTES": {
@@ -1526,7 +1620,9 @@
       "MM2_VALUES": "Lista valorilor MM2",
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
-      "TRADE_CHECKER": "Verificator schimburi MM2"
+      "TRADE_CHECKER": "Verificator schimburi MM2",
+      "FREE_MM2_ITEMS": "Articole MM2 gratuite",
+      "TRADING_SERVERS": "Servere de tranzacționare MM2"
     },
     "SOCIALS": {
       "TITLE": "Social media",
@@ -1962,7 +2058,8 @@
     "PRIZES_MORE": "{names} și multe altele!",
     "CARD": {
       "JOIN": "Alăturați-vă",
-      "STARTS_SOON": "Începe în curând"
+      "STARTS_SOON": "Începe în curând",
+      "JOINED": "S-a alăturat"
     }
   }
 }

@@ -43,6 +43,36 @@ export default function FooterItems() {
 
   const menuItems: FooterColumn[] = [
     {
+      colLabel: t("MM2"),
+      items: [
+        { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
+        {
+          kind: "internal",
+          href: "/mm2-trade-checker",
+          label: t("ROUTES.TRADE_CHECKER"),
+        },
+        {
+          kind: "internal",
+          href: "/mm2-values",
+          label: t("ROUTES.MM2_VALUES"),
+        },
+        {
+          kind: "internal",
+          href: "/mm2-trading-servers",
+          label: t("ROUTES.TRADING_SERVERS"),
+        },
+        {
+          kind: "internal",
+          href: "/free-mm2-items",
+          label: t("ROUTES.FREE_MM2_ITEMS"),
+        },
+      ],
+    },
+    {
+      colLabel: t("RESOURCES"),
+      items: [{ kind: "internal", href: "/blog", label: t("ROUTES.BLOG") }],
+    },
+    {
       colLabel: t("SUPPORT"),
       items: [
         { kind: "internal", href: "/faq", label: t("ROUTES.FAQ") },
@@ -50,23 +80,6 @@ export default function FooterItems() {
           kind: "external",
           url: env.NEXT_PUBLIC_SITE_DISCORD,
           label: t("SOCIALS.DISCORD"),
-        },
-      ],
-    },
-    {
-      colLabel: t("RESOURCES"),
-      items: [
-        { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
-        {
-          kind: "internal",
-          href: "/mm2-values",
-          label: t("ROUTES.MM2_VALUES"),
-        },
-        { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
-        {
-          kind: "internal",
-          href: "/mm2-trade-checker",
-          label: t("ROUTES.TRADE_CHECKER"),
         },
       ],
     },
@@ -142,13 +155,10 @@ export default function FooterItems() {
                     return (
                       <li key={item.href.toString()} className="group">
                         <Link
-                          className="text-white/70 hover:text-accent transition-all duration-300 block relative"
+                          className="text-white/70 hover:text-accent transition-all duration-300 block relative before:content-['>'] before:absolute before:-left-4 before:opacity-0 before:-translate-x-2 before:text-accent before:transition-all before:duration-300 group-hover:before:opacity-100 group-hover:before:translate-x-0"
                           href={item.href}
                           prefetch
                         >
-                          <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
-                            {">"}
-                          </span>
                           <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
                             {item.label}
                           </span>

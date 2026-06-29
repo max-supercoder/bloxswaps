@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
     "TRADE_CHECKER": "Tradechecker",
-    "GIVEAWAY": "Weggeefacties"
+    "FREE_MM2_ITEMS": "Gratis MM2-items"
   },
   "PAGES": {
     "SEO": {
@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Vorige",
         "NEXT": "Volgende"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa is een SEO-contentschrijver en specialist in digitale marketing met een focus op gamingplatforms. Hij behandelt tradinggidsen, game-updates en platformcontent en helpt spelers wegwijs te worden in de tools en systemen die ze elke dag gebruiken."
       }
     },
     "VALUE_SHEET": {
@@ -1218,14 +1221,14 @@
             "HEADING": "MM2-itemzeldzaamheden",
             "INTRO": "MM2-items zijn verdeeld in zeldzaamheidstiers. Hoewel de tier een grote rol speelt in de waarde, zijn vraag en beschikbaarheid net zo belangrijk.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (bijv. Corrupt): hoogste zeldzaamheid, maar de meeste zijn toegekend en niet verhandelbaar, waardoor ze zelden in trades verschijnen.",
-              "2": "<b>Ancient</b> (bijv. Elderwood Scythe): extreem zeldzaam met zeer weinig items in de tier, wat ze enkele van de hoogste waarden in de game geeft.",
-              "3": "<b>Chroma</b> (bijv. Chroma Luger): kleurverschuivende varianten van Godly-items, zeldzamer dan standaard Godlies en aanzienlijk hoger gewaardeerd.",
-              "4": "<b>Godly</b> (bijv. Luger): meest actief verhandelde high-tier items. De meeste ervaren traders bezitten er meerdere en ze vormen het grootste deel van high-value trades.",
-              "5": "<b>Vintage</b> (bijv. Ghost): wapens die zijn meegenomen uit de originele Murder Mystery-game en niet meer op een andere manier verkrijgbaar zijn. Hun waarde komt puur uit schaarste.",
-              "6": "<b>Legendary</b> (bijv. Cotton Candy): staan onder Godlies en worden meestal gebruikt als tussenstap, waarbij spelers meerdere items stapelen om naar één Godly toe te traden.",
-              "7": "<b>Rare, Uncommon en Common</b>: onderste tiers met lage waarden, vooral gebruikt in vroege trading of gebundeld voor higher-tier items.",
-              "8": "<b>Pets</b> (bijv. Mr. Reindeer): volgen hun eigen zeldzaamheidstiers. Ze zijn puur cosmetisch en beïnvloeden gameplay niet, maar zijn verhandelbaar en hun waarden worden bepaald door zeldzaamheid en vraag."
+              "1": "<unique>Unique</unique> (bijv. Corrupt): hoogste zeldzaamheid, maar de meeste zijn toegekend en niet verhandelbaar, waardoor ze zelden in trades verschijnen.",
+              "2": "<ancient>Ancient</ancient> (bijv. Elderwood Scythe): extreem zeldzaam met zeer weinig items in de tier, wat ze enkele van de hoogste waarden in de game geeft.",
+              "3": "<chroma>Chroma</chroma> (bijv. Chroma Luger): kleurverschuivende varianten van Godly-items, zeldzamer dan standaard Godlies en aanzienlijk hoger gewaardeerd.",
+              "4": "<godly>Godly</godly> (bijv. Luger): meest actief verhandelde high-tier items. De meeste ervaren traders bezitten er meerdere en ze vormen het grootste deel van high-value trades.",
+              "5": "<vintage>Vintage</vintage> (bijv. Ghost): wapens die zijn meegenomen uit de originele Murder Mystery-game en niet meer op een andere manier verkrijgbaar zijn. Hun waarde komt puur uit schaarste.",
+              "6": "<legendary>Legendary</legendary> (bijv. Cotton Candy): staan onder Godlies en worden meestal gebruikt als tussenstap, waarbij spelers meerdere items stapelen om naar één Godly toe te traden.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> en <common>Common</common>: onderste tiers met lage waarden, vooral gebruikt in vroege trading of gebundeld voor higher-tier items.",
+              "8": "<pet>Pets</pet> (bijv. Mr. Reindeer): volgen hun eigen zeldzaamheidstiers. Ze zijn puur cosmetisch en beïnvloeden gameplay niet, maar zijn verhandelbaar en hun waarden worden bepaald door zeldzaamheid en vraag."
             }
           },
           "SECTION_3": {
@@ -1342,6 +1345,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Alle actieve MM2-handelsservers",
+        "DESC": "Vind alle actieve MM2-handelsservers op één plek. Sluit je aan bij de juiste handelsgemeenschappen en voer veilige, geautomatiseerde transacties uit op BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2-servers",
+        "TITLE": "MM2 <accent>Handelsservers</accent>",
+        "SUBTITLE": "Het kan lastig zijn om spelers te vinden die daadwerkelijk willen handelen. We hebben alle actieve MM2-handelsservers verzameld, zodat je direct terechtkomt op een server vol handelaren.",
+        "TAG_DEVICES": "Werkt op mobiel, tablet en pc",
+        "TAG_ACTIVE": "Actieve handelaren",
+        "TAG_FREE": "Gratis lid worden"
+      },
+      "FEATURED": {
+        "BADGE": "Officiële server van BloxSwaps",
+        "NAME": "BloxSwaps-handelsserver",
+        "DESCRIPTION": "Onze eigen gemodereerde MM2-server. Doe mee en handel veilig met de BloxSwaps-community, die is opgezet voor snelle, eerlijke swaps.",
+        "STAT_MODERATED": "Gemodereerd"
+      },
+      "SERVERS_HEADING": "MM2-handelsservers voor de community",
+      "SERVERS_SUBHEADING": "Kies een van de onderstaande servers om mee te doen. Als er een vol is, probeer dan gewoon een andere.",
+      "SERVER_NAME": "Handelsserver {number}",
+      "JOIN": "Word lid van de server",
+      "COPY": "Tekst",
+      "COPIED": "Gekopieerd",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Handelsservers in MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 heeft een in het spel ingebouwd handelssysteem, maar reguliere servers zijn niet altijd de beste plek om actieve handelaren te vinden. De meeste spelers op standaard servers zijn daar om wedstrijden te spelen, niet om inventarissen te doorzoeken, waardoor het moeilijk is om iemand te vinden die bereid is om even te stoppen en over een deal te onderhandelen.",
+        "INTRO_PARAGRAPH_2": "Handelsservers zijn er juist om dat op te lossen. Ze bieden spelers een speciale ruimte waar iedereen aanwezig is om te handelen, gewoon een lobby vol spelers die deals willen sluiten over messen, wapens en andere items.",
+        "INTRO_PARAGRAPH_3": "Deze zijn toegankelijk via directe links, en er zijn er tientallen beschikbaar, maar de kwaliteit varieert sterk. Sommige zijn inactief, andere hebben verouderde links, en het is niet altijd even eenvoudig om een eerlijke ruil te vinden tussen onbekenden. Er zijn tal van servers beschikbaar, maar links werken vaak niet meer en servers worden voortdurend inactief. Elke server die op deze pagina wordt vermeld, is geverifieerd en wordt up-to-date gehouden, zodat je altijd een werkende link bij de hand hebt.",
+        "HEADING_1": "Wat zijn MM2-handelsservers?",
+        "PARAGRAPH_1": "MM2-handelsservers zijn privéservers die volledig zijn gewijd aan het verhandelen van items. Ze zien er identiek uit aan reguliere MM2-servers, maar zijn alleen toegankelijk via een directe link in plaats van via de standaard serverbrowser.",
+        "PARAGRAPH_1B": "Hoewel de omgeving er vertrouwd uitziet, werken deze servers anders dan standaard servers. Er verschijnen geen munten, je verdient geen XP en spelmodi zoals hardcore en assassin zijn niet beschikbaar. De focus ligt volledig op handelen, waardoor alles eenvoudig blijft en spelers deze servers niet als gewone gameplay-servers gaan beschouwen.",
+        "PARAGRAPH_1C": "Aangezien elke speler in de lobby actief op zoek is om te ruilen, krijg je toegang tot een veel grotere pool van aanbiedingen dan op een normale server. Spelers komen binnen op zoek naar specifieke goddelijke messen, zeldzame items of gewoon een goede upgrade, waardoor dit de meest actieve ruilomgeving is die MM2 te bieden heeft.",
+        "HEADING_2": "Hoe u lid kunt worden van MM2-handelsservers",
+        "PARAGRAPH_2_INTRO": "Het aansluiten bij een handelsserver duurt slechts enkele seconden. Dat gaat als volgt:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Open je Roblox-instellingen en stel \"Wie kan mij uitnodigen voor privéservers?\" in op \"Iedereen\". Zonder deze instelling werken de serverlinks niet.",
+          "2": "Zorg ervoor dat je MM2-account niveau 10 of hoger is. Handelen is geblokkeerd totdat je die drempel hebt bereikt. Als je account is geregistreerd als jonger dan 13 jaar, kun je vanwege de privacybeperkingen van Roblox helemaal geen verbinding maken met handelsserverlinks.",
+          "3": "Kies een server uit de bovenstaande lijst en klik op de link om direct via Roblox deel te nemen.",
+          "4": "Zodra je in de lobby bent, klik je op de naam van een willekeurige speler en selecteer je 'Ruilen' om een ruilverzoek te versturen.",
+          "5": "Als een server vol is, ga dan gewoon terug en probeer een andere uit de lijst."
+        },
+        "HEADING_3": "Tips voor het handelen op MM2-handelsservers",
+        "TIPS_INTRO": "Handelsservers brengen je in een lobby vol actieve handelaren, wat geweldig is, maar een slechte transactie is erger dan helemaal geen transactie. Weten waar je op moet letten voordat je erin stapt, maakt een groot verschil.",
+        "TIPS_VALUES": "De meest voorkomende fout die nieuwe spelers maken, is dat ze niet controleren wat hun items waard zijn voordat ze gaan ruilen. Een item dat er indrukwekkend uitziet, kan een lage waarde hebben, terwijl een onopvallend ogend item aanzienlijk meer waard kan zijn. Controleer altijd de bijgewerkte <valuesLink>MM2-waarden</valuesLink>-pagina voordat je een aanbod accepteert.",
+        "TIPS_DEMAND": "De vraag is net zo belangrijk als de vermelde waarde. Een item kan op papier een hoge waarde hebben, maar moeilijk te verhandelen zijn vanwege de lage vraag. Items waar veel vraag naar is, zijn gemakkelijker te verkopen en behouden hun waarde doorgaans beter.",
+        "TIPS_CHECKER": "Wanneer een transactie aan beide kanten meerdere items omvat, zijn de waarden moeilijk uit het hoofd te berekenen. Zorg er altijd voor dat je de <checkerLink>MM2-transactiechecker</checkerLink> gebruikt om snel te controleren of je een eerlijke deal krijgt voordat je de transactie bevestigt.",
+        "TIPS_SCAMS": "Ook op oplichting moet je letten. Een veelvoorkomende vorm is de 'last-second swap', waarbij een handelaar een item met hoge waarde verwijdert vlak voordat je de transactie bevestigt. Controleer altijd beide kanten nogmaals voordat je op 'accepteren' klikt, en doe nooit een transactie op basis van vertrouwen, hoe overtuigend een speler ook lijkt. Als je een veiligere handelservaring wilt, kun je <tradeLink>MM2-items</tradeLink> in plaats daarvan via ons geautomatiseerde systeem verhandelen.",
+        "FAQ_TITLE": "Veelgestelde vragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Moet ik een bepaald niveau hebben om in MM2 te kunnen handelen?",
+            "PARAGRAPH_1": "Ja, je moet minimaal niveau 10 hebben bereikt in MM2 voordat je kunt handelen. Zodra je die drempel hebt bereikt, wordt handelen automatisch ontgrendeld zonder dat er extra stappen nodig zijn."
+          },
+          "ITEM_2": {
+            "QUESTION": "Waarom kan ik geen lid worden van een MM2-handelsserver?",
+            "PARAGRAPH_1": "De meest voorkomende reden is je Roblox-privacyinstellingen. Zorg ervoor dat 'Wie kan mij uitnodigen voor privéservers?' is ingesteld op 'Iedereen' in je Roblox-accountinstellingen. Als je account is geregistreerd als jonger dan 13 jaar, kun je vanwege de privacybeperkingen van Roblox geen deel nemen aan handelsserverlinks."
+          },
+          "ITEM_3": {
+            "QUESTION": "Hoe weet ik of een transactie in MM2 eerlijk is?",
+            "PARAGRAPH_1": "Controleer de waarde van elk betrokken item voordat je iets accepteert. Je kunt de BloxSwaps MM2-waardelijst gebruiken om de waarde van individuele items op te zoeken, of de MM2-trade-checker-tool als de transactie aan beide kanten meerdere items betreft."
+          },
+          "ITEM_4": {
+            "QUESTION": "Kan ik opgelicht worden op MM2-handelsservers?",
+            "PARAGRAPH_1": "Oplichting komt voor. De meest voorkomende vormen zijn de ‘last-second swap’, waarbij een handelaar een item met hoge waarde verwijdert vlak voordat je de transactie bevestigt, en ‘sharking’, waarbij een ervaren handelaar opzettelijk een lagere prijs biedt aan een nieuwere speler die de waarde van zijn items niet kent. Controleer altijd de waarden voordat je iets accepteert, bekijk beide kanten zorgvuldig voordat je op ‘accepteren’ klikt, en handel nooit op basis van vertrouwen."
+          },
+          "ITEM_5": {
+            "QUESTION": "Welke items kan ik verhandelen in MM2?",
+            "PARAGRAPH_1": "Je kunt de meeste items verhandelen, waaronder messen, wapens en huisdieren. Sommige items zijn niet verhandelbaar, zoals bepaalde evenementbeloningen en standaarditems. Als een item niet in het ruilvenster verschijnt, kan het niet worden verhandeld."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Website voor directe MM2-trading",
@@ -1424,7 +1501,7 @@
           "TITLE": "Hoe kan ik BloxSwaps gebruiken?",
           "INTRO": "BloxSwaps gebruiken is eenvoudig. Het platform regelt al het technische werk terwijl jij je richt op het kiezen van de items die je wilt. Zo gebruik je het:",
           "STEPS": {
-            "1": "Ga naar de <tradePageLink>BloxSwaps-tradingpagina</tradePageLink>.",
+            "1": "Ga naar de <tradePageLink>MM2-handelspagina</tradePageLink>.",
             "2": "Klik op \"Begin met traden\".",
             "3": "Voer je Roblox-gebruikersnaam in en klik op \"Doorgaan\".",
             "4": "Is het de juiste gebruikersnaam, selecteer dan \"Ja, dit ben ik\". Probeer anders opnieuw met de juiste gebruikersnaam.",
@@ -1453,12 +1530,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Ik heb hulp nodig met mijn trade. Wat moet ik doen?",
-          "PARAGRAPH_1": "Wanneer je hulp nodig hebt, kun je altijd contact met ons opnemen via Discord. Join onze server en stuur een bericht waarin je het probleem uitlegt, dan reageren we zo snel mogelijk."
+          "PARAGRAPH_1": "Als je hulp nodig hebt, kun je altijd <discordLink>contact met ons opnemen via Discord</discordLink>. Word lid van onze server en stuur een bericht waarin je uitlegt welk probleem je ondervindt. We nemen dan zo snel mogelijk contact met je op."
         },
         "VALUE_LIST": {
-          "TITLE": "BloxSwaps - Beste MM2-waardelijst!",
-          "PARAGRAPH_1": "MM2-itemwaarden begrijpen is essentieel om goede trades te maken. Bij BloxSwaps bieden we up-to-date MM2-waarden op basis van de betrouwbaarste waardelijsten en vraag en aanbod. Deze lijsten worden regelmatig bijgewerkt om de huidige tradingmarkt in Murder Mystery 2 te weerspiegelen, zodat je altijd weet of je een eerlijke trade krijgt.",
-          "PARAGRAPH_2": "Van Godly-messen tot rare guns: we helpen je de waarde van elk item te begrijpen zodat je met vertrouwen kunt traden!"
+          "TITLE": "Lijst met de meest nauwkeurige MM2-waarden",
+          "PARAGRAPH_1": "BloxSwaps onderhoudt een actuele <valuesLink>MM2-waarden</valuesLink>-pagina die is gebaseerd op betrouwbare marktgegevens en de werkelijke vraag en aanbod. De waarden worden regelmatig gecontroleerd en aangepast om weer te geven tegen welke prijs items daadwerkelijk worden verhandeld, en niet op basis van verouderde schattingen.",
+          "PARAGRAPH_2": "Voordat je een transactie uitvoert, kun je de huidige waarde van elk item in de collectie opzoeken, van gewone messen en wapens tot zeldzame Godlies en Ancients. Dit neemt het giswerk uit het handelen weg en helpt je te bepalen of een deal eerlijk is voordat je ermee akkoord gaat.",
+          "PARAGRAPH_3": "Als MM2-handelen nieuw voor je is, vormt de waardelijst een goed startpunt om de markt te leren kennen. Als je al ervaring hebt, kun je de lijst gebruiken als handige naslagbron om waarden te controleren zonder afhankelijk te zijn van externe bronnen."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Veelgestelde <accent>vragen</accent>",
+        "QUESTIONS": {
+          "Q1": "Moet ik een account aanmaken om op BloxSwaps te kunnen handelen?",
+          "A1": "Je hoeft geen account aan te maken. Je verifieert je identiteit met je Roblox-gebruikersnaam, wat rechtstreeks via het gedeelte 'Over' van je Roblox-profiel gebeurt. BloxSwaps vraagt op geen enkel moment om je Roblox-wachtwoord.",
+          "Q2": "Kan ik elk MM2-item verhandelen op BloxSwaps?",
+          "A2": "BloxSwaps heeft duizenden MM2-items in het assortiment, waaronder messen, vuurwapens en andere wapens. De beschikbaarheid is afhankelijk van de huidige voorraad, dus het aanbod kan variëren. Je kunt de volledige inventaris bekijken op de handelspagina om te zien wat er momenteel beschikbaar is.",
+          "Q3": "Wat zijn BloxSwaps-munten en vervallen ze?",
+          "A3": "BloxSwaps-munten worden automatisch gegenereerd wanneer de waarde van de door u aangeboden items hoger is dan de waarde van de items die u ontvangt. Het verschil wordt als munten op uw account bijgeschreven. Overgebleven munten blijven onbeperkt geldig en kunnen worden gebruikt voor toekomstige transacties.",
+          "Q4": "Gaat BloxSwaps in de toekomst ook andere games ondersteunen?",
+          "A4": "BloxSwaps werkt actief aan uitbreiding buiten MM2 om meer games te ondersteunen en nieuwe handelsmogelijkheden voor spelers te creëren. Meer details worden bekendgemaakt zodra er nieuwe games aan het platform worden toegevoegd.",
+          "Q5": "Kan ik BloxSwaps op mijn mobiel gebruiken?",
+          "A5": "Ja. BloxSwaps is volledig mobielvriendelijk en werkt op alle apparaten, waaronder desktop, tablet en mobiel. U kunt vanaf elk apparaat zonder problemen het aanbod bekijken, uw account verifiëren en transacties uitvoeren."
         }
       }
     }
@@ -1518,6 +1611,7 @@
       "PRIVACY_POLICY": "Privacybeleid",
       "REFUND_POLICY": "Restitutiebeleid"
     },
+    "MM2": "MM2",
     "RESOURCES": "Bronnen",
     "SUPPORT": "Support",
     "ROUTES": {
@@ -1526,7 +1620,9 @@
       "MM2_VALUES": "MM2-waardelijst",
       "TRADE": "MM2-trade",
       "AFFILIATE": "Affiliate",
-      "TRADE_CHECKER": "MM2-tradechecker"
+      "TRADE_CHECKER": "MM2-tradechecker",
+      "FREE_MM2_ITEMS": "Gratis MM2-items",
+      "TRADING_SERVERS": "MM2-handelsservers"
     },
     "SOCIALS": {
       "TITLE": "Sociale media",
@@ -1870,8 +1966,7 @@
       "WINNERS_PENDING": "De winnaars worden getrokken…",
       "NO_WINNERS": "Geen winnaars — er waren geen inzendingen voor deze weggeefactie.",
       "VALUE": "Waarde",
-      "STARTS_IN": "Begint in",
-      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+      "STARTS_IN": "Begint in"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1965,7 +2060,6 @@
       "JOIN": "Aanmelden",
       "STARTS_SOON": "Begint binnenkort",
       "JOINED": "Aangesloten"
-    },
-    "BUNDLE": "{count}-itembundel"
+    }
   }
 }
