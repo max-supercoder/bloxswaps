@@ -4,7 +4,6 @@ import type { Href } from "@web/data/Navigation";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import type { Locale } from "@web/src/i18n/utils";
 import { useMessages, useTranslations } from "next-intl";
-import { useMemo } from "react";
 
 type Props = {
   locale: Locale;
@@ -36,24 +35,21 @@ export default function PageHeader({
   const typeName = type ? titleCase(type) : null;
   const typeSlug = type?.toLowerCase();
 
-  const breadcrumbItems = useMemo(() => {
-    const items: { label: string; href: Href }[] = [
-      { label: tb("HOME"), href: "/" as Href },
-      { label: t("TITLE"), href: "/mm2-values" as Href },
-    ];
-    if (rarity && rarityName) {
-      items.push({
-        label: rarityName,
-        href: `/mm2-values/${rarity}` as Href,
-      });
-    } else if (type && typeName) {
-      items.push({
-        label: typeName,
-        href: `/mm2-values/${typeName.toLowerCase()}` as Href,
-      });
-    }
-    return items;
-  }, [t, tb, rarity, rarityName, type, typeName]);
+  const breadcrumbItems: { label: string; href: Href }[] = [
+    { label: tb("HOME"), href: "/" as Href },
+    { label: t("TITLE"), href: "/mm2-values" as Href },
+  ];
+  if (rarity && rarityName) {
+    breadcrumbItems.push({
+      label: rarityName,
+      href: `/mm2-values/${rarity}` as Href,
+    });
+  } else if (type && typeName) {
+    breadcrumbItems.push({
+      label: typeName,
+      href: `/mm2-values/${typeName.toLowerCase()}` as Href,
+    });
+  }
 
   const rarityH1: string | undefined = rarity
     ? messages?.PAGES?.VALUE_SHEET?.RARITY_PAGE?.BY_SLUG?.[rarity]?.H1

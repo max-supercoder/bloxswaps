@@ -1,5 +1,6 @@
 "use client";
 
+import type { Price } from "@bloxswaps/database";
 import type {
   ItemDetailsQuantityResponseDto,
   ItemHoldersResponseDto,
@@ -43,7 +44,7 @@ type Props = {
 const DOT_PATTERN_BG =
   "radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px)";
 
-function demandLabelKey(demand?: number | null) {
+function demandLabelKey(demand?: Price["demand"]) {
   if (typeof demand !== "number" || Number.isNaN(demand)) return "NONE";
   if (demand < 3) return "LOW";
   if (demand < 6) return "MEDIUM";
@@ -51,13 +52,63 @@ function demandLabelKey(demand?: number | null) {
   return "VERY_HIGH";
 }
 
-function demandTone(demand?: number | null) {
+function demandTone(demand?: Price["demand"]) {
   if (typeof demand !== "number" || Number.isNaN(demand))
     return "text-white/50";
   if (demand < 3) return "text-white/60";
   if (demand < 6) return "text-yellow-300";
   if (demand < 8) return "text-orange-300";
   return "text-red-400";
+}
+
+function CategoryValue({
+  type,
+}: {
+  type: ItemDetailsQuantityResponseDto["type"];
+}) {
+  if (!type) return "-";
+  if (type.toLowerCase() === "misc") return type;
+  return (
+    <Link
+      href={`/mm2-values/${type.toLowerCase()}` as never}
+      className="hover:text-accent transition-colors"
+    >
+      {type}
+    </Link>
+  );
+}
+
+function RarityValue({
+  chroma,
+  rarity,
+  rarityColor,
+  chromaLabel,
+}: {
+  chroma: ItemDetailsQuantityResponseDto["chroma"];
+  rarity: ItemDetailsQuantityResponseDto["rarity"];
+  rarityColor: string;
+  chromaLabel: string;
+}) {
+  if (!chroma && !rarity) return "-";
+  const slug = chroma ? "chroma" : rarity?.toLowerCase();
+  const label = chroma ? chromaLabel : rarity;
+  return (
+    <Link
+      href={`/mm2-values/${slug}` as never}
+      className="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
+    >
+      <span
+        aria-hidden="true"
+        className="h-2 w-2 rounded-[3px]"
+        style={{
+          background: chroma
+            ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
+            : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
+        }}
+      />
+      {label}
+    </Link>
+  );
 }
 
 export default function ItemDetailClient({
@@ -259,51 +310,20 @@ export default function ItemDetailClient({
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
                   <dt className="text-white/55">{t("CATEGORY")}</dt>
                   <dd className="font-medium text-white">
-                    {item.type ? (
-                      item.type.toLowerCase() === "misc" ? (
-                        item.type
-                      ) : (
-                        <Link
-                          href={
-                            `/mm2-values/${item.type.toLowerCase()}` as never
-                          }
-                          className="hover:text-accent transition-colors"
-                        >
-                          {item.type}
-                        </Link>
-                      )
-                    ) : (
-                      "-"
-                    )}
+                    <CategoryValue type={item.type} />
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">
                   <dt className="text-white/55">{t("RARITY")}</dt>
                   <dd className="font-medium text-white">
-                    {item.chroma || item.rarity ? (
-                      <Link
-                        href={
-                          `/mm2-values/${item.chroma ? "chroma" : item.rarity?.toLowerCase()}` as never
-                        }
-                        className="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="h-2 w-2 rounded-[3px]"
-                          style={{
-                            background: item.chroma
-                              ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
-                              : `linear-gradient(135deg, ${rarityColor}, ${rarityColor}dd)`,
-                          }}
-                        />
-                        {item.chroma
-                          ? tDetails("CHROMA_NAME", { name: "" }).trim() ||
-                            "Chroma"
-                          : item.rarity}
-                      </Link>
-                    ) : (
-                      "-"
-                    )}
+                    <RarityValue
+                      chroma={item.chroma}
+                      rarity={item.rarity}
+                      rarityColor={rarityColor}
+                      chromaLabel={
+                        tDetails("CHROMA_NAME", { name: "" }).trim() || "Chroma"
+                      }
+                    />
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-2.5">

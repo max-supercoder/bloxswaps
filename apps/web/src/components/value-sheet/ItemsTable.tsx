@@ -149,309 +149,311 @@ export default function ItemsTable({
     </button>
   );
 
-  return (
-    <>
-      {isMobile ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex h-9 items-center gap-1 rounded-lg border border-white/8 bg-white/5 p-0.5">
-            {sortOptions.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onSortChange(key)}
-                className={cn(
-                  "flex-1 rounded-md px-2 py-1 text-xs cursor-pointer transition-colors",
-                  sort === key
-                    ? "bg-white/10 font-medium text-white"
-                    : "text-white/60 hover:text-white/80",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-            <div className="mx-0.5 h-4 w-px shrink-0 bg-white/10" />
-            <button
-              type="button"
-              onClick={() => onDirChange(dir === "asc" ? "desc" : "asc")}
-              aria-label={dir === "asc" ? "Ascending" : "Descending"}
-              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white"
-            >
-              {dir === "asc" ? (
-                <ArrowUpIcon size={14} weight="bold" />
-              ) : (
-                <ArrowDownIcon size={14} weight="bold" />
-              )}
-            </button>
-          </div>
-
-          <div className="rounded-md overflow-hidden">
-            {items.length === 0 ? (
-              <EmptyState
-                hasActiveFilters={hasActiveFilters}
-                onResetFilters={onResetFilters}
-              />
-            ) : (
-              <ul className="divide-y divide-white/10">
-                {items.map((i) => {
-                  const rarityColor = rarityHex(i.rarity, false);
-                  const demand = i.currentPrices?.demand;
-                  const hasDemand =
-                    typeof demand === "number" && !Number.isNaN(demand);
-                  return (
-                    <li key={i.id}>
-                      <Link
-                        href={{
-                          pathname: "/mm2-values/[slug]",
-                          params: { slug: itemHrefSlug(i) },
-                        }}
-                        onClick={(e) => {
-                          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                          e.preventDefault();
-                          openItem(i);
-                        }}
-                        className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-left cursor-pointer hover:bg-white/3 transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
-                            style={{
-                              background: i.chroma
-                                ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
-                                : hexToRgba(rarityColor, 0.7),
-                            }}
-                            title={i.chroma ? "Chroma" : i.rarity || "Common"}
-                          >
-                            <div className="bg-black/90 rounded-l-none pl-px shrink-0">
-                              <div className="h-11 w-11 relative overflow-hidden rounded-l-none shrink">
-                                {i.image ? (
-                                  <Image
-                                    fill
-                                    unoptimized
-                                    alt={i.displayName}
-                                    className="object-cover shrink"
-                                    loading="lazy"
-                                    sizes="44px"
-                                    src={i.image}
-                                  />
-                                ) : (
-                                  <div className="h-full w-full grid place-items-center text-white/40 text-[10px]">
-                                    N/A
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-white text-sm font-medium truncate leading-tight">
-                              {i.chroma
-                                ? `Chroma ${i.displayName}`
-                                : i.displayName}
-                            </div>
-                            <div className="text-white/60 text-[11px] truncate leading-tight">
-                              {i.type || "-"}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-right shrink-0 flex items-center gap-2">
-                          <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
-                            {t("COL_SUPPLY")}
-                          </span>
-                          <span className="text-white text-xs font-medium tabular-nums">
-                            {i.circulatingSupply.toLocaleString()}
-                          </span>
-                          <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider ms-1">
-                            {t("COL_DEMAND")}
-                          </span>
-                          <span className="text-white text-xs font-medium tabular-nums">
-                            {hasDemand ? demand : "-"}
-                          </span>
-                          <span className="text-white text-sm font-semibold tabular-nums ms-2">
-                            {formatValue(i.currentPrices?.marketPrice)}
-                          </span>
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+  const mobileView = (
+    <div className="flex flex-col gap-2">
+      <div className="flex h-9 items-center gap-1 rounded-lg border border-white/8 bg-white/5 p-0.5">
+        {sortOptions.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => onSortChange(key)}
+            className={cn(
+              "flex-1 rounded-md px-2 py-1 text-xs cursor-pointer transition-colors",
+              sort === key
+                ? "bg-white/10 font-medium text-white"
+                : "text-white/60 hover:text-white/80",
             )}
-          </div>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="w-full rounded-xl">
+          >
+            {label}
+          </button>
+        ))}
+        <div className="mx-0.5 h-4 w-px shrink-0 bg-white/10" />
+        <button
+          type="button"
+          onClick={() => onDirChange(dir === "asc" ? "desc" : "asc")}
+          aria-label={dir === "asc" ? "Ascending" : "Descending"}
+          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white"
+        >
+          {dir === "asc" ? (
+            <ArrowUpIcon size={14} weight="bold" />
+          ) : (
+            <ArrowDownIcon size={14} weight="bold" />
+          )}
+        </button>
+      </div>
+
+      <div className="rounded-md overflow-hidden">
+        {items.length === 0 ? (
           <EmptyState
             hasActiveFilters={hasActiveFilters}
             onResetFilters={onResetFilters}
           />
-        </div>
-      ) : (
-        <div className="w-full rounded-xl overflow-clip">
-          <Table className="w-full" variant="secondary">
-            <Table.ScrollContainer>
-              <Table.Content
-                aria-label="Item values table"
-                className="min-w-[680px] w-full table-fixed"
-              >
-                <Table.Header>
-                  <Table.Column
-                    id="item"
-                    className="w-16 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+        ) : (
+          <ul className="divide-y divide-white/10">
+            {items.map((i) => {
+              const rarityColor = rarityHex(i.rarity, false);
+              const demand = i.currentPrices?.demand;
+              const hasDemand =
+                typeof demand === "number" && !Number.isNaN(demand);
+              return (
+                <li key={i.id}>
+                  <Link
+                    href={{
+                      pathname: "/mm2-values/[slug]",
+                      params: { slug: itemHrefSlug(i) },
+                    }}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                      e.preventDefault();
+                      openItem(i);
+                    }}
+                    className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-left cursor-pointer hover:bg-white/3 transition-colors"
                   >
-                    {t("COL_ITEM")}
-                  </Table.Column>
-                  <Table.Column
-                    id="name"
-                    isRowHeader
-                    className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleSortClick("name")}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors -mx-1 px-1",
-                        sort === "name" ? "text-white" : "hover:text-white/80",
-                      )}
-                    >
-                      {t("COL_NAME")}
-                      <SortIndicator active={sort === "name"} dir={dir} />
-                    </button>
-                  </Table.Column>
-                  <Table.Column
-                    id="rarity"
-                    className="hidden w-40 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 lg:table-cell py-2"
-                  >
-                    {t("COL_RARITY")}
-                  </Table.Column>
-                  <Table.Column
-                    id="supply"
-                    className="w-28 bg-white/5 text-center text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
-                  >
-                    {headerButton("supply", t("COL_SUPPLY"), true)}
-                  </Table.Column>
-                  <Table.Column
-                    id="demand"
-                    className="w-28 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
-                  >
-                    {headerButton("demand", t("COL_DEMAND"), true)}
-                  </Table.Column>
-                  <Table.Column
-                    id="market"
-                    className="w-32 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
-                  >
-                    {headerButton("market", t("COL_MARKET"), true)}
-                  </Table.Column>
-                </Table.Header>
-                <Table.Body>
-                  {items.map((i) => {
-                    const color = rarityHex(i.rarity, i.chroma);
-                    const demand = i.currentPrices?.demand;
-                    const hasDemand =
-                      typeof demand === "number" && !Number.isNaN(demand);
-                    return (
-                      <Table.Row
-                        key={i.id}
-                        id={i.id}
-                        className="hover:bg-white/3 cursor-pointer"
-                        onAction={() => openItem(i)}
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
+                        style={{
+                          background: i.chroma
+                            ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
+                            : hexToRgba(rarityColor, 0.7),
+                        }}
+                        title={i.chroma ? "Chroma" : i.rarity || "Common"}
                       >
-                        <Table.Cell className="py-2">
-                          <div className="relative h-11 w-11 overflow-hidden rounded-md bg-white/5">
+                        <div className="bg-black/90 rounded-l-none pl-px shrink-0">
+                          <div className="h-11 w-11 relative overflow-hidden rounded-l-none shrink">
                             {i.image ? (
                               <Image
                                 fill
+                                unoptimized
                                 alt={i.displayName}
-                                className="object-cover"
+                                className="object-cover shrink"
+                                loading="lazy"
                                 sizes="44px"
                                 src={i.image}
                               />
                             ) : (
-                              <div className="grid h-full w-full place-items-center text-[10px] text-white/40">
+                              <div className="h-full w-full grid place-items-center text-white/40 text-[10px]">
                                 N/A
                               </div>
                             )}
                           </div>
-                        </Table.Cell>
-                        <Table.Cell className="py-2 shadow-none">
-                          <div className="flex flex-col leading-tight">
-                            <Link
-                              href={{
-                                pathname: "/mm2-values/[slug]",
-                                params: {
-                                  slug: itemHrefSlug(i),
-                                },
-                              }}
-                              onClick={(e) => {
-                                if (e.metaKey || e.ctrlKey || e.shiftKey)
-                                  return;
-                                e.preventDefault();
-                                openItem(i);
-                              }}
-                              className="text-sm font-medium text-white"
-                            >
-                              {i.chroma
-                                ? `Chroma ${i.displayName}`
-                                : i.displayName}
-                            </Link>
-                            <span className="text-[11px] text-white/50">
-                              {i.type || "-"}
-                            </span>
-                          </div>
-                        </Table.Cell>
-                        <Table.Cell className="hidden lg:table-cell py-2">
+                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-white text-sm font-medium truncate leading-tight">
+                          {i.chroma ? `Chroma ${i.displayName}` : i.displayName}
+                        </div>
+                        <div className="text-white/60 text-[11px] truncate leading-tight">
+                          {i.type || "-"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 flex items-center gap-2">
+                      <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
+                        {t("COL_SUPPLY")}
+                      </span>
+                      <span className="text-white text-xs font-medium tabular-nums">
+                        {i.circulatingSupply.toLocaleString()}
+                      </span>
+                      <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider ms-1">
+                        {t("COL_DEMAND")}
+                      </span>
+                      <span className="text-white text-xs font-medium tabular-nums">
+                        {hasDemand ? demand : "-"}
+                      </span>
+                      <span className="text-white text-sm font-semibold tabular-nums ms-2">
+                        {formatValue(i.currentPrices?.marketPrice)}
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+
+  const desktopBody =
+    items.length === 0 ? (
+      <div className="w-full rounded-xl">
+        <EmptyState
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={onResetFilters}
+        />
+      </div>
+    ) : (
+      <div className="w-full rounded-xl overflow-clip">
+        <Table className="w-full" variant="secondary">
+          <Table.ScrollContainer>
+            <Table.Content
+              aria-label="Item values table"
+              className="min-w-[680px] w-full table-fixed"
+            >
+              <Table.Header>
+                <Table.Column
+                  id="item"
+                  className="w-16 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                >
+                  {t("COL_ITEM")}
+                </Table.Column>
+                <Table.Column
+                  id="name"
+                  isRowHeader
+                  className="bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSortClick("name")}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors -mx-1 px-1",
+                      sort === "name" ? "text-white" : "hover:text-white/80",
+                    )}
+                  >
+                    {t("COL_NAME")}
+                    <SortIndicator active={sort === "name"} dir={dir} />
+                  </button>
+                </Table.Column>
+                <Table.Column
+                  id="rarity"
+                  className="hidden w-40 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 lg:table-cell py-2"
+                >
+                  {t("COL_RARITY")}
+                </Table.Column>
+                <Table.Column
+                  id="supply"
+                  className="w-28 bg-white/5 text-center text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                >
+                  {headerButton("supply", t("COL_SUPPLY"), true)}
+                </Table.Column>
+                <Table.Column
+                  id="demand"
+                  className="w-28 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                >
+                  {headerButton("demand", t("COL_DEMAND"), true)}
+                </Table.Column>
+                <Table.Column
+                  id="market"
+                  className="w-32 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                >
+                  {headerButton("market", t("COL_MARKET"), true)}
+                </Table.Column>
+              </Table.Header>
+              <Table.Body>
+                {items.map((i) => {
+                  const color = rarityHex(i.rarity, i.chroma);
+                  const demand = i.currentPrices?.demand;
+                  const hasDemand =
+                    typeof demand === "number" && !Number.isNaN(demand);
+                  return (
+                    <Table.Row
+                      key={i.id}
+                      id={i.id}
+                      className="hover:bg-white/3 cursor-pointer"
+                      onAction={() => openItem(i)}
+                    >
+                      <Table.Cell className="py-2">
+                        <div className="relative h-11 w-11 overflow-hidden rounded-md bg-white/5">
+                          {i.image ? (
+                            <Image
+                              fill
+                              alt={i.displayName}
+                              className="object-cover"
+                              sizes="44px"
+                              src={i.image}
+                            />
+                          ) : (
+                            <div className="grid h-full w-full place-items-center text-[10px] text-white/40">
+                              N/A
+                            </div>
+                          )}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell className="py-2 shadow-none">
+                        <div className="flex flex-col leading-tight">
                           <Link
                             href={{
                               pathname: "/mm2-values/[slug]",
                               params: {
-                                slug: i.chroma
-                                  ? "chroma"
-                                  : (i.rarity || "").toLowerCase(),
+                                slug: itemHrefSlug(i),
                               },
                             }}
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => e.stopPropagation()}
-                            className="group/rarity inline-flex items-center gap-2"
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                              e.preventDefault();
+                              openItem(i);
+                            }}
+                            className="text-sm font-medium text-white"
                           >
-                            <span
-                              aria-hidden="true"
-                              className="h-2 w-2 shrink-0 rounded-[3px]"
-                              style={{
-                                background: i.chroma
-                                  ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
-                                  : `linear-gradient(135deg, ${color}, ${color}dd)`,
-                                boxShadow: i.chroma
-                                  ? "0 0 6px rgba(254,2,211,0.3)"
-                                  : `0 0 6px ${hexToRgba(color, 0.25)}`,
-                              }}
-                            />
-                            <span className="text-xs text-white/70 transition-colors group-hover/rarity:text-white">
-                              {i.rarity === "GODLY" ? "CHROMA" : i.rarity}
-                            </span>
+                            {i.chroma
+                              ? `Chroma ${i.displayName}`
+                              : i.displayName}
                           </Link>
-                        </Table.Cell>
-                        <Table.Cell className="text-center py-2">
-                          <span className="text-sm text-white/80 tabular-nums">
-                            {i.circulatingSupply.toLocaleString()}
+                          <span className="text-[11px] text-white/50">
+                            {i.type || "-"}
                           </span>
-                        </Table.Cell>
-                        <Table.Cell className="text-center py-2">
-                          <span className="text-sm text-white/80 tabular-nums">
-                            {hasDemand ? demand : "-"}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell className="hidden lg:table-cell py-2">
+                        <Link
+                          href={{
+                            pathname: "/mm2-values/[slug]",
+                            params: {
+                              slug: i.chroma
+                                ? "chroma"
+                                : (i.rarity || "").toLowerCase(),
+                            },
+                          }}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                          className="group/rarity inline-flex items-center gap-2"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 shrink-0 rounded-[3px]"
+                            style={{
+                              background: i.chroma
+                                ? "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)"
+                                : `linear-gradient(135deg, ${color}, ${color}dd)`,
+                              boxShadow: i.chroma
+                                ? "0 0 6px rgba(254,2,211,0.3)"
+                                : `0 0 6px ${hexToRgba(color, 0.25)}`,
+                            }}
+                          />
+                          <span className="text-xs text-white/70 transition-colors group-hover/rarity:text-white">
+                            {i.rarity === "GODLY" ? "CHROMA" : i.rarity}
                           </span>
-                        </Table.Cell>
-                        <Table.Cell className="text-center py-2">
-                          <span className="text-sm font-semibold text-white tabular-nums">
-                            {formatValue(i.currentPrices?.marketPrice)}
-                          </span>
-                        </Table.Cell>
-                      </Table.Row>
-                    );
-                  })}
-                </Table.Body>
-              </Table.Content>
-            </Table.ScrollContainer>
-          </Table>
-        </div>
-      )}
+                        </Link>
+                      </Table.Cell>
+                      <Table.Cell className="text-center py-2">
+                        <span className="text-sm text-white/80 tabular-nums">
+                          {i.circulatingSupply.toLocaleString()}
+                        </span>
+                      </Table.Cell>
+                      <Table.Cell className="text-center py-2">
+                        <span className="text-sm text-white/80 tabular-nums">
+                          {hasDemand ? demand : "-"}
+                        </span>
+                      </Table.Cell>
+                      <Table.Cell className="text-center py-2">
+                        <span className="text-sm font-semibold text-white tabular-nums">
+                          {formatValue(i.currentPrices?.marketPrice)}
+                        </span>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table.Content>
+          </Table.ScrollContainer>
+        </Table>
+      </div>
+    );
+
+  return (
+    <>
+      {isMobile ? mobileView : desktopBody}
       <ItemDetailsModal
         item={activeItem}
         isOpen={activeItem !== null}

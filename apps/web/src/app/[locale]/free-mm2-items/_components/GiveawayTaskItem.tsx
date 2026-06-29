@@ -16,6 +16,32 @@ import { GIVEAWAY_TASK_VERIFY_MS } from "./giveaway-utils";
 
 type GiveawayTask = GiveawayResponseDto["tasks"][number];
 
+function TaskButtonLabel({
+  processing,
+  isAuthenticated,
+  t,
+}: {
+  processing: boolean;
+  isAuthenticated: boolean;
+  t: ReturnType<typeof useTranslations<"GIVEAWAY">>;
+}) {
+  if (processing) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <CircleNotchIcon size={16} className="animate-spin" />
+        {t("TASK.VERIFYING")}
+      </span>
+    );
+  }
+  if (!isAuthenticated) return t("TASK.LOGIN_REQUIRED");
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {t("TASK.COMPLETE")}
+      <ArrowSquareOutIcon size={15} weight="bold" />
+    </span>
+  );
+}
+
 export function GiveawayTaskItem({
   giveawayId,
   task,
@@ -95,19 +121,11 @@ export function GiveawayTaskItem({
           variant="secondary"
           onPress={handleAction}
         >
-          {processing ? (
-            <span className="inline-flex items-center gap-1.5">
-              <CircleNotchIcon size={16} className="animate-spin" />
-              {t("TASK.VERIFYING")}
-            </span>
-          ) : !isAuthenticated ? (
-            t("TASK.LOGIN_REQUIRED")
-          ) : (
-            <span className="inline-flex items-center gap-1.5">
-              {t("TASK.COMPLETE")}
-              <ArrowSquareOutIcon size={15} weight="bold" />
-            </span>
-          )}
+          <TaskButtonLabel
+            processing={processing}
+            isAuthenticated={isAuthenticated}
+            t={t}
+          />
         </Button>
       )}
     </div>

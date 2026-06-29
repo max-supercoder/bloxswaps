@@ -6,7 +6,7 @@ import type {
   ItemDetailsQuantityResponseDto,
   SettingRequestResponseDto,
 } from "@bloxswaps/dto";
-import { Button, Card, SearchField, Spinner, Switch } from "@heroui/react";
+import { Button, Card, cn, SearchField, Spinner, Switch } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
   CurrencyCircleDollarIcon,
@@ -47,7 +47,10 @@ function calcBuySell(
   };
 }
 
-interface NumberFieldProps {
+// Domain-specific text input that keeps its value as a raw string so the parent
+// can run derived-price logic on partial/empty input. Not a reinvention of
+// HeroUI's numeric NumberField (which works on `number` + spinner buttons).
+interface PriceNumberInputProps {
   description?: string;
   label: string;
   max?: string;
@@ -58,7 +61,7 @@ interface NumberFieldProps {
   onChange: (value: string) => void;
 }
 
-function NumberField({
+function PriceNumberInput({
   description,
   label,
   max,
@@ -67,7 +70,7 @@ function NumberField({
   step,
   value,
   onChange,
-}: NumberFieldProps) {
+}: PriceNumberInputProps) {
   return (
     <label className="block space-y-1.5">
       <span className="text-xs font-bold text-white">{label}</span>
@@ -125,7 +128,7 @@ function SpreadManager({
 
         <div className="flex items-end gap-3">
           <div className="flex-1">
-            <NumberField
+            <PriceNumberInput
               label="Spread (%)"
               max="100"
               min="0"
@@ -154,6 +157,89 @@ function SpreadManager({
       </div>
     </Card>
   );
+}
+
+interface ItemListProps {
+  filteredItems: ItemDetailsQuantityResponseDto[];
+  isLoadingItems: boolean;
+  search: string;
+  selectedItem: ItemDetailsQuantityResponseDto | null;
+  onSelectItem: (item: ItemDetailsQuantityResponseDto) => void;
+}
+
+function ItemList({
+  filteredItems,
+  isLoadingItems,
+  search,
+  selectedItem,
+  onSelectItem,
+}: ItemListProps) {
+  if (isLoadingItems) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Spinner color="current" size="sm" />
+        <span className="ml-3 text-sm text-gray-400">Loading items...</span>
+      </div>
+    );
+  }
+
+  if (filteredItems.length === 0) {
+    return (
+      <div className="py-12 text-center text-sm text-gray-500">
+        {search ? "No items match your search" : "No items found"}
+      </div>
+    );
+  }
+
+  return filteredItems.map((item) => (
+    <button
+      key={item.id}
+      className={cn(
+        "flex w-full items-center gap-3 border-b border-border/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-surface/30",
+        selectedItem?.id === item.id &&
+          "border-l-2 border-l-accent bg-surface/40",
+      )}
+      type="button"
+      onClick={() => onSelectItem(item)}
+    >
+      {item.image ? (
+        <Image
+          alt={item.displayName}
+          className="rounded bg-overlay object-contain"
+          height={36}
+          src={item.image}
+          width={36}
+        />
+      ) : null}
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="truncate text-sm font-medium text-white">
+            {item.displayName}
+          </span>
+          {item.manualPrice ? (
+            <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
+              LOCKED
+            </span>
+          ) : null}
+        </div>
+
+        <div className="mt-0.5 flex items-center gap-2">
+          <span className="text-[11px] text-gray-500">{item.rarity}</span>
+          <span className="text-[11px] text-gray-600">.</span>
+          <span className="text-[11px] text-gray-500">{item.type}</span>
+          {item.currentPrices ? (
+            <>
+              <span className="text-[11px] text-gray-600">.</span>
+              <span className="text-[11px] text-emerald-400">
+                {Number(item.currentPrices.marketPrice)}
+              </span>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </button>
+  ));
 }
 
 export default function PriceManagement() {
@@ -238,7 +324,7 @@ export default function PriceManagement() {
       { itemDetailsId: selectedItem.id, manualPrice: checked },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ["adminItems"] });
+          queryClient.invalidateQueries({ queryKey: adminItemKeys.all });
           setSelectedItem((previous) =>
             previous ? { ...previous, manualPrice: checked } : null,
           );
@@ -284,18 +370,16 @@ export default function PriceManagement() {
       Number.isNaN(parsedBuyPrice) ||
       Number.isNaN(parsedSellPrice) ||
       Number.isNaN(parsedDemand)
-    ) {
+    )
       return;
-    }
 
     if (
       parsedMarketPrice <= 0 ||
       parsedBuyPrice <= 0 ||
       parsedSellPrice <= 0 ||
       parsedDemand <= 0
-    ) {
+    )
       return;
-    }
 
     createPrice.mutate(
       {
@@ -307,7 +391,7 @@ export default function PriceManagement() {
       },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ["adminItems"] });
+          queryClient.invalidateQueries({ queryKey: adminItemKeys.all });
         },
       },
     );
@@ -417,74 +501,13 @@ export default function PriceManagement() {
               </SearchField>
 
               <div className="max-h-[420px] overflow-y-auto rounded-md border border-border/40 bg-background scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#1A1A1D]">
-                {isLoadingItems ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Spinner color="current" size="sm" />
-                    <span className="ml-3 text-sm text-gray-400">
-                      Loading items...
-                    </span>
-                  </div>
-                ) : filteredItems.length === 0 ? (
-                  <div className="py-12 text-center text-sm text-gray-500">
-                    {search ? "No items match your search" : "No items found"}
-                  </div>
-                ) : (
-                  filteredItems.map((item) => (
-                    <button
-                      key={item.id}
-                      className={`flex w-full items-center gap-3 border-b border-border/20 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-surface/30 ${
-                        selectedItem?.id === item.id
-                          ? "border-l-2 border-l-accent bg-surface/40"
-                          : ""
-                      }`}
-                      type="button"
-                      onClick={() => handleSelectItem(item)}
-                    >
-                      {item.image ? (
-                        <Image
-                          alt={item.displayName}
-                          className="rounded bg-overlay object-contain"
-                          height={36}
-                          src={item.image}
-                          width={36}
-                        />
-                      ) : null}
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium text-white">
-                            {item.displayName}
-                          </span>
-                          {item.manualPrice ? (
-                            <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
-                              LOCKED
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <div className="mt-0.5 flex items-center gap-2">
-                          <span className="text-[11px] text-gray-500">
-                            {item.rarity}
-                          </span>
-                          <span className="text-[11px] text-gray-600">.</span>
-                          <span className="text-[11px] text-gray-500">
-                            {item.type}
-                          </span>
-                          {item.currentPrices ? (
-                            <>
-                              <span className="text-[11px] text-gray-600">
-                                .
-                              </span>
-                              <span className="text-[11px] text-emerald-400">
-                                {Number(item.currentPrices.marketPrice)}
-                              </span>
-                            </>
-                          ) : null}
-                        </div>
-                      </div>
-                    </button>
-                  ))
-                )}
+                <ItemList
+                  filteredItems={filteredItems}
+                  isLoadingItems={isLoadingItems}
+                  search={search}
+                  selectedItem={selectedItem}
+                  onSelectItem={handleSelectItem}
+                />
               </div>
             </div>
 
@@ -577,7 +600,10 @@ export default function PriceManagement() {
                       >
                         {({ isSelected }) => (
                           <Switch.Control
-                            className={`border border-white/10 bg-surface transition-colors ${isSelected ? "border-amber-400/40 bg-amber-500" : ""}`}
+                            className={cn(
+                              "border border-white/10 bg-surface transition-colors",
+                              isSelected && "border-amber-400/40 bg-amber-500",
+                            )}
                           >
                             <Switch.Thumb className="bg-white shadow-md" />
                           </Switch.Control>
@@ -609,7 +635,7 @@ export default function PriceManagement() {
                     </div>
 
                     <div className="space-y-3">
-                      <NumberField
+                      <PriceNumberInput
                         label="Market Price"
                         placeholder="0.00"
                         step="0.01"
@@ -618,14 +644,14 @@ export default function PriceManagement() {
                       />
 
                       <div className="grid grid-cols-2 gap-3">
-                        <NumberField
+                        <PriceNumberInput
                           label="Buy Price"
                           placeholder="0.00"
                           step="0.01"
                           value={buyPrice}
                           onChange={handleBuyPriceChange}
                         />
-                        <NumberField
+                        <PriceNumberInput
                           label="Sell Price"
                           placeholder="0.00"
                           step="0.01"
@@ -634,7 +660,7 @@ export default function PriceManagement() {
                         />
                       </div>
 
-                      <NumberField
+                      <PriceNumberInput
                         label="Demand"
                         placeholder="1"
                         value={demand}
@@ -673,7 +699,7 @@ export default function PriceManagement() {
 
                     <div className="flex items-end gap-3">
                       <div className="flex-1">
-                        <NumberField
+                        <PriceNumberInput
                           label="Stock Limit"
                           min="0"
                           placeholder="189"
