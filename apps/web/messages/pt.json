@@ -1484,7 +1484,7 @@
           "TITLE": "Como posso usar o BloxSwaps?",
           "INTRO": "Usar o BloxSwaps é muito simples. A plataforma trata de todo o trabalho técnico enquanto você se concentra em selecionar os itens que deseja. Veja como você pode usá-la:",
           "STEPS": {
-            "1": "Vá para a <tradePageLink>página de trade da BloxSwaps</tradePageLink>.",
+            "1": "Aceda à página <tradePageLink>MM2 de negociação</tradePageLink>.",
             "2": "Clique em «Começar a negociar».",
             "3": "Introduza o seu nome de utilizador Roblox e clique em «Continuar».",
             "4": "Se for o nome de utilizador correto, selecione «Sim, sou eu». Caso contrário, tente novamente com o nome de utilizador correto.",
@@ -1513,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Preciso de ajuda com a minha transação. O que devo fazer?",
-          "PARAGRAPH_1": "Sempre que precisar de ajuda, pode entrar em contacto connosco através do Discord. Junte-se ao nosso servidor e envie uma mensagem explicando o problema que está a enfrentar, e entraremos em contacto consigo o mais rápido possível."
+          "PARAGRAPH_1": "Sempre que precisar de ajuda, pode sempre <discordLink>contactar-nos através do Discord</discordLink>. Junte-se ao nosso servidor e envie uma mensagem a explicar o problema que está a enfrentar, e entraremos em contacto consigo assim que possível."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps - A melhor lista de valores MM2!",
-          "PARAGRAPH_1": "Compreender os valores dos itens MM2 é fundamental para fazer boas negociações. Na BloxSwaps, fornecemos valores MM2 atualizados com base nas listas de valores mais fiáveis e na oferta e procura. Estas listas são atualizadas regularmente para refletir o mercado de negociação atual no Murder Mystery 2, para que saiba sempre se está a fazer uma negociação justa.",
-          "PARAGRAPH_2": "De facas divinas a armas raras, ajudamos você a entender o valor de cada item para que possa negociar com confiança!"
+          "TITLE": "Lista dos valores MM2 mais precisos",
+          "PARAGRAPH_1": "A BloxSwaps mantém uma página atualizada com os valores <valuesLink>MM2</valuesLink>, baseada em dados de mercado fiáveis e na oferta e procura reais. Os valores são revistos e ajustados regularmente para refletir os preços reais a que os itens estão a ser negociados, e não estimativas desatualizadas.",
+          "PARAGRAPH_2": "Antes de efetuar qualquer transação, pode consultar o valor atual de qualquer item da coleção, desde facas e armas comuns até aos raros Godlies e Ancients. Isto elimina as suposições nas transações e ajuda-o a perceber se um negócio é justo antes de se comprometer com ele.",
+          "PARAGRAPH_3": "Se é novo na negociação MM2, a lista de valores é um excelente ponto de partida para aprender sobre o mercado. Se já tem experiência, esta lista serve como referência rápida para confirmar valores sem ter de recorrer a fontes externas."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Perguntas frequentes <accent></accent>",
+        "QUESTIONS": {
+          "Q1": "É necessário criar uma conta para negociar na BloxSwaps?",
+          "A1": "Não é necessário criar uma conta. A verificação da identidade é feita através do nome de utilizador do Roblox, diretamente na secção «Sobre» do seu perfil do Roblox. O BloxSwaps nunca solicita a sua palavra-passe do Roblox em momento algum.",
+          "Q2": "Posso negociar qualquer item MM2 no BloxSwaps?",
+          "A2": "A BloxSwaps disponibiliza milhares de itens MM2, incluindo facas, armas de fogo e outras armas. A disponibilidade depende do stock atual, pelo que os itens podem variar. Pode consultar o inventário completo na página de negociação para ver o que está disponível neste momento.",
+          "Q3": "O que são as moedas BloxSwaps e têm prazo de validade?",
+          "A3": "As moedas BloxSwaps são geradas automaticamente quando o valor dos itens que oferece excede o valor dos itens que recebe. A diferença é armazenada como moedas na sua conta. As moedas restantes são transferidas indefinidamente e podem ser utilizadas em qualquer transação futura.",
+          "Q4": "A BloxSwaps irá suportar outros jogos no futuro?",
+          "A4": "A BloxSwaps está a trabalhar ativamente para expandir-se para além do MM2, com o objetivo de suportar mais jogos e abrir novas oportunidades de negociação para os jogadores. Serão anunciados mais detalhes à medida que novos jogos forem adicionados à plataforma.",
+          "Q5": "Posso utilizar o BloxSwaps no telemóvel?",
+          "A5": "Sim. A BloxSwaps é totalmente compatível com dispositivos móveis e funciona em todos os dispositivos, incluindo computadores, tablets e telemóveis. Pode consultar o inventário, verificar a sua conta e realizar transações a partir de qualquer dispositivo sem quaisquer problemas."
         }
       }
     }
@@ -1588,8 +1604,8 @@
       "TRADE": "MM2 Negociar",
       "AFFILIATE": "Filial",
       "TRADE_CHECKER": "MM2 Verificador de Negociação",
-      "TRADING_SERVERS": "Servidores de negociação MM2",
-      "FREE_MM2_ITEMS": "Itens MM2 gratuitos"
+      "FREE_MM2_ITEMS": "Itens MM2 gratuitos",
+      "TRADING_SERVERS": "Servidores de negociação MM2"
     },
     "SOCIALS": {
       "TITLE": "Mídia Social",

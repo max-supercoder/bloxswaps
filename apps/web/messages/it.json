@@ -1484,7 +1484,7 @@
           "TITLE": "Come posso usare BloxSwaps?",
           "INTRO": "Usare BloxSwaps è semplice. La piattaforma gestisce tutto il lavoro tecnico mentre tu ti concentri sulla selezione degli oggetti che vuoi. Ecco come puoi usarla:",
           "STEPS": {
-            "1": "Vai alla <tradePageLink>pagina di scambio BloxSwaps</tradePageLink>.",
+            "1": "Vai alla pagina <tradePageLink>MM2 trading</tradePageLink>.",
             "2": "Clicca su \"Inizia a scambiare\".",
             "3": "Inserisci il tuo nome utente Roblox e clicca su \"Continua\".",
             "4": "Se il nome utente è corretto, seleziona \"Sì, sono io\". Altrimenti riprova con il nome utente corretto.",
@@ -1513,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Ho bisogno di aiuto con il mio scambio. Cosa devo fare?",
-          "PARAGRAPH_1": "Quando hai bisogno di aiuto, puoi sempre contattarci tramite Discord. Unisciti al nostro server e invia un messaggio spiegando il problema che stai riscontrando; ti risponderemo il prima possibile."
+          "PARAGRAPH_1": "Se hai bisogno di aiuto, puoi sempre <discordLink>contattarci tramite Discord</discordLink>. Unisciti al nostro server e invia un messaggio spiegando il problema che stai riscontrando: ti risponderemo il prima possibile."
         },
         "VALUE_LIST": {
-          "TITLE": "BloxSwaps - La migliore lista valori MM2!",
-          "PARAGRAPH_1": "Capire i valori degli oggetti MM2 è fondamentale per fare buoni scambi. Su BloxSwaps forniamo valori MM2 aggiornati basati sulle liste valori più affidabili e su domanda e offerta. Queste liste vengono aggiornate regolarmente per riflettere il mercato di scambio attuale in Murder Mystery 2, così saprai sempre se stai ottenendo uno scambio equo.",
-          "PARAGRAPH_2": "Dai coltelli Godly alle pistole rare, ti aiutiamo a capire il valore di ogni oggetto così puoi scambiare con fiducia!"
+          "TITLE": "Elenco dei valori MM2 più accurati",
+          "PARAGRAPH_1": "BloxSwaps mantiene aggiornata la pagina <valuesLink>Valori MM2</valuesLink>, basata su dati di mercato affidabili e sull'effettiva domanda e offerta. I valori vengono rivisti e adeguati regolarmente per riflettere il prezzo effettivo di scambio degli articoli, non stime obsolete.",
+          "PARAGRAPH_2": "Prima di effettuare qualsiasi scambio, puoi verificare il valore attuale di qualsiasi oggetto della collezione, dai comuni coltelli e pistole ai rari Godlies e Ancients. Questo elimina le incertezze dal trading e ti aiuta a capire se un affare è equo prima di impegnarti.",
+          "PARAGRAPH_3": "Se sei alle prime armi con il trading su MM2, l'elenco dei valori rappresenta un ottimo punto di partenza per imparare a conoscere il mercato. Se invece hai già esperienza, ti offre un riferimento rapido per verificare i valori senza dover ricorrere a fonti esterne."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Domande frequenti <accent></accent>",
+        "QUESTIONS": {
+          "Q1": "Devo creare un account per fare trading su BloxSwaps?",
+          "A1": "Non è richiesta la creazione di un account. La verifica dell'identità avviene utilizzando il nome utente di Roblox, direttamente dalla sezione \"Informazioni\" del proprio profilo Roblox. BloxSwaps non richiede mai la password di Roblox in nessun momento.",
+          "Q2": "Posso scambiare qualsiasi oggetto MM2 su BloxSwaps?",
+          "A2": "BloxSwaps offre migliaia di articoli MM2, tra cui coltelli, pistole e altre armi. La disponibilità dipende dalle scorte attuali, pertanto gli articoli possono variare. È possibile sfogliare l'inventario completo nella pagina di scambio per vedere cosa è attualmente disponibile.",
+          "Q3": "Cosa sono i BloxSwaps Coins e hanno una scadenza?",
+          "A3": "Le monete BloxSwaps vengono generate automaticamente quando il valore degli oggetti offerti supera quello degli oggetti ricevuti. La differenza viene accreditata sotto forma di monete sul tuo conto. Le monete residue vengono riportate a tempo indeterminato e possono essere utilizzate per qualsiasi scambio futuro.",
+          "Q4": "BloxSwaps supporterà altri giochi in futuro?",
+          "A4": "BloxSwaps sta lavorando attivamente per espandersi oltre MM2, con l'obiettivo di supportare un numero maggiore di giochi e offrire nuove opportunità di trading ai giocatori. Ulteriori dettagli saranno resi noti man mano che nuovi giochi verranno aggiunti alla piattaforma.",
+          "Q5": "Posso utilizzare BloxSwaps sui dispositivi mobili?",
+          "A5": "Sì. BloxSwaps è completamente ottimizzato per i dispositivi mobili e funziona su tutti i dispositivi, inclusi computer desktop, tablet e smartphone. È possibile sfogliare l'inventario, verificare il proprio account ed effettuare operazioni di trading da qualsiasi dispositivo senza alcun problema."
         }
       }
     }
@@ -1588,8 +1604,8 @@
       "TRADE": "Scambio MM2",
       "AFFILIATE": "Affiliato",
       "TRADE_CHECKER": "Controllo scambi MM2",
-      "TRADING_SERVERS": "Server di trading MM2",
-      "FREE_MM2_ITEMS": "Oggetti MM2 gratuiti"
+      "FREE_MM2_ITEMS": "Oggetti MM2 gratuiti",
+      "TRADING_SERVERS": "Server di trading MM2"
     },
     "SOCIALS": {
       "TITLE": "Social media",

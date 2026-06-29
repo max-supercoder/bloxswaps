@@ -1484,7 +1484,7 @@
           "TITLE": "Bagaimana saya boleh menggunakan BloxSwaps?",
           "INTRO": "Menggunakan BloxSwaps mudah. Platform mengendalikan semua kerja teknikal sementara anda fokus memilih item yang anda mahu. Begini cara menggunakannya:",
           "STEPS": {
-            "1": "Pergi ke <tradePageLink>halaman dagangan BloxSwaps</tradePageLink>.",
+            "1": "Pergi ke halaman dagangan <tradePageLink>MM2</tradePageLink>.",
             "2": "Klik \"Mula Berdagang.\"",
             "3": "Masukkan nama pengguna Roblox anda dan klik \"Teruskan.\"",
             "4": "Jika nama pengguna betul, pilih \"Ya, ini saya.\" Jika tidak, cuba lagi dengan nama pengguna yang betul.",
@@ -1513,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Saya perlukan bantuan dengan dagangan saya. Apa yang perlu saya lakukan?",
-          "PARAGRAPH_1": "Bila-bila masa anda memerlukan bantuan, anda boleh menghubungi kami melalui Discord. Sertai server kami dan hantar mesej menerangkan isu yang anda alami, dan kami akan membalas secepat mungkin."
+          "PARAGRAPH_1": "Apabila anda memerlukan bantuan, anda sentiasa boleh <discordLink>hubungi kami melalui Discord</discordLink>. Sertai pelayan kami dan hantarkan mesej yang menerangkan masalah yang anda alami, dan kami akan membalas anda secepat mungkin."
         },
         "VALUE_LIST": {
-          "TITLE": "BloxSwaps - Senarai Nilai MM2 Terbaik!",
-          "PARAGRAPH_1": "Memahami nilai item MM2 ialah kunci untuk membuat dagangan baik. Di BloxSwaps, kami menyediakan nilai MM2 terkini berdasarkan senarai nilai paling boleh dipercayai serta bekalan dan permintaan. Senarai ini dikemas kini berkala untuk mencerminkan pasaran dagangan semasa dalam Murder Mystery 2, jadi anda sentiasa tahu sama ada anda mendapat dagangan adil.",
-          "PARAGRAPH_2": "Daripada pisau Godly hingga gun rare, kami membantu anda memahami nilai setiap item supaya anda boleh berdagang dengan yakin!"
+          "TITLE": "Senarai Nilai MM2 Paling Tepat",
+          "PARAGRAPH_1": "BloxSwaps mengekalkan halaman nilai <valuesLink>MM2</valuesLink> yang dikemas kini, dibina berdasarkan data pasaran yang boleh dipercayai dan penawaran serta permintaan sebenar. Nilai disemak dan disesuaikan secara berkala untuk mencerminkan harga sebenar dagangan item, bukan anggaran lapuk.",
+          "PARAGRAPH_2": "Sebelum membuat sebarang perdagangan, anda boleh menyemak nilai semasa mana-mana item dalam koleksi, daripada pisau dan senjata api biasa hingga Godlies dan Ancients yang jarang ditemui. Ini menghapuskan tekaan dalam perdagangan dan membantu anda mengenal pasti sama ada tawaran itu adil sebelum anda komited kepadanya.",
+          "PARAGRAPH_3": "Jika anda baru dalam dagangan MM2, senarai nilai adalah titik permulaan yang kukuh untuk mempelajari pasaran. Jika anda berpengalaman, ia memberikan anda rujukan pantas untuk mengesahkan nilai tanpa bergantung pada sumber pihak ketiga."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Soalan Lazim <accent>Soalan </accent>",
+        "QUESTIONS": {
+          "Q1": "Adakah saya perlu membuat akaun untuk berdagang di BloxSwaps?",
+          "A1": "Tiada penciptaan akaun diperlukan. Anda mengesahkan identiti anda menggunakan nama pengguna Roblox anda, yang dilakukan terus melalui bahagian tentang profil Roblox anda. BloxSwaps tidak pernah meminta kata laluan Roblox anda pada bila-bila masa.",
+          "Q2": "Bolehkah saya berdagang mana-mana item MM2 di BloxSwaps?",
+          "A2": "BloxSwaps menyediakan beribu-ribu item MM2, termasuk pisau, senjata api, dan senjata lain. Ketersediaan bergantung pada stok semasa, jadi item mungkin berbeza. Anda boleh menelusuri inventori penuh di halaman dagangan untuk melihat apa yang tersedia sekarang.",
+          "Q3": "Apakah BloxSwaps Coins, dan adakah ia tamat tempoh?",
+          "A3": "Syiling BloxSwaps dijana secara automatik apabila nilai barangan yang anda tawarkan melebihi nilai barangan yang anda terima. Perbezaan itu disimpan sebagai syiling dalam akaun anda. Syiling baki dibawa ke hadapan tanpa had dan boleh digunakan untuk sebarang pertukaran masa depan.",
+          "Q4": "Adakah BloxSwaps akan menyokong permainan lain pada masa hadapan?",
+          "A4": "BloxSwaps sedang giat berusaha untuk berkembang melangkaui MM2 bagi menyokong lebih banyak permainan dan membuka peluang dagangan baharu untuk pemain. Butiran lanjut akan diumumkan apabila permainan baharu ditambah ke platform.",
+          "Q5": "Bolehkah saya menggunakan BloxSwaps pada telefon bimbit?",
+          "A5": "Ya. BloxSwaps sepenuhnya mesra mudah alih dan berfungsi pada semua peranti, termasuk desktop, tablet, dan mudah alih. Anda boleh menelusuri inventori, mengesahkan akaun anda, dan menyelesaikan dagangan dari mana-mana peranti tanpa sebarang masalah."
         }
       }
     }
@@ -1588,8 +1604,8 @@
       "TRADE": "Dagangan MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Penyemak Dagangan MM2",
-      "TRADING_SERVERS": "Pelayan Perdagangan MM2",
-      "FREE_MM2_ITEMS": "Barangan MM2 Percuma"
+      "FREE_MM2_ITEMS": "Barangan MM2 Percuma",
+      "TRADING_SERVERS": "Pelayan Perdagangan MM2"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",
