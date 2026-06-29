@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
     "TRADE_CHECKER": "Pemeriksa Trade",
-    "GIVEAWAY": "Hadiah"
+    "FREE_MM2_ITEMS": "Item MM2 Gratis"
   },
   "PAGES": {
     "SEO": {
@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Sebelumnya",
         "NEXT": "Berikutnya"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa adalah penulis konten SEO dan spesialis pemasaran digital dengan fokus pada platform gaming. Ia membahas panduan trading, pembaruan game, dan konten platform, membantu para pemain memahami alat dan sistem yang mereka gunakan setiap hari."
       }
     },
     "VALUE_SHEET": {
@@ -1212,14 +1215,14 @@
             "HEADING": "Rarity Item MM2",
             "INTRO": "Item MM2 dibagi ke dalam tier rarity, dan meski tier berperan besar dalam nilai, permintaan dan ketersediaan juga sama pentingnya.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (mis., Corrupt): rarity tertinggi, tetapi sebagian besar diberikan sebagai hadiah dan tidak dapat ditukar, sehingga jarang muncul dalam trade.",
-              "2": "<b>Ancient</b> (mis., Elderwood Scythe): sangat langka dengan sangat sedikit item di tier ini, memberi mereka beberapa nilai tertinggi dalam game.",
-              "3": "<b>Chroma</b> (mis., Chroma Luger): varian item Godly yang berubah warna, lebih langka dari Godly standar dan bernilai jauh lebih tinggi.",
-              "4": "<b>Godly</b> (mis., Luger): item tier tinggi yang paling aktif diperdagangkan. Sebagian besar trader berpengalaman memiliki beberapa, dan item ini mendominasi trade bernilai tinggi.",
-              "5": "<b>Vintage</b> (mis., Ghost): senjata yang dibawa dari game Murder Mystery asli dan tidak bisa lagi diperoleh dengan cara lain. Nilainya murni berasal dari kelangkaan.",
-              "6": "<b>Legendary</b> (mis., Cotton Candy): berada di bawah Godly dan terutama digunakan sebagai batu loncatan, dengan pemain menumpuk beberapa item untuk trade menuju satu Godly.",
-              "7": "<b>Rare, Uncommon, dan Common</b>: tier bawah dengan nilai rendah, terutama digunakan dalam trading awal atau digabung untuk item tier lebih tinggi.",
-              "8": "<b>Pets</b> (mis., Mr. Reindeer): mengikuti tier rarity sendiri. Murni kosmetik dan tidak memengaruhi gameplay, tetapi dapat ditukar, dan nilainya digerakkan oleh rarity serta permintaan."
+              "1": "<unique>Unique</unique> (mis., Corrupt): rarity tertinggi, tetapi sebagian besar diberikan sebagai hadiah dan tidak dapat ditukar, sehingga jarang muncul dalam trade.",
+              "2": "<ancient>Ancient</ancient> (mis., Elderwood Scythe): sangat langka dengan sangat sedikit item di tier ini, memberi mereka beberapa nilai tertinggi dalam game.",
+              "3": "<chroma>Chroma</chroma> (mis., Chroma Luger): varian item Godly yang berubah warna, lebih langka dari Godly standar dan bernilai jauh lebih tinggi.",
+              "4": "<godly>Godly</godly> (mis., Luger): item tier tinggi yang paling aktif diperdagangkan. Sebagian besar trader berpengalaman memiliki beberapa, dan item ini mendominasi trade bernilai tinggi.",
+              "5": "<vintage>Vintage</vintage> (mis., Ghost): senjata yang dibawa dari game Murder Mystery asli dan tidak bisa lagi diperoleh dengan cara lain. Nilainya murni berasal dari kelangkaan.",
+              "6": "<legendary>Legendary</legendary> (mis., Cotton Candy): berada di bawah Godly dan terutama digunakan sebagai batu loncatan, dengan pemain menumpuk beberapa item untuk trade menuju satu Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon>, dan <common>Common</common>: tier bawah dengan nilai rendah, terutama digunakan dalam trading awal atau digabung untuk item tier lebih tinggi.",
+              "8": "<pet>Pets</pet> (mis., Mr. Reindeer): mengikuti tier rarity sendiri. Murni kosmetik dan tidak memengaruhi gameplay, tetapi dapat ditukar, dan nilainya digerakkan oleh rarity serta permintaan."
             }
           },
           "SECTION_3": {
@@ -1325,6 +1328,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Semua Server Perdagangan MM2 yang Aktif",
+        "DESC": "Temukan semua server perdagangan MM2 yang aktif di satu tempat. Bergabunglah dengan komunitas perdagangan yang tepat dan lakukan perdagangan otomatis yang aman di BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Server MM2",
+        "TITLE": "MM2 <accent>Server Perdagangan</accent>",
+        "SUBTITLE": "Menemukan pemain yang benar-benar ingin berdagang bisa jadi sulit. Kami telah mengumpulkan semua server perdagangan MM2 yang aktif sehingga Anda dapat langsung bergabung ke server yang penuh dengan para pedagang.",
+        "TAG_DEVICES": "Dapat digunakan di ponsel, tablet, dan PC",
+        "TAG_ACTIVE": "Trader aktif",
+        "TAG_FREE": "Gratis untuk bergabung"
+      },
+      "FEATURED": {
+        "BADGE": "Server Resmi BloxSwaps",
+        "NAME": "Server Perdagangan BloxSwaps",
+        "DESCRIPTION": "Server MM2 kami yang dimoderasi. Bergabunglah untuk bertransaksi dengan aman bersama komunitas BloxSwaps, yang dirancang untuk pertukaran yang cepat dan adil.",
+        "STAT_MODERATED": "Telah dimoderasi"
+      },
+      "SERVERS_HEADING": "Server Perdagangan MM2 Komunitas",
+      "SERVERS_SUBHEADING": "Pilih salah satu server di bawah ini untuk bergabung. Jika salah satunya sudah penuh, coba saja yang lain.",
+      "SERVER_NAME": "Server Perdagangan {number}",
+      "JOIN": "Bergabunglah dengan server",
+      "COPY": "Teks",
+      "COPIED": "Disalin",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Server Perdagangan di MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 memiliki sistem perdagangan yang terintegrasi dalam game, tetapi server reguler tidak selalu menjadi tempat terbaik untuk menemukan pedagang aktif. Sebagian besar pemain di server standar berada di sana untuk bermain pertandingan, bukan untuk menelusuri inventaris, sehingga sulit menemukan seseorang yang bersedia berhenti sejenak dan menegosiasikan kesepakatan.",
+        "INTRO_PARAGRAPH_2": "Server perdagangan dibuat khusus untuk mengatasi hal tersebut. Server ini menyediakan ruang khusus bagi para pemain di mana semua yang hadir berada di sana untuk berdagang—sebuah lobi yang dipenuhi pemain yang ingin menegosiasikan transaksi untuk pisau, senjata, dan barang-barang lainnya.",
+        "INTRO_PARAGRAPH_3": "Server-server tersebut dapat diakses melalui tautan langsung, dan ada puluhan di antaranya yang tersedia, namun kualitasnya sangat bervariasi. Beberapa tidak aktif, beberapa memiliki tautan yang sudah kadaluwarsa, dan menemukan pertukaran yang adil di antara orang asing tidak selalu mudah. Ada banyak server yang tersedia, tetapi tautan sering mati dan server sering tidak aktif. Setiap server yang tercantum di halaman ini telah diverifikasi dan selalu diperbarui, sehingga Anda selalu memiliki tautan yang berfungsi dan siap digunakan.",
+        "HEADING_1": "Apa Itu Server Perdagangan MM2?",
+        "PARAGRAPH_1": "Server perdagangan MM2 adalah server pribadi yang sepenuhnya didedikasikan untuk perdagangan item. Server ini tampak identik dengan server MM2 biasa, tetapi hanya dapat diakses melalui tautan langsung, bukan melalui browser server standar.",
+        "PARAGRAPH_1B": "Meskipun lingkungannya terlihat familiar, server-server ini beroperasi secara berbeda dari server standar. Koin tidak muncul secara otomatis, tidak ada perolehan XP, dan mode seperti hardcore dan assassin tidak tersedia. Fokus utamanya adalah pada perdagangan, yang membuat segalanya tetap sederhana dan mencegah pemain memperlakukannya seperti server permainan biasa.",
+        "PARAGRAPH_1C": "Karena setiap pemain di lobi sedang aktif mencari kesempatan untuk bertukar barang, Anda akan mendapatkan akses ke kumpulan penawaran yang jauh lebih besar daripada yang ada di server biasa. Para pemain datang untuk mencari pisau dewa tertentu, barang langka, atau sekadar peningkatan yang adil, sehingga menjadikannya lingkungan perdagangan paling aktif yang ditawarkan MM2.",
+        "HEADING_2": "Cara Bergabung dengan Server Perdagangan MM2",
+        "PARAGRAPH_2_INTRO": "Bergabung dengan server perdagangan hanya membutuhkan beberapa detik. Berikut caranya:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Buka pengaturan Roblox Anda dan atur \"Siapa yang dapat mengundang saya ke server pribadi?\" menjadi \"Semua orang.\" Tanpa pengaturan ini, tautan server tidak akan berfungsi.",
+          "2": "Pastikan akun MM2 Anda berada di level 10 atau lebih tinggi. Aktivitas perdagangan akan terkunci hingga Anda mencapai ambang batas tersebut. Jika akun Anda terdaftar sebagai pengguna di bawah 13 tahun, Anda sama sekali tidak akan dapat bergabung dengan tautan server perdagangan karena batasan privasi Roblox.",
+          "3": "Pilih server mana pun dari daftar di atas dan klik tautannya untuk bergabung langsung melalui Roblox.",
+          "4": "Setelah Anda berada di lobi, klik nama pemain mana pun dan pilih \"Trade\" untuk mengirim permintaan perdagangan.",
+          "5": "Jika server sudah penuh, silakan kembali dan coba server lain dari daftar."
+        },
+        "HEADING_3": "Tips untuk Berdagang di Server Perdagangan MM2",
+        "TIPS_INTRO": "Server perdagangan akan membawa Anda ke lobi yang dipenuhi oleh para pedagang aktif, yang memang bagus, tetapi transaksi yang buruk lebih buruk daripada tidak melakukan transaksi sama sekali. Mengetahui hal-hal yang perlu diperhatikan sebelum terjun ke dalamnya akan membuat perbedaan yang besar.",
+        "TIPS_VALUES": "Kesalahan paling umum yang dilakukan pemain baru adalah tidak memeriksa nilai item mereka sebelum melakukan perdagangan. Item yang terlihat mengesankan mungkin memiliki nilai rendah, sementara item yang tampak biasa saja bisa jadi bernilai jauh lebih tinggi. Selalu periksa halaman <valuesLink>nilai MM2</valuesLink> yang terbaru sebelum menerima tawaran apa pun.",
+        "TIPS_DEMAND": "Permintaan sama pentingnya dengan nilai yang tercantum. Sebuah barang mungkin memiliki nilai tinggi di atas kertas, tetapi sulit untuk diperdagangkan karena permintaan yang rendah. Barang dengan permintaan tinggi lebih mudah diperdagangkan dan cenderung mempertahankan nilainya dengan lebih stabil.",
+        "TIPS_CHECKER": "Ketika sebuah transaksi melibatkan beberapa item di masing-masing sisi, nilainya sulit dihitung secara mental. Pastikan selalu menggunakan <checkerLink>pemeriksa transaksi MM2</checkerLink> untuk segera memastikan apakah Anda mendapatkan penawaran yang adil sebelum memutuskan.",
+        "TIPS_SCAMS": "Penipuan juga merupakan hal yang perlu diwaspadai. Salah satu yang umum adalah \"last-second swap\", di mana seorang trader menarik item bernilai tinggi tepat sebelum Anda mengonfirmasi transaksi. Selalu periksa kembali kedua belah pihak sebelum menekan tombol \"setuju\", dan jangan pernah melakukan \"trust-trade\" terlepas seberapa meyakinkannya seorang pemain. Jika Anda menginginkan pengalaman perdagangan yang lebih aman secara keseluruhan, Anda dapat <tradeLink>berdagang item MM2</tradeLink> melalui sistem otomatis kami sebagai gantinya.",
+        "FAQ_TITLE": "Pertanyaan yang Sering Diajukan",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Apakah saya harus mencapai level tertentu untuk bisa berdagang di MM2?",
+            "PARAGRAPH_1": "Ya, Anda harus mencapai setidaknya level 10 di MM2 sebelum dapat melakukan perdagangan. Setelah mencapai ambang batas tersebut, fitur perdagangan akan terbuka secara otomatis tanpa perlu langkah tambahan."
+          },
+          "ITEM_2": {
+            "QUESTION": "Mengapa saya tidak bisa bergabung dengan server perdagangan MM2?",
+            "PARAGRAPH_1": "Alasan paling umum adalah pengaturan privasi Roblox Anda. Pastikan opsi \"Siapa yang dapat mengundang saya ke server pribadi?\" disetel ke \"Semua Orang\" di pengaturan akun Roblox Anda. Jika akun Anda terdaftar sebagai pengguna di bawah 13 tahun, Anda tidak akan dapat bergabung dengan tautan server perdagangan karena batasan privasi Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Bagaimana cara mengetahui apakah suatu transaksi di MM2 adil?",
+            "PARAGRAPH_1": "Periksa nilai setiap item yang terlibat sebelum menyetujui apa pun. Anda dapat menggunakan daftar nilai BloxSwaps MM2 untuk mencari nilai item individu, atau alat pemeriksa perdagangan MM2 jika perdagangan tersebut melibatkan beberapa item di masing-masing pihak."
+          },
+          "ITEM_4": {
+            "QUESTION": "Apakah saya bisa menjadi korban penipuan di server perdagangan MM2?",
+            "PARAGRAPH_1": "Penipuan memang bisa terjadi. Penipuan yang paling umum adalah \"last-second swap\", di mana seorang trader menarik barang bernilai tinggi tepat sebelum Anda mengonfirmasi, dan \"sharking\", di mana trader berpengalaman dengan sengaja menawarkan harga sangat rendah kepada pemain baru yang tidak mengetahui nilai barangnya. Selalu periksa nilai barang sebelum menerima tawaran apa pun, tinjau kedua belah pihak dengan cermat sebelum menekan tombol \"terima\", dan jangan pernah melakukan \"trust-trade\"."
+          },
+          "ITEM_5": {
+            "QUESTION": "Apa saja item yang bisa saya perdagangkan di MM2?",
+            "PARAGRAPH_1": "Anda dapat menukar sebagian besar item, termasuk pisau, senjata api, dan hewan peliharaan. Beberapa item tidak dapat ditukar, seperti hadiah acara tertentu dan item bawaan. Jika suatu item tidak muncul di jendela pertukaran, item tersebut tidak dapat ditukar."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Website Trading MM2 Instan",
@@ -1407,7 +1484,7 @@
           "TITLE": "Bagaimana cara menggunakan BloxSwaps?",
           "INTRO": "Menggunakan BloxSwaps itu mudah. Platform menangani semua pekerjaan teknis sementara Anda fokus memilih item yang Anda inginkan. Berikut cara menggunakannya:",
           "STEPS": {
-            "1": "Buka <tradePageLink>halaman trading BloxSwaps</tradePageLink>.",
+            "1": "Buka halaman <tradePageLink>perdagangan MM2</tradePageLink>.",
             "2": "Klik \"Start Trading.\"",
             "3": "Masukkan username Roblox Anda dan klik \"Continue.\"",
             "4": "Jika username benar, pilih \"Yes, it's me.\" Jika tidak, coba lagi dengan username yang benar.",
@@ -1436,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Saya butuh bantuan dengan trade saya. Apa yang harus saya lakukan?",
-          "PARAGRAPH_1": "Kapan pun Anda membutuhkan bantuan, Anda selalu dapat menghubungi kami melalui Discord. Gabung server kami dan kirim pesan yang menjelaskan masalah yang Anda alami, lalu kami akan membalas secepat mungkin."
+          "PARAGRAPH_1": "Jika Anda membutuhkan bantuan, Anda dapat <discordLink>menghubungi kami melalui Discord</discordLink>. Bergabunglah dengan server kami dan kirimkan pesan yang menjelaskan masalah yang Anda alami, dan kami akan membalas secepatnya."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps - Daftar Nilai MM2 Terbaik!",
-          "PARAGRAPH_1": "Memahami nilai item MM2 adalah kunci untuk membuat trade yang baik. Di BloxSwaps, kami menyediakan nilai MM2 terbaru berdasarkan daftar nilai paling andal serta supply dan demand. Daftar ini diperbarui rutin untuk mencerminkan pasar trading terkini di Murder Mystery 2, sehingga Anda selalu tahu apakah Anda mendapat trade yang adil.",
-          "PARAGRAPH_2": "Dari pisau Godly hingga pistol langka, kami membantu Anda memahami nilai setiap item agar dapat trading dengan percaya diri!"
+          "TITLE": "Daftar Nilai MM2 Paling Akurat",
+          "PARAGRAPH_1": "BloxSwaps mengelola halaman <valuesLink>nilai MM2</valuesLink> yang selalu diperbarui berdasarkan data pasar yang andal serta penawaran dan permintaan yang sebenarnya. Nilai-nilai tersebut ditinjau dan disesuaikan secara berkala untuk mencerminkan harga aktual barang yang diperdagangkan, bukan perkiraan yang sudah usang.",
+          "PARAGRAPH_2": "Sebelum melakukan perdagangan apa pun, Anda dapat memeriksa nilai terkini dari setiap item dalam koleksi, mulai dari pisau dan senjata biasa hingga Godlies dan Ancients yang langka. Hal ini menghilangkan ketidakpastian dalam berdagang dan membantu Anda menentukan apakah suatu kesepakatan adil sebelum Anda memutuskan untuk melakukannya.",
+          "PARAGRAPH_3": "Jika Anda baru mengenal perdagangan MM2, daftar nilai ini merupakan titik awal yang tepat untuk mempelajari pasar. Jika Anda sudah berpengalaman, daftar ini memberikan referensi cepat untuk memverifikasi nilai tanpa harus bergantung pada sumber pihak ketiga."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Pertanyaan yang Sering Diajukan <accent></accent>",
+        "QUESTIONS": {
+          "Q1": "Apakah saya perlu membuat akun untuk berdagang di BloxSwaps?",
+          "A1": "Tidak diperlukan pembuatan akun. Anda memverifikasi identitas Anda menggunakan nama pengguna Roblox Anda, yang dilakukan langsung melalui bagian \"Tentang\" di profil Roblox Anda. BloxSwaps tidak pernah meminta kata sandi Roblox Anda dalam keadaan apa pun.",
+          "Q2": "Apakah saya bisa memperdagangkan item MM2 apa pun di BloxSwaps?",
+          "A2": "BloxSwaps menyediakan ribuan item MM2, termasuk pisau, senjata api, dan senjata lainnya. Ketersediaan bergantung pada stok saat ini, sehingga item yang tersedia dapat bervariasi. Anda dapat menelusuri inventaris lengkap di halaman perdagangan untuk melihat item apa saja yang saat ini tersedia.",
+          "Q3": "Apa itu BloxSwaps Coins, dan apakah koin tersebut memiliki masa berlaku?",
+          "A3": "Koin BloxSwaps dihasilkan secara otomatis ketika nilai barang yang Anda tawarkan melebihi nilai barang yang Anda terima. Selisihnya disimpan sebagai koin di akun Anda. Koin yang tersisa akan tetap tersimpan tanpa batas waktu dan dapat digunakan untuk transaksi apa pun di masa mendatang.",
+          "Q4": "Apakah BloxSwaps akan mendukung game lain di masa mendatang?",
+          "A4": "BloxSwaps sedang aktif berupaya memperluas jangkauan di luar MM2 untuk mendukung lebih banyak game dan membuka peluang perdagangan baru bagi para pemain. Rincian lebih lanjut akan diumumkan seiring dengan penambahan game baru ke platform ini.",
+          "Q5": "Apakah saya bisa menggunakan BloxSwaps di ponsel?",
+          "A5": "Ya. BloxSwaps sepenuhnya ramah seluler dan dapat digunakan di semua perangkat, termasuk desktop, tablet, dan ponsel. Anda dapat menelusuri inventaris, memverifikasi akun, dan menyelesaikan transaksi dari perangkat apa pun tanpa masalah."
         }
       }
     }
@@ -1501,6 +1594,7 @@
       "PRIVACY_POLICY": "Kebijakan Privasi",
       "REFUND_POLICY": "Kebijakan Refund"
     },
+    "MM2": "MM2",
     "RESOURCES": "Sumber Daya",
     "SUPPORT": "Dukungan",
     "ROUTES": {
@@ -1509,7 +1603,9 @@
       "MM2_VALUES": "Daftar Nilai MM2",
       "TRADE": "Trade MM2",
       "AFFILIATE": "Afiliasi",
-      "TRADE_CHECKER": "Pemeriksa Trade MM2"
+      "TRADE_CHECKER": "Pemeriksa Trade MM2",
+      "FREE_MM2_ITEMS": "Item MM2 Gratis",
+      "TRADING_SERVERS": "Server Perdagangan MM2"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",
@@ -1853,8 +1949,7 @@
       "WINNERS_PENDING": "Pengundian pemenang sedang berlangsung…",
       "NO_WINNERS": "Tidak ada pemenang — undian ini tidak menerima peserta.",
       "VALUE": "Nilai",
-      "STARTS_IN": "Dimulai pada",
-      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+      "STARTS_IN": "Dimulai pada"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1948,7 +2043,6 @@
       "JOIN": "Bergabunglah",
       "STARTS_SOON": "Segera dimulai",
       "JOINED": "Bergabung"
-    },
-    "BUNDLE": "{count}-paket item"
+    }
   }
 }

@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
     "TRADE_CHECKER": "Trade Checker",
-    "GIVEAWAY": "Giveaways"
+    "FREE_MM2_ITEMS": "Libreng MM2 na mga item"
   },
   "PAGES": {
     "SEO": {
@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Nakaraan",
         "NEXT": "Susunod"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Si Mustafa ay isang SEO content writer at digital marketing specialist na nakatuon sa mga gaming platform. Sinasaklaw niya ang mga gabay sa trading, mga update sa laro, at nilalaman ng platform, na tumutulong sa mga manlalaro na mas madaling gamitin ang mga tool at sistema na ginagamit nila araw-araw."
       }
     },
     "VALUE_SHEET": {
@@ -1212,14 +1215,14 @@
             "HEADING": "MM2 Item Rarities",
             "INTRO": "Hinahati ang MM2 items sa rarity tiers, at kahit malaking bahagi ng value ang tier, mahalaga rin ang demand at availability.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (hal., Corrupt): pinakamataas na rarity, pero karamihan ay awarded at hindi tradeable, kaya bihira silang lumitaw sa trades.",
-              "2": "<b>Ancient</b> (hal., Elderwood Scythe): sobrang rare at kakaunti ang items sa tier, kaya kabilang sila sa may pinakamataas na values sa game.",
-              "3": "<b>Chroma</b> (hal., Chroma Luger): color-shifting variants ng Godly items, mas rare kaysa standard Godlies at may mas mataas na value.",
-              "4": "<b>Godly</b> (hal., Luger): pinaka-aktibong na-ti-trade na high-tier items. Karamihan ng experienced traders ay may ilan nito, at sila ang bumubuo sa karamihan ng high-value trades.",
-              "5": "<b>Vintage</b> (hal., Ghost): weapons na dinala mula sa original Murder Mystery game at hindi na makukuha sa ibang paraan. Ang value nila ay galing lang sa scarcity.",
-              "6": "<b>Legendary</b> (hal., Cotton Candy): nasa ibaba ng Godlies at kadalasang ginagamit bilang stepping stones, kung saan nag-iipon ang players ng ilan para i-trade papunta sa isang Godly.",
-              "7": "<b>Rare, Uncommon, at Common</b>: bottom tiers na mababa ang values, kadalasang ginagamit sa early trading o ibinubundle para sa higher-tier items.",
-              "8": "<b>Pets</b> (hal., Mr. Reindeer): may sariling rarity tiers. Purely cosmetic at hindi nakakaapekto sa gameplay, pero tradeable sila, at ang values nila ay nakadepende sa rarity at demand."
+              "1": "<unique>Unique</unique> (hal., Corrupt): pinakamataas na rarity, pero karamihan ay awarded at hindi tradeable, kaya bihira silang lumitaw sa trades.",
+              "2": "<ancient>Ancient</ancient> (hal., Elderwood Scythe): sobrang rare at kakaunti ang items sa tier, kaya kabilang sila sa may pinakamataas na values sa game.",
+              "3": "<chroma>Chroma</chroma> (hal., Chroma Luger): color-shifting variants ng Godly items, mas rare kaysa standard Godlies at may mas mataas na value.",
+              "4": "<godly>Godly</godly> (hal., Luger): pinaka-aktibong na-ti-trade na high-tier items. Karamihan ng experienced traders ay may ilan nito, at sila ang bumubuo sa karamihan ng high-value trades.",
+              "5": "<vintage>Vintage</vintage> (hal., Ghost): weapons na dinala mula sa original Murder Mystery game at hindi na makukuha sa ibang paraan. Ang value nila ay galing lang sa scarcity.",
+              "6": "<legendary>Legendary</legendary> (hal., Cotton Candy): nasa ibaba ng Godlies at kadalasang ginagamit bilang stepping stones, kung saan nag-iipon ang players ng ilan para i-trade papunta sa isang Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon>, at <common>Common</common>: bottom tiers na mababa ang values, kadalasang ginagamit sa early trading o ibinubundle para sa higher-tier items.",
+              "8": "<pet>Pets</pet> (hal., Mr. Reindeer): may sariling rarity tiers. Purely cosmetic at hindi nakakaapekto sa gameplay, pero tradeable sila, at ang values nila ay nakadepende sa rarity at demand."
             }
           },
           "SECTION_3": {
@@ -1325,6 +1328,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Lahat ng Aktibong MM2 Trading Server",
+        "DESC": "Hanapin ang lahat ng aktibong MM2 trading server sa isang lugar. Kumonekta sa tamang komunidad sa pangangalakal at magsagawa ng ligtas at awtomatikong kalakalan sa BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Mga server ng MM2",
+        "TITLE": "MM2 <accent>Mga Server ng Kalakalan</accent>",
+        "SUBTITLE": "Mahirap makahanap ng mga manlalaro na talagang gustong magpalitan. Nangalap namin ang lahat ng aktibong MM2 trading server para makapasok ka agad sa isang server na puno ng mga mangangalakal.",
+        "TAG_DEVICES": "Gumagana sa mobile, tablet, at PC",
+        "TAG_ACTIVE": "Aktibong mangangalakal",
+        "TAG_FREE": "Libreng sumali"
+      },
+      "FEATURED": {
+        "BADGE": "Opisyal na Server",
+        "NAME": "BloxSwaps Trading Server",
+        "DESCRIPTION": "Ang BloxSwaps ay isang awtomatikong MM2 trading platform na nagpapahintulot sa iyo na agad na ipagpalit ang iyong mga hindi kailangan na item para sa mga talagang gusto mo. Mas gusto mo bang makipagnegosasyon sa mga totoong manlalaro? Sumali sa aming trading server at makipagpalitan nang direkta sa komunidad.",
+        "STAT_MODERATED": "Pinamamahalaan"
+      },
+      "SERVERS_HEADING": "Mga Server ng Komunidad para sa MM2 Trading",
+      "SERVERS_SUBHEADING": "Pumili ng alinmang server sa ibaba para sumali. Kung puno na ang isa, subukan lang ang iba.",
+      "SERVER_NAME": "Server ng Kalakalan {number}",
+      "JOIN": "Sumali",
+      "COPY": "Kopya",
+      "COPIED": "Kinopya",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Mga Server ng Kalakalan sa MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 ay may built-in na trading system sa laro, ngunit ang mga regular na server ay hindi palaging pinakamainam na lugar para makahanap ng aktibong mangangalakal. Karamihan sa mga manlalaro sa standard na server ay nandiyan para maglaro ng mga laban, hindi para mag-browse ng mga imbentaryo, kaya mahirap makahanap ng taong handang huminto at makipagkasundo sa isang transaksyon.",
+        "INTRO_PARAGRAPH_2": "Ang mga trading server ay nilikha mismo para doon. Nagbibigay ito sa mga manlalaro ng isang nakalaang lugar kung saan lahat ng naroroon ay nandiyan para magpalitan, isang lobby na puno ng mga manlalaro na naghahanap ng pakikipagpalitan sa mga kutsilyo, baril, at iba pang mga bagay.",
+        "INTRO_PARAGRAPH_3": "Na-a-access ang mga ito sa pamamagitan ng direktang link, at may dose-dosenang mga ito na magagamit, ngunit malaki ang pagkakaiba-iba ng kalidad. Ang ilan ay hindi aktibo, ang ilan ay may luma nang mga link, at hindi palaging madaling makahanap ng patas na palitan sa pagitan ng mga estranghero. Maraming server ang magagamit, ngunit madalas namamatay ang mga link at nagiging hindi aktibo ang mga server. Ang bawat server na nakalista sa pahinang ito ay napatunayan at pinananatiling napapanahon, kaya palagi kang may gumaganang link na handa nang gamitin.",
+        "HEADING_1": "Ano ang mga MM2 Trading Server?",
+        "PARAGRAPH_1": "Ang mga MM2 trading server ay mga pribadong server na nakalaan lamang para sa pag-trade ng mga item. Mukhang kapareho sila ng mga regular na MM2 server ngunit maa-access lamang sa pamamagitan ng direktang link sa halip na sa karaniwang server browser.",
+        "PARAGRAPH_1B": "Bagaman pamilyar ang kapaligiran, iba ang paggana ng mga server na ito kumpara sa karaniwan. Hindi lumalabas ang mga coins, walang pagtaas ng XP, at hindi available ang mga mode tulad ng hardcore at assassin. Nakatuon lamang sa trading ang lahat, na nagpapanatili ng pagiging tuwiran at pumipigil sa mga manlalaro na ituring ito bilang karaniwang gameplay server.",
+        "PARAGRAPH_1C": "Dahil ang bawat manlalaro sa lobby ay aktibong naghahanap ng pakikipagpalitan, makakakuha ka ng mas malaking bilang ng mga alok kaysa sa isang karaniwang server. Pumapasok ang mga manlalaro na naghahanap ng mga partikular na godly knives, mga bihirang item, o simpleng patas na pag-upgrade, kaya ito ang pinaka-aktibong kapaligiran sa kalakalan na iniaalok ng MM2.",
+        "HEADING_2": "Paano Sumali sa MM2 Trading Servers",
+        "PARAGRAPH_2_INTRO": "Ang pag-join sa trading server ay tumatagal lamang ng ilang segundo. Narito kung paano:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Buksan ang iyong Roblox settings at itakda ang \"Sino ang maaaring mag-imbita sa akin sa mga pribadong server?\" sa \"Lahat.\" Kung wala ito, hindi gagana ang mga link ng server.",
+          "2": "Siguraduhing ang iyong MM2 account ay nasa antas 10 o mas mataas. Naka-lock ang trading hanggang maabot mo ang nasabing antas. Kung nakarehistro ang iyong account bilang wala pang 13, hindi ka makakasali sa mga trading server link dahil sa mga paghihigpit sa privacy ng Roblox.",
+          "3": "Pumili ng anumang server mula sa listahan sa itaas at i-click ang link para makasali nang direkta sa pamamagitan ng Roblox.",
+          "4": "Kapag nasa lobby ka na, i-click ang pangalan ng anumang manlalaro at piliin ang \"Trade\" para magpadala ng kahilingan sa pakikipagpalitan.",
+          "5": "Kung puno na ang server, bumalik ka na lang at subukan ang isa pa mula sa listahan."
+        },
+        "HEADING_3": "Mga tip para sa pangangalakal sa mga MM2 Trading Server",
+        "TIPS_INTRO": "Inilalagay ka ng mga trading server sa isang lobby na puno ng mga aktibong mangangalakal, na maganda, ngunit mas masama ang masamang kalakalan kaysa walang kalakalan. Malaking kaibahan kung alam mo kung ano ang dapat bantayan bago ka sumabak.",
+        "TIPS_VALUES": "Ang pinakakaraniwang pagkakamali ng mga bagong manlalaro ay hindi tingnan kung magkano ang halaga ng kanilang mga item bago magpalitan. Maaaring mababa ang halaga ng isang item na mukhang kahanga-hanga, habang ang isang simpleng itsura ng item ay maaaring mas mataas ang halaga. Laging suriin ang na-update na pahina ng <valuesLink>MM2 values</valuesLink> bago tanggapin ang anumang alok.",
+        "TIPS_DEMAND": "Ang demand ay kasinghalaga ng nakalistang halaga. Maaaring mataas ang halaga ng isang bagay sa papel, ngunit mahirap ipagpalit dahil sa mababang demand. Ang mga bagay na mataas ang demand ay mas madaling ipagpalit at karaniwang mas matatag ang halaga.",
+        "TIPS_CHECKER": "Kapag ang isang kalakalan ay kinapapalooban ng maraming item sa bawat panig, mahirap kalkulahin sa isip ang mga halaga. Laging siguraduhing gamitin ang <checkerLink>MM2 trade checker</checkerLink> upang mabilis na makita kung patas ang kasunduan bago ka magkomit.",
+        "TIPS_SCAMS": "Dapat ding bantayan ang mga scam. Karaniwan rito ang last-second swap, kung saan inaalis ng trader ang isang mataas na halagang item bago mo pa man makumpirma ang trade. Palaging suriin nang mabuti ang magkabilang panig bago pindutin ang accept, at huwag kailanman mag-trust-trade kahit gaano pa ka-kumbinsing ang isang player. Kung nais mo ng mas ligtas na karanasan sa trading sa pangkalahatan, maaari kang <tradeLink>mag-trade ng mga MM2 item</tradeLink> sa pamamagitan ng aming awtomatikong sistema.",
+        "FAQ_TITLE": "Madalas Itanong",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Kailangan ko bang nasa isang tiyak na antas para makipagkalakalan sa MM2?",
+            "PARAGRAPH_1": "Oo, kailangan mong maging hindi bababa sa antas 10 sa MM2 bago ka makapag-trade. Kapag naabot mo na ang antas na iyon, awtomatikong magbubukas ang trading nang walang karagdagang hakbang."
+          },
+          "ITEM_2": {
+            "QUESTION": "Bakit hindi ako makasali sa isang MM2 trading server?",
+            "PARAGRAPH_1": "Ang pinaka-karaniwang dahilan ay ang iyong mga setting ng privacy sa Roblox. Tiyaking nakatakda ang \"Sino ang maaaring mag-imbita sa akin sa mga pribadong server?\" sa \"Lahat\" sa iyong mga setting ng account sa Roblox. Kung nakarehistro ang iyong account bilang wala pang 13 taong gulang, hindi ka makakasali sa mga link ng trading server dahil sa mga paghihigpit sa privacy ng Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Paano ko malalaman kung patas ang isang kalakalan sa MM2?",
+            "PARAGRAPH_1": "Suriin ang halaga ng bawat kasamang item bago tumanggap ng anumang bagay. Maaari mong gamitin ang listahan ng mga halaga ng BloxSwaps MM2 para hanapin ang halaga ng bawat indibidwal na item, o ang MM2 trade checker tool kung ang kalakalan ay may kasamang maraming item sa bawat panig."
+          },
+          "ITEM_4": {
+            "QUESTION": "Maaari ba akong manakawan sa mga MM2 trading server?",
+            "PARAGRAPH_1": "Nangyayari ang mga scam. Ang pinakakaraniwan ay ang last-second swap, kung saan inaalis ng mangangalakal ang isang mataas na halagang item bago mo pa man makumpirma, at ang sharking, kung saan sinadyang nagbibigay ng mababang alok ang isang bihasang mangangalakal sa isang bagong manlalaro na hindi alam ang halaga ng kanyang mga item. Laging suriin ang mga halaga bago tumanggap ng anumang bagay, pag-aralan nang mabuti ang magkabilang panig bago pindutin ang 'tanggapin', at huwag kailanman mag-trust-trade."
+          },
+          "ITEM_5": {
+            "QUESTION": "Anong mga item ang maaari kong ipagpalit sa MM2?",
+            "PARAGRAPH_1": "Maaari mong ipagpalit ang karamihan sa mga item, kabilang ang mga kutsilyo, baril, at mga alagang hayop. Ang ilang mga item ay hindi maaaring ipagpalit, tulad ng ilang gantimpala sa event at mga default na item. Kung ang isang item ay hindi lumalabas sa trade window, hindi ito maaaring ipagpalit."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Website",
@@ -1407,7 +1484,7 @@
           "TITLE": "Paano ko magagamit ang BloxSwaps?",
           "INTRO": "Diretso gamitin ang BloxSwaps. Ang platform ang bahala sa technical work habang nakatuon ka sa pagpili ng items na gusto mo. Ganito ito gamitin:",
           "STEPS": {
-            "1": "Pumunta sa <tradePageLink>BloxSwaps trading page</tradePageLink>.",
+            "1": "Pumunta sa <tradePageLink>MM2 trading</tradePageLink> na pahina.",
             "2": "I-click ang \"Start Trading.\"",
             "3": "Ilagay ang Roblox username mo at i-click ang \"Magpatuloy.\"",
             "4": "Kung tamang username ito, piliin ang \"Oo, ako ito.\" Kung hindi, subukan muli gamit ang tamang username.",
@@ -1436,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Kailangan ko ng tulong sa trade ko. Ano ang dapat kong gawin?",
-          "PARAGRAPH_1": "Kapag kailangan mo ng tulong, maaari kang makipag-ugnayan sa amin sa Discord. Sumali sa server namin at magpadala ng message na nagpapaliwanag ng issue mo, at babalikan ka namin sa lalong madaling panahon."
+          "PARAGRAPH_1": "Kapag kailangan mo ng tulong, maaari kang makipag-ugnayan sa amin sa pamamagitan ng Discord. Sumali sa aming server at magpadala ng mensahe na nagpapaliwanag ng isyung iyong nararanasan, at sasagutin ka namin sa lalong madaling panahon."
         },
         "VALUE_LIST": {
-          "TITLE": "BloxSwaps - Best MM2 Value List!",
-          "PARAGRAPH_1": "Mahalaga ang pag-unawa sa MM2 item values para makagawa ng magandang trades. Sa BloxSwaps, nagbibigay kami ng up-to-date MM2 values batay sa pinaka-reliable value lists at sa supply at demand. Regular na ina-update ang mga listahang ito para ipakita ang kasalukuyang trading market sa Murder Mystery 2, kaya palagi mong malalaman kung fair ang trade mo.",
-          "PARAGRAPH_2": "Mula sa Godly knives hanggang rare guns, tinutulungan ka naming maintindihan ang worth ng bawat item para makapag-trade ka nang may kumpiyansa!"
+          "TITLE": "Pinakatumpak na Listahan ng Mga Halaga ng MM2",
+          "PARAGRAPH_1": "Pinananatili ng BloxSwaps ang isang napapanahong pahina ng <valuesLink>MM2 na mga halaga</valuesLink>, na binuo batay sa maaasahang datos ng merkado at totoong suplay at demand. Regular na sinusuri at inaayos ang mga halaga upang ipakita kung magkano talaga ang halaga ng mga item sa kalakalan, hindi ang mga lipas na pagtataya.",
+          "PARAGRAPH_2": "Bago gumawa ng anumang kalakalan, maaari mong alamin ang kasalukuyang halaga ng anumang item sa koleksyon, mula sa karaniwang kutsilyo at baril hanggang sa mga bihirang Godlies at Ancients. Tinatanggal nito ang hula sa pakikipagkalakalan at tinutulungan kang matukoy kung patas ang kasunduan bago ka magkomit.",
+          "PARAGRAPH_3": "Kung bago ka sa MM2 trading, ang listahan ng mga halaga ay isang matibay na panimulang punto para matutunan ang merkado. Kung may karanasan ka na, nagbibigay ito ng mabilisang sanggunian para makumpirma ang mga halaga nang hindi umaasa sa mga panlabas na pinagkukunan."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Madalas Itanong <accent>Mga Tanong</accent>",
+        "QUESTIONS": {
+          "Q1": "Kailangan ko bang gumawa ng account para makipagkalakalan sa BloxSwaps?",
+          "A1": "Hindi kinakailangan gumawa ng account. Kinukumpirma mo ang iyong pagkakakilanlan gamit ang iyong Roblox username, na ginagawa nang direkta sa seksyong \"About\" ng iyong Roblox profile. Hindi kailanman humihingi ang BloxSwaps ng iyong Roblox password.",
+          "Q2": "Maaari ko bang ipagpalit ang anumang MM2 na item sa BloxSwaps?",
+          "A2": "May libu-libong MM2 na item ang BloxSwaps, kabilang ang mga kutsilyo, baril, at iba pang sandata. Nakadepende ang pagkakaroon sa kasalukuyang stock, kaya maaaring mag-iba ang mga item. Maaari mong tingnan ang buong imbentaryo sa pahina ng kalakalan upang makita kung ano ang kasalukuyang magagamit.",
+          "Q3": "Ano ang mga BloxSwaps Coins, at may expiration ba ang mga ito?",
+          "A3": "Ang mga BloxSwaps Coins ay awtomatikong nalilikha kapag ang halaga ng mga inaalok mong item ay lumampas sa halaga ng mga item na natatanggap mo. Ang pagkakaiba ay naiimbak bilang coins sa iyong account. Ang natitirang coins ay maaari mong magamit nang walang hanggan at puwede gamitin sa anumang susunod na trade.",
+          "Q4": "Suportahan ba ng BloxSwaps ang iba pang mga laro sa hinaharap?",
+          "A4": "Aktibong nagtatrabaho ang BloxSwaps upang palawakin ang saklaw lampas sa MM2, suportahan ang mas maraming laro, at magbukas ng mga bagong oportunidad sa kalakalan para sa mga manlalaro. Iia-anunsyo pa ang karagdagang detalye habang idinadagdag ang mga bagong laro sa plataporma.",
+          "Q5": "Maaari ko bang gamitin ang BloxSwaps sa mobile?",
+          "A5": "Oo. Ang BloxSwaps ay ganap na mobile-friendly at gumagana sa lahat ng aparato, kabilang ang desktop, tablet, at mobile. Maaari mong i-browse ang imbentaryo, i-verify ang iyong account, at tapusin ang mga trade mula sa anumang aparato nang walang problema."
         }
       }
     }
@@ -1501,6 +1594,7 @@
       "PRIVACY_POLICY": "Privacy Policy",
       "REFUND_POLICY": "Refund Policy"
     },
+    "MM2": "MM2",
     "RESOURCES": "Resources",
     "SUPPORT": "Support",
     "ROUTES": {
@@ -1509,7 +1603,9 @@
       "MM2_VALUES": "MM2 Values List",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "FREE_MM2_ITEMS": "Libreng MM2 na mga item",
+      "TRADING_SERVERS": "Mga Server ng Kalakalan ng MM2"
     },
     "SOCIALS": {
       "TITLE": "Social Media",

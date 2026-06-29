@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Code créateur",
     "VALUES": "Values",
     "TRADE_CHECKER": "Trade Checker",
-    "GIVEAWAY": "Cadeaux"
+    "FREE_MM2_ITEMS": "Objets MM2 gratuits"
   },
   "PAGES": {
     "SEO": {
@@ -816,6 +816,9 @@
       "PAGINATION": {
         "PREVIOUS": "Précédent",
         "NEXT": "Suivant"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa est rédacteur de contenu SEO et spécialiste du marketing digital, avec un focus sur les plateformes de jeu. Il couvre les guides de trading, les mises à jour des jeux et le contenu de la plateforme, aidant les joueurs à maîtriser les outils et les systèmes qu'ils utilisent au quotidien."
       }
     },
     "VALUE_SHEET": {
@@ -1216,14 +1219,14 @@
             "HEADING": "Raretés des objets MM2",
             "INTRO": "Les objets MM2 sont divisés en niveaux de rareté. Même si le niveau joue un grand rôle dans la valeur, la demande et la disponibilité comptent tout autant.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b>, par exemple Corrupt : rareté la plus élevée, mais la plupart sont attribués en récompense et non échangeables, ils apparaissent donc rarement dans les échanges.",
-              "2": "<b>Ancient</b>, par exemple Elderwood Scythe : extrêmement rares, avec très peu d’objets dans ce niveau, ce qui leur donne certaines des valeurs les plus élevées du jeu.",
-              "3": "<b>Chroma</b>, par exemple Chroma Luger : variantes à changement de couleur des objets Godly, plus rares que les Godly standards et avec une valeur nettement plus élevée.",
-              "4": "<b>Godly</b>, par exemple Luger : objets de haut niveau les plus activement échangés. La plupart des traders expérimentés en possèdent plusieurs, et ils représentent la majorité des échanges de grande valeur.",
-              "5": "<b>Vintage</b>, par exemple Ghost : armes provenant du jeu Murder Mystery original qui ne peuvent plus être obtenues autrement. Leur valeur vient uniquement de leur rareté.",
-              "6": "<b>Legendary</b>, par exemple Cotton Candy : rang inférieur aux Godly, surtout utilisés comme étapes intermédiaires, les joueurs en accumulant plusieurs pour échanger contre un seul Godly.",
-              "7": "<b>Rare, Uncommon et Common</b> : niveaux les plus bas avec de faibles valeurs, surtout utilisés dans les premiers échanges ou regroupés pour obtenir des objets de niveau supérieur.",
-              "8": "<b>Pets</b>, par exemple Mr. Reindeer : suivent leurs propres niveaux de rareté. Ils sont purement cosmétiques et n’affectent pas le gameplay, mais ils sont échangeables, et leur valeur dépend de leur rareté et de la demande."
+              "1": "<unique>Unique</unique>, par exemple Corrupt : rareté la plus élevée, mais la plupart sont attribués en récompense et non échangeables, ils apparaissent donc rarement dans les échanges.",
+              "2": "<ancient>Ancient</ancient>, par exemple Elderwood Scythe : extrêmement rares, avec très peu d’objets dans ce niveau, ce qui leur donne certaines des valeurs les plus élevées du jeu.",
+              "3": "<chroma>Chroma</chroma>, par exemple Chroma Luger : variantes à changement de couleur des objets Godly, plus rares que les Godly standards et avec une valeur nettement plus élevée.",
+              "4": "<godly>Godly</godly>, par exemple Luger : objets de haut niveau les plus activement échangés. La plupart des traders expérimentés en possèdent plusieurs, et ils représentent la majorité des échanges de grande valeur.",
+              "5": "<vintage>Vintage</vintage>, par exemple Ghost : armes provenant du jeu Murder Mystery original qui ne peuvent plus être obtenues autrement. Leur valeur vient uniquement de leur rareté.",
+              "6": "<legendary>Legendary</legendary>, par exemple Cotton Candy : rang inférieur aux Godly, surtout utilisés comme étapes intermédiaires, les joueurs en accumulant plusieurs pour échanger contre un seul Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> et <common>Common</common> : niveaux les plus bas avec de faibles valeurs, surtout utilisés dans les premiers échanges ou regroupés pour obtenir des objets de niveau supérieur.",
+              "8": "<pet>Pets</pet>, par exemple Mr. Reindeer : suivent leurs propres niveaux de rareté. Ils sont purement cosmétiques et n’affectent pas le gameplay, mais ils sont échangeables, et leur valeur dépend de leur rareté et de la demande."
             }
           },
           "SECTION_3": {
@@ -1329,6 +1332,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Tous les serveurs de trading MM2 actifs",
+        "DESC": "Retrouvez tous les serveurs de trading MM2 actifs en un seul endroit. Rejoignez les communautés de trading qui vous correspondent et effectuez des transactions sécurisées et automatisées sur BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Serveurs MM2",
+        "TITLE": "MM2 <accent>Serveurs de trading</accent>",
+        "SUBTITLE": "Il peut être difficile de trouver des joueurs qui souhaitent réellement faire du trading. Nous avons répertorié tous les serveurs de trading MM2 actifs afin que vous puissiez rejoindre directement un serveur regorgeant de traders.",
+        "TAG_DEVICES": "Fonctionne sur mobile, tablette et PC",
+        "TAG_ACTIVE": "Traders actifs",
+        "TAG_FREE": "Inscription gratuite"
+      },
+      "FEATURED": {
+        "BADGE": "Serveur officiel de BloxSwaps",
+        "NAME": "Serveur de trading BloxSwaps",
+        "DESCRIPTION": "Notre propre serveur MM2 modéré. Rejoignez-nous pour trader en toute sécurité avec la communauté BloxSwaps, conçue pour des échanges rapides et équitables.",
+        "STAT_MODERATED": "Modéré"
+      },
+      "SERVERS_HEADING": "Serveurs de trading communautaires MM2",
+      "SERVERS_SUBHEADING": "Choisissez l'un des serveurs ci-dessous pour vous connecter. Si l'un d'entre eux est complet, essayez-en simplement un autre.",
+      "SERVER_NAME": "Serveur de trading {number}",
+      "JOIN": "Rejoindre le serveur",
+      "COPY": "Texte",
+      "COPIED": "Copié",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Serveurs de trading dans MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 intègre un système d'échange, mais les serveurs classiques ne sont pas toujours l'endroit idéal pour trouver des échangeurs actifs. La plupart des joueurs présents sur les serveurs standard sont là pour disputer des parties, et non pour parcourir les inventaires, ce qui rend difficile de trouver quelqu'un disposé à s'arrêter pour négocier une transaction.",
+        "INTRO_PARAGRAPH_2": "Les serveurs de trading existent justement pour remédier à cela. Ils offrent aux joueurs un espace dédié où tous les participants sont là pour échanger : un simple salon rempli de joueurs cherchant à conclure des transactions sur des couteaux, des armes à feu et d’autres objets.",
+        "INTRO_PARAGRAPH_3": "On y accède via des liens directs, et il en existe des dizaines, mais leur qualité varie considérablement. Certains sont inactifs, d’autres comportent des liens obsolètes, et trouver un échange équitable entre inconnus n’est pas toujours simple. Il existe de nombreux serveurs disponibles, mais les liens deviennent inactifs et les serveurs cessent de fonctionner en permanence. Tous les serveurs listés ici sont vérifiés et mis à jour régulièrement, vous assurant un lien toujours fonctionnel.",
+        "HEADING_1": "Que sont les serveurs de trading MM2 ?",
+        "PARAGRAPH_1": "Les serveurs de trading MM2 sont des serveurs privés entièrement dédiés au trading d'objets. Ils ont l'air identiques aux serveurs MM2 classiques, mais ne sont accessibles que via un lien direct, et non via le navigateur de serveurs standard.",
+        "PARAGRAPH_1B": "Bien que l'environnement semble familier, ces serveurs fonctionnent différemment des serveurs standard. Les pièces n'apparaissent pas, il n'y a pas de gain d'XP, et les modes tels que « hardcore » et « assassin » ne sont pas disponibles. L'accent est entièrement mis sur le trading, ce qui simplifie les choses et empêche les joueurs de les considérer comme des serveurs de jeu classiques.",
+        "PARAGRAPH_1C": "Comme tous les joueurs présents dans le lobby cherchent activement à échanger, vous avez accès à un choix d’offres bien plus vaste que sur un serveur classique. Les joueurs viennent à la recherche de couteaux légendaires spécifiques, d’objets rares ou simplement d’une amélioration intéressante, ce qui en fait l’environnement d’échange le plus actif que MM2 ait à offrir.",
+        "HEADING_2": "Comment rejoindre les serveurs de trading MM2",
+        "PARAGRAPH_2_INTRO": "Rejoindre un serveur de trading ne prend que quelques secondes. Voici comment procéder :",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Ouvrez vos paramètres Roblox et réglez l'option « Qui peut m'inviter sur des serveurs privés ? » sur « Tout le monde ». Sans cela, les liens vers les serveurs ne fonctionneront pas.",
+          "2": "Assurez-vous que votre compte MM2 est de niveau 10 ou plus. Le trading est désactivé tant que vous n'avez pas atteint ce seuil. Si votre compte est enregistré comme appartenant à une personne de moins de 13 ans, vous ne pourrez pas du tout rejoindre les liens vers les serveurs de trading en raison des restrictions de confidentialité de Roblox.",
+          "3": "Choisissez n'importe quel serveur dans la liste ci-dessus et cliquez sur le lien pour vous connecter directement via Roblox.",
+          "4": "Une fois dans le hall, cliquez sur le nom d'un joueur et sélectionnez « Échanger » pour envoyer une demande d'échange.",
+          "5": "Si un serveur est complet, revenez simplement en arrière et essayez-en un autre dans la liste."
+        },
+        "HEADING_3": "Conseils pour trader sur les serveurs MM2",
+        "TIPS_INTRO": "Les serveurs de trading vous placent dans un salon rempli de traders actifs, ce qui est formidable, mais une mauvaise transaction est pire que pas de transaction du tout. Savoir ce qu’il faut surveiller avant de se lancer fait toute la différence.",
+        "TIPS_VALUES": "L'erreur la plus courante commise par les nouveaux joueurs est de ne pas vérifier la valeur de leurs objets avant de les échanger. Un objet qui semble impressionnant peut avoir une faible valeur, tandis qu'un objet d'apparence banale peut valoir considérablement plus. Consultez toujours la page mise à jour <valuesLink>des valeurs MM2</valuesLink> avant d'accepter une offre.",
+        "TIPS_DEMAND": "La demande compte autant que la valeur affichée. Un objet peut sembler cher mais rester difficile à échanger si la demande est faible. Les objets très demandés se vendent plus vite et conservent mieux leur valeur.",
+        "TIPS_CHECKER": "Lorsqu'une transaction porte sur plusieurs objets de chaque côté, il est difficile de calculer les valeurs de tête. Veillez toujours à utiliser le <checkerLink>vérificateur de transactions MM2</checkerLink> pour vérifier rapidement si l'échange est équitable avant de vous engager.",
+        "TIPS_SCAMS": "Il faut également se méfier des arnaques. L'une des plus courantes est l'échange de dernière minute, où un joueur retire un objet de grande valeur juste avant que vous ne confirmiez l'échange. Vérifiez toujours les deux côtés avant de cliquer sur « Accepter », et ne faites jamais d'échange en toute confiance, même si un joueur semble très convaincant. Si vous souhaitez une expérience d'échange globalement plus sûre, vous pouvez plutôt <tradeLink>échanger des objets MM2</tradeLink> via notre système automatisé.",
+        "FAQ_TITLE": "Foire aux questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Dois-je avoir atteint un certain niveau pour pouvoir trader sur MM2 ?",
+            "PARAGRAPH_1": "Oui, vous devez avoir atteint au moins le niveau 10 dans MM2 avant de pouvoir effectuer des transactions. Une fois ce seuil atteint, la fonctionnalité de trading se débloque automatiquement, sans aucune étape supplémentaire."
+          },
+          "ITEM_2": {
+            "QUESTION": "Pourquoi ne puis-je pas rejoindre un serveur de trading MM2 ?",
+            "PARAGRAPH_1": "La raison la plus courante est liée à vos paramètres de confidentialité Roblox. Assurez-vous que l'option « Qui peut m'inviter sur des serveurs privés ? » est réglée sur « Tout le monde » dans les paramètres de votre compte Roblox. Si votre compte est enregistré comme appartenant à un utilisateur de moins de 13 ans, vous ne pourrez pas rejoindre les liens vers les serveurs de trading en raison des restrictions de confidentialité de Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Comment savoir si une transaction est équitable dans MM2 ?",
+            "PARAGRAPH_1": "Vérifiez la valeur de chaque objet concerné avant d'accepter quoi que ce soit. Vous pouvez utiliser la liste des valeurs de BloxSwaps MM2 pour consulter la valeur de chaque objet, ou l'outil de vérification des échanges MM2 si l'échange implique plusieurs objets de chaque côté."
+          },
+          "ITEM_4": {
+            "QUESTION": "Puis-je me faire arnaquer sur les serveurs de trading MM2 ?",
+            "PARAGRAPH_1": "Les arnaques existent bel et bien. Les plus courantes sont l’échange de dernière minute, où un joueur retire un objet de grande valeur juste avant que vous ne confirmiez, et le « sharking », où un joueur expérimenté propose délibérément un prix dérisoire à un nouveau joueur qui ne connaît pas la valeur de ses objets. Vérifiez toujours les valeurs avant d’accepter quoi que ce soit, examinez attentivement les deux côtés avant de cliquer sur « Accepter », et ne faites jamais d’échange en toute confiance."
+          },
+          "ITEM_5": {
+            "QUESTION": "Quels objets puis-je échanger dans MM2 ?",
+            "PARAGRAPH_1": "Vous pouvez échanger la plupart des objets, notamment les couteaux, les armes à feu et les familiers. Certains objets ne peuvent pas être échangés, comme certaines récompenses d'événements et les objets par défaut. Si un objet n'apparaît pas dans la fenêtre d'échange, cela signifie qu'il ne peut pas être échangé."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Site Web de trading instantané MM2",
@@ -1411,7 +1488,7 @@
           "TITLE": "Comment utiliser BloxSwaps ?",
           "INTRO": "Utiliser BloxSwaps est très simple. La plateforme gère tout l'aspect technique pendant que vous choisissez les objets souhaités. Voici comment faire :",
           "STEPS": {
-            "1": "Rends-toi sur la <tradePageLink>page de trade BloxSwaps</tradePageLink>.",
+            "1": "Accéder à la page <tradePageLink> de trading MM2 </tradePageLink>.",
             "2": "Cliquez sur « Commencer à trader ».",
             "3": "Entrez votre nom d'utilisateur Roblox et cliquez sur « Continuer ».",
             "4": "Si le nom d'utilisateur est correct, sélectionnez « Oui, c'est moi ». Sinon, réessayez avec le nom d'utilisateur correct.",
@@ -1440,12 +1517,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "J'ai besoin d'aide pour ma transaction. Que dois-je faire ?",
-          "PARAGRAPH_1": "Si vous avez besoin d'aide, contactez-nous sur Discord. Rejoignez notre serveur et envoyez-nous un message décrivant votre problème. Nous vous répondrons rapidement."
+          "PARAGRAPH_1": "Si vous avez besoin d'aide, vous pouvez à tout moment <discordLink>nous contacter via Discord</discordLink>. Rejoignez notre serveur et envoyez-nous un message décrivant le problème que vous rencontrez ; nous vous répondrons dans les plus brefs délais."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps - Top liste MM2 !",
-          "PARAGRAPH_1": "Il est essentiel de bien comprendre la valeur des objets MM2 pour réaliser de bonnes transactions. Chez BloxSwaps, nous fournissons les valeurs MM2 actualisées en fonction des listes de valeurs les plus fiables et de l'offre et de la demande. Ces listes sont régulièrement mises à jour afin de refléter le marché actuel dans Murder Mystery 2. Vous saurez ainsi toujours si vous réalisez une transaction équitable.",
-          "PARAGRAPH_2": "Des couteaux Godly aux armes à feu rares, nous vous aidons à comprendre la valeur de chaque objet afin que vous puissiez échanger en toute confiance !"
+          "TITLE": "Liste des valeurs MM2 les plus précises",
+          "PARAGRAPH_1": "BloxSwaps tient à jour une page <valuesLink>consacrée aux valeurs MM2</valuesLink>, élaborée à partir de données de marché fiables et de l'offre et de la demande réelles. Les valeurs sont régulièrement revues et ajustées afin de refléter les cours réels des objets, et non des estimations obsolètes.",
+          "PARAGRAPH_2": "Avant d'effectuer une transaction, vous pouvez consulter la valeur actuelle de n'importe quel objet de la collection, des couteaux et armes à feu courants aux Godlies et Ancients rares. Cela élimine les incertitudes liées aux échanges et vous aide à déterminer si une transaction est équitable avant de vous engager.",
+          "PARAGRAPH_3": "Si vous débutez dans le trading MM2, la liste des valeurs est un bon point de départ pour découvrir le marché. Si vous êtes expérimenté, elle vous sert de référence rapide pour vérifier les valeurs sans recourir à des sources externes."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Foire aux questions <accent> </accent>",
+        "QUESTIONS": {
+          "Q1": "Dois-je créer un compte pour trader sur BloxSwaps ?",
+          "A1": "Aucune création de compte n'est requise. Vous vérifiez votre identité à l'aide de votre nom d'utilisateur Roblox, directement depuis la section « À propos » de votre profil Roblox. BloxSwaps ne vous demande à aucun moment votre mot de passe Roblox.",
+          "Q2": "Puis-je échanger n'importe quel objet MM2 sur BloxSwaps ?",
+          "A2": "BloxSwaps propose des milliers d'objets MM2, notamment des couteaux, des pistolets et d'autres armes. La disponibilité dépend du stock actuel ; les objets peuvent donc varier. Vous pouvez parcourir l'inventaire complet sur la page d'échange pour voir ce qui est actuellement disponible.",
+          "Q3": "Que sont les BloxSwaps Coins, et ont-ils une date d'expiration ?",
+          "A3": "Les « BloxSwaps Coins » sont générés automatiquement lorsque la valeur des objets que vous proposez dépasse celle des objets que vous recevez. La différence est créditée sous forme de « BloxSwaps Coins » sur votre compte. Les « BloxSwaps Coins » restants sont reportés indéfiniment et peuvent être utilisés pour tout échange futur.",
+          "Q4": "BloxSwaps prendra-t-il en charge d'autres jeux à l'avenir ?",
+          "A4": "BloxSwaps travaille activement à son expansion au-delà de MM2 afin de prendre en charge davantage de jeux et d'offrir de nouvelles opportunités de trading aux joueurs. De plus amples détails seront communiqués à mesure que de nouveaux jeux seront ajoutés à la plateforme.",
+          "Q5": "Puis-je utiliser BloxSwaps sur mobile ?",
+          "A5": "Oui. BloxSwaps est entièrement optimisé pour les appareils mobiles et fonctionne sur tous les appareils, qu'il s'agisse d'ordinateurs de bureau, de tablettes ou de téléphones portables. Vous pouvez consulter le catalogue, vérifier votre compte et effectuer des transactions depuis n'importe quel appareil sans aucun problème."
         }
       }
     }
@@ -1505,6 +1598,7 @@
       "PRIVACY_POLICY": "Politique de Confidentialité",
       "REFUND_POLICY": "Politique de Remboursement"
     },
+    "MM2": "MM2",
     "RESOURCES": "Ressources",
     "SUPPORT": "Assistance",
     "ROUTES": {
@@ -1513,7 +1607,9 @@
       "MM2_VALUES": "Liste des valeurs MM2",
       "TRADE": "MM2 Échange",
       "AFFILIATE": "Affiliation",
-      "TRADE_CHECKER": "MM2 Vérificateur de transaction"
+      "TRADE_CHECKER": "MM2 Vérificateur de transaction",
+      "FREE_MM2_ITEMS": "Objets MM2 gratuits",
+      "TRADING_SERVERS": "Serveurs de trading MM2"
     },
     "SOCIALS": {
       "TITLE": "Réseaux Sociaux",
@@ -1857,8 +1953,7 @@
       "WINNERS_PENDING": "Le tirage au sort des gagnants est en cours…",
       "NO_WINNERS": "Aucun gagnant — ce concours n'a reçu aucune participation.",
       "VALUE": "Valeur",
-      "STARTS_IN": "Début à",
-      "MORE_PRIZES": "{count, plural, one {+# more prize} other {+# more prizes}}"
+      "STARTS_IN": "Début à"
     },
     "COUNTDOWN": {
       "DAYS": "d",
@@ -1952,7 +2047,6 @@
       "JOIN": "Rejoindre",
       "STARTS_SOON": "Lancement prochain",
       "JOINED": "Rejoint"
-    },
-    "BUNDLE": "{count}-lot d'articles"
+    }
   }
 }

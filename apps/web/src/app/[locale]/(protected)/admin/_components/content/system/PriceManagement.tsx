@@ -297,6 +297,8 @@ export default function PriceManagement() {
       return;
     }
 
+    if (parsedSellPrice < parsedBuyPrice) return;
+
     createPrice.mutate(
       {
         itemDetailsId: selectedItem.id,
@@ -313,12 +315,18 @@ export default function PriceManagement() {
     );
   };
 
+  const isSellBelowBuy =
+    parseFloat(sellPrice) > 0 &&
+    parseFloat(buyPrice) > 0 &&
+    parseFloat(sellPrice) < parseFloat(buyPrice);
+
   const isFormValid =
     selectedItem != null &&
     parseFloat(marketPrice) > 0 &&
     parseFloat(buyPrice) > 0 &&
     parseFloat(sellPrice) > 0 &&
-    parseInt(demand, 10) > 0;
+    parseInt(demand, 10) > 0 &&
+    !isSellBelowBuy;
 
   return (
     <motion.div
@@ -633,6 +641,12 @@ export default function PriceManagement() {
                           onChange={setSellPrice}
                         />
                       </div>
+
+                      {isSellBelowBuy ? (
+                        <p className="rounded border border-accent/30 bg-accent/10 px-2.5 py-1.5 text-[11px] text-accent">
+                          Sell price can't be lower than the buy price.
+                        </p>
+                      ) : null}
 
                       <NumberField
                         label="Demand"
