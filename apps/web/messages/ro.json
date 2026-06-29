@@ -1270,7 +1270,7 @@
         "TOP_HOLDERS": "Cei mai mari deținători",
         "PUBLIC_ONLY_NOTE": "Se ia în calcul fiecare text confirmat. Sunt afișați doar proprietarii cu profil public.",
         "NO_HOLDERS": "Nu există încă proprietari publici ai acestui element.",
-        "HOLDER_COLUMN": "Holder",
+        "HOLDER_COLUMN": "Deținător",
         "SHARE_COLUMN": "Distribuie",
         "OWNED_COLUMN": "Realizat"
       }
