@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
     "TRADE_CHECKER": "Tradechecker",
-    "GIVEAWAY": "Weggeefacties"
+    "FREE_MM2_ITEMS": "Gratis MM2-items"
   },
   "PAGES": {
     "SEO": {
@@ -1215,14 +1215,14 @@
             "HEADING": "MM2-itemzeldzaamheden",
             "INTRO": "MM2-items zijn verdeeld in zeldzaamheidstiers. Hoewel de tier een grote rol speelt in de waarde, zijn vraag en beschikbaarheid net zo belangrijk.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (bijv. Corrupt): hoogste zeldzaamheid, maar de meeste zijn toegekend en niet verhandelbaar, waardoor ze zelden in trades verschijnen.",
-              "2": "<b>Ancient</b> (bijv. Elderwood Scythe): extreem zeldzaam met zeer weinig items in de tier, wat ze enkele van de hoogste waarden in de game geeft.",
-              "3": "<b>Chroma</b> (bijv. Chroma Luger): kleurverschuivende varianten van Godly-items, zeldzamer dan standaard Godlies en aanzienlijk hoger gewaardeerd.",
-              "4": "<b>Godly</b> (bijv. Luger): meest actief verhandelde high-tier items. De meeste ervaren traders bezitten er meerdere en ze vormen het grootste deel van high-value trades.",
-              "5": "<b>Vintage</b> (bijv. Ghost): wapens die zijn meegenomen uit de originele Murder Mystery-game en niet meer op een andere manier verkrijgbaar zijn. Hun waarde komt puur uit schaarste.",
-              "6": "<b>Legendary</b> (bijv. Cotton Candy): staan onder Godlies en worden meestal gebruikt als tussenstap, waarbij spelers meerdere items stapelen om naar één Godly toe te traden.",
-              "7": "<b>Rare, Uncommon en Common</b>: onderste tiers met lage waarden, vooral gebruikt in vroege trading of gebundeld voor higher-tier items.",
-              "8": "<b>Pets</b> (bijv. Mr. Reindeer): volgen hun eigen zeldzaamheidstiers. Ze zijn puur cosmetisch en beïnvloeden gameplay niet, maar zijn verhandelbaar en hun waarden worden bepaald door zeldzaamheid en vraag."
+              "1": "<unique>Unique</unique> (bijv. Corrupt): hoogste zeldzaamheid, maar de meeste zijn toegekend en niet verhandelbaar, waardoor ze zelden in trades verschijnen.",
+              "2": "<ancient>Ancient</ancient> (bijv. Elderwood Scythe): extreem zeldzaam met zeer weinig items in de tier, wat ze enkele van de hoogste waarden in de game geeft.",
+              "3": "<chroma>Chroma</chroma> (bijv. Chroma Luger): kleurverschuivende varianten van Godly-items, zeldzamer dan standaard Godlies en aanzienlijk hoger gewaardeerd.",
+              "4": "<godly>Godly</godly> (bijv. Luger): meest actief verhandelde high-tier items. De meeste ervaren traders bezitten er meerdere en ze vormen het grootste deel van high-value trades.",
+              "5": "<vintage>Vintage</vintage> (bijv. Ghost): wapens die zijn meegenomen uit de originele Murder Mystery-game en niet meer op een andere manier verkrijgbaar zijn. Hun waarde komt puur uit schaarste.",
+              "6": "<legendary>Legendary</legendary> (bijv. Cotton Candy): staan onder Godlies en worden meestal gebruikt als tussenstap, waarbij spelers meerdere items stapelen om naar één Godly toe te traden.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> en <common>Common</common>: onderste tiers met lage waarden, vooral gebruikt in vroege trading of gebundeld voor higher-tier items.",
+              "8": "<pet>Pets</pet> (bijv. Mr. Reindeer): volgen hun eigen zeldzaamheidstiers. Ze zijn puur cosmetisch en beïnvloeden gameplay niet, maar zijn verhandelbaar en hun waarden worden bepaald door zeldzaamheid en vraag."
             }
           },
           "SECTION_3": {
@@ -1484,7 +1484,7 @@
           "TITLE": "Hoe kan ik BloxSwaps gebruiken?",
           "INTRO": "BloxSwaps gebruiken is eenvoudig. Het platform regelt al het technische werk terwijl jij je richt op het kiezen van de items die je wilt. Zo gebruik je het:",
           "STEPS": {
-            "1": "Ga naar de <tradePageLink>BloxSwaps-tradingpagina</tradePageLink>.",
+            "1": "Ga naar de <tradePageLink>MM2-handelspagina</tradePageLink>.",
             "2": "Klik op \"Begin met traden\".",
             "3": "Voer je Roblox-gebruikersnaam in en klik op \"Doorgaan\".",
             "4": "Is het de juiste gebruikersnaam, selecteer dan \"Ja, dit ben ik\". Probeer anders opnieuw met de juiste gebruikersnaam.",
@@ -1513,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Ik heb hulp nodig met mijn trade. Wat moet ik doen?",
-          "PARAGRAPH_1": "Wanneer je hulp nodig hebt, kun je altijd contact met ons opnemen via Discord. Join onze server en stuur een bericht waarin je het probleem uitlegt, dan reageren we zo snel mogelijk."
+          "PARAGRAPH_1": "Als je hulp nodig hebt, kun je altijd <discordLink>contact met ons opnemen via Discord</discordLink>. Word lid van onze server en stuur een bericht waarin je uitlegt welk probleem je ondervindt. We nemen dan zo snel mogelijk contact met je op."
         },
         "VALUE_LIST": {
-          "TITLE": "BloxSwaps - Beste MM2-waardelijst!",
-          "PARAGRAPH_1": "MM2-itemwaarden begrijpen is essentieel om goede trades te maken. Bij BloxSwaps bieden we up-to-date MM2-waarden op basis van de betrouwbaarste waardelijsten en vraag en aanbod. Deze lijsten worden regelmatig bijgewerkt om de huidige tradingmarkt in Murder Mystery 2 te weerspiegelen, zodat je altijd weet of je een eerlijke trade krijgt.",
-          "PARAGRAPH_2": "Van Godly-messen tot rare guns: we helpen je de waarde van elk item te begrijpen zodat je met vertrouwen kunt traden!"
+          "TITLE": "Lijst met de meest nauwkeurige MM2-waarden",
+          "PARAGRAPH_1": "BloxSwaps onderhoudt een actuele <valuesLink>MM2-waarden</valuesLink>-pagina die is gebaseerd op betrouwbare marktgegevens en de werkelijke vraag en aanbod. De waarden worden regelmatig gecontroleerd en aangepast om weer te geven tegen welke prijs items daadwerkelijk worden verhandeld, en niet op basis van verouderde schattingen.",
+          "PARAGRAPH_2": "Voordat je een transactie uitvoert, kun je de huidige waarde van elk item in de collectie opzoeken, van gewone messen en wapens tot zeldzame Godlies en Ancients. Dit neemt het giswerk uit het handelen weg en helpt je te bepalen of een deal eerlijk is voordat je ermee akkoord gaat.",
+          "PARAGRAPH_3": "Als MM2-handelen nieuw voor je is, vormt de waardelijst een goed startpunt om de markt te leren kennen. Als je al ervaring hebt, kun je de lijst gebruiken als handige naslagbron om waarden te controleren zonder afhankelijk te zijn van externe bronnen."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Veelgestelde <accent>vragen</accent>",
+        "QUESTIONS": {
+          "Q1": "Moet ik een account aanmaken om op BloxSwaps te kunnen handelen?",
+          "A1": "Je hoeft geen account aan te maken. Je verifieert je identiteit met je Roblox-gebruikersnaam, wat rechtstreeks via het gedeelte 'Over' van je Roblox-profiel gebeurt. BloxSwaps vraagt op geen enkel moment om je Roblox-wachtwoord.",
+          "Q2": "Kan ik elk MM2-item verhandelen op BloxSwaps?",
+          "A2": "BloxSwaps heeft duizenden MM2-items in het assortiment, waaronder messen, vuurwapens en andere wapens. De beschikbaarheid is afhankelijk van de huidige voorraad, dus het aanbod kan variëren. Je kunt de volledige inventaris bekijken op de handelspagina om te zien wat er momenteel beschikbaar is.",
+          "Q3": "Wat zijn BloxSwaps-munten en vervallen ze?",
+          "A3": "BloxSwaps-munten worden automatisch gegenereerd wanneer de waarde van de door u aangeboden items hoger is dan de waarde van de items die u ontvangt. Het verschil wordt als munten op uw account bijgeschreven. Overgebleven munten blijven onbeperkt geldig en kunnen worden gebruikt voor toekomstige transacties.",
+          "Q4": "Gaat BloxSwaps in de toekomst ook andere games ondersteunen?",
+          "A4": "BloxSwaps werkt actief aan uitbreiding buiten MM2 om meer games te ondersteunen en nieuwe handelsmogelijkheden voor spelers te creëren. Meer details worden bekendgemaakt zodra er nieuwe games aan het platform worden toegevoegd.",
+          "Q5": "Kan ik BloxSwaps op mijn mobiel gebruiken?",
+          "A5": "Ja. BloxSwaps is volledig mobielvriendelijk en werkt op alle apparaten, waaronder desktop, tablet en mobiel. U kunt vanaf elk apparaat zonder problemen het aanbod bekijken, uw account verifiëren en transacties uitvoeren."
         }
       }
     }
@@ -1578,6 +1594,7 @@
       "PRIVACY_POLICY": "Privacybeleid",
       "REFUND_POLICY": "Restitutiebeleid"
     },
+    "MM2": "MM2",
     "RESOURCES": "Bronnen",
     "SUPPORT": "Support",
     "ROUTES": {
@@ -1587,7 +1604,7 @@
       "TRADE": "MM2-trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2-tradechecker",
-      "GIVEAWAYS": "Weggeefacties",
+      "FREE_MM2_ITEMS": "Gratis MM2-items",
       "TRADING_SERVERS": "MM2-handelsservers"
     },
     "SOCIALS": {

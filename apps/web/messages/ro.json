@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
     "TRADE_CHECKER": "Verificator de schimburi",
-    "GIVEAWAY": "Cadouri"
+    "FREE_MM2_ITEMS": "Articole MM2 gratuite"
   },
   "PAGES": {
     "SEO": {
@@ -1215,14 +1215,14 @@
             "HEADING": "Rarități obiecte MM2",
             "INTRO": "Obiectele MM2 sunt împărțite pe niveluri de raritate și, deși nivelul joacă un rol important în valoare, cererea și disponibilitatea contează la fel de mult.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (ex., Corrupt): cea mai mare raritate, dar majoritatea sunt acordate ca premii și nu pot fi schimbate, deci apar rar în schimburi.",
-              "2": "<b>Ancient</b> (ex., Elderwood Scythe): extrem de rare, cu foarte puține obiecte în nivel, oferindu-le unele dintre cele mai mari valori din joc.",
-              "3": "<b>Chroma</b> (ex., Chroma Luger): variante cu schimbare de culoare ale obiectelor Godly, mai rare decât Godly-urile standard și evaluate semnificativ mai sus.",
-              "4": "<b>Godly</b> (ex., Luger): cele mai active obiecte de nivel înalt la schimb. Majoritatea traderilor experimentați dețin mai multe, iar acestea formează majoritatea schimburilor de valoare mare.",
-              "5": "<b>Vintage</b> (ex., Ghost): arme preluate din jocul original Murder Mystery care nu mai pot fi obținute în niciun alt mod. Valoarea lor vine strict din raritate.",
-              "6": "<b>Legendary</b> (ex., Cotton Candy): sunt sub Godly și sunt folosite în principal ca pași intermediari, jucătorii grupând mai multe pentru a schimba spre un singur Godly.",
-              "7": "<b>Rare, Uncommon și Common</b>: nivelurile de jos, cu valori mici, folosite mai ales în schimburile timpurii sau grupate pentru obiecte de nivel superior.",
-              "8": "<b>Pets</b> (ex., Mr. Reindeer): au propriile niveluri de raritate. Sunt pur cosmetice și nu afectează gameplay-ul, dar pot fi schimbate, iar valorile lor sunt determinate de raritate și cerere."
+              "1": "<unique>Unique</unique> (ex., Corrupt): cea mai mare raritate, dar majoritatea sunt acordate ca premii și nu pot fi schimbate, deci apar rar în schimburi.",
+              "2": "<ancient>Ancient</ancient> (ex., Elderwood Scythe): extrem de rare, cu foarte puține obiecte în nivel, oferindu-le unele dintre cele mai mari valori din joc.",
+              "3": "<chroma>Chroma</chroma> (ex., Chroma Luger): variante cu schimbare de culoare ale obiectelor Godly, mai rare decât Godly-urile standard și evaluate semnificativ mai sus.",
+              "4": "<godly>Godly</godly> (ex., Luger): cele mai active obiecte de nivel înalt la schimb. Majoritatea traderilor experimentați dețin mai multe, iar acestea formează majoritatea schimburilor de valoare mare.",
+              "5": "<vintage>Vintage</vintage> (ex., Ghost): arme preluate din jocul original Murder Mystery care nu mai pot fi obținute în niciun alt mod. Valoarea lor vine strict din raritate.",
+              "6": "<legendary>Legendary</legendary> (ex., Cotton Candy): sunt sub Godly și sunt folosite în principal ca pași intermediari, jucătorii grupând mai multe pentru a schimba spre un singur Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> și <common>Common</common>: nivelurile de jos, cu valori mici, folosite mai ales în schimburile timpurii sau grupate pentru obiecte de nivel superior.",
+              "8": "<pet>Pets</pet> (ex., Mr. Reindeer): au propriile niveluri de raritate. Sunt pur cosmetice și nu afectează gameplay-ul, dar pot fi schimbate, iar valorile lor sunt determinate de raritate și cerere."
             }
           },
           "SECTION_3": {
@@ -1484,7 +1484,7 @@
           "TITLE": "Cum pot folosi BloxSwaps?",
           "INTRO": "Folosirea BloxSwaps este simplă. Platforma gestionează toată partea tehnică, iar tu te concentrezi pe selectarea obiectelor dorite. Iată cum o poți folosi:",
           "STEPS": {
-            "1": "Mergi la <tradePageLink>pagina de schimburi BloxSwaps</tradePageLink>.",
+            "1": "Accesați pagina <tradePageLink>tranzacționare MM2</tradePageLink>.",
             "2": "Apasă „Începe schimbul”.",
             "3": "Introdu numele tău de utilizator Roblox și apasă „Continuă”.",
             "4": "Dacă este numele de utilizator corect, selectează „Da, sunt eu”. Altfel, încearcă din nou cu numele corect.",
@@ -1513,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Am nevoie de ajutor cu schimbul meu. Ce ar trebui să fac?",
-          "PARAGRAPH_1": "Ori de câte ori ai nevoie de ajutor, ne poți contacta prin Discord. Intră pe serverul nostru și trimite un mesaj care explică problema întâmpinată, iar noi îți vom răspunde cât mai curând posibil."
+          "PARAGRAPH_1": "Oricând aveți nevoie de ajutor, ne puteți contacta oricând <discordLink>prin Discord</discordLink>. Alăturați-vă serverului nostru și trimiteți un mesaj în care explicați problema cu care vă confruntați, iar noi vă vom răspunde cât mai curând posibil."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps - Cea mai bună listă de valori MM2!",
-          "PARAGRAPH_1": "Înțelegerea valorilor obiectelor MM2 este esențială pentru schimburi bune. La BloxSwaps, oferim valori MM2 actualizate pe baza celor mai fiabile liste de valori, precum și pe cerere și ofertă. Aceste liste sunt actualizate regulat pentru a reflecta piața actuală de schimb din Murder Mystery 2, astfel încât să știi mereu dacă primești un schimb corect.",
-          "PARAGRAPH_2": "De la cuțite Godly la pistoale rare, te ajutăm să înțelegi valoarea fiecărui obiect ca să poți face schimburi cu încredere!"
+          "TITLE": "Lista celor mai precise valori MM2",
+          "PARAGRAPH_1": "BloxSwaps menține o pagină actualizată cu <valuesLink>valorile MM2</valuesLink>, bazată pe date de piață fiabile și pe oferta și cererea reale. Valorile sunt revizuite și ajustate periodic pentru a reflecta prețurile reale la care se tranzacționează articolele, nu estimări învechite.",
+          "PARAGRAPH_2": "Înainte de a efectua orice tranzacție, poți verifica valoarea actuală a oricărui obiect din colecție, de la cuțite și arme obișnuite până la obiectele rare de tip „Godlies” și „Ancients”. Acest lucru elimină incertitudinea din tranzacționare și te ajută să îți dai seama dacă o tranzacție este echitabilă înainte de a te angaja în ea.",
+          "PARAGRAPH_3": "Dacă sunteți începător în tranzacționarea MM2, lista de valori reprezintă un punct de plecare solid pentru a învăța despre piață. Dacă aveți experiență, aceasta vă oferă o referință rapidă pentru a confirma valorile fără a depinde de surse terțe."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Întrebări frecvente <accent></accent>",
+        "QUESTIONS": {
+          "Q1": "Trebuie să-mi creez un cont pentru a tranzacționa pe BloxSwaps?",
+          "A1": "Nu este necesară crearea unui cont. Îți verifici identitatea folosind numele de utilizator Roblox, proces care se realizează direct din secțiunea „Despre” a profilului tău Roblox. BloxSwaps nu îți solicită niciodată parola Roblox.",
+          "Q2": "Pot tranzacționa orice obiect MM2 pe BloxSwaps?",
+          "A2": "BloxSwaps oferă mii de articole MM2, inclusiv cuțite, pistoale și alte arme. Disponibilitatea depinde de stocul actual, astfel încât articolele pot varia. Puteți răsfoi întregul inventar pe pagina de tranzacționare pentru a vedea ce este disponibil în prezent.",
+          "Q3": "Ce sunt monedele BloxSwaps și au termen de valabilitate?",
+          "A3": "Monedele BloxSwaps sunt generate automat atunci când valoarea articolelor oferite de dvs. depășește valoarea articolelor pe care le primiți. Diferența este stocată sub formă de monede în contul dvs. Monedele rămase se reportă pe termen nelimitat și pot fi utilizate pentru orice tranzacție viitoare.",
+          "Q4": "BloxSwaps va suporta și alte jocuri în viitor?",
+          "A4": "BloxSwaps lucrează activ la extinderea dincolo de MM2 pentru a suporta mai multe jocuri și a oferi jucătorilor noi oportunități de tranzacționare. Mai multe detalii vor fi anunțate pe măsură ce noi jocuri vor fi adăugate pe platformă.",
+          "Q5": "Pot folosi BloxSwaps pe mobil?",
+          "A5": "Da. BloxSwaps este complet optimizată pentru dispozitive mobile și funcționează pe toate tipurile de dispozitive, inclusiv pe desktop, tabletă și telefon mobil. Puteți răsfoi inventarul, verifica contul și efectua tranzacții de pe orice dispozitiv fără nicio problemă."
         }
       }
     }
@@ -1578,6 +1594,7 @@
       "PRIVACY_POLICY": "Politica de confidențialitate",
       "REFUND_POLICY": "Politica de rambursare"
     },
+    "MM2": "MM2",
     "RESOURCES": "Resurse",
     "SUPPORT": "Suport",
     "ROUTES": {
@@ -1587,7 +1604,7 @@
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
       "TRADE_CHECKER": "Verificator schimburi MM2",
-      "GIVEAWAYS": "Cadouri",
+      "FREE_MM2_ITEMS": "Articole MM2 gratuite",
       "TRADING_SERVERS": "Servere de tranzacționare MM2"
     },
     "SOCIALS": {

@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
     "TRADE_CHECKER": "Pemeriksa Trade",
-    "GIVEAWAY": "Hadiah"
+    "FREE_MM2_ITEMS": "Item MM2 Gratis"
   },
   "PAGES": {
     "SEO": {
@@ -1215,14 +1215,14 @@
             "HEADING": "Rarity Item MM2",
             "INTRO": "Item MM2 dibagi ke dalam tier rarity, dan meski tier berperan besar dalam nilai, permintaan dan ketersediaan juga sama pentingnya.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (mis., Corrupt): rarity tertinggi, tetapi sebagian besar diberikan sebagai hadiah dan tidak dapat ditukar, sehingga jarang muncul dalam trade.",
-              "2": "<b>Ancient</b> (mis., Elderwood Scythe): sangat langka dengan sangat sedikit item di tier ini, memberi mereka beberapa nilai tertinggi dalam game.",
-              "3": "<b>Chroma</b> (mis., Chroma Luger): varian item Godly yang berubah warna, lebih langka dari Godly standar dan bernilai jauh lebih tinggi.",
-              "4": "<b>Godly</b> (mis., Luger): item tier tinggi yang paling aktif diperdagangkan. Sebagian besar trader berpengalaman memiliki beberapa, dan item ini mendominasi trade bernilai tinggi.",
-              "5": "<b>Vintage</b> (mis., Ghost): senjata yang dibawa dari game Murder Mystery asli dan tidak bisa lagi diperoleh dengan cara lain. Nilainya murni berasal dari kelangkaan.",
-              "6": "<b>Legendary</b> (mis., Cotton Candy): berada di bawah Godly dan terutama digunakan sebagai batu loncatan, dengan pemain menumpuk beberapa item untuk trade menuju satu Godly.",
-              "7": "<b>Rare, Uncommon, dan Common</b>: tier bawah dengan nilai rendah, terutama digunakan dalam trading awal atau digabung untuk item tier lebih tinggi.",
-              "8": "<b>Pets</b> (mis., Mr. Reindeer): mengikuti tier rarity sendiri. Murni kosmetik dan tidak memengaruhi gameplay, tetapi dapat ditukar, dan nilainya digerakkan oleh rarity serta permintaan."
+              "1": "<unique>Unique</unique> (mis., Corrupt): rarity tertinggi, tetapi sebagian besar diberikan sebagai hadiah dan tidak dapat ditukar, sehingga jarang muncul dalam trade.",
+              "2": "<ancient>Ancient</ancient> (mis., Elderwood Scythe): sangat langka dengan sangat sedikit item di tier ini, memberi mereka beberapa nilai tertinggi dalam game.",
+              "3": "<chroma>Chroma</chroma> (mis., Chroma Luger): varian item Godly yang berubah warna, lebih langka dari Godly standar dan bernilai jauh lebih tinggi.",
+              "4": "<godly>Godly</godly> (mis., Luger): item tier tinggi yang paling aktif diperdagangkan. Sebagian besar trader berpengalaman memiliki beberapa, dan item ini mendominasi trade bernilai tinggi.",
+              "5": "<vintage>Vintage</vintage> (mis., Ghost): senjata yang dibawa dari game Murder Mystery asli dan tidak bisa lagi diperoleh dengan cara lain. Nilainya murni berasal dari kelangkaan.",
+              "6": "<legendary>Legendary</legendary> (mis., Cotton Candy): berada di bawah Godly dan terutama digunakan sebagai batu loncatan, dengan pemain menumpuk beberapa item untuk trade menuju satu Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon>, dan <common>Common</common>: tier bawah dengan nilai rendah, terutama digunakan dalam trading awal atau digabung untuk item tier lebih tinggi.",
+              "8": "<pet>Pets</pet> (mis., Mr. Reindeer): mengikuti tier rarity sendiri. Murni kosmetik dan tidak memengaruhi gameplay, tetapi dapat ditukar, dan nilainya digerakkan oleh rarity serta permintaan."
             }
           },
           "SECTION_3": {
@@ -1484,7 +1484,7 @@
           "TITLE": "Bagaimana cara menggunakan BloxSwaps?",
           "INTRO": "Menggunakan BloxSwaps itu mudah. Platform menangani semua pekerjaan teknis sementara Anda fokus memilih item yang Anda inginkan. Berikut cara menggunakannya:",
           "STEPS": {
-            "1": "Buka <tradePageLink>halaman trading BloxSwaps</tradePageLink>.",
+            "1": "Buka halaman <tradePageLink>perdagangan MM2</tradePageLink>.",
             "2": "Klik \"Start Trading.\"",
             "3": "Masukkan username Roblox Anda dan klik \"Continue.\"",
             "4": "Jika username benar, pilih \"Yes, it's me.\" Jika tidak, coba lagi dengan username yang benar.",
@@ -1513,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Saya butuh bantuan dengan trade saya. Apa yang harus saya lakukan?",
-          "PARAGRAPH_1": "Kapan pun Anda membutuhkan bantuan, Anda selalu dapat menghubungi kami melalui Discord. Gabung server kami dan kirim pesan yang menjelaskan masalah yang Anda alami, lalu kami akan membalas secepat mungkin."
+          "PARAGRAPH_1": "Jika Anda membutuhkan bantuan, Anda dapat <discordLink>menghubungi kami melalui Discord</discordLink>. Bergabunglah dengan server kami dan kirimkan pesan yang menjelaskan masalah yang Anda alami, dan kami akan membalas secepatnya."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps - Daftar Nilai MM2 Terbaik!",
-          "PARAGRAPH_1": "Memahami nilai item MM2 adalah kunci untuk membuat trade yang baik. Di BloxSwaps, kami menyediakan nilai MM2 terbaru berdasarkan daftar nilai paling andal serta supply dan demand. Daftar ini diperbarui rutin untuk mencerminkan pasar trading terkini di Murder Mystery 2, sehingga Anda selalu tahu apakah Anda mendapat trade yang adil.",
-          "PARAGRAPH_2": "Dari pisau Godly hingga pistol langka, kami membantu Anda memahami nilai setiap item agar dapat trading dengan percaya diri!"
+          "TITLE": "Daftar Nilai MM2 Paling Akurat",
+          "PARAGRAPH_1": "BloxSwaps mengelola halaman <valuesLink>nilai MM2</valuesLink> yang selalu diperbarui berdasarkan data pasar yang andal serta penawaran dan permintaan yang sebenarnya. Nilai-nilai tersebut ditinjau dan disesuaikan secara berkala untuk mencerminkan harga aktual barang yang diperdagangkan, bukan perkiraan yang sudah usang.",
+          "PARAGRAPH_2": "Sebelum melakukan perdagangan apa pun, Anda dapat memeriksa nilai terkini dari setiap item dalam koleksi, mulai dari pisau dan senjata biasa hingga Godlies dan Ancients yang langka. Hal ini menghilangkan ketidakpastian dalam berdagang dan membantu Anda menentukan apakah suatu kesepakatan adil sebelum Anda memutuskan untuk melakukannya.",
+          "PARAGRAPH_3": "Jika Anda baru mengenal perdagangan MM2, daftar nilai ini merupakan titik awal yang tepat untuk mempelajari pasar. Jika Anda sudah berpengalaman, daftar ini memberikan referensi cepat untuk memverifikasi nilai tanpa harus bergantung pada sumber pihak ketiga."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Pertanyaan yang Sering Diajukan <accent></accent>",
+        "QUESTIONS": {
+          "Q1": "Apakah saya perlu membuat akun untuk berdagang di BloxSwaps?",
+          "A1": "Tidak diperlukan pembuatan akun. Anda memverifikasi identitas Anda menggunakan nama pengguna Roblox Anda, yang dilakukan langsung melalui bagian \"Tentang\" di profil Roblox Anda. BloxSwaps tidak pernah meminta kata sandi Roblox Anda dalam keadaan apa pun.",
+          "Q2": "Apakah saya bisa memperdagangkan item MM2 apa pun di BloxSwaps?",
+          "A2": "BloxSwaps menyediakan ribuan item MM2, termasuk pisau, senjata api, dan senjata lainnya. Ketersediaan bergantung pada stok saat ini, sehingga item yang tersedia dapat bervariasi. Anda dapat menelusuri inventaris lengkap di halaman perdagangan untuk melihat item apa saja yang saat ini tersedia.",
+          "Q3": "Apa itu BloxSwaps Coins, dan apakah koin tersebut memiliki masa berlaku?",
+          "A3": "Koin BloxSwaps dihasilkan secara otomatis ketika nilai barang yang Anda tawarkan melebihi nilai barang yang Anda terima. Selisihnya disimpan sebagai koin di akun Anda. Koin yang tersisa akan tetap tersimpan tanpa batas waktu dan dapat digunakan untuk transaksi apa pun di masa mendatang.",
+          "Q4": "Apakah BloxSwaps akan mendukung game lain di masa mendatang?",
+          "A4": "BloxSwaps sedang aktif berupaya memperluas jangkauan di luar MM2 untuk mendukung lebih banyak game dan membuka peluang perdagangan baru bagi para pemain. Rincian lebih lanjut akan diumumkan seiring dengan penambahan game baru ke platform ini.",
+          "Q5": "Apakah saya bisa menggunakan BloxSwaps di ponsel?",
+          "A5": "Ya. BloxSwaps sepenuhnya ramah seluler dan dapat digunakan di semua perangkat, termasuk desktop, tablet, dan ponsel. Anda dapat menelusuri inventaris, memverifikasi akun, dan menyelesaikan transaksi dari perangkat apa pun tanpa masalah."
         }
       }
     }
@@ -1578,6 +1594,7 @@
       "PRIVACY_POLICY": "Kebijakan Privasi",
       "REFUND_POLICY": "Kebijakan Refund"
     },
+    "MM2": "MM2",
     "RESOURCES": "Sumber Daya",
     "SUPPORT": "Dukungan",
     "ROUTES": {
@@ -1587,7 +1604,7 @@
       "TRADE": "Trade MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Pemeriksa Trade MM2",
-      "GIVEAWAYS": "Hadiah",
+      "FREE_MM2_ITEMS": "Item MM2 Gratis",
       "TRADING_SERVERS": "Server Perdagangan MM2"
     },
     "SOCIALS": {

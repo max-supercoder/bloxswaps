@@ -110,7 +110,7 @@
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
     "TRADE_CHECKER": "Trade Checker",
-    "GIVEAWAY": "Prezenty"
+    "FREE_MM2_ITEMS": "Darmowe przedmioty MM2"
   },
   "PAGES": {
     "SEO": {
@@ -1215,14 +1215,14 @@
             "HEADING": "Rzadkości przedmiotów MM2",
             "INTRO": "Przedmioty MM2 są podzielone na poziomy rzadkości i choć poziom odgrywa dużą rolę w wartości, popyt i dostępność są równie ważne.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b>, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
-              "2": "<b>Ancient</b>, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
-              "3": "<b>Chroma</b>, np. Chroma Luger: zmieniające kolor warianty przedmiotów Godly, rzadsze niż standardowe Godly i wyceniane znacznie wyżej.",
-              "4": "<b>Godly</b>, np. Luger: najaktywniej handlowane przedmioty wysokiego poziomu. Większość doświadczonych traderów posiada kilka z nich, a one stanowią większość wymian o wysokiej wartości.",
-              "5": "<b>Vintage</b>, np. Ghost: bronie przeniesione z oryginalnej gry Murder Mystery, których nie można już zdobyć w żaden inny sposób. Ich wartość wynika wyłącznie z ograniczonej dostępności.",
-              "6": "<b>Legendary</b>, np. Cotton Candy: znajdują się poniżej Godly i są głównie używane jako etapy pośrednie, gdy gracze zbierają kilka takich przedmiotów, aby wymienić je na jeden Godly.",
-              "7": "<b>Rare, Uncommon i Common</b>: najniższe poziomy o niskich wartościach, używane głównie we wczesnym handlu lub łączone w pakiety na przedmioty wyższego poziomu.",
-              "8": "<b>Pets</b>, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
+              "1": "<unique>Unique</unique>, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
+              "2": "<ancient>Ancient</ancient>, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
+              "3": "<chroma>Chroma</chroma>, np. Chroma Luger: zmieniające kolor warianty przedmiotów Godly, rzadsze niż standardowe Godly i wyceniane znacznie wyżej.",
+              "4": "<godly>Godly</godly>, np. Luger: najaktywniej handlowane przedmioty wysokiego poziomu. Większość doświadczonych traderów posiada kilka z nich, a one stanowią większość wymian o wysokiej wartości.",
+              "5": "<vintage>Vintage</vintage>, np. Ghost: bronie przeniesione z oryginalnej gry Murder Mystery, których nie można już zdobyć w żaden inny sposób. Ich wartość wynika wyłącznie z ograniczonej dostępności.",
+              "6": "<legendary>Legendary</legendary>, np. Cotton Candy: znajdują się poniżej Godly i są głównie używane jako etapy pośrednie, gdy gracze zbierają kilka takich przedmiotów, aby wymienić je na jeden Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> i <common>Common</common>: najniższe poziomy o niskich wartościach, używane głównie we wczesnym handlu lub łączone w pakiety na przedmioty wyższego poziomu.",
+              "8": "<pet>Pets</pet>, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
             }
           },
           "SECTION_3": {
@@ -1484,7 +1484,7 @@
           "TITLE": "Jak mogę korzystać z BloxSwaps?",
           "INTRO": "Korzystanie z BloxSwaps jest proste. Platforma zajmuje się wszystkimi kwestiami technicznymi, a Ty możesz skupić się na wyborze interesujących Cię pozycji. Oto jak z niej korzystać:",
           "STEPS": {
-            "1": "Wejdź na <tradePageLink>stronę trade BloxSwaps</tradePageLink>.",
+            "1": "Przejdź do strony <tradePageLink>MM2 trading</tradePageLink>.",
             "2": "Kliknij „Rozpocznij handel”.",
             "3": "Wpisz swoją nazwę użytkownika Roblox i kliknij „Kontynuuj”.",
             "4": "Jeśli nazwa użytkownika jest poprawna, wybierz „Tak, to ja”. W przeciwnym razie spróbuj ponownie, podając poprawną nazwę użytkownika.",
@@ -1513,12 +1513,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Potrzebuję pomocy w zakresie handlu. Co mam zrobić?",
-          "PARAGRAPH_1": "Jeśli potrzebujesz pomocy, zawsze możesz skontaktować się z nami za pośrednictwem Discord. Dołącz do naszego serwera i wyślij wiadomość z opisem problemu, a my skontaktujemy się z Tobą tak szybko, jak to możliwe."
+          "PARAGRAPH_1": "Jeśli potrzebujesz pomocy, zawsze możesz <discordLink>skontaktować się z nami przez Discord</discordLink>. Dołącz do naszego serwera i wyślij wiadomość z opisem problemu, a my skontaktujemy się z Tobą tak szybko, jak to możliwe."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps – najlepsza lista wartości MM2!",
-          "PARAGRAPH_1": "Zrozumienie wartości przedmiotów MM2 jest kluczem do zawierania dobrych transakcji. W BloxSwaps zapewniamy aktualne wartości MM2 oparte na najbardziej wiarygodnych listach wartości oraz podaży i popycie. Listy te są regularnie aktualizowane, aby odzwierciedlać aktualną sytuację na rynku handlowym w Murder Mystery 2, dzięki czemu zawsze będziesz wiedzieć, czy zawierasz uczciwą transakcję.",
-          "PARAGRAPH_2": "Od boskich noży po rzadkie pistolety — pomagamy Ci zrozumieć wartość każdego przedmiotu, abyś mógł handlować z pewnością siebie!"
+          "TITLE": "Lista najdokładniejszych wartości MM2",
+          "PARAGRAPH_1": "BloxSwaps prowadzi aktualną stronę <valuesLink>wartości MM2</valuesLink>, opartą na wiarygodnych danych rynkowych oraz rzeczywistym popycie i podaży. Wartości są regularnie weryfikowane i korygowane, aby odzwierciedlały rzeczywiste ceny przedmiotów w obrocie, a nie nieaktualne szacunki.",
+          "PARAGRAPH_2": "Przed zawarciem jakiejkolwiek transakcji możesz sprawdzić aktualną wartość dowolnego przedmiotu z kolekcji – od zwykłych noży i broni palnej po rzadkie przedmioty typu „Godlies” i „Ancients”. Eliminuje to zgadywanie podczas handlu i pomaga ocenić, czy transakcja jest uczciwa, zanim się na nią zdecydujesz.",
+          "PARAGRAPH_3": "Jeśli dopiero zaczynasz przygodę z handlem na MM2, lista wartości stanowi solidny punkt wyjścia do poznania rynku. Jeśli masz już doświadczenie, listę tę możesz wykorzystać jako szybkie źródło informacji, pozwalające zweryfikować wartości bez konieczności korzystania z zewnętrznych źródeł."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Najczęściej zadawane <accent>pytania</accent>",
+        "QUESTIONS": {
+          "Q1": "Czy muszę założyć konto, aby handlować na BloxSwaps?",
+          "A1": "Nie jest wymagane zakładanie konta. Tożsamość weryfikuje się za pomocą nazwy użytkownika Roblox, co odbywa się bezpośrednio w sekcji „O mnie” profilu Roblox. BloxSwaps nigdy nie prosi o podanie hasła do Roblox.",
+          "Q2": "Czy na BloxSwaps mogę handlować dowolnymi przedmiotami MM2?",
+          "A2": "BloxSwaps oferuje tysiące przedmiotów MM2, w tym noże, pistolety i inną broń. Dostępność zależy od aktualnego stanu magazynowego, więc asortyment może się różnić. Pełny asortyment można przejrzeć na stronie handlu, aby sprawdzić, co jest obecnie dostępne.",
+          "Q3": "Czym są monety BloxSwaps i czy mają one termin ważności?",
+          "A3": "Monety BloxSwaps są generowane automatycznie, gdy wartość oferowanych przez Ciebie przedmiotów przewyższa wartość przedmiotów, które otrzymujesz. Różnica jest zapisywana na Twoim koncie w postaci monet. Nadwyżka monet jest przenoszona na kolejne okresy bezterminowo i może zostać wykorzystana w dowolnej przyszłej transakcji.",
+          "Q4": "Czy BloxSwaps będzie w przyszłości obsługiwać inne gry?",
+          "A4": "BloxSwaps aktywnie pracuje nad rozszerzeniem działalności poza MM2, aby obsługiwać więcej gier i otworzyć przed graczami nowe możliwości handlowe. Więcej szczegółów zostanie ogłoszonych w miarę dodawania nowych gier do platformy.",
+          "Q5": "Czy mogę korzystać z BloxSwaps na urządzeniach mobilnych?",
+          "A5": "Tak. BloxSwaps jest w pełni dostosowany do urządzeń mobilnych i działa na wszystkich urządzeniach, w tym na komputerach stacjonarnych, tabletach i telefonach komórkowych. Możesz przeglądać ofertę, weryfikować swoje konto i realizować transakcje z dowolnego urządzenia bez żadnych problemów."
         }
       }
     }
@@ -1578,6 +1594,7 @@
       "PRIVACY_POLICY": "Polityka Prywatności",
       "REFUND_POLICY": "Polityka Zwrotów"
     },
+    "MM2": "MM2",
     "RESOURCES": "Zasoby",
     "SUPPORT": "Wsparcie",
     "ROUTES": {
@@ -1587,7 +1604,7 @@
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
       "TRADE_CHECKER": "MM2 Trade Checker",
-      "GIVEAWAYS": "Prezenty",
+      "FREE_MM2_ITEMS": "Darmowe przedmioty MM2",
       "TRADING_SERVERS": "Serwery transakcyjne MM2"
     },
     "SOCIALS": {
