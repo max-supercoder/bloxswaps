@@ -223,7 +223,7 @@ export default function ItemsTable({
               <button
                 key={key}
                 type="button"
-                onClick={() => onSortChange(key)}
+                onClick={() => handleSortClick(key)}
                 className={cn(
                   "flex-1 rounded-md px-2 py-1 text-xs cursor-pointer transition-colors",
                   sort === key
