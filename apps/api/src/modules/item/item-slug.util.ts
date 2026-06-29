@@ -1,17 +1,10 @@
+import { slugifyName } from "@bloxswaps/common";
 import { ItemDetails } from "@bloxswaps/database";
 
 type SluggableItem = Pick<
   ItemDetails,
   "id" | "displayName" | "chroma" | "inGameName" | "type"
 >;
-
-function slugifyName(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 export function buildItemSlugMap(items: SluggableItem[]) {
   // base → inGameName → inGameName + type

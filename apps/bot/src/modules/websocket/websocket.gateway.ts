@@ -8,7 +8,10 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
-import { WS_HEARTBEAT_INTERVAL } from "../../constants/bot.constants";
+import {
+  MAX_WS_PAYLOAD_BYTES,
+  WS_HEARTBEAT_INTERVAL,
+} from "../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { BotService } from "../bot/bot.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
@@ -49,6 +52,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
       server,
       path: "/bot",
       perMessageDeflate: false,
+      maxPayload: MAX_WS_PAYLOAD_BYTES,
     });
 
     this.initializeConnections();
@@ -282,13 +286,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
           this.logger.log(`Handling message: ${message.type}`);
         }
 
-        // Check authentication for all messages except on_connect
-        if (!ws.id && message.type !== "on_connect") {
-          this.logger.error(
-            "NOT_AUTHENTICATED: Authentication required before sending other messages",
-          );
-          return ws.close(4003, "Not authenticated");
-        }
+        // on_connect is processed async via the per-bot queue, so a pre-auth
+        // frame just means it hasn't landed yet — drop it, don't kill the socket.
+        if (!ws.id && message.type !== "on_connect") return;
 
         // Handle the event using the event manager
         try {

@@ -4,8 +4,22 @@
 
 export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
 
+// Max time an event handler may run before the per-bot queue abandons it and moves on - 15 seconds.
+// A handler still running past this is wedged on an unresponsive bot; bailing fast frees the bot's serial queue.
+export const HANDLER_TIMEOUT_MS = 15 * 1000;
+
+// Trade-path bot round-trips (inventory checks, user messages, trade actions) fail fast so one
+// unresponsive bot can't stack 30s waits and trip HANDLER_TIMEOUT_MS - 5 seconds
+export const TRADE_ACTION_TIMEOUT_MS = 5 * 1000;
+
 // How often the websocket pings each bot to detect dead connections - 30 seconds
 export const WS_HEARTBEAT_INTERVAL = 30000;
+
+// Cap inbound bot WS frames so a runaway message can't exhaust the bot service's memory - 16 MB (well above any inventory payload)
+export const MAX_WS_PAYLOAD_BYTES = 16 * 1024 * 1024;
+
+// A backed-up outbound socket means the bot isn't draining frames (unresponsive) - fail the send fast above this - 1 MB
+export const MAX_WS_BACKPRESSURE_BYTES = 1024 * 1024;
 
 // Maximum retries for bot inventory sync
 export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;

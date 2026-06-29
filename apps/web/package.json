@@ -22,6 +22,7 @@
     "node": ">=22.18.0"
   },
   "dependencies": {
+    "@bloxswaps/common": "workspace:^",
     "@bloxswaps/dto": "workspace:^",
     "@contentful/rich-text-react-renderer": "^16.1.6",
     "@contentful/rich-text-types": "^17.2.5",

@@ -14,6 +14,7 @@ import { InventoryModule } from "./modules/inventory/inventory.module";
 import { ItemModule } from "./modules/item/item.module";
 import { LeaderboardModule } from "./modules/leaderboard/leaderboard.module";
 import { PriceModule } from "./modules/price/price.module";
+import { RealtimeModule } from "./modules/realtime/realtime.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { StatModule } from "./modules/stat/stat.module";
 import { TradeModule } from "./modules/trade/trade.module";
@@ -52,6 +53,7 @@ import { TradeModule } from "./modules/trade/trade.module";
     TradeModule,
     ItemModule,
     InventoryModule,
+    RealtimeModule,
     SettingModule,
     AdminModule,
     GiveawayModule,

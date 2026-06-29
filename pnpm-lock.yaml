@@ -34,6 +34,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../../packages/common
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../../packages/database
@@ -128,6 +131,9 @@ importers:
 
   apps/bot:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../../packages/common
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../../packages/database
@@ -253,6 +259,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../../packages/common
       '@bloxswaps/dto':
         specifier: workspace:^
         version: file:packages/dto(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
@@ -401,6 +410,12 @@ importers:
       tsconfig:
         specifier: workspace:*
         version: link:../../packages/tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 5.8.3
+
+  packages/common:
+    devDependencies:
       typescript:
         specifier: 'catalog:'
         version: 5.8.3

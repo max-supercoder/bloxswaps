@@ -11,17 +11,12 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-interface IMobileImportCard {
-  onClick?: () => void;
-}
-
 /**
  * Mobile Import Card
  * @description This is a mobile-optimized version of the ImportCard for use in mobile layouts
- * @param onClick - Callback function to handle click event
  * @returns MobileImportCard component
  */
-export default function MobileImportCard({ onClick }: IMobileImportCard) {
+export default function MobileImportCard() {
   const t = useTranslations();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { inventoryRequest, setInventoryRequest } = useInventoryStore();
@@ -41,9 +36,6 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
       setIsModalOpen(true);
       setBotInfo(data.bot);
       setInventoryRequest(data);
-      if (onClick) {
-        onClick();
-      }
     },
     (error) => {
       toast.danger("Failed to make inventory request", {

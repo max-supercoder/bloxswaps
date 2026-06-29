@@ -1,3 +1,4 @@
+import env from "@web/env.mts";
 import { Link } from "@web/src/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -9,7 +10,7 @@ export default async function ExpandedFAQsSEOSection() {
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-[100%] space-y-8">
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">
+            <h2 className="text-xl font-semibold text-white">
               {t("WHAT_IS_BLOXSWAPS.TITLE")}
             </h2>
             <p className="font-normal text-foreground/70">
@@ -21,7 +22,7 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">
+            <h2 className="text-xl font-semibold text-white">
               {t("HOW_CAN_I_USE_BLOXSWAPS.TITLE")}
             </h2>
             <p className="font-normal text-foreground/70">
@@ -51,7 +52,7 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">
+            <h2 className="text-xl font-semibold text-white">
               {t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.TITLE")}
             </h2>
             <p className="font-normal text-foreground/70">
@@ -72,7 +73,7 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">
+            <h2 className="text-xl font-semibold text-white">
               {t("IS_BLOXSWAPS_SAFE.TITLE")}
             </h2>
             <p className="font-normal text-foreground/70">
@@ -81,23 +82,43 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">
+            <h2 className="text-xl font-semibold text-white">
               {t("TRADE_HELP.TITLE")}
             </h2>
             <p className="font-normal text-foreground/70">
-              {t("TRADE_HELP.PARAGRAPH_1")}
+              {t.rich("TRADE_HELP.PARAGRAPH_1", {
+                discordLink: (chunks) => (
+                  <a
+                    className="text-accent"
+                    href={env.NEXT_PUBLIC_SITE_DISCORD}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
             </p>
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">
+            <h2 className="text-xl font-semibold text-white">
               {t("VALUE_LIST.TITLE")}
             </h2>
             <p className="font-normal text-foreground/70">
-              {t("VALUE_LIST.PARAGRAPH_1")}
+              {t.rich("VALUE_LIST.PARAGRAPH_1", {
+                valuesLink: (chunks) => (
+                  <Link className="text-accent" href="/mm2-values">
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
             <p className="font-normal text-foreground/70">
               {t("VALUE_LIST.PARAGRAPH_2")}
+            </p>
+            <p className="font-normal text-foreground/70">
+              {t("VALUE_LIST.PARAGRAPH_3")}
             </p>
           </div>
         </div>

@@ -38,17 +38,78 @@ export class VipServerService {
     return this.withBotLock(bot.id, async () => {
       const { placeId } = validateBotConnection(bot);
       const vipServerId = await this.getVipServerId(placeId, bot.id, cookie);
-      const { joinCode } = await this.resetVipServer(
-        bot.name,
-        vipServerId,
-        cookie,
-      );
-      await this.prisma.bot.update({
-        where: { id: bot.id },
-        data: { linkCode: joinCode },
-      });
-      return { joinCode };
+      return this.applyReset(bot, vipServerId, cookie);
     });
+  }
+
+  // Ensure the bot can actually join its own VIP server before launch. Resets (rotating the
+  // join code, kicking occupants) only when the server is disabled or full without the bot in
+  // it — otherwise the bot can just rejoin, so we leave any traders already inside in place.
+  async ensureJoinableForBot(
+    bot: Bot,
+    cookie: BotCookie["cookie"],
+  ): Promise<{ joinCode: NonNullable<Bot["linkCode"]> }> {
+    const { placeId } = validateBotConnection(bot);
+    const robloxUserId = parseInt(bot.id, 10);
+    if (Number.isNaN(robloxUserId))
+      throw new Error(
+        `Invalid botId "${bot.id}" — expected a numeric Roblox user ID`,
+      );
+
+    const numericPlaceId = Number(placeId);
+    if (Number.isNaN(numericPlaceId))
+      throw new Error(
+        `Invalid placeId "${placeId}" — expected a numeric place ID`,
+      );
+
+    const servers = await this.roblox.getPrivateServers(numericPlaceId, cookie);
+    const ownServer = servers.find((s) => s.owner?.id === robloxUserId);
+    if (!ownServer)
+      throw new Error(
+        `No VIP server owned by bot ${bot.id} found for placeId ${placeId}`,
+      );
+
+    const vipServer = await this.roblox.getVipServer(
+      ownServer.vipServerId,
+      cookie,
+    );
+    const isFull = ownServer.playing >= ownServer.maxPlayers;
+    const botPresent = ownServer.players.some((p) => p.id === robloxUserId);
+
+    // Joinable = enabled and the bot either has room or is already inside
+    if (vipServer.active && (!isFull || botPresent)) {
+      if (!vipServer.joinCode)
+        throw new Error(
+          `VIP server ${ownServer.vipServerId} for bot ${bot.name} is active but returned no joinCode`,
+        );
+      return { joinCode: vipServer.joinCode };
+    }
+
+    this.logger.log(
+      `Bot ${bot.name} VIP server not joinable (active=${vipServer.active}, full=${isFull}, botPresent=${botPresent}) — resetting`,
+    );
+    return this.withBotLock(bot.id, () =>
+      this.applyReset(bot, ownServer.vipServerId, cookie),
+    );
+  }
+
+  // Rotate the join code for a known VIP server id and persist it. No lock of its own —
+  // every caller invokes it inside withBotLock so resets can't race per bot.
+  private async applyReset(
+    bot: Bot,
+    vipServerId: number,
+    cookie: BotCookie["cookie"],
+  ): Promise<{ joinCode: NonNullable<Bot["linkCode"]> }> {
+    const { joinCode } = await this.resetVipServer(
+      bot.name,
+      vipServerId,
+      cookie,
+    );
+    await this.prisma.bot.update({
+      where: { id: bot.id },
+      data: { linkCode: joinCode },
+    });
+    return { joinCode };
   }
 
   /**

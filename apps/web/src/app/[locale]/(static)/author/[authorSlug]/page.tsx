@@ -8,6 +8,7 @@ import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import {
   generateBreadcrumbListSchema,
   generateCanonicalUrl,
+  generateHreflangAlternates,
 } from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -38,6 +39,21 @@ const POSTS_PER_PAGE = 15;
 export const revalidate = 86400;
 export const dynamicParams = true;
 
+// Resolve an author by slug, falling back to the default locale so the author
+// page stays accessible for locales that don't have posts by this author yet
+async function findAuthorBySlug(authorSlug: string, locale: string) {
+  const authorFromPosts = (
+    posts: Awaited<ReturnType<typeof getAllBlogPosts>>,
+  ) =>
+    posts
+      .map((p) => p?.author)
+      .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+
+  const author = authorFromPosts(await getAllBlogPosts(locale, false));
+  if (author?.name || locale === routing.defaultLocale) return author;
+  return authorFromPosts(await getAllBlogPosts(routing.defaultLocale, false));
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -54,10 +70,7 @@ export async function generateMetadata({
     namespace: "PAGES.BLOG_AUTHOR.METADATA",
   });
 
-  const allPosts = await getAllBlogPosts(locale, false);
-  const author = allPosts
-    .map((p) => p?.author)
-    .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+  const author = await findAuthorBySlug(authorSlug, locale);
 
   if (!author?.name)
     return {
@@ -73,6 +86,11 @@ export async function generateMetadata({
     locale,
     routing.defaultLocale,
   );
+  const languages = generateHreflangAlternates(
+    `/author/${authorSlug}`,
+    routing.locales,
+    routing.defaultLocale,
+  );
 
   return {
     title,
@@ -81,7 +99,7 @@ export async function generateMetadata({
       currentPage > 1
         ? { index: false, follow: true }
         : { index: true, follow: true },
-    alternates: { canonical: canonicalUrl },
+    alternates: { canonical: canonicalUrl, languages },
     openGraph: {
       title,
       description,
@@ -98,6 +116,13 @@ export async function generateMetadata({
             },
           ]
         : [],
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+      images: author.profileImage?.url ? [author.profileImage.url] : [],
+      creator: env.NEXT_PUBLIC_SITE_X,
     },
   };
 }
@@ -134,16 +159,16 @@ export default async function AuthorPage({
     namespace: "PAGES.BLOG_AUTHOR",
   });
 
-  const allPosts = await getAllBlogPosts(locale, false);
+  const author = await findAuthorBySlug(authorSlug, locale);
 
-  // Find the author and their posts
+  if (!author?.name) return permanentRedirect({ href: "/blog", locale });
+
+  // Posts for this locale only — when the author has none here yet, the grid
+  // falls back to the empty state rather than redirecting away.
+  const allPosts = await getAllBlogPosts(locale, false);
   const authorPosts = allPosts.filter(
     (p) => p?.author?.name && authorNameToSlug(p.author.name) === authorSlug,
   );
-
-  const author = authorPosts[0]?.author;
-
-  if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
   // Sort newest first
   const sortedPosts = sortPostsByDate(authorPosts);
@@ -325,9 +350,9 @@ export default async function AuthorPage({
                     {author.jobTitle}
                   </p>
                 )}
-                {author.bio && (
+                {author.name.startsWith("mos") && (
                   <p className="text-white/70 text-sm leading-relaxed">
-                    {author.bio}
+                    {tAuthorPage("BIOS.AUTHOR_1")}
                   </p>
                 )}
               </div>

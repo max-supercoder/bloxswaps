@@ -5,11 +5,14 @@ import type { ReactNode } from "react";
 import ValueSheetFAQAccordion from "./ValueSheetFAQAccordion";
 import { buildValueSheetFaqContent } from "./valueSheetFaqContent";
 
-const boldTags = {
-  b: (chunks: ReactNode) => (
-    <strong className="font-bold text-white">{chunks}</strong>
-  ),
-};
+const rarityLink = (slug: string) => (chunks: ReactNode) => (
+  <Link
+    href={`/mm2-values/${slug}` as never}
+    className="font-bold underline text-white"
+  >
+    {chunks}
+  </Link>
+);
 
 export default async function ValueSheetSEOContent() {
   const t = await getTranslations("PAGES.VALUE_SHEET.SEO_CONTENT");
@@ -52,14 +55,48 @@ export default async function ValueSheetSEOContent() {
             </h2>
             <p className="text-gray-400">{t("PAGE_CONTENT.SECTION_2.INTRO")}</p>
             <ul className="list-disc list-inside space-y-2 pl-1 text-gray-400">
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.1", boldTags)}</li>
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.2", boldTags)}</li>
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.3", boldTags)}</li>
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.4", boldTags)}</li>
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.5", boldTags)}</li>
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.6", boldTags)}</li>
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.7", boldTags)}</li>
-              <li>{t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.8", boldTags)}</li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.1", {
+                  unique: rarityLink("unique"),
+                })}
+              </li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.2", {
+                  ancient: rarityLink("ancient"),
+                })}
+              </li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.3", {
+                  chroma: rarityLink("chroma"),
+                })}
+              </li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.4", {
+                  godly: rarityLink("godly"),
+                })}
+              </li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.5", {
+                  vintage: rarityLink("vintage"),
+                })}
+              </li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.6", {
+                  legendary: rarityLink("legendary"),
+                })}
+              </li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.7", {
+                  rare: rarityLink("rare"),
+                  uncommon: rarityLink("uncommon"),
+                  common: rarityLink("common"),
+                })}
+              </li>
+              <li>
+                {t.rich("PAGE_CONTENT.SECTION_2.LIST_ITEMS.8", {
+                  pet: rarityLink("pet"),
+                })}
+              </li>
             </ul>
           </div>
 

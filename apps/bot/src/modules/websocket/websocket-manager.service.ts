@@ -3,6 +3,7 @@ import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import * as WebSocket from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
+import { MAX_WS_BACKPRESSURE_BYTES } from "../../constants/bot.constants";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
 import { Resolvable } from "./resolvable";
 
@@ -110,6 +111,12 @@ export class WebSocketManagerService {
 
     try {
       if (ws.readyState === WebSocket.WebSocket.OPEN) {
+        // A backed-up send buffer means the bot isn't draining frames — treat it as unresponsive, fail fast
+        if (ws.bufferedAmount > MAX_WS_BACKPRESSURE_BYTES)
+          throw new Error(
+            `Bot ${botId} WebSocket backpressure ${ws.bufferedAmount}B exceeds ${MAX_WS_BACKPRESSURE_BYTES}B, treating as unresponsive`,
+          );
+
         // Handle both old format (Record<string, unknown>) and new format (BotActionRequest)
         const message =
           typeof data === "object" && data !== null && "type" in data

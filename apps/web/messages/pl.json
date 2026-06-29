@@ -80,6 +80,7 @@
     "USERNAME_PLACEHOLDER": "Wprowadź swoją nazwę użytkownika",
     "PRESS_ENTER_TO_CONTINUE": "Naciśnij Enter, aby kontynuować",
     "IS_THIS_YOUR_ACCOUNT": "Czy to twoje konto Roblox?",
+    "IMPERSONATION_WARNING": "Ta nazwa użytkownika wygląda jak oficjalne konto BloxSwaps. Konta podszywające się pod pracowników BloxSwaps lub boty nie mogą być używane do logowania — zaloguj się przy użyciu innego konta Roblox.",
     "VIEW_ROBLOX_PROFILE": "Zobacz profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Kliknij \"Tak, to ja\", aby kontynuować lub \"Nie, spróbuj ponownie\", aby wprowadzić inną nazwę użytkownika.",
     "PRESS_ENTER_TO_CONFIRM": "Naciśnij Enter, aby potwierdzić",
@@ -109,7 +110,8 @@
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
     "TRADE_CHECKER": "Trade Checker",
-    "INVENTORY_TRACKER": "Śledzenie zapasów"
+    "INVENTORY_TRACKER": "Śledzenie zapasów",
+    "FREE_MM2_ITEMS": "Darmowe przedmioty MM2"
   },
   "PAGES": {
     "SEO": {
@@ -208,7 +210,7 @@
         },
         "OVERSTOCK_LIMIT": {
           "TITLE": "Osiągnięto limit zapasów",
-          "DESCRIPTION": "W koszyku może znajdować się tylko {displayName} x {displayName}"
+          "DESCRIPTION": "W koszyku może znajdować się tylko {availableQuantity} x {displayName}"
         },
         "ALREADY_IN_OFFER": {
           "TITLE": "Element już dodany",
@@ -224,7 +226,7 @@
         },
         "QUANTITY_ADJUSTED": {
           "TITLE": "Dostosowano ilość w koszyku",
-          "DESCRIPTION": "{displayName} zmniejszono do {displayName} (ograniczone zapasy)"
+          "DESCRIPTION": "{displayName} zmniejszono do {availableQuantity} (ograniczone zapasy)"
         }
       },
       "COOLDOWN_BANNER": {
@@ -426,7 +428,7 @@
         "TITLE": "Handel przedmiotami MM2",
         "PAGE_CONTENT": {
           "INTRO": {
-            "PARAGRAPH_1": "MM2 ma jedną z najbardziej aktywnych społeczności handlowych na Roblox. Gracze wymieniają noże, bronie i zwierzaki, od pospolitych dropów po jedne z najrzadszych przedmiotów w grze, w tym Godlies, Chromas i Ancients.",
+            "PARAGRAPH_1": "MM2 ma jedną z najbardziej aktywnych społeczności handlowych na Roblox. Gracze wymieniają <knives>noże</knives>, <guns>bronie</guns> i <pets>zwierzaki</pets>, od pospolitych dropów po jedne z najrzadszych przedmiotów w grze, w tym <godly>Godlies</godly>, <chroma>Chromas</chroma> i <ancient>Ancients</ancient>.",
             "PARAGRAPH_2": "Wartości przedmiotów zmieniają się w zależności od popytu, rzadkości i aktualizacji gry, więc śledzenie uczciwych kursów wymiany to coś, z czym mierzy się każdy poważny gracz MM2. Wiele transakcji kończy się źle po prostu dlatego, że jedna ze stron nie znała aktualnych wartości, co jest frustrującą sytuacją, gdy chcesz po prostu rozbudować swój ekwipunek.",
             "PARAGRAPH_3": "BloxSwaps usuwa niepewność z tego procesu. Dzięki automatycznemu handlowi, bezpiecznym transakcjom i ponad 2.5 milionom zrealizowanych wymian możesz wymieniać przedmioty MM2 bez obaw o oszustwa czy nieuczciwe oferty."
           },
@@ -601,6 +603,90 @@
       "TRY_AGAIN": "Spróbuj ponownie",
       "SOMETHING_WENT_WRONG": "Coś poszło nie tak"
     },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "Bloxswaps - Polityka prywatności",
+      "META_DESCRIPTION": "Zobacz, jak chronimy i wykorzystujemy Twoje dane podczas korzystania z naszego bota do handlu MM2. Twoja prywatność i bezpieczeństwo są naszym priorytetem. Przeczytaj tutaj pełną politykę.",
+      "TITLE": "Polityka prywatności",
+      "EFFECTIVE_DATE": "Data wejścia w życie: 1 maja 2025",
+      "INTRO": "W Bloxswaps Twoja prywatność jest dla nas ważna. Niniejsza Polityka prywatności określa, w jaki sposób gromadzimy, wykorzystujemy i chronimy Twoje informacje.",
+      "SECTION_COLLECT_TITLE": "1. Co gromadzimy",
+      "SECTION_COLLECT_BODY_1": "Możemy gromadzić następujące informacje:",
+      "SECTION_COLLECT_ITEM_1": "Twoją nazwę użytkownika Roblox",
+      "SECTION_COLLECT_ITEM_2": "Twój adres IP",
+      "SECTION_COLLECT_ITEM_3": "Dane o użytkowaniu (odwiedzane strony, podejmowane działania itp.)",
+      "SECTION_COLLECT_ITEM_4": "Pliki cookie poprawiające Twoje wrażenia",
+      "SECTION_COLLECT_BODY_2": "Nie gromadzimy:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Twojego hasła do Roblox",
+      "SECTION_COLLECT_NOT_ITEM_2": "Wrażliwych danych osobowych ani finansowych",
+      "SECTION_USE_TITLE": "2. Jak wykorzystujemy Twoje informacje",
+      "SECTION_USE_BODY_1": "Wykorzystujemy Twoje dane, aby:",
+      "SECTION_USE_ITEM_1": "Obsługiwać i ulepszać platformę",
+      "SECTION_USE_ITEM_2": "Zapobiegać nadużyciom i utrzymywać bezpieczeństwo",
+      "SECTION_USE_ITEM_3": "Śledzić i weryfikować transakcje",
+      "SECTION_USE_BODY_2": "Nie sprzedajemy ani nie udostępniamy Twoich danych osobowych stronom trzecim.",
+      "SECTION_COOKIES_TITLE": "3. Pliki cookie",
+      "SECTION_COOKIES_BODY_1": "Bloxswaps może wykorzystywać pliki cookie, aby:",
+      "SECTION_COOKIES_ITEM_1": "Przechowywać informacje o sesji",
+      "SECTION_COOKIES_ITEM_2": "Śledzić korzystanie z witryny w celu jej ulepszania",
+      "SECTION_COOKIES_BODY_2": "Możesz wyłączyć pliki cookie w swojej przeglądarce, ale niektóre funkcje mogą nie działać prawidłowo.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Ochrona danych",
+      "SECTION_DATA_PROTECTION_BODY": "Podejmujemy uzasadnione kroki w celu ochrony Twoich danych, stosując standardowe branżowe praktyki bezpieczeństwa. Żadna metoda przesyłania danych przez internet nie jest jednak w 100% bezpieczna.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Linki do stron trzecich",
+      "SECTION_THIRD_PARTY_BODY": "Nasza usługa może zawierać linki do zewnętrznych witryn. Nie ponosimy odpowiedzialności za treść ani praktyki dotyczące prywatności tych witryn.",
+      "SECTION_CHILDREN_TITLE": "6. Prywatność dzieci",
+      "SECTION_CHILDREN_BODY": "Nie gromadzimy świadomie informacji od dzieci poniżej 13 roku życia. Jeśli dowiemy się o takim gromadzeniu, usuniemy te dane.",
+      "SECTION_CHANGES_TITLE": "7. Zmiany w niniejszej polityce",
+      "SECTION_CHANGES_BODY": "Możemy okresowo aktualizować niniejszą politykę. Dalsze korzystanie z usługi oznacza akceptację zaktualizowanej polityki.",
+      "SECTION_CONTACT_TITLE": "8. Kontakt z nami",
+      "SECTION_CONTACT_BODY": "W przypadku pytań dotyczących niniejszej polityki napisz do nas na adres:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "Bloxswaps - Polityka zwrotów",
+      "META_DESCRIPTION": "Przeczytaj naszą politykę zwrotów dotyczącą transakcji bota MM2. Poznaj warunki kwalifikacji oraz sposób ubiegania się o zwrot w uprawnionych przypadkach.",
+      "TITLE": "Polityka zwrotów",
+      "HEADLINE": "Nie przyznajemy zwrotów ani nie cofamy transakcji.",
+      "PARAGRAPH_1": "Bloxswaps to platforma handlowa, która umożliwia użytkownikom natychmiastowe kupowanie i sprzedawanie ulubionych przedmiotów MM2. Gdy tylko sfinalizujesz transakcję, Twoje przedmioty zostają wystawione w serwisie, co umożliwia innym użytkownikom handel nimi.",
+      "PARAGRAPH_2": "Sprawia to, że cofnięcie transakcji jest niemożliwe, ponieważ Twoje przedmioty mogły już zostać sprzedane.",
+      "NOTICE": "Przed sfinalizowaniem transakcji zapoznaj się dokładnie z ofertą i upewnij się, że jesteś zadowolony!",
+      "CONTACT_TITLE": "Kontakt z nami",
+      "CONTACT_TEXT": "Jeśli masz jakiekolwiek pytania dotyczące naszej polityki zwrotów, skontaktuj się z nami pod adresem:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "Bloxswaps - Warunki korzystania z usługi",
+      "META_DESCRIPTION": "Zapoznaj się z naszymi warunkami korzystania z usługi przed użyciem bota MM2. Poznaj swoje prawa, obowiązki oraz sposób, w jaki postępujemy ze sporami i nadużyciami.",
+      "TITLE": "Warunki korzystania z usługi",
+      "EFFECTIVE_DATE": "Data wejścia w życie: 1 maja 2025",
+      "INTRO": "Witamy w Bloxswaps. Uzyskując dostęp do naszej witryny lub korzystając z niej, zgadzasz się przestrzegać poniższych Warunków korzystania z usługi i być nimi związanym. Jeśli się nie zgadzasz, prosimy o niekorzystanie z witryny.",
+      "SECTION_OVERVIEW_TITLE": "1. Przegląd",
+      "SECTION_OVERVIEW_BODY_1": "Bloxswaps to niezależna, zautomatyzowana platforma handlowa przeznaczona dla graczy gry Roblox Murder Mystery 2 (MM2). Nasza usługa ułatwia handel przedmiotami w uporządkowanym i przyjaznym dla użytkownika środowisku.",
+      "SECTION_OVERVIEW_BODY_2": "Ważne: Bloxswaps nie jest powiązany z, nie jest wspierany przez ani nie jest obsługiwany przez Roblox Corporation, Murder Mystery 2 ani żadnych powiązanych deweloperów.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Kwalifikacja",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 wymaga ukończenia 13 lat, chyba że masz zgodę rodzica. To samo dotyczy Bloxswaps. Jeśli masz mniej niż 18 lat, musisz mieć zgodę rodzica lub opiekuna.",
+      "SECTION_ACCOUNT_TITLE": "3. Konto i korzystanie",
+      "SECTION_ACCOUNT_BODY_1": "Jesteś odpowiedzialny za swoje konto Roblox oraz za wszelką aktywność prowadzoną za pośrednictwem Bloxswaps. Przyjmujesz do wiadomości, że Bloxswaps nie uzyskuje dostępu do Twojego konta Roblox, a bezpieczeństwo Twojego konta jest Twoją odpowiedzialnością.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Zgadzasz się nie:",
+      "SECTION_ACCOUNT_ITEM_1": "Próbować wykorzystywać, włamywać się do platformy ani jej odtwarzać metodą inżynierii wstecznej.",
+      "SECTION_ACCOUNT_ITEM_2": "Używać zautomatyzowanych narzędzi (botów/skryptów) zakłócających działanie usługi.",
+      "SECTION_ACCOUNT_ITEM_3": "Angażować się w oszustwa, zachowania wprowadzające w błąd ani nadużycia wobec innych użytkowników.",
+      "SECTION_TRADING_TITLE": "4. Zastrzeżenie dotyczące handlu",
+      "SECTION_TRADING_BODY": "Bloxswaps ułatwia transakcje przy użyciu mechanik wewnątrz gry, ale nie może zagwarantować dostępności, wartości ani trwałości przedmiotów wewnątrz gry.",
+      "SECTION_TRADING_ITEM_1": "Wszystkie transakcje są ostateczne po ich przetworzeniu.",
+      "SECTION_TRADING_ITEM_2": "Nie ponosimy odpowiedzialności za zmiany wewnątrz gry ani bany związane z zasadami Roblox lub MM2.",
+      "SECTION_AFFILIATION_TITLE": "5. Brak powiązań",
+      "SECTION_AFFILIATION_BODY": "Bloxswaps jest niezależną usługą. Nie jesteśmy powiązani z:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Żadnymi deweloperami ani studiami związanymi z tymi podmiotami",
+      "SECTION_MODIFICATIONS_TITLE": "6. Modyfikacje",
+      "SECTION_MODIFICATIONS_BODY": "Zastrzegamy sobie prawo do aktualizacji lub modyfikacji niniejszych Warunków w dowolnym momencie. Dalsze korzystanie z usługi oznacza akceptację zmienionych warunków.",
+      "SECTION_LIABILITY_TITLE": "7. Ograniczenie odpowiedzialności",
+      "SECTION_LIABILITY_BODY": "W maksymalnym zakresie dozwolonym przez prawo Bloxswaps nie ponosi odpowiedzialności za:",
+      "SECTION_LIABILITY_ITEM_1": "Utracone przedmioty wirtualne",
+      "SECTION_LIABILITY_ITEM_2": "Bany/zawieszenia konta",
+      "SECTION_LIABILITY_ITEM_3": "Przestoje platformy lub błędy usługi",
+      "SECTION_CONTACT_TITLE": "8. Kontakt",
+      "SECTION_CONTACT_BODY": "W przypadku pytań lub wątpliwości skontaktuj się z nami pod adresem:"
+    },
     "BLOG_POST": {
       "METADATA": {
         "POST_NOT_FOUND_TITLE": "Nie znaleziono posta",
@@ -731,6 +817,9 @@
       "PAGINATION": {
         "PREVIOUS": "Poprzedni",
         "NEXT": "Następny"
+      },
+      "BIOS": {
+        "AUTHOR_1": "Mustafa jest autorem treści SEO i specjalistą ds. marketingu cyfrowego, skupionym na platformach gamingowych. Zajmuje się poradnikami o tradingu, aktualizacjami gier i treściami o platformie, pomagając graczom poruszać się po narzędziach i systemach, których używają na co dzień."
       }
     },
     "VALUE_SHEET": {
@@ -792,10 +881,20 @@
         "CHROMA_NAME": "Chroma {name}",
         "VIEW_MORE": "Zobacz więcej",
         "DELTA_FLAT": "Bez zmian",
-        "DELTA_UNAVAILABLE": "Nowa lista"
+        "DELTA_UNAVAILABLE": "Nowa lista",
+        "CUSTOM_RANGE": "Zakres niestandardowy",
+        "CHOOSE_DATES": "Wybierz daty",
+        "CLEAR_RANGE": "Wyczyść zakres",
+        "FORECAST": "Prognoza",
+        "FORECAST_RISING": "Wzrost",
+        "FORECAST_STABLE": "Stable",
+        "FORECAST_DROPPING": "Usunięcie",
+        "FORECAST_RISING_REASON": "Liczba kupujących przewyższa liczbę sprzedających",
+        "FORECAST_STABLE_REASON": "Zrównoważony handel kupnem i sprzedażą",
+        "FORECAST_DROPPING_REASON": "Liczba sprzedających przewyższa liczbę kupujących"
       },
       "RARITY_PAGE": {
-        "SUBTITLE": "Wszystkie [[[P0]] przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",
+        "SUBTITLE": "Wszystkie {rarity} przedmioty rzadkie z aktualnymi wartościami MM2, popytem i historią.",
         "BY_SLUG": {
           "unique": {
             "H1": "Unikalne wartości MM2",
@@ -1081,7 +1180,7 @@
         "FAQ_TITLE": "Najczęściej zadawane pytania",
         "FAQ_ITEMS": {
           "ITEM_1": {
-            "QUESTION": "Ile jest warte {name} P0]] w MM2?",
+            "QUESTION": "Ile jest warte {name} w MM2?",
             "ANSWER": "{name} jest obecnie warte {value} w MM2. Wartość ta opiera się na aktywnej działalności handlowej i jest regularnie aktualizowana w celu odzwierciedlenia bieżącego rynku."
           },
           "ITEM_2": {
@@ -1090,11 +1189,11 @@
           },
           "ITEM_3": {
             "QUESTION": "Czy {name} jest dobrym przedmiotem do handlu w MM2?",
-            "ANSWER_VERY_HIGH": "[[P0]] cieszy się bardzo dużym popytem, co czyni go jednym z najłatwiejszych w handlu przedmiotów o wysokiej wartości.",
-            "ANSWER_HIGH": "[[P0]] cieszy się dużym popytem, więc znalezienie partnera handlowego nie powinno być trudne.",
-            "ANSWER_MEDIUM": "[[P0]] ma umiarkowany popyt. Można nim handlować, ale znalezienie odpowiedniej oferty może zająć więcej czasu.",
-            "ANSWER_LOW": "[[P0]] ma niski popyt, co oznacza, że transakcje mogą być trudniejsze do zrealizowania, a wartości mogą się wahać.",
-            "ANSWER_NONE": "[[P0]] nie ma jeszcze śledzonego poziomu popytu, więc aktywność handlowa zależy od aktualnego zainteresowania graczy."
+            "ANSWER_VERY_HIGH": "{name} cieszy się bardzo dużym popytem, co czyni go jednym z najłatwiejszych w handlu przedmiotów o wysokiej wartości.",
+            "ANSWER_HIGH": "{name} cieszy się dużym popytem, więc znalezienie partnera handlowego nie powinno być trudne.",
+            "ANSWER_MEDIUM": "{name} ma umiarkowany popyt. Można nim handlować, ale znalezienie odpowiedniej oferty może zająć więcej czasu.",
+            "ANSWER_LOW": "{name} ma niski popyt, co oznacza, że transakcje mogą być trudniejsze do zrealizowania, a wartości mogą się wahać.",
+            "ANSWER_NONE": "{name} nie ma jeszcze śledzonego poziomu popytu, więc aktywność handlowa zależy od aktualnego zainteresowania graczy."
           },
           "ITEM_4": {
             "QUESTION": "Jak często zmieniają się wartości przedmiotów MM2?",
@@ -1117,14 +1216,14 @@
             "HEADING": "Rzadkości przedmiotów MM2",
             "INTRO": "Przedmioty MM2 są podzielone na poziomy rzadkości i choć poziom odgrywa dużą rolę w wartości, popyt i dostępność są równie ważne.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b>, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
-              "2": "<b>Ancient</b>, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
-              "3": "<b>Chroma</b>, np. Chroma Luger: zmieniające kolor warianty przedmiotów Godly, rzadsze niż standardowe Godly i wyceniane znacznie wyżej.",
-              "4": "<b>Godly</b>, np. Luger: najaktywniej handlowane przedmioty wysokiego poziomu. Większość doświadczonych traderów posiada kilka z nich, a one stanowią większość wymian o wysokiej wartości.",
-              "5": "<b>Vintage</b>, np. Ghost: bronie przeniesione z oryginalnej gry Murder Mystery, których nie można już zdobyć w żaden inny sposób. Ich wartość wynika wyłącznie z ograniczonej dostępności.",
-              "6": "<b>Legendary</b>, np. Cotton Candy: znajdują się poniżej Godly i są głównie używane jako etapy pośrednie, gdy gracze zbierają kilka takich przedmiotów, aby wymienić je na jeden Godly.",
-              "7": "<b>Rare, Uncommon i Common</b>: najniższe poziomy o niskich wartościach, używane głównie we wczesnym handlu lub łączone w pakiety na przedmioty wyższego poziomu.",
-              "8": "<b>Pets</b>, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
+              "1": "<unique>Unique</unique>, np. Corrupt: najwyższa rzadkość, ale większość z nich jest przyznawana jako nagrody i nie można nimi handlować, więc rzadko pojawiają się w wymianach.",
+              "2": "<ancient>Ancient</ancient>, np. Elderwood Scythe: niezwykle rzadkie, z bardzo małą liczbą przedmiotów w tym poziomie, co daje im jedne z najwyższych wartości w grze.",
+              "3": "<chroma>Chroma</chroma>, np. Chroma Luger: zmieniające kolor warianty przedmiotów Godly, rzadsze niż standardowe Godly i wyceniane znacznie wyżej.",
+              "4": "<godly>Godly</godly>, np. Luger: najaktywniej handlowane przedmioty wysokiego poziomu. Większość doświadczonych traderów posiada kilka z nich, a one stanowią większość wymian o wysokiej wartości.",
+              "5": "<vintage>Vintage</vintage>, np. Ghost: bronie przeniesione z oryginalnej gry Murder Mystery, których nie można już zdobyć w żaden inny sposób. Ich wartość wynika wyłącznie z ograniczonej dostępności.",
+              "6": "<legendary>Legendary</legendary>, np. Cotton Candy: znajdują się poniżej Godly i są głównie używane jako etapy pośrednie, gdy gracze zbierają kilka takich przedmiotów, aby wymienić je na jeden Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> i <common>Common</common>: najniższe poziomy o niskich wartościach, używane głównie we wczesnym handlu lub łączone w pakiety na przedmioty wyższego poziomu.",
+              "8": "<pet>Pets</pet>, np. Mr. Reindeer: mają własne poziomy rzadkości. Są wyłącznie kosmetyczne i nie wpływają na rozgrywkę, ale można nimi handlować, a ich wartości zależą od rzadkości i popytu."
             }
           },
           "SECTION_3": {
@@ -1230,6 +1329,80 @@
         }
       }
     },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Wszystkie aktywne serwery transakcyjne MM2",
+        "DESC": "Znajdź wszystkie aktywne serwery handlowe MM2 w jednym miejscu. Dołącz do odpowiednich społeczności handlowych i przeprowadzaj bezpieczne, zautomatyzowane transakcje na platformie BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · Serwery MM2",
+        "TITLE": "MM2 <accent>Serwery transakcyjne</accent>",
+        "SUBTITLE": "Znalezienie graczy, którzy faktycznie chcą handlować, może być trudne. Zebraliśmy wszystkie aktywne serwery handlowe MM2, dzięki czemu możesz od razu dołączyć do serwera pełnego handlowców.",
+        "TAG_DEVICES": "Działa na urządzeniach mobilnych, tabletach i komputerach stacjonarnych",
+        "TAG_ACTIVE": "Aktywni inwestorzy",
+        "TAG_FREE": "Rejestracja jest bezpłatna"
+      },
+      "FEATURED": {
+        "BADGE": "Oficjalny serwer",
+        "NAME": "Serwer transakcyjny BloxSwaps",
+        "DESCRIPTION": "BloxSwaps to zautomatyzowana platforma handlowa MM2, która pozwala natychmiast wymienić zbędne przedmioty na te, które naprawdę chcesz. Wolisz negocjować z prawdziwymi graczami? Dołącz do naszego serwera handlowego i handluj bezpośrednio ze społecznością.",
+        "STAT_MODERATED": "Zatwierdzono"
+      },
+      "SERVERS_HEADING": "Serwery handlowe MM2 społeczności",
+      "SERVERS_SUBHEADING": "Wybierz dowolny serwer poniżej, aby dołączyć. Jeśli jeden jest pełny, po prostu spróbuj innego.",
+      "SERVER_NAME": "Serwer transakcyjny {number}",
+      "JOIN": "Dołącz",
+      "COPY": "Tekst",
+      "COPIED": "Skopiowano",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Serwery handlowe w MM2",
+        "INTRO_PARAGRAPH_1": "Gra Murder Mystery 2 posiada wbudowany system handlu, jednak zwykłe serwery nie zawsze są najlepszym miejscem do znalezienia aktywnych handlowców. Większość graczy na standardowych serwerach jest tam po to, by rozgrywać mecze, a nie przeglądać ekwipunki, co utrudnia znalezienie kogoś chętnego do zatrzymania się i wynegocjowania transakcji.",
+        "INTRO_PARAGRAPH_2": "Serwery handlowe istnieją właśnie po to, by to naprawić. Dają one graczom dedykowaną przestrzeń, w której wszyscy obecni są po to, by handlować – po prostu lobby pełne graczy pragnących zawrzeć transakcje dotyczące noży, broni i innych przedmiotów.",
+        "INTRO_PARAGRAPH_3": "Dostęp do nich odbywa się poprzez bezpośrednie linki, a dostępnych jest ich kilkadziesiąt, jednak ich jakość jest bardzo zróżnicowana. Niektóre są nieaktywne, inne zawierają nieaktualne linki, a znalezienie uczciwej transakcji wśród nieznajomych nie zawsze jest proste. Dostępnych jest wiele serwerów, ale linki często przestają działać, a serwery stają się nieaktywne. Każdy serwer wymieniony na tej stronie jest zweryfikowany i na bieżąco aktualizowany, dzięki czemu zawsze masz pod ręką działający link.",
+        "HEADING_1": "Czym są serwery transakcyjne MM2?",
+        "PARAGRAPH_1": "Serwery handlowe MM2 to prywatne serwery przeznaczone wyłącznie do handlu przedmiotami. Wyglądają identycznie jak zwykłe serwery MM2, ale dostęp do nich można uzyskać wyłącznie poprzez bezpośredni link, a nie za pomocą standardowej przeglądarki serwerów.",
+        "PARAGRAPH_1B": "Chociaż otoczenie wygląda znajomo, serwery te działają inaczej niż standardowe. Monety nie pojawiają się, nie ma możliwości zdobywania XP, a tryby takie jak hardcore i assassin są niedostępne. Cała uwaga skupia się na handlu, co sprawia, że wszystko jest proste i zapobiega traktowaniu tych serwerów przez graczy jak zwykłych serwerów do gry.",
+        "PARAGRAPH_1C": "Ponieważ każdy gracz w lobby aktywnie poszukuje okazji do wymiany, masz dostęp do znacznie większej puli ofert niż na zwykłym serwerze. Gracze przychodzą tu w poszukiwaniu konkretnych, boskich noży, rzadkich przedmiotów lub po prostu uczciwego ulepszenia, co sprawia, że jest to najbardziej aktywne środowisko handlowe, jakie ma do zaoferowania MM2.",
+        "HEADING_2": "Jak dołączyć do serwerów handlowych MM2",
+        "PARAGRAPH_2_INTRO": "Dołączenie do serwera transakcyjnego zajmuje zaledwie kilka sekund. Oto jak to zrobić:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Otwórz ustawienia Roblox i ustaw opcję „Kto może zapraszać mnie na serwery prywatne?” na „Wszyscy”. Bez tego linki do serwerów nie będą działać.",
+          "2": "Upewnij się, że Twoje konto MM2 ma poziom 10 lub wyższy. Handel jest zablokowany do momentu osiągnięcia tego progu. Jeśli Twoje konto jest zarejestrowane jako należące do osoby poniżej 13 roku życia, nie będziesz w ogóle mógł dołączać do serwerów handlowych ze względu na ograniczenia dotyczące prywatności obowiązujące w serwisie Roblox.",
+          "3": "Wybierz dowolny serwer z powyższej listy i kliknij link, aby dołączyć bezpośrednio przez Roblox.",
+          "4": "Po wejściu do lobby kliknij nazwę dowolnego gracza i wybierz opcję „Wymiana”, aby wysłać prośbę o wymianę.",
+          "5": "Jeśli serwer jest zajęty, po prostu wróć i spróbuj innego z listy."
+        },
+        "HEADING_3": "Wskazówki dotyczące handlu na serwerach MM2",
+        "TIPS_INTRO": "Serwery transakcyjne przenoszą Cię do lobby pełnego aktywnych inwestorów, co jest świetne, ale zła transakcja jest gorsza niż brak transakcji w ogóle. Świadomość tego, na co należy zwrócić uwagę przed rozpoczęciem handlu, ma ogromne znaczenie.",
+        "TIPS_VALUES": "Najczęstszym błędem popełnianym przez nowych graczy jest brak sprawdzenia wartości posiadanych przedmiotów przed dokonaniem wymiany. Przedmiot, który wygląda imponująco, może mieć niską wartość, podczas gdy ten o niepozornym wyglądzie może być wart znacznie więcej. Zawsze sprawdzaj aktualną stronę <valuesLink>wartości MM2</valuesLink> przed przyjęciem jakiejkolwiek oferty.",
+        "TIPS_DEMAND": "Popyt ma równie duże znaczenie jak podana wartość. Przedmiot może mieć wysoką wartość na papierze, ale trudno go sprzedać ze względu na niski popyt. Przedmioty cieszące się dużym popytem łatwiej się sprzedają i zazwyczaj bardziej stabilnie utrzymują swoją wartość.",
+        "TIPS_CHECKER": "Gdy transakcja obejmuje wiele pozycji po każdej ze stron, trudno jest obliczyć wartości w pamięci. Zawsze korzystaj z narzędzia <checkerLink>MM2 trade checker</checkerLink>, aby szybko sprawdzić, czy oferta jest korzystna, zanim ją zaakceptujesz.",
+        "TIPS_SCAMS": "Należy również uważać na oszustwa. Jednym z najczęstszych jest „wymiana w ostatniej chwili”, polegająca na tym, że gracz usuwa przedmiot o wysokiej wartości tuż przed potwierdzeniem transakcji. Zawsze dokładnie sprawdzaj obie strony przed kliknięciem „zaakceptuj” i nigdy nie zawieraj transakcji na zaufaniu, niezależnie od tego, jak przekonujący wydaje się dany gracz. Jeśli chcesz zapewnić sobie całkowicie bezpieczne doświadczenie handlowe, możesz zamiast tego <tradeLink>handlować przedmiotami MM2</tradeLink> za pośrednictwem naszego zautomatyzowanego systemu.",
+        "FAQ_TITLE": "Często zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Czy muszę mieć określony poziom, aby handlować na MM2?",
+            "PARAGRAPH_1": "Tak, aby móc handlować, musisz osiągnąć co najmniej poziom 10 w MM2. Po osiągnięciu tego progu handel zostanie odblokowany automatycznie, bez konieczności wykonywania dodatkowych czynności."
+          },
+          "ITEM_2": {
+            "QUESTION": "Dlaczego nie mogę dołączyć do serwera transakcyjnego MM2?",
+            "PARAGRAPH_1": "Najczęstszą przyczyną są ustawienia prywatności w serwisie Roblox. Upewnij się, że w ustawieniach konta Roblox opcja „Kto może zapraszać mnie na prywatne serwery?” jest ustawiona na „Wszyscy”. Jeśli Twoje konto jest zarejestrowane jako konto osoby poniżej 13 roku życia, nie będziesz mógł dołączać do serwerów handlowych z powodu ograniczeń dotyczących prywatności obowiązujących w serwisie Roblox."
+          },
+          "ITEM_3": {
+            "QUESTION": "Skąd mam wiedzieć, czy transakcja w MM2 jest uczciwa?",
+            "PARAGRAPH_1": "Przed zaakceptowaniem jakiejkolwiek transakcji sprawdź wartość każdego z przedmiotów biorących w niej udział. Możesz skorzystać z listy wartości BloxSwaps MM2, aby sprawdzić wartość poszczególnych przedmiotów, lub z narzędzia do sprawdzania transakcji MM2, jeśli transakcja obejmuje wiele przedmiotów po każdej ze stron."
+          },
+          "ITEM_4": {
+            "QUESTION": "Czy na serwerach handlowych MM2 można paść ofiarą oszustwa?",
+            "PARAGRAPH_1": "Oszustwa się zdarzają. Najczęstsze z nich to „swap w ostatniej chwili”, kiedy to inwestor usuwa przedmiot o wysokiej wartości tuż przed potwierdzeniem transakcji, oraz „sharking”, czyli celowe zaniżanie ceny przez doświadczonego inwestora wobec nowicjusza, który nie zna wartości swoich przedmiotów. Zawsze sprawdzaj wartości przed zaakceptowaniem jakiejkolwiek transakcji, dokładnie przejrzyj obie strony przed kliknięciem „zaakceptuj” i nigdy nie zawieraj transakcji na zaufaniu."
+          },
+          "ITEM_5": {
+            "QUESTION": "Jakimi przedmiotami mogę handlować w MM2?",
+            "PARAGRAPH_1": "Możesz wymieniać większość przedmiotów, w tym noże, broń palną i zwierzęta domowe. Niektóre przedmioty nie podlegają wymianie, np. niektóre nagrody z wydarzeń oraz przedmioty domyślne. Jeśli przedmiot nie pojawia się w oknie wymiany, nie można go wymienić."
+          }
+        }
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Natychmiastowa strona handlowa MM2",
@@ -1312,7 +1485,7 @@
           "TITLE": "Jak mogę korzystać z BloxSwaps?",
           "INTRO": "Korzystanie z BloxSwaps jest proste. Platforma zajmuje się wszystkimi kwestiami technicznymi, a Ty możesz skupić się na wyborze interesujących Cię pozycji. Oto jak z niej korzystać:",
           "STEPS": {
-            "1": "Wejdź na <tradePageLink>stronę trade BloxSwaps</tradePageLink>.",
+            "1": "Przejdź do strony <tradePageLink>MM2 trading</tradePageLink>.",
             "2": "Kliknij „Rozpocznij handel”.",
             "3": "Wpisz swoją nazwę użytkownika Roblox i kliknij „Kontynuuj”.",
             "4": "Jeśli nazwa użytkownika jest poprawna, wybierz „Tak, to ja”. W przeciwnym razie spróbuj ponownie, podając poprawną nazwę użytkownika.",
@@ -1341,12 +1514,28 @@
         },
         "TRADE_HELP": {
           "TITLE": "Potrzebuję pomocy w zakresie handlu. Co mam zrobić?",
-          "PARAGRAPH_1": "Jeśli potrzebujesz pomocy, zawsze możesz skontaktować się z nami za pośrednictwem Discord. Dołącz do naszego serwera i wyślij wiadomość z opisem problemu, a my skontaktujemy się z Tobą tak szybko, jak to możliwe."
+          "PARAGRAPH_1": "Jeśli potrzebujesz pomocy, zawsze możesz <discordLink>skontaktować się z nami przez Discord</discordLink>. Dołącz do naszego serwera i wyślij wiadomość z opisem problemu, a my skontaktujemy się z Tobą tak szybko, jak to możliwe."
         },
         "VALUE_LIST": {
-          "TITLE": "Bloxswaps – najlepsza lista wartości MM2!",
-          "PARAGRAPH_1": "Zrozumienie wartości przedmiotów MM2 jest kluczem do zawierania dobrych transakcji. W BloxSwaps zapewniamy aktualne wartości MM2 oparte na najbardziej wiarygodnych listach wartości oraz podaży i popycie. Listy te są regularnie aktualizowane, aby odzwierciedlać aktualną sytuację na rynku handlowym w Murder Mystery 2, dzięki czemu zawsze będziesz wiedzieć, czy zawierasz uczciwą transakcję.",
-          "PARAGRAPH_2": "Od boskich noży po rzadkie pistolety — pomagamy Ci zrozumieć wartość każdego przedmiotu, abyś mógł handlować z pewnością siebie!"
+          "TITLE": "Lista najdokładniejszych wartości MM2",
+          "PARAGRAPH_1": "BloxSwaps prowadzi aktualną stronę <valuesLink>wartości MM2</valuesLink>, opartą na wiarygodnych danych rynkowych oraz rzeczywistym popycie i podaży. Wartości są regularnie weryfikowane i korygowane, aby odzwierciedlały rzeczywiste ceny przedmiotów w obrocie, a nie nieaktualne szacunki.",
+          "PARAGRAPH_2": "Przed zawarciem jakiejkolwiek transakcji możesz sprawdzić aktualną wartość dowolnego przedmiotu z kolekcji – od zwykłych noży i broni palnej po rzadkie przedmioty typu „Godlies” i „Ancients”. Eliminuje to zgadywanie podczas handlu i pomaga ocenić, czy transakcja jest uczciwa, zanim się na nią zdecydujesz.",
+          "PARAGRAPH_3": "Jeśli dopiero zaczynasz przygodę z handlem na MM2, lista wartości stanowi solidny punkt wyjścia do poznania rynku. Jeśli masz już doświadczenie, listę tę możesz wykorzystać jako szybkie źródło informacji, pozwalające zweryfikować wartości bez konieczności korzystania z zewnętrznych źródeł."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Najczęściej zadawane <accent>pytania</accent>",
+        "QUESTIONS": {
+          "Q1": "Czy muszę założyć konto, aby handlować na BloxSwaps?",
+          "A1": "Nie jest wymagane zakładanie konta. Tożsamość weryfikuje się za pomocą nazwy użytkownika Roblox, co odbywa się bezpośrednio w sekcji „O mnie” profilu Roblox. BloxSwaps nigdy nie prosi o podanie hasła do Roblox.",
+          "Q2": "Czy na BloxSwaps mogę handlować dowolnymi przedmiotami MM2?",
+          "A2": "BloxSwaps oferuje tysiące przedmiotów MM2, w tym noże, pistolety i inną broń. Dostępność zależy od aktualnego stanu magazynowego, więc asortyment może się różnić. Pełny asortyment można przejrzeć na stronie handlu, aby sprawdzić, co jest obecnie dostępne.",
+          "Q3": "Czym są monety BloxSwaps i czy mają one termin ważności?",
+          "A3": "Monety BloxSwaps są generowane automatycznie, gdy wartość oferowanych przez Ciebie przedmiotów przewyższa wartość przedmiotów, które otrzymujesz. Różnica jest zapisywana na Twoim koncie w postaci monet. Nadwyżka monet jest przenoszona na kolejne okresy bezterminowo i może zostać wykorzystana w dowolnej przyszłej transakcji.",
+          "Q4": "Czy BloxSwaps będzie w przyszłości obsługiwać inne gry?",
+          "A4": "BloxSwaps aktywnie pracuje nad rozszerzeniem działalności poza MM2, aby obsługiwać więcej gier i otworzyć przed graczami nowe możliwości handlowe. Więcej szczegółów zostanie ogłoszonych w miarę dodawania nowych gier do platformy.",
+          "Q5": "Czy mogę korzystać z BloxSwaps na urządzeniach mobilnych?",
+          "A5": "Tak. BloxSwaps jest w pełni dostosowany do urządzeń mobilnych i działa na wszystkich urządzeniach, w tym na komputerach stacjonarnych, tabletach i telefonach komórkowych. Możesz przeglądać ofertę, weryfikować swoje konto i realizować transakcje z dowolnego urządzenia bez żadnych problemów."
         }
       }
     }
@@ -1389,7 +1578,7 @@
       "ARIA_LABELS": {
         "CREATOR_CODE_PROGRESS": "Postęp kodu twórcy",
         "CURRENT_MILESTONE_PROGRESS": "Bieżący postęp kamieni milowych",
-        "PROGRESS_TO_AMOUNT": "Postęp do {ilość} monet"
+        "PROGRESS_TO_AMOUNT": "Postęp do {amount} monet"
       }
     }
   },
@@ -1406,6 +1595,7 @@
       "PRIVACY_POLICY": "Polityka Prywatności",
       "REFUND_POLICY": "Polityka Zwrotów"
     },
+    "MM2": "MM2",
     "RESOURCES": "Zasoby",
     "SUPPORT": "Wsparcie",
     "ROUTES": {
@@ -1414,7 +1604,9 @@
       "MM2_VALUES": "Lista wartości MM2",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
-      "TRADE_CHECKER": "MM2 Trade Checker"
+      "TRADE_CHECKER": "MM2 Trade Checker",
+      "FREE_MM2_ITEMS": "Darmowe przedmioty MM2",
+      "TRADING_SERVERS": "Serwery transakcyjne MM2"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",
@@ -1704,7 +1896,7 @@
       }
     },
     "SEO": {
-      "TITLE": "[Profil [[P0]] - BloxSwaps",
+      "TITLE": "Profil {username} - BloxSwaps",
       "DESCRIPTION": "Zobacz ekwipunek MM2, statystyki handlowe i profil {username} na BloxSwaps."
     }
   },
@@ -1747,6 +1939,173 @@
       "TITLE": "Najbogatsi gracze MM2",
       "SUBTITLE": "Najlepsi gracze uszeregowani według wartości zapasów publicznych.",
       "EMPTY": "Nie ma jeszcze publicznych zapasów. Bądź pierwszy!"
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Darmowe MM2 Godlys | Prezenty od BloxSwaps",
+      "DESCRIPTION": "Wykonuj zadania, zdobywaj zgłoszenia i dołączaj do codziennych konkursów MM2, aby mieć szansę na wygranie darmowych, boskich przedmiotów. Im więcej zgłoszeń, tym większe szanse na wygraną.",
+      "KEYWORDS": "MM2 giveaway, darmowe godlys, Murder Mystery 2 giveaway, wygraj przedmioty MM2, darmowe przedmioty MM2, BloxSwaps giveaway, roblox giveaway"
+    },
+    "HERO": {
+      "TITLE": "Darmowe MM2 Godlys",
+      "SUBTITLE": "Wykonuj zadania, aby zdobywać zgłoszenia i brać udział w codziennych konkursach z nagrodami, w których możesz wygrać darmowe przedmioty MM2.",
+      "BADGE_DAILY": "Codzienne rozdania",
+      "BADGE_FREE": "Darmowy udział",
+      "BADGE_INSTANT": "Wygraj darmowe monety"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Rankingi na żywo",
+      "WINNERS": "Zwycięzcy",
+      "ENTRIES_AVAILABLE": "Dostępne wpisy",
+      "ACTIVE": "Aktywne",
+      "TOP_PRIZES": "Najlepsze nagrody",
+      "RANKED_BY_VALUE": "usortowane według wartości",
+      "TITLE": "Tabela wyników",
+      "COUNT": "{count, plural, one {# live giveaway} other {# live giveaways}}",
+      "COL_PRIZE": "Nagroda",
+      "COL_VALUE": "Wartość",
+      "COL_ENTRIES": "Wpisy",
+      "COL_WINNERS": "Zwycięzcy",
+      "COL_ENDS": "Kończy się na",
+      "ENTER": "Wprowadź",
+      "MAX_ENTRIES": "Do {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Ostatni zwycięzcy",
+      "WON": "wygrana {prize}",
+      "EMPTY": "Nie ma jeszcze zwycięzców – zgłoś się jako pierwszy."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Jak to działa",
+      "STEP": "Krok {number}",
+      "STEP_1": {
+        "TITLE": "Wybierz opcję rozwijaną",
+        "DESCRIPTION": "Przejrzyj aktualne konkursy z nagrodami i wybierz nagrodę, którą chcesz wygrać."
+      },
+      "STEP_2": {
+        "TITLE": "Zdobądź zgłoszenia",
+        "DESCRIPTION": "Wykonuj szybkie zadania, aby zdobywać zgłoszenia. Im więcej ich wykonasz, tym większe masz szanse."
+      },
+      "STEP_3": {
+        "TITLE": "Wygraj to za darmo",
+        "DESCRIPTION": "Gdy licznik czasu się wyłączy, zwycięzcy zostaną wylosowani, a nagroda będzie Twoja."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Brak aktywnych prezentów w tej chwili",
+      "DESCRIPTION": "Zaglądaj tu wkrótce - regularnie pojawiają się nowe prezenty."
+    },
+    "ERROR": {
+      "TITLE": "Nie można załadować prezentów",
+      "DESCRIPTION": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
+    },
+    "DETAIL": {
+      "BACK": "Dołącz do większej liczby prezentów",
+      "YOUR_ENTRIES": "Twoje wpisy",
+      "TIME_LEFT": "Pozostały czas",
+      "WINNERS": "Zwycięzcy",
+      "TASKS_TITLE": "Zarabianie wpisów",
+      "ENDED": "Zakończone",
+      "ENDED_NOTICE": "Ten konkurs został zakończony. Zwycięzcy zostali wylosowani.",
+      "WINNERS_TITLE": "Zwycięzcy",
+      "WINNERS_PENDING": "Trwa losowanie zwycięzców..",
+      "NO_WINNERS": "Brak zwycięzców - w tym konkursie nie było zgłoszeń.",
+      "VALUE": "Wartość",
+      "STARTS_IN": "Zaczyna się od"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "m",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# entry} other {+# entries}}",
+      "COMPLETE": "Kompletny",
+      "CLAIM": "Roszczenie",
+      "CLAIMING": "Twierdzenie...",
+      "COMPLETED": "Gotowe",
+      "LOGIN_REQUIRED": "Zaloguj się, aby zarabiać",
+      "VERIFYING": "Sprawdzanie..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Wpisy zdobyte!",
+        "DESCRIPTION": "Twoje zgłoszenia zostały dodane do konkursu."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Nie można dodać wpisów",
+        "DESCRIPTION": "Spróbuj wykonać zadanie ponownie za chwilę."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Jak zdobyć darmowe Godlys w MM2",
+          "PARAGRAPH_1": "BloxSwaps organizuje jednocześnie trzy konkursy z nagrodami: codzienny, tygodniowy i miesięczny. Każdy konkurs ma ustaloną nagrodę, a aby wziąć w nim udział, należy wykonać proste zadania, za które otrzymuje się zgłoszenia. Im więcej zadań wykonasz, tym więcej zgłoszeń zbierzesz i tym większe będą Twoje szanse na wygraną. Działa to jak loteria – w każdym konkursie losowany jest jeden zwycięzca, a każde zgłoszenie zwiększa Twoje szanse."
+        },
+        "SECTION_2": {
+          "HEADING": "Co można wygrać",
+          "PARAGRAPH_1": "W ramach konkursów rozdawane są różne przedmioty z MM2, a główną nagrodą są boskie bronie. Boskie bronie należą do najrzadszych i najbardziej poszukiwanych przedmiotów w MM2, a BloxSwaps daje Ci realną szansę na wygranie ich za darmo. Dostępne nagrody zmieniają się w kolejnych konkursach, więc zawsze do wygrania są inne przedmioty."
+        },
+        "SECTION_3": {
+          "HEADING": "Jak wziąć udział w konkursie z nagrodami",
+          "INTRO": "Zgłoszenie się do konkursu na BloxSwaps jest proste. Każdy aktywny konkurs ma zestaw zadań, które możesz wykonać, aby zdobyć zgłoszenia. Oto jak to działa:",
+          "LIST_ITEMS": {
+            "1": "Przejrzyj aktualne promocje na tej stronie.",
+            "2": "Wybierz konkurs, w którym chcesz wziąć udział.",
+            "3": "Wykonaj dostępne zadania, aby zdobyć zgłoszenia.",
+            "4": "Poczekaj na losowanie. Zwycięzcy zostaną wybrani losowo spośród wszystkich zgłoszeń."
+          },
+          "OUTRO": "Im więcej zadań wykonasz, tym więcej zgłoszeń zdobędziesz i tym większe będą Twoje szanse na wygraną."
+        },
+        "SECTION_4": {
+          "HEADING": "Darmowe MM2 Godlys",
+          "PARAGRAPH_1": "Przedmioty boskie to broń o najwyższej wartości w MM2 i są one niezwykle trudne do zdobycia w trakcie normalnej rozgrywki. W konkursach BloxSwaps regularnie pojawiają się boskie noże i pistolety, dając graczom szansę na zdobycie takich przedmiotów jak Corrupt, Elderwood Scythe, Batwing i wiele innych. Nowe nagrody są dodawane w ramach codziennych, tygodniowych i miesięcznych konkursów, więc zawsze jest o co walczyć."
+        }
+      },
+      "FAQ_TITLE": "Często zadawane pytania",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Jak wybierani są zwycięzcy?",
+          "ANSWER": "Zwycięzcy są wybierani losowo spośród wszystkich zgłoszeń zebranych w ramach tego konkursu. Działa to jak loteria, więc im więcej zgłoszeń zdobędziesz, tym większe masz szanse na wygraną."
+        },
+        "ITEM_2": {
+          "QUESTION": "Ile konkursów z nagrodami odbywa się jednocześnie?",
+          "ANSWER": "Zawsze odbywają się co najmniej trzy konkursy z nagrodami jednocześnie: codzienny, tygodniowy i miesięczny. Każdy z nich ma własną nagrodę i pulę uczestników, więc możesz wziąć udział we wszystkich trzech jednocześnie. Od czasu do czasu mogą również odbywać się dodatkowe konkursy z nagrodami."
+        },
+        "ITEM_3": {
+          "QUESTION": "Ile wpisów mogę zdobyć?",
+          "ANSWER": "Liczba zgłoszeń, które można zdobyć, zależy od liczby zadań dostępnych w ramach danej akcji. Wykonanie większej liczby zadań zapewnia więcej zgłoszeń."
+        },
+        "ITEM_4": {
+          "QUESTION": "Czy mogę wziąć udział w więcej niż jednym konkursie z nagrodami?",
+          "ANSWER": "Tak, możesz wziąć udział w wielu konkursach jednocześnie, o ile każdy z nich jest aktywny."
+        },
+        "ITEM_5": {
+          "QUESTION": "Kiedy resetują się nagrody?",
+          "ANSWER": "Każdy rodzaj promocji resetuje się według własnego cyklu. Promocja dzienna resetuje się co 24 godziny, tygodniowa co 7 dni, a miesięczna na początku każdego miesiąca."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Więcej prezentów"
+    },
+    "FEATURED": {
+      "BADGE": "Prezentacja konkursu z nagrodami",
+      "WORTH": "Warto"
+    },
+    "ENTRY": {
+      "TITLE": "Wykonaj zadania, aby uzyskać dostęp",
+      "PROGRESS": "{done, number}/{total, number} gotowe",
+      "ENTERED": "Zarejestrowałeś się, powodzenia"
+    },
+    "PRIZES_MORE": "{names} i nie tylko!",
+    "CARD": {
+      "JOIN": "Dołącz",
+      "STARTS_SOON": "Wkrótce ruszamy",
+      "JOINED": "Dołączyłem"
     }
   }
 }

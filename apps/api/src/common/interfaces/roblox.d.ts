@@ -18,6 +18,12 @@ namespace RobloxApi {
     displayName: string;
   }
 
+  interface AvatarHeadshotEntry {
+    targetId: number;
+    state: string;
+    imageUrl: string;
+  }
+
   interface SuccessfulMultiApiResponse<T> {
     data: T[];
   }

@@ -419,7 +419,7 @@ export default function ItemsTable({
                               }}
                             />
                             <span className="text-xs text-white/70 transition-colors group-hover/rarity:text-white">
-                              {i.rarity === "GODLY" ? "CHROMA" : i.rarity}
+                              {i.chroma ? "CHROMA" : i.rarity}
                             </span>
                           </Link>
                         </Table.Cell>

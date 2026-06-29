@@ -1,3 +1,4 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import env from "@web/env.mts";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
@@ -12,6 +13,7 @@ import CreatorsSection from "./_components/CreatorsSection";
 import CTASection from "./_components/CTASection";
 import ExpandedFAQsSEOSection from "./_components/ExpandedFAQsSEOSection";
 import HeroSection from "./_components/HeroSection";
+import HomeFAQSection from "./_components/HomeFAQSection";
 import HowItWorksSection from "./_components/HowItWorksSection";
 import LatestBlogsSection from "./_components/LatestBlogsSection";
 import MostTradedSection from "./_components/MostTradedSection";
@@ -36,7 +38,7 @@ export const generateMetadata = async ({
 
   const languages: Record<string, string> = Object.fromEntries(
     routing.locales.map((lang) => [
-      lang,
+      toHreflang(lang),
       `${siteDomain}${getLocalePath(lang)}`,
     ]),
   );
@@ -98,6 +100,7 @@ export default async function HomePage() {
       <HowItWorksSection />
       <CreatorsSection />
       <LatestBlogsSection />
+      <HomeFAQSection />
       <CTASection />
       <ExpandedFAQsSEOSection />
     </div>

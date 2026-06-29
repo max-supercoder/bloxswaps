@@ -66,11 +66,10 @@ export class StatService {
    */
   private async fetchTopItemIds() {
     const rows = await this.prisma.$queryRaw<{ item_details_id: string }[]>`
-        SELECT 
+        SELECT
             ti.item_details_id
         FROM trade_item ti
-        JOIN bot_trade bt ON bt.id = ti.bot_trade_id
-        WHERE bt.status = 'COMPLETED'
+        WHERE ti.completed = true
         GROUP BY ti.item_details_id
         ORDER BY SUM(ti.quantity) DESC
         LIMIT ${TOP_ITEMS_COUNT};
@@ -97,10 +96,8 @@ export class StatService {
             ti.item_details_id,
             CAST(SUM(ti.quantity) AS INTEGER) AS volume
         FROM trade_item ti
-        JOIN bot_trade bt ON bt.id = ti.bot_trade_id
-        JOIN trade t ON t.id = bt.trade_id
-        WHERE bt.status = 'COMPLETED'
-          AND t.created_at >= ${since}
+        WHERE ti.completed = true
+          AND ti.created_at >= ${since}
         GROUP BY ti.item_details_id
         ORDER BY SUM(ti.quantity) DESC
         LIMIT ${TRENDING_ITEMS_COUNT};
@@ -275,16 +272,14 @@ export class StatService {
     return this.prisma.$queryRaw<TradeVolumePointResponseDto[]>`
       WITH volumes AS (
         SELECT
-          DATE(t.created_at) AS date,
+          DATE(ti.created_at) AS date,
           SUM(CASE WHEN ti.trade_role = 'APP' THEN ti.quantity ELSE 0 END) AS buys,
           SUM(CASE WHEN ti.trade_role = 'USER' THEN ti.quantity ELSE 0 END) AS sells
         FROM trade_item ti
-        JOIN bot_trade bt ON bt.id = ti.bot_trade_id
-        JOIN trade t ON t.id = bt.trade_id
-        WHERE bt.status = 'COMPLETED'
+        WHERE ti.completed = true
           AND ti.item_details_id = ${itemDetailsId}
-          AND t.created_at >= ${since}
-        GROUP BY DATE(t.created_at)
+          AND ti.created_at >= ${since}
+        GROUP BY DATE(ti.created_at)
       )
       SELECT
         d::date AS date,

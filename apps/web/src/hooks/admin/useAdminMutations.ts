@@ -1,8 +1,24 @@
-import type { UserBalanceResponseDto } from "@bloxswaps/dto";
+import type { ItemDetails, Price, User } from "@bloxswaps/database";
+import type {
+  BanUserRequestDto,
+  CreateGiveawayRequestDto,
+  CreateItemGroupRequestDto,
+  GiveawayResponseDto,
+  IncrementUserBalanceRequestDto,
+  ItemGroupResponseDto,
+  SettingRequestResponseDto,
+  UpdateGiveawayRequestDto,
+  UpdateItemGroupRequestDto,
+  UserBalanceResponseDto,
+} from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
+import { giveawayKeys } from "../giveaway/useGiveawayQueries";
+import { adminGiveawayKeys } from "./useAdminGiveawaysQuery";
+import { adminItemGroupKeys } from "./useAdminItemGroupsQuery";
+import { ADMIN_SETTINGS_QUERY_KEY } from "./useAdminSettingsQuery";
 
 const onError = (error: unknown) => {
   console.error(error);
@@ -13,8 +29,8 @@ const onError = (error: unknown) => {
 
 type OnBalanceUpdateSuccessParams = {
   updatedSiteBalance: UserBalanceResponseDto["siteBalance"];
-  setBalanceAmount: (string) => void;
-  selectedUserName: string;
+  setBalanceAmount: (amount: string) => void;
+  selectedUserName: User["robloxUsername"];
 };
 
 const onBalanceUpdateSuccess = ({
@@ -32,7 +48,9 @@ export function useAddBalance() {
   const { selectedUser, setBalanceAmount } = useAdminStore();
   if (!selectedUser) throw new Error("No user selected");
   return useMutation({
-    mutationFn: async (amount: number) => {
+    mutationFn: async (
+      amount: IncrementUserBalanceRequestDto["siteBalanceIncrement"],
+    ) => {
       return admin.incrementUserBalance(selectedUser.username, amount);
     },
     onSuccess: (data) => {
@@ -51,7 +69,9 @@ export function useSubtractBalance() {
   if (!selectedUser) throw new Error("No user selected");
 
   return useMutation({
-    mutationFn: async (amount: number) => {
+    mutationFn: async (
+      amount: IncrementUserBalanceRequestDto["siteBalanceIncrement"],
+    ) => {
       return admin.incrementUserBalance(selectedUser.username, -amount);
     },
     onSuccess: (data) => {
@@ -70,7 +90,7 @@ export function useBanUser() {
   if (!selectedUser) throw new Error("No user selected");
 
   return useMutation({
-    mutationFn: async (reason?: string) => {
+    mutationFn: async (reason?: BanUserRequestDto["reason"]) => {
       return admin.banUser(selectedUser.username, reason);
     },
     onSuccess: () => {
@@ -118,8 +138,8 @@ export function useUpdateManualPrice() {
       itemDetailsId,
       manualPrice,
     }: {
-      itemDetailsId: string;
-      manualPrice: boolean;
+      itemDetailsId: ItemDetails["id"];
+      manualPrice: ItemDetails["manualPrice"];
     }) => admin.updateItemManualPrice(itemDetailsId, manualPrice),
     onSuccess: (_, { manualPrice }) => {
       toast.success("Manual price updated", {
@@ -132,14 +152,33 @@ export function useUpdateManualPrice() {
   });
 }
 
+export function useUpdateStockLimit() {
+  return useMutation({
+    mutationFn: ({
+      itemDetailsId,
+      stockLimit,
+    }: {
+      itemDetailsId: ItemDetails["id"];
+      stockLimit: ItemDetails["stockLimit"];
+    }) => admin.updateItemStockLimit(itemDetailsId, stockLimit),
+    onSuccess: (_, { stockLimit }) => {
+      toast.success("Stock limit updated", {
+        description: `Deposits for this item are now capped at ${stockLimit}`,
+      });
+    },
+    onError,
+  });
+}
+
 export function useCreatePrice() {
   return useMutation({
     mutationFn: (data: {
-      itemDetailsId: string;
+      itemDetailsId: ItemDetails["id"];
+      // marketPrice/buyPrice/sellPrice are Decimal columns sent over the wire as numbers
       marketPrice: number;
       buyPrice: number;
       sellPrice: number;
-      demand: number;
+      demand: NonNullable<Price["demand"]>;
     }) => admin.createPrice(data),
     onSuccess: () => {
       toast.success("Price created", {
@@ -150,9 +189,46 @@ export function useCreatePrice() {
   });
 }
 
+export function useCreateGiveaway() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateGiveawayRequestDto) => admin.createGiveaway(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: giveawayKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminGiveawayKeys.all });
+      toast.success("Giveaway created", {
+        description:
+          "It's scheduled and will draw winners automatically when it ends.",
+      });
+    },
+    onError,
+  });
+}
+
+export function useUpdateGiveaway() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      giveawayId,
+      data,
+    }: {
+      giveawayId: GiveawayResponseDto["id"];
+      data: UpdateGiveawayRequestDto;
+    }) => admin.updateGiveaway(giveawayId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: giveawayKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminGiveawayKeys.all });
+      toast.success("Giveaway updated", {
+        description: "Your changes have been saved.",
+      });
+    },
+    onError,
+  });
+}
+
 export function useToggleTradingStatus() {
   return useMutation({
-    mutationFn: (active: boolean) =>
+    mutationFn: (active: SettingRequestResponseDto["trade.active"]) =>
       admin.updateSettings({ "trade.active": active }),
     onSuccess: (_, active) => {
       toast.success("Trading status updated", {
@@ -165,10 +241,74 @@ export function useToggleTradingStatus() {
   });
 }
 
+export function useCreateItemGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dto: CreateItemGroupRequestDto) => admin.createItemGroup(dto),
+    onSuccess: (group) => {
+      queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
+      toast.success("Group created", {
+        description: `"${group.name}" will now show as similar items`,
+      });
+    },
+    onError,
+  });
+}
+
+export function useUpdateItemGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      dto,
+    }: {
+      id: ItemGroupResponseDto["id"];
+      dto: UpdateItemGroupRequestDto;
+    }) => admin.updateItemGroup(id, dto),
+    onSuccess: (group) => {
+      queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
+      toast.success("Group updated", {
+        description: `"${group.name}" has been saved`,
+      });
+    },
+    onError,
+  });
+}
+
+export function useDeleteItemGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: ItemGroupResponseDto["id"]) => admin.deleteItemGroup(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adminItemGroupKeys.all });
+      toast.success("Group deleted", {
+        description: "The similar items group has been removed",
+      });
+    },
+    onError,
+  });
+}
+
+export function useUpdateSpread() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (spread: SettingRequestResponseDto["price.spread"]) =>
+      admin.updateSettings({ "price.spread": spread }),
+    onSuccess: (_, spread) => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_QUERY_KEY });
+      toast.success("Price spread updated", {
+        description: `New prices will use a ${Number((spread * 100).toFixed(2))}% spread`,
+      });
+    },
+    onError,
+  });
+}
+
 export function useToggleInventoryRequests() {
   return useMutation({
-    mutationFn: (enabled: boolean) =>
-      admin.updateSettings({ "inventory.requestsEnabled": enabled }),
+    mutationFn: (
+      enabled: SettingRequestResponseDto["inventory.requestsEnabled"],
+    ) => admin.updateSettings({ "inventory.requestsEnabled": enabled }),
     onSuccess: (_, enabled) => {
       toast.success("Inventory requests updated", {
         description: enabled

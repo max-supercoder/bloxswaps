@@ -201,19 +201,21 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   ): Promise<void> {
     const recheck = await this.runSettlementAssessment(botId, tradeState);
     if (recheck.outcome !== "trade_settled") {
-      await this.ctx.notificationService.sendDiscordNotification(
-        [
-          `**CRITICAL: Settlement Recheck Failed Before Completion**`,
-          `- **Bot ID:** ${botId}`,
-          `- **Parent Trade ID:** ${botTrade.trade.id}`,
-          `- **Bot Trade ID:** ${botTrade.id}`,
-          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
-          `- **First Outcome:** ${firstAssessment.outcome}`,
-          `- **Recheck Outcome:** ${recheck.outcome}`,
-          `- **Recheck Error:** ${recheck.error ?? "n/a"}`,
-        ].join("\n"),
-        TRADE_INTEGRITY_WEBHOOK,
-      );
+      void this.ctx.notificationService
+        .sendDiscordNotification(
+          [
+            `**CRITICAL: Settlement Recheck Failed Before Completion**`,
+            `- **Bot ID:** ${botId}`,
+            `- **Parent Trade ID:** ${botTrade.trade.id}`,
+            `- **Bot Trade ID:** ${botTrade.id}`,
+            `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+            `- **First Outcome:** ${firstAssessment.outcome}`,
+            `- **Recheck Outcome:** ${recheck.outcome}`,
+            `- **Recheck Error:** ${recheck.error ?? "n/a"}`,
+          ].join("\n"),
+          TRADE_INTEGRITY_WEBHOOK,
+        )
+        .catch(() => {});
       await this.handleAsCancellation(botId, tradeState, botTrade, recheck);
       return;
     }
@@ -453,11 +455,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       return;
     }
 
-    await this.notifyTradeIntegrityAssessment(
+    // Discord alert is a side-effect — don't hold the per-bot queue slot for a webhook that may be rate-limited.
+    void this.notifyTradeIntegrityAssessment(
       botId,
       tradeState,
       botTrade,
       settlementAssessment,
+    ).catch((error: unknown) =>
+      this.log("error", "Failed to send trade integrity alert", {
+        botId,
+        error,
+      }),
     );
   }
 
@@ -475,39 +483,42 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     botTrade: BotTradeWithAllRelations,
     settlementAssessment: TradeSettlementAssessment,
   ): Promise<void> {
-    await Promise.all([
-      this.ctx.tradeService
-        .completeBotTrade(botTrade.id, botId)
-        .then(async () => {
-          this.log(
-            "info",
-            "Trade integrity: bot trade completed after cancelled signal",
-            {
-              botId,
-              parentTradeId: botTrade.trade.id,
-              botTradeId: botTrade.id,
-              databaseUserId: tradeState.userId,
-              robloxUserId: tradeState.robloxUserId,
-              robloxUsername: tradeState.robloxUsername,
-            },
-          );
-          // Cancel sibling legs the user won't visit. No-op for single-bot.
-          await this.ctx.tradeService.cancelEntireTrade(
-            botTrade.trade.id,
-            TradeCancelReason.DECLINED_IN_GAME,
-          );
-        })
-        .catch((error: unknown) => {
-          this.log("error", "Trade integrity: failed to complete bot trade", {
+    // Completing this leg + cancelling siblings is the only critical work. Inventory refresh,
+    // "more trades" messaging, and the integrity alert are side-effects — fire-and-forget so a
+    // slow emulator round-trip or rate-limited webhook can't hold the per-bot queue slot.
+    await this.ctx.tradeService
+      .completeBotTrade(botTrade.id, botId)
+      .then(async () => {
+        this.log(
+          "info",
+          "Trade integrity: bot trade completed after cancelled signal",
+          {
             botId,
             parentTradeId: botTrade.trade.id,
             botTradeId: botTrade.id,
             databaseUserId: tradeState.userId,
             robloxUserId: tradeState.robloxUserId,
             robloxUsername: tradeState.robloxUsername,
-            error: error instanceof Error ? error.message : String(error),
-          });
-          this.ctx.notificationService.sendDiscordNotification(
+          },
+        );
+        // Cancel sibling legs the user won't visit. No-op for single-bot.
+        await this.ctx.tradeService.cancelEntireTrade(
+          botTrade.trade.id,
+          TradeCancelReason.DECLINED_IN_GAME,
+        );
+      })
+      .catch((error: unknown) => {
+        this.log("error", "Trade integrity: failed to complete bot trade", {
+          botId,
+          parentTradeId: botTrade.trade.id,
+          botTradeId: botTrade.id,
+          databaseUserId: tradeState.userId,
+          robloxUserId: tradeState.robloxUserId,
+          robloxUsername: tradeState.robloxUsername,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        void this.ctx.notificationService
+          .sendDiscordNotification(
             [
               `**CRITICAL: Settlement Recovery Failed — Items Moved But DB Not Updated**`,
               `- **Bot ID:** ${botId}`,
@@ -517,17 +528,30 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
               `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
             ].join("\n"),
             TRADE_INTEGRITY_WEBHOOK,
-          );
-        }),
-      this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
-      this.informIfMoreTrades(tradeState, botId),
-      this.notifyTradeIntegrityAssessment(
+          )
+          .catch(() => {});
+      });
+
+    void this.fetchAndUpdateUserInventory(
+      botId,
+      tradeState.robloxUsername,
+    ).catch((error: unknown) =>
+      this.log("error", "Failed to refresh user inventory", { botId, error }),
+    );
+    void this.informIfMoreTrades(tradeState, botId).catch((error: unknown) =>
+      this.log("error", "Failed to inform of more trades", { botId, error }),
+    );
+    void this.notifyTradeIntegrityAssessment(
+      botId,
+      tradeState,
+      botTrade,
+      settlementAssessment,
+    ).catch((error: unknown) =>
+      this.log("error", "Failed to send trade integrity alert", {
         botId,
-        tradeState,
-        botTrade,
-        settlementAssessment,
-      ),
-    ]);
+        error,
+      }),
+    );
   }
 
   /**

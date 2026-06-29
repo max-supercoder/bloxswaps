@@ -4,9 +4,10 @@ import {
   TradeStatus,
 } from "@bloxswaps/database";
 import type { SuccessfulRedisAllocationResult } from "@bloxswaps/redis";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { ItemQuantityService } from "../item-quantity/item-quantity.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { PubSubService } from "../pubsub/pubsub.service";
 import { RedisService } from "../redis/redis.service";
 import { TradeUtilsService } from "../trade/trade-utils.service";
 import type {
@@ -16,11 +17,14 @@ import type {
 
 @Injectable()
 export class TradeCancellationService {
+  private readonly logger = new Logger(TradeCancellationService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly itemQuantityService: ItemQuantityService,
     private readonly tradeUtils: TradeUtilsService,
+    private readonly pubSub: PubSubService,
   ) {}
 
   /**
@@ -69,9 +73,16 @@ export class TradeCancellationService {
 
     await this.redis.deallocateTrade(this.tradeToDeallocationPayload(trade));
     await this.redis.releaseUserTradeLock(trade.userId);
-    await this.itemQuantityService.publishQuantities(
-      this.tradeUtils.getTradeItemDetails(trade),
-    );
+    this.itemQuantityService
+      .publishQuantities(this.tradeUtils.getTradeItemDetails(trade))
+      .catch((error) =>
+        this.logger.error("Failed to publish item quantities", error),
+      );
+    this.pubSub
+      .publish("trade:status", { tradeId: trade.id, userId: trade.userId })
+      .catch((error) =>
+        this.logger.error("Failed to publish trade:status", error),
+      );
   }
 
   /**

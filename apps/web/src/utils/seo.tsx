@@ -1,3 +1,4 @@
+import { toHreflang } from "@web/data/i18n-shared.config";
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import { routing } from "@web/src/i18n/routing";
@@ -112,7 +113,8 @@ export function generateHreflangAlternates(
 
   for (const locale of locales) {
     const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
-    alternates[locale] = `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
+    alternates[toHreflang(locale)] =
+      `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
   }
 
   alternates["x-default"] = `${cleanBaseUrl}${cleanPathname}`;

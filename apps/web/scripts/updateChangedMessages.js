@@ -5,7 +5,11 @@ const { execFileSync } = require("node:child_process");
 const axios = require("axios");
 const dotenv = require("dotenv");
 
-const DEEPL_ENDPOINT = "https://api-free.deepl.com/v2/translate";
+// Free keys end with ":fx" and use the free host; paid keys use the pro host.
+const resolveDeepLEndpoint = (apiKey) =>
+  apiKey?.endsWith(":fx")
+    ? "https://api-free.deepl.com/v2/translate"
+    : "https://api.deepl.com/v2/translate";
 const DEFAULT_LOCALE = "en";
 const BATCH_SIZE = 40;
 const RETRY_CONFIG = {
@@ -22,6 +26,8 @@ const TARGET_LANG_MAP = {
   pl: "PL",
   pt: "PT-PT",
   ru: "RU",
+  ph: "TL",
+  my: "MS",
 };
 
 const CUSTOM_INSTRUCTION_LANGS = new Set(["DE", "ES", "FR"]);
@@ -345,7 +351,7 @@ function isRetryableError(error) {
 async function requestDeepL(payload, apiKey) {
   for (let attempt = 0; attempt <= RETRY_CONFIG.maxRetries; attempt += 1) {
     try {
-      return await axios.post(DEEPL_ENDPOINT, payload, {
+      return await axios.post(resolveDeepLEndpoint(apiKey), payload, {
         headers: {
           Authorization: `DeepL-Auth-Key ${apiKey}`,
           "Content-Type": "application/json",

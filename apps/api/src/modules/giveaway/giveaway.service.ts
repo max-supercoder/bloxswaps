@@ -1,14 +1,19 @@
-import { Giveaway, GiveawayTask, User } from "@bloxswaps/database";
-import {
+import type { Giveaway, GiveawayTask, User } from "@bloxswaps/database";
+import type {
   CreateGiveawayRequestDto,
+  OffsetPaginationQueryDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
 import { InjectQueue } from "@nestjs/bullmq";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { GIVEAWAY_DRAW_JOB_BACKOFF_MS } from "./giveaway.constants";
-import { GiveawayDrawJobData } from "./giveaway.types";
+import {
+  GIVEAWAY_DRAW_JOB_BACKOFF_MS,
+  GIVEAWAY_FEED_LIMIT,
+  RECENT_WINNERS_LIMIT,
+} from "./giveaway.constants";
+import type { GiveawayDrawJobData } from "./giveaway.types";
 
 @Injectable()
 export class GiveawayService {
@@ -36,7 +41,7 @@ export class GiveawayService {
   }
 
   async updateGiveaway(
-    giveawayId: number,
+    giveawayId: Giveaway["id"],
     { items, tasks, ...data }: UpdateGiveawayRequestDto,
   ) {
     const giveaway = await this.prisma.giveaway.update({
@@ -103,36 +108,131 @@ export class GiveawayService {
     });
   }
 
-  async getActiveGiveaways(userId: User["id"] | undefined = undefined) {
-    const now = new Date();
+  async getAllGiveaways({ page, pageSize }: OffsetPaginationQueryDto) {
+    const [total, items] = await this.prisma.$transaction([
+      this.prisma.giveaway.count(),
+      this.prisma.giveaway.findMany({
+        include: {
+          items: {
+            include: {
+              itemDetails: {
+                include: {
+                  prices: { orderBy: { createdAt: "desc" }, take: 1 },
+                },
+              },
+            },
+          },
+          winners: { include: { user: true } },
+          tasks: true,
+        },
+        orderBy: { endsAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
 
+    return {
+      items,
+      meta: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    };
+  }
+
+  async getActiveGiveaways(
+    languageCode: Giveaway["languageCode"] | undefined = undefined,
+  ) {
+    const now = new Date();
+    // English giveaways show everywhere; localised ones only on their own language page
+    const languageCodes =
+      languageCode && languageCode !== "en" ? ["en", languageCode] : ["en"];
     const giveaways = await this.prisma.giveaway.findMany({
+      // Include upcoming giveaways too; the client shows them but blocks entry until they start
       where: {
-        endsAt: {
-          gt: now,
-        },
-        startsAt: {
-          lte: now,
-        },
+        endsAt: { gt: now },
+        languageCode: { in: languageCodes },
       },
       include: {
-        items: true,
-        tasks: {
-          // Filter task completions by user id if we are given one, otherwise don't include in response
-          include: userId
-            ? {
-                giveawayTaskCompletions: {
-                  where: {
-                    userId,
-                  },
-                },
-              }
-            : {},
+        items: {
+          include: {
+            itemDetails: {
+              include: { prices: { orderBy: { createdAt: "desc" }, take: 1 } },
+            },
+          },
         },
+        winners: { include: { user: true } },
+        tasks: true,
       },
+      // Soonest-ending first
+      orderBy: { endsAt: "asc" },
+      take: GIVEAWAY_FEED_LIMIT,
     });
 
-    return giveaways;
+    // Total entry pool per giveaway = sum of each completed task's entry weight.
+    const completionCounts = await this.prisma.giveawayTaskCompletion.groupBy({
+      by: ["giveawayTaskId"],
+      where: {
+        giveawayTask: { giveawayId: { in: giveaways.map((g) => g.id) } },
+      },
+      _count: { giveawayTaskId: true },
+    });
+    const completionsByTask = new Map<GiveawayTask["id"], number>(
+      completionCounts.map((row) => [
+        row.giveawayTaskId,
+        row._count.giveawayTaskId,
+      ]),
+    );
+
+    return giveaways.map((giveaway) => ({
+      ...giveaway,
+      totalEntries: giveaway.tasks.reduce(
+        (sum, task) =>
+          sum + task.entries * (completionsByTask.get(task.id) ?? 0),
+        0,
+      ),
+    }));
+  }
+
+  async getGiveawayTaskCompletions(
+    giveawayId: Giveaway["id"],
+    userId: User["id"],
+  ) {
+    return this.prisma.giveawayTaskCompletion.findMany({
+      where: {
+        userId,
+        giveawayTask: {
+          giveawayId,
+        },
+      },
+      select: {
+        giveawayTaskId: true,
+      },
+    });
+  }
+
+  async getRecentWinners() {
+    return this.prisma.giveaway.findMany({
+      where: {
+        endsAt: { lt: new Date() },
+        winners: { some: {} },
+      },
+      include: {
+        items: {
+          include: {
+            itemDetails: {
+              include: { prices: { orderBy: { createdAt: "desc" }, take: 1 } },
+            },
+          },
+        },
+        winners: { include: { user: true } },
+        tasks: true,
+      },
+      orderBy: { endsAt: "desc" },
+      take: RECENT_WINNERS_LIMIT,
+    });
   }
 
   async queueGiveawayDrawJob(giveaway: Giveaway) {

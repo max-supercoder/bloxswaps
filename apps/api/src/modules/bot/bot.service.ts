@@ -1,17 +1,23 @@
-import { BotTradeStatus, Prisma } from "@bloxswaps/database";
-import { PrismaService } from "@bloxswaps/nest";
+import { type Bot, Prisma } from "@bloxswaps/database";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class BotService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private redis: RedisService,
+  ) {}
 
   /**
-   * Choose bots ordered by least in-progress load
+   * Choose live (websocket-connected) bots ordered by least in-progress load,
+   * using the same redis bots:load / bots:live source as trade allocation.
+   * Offline bots are excluded — a user joining one would sit in an empty server.
    */
   async getBotsOrderedByLoad(tx?: Prisma.TransactionClient) {
     const client = tx || this.prisma;
-    const [bots, loadCounts] = await Promise.all([
+    const redis = this.redis.getClient();
+    const [bots, byLoad, liveBotIds] = await Promise.all([
       client.bot.findMany({
         where: { enabled: true },
         select: {
@@ -22,17 +28,20 @@ export class BotService {
           createdAt: true,
         },
       }),
-      client.botTrade.groupBy({
-        by: ["botId"],
-        where: { status: BotTradeStatus.IN_PROGRESS },
-        _count: { botId: true },
-      }),
+      redis.zRange("bots:load", 0, -1),
+      redis.sMembers("bots:live"),
     ]);
 
-    const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
-
-    return bots.sort(
-      (a, b) => (loadMap.get(a.id) ?? 0) - (loadMap.get(b.id) ?? 0),
+    // getClient() is loosely typed (any), so pin the redis results to Bot["id"].
+    const loadOrder: Bot["id"][] = byLoad;
+    const live = new Set<Bot["id"]>(liveBotIds);
+    const botById = new Map<Bot["id"], (typeof bots)[number]>(
+      bots.map((bot) => [bot.id, bot]),
     );
+
+    return loadOrder
+      .filter((id) => live.has(id))
+      .map((id) => botById.get(id))
+      .filter((bot) => bot !== undefined);
   }
 }

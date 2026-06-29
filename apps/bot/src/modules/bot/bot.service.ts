@@ -369,21 +369,23 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           return;
         }
 
-        if (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) {
-          this.logger.log(
-            `[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`,
-          );
+        const cookie = await this.getValidatedCookie(bot);
+
+        // Lobby-owner bots host a VIP server — make sure it's joinable before launch.
+        // ensureJoinableForBot resets only when it's disabled or full without the bot in it.
+        if (bot.lobbyOwner) {
           try {
-            const { joinCode } = await this.resetVipServer(botId);
+            const { joinCode } =
+              await this.vipServerService.ensureJoinableForBot(bot, cookie);
             bot.linkCode = joinCode;
           } catch (err) {
             this.logger.warn(
-              `[RECONNECT] VIP server reset failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
+              `[RECONNECT] VIP joinability check failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
             );
           }
         }
 
-        await this.initializeBot(bot);
+        await this.initializeBot(bot, cookie);
         this.logger.log(
           `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
         );
@@ -442,7 +444,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * @param botId - The ID of the bot to reconnect
    * @returns True if the bot was successfully reconnected, false otherwise
    */
-  private async initializeBot(bot: Bot): Promise<void> {
+  private async initializeBot(
+    bot: Bot,
+    cookie: BotCookie["cookie"],
+  ): Promise<void> {
     const attempts = this.reconnectAttempts.get(bot.id) || 0;
     this.logger.log(
       `Reconnecting bot ${bot.name} (attempt ${attempts}/${this.maxReconnectAttempts})`,
@@ -451,8 +456,6 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
     await this.adbService.connectToDevice(ip, adbPort);
-
-    const cookie = await this.getValidatedCookie(bot);
 
     try {
       await this.adbService.injectCookie(ip, adbPort, cookie);

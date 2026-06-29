@@ -57,14 +57,12 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       this.tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
       await this.assertTradeSettlement(botId, tradeState, botTrade, message);
 
-      // completeBotTrade must finish before informIfMoreTrades — the user
-      // should not be told to proceed until the DB confirms completion.
-      // Inventory fetch is independent and can run in parallel.
+      // Inventory refresh is a display-only side-effect that self-handles its
+      // errors — don't hold the per-bot queue slot for its emulator round-trip.
+      void this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername);
+
       try {
-        await Promise.all([
-          this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
-          this.ctx.tradeService.completeBotTrade(tradeState.tradeId, botId),
-        ]);
+        await this.ctx.tradeService.completeBotTrade(tradeState.tradeId, botId);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : String(error);
@@ -89,7 +87,11 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         robloxUsername: tradeState.robloxUsername,
       });
 
-      await this.informIfMoreTrades(tradeState, botId);
+      // User-facing messaging only — runs after completeBotTrade commits but
+      // must not hold the per-bot queue slot for its chat round-trips.
+      void this.informIfMoreTrades(tradeState, botId).catch((error: unknown) =>
+        this.log("error", "Failed to inform of more trades", { botId, error }),
+      );
 
       this.robloxBlockQueueService.addDelayedBlock(
         Number(tradeState.robloxUserId),
