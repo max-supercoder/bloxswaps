@@ -155,13 +155,10 @@ export default function FooterItems() {
                     return (
                       <li key={item.href.toString()} className="group">
                         <Link
-                          className="text-white/70 hover:text-accent transition-all duration-300 block relative"
+                          className="text-white/70 hover:text-accent transition-all duration-300 block relative before:content-['>'] before:absolute before:-left-4 before:opacity-0 before:-translate-x-2 before:text-accent before:transition-all before:duration-300 group-hover:before:opacity-100 group-hover:before:translate-x-0"
                           href={item.href}
                           prefetch
                         >
-                          <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
-                            {">"}
-                          </span>
                           <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
                             {item.label}
                           </span>
