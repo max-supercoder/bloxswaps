@@ -7,6 +7,10 @@ export const CHROMA_BORDER =
 /** Chroma accent color */
 export const CHROMA_COLOR = "#FE02D3";
 
+/** Chroma rainbow conic gradient, for dots/indicators */
+export const CHROMA_CONIC =
+  "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)";
+
 export const getRarityGradient = (rarity: string): string => {
   switch (rarity) {
     case ItemRarity.UNIQUE:

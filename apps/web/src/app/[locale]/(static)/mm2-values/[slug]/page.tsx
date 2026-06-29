@@ -1,4 +1,7 @@
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type {
+  ItemDetailsQuantityResponseDto,
+  ItemSupplyResponseDto,
+} from "@bloxswaps/dto";
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
@@ -13,6 +16,11 @@ import {
   getRelatedItemsCached,
   getSiteItemsCached,
 } from "@web/src/lib/api/inventory";
+import {
+  getItemHoldersCached,
+  getItemSupplyCached,
+} from "@web/src/lib/api/itemDatabase";
+
 import {
   getPriceHistoryCached,
   getPricePredictionCached,
@@ -234,9 +242,9 @@ export default async function ItemDetailPage({
   if (rarity) {
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
-    let items: ItemDetailsQuantityResponseDto[] = [];
+    let items: ItemSupplyResponseDto[] = [];
     try {
-      items = await getSiteItemsCached(3600);
+      items = await getItemSupplyCached(3600);
     } catch (e) {
       console.error(e);
       items = [];
@@ -257,9 +265,9 @@ export default async function ItemDetailPage({
   if (type) {
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
-    let items: ItemDetailsQuantityResponseDto[] = [];
+    let items: ItemSupplyResponseDto[] = [];
     try {
-      items = await getSiteItemsCached(3600);
+      items = await getItemSupplyCached(3600);
     } catch (e) {
       console.error(e);
       items = [];
@@ -283,12 +291,14 @@ export default async function ItemDetailPage({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
-  const [similar, priceHistory, tradeVolume, prediction] = await Promise.all([
-    getSimilar(items, item),
-    getPriceHistoryCached(item.id),
-    getTradeVolumeCached(item.id),
-    getPricePredictionCached(item.id),
-  ]);
+  const [similar, priceHistory, tradeVolume, prediction, holders] =
+    await Promise.all([
+      getSimilar(items, item),
+      getPriceHistoryCached(item.id),
+      getTradeVolumeCached(item.id),
+      getPricePredictionCached(item.id),
+      getItemHoldersCached(item.id),
+    ]);
   const name = itemSeoName(item);
 
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -327,6 +337,7 @@ export default async function ItemDetailPage({
         priceHistory={priceHistory}
         tradeVolume={tradeVolume}
         prediction={prediction}
+        holders={holders}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}

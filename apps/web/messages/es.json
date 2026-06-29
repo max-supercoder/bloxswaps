@@ -850,6 +850,10 @@
         "NAME_ASC": "Nombre: A → Z",
         "NAME_DESC": "Nombre: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Artículos únicos registrados",
+        "TOTAL_COPIES": "Total de textos revisados"
+      },
       "TABLE": {
         "COL_ITEM": "Artículo",
         "COL_NAME": "Nombre",
@@ -857,6 +861,8 @@
         "COL_RARITY": "Rareza",
         "COL_DEMAND": "Demanda",
         "COL_MARKET": "Valor de mercado",
+        "COL_SUPPLY": "Suministro",
+        "COL_HOLDERS": "Propietarios",
         "EMPTY": "No hay artículos para mostrar.",
         "EMPTY_FILTERED": "No hay resultados que coincidan con estos filtros.",
         "CHROMA": "CROMA"
@@ -1256,6 +1262,17 @@
             "ANSWER": "El valor es el precio que tiene un objeto en un intercambio. La demanda refleja el interés que tienen los jugadores por ese objeto. Un objeto de gran valor puede tener poca demanda si hay pocos jugadores que lo busquen activamente, y un objeto de menor valor puede tener mucha demanda si es muy codiciado. Ambos factores son importantes a la hora de decidir si merece la pena realizar un intercambio."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Oferta en circulación",
+        "HOLDERS": "Propietarios",
+        "AVG_PER_OWNER": "Media por propietario",
+        "TOP_HOLDERS": "Principales titulares",
+        "PUBLIC_ONLY_NOTE": "El recuento incluye todas las traducciones confirmadas. Solo aparecen los propietarios con un perfil público.",
+        "NO_HOLDERS": "Aún no hay propietarios públicos de este elemento.",
+        "HOLDER_COLUMN": "Titular",
+        "SHARE_COLUMN": "Compartir",
+        "OWNED_COLUMN": "Realizado"
       }
     },
     "TRADE_CHECKER": {

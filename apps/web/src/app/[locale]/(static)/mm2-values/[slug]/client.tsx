@@ -2,12 +2,14 @@
 
 import type {
   ItemDetailsQuantityResponseDto,
+  ItemHoldersResponseDto,
   PriceHistoryPointResponseDto,
   PricePredictionResponseDto,
   TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
+import ItemHoldersSection from "@web/src/components/item/ItemHoldersSection";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import ForecastBadge from "@web/src/components/value-sheet/ForecastBadge";
 import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
@@ -32,6 +34,7 @@ type Props = {
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
+  holders: ItemHoldersResponseDto;
   tradeVolume: TradeVolumePointResponseDto[];
   prediction: PricePredictionResponseDto | null;
   breadcrumbs?: ReactNode;
@@ -62,6 +65,7 @@ export default function ItemDetailClient({
   similar,
   allItems,
   priceHistory,
+  holders,
   tradeVolume,
   prediction,
   breadcrumbs,
@@ -340,6 +344,10 @@ export default function ItemDetailClient({
               </ul>
             )}
           </div>
+        </div>
+
+        <div className="min-w-0 lg:col-start-3 lg:row-start-2 lg:relative">
+          <ItemHoldersSection holdersData={holders} />
         </div>
 
         <div className="min-w-0 lg:col-span-2 lg:row-start-2">

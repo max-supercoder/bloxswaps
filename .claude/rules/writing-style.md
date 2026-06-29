@@ -51,6 +51,7 @@ export class ItemAdminController {
 - One DTO per file. File name matches the class: `create-price-request.dto.ts` → `CreatePriceRequestDto`.
 - Derive field types from Prisma models (`Price["buyPrice"]`, `ItemDetails["manualPrice"]`) — don't duplicate types.
 - Use `class-validator` decorators for validation. Stack them vertically, one per line.
+- For a relation, nest a dedicated child `*ResponseDto` and project it with `@Type(() => ChildDto)` + `@Expose` — mirror `GiveawayWinnerResponseDto` → `GiveawayWinnerUserResponseDto`. Don't flatten a relation's columns onto the parent; that forces a hand-written `.map` in the service to re-shape the query result.
 - Export from `packages/dto/src/dtos/index.ts`.
 
 ```ts
@@ -106,7 +107,8 @@ export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 - Use `groupBy` + `_count` over `findMany` + manual counting.
 - Use `updateMany` when the where clause might match zero rows — avoids throwing on missing records.
 - Parallelize independent queries with `Promise.all`.
-- Keep Prisma `select` blocks tight — only fetch what you need.
+- Keep `select` tight on a model's own **scalar** columns — only fetch what you need.
+- But when a **relation feeds a response DTO**, include the whole relation (`include: { user: true }` / `select: { quantity: true, user: true }`) and let the response DTO's `@Expose` decide what ships — never hand-list the relation's fields in a nested `select` *and* re-project them in a `.map`. The global `ClassSerializerInterceptor` runs with `excludeExtraneousValues: true`, so anything the DTO doesn't `@Expose` is stripped from the response — pulling the whole relation is safe and keeps the field list in exactly one place (the DTO). Mirror `giveaway.service` (`winners: { include: { user: true } }`).
 
 ```ts
 // ✅ groupBy instead of fetching all rows and counting
@@ -116,6 +118,27 @@ const loadCounts = await client.botTrade.groupBy({
   _count: { botId: true },
 });
 const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
+
+// ✅ whole relation in; the nested response DTO exposes the subset; no manual map
+this.prisma.userInventory.findMany({
+  where: { itemDetailsId },
+  select: { quantity: true, user: true },
+});
+
+// ❌ tight nested select + hand-rolled re-projection — field list duplicated in two places
+this.prisma.userInventory
+  .findMany({
+    select: {
+      quantity: true,
+      user: { select: { robloxUsername: true, robloxDisplayName: true } },
+    },
+  })
+  .then((rows) =>
+    rows.map((r) => ({
+      robloxUsername: r.user.robloxUsername,
+      robloxDisplayName: r.user.robloxDisplayName,
+    })),
+  );
 ```
 
 ## Types

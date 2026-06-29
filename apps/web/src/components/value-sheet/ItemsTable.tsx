@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { ItemSupplyResponseDto } from "@bloxswaps/dto";
 import { cn, Table } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
@@ -20,7 +20,7 @@ import ItemDetailsModal from "./ItemDetailsModal";
 import { formatValue, hexToRgba, itemHrefSlug, rarityHex } from "./utils";
 
 type Props = {
-  items: ItemDetailsQuantityResponseDto[];
+  items: ItemSupplyResponseDto[];
   sort: SortKey;
   dir: SortDir;
   hasActiveFilters: boolean;
@@ -63,6 +63,7 @@ function EmptyState({
 const SORT_DEFAULTS: Record<SortKey, SortDir> = {
   market: "desc",
   demand: "desc",
+  supply: "desc",
   name: "asc",
 };
 
@@ -111,11 +112,11 @@ export default function ItemsTable({
   const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
   const device = useDeviceType();
   const isMobile = device === "mobile";
-  const [activeItem, setActiveItem] =
-    useState<ItemDetailsQuantityResponseDto | null>(null);
+  const [activeItem, setActiveItem] = useState<ItemSupplyResponseDto | null>(
+    null,
+  );
 
-  const openItem = (item: ItemDetailsQuantityResponseDto) =>
-    setActiveItem(item);
+  const openItem = (item: ItemSupplyResponseDto) => setActiveItem(item);
 
   const handleSortClick = (key: SortKey) => {
     if (sort === key) {
@@ -129,8 +130,24 @@ export default function ItemsTable({
   const sortOptions: { key: SortKey; label: string }[] = [
     { key: "market", label: t("COL_MARKET") },
     { key: "demand", label: t("COL_DEMAND") },
+    { key: "supply", label: t("COL_SUPPLY") },
     { key: "name", label: t("COL_NAME") },
   ];
+
+  const headerButton = (key: SortKey, label: string, center?: boolean) => (
+    <button
+      type="button"
+      onClick={() => handleSortClick(key)}
+      className={cn(
+        "inline-flex items-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors -mx-1 px-1",
+        center && "w-full justify-center",
+        sort === key ? "text-white" : "hover:text-white/80",
+      )}
+    >
+      {label}
+      <SortIndicator active={sort === key} dir={dir} />
+    </button>
+  );
 
   return (
     <>
@@ -237,6 +254,12 @@ export default function ItemsTable({
                         </div>
                         <div className="text-right shrink-0 flex items-center gap-2">
                           <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
+                            {t("COL_SUPPLY")}
+                          </span>
+                          <span className="text-white text-xs font-medium tabular-nums">
+                            {i.circulatingSupply.toLocaleString()}
+                          </span>
+                          <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider ms-1">
                             {t("COL_DEMAND")}
                           </span>
                           <span className="text-white text-xs font-medium tabular-nums">
@@ -267,7 +290,7 @@ export default function ItemsTable({
             <Table.ScrollContainer>
               <Table.Content
                 aria-label="Item values table"
-                className="min-w-[640px] w-full table-fixed"
+                className="min-w-[680px] w-full table-fixed"
               >
                 <Table.Header>
                   <Table.Column
@@ -300,40 +323,22 @@ export default function ItemsTable({
                     {t("COL_RARITY")}
                   </Table.Column>
                   <Table.Column
+                    id="supply"
+                    className="w-28 bg-white/5 text-center text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
+                    {headerButton("supply", t("COL_SUPPLY"), true)}
+                  </Table.Column>
+                  <Table.Column
                     id="demand"
                     className="w-28 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
-                    <button
-                      type="button"
-                      onClick={() => handleSortClick("demand")}
-                      className={cn(
-                        "inline-flex items-center justify-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
-                        sort === "demand"
-                          ? "text-white"
-                          : "hover:text-white/80",
-                      )}
-                    >
-                      {t("COL_DEMAND")}
-                      <SortIndicator active={sort === "demand"} dir={dir} />
-                    </button>
+                    {headerButton("demand", t("COL_DEMAND"), true)}
                   </Table.Column>
                   <Table.Column
                     id="market"
                     className="w-32 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
-                    <button
-                      type="button"
-                      onClick={() => handleSortClick("market")}
-                      className={cn(
-                        "inline-flex items-center justify-start gap-1.5 whitespace-nowrap uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
-                        sort === "market"
-                          ? "text-white"
-                          : "hover:text-white/80",
-                      )}
-                    >
-                      {t("COL_MARKET")}
-                      <SortIndicator active={sort === "market"} dir={dir} />
-                    </button>
+                    {headerButton("market", t("COL_MARKET"), true)}
                   </Table.Column>
                 </Table.Header>
                 <Table.Body>
@@ -422,6 +427,11 @@ export default function ItemsTable({
                               {i.chroma ? "CHROMA" : i.rarity}
                             </span>
                           </Link>
+                        </Table.Cell>
+                        <Table.Cell className="text-center py-2">
+                          <span className="text-sm text-white/80 tabular-nums">
+                            {i.circulatingSupply.toLocaleString()}
+                          </span>
                         </Table.Cell>
                         <Table.Cell className="text-center py-2">
                           <span className="text-sm text-white/80 tabular-nums">
