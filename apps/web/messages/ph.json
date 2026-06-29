@@ -1215,14 +1215,14 @@
             "HEADING": "MM2 Item Rarities",
             "INTRO": "Hinahati ang MM2 items sa rarity tiers, at kahit malaking bahagi ng value ang tier, mahalaga rin ang demand at availability.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (hal., Corrupt): pinakamataas na rarity, pero karamihan ay awarded at hindi tradeable, kaya bihira silang lumitaw sa trades.",
-              "2": "<b>Ancient</b> (hal., Elderwood Scythe): sobrang rare at kakaunti ang items sa tier, kaya kabilang sila sa may pinakamataas na values sa game.",
-              "3": "<b>Chroma</b> (hal., Chroma Luger): color-shifting variants ng Godly items, mas rare kaysa standard Godlies at may mas mataas na value.",
-              "4": "<b>Godly</b> (hal., Luger): pinaka-aktibong na-ti-trade na high-tier items. Karamihan ng experienced traders ay may ilan nito, at sila ang bumubuo sa karamihan ng high-value trades.",
-              "5": "<b>Vintage</b> (hal., Ghost): weapons na dinala mula sa original Murder Mystery game at hindi na makukuha sa ibang paraan. Ang value nila ay galing lang sa scarcity.",
-              "6": "<b>Legendary</b> (hal., Cotton Candy): nasa ibaba ng Godlies at kadalasang ginagamit bilang stepping stones, kung saan nag-iipon ang players ng ilan para i-trade papunta sa isang Godly.",
-              "7": "<b>Rare, Uncommon, at Common</b>: bottom tiers na mababa ang values, kadalasang ginagamit sa early trading o ibinubundle para sa higher-tier items.",
-              "8": "<b>Pets</b> (hal., Mr. Reindeer): may sariling rarity tiers. Purely cosmetic at hindi nakakaapekto sa gameplay, pero tradeable sila, at ang values nila ay nakadepende sa rarity at demand."
+              "1": "<unique>Unique</unique> (hal., Corrupt): pinakamataas na rarity, pero karamihan ay awarded at hindi tradeable, kaya bihira silang lumitaw sa trades.",
+              "2": "<ancient>Ancient</ancient> (hal., Elderwood Scythe): sobrang rare at kakaunti ang items sa tier, kaya kabilang sila sa may pinakamataas na values sa game.",
+              "3": "<chroma>Chroma</chroma> (hal., Chroma Luger): color-shifting variants ng Godly items, mas rare kaysa standard Godlies at may mas mataas na value.",
+              "4": "<godly>Godly</godly> (hal., Luger): pinaka-aktibong na-ti-trade na high-tier items. Karamihan ng experienced traders ay may ilan nito, at sila ang bumubuo sa karamihan ng high-value trades.",
+              "5": "<vintage>Vintage</vintage> (hal., Ghost): weapons na dinala mula sa original Murder Mystery game at hindi na makukuha sa ibang paraan. Ang value nila ay galing lang sa scarcity.",
+              "6": "<legendary>Legendary</legendary> (hal., Cotton Candy): nasa ibaba ng Godlies at kadalasang ginagamit bilang stepping stones, kung saan nag-iipon ang players ng ilan para i-trade papunta sa isang Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon>, at <common>Common</common>: bottom tiers na mababa ang values, kadalasang ginagamit sa early trading o ibinubundle para sa higher-tier items.",
+              "8": "<pet>Pets</pet> (hal., Mr. Reindeer): may sariling rarity tiers. Purely cosmetic at hindi nakakaapekto sa gameplay, pero tradeable sila, at ang values nila ay nakadepende sa rarity at demand."
             }
           },
           "SECTION_3": {

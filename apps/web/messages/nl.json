@@ -1215,14 +1215,14 @@
             "HEADING": "MM2-itemzeldzaamheden",
             "INTRO": "MM2-items zijn verdeeld in zeldzaamheidstiers. Hoewel de tier een grote rol speelt in de waarde, zijn vraag en beschikbaarheid net zo belangrijk.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (bijv. Corrupt): hoogste zeldzaamheid, maar de meeste zijn toegekend en niet verhandelbaar, waardoor ze zelden in trades verschijnen.",
-              "2": "<b>Ancient</b> (bijv. Elderwood Scythe): extreem zeldzaam met zeer weinig items in de tier, wat ze enkele van de hoogste waarden in de game geeft.",
-              "3": "<b>Chroma</b> (bijv. Chroma Luger): kleurverschuivende varianten van Godly-items, zeldzamer dan standaard Godlies en aanzienlijk hoger gewaardeerd.",
-              "4": "<b>Godly</b> (bijv. Luger): meest actief verhandelde high-tier items. De meeste ervaren traders bezitten er meerdere en ze vormen het grootste deel van high-value trades.",
-              "5": "<b>Vintage</b> (bijv. Ghost): wapens die zijn meegenomen uit de originele Murder Mystery-game en niet meer op een andere manier verkrijgbaar zijn. Hun waarde komt puur uit schaarste.",
-              "6": "<b>Legendary</b> (bijv. Cotton Candy): staan onder Godlies en worden meestal gebruikt als tussenstap, waarbij spelers meerdere items stapelen om naar één Godly toe te traden.",
-              "7": "<b>Rare, Uncommon en Common</b>: onderste tiers met lage waarden, vooral gebruikt in vroege trading of gebundeld voor higher-tier items.",
-              "8": "<b>Pets</b> (bijv. Mr. Reindeer): volgen hun eigen zeldzaamheidstiers. Ze zijn puur cosmetisch en beïnvloeden gameplay niet, maar zijn verhandelbaar en hun waarden worden bepaald door zeldzaamheid en vraag."
+              "1": "<unique>Unique</unique> (bijv. Corrupt): hoogste zeldzaamheid, maar de meeste zijn toegekend en niet verhandelbaar, waardoor ze zelden in trades verschijnen.",
+              "2": "<ancient>Ancient</ancient> (bijv. Elderwood Scythe): extreem zeldzaam met zeer weinig items in de tier, wat ze enkele van de hoogste waarden in de game geeft.",
+              "3": "<chroma>Chroma</chroma> (bijv. Chroma Luger): kleurverschuivende varianten van Godly-items, zeldzamer dan standaard Godlies en aanzienlijk hoger gewaardeerd.",
+              "4": "<godly>Godly</godly> (bijv. Luger): meest actief verhandelde high-tier items. De meeste ervaren traders bezitten er meerdere en ze vormen het grootste deel van high-value trades.",
+              "5": "<vintage>Vintage</vintage> (bijv. Ghost): wapens die zijn meegenomen uit de originele Murder Mystery-game en niet meer op een andere manier verkrijgbaar zijn. Hun waarde komt puur uit schaarste.",
+              "6": "<legendary>Legendary</legendary> (bijv. Cotton Candy): staan onder Godlies en worden meestal gebruikt als tussenstap, waarbij spelers meerdere items stapelen om naar één Godly toe te traden.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> en <common>Common</common>: onderste tiers met lage waarden, vooral gebruikt in vroege trading of gebundeld voor higher-tier items.",
+              "8": "<pet>Pets</pet> (bijv. Mr. Reindeer): volgen hun eigen zeldzaamheidstiers. Ze zijn puur cosmetisch en beïnvloeden gameplay niet, maar zijn verhandelbaar en hun waarden worden bepaald door zeldzaamheid en vraag."
             }
           },
           "SECTION_3": {

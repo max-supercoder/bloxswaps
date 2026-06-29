@@ -1215,14 +1215,14 @@
             "HEADING": "MM2-Gegenstandsraritäten",
             "INTRO": "MM2-Gegenstände sind in Seltenheitsstufen unterteilt. Obwohl die Stufe eine große Rolle für den Wert spielt, sind Nachfrage und Verfügbarkeit genauso wichtig.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b>, z. B. Corrupt: höchste Seltenheit, aber die meisten werden vergeben und sind nicht handelbar, daher erscheinen sie selten in Trades.",
-              "2": "<b>Ancient</b>, z. B. Elderwood Scythe: extrem selten, mit nur sehr wenigen Gegenständen in dieser Stufe, was ihnen einige der höchsten Werte im Spiel verleiht.",
-              "3": "<b>Chroma</b>, z. B. Chroma Luger: farbwechselnde Varianten von Godly-Gegenständen, seltener als normale Godlys und deutlich höher bewertet.",
-              "4": "<b>Godly</b>, z. B. Luger: die am aktivsten gehandelten High-Tier-Gegenstände. Die meisten erfahrenen Trader besitzen mehrere davon, und sie machen den Großteil hochwertiger Trades aus.",
-              "5": "<b>Vintage</b>, z. B. Ghost: Waffen aus dem ursprünglichen Murder-Mystery-Spiel, die auf keine andere Weise mehr erhältlich sind. Ihr Wert entsteht ausschließlich durch Knappheit.",
-              "6": "<b>Legendary</b>, z. B. Cotton Candy: stehen unter Godlys und werden meist als Zwischenschritte genutzt, wobei Spieler mehrere davon sammeln, um auf ein einzelnes Godly hinzuarbeiten.",
-              "7": "<b>Rare, Uncommon und Common</b>: untere Stufen mit niedrigen Werten, meist für frühes Trading genutzt oder gebündelt, um höherwertige Gegenstände zu erhalten.",
-              "8": "<b>Pets</b>, z. B. Mr. Reindeer: folgen ihren eigenen Seltenheitsstufen. Sie sind rein kosmetisch und beeinflussen das Gameplay nicht, sind aber handelbar, und ihre Werte werden durch Seltenheit und Nachfrage bestimmt."
+              "1": "<unique>Unique</unique>, z. B. Corrupt: höchste Seltenheit, aber die meisten werden vergeben und sind nicht handelbar, daher erscheinen sie selten in Trades.",
+              "2": "<ancient>Ancient</ancient>, z. B. Elderwood Scythe: extrem selten, mit nur sehr wenigen Gegenständen in dieser Stufe, was ihnen einige der höchsten Werte im Spiel verleiht.",
+              "3": "<chroma>Chroma</chroma>, z. B. Chroma Luger: farbwechselnde Varianten von Godly-Gegenständen, seltener als normale Godlys und deutlich höher bewertet.",
+              "4": "<godly>Godly</godly>, z. B. Luger: die am aktivsten gehandelten High-Tier-Gegenstände. Die meisten erfahrenen Trader besitzen mehrere davon, und sie machen den Großteil hochwertiger Trades aus.",
+              "5": "<vintage>Vintage</vintage>, z. B. Ghost: Waffen aus dem ursprünglichen Murder-Mystery-Spiel, die auf keine andere Weise mehr erhältlich sind. Ihr Wert entsteht ausschließlich durch Knappheit.",
+              "6": "<legendary>Legendary</legendary>, z. B. Cotton Candy: stehen unter Godlys und werden meist als Zwischenschritte genutzt, wobei Spieler mehrere davon sammeln, um auf ein einzelnes Godly hinzuarbeiten.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> und <common>Common</common>: untere Stufen mit niedrigen Werten, meist für frühes Trading genutzt oder gebündelt, um höherwertige Gegenstände zu erhalten.",
+              "8": "<pet>Pets</pet>, z. B. Mr. Reindeer: folgen ihren eigenen Seltenheitsstufen. Sie sind rein kosmetisch und beeinflussen das Gameplay nicht, sind aber handelbar, und ihre Werte werden durch Seltenheit und Nachfrage bestimmt."
             }
           },
           "SECTION_3": {

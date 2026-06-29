@@ -1215,14 +1215,14 @@
             "HEADING": "Raridades dos itens MM2",
             "INTRO": "Os itens MM2 são divididos em níveis de raridade e, embora o nível tenha um grande papel no valor, a demanda e a disponibilidade contam tanto quanto.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b>, por exemplo, Corrupt: maior raridade, mas a maioria é concedida como prêmio e não pode ser negociada, então raramente aparece em trocas.",
-              "2": "<b>Ancient</b>, por exemplo, Elderwood Scythe: extremamente raro, com pouquíssimos itens nesse nível, dando a eles alguns dos maiores valores do jogo.",
-              "3": "<b>Chroma</b>, por exemplo, Chroma Luger: variantes de itens Godly que mudam de cor, mais raras que Godlies padrão e com valor significativamente maior.",
-              "4": "<b>Godly</b>, por exemplo, Luger: os itens de alto nível mais negociados ativamente. A maioria dos traders experientes possui vários, e eles formam a maior parte das trocas de alto valor.",
-              "5": "<b>Vintage</b>, por exemplo, Ghost: armas trazidas do jogo Murder Mystery original que não podem mais ser obtidas de nenhuma outra forma. Seu valor vem puramente da escassez.",
-              "6": "<b>Legendary</b>, por exemplo, Cotton Candy: ficam abaixo dos Godlies e são usados principalmente como etapas intermediárias, com jogadores juntando vários para negociar por um único Godly.",
-              "7": "<b>Rare, Uncommon e Common</b>: níveis inferiores com valores baixos, usados principalmente em trocas iniciais ou agrupados para itens de nível mais alto.",
-              "8": "<b>Pets</b>, por exemplo, Mr. Reindeer: seguem seus próprios níveis de raridade. São puramente cosméticos e não afetam a jogabilidade, mas podem ser negociados, e seus valores são definidos pela raridade e demanda."
+              "1": "<unique>Unique</unique>, por exemplo, Corrupt: maior raridade, mas a maioria é concedida como prêmio e não pode ser negociada, então raramente aparece em trocas.",
+              "2": "<ancient>Ancient</ancient>, por exemplo, Elderwood Scythe: extremamente raro, com pouquíssimos itens nesse nível, dando a eles alguns dos maiores valores do jogo.",
+              "3": "<chroma>Chroma</chroma>, por exemplo, Chroma Luger: variantes de itens Godly que mudam de cor, mais raras que Godlies padrão e com valor significativamente maior.",
+              "4": "<godly>Godly</godly>, por exemplo, Luger: os itens de alto nível mais negociados ativamente. A maioria dos traders experientes possui vários, e eles formam a maior parte das trocas de alto valor.",
+              "5": "<vintage>Vintage</vintage>, por exemplo, Ghost: armas trazidas do jogo Murder Mystery original que não podem mais ser obtidas de nenhuma outra forma. Seu valor vem puramente da escassez.",
+              "6": "<legendary>Legendary</legendary>, por exemplo, Cotton Candy: ficam abaixo dos Godlies e são usados principalmente como etapas intermediárias, com jogadores juntando vários para negociar por um único Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> e <common>Common</common>: níveis inferiores com valores baixos, usados principalmente em trocas iniciais ou agrupados para itens de nível mais alto.",
+              "8": "<pet>Pets</pet>, por exemplo, Mr. Reindeer: seguem seus próprios níveis de raridade. São puramente cosméticos e não afetam a jogabilidade, mas podem ser negociados, e seus valores são definidos pela raridade e demanda."
             }
           },
           "SECTION_3": {

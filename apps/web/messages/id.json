@@ -1215,14 +1215,14 @@
             "HEADING": "Rarity Item MM2",
             "INTRO": "Item MM2 dibagi ke dalam tier rarity, dan meski tier berperan besar dalam nilai, permintaan dan ketersediaan juga sama pentingnya.",
             "LIST_ITEMS": {
-              "1": "<b>Unique</b> (mis., Corrupt): rarity tertinggi, tetapi sebagian besar diberikan sebagai hadiah dan tidak dapat ditukar, sehingga jarang muncul dalam trade.",
-              "2": "<b>Ancient</b> (mis., Elderwood Scythe): sangat langka dengan sangat sedikit item di tier ini, memberi mereka beberapa nilai tertinggi dalam game.",
-              "3": "<b>Chroma</b> (mis., Chroma Luger): varian item Godly yang berubah warna, lebih langka dari Godly standar dan bernilai jauh lebih tinggi.",
-              "4": "<b>Godly</b> (mis., Luger): item tier tinggi yang paling aktif diperdagangkan. Sebagian besar trader berpengalaman memiliki beberapa, dan item ini mendominasi trade bernilai tinggi.",
-              "5": "<b>Vintage</b> (mis., Ghost): senjata yang dibawa dari game Murder Mystery asli dan tidak bisa lagi diperoleh dengan cara lain. Nilainya murni berasal dari kelangkaan.",
-              "6": "<b>Legendary</b> (mis., Cotton Candy): berada di bawah Godly dan terutama digunakan sebagai batu loncatan, dengan pemain menumpuk beberapa item untuk trade menuju satu Godly.",
-              "7": "<b>Rare, Uncommon, dan Common</b>: tier bawah dengan nilai rendah, terutama digunakan dalam trading awal atau digabung untuk item tier lebih tinggi.",
-              "8": "<b>Pets</b> (mis., Mr. Reindeer): mengikuti tier rarity sendiri. Murni kosmetik dan tidak memengaruhi gameplay, tetapi dapat ditukar, dan nilainya digerakkan oleh rarity serta permintaan."
+              "1": "<unique>Unique</unique> (mis., Corrupt): rarity tertinggi, tetapi sebagian besar diberikan sebagai hadiah dan tidak dapat ditukar, sehingga jarang muncul dalam trade.",
+              "2": "<ancient>Ancient</ancient> (mis., Elderwood Scythe): sangat langka dengan sangat sedikit item di tier ini, memberi mereka beberapa nilai tertinggi dalam game.",
+              "3": "<chroma>Chroma</chroma> (mis., Chroma Luger): varian item Godly yang berubah warna, lebih langka dari Godly standar dan bernilai jauh lebih tinggi.",
+              "4": "<godly>Godly</godly> (mis., Luger): item tier tinggi yang paling aktif diperdagangkan. Sebagian besar trader berpengalaman memiliki beberapa, dan item ini mendominasi trade bernilai tinggi.",
+              "5": "<vintage>Vintage</vintage> (mis., Ghost): senjata yang dibawa dari game Murder Mystery asli dan tidak bisa lagi diperoleh dengan cara lain. Nilainya murni berasal dari kelangkaan.",
+              "6": "<legendary>Legendary</legendary> (mis., Cotton Candy): berada di bawah Godly dan terutama digunakan sebagai batu loncatan, dengan pemain menumpuk beberapa item untuk trade menuju satu Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon>, dan <common>Common</common>: tier bawah dengan nilai rendah, terutama digunakan dalam trading awal atau digabung untuk item tier lebih tinggi.",
+              "8": "<pet>Pets</pet> (mis., Mr. Reindeer): mengikuti tier rarity sendiri. Murni kosmetik dan tidak memengaruhi gameplay, tetapi dapat ditukar, dan nilainya digerakkan oleh rarity serta permintaan."
             }
           },
           "SECTION_3": {
