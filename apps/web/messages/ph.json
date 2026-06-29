@@ -832,6 +832,7 @@
         "TRIGGER": "Filters",
         "EXPAND": "Ipakita ang filters",
         "COLLAPSE": "Itago ang filters",
+        "TRENDING": "Patok",
         "SEARCH_PLACEHOLDER": "Maghanap ayon sa pangalan...",
         "RARITY": "Rarity",
         "TYPE": "Type",
@@ -850,6 +851,10 @@
         "NAME_ASC": "Pangalan: A → Z",
         "NAME_DESC": "Pangalan: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Natatanging mga item na sinusubaybayan",
+        "TOTAL_COPIES": "Kabuuang mga kopya na nasubaybayan"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Pangalan",
@@ -857,6 +862,11 @@
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Demand",
         "COL_MARKET": "Market Value",
+        "COL_CHANGE": "Pagbabago sa 24 na oras",
+        "COL_CHANGE_SHORT": "24h",
+        "CHANGE_NEW": "Bago",
+        "COL_SUPPLY": "Suplay",
+        "COL_HOLDERS": "Mga May-ari",
         "EMPTY": "Walang items na ipapakita.",
         "EMPTY_FILTERED": "Walang items na tumutugma sa filters na ito.",
         "CHROMA": "CHROMA"
@@ -1256,6 +1266,17 @@
             "ANSWER": "Ang value ay ang presyo o worth ng item sa isang trade. Ang demand ay nagpapakita kung gaano kaaktibong hinahanap ng players ang item na iyon. Puwedeng mababa ang demand ng high-value item kung kakaunti ang aktibong naghahanap nito, at puwede ring mataas ang demand ng lower-value item kung marami ang may gusto nito. Parehong mahalaga ang factors na ito sa pagdedesisyon kung sulit tanggapin ang trade."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Umikot na Suplay",
+        "HOLDERS": "Mga May-ari",
+        "AVG_PER_OWNER": "Karaniwang Kita Bawat May-ari",
+        "TOP_HOLDERS": "Mga Nangungunang Tagahawak",
+        "PUBLIC_ONLY_NOTE": "Bilang ng suplay ay binibilang ang bawat nakumpirmang kopya. Tanging ang mga may-ari na may pampublikong profile lamang ang nakalista.",
+        "NO_HOLDERS": "Walang pampublikong may-ari ng item na ito.",
+        "HOLDER_COLUMN": "Tagapanghawak",
+        "SHARE_COLUMN": "Ibahagi",
+        "OWNED_COLUMN": "Pag-aari"
       }
     },
     "TRADE_CHECKER": {
