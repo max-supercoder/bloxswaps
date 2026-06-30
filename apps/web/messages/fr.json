@@ -861,7 +861,7 @@
         "COL_TYPE": "Saisir",
         "COL_RARITY": "Rareté",
         "COL_DEMAND": "Demande",
-        "COL_MARKET": "Valeur du marché",
+        "COL_MARKET": "Valeur",
         "COL_CHANGE": "Variation 24h",
         "COL_CHANGE_SHORT": "24h",
         "CHANGE_NEW": "Nouveau",

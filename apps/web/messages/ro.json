@@ -861,7 +861,7 @@
         "COL_TYPE": "Tip",
         "COL_RARITY": "Raritate",
         "COL_DEMAND": "Cerere",
-        "COL_MARKET": "Valoare de piață",
+        "COL_MARKET": "Valoare",
         "COL_CHANGE": "Variație în ultimele 24 de ore",
         "COL_CHANGE_SHORT": "24h",
         "CHANGE_NEW": "Nou",

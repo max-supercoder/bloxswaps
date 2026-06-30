@@ -861,7 +861,7 @@
         "COL_TYPE": "النوع",
         "COL_RARITY": "الندرة",
         "COL_DEMAND": "الطلب",
-        "COL_MARKET": "القيمة السوقية",
+        "COL_MARKET": "القيمة",
         "COL_CHANGE": "تغير 24 ساعة",
         "COL_CHANGE_SHORT": "24 س",
         "CHANGE_NEW": "جديد",

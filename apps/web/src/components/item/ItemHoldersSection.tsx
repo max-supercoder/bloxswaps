@@ -5,7 +5,6 @@ import type {
   ItemHoldersResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
-import { CrownIcon } from "@phosphor-icons/react";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
@@ -54,19 +53,7 @@ export default function ItemHoldersSection({ holdersData }: Props) {
 
       <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-overlay">
         <div className="shrink-0 px-5 pt-5 pb-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <CrownIcon size={22} weight="fill" className="text-accent" />
-              <h2 className="text-lg font-bold text-white">
-                {t("TOP_HOLDERS")}
-              </h2>
-            </div>
-            {holders.length > 0 && (
-              <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider tabular-nums text-white/35">
-                {holders.length} {t("HOLDERS")}
-              </span>
-            )}
-          </div>
+          <h2 className="text-lg font-bold text-white">{t("TOP_HOLDERS")}</h2>
           <p className="mt-2 text-xs text-white/45">{t("PUBLIC_ONLY_NOTE")}</p>
         </div>
 
