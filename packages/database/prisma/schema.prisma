@@ -237,6 +237,7 @@ model UserInventory {
   userId        String      @map("user_id")
 
   @@index([userId])
+  @@index([itemDetailsId, quantity(sort: Desc), userId])
   @@map("user_inventory")
 }
 
