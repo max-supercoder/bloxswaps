@@ -119,7 +119,7 @@ export default async function Layout({
         lang={locale}
       >
         <body
-          className="min-h-screen overflow-x-hidden bg-background text-foreground"
+          className="min-h-screen overflow-x-clip bg-background text-foreground"
           dir={dir}
         >
           <Providers

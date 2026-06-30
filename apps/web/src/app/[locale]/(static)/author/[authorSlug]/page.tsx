@@ -350,7 +350,7 @@ export default async function AuthorPage({
                     {author.jobTitle}
                   </p>
                 )}
-                {author.name.startsWith("mos") && (
+                {author.name.toLowerCase().startsWith("mus") && ( // this is a temporary
                   <p className="text-white/70 text-sm leading-relaxed">
                     {tAuthorPage("BIOS.AUTHOR_1")}
                   </p>
