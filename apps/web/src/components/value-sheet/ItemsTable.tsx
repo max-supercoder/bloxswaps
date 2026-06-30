@@ -225,35 +225,40 @@ export default function ItemsTable({
     <>
       {isMobile ? (
         <div className="flex flex-col gap-2">
-          <div className="flex h-9 items-center gap-1 rounded-lg border border-white/8 bg-white/5 p-0.5">
-            {sortOptions.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => handleSortClick(key)}
-                className={cn(
-                  "flex-1 rounded-md px-2 py-1 text-xs cursor-pointer transition-colors",
-                  sort === key
-                    ? "bg-white/10 font-medium text-white"
-                    : "text-white/60 hover:text-white/80",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-            <div className="mx-0.5 h-4 w-px shrink-0 bg-white/10" />
-            <button
-              type="button"
-              onClick={() => onDirChange(dir === "asc" ? "desc" : "asc")}
-              aria-label={dir === "asc" ? "Ascending" : "Descending"}
-              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white"
-            >
-              {dir === "asc" ? (
-                <ArrowUpIcon size={14} weight="bold" />
-              ) : (
-                <ArrowDownIcon size={14} weight="bold" />
-              )}
-            </button>
+          <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg border border-white/8 bg-white/5 p-1 scrollbar-none">
+            {sortOptions.map(({ key, label }) => {
+              const active = sort === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSortClick(key)}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex h-full min-w-fit flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-2.5 text-xs cursor-pointer transition-colors",
+                    active
+                      ? "bg-white/10 font-medium text-white"
+                      : "text-white/55 hover:text-white/80",
+                  )}
+                >
+                  {label}
+                  {active &&
+                    (dir === "asc" ? (
+                      <ArrowUpIcon
+                        size={11}
+                        weight="bold"
+                        className="shrink-0 text-white/70"
+                      />
+                    ) : (
+                      <ArrowDownIcon
+                        size={11}
+                        weight="bold"
+                        className="shrink-0 text-white/70"
+                      />
+                    ))}
+                </button>
+              );
+            })}
           </div>
 
           <div className="rounded-md overflow-hidden">
