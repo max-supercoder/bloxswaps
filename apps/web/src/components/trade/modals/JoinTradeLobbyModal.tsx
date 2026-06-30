@@ -29,7 +29,7 @@ import { usePreferencesStore } from "@web/src/stores/preferences";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import { useTranslations } from "next-intl";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ItemSection, type TradeItemWithMeta } from "./TradeItems";
 
 interface IStartTradeModal {
@@ -570,15 +570,18 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   const activeExecutionOrder = currentStep?.executionOrder ?? null;
 
   const [viewedIndex, setViewedIndex] = useState(0);
+  const lastActiveOrderRef = useRef<number | null>(null);
 
-  // Sync viewed index to active step when it changes
+  // Auto-jump only when the active step actually advances (e.g. a step finishes),
+  // so the user can freely browse other steps without being snapped back on refresh.
   useEffect(() => {
-    if (activeExecutionOrder != null) {
-      const idx = decoratedSteps.findIndex(
-        (s) => s.executionOrder === activeExecutionOrder,
-      );
-      if (idx >= 0) setViewedIndex(idx);
-    }
+    if (activeExecutionOrder == null) return;
+    if (lastActiveOrderRef.current === activeExecutionOrder) return;
+    lastActiveOrderRef.current = activeExecutionOrder;
+    const idx = decoratedSteps.findIndex(
+      (s) => s.executionOrder === activeExecutionOrder,
+    );
+    if (idx >= 0) setViewedIndex(idx);
   }, [activeExecutionOrder, decoratedSteps]);
 
   const viewedStep = decoratedSteps[viewedIndex];
