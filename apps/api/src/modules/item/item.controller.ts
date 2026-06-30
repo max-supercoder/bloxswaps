@@ -6,8 +6,8 @@ import type { ItemDetails } from "@bloxswaps/database";
 import {
   ItemDetailsQuantityResponseDto,
   ItemHoldersResponseDto,
-  ItemSupplyResponseDto,
   RelatedItemsResponseDto,
+  ValueSheetItemResponseDto,
 } from "@bloxswaps/dto";
 import { Controller, Get, Param, SerializeOptions, Sse } from "@nestjs/common";
 import { merge, Observable } from "rxjs";
@@ -34,11 +34,11 @@ export class ItemController {
     return merge(this.itemsService.getItemQuantityUpdates(), sseKeepalive$);
   }
 
-  @Get("supply")
+  @Get("value-sheet")
   @Public()
-  @SerializeOptions({ type: ItemSupplyResponseDto })
-  async getItemsSupply() {
-    return await this.itemsService.getItemsSupply();
+  @SerializeOptions({ type: ValueSheetItemResponseDto })
+  async getValueSheetItems() {
+    return await this.itemsService.getValueSheetItems();
   }
 
   @Get(":itemDetailsId/related")

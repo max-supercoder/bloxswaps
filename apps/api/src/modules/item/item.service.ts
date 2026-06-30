@@ -4,6 +4,7 @@ import {
   ItemDetails,
   ItemGroup,
   ItemGroupType,
+  Price,
   UserInventory,
 } from "@bloxswaps/database";
 import {
@@ -25,10 +26,12 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
+import { subHours } from "date-fns";
 import { Subject } from "rxjs";
 import {
   ITEM_DETAILS_CACHE_TTL_MS,
   ITEM_HOLDERS_TTL_MS,
+  PREVIOUS_MARKET_PRICES_CACHE_TTL_MS,
   QUANTITIES_CACHE_TTL_MS,
   RELATED_ITEMS_TTL_MS,
   SUPPLY_CACHE_TTL_MS,
@@ -60,6 +63,11 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private supplyCache = new DataCache(
     () => this.fetchSupply(),
     SUPPLY_CACHE_TTL_MS,
+    true,
+  );
+  private previousMarketPricesCache = new DataCache(
+    () => this.fetchPreviousMarketPrices(),
+    PREVIOUS_MARKET_PRICES_CACHE_TTL_MS,
     true,
   );
   private holdersCaches = new KeyedDataCache<ItemHoldersResponseDto>(
@@ -121,6 +129,26 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * Latest market price within the 24-48h window, used as the 24h-change
+   * baseline. Anything older is too stale to count as a daily move, so those
+   * items get no baseline (and a null priceChange24h).
+   */
+  private async fetchPreviousMarketPrices() {
+    const cutoff = subHours(new Date(), 24);
+    const oldestAllowed = subHours(cutoff, 24);
+    const rows = await this.prisma.price.findMany({
+      where: { createdAt: { gte: oldestAllowed, lte: cutoff } },
+      orderBy: [{ itemDetailsId: "asc" }, { createdAt: "desc" }],
+      distinct: ["itemDetailsId"],
+      select: { itemDetailsId: true, marketPrice: true },
+    });
+
+    return new Map<Price["itemDetailsId"], Price["marketPrice"]>(
+      rows.map((r) => [r.itemDetailsId, r.marketPrice]),
+    );
+  }
+
   // Attach conflict-free URL slugs once per refresh so inGameName stays private
   private async fetchItemsWithSlugs() {
     const items = await this.fetchItemsWithPrices();
@@ -146,16 +174,23 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     return this.itemQuantityUpdates.asObservable();
   }
 
-  // Item catalog merged with circulating supply across every imported inventory
-  async getItemsSupply() {
-    const items = await this.itemDetailsCache.get();
-    const supplyMap = await this.supplyCache.get();
+  // Item catalog merged with circulating supply and the 24h market-price delta for the value sheet
+  async getValueSheetItems() {
+    const [items, supplyMap, previousPrices] = await Promise.all([
+      this.itemDetailsCache.get(),
+      this.supplyCache.get(),
+      this.previousMarketPricesCache.get(),
+    ]);
     return items.map((item) => {
       const supply = supplyMap[item.id] ?? {
         circulatingSupply: 0,
         holderCount: 0,
       };
-      return { ...item, ...supply };
+      const current = item.prices[0]?.marketPrice ?? null;
+      const previous = previousPrices.get(item.id) ?? null;
+      const priceChange24h =
+        current && previous ? current.minus(previous) : null;
+      return { ...item, ...supply, priceChange24h };
     });
   }
 

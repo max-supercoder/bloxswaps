@@ -2,7 +2,7 @@
 
 import type { ItemDetailsResponseDto } from "@bloxswaps/dto";
 import { Accordion, cn } from "@heroui/react";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, TrendUpIcon } from "@phosphor-icons/react";
 import CheckboxFilterItem from "@web/src/components/trade/filters/CheckboxFilters/CheckboxFilterItem";
 import PriceFilter from "@web/src/components/value-sheet/PriceFilter";
 import { ItemRarity } from "@web/src/utils/constants";
@@ -10,7 +10,7 @@ import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo } from "react";
 
-export type SortKey = "name" | "market" | "demand" | "supply";
+export type SortKey = "name" | "market" | "demand" | "change" | "supply";
 export type SortDir = "asc" | "desc";
 
 const RARITY_ORDER: Array<{ name: string; value: ItemRarity }> = [
@@ -75,10 +75,13 @@ type Props = {
   selectedTypes: string[];
   priceRange: [number, number];
   priceBounds: [number, number];
+  showTrendingOnly: boolean;
+  trendingCount: number;
   onQueryChange: (q: string) => void;
   onRarityChange: (r: string[]) => void;
   onTypesChange: (t: string[]) => void;
   onPriceChange: (range: [number, number]) => void;
+  onTrendingChange: (value: boolean) => void;
 };
 
 export default function SidebarFilters({
@@ -88,10 +91,13 @@ export default function SidebarFilters({
   selectedTypes,
   priceRange,
   priceBounds,
+  showTrendingOnly,
+  trendingCount,
   onQueryChange,
   onRarityChange,
   onTypesChange,
   onPriceChange,
+  onTrendingChange,
 }: Props) {
   const tFilters = useTranslations("PAGES.VALUE_SHEET.FILTERS");
 
@@ -153,6 +159,37 @@ export default function SidebarFilters({
           className="min-w-0 flex-1 bg-transparent text-[13px] text-white placeholder:text-white/40 outline-none py-1"
         />
       </div>
+
+      <button
+        type="button"
+        aria-pressed={showTrendingOnly}
+        onClick={() => onTrendingChange(!showTrendingOnly)}
+        className={cn(
+          "flex h-9 w-full items-center gap-2 rounded-lg border px-2.5 text-[13px] font-medium transition-colors cursor-pointer",
+          showTrendingOnly
+            ? "border-accent/25 bg-accent/10 text-accent shadow-[0_0_10px_rgba(234,56,77,0.12)]"
+            : "border-white/6 bg-white/3 text-white/70 hover:bg-white/6 hover:border-white/10",
+        )}
+      >
+        <TrendUpIcon
+          size={15}
+          weight="bold"
+          className={cn(showTrendingOnly ? "text-accent" : "text-white/45")}
+        />
+        <span className="flex-1 text-start">{tFilters("TRENDING")}</span>
+        {trendingCount > 0 && (
+          <span
+            className={cn(
+              "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold",
+              showTrendingOnly
+                ? "bg-accent text-white"
+                : "bg-white/8 text-white/40",
+            )}
+          >
+            {trendingCount > 99 ? "99+" : trendingCount}
+          </span>
+        )}
+      </button>
 
       <FilterSection id="price" label={tFilters("PRICE")} defaultOpen>
         <PriceFilter

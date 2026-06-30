@@ -1,13 +1,13 @@
 import type {
   ItemHoldersResponseDto,
-  ItemSupplyResponseDto,
+  ValueSheetItemResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 
-export async function getItemSupplyCached(
+export async function getValueSheetItemsCached(
   revalidateSeconds = 300,
-): Promise<ItemSupplyResponseDto[]> {
-  const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/items/supply`, {
+): Promise<ValueSheetItemResponseDto[]> {
+  const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/items/value-sheet`, {
     next: { revalidate: revalidateSeconds },
     cache: "force-cache",
   });
@@ -18,12 +18,12 @@ export async function getItemSupplyCached(
     );
   }
 
-  const json = (await res.json()) as ApiResponse<ItemSupplyResponseDto[]>;
+  const json = (await res.json()) as ApiResponse<ValueSheetItemResponseDto[]>;
   return json.data ?? [];
 }
 
 export async function getItemHoldersCached(
-  itemDetailsId: ItemSupplyResponseDto["id"],
+  itemDetailsId: ValueSheetItemResponseDto["id"],
   revalidateSeconds = 300,
 ): Promise<ItemHoldersResponseDto> {
   const res = await fetch(

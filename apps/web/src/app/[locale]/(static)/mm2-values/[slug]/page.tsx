@@ -1,6 +1,6 @@
 import type {
   ItemDetailsQuantityResponseDto,
-  ItemSupplyResponseDto,
+  ValueSheetItemResponseDto,
 } from "@bloxswaps/dto";
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
@@ -18,7 +18,7 @@ import {
 } from "@web/src/lib/api/inventory";
 import {
   getItemHoldersCached,
-  getItemSupplyCached,
+  getValueSheetItemsCached,
 } from "@web/src/lib/api/itemDatabase";
 
 import {
@@ -242,9 +242,9 @@ export default async function ItemDetailPage({
   if (rarity) {
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
-    let items: ItemSupplyResponseDto[] = [];
+    let items: ValueSheetItemResponseDto[] = [];
     try {
-      items = await getItemSupplyCached(3600);
+      items = await getValueSheetItemsCached(3600);
     } catch (e) {
       console.error(e);
       items = [];
@@ -265,9 +265,9 @@ export default async function ItemDetailPage({
   if (type) {
     const { page } = await searchParams;
     const initialPage = parseInitialPage(page);
-    let items: ItemSupplyResponseDto[] = [];
+    let items: ValueSheetItemResponseDto[] = [];
     try {
-      items = await getItemSupplyCached(3600);
+      items = await getValueSheetItemsCached(3600);
     } catch (e) {
       console.error(e);
       items = [];
