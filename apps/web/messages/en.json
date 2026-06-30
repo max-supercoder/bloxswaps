@@ -861,7 +861,7 @@
         "COL_TYPE": "Type",
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Demand",
-        "COL_MARKET": "Market Value",
+        "COL_MARKET": "Value",
         "COL_CHANGE": "24h Change",
         "COL_CHANGE_SHORT": "24h",
         "CHANGE_NEW": "New",

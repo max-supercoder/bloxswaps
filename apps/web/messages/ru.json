@@ -861,7 +861,7 @@
         "COL_TYPE": "Тип",
         "COL_RARITY": "Раритет",
         "COL_DEMAND": "Спрос",
-        "COL_MARKET": "Рыночная стоимость",
+        "COL_MARKET": "Значение",
         "COL_CHANGE": "Изм. за 24ч",
         "COL_CHANGE_SHORT": "24ч",
         "CHANGE_NEW": "Новый",

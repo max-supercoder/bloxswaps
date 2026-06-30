@@ -1,7 +1,12 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.4.6/schema.json",
   "files": {
-    "includes": ["**", "!**/.claude"]
+    "includes": [
+      "**",
+      "!**/.claude",
+      "!**/captcha-extension",
+      "!**/omo-extension"
+    ]
   },
   "formatter": {
     "indentStyle": "space"
