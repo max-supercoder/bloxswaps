@@ -169,8 +169,10 @@ module "ecs_service" {
   name        = "bloxswaps-${var.environment}-api-service"
   cluster_arn = var.cluster_arn
 
-  cpu    = 1024
-  memory = 2048
+  # 2 vCPU — 1 vCPU pegged 100% under burst, stalling the event loop and tripping
+  # health checks (slow /items + 502s, 2026-06-30). Fargate requires >=4GB at 2 vCPU.
+  cpu    = 2048
+  memory = 4096
 
   subnet_ids         = var.private_subnets
   security_group_ids = [aws_security_group.api.id]
@@ -239,8 +241,8 @@ module "ecs_service" {
   container_definitions = {
     "bloxswaps-${var.environment}-api-container" = {
       image     = var.container_image
-      cpu       = 1024
-      memory    = 2048
+      cpu       = 2048
+      memory    = 4096
       essential = true
 
       portMappings = [
