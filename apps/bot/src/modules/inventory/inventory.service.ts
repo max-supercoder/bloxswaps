@@ -232,16 +232,7 @@ export class InventoryService {
           ]);
         });
 
-      // Delete all existing user inventory items for this user
-      await this.prisma.userInventory.deleteMany({
-        where: {
-          user: {
-            robloxUsername,
-          },
-        },
-      });
-
-      // Create new inventory entries for each item
+      // Build the new inventory entries from the validated items
       const userInventoryCreate: Array<{
         itemDetailsId: ItemDetails["id"];
         userId: User["id"];
@@ -282,12 +273,19 @@ export class InventoryService {
         });
       }
 
-      // Batch create all new inventory items
-      if (userInventoryCreate.length > 0) {
-        await this.prisma.userInventory.createMany({
-          data: userInventoryCreate,
-        });
-      }
+      // Replace the user's inventory atomically. The per-user advisory lock
+      // serializes concurrent syncs so the delete + create can't interleave and
+      // double-write — the cause of the duplicate user_inventory rows.
+      await this.prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+          await tx.userInventory.deleteMany({ where: { userId: user.id } });
+          if (userInventoryCreate.length > 0) {
+            await tx.userInventory.createMany({ data: userInventoryCreate });
+          }
+        },
+        { timeout: 15000 },
+      );
 
       // Mark and announce completion only after the inventory reflects the new state
       if (recentRequestId) {
