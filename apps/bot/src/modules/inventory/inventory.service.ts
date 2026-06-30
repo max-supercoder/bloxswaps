@@ -3,6 +3,7 @@ import {
   type ItemDetails,
   ItemRarity,
   type User,
+  type UserInventory,
 } from "@bloxswaps/database";
 import {
   ItemQuantityService,
@@ -12,7 +13,10 @@ import {
 } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import type { z } from "zod";
-import { INVENTORY_DETAILS_BATCH_SIZE } from "../../constants/trade.constants";
+import {
+  INVENTORY_DETAILS_BATCH_SIZE,
+  INVENTORY_SYNC_TX_TIMEOUT_MS,
+} from "../../constants/trade.constants";
 import {
   BotInventorySchema,
   ItemDetailsSchema,
@@ -232,20 +236,11 @@ export class InventoryService {
           ]);
         });
 
-      // Delete all existing user inventory items for this user
-      await this.prisma.userInventory.deleteMany({
-        where: {
-          user: {
-            robloxUsername,
-          },
-        },
-      });
-
-      // Create new inventory entries for each item
+      // Build the new inventory entries from the validated items
       const userInventoryCreate: Array<{
         itemDetailsId: ItemDetails["id"];
         userId: User["id"];
-        quantity: number;
+        quantity: UserInventory["quantity"];
       }> = [];
       for (const item of validatedItems) {
         // Skip if item doesn't exist
@@ -282,12 +277,16 @@ export class InventoryService {
         });
       }
 
-      // Batch create all new inventory items
-      if (userInventoryCreate.length > 0) {
-        await this.prisma.userInventory.createMany({
-          data: userInventoryCreate,
-        });
-      }
+      // Advisory lock + tx so concurrent syncs for the same user can't interleave
+      // the delete/create and double-write (the duplicate user_inventory cause).
+      await this.prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+          await tx.userInventory.deleteMany({ where: { userId: user.id } });
+          await tx.userInventory.createMany({ data: userInventoryCreate });
+        },
+        { timeout: INVENTORY_SYNC_TX_TIMEOUT_MS },
+      );
 
       // Mark and announce completion only after the inventory reflects the new state
       if (recentRequestId) {
