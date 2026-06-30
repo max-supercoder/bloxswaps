@@ -1,5 +1,5 @@
 const config = {
-  clientKey: "6a93648279e39a17bf18ea55712ebfc0c1031a3a115288", // 你购买授权的clientKey
+  clientKey: "", // injected at build from YESCAPTCHA_KEY (see buildYesExtension)
   host: "https://api.yescaptcha.com", // 服务器地址，默认官网服务器https://api.yescaptcha.com
 
   autorun: true,
