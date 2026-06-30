@@ -30,7 +30,7 @@ const WINDOW_WIDTH = Number(process.env.WINDOW_WIDTH) || 1280;
 const WINDOW_HEIGHT = Number(process.env.WINDOW_HEIGHT) || 800;
 // Short breather between full sweeps — poll continuously, no long idle
 const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 5_000;
-const SOLVE_TIMEOUT = Number(process.env.SOLVE_TIMEOUT) || 180_000;
+const SOLVE_TIMEOUT = Number(process.env.SOLVE_TIMEOUT) || 300_000;
 // After a solve, re-probe join-game this many times before declaring it failed
 const POST_SOLVE_PROBES = Number(process.env.POST_SOLVE_PROBES) || 3;
 const POST_SOLVE_PROBE_DELAY =
