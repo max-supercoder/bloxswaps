@@ -10,8 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { ShinyText } from "@web/src/components/ui/ShinyText";
-import { useGiveawayFeed } from "@web/src/hooks/giveaway/useGiveawayQueries";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { GiveawayCard } from "./_components/GiveawayCard";
 import { GiveawayDetail } from "./_components/GiveawayDetail";
@@ -72,19 +71,6 @@ function GiveawayEmpty() {
       <GiftIcon className="size-10 text-muted/50" weight="duotone" />
       <h2 className="mt-4 text-lg font-semibold text-white">{t("TITLE")}</h2>
       <p className="mt-1 text-sm text-muted">{t("DESCRIPTION")}</p>
-    </div>
-  );
-}
-
-function GiveawaySkeleton() {
-  return (
-    <div className="flex gap-4 overflow-hidden">
-      {[0, 1, 2, 3].map((i) => (
-        <div
-          key={i}
-          className="h-80 w-[280px] shrink-0 animate-pulse rounded-2xl border border-border bg-surface"
-        />
-      ))}
     </div>
   );
 }
@@ -168,16 +154,12 @@ function GiveawayCarousel({
 }
 
 export default function GiveawayPageClient({
-  initialGiveaways,
+  giveaways,
+  winners,
 }: {
-  initialGiveaways?: GiveawayResponseDto[];
+  giveaways?: GiveawayResponseDto[];
+  winners: GiveawayResponseDto[];
 }) {
-  const locale = useLocale();
-  const {
-    data: giveaways,
-    isLoading,
-    isError,
-  } = useGiveawayFeed(locale, initialGiveaways);
   const [selectedId, setSelectedId] = useState<
     GiveawayResponseDto["id"] | null
   >(null);
@@ -202,9 +184,7 @@ export default function GiveawayPageClient({
       <div className="container relative z-10 mx-auto max-w-6xl px-4 pt-10">
         <GiveawayHero />
 
-        {isLoading ? (
-          <GiveawaySkeleton />
-        ) : isError ? (
+        {giveaways === undefined ? (
           <GiveawayError />
         ) : (
           <div className="space-y-14">
@@ -214,7 +194,7 @@ export default function GiveawayPageClient({
               <GiveawayEmpty />
             )}
 
-            <RecentWinners />
+            <RecentWinners giveaways={winners} />
 
             <GiveawayDetail
               giveaway={selected}
