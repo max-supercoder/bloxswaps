@@ -832,6 +832,7 @@
         "TRIGGER": "Filter",
         "EXPAND": "Tampilkan filter",
         "COLLAPSE": "Sembunyikan filter",
+        "TRENDING": "Trending",
         "SEARCH_PLACEHOLDER": "Cari berdasarkan nama...",
         "RARITY": "Rarity",
         "TYPE": "Jenis",
@@ -850,13 +851,22 @@
         "NAME_ASC": "Nama: A → Z",
         "NAME_DESC": "Nama: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Item unik yang dilacak",
+        "TOTAL_COPIES": "Jumlah teks yang dilacak"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Nama",
         "COL_TYPE": "Jenis",
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Permintaan",
-        "COL_MARKET": "Nilai Pasar",
+        "COL_MARKET": "Nilai",
+        "COL_CHANGE": "Perubahan dalam 24 jam",
+        "COL_CHANGE_SHORT": "24 jam",
+        "CHANGE_NEW": "Baru",
+        "COL_SUPPLY": "Pasokan",
+        "COL_HOLDERS": "Pemilik",
         "EMPTY": "Tidak ada item untuk ditampilkan.",
         "EMPTY_FILTERED": "Tidak ada item yang cocok dengan filter ini.",
         "CHROMA": "CHROMA"
@@ -1256,6 +1266,17 @@
             "ANSWER": "Nilai adalah harga sebuah item dalam trade. Permintaan mencerminkan seberapa aktif pemain mencari item tersebut. Item bernilai tinggi bisa memiliki permintaan rendah jika lebih sedikit pemain aktif mencarinya, dan item bernilai lebih rendah bisa memiliki permintaan tinggi jika banyak dicari. Kedua faktor penting saat memutuskan apakah trade layak diambil."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Pasokan yang Beredar",
+        "HOLDERS": "Pemilik",
+        "AVG_PER_OWNER": "Rata-rata per Pemilik",
+        "TOP_HOLDERS": "Pemegang Teratas",
+        "PUBLIC_ONLY_NOTE": "Jumlah kontribusi dihitung berdasarkan setiap teks yang telah dikonfirmasi. Hanya pemilik dengan profil publik yang terdaftar.",
+        "NO_HOLDERS": "Belum ada pemilik publik untuk item ini.",
+        "HOLDER_COLUMN": "Pemegang",
+        "SHARE_COLUMN": "Bagikan",
+        "OWNED_COLUMN": "Dimiliki"
       }
     },
     "TRADE_CHECKER": {

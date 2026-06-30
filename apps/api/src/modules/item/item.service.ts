@@ -1,8 +1,15 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
-import { ItemDetails, ItemGroup, ItemGroupType } from "@bloxswaps/database";
+import {
+  ItemDetails,
+  ItemGroup,
+  ItemGroupType,
+  Price,
+  UserInventory,
+} from "@bloxswaps/database";
 import {
   CreateItemGroupRequestDto,
+  ItemHoldersResponseDto,
   ItemWithGroupsResponseDto,
   RelatedItemsResponseDto,
   UpdateItemGroupRequestDto,
@@ -19,11 +26,16 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
+import { subHours } from "date-fns";
 import { Subject } from "rxjs";
 import {
-  ITEM_DETAILS_CACHE_TTL,
-  QUANTITIES_CACHE_TTL,
+  ITEM_DETAILS_CACHE_TTL_MS,
+  ITEM_HOLDERS_TTL_MS,
+  PREVIOUS_MARKET_PRICES_CACHE_TTL_MS,
+  QUANTITIES_CACHE_TTL_MS,
   RELATED_ITEMS_TTL_MS,
+  SUPPLY_CACHE_TTL_MS,
+  TOP_HOLDERS_LIMIT,
 } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
 import { buildItemSlugMap } from "./item-slug.util";
@@ -42,11 +54,26 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   private itemDetailsCache = new DataCache(
     () => this.fetchItemsWithSlugs(),
-    ITEM_DETAILS_CACHE_TTL,
+    ITEM_DETAILS_CACHE_TTL_MS,
   );
   private quantitiesCache = new DataCache(
     () => this.fetchQuantities(),
-    QUANTITIES_CACHE_TTL,
+    QUANTITIES_CACHE_TTL_MS,
+  );
+  private supplyCache = new DataCache(
+    () => this.fetchSupply(),
+    SUPPLY_CACHE_TTL_MS,
+    true,
+  );
+  private previousMarketPricesCache = new DataCache(
+    () => this.fetchPreviousMarketPrices(),
+    PREVIOUS_MARKET_PRICES_CACHE_TTL_MS,
+    true,
+  );
+  private holdersCaches = new KeyedDataCache<ItemHoldersResponseDto>(
+    (itemDetailsId) => this.fetchHolders(itemDetailsId),
+    ITEM_HOLDERS_TTL_MS,
+    true,
   );
 
   constructor(
@@ -102,6 +129,26 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * Latest market price within the 24-48h window, used as the 24h-change
+   * baseline. Anything older is too stale to count as a daily move, so those
+   * items get no baseline (and a null priceChange24h).
+   */
+  private async fetchPreviousMarketPrices() {
+    const cutoff = subHours(new Date(), 24);
+    const oldestAllowed = subHours(cutoff, 24);
+    const rows = await this.prisma.price.findMany({
+      where: { createdAt: { gte: oldestAllowed, lte: cutoff } },
+      orderBy: [{ itemDetailsId: "asc" }, { createdAt: "desc" }],
+      distinct: ["itemDetailsId"],
+      select: { itemDetailsId: true, marketPrice: true },
+    });
+
+    return new Map<Price["itemDetailsId"], Price["marketPrice"]>(
+      rows.map((r) => [r.itemDetailsId, r.marketPrice]),
+    );
+  }
+
   // Attach conflict-free URL slugs once per refresh so inGameName stays private
   private async fetchItemsWithSlugs() {
     const items = await this.fetchItemsWithPrices();
@@ -125,6 +172,82 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
 
   getItemQuantityUpdates() {
     return this.itemQuantityUpdates.asObservable();
+  }
+
+  // Item catalog merged with circulating supply and the 24h market-price delta for the value sheet
+  async getValueSheetItems() {
+    const [items, supplyMap, previousPrices] = await Promise.all([
+      this.itemDetailsCache.get(),
+      this.supplyCache.get(),
+      this.previousMarketPricesCache.get(),
+    ]);
+    return items.map((item) => {
+      const supply = supplyMap[item.id] ?? {
+        circulatingSupply: 0,
+        holderCount: 0,
+      };
+      const current = item.prices[0]?.marketPrice ?? null;
+      const previous = previousPrices.get(item.id) ?? null;
+      const priceChange24h =
+        current && previous ? current.minus(previous) : null;
+      return { ...item, ...supply, priceChange24h };
+    });
+  }
+
+  private async fetchSupply() {
+    const groups = await this.prisma.userInventory.groupBy({
+      by: ["itemDetailsId"],
+      _sum: { quantity: true },
+      _count: { userId: true },
+    });
+
+    const result: Record<
+      ItemDetails["id"],
+      { circulatingSupply: UserInventory["quantity"]; holderCount: number }
+    > = {};
+    for (const group of groups) {
+      result[group.itemDetailsId] = {
+        circulatingSupply: group._sum.quantity ?? 0,
+        holderCount: group._count.userId,
+      };
+    }
+    return result;
+  }
+
+  async getItemHolders(itemDetailsId: ItemDetails["id"]) {
+    const item = await this.prisma.itemDetails.findUnique({
+      where: { id: itemDetailsId },
+      select: { id: true },
+    });
+
+    if (!item) throw new NotFoundException("Item not found");
+
+    return this.holdersCaches.get(itemDetailsId);
+  }
+
+  // Total supply counts every owner; the holders list is public profiles only
+  private async fetchHolders(
+    itemDetailsId: ItemDetails["id"],
+  ): Promise<ItemHoldersResponseDto> {
+    const [totals, holders] = await Promise.all([
+      this.prisma.userInventory.aggregate({
+        where: { itemDetailsId },
+        _sum: { quantity: true },
+        _count: { userId: true },
+      }),
+      this.prisma.userInventory.findMany({
+        where: { itemDetailsId, user: { publicProfile: true } },
+        orderBy: [{ quantity: "desc" }, { userId: "asc" }],
+        take: TOP_HOLDERS_LIMIT,
+        select: { quantity: true, user: true },
+      }),
+    ]);
+
+    return {
+      circulatingSupply: totals._sum.quantity ?? 0,
+      holderCount: totals._count.userId,
+      holders,
+    };
   }
 
   async updateItemManualPrice(

@@ -833,6 +833,7 @@
         "TRIGGER": "Filtres",
         "EXPAND": "Afficher les filtres",
         "COLLAPSE": "Masquer les filtres",
+        "TRENDING": "Tendances",
         "SEARCH_PLACEHOLDER": "Recherche par nom...",
         "RARITY": "Rareté",
         "TYPE": "Saisir",
@@ -851,13 +852,22 @@
         "NAME_ASC": "Nom : A → Z",
         "NAME_DESC": "Nom : Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Objets uniques suivis",
+        "TOTAL_COPIES": "Nombre total de textes suivis"
+      },
       "TABLE": {
         "COL_ITEM": "Objet",
         "COL_NAME": "Nom",
         "COL_TYPE": "Saisir",
         "COL_RARITY": "Rareté",
         "COL_DEMAND": "Demande",
-        "COL_MARKET": "Valeur du marché",
+        "COL_MARKET": "Valeur",
+        "COL_CHANGE": "Variation 24h",
+        "COL_CHANGE_SHORT": "24h",
+        "CHANGE_NEW": "Nouveau",
+        "COL_SUPPLY": "Fournir",
+        "COL_HOLDERS": "Propriétaires",
         "EMPTY": "Aucun élément à afficher.",
         "EMPTY_FILTERED": "Aucun élément ne correspond à ces critères.",
         "CHROMA": "CHROMA"
@@ -1257,6 +1267,17 @@
             "ANSWER": "La valeur correspond au prix d'un objet dans un échange. La demande reflète l'intérêt des joueurs pour cet objet. Un objet de grande valeur peut avoir une faible demande si peu de joueurs cherchent activement à l'échanger, et un objet de moindre valeur peut avoir une forte demande s'il est très recherché. Ces deux facteurs sont importants pour décider si un échange vaut la peine d'être effectué."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Offre en circulation",
+        "HOLDERS": "Propriétaires",
+        "AVG_PER_OWNER": "Moyenne par propriétaire",
+        "TOP_HOLDERS": "Principaux détenteurs",
+        "PUBLIC_ONLY_NOTE": "Le nombre de contributions correspond au nombre de copies validées. Seuls les propriétaires disposant d'un profil public sont répertoriés.",
+        "NO_HOLDERS": "Aucun propriétaire public n'a encore été désigné pour cet élément.",
+        "HOLDER_COLUMN": "Détenteur",
+        "SHARE_COLUMN": "Partager",
+        "OWNED_COLUMN": "Réalisé"
       }
     },
     "TRADE_CHECKER": {

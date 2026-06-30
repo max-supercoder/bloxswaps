@@ -1,7 +1,12 @@
 "use client";
 
 import { cn, ScrollShadow, Separator } from "@heroui/react";
-import { FunnelIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import {
+  FunnelIcon,
+  MagnifyingGlassIcon,
+  TrendUpIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -28,10 +33,12 @@ type Props = {
   selectedRarities: string[];
   priceRange: [number, number];
   priceBounds: [number, number];
+  showTrendingOnly: boolean;
   onQueryChange: (q: string) => void;
   onTypesChange: (t: string[]) => void;
   onRarityChange: (r: string[]) => void;
   onPriceChange: (range: [number, number]) => void;
+  onTrendingChange: (value: boolean) => void;
   onOpenFilters?: () => void;
   filterCount?: number;
 };
@@ -123,10 +130,12 @@ export default function FilterBar({
   selectedRarities,
   priceRange,
   priceBounds,
+  showTrendingOnly,
   onQueryChange,
   onTypesChange,
   onRarityChange,
   onPriceChange,
+  onTrendingChange,
   onOpenFilters,
   filterCount = 0,
 }: Props) {
@@ -138,7 +147,7 @@ export default function FilterBar({
   const showTypes = selectedTypes.length > 0;
   const showRarities = selectedRarities.length > 0;
   const showPrice = priceFilterActive;
-  const hasChips = showTypes || showRarities || showPrice;
+  const hasChips = showTrendingOnly || showTypes || showRarities || showPrice;
   const dividerClass = "h-3.5 w-px shrink-0 self-center bg-white/10";
 
   return (
@@ -182,6 +191,20 @@ export default function FilterBar({
           hideScrollBar
           className="flex h-7 items-center gap-1"
         >
+          {showTrendingOnly && (
+            <ChipGroup
+              onClear={() => onTrendingChange(false)}
+              clearLabel={tFilters("TRENDING")}
+            >
+              <ChipLabel
+                icon={<TrendUpIcon size={11} weight="bold" />}
+                label={tFilters("TRENDING")}
+              />
+            </ChipGroup>
+          )}
+          {showTrendingOnly && (showTypes || showRarities || showPrice) && (
+            <Separator orientation="vertical" className={dividerClass} />
+          )}
           {showTypes && (
             <ChipGroup
               onClear={() => onTypesChange([])}

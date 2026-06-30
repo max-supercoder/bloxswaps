@@ -833,6 +833,7 @@
         "TRIGGER": "Filtros",
         "EXPAND": "Mostrar filtros",
         "COLLAPSE": "Ocultar filtros",
+        "TRENDING": "Em alta",
         "SEARCH_PLACEHOLDER": "Procurar por nome...",
         "RARITY": "Raridade",
         "TYPE": "Tipo",
@@ -851,13 +852,22 @@
         "NAME_ASC": "Nome: A → Z",
         "NAME_DESC": "Nome: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Itens exclusivos monitorizados",
+        "TOTAL_COPIES": "Total de textos monitorizados"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Nome",
         "COL_TYPE": "Tipo",
         "COL_RARITY": "Raridade",
         "COL_DEMAND": "Procura",
-        "COL_MARKET": "Valor de mercado",
+        "COL_MARKET": "Valor",
+        "COL_CHANGE": "Variação 24h",
+        "COL_CHANGE_SHORT": "24h",
+        "CHANGE_NEW": "Novo",
+        "COL_SUPPLY": "Conteúdo",
+        "COL_HOLDERS": "Proprietários",
         "EMPTY": "Não há itens a exibir.",
         "EMPTY_FILTERED": "Nenhum item corresponde a estes filtros.",
         "CHROMA": "CROMA"
@@ -1257,6 +1267,17 @@
             "ANSWER": "Valor é o preço que um item vale numa troca. A procura reflecte o quão ativamente os jogadores estão à procura desse item. Um objeto de valor elevado pode ter uma procura baixa se houver menos jogadores a negociar ativamente por ele, e um objeto de valor mais baixo pode ter uma procura elevada se for muito procurado. Ambos os factores são importantes para decidir se vale a pena aceitar uma troca."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Oferta em circulação",
+        "HOLDERS": "Proprietários",
+        "AVG_PER_OWNER": "Média por proprietário",
+        "TOP_HOLDERS": "Principais detentores",
+        "PUBLIC_ONLY_NOTE": "A contagem de contribuições inclui todas as cópias confirmadas. Apenas os proprietários com um perfil público são listados.",
+        "NO_HOLDERS": "Ainda não há proprietários públicos deste item.",
+        "HOLDER_COLUMN": "Titular",
+        "SHARE_COLUMN": "Partilhar",
+        "OWNED_COLUMN": "Concluído"
       }
     },
     "TRADE_CHECKER": {

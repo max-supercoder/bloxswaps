@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { ValueSheetItemResponseDto } from "@bloxswaps/dto";
 import { cn, Drawer } from "@heroui/react";
 import { CaretDoubleRightIcon } from "@phosphor-icons/react";
 import FilterBar from "@web/src/components/value-sheet/FilterBar";
@@ -22,7 +22,8 @@ import { useDebounce } from "use-debounce";
 import CategoryLinks from "./_components/CategoryLinks";
 
 type Props = {
-  items: ItemDetailsQuantityResponseDto[];
+  items: ValueSheetItemResponseDto[];
+  trendingIds?: string[];
   initialRarity?: string;
   initialType?: string;
   initialPage?: number;
@@ -30,6 +31,7 @@ type Props = {
 
 export default function Client({
   items,
+  trendingIds,
   initialRarity,
   initialType,
   initialPage = 1,
@@ -43,10 +45,28 @@ export default function Client({
   );
   const [sort, setSort] = useState<SortKey>(() => "market");
   const [dir, setDir] = useState<SortDir>(() => "desc");
+  const [showTrendingOnly, setShowTrendingOnly] = useState(false);
   const [debouncedQuery] = useDebounce(query, 300);
+
+  const trendingSet = useMemo(() => new Set(trendingIds ?? []), [trendingIds]);
+  const trendingCount = useMemo(
+    () => items.reduce((n, i) => (trendingSet.has(i.id) ? n + 1 : n), 0),
+    [items, trendingSet],
+  );
 
   const locale = useLocale() as Locale;
   const tFilters = useTranslations("PAGES.VALUE_SHEET.FILTERS");
+
+  // Totals reflect the whole list, independent of the active filters
+  const { uniqueItems, totalCopies } = useMemo(() => {
+    let unique = 0;
+    let copies = 0;
+    for (const item of items) {
+      if (item.circulatingSupply > 0) unique += 1;
+      copies += item.circulatingSupply;
+    }
+    return { uniqueItems: unique, totalCopies: copies };
+  }, [items]);
 
   const priceBounds = useMemo<[number, number]>(() => {
     if (items.length === 0) return [0, 0];
@@ -71,6 +91,9 @@ export default function Client({
 
   const filtered = useMemo(() => {
     let out = items;
+    if (showTrendingOnly) {
+      out = out.filter((i) => trendingSet.has(i.id));
+    }
     if (debouncedQuery.trim()) {
       const q = debouncedQuery.toLowerCase();
       out = out.filter((i) => {
@@ -102,11 +125,17 @@ export default function Client({
       });
     }
 
-    const marketValue = (i: ItemDetailsQuantityResponseDto) =>
+    const marketValue = (i: ValueSheetItemResponseDto) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
-    const demandValue = (i: ItemDetailsQuantityResponseDto) => {
+    const demandValue = (i: ValueSheetItemResponseDto) => {
       const value = i.currentPrices?.demand;
       return typeof value === "number" && !Number.isNaN(value) ? value : null;
+    };
+    const changeValue = (i: ValueSheetItemResponseDto) => {
+      const value = i.priceChange24h;
+      if (value === null || value === undefined) return null;
+      const n = new Decimal(value).toNumber();
+      return Number.isFinite(n) ? n : null;
     };
 
     out = [...out].sort((a, b) => {
@@ -123,6 +152,18 @@ export default function Client({
           if (bDemand === null) return -1;
           return dir === "asc" ? aDemand - bDemand : bDemand - aDemand;
         }
+        case "change": {
+          const aChange = changeValue(a);
+          const bChange = changeValue(b);
+          if (aChange === null && bChange === null) return 0;
+          if (aChange === null) return 1;
+          if (bChange === null) return -1;
+          return dir === "asc" ? aChange - bChange : bChange - aChange;
+        }
+        case "supply":
+          return dir === "asc"
+            ? a.circulatingSupply - b.circulatingSupply
+            : b.circulatingSupply - a.circulatingSupply;
         default:
           return dir === "asc"
             ? marketValue(a).comparedTo(marketValue(b))
@@ -136,6 +177,8 @@ export default function Client({
     debouncedQuery,
     selectedRarities,
     selectedTypes,
+    showTrendingOnly,
+    trendingSet,
     sort,
     dir,
     priceBounds[0],
@@ -215,12 +258,14 @@ export default function Client({
   const handlePriceChange = withPageReset(setPriceRange);
   const handleSortChange = withPageReset(setSort);
   const handleDirChange = withPageReset(setDir);
+  const handleTrendingChange = withPageReset(setShowTrendingOnly);
 
   const handleReset = () => {
     setQuery("");
     setSelectedRarities([]);
     setSelectedTypes([]);
     setPriceRange(priceBounds);
+    setShowTrendingOnly(false);
     setSort("market");
     setDir("desc");
     if (initialRarity || initialType) {
@@ -244,7 +289,8 @@ export default function Client({
     (query ? 1 : 0) +
     selectedRarities.length +
     selectedTypes.length +
-    (priceFilterActive ? 1 : 0);
+    (priceFilterActive ? 1 : 0) +
+    (showTrendingOnly ? 1 : 0);
 
   const filterProps = {
     items,
@@ -253,10 +299,13 @@ export default function Client({
     selectedTypes,
     priceRange,
     priceBounds,
+    showTrendingOnly,
+    trendingCount,
     onQueryChange: handleQueryChange,
     onRarityChange: handleRarityChange,
     onTypesChange: handleTypesChange,
     onPriceChange: handlePriceChange,
+    onTrendingChange: handleTrendingChange,
   };
 
   return (
@@ -267,6 +316,8 @@ export default function Client({
             locale={locale}
             rarity={initialRarity}
             type={initialType}
+            uniqueItems={uniqueItems}
+            totalCopies={totalCopies}
           />
         </div>
         <div
@@ -318,11 +369,13 @@ export default function Client({
                 selectedRarities={selectedRarities}
                 priceRange={priceRange}
                 priceBounds={priceBounds}
+                showTrendingOnly={showTrendingOnly}
                 filterCount={filterCount}
                 onQueryChange={handleQueryChange}
                 onTypesChange={handleTypesChange}
                 onRarityChange={handleRarityChange}
                 onPriceChange={handlePriceChange}
+                onTrendingChange={handleTrendingChange}
                 onOpenFilters={() => setIsFiltersOpen(true)}
               />
             </div>

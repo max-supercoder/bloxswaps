@@ -291,7 +291,7 @@ export default async function sitemap(props: {
       mm2ValueSlugs.add(itemHrefSlug(item));
     }
   } catch (error) {
-    console.error("Error fetching items for mm2-values sitemap:", error);
+    console.error("Error fetching items for sitemap:", error);
   }
 
   for (const valueSlug of mm2ValueSlugs) {

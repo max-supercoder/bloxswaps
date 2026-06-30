@@ -102,6 +102,22 @@ export async function getTopItemsCached(): Promise<ItemDetailsResponseDto[]> {
   }
 }
 
+export async function getTrendingItemsCached(): Promise<
+  ItemDetailsResponseDto[]
+> {
+  try {
+    const res = await fetch(
+      `${env.NEXT_PUBLIC_API_BASE_URI}/stats/trending-items`,
+      { next: { revalidate: ONE_HOUR_SECONDS } },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data: ItemDetailsResponseDto[] };
+    return json.data ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getPriceHistoryCached(
   itemDetailsId: ItemDetails["id"],
 ): Promise<PriceHistoryPointResponseDto[]> {

@@ -832,6 +832,7 @@
         "TRIGGER": "Filtre",
         "EXPAND": "Afișează filtrele",
         "COLLAPSE": "Ascunde filtrele",
+        "TRENDING": "Tendințe",
         "SEARCH_PLACEHOLDER": "Caută după nume...",
         "RARITY": "Raritate",
         "TYPE": "Tip",
@@ -850,13 +851,22 @@
         "NAME_ASC": "Nume: A → Z",
         "NAME_DESC": "Nume: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Articole unice monitorizate",
+        "TOTAL_COPIES": "Numărul total de texte monitorizate"
+      },
       "TABLE": {
         "COL_ITEM": "Obiect",
         "COL_NAME": "Nume",
         "COL_TYPE": "Tip",
         "COL_RARITY": "Raritate",
         "COL_DEMAND": "Cerere",
-        "COL_MARKET": "Valoare de piață",
+        "COL_MARKET": "Valoare",
+        "COL_CHANGE": "Variație în ultimele 24 de ore",
+        "COL_CHANGE_SHORT": "24h",
+        "CHANGE_NEW": "Nou",
+        "COL_SUPPLY": "Furnizați",
+        "COL_HOLDERS": "Proprietari",
         "EMPTY": "Nu există obiecte de afișat.",
         "EMPTY_FILTERED": "Niciun obiect nu se potrivește acestor filtre.",
         "CHROMA": "CHROMA"
@@ -1256,6 +1266,17 @@
             "ANSWER": "Valoarea este prețul pe care îl are un obiect într-un schimb. Cererea reflectă cât de activ caută jucătorii acel obiect. Un obiect de valoare mare poate avea cerere mică dacă mai puțini jucători îl caută activ, iar un obiect de valoare mai mică poate avea cerere mare dacă este foarte căutat. Ambii factori contează când decizi dacă merită să accepți un schimb."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Oferta în circulație",
+        "HOLDERS": "Proprietari",
+        "AVG_PER_OWNER": "Media pe proprietar",
+        "TOP_HOLDERS": "Cei mai mari deținători",
+        "PUBLIC_ONLY_NOTE": "Se ia în calcul fiecare text confirmat. Sunt afișați doar proprietarii cu profil public.",
+        "NO_HOLDERS": "Nu există încă proprietari publici ai acestui element.",
+        "HOLDER_COLUMN": "Deținător",
+        "SHARE_COLUMN": "Distribuie",
+        "OWNED_COLUMN": "Realizat"
       }
     },
     "TRADE_CHECKER": {

@@ -832,6 +832,7 @@
         "TRIGGER": "Filters",
         "EXPAND": "Filters tonen",
         "COLLAPSE": "Filters verbergen",
+        "TRENDING": "Trending",
         "SEARCH_PLACEHOLDER": "Zoeken op naam...",
         "RARITY": "Zeldzaamheid",
         "TYPE": "Type",
@@ -850,13 +851,22 @@
         "NAME_ASC": "Naam: A → Z",
         "NAME_DESC": "Naam: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Bijgehouden unieke items",
+        "TOTAL_COPIES": "Totaal aantal bijgehouden teksten"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Naam",
         "COL_TYPE": "Type",
         "COL_RARITY": "Zeldzaamheid",
         "COL_DEMAND": "Vraag",
-        "COL_MARKET": "Marktwaarde",
+        "COL_MARKET": "Waarde",
+        "COL_CHANGE": "Verandering in 24 uur",
+        "COL_CHANGE_SHORT": "24 uur",
+        "CHANGE_NEW": "Nieuw",
+        "COL_SUPPLY": "Aanleveren",
+        "COL_HOLDERS": "Eigenaren",
         "EMPTY": "Geen items om weer te geven.",
         "EMPTY_FILTERED": "Geen items komen overeen met deze filters.",
         "CHROMA": "CHROMA"
@@ -1256,6 +1266,17 @@
             "ANSWER": "Waarde is de prijs die een item waard is in een trade. Vraag geeft aan hoe actief spelers naar dat item zoeken. Een high-value item kan lage vraag hebben als minder spelers er actief voor traden, en een lager gewaardeerd item kan hoge vraag hebben als het breed gewild is. Beide factoren zijn belangrijk bij het bepalen of een trade de moeite waard is."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Circulerende voorraad",
+        "HOLDERS": "Eigenaren",
+        "AVG_PER_OWNER": "Gemiddelde per eigenaar",
+        "TOP_HOLDERS": "Topbezitters",
+        "PUBLIC_ONLY_NOTE": "Elke bevestigde tekst wordt meegeteld. Alleen eigenaren met een openbaar profiel worden vermeld.",
+        "NO_HOLDERS": "Er zijn nog geen openbare eigenaren van dit item.",
+        "HOLDER_COLUMN": "Houder",
+        "SHARE_COLUMN": "Delen",
+        "OWNED_COLUMN": "In bezit"
       }
     },
     "TRADE_CHECKER": {

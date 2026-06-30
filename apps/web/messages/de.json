@@ -833,6 +833,7 @@
         "TRIGGER": "Filter",
         "EXPAND": "Filter anzeigen",
         "COLLAPSE": "Filter ausblenden",
+        "TRENDING": "Im Trend",
         "SEARCH_PLACEHOLDER": "Suche nach Namen...",
         "RARITY": "Rarität",
         "TYPE": "Typ",
@@ -851,13 +852,22 @@
         "NAME_ASC": "Name: A → Z",
         "NAME_DESC": "Name: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Verfolgte einzigartige Artikel",
+        "TOTAL_COPIES": "Gesamtzahl der erfassten Texte"
+      },
       "TABLE": {
         "COL_ITEM": "Artikel",
         "COL_NAME": "Name",
         "COL_TYPE": "Typ",
         "COL_RARITY": "Rarität",
         "COL_DEMAND": "Nachfrage",
-        "COL_MARKET": "Marktwert",
+        "COL_MARKET": "Wert",
+        "COL_CHANGE": "24-Std-Änderung",
+        "COL_CHANGE_SHORT": "24 Std",
+        "CHANGE_NEW": "Neu",
+        "COL_SUPPLY": "Lieferumfang",
+        "COL_HOLDERS": "Eigentümer",
         "EMPTY": "Keine Artikel zum Anzeigen.",
         "EMPTY_FILTERED": "Es wurden keine Ergebnisse gefunden, die diesen Filtern entsprechen.",
         "CHROMA": "CHROMA"
@@ -1257,6 +1267,17 @@
             "ANSWER": "Der Wert ist der Preis, den ein Gegenstand beim Handel hat. Die Nachfrage zeigt, wie viele Spieler ihn suchen. Ein teurer Gegenstand kann wenig Nachfrage haben, wenn nur wenige handeln, ein billiger dagegen viel, wenn er begehrt ist. Beide Faktoren helfen entscheiden, ob sich ein Handel lohnt."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Umlaufende Menge",
+        "HOLDERS": "Eigentümer",
+        "AVG_PER_OWNER": "Durchschnitt pro Eigentümer",
+        "TOP_HOLDERS": "Top-Inhaber",
+        "PUBLIC_ONLY_NOTE": "Als „Supply“ gilt jede bestätigte Kopie. Es werden nur Eigentümer mit einem öffentlichen Profil aufgeführt.",
+        "NO_HOLDERS": "Bisher gibt es noch keine öffentlichen Eigentümer dieses Artikels.",
+        "HOLDER_COLUMN": "Inhaber",
+        "SHARE_COLUMN": "Teilen",
+        "OWNED_COLUMN": "Erledigt"
       }
     },
     "TRADE_CHECKER": {

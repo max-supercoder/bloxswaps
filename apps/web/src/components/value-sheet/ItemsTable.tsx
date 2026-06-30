@@ -1,11 +1,13 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type { ValueSheetItemResponseDto } from "@bloxswaps/dto";
 import { cn, Table } from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
   ArrowDownIcon,
   ArrowUpIcon,
+  TrendDownIcon,
+  TrendUpIcon,
 } from "@phosphor-icons/react";
 import type {
   SortDir,
@@ -13,14 +15,16 @@ import type {
 } from "@web/src/components/value-sheet/SidebarFilters";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { Link } from "@web/src/i18n/navigation";
+import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ItemDetailsModal from "./ItemDetailsModal";
+import { formatPercent } from "./usePriceMetrics";
 import { formatValue, hexToRgba, itemHrefSlug, rarityHex } from "./utils";
 
 type Props = {
-  items: ItemDetailsQuantityResponseDto[];
+  items: ValueSheetItemResponseDto[];
   sort: SortKey;
   dir: SortDir;
   hasActiveFilters: boolean;
@@ -63,8 +67,77 @@ function EmptyState({
 const SORT_DEFAULTS: Record<SortKey, SortDir> = {
   market: "desc",
   demand: "desc",
+  supply: "desc",
   name: "asc",
+  change: "desc",
 };
+
+// Maps a 0-9 demand score to a traffic-light color for the mobile meta dot
+function demandColor(demand: number) {
+  if (demand >= 7) return "var(--success)";
+  if (demand >= 4) return "#f5a524";
+  return "var(--danger)";
+}
+
+// Renders the 24h market-price delta: absolute change on top
+function PriceDelta({
+  change,
+  marketPrice,
+  compact,
+}: {
+  change: ValueSheetItemResponseDto["priceChange24h"];
+  marketPrice:
+    | ValueSheetItemResponseDto["currentPrices"]["marketPrice"]
+    | undefined;
+  compact?: boolean;
+}) {
+  const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
+
+  if (change === null || change === undefined) {
+    return (
+      <span className="text-[11px] font-medium text-white/30">
+        {t("CHANGE_NEW")}
+      </span>
+    );
+  }
+
+  const delta = new Decimal(change);
+  const isUp = delta.gt(0);
+  const isDown = delta.lt(0);
+  const color = isUp
+    ? "var(--success)"
+    : isDown
+      ? "var(--danger)"
+      : "rgba(255,255,255,0.45)";
+  const signed = `${isDown ? "-" : "+"}${formatValue(delta.abs())}`;
+
+  const current = new Decimal(marketPrice ?? 0);
+  const prev = current.minus(delta);
+  const pct = prev.gt(0) ? delta.div(prev).times(100).toNumber() : null;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex tabular-nums",
+        compact
+          ? "items-center gap-1 text-xs font-medium"
+          : "flex-col items-center leading-tight",
+      )}
+      style={{ color }}
+    >
+      <span className="inline-flex items-center gap-0.5 font-semibold">
+        {isUp && <TrendUpIcon size={11} weight="bold" />}
+        {isDown && <TrendDownIcon size={11} weight="bold" />}
+        {signed}
+      </span>
+      {!compact && pct !== null && (
+        <span className="text-[10px] font-medium opacity-80">
+          {formatPercent(pct)}
+        </span>
+      )}
+    </span>
+  );
+}
 
 function SortIndicator({ active, dir }: { active: boolean; dir: SortDir }) {
   return (
@@ -112,10 +185,9 @@ export default function ItemsTable({
   const device = useDeviceType();
   const isMobile = device === "mobile";
   const [activeItem, setActiveItem] =
-    useState<ItemDetailsQuantityResponseDto | null>(null);
+    useState<ValueSheetItemResponseDto | null>(null);
 
-  const openItem = (item: ItemDetailsQuantityResponseDto) =>
-    setActiveItem(item);
+  const openItem = (item: ValueSheetItemResponseDto) => setActiveItem(item);
 
   const handleSortClick = (key: SortKey) => {
     if (sort === key) {
@@ -128,43 +200,65 @@ export default function ItemsTable({
 
   const sortOptions: { key: SortKey; label: string }[] = [
     { key: "market", label: t("COL_MARKET") },
+    { key: "change", label: t("COL_CHANGE_SHORT") },
     { key: "demand", label: t("COL_DEMAND") },
+    { key: "supply", label: t("COL_SUPPLY") },
     { key: "name", label: t("COL_NAME") },
   ];
+
+  const headerButton = (key: SortKey, label: string, center?: boolean) => (
+    <button
+      type="button"
+      onClick={() => handleSortClick(key)}
+      className={cn(
+        "inline-flex items-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors -mx-1 px-1",
+        center && "w-full justify-center",
+        sort === key ? "text-white" : "hover:text-white/80",
+      )}
+    >
+      {label}
+      <SortIndicator active={sort === key} dir={dir} />
+    </button>
+  );
 
   return (
     <>
       {isMobile ? (
         <div className="flex flex-col gap-2">
-          <div className="flex h-9 items-center gap-1 rounded-lg border border-white/8 bg-white/5 p-0.5">
-            {sortOptions.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onSortChange(key)}
-                className={cn(
-                  "flex-1 rounded-md px-2 py-1 text-xs cursor-pointer transition-colors",
-                  sort === key
-                    ? "bg-white/10 font-medium text-white"
-                    : "text-white/60 hover:text-white/80",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-            <div className="mx-0.5 h-4 w-px shrink-0 bg-white/10" />
-            <button
-              type="button"
-              onClick={() => onDirChange(dir === "asc" ? "desc" : "asc")}
-              aria-label={dir === "asc" ? "Ascending" : "Descending"}
-              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white"
-            >
-              {dir === "asc" ? (
-                <ArrowUpIcon size={14} weight="bold" />
-              ) : (
-                <ArrowDownIcon size={14} weight="bold" />
-              )}
-            </button>
+          <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg border border-white/8 bg-white/5 p-1 scrollbar-none">
+            {sortOptions.map(({ key, label }) => {
+              const active = sort === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSortClick(key)}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex h-full min-w-fit flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-2.5 text-xs cursor-pointer transition-colors",
+                    active
+                      ? "bg-white/10 font-medium text-white"
+                      : "text-white/55 hover:text-white/80",
+                  )}
+                >
+                  {label}
+                  {active &&
+                    (dir === "asc" ? (
+                      <ArrowUpIcon
+                        size={11}
+                        weight="bold"
+                        className="shrink-0 text-white/70"
+                      />
+                    ) : (
+                      <ArrowDownIcon
+                        size={11}
+                        weight="bold"
+                        className="shrink-0 text-white/70"
+                      />
+                    ))}
+                </button>
+              );
+            })}
           </div>
 
           <div className="rounded-md overflow-hidden">
@@ -192,7 +286,7 @@ export default function ItemsTable({
                           e.preventDefault();
                           openItem(i);
                         }}
-                        className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-left cursor-pointer hover:bg-white/3 transition-colors"
+                        className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left cursor-pointer transition-colors hover:bg-white/3 active:bg-white/5"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div
@@ -224,27 +318,47 @@ export default function ItemsTable({
                               </div>
                             </div>
                           </div>
-                          <div className="min-w-0">
-                            <div className="text-white text-sm font-medium truncate leading-tight">
+                          <div className="min-w-0 flex flex-col gap-1">
+                            <div className="text-white text-sm font-medium leading-snug line-clamp-2">
                               {i.chroma
                                 ? `Chroma ${i.displayName}`
                                 : i.displayName}
                             </div>
-                            <div className="text-white/60 text-[11px] truncate leading-tight">
-                              {i.type || "-"}
+                            <div className="flex items-center gap-2 text-[11px] leading-none tabular-nums">
+                              <span className="text-white/50 truncate">
+                                {i.type || "-"}
+                              </span>
+                              <span className="h-2.5 w-px shrink-0 bg-white/10" />
+                              <span className="inline-flex shrink-0 items-center gap-1">
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{
+                                    background:
+                                      typeof demand === "number"
+                                        ? demandColor(demand)
+                                        : "rgba(255,255,255,0.2)",
+                                  }}
+                                />
+                                <span className="text-white/60">
+                                  {t("COL_DEMAND")} {hasDemand ? demand : "-"}
+                                </span>
+                              </span>
+                              <span className="shrink-0 text-white/40">
+                                {t("COL_SUPPLY")}{" "}
+                                {i.circulatingSupply.toLocaleString()}
+                              </span>
                             </div>
                           </div>
                         </div>
-                        <div className="text-right shrink-0 flex items-center gap-2">
-                          <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
-                            {t("COL_DEMAND")}
-                          </span>
-                          <span className="text-white text-xs font-medium tabular-nums">
-                            {hasDemand ? demand : "-"}
-                          </span>
-                          <span className="text-white text-sm font-semibold tabular-nums ms-2">
+                        <div className="shrink-0 flex flex-col items-end gap-0.5">
+                          <span className="text-white text-sm font-semibold tabular-nums">
                             {formatValue(i.currentPrices?.marketPrice)}
                           </span>
+                          <PriceDelta
+                            compact
+                            change={i.priceChange24h}
+                            marketPrice={i.currentPrices?.marketPrice}
+                          />
                         </div>
                       </Link>
                     </li>
@@ -267,7 +381,7 @@ export default function ItemsTable({
             <Table.ScrollContainer>
               <Table.Content
                 aria-label="Item values table"
-                className="min-w-[640px] w-full table-fixed"
+                className="min-w-[760px] w-full table-fixed"
               >
                 <Table.Header>
                   <Table.Column
@@ -300,39 +414,39 @@ export default function ItemsTable({
                     {t("COL_RARITY")}
                   </Table.Column>
                   <Table.Column
+                    id="supply"
+                    className="w-28 bg-white/5 text-center text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
+                    {headerButton("supply", t("COL_SUPPLY"), true)}
+                  </Table.Column>
+                  <Table.Column
                     id="demand"
                     className="w-28 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
-                    <button
-                      type="button"
-                      onClick={() => handleSortClick("demand")}
-                      className={cn(
-                        "inline-flex items-center justify-center gap-1.5 uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
-                        sort === "demand"
-                          ? "text-white"
-                          : "hover:text-white/80",
-                      )}
-                    >
-                      {t("COL_DEMAND")}
-                      <SortIndicator active={sort === "demand"} dir={dir} />
-                    </button>
+                    {headerButton("demand", t("COL_DEMAND"), true)}
                   </Table.Column>
                   <Table.Column
                     id="market"
                     className="w-32 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
                   >
+                    {headerButton("market", t("COL_MARKET"), true)}
+                  </Table.Column>
+                  <Table.Column
+                    id="change"
+                    className="w-28 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-white/50 py-2"
+                  >
                     <button
                       type="button"
-                      onClick={() => handleSortClick("market")}
+                      onClick={() => handleSortClick("change")}
                       className={cn(
-                        "inline-flex items-center justify-start gap-1.5 whitespace-nowrap uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
-                        sort === "market"
+                        "inline-flex items-center justify-center gap-1.5 whitespace-nowrap uppercase tracking-wider cursor-pointer transition-colors w-full -mx-1 px-1",
+                        sort === "change"
                           ? "text-white"
                           : "hover:text-white/80",
                       )}
                     >
-                      {t("COL_MARKET")}
-                      <SortIndicator active={sort === "market"} dir={dir} />
+                      {t("COL_CHANGE")}
+                      <SortIndicator active={sort === "change"} dir={dir} />
                     </button>
                   </Table.Column>
                 </Table.Header>
@@ -425,6 +539,11 @@ export default function ItemsTable({
                         </Table.Cell>
                         <Table.Cell className="text-center py-2">
                           <span className="text-sm text-white/80 tabular-nums">
+                            {i.circulatingSupply.toLocaleString()}
+                          </span>
+                        </Table.Cell>
+                        <Table.Cell className="text-center py-2">
+                          <span className="text-sm text-white/80 tabular-nums">
                             {hasDemand ? demand : "-"}
                           </span>
                         </Table.Cell>
@@ -432,6 +551,12 @@ export default function ItemsTable({
                           <span className="text-sm font-semibold text-white tabular-nums">
                             {formatValue(i.currentPrices?.marketPrice)}
                           </span>
+                        </Table.Cell>
+                        <Table.Cell className="text-center py-2">
+                          <PriceDelta
+                            change={i.priceChange24h}
+                            marketPrice={i.currentPrices?.marketPrice}
+                          />
                         </Table.Cell>
                       </Table.Row>
                     );

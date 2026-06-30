@@ -832,6 +832,7 @@
         "TRIGGER": "Penapis",
         "EXPAND": "Tunjuk penapis",
         "COLLAPSE": "Sembunyi penapis",
+        "TRENDING": "Tren",
         "SEARCH_PLACEHOLDER": "Cari mengikut nama...",
         "RARITY": "Rarity",
         "TYPE": "Jenis",
@@ -850,13 +851,22 @@
         "NAME_ASC": "Nama: A → Z",
         "NAME_DESC": "Nama: Z → A"
       },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Item unik yang dijejaki",
+        "TOTAL_COPIES": "Jumlah salinan yang dijejaki"
+      },
       "TABLE": {
         "COL_ITEM": "Item",
         "COL_NAME": "Nama",
         "COL_TYPE": "Jenis",
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Permintaan",
-        "COL_MARKET": "Nilai Pasaran",
+        "COL_MARKET": "Nilai",
+        "COL_CHANGE": "Perubahan 24 jam",
+        "COL_CHANGE_SHORT": "24 jam",
+        "CHANGE_NEW": "Baharu",
+        "COL_SUPPLY": "Bekalan",
+        "COL_HOLDERS": "Pemilik",
         "EMPTY": "Tiada item untuk dipaparkan.",
         "EMPTY_FILTERED": "Tiada item sepadan dengan penapis ini.",
         "CHROMA": "CHROMA"
@@ -1256,6 +1266,17 @@
             "ANSWER": "Nilai ialah harga sesuatu item dalam dagangan. Permintaan mencerminkan seberapa aktif pemain mencari item itu. Item bernilai tinggi boleh mempunyai permintaan rendah jika kurang pemain aktif berdagang untuknya, dan item bernilai lebih rendah boleh mempunyai permintaan tinggi jika sangat dicari. Kedua-dua faktor penting semasa menentukan sama ada dagangan berbaloi."
           }
         }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Bekalan Beredar",
+        "HOLDERS": "Pemilik",
+        "AVG_PER_OWNER": "Purata per pemilik",
+        "TOP_HOLDERS": "Pemegang Teratas",
+        "PUBLIC_ONLY_NOTE": "Bekalan mengambil kira setiap salinan yang disahkan. Hanya pemilik dengan profil awam akan disenaraikan.",
+        "NO_HOLDERS": "Tiada pemilik awam bagi item ini setakat ini.",
+        "HOLDER_COLUMN": "Pemegang",
+        "SHARE_COLUMN": "Kongsi",
+        "OWNED_COLUMN": "Dimiliki"
       }
     },
     "TRADE_CHECKER": {
