@@ -20,25 +20,60 @@ const puppeteer = puppeteerExtra;
 
 // ─── config ────────────────────────────────────────────────────────────────
 
-const CHROME_EXE = executablePath();
-const EXTENSION_SOURCE = path.join(__dirname, "../captcha-extension");
+// CHROME_PATH lets you point at a specific Chrome (e.g. the Chrome-for-Testing
+// build NOVA ships) — defaults to puppeteer's bundled Chrome
+const CHROME_EXE = process.env.CHROME_PATH || executablePath();
+const YES_EXTENSION_SOURCE = path.join(__dirname, "../captcha-extension");
+const OMO_EXTENSION_SOURCE = path.join(__dirname, "../omo-extension");
+// Real desktop window size — viewport tracks the window (see defaultViewport: null)
+const WINDOW_WIDTH = Number(process.env.WINDOW_WIDTH) || 1280;
+const WINDOW_HEIGHT = Number(process.env.WINDOW_HEIGHT) || 800;
 // Short breather between full sweeps — poll continuously, no long idle
 const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 5_000;
 const SOLVE_TIMEOUT = Number(process.env.SOLVE_TIMEOUT) || 180_000;
-// Solve attempts per account within a single round before giving up
-const SOLVE_RETRIES = Number(process.env.SOLVE_RETRIES) || 10;
+// After a solve, re-probe join-game this many times before declaring it failed
+const POST_SOLVE_PROBES = Number(process.env.POST_SOLVE_PROBES) || 3;
+const POST_SOLVE_PROBE_DELAY =
+  Number(process.env.POST_SOLVE_PROBE_DELAY) || 2_000;
+// Solve attempts per provider within a round — try OmoCaptcha first, fall back to YesCaptcha
+const OMO_RETRIES = Number(process.env.OMO_RETRIES) || 5;
+const YES_RETRIES =
+  Number(process.env.YES_RETRIES) || Number(process.env.SOLVE_RETRIES) || 5;
 // Short pause between solve attempts
 const RETRY_DELAY = Number(process.env.RETRY_DELAY) || 5_000;
 // Near-immediate re-check while captchas are still pending — loop right back
 const RETRY_POLL_INTERVAL = Number(process.env.RETRY_POLL_INTERVAL) || 3_000;
 const YESCAPTCHA_KEY = process.env.YESCAPTCHA_KEY;
+const OMOCAPTCHA_KEY = process.env.OMOCAPTCHA_KEY;
+const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL;
 
 const ZENROWS_USER = process.env.ZENROWS_USER;
 const ZENROWS_PASS = process.env.ZENROWS_PASS;
 const ZENROWS_HOST = process.env.ZENROWS_HOST || "superproxy.zenrows.com";
 const ZENROWS_PORT = Number(process.env.ZENROWS_PORT) || 1338;
 const ZENROWS_COUNTRY = process.env.ZENROWS_COUNTRY || "ca";
-const ZENROWS_TTL = process.env.ZENROWS_TTL || "10m";
+// Match the browser to the proxy exit country — Arkose cross-checks timezone +
+// language against the IP. Timezone is resolved live from the exit IP (below);
+// these are the per-country locale + timezone fallback.
+const COUNTRY_TZ = {
+  ca: "America/Toronto",
+  us: "America/New_York",
+  gb: "Europe/London",
+  au: "Australia/Sydney",
+  de: "Europe/Berlin",
+  fr: "Europe/Paris",
+};
+const COUNTRY_LANG = {
+  ca: "en-CA,en;q=0.9",
+  us: "en-US,en;q=0.9",
+  gb: "en-GB,en;q=0.9",
+  au: "en-AU,en;q=0.9",
+  de: "de-DE,de;q=0.9,en;q=0.8",
+  fr: "fr-FR,fr;q=0.9,en;q=0.8",
+};
+const FALLBACK_TZ = COUNTRY_TZ[ZENROWS_COUNTRY] || "America/Toronto";
+const ACCEPT_LANGUAGE = COUNTRY_LANG[ZENROWS_COUNTRY] || "en-US,en;q=0.9";
+const LOCALE = ACCEPT_LANGUAGE.split(",")[0];
 
 if (!ZENROWS_USER) {
   console.error("ZENROWS_USER required");
@@ -53,22 +88,47 @@ if (!YESCAPTCHA_KEY) {
   process.exit(1);
 }
 
-// Inject YesCaptcha key into a temp copy of the extension
-function buildExtension(key) {
+// Inject the YesCaptcha key into a temp copy of the extension (config.js)
+function buildYesExtension(key) {
   const dir = mkdtempSync(path.join(tmpdir(), "yescaptcha-"));
-  cpSync(EXTENSION_SOURCE, dir, { recursive: true });
+  cpSync(YES_EXTENSION_SOURCE, dir, { recursive: true });
   const configPath = path.join(dir, "config.js");
-  writeFileSync(
-    configPath,
-    readFileSync(configPath, "utf8").replace(
-      /clientKey:\s*'[^']*'/,
-      `clientKey: '${key}'`,
-    ),
+  const patched = readFileSync(configPath, "utf8").replace(
+    /clientKey:\s*["'][^"']*["']/,
+    `clientKey: "${key}"`,
   );
+  if (!patched.includes(`clientKey: "${key}"`))
+    throw new Error(
+      "buildYesExtension: failed to inject YESCAPTCHA_KEY into config.js",
+    );
+  writeFileSync(configPath, patched);
   return dir;
 }
 
-const EXTENSION_DIR = buildExtension(YESCAPTCHA_KEY);
+// Inject the OmoCaptcha key into a temp copy of the extension (configs.json).
+// The extension background seeds chrome.storage from configs.json on a fresh profile.
+function buildOmoExtension(key) {
+  const dir = mkdtempSync(path.join(tmpdir(), "omocaptcha-"));
+  cpSync(OMO_EXTENSION_SOURCE, dir, { recursive: true });
+  const configPath = path.join(dir, "configs.json");
+  const cfg = JSON.parse(readFileSync(configPath, "utf8"));
+  cfg.api_key = key;
+  writeFileSync(configPath, JSON.stringify(cfg, null, 2));
+  return dir;
+}
+
+const YES_EXTENSION_DIR = buildYesExtension(YESCAPTCHA_KEY);
+const OMO_EXTENSION_DIR = OMOCAPTCHA_KEY
+  ? buildOmoExtension(OMOCAPTCHA_KEY)
+  : null;
+
+// Try OmoCaptcha first (when keyed), then fall back to the proven YesCaptcha
+const PROVIDERS = [
+  ...(OMO_EXTENSION_DIR
+    ? [{ name: "OmoCaptcha", dir: OMO_EXTENSION_DIR, retries: OMO_RETRIES }]
+    : []),
+  { name: "YesCaptcha", dir: YES_EXTENSION_DIR, retries: YES_RETRIES },
+];
 
 const prisma = new PrismaClient();
 
@@ -94,15 +154,45 @@ const DIV = () =>
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ─── discord ───────────────────────────────────────────────────────────────
+
+const DISCORD_CAPTCHA = 0xf59e0b;
+const DISCORD_SUCCESS = 0x22c55e;
+const DISCORD_FAILED = 0xef4444;
+
+// Best-effort webhook alert — never throws, never blocks the solve loop
+function sendDiscordAlert(title, botName, color) {
+  if (!DISCORD_WEBHOOK_URL) return;
+  undiciFetch(DISCORD_WEBHOOK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      embeds: [
+        {
+          title,
+          color,
+          fields: [{ name: "Bot", value: String(botName), inline: true }],
+          timestamp: new Date().toISOString(),
+        },
+      ],
+    }),
+  }).catch(() => {});
+}
+
 // ─── zenrows ───────────────────────────────────────────────────────────────
 
 function makeSessionId() {
   return Math.random().toString(36).slice(2, 14);
 }
 
+// Each try gets its own sticky session: a fresh sessionId pins one exit IP for
+// ZenRows' 10-minute session window, reused for BOTH the probe and the browser
+// solve so Roblox issues and validates the challenge from the SAME IP. No ttl —
+// the session id alone holds the IP far longer than a solve, then the next try
+// gets a fresh session/IP.
 function getProxy() {
   const sessionId = makeSessionId();
-  const password = `${ZENROWS_PASS}_country-${ZENROWS_COUNTRY}_ttl-${ZENROWS_TTL}_session-${sessionId}`;
+  const password = `${ZENROWS_PASS}_country-${ZENROWS_COUNTRY}_session-${sessionId}`;
   return {
     scheme: "https",
     proxy_address: ZENROWS_HOST,
@@ -119,6 +209,20 @@ function makeProxyAgent(proxy) {
   return new ProxyAgent(
     `${proxy.scheme}://${user}:${pass}@${proxy.proxy_address}:${proxy.port}`,
   );
+}
+
+// Resolve the proxy exit IP's timezone via a lookup through the SAME proxy, so the
+// browser clock matches the IP. Best-effort — falls back to the country default.
+async function lookupTimezone(dispatcher) {
+  try {
+    const res = await undiciFetch(
+      "http://ip-api.com/json/?fields=status,timezone",
+      { dispatcher },
+    );
+    const j = await res.json();
+    if (j.status === "success" && j.timezone) return j.timezone;
+  } catch {}
+  return FALLBACK_TZ;
 }
 
 function describeErr(e) {
@@ -258,12 +362,144 @@ const SOLVE_LISTENER_JS = `
     }
   }
 
-  if (!window._nova_omo_watch) {
-    window._nova_omo_watch = true;
+  // Universal DOM completion bridge (mirrors NOVA's nova-bridge.js). OmoCaptcha
+  // emits NO programmatic solve signal — it only renders an Arkose victory screen
+  // and a #captcha-message banner. This watches the DOM in every frame and
+  // synthesizes the same 'challenge-completed' + captchaToken messages that
+  // YesCaptcha posts natively, so the solve loop detects completion either way.
+  if (!window.__novaBridgeInit) {
+    window.__novaBridgeInit = true;
     var lastText = '';
-    function send(t) { try { var msg = { __nova_omo: true, text: t }; if (isTop) { window.postMessage(msg, '*'); } else { try { window.top.postMessage(msg, '*'); } catch(e) {} try { window.parent.postMessage(msg, '*'); } catch(e) {} } } catch(e) {} }
-    function tick() { try { var n = document.getElementById('captcha-message'); if (!n) return; var t = (n.innerText || n.textContent || '').trim(); if (!t || t === lastText) return; lastText = t; send(t); } catch(e) {} }
-    setInterval(tick, 200);
+    var lastToken = '';
+    var verifiedSent = false;
+    var failedSent = false;
+
+    var RESTART_SELECTORS = [
+      '[class*="restart-button"]',
+      'a[aria-label="Start over with a different challenge" i]',
+      'div[class*="tile-game-fail box screen"] button',
+      'div[class*="match-game-fail box screen"] button',
+      'div[class*="error box screen"] button',
+      'button[id="wrong_children_button"]',
+      'button[id="wrongTimeout_children_button"]',
+      'button[data-theme="home.verifyButton"]',
+      'button[id="home_children_button"]',
+      'button[aria-describedby="descriptionVerify"]'
+    ];
+
+    function tryRestart() {
+      for (var i = 0; i < RESTART_SELECTORS.length; i++) {
+        try {
+          var els = document.querySelectorAll(RESTART_SELECTORS[i]);
+          for (var j = 0; j < els.length; j++) {
+            var el = els[j];
+            try { el.click(); } catch (e) {}
+            try {
+              ['pointerdown', 'mousedown', 'mouseup', 'click'].forEach(function (t) {
+                el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
+              });
+            } catch (e) {}
+          }
+          if (els.length) return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    window.addEventListener('message', function (ev) {
+      try {
+        var d = (typeof ev.data === 'string') ? JSON.parse(ev.data) : ev.data;
+        if (d && d.__nova_restart === true) {
+          tryRestart();
+          verifiedSent = false; failedSent = false; lastText = ''; lastToken = '';
+        }
+      } catch (e) {}
+    });
+
+    function postUp(msg) {
+      try { window.top.postMessage(msg, '*'); } catch (e) {}
+      try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) {}
+      try { window.postMessage(msg, '*'); } catch (e) {}
+    }
+
+    function hasVictory() {
+      try {
+        if (document.querySelector('[class*="victory box screen"]')) return true;
+        if (document.querySelector('#victoryScreen')) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function hasFail() {
+      try {
+        if (document.querySelector('[class*="tile-game-fail box screen"]')) return true;
+        if (document.querySelector('[class*="match-game-fail box screen"]')) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function readBanner() {
+      try {
+        var el = document.getElementById('captcha-message') || document.querySelector('.captcha-message');
+        if (!el) return '';
+        return (el.innerText || el.textContent || '').trim();
+      } catch (e) { return ''; }
+    }
+
+    function captureFcToken() {
+      try {
+        var ins = document.querySelectorAll('input[name="fc-token"]');
+        for (var i = 0; i < ins.length; i++) {
+          var v = ins[i].value;
+          if (v && v.length > 20) return v;
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function scan() {
+      var banner = readBanner();
+      if (banner && banner !== lastText) {
+        lastText = banner;
+        postUp({ __nova_omo: true, text: banner });
+      }
+
+      var bannerLc = banner.toLowerCase();
+      var bannerSolved = (bannerLc.indexOf('successfully solved') !== -1 || bannerLc.indexOf('solved successfully') !== -1);
+
+      if (hasVictory() || bannerSolved) {
+        var tok = captureFcToken();
+        if (tok && tok !== lastToken) {
+          lastToken = tok;
+          postUp({ captchaToken: tok });
+        }
+        if (!verifiedSent) {
+          verifiedSent = true;
+          postUp({ __nova_omo: true, text: 'Successfully solved captcha (verification complete)' });
+          postUp({ eventId: 'challenge-completed', type: 'challenge-completed', payload: tok || '' });
+        }
+      }
+
+      if (hasFail() && !failedSent) {
+        failedSent = true;
+        postUp({ __nova_omo: true, text: 'Failed to solve captcha (game-fail screen)' });
+      }
+    }
+
+    try { scan(); } catch (e) {}
+    setInterval(scan, 250);
+
+    try {
+      var mo = new MutationObserver(function () { try { scan(); } catch (e) {} });
+      var startObserve = function () {
+        if (document.body) {
+          try { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+        } else {
+          setTimeout(startObserve, 50);
+        }
+      };
+      startObserve();
+    } catch (e) {}
   }
 })();
 `;
@@ -310,6 +546,7 @@ async function solveViaChallengePage(
   challenge,
   proxy,
   dispatcher,
+  provider,
 ) {
   if (!proxy)
     throw new Error(
@@ -335,11 +572,13 @@ async function solveViaChallengePage(
   );
 
   const browserArgs = [
-    `--disable-extensions-except=${EXTENSION_DIR}`,
-    `--load-extension=${EXTENSION_DIR}`,
+    `--disable-extensions-except=${provider.dir}`,
+    `--load-extension=${provider.dir}`,
     "--no-sandbox",
     "--disable-setuid-sandbox",
-    "--window-size=900,700",
+    `--window-size=${WINDOW_WIDTH},${WINDOW_HEIGHT}`,
+    "--window-position=0,0",
+    `--lang=${LOCALE}`,
     `--proxy-server=${proxy.scheme}://${proxy.proxy_address}:${proxy.port}`,
     "--ignore-certificate-errors",
   ];
@@ -348,7 +587,9 @@ async function solveViaChallengePage(
     executablePath: CHROME_EXE,
     headless: false,
     args: browserArgs,
-    defaultViewport: { width: 900, height: 700 },
+    // null → CSS viewport follows the real window size, like a normal browser
+    // (a fixed defaultViewport is a puppeteer fingerprint tell)
+    defaultViewport: null,
   });
 
   try {
@@ -357,6 +598,12 @@ async function solveViaChallengePage(
       username: proxy.username,
       password: proxy.password,
     });
+
+    // Align browser timezone + language with the proxy exit IP (Arkose checks this)
+    const tz = await lookupTimezone(dispatcher);
+    await page.emulateTimezone(tz).catch(() => {});
+    await page.setExtraHTTPHeaders({ "Accept-Language": ACCEPT_LANGUAGE });
+    INFO(`[S${slotId}] geo: tz=${tz} lang=${LOCALE}`);
 
     await page.setCookie({
       name: ".ROBLOSECURITY",
@@ -372,7 +619,7 @@ async function solveViaChallengePage(
     INFO(`[S${slotId}] Navigating to challenge page...`);
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
 
-    WARN(`[S${slotId}] Extension solving...`);
+    WARN(`[S${slotId}] ${provider.name} solving...`);
     const start = Date.now();
     const deadline = start + SOLVE_TIMEOUT;
     let lastLogged = 0;
@@ -402,13 +649,18 @@ async function solveViaChallengePage(
       if (state?.completed || state?.solved) {
         const tookS = ((Date.now() - start) / 1000).toFixed(1);
         OK(`[S${slotId}] Captcha solved (${tookS}s) — confirming clear...`);
-        await new Promise((r) =>
-          setTimeout(r, state.completed ? 2_000 : 5_000),
-        );
-        const after = await probeJoin(acc.cookie, acc.placeId, dispatcher);
-        const kind = classify(after);
-        INFO(`[S${slotId}] re-probe: ${kind} (status=${after.status})`);
-        return kind === "clean";
+        await sleep(state.completed ? 2_000 : 5_000);
+        // Redemption is async — probe a few times before declaring failure
+        for (let probe = 1; probe <= POST_SOLVE_PROBES; probe++) {
+          const after = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+          const kind = classify(after);
+          INFO(
+            `[S${slotId}] re-probe ${probe}/${POST_SOLVE_PROBES}: ${kind} (status=${after.status})`,
+          );
+          if (kind === "clean") return true;
+          if (probe < POST_SOLVE_PROBES) await sleep(POST_SOLVE_PROBE_DELAY);
+        }
+        return false;
       }
     }
 
@@ -421,56 +673,72 @@ async function solveViaChallengePage(
 // ─── solve one account ─────────────────────────────────────────────────────
 
 async function solveAccount(acc, slotId) {
-  for (let attempt = 1; attempt <= SOLVE_RETRIES; attempt++) {
-    // Fresh proxy/session each attempt — a new session sheds a bad exit IP
-    const proxy = getProxy();
-    if (!proxy)
-      throw new Error(
-        `[S${slotId}] no proxy available — refusing to leak machine IP to Roblox`,
+  const lastProvider = PROVIDERS[PROVIDERS.length - 1];
+
+  for (const provider of PROVIDERS) {
+    for (let attempt = 1; attempt <= provider.retries; attempt++) {
+      // Fresh proxy/session each attempt — a new session sheds a bad exit IP
+      const proxy = getProxy();
+      if (!proxy)
+        throw new Error(
+          `[S${slotId}] no proxy available — refusing to leak machine IP to Roblox`,
+        );
+      const dispatcher = makeProxyAgent(proxy);
+      const lastAttempt =
+        provider === lastProvider && attempt === provider.retries;
+      WARN(
+        `[S${slotId}] ${provider.name} attempt ${attempt}/${provider.retries} — fetching fresh challenge... (proxy=${proxy.proxy_address} session=${proxy.sessionId})`,
       );
-    const dispatcher = makeProxyAgent(proxy);
-    WARN(
-      `[S${slotId}] Attempt ${attempt}/${SOLVE_RETRIES} — fetching fresh challenge... (proxy=${proxy.proxy_address} session=${proxy.sessionId})`,
-    );
 
-    let fresh;
-    try {
-      fresh = await probeJoin(acc.cookie, acc.placeId, dispatcher);
-    } catch (e) {
-      ERR(`[S${slotId}] probe error: ${describeErr(e)}`);
-      if (attempt < SOLVE_RETRIES) await sleep(RETRY_DELAY);
-      continue;
-    }
+      let fresh;
+      try {
+        fresh = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+      } catch (e) {
+        ERR(`[S${slotId}] probe error: ${describeErr(e)}`);
+        if (!lastAttempt) await sleep(RETRY_DELAY);
+        continue;
+      }
 
-    const kind = classify(fresh);
-    if (kind === "clean") {
-      OK(`[S${slotId}] Already clean`);
-      return true;
-    }
-    if (kind !== "captcha") {
-      WARN(`[S${slotId}] Unexpected status=${fresh.status}`);
-      if (attempt < SOLVE_RETRIES) await sleep(RETRY_DELAY);
-      continue;
-    }
-
-    try {
-      const ok = await solveViaChallengePage(
-        slotId,
-        acc,
-        fresh,
-        proxy,
-        dispatcher,
-      );
-      if (ok) {
-        OK(`[S${slotId}] ${acc.id}: SOLVED — Captcha cleared!`);
+      const kind = classify(fresh);
+      if (kind === "clean") {
+        OK(`[S${slotId}] Already clean`);
         return true;
       }
-      WARN(`[S${slotId}] Solve failed (attempt ${attempt}/${SOLVE_RETRIES})`);
-    } catch (e) {
-      ERR(`[S${slotId}] solve error: ${describeErr(e)}`);
+      if (kind !== "captcha") {
+        WARN(`[S${slotId}] Unexpected status=${fresh.status}`);
+        if (!lastAttempt) await sleep(RETRY_DELAY);
+        continue;
+      }
+
+      try {
+        const ok = await solveViaChallengePage(
+          slotId,
+          acc,
+          fresh,
+          proxy,
+          dispatcher,
+          provider,
+        );
+        if (ok) {
+          OK(
+            `[S${slotId}] ${acc.id}: SOLVED via ${provider.name} — Captcha cleared!`,
+          );
+          return true;
+        }
+        WARN(
+          `[S${slotId}] ${provider.name} solve failed (attempt ${attempt}/${provider.retries})`,
+        );
+      } catch (e) {
+        ERR(`[S${slotId}] solve error: ${describeErr(e)}`);
+      }
+
+      if (!lastAttempt) await sleep(RETRY_DELAY);
     }
 
-    if (attempt < SOLVE_RETRIES) await sleep(RETRY_DELAY);
+    if (provider !== lastProvider)
+      WARN(
+        `[S${slotId}] ${provider.name} exhausted — falling back to ${lastProvider.name}`,
+      );
   }
 
   return false;
@@ -494,10 +762,14 @@ async function checkAccounts(accounts) {
 
 (async () => {
   SYS("Bloxswaps Captcha Poller");
-  SYS(`Chrome: ${CHROME_EXE}`);
-  SYS(`Extension: ${EXTENSION_DIR}`);
+  SYS(`Chrome: ${CHROME_EXE} (${WINDOW_WIDTH}x${WINDOW_HEIGHT})`);
   SYS(
-    `Proxy: ZenRows ${ZENROWS_HOST}:${ZENROWS_PORT} (${ZENROWS_COUNTRY}, ttl=${ZENROWS_TTL})`,
+    `Providers: ${PROVIDERS.map((p) => `${p.name}(${p.retries})`).join(" -> ")}`,
+  );
+  if (!OMO_EXTENSION_DIR)
+    WARN("OMOCAPTCHA_KEY not set — OmoCaptcha disabled, using YesCaptcha only");
+  SYS(
+    `Proxy: ZenRows ${ZENROWS_HOST}:${ZENROWS_PORT} (${ZENROWS_COUNTRY}, fresh session/IP per try)`,
   );
   SYS("");
 
@@ -528,6 +800,7 @@ async function checkAccounts(accounts) {
         if (!pending.has(acc.id)) {
           WARN(`${acc.id}: CAPTCHA → waiting for slot`);
           pending.set(acc.id, { acc });
+          sendDiscordAlert("🧩 Captcha detected", acc.id, DISCORD_CAPTCHA);
         }
       } else {
         checkFailed++;
@@ -552,6 +825,9 @@ async function checkAccounts(accounts) {
           solved++;
           acc.status = "clean";
           pending.delete(acc.id);
+          sendDiscordAlert("✅ Captcha solved", acc.id, DISCORD_SUCCESS);
+        } else {
+          sendDiscordAlert("❌ All attempts failed", acc.id, DISCORD_FAILED);
         }
       }
     }
