@@ -3,6 +3,7 @@ import {
   type ItemDetails,
   ItemRarity,
   type User,
+  type UserInventory,
 } from "@bloxswaps/database";
 import {
   ItemQuantityService,
@@ -12,7 +13,10 @@ import {
 } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import type { z } from "zod";
-import { INVENTORY_DETAILS_BATCH_SIZE } from "../../constants/trade.constants";
+import {
+  INVENTORY_DETAILS_BATCH_SIZE,
+  INVENTORY_SYNC_TX_TIMEOUT_MS,
+} from "../../constants/trade.constants";
 import {
   BotInventorySchema,
   ItemDetailsSchema,
@@ -236,7 +240,7 @@ export class InventoryService {
       const userInventoryCreate: Array<{
         itemDetailsId: ItemDetails["id"];
         userId: User["id"];
-        quantity: number;
+        quantity: UserInventory["quantity"];
       }> = [];
       for (const item of validatedItems) {
         // Skip if item doesn't exist
@@ -273,18 +277,15 @@ export class InventoryService {
         });
       }
 
-      // Replace the user's inventory atomically. The per-user advisory lock
-      // serializes concurrent syncs so the delete + create can't interleave and
-      // double-write — the cause of the duplicate user_inventory rows.
+      // Advisory lock + tx so concurrent syncs for the same user can't interleave
+      // the delete/create and double-write (the duplicate user_inventory cause).
       await this.prisma.$transaction(
         async (tx) => {
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
           await tx.userInventory.deleteMany({ where: { userId: user.id } });
-          if (userInventoryCreate.length > 0) {
-            await tx.userInventory.createMany({ data: userInventoryCreate });
-          }
+          await tx.userInventory.createMany({ data: userInventoryCreate });
         },
-        { timeout: 15000 },
+        { timeout: INVENTORY_SYNC_TX_TIMEOUT_MS },
       );
 
       // Mark and announce completion only after the inventory reflects the new state
