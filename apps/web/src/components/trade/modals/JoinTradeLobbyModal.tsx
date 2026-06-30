@@ -704,11 +704,12 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   useEffect(() => {
     if (activeExecutionOrder == null) return;
     if (lastActiveOrderRef.current === activeExecutionOrder) return;
-    lastActiveOrderRef.current = activeExecutionOrder;
     const idx = decoratedSteps.findIndex(
       (s) => s.executionOrder === activeExecutionOrder,
     );
-    if (idx >= 0) setViewedIndex(idx);
+    if (idx < 0) return;
+    lastActiveOrderRef.current = activeExecutionOrder;
+    setViewedIndex(idx);
   }, [activeExecutionOrder, decoratedSteps]);
 
   const viewedStep = decoratedSteps[viewedIndex];
