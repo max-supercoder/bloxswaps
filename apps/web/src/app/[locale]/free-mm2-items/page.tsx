@@ -27,16 +27,16 @@ export default async function GiveawayPage({
   params,
 }: PageProps<"/[locale]/free-mm2-items">) {
   const { locale } = await params;
-  let initialGiveaways: GiveawayResponseDto[] | undefined;
+  let giveaways: GiveawayResponseDto[] | undefined;
   try {
-    initialGiveaways = await getActiveGiveawaysCached(locale);
+    giveaways = await getActiveGiveawaysCached(locale);
   } catch (e) {
     console.error(e);
   }
 
   return (
     <>
-      <GiveawayPageClient initialGiveaways={initialGiveaways} />
+      <GiveawayPageClient giveaways={giveaways} />
       <GiveawaySEOContent />
     </>
   );

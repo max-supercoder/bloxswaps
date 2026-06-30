@@ -4,17 +4,6 @@ import env from "@web/env.mts";
 import { api, handleError } from "./instance";
 
 export const giveaway = {
-  getFeed: async (languageCode: GiveawayResponseDto["languageCode"]) => {
-    try {
-      const response = await api.get<{ data: GiveawayResponseDto[] }>(
-        "/giveaways/active",
-        { params: { languageCode } },
-      );
-      return response.data.data;
-    } catch (error) {
-      throw handleError(error, "Failed to fetch giveaways");
-    }
-  },
   getRecentWinners: async () => {
     try {
       const response = await api.get<{ data: GiveawayResponseDto[] }>(

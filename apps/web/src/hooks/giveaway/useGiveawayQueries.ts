@@ -10,9 +10,6 @@ import { useAuthStore } from "@web/src/stores/auth";
 
 export const giveawayKeys = {
   all: ["giveaways"] as const,
-  feeds: () => [...giveawayKeys.all, "feed"] as const,
-  feed: (languageCode: GiveawayResponseDto["languageCode"]) =>
-    [...giveawayKeys.feeds(), languageCode] as const,
   taskCompletions: () => [...giveawayKeys.all, "task-completions"] as const,
   taskCompletion: (
     giveawayId: GiveawayResponseDto["id"],
@@ -20,18 +17,6 @@ export const giveawayKeys = {
   ) => [...giveawayKeys.taskCompletions(), giveawayId, userId] as const,
   winners: () => [...giveawayKeys.all, "winners"] as const,
 };
-
-export const useGiveawayFeed = (
-  languageCode: GiveawayResponseDto["languageCode"],
-  initialData?: GiveawayResponseDto[],
-) =>
-  useQuery({
-    queryKey: giveawayKeys.feed(languageCode),
-    queryFn: () => giveaway.getFeed(languageCode),
-    staleTime: 60 * 1000,
-    initialData,
-    initialDataUpdatedAt: 0,
-  });
 
 export const useGiveawayTaskCompletions = (
   giveawayId: GiveawayResponseDto["id"],
