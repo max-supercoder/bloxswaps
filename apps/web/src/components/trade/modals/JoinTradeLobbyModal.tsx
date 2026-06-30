@@ -1,4 +1,5 @@
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
+import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import {
   Button,
   Checkbox,
@@ -6,7 +7,6 @@ import {
   Label,
   Modal,
   Popover,
-  ScrollShadow,
   toast,
 } from "@heroui/react";
 import {
@@ -24,6 +24,7 @@ import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import { useNextCancellationCooldownQuery } from "@web/src/hooks/trade/useNextCancellationCooldownQuery";
 import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { isConflict } from "@web/src/lib/api/instance";
 import { usePreferencesStore } from "@web/src/stores/preferences";
 import { useProductsStore } from "@web/src/stores/products";
@@ -50,7 +51,7 @@ function StepIndicator({
   isFailed,
   onClick,
 }: {
-  step: { executionOrder: number; bot: { name: string; image: string | null } };
+  step: Pick<BotTradeResponseDto, "executionOrder" | "bot">;
   index: number;
   total: number;
   isViewed: boolean;
@@ -115,6 +116,132 @@ function StepIndicator({
           )}
         />
       )}
+    </div>
+  );
+}
+
+function StepperArrow({
+  side,
+  visible,
+  onClick,
+}: {
+  side: "start" | "end";
+  visible: boolean;
+  onClick: () => void;
+}) {
+  const isStart = side === "start";
+  return (
+    <button
+      aria-hidden={!visible}
+      aria-label={isStart ? "Scroll steps left" : "Scroll steps right"}
+      className={cn(
+        "absolute top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-overlay/90 text-white/70 backdrop-blur-sm transition-opacity duration-150 hover:border-white/20 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        isStart ? "inset-s-3" : "inset-e-3",
+        visible ? "opacity-100" : "pointer-events-none opacity-0",
+      )}
+      tabIndex={visible ? 0 : -1}
+      type="button"
+      onClick={onClick}
+    >
+      {isStart ? (
+        <CaretLeftIcon className="rtl:rotate-180" size={14} weight="bold" />
+      ) : (
+        <CaretRightIcon className="rtl:rotate-180" size={14} weight="bold" />
+      )}
+    </button>
+  );
+}
+
+function Stepper({
+  steps,
+  viewedIndex,
+  activeExecutionOrder,
+  onStepClick,
+}: {
+  steps: Pick<BotTradeResponseDto, "executionOrder" | "status" | "bot">[];
+  viewedIndex: number;
+  activeExecutionOrder: BotTradeResponseDto["executionOrder"] | null;
+  onStepClick: (index: number) => void;
+}) {
+  const isRTL = useIsRTL();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollStart, setCanScrollStart] = useState(false);
+  const [canScrollEnd, setCanScrollEnd] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      // In RTL, scrollLeft is negative in modern browsers; use absolute distance.
+      const offset = Math.abs(el.scrollLeft);
+      setCanScrollStart(offset > 1);
+      setCanScrollEnd(offset < max - 1);
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+  }, []);
+
+  // Keep the viewed step in view as the user paginates.
+  useEffect(() => {
+    const node = scrollRef.current?.children[viewedIndex] as
+      | HTMLElement
+      | undefined;
+    node?.scrollIntoView({
+      behavior: "smooth",
+      inline: "nearest",
+      block: "nearest",
+    });
+  }, [viewedIndex]);
+
+  const handleScroll = (direction: "start" | "end") => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const sign = direction === "end" ? 1 : -1;
+    el.scrollBy({ left: (isRTL ? -sign : sign) * 220, behavior: "smooth" });
+  };
+
+  return (
+    <div className="relative -mx-6 -mt-4 border-b border-border">
+      <div
+        ref={scrollRef}
+        className="flex items-center overflow-x-auto px-6 py-3 scrollbar-none [&::-webkit-scrollbar]:hidden"
+        style={{
+          maskImage: `linear-gradient(to right, transparent 0, black ${canScrollStart ? "32px" : "0"}, black calc(100% - ${canScrollEnd ? "32px" : "0px"}), transparent 100%)`,
+          WebkitMaskImage: `linear-gradient(to right, transparent 0, black ${canScrollStart ? "32px" : "0"}, black calc(100% - ${canScrollEnd ? "32px" : "0px"}), transparent 100%)`,
+        }}
+      >
+        {steps.map((step, index) => (
+          <StepIndicator
+            key={`step-${step.executionOrder}`}
+            index={index}
+            isActive={step.executionOrder === activeExecutionOrder}
+            isCompleted={step.status === BotTradeStatus.COMPLETED}
+            isFailed={step.status === BotTradeStatus.CANCELLED}
+            isViewed={index === viewedIndex}
+            onClick={() => onStepClick(index)}
+            step={step}
+            total={steps.length}
+          />
+        ))}
+      </div>
+
+      <StepperArrow
+        side="start"
+        visible={canScrollStart}
+        onClick={() => handleScroll("start")}
+      />
+      <StepperArrow
+        side="end"
+        visible={canScrollEnd}
+        onClick={() => handleScroll("end")}
+      />
     </div>
   );
 }
@@ -632,34 +759,12 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             <Modal.Body>
               {/* Stepper */}
               {decoratedSteps.length > 1 && (
-                <ScrollShadow
-                  hideScrollBar={false}
-                  className="-mx-6 -mt-4 flex items-center border-b border-border px-6 py-3"
-                  orientation="horizontal"
-                >
-                  {decoratedSteps.map((step, index) => {
-                    const isCompleted =
-                      step.status === BotTradeStatus.COMPLETED;
-                    const isFailed = step.status === BotTradeStatus.CANCELLED;
-                    const isActive =
-                      step.executionOrder === activeExecutionOrder;
-                    const isViewed = index === viewedIndex;
-
-                    return (
-                      <StepIndicator
-                        key={`step-${step.executionOrder}`}
-                        index={index}
-                        isActive={isActive}
-                        isCompleted={isCompleted}
-                        isFailed={isFailed}
-                        isViewed={isViewed}
-                        onClick={() => setViewedIndex(index)}
-                        step={step}
-                        total={decoratedSteps.length}
-                      />
-                    );
-                  })}
-                </ScrollShadow>
+                <Stepper
+                  activeExecutionOrder={activeExecutionOrder}
+                  steps={decoratedSteps}
+                  viewedIndex={viewedIndex}
+                  onStepClick={setViewedIndex}
+                />
               )}
 
               {/* Content — paginated, one step at a time */}
