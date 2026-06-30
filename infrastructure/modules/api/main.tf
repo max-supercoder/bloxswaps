@@ -177,6 +177,38 @@ module "ecs_service" {
 
   ignore_task_definition_changes = true
 
+  # Floor of 2 tasks — a single task must never be the whole fleet (a busy task
+  # that fails its health check would otherwise take the API down). Scale out
+  # earlier too: the default 75% average-CPU target missed bursts that pegged
+  # 100% and tripped health checks (incident 2026-06-20).
+  # NOTE: this module sets the scaling-target floor to
+  # min(autoscaling_min_capacity, desired_count), so desired_count must also be
+  # >= 2 or the floor silently stays at 1.
+  enable_autoscaling       = true
+  desired_count            = 2
+  autoscaling_min_capacity = 2
+  autoscaling_max_capacity = 10
+
+  autoscaling_policies = {
+    cpu = {
+      policy_type = "TargetTrackingScaling"
+      target_tracking_scaling_policy_configuration = {
+        predefined_metric_specification = {
+          predefined_metric_type = "ECSServiceAverageCPUUtilization"
+        }
+        target_value = 60
+      }
+    }
+    memory = {
+      policy_type = "TargetTrackingScaling"
+      target_tracking_scaling_policy_configuration = {
+        predefined_metric_specification = {
+          predefined_metric_type = "ECSServiceAverageMemoryUtilization"
+        }
+        target_value = 75
+      }
+    }
+  }
 
   load_balancer = {
     service = {
