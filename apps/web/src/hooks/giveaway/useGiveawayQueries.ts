@@ -15,7 +15,6 @@ export const giveawayKeys = {
     giveawayId: GiveawayResponseDto["id"],
     userId: User["id"] | undefined,
   ) => [...giveawayKeys.taskCompletions(), giveawayId, userId] as const,
-  winners: () => [...giveawayKeys.all, "winners"] as const,
 };
 
 export const useGiveawayTaskCompletions = (
@@ -32,13 +31,6 @@ export const useGiveawayTaskCompletions = (
       new Set(completions.map(({ giveawayTaskId }) => giveawayTaskId)),
   });
 };
-
-export const useRecentWinners = () =>
-  useQuery({
-    queryKey: giveawayKeys.winners(),
-    queryFn: giveaway.getRecentWinners,
-    staleTime: 60 * 1000,
-  });
 
 type CompleteGiveawayTaskVariables = {
   giveawayId: GiveawayResponseDto["id"];

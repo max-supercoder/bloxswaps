@@ -155,8 +155,10 @@ function GiveawayCarousel({
 
 export default function GiveawayPageClient({
   giveaways,
+  winners,
 }: {
   giveaways?: GiveawayResponseDto[];
+  winners: GiveawayResponseDto[];
 }) {
   const [selectedId, setSelectedId] = useState<
     GiveawayResponseDto["id"] | null
@@ -192,7 +194,7 @@ export default function GiveawayPageClient({
               <GiveawayEmpty />
             )}
 
-            <RecentWinners />
+            <RecentWinners giveaways={winners} />
 
             <GiveawayDetail
               giveaway={selected}

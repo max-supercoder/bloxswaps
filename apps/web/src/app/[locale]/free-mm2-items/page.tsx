@@ -1,6 +1,9 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
 import env from "@web/env.mts";
-import { getActiveGiveawaysCached } from "@web/src/lib/api/giveaway";
+import {
+  getActiveGiveawaysCached,
+  getRecentWinnersCached,
+} from "@web/src/lib/api/giveaway";
 import generateSEO from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";
 import GiveawaySEOContent from "./_components/GiveawaySEOContent";
@@ -27,16 +30,20 @@ export default async function GiveawayPage({
   params,
 }: PageProps<"/[locale]/free-mm2-items">) {
   const { locale } = await params;
-  let giveaways: GiveawayResponseDto[] | undefined;
-  try {
-    giveaways = await getActiveGiveawaysCached(locale);
-  } catch (e) {
-    console.error(e);
-  }
+  const [giveaways, winners] = await Promise.all([
+    getActiveGiveawaysCached(locale).catch((e) => {
+      console.error(e);
+      return undefined;
+    }),
+    getRecentWinnersCached().catch((e) => {
+      console.error(e);
+      return [] as GiveawayResponseDto[];
+    }),
+  ]);
 
   return (
     <>
-      <GiveawayPageClient giveaways={giveaways} />
+      <GiveawayPageClient giveaways={giveaways} winners={winners} />
       <GiveawaySEOContent />
     </>
   );
