@@ -55,10 +55,12 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private itemDetailsCache = new DataCache(
     () => this.fetchItemsWithSlugs(),
     ITEM_DETAILS_CACHE_TTL_MS,
+    true,
   );
   private quantitiesCache = new DataCache(
     () => this.fetchQuantities(),
     QUANTITIES_CACHE_TTL_MS,
+    true,
   );
   private supplyCache = new DataCache(
     () => this.fetchSupply(),
