@@ -1268,15 +1268,15 @@
         }
       },
       "HOLDERS": {
-        "CIRCULATING_SUPPLY": "Umikot na Suplay",
+        "CIRCULATING_SUPPLY": "Umiikot na Suplay",
         "HOLDERS": "Mga May-ari",
-        "AVG_PER_OWNER": "Karaniwang Kita Bawat May-ari",
+        "AVG_PER_OWNER": "Karaniwan bawat may-ari",
         "TOP_HOLDERS": "Mga Nangungunang Tagahawak",
         "PUBLIC_ONLY_NOTE": "Bilang ng suplay ay binibilang ang bawat nakumpirmang kopya. Tanging ang mga may-ari na may pampublikong profile lamang ang nakalista.",
         "NO_HOLDERS": "Walang pampublikong may-ari ng item na ito.",
-        "HOLDER_COLUMN": "Tagapanghawak",
-        "SHARE_COLUMN": "Ibahagi",
-        "OWNED_COLUMN": "Pag-aari"
+        "HOLDER_COLUMN": "May-ari",
+        "SHARE_COLUMN": "Bahagi",
+        "OWNED_COLUMN": "Hawak"
       }
     },
     "TRADE_CHECKER": {
