@@ -72,6 +72,13 @@ const SORT_DEFAULTS: Record<SortKey, SortDir> = {
   change: "desc",
 };
 
+// Maps a 0-9 demand score to a traffic-light color for the mobile meta dot
+function demandColor(demand: number) {
+  if (demand >= 7) return "var(--success)";
+  if (demand >= 4) return "#f5a524";
+  return "var(--danger)";
+}
+
 // Renders the 24h market-price delta: absolute change on top
 function PriceDelta({
   change,
@@ -274,7 +281,7 @@ export default function ItemsTable({
                           e.preventDefault();
                           openItem(i);
                         }}
-                        className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-left cursor-pointer hover:bg-white/3 transition-colors"
+                        className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left cursor-pointer transition-colors hover:bg-white/3 active:bg-white/5"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div
@@ -306,40 +313,47 @@ export default function ItemsTable({
                               </div>
                             </div>
                           </div>
-                          <div className="min-w-0">
-                            <div className="text-white text-sm font-medium truncate leading-tight">
+                          <div className="min-w-0 flex flex-col gap-1">
+                            <div className="text-white text-sm font-medium leading-snug line-clamp-2">
                               {i.chroma
                                 ? `Chroma ${i.displayName}`
                                 : i.displayName}
                             </div>
-                            <div className="text-white/60 text-[11px] truncate leading-tight">
-                              {i.type || "-"}
+                            <div className="flex items-center gap-2 text-[11px] leading-none tabular-nums">
+                              <span className="text-white/50 truncate">
+                                {i.type || "-"}
+                              </span>
+                              <span className="h-2.5 w-px shrink-0 bg-white/10" />
+                              <span className="inline-flex shrink-0 items-center gap-1">
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{
+                                    background:
+                                      typeof demand === "number"
+                                        ? demandColor(demand)
+                                        : "rgba(255,255,255,0.2)",
+                                  }}
+                                />
+                                <span className="text-white/60">
+                                  {t("COL_DEMAND")} {hasDemand ? demand : "-"}
+                                </span>
+                              </span>
+                              <span className="shrink-0 text-white/40">
+                                {t("COL_SUPPLY")}{" "}
+                                {i.circulatingSupply.toLocaleString()}
+                              </span>
                             </div>
                           </div>
                         </div>
-                        <div className="text-right shrink-0 flex items-center gap-2">
-                          <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">
-                            {t("COL_SUPPLY")}
+                        <div className="shrink-0 flex flex-col items-end gap-0.5">
+                          <span className="text-white text-sm font-semibold tabular-nums">
+                            {formatValue(i.currentPrices?.marketPrice)}
                           </span>
-                          <span className="text-white text-xs font-medium tabular-nums">
-                            {i.circulatingSupply.toLocaleString()}
-                          </span>
-                          <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider ms-1">
-                            {t("COL_DEMAND")}
-                          </span>
-                          <span className="text-white text-xs font-medium tabular-nums">
-                            {hasDemand ? demand : "-"}
-                          </span>
-                          <span className="ms-2 flex flex-col items-end leading-tight">
-                            <span className="text-white text-sm font-semibold tabular-nums">
-                              {formatValue(i.currentPrices?.marketPrice)}
-                            </span>
-                            <PriceDelta
-                              compact
-                              change={i.priceChange24h}
-                              marketPrice={i.currentPrices?.marketPrice}
-                            />
-                          </span>
+                          <PriceDelta
+                            compact
+                            change={i.priceChange24h}
+                            marketPrice={i.currentPrices?.marketPrice}
+                          />
                         </div>
                       </Link>
                     </li>

@@ -861,7 +861,7 @@
         "COL_TYPE": "Type",
         "COL_RARITY": "Zeldzaamheid",
         "COL_DEMAND": "Vraag",
-        "COL_MARKET": "Marktwaarde",
+        "COL_MARKET": "Waarde",
         "COL_CHANGE": "Verandering in 24 uur",
         "COL_CHANGE_SHORT": "24 uur",
         "CHANGE_NEW": "Nieuw",
