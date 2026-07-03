@@ -55,7 +55,11 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private itemDetailsCache = new DataCache(
     () => this.fetchItemsWithSlugs(),
     ITEM_DETAILS_CACHE_TTL_MS,
+    true,
   );
+  // Intentionally NOT staleWhileRefresh: fetchQuantities fans out hGetAll over
+  // every bot inventory each refresh; blocking backpressures it. Stale-while-refresh
+  // removed that throttle → Redis read storm → session eviction (2026-06-30).
   private quantitiesCache = new DataCache(
     () => this.fetchQuantities(),
     QUANTITIES_CACHE_TTL_MS,

@@ -861,7 +861,7 @@
         "COL_TYPE": "Type",
         "COL_RARITY": "Rarity",
         "COL_DEMAND": "Demand",
-        "COL_MARKET": "Market Value",
+        "COL_MARKET": "Halaga",
         "COL_CHANGE": "Pagbabago sa 24 na oras",
         "COL_CHANGE_SHORT": "24h",
         "CHANGE_NEW": "Bago",

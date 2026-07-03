@@ -2,6 +2,10 @@ export const AFFILIATE_COMMISSION_RATE = 0.1; // 10% of profit goes to affiliate
 
 export const INVENTORY_DETAILS_BATCH_SIZE = 15;
 
+// Wall-clock budget for the user-inventory replace txn. Sized to absorb the
+// per-user advisory-lock wait when concurrent syncs for the same user queue.
+export const INVENTORY_SYNC_TX_TIMEOUT_MS = 15_000;
+
 // Wall-clock budget for the completeBotTrade write txn. Sized to absorb event-loop
 // stalls and DB contention that previously killed the default 5s Prisma window.
 export const TRADE_COMPLETION_TX_TIMEOUT_MS = 20_000;

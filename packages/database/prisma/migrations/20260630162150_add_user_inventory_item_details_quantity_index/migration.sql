@@ -1,0 +1,16 @@
+-- Index for the item supply/holders queries on user_inventory (filtered by item_details_id):
+--   Q1 (holders):  WHERE item_details_id=$1 [AND "user".public_profile] ORDER BY quantity DESC, user_id ASC LIMIT/OFFSET
+--   Q2 (supply):   SELECT SUM(quantity), COUNT(user_id) WHERE item_details_id=$1   (Prisma aggregate)
+-- (item_details_id, quantity DESC, user_id) serves Q1's full ORDER BY from the index and makes Q2
+-- index-only. Without it both full-scan the ~13.7M-row table (top DB load on Performance Insights).
+--
+-- This plain CREATE INDEX builds transactionally — fine on dev/CI/shadow/fresh DBs. On the large PROD
+-- table do NOT let `prisma migrate deploy` build it: it takes a write-blocking lock for the whole build.
+-- PROD runbook — build out-of-band first, then deploy (this IF NOT EXISTS then no-ops):
+--   1) CREATE INDEX CONCURRENTLY IF NOT EXISTS "user_inventory_item_details_id_quantity_user_id_idx"
+--        ON "user_inventory" ("item_details_id", "quantity" DESC, "user_id");
+--   2) confirm it built valid (a failed/cancelled CONCURRENTLY build leaves an INVALID index that
+--      IF NOT EXISTS would silently skip):
+--        SELECT indisvalid FROM pg_index
+--        WHERE indexrelid = '"user_inventory_item_details_id_quantity_user_id_idx"'::regclass;  -- must be t
+CREATE INDEX IF NOT EXISTS "user_inventory_item_details_id_quantity_user_id_idx" ON "user_inventory" ("item_details_id", "quantity" DESC, "user_id");
