@@ -6,17 +6,24 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
 require("dotenv").config();
 
+// rebrowser-patches Runtime.enable fix mode — addBinding is the recommended one.
+// Must be set before rebrowser-puppeteer-core is required.
+process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE =
+  process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE || "addBinding";
+
 const { PrismaClient } = require("@bloxswaps/database");
 const { ProxyAgent, fetch: undiciFetch } = require("undici");
-const puppeteerExtra = require("puppeteer-extra");
+const { addExtra } = require("puppeteer-extra");
 const StealthPlugin = require("puppeteer-extra-plugin-stealth");
 const { executablePath } = require("puppeteer");
 const { cpSync, mkdtempSync, readFileSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const path = require("node:path");
 
-puppeteerExtra.use(StealthPlugin());
-const puppeteer = puppeteerExtra;
+// rebrowser-puppeteer-core patches the Runtime.enable CDP leak that plain
+// puppeteer + stealth can't hide; puppeteer-extra layers stealth on top
+const puppeteer = addExtra(require("rebrowser-puppeteer-core"));
+puppeteer.use(StealthPlugin());
 
 // ─── config ────────────────────────────────────────────────────────────────
 
@@ -43,6 +50,8 @@ const YES_RETRIES =
 const RETRY_DELAY = Number(process.env.RETRY_DELAY) || 5_000;
 // Near-immediate re-check while captchas are still pending — loop right back
 const RETRY_POLL_INTERVAL = Number(process.env.RETRY_POLL_INTERVAL) || 3_000;
+// Max Chrome solvers running at once — each is a full headful browser + its own proxy session/IP
+const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT) || 3;
 const YESCAPTCHA_KEY = process.env.YESCAPTCHA_KEY;
 const OMOCAPTCHA_KEY = process.env.OMOCAPTCHA_KEY;
 const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL;
@@ -75,6 +84,13 @@ const FALLBACK_TZ = COUNTRY_TZ[ZENROWS_COUNTRY] || "America/Toronto";
 const ACCEPT_LANGUAGE = COUNTRY_LANG[ZENROWS_COUNTRY] || "en-US,en;q=0.9";
 const LOCALE = ACCEPT_LANGUAGE.split(",")[0];
 
+// Human-like solve pacing for YesCaptcha (defaults slower than stock 200/500/100/0.1) —
+// Arkose scores interaction timing, so robotic-fast clicks are a tell. All tunable.
+const YES_CLICK_MS = Number(process.env.YES_CLICK_MS) || 1500; // base per-click interval (jittered)
+const YES_PREPAGE_MS = Number(process.env.YES_PREPAGE_MS) || 3000; // dwell before clicking Start/verify
+const YES_SUBMIT_MS = Number(process.env.YES_SUBMIT_MS) || 1200; // delay before submitting a wave
+const YES_SUBMIT_JITTER = Number(process.env.YES_SUBMIT_JITTER) || 0.4; // submit-delay float rate
+
 if (!ZENROWS_USER) {
   console.error("ZENROWS_USER required");
   process.exit(1);
@@ -88,20 +104,48 @@ if (!YESCAPTCHA_KEY) {
   process.exit(1);
 }
 
-// Inject the YesCaptcha key into a temp copy of the extension (config.js)
-function buildYesExtension(key) {
-  const dir = mkdtempSync(path.join(tmpdir(), "yescaptcha-"));
-  cpSync(YES_EXTENSION_SOURCE, dir, { recursive: true });
-  const configPath = path.join(dir, "config.js");
-  const patched = readFileSync(configPath, "utf8").replace(
+// Replace the (empty) clientKey literal in a file, asserting the swap happened
+function patchClientKey(file, key) {
+  const patched = readFileSync(file, "utf8").replace(
     /clientKey:\s*["'][^"']*["']/,
     `clientKey: "${key}"`,
   );
   if (!patched.includes(`clientKey: "${key}"`))
-    throw new Error(
-      "buildYesExtension: failed to inject YESCAPTCHA_KEY into config.js",
+    throw new Error(`failed to inject clientKey into ${path.basename(file)}`);
+  writeFileSync(file, patched);
+}
+
+// Slow the solve pacing to human-like values in a file (stock is 200/500/100/0.1).
+// Both config.js and background.js carry these defaults — patch whichever seeds storage.
+function patchTiming(file) {
+  const src = readFileSync(file, "utf8")
+    .replace(/times:\s*200\b/g, `times:${YES_CLICK_MS}`)
+    .replace(
+      /checkBoxClickDelayTime:\s*"500"/g,
+      `checkBoxClickDelayTime:"${YES_PREPAGE_MS}"`,
+    )
+    .replace(
+      /autoSubmitDelayTime:\s*100\b/g,
+      `autoSubmitDelayTime:${YES_SUBMIT_MS}`,
+    )
+    .replace(
+      /autoSubmitDelayFloatRate:\s*[\d.]+/g,
+      `autoSubmitDelayFloatRate:${YES_SUBMIT_JITTER}`,
     );
-  writeFileSync(configPath, patched);
+  writeFileSync(file, src);
+}
+
+// Inject the YesCaptcha key into a temp copy of the extension. 1.4.5 seeds the key
+// into chrome.storage from BOTH config.js (imported by the service worker) and
+// background.js's own defaults — whichever wins the race. Patch both, or the empty
+// default can clobber the injected key.
+function buildYesExtension(key) {
+  const dir = mkdtempSync(path.join(tmpdir(), "yescaptcha-"));
+  cpSync(YES_EXTENSION_SOURCE, dir, { recursive: true });
+  patchClientKey(path.join(dir, "config.js"), key);
+  patchClientKey(path.join(dir, "background.js"), key);
+  patchTiming(path.join(dir, "config.js"));
+  patchTiming(path.join(dir, "background.js"));
   return dir;
 }
 
@@ -122,13 +166,19 @@ const OMO_EXTENSION_DIR = OMOCAPTCHA_KEY
   ? buildOmoExtension(OMOCAPTCHA_KEY)
   : null;
 
-// Try OmoCaptcha first (when keyed), then fall back to the proven YesCaptcha
-const PROVIDERS = [
-  ...(OMO_EXTENSION_DIR
-    ? [{ name: "OmoCaptcha", dir: OMO_EXTENSION_DIR, retries: OMO_RETRIES }]
-    : []),
-  { name: "YesCaptcha", dir: YES_EXTENSION_DIR, retries: YES_RETRIES },
-];
+// Provider order via PROVIDER_ORDER (e.g. "yes,omo") — default OmoCaptcha first,
+// then fall back to YesCaptcha. Omo is skipped when unkeyed.
+const PROVIDER_DEFS = {
+  omo: OMO_EXTENSION_DIR
+    ? { name: "OmoCaptcha", dir: OMO_EXTENSION_DIR, retries: OMO_RETRIES }
+    : null,
+  yes: { name: "YesCaptcha", dir: YES_EXTENSION_DIR, retries: YES_RETRIES },
+};
+const PROVIDER_ORDER = (process.env.PROVIDER_ORDER || "omo,yes")
+  .toLowerCase()
+  .split(",")
+  .map((s) => s.trim());
+const PROVIDERS = PROVIDER_ORDER.map((k) => PROVIDER_DEFS[k]).filter(Boolean);
 
 const prisma = new PrismaClient();
 
@@ -211,18 +261,20 @@ function makeProxyAgent(proxy) {
   );
 }
 
-// Resolve the proxy exit IP's timezone via a lookup through the SAME proxy, so the
-// browser clock matches the IP. Best-effort — falls back to the country default.
-async function lookupTimezone(dispatcher) {
+// Resolve the proxy exit IP's timezone + lat/lon via a lookup through the SAME proxy,
+// so the browser clock and geolocation match the IP. Best-effort — falls back to the
+// country default timezone with no coordinates.
+async function lookupGeo(dispatcher) {
   try {
     const res = await undiciFetch(
-      "http://ip-api.com/json/?fields=status,timezone",
+      "http://ip-api.com/json/?fields=status,timezone,lat,lon",
       { dispatcher },
     );
     const j = await res.json();
-    if (j.status === "success" && j.timezone) return j.timezone;
+    if (j.status === "success" && j.timezone)
+      return { timezone: j.timezone, lat: j.lat, lon: j.lon };
   } catch {}
-  return FALLBACK_TZ;
+  return { timezone: FALLBACK_TZ, lat: null, lon: null };
 }
 
 function describeErr(e) {
@@ -571,13 +623,21 @@ async function solveViaChallengePage(
     `[S${slotId}] challenge ${challengeId} type=${challengeType} action=${actionType}`,
   );
 
+  // Cascade windows per slot so concurrent solvers don't stack on top of each other
+  const posX = ((slotId - 1) * 60) % 720;
+  const posY = ((slotId - 1) * 60) % 400;
+
   const browserArgs = [
     `--disable-extensions-except=${provider.dir}`,
     `--load-extension=${provider.dir}`,
     "--no-sandbox",
     "--disable-setuid-sandbox",
+    // Hide the automation surface anti-bots probe for
+    "--disable-blink-features=AutomationControlled",
+    // Stop WebRTC leaking the host IP past the proxy (real IP != exit IP = instant flag)
+    "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     `--window-size=${WINDOW_WIDTH},${WINDOW_HEIGHT}`,
-    "--window-position=0,0",
+    `--window-position=${posX},${posY}`,
     `--lang=${LOCALE}`,
     `--proxy-server=${proxy.scheme}://${proxy.proxy_address}:${proxy.port}`,
     "--ignore-certificate-errors",
@@ -586,6 +646,8 @@ async function solveViaChallengePage(
   const browser = await puppeteer.launch({
     executablePath: CHROME_EXE,
     headless: false,
+    // Drop puppeteer's --enable-automation (sets navigator.webdriver + a detectable switch)
+    ignoreDefaultArgs: ["--enable-automation"],
     args: browserArgs,
     // null → CSS viewport follows the real window size, like a normal browser
     // (a fixed defaultViewport is a puppeteer fingerprint tell)
@@ -599,11 +661,41 @@ async function solveViaChallengePage(
       password: proxy.password,
     });
 
-    // Align browser timezone + language with the proxy exit IP (Arkose checks this)
-    const tz = await lookupTimezone(dispatcher);
-    await page.emulateTimezone(tz).catch(() => {});
+    // Align browser timezone / language / geolocation / hardware with the proxy exit
+    // IP — every signal must agree with the residential IP (Arkose cross-checks these)
+    const geo = await lookupGeo(dispatcher);
+    await page.emulateTimezone(geo.timezone).catch(() => {});
     await page.setExtraHTTPHeaders({ "Accept-Language": ACCEPT_LANGUAGE });
-    INFO(`[S${slotId}] geo: tz=${tz} lang=${LOCALE}`);
+    const cdp = await page.createCDPSession();
+    await cdp
+      .send("Emulation.setLocaleOverride", { locale: LOCALE })
+      .catch(() => {});
+    if (geo.lat != null && geo.lon != null) {
+      await page
+        .browserContext()
+        .overridePermissions("https://www.roblox.com", ["geolocation"])
+        .catch(() => {});
+      await page
+        .setGeolocation({ latitude: geo.lat, longitude: geo.lon })
+        .catch(() => {});
+    }
+    await page.evaluateOnNewDocument(() => {
+      try {
+        Object.defineProperty(navigator, "hardwareConcurrency", {
+          get: () => 8,
+          configurable: true,
+        });
+      } catch {}
+      try {
+        Object.defineProperty(navigator, "deviceMemory", {
+          get: () => 8,
+          configurable: true,
+        });
+      } catch {}
+    });
+    INFO(
+      `[S${slotId}] geo: tz=${geo.timezone} lang=${LOCALE} loc=${geo.lat != null ? `${geo.lat},${geo.lon}` : "n/a"}`,
+    );
 
     await page.setCookie({
       name: ".ROBLOSECURITY",
@@ -771,6 +863,7 @@ async function checkAccounts(accounts) {
   SYS(
     `Proxy: ZenRows ${ZENROWS_HOST}:${ZENROWS_PORT} (${ZENROWS_COUNTRY}, fresh session/IP per try)`,
   );
+  SYS(`Concurrency: up to ${MAX_CONCURRENT} browser(s) in parallel`);
   SYS("");
 
   const pending = new Map();
@@ -815,21 +908,31 @@ async function checkAccounts(accounts) {
     const toSolve = [...pending.values()];
     let solved = 0;
     if (toSolve.length > 0) {
-      INFO(`Waiting for ${toSolve.length} solver(s)...`);
-      let i = 0;
-      for (const { acc } of toSolve) {
-        i++;
-        INFO(`[S${i}] Chrome -> ${acc.id}`);
-        const ok = await solveAccount(acc, i);
-        if (ok) {
-          solved++;
-          acc.status = "clean";
-          pending.delete(acc.id);
-          sendDiscordAlert("✅ Captcha solved", acc.id, DISCORD_SUCCESS);
-        } else {
-          sendDiscordAlert("❌ All attempts failed", acc.id, DISCORD_FAILED);
+      const slots = Math.min(MAX_CONCURRENT, toSolve.length);
+      INFO(
+        `Waiting for ${toSolve.length} solver(s) — up to ${slots} in parallel...`,
+      );
+      const queue = [...toSolve];
+      // Each slot is an independent worker owning its own Chrome + proxy session/IP.
+      // Workers pull from a shared queue until it drains, so N accounts solve at once.
+      const runSlot = async (slotId) => {
+        while (queue.length > 0) {
+          const { acc } = queue.shift();
+          INFO(`[S${slotId}] Chrome -> ${acc.id}`);
+          const ok = await solveAccount(acc, slotId);
+          if (ok) {
+            solved++;
+            acc.status = "clean";
+            pending.delete(acc.id);
+            sendDiscordAlert("✅ Captcha solved", acc.id, DISCORD_SUCCESS);
+          } else {
+            sendDiscordAlert("❌ All attempts failed", acc.id, DISCORD_FAILED);
+          }
         }
-      }
+      };
+      await Promise.all(
+        Array.from({ length: slots }, (_, k) => runSlot(k + 1)),
+      );
     }
 
     OK(
