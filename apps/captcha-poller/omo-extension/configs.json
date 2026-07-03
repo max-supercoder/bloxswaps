@@ -9,9 +9,9 @@
     "isActive": true
   },
   "funcaptcha": {
-    "delayClick": 100,
+    "delayClick": 200,
     "loop": true,
-    "loopCount": 5,
+    "loopCount": 2,
     "isActive": true,
     "maxImageCaptcha": 25
   },
