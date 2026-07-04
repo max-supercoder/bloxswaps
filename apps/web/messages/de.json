@@ -704,6 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Zurück zu Blog",
+        "SUMMARY_LABEL": "Kurze Antwort",
         "DEFAULT_COVER_IMAGE_ALT": "Blogpost-Titelbild",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
         "BY_AUTHOR_PREFIX": "Von ",

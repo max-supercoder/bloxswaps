@@ -162,7 +162,8 @@ export default async function BlogPostPage({
 
   const latestPosts = await getLatestPosts(locale, slug, false);
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-  const { title, sys, image, body, author, category, description } = post;
+  const { title, sys, image, body, author, category, description, summary } =
+    post;
   const tContent = await getTranslations({
     locale,
     namespace: "PAGES.BLOG_POST.CONTENT",
@@ -371,6 +372,17 @@ export default async function BlogPostPage({
                   </p>
                 )}
               </div>
+
+              {summary && (
+                <div className="mb-8 rounded-e-lg border-s-4 border-accent bg-blueGrey/10 p-5">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">
+                    {tContent("SUMMARY_LABEL")}
+                  </p>
+                  <p className="text-base leading-relaxed text-white/85 md:text-lg">
+                    {summary}
+                  </p>
+                </div>
+              )}
 
               <div className="flex flex-col lg:flex-row gap-10">
                 {/* Main Content */}

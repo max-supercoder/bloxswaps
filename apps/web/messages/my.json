@@ -704,6 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Kembali ke Blog",
+        "SUMMARY_LABEL": "Jawapan Pantas",
         "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan pos blog",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Pengarang",
         "BY_AUTHOR_PREFIX": "Oleh ",

@@ -214,6 +214,7 @@ enum AssetOrder {
 type Author implements Entry & _Node {
   _id: ID!
   bio(locale: String, useFallbackLocale: Boolean): String
+  bioTranslations(locale: String, useFallbackLocale: Boolean): JSON
   contentfulMetadata: ContentfulMetadata!
   jobTitle(locale: String, useFallbackLocale: Boolean): String
   linkedFrom(allowedLocales: [String]): AuthorLinkingCollections
@@ -244,6 +245,7 @@ input AuthorFilter {
   AND: [AuthorFilter]
   OR: [AuthorFilter]
   bio: String
+  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]
@@ -401,6 +403,7 @@ type Blog implements Entry & _Node {
   linkedFrom(allowedLocales: [String]): BlogLinkingCollections
   locale(locale: String, useFallbackLocale: Boolean): String
   slug(locale: String, useFallbackLocale: Boolean): String
+  summary(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
   title(locale: String, useFallbackLocale: Boolean): String
 }
@@ -543,6 +546,13 @@ input BlogFilter {
   slug_not: String
   slug_not_contains: String
   slug_not_in: [String]
+  summary: String
+  summary_contains: String
+  summary_exists: Boolean
+  summary_in: [String]
+  summary_not: String
+  summary_not_contains: String
+  summary_not_in: [String]
   sys: SysFilter
   title: String
   title_contains: String
@@ -1471,6 +1481,7 @@ input cfAuthorNestedFilter {
   AND: [cfAuthorNestedFilter]
   OR: [cfAuthorNestedFilter]
   bio: String
+  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]
@@ -1532,6 +1543,13 @@ input cfBlogNestedFilter {
   slug_not: String
   slug_not_contains: String
   slug_not_in: [String]
+  summary: String
+  summary_contains: String
+  summary_exists: Boolean
+  summary_in: [String]
+  summary_not: String
+  summary_not_contains: String
+  summary_not_in: [String]
   sys: SysFilter
   title: String
   title_contains: String

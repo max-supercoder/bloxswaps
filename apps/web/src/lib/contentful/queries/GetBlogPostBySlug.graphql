@@ -14,6 +14,7 @@ query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
       ... on Blog {
         title
         description
+        summary
         slug
         locale
         body {

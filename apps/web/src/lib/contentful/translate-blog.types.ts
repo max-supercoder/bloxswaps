@@ -16,6 +16,7 @@ export interface TranslateResult {
 export interface CmaEntryFields {
   title?: { "en-US": string };
   description?: { "en-US": string };
+  summary?: { "en-US": string };
   slug?: { "en-US": string };
   locale?: { "en-US": string };
   body?: { "en-US": Document };

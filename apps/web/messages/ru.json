@@ -704,6 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Назад к блогу",
+        "SUMMARY_LABEL": "Быстрый ответ",
         "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Автор",
         "BY_AUTHOR_PREFIX": "По ",

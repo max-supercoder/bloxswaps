@@ -302,6 +302,7 @@ export type Author = Entry &
     __typename?: "Author";
     _id: Scalars["ID"]["output"];
     bio?: Maybe<Scalars["String"]["output"]>;
+    bioTranslations?: Maybe<Scalars["JSON"]["output"]>;
     contentfulMetadata: ContentfulMetadata;
     jobTitle?: Maybe<Scalars["String"]["output"]>;
     linkedFrom?: Maybe<AuthorLinkingCollections>;
@@ -313,6 +314,12 @@ export type Author = Entry &
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
 export type AuthorBioArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
+export type AuthorBioTranslationsArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
@@ -366,6 +373,7 @@ export type AuthorFilter = {
   AND?: InputMaybe<Array<InputMaybe<AuthorFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<AuthorFilter>>>;
   bio?: InputMaybe<Scalars["String"]["input"]>;
+  bioTranslations_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_contains?: InputMaybe<Scalars["String"]["input"]>;
   bio_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -520,6 +528,7 @@ export type Blog = Entry &
     linkedFrom?: Maybe<BlogLinkingCollections>;
     locale?: Maybe<Scalars["String"]["output"]>;
     slug?: Maybe<Scalars["String"]["output"]>;
+    summary?: Maybe<Scalars["String"]["output"]>;
     sys: Sys;
     title?: Maybe<Scalars["String"]["output"]>;
   };
@@ -594,6 +603,12 @@ export type BlogLocaleArgs = {
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogSlugArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogSummaryArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
@@ -756,6 +771,13 @@ export type BlogFilter = {
   slug_not?: InputMaybe<Scalars["String"]["input"]>;
   slug_not_contains?: InputMaybe<Scalars["String"]["input"]>;
   slug_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  summary?: InputMaybe<Scalars["String"]["input"]>;
+  summary_contains?: InputMaybe<Scalars["String"]["input"]>;
+  summary_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  summary_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  summary_not?: InputMaybe<Scalars["String"]["input"]>;
+  summary_not_contains?: InputMaybe<Scalars["String"]["input"]>;
+  summary_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   sys?: InputMaybe<SysFilter>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   title_contains?: InputMaybe<Scalars["String"]["input"]>;
@@ -1743,6 +1765,7 @@ export type CfAuthorNestedFilter = {
   AND?: InputMaybe<Array<InputMaybe<CfAuthorNestedFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<CfAuthorNestedFilter>>>;
   bio?: InputMaybe<Scalars["String"]["input"]>;
+  bioTranslations_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_contains?: InputMaybe<Scalars["String"]["input"]>;
   bio_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -1812,6 +1835,13 @@ export type CfBlogNestedFilter = {
   slug_not?: InputMaybe<Scalars["String"]["input"]>;
   slug_not_contains?: InputMaybe<Scalars["String"]["input"]>;
   slug_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  summary?: InputMaybe<Scalars["String"]["input"]>;
+  summary_contains?: InputMaybe<Scalars["String"]["input"]>;
+  summary_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  summary_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  summary_not?: InputMaybe<Scalars["String"]["input"]>;
+  summary_not_contains?: InputMaybe<Scalars["String"]["input"]>;
+  summary_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   sys?: InputMaybe<SysFilter>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   title_contains?: InputMaybe<Scalars["String"]["input"]>;
@@ -1921,6 +1951,7 @@ export type GetBlogPostBySlugQuery = {
       __typename?: "Blog";
       title?: string | null;
       description?: string | null;
+      summary?: string | null;
       slug?: string | null;
       locale?: string | null;
       body?: {
@@ -2265,6 +2296,7 @@ export const GetBlogPostBySlugDocument = gql`
       ... on Blog {
         title
         description
+        summary
         slug
         locale
         body {

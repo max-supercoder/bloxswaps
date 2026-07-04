@@ -704,6 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Bumalik sa Blog",
+        "SUMMARY_LABEL": "Mabilis na Sagot",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
         "BY_AUTHOR_PREFIX": "Ni ",

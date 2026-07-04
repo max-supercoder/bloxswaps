@@ -704,6 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Voltar ao Blogue",
+        "SUMMARY_LABEL": "Resposta rápida",
         "DEFAULT_COVER_IMAGE_ALT": "Imagem de capa do post do blogue",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
         "BY_AUTHOR_PREFIX": "Por ",
