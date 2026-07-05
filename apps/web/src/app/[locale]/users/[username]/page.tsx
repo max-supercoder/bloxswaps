@@ -1,5 +1,5 @@
 import type { Locale } from "@web/src/i18n/utils";
-import generateSEO from "@web/src/utils/seo";
+import generateSEO, { generateCanonicalUrl } from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import PublicProfileClient from "./client";
@@ -23,8 +23,16 @@ export async function generateMetadata({
     },
   });
 
-  if (metadata.openGraph) metadata.openGraph.images = undefined;
-  if (metadata.twitter) metadata.twitter.images = undefined;
+  // Point both og:image and twitter:image at the co-located dynamic route. Setting it
+  // explicitly (rather than relying on the opengraph-image file convention) is required
+  // because generateSEO always defines openGraph.images, which otherwise suppresses it.
+  const ogImageUrl = generateCanonicalUrl(
+    `/users/${username}/opengraph-image`,
+    locale,
+  );
+  if (metadata.openGraph)
+    metadata.openGraph.images = [{ url: ogImageUrl, width: 1200, height: 630 }];
+  if (metadata.twitter) metadata.twitter.images = [ogImageUrl];
 
   return metadata;
 }
