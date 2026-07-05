@@ -704,6 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "العودة إلى المدونة",
+        "SUMMARY_LABEL": "إجابة سريعة",
         "DEFAULT_COVER_IMAGE_ALT": "صورة غلاف المقال",
         "DEFAULT_AUTHOR_IMAGE_ALT": "الكاتب",
         "BY_AUTHOR_PREFIX": "بقلم ",

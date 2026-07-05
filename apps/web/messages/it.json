@@ -704,6 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Torna al blog",
+        "SUMMARY_LABEL": "Risposta rapida",
         "DEFAULT_COVER_IMAGE_ALT": "Immagine di copertina del post",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Autore",
         "BY_AUTHOR_PREFIX": "Di ",

@@ -2,7 +2,11 @@ import { defaultLocale, locales } from "@web/data/i18n-shared.config";
 import type { Locale } from "@web/src/i18n/utils";
 import { env } from "../../../env.mts";
 import * as cma from "./cma";
-import { translateConstrained, translateRichText } from "./deepl";
+import {
+  translateBatch,
+  translateConstrained,
+  translateRichText,
+} from "./deepl";
 import type { TargetLocale, TranslateResult } from "./translate-blog.types";
 
 // DeepL target codes per locale. Locales DeepL can't translate (e.g. Filipino,
@@ -63,6 +67,7 @@ export async function translateBlogEntry(
 
   const sourceTitle = fields.title["en-US"];
   const sourceDescription = fields.description?.["en-US"];
+  const sourceSummary = fields.summary?.["en-US"];
   const sourceBody = fields.body["en-US"];
 
   // 2. Build existing alternates map (locale -> entryId)
@@ -85,26 +90,38 @@ export async function translateBlogEntry(
   for (const targetLocale of TARGET_LOCALES) {
     const targetLang = resolveTargetLang(targetLocale);
 
-    const [translatedTitle, translatedDescription, translatedBody] =
-      await Promise.all([
-        translateConstrained(
-          sourceTitle,
-          targetLang,
-          deeplKey,
-          60,
-          "blog post title",
-        ),
-        sourceDescription
-          ? translateConstrained(
-              sourceDescription,
-              targetLang,
-              deeplKey,
-              160,
-              "blog post meta description",
-            )
-          : Promise.resolve(""),
-        translateRichText(sourceBody, targetLang, deeplKey),
-      ]);
+    const [
+      translatedTitle,
+      translatedDescription,
+      translatedSummary,
+      translatedBody,
+    ] = await Promise.all([
+      translateConstrained(
+        sourceTitle,
+        targetLang,
+        deeplKey,
+        60,
+        "blog post title",
+      ),
+      sourceDescription
+        ? translateConstrained(
+            sourceDescription,
+            targetLang,
+            deeplKey,
+            160,
+            "blog post meta description",
+          )
+        : Promise.resolve(""),
+      sourceSummary
+        ? translateBatch(
+            [sourceSummary],
+            targetLang,
+            deeplKey,
+            "blog post quick-answer summary",
+          ).then(([s]) => s ?? "")
+        : Promise.resolve(""),
+      translateRichText(sourceBody, targetLang, deeplKey),
+    ]);
 
     const translatedSlug = slugify(translatedTitle);
 
@@ -116,6 +133,7 @@ export async function translateBlogEntry(
       ...(translatedDescription
         ? { description: { "en-US": translatedDescription } }
         : {}),
+      ...(translatedSummary ? { summary: { "en-US": translatedSummary } } : {}),
       ...(fields.image?.["en-US"]
         ? { image: { "en-US": fields.image["en-US"] } }
         : {}),
