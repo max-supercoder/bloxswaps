@@ -14,7 +14,7 @@ export async function generateMetadata({
   const { username, locale } = await params;
   const t = await getTranslations({ locale, namespace: "PUBLIC_PROFILE.SEO" });
 
-  return generateSEO({
+  const metadata = generateSEO({
     title: t("TITLE", { username }),
     description: t("DESCRIPTION", { username }),
     robots: {
@@ -22,6 +22,11 @@ export async function generateMetadata({
       follow: false,
     },
   });
+
+  if (metadata.openGraph) metadata.openGraph.images = undefined;
+  if (metadata.twitter) metadata.twitter.images = undefined;
+
+  return metadata;
 }
 
 export default async function PublicProfilePage({ params }: PageProps) {
