@@ -704,7 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Back to Blog",
-        "SUMMARY_LABEL": "Quick Answer",
+        "SUMMARY_LABEL": "Quick Summary",
         "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
         "BY_AUTHOR_PREFIX": "By ",

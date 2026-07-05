@@ -704,7 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Terug naar blog",
-        "SUMMARY_LABEL": "Snel antwoord",
+        "SUMMARY_LABEL": "Korte samenvatting",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Auteur",
         "BY_AUTHOR_PREFIX": "Door ",
