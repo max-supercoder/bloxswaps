@@ -704,7 +704,7 @@
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Kembali ke Blog",
-        "SUMMARY_LABEL": "Jawaban Singkat",
+        "SUMMARY_LABEL": "Ringkasan Singkat",
         "DEFAULT_COVER_IMAGE_ALT": "Gambar sampul post blog",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Penulis",
         "BY_AUTHOR_PREFIX": "Oleh ",
