@@ -302,6 +302,7 @@ export type Author = Entry &
     __typename?: "Author";
     _id: Scalars["ID"]["output"];
     bio?: Maybe<Scalars["String"]["output"]>;
+    bioTranslations?: Maybe<Scalars["JSON"]["output"]>;
     contentfulMetadata: ContentfulMetadata;
     jobTitle?: Maybe<Scalars["String"]["output"]>;
     linkedFrom?: Maybe<AuthorLinkingCollections>;
@@ -313,6 +314,12 @@ export type Author = Entry &
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
 export type AuthorBioArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
+export type AuthorBioTranslationsArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
@@ -366,6 +373,7 @@ export type AuthorFilter = {
   AND?: InputMaybe<Array<InputMaybe<AuthorFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<AuthorFilter>>>;
   bio?: InputMaybe<Scalars["String"]["input"]>;
+  bioTranslations_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_contains?: InputMaybe<Scalars["String"]["input"]>;
   bio_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -1743,6 +1751,7 @@ export type CfAuthorNestedFilter = {
   AND?: InputMaybe<Array<InputMaybe<CfAuthorNestedFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<CfAuthorNestedFilter>>>;
   bio?: InputMaybe<Scalars["String"]["input"]>;
+  bioTranslations_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_contains?: InputMaybe<Scalars["String"]["input"]>;
   bio_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   bio_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -2090,6 +2099,7 @@ export type GetBlogPostCollectionQuery = {
         __typename?: "Author";
         name?: string | null;
         bio?: string | null;
+        bioTranslations?: any | null;
         jobTitle?: string | null;
         socialLinks?: Array<string | null> | null;
         profileImage?: {
@@ -2399,6 +2409,7 @@ export const GetBlogPostCollectionDocument = gql`
       author {
         name
         bio
+        bioTranslations
         jobTitle
         socialLinks
         profileImage {

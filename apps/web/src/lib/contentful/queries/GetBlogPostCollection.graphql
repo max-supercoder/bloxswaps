@@ -37,6 +37,7 @@ query GetBlogPostCollection(
       author {
         name
         bio
+        bioTranslations
         jobTitle
         socialLinks
         profileImage {

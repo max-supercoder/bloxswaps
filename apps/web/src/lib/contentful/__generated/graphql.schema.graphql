@@ -214,6 +214,7 @@ enum AssetOrder {
 type Author implements Entry & _Node {
   _id: ID!
   bio(locale: String, useFallbackLocale: Boolean): String
+  bioTranslations(locale: String, useFallbackLocale: Boolean): JSON
   contentfulMetadata: ContentfulMetadata!
   jobTitle(locale: String, useFallbackLocale: Boolean): String
   linkedFrom(allowedLocales: [String]): AuthorLinkingCollections
@@ -244,6 +245,7 @@ input AuthorFilter {
   AND: [AuthorFilter]
   OR: [AuthorFilter]
   bio: String
+  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]
@@ -1471,6 +1473,7 @@ input cfAuthorNestedFilter {
   AND: [cfAuthorNestedFilter]
   OR: [cfAuthorNestedFilter]
   bio: String
+  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]

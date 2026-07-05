@@ -163,6 +163,14 @@ export default async function AuthorPage({
 
   if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
+  // bioTranslations is a Contentful JSON field keyed by locale; fall back to the
+  // default `bio` field (English) when this locale has no translation yet.
+  const bioByLocale = author.bioTranslations as
+    | Partial<Record<Locale, string>>
+    | null
+    | undefined;
+  const localizedBio = bioByLocale?.[locale] ?? author.bio ?? null;
+
   // Posts for this locale only — when the author has none here yet, the grid
   // falls back to the empty state rather than redirecting away.
   const allPosts = await getAllBlogPosts(locale, false);
@@ -214,7 +222,7 @@ export default async function AuthorPage({
     name: author.name,
     url: authorUrl,
     ...(author.jobTitle && { jobTitle: author.jobTitle }),
-    ...(author.bio && { description: author.bio }),
+    ...(localizedBio && { description: localizedBio }),
     ...(author.profileImage?.url && {
       image: {
         "@type": "ImageObject",
@@ -350,9 +358,9 @@ export default async function AuthorPage({
                     {author.jobTitle}
                   </p>
                 )}
-                {author.name.toLowerCase().startsWith("mus") && ( // this is a temporary
+                {localizedBio && (
                   <p className="text-white/70 text-sm leading-relaxed">
-                    {tAuthorPage("BIOS.AUTHOR_1")}
+                    {localizedBio}
                   </p>
                 )}
               </div>
