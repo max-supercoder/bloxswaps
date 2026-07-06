@@ -28,13 +28,19 @@ FROM node:22-slim AS runtime
 
 WORKDIR /usr/src/app
 
-# curl for health checks - also remove cache for image size
-RUN apt-get update -y && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+# Install openssl to make prisma happy (needed for slim image) and curl for health checks - also remove cache for image size
+RUN apt-get update -y && apt-get install -y openssl curl && rm -rf /var/lib/apt/lists/*
 
 # Copy over the lean build files
 COPY --from=build /app/notification-watcher/node_modules/ ./node_modules
 COPY --from=build /app/notification-watcher/dist/ ./dist
 
+# Copy over the entrypoint script and make it executable
+COPY apps/notification-watcher/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
 EXPOSE 80
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 CMD ["node", "dist/src/main"]

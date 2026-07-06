@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@bloxswaps/common": "workspace:^",
+    "@bloxswaps/database": "workspace:^",
     "@bloxswaps/nest": "workspace:^",
     "@bloxswaps/pubsub": "workspace:^",
     "@nestjs/bullmq": "^11.0.4",

@@ -1,0 +1,32 @@
+{
+  "name": "@bloxswaps/notification-worker",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/src/main",
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch",
+    "start": "node .",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "dependencies": {
+    "@bloxswaps/common": "workspace:^",
+    "@bloxswaps/database": "workspace:^",
+    "@bloxswaps/nest": "workspace:^",
+    "@nestjs/bullmq": "^11.0.4",
+    "@nestjs/common": "^11.0.7",
+    "@nestjs/config": "^4.0.1",
+    "@nestjs/core": "^11.0.7",
+    "@nestjs/platform-express": "^11.0.7",
+    "bullmq": "^5.73.0",
+    "reflect-metadata": "~0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.2",
+    "@nestjs/schematics": "^11.0.0",
+    "@types/node": "^22.13.0",
+    "typescript": "catalog:"
+  }
+}

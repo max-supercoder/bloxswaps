@@ -237,9 +237,12 @@ importers:
       '@bloxswaps/common':
         specifier: workspace:^
         version: link:../../packages/common
+      '@bloxswaps/database':
+        specifier: workspace:^
+        version: link:../../packages/database
       '@bloxswaps/nest':
         specifier: workspace:^
-        version: file:packages/nest(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+        version: link:../../packages/nest
       '@bloxswaps/pubsub':
         specifier: workspace:^
         version: link:../../packages/pubsub
@@ -267,9 +270,55 @@ importers:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
-      zod:
-        specifier: ^3.24.2
-        version: 3.24.2
+    devDependencies:
+      '@nestjs/cli':
+        specifier: ^11.0.2
+        version: 11.0.5(@swc/core@1.15.5(@swc/helpers@0.5.17))(@types/node@22.13.11)
+      '@nestjs/schematics':
+        specifier: ^11.0.0
+        version: 11.0.2(chokidar@4.0.3)(typescript@5.8.3)
+      '@types/node':
+        specifier: ^22.13.0
+        version: 22.13.11
+      typescript:
+        specifier: 'catalog:'
+        version: 5.8.3
+
+  apps/notification-worker:
+    dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../../packages/common
+      '@bloxswaps/database':
+        specifier: workspace:^
+        version: link:../../packages/database
+      '@bloxswaps/nest':
+        specifier: workspace:^
+        version: link:../../packages/nest
+      '@nestjs/bullmq':
+        specifier: ^11.0.4
+        version: 11.0.4(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.0.12)(bullmq@5.73.0)
+      '@nestjs/common':
+        specifier: ^11.0.7
+        version: 11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/config':
+        specifier: ^4.0.1
+        version: 4.0.1(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.7
+        version: 11.0.12(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.0.12)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/platform-express':
+        specifier: ^11.0.7
+        version: 11.0.12(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.0.12)
+      bullmq:
+        specifier: ^5.73.0
+        version: 5.73.0
+      reflect-metadata:
+        specifier: ~0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
     devDependencies:
       '@nestjs/cli':
         specifier: ^11.0.2
@@ -998,17 +1047,6 @@ packages:
 
   '@bloxswaps/dto@file:packages/dto':
     resolution: {directory: packages/dto, type: directory}
-
-  '@bloxswaps/nest@file:packages/nest':
-    resolution: {directory: packages/nest, type: directory}
-    peerDependencies:
-      '@nestjs/common': ^11.0.0
-
-  '@bloxswaps/pubsub@file:packages/pubsub':
-    resolution: {directory: packages/pubsub, type: directory}
-
-  '@bloxswaps/redis@file:packages/redis':
-    resolution: {directory: packages/redis, type: directory}
 
   '@clack/core@0.3.5':
     resolution: {integrity: sha512-5cfhQNH+1VQ2xLQlmzXMqUoiaH0lRBq9/CLW9lTyMbuKLC3+xEK01tHVvyut++mLOn5urSHmkm6I0Lg9MaJSTQ==}
@@ -7372,34 +7410,6 @@ snapshots:
       decimal.js: 10.5.0
       reflect-metadata: 0.2.2
     transitivePeerDependencies:
-      - prisma
-      - typescript
-
-  '@bloxswaps/nest@file:packages/nest(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
-    dependencies:
-      '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
-      '@bloxswaps/pubsub': file:packages/pubsub
-      '@bloxswaps/redis': file:packages/redis(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
-      '@nestjs/common': 11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-    transitivePeerDependencies:
-      - '@node-rs/xxhash'
-      - prisma
-      - typescript
-
-  '@bloxswaps/pubsub@file:packages/pubsub':
-    dependencies:
-      redis: 5.11.0
-      zod: 4.3.6
-    transitivePeerDependencies:
-      - '@node-rs/xxhash'
-
-  '@bloxswaps/redis@file:packages/redis(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
-    dependencies:
-      '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
-      redis: 5.11.0
-      zod: 4.3.6
-    transitivePeerDependencies:
-      - '@node-rs/xxhash'
       - prisma
       - typescript
 
