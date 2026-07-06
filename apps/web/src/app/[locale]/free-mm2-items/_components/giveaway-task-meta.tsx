@@ -6,6 +6,7 @@ import {
   GameControllerIcon,
   type Icon,
   InstagramLogoIcon,
+  StarIcon,
   TiktokLogoIcon,
   UserPlusIcon,
   UsersThreeIcon,
@@ -64,4 +65,5 @@ export const GIVEAWAY_TASK_META: Record<GiveawayTaskType, TaskMeta> = {
     color: "#34d399",
   },
   [GiveawayTaskType.SURVEY]: { Icon: ClipboardTextIcon, color: "#34d399" },
+  [GiveawayTaskType.TRUSTPILOT_REVIEW]: { Icon: StarIcon, color: "#00B67A" },
 };
