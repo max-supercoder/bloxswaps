@@ -5,7 +5,7 @@ import { Accordion, cn } from "@heroui/react";
 import { MagnifyingGlassIcon, TrendUpIcon } from "@phosphor-icons/react";
 import CheckboxFilterItem from "@web/src/components/trade/filters/CheckboxFilters/CheckboxFilterItem";
 import PriceFilter from "@web/src/components/value-sheet/PriceFilter";
-import { ItemRarity } from "@web/src/utils/constants";
+import { ItemRarity, SEASONAL_EVENTS } from "@web/src/utils/constants";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo } from "react";
@@ -72,6 +72,7 @@ type Props = {
   items: ItemDetailsResponseDto[];
   query: string;
   selectedRarities: string[];
+  selectedSeasons: string[];
   selectedTypes: string[];
   priceRange: [number, number];
   priceBounds: [number, number];
@@ -79,6 +80,7 @@ type Props = {
   trendingCount: number;
   onQueryChange: (q: string) => void;
   onRarityChange: (r: string[]) => void;
+  onSeasonsChange: (s: string[]) => void;
   onTypesChange: (t: string[]) => void;
   onPriceChange: (range: [number, number]) => void;
   onTrendingChange: (value: boolean) => void;
@@ -88,6 +90,7 @@ export default function SidebarFilters({
   items,
   query,
   selectedRarities,
+  selectedSeasons,
   selectedTypes,
   priceRange,
   priceBounds,
@@ -95,6 +98,7 @@ export default function SidebarFilters({
   trendingCount,
   onQueryChange,
   onRarityChange,
+  onSeasonsChange,
   onTypesChange,
   onPriceChange,
   onTrendingChange,
@@ -121,6 +125,28 @@ export default function SidebarFilters({
     }
     return counts;
   }, [items]);
+
+  // Seasonal events are carried by an item's rarity value. Only surface events
+  // that at least one current item belongs to.
+  const seasonEvents = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of items) {
+      // Chroma items are categorised as chroma, never a season — match the filter.
+      if (item.rarity && !item.chroma)
+        counts[item.rarity] = (counts[item.rarity] || 0) + 1;
+    }
+    return SEASONAL_EVENTS.filter((e) => (counts[e.value] || 0) > 0).map(
+      (e) => ({ ...e, count: counts[e.value] || 0 }),
+    );
+  }, [items]);
+
+  const handleSeasonToggle = (season: string, checked: boolean) => {
+    onSeasonsChange(
+      checked
+        ? [...selectedSeasons, season]
+        : selectedSeasons.filter((s) => s !== season),
+    );
+  };
 
   const handleTypeToggle = (typeName: string) => {
     onTypesChange(
@@ -292,6 +318,25 @@ export default function SidebarFilters({
           ))}
         </div>
       </FilterSection>
+
+      {seasonEvents.length > 0 && (
+        <FilterSection id="seasonal" label={tFilters("SEASONAL")} defaultOpen>
+          <div className="flex w-full flex-col gap-0">
+            {seasonEvents.map((event, index) => (
+              <CheckboxFilterItem
+                key={event.value}
+                id={`value-season-${event.value}`}
+                name={event.name}
+                value={event.value}
+                count={event.count}
+                isSelected={selectedSeasons.includes(event.value)}
+                isLast={index === seasonEvents.length - 1}
+                onChange={(checked) => handleSeasonToggle(event.value, checked)}
+              />
+            ))}
+          </div>
+        </FilterSection>
+      )}
     </div>
   );
 }

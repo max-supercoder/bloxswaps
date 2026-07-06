@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 export interface FilterInput {
   rarity: string[];
+  seasons: string[];
   price: { min: number; max: number };
   searchQuery: string;
   sortBy: SortOption;
@@ -19,29 +20,35 @@ export function useFilteredItems<T extends SortableItem>(
   const filteredData = useMemo((): T[] => {
     if (!items || items.length === 0) return [];
 
-    const { rarity, searchQuery, price, sortBy, type } = filters;
+    const { rarity, seasons, searchQuery, price, sortBy, type } = filters;
     const priceField = options?.priceField ?? "sellPrice";
     const hasRarityFilter = rarity && rarity.length > 0;
+    const hasSeasonFilter = seasons && seasons.length > 0;
     const hasTypeFilter = type && type.length > 0;
     const hasSearchFilter = searchQuery && searchQuery.trim() !== "";
     const hasPriceFilter = price && (price.min > 0 || price.max > 0);
 
     let finalFilteredData = items;
 
-    if (hasRarityFilter || hasSearchFilter || hasPriceFilter || hasTypeFilter) {
+    if (
+      hasRarityFilter ||
+      hasSeasonFilter ||
+      hasSearchFilter ||
+      hasPriceFilter ||
+      hasTypeFilter
+    ) {
       finalFilteredData = items.filter((item): item is T => {
         if (!item) return false;
 
-        // Apply rarity filter
-        if (hasRarityFilter && item.rarity) {
-          if (item.chroma) {
-            if (!rarity.includes(ItemRarity.CHROMA)) {
-              return false;
-            }
-          } else {
-            if (!rarity.includes(item.rarity)) {
-              return false;
-            }
+        // Rarity and seasonal event share the item's `rarity` field, so combine
+        // them as a union — an item matches when it satisfies either selection.
+        if ((hasRarityFilter || hasSeasonFilter) && item.rarity) {
+          const itemRarity = item.chroma ? ItemRarity.CHROMA : item.rarity;
+          const matchesRarity = hasRarityFilter && rarity.includes(itemRarity);
+          const matchesSeason =
+            hasSeasonFilter && !item.chroma && seasons.includes(item.rarity);
+          if (!matchesRarity && !matchesSeason) {
+            return false;
           }
         }
         // Apply search filter

@@ -43,6 +43,7 @@ export default function Client({
   const [selectedTypes, setSelectedTypes] = useState<string[]>(() =>
     initialType ? [initialType] : [],
   );
+  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>(() => "market");
   const [dir, setDir] = useState<SortDir>(() => "desc");
   const [showTrendingOnly, setShowTrendingOnly] = useState(false);
@@ -101,12 +102,20 @@ export default function Client({
         return i.chroma ? `chroma ${name}`.includes(q) : name.includes(q);
       });
     }
-    if (selectedRarities.length) {
+    // Rarity and seasonal event both match against the item's rarity value, so
+    // combine them as a union — an item passes when it satisfies either selection.
+    if (selectedRarities.length || selectedSeasons.length) {
       const raritySet = new Set(selectedRarities.map((r) => r.toLowerCase()));
       const chromaSelected = raritySet.has("chroma");
+      const seasonSet = new Set(selectedSeasons.map((s) => s.toLowerCase()));
       out = out.filter((i) => {
-        if (i.chroma) return chromaSelected;
-        return raritySet.has((i.rarity || "").toLowerCase());
+        const r = (i.rarity || "").toLowerCase();
+        const matchesRarity = i.chroma ? chromaSelected : raritySet.has(r);
+        const matchesSeason = !i.chroma && seasonSet.has(r);
+        return (
+          (selectedRarities.length > 0 && matchesRarity) ||
+          (selectedSeasons.length > 0 && matchesSeason)
+        );
       });
     }
     if (selectedTypes.length) {
@@ -176,6 +185,7 @@ export default function Client({
     items,
     debouncedQuery,
     selectedRarities,
+    selectedSeasons,
     selectedTypes,
     showTrendingOnly,
     trendingSet,
@@ -255,6 +265,7 @@ export default function Client({
     }
     resetToFirstPage();
   };
+  const handleSeasonsChange = withPageReset(setSelectedSeasons);
   const handlePriceChange = withPageReset(setPriceRange);
   const handleSortChange = withPageReset(setSort);
   const handleDirChange = withPageReset(setDir);
@@ -263,6 +274,7 @@ export default function Client({
   const handleReset = () => {
     setQuery("");
     setSelectedRarities([]);
+    setSelectedSeasons([]);
     setSelectedTypes([]);
     setPriceRange(priceBounds);
     setShowTrendingOnly(false);
@@ -288,6 +300,7 @@ export default function Client({
   const filterCount =
     (query ? 1 : 0) +
     selectedRarities.length +
+    selectedSeasons.length +
     selectedTypes.length +
     (priceFilterActive ? 1 : 0) +
     (showTrendingOnly ? 1 : 0);
@@ -296,6 +309,7 @@ export default function Client({
     items,
     query,
     selectedRarities,
+    selectedSeasons,
     selectedTypes,
     priceRange,
     priceBounds,
@@ -303,6 +317,7 @@ export default function Client({
     trendingCount,
     onQueryChange: handleQueryChange,
     onRarityChange: handleRarityChange,
+    onSeasonsChange: handleSeasonsChange,
     onTypesChange: handleTypesChange,
     onPriceChange: handlePriceChange,
     onTrendingChange: handleTrendingChange,
@@ -367,6 +382,7 @@ export default function Client({
                 query={query}
                 selectedTypes={selectedTypes}
                 selectedRarities={selectedRarities}
+                selectedSeasons={selectedSeasons}
                 priceRange={priceRange}
                 priceBounds={priceBounds}
                 showTrendingOnly={showTrendingOnly}
@@ -374,6 +390,7 @@ export default function Client({
                 onQueryChange={handleQueryChange}
                 onTypesChange={handleTypesChange}
                 onRarityChange={handleRarityChange}
+                onSeasonsChange={handleSeasonsChange}
                 onPriceChange={handlePriceChange}
                 onTrendingChange={handleTrendingChange}
                 onOpenFilters={() => setIsFiltersOpen(true)}

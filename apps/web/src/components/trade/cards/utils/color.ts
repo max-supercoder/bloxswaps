@@ -52,6 +52,17 @@ export const getRarityColor = (rarity: string): string => {
       return "#3CB371";
     case ItemRarity.UNCOMMON:
       return "#4169E1";
+    // Seasonal event colours (an item's event is carried by its rarity value)
+    case ItemRarity.CHRISTMAS:
+      return "#37B24D";
+    case ItemRarity.HALLOWEEN:
+      return "#F76707";
+    case "EASTER":
+      return "#9775FA";
+    case "VALENTINES":
+      return "#F06595";
+    case "SUMMER":
+      return "#FCC419";
     default:
       return "#A9A9A9";
   }

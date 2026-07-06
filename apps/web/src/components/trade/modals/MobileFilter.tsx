@@ -1,5 +1,6 @@
 import { Button, Modal, Separator } from "@heroui/react";
 import RarityFilters from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
+import SeasonFilter from "@web/src/components/trade/filters/CheckboxFilters/SeasonFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
 import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
@@ -87,6 +88,7 @@ export default function MobileFilter({
                   isRight={isRight}
                 />
                 <RarityFilters isRight={isRight} />
+                <SeasonFilter isRight={isRight} />
                 <TypeFilter isRight={isRight} />
               </div>
             </div>

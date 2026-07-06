@@ -28,6 +28,7 @@ export type SortableItem = ItemDetailsResponseDto &
 
 export interface Filter {
   rarity: string[];
+  seasons: string[];
   type: string[];
   price: { min: number; max: number };
   searchQuery: string;
@@ -122,6 +123,7 @@ const DEFAULT_FILTER: Omit<Filter, "price" | "displayedSearchQuery"> & {
   displayedSearchQuery: string;
 } = {
   rarity: [],
+  seasons: [],
   type: [],
   price: { min: 1, max: 100 },
   searchQuery: "",
@@ -160,6 +162,7 @@ const clampMin = (min: number, max: number) => (min > max ? 1 : min);
 
 const serializeFilter = (filter: Filter) => ({
   rarity: filter.rarity,
+  seasons: filter.seasons,
   type: filter.type,
   price: filter.price,
   searchQuery: filter.searchQuery,
@@ -171,6 +174,7 @@ const deserializeFilter = (
   saved: ReturnType<typeof serializeFilter>,
 ): Filter => ({
   rarity: saved.rarity ?? [],
+  seasons: saved.seasons ?? [],
   type: saved.type ?? [],
   price: saved.price ?? { min: 1, max: 100 },
   searchQuery: saved.searchQuery ?? "",
@@ -218,6 +222,7 @@ export const useProductFiltersStore = create<
         set((state) => {
           const resetState = {
             rarity: [],
+            seasons: [],
             type: [],
             price: {
               min:
@@ -304,6 +309,7 @@ export const useProductFiltersStore = create<
         const currentState = get();
         const resetState = {
           rarity: [],
+          seasons: [],
           type: [],
           price: {
             min:

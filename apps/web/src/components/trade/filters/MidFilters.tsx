@@ -8,6 +8,7 @@ import {
 } from "@heroui/react";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
+import SeasonFilter from "@web/src/components/trade/filters/CheckboxFilters/SeasonFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
 import { BorderGlow } from "@web/src/components/ui/common/BorderGlow";
 import GlareSweep from "@web/src/components/ui/common/GlareSweep";
@@ -194,6 +195,7 @@ function MidFilters({
 
           <ScrollShadow hideScrollBar className="min-h-0 px-3.5 pb-1 flex-1">
             <RarityFilter isRight={true} />
+            <SeasonFilter isRight={true} />
           </ScrollShadow>
         </motion.div>
 

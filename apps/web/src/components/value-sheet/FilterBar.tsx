@@ -8,8 +8,12 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
+import { SEASONAL_EVENTS } from "@web/src/utils/constants";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+
+const seasonName = (value: string) =>
+  SEASONAL_EVENTS.find((e) => e.value === value)?.name ?? value;
 
 const CHROMA_CONIC =
   "conic-gradient(from 0deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0, #D90000)";
@@ -31,12 +35,14 @@ type Props = {
   query: string;
   selectedTypes: string[];
   selectedRarities: string[];
+  selectedSeasons: string[];
   priceRange: [number, number];
   priceBounds: [number, number];
   showTrendingOnly: boolean;
   onQueryChange: (q: string) => void;
   onTypesChange: (t: string[]) => void;
   onRarityChange: (r: string[]) => void;
+  onSeasonsChange: (s: string[]) => void;
   onPriceChange: (range: [number, number]) => void;
   onTrendingChange: (value: boolean) => void;
   onOpenFilters?: () => void;
@@ -128,12 +134,14 @@ export default function FilterBar({
   query,
   selectedTypes,
   selectedRarities,
+  selectedSeasons,
   priceRange,
   priceBounds,
   showTrendingOnly,
   onQueryChange,
   onTypesChange,
   onRarityChange,
+  onSeasonsChange,
   onPriceChange,
   onTrendingChange,
   onOpenFilters,
@@ -146,9 +154,18 @@ export default function FilterBar({
     (priceRange[0] > priceBounds[0] || priceRange[1] < priceBounds[1]);
   const showTypes = selectedTypes.length > 0;
   const showRarities = selectedRarities.length > 0;
+  const showSeasons = selectedSeasons.length > 0;
   const showPrice = priceFilterActive;
-  const hasChips = showTrendingOnly || showTypes || showRarities || showPrice;
+  const hasChips =
+    showTrendingOnly || showTypes || showRarities || showSeasons || showPrice;
   const dividerClass = "h-3.5 w-px shrink-0 self-center bg-white/10";
+
+  // A separator sits after a group only when a later group is also visible.
+  const sepAfterTrending =
+    showTrendingOnly && (showTypes || showRarities || showSeasons || showPrice);
+  const sepAfterTypes = showTypes && (showRarities || showSeasons || showPrice);
+  const sepAfterRarities = showRarities && (showSeasons || showPrice);
+  const sepAfterSeasons = showSeasons && showPrice;
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5 xl:min-h-7">
@@ -202,7 +219,7 @@ export default function FilterBar({
               />
             </ChipGroup>
           )}
-          {showTrendingOnly && (showTypes || showRarities || showPrice) && (
+          {sepAfterTrending && (
             <Separator orientation="vertical" className={dividerClass} />
           )}
           {showTypes && (
@@ -219,7 +236,7 @@ export default function FilterBar({
               ))}
             </ChipGroup>
           )}
-          {showTypes && showRarities && (
+          {sepAfterTypes && (
             <Separator orientation="vertical" className={dividerClass} />
           )}
           {showRarities && (
@@ -236,7 +253,24 @@ export default function FilterBar({
               ))}
             </ChipGroup>
           )}
-          {(showTypes || showRarities) && showPrice && (
+          {sepAfterRarities && (
+            <Separator orientation="vertical" className={dividerClass} />
+          )}
+          {showSeasons && (
+            <ChipGroup
+              onClear={() => onSeasonsChange([])}
+              clearLabel={tFilters("SEASONAL")}
+            >
+              {selectedSeasons.map((season) => (
+                <ChipLabel
+                  key={`season-${season}`}
+                  icon={<RarityDot rarity={season} />}
+                  label={seasonName(season)}
+                />
+              ))}
+            </ChipGroup>
+          )}
+          {sepAfterSeasons && (
             <Separator orientation="vertical" className={dividerClass} />
           )}
           {showPrice && (
