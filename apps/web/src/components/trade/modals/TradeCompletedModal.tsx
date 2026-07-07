@@ -261,7 +261,7 @@ export default function TradeCompletedModal() {
               </motion.div>
             </Modal.Body>
 
-            <Modal.Footer className="flex flex-col gap-5">
+            <Modal.Footer className="flex flex-col gap-4">
               <TrustpilotReviewBanner />
               <Button
                 fullWidth
