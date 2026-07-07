@@ -38,7 +38,7 @@ export default function TradeCancelledModal() {
           if (!open) clearTradeResult();
         }}
       >
-        <Modal.Container size="md">
+        <Modal.Container size="md" placement="center">
           <Modal.Dialog className="rounded-[14px] border border-border shadow-xl">
             <Modal.CloseTrigger />
             <Modal.Header className="flex-row items-start gap-3 pr-10">

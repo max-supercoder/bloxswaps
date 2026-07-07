@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Hai ricevuto",
           "NET_VALUE": "Valore netto",
           "DONE": "Fatto",
-          "NO_ITEMS": "Nessun oggetto"
+          "NO_ITEMS": "Nessun oggetto",
+          "REVIEW_PROMPT": "Ti è piaciuto il tuo trade?",
+          "REVIEW_CTA": "Lascia una recensione su Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Scambio annullato",

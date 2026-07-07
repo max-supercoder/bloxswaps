@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "لقد تلقيت",
           "NET_VALUE": "صافي القيمة",
           "DONE": "تم",
-          "NO_ITEMS": "لا توجد أغراض"
+          "NO_ITEMS": "لا توجد أغراض",
+          "REVIEW_PROMPT": "هل استمتعت بالتداول؟",
+          "REVIEW_CTA": "اترك تقييمًا على Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "إلغاء التريد",

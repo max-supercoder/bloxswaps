@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Recebeu",
           "NET_VALUE": "Valor Líquido",
           "DONE": "Feito",
-          "NO_ITEMS": "Nenhum item"
+          "NO_ITEMS": "Nenhum item",
+          "REVIEW_PROMPT": "Gostou da sua transação?",
+          "REVIEW_CTA": "Deixe uma avaliação no Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Negociação cancelada",

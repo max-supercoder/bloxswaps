@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Вы получили",
           "NET_VALUE": "Чистая стоимость",
           "DONE": "Выполнено",
-          "NO_ITEMS": "Нет элементов"
+          "NO_ITEMS": "Нет элементов",
+          "REVIEW_PROMPT": "Вам понравилась сделка?",
+          "REVIEW_CTA": "Оставьте отзыв на Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Торговля отменена",

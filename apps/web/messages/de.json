@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Sie haben erhalten",
           "NET_VALUE": "Nettowert",
           "DONE": "Fertig",
-          "NO_ITEMS": "Keine Elemente"
+          "NO_ITEMS": "Keine Elemente",
+          "REVIEW_PROMPT": "Hat Ihnen der Handel gefallen?",
+          "REVIEW_CTA": "Hinterlassen Sie eine Bewertung auf Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Handel storniert",

@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Natanggap Mo",
           "NET_VALUE": "Net Value",
           "DONE": "Tapos",
-          "NO_ITEMS": "Walang item"
+          "NO_ITEMS": "Walang item",
+          "REVIEW_PROMPT": "Nasiyahan ka ba sa iyong kalakalan?",
+          "REVIEW_CTA": "Mag-iwan ng review sa Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Nakansela ang Trade",

@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "You Received",
           "NET_VALUE": "Net Value",
           "DONE": "Done",
-          "NO_ITEMS": "No items"
+          "NO_ITEMS": "No items",
+          "REVIEW_PROMPT": "Enjoyed your trade?",
+          "REVIEW_CTA": "Leave a review on Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Trade Cancelled",
