@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Otrzymałeś",
           "NET_VALUE": "Wartość netto",
           "DONE": "Gotowe",
-          "NO_ITEMS": "Brak elementów"
+          "NO_ITEMS": "Brak elementów",
+          "REVIEW_PROMPT": "Podobała Ci się ta transakcja?",
+          "REVIEW_CTA": "Zostaw opinię na Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Transakcja anulowana",

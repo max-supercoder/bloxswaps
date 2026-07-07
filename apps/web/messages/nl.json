@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Jij ontving",
           "NET_VALUE": "Nettowaarde",
           "DONE": "Klaar",
-          "NO_ITEMS": "Geen items"
+          "NO_ITEMS": "Geen items",
+          "REVIEW_PROMPT": "Was je tevreden over je transactie?",
+          "REVIEW_CTA": "Laat een beoordeling achter op Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Trade geannuleerd",

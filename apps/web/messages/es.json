@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Has recibido",
           "NET_VALUE": "Valor neto",
           "DONE": "Hecho.",
-          "NO_ITEMS": "Sin elementos."
+          "NO_ITEMS": "Sin elementos.",
+          "REVIEW_PROMPT": "¿Te ha gustado tu operación?",
+          "REVIEW_CTA": "Deja una reseña en Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Operación cancelada.",

@@ -2,16 +2,61 @@
 
 import { TradeRole, TradeStatus } from "@bloxswaps/database";
 import { Button, Modal } from "@heroui/react";
-import { CheckCircleIcon } from "@phosphor-icons/react";
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  StarIcon,
+} from "@phosphor-icons/react";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeResultStore } from "@web/src/stores/tradeResult";
 import Decimal from "decimal.js";
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import CoinIcon from "../../ui/icons/CoinIcon";
 import { formatNumber } from "./shared";
 import { ItemSection, type TradeItemWithMeta } from "./TradeItems";
+
+function TrustpilotReviewBanner() {
+  const t = useTranslations("PAGES.TRADE.TRADE_RESULT");
+
+  return (
+    <Link
+      className="group flex items-center gap-3 rounded-lg border border-white/6 bg-[#00b67a]/5 px-3 py-2.5 transition-colors hover:border-[#00b67a]/30 hover:bg-[#00b67a]/10"
+      href="https://www.trustpilot.com/evaluate/bloxswaps.com"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      <div className="flex items-center gap-1">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: static 5-star row, fixed order
+            key={i}
+            className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-[#00b67a]"
+          >
+            <StarIcon className="text-white" size={10} weight="fill" />
+          </span>
+        ))}
+      </div>
+
+      <div className="flex flex-1 flex-col leading-tight">
+        <span className="text-xs font-semibold text-white">
+          {t("COMPLETED.REVIEW_PROMPT")}
+        </span>
+        <span className="text-[11px] font-semibold text-[#00b67a] text-nowrap">
+          {t("COMPLETED.REVIEW_CTA")}
+        </span>
+      </div>
+
+      <ArrowRightIcon
+        className="text-[#00b67a] transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
+        size={15}
+        weight="bold"
+      />
+    </Link>
+  );
+}
 
 export default function TradeCompletedModal() {
   const t = useTranslations("PAGES.TRADE.TRADE_RESULT");
@@ -90,7 +135,7 @@ export default function TradeCompletedModal() {
           if (!open) clearTradeResult();
         }}
       >
-        <Modal.Container size="md">
+        <Modal.Container size="md" placement="center">
           <Modal.Dialog className="sm:max-w-[440px]">
             <Modal.CloseTrigger />
             <Modal.Header className="relative items-center overflow-hidden text-center">
@@ -216,7 +261,8 @@ export default function TradeCompletedModal() {
               </motion.div>
             </Modal.Body>
 
-            <Modal.Footer>
+            <Modal.Footer className="flex flex-col gap-5">
+              <TrustpilotReviewBanner />
               <Button
                 fullWidth
                 slot="close"

@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Ai primit",
           "NET_VALUE": "Valoare netă",
           "DONE": "Gata",
-          "NO_ITEMS": "Niciun obiect"
+          "NO_ITEMS": "Niciun obiect",
+          "REVIEW_PROMPT": "V-a plăcut tranzacția?",
+          "REVIEW_CTA": "Lasă o recenzie pe Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Schimb anulat",

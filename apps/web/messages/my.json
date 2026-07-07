@@ -362,7 +362,9 @@
           "YOU_RECEIVED": "Anda Terima",
           "NET_VALUE": "Nilai Bersih",
           "DONE": "Selesai",
-          "NO_ITEMS": "Tiada item"
+          "NO_ITEMS": "Tiada item",
+          "REVIEW_PROMPT": "Seronok dengan dagangan anda?",
+          "REVIEW_CTA": "Tinggalkan ulasan di Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Dagangan Dibatalkan",
