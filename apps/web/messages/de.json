@@ -1357,20 +1357,16 @@
       "HERO": {
         "EYEBROW": "BloxSwaps · MM2-Server",
         "TITLE": "MM2 <accent>Handelsserver</accent>",
-        "SUBTITLE": "Es kann schwierig sein, Spieler zu finden, die tatsächlich handeln möchten. Wir haben alle aktiven MM2-Handelsserver zusammengestellt, damit du direkt in einen Server voller Händler einsteigen kannst.",
-        "TAG_DEVICES": "Funktioniert auf Smartphone, Tablet und PC",
-        "TAG_ACTIVE": "Aktive Trader",
-        "TAG_FREE": "Die Anmeldung ist kostenlos"
+        "SUBTITLE": "Es kann schwierig sein, Spieler zu finden, die tatsächlich handeln möchten. Wir haben alle aktiven MM2-Handelsserver zusammengestellt, damit du direkt in einen Server voller Händler einsteigen kannst."
       },
       "FEATURED": {
-        "BADGE": "Offizieller BloxSwaps-Server",
-        "NAME": "BloxSwaps-Handelsserver",
-        "DESCRIPTION": "Unser eigener, moderierter MM2-Server. Steigen Sie ein und handeln Sie sicher mit der BloxSwaps-Community, die auf schnelle und faire Swaps ausgelegt ist.",
-        "STAT_MODERATED": "Moderiert"
+        "NAME": "BloxSwaps-Handelsserver"
       },
       "SERVERS_HEADING": "MM2-Handelsserver der Community",
       "SERVERS_SUBHEADING": "Wähle einen der unten aufgeführten Server aus, um beizutreten. Sollte einer voll sein, versuche es einfach mit einem anderen.",
       "SERVER_NAME": "Handelsserver {number}",
+      "BADGE_OFFICIAL": "Offizieller Server",
+      "BADGE_COMMUNITY": "Community-Server",
       "JOIN": "Dem Server beitreten",
       "COPY": "Text",
       "COPIED": "Kopiert",

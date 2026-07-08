@@ -1357,20 +1357,16 @@
       "HERO": {
         "EYEBROW": "BloxSwaps · Servere MM2",
         "TITLE": "MM2 <accent>Servere de tranzacționare</accent>",
-        "SUBTITLE": "Găsirea jucătorilor care doresc cu adevărat să tranzacționeze poate fi dificilă. Am adunat toate serverele active de tranzacționare MM2, astfel încât să poți intra direct într-un server plin de tranzacționari.",
-        "TAG_DEVICES": "Funcționează pe mobil, tabletă și PC",
-        "TAG_ACTIVE": "Traderi activi",
-        "TAG_FREE": "Înscrierea este gratuită"
+        "SUBTITLE": "Găsirea jucătorilor care doresc cu adevărat să tranzacționeze poate fi dificilă. Am adunat toate serverele active de tranzacționare MM2, astfel încât să poți intra direct într-un server plin de tranzacționari."
       },
       "FEATURED": {
-        "BADGE": "Server oficial",
-        "NAME": "Serverul de tranzacționare BloxSwaps",
-        "DESCRIPTION": "BloxSwaps este o platformă automatizată de tranzacționare MM2 care îți permite să schimbi instantaneu obiectele de care nu ai nevoie cu cele pe care ți le dorești cu adevărat. Preferi să negociezi cu jucători reali? Alătură-te serverului nostru de tranzacționare și tranzacționează direct cu comunitatea.",
-        "STAT_MODERATED": "Moderat"
+        "NAME": "Serverul de tranzacționare BloxSwaps"
       },
       "SERVERS_HEADING": "Servere comunitare de tranzacționare MM2",
       "SERVERS_SUBHEADING": "Alegeți oricare dintre serverele de mai jos pentru a vă alătura. Dacă unul este plin, încercați altul.",
       "SERVER_NAME": "Server de tranzacționare {number}",
+      "BADGE_OFFICIAL": "Server oficial",
+      "BADGE_COMMUNITY": "Serverul comunității",
       "JOIN": "Alăturați-vă",
       "COPY": "Text",
       "COPIED": "Copiat",

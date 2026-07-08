@@ -1357,20 +1357,16 @@
       "HERO": {
         "EYEBROW": "BloxSwaps · MM2 servers",
         "TITLE": "MM2 <accent>Trading Servers</accent>",
-        "SUBTITLE": "Finding players who actually want to trade can be tough. We've gathered every active MM2 trading server so you can jump straight into a server full of traders.",
-        "TAG_DEVICES": "Works on Mobile, Tablet & PC",
-        "TAG_ACTIVE": "Active traders",
-        "TAG_FREE": "Free to join"
+        "SUBTITLE": "Finding players who actually want to trade can be tough. We've gathered every active MM2 trading server so you can jump straight into a server full of traders."
       },
       "FEATURED": {
-        "BADGE": "BloxSwaps Official Server",
-        "NAME": "BloxSwaps Trading Server",
-        "DESCRIPTION": "Our own moderated MM2 server. Jump in to trade safely with the BloxSwaps community, built for fast, fair swaps.",
-        "STAT_MODERATED": "Moderated"
+        "NAME": "BloxSwaps Trading Server"
       },
       "SERVERS_HEADING": "Community MM2 Trading Servers",
       "SERVERS_SUBHEADING": "Pick any server below to join. If one is full, just try another.",
       "SERVER_NAME": "Trading Server {number}",
+      "BADGE_OFFICIAL": "Official server",
+      "BADGE_COMMUNITY": "Community server",
       "JOIN": "Join server",
       "COPY": "Copy",
       "COPIED": "Copied",

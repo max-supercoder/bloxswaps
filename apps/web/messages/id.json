@@ -1357,20 +1357,16 @@
       "HERO": {
         "EYEBROW": "BloxSwaps · Server MM2",
         "TITLE": "MM2 <accent>Server Perdagangan</accent>",
-        "SUBTITLE": "Menemukan pemain yang benar-benar ingin berdagang bisa jadi sulit. Kami telah mengumpulkan semua server perdagangan MM2 yang aktif sehingga Anda dapat langsung bergabung ke server yang penuh dengan para pedagang.",
-        "TAG_DEVICES": "Dapat digunakan di ponsel, tablet, dan PC",
-        "TAG_ACTIVE": "Trader aktif",
-        "TAG_FREE": "Gratis untuk bergabung"
+        "SUBTITLE": "Menemukan pemain yang benar-benar ingin berdagang bisa jadi sulit. Kami telah mengumpulkan semua server perdagangan MM2 yang aktif sehingga Anda dapat langsung bergabung ke server yang penuh dengan para pedagang."
       },
       "FEATURED": {
-        "BADGE": "Server Resmi BloxSwaps",
-        "NAME": "Server Perdagangan BloxSwaps",
-        "DESCRIPTION": "Server MM2 kami yang dimoderasi. Bergabunglah untuk bertransaksi dengan aman bersama komunitas BloxSwaps, yang dirancang untuk pertukaran yang cepat dan adil.",
-        "STAT_MODERATED": "Telah dimoderasi"
+        "NAME": "Server Perdagangan BloxSwaps"
       },
       "SERVERS_HEADING": "Server Perdagangan MM2 Komunitas",
       "SERVERS_SUBHEADING": "Pilih salah satu server di bawah ini untuk bergabung. Jika salah satunya sudah penuh, coba saja yang lain.",
       "SERVER_NAME": "Server Perdagangan {number}",
+      "BADGE_OFFICIAL": "Server resmi",
+      "BADGE_COMMUNITY": "Server komunitas",
       "JOIN": "Bergabunglah dengan server",
       "COPY": "Teks",
       "COPIED": "Disalin",

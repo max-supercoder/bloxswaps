@@ -1357,20 +1357,16 @@
       "HERO": {
         "EYEBROW": "BloxSwaps · Mga server ng MM2",
         "TITLE": "MM2 <accent>Mga Server ng Kalakalan</accent>",
-        "SUBTITLE": "Mahirap makahanap ng mga manlalaro na talagang gustong magpalitan. Nangalap namin ang lahat ng aktibong MM2 trading server para makapasok ka agad sa isang server na puno ng mga mangangalakal.",
-        "TAG_DEVICES": "Gumagana sa mobile, tablet, at PC",
-        "TAG_ACTIVE": "Aktibong mangangalakal",
-        "TAG_FREE": "Libreng sumali"
+        "SUBTITLE": "Mahirap makahanap ng mga manlalaro na talagang gustong magpalitan. Nangalap namin ang lahat ng aktibong MM2 trading server para makapasok ka agad sa isang server na puno ng mga mangangalakal."
       },
       "FEATURED": {
-        "BADGE": "Opisyal na Server",
-        "NAME": "BloxSwaps Trading Server",
-        "DESCRIPTION": "Ang BloxSwaps ay isang awtomatikong MM2 trading platform na nagpapahintulot sa iyo na agad na ipagpalit ang iyong mga hindi kailangan na item para sa mga talagang gusto mo. Mas gusto mo bang makipagnegosasyon sa mga totoong manlalaro? Sumali sa aming trading server at makipagpalitan nang direkta sa komunidad.",
-        "STAT_MODERATED": "Pinamamahalaan"
+        "NAME": "BloxSwaps Trading Server"
       },
       "SERVERS_HEADING": "Mga Server ng Komunidad para sa MM2 Trading",
       "SERVERS_SUBHEADING": "Pumili ng alinmang server sa ibaba para sumali. Kung puno na ang isa, subukan lang ang iba.",
       "SERVER_NAME": "Server ng Kalakalan {number}",
+      "BADGE_OFFICIAL": "Opisyal na server",
+      "BADGE_COMMUNITY": "Server ng komunidad",
       "JOIN": "Sumali",
       "COPY": "Kopya",
       "COPIED": "Kinopya",
