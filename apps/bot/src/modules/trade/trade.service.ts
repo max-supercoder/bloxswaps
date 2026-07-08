@@ -644,65 +644,85 @@ export class TradeService {
       new Decimal(0),
     );
 
-    return this.prisma.$transaction(async (tx) => {
-      let bonusBalance: Decimal | null = null;
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        let bonusBalance: Decimal | null = null;
 
-      // Atomic increment returns the new running total; the row lock serializes
-      // concurrent same-user completions so milestone crossings are detected
-      // exactly once without re-aggregating trade history.
-      const { affiliateTradeTotal: newTotalTradeValue } = await tx.user.update({
-        where: { id: trade.userId },
-        data: { affiliateTradeTotal: { increment: givenItemsValue } },
-        select: { affiliateTradeTotal: true },
-      });
-      const previousTotalTradeValue = newTotalTradeValue.minus(givenItemsValue);
+        // Atomic increment returns the new running total; the row lock serializes
+        // concurrent same-user completions so milestone crossings are detected
+        // exactly once without re-aggregating trade history.
+        const { affiliateTradeTotal: newTotalTradeValue } =
+          await tx.user.update({
+            where: { id: trade.userId },
+            data: { affiliateTradeTotal: { increment: givenItemsValue } },
+            select: { affiliateTradeTotal: true },
+          });
+        const previousTotalTradeValue =
+          newTotalTradeValue.minus(givenItemsValue);
 
-      const topGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
-      // Once past the top milestone there's nothing left to cross — skip the scan.
-      if (previousTotalTradeValue.lessThan(topGoal.amount)) {
-        for (const goal of PROGRESS_GOALS) {
-          if (
-            previousTotalTradeValue.lessThan(goal.amount) &&
-            newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
-          ) {
-            const { siteBalance: endingSiteBalance } = await tx.user.update({
-              where: { id: trade.userId },
-              data: { siteBalance: { increment: goal.reward } },
-            });
+        const topGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
+        // Once past the top milestone there's nothing left to cross — skip the scan.
+        if (previousTotalTradeValue.lessThan(topGoal.amount)) {
+          for (const goal of PROGRESS_GOALS) {
+            if (
+              previousTotalTradeValue.lessThan(goal.amount) &&
+              newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
+            ) {
+              const { siteBalance: endingSiteBalance } = await tx.user.update({
+                where: { id: trade.userId },
+                data: { siteBalance: { increment: goal.reward } },
+              });
 
-            await tx.siteBalanceTransaction.create({
-              data: {
-                userId: trade.userId,
-                amount: goal.reward,
-                startingSiteBalance: endingSiteBalance.minus(goal.reward),
-                endingSiteBalance,
-                tradeId: trade.id,
-                reason: SiteBalanceTransactionReason.BONUS,
-              },
-            });
+              await tx.siteBalanceTransaction.create({
+                data: {
+                  userId: trade.userId,
+                  amount: goal.reward,
+                  startingSiteBalance: endingSiteBalance.minus(goal.reward),
+                  endingSiteBalance,
+                  tradeId: trade.id,
+                  reason: SiteBalanceTransactionReason.BONUS,
+                },
+              });
 
-            bonusBalance = endingSiteBalance;
+              bonusBalance = endingSiteBalance;
 
-            this.logger.log(
-              `User ${trade.userId} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
-            );
+              this.logger.log(
+                `User ${trade.userId} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
+              );
+            }
           }
         }
+
+        await this.handleAffiliateCalculations(
+          tx,
+          trade,
+          totalProfit,
+          givenItemsValue,
+        );
+
+        return bonusBalance;
+      });
+    } catch (error) {
+      // Duplicate completion of an already-settled trade: the affiliate_trade
+      // row's unique tradeId (the only unique write in this tx) aborts the whole
+      // settlement. Idempotent no-op — don't re-increment or re-award.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        this.logger.warn(
+          `Affiliate settlement skipped for trade ${trade.id}: already settled`,
+        );
+        return null;
       }
-
-      await this.handleAffiliateCalculations(
-        tx,
-        trade,
-        totalProfit,
-        givenItemsValue,
-      );
-
-      return bonusBalance;
-    });
+      throw error;
+    }
   }
 
   /**
-   * Handle affiliate calculations when a trade is completed
+   * Record the affiliate trade for a completed trade. Its unique tradeId is the
+   * settlement's idempotency point — a duplicate completion throws P2002 here,
+   * aborting the whole transaction rather than double-crediting.
    */
   async handleAffiliateCalculations(
     tx: Prisma.TransactionClient,
@@ -710,47 +730,20 @@ export class TradeService {
     totalProfit: Decimal,
     givenItemsValue: Decimal,
   ) {
-    this.logger.log(
-      `[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`,
-    );
+    if (!trade.user.appliedAffiliateCode) return;
 
-    try {
-      // Only calculate affiliates if user has an affiliate code and given value > 0
-      if (!trade.user.appliedAffiliateCode) {
-        this.logger.log(
-          `[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}: No affiliate code applied`,
-        );
-        return;
-      }
+    const affiliateProfit = totalProfit
+      .times(AFFILIATE_COMMISSION_RATE)
+      .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
-      // Calculate affiliate profit as percentage of total profit from given items
-      const affiliateProfit = totalProfit
-        .times(AFFILIATE_COMMISSION_RATE)
-        .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-
-      this.logger.log(
-        `[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}: affiliateProfit=${affiliateProfit.toString()}`,
-      );
-
-      const affiliateTradeResult = await tx.affiliateTrade.create({
-        data: {
-          affiliateCodeId: trade.user.appliedAffiliateCode.id,
-          tradeId: trade.id,
-          userId: trade.userId,
-          tradeGiveValue: givenItemsValue,
-          affiliateProfit: affiliateProfit,
-        },
-      });
-
-      this.logger.log(
-        `[handleAffiliateCalculations] Successfully created affiliate trade ${affiliateTradeResult.id} for trade ${trade.id}`,
-      );
-    } catch (error: unknown) {
-      this.logger.error(
-        `[handleAffiliateCalculations] Error handling affiliate calculations for trade ${trade.id}:`,
-        error instanceof Error ? error.message : error,
-      );
-      // Don't throw error to prevent trade completion from failing
-    }
+    await tx.affiliateTrade.create({
+      data: {
+        affiliateCodeId: trade.user.appliedAffiliateCode.id,
+        tradeId: trade.id,
+        userId: trade.userId,
+        tradeGiveValue: givenItemsValue,
+        affiliateProfit,
+      },
+    });
   }
 }
