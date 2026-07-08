@@ -4,10 +4,7 @@ export const TRADE_VALIDITY_TIMEOUT_MS = 15 * 60 * 1000;
 // If a cleanup attempt fails, try to clean up again 10 seconds later
 export const TRADE_CLEANUP_JOB_BACKOFF_MS = 10 * 1000;
 
-// Base lifetime every trade gets before the cleanup job forcibly expires it
-export const TRADE_CLEANUP_BASE_DELAY_MS = 10 * 60 * 1000;
-
-// Each completed bot trade pushes the cleanup expiry out to 5 minutes from now, so an actively-progressing multi-bot trade isn't force-expired mid-trade
+// The cleanup window: both the initial expiry and the extension granted on each bot completion, so an actively-progressing multi-bot trade isn't force-expired mid-trade
 export const TRADE_CLEANUP_STEP_EXTENSION_MS = 5 * 60 * 1000;
 
 // The receive items value threshold at which we require a user to import their inventory before trading
