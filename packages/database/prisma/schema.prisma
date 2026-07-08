@@ -109,6 +109,7 @@ enum GiveawayTaskType {
   ROBLOX_PLAY_GAME
   EMAIL_SIGNUP // Sign up for email marketing
   SURVEY // Complete a survey
+  TRUSTPILOT_REVIEW // Leave a Trustpilot review
 }
 
 // =========================================

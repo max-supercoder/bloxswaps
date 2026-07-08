@@ -25,6 +25,7 @@ export const TASK_TYPE_LABELS: Record<GiveawayTaskType, string> = {
   [GiveawayTaskType.ROBLOX_PLAY_GAME]: "Roblox — Play game",
   [GiveawayTaskType.EMAIL_SIGNUP]: "Email — Sign up",
   [GiveawayTaskType.SURVEY]: "Survey",
+  [GiveawayTaskType.TRUSTPILOT_REVIEW]: "Trustpilot — Leave a review",
 };
 
 export const isValidTaskUrl = (url: GiveawayTaskRequestDto["url"]) =>

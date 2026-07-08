@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "GiveawayTaskType" ADD VALUE 'TRUSTPILOT_REVIEW';
