@@ -16,7 +16,7 @@ import {
   TradeCancellationService,
 } from "@bloxswaps/nest";
 import { InjectQueue } from "@nestjs/bullmq";
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
@@ -65,14 +65,10 @@ function isTransientPrismaError(error: unknown): boolean {
 }
 
 @Injectable()
-export class TradeService implements OnModuleInit {
+export class TradeService {
   private readonly logger = new Logger(TradeService.name);
 
   private readonly tradeStatusLocks = new Map<string, Promise<void>>();
-
-  // Users known to have crossed the highest PROGRESS_GOALS threshold.
-  // Members skip the per-trade aggregate + goal check — no more bonuses possible.
-  private readonly maxedAffiliateUserIds = new Set<string>();
 
   private readonly tradeInclude = {
     botTrades: {
@@ -124,19 +120,6 @@ export class TradeService implements OnModuleInit {
 
   async markTradeJoined(tradeId: Trade["id"]) {
     await this.redis.markTradeJoined(tradeId, TRADE_JOINED_TTL_MS);
-  }
-
-  async onModuleInit() {
-    const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1].amount;
-    const rows = await this.prisma.$queryRaw<{ user_id: string }[]>`
-      SELECT user_id FROM affiliate_trade
-      GROUP BY user_id
-      HAVING SUM(trade_give_value) >= ${maxGoal}
-    `;
-    for (const { user_id } of rows) this.maxedAffiliateUserIds.add(user_id);
-    this.logger.log(
-      `Loaded ${this.maxedAffiliateUserIds.size} maxed affiliate users into cache`,
-    );
   }
 
   private async acquireTradeLock(tradeId: string): Promise<() => void> {
@@ -572,15 +555,8 @@ export class TradeService implements OnModuleInit {
       // Get the trade with its items
       const trade = await this.getTradeById(id);
 
-      if (!trade) {
-        throw new Error(`Trade not found: ${id}`);
-      }
+      if (!trade) throw new Error(`Trade not found: ${id}`);
 
-      // Separate items by role (flatten across bot trades)
-      const flatItems = trade.botTrades.flatMap((bt) => bt.items);
-      const userItems = flatItems.filter(
-        (item) => item.tradeRole === TradeRole.USER,
-      );
       const resolvedReason = this.resolveTradeStatusReason(
         trade.cancelReason,
         status,
@@ -601,105 +577,13 @@ export class TradeService implements OnModuleInit {
         );
 
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
-        const user = trade.user;
-
-        const totalProfit =
-          userItems?.reduce((total, item) => {
-            const buyPrice = new Decimal(item.price.buyPrice);
-            const sellPrice = new Decimal(item.price.sellPrice);
-            const marketPrice = new Decimal(item.price.marketPrice);
-            let profit = marketPrice.minus(buyPrice).times(item.quantity);
-            if (profit.isNegative()) {
-              const averagePrice = buyPrice.plus(sellPrice).div(2);
-              profit = averagePrice.minus(buyPrice).times(item.quantity);
-            }
-            return total.plus(profit);
-          }, new Decimal(0)) || new Decimal(0);
-
-        const givenItemsValue =
-          userItems?.reduce((total, item) => {
-            const itemValue = new Decimal(item.price.buyPrice).times(
-              item.quantity,
-            );
-            return total.plus(itemValue);
-          }, new Decimal(0)) || new Decimal(0);
-
-        let nowMaxed = false;
-
-        const bonusEndingBalance = await this.prisma.$transaction(
-          async (tx) => {
-            let bonusBalance: Decimal | null = null;
-
-            if (!this.maxedAffiliateUserIds.has(user.id)) {
-              const previousTotalTradeValue =
-                (
-                  await tx.affiliateTrade.aggregate({
-                    _sum: { tradeGiveValue: true },
-                    where: { userId: user.id },
-                  })
-                )._sum.tradeGiveValue || new Decimal(0);
-
-              const newTotalTradeValue =
-                previousTotalTradeValue.plus(givenItemsValue);
-
-              for (const goal of PROGRESS_GOALS) {
-                if (
-                  previousTotalTradeValue.lessThan(goal.amount) &&
-                  newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
-                ) {
-                  const { siteBalance: endingSiteBalance } =
-                    await tx.user.update({
-                      where: { id: user.id },
-                      data: { siteBalance: { increment: goal.reward } },
-                    });
-
-                  await tx.siteBalanceTransaction.create({
-                    data: {
-                      userId: user.id,
-                      amount: goal.reward,
-                      startingSiteBalance: endingSiteBalance.minus(goal.reward),
-                      endingSiteBalance,
-                      tradeId: trade.id,
-                      reason: SiteBalanceTransactionReason.BONUS,
-                    },
-                  });
-
-                  bonusBalance = endingSiteBalance;
-
-                  this.logger.log(
-                    `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
-                  );
-                }
-              }
-
-              const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
-              if (newTotalTradeValue.greaterThanOrEqualTo(maxGoal.amount))
-                nowMaxed = true;
-            }
-
-            await this.handleAffiliateCalculations(
-              tx,
-              trade,
-              totalProfit,
-              givenItemsValue,
-            );
-
-            await tx.trade.update({
-              where: { id },
-              data: { status, cancelReason: resolvedReason },
-            });
-
-            return bonusBalance;
-          },
-        );
-
-        if (nowMaxed) this.maxedAffiliateUserIds.add(user.id);
+        const bonusEndingBalance = await this.applyAffiliateSettlement(trade);
 
         // Publish post-commit; the bonus stacks on top of the trade settlement.
         if (bonusEndingBalance)
           this.pubSub
             .publish("balance:update", {
-              userId: user.id,
+              userId: trade.userId,
               siteBalance: bonusEndingBalance.toString(),
             })
             .catch((error) =>
@@ -727,6 +611,94 @@ export class TradeService implements OnModuleInit {
       releaseLock();
       this.tradeStatusLocks.delete(id);
     }
+  }
+
+  /**
+   * Settle affiliate rewards for a completed trade: bump the user's running
+   * trade total, pay out any newly-crossed milestone bonuses, and record the
+   * affiliate trade — all atomically. Returns the ending site balance when a
+   * bonus was awarded (to publish post-commit), otherwise null.
+   */
+  private async applyAffiliateSettlement(
+    trade: TradeWithAllRelations,
+  ): Promise<Decimal | null> {
+    const userItems = trade.botTrades
+      .flatMap((bt) => bt.items)
+      .filter((item) => item.tradeRole === TradeRole.USER);
+
+    const totalProfit = userItems.reduce((total, item) => {
+      const buyPrice = new Decimal(item.price.buyPrice);
+      const sellPrice = new Decimal(item.price.sellPrice);
+      const marketPrice = new Decimal(item.price.marketPrice);
+      let profit = marketPrice.minus(buyPrice).times(item.quantity);
+      if (profit.isNegative()) {
+        const averagePrice = buyPrice.plus(sellPrice).div(2);
+        profit = averagePrice.minus(buyPrice).times(item.quantity);
+      }
+      return total.plus(profit);
+    }, new Decimal(0));
+
+    const givenItemsValue = userItems.reduce(
+      (total, item) =>
+        total.plus(new Decimal(item.price.buyPrice).times(item.quantity)),
+      new Decimal(0),
+    );
+
+    return this.prisma.$transaction(async (tx) => {
+      let bonusBalance: Decimal | null = null;
+
+      // Atomic increment returns the new running total; the row lock serializes
+      // concurrent same-user completions so milestone crossings are detected
+      // exactly once without re-aggregating trade history.
+      const { affiliateTradeTotal: newTotalTradeValue } = await tx.user.update({
+        where: { id: trade.userId },
+        data: { affiliateTradeTotal: { increment: givenItemsValue } },
+        select: { affiliateTradeTotal: true },
+      });
+      const previousTotalTradeValue = newTotalTradeValue.minus(givenItemsValue);
+
+      const topGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
+      // Once past the top milestone there's nothing left to cross — skip the scan.
+      if (previousTotalTradeValue.lessThan(topGoal.amount)) {
+        for (const goal of PROGRESS_GOALS) {
+          if (
+            previousTotalTradeValue.lessThan(goal.amount) &&
+            newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
+          ) {
+            const { siteBalance: endingSiteBalance } = await tx.user.update({
+              where: { id: trade.userId },
+              data: { siteBalance: { increment: goal.reward } },
+            });
+
+            await tx.siteBalanceTransaction.create({
+              data: {
+                userId: trade.userId,
+                amount: goal.reward,
+                startingSiteBalance: endingSiteBalance.minus(goal.reward),
+                endingSiteBalance,
+                tradeId: trade.id,
+                reason: SiteBalanceTransactionReason.BONUS,
+              },
+            });
+
+            bonusBalance = endingSiteBalance;
+
+            this.logger.log(
+              `User ${trade.userId} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
+            );
+          }
+        }
+      }
+
+      await this.handleAffiliateCalculations(
+        tx,
+        trade,
+        totalProfit,
+        givenItemsValue,
+      );
+
+      return bonusBalance;
+    });
   }
 
   /**
