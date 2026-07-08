@@ -204,6 +204,7 @@ model User {
   profileUpdatedAt        DateTime?                @map("profile_updated_at")
   publicProfile           Boolean                  @default(true) @map("public_profile")
   siteBalance             Decimal                  @default(0) @map("site_balance") @db.Decimal(1000, 2)
+  affiliateTradeTotal     Decimal                  @default(0) @map("affiliate_trade_total") @db.Decimal(1000, 2) // Running sum of the user's affiliate-trade give value; denormalized to avoid re-aggregating on every completion
   roles                   Role[]                   @default([])
   appliedAffiliateCodeId  Int?                     @map("applied_affiliate_code_id")
   appliedAffiliateCode    AffiliateCode?           @relation(name: "affiliate_code_applier", fields: [appliedAffiliateCodeId], references: [id])
