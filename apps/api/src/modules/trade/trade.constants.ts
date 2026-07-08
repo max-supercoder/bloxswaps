@@ -13,6 +13,9 @@ export const TRADE_CLEANUP_DELAY_PER_BOT_MS = 3 * 60 * 1000;
 // Number of bot joins already covered by the base delay before extra time is added
 export const TRADE_CLEANUP_BOT_THRESHOLD = 3;
 
+// Each completed bot trade pushes the cleanup expiry out to 5 minutes from now, so an actively-progressing multi-bot trade isn't force-expired mid-trade
+export const TRADE_CLEANUP_STEP_EXTENSION_MS = 5 * 60 * 1000;
+
 // The receive items value threshold at which we require a user to import their inventory before trading
 export const INVENTORY_VERIFY_THRESHOLD = 1000;
 
