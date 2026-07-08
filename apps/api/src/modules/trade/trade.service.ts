@@ -1,4 +1,7 @@
-import { TRADE_VALIDITY_TIMEOUT_MS } from "@api/src/modules/trade/trade.constants";
+import {
+  TRADE_CLEANUP_STEP_EXTENSION_MS,
+  TRADE_VALIDITY_TIMEOUT_MS,
+} from "@api/src/modules/trade/trade.constants";
 import {
   BotTradeStatus,
   Trade,
@@ -18,13 +21,16 @@ import {
   type TradeWithBotTrades,
 } from "@bloxswaps/nest";
 import type { TradeStatusMessage } from "@bloxswaps/pubsub";
+import { InjectQueue } from "@nestjs/bullmq";
 import {
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
+import { Queue } from "bullmq";
 import { subMilliseconds } from "date-fns";
 import {
   catchError,
@@ -50,7 +56,7 @@ import { ScheduleCleanupStep } from "./steps/schedule-cleanup.step";
 import { TradeActiveCheckStep } from "./steps/trade-active-check.step";
 import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradePipeline } from "./trade.pipeline";
-import { CreatedTrade } from "./trade.types";
+import { CreatedTrade, TradeCleanupJobData } from "./trade.types";
 
 @Injectable()
 export class TradeService implements OnModuleInit, OnModuleDestroy {
@@ -62,12 +68,15 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   // Per-user bus consumed by RealtimeService; filtered downstream by userId.
   readonly tradeStatusUpdates$ = this.tradeStatusUpdates.asObservable();
   private unsubscribeTradeStatus?: () => Promise<void>;
+  private readonly logger = new Logger(TradeService.name);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly tradeCancellation: TradeCancellationService,
     private readonly pubSub: PubSubService,
+    @InjectQueue("trade")
+    private readonly tradeQueue: Queue<TradeCleanupJobData>,
     private readonly banCheckStep: BanCheckStep,
     private readonly tradeActiveCheckStep: TradeActiveCheckStep,
     private readonly itemCountsCheckStep: ItemCountsCheckStep,
@@ -99,8 +108,22 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
     this.unsubscribeTradeStatus = await this.pubSub.subscribe(
       "trade:status",
-      (message) => this.tradeStatusUpdates.next(message),
+      (message) => {
+        this.tradeStatusUpdates.next(message);
+        // Each completion pushes the expiry out so active multi-bot trades survive.
+        this.extendTradeCleanup(message.tradeId).catch((error) =>
+          this.logger.error("Failed to extend trade cleanup", error),
+        );
+      },
     );
+  }
+
+  // Reset the trade's cleanup job to fire TRADE_CLEANUP_STEP_EXTENSION_MS from now.
+  private async extendTradeCleanup(tradeId: Trade["id"]) {
+    const job = await this.tradeQueue.getJob(`cleanup-${tradeId}`);
+    if (!job) return;
+    if ((await job.getState()) !== "delayed") return;
+    await job.changeDelay(TRADE_CLEANUP_STEP_EXTENSION_MS);
   }
 
   async onModuleDestroy() {
