@@ -27,3 +27,6 @@ export const TRADE_SETTLE_QUEUE_NAME = "bot-trade-settle";
 // redis issues without piling failures up for sustained outages.
 export const TRADE_SETTLE_JOB_ATTEMPTS = 10;
 export const TRADE_SETTLE_JOB_BACKOFF_MS = 1_000;
+
+// Defers a player_left DB cancel so an in-flight completion for the leaver's leg lands first and the cancel no-ops.
+export const PLAYER_LEFT_CANCEL_GRACE_MS = 10 * 1000;

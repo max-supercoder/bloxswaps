@@ -1,4 +1,5 @@
 import {
+  type BotTrade,
   BotTradeStatus,
   TradeCancelReason,
   TradeStatus,
@@ -71,8 +72,80 @@ export class TradeCancellationService {
     // Race-safe: another caller already flipped the trade — skip redis side effects to avoid double-deallocating.
     if (!tradeCancelled) return;
 
-    await this.redis.deallocateTrade(this.tradeToDeallocationPayload(trade));
-    await this.redis.releaseUserTradeLock(trade.userId);
+    await this.applyCancelSideEffects(trade, true);
+  }
+
+  // Cancel the triggering leg plus every following in-progress leg; finalize the parent once none remain in progress. Returns false if the leg had already settled.
+  async cancelTradeFromLeg(
+    trade: TradeWithBotTrades,
+    botTradeId: BotTrade["id"],
+    reason: TradeCancelReason,
+  ): Promise<boolean> {
+    const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
+    if (!leg) return false;
+
+    const outcome = await this.prisma.$transaction(async (tx) => {
+      // Triggering leg — no-op if a completion beat us to it, so it can't cancel the following legs.
+      const { count } = await tx.botTrade.updateMany({
+        where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
+        data: { status: BotTradeStatus.CANCELLED },
+      });
+      if (count === 0) return null;
+
+      // Following legs — downstream in the sequence, unreachable now this is abandoned.
+      await tx.botTrade.updateMany({
+        where: {
+          tradeId: trade.id,
+          executionOrder: { gt: leg.executionOrder },
+          status: BotTradeStatus.IN_PROGRESS,
+        },
+        data: { status: BotTradeStatus.CANCELLED },
+      });
+
+      // Finalize the parent only once no leg (incl. a still-settling preceding one) is in progress.
+      const inProgress = await tx.botTrade.count({
+        where: { tradeId: trade.id, status: BotTradeStatus.IN_PROGRESS },
+      });
+      if (inProgress > 0) return { parentFinalized: false };
+
+      const completed = await tx.botTrade.count({
+        where: { tradeId: trade.id, status: BotTradeStatus.COMPLETED },
+      });
+      await tx.trade.updateMany({
+        where: { id: trade.id, status: TradeStatus.IN_PROGRESS },
+        data: {
+          status:
+            completed > 0
+              ? TradeStatus.PARTIALLY_COMPLETED
+              : TradeStatus.CANCELLED,
+          updatedAt: new Date(),
+          cancelReason: reason,
+        },
+      });
+      return { parentFinalized: true };
+    });
+
+    // Another caller already flipped the triggering leg — skip redis side effects.
+    if (!outcome) return false;
+
+    await this.applyCancelSideEffects(
+      trade,
+      outcome.parentFinalized,
+      leg.executionOrder,
+    );
+    return true;
+  }
+
+  // Reverse reservations (legs from fromExecutionOrder onward), optionally release the user lock, and publish.
+  private async applyCancelSideEffects(
+    trade: TradeWithBotTrades,
+    releaseUserLock: boolean,
+    fromExecutionOrder: BotTrade["executionOrder"] = 0,
+  ): Promise<void> {
+    await this.redis.deallocateTrade(
+      this.tradeToDeallocationPayload(trade, fromExecutionOrder),
+    );
+    if (releaseUserLock) await this.redis.releaseUserTradeLock(trade.userId);
     this.itemQuantityService
       .publishQuantities(this.tradeUtils.getTradeItemDetails(trade))
       .catch((error) =>
@@ -85,18 +158,18 @@ export class TradeCancellationService {
       );
   }
 
-  /**
-   * Build the deallocation payload from a trade — only includes bot trades still
-   * in progress. Bot trades that already completed shouldn't have their reservations
-   * reversed.
-   */
+  // Deallocation payload for in-progress legs with executionOrder >= fromExecutionOrder (default 0 = all); completed legs keep their reservations.
   tradeToDeallocationPayload(
     trade: TradeWithBotTrades,
+    fromExecutionOrder: BotTrade["executionOrder"] = 0,
   ): SuccessfulRedisAllocationResult["allocation"] {
     const payload: SuccessfulRedisAllocationResult["allocation"] = {};
 
     for (const botTrade of trade.botTrades) {
-      if (botTrade.status === BotTradeStatus.IN_PROGRESS) {
+      if (
+        botTrade.status === BotTradeStatus.IN_PROGRESS &&
+        botTrade.executionOrder >= fromExecutionOrder
+      ) {
         payload[botTrade.botId] = {
           executionOrder: botTrade.executionOrder,
           items: botTrade.items.map((item) => ({

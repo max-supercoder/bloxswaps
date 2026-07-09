@@ -1,6 +1,7 @@
 import { PROGRESS_GOALS } from "@bloxswaps/common";
 import {
   type Bot,
+  type BotTrade,
   BotTradeStatus,
   Prisma,
   SiteBalanceTransactionReason,
@@ -22,6 +23,7 @@ import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
   AFFILIATE_COMMISSION_RATE,
+  PLAYER_LEFT_CANCEL_GRACE_MS,
   TRADE_COMPLETION_RETRY_DELAYS_MS,
   TRADE_COMPLETION_TX_MAX_WAIT_MS,
   TRADE_COMPLETION_TX_TIMEOUT_MS,
@@ -190,7 +192,7 @@ export class TradeService {
   /**
    * Mark current bot's trade as completed; if all botTrades completed, complete parent trade
    */
-  async completeBotTrade(botTradeId: number, botId: Bot["id"]) {
+  async completeBotTrade(botTradeId: BotTrade["id"], botId: Bot["id"]) {
     // Read outside the txn — stable data, no need to hold a connection for it.
     const botTrade = await this.prisma.botTrade.findFirst({
       where: { id: botTradeId, botId },
@@ -317,6 +319,8 @@ export class TradeService {
         );
     }
 
+    // No item:quantity publish here (unlike cancel): settlement is net-zero on availableQuantity, nothing new to announce.
+
     // Decoupled from the event queue so a slow redis can't stall the handler,
     // but enqueued (not fire-and-forget) so a process crash between commit and
     // settle doesn't silently leak phantom items in bot:*:inventory. Idempotency
@@ -402,6 +406,47 @@ export class TradeService {
     });
 
     return { success: true, cancelledCount: inProgressCount };
+  }
+
+  // Player left mid-leg: defer the leg cancel so a completion already in flight for that leg lands first.
+  scheduleTradeCancellation(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): void {
+    setTimeout(() => {
+      this.cancelTradeFromLeg(botTradeId, cancelReason).catch((error) =>
+        this.logger.error(
+          `Failed deferred cancel for bot trade ${botTradeId}:`,
+          error,
+        ),
+      );
+    }, PLAYER_LEFT_CANCEL_GRACE_MS);
+  }
+
+  // Cancel a trade from a leg onward (this leg + following legs); no-ops if the leg already settled.
+  async cancelTradeFromLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<boolean> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        trade: {
+          include: {
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return false;
+
+    return this.tradeCancellationService.cancelTradeFromLeg(
+      botTrade.trade,
+      botTradeId,
+      cancelReason,
+    );
   }
 
   /**

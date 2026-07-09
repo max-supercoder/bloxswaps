@@ -63,6 +63,8 @@ local ORPHAN_CLOSE_RETRY_DELAY = 0.3
 -- before we treat it as orphan and close it. Must exceed the worst-case legit handshake
 -- (queue + fast guards), which we've observed up to ~12s under load.
 local ORPHAN_WATCHDOG_SECONDS = 15
+-- Last-resort force-close cap; must exceed server MAX_TRADE_TIMEOUT (120s) so it never preempts a legit trade
+local MAX_TRADE_WINDOW_SECONDS = 180
 
 local function closeOrphanTrade(): boolean
 	for attempt = 1, ORPHAN_CLOSE_MAX_RETRIES do
@@ -230,6 +232,8 @@ end
 local function startAutoAcceptLoop()
 	task.spawn(function()
 		local orphanWatchSince: number? = nil
+		local windowOpenSince: number? = nil
+		local windowUserId: number? = nil
 		while true do
 			task.wait(1)
 
@@ -239,7 +243,33 @@ local function startAutoAcceptLoop()
 			local hasOpenTrade = ts and ts.Player1 ~= nil
 			if not hasOpenTrade then
 				orphanWatchSince = nil
+				windowOpenSince = nil
+				windowUserId = nil
 				AcceptRequest:FireServer()
+				continue
+			end
+
+			-- Key the window by non-bot participant so a back-to-back trade resets the timer (no trade id exposed)
+			local p1, p2 = ts.Player1, ts.Player2
+			local other = (p1 and p1.Player and p1.Player.UserId == getgenv().botId)
+					and p2
+				or p1
+			local currentUserId = (other and other.Player and other.Player.UserId) or nil
+			if windowUserId ~= currentUserId then
+				windowUserId = currentUserId
+				windowOpenSince = os.clock()
+				orphanWatchSince = nil
+			end
+
+			-- Backstop: force-close regardless of currentBotTradeId (the flag gate below skips the orphan watchdog)
+			if windowOpenSince and os.clock() - windowOpenSince >= MAX_TRADE_WINDOW_SECONDS then
+				if getgenv().WebSocketModule then
+					getgenv().WebSocketModule.logEvent("warn", "[TRADE] Auto-accept watchdog: trade window exceeded max lifetime, closing")
+				end
+				closeOrphanTrade()
+				orphanWatchSince = nil
+				windowOpenSince = nil
+				windowUserId = nil
 				continue
 			end
 

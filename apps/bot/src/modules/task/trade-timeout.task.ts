@@ -1,4 +1,9 @@
-import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
+import {
+  type BotTrade,
+  BotTradeStatus,
+  type Trade,
+  TradeCancelReason,
+} from "@bloxswaps/database";
 import type { PrismaService } from "@bloxswaps/nest";
 import { Logger } from "@nestjs/common";
 import {
@@ -22,7 +27,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   private static readonly POST_ACCEPT_GRACE_MS = 10_000;
 
   private readonly timeoutSeconds: number;
-  private readonly tradeService: Pick<TradeService, "cancelEntireTrade">;
+  private readonly tradeService: Pick<TradeService, "cancelTradeFromLeg">;
   private readonly gameSessionManager: Pick<
     GameSessionManagerService,
     "cancelTrade" | "clearBotTrade" | "getBotState"
@@ -30,11 +35,11 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   private readonly prisma: PrismaService;
 
   constructor(
-    botTradeId: number,
-    userId: string,
-    botId: string,
+    botTradeId: BotTrade["id"],
+    userId: Trade["userId"],
+    botId: BotTrade["botId"],
     timeoutSeconds: number,
-    tradeService: Pick<TradeService, "cancelEntireTrade">,
+    tradeService: Pick<TradeService, "cancelTradeFromLeg">,
     gameSessionManager: Pick<
       GameSessionManagerService,
       "cancelTrade" | "clearBotTrade" | "getBotState"
@@ -178,14 +183,14 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   }
 
   private async attemptTradeCancellation(
-    botTradeId: number,
-    userId: string,
-    botId: string,
+    botTradeId: BotTrade["id"],
+    userId: Trade["userId"],
+    botId: BotTrade["botId"],
   ): Promise<{ cancelled: boolean; reason: string }> {
     try {
       const current = await this.prisma.botTrade.findFirst({
         where: { id: botTradeId, botId },
-        include: { trade: { select: { id: true, userId: true } } },
+        include: { trade: { select: { userId: true } } },
       });
 
       if (!current) return { cancelled: false, reason: "Bot trade not found" };
@@ -197,11 +202,11 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
           reason: `Bot trade already ${current.status.toLowerCase()}`,
         };
 
-      const result = await this.tradeService.cancelEntireTrade(
-        current.trade.id,
+      const cancelled = await this.tradeService.cancelTradeFromLeg(
+        botTradeId,
         TradeCancelReason.BOT_TIMEOUT,
       );
-      if (result.cancelledCount === 0)
+      if (!cancelled)
         return {
           cancelled: false,
           reason: "Trade already completed or cancelled",
@@ -234,11 +239,11 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   }
 
   static createForTrade(
-    botTradeId: number,
-    userId: string,
-    botId: string,
+    botTradeId: BotTrade["id"],
+    userId: Trade["userId"],
+    botId: BotTrade["botId"],
     timeoutSeconds: number,
-    tradeService: Pick<TradeService, "cancelEntireTrade">,
+    tradeService: Pick<TradeService, "cancelTradeFromLeg">,
     gameSessionManager: Pick<
       GameSessionManagerService,
       "cancelTrade" | "clearBotTrade" | "getBotState"
