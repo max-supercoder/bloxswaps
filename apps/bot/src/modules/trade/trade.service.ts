@@ -301,6 +301,19 @@ export class TradeService {
       });
       await this.redis.releaseUserTradeLock(parent.userId);
     } else {
+      // No leg left IN_PROGRESS but not all completed → siblings were leg-scope cancelled; finalize
+      // the still-IN_PROGRESS parent as partial and release the lock cancelTradeFromLeg left held.
+      const inProgressCount = await this.prisma.botTrade.count({
+        where: { tradeId: parent.id, status: BotTradeStatus.IN_PROGRESS },
+      });
+      if (inProgressCount === 0) {
+        const { count } = await this.prisma.trade.updateMany({
+          where: { id: parent.id, status: TradeStatus.IN_PROGRESS },
+          data: { status: TradeStatus.PARTIALLY_COMPLETED },
+        });
+        if (count > 0) await this.redis.releaseUserTradeLock(parent.userId);
+      }
+
       // Recovery (CANCELLED parent + late completion): promote only if still
       // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.
       await this.prisma.trade.updateMany({
