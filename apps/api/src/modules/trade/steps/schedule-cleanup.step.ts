@@ -2,6 +2,7 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
 import {
+  TRADE_CLEANUP_JITTER_MS,
   TRADE_CLEANUP_JOB_BACKOFF_MS,
   TRADE_CLEANUP_STEP_EXTENSION_MS,
 } from "../trade.constants";
@@ -32,7 +33,9 @@ export class ScheduleCleanupStep extends TradeStep<
       { tradeId: input.trade.id },
       {
         jobId: `cleanup-${input.trade.id}`,
-        delay: TRADE_CLEANUP_STEP_EXTENSION_MS,
+        delay:
+          TRADE_CLEANUP_STEP_EXTENSION_MS +
+          Math.floor(Math.random() * TRADE_CLEANUP_JITTER_MS),
         backoff: TRADE_CLEANUP_JOB_BACKOFF_MS,
         attempts: Number.MAX_SAFE_INTEGER,
         removeOnComplete: true,

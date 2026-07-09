@@ -7,6 +7,9 @@ export const TRADE_CLEANUP_JOB_BACKOFF_MS = 10 * 1000;
 // The cleanup window: both the initial expiry and the extension granted on each bot completion, so an actively-progressing multi-bot trade isn't force-expired mid-trade
 export const TRADE_CLEANUP_STEP_EXTENSION_MS = 5 * 60 * 1000;
 
+// Random extra delay (0–60s) added on top of the cleanup window so trades created in a burst don't all expire on the same tick and hit the DB together
+export const TRADE_CLEANUP_JITTER_MS = 60 * 1000;
+
 // The receive items value threshold at which we require a user to import their inventory before trading
 export const INVENTORY_VERIFY_THRESHOLD = 1000;
 
