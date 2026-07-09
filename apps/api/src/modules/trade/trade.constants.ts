@@ -4,7 +4,10 @@ export const TRADE_VALIDITY_TIMEOUT_MS = 15 * 60 * 1000;
 // If a cleanup attempt fails, try to clean up again 10 seconds later
 export const TRADE_CLEANUP_JOB_BACKOFF_MS = 10 * 1000;
 
-// The cleanup window: both the initial expiry and the extension granted on each bot completion, so an actively-progressing multi-bot trade isn't force-expired mid-trade
+// The initial cleanup window a trade gets when created, before any bot completes
+export const TRADE_CLEANUP_BASE_EXPIRY_MS = 10 * 60 * 1000;
+
+// Extension re-armed on each bot completion so an actively-progressing multi-bot trade isn't force-expired mid-trade
 export const TRADE_CLEANUP_STEP_EXTENSION_MS = 5 * 60 * 1000;
 
 // Random extra delay (0–60s) added on top of the cleanup window so trades created in a burst don't all expire on the same tick and hit the DB together
