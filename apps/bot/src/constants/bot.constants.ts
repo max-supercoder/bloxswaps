@@ -12,8 +12,8 @@ export const HANDLER_TIMEOUT_MS = 15 * 1000;
 // unresponsive bot can't stack 30s waits and trip HANDLER_TIMEOUT_MS - 5 seconds
 export const TRADE_ACTION_TIMEOUT_MS = 5 * 1000;
 
-// How often the websocket pings each bot to detect dead connections - 30 seconds
-export const WS_HEARTBEAT_INTERVAL = 30000;
+// How often the websocket pings each bot to detect dead connections - 15 seconds (a silently-dead 1006 socket still reads OPEN, so this bounds detection latency)
+export const WS_HEARTBEAT_INTERVAL = 15000;
 
 // Cap inbound bot WS frames so a runaway message can't exhaust the bot service's memory - 16 MB (well above any inventory payload)
 export const MAX_WS_PAYLOAD_BYTES = 16 * 1024 * 1024;
@@ -27,8 +27,8 @@ export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 // Active trade timeout constants (prevents bot hostage)
 const MAX_TRADE_TIMEOUT = 120;
 // Base trade timeout is randomized per trade in this range so the cutoff isn't a fixed, fingerprintable value
-const BASE_TRADE_TIMEOUT_MIN = 20;
-const BASE_TRADE_TIMEOUT_MAX = 30;
+const BASE_TRADE_TIMEOUT_MIN = 30;
+const BASE_TRADE_TIMEOUT_MAX = 40;
 const SECONDS_PER_USER_ITEM = 8;
 const SECONDS_PER_50_INVENTORY_ITEMS = 5;
 

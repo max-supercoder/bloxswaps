@@ -220,10 +220,14 @@ export class GameSessionManagerService implements OnModuleInit {
     );
   }
 
-  async acceptTrade(botId: string): Promise<BotActionResponse<"accept_trade">> {
-    return this.executeBotAction<BotActionResponse<"accept_trade">>(
+  // Fire-and-forget: awaiting the ack stalled the per-bot queue, holding trade_completed behind the accept.
+  async acceptTrade(botId: Bot["id"]): Promise<void> {
+    await this.wsManager.sendMessage(
       botId,
-      "accept_trade",
+      createBotActionRequest("accept_trade", botId) as unknown as Record<
+        string,
+        unknown
+      >,
     );
   }
 
@@ -262,41 +266,41 @@ export class GameSessionManagerService implements OnModuleInit {
     );
   }
 
+  // Fire-and-forget: awaiting the ack stalled the per-bot queue. Keep the envelope — Lua routes on type=="bot_action".
   async sendUserMessage(
-    botId: string,
+    botId: Bot["id"],
     messageType: MessageType,
     playerName: string,
     extraData?: string,
-  ) {
+  ): Promise<void> {
+    let message: string;
     try {
-      const message = this.messagingService.generateMessage(
+      message = this.messagingService.generateMessage(
         messageType,
         playerName,
         extraData,
-      );
-
-      return this.executeBotAction<BotActionResponse<"send_user_message">>(
-        botId,
-        "send_user_message",
-        {
-          message,
-          playerName,
-        },
       );
     } catch (error) {
       this.logger.error(`Failed to generate message for bot ${botId}:`, error);
       throw error;
     }
+
+    await this.wsManager.sendMessage(
+      botId,
+      createBotActionRequest("send_user_message", botId, {
+        message,
+        playerName,
+      }) as unknown as Record<string, unknown>,
+    );
   }
 
-  async sendTradeRequest(
-    botId: string,
-    playerName: string,
-  ): Promise<BotActionResponse<"send_trade_request">> {
-    return this.executeBotAction<BotActionResponse<"send_trade_request">>(
+  // Fire-and-forget: caller discards the result and awaiting the ack logged 589 timeouts in prod.
+  async sendTradeRequest(botId: Bot["id"], playerName: string): Promise<void> {
+    await this.wsManager.sendMessage(
       botId,
-      "send_trade_request",
-      { playerName },
+      createBotActionRequest("send_trade_request", botId, {
+        playerName,
+      }) as unknown as Record<string, unknown>,
     );
   }
 

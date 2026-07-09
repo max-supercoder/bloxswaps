@@ -1,9 +1,8 @@
-import { TradeCancelReason } from "@bloxswaps/database";
+import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { PLAYER_STATS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerLeftMessage } from "../../schemas";
-import { currentBotTrade } from "../../utils/current-bot-trade";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
 
@@ -46,48 +45,14 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
     this.robloxBlockQueueService.clearDelayedBlock(playerId, botId);
 
-    // The leaving player is mid in-game trade with this bot — abort the in-game
-    // trade through Lua (DB cancel follows via the trade_cancelled event).
-    if (currentTradeState?.robloxUserId === playerId.toString()) {
-      const updatedTradeState = {
-        ...currentTradeState,
-        cancellationReason: TradeCancelReason.PLAYER_LEFT,
-      };
-
-      this.ctx.gameSessionManager.recordTradeEvent(
-        botId,
-        "markTradeCancellationReason",
-        {
-          tradeId: currentTradeState.tradeId,
-          reason: TradeCancelReason.PLAYER_LEFT,
-        },
-      );
-      this.ctx.gameSessionManager.updateBotState(botId, {
-        currentTrade: updatedTradeState,
-      });
-
-      this.log("info", "Player involved in trade left the game", {
-        botId,
-        playerId,
-        botTradeId: currentTradeState.tradeId,
-        databaseUserId: currentTradeState.userId,
-        robloxUserId: currentTradeState.robloxUserId,
-        robloxUsername: currentTradeState.robloxUsername,
-        cancellationReason: TradeCancelReason.PLAYER_LEFT,
-      });
-
-      this.ctx.gameSessionManager
-        .sendBotAction(botId, "cancel_trade")
-        .catch((err: unknown) =>
-          this.logger.error("Failed to send cancel_trade action", err),
-        );
-      return;
-    }
-
-    // Only abandon the trade if they left the bot they should be trading now — leaving
-    // a later bot's lobby is normal multi-bot navigation, not a cancel.
+    // Resolve the leaver's in-progress leg on THIS bot from the DB — in-memory currentTrade may have rolled to the next trade (busy-bot case).
     const userTrade = await this.ctx.tradeService.getUserTrade(username);
-    if (!userTrade || currentBotTrade(userTrade.botTrades)?.botId !== botId) {
+    const leg = userTrade?.botTrades.find(
+      (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+    );
+
+    // Not their leg — leaving a later bot's lobby is normal multi-bot navigation, not a cancel.
+    if (!userTrade || !leg) {
       this.log(
         "info",
         "Player left but this bot isn't their current bot trade",
@@ -100,8 +65,33 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       return;
     }
 
-    await this.ctx.tradeService.cancelEntireTrade(
-      userTrade.id,
+    // Mark reason on the live trade so a resulting trade_cancelled attributes PLAYER_LEFT.
+    if (currentTradeState?.robloxUserId === playerId.toString()) {
+      this.ctx.gameSessionManager.updateBotState(botId, {
+        currentTrade: {
+          ...currentTradeState,
+          cancellationReason: TradeCancelReason.PLAYER_LEFT,
+        },
+      });
+    }
+
+    this.log("info", "Player involved in trade left the game", {
+      botId,
+      playerId,
+      botTradeId: leg.id,
+      username,
+      cancellationReason: TradeCancelReason.PLAYER_LEFT,
+    });
+
+    // Free the bot in-game now; defer the DB cancel so an in-flight completion for this leg wins.
+    this.ctx.gameSessionManager
+      .sendBotAction(botId, "cancel_trade")
+      .catch((err: unknown) =>
+        this.logger.error("Failed to send cancel_trade action", err),
+      );
+
+    this.ctx.tradeService.scheduleTradeCancellation(
+      leg.id,
       TradeCancelReason.PLAYER_LEFT,
     );
   }
