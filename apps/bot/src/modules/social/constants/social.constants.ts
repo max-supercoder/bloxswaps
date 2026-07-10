@@ -32,8 +32,10 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
   concurrency: {
     maxParallel: 3,
-    // Cleanup gets ~half of maxParallel so live trading isn't affected
-    cleanupMaxParallel: 1,
+    // Sweep this many bots at once. Roblox's unfriend/unblock limits are per-account, so parallel bots
+    // share no budget — cleanupBatchSize paces each bot within its own limit. Serial (1) couldn't keep
+    // up: a paced friend sweep is ~20min/bot, so one-at-a-time meant a ~10h fleet cycle.
+    cleanupMaxParallel: 10,
     // Per-item Roblox ops (unfriend/unblock) run in small batches, paced to each endpoint's own limit
     cleanupBatchSize: 2,
   },
