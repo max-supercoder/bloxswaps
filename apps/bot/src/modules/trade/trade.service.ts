@@ -289,39 +289,16 @@ export class TradeService {
         this.logger.error("Failed to publish balance:update", error),
       );
 
-    // Compute parent-completion intent post-commit; consumers below are the only readers.
-    const incompleteBotTradesCount = await this.prisma.botTrade.count({
-      where: { tradeId: parent.id, status: { not: BotTradeStatus.COMPLETED } },
-    });
+    const claim = await this.claimParentFinalize(parent.id);
 
-    if (incompleteBotTradesCount === 0) {
+    if (claim?.status === TradeStatus.COMPLETED) {
+      // updateTradeStatus publishes trade:status and applies the affiliate settlement.
       await this.updateTradeStatus({
         id: parent.id,
         status: TradeStatus.COMPLETED,
       });
-      await this.redis.releaseUserTradeLock(parent.userId);
     } else {
-      // No leg left IN_PROGRESS but not all completed → siblings were leg-scope cancelled; finalize
-      // the still-IN_PROGRESS parent as partial and release the lock cancelTradeFromLeg left held.
-      const inProgressCount = await this.prisma.botTrade.count({
-        where: { tradeId: parent.id, status: BotTradeStatus.IN_PROGRESS },
-      });
-      if (inProgressCount === 0) {
-        const { count } = await this.prisma.trade.updateMany({
-          where: { id: parent.id, status: TradeStatus.IN_PROGRESS },
-          data: { status: TradeStatus.PARTIALLY_COMPLETED },
-        });
-        if (count > 0) await this.redis.releaseUserTradeLock(parent.userId);
-      }
-
-      // Recovery (CANCELLED parent + late completion): promote only if still
-      // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.
-      await this.prisma.trade.updateMany({
-        where: { id: parent.id, status: TradeStatus.CANCELLED },
-        data: { status: TradeStatus.PARTIALLY_COMPLETED },
-      });
-      // This leg's bot_trade flipped to COMPLETED — announce per-leg progress so
-      // multi-leg clients refresh and can advance to the next bot.
+      // Announce per-leg progress so multi-leg clients refresh and advance to the next bot.
       this.pubSub
         .publish("trade:status", {
           tradeId: parent.id,
@@ -331,6 +308,12 @@ export class TradeService {
           this.logger.error("Failed to publish trade:status", error),
         );
     }
+
+    // Only the caller that moved the parent out of IN_PROGRESS still owns the user's trade lock. A
+    // parent an earlier cancel finalized already released it, and releaseUserTradeLock is an
+    // unconditional del — releasing again would wipe the lock of a NEW trade the user has started.
+    if (claim?.ownsUserLock)
+      await this.redis.releaseUserTradeLock(parent.userId);
 
     // No item:quantity publish here (unlike cancel): settlement is net-zero on availableQuantity, nothing new to announce.
 
@@ -350,6 +333,59 @@ export class TradeService {
     });
 
     return { success: true };
+  }
+
+  /**
+   * Claim the right to drive the parent terminal, serialized on the parent id.
+   *
+   * completeBotTrade and TradeCancellationService.cancelTradeFromLeg both decide "am I the last
+   * leg?". Without the advisory lock they each see the other's leg as still IN_PROGRESS, both skip,
+   * and the parent is stranded IN_PROGRESS with terminal legs. The status-guarded updateMany makes
+   * the claim atomic, so exactly one caller runs the settlement side effects.
+   *
+   * Returns the terminal status this call claimed, or null if legs remain or another call claimed it.
+   * ownsUserLock is true only when this call moved the parent OUT of IN_PROGRESS — a parent an earlier
+   * cancel already finalized had its user trade lock released there.
+   */
+  private async claimParentFinalize(
+    tradeId: Trade["id"],
+  ): Promise<{ status: TradeStatus; ownsUserLock: boolean } | null> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${tradeId}))`;
+
+        const inProgressLegs = await tx.botTrade.count({
+          where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
+        });
+        if (inProgressLegs > 0) return null;
+
+        const cancelledLegs = await tx.botTrade.count({
+          where: { tradeId, status: BotTradeStatus.CANCELLED },
+        });
+        const status =
+          cancelledLegs > 0
+            ? TradeStatus.PARTIALLY_COMPLETED
+            : TradeStatus.COMPLETED;
+
+        const claimed = await tx.trade.updateMany({
+          where: { id: tradeId, status: TradeStatus.IN_PROGRESS },
+          data: { status },
+        });
+        if (claimed.count > 0) return { status, ownsUserLock: true };
+
+        // Late completion promoting a parent an earlier cancel already finalized (and unlocked).
+        const promoted = await tx.trade.updateMany({
+          where: { id: tradeId, status: TradeStatus.CANCELLED },
+          data: { status },
+        });
+        return promoted.count > 0 ? { status, ownsUserLock: false } : null;
+      },
+      {
+        // The advisory lock blocks; Prisma's default 5s window is too tight under DB contention.
+        maxWait: TRADE_COMPLETION_TX_MAX_WAIT_MS,
+        timeout: TRADE_COMPLETION_TX_TIMEOUT_MS,
+      },
+    );
   }
 
   /**

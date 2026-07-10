@@ -11,6 +11,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { RedisService } from "../redis/redis.service";
 import { TradeUtilsService } from "../trade/trade-utils.service";
+import { CANCEL_FROM_LEG_TX_OPTIONS } from "./trade-cancellation.constants";
 import type {
   CancelTradeOptions,
   TradeWithBotTrades,
@@ -72,7 +73,7 @@ export class TradeCancellationService {
     // Race-safe: another caller already flipped the trade — skip redis side effects to avoid double-deallocating.
     if (!tradeCancelled) return;
 
-    await this.applyCancelSideEffects(trade, true);
+    await this.applyCancelSideEffects(trade, { releaseUserLock: true });
   }
 
   // Cancel the triggering leg plus every following in-progress leg; finalize the parent once none remain in progress. Returns false if the leg had already settled.
@@ -84,7 +85,10 @@ export class TradeCancellationService {
     const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
     if (!leg) return false;
 
-    const outcome = await this.prisma.$transaction(async (tx) => {
+    const cancellation = await this.prisma.$transaction(async (tx) => {
+      // Serialize the "am I the last leg?" check with completeBotTrade's claim on the same parent, else both strand it IN_PROGRESS.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${trade.id}))`;
+
       // Triggering leg — no-op if a completion beat us to it, so it can't cancel the following legs.
       const { count } = await tx.botTrade.updateMany({
         where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
@@ -103,19 +107,19 @@ export class TradeCancellationService {
       });
 
       // Finalize the parent only once no leg (incl. a still-settling preceding one) is in progress.
-      const inProgress = await tx.botTrade.count({
+      const inProgressLegs = await tx.botTrade.count({
         where: { tradeId: trade.id, status: BotTradeStatus.IN_PROGRESS },
       });
-      if (inProgress > 0) return { parentFinalized: false };
+      if (inProgressLegs > 0) return { parentFinalized: false };
 
-      const completed = await tx.botTrade.count({
+      const completedLegs = await tx.botTrade.count({
         where: { tradeId: trade.id, status: BotTradeStatus.COMPLETED },
       });
       await tx.trade.updateMany({
         where: { id: trade.id, status: TradeStatus.IN_PROGRESS },
         data: {
           status:
-            completed > 0
+            completedLegs > 0
               ? TradeStatus.PARTIALLY_COMPLETED
               : TradeStatus.CANCELLED,
           updatedAt: new Date(),
@@ -123,24 +127,28 @@ export class TradeCancellationService {
         },
       });
       return { parentFinalized: true };
-    });
+    }, CANCEL_FROM_LEG_TX_OPTIONS);
 
     // Another caller already flipped the triggering leg — skip redis side effects.
-    if (!outcome) return false;
+    if (!cancellation) return false;
 
-    await this.applyCancelSideEffects(
-      trade,
-      outcome.parentFinalized,
-      leg.executionOrder,
-    );
+    await this.applyCancelSideEffects(trade, {
+      releaseUserLock: cancellation.parentFinalized,
+      fromExecutionOrder: leg.executionOrder,
+    });
     return true;
   }
 
   // Reverse reservations (legs from fromExecutionOrder onward), optionally release the user lock, and publish.
   private async applyCancelSideEffects(
     trade: TradeWithBotTrades,
-    releaseUserLock: boolean,
-    fromExecutionOrder: BotTrade["executionOrder"] = 0,
+    {
+      releaseUserLock,
+      fromExecutionOrder = 0,
+    }: {
+      releaseUserLock: boolean;
+      fromExecutionOrder?: BotTrade["executionOrder"];
+    },
   ): Promise<void> {
     await this.redis.deallocateTrade(
       this.tradeToDeallocationPayload(trade, fromExecutionOrder),
