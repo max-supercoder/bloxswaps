@@ -47,9 +47,12 @@ export function calculateTradeTimeout(
   return Math.min(baseTimeout + itemTime + inventoryTime, MAX_TRADE_TIMEOUT);
 }
 
-// Roblox API Rate Limits — confirmed from x-ratelimit-limit response headers is 20 but we're lowering below that
-export const ROBLOX_BLOCK_RATE_LIMIT = 20; // requests per 60s window
-export const ROBLOX_UNBLOCK_RATE_LIMIT = 60; // requests per minute
+// block-user reports `3;w=60` in x-ratelimit-limit — 3 per 60s per account
+export const ROBLOX_BLOCK_RATE_LIMIT = 3;
+// unblock-user reports `50;w=60` in x-ratelimit-limit — 50 per 60s per account
+export const ROBLOX_UNBLOCK_RATE_LIMIT = 50;
+// unfriend reports `10;w=60` — per-account bucket, pace per bot
+export const ROBLOX_UNFRIEND_RATE_LIMIT = 10;
 export const ROBLOX_BLOCK_DURATION = 0.5 * 60 * 1000; // 0.5 minutes in milliseconds
 export const UNBLOCK_SCHEDULER_INTERVAL = 15000; // 15 seconds
 export const BLOCK_QUEUE_PROCESS_INTERVAL = 500;

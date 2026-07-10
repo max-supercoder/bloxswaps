@@ -91,16 +91,6 @@ export class RobloxClient {
     });
   }
 
-  async sendFriendRequest(userId: number, cookie: string): Promise<void> {
-    await request(this.ctx, {
-      host: FRIENDS_HOST,
-      path: `/v1/users/${userId}/request-friendship`,
-      method: "POST",
-      cookie,
-      needsCsrf: true,
-    });
-  }
-
   async acceptFriendRequest(userId: number, cookie: string): Promise<void> {
     await request(this.ctx, {
       host: FRIENDS_HOST,

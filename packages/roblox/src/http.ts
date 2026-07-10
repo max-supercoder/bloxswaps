@@ -68,9 +68,8 @@ export async function request<T>(
     }
   }
 
-  if (response.status < 200 || response.status >= 300) {
-    throw new RobloxApiError(response.status, response.data);
-  }
+  if (response.status < 200 || response.status >= 300)
+    throw new RobloxApiError(response.status, response.data, response.headers);
 
   return {
     status: response.status,

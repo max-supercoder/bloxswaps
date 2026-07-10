@@ -1,3 +1,4 @@
+import type { Bot } from "@bloxswaps/database";
 import {
   Injectable,
   Logger,
@@ -128,7 +129,8 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
   }
 
   private handleCriticalValidationFailure(
-    botId: string,
+    botId: Bot["id"],
+    authenticatedBotId: Bot["id"] | undefined,
     messageType: string,
     error: string,
     rawMessage: Record<string, unknown>,
@@ -163,20 +165,25 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     } else if (
       messageType === "trade_accept_requested" &&
       messageBotTradeId == null &&
-      rawMessage.userId
+      typeof rawMessage.userId === "string"
     ) {
       // botTradeId missing but userId present — orphan accept. Ask Lua to
       // decline that specific user so the window closes even if Lua's own
       // closeOrphanTrade() didn't fire (e.g. very fast accept before timeout).
-      const rawUserId = rawMessage.userId as string;
-      this.gameSessionManager
-        .declineTrade(botId, rawUserId)
-        .catch((err) =>
-          this.logger.error(
-            `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
-            err,
-          ),
-        );
+      // botId here is from the unvalidated frame, and decline_trade is BOT-scoped, so only act on a
+      // socket authenticated as this bot and when its open window is this user's — else skip.
+      const rawUserId = rawMessage.userId;
+      const authed = authenticatedBotId === botId;
+      if (authed && (!tradeState || tradeState.robloxUserId === rawUserId)) {
+        this.gameSessionManager
+          .declineTrade(botId, rawUserId)
+          .catch((err) =>
+            this.logger.error(
+              `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
+              err,
+            ),
+          );
+      }
     }
 
     const lines = [
@@ -247,6 +254,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
             if (botId && criticalTradeEvents.includes(messageType)) {
               this.handleCriticalValidationFailure(
                 botId,
+                ws.id,
                 messageType,
                 validationResult.error ?? "Unknown validation error",
                 parsedMessage,

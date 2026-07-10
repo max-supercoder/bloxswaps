@@ -13,7 +13,7 @@ import { UserService } from "../user/user.service";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";
-import { RetryService } from "./retry.service";
+import { isRetriableRobloxError, RetryService } from "./retry.service";
 import { SocialNotificationService } from "./social-notification.service";
 import { ThumbnailService } from "./thumbnail.service";
 
@@ -177,6 +177,7 @@ export class FriendRequestService {
             },
             SOCIALS_CONFIG.retry.maxAttempts,
             SOCIALS_CONFIG.retry.initialDelay,
+            isRetriableRobloxError,
           );
           return true;
         },

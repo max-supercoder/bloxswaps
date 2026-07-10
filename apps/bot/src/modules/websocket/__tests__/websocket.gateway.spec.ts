@@ -55,6 +55,7 @@ describe("WebSocketGateway", () => {
 
     gateway["handleCriticalValidationFailure"](
       "bot-1",
+      "bot-1",
       "trade_started",
       "bad payload",
       {
@@ -78,6 +79,7 @@ describe("WebSocketGateway", () => {
 
     gateway["handleCriticalValidationFailure"](
       "bot-1",
+      "bot-1",
       "trade_accept_requested",
       "bad payload",
       {
@@ -100,6 +102,7 @@ describe("WebSocketGateway", () => {
 
     gateway["handleCriticalValidationFailure"](
       "bot-1",
+      "bot-1",
       "trade_accept_requested",
       "bad payload",
       {
@@ -121,6 +124,7 @@ describe("WebSocketGateway", () => {
     });
 
     gateway["handleCriticalValidationFailure"](
+      "bot-1",
       "bot-1",
       "trade_accept_requested",
       "botTradeId: Required",
@@ -146,6 +150,7 @@ describe("WebSocketGateway", () => {
     });
 
     gateway["handleCriticalValidationFailure"](
+      "bot-1",
       "bot-1",
       "trade_accept_requested",
       "botTradeId: Required",

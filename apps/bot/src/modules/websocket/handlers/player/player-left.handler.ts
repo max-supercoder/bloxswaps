@@ -65,31 +65,36 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       return;
     }
 
-    // Mark reason on the live trade so a resulting trade_cancelled attributes PLAYER_LEFT.
-    if (currentTradeState?.robloxUserId === playerId.toString()) {
-      this.ctx.gameSessionManager.updateBotState(botId, {
-        currentTrade: {
-          ...currentTradeState,
-          cancellationReason: TradeCancelReason.PLAYER_LEFT,
-        },
-      });
-    }
+    // Re-read the bot's open window now — the getUserTrade await above could have let it roll to
+    // another leg, and the entry-time snapshot would be stale.
+    const openTrade =
+      this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
     this.log("info", "Player involved in trade left the game", {
       botId,
       playerId,
       botTradeId: leg.id,
+      botOpenTradeId: openTrade?.tradeId ?? null,
       username,
       cancellationReason: TradeCancelReason.PLAYER_LEFT,
     });
 
-    // Free the bot in-game now; defer the DB cancel so an in-flight completion for this leg wins.
-    this.ctx.gameSessionManager
-      .sendBotAction(botId, "cancel_trade")
-      .catch((err: unknown) =>
-        this.logger.error("Failed to send cancel_trade action", err),
-      );
+    // cancel_trade is bot-scoped — only fire it when the bot's open window is this leaver's leg, else we'd decline another user's live trade on this shared bot.
+    if (openTrade?.tradeId === leg.id) {
+      this.ctx.gameSessionManager.updateBotState(botId, {
+        currentTrade: {
+          ...openTrade,
+          cancellationReason: TradeCancelReason.PLAYER_LEFT,
+        },
+      });
+      this.ctx.gameSessionManager
+        .sendBotAction(botId, "cancel_trade")
+        .catch((err: unknown) =>
+          this.logger.error("Failed to send cancel_trade action", err),
+        );
+    }
 
+    // Leg-scoped, so safe whichever trade the bot has open. Deferred so an in-flight completion wins.
     this.ctx.tradeService.scheduleTradeCancellation(
       leg.id,
       TradeCancelReason.PLAYER_LEFT,

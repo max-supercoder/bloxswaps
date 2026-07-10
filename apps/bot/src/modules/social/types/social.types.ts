@@ -35,7 +35,6 @@ export interface ConcurrencyConfig {
   maxParallel: number;
   cleanupMaxParallel: number;
   cleanupBatchSize: number;
-  cleanupBatchDelayMs: number;
 }
 
 export interface SocialsConfig {
