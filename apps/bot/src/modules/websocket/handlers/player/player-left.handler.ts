@@ -65,20 +65,25 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       return;
     }
 
+    // Re-read the bot's open window now — the getUserTrade await above could have let it roll to
+    // another leg, and the entry-time snapshot would be stale.
+    const openTrade =
+      this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+
     this.log("info", "Player involved in trade left the game", {
       botId,
       playerId,
       botTradeId: leg.id,
-      botOpenTradeId: currentTradeState?.tradeId ?? null,
+      botOpenTradeId: openTrade?.tradeId ?? null,
       username,
       cancellationReason: TradeCancelReason.PLAYER_LEFT,
     });
 
     // cancel_trade is bot-scoped — only fire it when the bot's open window is this leaver's leg, else we'd decline another user's live trade on this shared bot.
-    if (currentTradeState?.tradeId === leg.id) {
+    if (openTrade?.tradeId === leg.id) {
       this.ctx.gameSessionManager.updateBotState(botId, {
         currentTrade: {
-          ...currentTradeState,
+          ...openTrade,
           cancellationReason: TradeCancelReason.PLAYER_LEFT,
         },
       });

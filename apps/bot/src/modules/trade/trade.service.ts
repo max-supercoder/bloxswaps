@@ -289,7 +289,11 @@ export class TradeService {
         this.logger.error("Failed to publish balance:update", error),
       );
 
-    const claim = await this.claimParentFinalize(parent.id);
+    // Retried so a transient Prisma failure (advisory-lock contention) can't leave the leg settled
+    // but the parent stranded IN_PROGRESS. The claim is idempotent — a re-run either claims or no-ops.
+    const claim = await this.withIdempotentTxnRetry(() =>
+      this.claimParentFinalize(parent.id),
+    );
 
     if (claim?.status === TradeStatus.COMPLETED) {
       // updateTradeStatus publishes trade:status and applies the affiliate settlement.

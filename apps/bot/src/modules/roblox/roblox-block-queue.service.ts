@@ -497,6 +497,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       countMap.set(request.botId, usedCount);
       if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
 
+      let rateLimited = false;
       try {
         const isBlocked = await this.roblox.isBlocked(
           request.userId,
@@ -526,14 +527,17 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           this.clearBlockedUser(request.userId, request.botId);
         }
       } catch (error) {
-        if (error instanceof RobloxApiError && isRateLimited(error)) {
-          const backoffMs = rateLimitResetMs(error);
+        rateLimited = error instanceof RobloxApiError && isRateLimited(error);
+        if (rateLimited) {
+          const backoffMs = rateLimitResetMs(error as RobloxApiError);
           this.rateLimitedUntil.set(
             `${type}:${request.botId}`,
             Date.now() + backoffMs,
           );
+          // Requeue for retry once the backoff clears; the scan skips this bot until then.
+          queue.push(request);
           this.logger.warn(
-            `[RobloxBlockQueue] Roblox rate limited ${type} for bot ${request.botId}; backing off ${backoffMs / 1000}s per x-ratelimit-reset`,
+            `[RobloxBlockQueue] Roblox rate limited ${type} for bot ${request.botId}; requeued, backing off ${backoffMs / 1000}s per x-ratelimit-reset`,
           );
         }
         this.logger.error(
@@ -541,10 +545,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           error,
         );
       } finally {
-        if (type === "block") {
-          this.pendingBlocks.delete(requestKey);
-        } else {
-          this.pendingUnblocks.delete(requestKey);
+        // A requeued (rate-limited) request keeps its pending key so it isn't enqueued twice.
+        if (!rateLimited) {
+          if (type === "block") {
+            this.pendingBlocks.delete(requestKey);
+          } else {
+            this.pendingUnblocks.delete(requestKey);
+          }
         }
       }
     } finally {
