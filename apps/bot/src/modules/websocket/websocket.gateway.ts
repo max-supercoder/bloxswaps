@@ -1,3 +1,4 @@
+import type { Bot } from "@bloxswaps/database";
 import {
   Injectable,
   Logger,
@@ -128,7 +129,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
   }
 
   private handleCriticalValidationFailure(
-    botId: string,
+    botId: Bot["id"],
     messageType: string,
     error: string,
     rawMessage: Record<string, unknown>,
@@ -168,15 +169,18 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
       // botTradeId missing but userId present — orphan accept. Ask Lua to
       // decline that specific user so the window closes even if Lua's own
       // closeOrphanTrade() didn't fire (e.g. very fast accept before timeout).
+      // decline_trade is BOT-scoped — skip when mid-trade with someone else or we'd kill their live trade
       const rawUserId = rawMessage.userId as string;
-      this.gameSessionManager
-        .declineTrade(botId, rawUserId)
-        .catch((err) =>
-          this.logger.error(
-            `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
-            err,
-          ),
-        );
+      if (!tradeState || tradeState.robloxUserId === rawUserId) {
+        this.gameSessionManager
+          .declineTrade(botId, rawUserId)
+          .catch((err) =>
+            this.logger.error(
+              `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
+              err,
+            ),
+          );
+      }
     }
 
     const lines = [

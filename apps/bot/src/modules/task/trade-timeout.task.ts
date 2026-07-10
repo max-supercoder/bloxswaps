@@ -86,17 +86,27 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       );
 
       if (cancelResult.cancelled) {
-        // Also cancel the trade in the game session
-        try {
-          await this.gameSessionManager.cancelTrade(this.context.botId);
+        // cancelTrade is bot-scoped — only fire it if the bot's open window is still this leg, else we'd decline another user's live trade
+        const openTradeId = this.gameSessionManager.getBotState(
+          this.context.botId,
+        )?.currentTrade?.tradeId;
+
+        if (openTradeId !== botTradeId) {
           this.logger.log(
-            `Bot trade ${botTradeId} timed out, cancelled in database and game session`,
+            `Bot trade ${botTradeId} timed out, cancelled in database; skipped in-game cancel (bot's open trade is ${openTradeId ?? "none"})`,
           );
-        } catch (error) {
-          this.logger.warn(
-            `Failed to cancel bot trade ${botTradeId} in game session:`,
-            error instanceof Error ? error.message : "Unknown error",
-          );
+        } else {
+          try {
+            await this.gameSessionManager.cancelTrade(this.context.botId);
+            this.logger.log(
+              `Bot trade ${botTradeId} timed out, cancelled in database and game session`,
+            );
+          } catch (error) {
+            this.logger.warn(
+              `Failed to cancel bot trade ${botTradeId} in game session:`,
+              error instanceof Error ? error.message : "Unknown error",
+            );
+          }
         }
       } else {
         this.logger.log(
