@@ -164,23 +164,6 @@ export abstract class BaseEventHandler<
         username,
         `The next trade is with ${nextBotName}. Please join that bot next. `,
       );
-      this.ctx.socialService
-        .sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId)
-        .then(() =>
-          this.ctx.gameSessionManager
-            .sendUserMessage(
-              botId,
-              MESSAGE_TYPES.CHAT_MESSAGE,
-              username,
-              `${nextBotName} tried sending you a connection request`,
-            )
-            .catch((e: unknown) =>
-              this.logger.error("Failed to send connection request message", e),
-            ),
-        )
-        .catch((e: unknown) =>
-          this.logger.error("Failed to send friend request", e),
-        );
     } else {
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,

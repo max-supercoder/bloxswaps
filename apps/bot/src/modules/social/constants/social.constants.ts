@@ -34,9 +34,8 @@ export const SOCIALS_CONFIG: SocialsConfig = {
     maxParallel: 3,
     // Cleanup gets ~half of maxParallel so live trading isn't affected
     cleanupMaxParallel: 1,
-    // Per-item Roblox ops (unfriend/unblock) run in small paced batches to avoid rate limits
+    // Per-item Roblox ops (unfriend/unblock) run in small batches, paced to each endpoint's own limit
     cleanupBatchSize: 2,
-    cleanupBatchDelayMs: 1500,
   },
 } as const;
 

@@ -31,3 +31,6 @@ export const TLS_CIPHERS = [
 // SignalR notification hub message that carries an incoming friend request.
 export const FRIENDSHIP_NOTIFICATION_NAME = "FriendshipNotifications";
 export const FRIENDSHIP_NOTIFICATION_TYPE = "FriendshipRequested";
+
+// Cap on a 429 backoff (seconds) so a malformed x-ratelimit-reset can't stall a caller indefinitely.
+export const MAX_RATE_LIMIT_RESET_SECONDS = 300;

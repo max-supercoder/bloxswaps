@@ -1,6 +1,11 @@
 import type { Bot } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
-import { RobloxClient } from "@bloxswaps/roblox";
+import {
+  isRateLimited,
+  RobloxApiError,
+  RobloxClient,
+  rateLimitResetMs,
+} from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
@@ -67,6 +72,8 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   private unblockCountByBot: Map<string, number> = new Map();
   private blockResetByBot: Map<string, number> = new Map();
   private unblockResetByBot: Map<string, number> = new Map();
+  // `${type}:${botId}` -> epoch ms until which Roblox told us (via x-ratelimit-reset) to back off.
+  private rateLimitedUntil: Map<string, number> = new Map();
 
   private delayedBlocksByBot: Map<string, Map<number, NodeJS.Timeout>> =
     new Map();
@@ -461,6 +468,9 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       let requestIdx = -1;
       for (let i = 0; i < queue.length; i++) {
         const { botId } = queue[i];
+        // Roblox already 429'd this bot — wait out the x-ratelimit-reset it gave us.
+        if ((this.rateLimitedUntil.get(`${type}:${botId}`) ?? 0) > now)
+          continue;
         // Reset this bot's counter if the 60s window has rolled over
         if (now - (resetMap.get(botId) ?? now) >= 60000) {
           countMap.set(botId, 0);
@@ -482,6 +492,11 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       const request = queue.splice(requestIdx, 1)[0];
       const requestKey = this.getBlockKey(request.userId, request.botId);
 
+      // Reserve budget before the call — a failed request still spends quota, so counting only successes re-dequeues 429s forever.
+      const usedCount = (countMap.get(request.botId) ?? 0) + 1;
+      countMap.set(request.botId, usedCount);
+      if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
+
       try {
         const isBlocked = await this.roblox.isBlocked(
           request.userId,
@@ -491,23 +506,17 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           if (!isBlocked) {
             await this.roblox.block(request.userId, request.cookie);
           }
-          const newCount = (countMap.get(request.botId) ?? 0) + 1;
-          countMap.set(request.botId, newCount);
-          if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
           this.setBlockedUser(request.userId, request.botId, {
             timestamp: Date.now(),
           });
           this.logger.log(
-            `[RobloxBlockQueue] Blocked user ${request.userId} via bot ${request.botId} (${newCount}/${rateLimit})`,
+            `[RobloxBlockQueue] Blocked user ${request.userId} via bot ${request.botId} (${usedCount}/${rateLimit})`,
           );
         } else {
           if (isBlocked) {
             await this.roblox.unblock(request.userId, request.cookie);
-            const newCount = (countMap.get(request.botId) ?? 0) + 1;
-            countMap.set(request.botId, newCount);
-            if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
             this.logger.log(
-              `[RobloxBlockQueue] Unblocked user ${request.userId} via bot ${request.botId} (${newCount}/${rateLimit})`,
+              `[RobloxBlockQueue] Unblocked user ${request.userId} via bot ${request.botId} (${usedCount}/${rateLimit})`,
             );
           } else {
             this.logger.log(
@@ -517,6 +526,16 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           this.clearBlockedUser(request.userId, request.botId);
         }
       } catch (error) {
+        if (error instanceof RobloxApiError && isRateLimited(error)) {
+          const backoffMs = rateLimitResetMs(error);
+          this.rateLimitedUntil.set(
+            `${type}:${request.botId}`,
+            Date.now() + backoffMs,
+          );
+          this.logger.warn(
+            `[RobloxBlockQueue] Roblox rate limited ${type} for bot ${request.botId}; backing off ${backoffMs / 1000}s per x-ratelimit-reset`,
+          );
+        }
         this.logger.error(
           `[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`,
           error,

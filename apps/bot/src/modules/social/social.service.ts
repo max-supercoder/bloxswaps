@@ -1,12 +1,21 @@
-import type { Bot } from "@bloxswaps/database";
+import type { Bot, BotCookie } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
-import { RobloxClient } from "@bloxswaps/roblox";
+import {
+  isRateLimited,
+  RobloxApiError,
+  RobloxClient,
+  rateLimitResetMs,
+} from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
+import {
+  ROBLOX_UNBLOCK_RATE_LIMIT,
+  ROBLOX_UNFRIEND_RATE_LIMIT,
+} from "../../constants/bot.constants";
 import { BotService } from "../bot/bot.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
@@ -19,6 +28,13 @@ import { FriendRequestService } from "./friend-request.service";
 import { CacheInstance } from "./social-cache.service";
 import { SocialErrorService } from "./social-error.service";
 import { SocialNotificationService } from "./social-notification.service";
+
+// A 429 only clears when Roblox's window resets (13-40s), so a fixed 1s/2s backoff just burns retries in the same window.
+function retryDelayMs(error: unknown, attempt: number): number {
+  if (error instanceof RobloxApiError && isRateLimited(error))
+    return rateLimitResetMs(error);
+  return 1000 * attempt;
+}
 
 /**
  * Socials Module - Main Orchestrator
@@ -220,7 +236,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
    * pass `unconditional` to remove every friend regardless.
    */
   private async cleanFriendsForBot(
-    botId: string,
+    botId: Bot["id"],
     options?: { unconditional?: boolean },
   ): Promise<void> {
     return this.withCleanupSlot(async () => {
@@ -244,8 +260,10 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             .map((friend) => friend.id);
           if (friendIds.length === 0) return true;
 
-          const results = await this.runInBatches(friendIds, (id) =>
-            this.removeFriendWithRetry(id, botId, cookie.cookie),
+          const results = await this.runInBatches(
+            friendIds,
+            (id) => this.removeFriendWithRetry(id, botId, cookie.cookie),
+            ROBLOX_UNFRIEND_RATE_LIMIT,
           );
           this.logger.log(
             `Friends cleaned for bot ${botId}${unconditional ? " (unconditional)" : ""}: ${results.success} removed, ${results.failure} failed`,
@@ -302,7 +320,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
    * Clear the blocklist for a specific bot
    */
   async clearBlocklist(
-    botId: string,
+    botId: Bot["id"],
     options?: { unblockBanned?: boolean },
   ): Promise<void> {
     return this.withCleanupSlot(async () => {
@@ -330,8 +348,10 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         );
       }
 
-      const results = await this.runInBatches(userIdsToUnblock, (id) =>
-        this.unblockUserWithRetry(id, botId, cookie.cookie),
+      const results = await this.runInBatches(
+        userIdsToUnblock,
+        (id) => this.unblockUserWithRetry(id, botId, cookie.cookie),
+        ROBLOX_UNBLOCK_RATE_LIMIT,
       );
       this.logger.log(
         `Blocklist cleared for bot ${botId}${unblockBanned ? " (unconditional)" : ""}: ${results.success} unblocked, ${results.failure} failed`,
@@ -366,8 +386,8 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
   private async unblockUserWithRetry(
     userId: number,
-    botId: string,
-    cookie: string,
+    botId: Bot["id"],
+    cookie: BotCookie["cookie"],
   ): Promise<boolean> {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
@@ -382,7 +402,9 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
           );
           return false;
         }
-        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelayMs(error, attempt)),
+        );
       }
     }
     return false;
@@ -390,8 +412,8 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
   private async removeFriendWithRetry(
     friendId: number,
-    botId: string,
-    cookie: string,
+    botId: Bot["id"],
+    cookie: BotCookie["cookie"],
   ): Promise<boolean> {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
@@ -406,7 +428,9 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
           );
           return false;
         }
-        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelayMs(error, attempt)),
+        );
       }
     }
     return false;
@@ -416,9 +440,11 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   private async runInBatches(
     ids: number[],
     op: (id: number) => Promise<boolean>,
+    ratePerMinute: number,
   ): Promise<{ success: number; failure: number }> {
-    const { cleanupBatchSize, cleanupBatchDelayMs } =
-      SOCIALS_CONFIG.concurrency;
+    const { cleanupBatchSize } = SOCIALS_CONFIG.concurrency;
+    // Pace batches to the endpoint's real rate budget — a fixed delay overran the limit and 429'd the sweep.
+    const batchDelayMs = Math.ceil((cleanupBatchSize / ratePerMinute) * 60_000);
     let success = 0;
     let failure = 0;
 
@@ -432,9 +458,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       }
 
       if (i + cleanupBatchSize < ids.length)
-        await new Promise((resolve) =>
-          setTimeout(resolve, cleanupBatchDelayMs),
-        );
+        await new Promise((resolve) => setTimeout(resolve, batchDelayMs));
     }
 
     return { success, failure };
@@ -533,40 +557,6 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         this.logger.error("Error in lobby status polling:", error);
       }
     }, SOCIALS_CONFIG.intervals.lobbyStatusPoll);
-  }
-
-  /**
-   * Send a friend request to a specific bot
-   * @param botId Bot ID to send friend request to
-   * @param targetUserId User ID to send friend request to
-   * @returns Boolean indicating if friend request was sent
-   */
-  async sendFriendRequest(
-    botId: string,
-    targetUserId: string,
-  ): Promise<boolean> {
-    const result = await this.cookieManager.executeWithCookieRetry(
-      botId,
-      async (cookie) => {
-        await this.roblox.sendFriendRequest(
-          Number(targetUserId),
-          cookie.cookie,
-        );
-        return true;
-      },
-    );
-
-    if (!result) {
-      await this.socialErrorService.logError(
-        new Error(
-          "Failed to send friend request after trying multiple cookies",
-        ),
-        { operation: "Send Friend Request", botId, targetUserId },
-        "medium",
-      );
-    }
-
-    return result === true;
   }
 
   /**

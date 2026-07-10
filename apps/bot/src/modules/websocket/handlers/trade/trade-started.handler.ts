@@ -250,7 +250,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     userTrade: TradeWithAllRelations,
     message: TradeStartedMessage,
   ): Promise<void> {
-    const { botId, userId, username } = message;
+    const { botId, username } = message;
     const nextPending = currentBotTrade(userTrade.botTrades);
     if (!nextPending || nextPending.botId === botId) return;
 
@@ -283,23 +283,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         username,
         `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
       ),
-      this.ctx.socialService
-        .sendFriendRequest(nextPending.botId, userId)
-        .then(() =>
-          this.ctx.gameSessionManager
-            .sendUserMessage(
-              botId,
-              MESSAGE_TYPES.CHAT_MESSAGE,
-              username,
-              `${nextBot?.name} tried sending you a connection request`,
-            )
-            .catch((e: unknown) =>
-              this.logger.error("Failed to send connection request message", e),
-            ),
-        )
-        .catch((e: unknown) =>
-          this.logger.error("Failed to send friend request", e),
-        ),
     ]).catch((e: unknown) =>
       this.logger.warn("Fire-and-forget execution order rejection failed", e),
     );
