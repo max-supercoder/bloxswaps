@@ -822,10 +822,10 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "MM2 Value List",
+      "TITLE": "MM2 Values",
       "SUBTITLE": "Live MM2 prices, demand, and supply, refreshed hourly.",
       "SEO": {
-        "TITLE": "MM2 Value List - All Item Trading Values",
+        "TITLE": "MM2 Values - Up to Date Item Trading Values",
         "DESC": "Check current values for all MM2 items. Updated prices for knives, guns, and pets. Use accurate values to make fair trades and grow your collection."
       },
       "FILTERS": {
@@ -1621,7 +1621,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "MM2 Values List",
+      "MM2_VALUES": "MM2 Values",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2 Trade Checker",

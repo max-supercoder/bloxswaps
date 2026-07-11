@@ -822,10 +822,10 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Liste des valeurs MM2",
+      "TITLE": "MM2 Values",
       "SUBTITLE": "Valeurs en temps réel, disponibilité et informations sur le marché pour tous les articles.",
       "SEO": {
-        "TITLE": "Liste des valeurs MM2 - Valeurs de tous les objets",
+        "TITLE": "Valeurs MM2 - Valeurs de trading actualisées des objets",
         "DESC": "Vérifiez les valeurs actuelles de tous les articles MM2. Mise à jour des prix des couteaux, des armes à feu et des animaux de compagnie. Utilisez des valeurs précises pour effectuer des échanges équitables et agrandir votre collection."
       },
       "FILTERS": {
@@ -1621,7 +1621,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "Liste des valeurs MM2",
+      "MM2_VALUES": "MM2 Values",
       "TRADE": "MM2 Échange",
       "AFFILIATE": "Affiliation",
       "TRADE_CHECKER": "MM2 Vérificateur de transaction",

@@ -244,12 +244,12 @@ export default async function BlogIndexPage({
               {/* Featured post (most recent) - only on page 1 */}
               {featuredPost && (
                 <div className="w-full max-w-6xl mx-auto">
-                  <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
+                  <p className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
                     {tBlog("HEADINGS.LATEST_POST_TITLE_PART_1")}{" "}
                     <span className="text-accent">
                       {tBlog("HEADINGS.LATEST_POST_TITLE_PART_2")}
                     </span>
-                  </h2>
+                  </p>
                   <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-accent/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
                       {/* Featured image */}
@@ -351,9 +351,9 @@ export default async function BlogIndexPage({
                           className="block group"
                           href={`/${localePrefix}blog/${featuredPost.slug}`}
                         >
-                          <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-accent-hover transition-colors duration-300">
+                          <h2 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-accent-hover transition-colors duration-300">
                             {featuredPost.title}
-                          </h3>
+                          </h2>
 
                           {featuredPost.description && (
                             <p className="text-white/70 mb-6 line-clamp-3">
@@ -390,7 +390,7 @@ export default async function BlogIndexPage({
               {/* Grid of posts */}
               {gridPosts.length > 0 && (
                 <div className="w-full max-w-6xl mx-auto">
-                  <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
+                  <p className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
                     {isFirstPage
                       ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_1")
                       : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_1")}{" "}
@@ -399,7 +399,7 @@ export default async function BlogIndexPage({
                         ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_2")
                         : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_2")}
                     </span>
-                  </h2>
+                  </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {gridPosts.map((post) => {
                       if (!post?.sys?.id || !post.title || !post.slug)
@@ -446,9 +446,9 @@ export default async function BlogIndexPage({
                                   </p>
                                 )}
 
-                                <h3 className="text-lg font-bold mb-3 text-white group-hover:text-accent-hover transition-colors duration-300 leading-tight">
+                                <h2 className="text-lg font-bold mb-3 text-white group-hover:text-accent-hover transition-colors duration-300 leading-tight">
                                   {post.title}
-                                </h3>
+                                </h2>
 
                                 <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-accent/30 text-white group-hover:bg-accent transition-all duration-300 text-xs font-medium">
                                   {tBlog("POST_CARD.READ_ARTICLE")}

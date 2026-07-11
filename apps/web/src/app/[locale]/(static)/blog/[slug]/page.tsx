@@ -459,7 +459,7 @@ export default async function BlogPostPage({
                 <aside
                   className={`${isRTL(locale) ? "lg:order-1" : ""} lg:w-72 shrink-0`}
                 >
-                  <div className="lg:sticky lg:top-24 lg:will-change-transform">
+                  <div className="lg:sticky lg:top-10 lg:will-change-transform">
                     {headings.length > 0 && (
                       <TableOfContents
                         headings={headings}
