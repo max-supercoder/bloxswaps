@@ -5,6 +5,8 @@ import {
   FRIENDS_HOST,
   GAMES_HOST,
   HEADSHOT_SIZE,
+  PRESENCE_BATCH_SIZE,
+  PRESENCE_HOST,
   THUMBNAIL_BATCH_SIZE,
   THUMBNAILS_HOST,
   USERS_HOST,
@@ -18,6 +20,7 @@ import type {
   PrivateServer,
   RobloxClientConfig,
   UserInfo,
+  UserPresence,
   VipServer,
 } from "./types";
 
@@ -69,6 +72,25 @@ export class RobloxClient {
       method: "GET",
     });
     return data;
+  }
+
+  // Public endpoint — no cookie/CSRF needed. Batched because Roblox caps ids per request; run in parallel.
+  async getUsersPresence(userIds: number[]): Promise<UserPresence[]> {
+    const batches: number[][] = [];
+    for (let i = 0; i < userIds.length; i += PRESENCE_BATCH_SIZE)
+      batches.push(userIds.slice(i, i + PRESENCE_BATCH_SIZE));
+
+    const responses = await Promise.all(
+      batches.map((batch) =>
+        request<{ userPresences?: UserPresence[] }>(this.ctx, {
+          host: PRESENCE_HOST,
+          path: "/v1/presence/users",
+          method: "POST",
+          body: { userIds: batch },
+        }),
+      ),
+    );
+    return responses.flatMap(({ data }) => data.userPresences ?? []);
   }
 
   async getFriends(userId: number, cookie: string): Promise<Friend[]> {
