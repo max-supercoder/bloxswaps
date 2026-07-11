@@ -53,7 +53,7 @@ function ServerCardActions({
       <a
         href={server.url}
         target="_blank"
-        rel="noopener noreferrer"
+        rel="nofollow noopener noreferrer"
         className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
       >
         <GameControllerIcon className="h-4 w-4" weight="duotone" />
