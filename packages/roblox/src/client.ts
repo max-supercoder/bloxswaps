@@ -5,6 +5,8 @@ import {
   FRIENDS_HOST,
   GAMES_HOST,
   HEADSHOT_SIZE,
+  PRESENCE_BATCH_SIZE,
+  PRESENCE_HOST,
   THUMBNAIL_BATCH_SIZE,
   THUMBNAILS_HOST,
   USERS_HOST,
@@ -18,6 +20,7 @@ import type {
   PrivateServer,
   RobloxClientConfig,
   UserInfo,
+  UserPresence,
   VipServer,
 } from "./types";
 
@@ -69,6 +72,28 @@ export class RobloxClient {
       method: "GET",
     });
     return data;
+  }
+
+  // Presence works unauthenticated (returns the type only). Pass a cookie to also get lastLocation/placeId.
+  async getUsersPresence(
+    userIds: number[],
+    cookie?: string,
+  ): Promise<UserPresence[]> {
+    const presences: UserPresence[] = [];
+    for (let i = 0; i < userIds.length; i += PRESENCE_BATCH_SIZE) {
+      const { data } = await request<{ userPresences?: UserPresence[] }>(
+        this.ctx,
+        {
+          host: PRESENCE_HOST,
+          path: "/v1/presence/users",
+          method: "POST",
+          body: { userIds: userIds.slice(i, i + PRESENCE_BATCH_SIZE) },
+          cookie,
+        },
+      );
+      if (data.userPresences) presences.push(...data.userPresences);
+    }
+    return presences;
   }
 
   async getFriends(userId: number, cookie: string): Promise<Friend[]> {

@@ -22,6 +22,27 @@ export interface Friend {
   displayName: string;
 }
 
+// Roblox presence.roblox.com userPresenceType values.
+export const PRESENCE_TYPE = {
+  Offline: 0,
+  Online: 1,
+  InGame: 2,
+  InStudio: 3,
+  Invisible: 4,
+} as const;
+export type PresenceType = (typeof PRESENCE_TYPE)[keyof typeof PRESENCE_TYPE];
+
+export interface UserPresence {
+  userPresenceType: PresenceType;
+  // lastLocation/placeId/universeId are only populated for an authenticated (cookie) request.
+  lastLocation: string | null;
+  placeId: number | null;
+  rootPlaceId: number | null;
+  gameId: string | null;
+  universeId: number | null;
+  userId: number;
+}
+
 export interface PrivateServerPlayer {
   id: number;
   name: string;

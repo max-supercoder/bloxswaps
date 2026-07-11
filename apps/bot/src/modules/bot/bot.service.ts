@@ -1,6 +1,6 @@
 import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
-import { RobloxClient } from "@bloxswaps/roblox";
+import { PRESENCE_TYPE, RobloxClient } from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
@@ -20,6 +20,14 @@ import { VipServerService } from "./vip-server.service";
 // the set expires within BOTS_LIVE_TTL_SECONDS and live inventory drops to zero.
 const BOTS_LIVE_TTL_SECONDS = 90;
 
+const PRESENCE_LABEL: Record<number, string> = {
+  0: "Offline",
+  1: "Online (website)",
+  2: "InGame",
+  3: "InStudio",
+  4: "Invisible",
+};
+
 /**
  * Bot Manager Service - Handles bot connections and reconnections
  */
@@ -37,6 +45,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly reconnectAttempts = new Map<Bot["id"], number>();
   private readonly lastReconnectTime = new Map<Bot["id"], number>();
 
+  // Bots already alerted as not-in-game, so the presence check doesn't re-alert them every tick.
+  private readonly presenceDownAlerted = new Set<Bot["id"]>();
+
   private liveSyncChain: Promise<void> = Promise.resolve();
 
   // Per-host launch stagger: in-flight launch count + reconnects queued for a slot
@@ -46,7 +57,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // Configuration
   private readonly maxReconnectAttempts = 5;
   private readonly reconnectDelay = 30000; // 30 seconds between reconnect attempts
-  private readonly checkIntervalMs = 30000; // 30 seconds between periodic checks
+  private readonly checkIntervalMs = 10000; // 10s between periodic checks (reconnect + presence liveness)
   // Max concurrent Roblox launches per host so simultaneous reconnects don't thrash the GPU
   private readonly maxConcurrentLaunchesPerHost = 5;
 
@@ -56,7 +67,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly adbService: AdbService,
     private readonly messagingService: MessagingService,
-    readonly _notificationService: NotificationService,
+    private readonly notificationService: NotificationService,
     private readonly vipServerService: VipServerService,
     private readonly redis: RedisService,
     private readonly roblox: RobloxClient,
@@ -149,7 +160,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       .findUnique({ where: { id: botId } })
       .then((bot) => {
         if (!bot?.enabled) return;
-        this._notificationService.sendBotNotification(
+        this.notificationService.sendBotNotification(
           bot,
           "Lost WebSocket connection, will attempt reconnect.",
           VIP_SERVER_WEBHOOK,
@@ -227,7 +238,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   /**
    * Check all bots and reconnect if needed.
    * Also refreshes the bots:registered + bots:live redis sets — colocated with
-   * the reconnect loop so we share the 30s cadence the live-set TTL depends on.
+   * the reconnect loop so we share the check cadence the live-set TTL depends on.
    */
   private async checkBots(): Promise<void> {
     try {
@@ -249,8 +260,49 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           this.logger.error(`Error reconnecting bot ${bot.id}:`, err),
         );
       }
+
+      this.checkBotPresence(bots).catch((err) =>
+        this.logger.error("Failed bot presence check:", err),
+      );
     } catch (error) {
       this.logger.error("Error checking bots:", error);
+    }
+  }
+
+  /**
+   * Presence-based liveness: alert once when an enabled bot isn't in-game (logged out / crashed),
+   * skipping bots the reconnect loop is already relaunching.
+   */
+  private async checkBotPresence(bots: Bot[]): Promise<void> {
+    const presences = await this.roblox.getUsersPresence(
+      bots.map((bot) => Number(bot.id)),
+    );
+    const presenceByUserId = new Map(
+      presences.map((p) => [String(p.userId), p]),
+    );
+
+    for (const bot of bots) {
+      const type = presenceByUserId.get(bot.id)?.userPresenceType;
+
+      if (type === PRESENCE_TYPE.InGame) {
+        // Recovered — clear the flag, and announce it only if we'd alerted this bot as down.
+        if (this.presenceDownAlerted.delete(bot.id))
+          void this.notificationService.sendDiscordNotification(
+            `**✅ Bot back in-game**\n**Bot:** ${bot.name} (${bot.id})`,
+            VIP_SERVER_WEBHOOK,
+          );
+        continue;
+      }
+
+      // The reconnect loop already owns bots it's relaunching — don't double-alert those.
+      if (this.reconnecting.has(bot.id)) continue;
+      if (this.presenceDownAlerted.has(bot.id)) continue;
+
+      this.presenceDownAlerted.add(bot.id);
+      void this.notificationService.sendDiscordNotification(
+        `**⚠️ Bot not in-game**\n**Bot:** ${bot.name} (${bot.id})\n**Presence:** ${PRESENCE_LABEL[type ?? -1] ?? "Unknown"}`,
+        VIP_SERVER_WEBHOOK,
+      );
     }
   }
 
@@ -332,7 +384,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       });
       this.clearReconnectState(botId);
 
-      this._notificationService.sendDiscordNotification(
+      this.notificationService.sendDiscordNotification(
         `Bot ${botId} has been disabled after ${this.maxReconnectAttempts} failed reconnect attempts.`,
       );
 
@@ -398,7 +450,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           .findUnique({ where: { id: botId } })
           .then((b) => {
             if (!b) return;
-            this._notificationService.sendBotNotification(
+            this.notificationService.sendBotNotification(
               b,
               "Successfully reconnected and back online.",
               VIP_SERVER_WEBHOOK,
@@ -477,7 +529,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     });
     const cookie = cookies[0]?.cookie;
     if (!cookie) {
-      this._notificationService.sendDiscordNotification(
+      this.notificationService.sendDiscordNotification(
         `**Bot Cookie Missing** — ${bot.name} (${bot.id}) has no cookie in the database.`,
         VIP_SERVER_WEBHOOK,
       );
@@ -517,7 +569,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.logger.error(
         `Cookie validation failed for bot ${botName}: ${errorMessage}`,
       );
-      this._notificationService.sendDiscordNotification(
+      this.notificationService.sendDiscordNotification(
         [
           `**Bot Cookie Expired/Invalid** — ${botName} (${botId})`,
           `- **Error:** ${errorMessage}`,
