@@ -232,6 +232,11 @@ export default async function AuthorPage({
     ...(author.socialLinks?.length && {
       sameAs: author.socialLinks.filter(Boolean),
     }),
+    worksFor: {
+      "@type": "Organization",
+      name: env.NEXT_PUBLIC_SITE_NAME,
+      url: env.NEXT_PUBLIC_SITE_DOMAIN,
+    },
   };
 
   const jsonLd = {
