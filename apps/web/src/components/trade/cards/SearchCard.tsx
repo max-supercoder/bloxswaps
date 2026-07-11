@@ -11,6 +11,7 @@ import ItemVisibilityModal from "@web/src/components/trade/modals/ItemVisibility
 import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
 import SortModal from "@web/src/components/trade/modals/SortModal";
 import GearIcon from "@web/src/components/ui/icons/GearIcon";
+import { tradeInventoryKeys } from "@web/src/hooks/inventory/keys";
 import {
   type InventoryViewMode,
   useSendInventorySync,
@@ -240,12 +241,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const handleReloadItems = useCallback(() => {
     setIsReloading(true);
     if (isRight) {
-      queryClient.refetchQueries({ queryKey: ["trade-mm2", "site-items"] });
+      queryClient.refetchQueries({ queryKey: tradeInventoryKeys.siteItems });
     } else {
       if (activeTab === 0) {
-        queryClient.refetchQueries({ queryKey: ["user-inventory"] });
+        queryClient.refetchQueries({
+          queryKey: tradeInventoryKeys.userInventory,
+        });
       } else {
-        queryClient.refetchQueries({ queryKey: ["trade-mm2", "site-items"] });
+        queryClient.refetchQueries({ queryKey: tradeInventoryKeys.siteItems });
       }
     }
     setTimeout(() => setIsReloading(false), 750);

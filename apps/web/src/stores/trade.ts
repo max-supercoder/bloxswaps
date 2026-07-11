@@ -4,8 +4,8 @@ import {
   TradeStatus,
 } from "@bloxswaps/database";
 import type { BotTradeResponseDto, TradeResponseDto } from "@bloxswaps/dto";
-import { getItems } from "@web/src/app/actions";
-import { apiService } from "@web/src/lib/api";
+import { tradeInventoryKeys } from "@web/src/hooks/inventory/keys";
+import { getQueryClient } from "@web/src/lib/queryClient";
 import { create } from "zustand";
 import {
   createJSONStorage,
@@ -13,8 +13,6 @@ import {
   subscribeWithSelector,
 } from "zustand/middleware";
 import { useCartStore } from "./cart";
-import { useInventoryStore } from "./inventory";
-import { useProductsStore } from "./products";
 import { getLocalStorage } from "./storage";
 import { type TradeResultType, useTradeResultStore } from "./tradeResult";
 
@@ -34,25 +32,17 @@ interface TradeActions {
   clearCancelCooldown: () => void;
 }
 
-// Refresh user + site inventories after a trade ends. Touches only other
-// stores + the API, so it lives outside the trade store action.
+// Refresh user + site inventories after a trade ends. Invalidating rather than
+// writing the stores directly keeps the queries the source of truth
 async function refreshInventoriesAfterTrade() {
+  const queryClient = getQueryClient();
   try {
-    const [userInventory, siteInventory] = await Promise.all([
-      apiService.inventory.get(),
-      getItems(),
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: tradeInventoryKeys.userInventory,
+      }),
+      queryClient.invalidateQueries({ queryKey: tradeInventoryKeys.siteItems }),
     ]);
-
-    useInventoryStore.getState().setUserInventory(userInventory);
-
-    const products = useProductsStore.getState();
-    products.setAllItems(siteInventory);
-    products.setAllReceiveItems(
-      siteInventory.filter(
-        (item) =>
-          item.appAvailableQuantity > 0 && item.currentPrices?.sellPrice,
-      ),
-    );
   } catch (error) {
     console.error("Failed to update inventories:", error);
   }
