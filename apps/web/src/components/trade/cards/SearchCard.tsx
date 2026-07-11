@@ -112,6 +112,8 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const sortBy = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.sortBy : state.filters.send.sortBy,
   );
+  // Each side sorts on its own price/stock fields
+  const sortOptions = SORT_OPTIONS[isRight ? "receive" : "send"];
   // Get the selected icon using PascalCase for JSX
   const SelectedIcon = sortBy.icon ?? SortAscendingIcon;
 
@@ -264,11 +266,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   }, []);
 
   const selectedSortOptionLabel = useMemo(() => {
-    const labelKey = SORT_OPTIONS.find(
+    const labelKey = sortOptions.find(
       (option) => option.id === sortBy.id,
     )?.labelKey;
     return labelKey ? t(labelKey) : "";
-  }, [sortBy.id, t]);
+  }, [sortOptions, sortBy.id, t]);
 
   return (
     <>
@@ -366,7 +368,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 selectedKeys={[sortBy.id]}
                 selectionMode="single"
               >
-                {SORT_OPTIONS.map((option) => {
+                {sortOptions.map((option) => {
                   const ItemIcon = option.icon ?? SortAscendingIcon;
                   const label = t(option.labelKey);
                   return (
@@ -500,7 +502,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
       <SortModal
         isDrawerOpened={isOpenSort}
         selectedSortId={sortBy.id}
-        sortOptions={SORT_OPTIONS}
+        sortOptions={sortOptions}
         onClose={() => setSortOpen(false)}
         onOpenChange={setSortOpen}
         onSortChange={updateSortOption}
