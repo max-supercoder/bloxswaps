@@ -67,9 +67,9 @@ export default function BlogPostCard({
               </time>
             </p>
           )}
-          <h3 className="text-lg font-bold mb-3 text-white group-hover:text-accent-hover transition-colors duration-300">
+          <h2 className="text-lg font-bold mb-3 text-white group-hover:text-accent-hover transition-colors duration-300">
             {title}
-          </h3>
+          </h2>
           {showDescription && description && (
             <p className="text-sm text-white/60 mb-4 line-clamp-2">
               {description}
