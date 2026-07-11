@@ -20,13 +20,10 @@ import { VipServerService } from "./vip-server.service";
 // the set expires within BOTS_LIVE_TTL_SECONDS and live inventory drops to zero.
 const BOTS_LIVE_TTL_SECONDS = 90;
 
-const PRESENCE_LABEL: Record<number, string> = {
-  0: "Offline",
-  1: "Online (website)",
-  2: "InGame",
-  3: "InStudio",
-  4: "Invisible",
-};
+// Reverse of PRESENCE_TYPE (name -> value) so a new presence type is labelled automatically.
+const PRESENCE_NAME: Record<number, string> = Object.fromEntries(
+  Object.entries(PRESENCE_TYPE).map(([name, value]) => [value, name]),
+);
 
 /**
  * Bot Manager Service - Handles bot connections and reconnections
@@ -47,6 +44,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
   // Bots already alerted as not-in-game, so the presence check doesn't re-alert them every tick.
   private readonly presenceDownAlerted = new Set<Bot["id"]>();
+
+  // Skip a presence check while the previous one is still running (a slow tick can outlast the interval).
+  private presenceCheckInFlight = false;
 
   private liveSyncChain: Promise<void> = Promise.resolve();
 
@@ -274,35 +274,42 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * skipping bots the reconnect loop is already relaunching.
    */
   private async checkBotPresence(bots: Bot[]): Promise<void> {
-    const presences = await this.roblox.getUsersPresence(
-      bots.map((bot) => Number(bot.id)),
-    );
-    const presenceByUserId = new Map(
-      presences.map((p) => [String(p.userId), p]),
-    );
-
-    for (const bot of bots) {
-      const type = presenceByUserId.get(bot.id)?.userPresenceType;
-
-      if (type === PRESENCE_TYPE.InGame) {
-        // Recovered — clear the flag, and announce it only if we'd alerted this bot as down.
-        if (this.presenceDownAlerted.delete(bot.id))
-          void this.notificationService.sendDiscordNotification(
-            `**✅ Bot back in-game**\n**Bot:** ${bot.name} (${bot.id})`,
-            VIP_SERVER_WEBHOOK,
-          );
-        continue;
-      }
-
-      // The reconnect loop already owns bots it's relaunching — don't double-alert those.
-      if (this.reconnecting.has(bot.id)) continue;
-      if (this.presenceDownAlerted.has(bot.id)) continue;
-
-      this.presenceDownAlerted.add(bot.id);
-      void this.notificationService.sendDiscordNotification(
-        `**⚠️ Bot not in-game**\n**Bot:** ${bot.name} (${bot.id})\n**Presence:** ${PRESENCE_LABEL[type ?? -1] ?? "Unknown"}`,
-        VIP_SERVER_WEBHOOK,
+    // A slow tick can outlast the interval — don't stack a second check on top of an in-flight one.
+    if (this.presenceCheckInFlight) return;
+    this.presenceCheckInFlight = true;
+    try {
+      const presences = await this.roblox.getUsersPresence(
+        bots.map((bot) => Number(bot.id)),
       );
+      const presenceByUserId = new Map(
+        presences.map((p) => [String(p.userId), p]),
+      );
+
+      for (const bot of bots) {
+        const type = presenceByUserId.get(bot.id)?.userPresenceType;
+
+        if (type === PRESENCE_TYPE.InGame) {
+          // Recovered — clear the flag, and announce it only if we'd alerted this bot as down.
+          if (this.presenceDownAlerted.delete(bot.id))
+            void this.notificationService.sendDiscordNotification(
+              `**✅ Bot back in-game**\n**Bot:** ${bot.name} (${bot.id})`,
+              VIP_SERVER_WEBHOOK,
+            );
+          continue;
+        }
+
+        // The reconnect loop already owns bots it's relaunching — don't double-alert those.
+        if (this.reconnecting.has(bot.id)) continue;
+        if (this.presenceDownAlerted.has(bot.id)) continue;
+
+        this.presenceDownAlerted.add(bot.id);
+        void this.notificationService.sendDiscordNotification(
+          `**⚠️ Bot not in-game**\n**Bot:** ${bot.name} (${bot.id})\n**Presence:** ${PRESENCE_NAME[type ?? -1] ?? "Unknown"}`,
+          VIP_SERVER_WEBHOOK,
+        );
+      }
+    } finally {
+      this.presenceCheckInFlight = false;
     }
   }
 

@@ -74,26 +74,23 @@ export class RobloxClient {
     return data;
   }
 
-  // Presence works unauthenticated (returns the type only). Pass a cookie to also get lastLocation/placeId.
-  async getUsersPresence(
-    userIds: number[],
-    cookie?: string,
-  ): Promise<UserPresence[]> {
-    const presences: UserPresence[] = [];
-    for (let i = 0; i < userIds.length; i += PRESENCE_BATCH_SIZE) {
-      const { data } = await request<{ userPresences?: UserPresence[] }>(
-        this.ctx,
-        {
+  // Public endpoint — no cookie/CSRF needed. Batched because Roblox caps ids per request; run in parallel.
+  async getUsersPresence(userIds: number[]): Promise<UserPresence[]> {
+    const batches: number[][] = [];
+    for (let i = 0; i < userIds.length; i += PRESENCE_BATCH_SIZE)
+      batches.push(userIds.slice(i, i + PRESENCE_BATCH_SIZE));
+
+    const responses = await Promise.all(
+      batches.map((batch) =>
+        request<{ userPresences?: UserPresence[] }>(this.ctx, {
           host: PRESENCE_HOST,
           path: "/v1/presence/users",
           method: "POST",
-          body: { userIds: userIds.slice(i, i + PRESENCE_BATCH_SIZE) },
-          cookie,
-        },
-      );
-      if (data.userPresences) presences.push(...data.userPresences);
-    }
-    return presences;
+          body: { userIds: batch },
+        }),
+      ),
+    );
+    return responses.flatMap(({ data }) => data.userPresences ?? []);
   }
 
   async getFriends(userId: number, cookie: string): Promise<Friend[]> {
