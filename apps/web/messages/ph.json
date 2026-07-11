@@ -822,10 +822,10 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "MM2 Value List",
+      "TITLE": "Mga Halaga ng MM2",
       "SUBTITLE": "Live na MM2 prices, demand, at supply, nire-refresh kada oras.",
       "SEO": {
-        "TITLE": "MM2 Value List - Lahat ng Item Trading Values",
+        "TITLE": "MM2 Mga Halaga - Pinakabagong Halaga ng Kalakalan ng Mga Item",
         "DESC": "Tingnan ang kasalukuyang values para sa lahat ng MM2 items. Updated prices para sa knives, guns, at pets. Gumamit ng accurate values para makagawa ng fair trades at mapalago ang collection mo."
       },
       "FILTERS": {
@@ -1621,7 +1621,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "MM2 Values List",
+      "MM2_VALUES": "Mga Halaga ng MM2",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2 Trade Checker",

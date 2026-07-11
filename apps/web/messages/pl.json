@@ -822,10 +822,10 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Lista wartości MM2",
+      "TITLE": "Wartości MM2",
       "SUBTITLE": "Aktualne wartości, dostępność i informacje rynkowe dla wszystkich produktów.",
       "SEO": {
-        "TITLE": "Lista wartości MM2 - wszystkie wartości handlowe przedmiotów",
+        "TITLE": "Wartości MM2 – aktualne wartości transakcyjne poszczególnych pozycji",
         "DESC": "Sprawdzono aktualne wartości wszystkich przedmiotów MM2. Zaktualizowane ceny noży, broni i zwierzaków. Korzystaj z dokładnych wartości, aby dokonywać uczciwych transakcji i powiększać swoją kolekcję."
       },
       "FILTERS": {
@@ -1621,7 +1621,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "Lista wartości MM2",
+      "MM2_VALUES": "Wartości MM2",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Partner",
       "TRADE_CHECKER": "MM2 Trade Checker",

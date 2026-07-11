@@ -822,10 +822,10 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Lista valori MM2",
+      "TITLE": "I valori di MM2",
       "SUBTITLE": "Prezzi, domanda e offerta MM2 live, aggiornati ogni ora.",
       "SEO": {
-        "TITLE": "Lista valori MM2 - Tutti i valori di scambio degli oggetti",
+        "TITLE": "Valori MM2 - Valori di trading aggiornati degli articoli",
         "DESC": "Controlla i valori attuali di tutti gli oggetti MM2. Prezzi aggiornati per coltelli, pistole e pet. Usa valori accurati per fare scambi equi e far crescere la tua collezione."
       },
       "FILTERS": {
@@ -1621,7 +1621,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "Lista valori MM2",
+      "MM2_VALUES": "I valori di MM2",
       "TRADE": "Scambio MM2",
       "AFFILIATE": "Affiliato",
       "TRADE_CHECKER": "Controllo scambi MM2",

@@ -822,10 +822,10 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Daftar Nilai MM2",
+      "TITLE": "Nilai-nilai MM2",
       "SUBTITLE": "Harga, permintaan, dan supply MM2 live, diperbarui tiap jam.",
       "SEO": {
-        "TITLE": "Daftar Nilai MM2 - Semua Nilai Trading Item",
+        "TITLE": "Nilai MM2 - Nilai Perdagangan Item Terkini",
         "DESC": "Cek nilai terkini untuk semua item MM2. Harga terbaru untuk pisau, pistol, dan pet. Gunakan nilai akurat untuk membuat trade yang adil dan mengembangkan koleksi Anda."
       },
       "FILTERS": {
@@ -1621,7 +1621,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "Daftar Nilai MM2",
+      "MM2_VALUES": "Nilai-nilai MM2",
       "TRADE": "Trade MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Pemeriksa Trade MM2",

@@ -822,10 +822,10 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Lista valorilor MM2",
+      "TITLE": "Valorile MM2",
       "SUBTITLE": "Prețuri, cerere și ofertă MM2 live, reîmprospătate orar.",
       "SEO": {
-        "TITLE": "Lista valorilor MM2 - toate valorile de schimb ale obiectelor",
+        "TITLE": "Valori MM2 – Valori actualizate ale instrumentelor de tranzacționare",
         "DESC": "Verifică valorile actuale pentru toate obiectele MM2. Prețuri actualizate pentru cuțite, pistoale și pet-uri. Folosește valori exacte pentru schimburi corecte și pentru a-ți crește colecția."
       },
       "FILTERS": {
@@ -1621,7 +1621,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "Lista valorilor MM2",
+      "MM2_VALUES": "Valorile MM2",
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
       "TRADE_CHECKER": "Verificator schimburi MM2",
