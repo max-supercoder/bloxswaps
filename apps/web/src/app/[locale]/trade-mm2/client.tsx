@@ -73,9 +73,9 @@ export default function Client() {
   });
 
   const userInventoryQuery = useQuery({
-    queryKey: tradeInventoryKeys.userInventory,
+    queryKey: tradeInventoryKeys.userInventory(user?.id),
     queryFn: () => apiService.inventory.get(),
-    enabled: isInitialized && isAuthenticated,
+    enabled: isInitialized && isAuthenticated && !!user?.id,
     retry: 3,
   });
 

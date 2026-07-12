@@ -36,10 +36,13 @@ interface TradeActions {
 // writing the stores directly keeps the queries the source of truth
 async function refreshInventoriesAfterTrade() {
   const queryClient = getQueryClient();
+  // Lazy-load auth store to avoid circular dependency
+  const { useAuthStore } = await import("./auth");
+  const userId = useAuthStore.getState().user?.id;
   try {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: tradeInventoryKeys.userInventory,
+        queryKey: tradeInventoryKeys.userInventory(userId),
       }),
       queryClient.invalidateQueries({ queryKey: tradeInventoryKeys.siteItems }),
     ]);

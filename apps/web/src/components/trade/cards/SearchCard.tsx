@@ -16,6 +16,7 @@ import {
   type InventoryViewMode,
   useSendInventorySync,
 } from "@web/src/hooks/inventory/useSendInventorySync";
+import { useAuthStore } from "@web/src/stores/auth";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import {
   SORT_OPTIONS,
@@ -83,6 +84,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const siteInventory = useInventoryStore((s) => s.siteInventory);
   const userInventory = useInventoryStore((s) => s.userInventory);
+  const userId = useAuthStore((state) => state.user?.id);
   const queryClient = useQueryClient();
   const t = useTranslations();
   const { isOpen: isOpenFilter, setOpen: setFilterOpen } = useOverlayState();
@@ -247,14 +249,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     } else {
       if (activeTab === 0) {
         queryClient.refetchQueries({
-          queryKey: tradeInventoryKeys.userInventory,
+          queryKey: tradeInventoryKeys.userInventory(userId),
         });
       } else {
         queryClient.refetchQueries({ queryKey: tradeInventoryKeys.siteItems });
       }
     }
     setTimeout(() => setIsReloading(false), 750);
-  }, [isRight, activeTab, queryClient]);
+  }, [isRight, activeTab, queryClient, userId]);
 
   // Cleanup on unmount
   useEffect(() => {
