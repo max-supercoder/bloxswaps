@@ -1941,6 +1941,7 @@ export type GetBlogPostBySlugQueryVariables = Exact<{
   slug: Scalars["String"]["input"];
   preview?: InputMaybe<Scalars["Boolean"]["input"]>;
   locale: Scalars["String"]["input"];
+  alternatesLimit: Scalars["Int"]["input"];
 }>;
 
 export type GetBlogPostBySlugQuery = {
@@ -2281,7 +2282,7 @@ export const GetBlogByIdDocument = gql`
 }
     `;
 export const GetBlogPostBySlugDocument = gql`
-    query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
+    query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!, $alternatesLimit: Int!) {
   blogCollection(
     where: {slug: $slug, locale: $locale}
     preview: $preview
@@ -2381,7 +2382,7 @@ export const GetBlogPostBySlugDocument = gql`
             }
           }
         }
-        alternatesCollection(limit: 20) {
+        alternatesCollection(limit: $alternatesLimit) {
           items {
             ... on Blog {
               sys {
