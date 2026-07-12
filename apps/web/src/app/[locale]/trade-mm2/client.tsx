@@ -15,6 +15,7 @@ import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobby
 import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelledModal";
 import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
+import { tradeInventoryKeys } from "@web/src/hooks/inventory/keys";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
 import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
@@ -65,16 +66,16 @@ export default function Client() {
     useProductsStore();
 
   const siteItemsQuery = useQuery({
-    queryKey: ["trade-mm2", "site-items"],
+    queryKey: tradeInventoryKeys.siteItems,
     queryFn: () => apiService.inventory.getItems(),
     retry: 3,
     staleTime: 30_000,
   });
 
   const userInventoryQuery = useQuery({
-    queryKey: ["user-inventory"],
+    queryKey: tradeInventoryKeys.userInventory(user?.id),
     queryFn: () => apiService.inventory.get(),
-    enabled: isInitialized && isAuthenticated,
+    enabled: isInitialized && isAuthenticated && !!user?.id,
     retry: 3,
   });
 
@@ -139,20 +140,19 @@ export default function Client() {
   useEffect(() => {
     setSiteInventory(siteItems);
     setAllItems(siteItems);
+  }, [setAllItems, setSiteInventory, siteItems]);
+
+  // Derived from allItems rather than the query result so live SSE quantity
+  // updates and post-trade refetches survive a hideOutOfStock toggle.
+  useEffect(() => {
     setAllReceiveItems(
-      siteItems
+      allItems
         .filter((item) =>
           hideOutOfStock ? item.appAvailableQuantity > 0 : true,
         )
         .filter((item) => item.currentPrices?.sellPrice),
     );
-  }, [
-    setAllItems,
-    setAllReceiveItems,
-    setSiteInventory,
-    siteItems,
-    hideOutOfStock,
-  ]);
+  }, [allItems, hideOutOfStock, setAllReceiveItems]);
 
   const {
     isOpen: isJoinTradeLobbyModalOpen,

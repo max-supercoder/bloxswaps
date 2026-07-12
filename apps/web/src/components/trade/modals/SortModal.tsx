@@ -9,7 +9,7 @@ interface Props {
   isDrawerOpened: boolean;
   onClose: () => void;
   sortOptions: SortOption[];
-  selectedSortId: string;
+  selectedSortId: SortOption["id"];
   onSortChange: (option: SortOption) => void;
 }
 
