@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "Penyemak Dagangan MM2 | Kalkulator Dagangan Murder Mystery 2",
-        "DESC": "Semak nilai dagangan MM2 serta-merta. Bandingkan item, lihat sama ada dagangan adil, dan elakkan kerugian dengan penyemak dagangan Murder Mystery 2 kami yang tepat."
+        "TITLE": "Pememeriksa Dagangan MM2 | Pengira WFL",
+        "DESC": "Semak sama ada dagangan MM2 anda adalah menang, seri, atau rugi sebelum anda berdagang. Pemeriksa Dagangan MM2 BloxSwaps menganalisis nilai item dengan serta-merta menggunakan data yang tepat."
       },
       "TITLE": "Penyemak Dagangan MM2",
-      "SUBTITLE": "Kalkulator nilai MM2 - Semak sama ada dagangan adil serta-merta",
+      "SUBTITLE": "Semak sama ada dagangan MM2 anda adalah Menang, Adil, atau Kalah",
       "YOUR_OFFER": "Tawaran Anda",
       "THEIR_OFFER": "Tawaran Mereka",
       "ADD_ITEM": "Tambah Item",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Buang Item"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "Kalkulator Nilai MM2",
+        "HEADING_1": "Kalkulator Dagangan MM2",
         "PARAGRAPH_1": "Penyemak dagangan membantu anda menyemak sama ada dagangan berbaloi sebelum anda menerimanya. Ia membandingkan jumlah nilai item yang anda tawarkan dengan jumlah nilai item yang ditawarkan pemain lain dan menunjukkan sama ada perjanjian itu menang, adil, atau rugi.",
         "PARAGRAPH_1B": "Penyemak Dagangan BloxSwaps menggunakan nilai paling tepat berdasarkan aktiviti pasaran semasa, memastikan anda bekerja dengan data masa nyata yang mencerminkan nilai sebenar item dalam dagangan aktif. Anda boleh menguji gabungan dagangan berbeza sehingga menemui tawaran yang memihak kepada anda, memudahkan rundingan pintar dan mengelakkan kehilangan item bernilai akibat keputusan buruk.",
         "HEADING_2": "Cara Menggunakan Penyemak Dagangan MM2",
@@ -1321,9 +1321,9 @@
           "4": "Jumlah nilai muncul di bahagian atas setiap seksyen"
         },
         "PARAGRAPH_2_OUTRO": "Setelah anda melihat kedua-dua nilai, bandingkannya untuk menentukan sama ada dagangan berbaloi. Jika sisi anda menunjukkan nilai lebih rendah daripada sisi mereka, anda menang dalam dagangan. Jika kedua-dua nilai sama atau sangat hampir, ia tawaran adil. Jika sisi anda menunjukkan nilai lebih tinggi, anda rugi dan patut mempertimbangkan semula atau berunding untuk item lebih baik. Gunakan maklumat ini sebelum menerima sebarang dagangan untuk mengelakkan memberi item bernilai dengan harga kurang daripada nilainya.",
-        "HEADING_3": "Cara Menyemak Nilai Item",
-        "PARAGRAPH_3": "Nilai item mewakili berapa nilai sesuatu item dalam komuniti dagangan MM2. Nilai ini digunakan oleh laman web dalam penyemak dagangan untuk membandingkan dan mengira dagangan. Nilai ditentukan oleh beberapa faktor, termasuk rarity, permintaan, bekalan, dan betapa sukarnya item diperoleh.",
-        "PARAGRAPH_3B": "Godly berpermintaan tinggi dengan ketersediaan terhad akan mempunyai nilai lebih tinggi, manakala item common yang mudah diperoleh akan mempunyai nilai lebih rendah. Pemain boleh menggunakan <valuesLink>senarai Nilai MM2</valuesLink> untuk kekal mengikuti trend pasaran semasa dan menyemak nilai mana-mana item tertentu. Senarai dikemas kini berkala untuk mencerminkan aktiviti dagangan sebenar, memberi anda maklumat yang boleh dipercayai.",
+        "HEADING_3": "Apakah WFL dalam MM2?",
+        "PARAGRAPH_3": "WFL bermaksud Menang, Seri, atau Kalah. Ia adalah istilah yang digunakan oleh pedagang dalam Murder Mystery 2 untuk menerangkan hasil dagangan sebelum ia berlaku. Apabila anda menawarkan barangan anda untuk barangan orang lain, keputusan WFL memberitahu anda sama ada anda mendapat nilai, berdagang secara sama rata, atau memberikan lebih banyak daripada yang anda terima.",
+        "PARAGRAPH_3B": "Kemenangan bermaksud barangan yang anda terima bernilai lebih tinggi daripada apa yang anda korbankan. Pertukaran adil bermaksud kedua-dua pihak lebih kurang sama nilainya. Kegagalan bermaksud anda memberikan nilai lebih banyak daripada yang anda terima.",
         "FAQ_TITLE": "Soalan Lazim",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Apakah perbezaan antara penyemak dagangan dan senarai nilai?",
             "PARAGRAPH_1": "Senarai nilai menunjukkan nilai item individu. Penyemak dagangan mengambil nilai tersebut dan membandingkan jumlah pada kedua-dua sisi dagangan, memberi anda gambaran jelas sama ada tawaran itu adil, menang, atau rugi."
           }
-        }
+        },
+        "PARAGRAPH_3C": "Kebanyakan pedagang MM2 menyemak status WFL sebelum bersetuju dengan pertukaran untuk mengelakkan penipuan atau menilai barangan mereka terlalu rendah. Oleh kerana nilai barangan berubah berdasarkan permintaan dan kelangkaan, pertukaran yang adil minggu lepas mungkin merugikan hari ini. Inilah sebabnya menyemak nilai semasa adalah penting setiap kali anda berdagang, bukan hanya apabila anda baru dalam permainan.",
+        "PARAGRAPH_3D": "Pememeriksa dagangan mm2 kami mengira keputusan WFL dengan segera dengan mengambil nilai <valuesLink>mm2 terkini </valuesLink>, supaya anda sentiasa tahu kedudukan anda sebelum mengesahkan dagangan."
       }
     },
     "TRADING_SERVERS": {

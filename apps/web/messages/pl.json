@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Trade Checker | Kalkulator handlowy Murder Mystery 2",
-        "DESC": "Natychmiastowe sprawdzanie wartości transakcji MM2. Porównuj przedmioty, sprawdzaj, czy transakcje są uczciwe i unikaj strat dzięki naszemu dokładnemu narzędziu do sprawdzania transakcji Murder Mystery 2."
+        "TITLE": "MM2 Trade Checker | Kalkulator WFL",
+        "DESC": "Przed zawarciem transakcji sprawdź, czy Twoja transakcja MM2 zakończy się zyskiem, remisem czy stratą. Narzędzie BloxSwaps MM2 Trade Checker natychmiast analizuje wartości przedmiotów na podstawie dokładnych danych."
       },
       "TITLE": "Sprawdzacz Handlowy MM2",
-      "SUBTITLE": "Kalkulator wartości MM2 - natychmiast sprawdź, czy transakcje są uczciwe",
+      "SUBTITLE": "Sprawdź, czy Twoja transakcja na MM2 zakończyła się wygraną, remisem czy przegraną",
       "YOUR_OFFER": "Twoja oferta",
       "THEIR_OFFER": "Ich oferta",
       "ADD_ITEM": "Dodaj element",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Usuń element"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "Kalkulator wartości MM2",
+        "HEADING_1": "Kalkulator transakcji MM2",
         "PARAGRAPH_1": "Narzędzia do sprawdzania transakcji pomagają sprawdzić, czy transakcja jest opłacalna, zanim ją zaakceptujesz. Porównują one łączną wartość oferowanych przedmiotów z łączną wartością przedmiotów oferowanych przez drugiego gracza i pokazują, czy transakcja jest wygrana, uczciwa czy przegrana.",
         "PARAGRAPH_1B": "BloxSwaps Trade Checker wykorzystuje najdokładniejsze wartości oparte na bieżącej aktywności rynkowej, zapewniając pracę z danymi w czasie rzeczywistym, które odzwierciedlają rzeczywistą wartość przedmiotów w aktywnym handlu. Możesz testować różne kombinacje transakcji, aż znajdziesz ofertę, która działa na Twoją korzyść, ułatwiając negocjowanie inteligentnych transakcji i unikanie utraty cennych przedmiotów w wyniku złych decyzji.",
         "HEADING_2": "Jak korzystać z narzędzia MM2 Trade Checker",
@@ -1321,9 +1321,9 @@
           "4": "Całkowita wartość pojawia się na górze każdej sekcji"
         },
         "PARAGRAPH_2_OUTRO": "Gdy zobaczysz obie wartości, porównaj je, aby określić, czy transakcja jest tego warta. Jeśli Twoja strona pokazuje niższą wartość niż ich strona, wygrywasz transakcję. Jeśli obie wartości są równe lub bardzo zbliżone, jest to uczciwa transakcja. Jeśli twoja strona pokazuje wyższą wartość, przegrywasz i powinieneś ponownie rozważyć lub negocjować lepsze przedmioty. Skorzystaj z tych informacji przed zaakceptowaniem jakiejkolwiek transakcji, aby uniknąć oddawania cennych przedmiotów za mniej niż są warte.",
-        "HEADING_3": "Jak sprawdzić wartości pozycji",
-        "PARAGRAPH_3": "Wartości przedmiotów reprezentują wartość przedmiotu w społeczności handlowej MM2. Wartości te są używane przez strony internetowe w narzędziach do sprawdzania transakcji w celu porównywania i obliczania transakcji. Wartości są określane przez kilka czynników, w tym rzadkość, popyt, podaż i trudność zdobycia przedmiotu.",
-        "PARAGRAPH_3B": "Boginie o wysokim popycie i ograniczonej dostępności będą miały wyższe wartości, podczas gdy powszechne przedmioty, które są łatwe do zdobycia, będą miały niższe wartości. Gracze mogą korzystać z <valuesLink>listy wartości BloxSwaps MM2</valuesLink>, aby być na bieżąco z aktualnymi trendami rynkowymi i sprawdzać, ile warte są poszczególne przedmioty. Lista jest regularnie aktualizowana, aby odzwierciedlić rzeczywistą aktywność handlową, zapewniając wiarygodne informacje.",
+        "HEADING_3": "Czym jest WFL w MM2?",
+        "PARAGRAPH_3": "Skrót WFL oznacza „Win” (zysk), „Fair” (remis) lub „Loss” (strata). Jest to termin używany przez graczy w grze Murder Mystery 2 do opisania wyniku transakcji, zanim ta jeszcze nastąpi. Kiedy oferujesz swoje przedmioty w zamian za przedmioty innych graczy, wynik WFL informuje cię, czy zyskujesz na wartości, czy transakcja jest równoważna, czy też oddajesz więcej, niż otrzymujesz.",
+        "PARAGRAPH_3B": "„Zysk” oznacza, że wartość otrzymywanych przedmiotów przewyższa wartość oddawanych. „Równoważna wymiana” oznacza, że wartość przedmiotów po obu stronach jest mniej więcej równa. „Strata” oznacza, że oddajesz przedmioty o wartości większej niż wartość otrzymywanych.",
         "FAQ_TITLE": "Najczęściej zadawane pytania",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Czym różni się trade checker od listy wartości?",
             "PARAGRAPH_1": "Lista wartości pokazuje, ile warte są poszczególne przedmioty. Trade checker bierze te wartości i porównuje sumę po obu stronach wymiany, dając jasny obraz tego, czy transakcja jest uczciwa, korzystna, czy stratna."
           }
-        }
+        },
+        "PARAGRAPH_3C": "Większość graczy korzystających z MM2 sprawdza status WFL przed wyrażeniem zgody na transakcję, aby uniknąć oszustwa lub niedoszacowania wartości swoich przedmiotów. Ponieważ wartości przedmiotów zmieniają się w zależności od popytu i rzadkości, transakcja, która w zeszłym tygodniu była korzystna, dzisiaj może oznaczać stratę. Dlatego sprawdzanie aktualnych wartości ma znaczenie przy każdej transakcji, a nie tylko na początku przygody z grą.",
+        "PARAGRAPH_3D": "Nasz moduł sprawdzający transakcje mm2 natychmiast oblicza wyniki WFL, pobierając aktualne wartości <valuesLink>mm2</valuesLink>, dzięki czemu zawsze wiesz, na czym stoisz, zanim potwierdzisz transakcję."
       }
     },
     "TRADING_SERVERS": {

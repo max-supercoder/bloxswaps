@@ -88,6 +88,7 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                       pathname: "/users/[username]",
                       params: { username: holder.user.robloxUsername },
                     }}
+                    rel="nofollow"
                     className="group flex animate-slide-fade-in items-center gap-3 border-t border-separator px-3 py-2 transition-colors hover:bg-white/4"
                     style={{ animationDelay: `${0.03 * index}s` }}
                   >

@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Trade Checker | Calculateur de transactions Murder Mystery 2",
-        "DESC": "Vérifiez instantanément les valeurs des transactions MM2. Comparez les articles, vérifiez l'équité des échanges et évitez les pertes grâce à notre outil de vérification des transactions Murder Mystery 2."
+        "TITLE": "Vérificateur de transactions MM2 | Calculateur WFL",
+        "DESC": "Vérifiez si votre transaction MM2 est gagnante, équitable ou perdante avant de l'effectuer. L'outil de vérification des transactions MM2 de BloxSwaps analyse instantanément la valeur des objets à l'aide de données précises."
       },
       "TITLE": "Vérificateur de Transactions MM2",
-      "SUBTITLE": "Calculateur de valeur MM2 - Vérifiez instantanément si les transactions sont équitables.",
+      "SUBTITLE": "Vérifiez si votre trade MM2 est gagnant, équitable ou perdant",
       "YOUR_OFFER": "Votre offre",
       "THEIR_OFFER": "Leur offre",
       "ADD_ITEM": "Ajouter un élément",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Supprimer l'élément"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "Calculateur de valeur MM2",
+        "HEADING_1": "Calculateur de trading MM2",
         "PARAGRAPH_1": "Les vérificateurs de transactions vous aident à vérifier si une transaction en vaut la peine avant de l'accepter. Ils comparent la valeur totale des objets que vous proposez avec la valeur totale des objets proposés par l'autre joueur et vous indiquent si la transaction est avantageuse, équitable ou désavantageuse.",
         "PARAGRAPH_1B": "BloxSwaps Trade Checker utilise les valeurs les plus précises basées sur l'activité actuelle du marché, vous garantissant ainsi de travailler avec des données en temps réel qui reflètent la valeur réelle des articles dans le cadre d'échanges actifs. Vous pouvez tester différentes combinaisons d'échanges jusqu'à trouver une offre qui vous convient, ce qui facilite la négociation d'échanges intelligents et vous évite de perdre des articles de valeur à cause de mauvaises décisions.",
         "HEADING_2": "Comment utiliser MM2 Trade Checker",
@@ -1321,9 +1321,9 @@
           "4": "La valeur totale apparaît en haut de chaque section."
         },
         "PARAGRAPH_2_OUTRO": "Une fois que vous voyez les deux valeurs, comparez-les pour déterminer si l'échange en vaut la peine. Si votre côté affiche une valeur inférieure à celle de l'autre côté, vous gagnez l'échange. Si les deux valeurs sont égales ou très proches, c'est un échange équitable. Si votre côté affiche une valeur supérieure, vous perdez et devriez reconsidérer ou négocier pour obtenir de meilleurs objets. Utilisez ces informations avant d'accepter tout échange afin d'éviter de céder des objets de valeur pour moins que leur valeur réelle.",
-        "HEADING_3": "Comment vérifier la valeur des articles",
-        "PARAGRAPH_3": "Les valeurs des articles représentent la valeur d'un article dans la communauté commerciale MM2. Ces valeurs sont utilisées par les sites web dans les vérificateurs commerciaux pour comparer et calculer les transactions. Les valeurs sont déterminées par plusieurs facteurs, notamment la rareté, la demande, l'offre et la difficulté à obtenir l'article.",
-        "PARAGRAPH_3B": "Les objets rares très recherchés auront une valeur plus élevée, tandis que les objets courants faciles à obtenir auront une valeur plus faible. Les joueurs peuvent utiliser la <valuesLink>liste des valeurs BloxSwaps MM2</valuesLink> pour se tenir informés des tendances actuelles du marché et vérifier la valeur d'un objet particulier. La liste est régulièrement mise à jour afin de refléter l'activité réelle du marché, vous fournissant ainsi des informations fiables.",
+        "HEADING_3": "Qu'est-ce que le WFL dans MM2 ?",
+        "PARAGRAPH_3": "WFL signifie « Win » (gain), « Fair » (équitable) ou « Loss » (perte). Il s'agit d'un terme utilisé par les traders dans Murder Mystery 2 pour décrire l'issue d'un échange avant qu'il n'ait lieu. Lorsque vous proposez vos objets en échange de ceux d'un autre joueur, le résultat WFL vous indique si vous y gagnez, si l'échange est équitable ou si vous donnez plus que ce que vous recevez.",
+        "PARAGRAPH_3B": "Une « victoire » signifie que les objets reçus valent plus que ceux cédés. Un « échange équitable » signifie que les deux côtés ont une valeur à peu près équivalente. Une « perte » signifie que vous cédez plus de valeur que vous n'en recevez.",
         "FAQ_TITLE": "Questions fréquemment posées",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Quelle est la différence entre un vérificateur d'échange et une liste de valeurs ?",
             "PARAGRAPH_1": "Une liste de valeurs vous indique la valeur de chaque objet individuellement. Un vérificateur d'échange reprend ces valeurs et compare le total des deux côtés d'un échange, vous donnant une image claire de la question de savoir si l'accord est équitable, avantageux ou perdant."
           }
-        }
+        },
+        "PARAGRAPH_3C": "La plupart des traders MM2 vérifient le statut WFL avant d'accepter un échange afin d'éviter les arnaques ou de ne pas sous-évaluer leurs objets. Comme la valeur des objets varie en fonction de la demande et de leur rareté, un échange qui était équitable la semaine dernière peut aujourd'hui se solder par une perte. C'est pourquoi il est important de vérifier les valeurs actuelles à chaque échange, et pas seulement lorsque l'on débute dans le jeu.",
+        "PARAGRAPH_3D": "Notre outil de vérification des transactions MM2 calcule instantanément les résultats WFL en récupérant les valeurs <valuesLink>mm2</valuesLink> actualisées, afin que vous sachiez toujours où vous en êtes avant de confirmer une transaction."
       }
     },
     "TRADING_SERVERS": {

@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
-        "DESC": "Überprüfen Sie MM2-Handelswerte sofort. Vergleichen Sie Artikel, prüfen Sie, ob die Geschäfte fair sind, und vermeiden Sie Verluste mit unserem präzisen Murder Mystery 2-Handelsprüfer."
+        "TITLE": "MM2 Trade Checker | WFL-Rechner",
+        "DESC": "Prüfen Sie vor dem Handel, ob Ihr MM2-Handel ein Gewinn, ein Unentschieden oder ein Verlust ist. Der BloxSwaps MM2 Trade Checker analysiert die Werte der Gegenstände sofort anhand präziser Daten."
       },
       "TITLE": "MM2 Handelsprüfer",
-      "SUBTITLE": "MM2-Wertrechner – Überprüfen Sie sofort, ob Trades fair sind.",
+      "SUBTITLE": "Prüfen Sie, ob Ihr MM2-Trade „Gewinn“, „Unentschieden“ oder „Verlust“ ist",
       "YOUR_OFFER": "Ihr Angebot",
       "THEIR_OFFER": "Ihr Angebot",
       "ADD_ITEM": "Element hinzufügen",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Artikel entfernen"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "MM2-Wertrechner",
+        "HEADING_1": "MM2-Handelsrechner",
         "PARAGRAPH_1": "Mit Trade Checkers können Sie überprüfen, ob sich ein Handel lohnt, bevor Sie ihn akzeptieren. Sie vergleichen den Gesamtwert der von Ihnen angebotenen Gegenstände mit dem Gesamtwert der vom anderen Spieler angebotenen Gegenstände und zeigen Ihnen, ob das Geschäft ein Gewinn, fair oder ein Verlust ist.",
         "PARAGRAPH_1B": "BloxSwaps Trade Checker verwendet die genauesten Werte basierend auf der aktuellen Marktaktivität und stellt so sicher, dass Sie mit Echtzeitdaten arbeiten, die den tatsächlichen Wert der Artikel im aktiven Handel widerspiegeln. Sie können verschiedene Handelskombinationen testen, bis Sie ein für Sie vorteilhaftes Geschäft finden. So können Sie leichter kluge Handelsgeschäfte aushandeln und vermeiden, wertvolle Artikel durch schlechte Entscheidungen zu verlieren.",
         "HEADING_2": "So verwenden Sie den MM2 Trade Checker",
@@ -1321,9 +1321,9 @@
           "4": "Der Gesamtwert wird oben in jedem Abschnitt angezeigt."
         },
         "PARAGRAPH_2_OUTRO": "Sobald Sie beide Werte sehen, vergleichen Sie sie, um festzustellen, ob sich der Handel lohnt. Wenn Ihre Seite einen niedrigeren Wert als die andere Seite aufweist, gewinnen Sie den Handel. Wenn beide Werte gleich oder sehr ähnlich sind, handelt es sich um ein faires Geschäft. Wenn Ihre Seite einen höheren Wert aufweist, verlieren Sie und sollten den Handel überdenken oder um bessere Gegenstände verhandeln. Nutzen Sie diese Informationen, bevor Sie einen Handel akzeptieren, um zu vermeiden, dass Sie wertvolle Gegenstände unter ihrem Wert abgeben.",
-        "HEADING_3": "So überprüfen Sie Artikelwerte",
-        "PARAGRAPH_3": "Die Werte der Artikel geben an, wie viel ein Artikel in der MM2-Handelsgemeinschaft wert ist. Diese Werte werden von Websites in Handelsprüfern verwendet, um Handelsgeschäfte zu vergleichen und zu berechnen. Die Werte werden durch mehrere Faktoren bestimmt, darunter Seltenheit, Nachfrage, Angebot und die Schwierigkeit, den Artikel zu erwerben.",
-        "PARAGRAPH_3B": "Begehrte Gegenstände mit begrenzter Verfügbarkeit haben einen höheren Wert, während gewöhnliche Gegenstände, die leicht zu bekommen sind, einen geringeren Wert haben. Spieler können die <valuesLink>BloxSwaps MM2-Werteliste</valuesLink> nutzen, um sich über aktuelle Markttrends auf dem Laufenden zu halten und den Wert eines bestimmten Gegenstands zu überprüfen. Die Liste wird regelmäßig aktualisiert, um die tatsächlichen Handelsaktivitäten widerzuspiegeln, sodass Sie zuverlässige Informationen erhalten.",
+        "HEADING_3": "Was bedeutet WFL in MM2?",
+        "PARAGRAPH_3": "WFL steht für „Win“, „Fair“ oder „Loss“. Dieser Begriff wird von Händlern in Murder Mystery 2 verwendet, um das Ergebnis eines Handels bereits vor dessen Abschluss zu beschreiben. Wenn Sie Ihre Gegenstände gegen die Gegenstände eines anderen eintauschen, gibt Ihnen das WFL-Ergebnis Auskunft darüber, ob Sie einen Gewinn erzielen, einen ausgeglichenen Tausch tätigen oder mehr abgeben, als Sie erhalten.",
+        "PARAGRAPH_3B": "Ein „Gewinn“ bedeutet, dass die Gegenstände, die Sie erhalten, mehr wert sind als das, was Sie dafür abgeben. Ein „fairer Tausch“ bedeutet, dass beide Seiten in etwa den gleichen Wert haben. Ein „Verlust“ bedeutet, dass Sie mehr Wert abgeben, als Sie erhalten.",
         "FAQ_TITLE": "Häufig gestellte Fragen",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Was ist der Unterschied zwischen einem Trade Checker und einer Value List?",
             "PARAGRAPH_1": "Eine Value List zeigt dir, wie viel einzelne Items wert sind. Ein Trade Checker nimmt diese Werte und vergleicht die Gesamtsumme auf beiden Seiten eines Trades, sodass du klar erkennst, ob ein Deal fair ist, ein Gewinn oder ein Verlust."
           }
-        }
+        },
+        "PARAGRAPH_3C": "Die meisten MM2-Händler prüfen den WFL-Status, bevor sie einem Handel zustimmen, um Betrug zu vermeiden und ihre Gegenstände nicht unter Wert zu verkaufen. Da sich die Werte der Gegenstände je nach Nachfrage und Seltenheit ändern, kann ein Handel, der letzte Woche noch fair war, heute bereits einen Verlust bedeuten. Deshalb ist es wichtig, bei jedem Handel die aktuellen Werte zu überprüfen – nicht nur, wenn man neu im Spiel ist.",
+        "PARAGRAPH_3D": "Unser MM2-Trade-Checker berechnet WFL-Ergebnisse sofort, indem er aktuelle <valuesLink>MM2-Werte</valuesLink> abruft, sodass Sie vor der Bestätigung eines Handelsgeschäfts immer wissen, wo Sie stehen."
       }
     },
     "TRADING_SERVERS": {

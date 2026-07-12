@@ -178,7 +178,7 @@ export default function PublicProfileClient({
                 aria-label={t("HEADER.OPEN_ROBLOX_PROFILE")}
                 className="inline-flex items-center justify-center h-7 w-7 rounded-md bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20 transition-colors"
                 href={robloxProfileUrl}
-                rel="noreferrer"
+                rel="nofollow noreferrer"
                 target="_blank"
               >
                 <ArrowSquareOutIcon size={14} />
