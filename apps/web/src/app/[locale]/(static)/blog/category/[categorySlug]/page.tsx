@@ -14,8 +14,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import BlogGridCard from "../../_components/BlogGridCard";
 import BlogPagination from "../../_components/BlogPagination";
-import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
 import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
 
@@ -234,7 +234,7 @@ export default async function CategoryPage({
           </div>
         </div>
 
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-12 max-w-7xl relative z-10">
+        <div className="container mx-auto px-4 sm:px-6 py-12 max-w-6xl relative z-10">
           <Breadcrumbs
             items={breadcrumbItems}
             locale={locale}
@@ -248,26 +248,23 @@ export default async function CategoryPage({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {pagePosts.map((post) => {
               if (!post?.slug) return null;
               const postLocale = (post.locale as string) ?? locale;
               const postPrefix =
                 postLocale === routing.defaultLocale ? "" : `${postLocale}/`;
               return (
-                <BlogPostCard
+                <BlogGridCard
                   key={post.sys.id}
                   href={`/${postPrefix}blog/${post.slug}`}
                   title={post.title}
-                  description={post.description}
                   imageUrl={post.image?.url}
                   imageAlt={
                     post.image?.title ||
                     post.title ||
                     t("POSTS_SECTION.DEFAULT_POST_IMAGE_ALT")
                   }
-                  imageContainerClass="aspect-square"
-                  badge={category.title || undefined}
                   date={post.sys.firstPublishedAt}
                   locale={postLocale}
                   readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
