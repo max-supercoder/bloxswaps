@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "Controllo scambi MM2 | Calcolatore scambi Murder Mystery 2",
-        "DESC": "Controlla subito i valori degli scambi MM2. Confronta oggetti, verifica se gli scambi sono equi ed evita perdite con il nostro accurato controllo scambi Murder Mystery 2."
+        "TITLE": "MM2 Trade Checker | Calcolatore WFL",
+        "DESC": "Verifica se la tua operazione su MM2 è vincente, in pareggio o in perdita prima di effettuare l'operazione. Il verificatore di operazioni MM2 di BloxSwaps analizza istantaneamente i valori degli oggetti con dati accurati."
       },
       "TITLE": "Controllo scambi MM2",
-      "SUBTITLE": "Calcolatore valori MM2 - Controlla subito se gli scambi sono equi",
+      "SUBTITLE": "Verifica se la tua operazione su MM2 è risultata vincente, pareggiante o perdente",
       "YOUR_OFFER": "La tua offerta",
       "THEIR_OFFER": "La loro offerta",
       "ADD_ITEM": "Aggiungi oggetto",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Rimuovi oggetto"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "Calcolatore valore MM2",
+        "HEADING_1": "Calcolatore di trading MM2",
         "PARAGRAPH_1": "I controlli scambi ti aiutano a verificare se uno scambio conviene prima di accettarlo. Confrontano il valore totale degli oggetti che offri con il valore totale degli oggetti offerti dall'altro giocatore e mostrano se l'accordo è una vittoria, equo o una perdita.",
         "PARAGRAPH_1B": "Il controllo scambi BloxSwaps usa i valori più accurati basati sull'attività di mercato attuale, garantendo dati in tempo reale che riflettono il valore effettivo degli oggetti negli scambi attivi. Puoi testare diverse combinazioni di scambio finché non trovi un accordo a tuo favore, rendendo più facile negoziare in modo intelligente ed evitare di perdere oggetti preziosi per decisioni sbagliate.",
         "HEADING_2": "Come usare il controllo scambi MM2",
@@ -1321,9 +1321,9 @@
           "4": "Il valore totale appare in cima a ogni sezione"
         },
         "PARAGRAPH_2_OUTRO": "Quando vedi entrambi i valori, confrontali per determinare se lo scambio conviene. Se il tuo lato mostra un valore più basso del loro, stai vincendo lo scambio. Se entrambi i valori sono uguali o molto vicini, è un accordo equo. Se il tuo lato mostra un valore più alto, stai perdendo e dovresti riconsiderare o negoziare oggetti migliori. Usa queste informazioni prima di accettare qualsiasi scambio per evitare di dare via oggetti preziosi per meno del loro valore.",
-        "HEADING_3": "Come controllare i valori degli oggetti",
-        "PARAGRAPH_3": "I valori degli oggetti rappresentano quanto vale un oggetto nella community di scambio MM2. Questi valori sono ciò che i siti usano nei controlli scambi per confrontare e calcolare gli scambi. I valori sono determinati da diversi fattori, tra cui rarità, domanda, offerta e difficoltà di ottenimento dell'oggetto.",
-        "PARAGRAPH_3B": "I godly molto richiesti con disponibilità limitata avranno valori più alti, mentre gli oggetti common facili da ottenere avranno valori più bassi. I giocatori possono usare la <valuesLink>lista valori MM2</valuesLink> per restare aggiornati con le tendenze di mercato attuali e controllare quanto vale un oggetto specifico. La lista si aggiorna regolarmente per riflettere l'attività reale di scambio, fornendoti informazioni affidabili.",
+        "HEADING_3": "Che cos'è il WFL in MM2?",
+        "PARAGRAPH_3": "WFL sta per Win (Vittoria), Fair (Equo) o Loss (Perdita). È un termine utilizzato dai trader in Murder Mystery 2 per descrivere l'esito di uno scambio prima che avvenga. Quando offri i tuoi oggetti in cambio di quelli di qualcun altro, il risultato WFL ti indica se stai guadagnando valore, se lo scambio è equo o se stai cedendo più di quanto stai ricevendo.",
+        "PARAGRAPH_3B": "Una \"Vittoria\" significa che gli oggetti che ricevi hanno un valore superiore a quelli che cedi. Uno \"Scambio equo\" significa che il valore di entrambe le parti è più o meno uguale. Una \"Perdita\" significa che stai cedendo più valore di quello che ricevi.",
         "FAQ_TITLE": "Domande frequenti",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Qual è la differenza tra un controllo scambi e una lista valori?",
             "PARAGRAPH_1": "Una lista valori mostra quanto valgono i singoli oggetti. Un controllo scambi prende quei valori e confronta il totale su entrambi i lati di uno scambio, dandoti un quadro chiaro se un accordo è equo, una vittoria o una perdita."
           }
-        }
+        },
+        "PARAGRAPH_3C": "La maggior parte dei trader MM2 controlla lo stato WFL prima di accettare uno scambio per evitare di essere truffati o di sottovalutare i propri oggetti. Poiché il valore degli oggetti varia in base alla domanda e alla rarità, uno scambio che la settimana scorsa era equo potrebbe oggi comportare una perdita. Ecco perché è importante verificare i valori attuali ogni volta che si effettua uno scambio, non solo quando si è nuovi al gioco.",
+        "PARAGRAPH_3D": "Il nostro strumento di verifica delle operazioni MM2 calcola istantaneamente i risultati WFL recuperando i valori <valuesLink>MM2</valuesLink> aggiornati, così saprai sempre a che punto sei prima di confermare un'operazione."
       }
     },
     "TRADING_SERVERS": {

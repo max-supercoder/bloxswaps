@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Tradechecker | Murder Mystery 2 Tradecalculator",
-        "DESC": "Controleer MM2-tradewaarden direct. Vergelijk items, zie of trades eerlijk zijn en voorkom verlies met onze nauwkeurige Murder Mystery 2-tradechecker."
+        "TITLE": "MM2 Trade Checker | WFL-calculator",
+        "DESC": "Controleer voordat je gaat handelen of je MM2-transactie winst, gelijk of verlies oplevert. De BloxSwaps MM2 Trade Checker analyseert de waarde van items direct op basis van nauwkeurige gegevens."
       },
       "TITLE": "MM2 Tradechecker",
-      "SUBTITLE": "MM2-waardecalculator - Controleer direct of trades eerlijk zijn",
+      "SUBTITLE": "Controleer of je MM2-transactie een winst, een gelijkspel of een verlies is",
       "YOUR_OFFER": "Jouw aanbod",
       "THEIR_OFFER": "Hun aanbod",
       "ADD_ITEM": "Item toevoegen",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Item verwijderen"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "MM2-waardecalculator",
+        "HEADING_1": "MM2-handelscalculator",
         "PARAGRAPH_1": "Tradecheckers helpen je controleren of een trade de moeite waard is voordat je deze accepteert. Ze vergelijken de totale waarde van de items die jij aanbiedt met de totale waarde van de items die de andere speler aanbiedt en tonen of de deal winst, eerlijk of verlies is.",
         "PARAGRAPH_1B": "BloxSwaps Tradechecker gebruikt de meest nauwkeurige waarden op basis van actuele marktactiviteit, zodat je werkt met realtime data die weerspiegelt wat items daadwerkelijk waard zijn in actieve trading. Je kunt verschillende tradecombinaties testen totdat je een deal vindt die in jouw voordeel werkt, waardoor slim onderhandelen makkelijker wordt en je voorkomt dat je waardevolle items verliest door slechte beslissingen.",
         "HEADING_2": "Hoe gebruik je de MM2 Tradechecker?",
@@ -1321,9 +1321,9 @@
           "4": "De totale waarde verschijnt boven elke sectie"
         },
         "PARAGRAPH_2_OUTRO": "Zodra je beide waarden ziet, vergelijk je ze om te bepalen of de trade de moeite waard is. Als jouw kant een lagere waarde toont dan hun kant, win je de trade. Als beide waarden gelijk of bijna gelijk zijn, is het een eerlijke deal. Als jouw kant hoger is, verlies je en moet je heroverwegen of onderhandelen voor betere items. Gebruik deze informatie voordat je een trade accepteert om te voorkomen dat je waardevolle items weggeeft voor minder dan ze waard zijn.",
-        "HEADING_3": "Hoe controleer je itemwaarden?",
-        "PARAGRAPH_3": "Itemwaarden geven aan hoeveel een item waard is binnen de MM2-tradingcommunity. Dit zijn de waarden die websites gebruiken in tradecheckers om trades te vergelijken en berekenen. Waarden worden bepaald door meerdere factoren, waaronder zeldzaamheid, vraag, aanbod en hoe moeilijk het item te verkrijgen is.",
-        "PARAGRAPH_3B": "Godlies met hoge vraag en beperkte beschikbaarheid hebben hogere waarden, terwijl common items die makkelijk te krijgen zijn lagere waarden hebben. Spelers kunnen de <valuesLink>MM2-waardelijst</valuesLink> gebruiken om op de hoogte te blijven van actuele markttrends en te controleren hoeveel een specifiek item waard is. De lijst wordt regelmatig bijgewerkt op basis van echte tradingactiviteit, wat je betrouwbare informatie geeft.",
+        "HEADING_3": "Wat is WFL in MM2?",
+        "PARAGRAPH_3": "WFL staat voor Win, Fair of Loss. Het is een term die handelaren in Murder Mystery 2 gebruiken om de uitkomst van een transactie te beschrijven voordat deze plaatsvindt. Wanneer je je items aanbiedt in ruil voor die van iemand anders, geeft het WFL-resultaat aan of je er op vooruitgaat, een gelijkwaardige ruil doet of meer weggeeft dan je terugkrijgt.",
+        "PARAGRAPH_3B": "Een 'Win' betekent dat de items die je ontvangt meer waard zijn dan wat je ervoor inruilt. Een 'Fair trade' betekent dat beide partijen ongeveer evenveel waarde inbrengen. Een 'Loss' betekent dat je meer waarde weggeeft dan je ontvangt.",
         "FAQ_TITLE": "Veelgestelde vragen",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Wat is het verschil tussen een tradechecker en een waardelijst?",
             "PARAGRAPH_1": "Een waardelijst laat zien hoeveel individuele items waard zijn. Een tradechecker gebruikt die waarden en vergelijkt het totaal aan beide kanten van een trade, zodat je duidelijk ziet of een deal eerlijk, winst of verlies is."
           }
-        }
+        },
+        "PARAGRAPH_3C": "De meeste MM2-handelaren controleren de WFL-status voordat ze akkoord gaan met een ruil, om te voorkomen dat ze worden opgelicht of hun items ondergewaardeerd raken. Aangezien de waarde van items varieert op basis van vraag en zeldzaamheid, kan een ruil die vorige week nog eerlijk was, vandaag een verlies opleveren. Daarom is het belangrijk om de actuele waarden elke keer te controleren wanneer je ruilt, niet alleen als je nieuw bent in het spel.",
+        "PARAGRAPH_3D": "Onze MM2-transactiechecker berekent direct de WFL-resultaten door actuele <valuesLink>MM2-waarden</valuesLink> op te halen, zodat u altijd weet waar u aan toe bent voordat u een transactie bevestigt."
       }
     },
     "TRADING_SERVERS": {

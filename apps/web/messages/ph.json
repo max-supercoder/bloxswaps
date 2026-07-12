@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
-        "DESC": "Tingnan agad ang MM2 trade values. Ikumpara ang items, alamin kung fair ang trades, at iwasan ang losses gamit ang accurate Murder Mystery 2 trade checker namin."
+        "TITLE": "MM2 Trade Checker | WFL Calculator",
+        "DESC": "Suriin kung panalo, patas, o talo ang iyong MM2 trade bago ka mag-trade. Sinusuri ng BloxSwaps MM2 Trade checker ang halaga ng mga item kaagad gamit ang tumpak na datos."
       },
       "TITLE": "MM2 Trade Checker",
-      "SUBTITLE": "MM2 value calculator - Tingnan agad kung fair ang trades",
+      "SUBTITLE": "Suriin kung ang iyong MM2 trade ay Panalo, patas, o Talong",
       "YOUR_OFFER": "Iyong Offer",
       "THEIR_OFFER": "Offer Nila",
       "ADD_ITEM": "Magdagdag ng Item",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Alisin ang Item"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "MM2 Value Calculator",
+        "HEADING_1": "MM2 Trade Calculator",
         "PARAGRAPH_1": "Tinutulungan ka ng trade checkers na malaman kung sulit ang trade bago mo tanggapin. Ikinukumpara nito ang total value ng items na iniaalok mo sa total value ng items na iniaalok ng ibang player at ipinapakita kung win, fair, o loss ang deal.",
         "PARAGRAPH_1B": "Gumagamit ang BloxSwaps Trade Checker ng pinaka-accurate na values batay sa kasalukuyang market activity, kaya real-time data ang gamit mo tungkol sa tunay na worth ng items sa active trading. Puwede mong i-test ang iba't ibang trade combinations hanggang makahanap ka ng deal na pabor sa iyo, na nagpapadali sa smart negotiation at pag-iwas na mawala ang valuable items dahil sa maling desisyon.",
         "HEADING_2": "Paano Gamitin ang MM2 Trade Checker",
@@ -1321,9 +1321,9 @@
           "4": "Makikita ang total value sa itaas ng bawat section"
         },
         "PARAGRAPH_2_OUTRO": "Kapag nakita mo na ang parehong values, ikumpara ang mga ito para malaman kung sulit ang trade. Kung mas mababa ang value ng side mo kaysa sa kanila, panalo ka sa trade. Kung magkapantay o halos magkapareho ang values, fair deal ito. Kung mas mataas ang value ng side mo, lugi ka at dapat mag-isip muli o makipag-negotiate para sa mas magandang items. Gamitin ang impormasyong ito bago tumanggap ng trade para maiwasang magbigay ng valuable items nang mas mababa sa worth nila.",
-        "HEADING_3": "Paano Tingnan ang Item Values",
-        "PARAGRAPH_3": "Ipinapakita ng item values kung magkano ang worth ng item sa MM2 trading community. Ito ang values na ginagamit ng websites sa trade checkers para ikumpara at kalkulahin ang trades. Natutukoy ang values batay sa ilang factors, kabilang ang rarity, demand, supply, at kung gaano kahirap makuha ang item.",
-        "PARAGRAPH_3B": "Ang high-demand godlies na may limitadong availability ay may mas mataas na values, habang ang common items na madaling makuha ay may mas mababang values. Puwedeng gamitin ng players ang <valuesLink>MM2 Values list</valuesLink> para manatiling updated sa kasalukuyang market trends at tingnan kung magkano ang isang specific item. Regular na nag-u-update ang listahan para ipakita ang tunay na trading activity, kaya reliable ang impormasyon.",
+        "HEADING_3": "Ano ang WFL sa MM2?",
+        "PARAGRAPH_3": "Ang WFL ay nangangahulugang Panalo, patas, o Talong. Ito ay terminong ginagamit ng mga mangangalakal sa Murder Mystery 2 upang ilarawan ang kinalabasan ng isang kalakalan bago ito mangyari. Kapag inaalok mo ang iyong mga item kapalit ng mga item ng iba, sinasabi ng resulta ng WFL kung kumikita ka, patas ang palitan, o mas marami ang ibinibigay mo kaysa sa natatanggap.",
+        "PARAGRAPH_3B": "Ang Panalo ay nangangahulugang mas mataas ang halaga ng mga item na iyong natatanggap kaysa sa iyong isinuko. Ang patas na kalakalan ay nangangahulugang halos pantay ang halaga ng magkabilang panig. Ang Pagkawala ay nangangahulugang mas maraming halaga ang iyong ibinibigay kaysa sa iyong natatanggap.",
         "FAQ_TITLE": "Mga Madalas Itanong",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Ano ang pagkakaiba ng trade checker at value list?",
             "PARAGRAPH_1": "Ipinapakita ng value list kung magkano ang worth ng individual items. Kinukuha ng trade checker ang values na iyon at ikinukumpara ang total sa dalawang side ng trade, kaya malinaw mong makikita kung fair, win, o loss ang deal."
           }
-        }
+        },
+        "PARAGRAPH_3C": "Karamihan sa mga trader ng MM2 ay tinitingnan ang status ng WFL bago pumayag sa isang trade upang maiwasan ang panlilinlang o mababang pagtataya ng halaga ng kanilang mga item. Dahil nagbabago ang halaga ng mga item batay sa demand at rarity, ang trade na patas noong nakaraang linggo ay maaaring maging pagkalugi ngayon. Kaya mahalaga ang pag-check ng kasalukuyang halaga sa tuwing ikaw ay nagte-trade, hindi lang kapag bago ka pa sa laro.",
+        "PARAGRAPH_3D": "Kinakalkula ng aming mm2 trade checker ang mga resulta ng WFL nang agad sa pamamagitan ng pagkuha ng pinakabagong <valuesLink>mm2 na mga halaga</valuesLink>, kaya palagi mong malalaman kung nasaan ka bago mo kumpirmahin ang isang trade."
       }
     },
     "TRADING_SERVERS": {

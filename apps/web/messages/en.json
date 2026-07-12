@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
-        "DESC": "Check MM2 trade values instantly. Compare items, see if trades are fair, and avoid losses with our accurate Murder Mystery 2 trade checker."
+        "TITLE": "MM2 Trade Checker | WFL Calculator",
+        "DESC": "Check if your MM2 trade is a win, fair, or loss before you trade. BloxSwaps MM2 Trade checker analyzes item values instantly with accurate data."
       },
       "TITLE": "MM2 Trade Checker",
-      "SUBTITLE": "MM2 value calculator - Check if trades are fair instantly",
+      "SUBTITLE": "Check if your MM2 trade is Win, Fair, or Lose",
       "YOUR_OFFER": "Your Offer",
       "THEIR_OFFER": "Their Offer",
       "ADD_ITEM": "Add Item",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Remove Item"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "MM2 Value Calculator",
+        "HEADING_1": "MM2 Trade Calculator",
         "PARAGRAPH_1": "Trade checkers help you check if a trade is worth it before you accept it. They compare the total value of the items you're offering with the total value of the items the other player is offering and show you whether the deal is a win, fair, or a loss.",
         "PARAGRAPH_1B": "BloxSwaps Trade Checker uses the most accurate values based on current market activity, ensuring you're working with real-time data that reflects what items are actually worth in active trading. You can test different trade combinations until you find a deal that works in your favor, making it easier to negotiate smart trades and avoid losing valuable items to poor decisions.",
         "HEADING_2": "How to Use MM2 Trade Checker",
@@ -1321,9 +1321,11 @@
           "4": "The total value appears on top of each section"
         },
         "PARAGRAPH_2_OUTRO": "Once you see both values, compare them to determine if the trade is worth it. If your side shows a lower value than their side, you're winning the trade. If both values are equal or very close, it's a fair deal. If your side shows a higher value, you're losing and should reconsider or negotiate for better items. Use this information before accepting any trade to avoid giving away valuable items for less than they're worth.",
-        "HEADING_3": "How to Check Item Values",
-        "PARAGRAPH_3": "Item values represent how much an item is worth in the MM2 trading community. These values are what websites use in trade checkers to compare and calculate trades. Values are determined by several factors, including rarity, demand, supply, and how difficult the item is to obtain.",
-        "PARAGRAPH_3B": "High-demand godlies with limited availability will have higher values, while common items that are easy to get will have lower values. Players can use the <valuesLink>MM2 Values list</valuesLink> to stay updated with current market trends and check how much any particular item is worth. The list updates regularly to reflect actual trading activity, giving you reliable information.",
+        "HEADING_3": "What is WFL in MM2?",
+        "PARAGRAPH_3": "WFL stands for Win, Fair, or Loss. It's a term traders use in Murder Mystery 2 to describe the outcome of a trade before it happens. When you offer your items for someone else's items, the WFL result tells you if you're gaining value, trading evenly, or giving away more than you're getting.",
+        "PARAGRAPH_3B": "A Win means the items you're receiving are worth more than what you're giving up. A Fair trade means both sides are roughly equal in value. A Loss means you're giving away more value than you're receiving.",
+        "PARAGRAPH_3C": "Most MM2 traders check the WFL status before agreeing to a trade to avoid getting scammed or undervaluing their items. Since item values shift based on demand and rarity, a trade that was fair last week might be a loss today. This is why checking current values matters every time you trade, not just when you're new to the game.",
+        "PARAGRAPH_3D": "Our mm2 trade checker calculates WFL results instantly by pulling up-to-date <valuesLink>mm2 values</valuesLink>, so you always know where you stand before confirming a trade.",
         "FAQ_TITLE": "Frequently Asked Questions",
         "FAQ_ITEMS": {
           "ITEM_1": {

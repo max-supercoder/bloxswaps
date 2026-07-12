@@ -1281,11 +1281,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "Verificator schimburi MM2 | Calculator schimburi Murder Mystery 2",
-        "DESC": "Verifică instant valorile schimburilor MM2. Compară obiecte, vezi dacă schimburile sunt corecte și evită pierderile cu verificatorul nostru precis de schimburi Murder Mystery 2."
+        "TITLE": "MM2 Trade Checker | Calculator WFL",
+        "DESC": "Verificați dacă tranzacția dvs. MM2 este câștigătoare, echitabilă sau pierdută înainte de a tranzacționa. Instrumentul de verificare a tranzacțiilor BloxSwaps MM2 analizează instantaneu valorile articolelor pe baza unor date precise."
       },
       "TITLE": "Verificator schimburi MM2",
-      "SUBTITLE": "Calculator valori MM2 - verifică instant dacă schimburile sunt corecte",
+      "SUBTITLE": "Verificați dacă tranzacția dvs. MM2 este câștigătoare, echitabilă sau pierdută",
       "YOUR_OFFER": "Oferta ta",
       "THEIR_OFFER": "Oferta lor",
       "ADD_ITEM": "Adaugă obiect",
@@ -1309,7 +1309,7 @@
         "REMOVE": "Elimină obiectul"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "Calculator valori MM2",
+        "HEADING_1": "Calculator de tranzacții MM2",
         "PARAGRAPH_1": "Verificatoarele de schimburi te ajută să vezi dacă un schimb merită înainte de a-l accepta. Ele compară valoarea totală a obiectelor pe care le oferi cu valoarea totală a obiectelor pe care le oferă celălalt jucător și îți arată dacă oferta este câștig, corectă sau pierdere.",
         "PARAGRAPH_1B": "BloxSwaps Trade Checker folosește cele mai precise valori pe baza activității actuale a pieței, asigurând date în timp real care reflectă cât valorează obiectele în schimburile active. Poți testa diferite combinații de schimb până găsești o ofertă în avantajul tău, ceea ce facilitează negocierea inteligentă și evitarea pierderii obiectelor valoroase din decizii slabe.",
         "HEADING_2": "Cum folosești MM2 Trade Checker",
@@ -1321,9 +1321,9 @@
           "4": "Valoarea totală apare în partea de sus a fiecărei secțiuni"
         },
         "PARAGRAPH_2_OUTRO": "După ce vezi ambele valori, compară-le pentru a decide dacă schimbul merită. Dacă partea ta are o valoare mai mică decât a lor, câștigi schimbul. Dacă ambele valori sunt egale sau foarte apropiate, este o ofertă corectă. Dacă partea ta are o valoare mai mare, pierzi și ar trebui să reconsideri sau să negociezi pentru obiecte mai bune. Folosește aceste informații înainte de a accepta orice schimb pentru a evita să dai obiecte valoroase pe mai puțin decât valorează.",
-        "HEADING_3": "Cum verifici valorile obiectelor",
-        "PARAGRAPH_3": "Valorile obiectelor reprezintă cât valorează un obiect în comunitatea de schimburi MM2. Aceste valori sunt folosite de site-uri în verificatoare de schimburi pentru a compara și calcula schimburi. Valorile sunt determinate de mai mulți factori, inclusiv raritate, cerere, ofertă și cât de greu este obiectul de obținut.",
-        "PARAGRAPH_3B": "Godly-urile cu cerere mare și disponibilitate limitată vor avea valori mai mari, iar obiectele comune ușor de obținut vor avea valori mai mici. Jucătorii pot folosi <valuesLink>lista de valori MM2</valuesLink> pentru a rămâne la curent cu tendințele actuale ale pieței și pentru a verifica cât valorează orice obiect. Lista se actualizează regulat pentru a reflecta activitatea reală de schimb, oferindu-ți informații fiabile.",
+        "HEADING_3": "Ce este WFL în MM2?",
+        "PARAGRAPH_3": "WFL înseamnă „Câștig”, „Egal” sau „Pierdere”. Este un termen folosit de traderi în Murder Mystery 2 pentru a descrie rezultatul unei tranzacții înainte ca aceasta să aibă loc. Când oferiți obiectele dvs. în schimbul obiectelor altcuiva, rezultatul WFL vă indică dacă obțineți un câștig, dacă tranzacția este echilibrată sau dacă dați mai mult decât primiți.",
+        "PARAGRAPH_3B": "O „Câștig” înseamnă că obiectele pe care le primiți au o valoare mai mare decât cele pe care le dați în schimb. Un „Schimb echitabil” înseamnă că valoarea celor două părți este aproximativ egală. O „Pierdere” înseamnă că dați mai multă valoare decât primiți.",
         "FAQ_TITLE": "Întrebări frecvente",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,7 +1346,9 @@
             "QUESTION": "Care este diferența dintre un verificator de schimburi și o listă de valori?",
             "PARAGRAPH_1": "O listă de valori îți arată cât valorează obiectele individuale. Un verificator de schimburi ia acele valori și compară totalul de pe ambele părți ale unui schimb, oferindu-ți o imagine clară dacă o ofertă este corectă, câștig sau pierdere."
           }
-        }
+        },
+        "PARAGRAPH_3C": "Majoritatea traderilor MM2 verifică starea WFL înainte de a accepta o tranzacție, pentru a evita să fie înșelați sau să-și subevalueze obiectele. Deoarece valorile obiectelor variază în funcție de cerere și raritate, o tranzacție care era echitabilă săptămâna trecută ar putea fi o pierdere astăzi. De aceea, verificarea valorilor actuale este importantă de fiecare dată când efectuați o tranzacție, nu doar atunci când sunteți nou în joc.",
+        "PARAGRAPH_3D": "Instrumentul nostru de verificare a tranzacțiilor MM2 calculează instantaneu rezultatele WFL, preluând valorile <valuesLink>MM2 actualizate</valuesLink>, astfel încât să știți întotdeauna care este situația înainte de a confirma o tranzacție."
       }
     },
     "TRADING_SERVERS": {
