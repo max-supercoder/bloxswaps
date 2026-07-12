@@ -36,13 +36,22 @@ async function fetchAllBlogPosts(locale: string) {
   }
 }
 
+// A post has at most one alternate per other locale; asking for the full locale
+// count keeps the hreflang set complete as locales are added.
+const ALTERNATES_LIMIT = routing.locales.length;
+
 async function fetchBlogPost(
   slug: string,
   locale: string,
 ): Promise<BlogPageItem | null> {
   const client = getContentfulClient({ preview: false });
   const result = await queryWithPartialData(() =>
-    client.GetBlogPostBySlug({ slug, preview: false, locale }),
+    client.GetBlogPostBySlug({
+      slug,
+      preview: false,
+      locale,
+      alternatesLimit: ALTERNATES_LIMIT,
+    }),
   );
   const post = result?.blogCollection?.items?.[0];
   return (post as BlogPageItem | null) ?? null;
@@ -171,7 +180,12 @@ const getBlogPost = async (
   if (preview) {
     const client = getContentfulClient({ preview: true });
     const result = await queryWithPartialData(() =>
-      client.GetBlogPostBySlug({ slug, preview: true, locale }),
+      client.GetBlogPostBySlug({
+        slug,
+        preview: true,
+        locale,
+        alternatesLimit: ALTERNATES_LIMIT,
+      }),
     );
     const post = result?.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
