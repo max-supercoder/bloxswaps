@@ -12,6 +12,13 @@ export const HANDLER_TIMEOUT_MS = 15 * 1000;
 // unresponsive bot can't stack 30s waits and trip HANDLER_TIMEOUT_MS - 5 seconds
 export const TRADE_ACTION_TIMEOUT_MS = 5 * 1000;
 
+// Reads are idempotent, so a single slow emulator round-trip must not fail one outright. This is the
+// difference between a stalled bot and a lost trade: completion settlement can't be verified without
+// get_inventory_quantities, and throwing there aborts before completeBotTrade, stranding a leg whose
+// items have already physically moved in-game - which PLAYER_LEFT then cancels.
+export const BOT_READ_MAX_ATTEMPTS = 3;
+export const BOT_READ_RETRY_DELAY_MS = 500;
+
 // How often the websocket pings each bot to detect dead connections - 15 seconds (a silently-dead 1006 socket still reads OPEN, so this bounds detection latency)
 export const WS_HEARTBEAT_INTERVAL = 15000;
 

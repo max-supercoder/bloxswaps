@@ -1,6 +1,11 @@
+import { setTimeout as delay } from "node:timers/promises";
 import type { Bot } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
-import { TRADE_ACTION_TIMEOUT_MS } from "../../constants/bot.constants";
+import {
+  BOT_READ_MAX_ATTEMPTS,
+  BOT_READ_RETRY_DELAY_MS,
+  TRADE_ACTION_TIMEOUT_MS,
+} from "../../constants/bot.constants";
 import type { MessageType } from "../../constants/messaging.constants";
 import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
@@ -207,6 +212,29 @@ export class GameSessionManagerService implements OnModuleInit {
     }
   }
 
+  /**
+   * Run an idempotent read, retrying a slow emulator instead of failing the caller on the first
+   * timeout. Reads only — mutating actions (accept/decline/add_items) carry no idempotency key, so
+   * re-firing one could double-apply it in-game.
+   */
+  private async executeBotRead<T extends BotActionResponse>(
+    botId: Bot["id"],
+    action: BotAction,
+    data?: Record<string, unknown>,
+  ): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.executeBotAction<T>(botId, action, data);
+      } catch (error) {
+        if (attempt === BOT_READ_MAX_ATTEMPTS) throw error;
+        this.logger.warn(
+          `Bot read ${action} for bot ${botId} failed (attempt ${attempt}/${BOT_READ_MAX_ATTEMPTS}), retrying`,
+        );
+        await delay(BOT_READ_RETRY_DELAY_MS * attempt);
+      }
+    }
+  }
+
   // Async method for getting user inventory
   async getUserInventory(
     botId: string,
@@ -305,10 +333,10 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async getBotInventoryQuantities(
-    botId: string,
+    botId: Bot["id"],
     items: Array<{ name: string; category: string }>,
   ): Promise<BotActionResponse<"get_inventory_quantities">> {
-    return this.executeBotAction<BotActionResponse<"get_inventory_quantities">>(
+    return this.executeBotRead<BotActionResponse<"get_inventory_quantities">>(
       botId,
       "get_inventory_quantities",
       { items },
@@ -318,7 +346,7 @@ export class GameSessionManagerService implements OnModuleInit {
   async getAllLobbyPlayers(botId: Bot["id"]) {
     return (
       (
-        await this.executeBotAction<BotActionResponse<"get_all_players">>(
+        await this.executeBotRead<BotActionResponse<"get_all_players">>(
           botId,
           "get_all_players",
         )
