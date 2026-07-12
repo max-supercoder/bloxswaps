@@ -251,30 +251,25 @@ export default async function BlogIndexPage({
                       {tBlog("HEADINGS.LATEST_POST_TITLE_PART_2")}
                     </span>
                   </p>
-                  <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-accent/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
+                  <article className="group relative bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-accent/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
                       {/* Featured image */}
                       <div className="relative h-64 md:h-full">
                         {featuredPost.image?.url ? (
-                          <Link
-                            className="block h-full"
-                            href={`/${localePrefix}blog/${featuredPost.slug}`}
-                          >
-                            <div className="relative w-full h-full group overflow-hidden">
-                              <Image
-                                fill
-                                alt={
-                                  featuredPost.image.title ||
-                                  featuredPost.title ||
-                                  ""
-                                }
-                                className="object-contain transition-transform duration-700 group-hover:scale-105"
-                                sizes="(max-width: 768px) 100vw, 50vw"
-                                src={featuredPost.image.url}
-                              />
-                              <div className="absolute inset-0 bg-linear-to-t from-black to-transparent opacity-60" />
-                            </div>
-                          </Link>
+                          <div className="relative w-full h-full overflow-hidden">
+                            <Image
+                              fill
+                              alt={
+                                featuredPost.image.title ||
+                                featuredPost.title ||
+                                ""
+                              }
+                              className="object-contain transition-transform duration-700 group-hover:scale-105"
+                              sizes="(max-width: 768px) 100vw, 50vw"
+                              src={featuredPost.image.url}
+                            />
+                            <div className="absolute inset-0 bg-linear-to-t from-black to-transparent opacity-60" />
+                          </div>
                         ) : (
                           <div className="absolute inset-0 bg-dark-blue-two" />
                         )}
@@ -348,43 +343,47 @@ export default async function BlogIndexPage({
                           )}
                         </div>
 
-                        <Link
-                          className="block group"
-                          href={`/${localePrefix}blog/${featuredPost.slug}`}
-                        >
-                          <h2 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-accent-hover transition-colors duration-300">
+                        <h2 className="text-2xl md:text-3xl font-bold mb-4">
+                          {/* Stretched link: the anchor text is the title only, but the whole card is clickable */}
+                          <Link
+                            className="text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
+                            href={`/${localePrefix}blog/${featuredPost.slug}`}
+                          >
                             {featuredPost.title}
-                          </h2>
+                          </Link>
+                        </h2>
 
-                          {featuredPost.description && (
-                            <p className="text-white/70 mb-6 line-clamp-3">
-                              {featuredPost.description}
-                            </p>
-                          )}
+                        {featuredPost.description && (
+                          <p className="text-white/70 mb-6 line-clamp-3">
+                            {featuredPost.description}
+                          </p>
+                        )}
 
-                          <div className="mt-auto">
-                            <span className="inline-flex items-center text-accent font-medium group-hover:text-accent-hover transition-all duration-300">
-                              {tBlog("POST_CARD.READ_ARTICLE")}
-                              <svg
-                                className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <title>Read article arrow</title>
-                                <path
-                                  d="M14 5l7 7m0 0l-7 7m7-7H3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                />
-                              </svg>
-                            </span>
-                          </div>
-                        </Link>
+                        <div className="mt-auto">
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex items-center text-accent font-medium group-hover:text-accent-hover transition-all duration-300"
+                          >
+                            {tBlog("POST_CARD.READ_ARTICLE")}
+                            <svg
+                              aria-hidden="true"
+                              className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                d="M14 5l7 7m0 0l-7 7m7-7H3"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                              />
+                            </svg>
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 </div>
               )}
 
