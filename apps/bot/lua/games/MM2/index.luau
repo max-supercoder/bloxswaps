@@ -9,6 +9,7 @@ local botId = LocalPlayer.UserId
 -- Environment Configuration
 local GameSettings = settings()
 local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
 
 
 repeat
@@ -122,6 +123,10 @@ initializeBot()
 task.spawn(function()
 	-- FPS Cap
 	setfpscap(30)
+
+	-- The bot drives every trade through RemoteEvents and never reads the viewport, so rendering the
+	-- 3D world is pure waste. It starved the emulator GPU and was the cause of the 5s bot-action timeouts.
+	RunService:Set3dRenderingEnabled(false)
 
 	-- Critical rendering optimizations first
 	local function applyBasicOptimizations()
