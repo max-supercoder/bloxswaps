@@ -33,6 +33,9 @@ import {
 export const revalidate = 86400;
 export const dynamicParams = true;
 
+// Anchor for the summary heading
+const SUMMARY_HEADING_ID = "quick-summary";
+
 // Non-ASCII slugs (Cyrillic, Arabic) reach us percent-encoded; a malformed raw
 // path would throw in decodeURIComponent and surface as a 500, so fall back to
 // the raw value and let the missing-post lookup handle it.
@@ -177,7 +180,12 @@ export default async function BlogPostPage({
     namespace: "PAGES.BLOG_POST.TABLE_OF_CONTENTS",
   });
 
-  const headings = body?.json ? extractHeadings(body.json) : [];
+  const headings = [
+    ...(summary
+      ? [{ id: SUMMARY_HEADING_ID, text: tContent("SUMMARY_LABEL"), level: 2 }]
+      : []),
+    ...(body?.json ? extractHeadings(body.json) : []),
+  ];
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tBreadcrumbs("HOME"), href: "/" as Href },
@@ -375,9 +383,12 @@ export default async function BlogPostPage({
 
               {summary && (
                 <div className="mb-8 rounded-e-lg border-s-4 border-accent bg-blueGrey/10 p-5">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">
+                  <h2
+                    className="mb-2 scroll-mt-24 text-xs font-semibold uppercase tracking-wider text-accent"
+                    id={SUMMARY_HEADING_ID}
+                  >
                     {tContent("SUMMARY_LABEL")}
-                  </p>
+                  </h2>
                   <p className="text-base leading-relaxed text-white/85 md:text-lg">
                     {summary}
                   </p>
