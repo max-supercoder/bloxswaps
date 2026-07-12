@@ -134,7 +134,7 @@ const cachedGetAllBlogPosts = unstable_cache(
 
 const cachedGetBlogPost = unstable_cache(
   (slug: string, locale: string) => fetchBlogPost(slug, locale),
-  ["contentful-blog-post"],
+  ["contentful-blog-post", String(ALTERNATES_LIMIT)],
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
