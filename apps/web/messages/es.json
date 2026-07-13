@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Autor no encontrado",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "El autor que buscas no pudo ser encontrado.",
+        "TITLE": "Lee las últimas noticias y guías de Roblox de {name}",
         "TITLE_PREFIX": "Artículos de",
         "DESCRIPTION_PREFIX": "Lee todos los artículos escritos por",
         "DESCRIPTION": "Lee todos los artículos de BloxSwaps escritos por {name}. Noticias de Roblox, guías de MM2, consejos de intercambio y análisis del valor de objetos MM2."
@@ -1324,6 +1325,8 @@
         "HEADING_3": "¿Qué es WFL en MM2?",
         "PARAGRAPH_3": "WFL son las siglas de «Win» (ganancia), «Fair» (empate) o «Loss» (pérdida). Es un término que utilizan los operadores en Murder Mystery 2 para describir el resultado de una operación antes de que se produzca. Cuando ofreces tus artículos a cambio de los de otra persona, el resultado WFL te indica si estás obteniendo valor, si el intercambio es equitativo o si estás cediendo más de lo que recibes.",
         "PARAGRAPH_3B": "Una «ganancia» significa que los artículos que recibes valen más que lo que estás cediendo. Un «intercambio justo» significa que ambas partes tienen un valor más o menos equivalente. Una «pérdida» significa que estás cediendo más valor del que recibes.",
+        "PARAGRAPH_3C": "La mayoría de los usuarios de MM2 comprueban el estado del WFL antes de aceptar un intercambio para evitar ser estafados o infravalorar sus objetos. Dado que el valor de los objetos varía en función de la demanda y la rareza, un intercambio que fuera justo la semana pasada podría suponer una pérdida hoy. Por eso es importante comprobar los valores actuales cada vez que realices un intercambio, no solo cuando eres nuevo en el juego.",
+        "PARAGRAPH_3D": "Nuestro verificador de operaciones MM2 calcula al instante los resultados de WFL usando los valores <valuesLink>MM2 actualizados</valuesLink>, para que siempre sepas tu posición antes de confirmar una operación.",
         "FAQ_TITLE": "Preguntas frecuentes",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,9 +1349,7 @@
             "QUESTION": "¿Cuál es la diferencia entre un verificador de intercambios y una lista de valores?",
             "PARAGRAPH_1": "Una lista de valores te muestra cuánto vale cada artículo por separado. Un verificador de intercambios toma esos valores y compara el total de ambos lados de un intercambio, dándote una imagen clara de si el trato es justo, una victoria o una pérdida."
           }
-        },
-        "PARAGRAPH_3C": "La mayoría de los usuarios de MM2 comprueban el estado del WFL antes de aceptar un intercambio para evitar ser estafados o infravalorar sus objetos. Dado que el valor de los objetos varía en función de la demanda y la rareza, un intercambio que fuera justo la semana pasada podría suponer una pérdida hoy. Por eso es importante comprobar los valores actuales cada vez que realices un intercambio, no solo cuando eres nuevo en el juego.",
-        "PARAGRAPH_3D": "Nuestro verificador de operaciones MM2 calcula al instante los resultados de WFL usando los valores <valuesLink>MM2 actualizados</valuesLink>, para que siempre sepas tu posición antes de confirmar una operación."
+        }
       }
     },
     "TRADING_SERVERS": {

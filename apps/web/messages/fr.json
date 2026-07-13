@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Auteur introuvable",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "L'auteur que vous recherchez est introuvable.",
+        "TITLE": "Lisez les dernières actualités et guides Roblox de {name}",
         "TITLE_PREFIX": "Articles de",
         "DESCRIPTION_PREFIX": "Lisez tous les articles écrits par",
         "DESCRIPTION": "Parcourez tous les articles BloxSwaps écrits par {name}. Actualités Roblox, guides MM2, conseils de trading et analyses de la valeur des objets MM2."
@@ -1324,6 +1325,8 @@
         "HEADING_3": "Qu'est-ce que le WFL dans MM2 ?",
         "PARAGRAPH_3": "WFL signifie « Win » (gain), « Fair » (équitable) ou « Loss » (perte). Il s'agit d'un terme utilisé par les traders dans Murder Mystery 2 pour décrire l'issue d'un échange avant qu'il n'ait lieu. Lorsque vous proposez vos objets en échange de ceux d'un autre joueur, le résultat WFL vous indique si vous y gagnez, si l'échange est équitable ou si vous donnez plus que ce que vous recevez.",
         "PARAGRAPH_3B": "Une « victoire » signifie que les objets reçus valent plus que ceux cédés. Un « échange équitable » signifie que les deux côtés ont une valeur à peu près équivalente. Une « perte » signifie que vous cédez plus de valeur que vous n'en recevez.",
+        "PARAGRAPH_3C": "La plupart des traders MM2 vérifient le statut WFL avant d'accepter un échange afin d'éviter les arnaques ou de ne pas sous-évaluer leurs objets. Comme la valeur des objets varie en fonction de la demande et de leur rareté, un échange qui était équitable la semaine dernière peut aujourd'hui se solder par une perte. C'est pourquoi il est important de vérifier les valeurs actuelles à chaque échange, et pas seulement lorsque l'on débute dans le jeu.",
+        "PARAGRAPH_3D": "Notre outil de vérification des transactions MM2 calcule instantanément les résultats WFL en récupérant les valeurs <valuesLink>mm2</valuesLink> actualisées, afin que vous sachiez toujours où vous en êtes avant de confirmer une transaction.",
         "FAQ_TITLE": "Questions fréquemment posées",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,9 +1349,7 @@
             "QUESTION": "Quelle est la différence entre un vérificateur d'échange et une liste de valeurs ?",
             "PARAGRAPH_1": "Une liste de valeurs vous indique la valeur de chaque objet individuellement. Un vérificateur d'échange reprend ces valeurs et compare le total des deux côtés d'un échange, vous donnant une image claire de la question de savoir si l'accord est équitable, avantageux ou perdant."
           }
-        },
-        "PARAGRAPH_3C": "La plupart des traders MM2 vérifient le statut WFL avant d'accepter un échange afin d'éviter les arnaques ou de ne pas sous-évaluer leurs objets. Comme la valeur des objets varie en fonction de la demande et de leur rareté, un échange qui était équitable la semaine dernière peut aujourd'hui se solder par une perte. C'est pourquoi il est important de vérifier les valeurs actuelles à chaque échange, et pas seulement lorsque l'on débute dans le jeu.",
-        "PARAGRAPH_3D": "Notre outil de vérification des transactions MM2 calcule instantanément les résultats WFL en récupérant les valeurs <valuesLink>mm2</valuesLink> actualisées, afin que vous sachiez toujours où vous en êtes avant de confirmer une transaction."
+        }
       }
     },
     "TRADING_SERVERS": {

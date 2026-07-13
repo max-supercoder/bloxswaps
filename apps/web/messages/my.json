@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Pengarang Tidak Ditemui",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Pengarang yang anda cari tidak dapat ditemui.",
+        "TITLE": "Baca berita dan panduan Roblox terkini oleh {name}",
         "TITLE_PREFIX": "Artikel oleh",
         "DESCRIPTION_PREFIX": "Baca semua artikel yang ditulis oleh",
         "DESCRIPTION": "Layari semua artikel BloxSwaps oleh {name}. Baca berita Roblox, panduan MM2, tip dagangan, dan pecahan nilai item MM2 mereka."
@@ -1324,6 +1325,8 @@
         "HEADING_3": "Apakah WFL dalam MM2?",
         "PARAGRAPH_3": "WFL bermaksud Menang, Seri, atau Kalah. Ia adalah istilah yang digunakan oleh pedagang dalam Murder Mystery 2 untuk menerangkan hasil dagangan sebelum ia berlaku. Apabila anda menawarkan barangan anda untuk barangan orang lain, keputusan WFL memberitahu anda sama ada anda mendapat nilai, berdagang secara sama rata, atau memberikan lebih banyak daripada yang anda terima.",
         "PARAGRAPH_3B": "Kemenangan bermaksud barangan yang anda terima bernilai lebih tinggi daripada apa yang anda korbankan. Pertukaran adil bermaksud kedua-dua pihak lebih kurang sama nilainya. Kegagalan bermaksud anda memberikan nilai lebih banyak daripada yang anda terima.",
+        "PARAGRAPH_3C": "Kebanyakan pedagang MM2 menyemak status WFL sebelum bersetuju dengan pertukaran untuk mengelakkan penipuan atau menilai barangan mereka terlalu rendah. Oleh kerana nilai barangan berubah berdasarkan permintaan dan kelangkaan, pertukaran yang adil minggu lepas mungkin merugikan hari ini. Inilah sebabnya menyemak nilai semasa adalah penting setiap kali anda berdagang, bukan hanya apabila anda baru dalam permainan.",
+        "PARAGRAPH_3D": "Pememeriksa dagangan mm2 kami mengira keputusan WFL dengan segera dengan mengambil nilai <valuesLink>mm2 terkini </valuesLink>, supaya anda sentiasa tahu kedudukan anda sebelum mengesahkan dagangan.",
         "FAQ_TITLE": "Soalan Lazim",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,9 +1349,7 @@
             "QUESTION": "Apakah perbezaan antara penyemak dagangan dan senarai nilai?",
             "PARAGRAPH_1": "Senarai nilai menunjukkan nilai item individu. Penyemak dagangan mengambil nilai tersebut dan membandingkan jumlah pada kedua-dua sisi dagangan, memberi anda gambaran jelas sama ada tawaran itu adil, menang, atau rugi."
           }
-        },
-        "PARAGRAPH_3C": "Kebanyakan pedagang MM2 menyemak status WFL sebelum bersetuju dengan pertukaran untuk mengelakkan penipuan atau menilai barangan mereka terlalu rendah. Oleh kerana nilai barangan berubah berdasarkan permintaan dan kelangkaan, pertukaran yang adil minggu lepas mungkin merugikan hari ini. Inilah sebabnya menyemak nilai semasa adalah penting setiap kali anda berdagang, bukan hanya apabila anda baru dalam permainan.",
-        "PARAGRAPH_3D": "Pememeriksa dagangan mm2 kami mengira keputusan WFL dengan segera dengan mengambil nilai <valuesLink>mm2 terkini </valuesLink>, supaya anda sentiasa tahu kedudukan anda sebelum mengesahkan dagangan."
+        }
       }
     },
     "TRADING_SERVERS": {

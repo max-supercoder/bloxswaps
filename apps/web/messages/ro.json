@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Autorul nu a fost găsit",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Autorul pe care îl cauți nu a putut fi găsit.",
+        "TITLE": "Citește cele mai noi știri și ghiduri Roblox de {name}",
         "TITLE_PREFIX": "Articole de",
         "DESCRIPTION_PREFIX": "Citește toate articolele scrise de",
         "DESCRIPTION": "Răsfoiește toate articolele BloxSwaps de {name}. Citește știrile lor Roblox, ghidurile MM2, sfaturile de schimb și analizele valorilor obiectelor MM2."
@@ -1324,6 +1325,8 @@
         "HEADING_3": "Ce este WFL în MM2?",
         "PARAGRAPH_3": "WFL înseamnă „Câștig”, „Egal” sau „Pierdere”. Este un termen folosit de traderi în Murder Mystery 2 pentru a descrie rezultatul unei tranzacții înainte ca aceasta să aibă loc. Când oferiți obiectele dvs. în schimbul obiectelor altcuiva, rezultatul WFL vă indică dacă obțineți un câștig, dacă tranzacția este echilibrată sau dacă dați mai mult decât primiți.",
         "PARAGRAPH_3B": "O „Câștig” înseamnă că obiectele pe care le primiți au o valoare mai mare decât cele pe care le dați în schimb. Un „Schimb echitabil” înseamnă că valoarea celor două părți este aproximativ egală. O „Pierdere” înseamnă că dați mai multă valoare decât primiți.",
+        "PARAGRAPH_3C": "Majoritatea traderilor MM2 verifică starea WFL înainte de a accepta o tranzacție, pentru a evita să fie înșelați sau să-și subevalueze obiectele. Deoarece valorile obiectelor variază în funcție de cerere și raritate, o tranzacție care era echitabilă săptămâna trecută ar putea fi o pierdere astăzi. De aceea, verificarea valorilor actuale este importantă de fiecare dată când efectuați o tranzacție, nu doar atunci când sunteți nou în joc.",
+        "PARAGRAPH_3D": "Instrumentul nostru de verificare a tranzacțiilor MM2 calculează instantaneu rezultatele WFL, preluând valorile <valuesLink>MM2 actualizate</valuesLink>, astfel încât să știți întotdeauna care este situația înainte de a confirma o tranzacție.",
         "FAQ_TITLE": "Întrebări frecvente",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,9 +1349,7 @@
             "QUESTION": "Care este diferența dintre un verificator de schimburi și o listă de valori?",
             "PARAGRAPH_1": "O listă de valori îți arată cât valorează obiectele individuale. Un verificator de schimburi ia acele valori și compară totalul de pe ambele părți ale unui schimb, oferindu-ți o imagine clară dacă o ofertă este corectă, câștig sau pierdere."
           }
-        },
-        "PARAGRAPH_3C": "Majoritatea traderilor MM2 verifică starea WFL înainte de a accepta o tranzacție, pentru a evita să fie înșelați sau să-și subevalueze obiectele. Deoarece valorile obiectelor variază în funcție de cerere și raritate, o tranzacție care era echitabilă săptămâna trecută ar putea fi o pierdere astăzi. De aceea, verificarea valorilor actuale este importantă de fiecare dată când efectuați o tranzacție, nu doar atunci când sunteți nou în joc.",
-        "PARAGRAPH_3D": "Instrumentul nostru de verificare a tranzacțiilor MM2 calculează instantaneu rezultatele WFL, preluând valorile <valuesLink>MM2 actualizate</valuesLink>, astfel încât să știți întotdeauna care este situația înainte de a confirma o tranzacție."
+        }
       }
     },
     "TRADING_SERVERS": {

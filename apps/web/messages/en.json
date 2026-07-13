@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Author Not Found",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "The author you are looking for could not be found.",
+        "TITLE": "Read Latest Roblox News and Guides by {name}",
         "TITLE_PREFIX": "Articles by",
         "DESCRIPTION_PREFIX": "Read all articles written by",
         "DESCRIPTION": "Browse all BloxSwaps articles by {name}. Read their Roblox news, MM2 guides, trading tips, and MM2 item value breakdowns."
