@@ -9,7 +9,6 @@ local botId = LocalPlayer.UserId
 -- Environment Configuration
 local GameSettings = settings()
 local Lighting = game:GetService("Lighting")
-local RunService = game:GetService("RunService")
 
 
 repeat
@@ -124,9 +123,11 @@ task.spawn(function()
 	-- FPS Cap
 	setfpscap(30)
 
-	-- The bot drives every trade through RemoteEvents and never reads the viewport, so rendering the
-	-- 3D world is pure waste. It starved the emulator GPU and was the cause of the 5s bot-action timeouts.
-	RunService:Set3dRenderingEnabled(false)
+	-- Do NOT disable 3D rendering here (RunService:Set3dRenderingEnabled(false)). It looks like a free
+	-- win — the bot trades through RemoteEvents and never reads the viewport — but it LEAKS VRAM, and
+	-- the leak grows to fill whatever card it's on: 91% of a 6GB RTX 2060, 96% of a 24GB RTX 4090.
+	-- Once the card is full the emulator thrashes, bot actions stop answering within 5s, and trades
+	-- stall out into cancellations. Tried twice now; reverted both times.
 
 	-- Critical rendering optimizations first
 	local function applyBasicOptimizations()
