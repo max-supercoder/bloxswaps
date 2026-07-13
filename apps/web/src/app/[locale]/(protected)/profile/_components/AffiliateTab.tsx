@@ -133,7 +133,7 @@ export default function AffiliateTab({
       : t("REFERRAL_LINK.INPUT.DESCRIPTION_CREATE");
 
   const handleCopy = async () => {
-    const fullUrl = `bloxswaps.com${locale === "en" ? "" : `/${locale}`}/trade-mm2?ref=${
+    const fullUrl = `https://bloxswaps.com${locale === "en" ? "" : `/${locale}`}/trade-mm2?ref=${
       referralCode || t("REFERRAL_LINK.INPUT.PLACEHOLDER")
     }`;
 
