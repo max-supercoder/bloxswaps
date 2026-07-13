@@ -147,7 +147,7 @@ export const DEFAULT_SORT_OPTIONS: Record<TradeSide, SortOption> = {
 const createDefaultFilter = (side: TradeSide): Filter => ({
   rarity: [],
   type: [],
-  price: { min: 1, max: 100 },
+  price: { min: 0, max: 100 },
   searchQuery: "",
   sortBy: DEFAULT_SORT_OPTIONS[side],
   displayedSearchQuery: "",
@@ -161,10 +161,10 @@ interface ProductFiltersState {
   pinFilters: { send: boolean; receive: boolean };
   hideOutOfStock: boolean;
   hideOverstock: boolean;
-  sendHighestPrice: number;
-  receiveHighestPrice: number;
-  sendLowestPrice: number;
-  receiveLowestPrice: number;
+  sendHighestPrice: Filter["price"]["max"];
+  receiveHighestPrice: Filter["price"]["max"];
+  sendLowestPrice: Filter["price"]["min"];
+  receiveLowestPrice: Filter["price"]["min"];
 }
 
 interface ProductFiltersActions {
@@ -174,13 +174,11 @@ interface ProductFiltersActions {
   setPinFilters: (side: TradeRole, pin: boolean) => void;
   setHideOutOfStock: (hide: boolean) => void;
   setHideOverstock: (hide: boolean) => void;
-  setSendHighestPrice: (price: number) => void;
-  setReceiveHighestPrice: (price: number) => void;
-  setSendLowestPrice: (price: number) => void;
-  setReceiveLowestPrice: (price: number) => void;
+  setSendHighestPrice: (price: Filter["price"]["max"]) => void;
+  setReceiveHighestPrice: (price: Filter["price"]["max"]) => void;
+  setSendLowestPrice: (price: Filter["price"]["min"]) => void;
+  setReceiveLowestPrice: (price: Filter["price"]["min"]) => void;
 }
-
-const clampMin = (min: number, max: number) => (min > max ? 1 : min);
 
 const serializeFilter = (filter: Filter) => ({
   rarity: filter.rarity,
@@ -197,7 +195,7 @@ const deserializeFilter = (
 ): Filter => ({
   rarity: saved.rarity ?? [],
   type: saved.type ?? [],
-  price: saved.price ?? { min: 1, max: 100 },
+  price: saved.price ?? { min: 0, max: 100 },
   searchQuery: saved.searchQuery ?? "",
   displayedSearchQuery: saved.displayedSearchQuery ?? "",
   sortBy:
@@ -212,8 +210,8 @@ export const useProductFiltersStore = create<
     (set, get) => ({
       sendHighestPrice: 100,
       receiveHighestPrice: 100,
-      sendLowestPrice: 1,
-      receiveLowestPrice: 1,
+      sendLowestPrice: 0,
+      receiveLowestPrice: 0,
       pinFilters: { send: false, receive: false },
       hideOutOfStock: true,
       hideOverstock: false,
@@ -276,7 +274,7 @@ export const useProductFiltersStore = create<
               price: {
                 ...state.filters.send.price,
                 max: price,
-                min: clampMin(state.filters.send.price.min, price),
+                min: Math.min(state.filters.send.price.min, price),
               },
             },
           },
@@ -291,7 +289,7 @@ export const useProductFiltersStore = create<
               price: {
                 ...state.filters.receive.price,
                 max: price,
-                min: clampMin(state.filters.receive.price.min, price),
+                min: Math.min(state.filters.receive.price.min, price),
               },
             },
           },
