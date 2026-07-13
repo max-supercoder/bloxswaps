@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Penulis Tidak Ditemukan",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Penulis yang Anda cari tidak dapat ditemukan.",
+        "TITLE": "Baca berita dan panduan Roblox terbaru dari {name}",
         "TITLE_PREFIX": "Artikel oleh",
         "DESCRIPTION_PREFIX": "Baca semua artikel yang ditulis oleh",
         "DESCRIPTION": "Jelajahi semua artikel BloxSwaps oleh {name}. Baca berita Roblox, panduan MM2, tips trading, dan rincian nilai item MM2 dari mereka."
@@ -1324,6 +1325,8 @@
         "HEADING_3": "Apa itu WFL di MM2?",
         "PARAGRAPH_3": "WFL adalah singkatan dari Win, Fair, atau Loss. Istilah ini digunakan oleh para trader di Murder Mystery 2 untuk menggambarkan hasil suatu transaksi sebelum transaksi tersebut terjadi. Saat Anda menukar barang Anda dengan barang orang lain, hasil WFL akan memberi tahu Anda apakah Anda mendapatkan keuntungan, bertukar secara seimbang, atau memberikan lebih banyak daripada yang Anda terima.",
         "PARAGRAPH_3B": "\"Menang\" berarti barang yang Anda terima bernilai lebih tinggi daripada yang Anda serahkan. \"Pertukaran yang adil\" berarti nilai kedua belah pihak kurang lebih setara. \"Kekalahan\" berarti Anda menyerahkan nilai yang lebih besar daripada yang Anda terima.",
+        "PARAGRAPH_3C": "Sebagian besar pedagang MM2 memeriksa status WFL sebelum menyetujui suatu transaksi untuk menghindari penipuan atau merendahkan nilai barang mereka. Karena nilai barang berubah berdasarkan permintaan dan kelangkaan, transaksi yang adil minggu lalu mungkin menjadi merugikan hari ini. Inilah mengapa memeriksa nilai terkini sangat penting setiap kali Anda bertransaksi, bukan hanya saat Anda baru memulai permainan.",
+        "PARAGRAPH_3D": "Pemeriksa perdagangan MM2 kami menghitung hasil WFL secara instan dengan mengambil nilai <valuesLink>MM2</valuesLink> terkini, sehingga Anda selalu tahu posisi Anda sebelum mengonfirmasi perdagangan.",
         "FAQ_TITLE": "Pertanyaan yang Sering Diajukan",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,9 +1349,7 @@
             "QUESTION": "Apa beda pemeriksa trade dan daftar nilai?",
             "PARAGRAPH_1": "Daftar nilai menunjukkan berapa nilai item individual. Pemeriksa trade mengambil nilai tersebut dan membandingkan total di kedua sisi trade, memberi gambaran jelas apakah deal adil, menang, atau rugi."
           }
-        },
-        "PARAGRAPH_3C": "Sebagian besar pedagang MM2 memeriksa status WFL sebelum menyetujui suatu transaksi untuk menghindari penipuan atau merendahkan nilai barang mereka. Karena nilai barang berubah berdasarkan permintaan dan kelangkaan, transaksi yang adil minggu lalu mungkin menjadi merugikan hari ini. Inilah mengapa memeriksa nilai terkini sangat penting setiap kali Anda bertransaksi, bukan hanya saat Anda baru memulai permainan.",
-        "PARAGRAPH_3D": "Pemeriksa perdagangan MM2 kami menghitung hasil WFL secara instan dengan mengambil nilai <valuesLink>MM2</valuesLink> terkini, sehingga Anda selalu tahu posisi Anda sebelum mengonfirmasi perdagangan."
+        }
       }
     },
     "TRADING_SERVERS": {

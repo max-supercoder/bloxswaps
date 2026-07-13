@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Autor nie znaleziony",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Szukany autor nie został znaleziony.",
+        "TITLE": "Przeczytaj najnowsze aktualności i poradniki Roblox od {name}",
         "TITLE_PREFIX": "Artykuły autora",
         "DESCRIPTION_PREFIX": "Przeczytaj wszystkie artykuły napisane przez",
         "DESCRIPTION": "Przeczytaj wszystkie artykuły BloxSwaps napisane przez {name}. Aktualności Roblox, poradniki MM2, porady dotyczące handlu i analizy wartości przedmiotów MM2."
@@ -1324,6 +1325,8 @@
         "HEADING_3": "Czym jest WFL w MM2?",
         "PARAGRAPH_3": "Skrót WFL oznacza „Win” (zysk), „Fair” (remis) lub „Loss” (strata). Jest to termin używany przez graczy w grze Murder Mystery 2 do opisania wyniku transakcji, zanim ta jeszcze nastąpi. Kiedy oferujesz swoje przedmioty w zamian za przedmioty innych graczy, wynik WFL informuje cię, czy zyskujesz na wartości, czy transakcja jest równoważna, czy też oddajesz więcej, niż otrzymujesz.",
         "PARAGRAPH_3B": "„Zysk” oznacza, że wartość otrzymywanych przedmiotów przewyższa wartość oddawanych. „Równoważna wymiana” oznacza, że wartość przedmiotów po obu stronach jest mniej więcej równa. „Strata” oznacza, że oddajesz przedmioty o wartości większej niż wartość otrzymywanych.",
+        "PARAGRAPH_3C": "Większość graczy korzystających z MM2 sprawdza status WFL przed wyrażeniem zgody na transakcję, aby uniknąć oszustwa lub niedoszacowania wartości swoich przedmiotów. Ponieważ wartości przedmiotów zmieniają się w zależności od popytu i rzadkości, transakcja, która w zeszłym tygodniu była korzystna, dzisiaj może oznaczać stratę. Dlatego sprawdzanie aktualnych wartości ma znaczenie przy każdej transakcji, a nie tylko na początku przygody z grą.",
+        "PARAGRAPH_3D": "Nasz moduł sprawdzający transakcje mm2 natychmiast oblicza wyniki WFL, pobierając aktualne wartości <valuesLink>mm2</valuesLink>, dzięki czemu zawsze wiesz, na czym stoisz, zanim potwierdzisz transakcję.",
         "FAQ_TITLE": "Najczęściej zadawane pytania",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,9 +1349,7 @@
             "QUESTION": "Czym różni się trade checker od listy wartości?",
             "PARAGRAPH_1": "Lista wartości pokazuje, ile warte są poszczególne przedmioty. Trade checker bierze te wartości i porównuje sumę po obu stronach wymiany, dając jasny obraz tego, czy transakcja jest uczciwa, korzystna, czy stratna."
           }
-        },
-        "PARAGRAPH_3C": "Większość graczy korzystających z MM2 sprawdza status WFL przed wyrażeniem zgody na transakcję, aby uniknąć oszustwa lub niedoszacowania wartości swoich przedmiotów. Ponieważ wartości przedmiotów zmieniają się w zależności od popytu i rzadkości, transakcja, która w zeszłym tygodniu była korzystna, dzisiaj może oznaczać stratę. Dlatego sprawdzanie aktualnych wartości ma znaczenie przy każdej transakcji, a nie tylko na początku przygody z grą.",
-        "PARAGRAPH_3D": "Nasz moduł sprawdzający transakcje mm2 natychmiast oblicza wyniki WFL, pobierając aktualne wartości <valuesLink>mm2</valuesLink>, dzięki czemu zawsze wiesz, na czym stoisz, zanim potwierdzisz transakcję."
+        }
       }
     },
     "TRADING_SERVERS": {

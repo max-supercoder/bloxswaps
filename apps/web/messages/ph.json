@@ -794,6 +794,7 @@
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Hindi Nahanap ang Author",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Hindi mahanap ang author na hinahanap mo.",
+        "TITLE": "Basahin ang pinakabagong Roblox news at guides ni {name}",
         "TITLE_PREFIX": "Articles ni",
         "DESCRIPTION_PREFIX": "Basahin ang lahat ng articles na isinulat ni",
         "DESCRIPTION": "I-browse ang lahat ng BloxSwaps articles ni {name}. Basahin ang Roblox news, MM2 guides, trading tips, at MM2 item value breakdowns nila."
@@ -1324,6 +1325,8 @@
         "HEADING_3": "Ano ang WFL sa MM2?",
         "PARAGRAPH_3": "Ang WFL ay nangangahulugang Panalo, patas, o Talong. Ito ay terminong ginagamit ng mga mangangalakal sa Murder Mystery 2 upang ilarawan ang kinalabasan ng isang kalakalan bago ito mangyari. Kapag inaalok mo ang iyong mga item kapalit ng mga item ng iba, sinasabi ng resulta ng WFL kung kumikita ka, patas ang palitan, o mas marami ang ibinibigay mo kaysa sa natatanggap.",
         "PARAGRAPH_3B": "Ang Panalo ay nangangahulugang mas mataas ang halaga ng mga item na iyong natatanggap kaysa sa iyong isinuko. Ang patas na kalakalan ay nangangahulugang halos pantay ang halaga ng magkabilang panig. Ang Pagkawala ay nangangahulugang mas maraming halaga ang iyong ibinibigay kaysa sa iyong natatanggap.",
+        "PARAGRAPH_3C": "Karamihan sa mga trader ng MM2 ay tinitingnan ang status ng WFL bago pumayag sa isang trade upang maiwasan ang panlilinlang o mababang pagtataya ng halaga ng kanilang mga item. Dahil nagbabago ang halaga ng mga item batay sa demand at rarity, ang trade na patas noong nakaraang linggo ay maaaring maging pagkalugi ngayon. Kaya mahalaga ang pag-check ng kasalukuyang halaga sa tuwing ikaw ay nagte-trade, hindi lang kapag bago ka pa sa laro.",
+        "PARAGRAPH_3D": "Kinakalkula ng aming mm2 trade checker ang mga resulta ng WFL nang agad sa pamamagitan ng pagkuha ng pinakabagong <valuesLink>mm2 na mga halaga</valuesLink>, kaya palagi mong malalaman kung nasaan ka bago mo kumpirmahin ang isang trade.",
         "FAQ_TITLE": "Mga Madalas Itanong",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1346,9 +1349,7 @@
             "QUESTION": "Ano ang pagkakaiba ng trade checker at value list?",
             "PARAGRAPH_1": "Ipinapakita ng value list kung magkano ang worth ng individual items. Kinukuha ng trade checker ang values na iyon at ikinukumpara ang total sa dalawang side ng trade, kaya malinaw mong makikita kung fair, win, o loss ang deal."
           }
-        },
-        "PARAGRAPH_3C": "Karamihan sa mga trader ng MM2 ay tinitingnan ang status ng WFL bago pumayag sa isang trade upang maiwasan ang panlilinlang o mababang pagtataya ng halaga ng kanilang mga item. Dahil nagbabago ang halaga ng mga item batay sa demand at rarity, ang trade na patas noong nakaraang linggo ay maaaring maging pagkalugi ngayon. Kaya mahalaga ang pag-check ng kasalukuyang halaga sa tuwing ikaw ay nagte-trade, hindi lang kapag bago ka pa sa laro.",
-        "PARAGRAPH_3D": "Kinakalkula ng aming mm2 trade checker ang mga resulta ng WFL nang agad sa pamamagitan ng pagkuha ng pinakabagong <valuesLink>mm2 na mga halaga</valuesLink>, kaya palagi mong malalaman kung nasaan ka bago mo kumpirmahin ang isang trade."
+        }
       }
     },
     "TRADING_SERVERS": {

@@ -79,7 +79,7 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
 
-  const title = `${author.name} | ${env.NEXT_PUBLIC_SITE_NAME}`;
+  const title = t("TITLE", { name: author.name });
   const description = t("DESCRIPTION", { name: author.name });
   const canonicalUrl = generateCanonicalUrl(
     `/author/${authorSlug}`,

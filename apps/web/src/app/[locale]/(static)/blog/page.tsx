@@ -14,7 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import BlogGridCard from "./_components/BlogGridCard";
+import BlogPostCard from "./_components/BlogPostCard";
 import { getAllBlogPosts } from "./_utils";
 
 const POSTS_PER_PAGE = 15;
@@ -406,10 +406,11 @@ export default async function BlogIndexPage({
                         return null;
 
                       return (
-                        <BlogGridCard
+                        <BlogPostCard
                           key={post.sys.id}
                           href={`/${localePrefix}blog/${post.slug}`}
                           title={post.title}
+                          description={post.description}
                           imageUrl={post.image?.url}
                           imageAlt={post.image?.title || post.title || ""}
                           date={post.sys.firstPublishedAt}
