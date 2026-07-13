@@ -218,7 +218,6 @@ export default async function AuthorPage({
 
   const personSchema = {
     "@type": "Person",
-    "@id": authorUrl,
     name: author.name,
     url: authorUrl,
     ...(author.jobTitle && { jobTitle: author.jobTitle }),
