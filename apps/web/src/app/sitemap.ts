@@ -1,4 +1,3 @@
-import { toHreflang } from "@web/data/i18n-shared.config";
 import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
@@ -114,14 +113,6 @@ export default async function sitemap(props: {
   const buildUrl = (loc: string, routePath: string) =>
     `${baseUrl}${loc === routing.defaultLocale ? "" : `/${loc}`}${routePath === "/" ? "" : routePath}`;
 
-  const buildAlternates = (routePath: string): Record<string, string> => {
-    const languages: Record<string, string> = {};
-    for (const loc of routing.locales) {
-      languages[toHreflang(loc)] = buildUrl(loc, routePath);
-    }
-    return languages;
-  };
-
   const isRouteEnglishOnly = (route: string) => {
     return EnglishOnlyRoutes.includes(route);
   };
@@ -216,9 +207,6 @@ export default async function sitemap(props: {
         lastModified,
         changeFrequency,
         priority,
-        alternates: {
-          languages: buildAlternates(routePath),
-        },
       });
     }
   }
@@ -253,9 +241,6 @@ export default async function sitemap(props: {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.1,
-      alternates: {
-        languages: buildAlternates(categoryRoutePath),
-      },
     });
   }
 
@@ -272,9 +257,6 @@ export default async function sitemap(props: {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.6,
-      alternates: {
-        languages: buildAlternates(authorRoutePath),
-      },
     });
   }
 
@@ -301,9 +283,6 @@ export default async function sitemap(props: {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.6,
-      alternates: {
-        languages: buildAlternates(valueRoutePath),
-      },
     });
   }
 
