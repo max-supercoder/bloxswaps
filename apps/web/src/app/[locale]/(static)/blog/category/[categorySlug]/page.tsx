@@ -14,8 +14,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import BlogGridCard from "../../_components/BlogGridCard";
 import BlogPagination from "../../_components/BlogPagination";
+import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
 import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
 
@@ -255,10 +255,11 @@ export default async function CategoryPage({
               const postPrefix =
                 postLocale === routing.defaultLocale ? "" : `${postLocale}/`;
               return (
-                <BlogGridCard
+                <BlogPostCard
                   key={post.sys.id}
                   href={`/${postPrefix}blog/${post.slug}`}
                   title={post.title}
+                  description={post.description}
                   imageUrl={post.image?.url}
                   imageAlt={
                     post.image?.title ||

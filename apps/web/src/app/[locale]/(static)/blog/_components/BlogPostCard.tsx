@@ -15,6 +15,7 @@ interface BlogPostCardProps {
   locale: string;
   readMoreLabel: string;
   showDescription?: boolean;
+  sizes?: string;
 }
 
 export default function BlogPostCard({
@@ -30,6 +31,7 @@ export default function BlogPostCard({
   locale,
   readMoreLabel,
   showDescription = true,
+  sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw",
 }: BlogPostCardProps) {
   return (
     <article className="group relative h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-accent/20 hover:-translate-y-1">
@@ -42,6 +44,7 @@ export default function BlogPostCard({
             alt={imageAlt || title || ""}
             className={`${imageObjectFit} transition-transform duration-500 group-hover:scale-105`}
             loading="lazy"
+            sizes={sizes}
             src={imageUrl}
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
