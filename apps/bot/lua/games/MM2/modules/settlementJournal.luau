@@ -98,22 +98,26 @@ local function captureBaseline(context: any): any
 	return getgenv().TradeHandlerModule.getUserInventoryFromGame(Players.LocalPlayer)
 end
 
--- verifyTradeSettlement only ever looks the trade's OWN items up in the baseline (buildItemChanges
--- iterates the expected items and a missing key reads as 0), so every other stack the bot holds is
--- unreadable by construction. Keep every row that matches — the backend sums duplicate keys.
+-- Only the trade's own items are ever read back out of the baseline, so every other stack the bot
+-- holds is dead weight in a file written on the accept path.
+--
+-- Match on NAME ALONE, not name:category. The two sides speak different vocabularies: an offer item
+-- carries MM2's own category ("Weapons") while an inventory entry carries findItemType's ("Knife"),
+-- so keying on the pair matches nothing and silently trims the baseline to empty. The trim is only a
+-- filter — keeping a stray extra row costs nothing, dropping the right one costs everything.
 local function trimBaseline(baseline: any, expectedUserItems: any, expectedBotItems: any): any
 	if not baseline then return {} end
 
 	local wanted: { [string]: boolean } = {}
 	for _, expected in ipairs({ expectedUserItems, expectedBotItems }) do
 		for _, item in ipairs(expected) do
-			wanted[tostring(item.name) .. ":" .. tostring(item.category)] = true
+			wanted[tostring(item.name)] = true
 		end
 	end
 
 	local trimmed = {}
 	for _, item in ipairs(baseline) do
-		if wanted[tostring(item.inGameName) .. ":" .. tostring(item.type)] then
+		if wanted[tostring(item.inGameName)] then
 			table.insert(trimmed, item)
 		end
 	end
@@ -222,6 +226,8 @@ end
 
 -- writefile is not atomic and sUNC has no rename, so a torn file is possible. It may still be the
 -- only witness of an irreversible item move — never delete it, never silently skip it forever.
+-- Only the name goes over the wire: the backend pulls the raw bytes over ADB, which still works on
+-- a file torn badly enough to fail readfile here.
 local function reportCorrupt(name: string, reason: string)
 	logEvent("error", "CORRUPT journal file " .. name .. ": " .. reason)
 	getgenv().WebSocketModule.sendWSMessage("settlement_corrupt", {
