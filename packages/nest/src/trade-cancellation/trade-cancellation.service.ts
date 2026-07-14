@@ -1,6 +1,8 @@
 import {
   type BotTrade,
   BotTradeStatus,
+  type Prisma,
+  type Trade,
   TradeCancelReason,
   TradeStatus,
 } from "@bloxswaps/database";
@@ -11,7 +13,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { RedisService } from "../redis/redis.service";
 import { TradeUtilsService } from "../trade/trade-utils.service";
-import { CANCEL_FROM_LEG_TX_OPTIONS } from "./trade-cancellation.constants";
+import { CANCEL_ABANDONED_LEG_TX_OPTIONS } from "./trade-cancellation.constants";
 import type {
   CancelTradeOptions,
   TradeWithBotTrades,
@@ -46,7 +48,7 @@ export class TradeCancellationService {
     }: CancelTradeOptions = {},
   ): Promise<void> {
     // Parent and child flips commit together so a crash mid-call can't orphan bot trades on a terminal parent.
-    const tradeCancelled = await this.prisma.$transaction(async (tx) => {
+    const cancelledLegIds = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.trade.updateMany({
         where: {
           status: TradeStatus.IN_PROGRESS,
@@ -58,26 +60,22 @@ export class TradeCancellationService {
           cancelReason: reason,
         },
       });
-      if (count === 0) return false;
+      if (count === 0) return null;
 
-      await tx.botTrade.updateMany({
-        where: {
-          id: { in: trade.botTrades.map((bt) => bt.id) },
-          status: BotTradeStatus.IN_PROGRESS,
-        },
-        data: { status: BotTradeStatus.CANCELLED },
-      });
-      return true;
+      return this.cancelInProgressLegs(tx, trade.id);
     });
 
     // Race-safe: another caller already flipped the trade — skip redis side effects to avoid double-deallocating.
-    if (!tradeCancelled) return;
+    if (!cancelledLegIds) return;
 
-    await this.applyCancelSideEffects(trade, { releaseUserLock: true });
+    await this.applyCancelSideEffects(trade, {
+      releaseUserLock: true,
+      cancelledLegIds,
+    });
   }
 
   // Cancel the triggering leg plus every other in-progress leg, then finalize the parent. Returns false if the leg had already settled.
-  async cancelTradeFromLeg(
+  async cancelTradeForAbandonedLeg(
     trade: TradeWithBotTrades,
     botTradeId: BotTrade["id"],
     reason: TradeCancelReason,
@@ -97,14 +95,9 @@ export class TradeCancellationService {
 
       // Every other in-progress leg. Legs run in the order the user walks into each bot, not in
       // executionOrder, so cancelling only the following ones stranded the legs they never reached.
-      await tx.botTrade.updateMany({
-        where: {
-          tradeId: trade.id,
-          id: { not: botTradeId },
-          status: BotTradeStatus.IN_PROGRESS,
-        },
-        data: { status: BotTradeStatus.CANCELLED },
-      });
+      // The triggering leg is already CANCELLED by the update above and this transaction sees its own
+      // write, so it never comes back from here — hence it is re-added to cancelledLegIds by hand.
+      const alsoCancelled = await this.cancelInProgressLegs(tx, trade.id);
 
       // Nothing is in progress now, so we finalize — unless another caller beat us to it and already released the lock.
       const completedLegs = await tx.botTrade.count({
@@ -121,24 +114,58 @@ export class TradeCancellationService {
           cancelReason: reason,
         },
       });
-      return { ownsUserLock: finalized.count > 0 };
-    }, CANCEL_FROM_LEG_TX_OPTIONS);
+      return {
+        ownsUserLock: finalized.count > 0,
+        cancelledLegIds: [botTradeId, ...alsoCancelled],
+      };
+    }, CANCEL_ABANDONED_LEG_TX_OPTIONS);
 
     // Another caller already flipped the triggering leg — skip redis side effects.
     if (!cancellation) return false;
 
     await this.applyCancelSideEffects(trade, {
       releaseUserLock: cancellation.ownsUserLock,
+      cancelledLegIds: cancellation.cancelledLegIds,
     });
     return true;
   }
 
-  // Reverse reservations for every in-progress leg, optionally release the user lock, and publish.
+  /**
+   * Flip every in-progress leg of a trade to CANCELLED and return exactly the ones this call flipped.
+   *
+   * The caller's `trade` object is a pre-transaction read, so a leg that completed in between still
+   * says IN_PROGRESS there. Deallocating off it would release a reservation completeBotTrade has
+   * already released, and deallocate_trade.lua's floor-at-0 would then eat a *concurrent* trade's
+   * reservation on the same (bot, item) — putting stock that is already spoken for back on sale.
+   *
+   * The UPDATE is the source of truth, never a SELECT before it: transactions run READ COMMITTED, so
+   * a leg can complete between a read and a write. Postgres re-checks `status` against the freshly
+   * committed row, so only legs still in progress are flipped and RETURNING yields precisely those.
+   */
+  private async cancelInProgressLegs(
+    tx: Prisma.TransactionClient,
+    tradeId: Trade["id"],
+  ): Promise<BotTrade["id"][]> {
+    const legs = await tx.botTrade.updateManyAndReturn({
+      where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
+      data: { status: BotTradeStatus.CANCELLED },
+      select: { id: true },
+    });
+
+    return legs.map((leg) => leg.id);
+  }
+
+  // Reverse the reservations this call actually cancelled, optionally release the user lock, and publish.
   private async applyCancelSideEffects(
     trade: TradeWithBotTrades,
-    { releaseUserLock }: { releaseUserLock: boolean },
+    {
+      releaseUserLock,
+      cancelledLegIds,
+    }: { releaseUserLock: boolean; cancelledLegIds: BotTrade["id"][] },
   ): Promise<void> {
-    await this.redis.deallocateTrade(this.tradeToDeallocationPayload(trade));
+    await this.redis.deallocateTrade(
+      this.buildDeallocationPayload(trade, cancelledLegIds),
+    );
     if (releaseUserLock) await this.redis.releaseUserTradeLock(trade.userId);
     this.itemQuantityService
       .publishQuantities(this.tradeUtils.getTradeItemDetails(trade))
@@ -152,14 +179,23 @@ export class TradeCancellationService {
       );
   }
 
-  // Deallocation payload for every in-progress leg; completed legs keep their reservations.
-  tradeToDeallocationPayload(
+  /**
+   * Deallocation payload for exactly the legs the cancelling transaction flipped — keyed on those
+   * ids, not on the in-memory status, which is a pre-transaction read and goes stale under a
+   * concurrent completion.
+   *
+   * Private on purpose: `cancelledLegIds` can only be produced correctly by the cancelling
+   * transaction, and any caller that reconstructs it from leg status reintroduces the double-release.
+   */
+  private buildDeallocationPayload(
     trade: TradeWithBotTrades,
+    cancelledLegIds: BotTrade["id"][],
   ): SuccessfulRedisAllocationResult["allocation"] {
     const payload: SuccessfulRedisAllocationResult["allocation"] = {};
+    const cancelled = new Set(cancelledLegIds);
 
     for (const botTrade of trade.botTrades) {
-      if (botTrade.status === BotTradeStatus.IN_PROGRESS) {
+      if (cancelled.has(botTrade.id)) {
         payload[botTrade.botId] = {
           executionOrder: botTrade.executionOrder,
           items: botTrade.items.map((item) => ({
@@ -170,6 +206,14 @@ export class TradeCancellationService {
         };
       }
     }
+
+    // The transaction cancels by tradeId but the payload is built from the caller's leg list, so a
+    // caller that loaded a subset would strand a reservation forever with no other signal. Exactly
+    // one leg per bot per trade, so the counts must match.
+    if (Object.keys(payload).length !== cancelled.size)
+      this.logger.error(
+        `[RESERVATION_LEAK] Cancelled ${cancelled.size} leg(s) of trade ${trade.id} but deallocated ${Object.keys(payload).length} — the trade was loaded with an incomplete botTrades list`,
+      );
 
     return payload;
   }

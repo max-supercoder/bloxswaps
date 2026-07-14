@@ -352,7 +352,7 @@ export class TradeService {
   /**
    * Claim the right to drive the parent terminal, serialized on the parent id.
    *
-   * completeBotTrade and TradeCancellationService.cancelTradeFromLeg both decide "am I the last
+   * completeBotTrade and TradeCancellationService.cancelTradeForAbandonedLeg both decide "am I the last
    * leg?". Without the advisory lock they each see the other's leg as still IN_PROGRESS, both skip,
    * and the parent is stranded IN_PROGRESS with terminal legs. The status-guarded updateMany makes
    * the claim atomic, so exactly one caller runs the settlement side effects.
@@ -477,7 +477,7 @@ export class TradeService {
     cancelReason: TradeCancelReason,
   ): void {
     setTimeout(() => {
-      this.cancelTradeFromLeg(botTradeId, cancelReason).catch((error) =>
+      this.cancelTradeForAbandonedLeg(botTradeId, cancelReason).catch((error) =>
         this.logger.error(
           `Failed deferred cancel for bot trade ${botTradeId}:`,
           error,
@@ -487,7 +487,7 @@ export class TradeService {
   }
 
   // Cancel a trade from a leg onward (this leg + following legs); no-ops if the leg already settled.
-  async cancelTradeFromLeg(
+  async cancelTradeForAbandonedLeg(
     botTradeId: BotTrade["id"],
     cancelReason: TradeCancelReason,
   ): Promise<boolean> {
@@ -505,7 +505,7 @@ export class TradeService {
     });
     if (!botTrade) return false;
 
-    return this.tradeCancellationService.cancelTradeFromLeg(
+    return this.tradeCancellationService.cancelTradeForAbandonedLeg(
       botTrade.trade,
       botTradeId,
       cancelReason,
