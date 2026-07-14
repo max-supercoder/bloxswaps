@@ -246,7 +246,9 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Add a user to the block queue (with admin check)
+   * Queue a user to be blocked. Eligibility is NOT decided here — the request can wait a minute for
+   * rate-limit budget, and the user may start a leg on another bot in that time — so processQueue
+   * re-checks it at the moment the block would land.
    */
   async blockUser(userId: number, botId: Bot["id"]) {
     const blockKey = this.getBlockKey(userId, botId);
@@ -255,7 +257,6 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       this.hasPendingBlock(userId, botId)
     )
       return;
-    if (!(await this.canBlock(userId, botId))) return;
 
     const cookieInfo = await this.cookieManager.getValidCookie(botId);
 
@@ -500,6 +501,30 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
 
       const request = queue.splice(requestIdx, 1)[0];
       const requestKey = this.getBlockKey(request.userId, request.botId);
+
+      // A block kicks the user out of the bot's server, and at 3 blocks/60s per bot this request can
+      // sit here for a minute — long enough for them to start a leg on another bot. Eligibility is
+      // therefore decided HERE, when the block would actually land, not when it was queued. Before
+      // the budget reservation below, so a dropped request doesn't spend Roblox quota.
+      if (type === "block") {
+        const eligible = await this.canBlock(
+          request.userId,
+          request.botId,
+        ).catch((error: unknown) => {
+          // Not "ineligible" — we don't know. Requeue (keeping the pending key) rather than drop it.
+          queue.push(request);
+          this.logger.error(
+            `[RobloxBlockQueue] Eligibility check failed for user ${request.userId}, requeued:`,
+            error,
+          );
+          return null;
+        });
+        if (eligible === null) return;
+        if (!eligible) {
+          this.pendingBlocks.delete(requestKey);
+          return;
+        }
+      }
 
       // Reserve budget before the call — a failed request still spends quota, so counting only successes re-dequeues 429s forever.
       const usedCount = (countMap.get(request.botId) ?? 0) + 1;
