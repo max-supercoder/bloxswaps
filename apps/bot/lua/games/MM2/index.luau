@@ -102,6 +102,14 @@ local function initializeBot()
 		return
 	end
 
+	-- The journal is the only witness of an irreversible item move, and writePending aborts the
+	-- accept when it cannot write — so a bot with no executor filesystem must take no trade work.
+	if not getgenv().SettlementJournalModule or not getgenv().SettlementJournalModule.isAvailable() then
+		print("[BOT] Settlement journal unavailable — refusing to enable trade requests!")
+		return
+	end
+	getgenv().SettlementJournalModule.startReplayLoop()
+
 	-- Enable trade requests
 	SetRequestsEnabled:FireServer(true)
 

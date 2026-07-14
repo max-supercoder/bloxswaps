@@ -54,6 +54,7 @@ type TradeStatus = {
 local botState = {
 	currentBotTradeId = nil :: number?,
 	lastTradeSnapshot = nil :: any?,
+	botInventoryBaseline = nil :: any?,
 }
 
 -- Attempt to close a stuck orphan trade window with bounded retries and verification
@@ -311,6 +312,7 @@ end
 local function handleTradeStart(data: any)
 	botState.currentBotTradeId = nil
 	botState.lastTradeSnapshot = nil -- discard any snapshot from the previous trade
+	botState.botInventoryBaseline = nil
 
 	local Player1 = data.Player1.Player
 	local Player2 = data.Player2.Player
@@ -318,12 +320,16 @@ local function handleTradeStart(data: any)
 	-- Determine which player is the user (not the bot)
 	local user = Player1.UserId == getgenv().botId and Player2 or Player1
 
+	local userInventory = getUserInventoryFromGame(user)
+	local botInventory, botInventoryDebug = getUserInventorySnapshot(LocalPlayer)
+
+	-- Captured outside the socket guard on purpose: it is the only baseline a post-crash
+	-- reconciliation has to diff a live inventory read against, and the accept aborts without it.
+	botState.botInventoryBaseline = botInventory
+
 	-- Send trade start event to API with all relevant data
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.logEvent("info", "[TRADE] Trade started with " .. user.Name .. " (" .. user.UserId .. ")")
-		local userInventory = getUserInventoryFromGame(user)
-		local botInventory, botInventoryDebug = getUserInventorySnapshot(LocalPlayer)
-
 		getgenv().WebSocketModule.sendWSMessage("trade_started", {
 			botId = tostring(getgenv().botId),
 			userId = tostring(user.UserId),
@@ -397,28 +403,42 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 		-- Capture state before any yields (waitForBotTradeId can yield up to 5s)
 		local tradeId = botState.currentBotTradeId
 		local snapshot = botState.lastTradeSnapshot
+		local formattedReceivedItems = receivedItems and formatOffer(receivedItems) or nil
+		local tradeItems = snapshot and { userItems = snapshot.userItems, botItems = snapshot.botItems } or nil
+
+		-- The items have moved. Settle BEFORE waitForBotTradeId's 5s spin and before the WS send: the
+		-- journal resolves its own id and never needs botState, which a reauth or a timeout cancel may
+		-- already have cleared. It must never abort this handler — the items are already gone.
+		if getgenv().SettlementJournalModule then
+			local settled, err = pcall(getgenv().SettlementJournalModule.markSettled, tradeId, formattedReceivedItems, tradeItems)
+			if not settled and getgenv().WebSocketModule then
+				getgenv().WebSocketModule.logEvent("error", "[TRADE] markSettled raised for botTradeId=" .. tostring(tradeId) .. ": " .. tostring(err))
+			end
+		elseif getgenv().WebSocketModule then
+			getgenv().WebSocketModule.logEvent("error", "[TRADE] CRITICAL: items moved with no settlement journal module loaded")
+		end
+
+		local botTradeId = tradeId or waitForBotTradeId()
+
 		if getgenv().WebSocketModule then
 			local payload: any = {
 				botId = tostring(getgenv().botId),
-				botTradeId = tradeId or waitForBotTradeId(),
+				botTradeId = botTradeId,
 			}
 
 			-- arg[2] contains items the bot received from the other player
-			if receivedItems then
-				payload.receivedItems = formatOffer(receivedItems)
+			if formattedReceivedItems then
+				payload.receivedItems = formattedReceivedItems
 			end
 
 			-- Attach cached trade state (userId + both sides' offers from last trade_updated)
 			if snapshot then
 				payload.userId = snapshot.userId
-				payload.tradeItems = {
-					userItems = snapshot.userItems,
-					botItems = snapshot.botItems,
-				}
+				payload.tradeItems = tradeItems
 			end
 
 			getgenv().WebSocketModule.sendWSMessage("trade_completed", payload)
-			getgenv().WebSocketModule.logEvent("info", "[TRADE] Trade completed, botTradeId=" .. tostring(payload.botTradeId))
+			getgenv().WebSocketModule.logEvent("info", "[TRADE] Trade completed, botTradeId=" .. tostring(botTradeId))
 		end
 
 		-- Only clear tradeId if a new trade hasn't already replaced it
@@ -469,6 +489,9 @@ end
 -- Handle trade decline
 local function handleTradeDecline()
 	local tradeId = botState.currentBotTradeId
+
+	-- No journal delete here: the Lua never deletes on its own initiative. The backend resolves a
+	-- pending entry from trade_cancelled, in-window, while the baseline is still valid.
 
 	-- Send trade decline event to API
 	if getgenv().WebSocketModule then
@@ -526,10 +549,30 @@ local function setupTradeHandlers()
 	DeclineTrade.OnClientEvent:Connect(handleTradeDecline)
 end
 
+-- Live trade context for the settlement journal (botState is file-local)
+local function getTradeContext(): any
+	return {
+		botTradeId = botState.currentBotTradeId,
+		snapshot = botState.lastTradeSnapshot,
+		baseline = botState.botInventoryBaseline,
+	}
+end
+
+-- The live Roblox trade window, not the API's currentBotTradeId (a reauth nulls that out). An
+-- indeterminate read counts as open: the journal only ever uses this to decide whether it is safe
+-- to hand a pending entry to the backend.
+local function isTradeWindowOpen(): boolean
+	local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+	if not ok then return true end
+	return tradeState ~= nil and tradeState.Player1 ~= nil
+end
+
 -- Export functions
 getgenv().TradeHandlerModule = {
 	startAutoAcceptLoop = startAutoAcceptLoop,
 	setupTradeHandlers = setupTradeHandlers,
 	getUserInventoryFromGame = getUserInventoryFromGame,
-	sendTradeRequest = sendTradeRequest
+	sendTradeRequest = sendTradeRequest,
+	getTradeContext = getTradeContext,
+	isTradeWindowOpen = isTradeWindowOpen,
 }

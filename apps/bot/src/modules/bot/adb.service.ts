@@ -256,6 +256,10 @@ export class AdbService {
         this.luaBasePath,
         "games/MM2/modules/debugHooks.luau",
       );
+      const settlementJournalModule = join(
+        this.luaBasePath,
+        "games/MM2/modules/settlementJournal.luau",
+      );
       const mainScript = join(this.luaBasePath, "games/MM2/index.luau");
 
       const DEST = "/storage/emulated/0/Delta/Autoexecute";
@@ -282,6 +286,9 @@ export class AdbService {
       );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${debugHooksModule}" ${DEST}/debugHooks.luau`,
+      );
+      await this.executeAdbCommand(
+        `-s ${ip}:${adbPort} push "${settlementJournalModule}" ${DEST}/settlementJournal.luau`,
       );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`,

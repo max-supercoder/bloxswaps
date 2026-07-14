@@ -24,6 +24,7 @@ export type BotAction =
 	| "update_item_details"
 	| "send_trade_request"
 	| "get_inventory_quantities"
+	| "delete_settlement"
 
 -- Clean communication types
 type MessageId = string -- WebSocket message ID for async communication
@@ -127,14 +128,35 @@ local actionHandlers = {
 
 	accept_trade = function(messageId: string, data: any)
 		local success, err = executeTradeAction("accept trade", function()
-			local _, TradeStatus = GetTradeStatus:InvokeServer()
+			-- The FireServer below moves the items irreversibly. writePending is the only durable
+			-- witness of that move, so anything that stops it from landing must abort the accept.
+			if not getgenv().SettlementJournalModule or not getgenv().TradeHandlerModule then
+				error("[SETTLEMENT] Journal module not loaded — refusing to accept with no witness")
+			end
 
-			local args = {
-				game.PlaceId * 3,
-				TradeStatus.LastOffer,
-			}
-			AcceptTrade:FireServer(unpack(args))
+			local context = getgenv().TradeHandlerModule.getTradeContext()
+			getgenv().SettlementJournalModule.writePending(context.botTradeId, context)
+
+			-- LastOffer is a freshness token the MM2 server rejects once the offer moves on, so read
+			-- it last: no yielding filesystem I/O may sit between it and the FireServer that uses it.
+			local ok, _, TradeStatus = pcall(function()
+				return GetTradeStatus:InvokeServer()
+			end)
+			if not ok then error("GetTradeStatus failed — refusing to accept without a fresh LastOffer") end
+
+			-- Firing with a nil token is worse than not firing: MM2 ignores the accept, but the
+			-- journal already holds a pending entry claiming we tried.
+			local lastOffer = TradeStatus and TradeStatus.LastOffer
+			if lastOffer == nil then error("GetTradeStatus returned no LastOffer — refusing to accept") end
+
+			AcceptTrade:FireServer(game.PlaceId * 3, lastOffer)
 		end)
+
+		-- accept_trade is dispatched fire-and-forget (no messageId), so sendResponse below is a
+		-- no-op — an aborted accept only reaches the backend as a log.
+		if not success and getgenv().WebSocketModule then
+			getgenv().WebSocketModule.logEvent("error", "[BOT_ACTION] accept_trade aborted, items NOT moved: " .. tostring(err))
+		end
 
 		sendResponse(messageId, success, {
 			action = "accept_trade",
@@ -340,6 +362,34 @@ local actionHandlers = {
 			sendResponse(messageId, false, {
 				action = "get_inventory_quantities",
 			}, tostring(result))
+		end
+	end,
+
+	delete_settlement = function(messageId: string, data: any)
+		if not data or type(data.botTradeId) ~= "number" then
+			sendResponse(messageId, false, { action = "delete_settlement" }, "No botTradeId provided")
+			return
+		end
+
+		if not getgenv().SettlementJournalModule then
+			sendResponse(messageId, false, { action = "delete_settlement", botTradeId = data.botTradeId }, "Settlement journal module not available")
+			return
+		end
+
+		local success, err = pcall(function()
+			getgenv().SettlementJournalModule.deleteEntry(data.botTradeId)
+		end)
+
+		if success then
+			sendResponse(messageId, true, {
+				action = "delete_settlement",
+				botTradeId = data.botTradeId,
+			})
+		else
+			sendResponse(messageId, false, {
+				action = "delete_settlement",
+				botTradeId = data.botTradeId,
+			}, tostring(err))
 		end
 	end,
 
