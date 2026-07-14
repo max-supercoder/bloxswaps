@@ -224,17 +224,26 @@ export class TradeService {
     // makes this idempotent — a duplicate event/retry returns null and the
     // post-commit work below is skipped. Returns the new balance so it can be
     // published after the commit.
-    const endingSiteBalance = await this.withIdempotentTxnRetry(() =>
+    const settlement = await this.withIdempotentTxnRetry(() =>
       this.prisma.$transaction(
         async (tx) => {
-          const updated = await tx.botTrade.updateMany({
-            where: {
-              id: botTrade.id,
-              status: { not: BotTradeStatus.COMPLETED },
-            },
+          // The pre-transaction read cannot decide `deallocate`: a cancel committing between it and
+          // this update releases the reservation itself, and a stale `true` would release it twice.
+          // Under READ COMMITTED the IN_PROGRESS update blocks on that cancel's row lock and then
+          // re-evaluates its WHERE, so exactly one of these two branches can ever match.
+          const fromInProgress = await tx.botTrade.updateMany({
+            where: { id: botTrade.id, status: BotTradeStatus.IN_PROGRESS },
             data: { status: BotTradeStatus.COMPLETED },
           });
-          if (updated.count === 0) return null;
+          const fromCancelled =
+            fromInProgress.count === 0
+              ? await tx.botTrade.updateMany({
+                  where: { id: botTrade.id, status: BotTradeStatus.CANCELLED },
+                  data: { status: BotTradeStatus.COMPLETED },
+                })
+              : { count: 0 };
+          if (fromInProgress.count === 0 && fromCancelled.count === 0)
+            return null;
 
           // Denormalize the completion onto this trade's items so volume queries
           // can filter on trade_item.completed without joining bot_trade.
@@ -266,7 +275,7 @@ export class TradeService {
             },
           });
 
-          return endingSiteBalance;
+          return { endingSiteBalance, deallocate: fromInProgress.count > 0 };
         },
         {
           maxWait: TRADE_COMPLETION_TX_MAX_WAIT_MS,
@@ -276,7 +285,8 @@ export class TradeService {
     );
 
     // Skip side-effects on duplicate events — settleTradeItemQuantitiesOnComplete is not idempotent.
-    if (!endingSiteBalance) return { success: true };
+    if (!settlement) return { success: true };
+    const { endingSiteBalance, deallocate } = settlement;
 
     // Publish post-commit so a rolled-back balance is never announced. Best-effort:
     // a publish failure must never abort the settle-job enqueue below.
@@ -333,7 +343,7 @@ export class TradeService {
         quantity: i.quantity,
         tradeRole: i.tradeRole,
       })),
-      deallocate: botTrade.status === BotTradeStatus.IN_PROGRESS,
+      deallocate,
     });
 
     return { success: true };
