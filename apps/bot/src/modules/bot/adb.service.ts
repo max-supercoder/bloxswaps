@@ -88,7 +88,8 @@ export class AdbService {
     file: SettlementCorruptMessage["file"],
   ): Promise<string> {
     // The name comes off the device, so keep it to a bare filename — never let it walk the path.
-    if (!/^[\w.-]+$/.test(file))
+    // A dot-only name passes the character class but IS the path walk, so reject it explicitly.
+    if (!/^[\w.-]+$/.test(file) || file === "." || file === "..")
       throw new Error(
         `Refusing to read journal file with unsafe name: ${file}`,
       );
