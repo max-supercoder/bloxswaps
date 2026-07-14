@@ -631,28 +631,22 @@ export class TradeService {
    * @param robloxUsername - The Roblox username of the user to get the trade for
    * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
    */
+  // Let a query failure throw: swallowing it into null makes a broken database look exactly like a
+  // user with no trade, and every caller reads null as "they have none".
   async getUserTrade(
     robloxUsername: User["robloxUsername"],
   ): Promise<TradeWithAllRelations | null> {
-    try {
-      const trade = await this.prisma.trade.findFirst({
-        where: {
-          user: {
-            robloxUsername: {
-              equals: robloxUsername,
-            },
+    return this.prisma.trade.findFirst({
+      where: {
+        user: {
+          robloxUsername: {
+            equals: robloxUsername,
           },
-          status: TradeStatus.IN_PROGRESS,
         },
-        include: this.tradeInclude,
-      });
-
-      return trade;
-    } catch (error) {
-      this.logger.error(`Failed to get trade for user ${robloxUsername}:`);
-      this.logger.error(error);
-      return null;
-    }
+        status: TradeStatus.IN_PROGRESS,
+      },
+      include: this.tradeInclude,
+    });
   }
 
   /**
