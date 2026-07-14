@@ -1,4 +1,4 @@
-import type { Bot } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
   isRateLimited,
@@ -212,13 +212,26 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    * The goal of blocking someone is to free up lobby space after a trade.
    * We ensure block preconditions are met:
    * - not an admin
+   * - not mid-trade (blocking kicks them out of the bot's server)
    * - still in the lobby
+   *
+   * skipActiveTradeCheck is for bans/impersonators, who must be removed even mid-trade.
    */
-  private async checkBlockPreconditions(userId: number, botId: string) {
+  private async checkBlockPreconditions(
+    userId: number,
+    botId: string,
+    { skipActiveTradeCheck = false } = {},
+  ) {
     const isAdmin = await this.userService.isAdmin(userId.toString());
 
     if (isAdmin) {
       throw new Error(`User ${userId} is an admin, skipping block`);
+    }
+
+    if (!skipActiveTradeCheck && (await this.hasInProgressBotTrade(userId))) {
+      throw new Error(
+        `User ${userId} has an in-progress bot trade, skipping block`,
+      );
     }
 
     if (!this.gameSessionManager) {
@@ -232,6 +245,21 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     if (!isInGame) {
       throw new Error(`User ${userId} is not in the game, skipping block`);
     }
+  }
+
+  /**
+   * A multi-bot trade is served across several bots, so a user whose leg completed on this bot
+   * still has legs to collect elsewhere. Blocking removes them from the bot's server, which
+   * stranded those trades — so any in-progress leg, on any bot, vetoes a lobby-cleanup block.
+   */
+  private async hasInProgressBotTrade(userId: number): Promise<boolean> {
+    const inProgressLegs = await this.prisma.botTrade.count({
+      where: {
+        status: BotTradeStatus.IN_PROGRESS,
+        trade: { user: { robloxUserId: userId.toString() } },
+      },
+    });
+    return inProgressLegs > 0;
   }
 
   /**
@@ -353,7 +381,9 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     this.removeQueuedUnblockRequest(userId, botId);
 
     try {
-      await this.checkBlockPreconditions(userId, botId);
+      await this.checkBlockPreconditions(userId, botId, {
+        skipActiveTradeCheck: permanent || isImpersonator,
+      });
 
       const cookieInfo = await this.cookieManager.getValidCookie(botId);
       let blocked = false;
