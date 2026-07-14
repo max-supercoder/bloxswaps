@@ -95,11 +95,8 @@ export class TradeCancellationService {
       });
       if (count === 0) return null;
 
-      // Every other in-progress leg. Legs run in the order the user walks into each bot, NOT in
-      // executionOrder, so cancelling only the *following* ones stranded any leg they hadn't reached:
-      // the trade stayed IN_PROGRESS, ignored every cancel, and could only die by expiry. Abandoning
-      // one leg abandons them all. A leg a completion already claimed is COMPLETED, so the status
-      // filter skips it, and a completion landing later still promotes the parent (claimParentFinalize).
+      // Every other in-progress leg. Legs run in the order the user walks into each bot, not in
+      // executionOrder, so cancelling only the following ones stranded the legs they never reached.
       await tx.botTrade.updateMany({
         where: {
           tradeId: trade.id,
@@ -109,8 +106,7 @@ export class TradeCancellationService {
         data: { status: BotTradeStatus.CANCELLED },
       });
 
-      // No leg can remain in progress now, so this call always finalizes the parent — unless another
-      // caller finalized it first, in which case that caller owns (and already released) the user lock.
+      // Nothing is in progress now, so we finalize — unless another caller beat us to it and already released the lock.
       const completedLegs = await tx.botTrade.count({
         where: { tradeId: trade.id, status: BotTradeStatus.COMPLETED },
       });
