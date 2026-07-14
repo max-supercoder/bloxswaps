@@ -84,6 +84,26 @@ export function hasAnyMovement(changes: ItemChange[]): boolean {
 }
 
 /**
+ * Collects the unique items to look up, from both sides of the trade.
+ */
+export function collectItemsToCheck(
+  expectedUserItems: TradeItem[],
+  expectedBotItems: TradeItem[],
+): Array<Pick<TradeItem, "name" | "category">> {
+  const seen = new Set<string>();
+  const items: Array<Pick<TradeItem, "name" | "category">> = [];
+
+  for (const item of [...expectedUserItems, ...expectedBotItems]) {
+    const key = getInventoryKey(item.name, item.category);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ name: item.name, category: item.category });
+  }
+
+  return items;
+}
+
+/**
  * Bot-only settlement verification using targeted quantity deltas.
  *
  * Compares the bot's initial inventory snapshot against current quantities

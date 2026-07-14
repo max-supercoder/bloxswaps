@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import type { Bot } from "@bloxswaps/database";
+import type { Bot, BotTrade, User } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import {
   BOT_READ_MAX_ATTEMPTS,
@@ -7,6 +7,7 @@ import {
   TRADE_ACTION_TIMEOUT_MS,
 } from "../../constants/bot.constants";
 import type { MessageType } from "../../constants/messaging.constants";
+import { SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS } from "../../constants/trade.constants";
 import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 import type { GameData, TradeItem } from "./schemas";
@@ -23,7 +24,7 @@ import { WebSocketManagerService } from "./websocket-manager.service";
 
 // Bot State Management Types
 interface BotState {
-  botId: string;
+  botId: Bot["id"];
   isConnected: boolean;
   isAuthenticated: boolean;
   currentTrade: TradeState | null;
@@ -46,8 +47,8 @@ const MAX_TRADE_HISTORY = 20;
 @Injectable()
 export class GameSessionManagerService implements OnModuleInit {
   private readonly logger = new Logger(GameSessionManagerService.name);
-  private botStates: Map<string, BotState> = new Map();
-  private tradeHistory: Map<string, TradeHistoryEntry[]> = new Map();
+  private botStates: Map<Bot["id"], BotState> = new Map();
+  private tradeHistory: Map<Bot["id"], TradeHistoryEntry[]> = new Map();
   private readonly LOADING_TIMEOUT_MS = 45000;
 
   constructor(
@@ -61,7 +62,7 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   recordTradeEvent(
-    botId: string,
+    botId: Bot["id"],
     event: string,
     meta?: Record<string, unknown>,
   ): void {
@@ -74,11 +75,11 @@ export class GameSessionManagerService implements OnModuleInit {
     if (history.length > MAX_TRADE_HISTORY) history.shift();
   }
 
-  getTradeHistory(botId: string): TradeHistoryEntry[] {
+  getTradeHistory(botId: Bot["id"]): TradeHistoryEntry[] {
     return this.tradeHistory.get(botId) ?? [];
   }
 
-  formatTradeHistory(botId: string): string {
+  formatTradeHistory(botId: Bot["id"]): string {
     const history = this.getTradeHistory(botId);
     if (history.length === 0) return "No trade history";
     return history
@@ -90,11 +91,11 @@ export class GameSessionManagerService implements OnModuleInit {
       .join("\n");
   }
 
-  getBotState(botId: string): BotState | null {
+  getBotState(botId: Bot["id"]): BotState | null {
     return this.botStates.get(botId) || null;
   }
 
-  createBotState(botId: string): BotState {
+  createBotState(botId: Bot["id"]): BotState {
     const state: BotState = {
       botId,
       isConnected: true,
@@ -107,7 +108,7 @@ export class GameSessionManagerService implements OnModuleInit {
     return state;
   }
 
-  updateBotState(botId: string, updates: Partial<BotState>): void {
+  updateBotState(botId: Bot["id"], updates: Partial<BotState>): void {
     const state = this.getBotState(botId);
     if (state) {
       Object.assign(state, updates);
@@ -115,7 +116,7 @@ export class GameSessionManagerService implements OnModuleInit {
     }
   }
 
-  setBotTrade(botId: string, tradeState: TradeState): void {
+  setBotTrade(botId: Bot["id"], tradeState: TradeState): void {
     this.recordTradeEvent(botId, "setBotTrade", {
       tradeId: tradeState.tradeId,
       user: tradeState.robloxUsername,
@@ -128,7 +129,7 @@ export class GameSessionManagerService implements OnModuleInit {
     this.updateBotStateAndNotify(botId, { currentTrade: stamped });
   }
 
-  clearBotTrade(botId: string, expectedTradeId?: number): void {
+  clearBotTrade(botId: Bot["id"], expectedTradeId?: BotTrade["id"]): void {
     const current = this.getBotState(botId)?.currentTrade;
     if (expectedTradeId != null && current?.tradeId !== expectedTradeId) return;
 
@@ -143,7 +144,7 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async sendBotAction(
-    botId: string,
+    botId: Bot["id"],
     action: BotAction,
     data?: Record<string, unknown>,
     timeoutMs = TRADE_ACTION_TIMEOUT_MS,
@@ -162,9 +163,9 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async sendStateUpdate(
-    botId: string,
+    botId: Bot["id"],
     updates: {
-      currentBotTradeId?: number | null;
+      currentBotTradeId?: BotTrade["id"] | null;
     },
   ): Promise<void> {
     try {
@@ -183,7 +184,7 @@ export class GameSessionManagerService implements OnModuleInit {
   /**
    * Update bot state and notify bot of changes
    */
-  updateBotStateAndNotify(botId: string, updates: Partial<BotState>): void {
+  updateBotStateAndNotify(botId: Bot["id"], updates: Partial<BotState>): void {
     this.updateBotState(botId, updates);
 
     const state = this.getBotState(botId);
@@ -195,7 +196,7 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   private async executeBotAction<T extends BotActionResponse>(
-    botId: string,
+    botId: Bot["id"],
     action: BotAction,
     data?: Record<string, unknown>,
     timeoutMs?: number,
@@ -237,8 +238,8 @@ export class GameSessionManagerService implements OnModuleInit {
 
   // Async method for getting user inventory
   async getUserInventory(
-    botId: string,
-    playerName: string,
+    botId: Bot["id"],
+    playerName: User["robloxUsername"],
   ): Promise<BotActionResponse<"get_user_inventory">> {
     return this.executeBotAction<BotActionResponse<"get_user_inventory">>(
       botId,
@@ -260,8 +261,8 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async declineTrade(
-    botId: string,
-    targetUserId?: string,
+    botId: Bot["id"],
+    targetUserId?: User["robloxUserId"],
   ): Promise<BotActionResponse<"decline_trade">> {
     return this.executeBotAction<BotActionResponse<"decline_trade">>(
       botId,
@@ -271,7 +272,7 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async completeTrade(
-    botId: string,
+    botId: Bot["id"],
   ): Promise<BotActionResponse<"complete_trade">> {
     return this.executeBotAction<BotActionResponse<"complete_trade">>(
       botId,
@@ -279,14 +280,16 @@ export class GameSessionManagerService implements OnModuleInit {
     );
   }
 
-  async cancelTrade(botId: string): Promise<BotActionResponse<"cancel_trade">> {
+  async cancelTrade(
+    botId: Bot["id"],
+  ): Promise<BotActionResponse<"cancel_trade">> {
     return this.executeBotAction<BotActionResponse<"cancel_trade">>(
       botId,
       "cancel_trade",
     );
   }
 
-  async addItemsToTrade(botId: string, items: TradeItem[]) {
+  async addItemsToTrade(botId: Bot["id"], items: TradeItem[]) {
     return this.executeBotAction<BotActionResponse<"add_items_to_trade">>(
       botId,
       "add_items_to_trade",
@@ -298,7 +301,7 @@ export class GameSessionManagerService implements OnModuleInit {
   async sendUserMessage(
     botId: Bot["id"],
     messageType: MessageType,
-    playerName: string,
+    playerName: User["robloxUsername"],
     extraData?: string,
   ): Promise<void> {
     let message: string;
@@ -323,7 +326,10 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   // Fire-and-forget: caller discards the result and awaiting the ack logged 589 timeouts in prod.
-  async sendTradeRequest(botId: Bot["id"], playerName: string): Promise<void> {
+  async sendTradeRequest(
+    botId: Bot["id"],
+    playerName: User["robloxUsername"],
+  ): Promise<void> {
     await this.wsManager.sendMessage(
       botId,
       createBotActionRequest("send_trade_request", botId, {
@@ -334,13 +340,33 @@ export class GameSessionManagerService implements OnModuleInit {
 
   async getBotInventoryQuantities(
     botId: Bot["id"],
-    items: Array<{ name: string; category: string }>,
+    items: Array<Pick<TradeItem, "name" | "category">>,
   ): Promise<BotActionResponse<"get_inventory_quantities">> {
     return this.executeBotRead<BotActionResponse<"get_inventory_quantities">>(
       botId,
       "get_inventory_quantities",
       { items },
     );
+  }
+
+  // Mutation, so it rides executeBotAction — but deleteEntry is idempotent on the Lua side.
+  async deleteSettlementJournal(
+    botId: Bot["id"],
+    botTradeId: BotTrade["id"],
+  ): Promise<void> {
+    const response = await this.executeBotAction<
+      BotActionResponse<"delete_settlement">
+    >(
+      botId,
+      "delete_settlement",
+      { botTradeId },
+      SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS,
+    );
+
+    if (!response.success)
+      throw new Error(
+        `Failed to delete settlement journal ${botTradeId} on bot ${botId}: ${response.error ?? "unknown error"}`,
+      );
   }
 
   async getAllLobbyPlayers(botId: Bot["id"]) {

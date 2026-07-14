@@ -32,6 +32,8 @@ function createEventManager() {
   const updateItemDetailsHandler = createHandler();
   const disconnectModalHandler = createHandler();
   const debugLogHandler = createHandler();
+  const settlementReplayHandler = createHandler();
+  const settlementCorruptHandler = createHandler();
 
   const service = new EventManagerService(
     connectionHandler as never,
@@ -46,6 +48,8 @@ function createEventManager() {
     updateItemDetailsHandler as never,
     disconnectModalHandler as never,
     debugLogHandler as never,
+    settlementReplayHandler as never,
+    settlementCorruptHandler as never,
   );
   service.onModuleInit();
 

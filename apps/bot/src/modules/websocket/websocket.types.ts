@@ -1,4 +1,9 @@
-import type { TradeCancelReason } from "@bloxswaps/database";
+import type {
+  Bot,
+  BotTrade,
+  TradeCancelReason,
+  User,
+} from "@bloxswaps/database";
 import type { z } from "zod";
 import type { ItemsMapSchema } from "../../schemas/shared/common.schema";
 import type { GameData, TradeItem } from "./schemas";
@@ -24,13 +29,14 @@ export type BotAction =
   | "get_all_players"
   | "update_item_details"
   | "send_trade_request"
-  | "get_inventory_quantities";
+  | "get_inventory_quantities"
+  | "delete_settlement";
 
 export interface TradeState {
-  tradeId: number; // this no longer refers to the trade id, but the bot trade id
-  userId: string; // this refers to the user id in the database
-  robloxUserId: string;
-  robloxUsername: string;
+  tradeId: BotTrade["id"]; // this no longer refers to the trade id, but the bot trade id
+  userId: User["id"]; // this refers to the user id in the database
+  robloxUserId: User["robloxUserId"];
+  robloxUsername: User["robloxUsername"];
   startedAt?: number; // ms epoch — stamped by setBotTrade on first set, preserved across updates
   cancellationReason?: TradeCancelReason;
   acceptRequestedAt?: number;
@@ -44,7 +50,7 @@ export interface TradeState {
 
 interface BaseMessage {
   messageId: string;
-  botId: string;
+  botId: Bot["id"];
   type: string;
   timestamp: number;
 }

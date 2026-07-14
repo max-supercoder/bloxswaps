@@ -378,6 +378,7 @@ export function createHandlerContextMock(): {
     }),
     createBotState: vi.fn(),
     sendBotAction: vi.fn().mockResolvedValue({ success: true }),
+    deleteSettlementJournal: vi.fn().mockResolvedValue({ success: true }),
   };
 
   const tradeService = {
