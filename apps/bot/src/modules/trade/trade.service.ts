@@ -9,6 +9,7 @@ import {
   TradeCancelReason,
   TradeRole,
   TradeStatus,
+  type User,
 } from "@bloxswaps/database";
 import {
   PrismaService,
@@ -70,7 +71,7 @@ function isTransientPrismaError(error: unknown): boolean {
 export class TradeService {
   private readonly logger = new Logger(TradeService.name);
 
-  private readonly tradeStatusLocks = new Map<string, Promise<void>>();
+  private readonly tradeStatusLocks = new Map<Trade["id"], Promise<void>>();
 
   private readonly tradeInclude = {
     botTrades: {
@@ -124,7 +125,7 @@ export class TradeService {
     await this.redis.markTradeJoined(tradeId, TRADE_JOINED_TTL_MS);
   }
 
-  private async acquireTradeLock(tradeId: string): Promise<() => void> {
+  private async acquireTradeLock(tradeId: Trade["id"]): Promise<() => void> {
     let release: (() => void) | undefined;
     const prev = this.tradeStatusLocks.get(tradeId) || Promise.resolve();
     const lock = new Promise<void>((resolve) => {
@@ -439,7 +440,10 @@ export class TradeService {
    * Delegates to the shared TradeCancellationService — it handles the postgres
    * status updates, redis deallocation, and quantity publish in one step.
    */
-  async cancelEntireTrade(tradeId: string, cancelReason?: TradeCancelReason) {
+  async cancelEntireTrade(
+    tradeId: Trade["id"],
+    cancelReason?: TradeCancelReason,
+  ) {
     const trade = await this.prisma.trade.findUnique({
       where: { id: tradeId },
       include: {
@@ -518,7 +522,7 @@ export class TradeService {
    * @param inProgressOnly Only return if status is IN_PROGRESS
    */
   async getTradeById(
-    tradeId: string,
+    tradeId: Trade["id"],
     inProgressOnly = false,
   ): Promise<TradeWithAllRelations | null> {
     if (inProgressOnly) {
@@ -541,7 +545,7 @@ export class TradeService {
    * @param inProgressOnly Only return if status is IN_PROGRESS
    */
   async getBotTradeById(
-    botTradeId: number,
+    botTradeId: BotTrade["id"],
     inProgressOnly = false,
   ): Promise<BotTradeWithAllRelations | null> {
     if (inProgressOnly) {
@@ -564,8 +568,8 @@ export class TradeService {
    * can decide whether identity is unambiguous before recovering.
    */
   async getBotTradesByUser(
-    botId: string,
-    robloxUserId: string,
+    botId: Bot["id"],
+    robloxUserId: User["robloxUserId"],
   ): Promise<BotTradeWithAllRelations[]> {
     return this.prisma.botTrade.findMany({
       where: {
@@ -581,7 +585,8 @@ export class TradeService {
   /**
    * Get roblox user IDs that have active (IN_PROGRESS) bot trades for a specific bot
    */
-  async getActiveTradeUserIds(botId: string): Promise<Set<number>> {
+  // Set<number>, not Set<User["robloxUserId"]>: it is tested against the numeric ids the Roblox API returns.
+  async getActiveTradeUserIds(botId: Bot["id"]): Promise<Set<number>> {
     const botTrades = await this.prisma.botTrade.findMany({
       where: {
         botId,
@@ -600,7 +605,7 @@ export class TradeService {
    * (uncompleted) inventory request. Used to gate friend request acceptance.
    */
   async hasActiveTradeOrInventoryRequest(
-    robloxUserId: string,
+    robloxUserId: User["robloxUserId"],
   ): Promise<boolean> {
     const [trade, inventoryRequest] = await Promise.all([
       this.prisma.trade.findFirst({
@@ -624,10 +629,10 @@ export class TradeService {
   /**
    * Get trade details for a specific user
    * @param robloxUsername - The Roblox username of the user to get the trade for
-   * @returns The trade with all relations if found, otherwise null
+   * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
    */
   async getUserTrade(
-    robloxUsername: string,
+    robloxUsername: User["robloxUsername"],
   ): Promise<TradeWithAllRelations | null> {
     try {
       const trade = await this.prisma.trade.findFirst({
@@ -644,10 +649,8 @@ export class TradeService {
 
       return trade;
     } catch (error) {
-      this.logger.error(
-        `Failed to get trade for user ${robloxUsername}:`,
-        error,
-      );
+      this.logger.error(`Failed to get trade for user ${robloxUsername}:`);
+      this.logger.error(error);
       return null;
     }
   }

@@ -927,12 +927,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   }
 
   private formatItemChanges(
-    changes: Array<{
-      name: string;
-      category: string;
-      expected: number;
-      actual: number;
-    }>,
+    changes: TradeSettlementVerification["details"]["botReceiptChanges"],
     hasExpectedItems: boolean,
     isAvailable: boolean,
     unavailableLabel: string,

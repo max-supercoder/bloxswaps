@@ -28,9 +28,10 @@ import { TaskManagerService } from "../task/task-manager.service";
 import { UserService } from "../user/user.service";
 
 interface BlockRequest {
+  // Roblox sends the user id as a number; User.robloxUserId is a String column
   userId: number;
   cookie: string;
-  botId: string;
+  botId: Bot["id"];
   timestamp: number;
 }
 
@@ -43,7 +44,7 @@ type QueueType = "block" | "unblock";
 
 // Interface for the GameSessionManager dependency (injected later, not at construction)
 interface GameSessionManagerLike {
-  getAllLobbyPlayers(botId: string): Promise<Array<{
+  getAllLobbyPlayers(botId: Bot["id"]): Promise<Array<{
     userId: number;
     displayName: string;
     username: string;
@@ -61,21 +62,21 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   private gameSessionManager: GameSessionManagerLike | null = null;
   private blockQueue: BlockRequest[] = [];
   private unblockQueue: BlockRequest[] = [];
-  private blockedUsersByBot: Map<string, Map<number, ActiveBlockState>> =
+  private blockedUsersByBot: Map<Bot["id"], Map<number, ActiveBlockState>> =
     new Map();
   private pendingBlocks = new Set<string>();
   private pendingUnblocks = new Set<string>();
   private isProcessingBlocks = false;
   private isProcessingUnblocks = false;
   // Per-bot counters so each account's budget is tracked independently
-  private blockCountByBot: Map<string, number> = new Map();
-  private unblockCountByBot: Map<string, number> = new Map();
-  private blockResetByBot: Map<string, number> = new Map();
-  private unblockResetByBot: Map<string, number> = new Map();
+  private blockCountByBot: Map<Bot["id"], number> = new Map();
+  private unblockCountByBot: Map<Bot["id"], number> = new Map();
+  private blockResetByBot: Map<Bot["id"], number> = new Map();
+  private unblockResetByBot: Map<Bot["id"], number> = new Map();
   // `${type}:${botId}` -> epoch ms until which Roblox told us (via x-ratelimit-reset) to back off.
   private rateLimitedUntil: Map<string, number> = new Map();
 
-  private delayedBlocksByBot: Map<string, Map<number, NodeJS.Timeout>> =
+  private delayedBlocksByBot: Map<Bot["id"], Map<number, NodeJS.Timeout>> =
     new Map();
   private blockQueueInterval: NodeJS.Timeout | null = null;
   private unblockQueueInterval: NodeJS.Timeout | null = null;
@@ -97,13 +98,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     this.gameSessionManager = gsm;
   }
 
-  private getBlockKey(userId: number, botId: string): string {
+  private getBlockKey(userId: number, botId: Bot["id"]): string {
     return `${botId}:${userId}`;
   }
 
   private getOrCreateBotMap<T>(
-    store: Map<string, Map<number, T>>,
-    botId: string,
+    store: Map<Bot["id"], Map<number, T>>,
+    botId: Bot["id"],
   ): Map<number, T> {
     const existing = store.get(botId);
     if (existing) return existing;
@@ -115,13 +116,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
 
   private setBlockedUser(
     userId: number,
-    botId: string,
+    botId: Bot["id"],
     data: ActiveBlockState,
   ): void {
     this.getOrCreateBotMap(this.blockedUsersByBot, botId).set(userId, data);
   }
 
-  private clearBlockedUser(userId: number, botId: string): void {
+  private clearBlockedUser(userId: number, botId: Bot["id"]): void {
     const blockedUsers = this.blockedUsersByBot.get(botId);
     if (!blockedUsers) return;
 
@@ -129,14 +130,14 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     if (blockedUsers.size === 0) this.blockedUsersByBot.delete(botId);
   }
 
-  private removeQueuedBlockRequest(userId: number, botId: string): void {
+  private removeQueuedBlockRequest(userId: number, botId: Bot["id"]): void {
     this.pendingBlocks.delete(this.getBlockKey(userId, botId));
     this.blockQueue = this.blockQueue.filter((request) => {
       return !(request.userId === userId && request.botId === botId);
     });
   }
 
-  private removeQueuedUnblockRequest(userId: number, botId: string): void {
+  private removeQueuedUnblockRequest(userId: number, botId: Bot["id"]): void {
     this.pendingUnblocks.delete(this.getBlockKey(userId, botId));
     this.unblockQueue = this.unblockQueue.filter((request) => {
       return !(request.userId === userId && request.botId === botId);
@@ -204,7 +205,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     return Boolean(this.delayedBlocksByBot.get(botId)?.has(robloxUserId));
   }
 
-  hasPendingBlock(userId: number, botId: string): boolean {
+  hasPendingBlock(userId: number, botId: Bot["id"]): boolean {
     return this.pendingBlocks.has(this.getBlockKey(userId, botId));
   }
 
@@ -224,9 +225,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   ) {
     const isAdmin = await this.userService.isAdmin(userId.toString());
 
-    if (isAdmin) {
-      throw new Error(`User ${userId} is an admin, skipping block`);
-    }
+    if (isAdmin) throw new Error(`User ${userId} is an admin, skipping block`);
 
     // A block kicks the user out of the bot's server, and a multi-bot trade still owes them legs on
     // other bots — blocking between legs stranded the trade.
@@ -238,30 +237,27 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
         },
       });
 
-      if (inProgressLegs > 0) {
+      if (inProgressLegs > 0)
         throw new Error(
           `User ${userId} has an in-progress bot trade, skipping block`,
         );
-      }
     }
 
-    if (!this.gameSessionManager) {
+    if (!this.gameSessionManager)
       throw new Error("GameSessionManager not initialized");
-    }
 
     const players = await this.gameSessionManager.getAllLobbyPlayers(botId);
 
     const isInGame = players?.some((player) => player.userId === userId);
 
-    if (!isInGame) {
+    if (!isInGame)
       throw new Error(`User ${userId} is not in the game, skipping block`);
-    }
   }
 
   /**
    * Add a user to the block queue (with admin check)
    */
-  async blockUser(userId: number, botId: string) {
+  async blockUser(userId: number, botId: Bot["id"]) {
     const blockKey = this.getBlockKey(userId, botId);
     if (
       this.isUserBlocked(userId, botId) ||
@@ -361,7 +357,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    */
   async blockUserImmediately(
     userId: number,
-    botId: string,
+    botId: Bot["id"],
     options: {
       maxRetries?: number;
       permanent?: boolean;
@@ -443,7 +439,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   /**
    * Add a user to the unblock queue
    */
-  async unblockUser(userId: number, botId: string) {
+  async unblockUser(userId: number, botId: Bot["id"]) {
     const unblockKey = this.getBlockKey(userId, botId);
     if (this.pendingUnblocks.has(unblockKey)) return;
 
@@ -629,7 +625,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       // Collect all users whose block duration has elapsed
       const expired: Array<{
         userId: number;
-        botId: string;
+        botId: Bot["id"];
         timestamp: number;
         permanent?: boolean;
       }> = [];
@@ -667,7 +663,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   /**
    * Schedule an unblock task for a user
    */
-  private scheduleUnblockTask(userId: number, botId: string): void {
+  private scheduleUnblockTask(userId: number, botId: Bot["id"]): void {
     const unblockTask = new RobloxUnblockTask(
       botId,
       userId,
@@ -690,7 +686,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     blockRequestCount: number;
     unblockRequestCount: number;
   } {
-    const sum = (map: Map<string, number>) =>
+    const sum = (map: Map<Bot["id"], number>) =>
       [...map.values()].reduce((a, b) => a + b, 0);
     return {
       blockQueueLength: this.blockQueue.length,
@@ -709,7 +705,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   /**
    * Check if a user is currently blocked
    */
-  isUserBlocked(userId: number, botId: string): boolean {
+  isUserBlocked(userId: number, botId: Bot["id"]): boolean {
     return Boolean(this.blockedUsersByBot.get(botId)?.has(userId));
   }
 }

@@ -6,11 +6,9 @@ interface InventoryItem {
   inGameName: string;
 }
 
-type ItemChange = {
-  name: string;
-  category: string;
-  expected: number;
-  actual: number;
+export type ItemChange = Pick<TradeItem, "name" | "category"> & {
+  expected: TradeItem["quantity"];
+  actual: number; // signed delta between snapshots, not a quantity field
 };
 
 type VerificationSignal = boolean | null;

@@ -1,4 +1,10 @@
-import type { Bot, BotTrade, User } from "@bloxswaps/database";
+import type {
+  Bot,
+  BotTrade,
+  ItemDetails,
+  TradeItem as TradeItemModel,
+  User,
+} from "@bloxswaps/database";
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -89,7 +95,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         robloxUsername: tradeState.robloxUsername,
       });
 
-      // The user is credited, so the witness has done its job. Strictly after completeBotTrade (I5).
+      // The user is credited, so the witness has done its job. Strictly after completeBotTrade.
       this.deleteSettlementJournal(botId, tradeState.tradeId);
 
       // User-facing messaging only — runs after completeBotTrade commits but
@@ -480,7 +486,10 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     dbItems: BotTradeWithAllRelations["items"],
     messageItems: NonNullable<TradeCompletedMessage["tradeItems"]>,
   ): boolean {
-    const itemKey = (name: string, quantity: number) => `${name}:${quantity}`;
+    const itemKey = (
+      name: ItemDetails["inGameName"],
+      quantity: TradeItemModel["quantity"],
+    ) => `${name}:${quantity}`;
 
     const dbUserItems = new Set(
       dbItems

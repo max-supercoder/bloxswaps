@@ -62,9 +62,9 @@ export interface BotActionRequest extends BaseMessage {
 }
 
 type Player = {
-  displayName: string;
-  username: string;
-  userId: number;
+  displayName: User["robloxDisplayName"];
+  username: User["robloxUsername"];
+  userId: number; // Lua sends the roblox id as a number; User.robloxUserId is a String column
   isLoaded: boolean;
   Level?: number;
   Prestige?: number;
@@ -91,7 +91,7 @@ type PreciseBotActionPayloads = {
   };
   get_user_inventory: {
     items?: z.infer<typeof ItemsMapSchema>;
-    playerName: string;
+    playerName: User["robloxUsername"];
   };
   get_all_players: {
     players: Player[];
@@ -101,7 +101,7 @@ type PreciseBotActionPayloads = {
     error?: string;
   };
   send_trade_request: {
-    playerName: string;
+    playerName: User["robloxUsername"];
     error?: string;
   };
   get_inventory_quantities: {

@@ -74,9 +74,7 @@ local function writeEntry(entry: any)
 	local path = entryPath(entry.botTradeId)
 
 	local ok, err = pcall(function()
-		if not isfolder(SETTLEMENT_JOURNAL_DIR) then
-			makefolder(SETTLEMENT_JOURNAL_DIR)
-		end
+		if not isfolder(SETTLEMENT_JOURNAL_DIR) then makefolder(SETTLEMENT_JOURNAL_DIR) end
 		writefile(path, HttpService:JSONEncode(entry))
 	end)
 
@@ -117,15 +115,12 @@ local function trimBaseline(baseline: any, expectedUserItems: any, expectedBotIt
 
 	local trimmed = {}
 	for _, item in ipairs(baseline) do
-		if wanted[tostring(item.inGameName)] then
-			table.insert(trimmed, item)
-		end
+		if wanted[tostring(item.inGameName)] then table.insert(trimmed, item) end
 	end
 
 	return trimmed
 end
 
--- Build the entry body from the live trade context (TradeHandlerModule.getTradeContext())
 local function buildEntry(botTradeId: number, context: any): any
 	local snapshot = context and context.snapshot
 	local expectedUserItems = snapshot and snapshot.userItems or {}
@@ -161,7 +156,7 @@ end
 -- botTradeId may be nil: a reauth or a timeout cancel can clear the API's flag mid-accept, so the
 -- leg this module itself last wrote a pending entry for is the fallback authority. It can never be
 -- the wrong leg — writePending is the only thing that precedes AcceptTrade:FireServer.
-local function markSettled(botTradeId: number?, receivedItems: any?, tradeItems: any?)
+local function markSettled(botTradeId: number?, receivedItems: any?)
 	if not hasFileSystem() then
 		logEvent("error", "CRITICAL: items moved for " .. tostring(botTradeId) .. " but the executor has no filesystem API — no settled witness")
 		return
@@ -183,12 +178,7 @@ local function markSettled(botTradeId: number?, receivedItems: any?, tradeItems:
 
 	entry.state = "settled"
 	entry.settledTs = os.time()
-	if receivedItems then
-		entry.receivedItems = receivedItems
-	end
-	if tradeItems then
-		entry.tradeItems = tradeItems
-	end
+	if receivedItems then entry.receivedItems = receivedItems end
 
 	local success, err = pcall(writeEntry, entry)
 	if not success then
@@ -316,7 +306,6 @@ getgenv().SettlementJournalModule = {
 	writePending = writePending,
 	markSettled = markSettled,
 	deleteEntry = deleteEntry,
-	replayAll = replayAll,
 	scheduleReplay = scheduleReplay,
 	startReplayLoop = startReplayLoop,
 }

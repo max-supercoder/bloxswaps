@@ -410,7 +410,7 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 		-- journal resolves its own id and never needs botState, which a reauth or a timeout cancel may
 		-- already have cleared. It must never abort this handler — the items are already gone.
 		if getgenv().SettlementJournalModule then
-			local settled, err = pcall(getgenv().SettlementJournalModule.markSettled, tradeId, formattedReceivedItems, tradeItems)
+			local settled, err = pcall(getgenv().SettlementJournalModule.markSettled, tradeId, formattedReceivedItems)
 			if not settled and getgenv().WebSocketModule then
 				getgenv().WebSocketModule.logEvent("error", "[TRADE] markSettled raised for botTradeId=" .. tostring(tradeId) .. ": " .. tostring(err))
 			end
