@@ -210,16 +210,22 @@ export class TradeCancellationService {
       },
     });
 
+    // The redis contract is keyed by bot, so two legs on one bot must MERGE — assigning would drop
+    // the first and strand its reservation. The allocator cannot currently produce that shape
+    // (allocate_trade.lua keys botAllocations by botId, so persist-trade writes one leg per bot) and
+    // no @@unique enforces it, so merge rather than depend on it.
     const payload: SuccessfulRedisAllocationResult["allocation"] = {};
     for (const leg of legs) {
-      payload[leg.botId] = {
-        executionOrder: leg.executionOrder,
-        items: leg.items.map((item) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity,
-          tradeRole: item.tradeRole,
-        })),
-      };
+      const items = leg.items.map((item) => ({
+        itemDetailsId: item.itemDetailsId,
+        quantity: item.quantity,
+        tradeRole: item.tradeRole,
+      }));
+
+      const existing = payload[leg.botId];
+      payload[leg.botId] = existing
+        ? { ...existing, items: [...existing.items, ...items] }
+        : { executionOrder: leg.executionOrder, items };
     }
 
     return payload;
