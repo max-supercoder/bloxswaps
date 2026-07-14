@@ -210,25 +210,25 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * The goal of blocking someone is to free up lobby space after a trade.
-   * We ensure block preconditions are met:
-   * - not an admin
-   * - not mid-trade
-   * - still in the lobby
+   * Blocking frees lobby space after a trade, so it is skipped for an admin, for a user still owed
+   * legs on other bots (a block kicks them out of the server, which stranded the trade), and for a
+   * user who already left. Those are expected and return false.
+   *
+   * A database or session failure is NOT expected and throws — swallowing it would make a broken
+   * database look exactly like "this user is not eligible", and the block would vanish silently.
    *
    * Bans and impersonators set skipActiveTradeCheck — they come out even mid-trade.
    */
-  private async checkBlockPreconditions(
+  private async canBlock(
     userId: number,
     botId: Bot["id"],
     { skipActiveTradeCheck = false }: { skipActiveTradeCheck?: boolean } = {},
-  ) {
-    const isAdmin = await this.userService.isAdmin(userId.toString());
+  ): Promise<boolean> {
+    if (!this.gameSessionManager)
+      throw new Error("GameSessionManager not initialized");
 
-    if (isAdmin) throw new Error(`User ${userId} is an admin, skipping block`);
+    if (await this.userService.isAdmin(userId.toString())) return false;
 
-    // A block kicks the user out of the bot's server, and a multi-bot trade still owes them legs on
-    // other bots — blocking between legs stranded the trade.
     if (!skipActiveTradeCheck) {
       const inProgressLegs = await this.prisma.botTrade.count({
         where: {
@@ -237,21 +237,12 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
         },
       });
 
-      if (inProgressLegs > 0)
-        throw new Error(
-          `User ${userId} has an in-progress bot trade, skipping block`,
-        );
+      if (inProgressLegs > 0) return false;
     }
-
-    if (!this.gameSessionManager)
-      throw new Error("GameSessionManager not initialized");
 
     const players = await this.gameSessionManager.getAllLobbyPlayers(botId);
 
-    const isInGame = players?.some((player) => player.userId === userId);
-
-    if (!isInGame)
-      throw new Error(`User ${userId} is not in the game, skipping block`);
+    return Boolean(players?.some((player) => player.userId === userId));
   }
 
   /**
@@ -264,24 +255,17 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       this.hasPendingBlock(userId, botId)
     )
       return;
+    if (!(await this.canBlock(userId, botId))) return;
 
-    try {
-      await this.checkBlockPreconditions(userId, botId);
+    const cookieInfo = await this.cookieManager.getValidCookie(botId);
 
-      const cookieInfo = await this.cookieManager.getValidCookie(botId);
-      const blockRequest = {
-        userId,
-        cookie: cookieInfo.cookie,
-        botId,
-        timestamp: Date.now(),
-      };
-
-      this.blockQueue.push(blockRequest);
-      this.pendingBlocks.add(blockKey);
-    } catch {
-      // because we know the reasons admin or not ingame, or no cookie (no surprises)
-      return;
-    }
+    this.blockQueue.push({
+      userId,
+      cookie: cookieInfo.cookie,
+      botId,
+      timestamp: Date.now(),
+    });
+    this.pendingBlocks.add(blockKey);
   }
 
   /**
@@ -372,10 +356,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     this.removeQueuedBlockRequest(userId, botId);
     this.removeQueuedUnblockRequest(userId, botId);
 
+    // The catch below is the terminal handler for this fire-and-forget path, so it must only ever see
+    // a real failure — an expected skip returns before it and never reaches the error log.
     try {
-      await this.checkBlockPreconditions(userId, botId, {
+      const eligible = await this.canBlock(userId, botId, {
         skipActiveTradeCheck: permanent || isImpersonator,
       });
+      if (!eligible) return;
 
       const cookieInfo = await this.cookieManager.getValidCookie(botId);
       let blocked = false;
