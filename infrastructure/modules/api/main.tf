@@ -171,8 +171,8 @@ module "ecs_service" {
 
   # 2 vCPU — 1 vCPU pegged 100% under burst, stalling the event loop and tripping
   # health checks (slow /items + 502s, 2026-06-30). Fargate requires >=4GB at 2 vCPU.
-  cpu    = 2048
-  memory = 4096
+  cpu    = var.cpu
+  memory = var.memory
 
   subnet_ids         = var.private_subnets
   security_group_ids = [aws_security_group.api.id]
@@ -187,9 +187,9 @@ module "ecs_service" {
   # min(autoscaling_min_capacity, desired_count), so desired_count must also be
   # >= 2 or the floor silently stays at 1.
   enable_autoscaling       = true
-  desired_count            = 2
-  autoscaling_min_capacity = 2
-  autoscaling_max_capacity = 10
+  desired_count            = var.desired_count
+  autoscaling_min_capacity = var.autoscaling_min_capacity
+  autoscaling_max_capacity = var.autoscaling_max_capacity
 
   autoscaling_policies = {
     cpu = {
@@ -241,8 +241,8 @@ module "ecs_service" {
   container_definitions = {
     "bloxswaps-${var.environment}-api-container" = {
       image     = var.container_image
-      cpu       = 2048
-      memory    = 4096
+      cpu       = var.cpu
+      memory    = var.memory
       essential = true
 
       portMappings = [

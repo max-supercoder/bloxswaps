@@ -75,3 +75,33 @@ variable "redis_url" {
   description = "The Redis connection URL"
   type        = string
 }
+
+variable "cpu" {
+  description = "Task-level CPU units for the API service"
+  type        = number
+  default     = 2048
+}
+
+variable "memory" {
+  description = "Task-level memory (MiB) for the API service"
+  type        = number
+  default     = 4096
+}
+
+variable "desired_count" {
+  description = "Desired number of API tasks"
+  type        = number
+  default     = 2
+}
+
+variable "autoscaling_min_capacity" {
+  description = "Minimum number of API tasks"
+  type        = number
+  default     = 2
+}
+
+variable "autoscaling_max_capacity" {
+  description = "Maximum number of API tasks"
+  type        = number
+  default     = 10
+}
