@@ -4,6 +4,11 @@
 
 export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
 
+// Bound the settlement-journal read so a wedged emulator can not hold the device lock - 10 seconds.
+// Deliberately NOT applied to the bot lifecycle ops (connect/push/launch/cookie): those cross the
+// internet to the emulator hosts and a tight cap there would fail bot startup fleet-wide.
+export const ADB_COMMAND_TIMEOUT_MS = 10 * 1000;
+
 // Max time an event handler may run before the per-bot queue abandons it and moves on - 15 seconds.
 // A handler still running past this is wedged on an unresponsive bot; bailing fast frees the bot's serial queue.
 export const HANDLER_TIMEOUT_MS = 15 * 1000;

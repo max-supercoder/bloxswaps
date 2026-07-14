@@ -1,7 +1,10 @@
 import type { BotTrade } from "@bloxswaps/database";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
-import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
+import {
+  SETTLEMENT_REVIEW_WEBHOOK,
+  TRADE_INTEGRITY_WEBHOOK,
+} from "../../../../constants/webhook.constants";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { SettlementReplayMessage, TradeItem } from "../../schemas";
 import { getInventoryKey } from "../../utils/inventory-verification";
@@ -92,6 +95,7 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
         "CRITICAL: Settlement Replay Received Items Mismatch",
         message,
         [
+          `- **Parent Trade ID:** ${botTrade.trade.id}`,
           `- **Bot Trade Status:** ${botTrade.status}`,
           `- **Received Items:** ${this.formatTradeItems(receivedItems)}`,
           `- **Reason:** The Roblox server reported items the bot never expected to receive, so the leg is not credited. Journal file KEPT.`,
@@ -122,12 +126,18 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
     // The leg is live right now — its own pending entry is not stranded. The next sweep retries it.
     if (this.ctx.gameSessionManager.getBotState(botId)?.currentTrade) return;
 
-    await this.alert("CRITICAL: Stranded Pending Settlement Entry", message, [
-      `- **Bot Trade Status:** ${botTrade.status}`,
-      // The pre-accept quantities are what the bot's inventory has to be compared against by hand.
-      `- **Bot Quantities Before Accept:** ${message.botInventoryBaseline.map((item) => `${item.inGameName} [${item.type}] x${item.quantity}`).join(", ") || "none"}`,
-      `- **Reason:** The bot fired AcceptTrade for this leg and nothing resolved the entry in-window, so it is unknown whether the items moved. Journal file KEPT — compare the bot's inventory to the quantities above and settle by hand.`,
-    ]);
+    await this.alert(
+      "Settlement Review: Stranded Pending Entry",
+      message,
+      [
+        `- **Parent Trade ID:** ${botTrade.trade.id}`,
+        `- **Bot Trade Status:** ${botTrade.status}`,
+        // The pre-accept quantities are what the bot's inventory has to be compared against by hand.
+        `- **Bot Quantities Before Accept:** ${message.botInventoryBaseline.map((item) => `${item.inGameName} [${item.type}] x${item.quantity}`).join(", ") || "none"}`,
+        `- **Reason:** The bot fired AcceptTrade for this leg and nothing resolved the entry in-window, so it is unknown whether the items moved. Journal file KEPT — compare the bot's inventory to the quantities above and settle by hand.`,
+      ],
+      SETTLEMENT_REVIEW_WEBHOOK,
+    );
   }
 
   // completeBotTrade un-cancels a CANCELLED leg and credits the user, and is idempotent. It
@@ -148,6 +158,7 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
         "CRITICAL: Settlement Replay completeBotTrade Failed — Items Moved Without DB Settlement",
         message,
         [
+          `- **Parent Trade ID:** ${botTrade.trade.id}`,
           `- **Bot Trade Status:** ${botTrade.status}`,
           `- **Error:** ${errorMessage}`,
         ],
@@ -194,6 +205,7 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
     title: string,
     message: SettlementReplayMessage,
     extraLines: string[],
+    webhook: string = TRADE_INTEGRITY_WEBHOOK,
   ): Promise<void> {
     if (this.alerted.has(message.botTradeId)) return;
     this.alerted.add(message.botTradeId);
@@ -210,7 +222,7 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
         `- **Expected Bot Items:** ${this.formatTradeItems(message.expectedBotItems)}`,
         ...extraLines,
       ].join("\n"),
-      TRADE_INTEGRITY_WEBHOOK,
+      webhook,
     );
   }
 }

@@ -12,6 +12,7 @@ import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { NotificationService } from "../notification/notification.service";
+import type { SettlementCorruptMessage } from "../websocket/schemas";
 import { AdbService } from "./adb.service";
 import { MessagingService } from "./messaging.service";
 import { VipServerService } from "./vip-server.service";
@@ -346,6 +347,19 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.lastReconnectTime.delete(botId);
     this.syncRedisLiveSet();
     await this.tryReconnect(botId, true);
+  }
+
+  // A corrupt journal entry only exists on the emulator, so the alert has to go and fetch it.
+  async readSettlementJournalFile(
+    botId: Bot["id"],
+    file: SettlementCorruptMessage["file"],
+  ): Promise<string> {
+    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+    if (!bot.adbPort)
+      throw new Error(`Bot ${botId} has no adb port configured`);
+
+    return this.adbService.readSettlementJournalFile(bot.ip, bot.adbPort, file);
   }
 
   private acquireLaunchSlot(host: Bot["ip"]): Promise<void> {
