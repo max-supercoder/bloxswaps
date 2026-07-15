@@ -1,3 +1,8 @@
+module "certificate" {
+  source      = "../../modules/certificate"
+  domain_name = "staging.bloxswaps.com"
+}
+
 module "network" {
   source = "../../modules/network"
 
@@ -15,6 +20,8 @@ module "database" {
   vpc_id          = module.network.vpc_id
   vpn_sg_id       = module.vpn.vpn_sg_id
   api_sg_id       = module.api.api_sg_id
+  bot_api_sg_id   = module.bot_api.bot_api_sg_id
+  # No grafana in staging 
 }
 
 module "vpn" {
@@ -22,6 +29,7 @@ module "vpn" {
 
   environment   = var.environment
   vpc_id        = module.network.vpc_id
+  vpc_cidr      = var.vpc_cidr
   ssh_key_name  = var.ssh_key_name
   public_subnet = module.network.public_subnets[0]
 }
@@ -41,13 +49,18 @@ module "api" {
   vpc_id          = module.network.vpc_id
   private_subnets = module.network.private_subnets
   public_subnets  = module.network.public_subnets
-  certificate_arn = var.certificate_arn
+  certificate_arn = module.certificate.certificate_arn
 
   db_address    = module.database.db_address
   db_engine     = module.database.db_engine
   db_name       = module.database.db_name
   db_port       = module.database.db_port
   db_secret_arn = module.database.db_secret_arn
+
+  redis_url = module.redis.redis_url
+
+  proxy_secret_arn = module.proxy.proxy_secret_arn
+  # API sizing uses the module's small defaults (256/512, 1 task).
 }
 
 module "proxy" {
@@ -58,5 +71,40 @@ module "proxy" {
   cluster_arn     = module.cluster.cluster_arn
   private_subnets = module.network.private_subnets
   public_subnets  = module.network.public_subnets
-  certificate_arn = var.certificate_arn
+  certificate_arn = module.certificate.certificate_arn
+}
+
+module "redis" {
+  source = "../../modules/redis"
+
+  environment     = var.environment
+  private_subnets = module.network.private_subnets
+  vpc_id          = module.network.vpc_id
+  client_sg_ids = {
+    vpn     = module.vpn.vpn_sg_id
+    api     = module.api.api_sg_id
+    bot_api = module.bot_api.bot_api_sg_id
+  }
+}
+
+module "bot_api" {
+  source = "../../modules/bot-api"
+
+  environment                    = var.environment
+  cluster_arn                    = module.cluster.cluster_arn
+  vpc_id                         = module.network.vpc_id
+  vpn_sg_id                      = module.vpn.vpn_sg_id
+  private_subnets                = module.network.private_subnets
+  service_discovery_namespace_id = module.cluster.service_discovery_namespace_id
+
+  db_address    = module.database.db_address
+  db_engine     = module.database.db_engine
+  db_name       = module.database.db_name
+  db_port       = module.database.db_port
+  db_secret_arn = module.database.db_secret_arn
+
+  redis_url = module.redis.redis_url
+
+  proxy_secret_arn = module.proxy.proxy_secret_arn
+  proxy_url        = "https://proxy.staging.bloxswaps.com"
 }

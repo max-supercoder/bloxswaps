@@ -169,8 +169,7 @@ module "ecs_service" {
   name        = "bloxswaps-${var.environment}-api-service"
   cluster_arn = var.cluster_arn
 
-  # 2 vCPU — 1 vCPU pegged 100% under burst, stalling the event loop and tripping
-  # health checks (slow /items + 502s, 2026-06-30). Fargate requires >=4GB at 2 vCPU.
+  # Sized per environment via variables (defaults are the small staging values).
   cpu    = var.cpu
   memory = var.memory
 
@@ -179,13 +178,9 @@ module "ecs_service" {
 
   ignore_task_definition_changes = true
 
-  # Floor of 2 tasks — a single task must never be the whole fleet (a busy task
-  # that fails its health check would otherwise take the API down). Scale out
-  # earlier too: the default 75% average-CPU target missed bursts that pegged
-  # 100% and tripped health checks (incident 2026-06-20).
   # NOTE: this module sets the scaling-target floor to
-  # min(autoscaling_min_capacity, desired_count), so desired_count must also be
-  # >= 2 or the floor silently stays at 1.
+  # min(autoscaling_min_capacity, desired_count), so desired_count must be >=
+  # autoscaling_min_capacity or the floor silently stays lower than intended.
   enable_autoscaling       = true
   desired_count            = var.desired_count
   autoscaling_min_capacity = var.autoscaling_min_capacity

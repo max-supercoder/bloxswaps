@@ -76,32 +76,33 @@ variable "redis_url" {
   type        = string
 }
 
+# Sizing defaults are the small (staging) values; production overrides them.
 variable "cpu" {
   description = "Task-level CPU units for the API service"
   type        = number
-  default     = 2048
+  default     = 256
 }
 
 variable "memory" {
   description = "Task-level memory (MiB) for the API service"
   type        = number
-  default     = 4096
+  default     = 512
 }
 
 variable "desired_count" {
   description = "Desired number of API tasks"
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "autoscaling_min_capacity" {
   description = "Minimum number of API tasks"
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "autoscaling_max_capacity" {
   description = "Maximum number of API tasks"
   type        = number
-  default     = 10
+  default     = 2
 }
