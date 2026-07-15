@@ -44,11 +44,9 @@ export class TradeController {
     @Session() session: AuthenticatedSession,
   ): Promise<CancelOngoingTradesResponseDto> {
     await this.tradeService.cancelOngoingTrades(session.user.id);
-    const cooldownSeconds =
-      await this.tradeCooldownService.getCooldownRemainingSeconds(
-        session.user.id,
-      );
-    return { cooldownSeconds };
+    const cooldownExpiresAt =
+      await this.tradeCooldownService.getCooldownExpiresAt(session.user.id);
+    return { cooldownExpiresAt };
   }
 
   @Get("active")
