@@ -1,5 +1,8 @@
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
-import type { BotTradeResponseDto } from "@bloxswaps/dto";
+import type {
+  BotTradeResponseDto,
+  CancelOngoingTradesResponseDto,
+} from "@bloxswaps/dto";
 import {
   Button,
   Checkbox,
@@ -36,7 +39,9 @@ import { ItemSection, type TradeItemWithMeta } from "./TradeItems";
 interface IStartTradeModal {
   isDrawerOpened: boolean;
   onClose: () => void;
-  onCancelCooldownResolved?: (cooldownExpiresAt: Date | null) => void;
+  onCancelCooldownResolved?: (
+    cooldownSeconds: CancelOngoingTradesResponseDto["cooldownSeconds"],
+  ) => void;
 }
 
 /* ─── Stepper ─── */
@@ -579,12 +584,10 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
 
   const { mutate: cancelTrade, isPending: isCancelTradeLoading } =
     useCancelTrade(
-      ({ cooldownExpiresAt }) => {
+      ({ cooldownSeconds }) => {
         handleClose();
         clearActiveTrade();
-        onCancelCooldownResolved?.(
-          cooldownExpiresAt ? new Date(cooldownExpiresAt) : null,
-        );
+        onCancelCooldownResolved?.(cooldownSeconds);
       },
       (error) => {
         console.log("cancel trade error", error);

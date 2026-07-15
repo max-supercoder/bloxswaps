@@ -1,7 +1,7 @@
 import { TradeCancelReason, TradeStatus, User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
-import { addSeconds, differenceInSeconds, subSeconds } from "date-fns";
+import { addSeconds, subSeconds } from "date-fns";
 import {
   TRADE_CANCELLATION_EXTRA_SECONDS_PER_CANCELLATION,
   TRADE_CANCELLATION_LOOKBACK_SECONDS,
@@ -37,7 +37,8 @@ export class TradeCooldownService {
   async getCooldownRemainingSeconds(userId: User["id"]): Promise<number> {
     const expiresAt = await this.getCooldownExpiresAt(userId);
     if (!expiresAt) return 0;
-    return Math.max(0, differenceInSeconds(expiresAt, new Date()));
+    // Ceil, not truncate — the millisecond the cancellation write costs must not shave a second off the cooldown.
+    return Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / 1000));
   }
 
   /**

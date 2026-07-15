@@ -3,7 +3,12 @@ import {
   TradeCancelReason,
   TradeStatus,
 } from "@bloxswaps/database";
-import type { BotTradeResponseDto, TradeResponseDto } from "@bloxswaps/dto";
+
+import type {
+  BotTradeResponseDto,
+  CancelOngoingTradesResponseDto,
+  TradeResponseDto,
+} from "@bloxswaps/dto";
 import { tradeInventoryKeys } from "@web/src/hooks/inventory/keys";
 import { getQueryClient } from "@web/src/lib/queryClient";
 import { create } from "zustand";
@@ -28,7 +33,9 @@ interface TradeActions {
   setCurrentStep: (step: BotTradeResponseDto | null) => void;
   clearActiveTrade: () => void;
   applyTradeUpdate: (trade: TradeResponseDto) => Promise<void>;
-  setCancelCooldown: (expiresAt: Date | null) => void;
+  setCancelCooldown: (
+    cooldownSeconds: CancelOngoingTradesResponseDto["cooldownSeconds"],
+  ) => void;
   clearCancelCooldown: () => void;
 }
 
@@ -134,19 +141,9 @@ export const useTradeStore = create<TradeState & TradeActions>()(
           set({ currentStep: activeBotTrade });
         },
 
-        setCancelCooldown: (expiresAt) => {
-          if (!expiresAt) {
-            set({
-              cancelCooldownExpiresAt: null,
-              cancelCooldownInitialSeconds: null,
-            });
-            return;
-          }
-          const initialSeconds = Math.max(
-            0,
-            Math.floor((expiresAt.getTime() - Date.now()) / 1000),
-          );
-          if (initialSeconds <= 0) {
+        // Deadline is derived from the browser clock so a skewed API clock can't shorten the countdown.
+        setCancelCooldown: (cooldownSeconds) => {
+          if (cooldownSeconds <= 0) {
             set({
               cancelCooldownExpiresAt: null,
               cancelCooldownInitialSeconds: null,
@@ -154,8 +151,10 @@ export const useTradeStore = create<TradeState & TradeActions>()(
             return;
           }
           set({
-            cancelCooldownExpiresAt: expiresAt.toISOString(),
-            cancelCooldownInitialSeconds: initialSeconds,
+            cancelCooldownExpiresAt: new Date(
+              Date.now() + cooldownSeconds * 1000,
+            ).toISOString(),
+            cancelCooldownInitialSeconds: cooldownSeconds,
           });
         },
         clearCancelCooldown: () => {
