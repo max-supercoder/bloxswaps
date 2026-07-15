@@ -1,6 +1,8 @@
 import {
   type BotTrade,
   BotTradeStatus,
+  type Prisma,
+  type Trade,
   TradeCancelReason,
   TradeStatus,
 } from "@bloxswaps/database";
@@ -11,7 +13,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { RedisService } from "../redis/redis.service";
 import { TradeUtilsService } from "../trade/trade-utils.service";
-import { CANCEL_FROM_LEG_TX_OPTIONS } from "./trade-cancellation.constants";
+import { CANCEL_ABANDONED_LEG_TX_OPTIONS } from "./trade-cancellation.constants";
 import type {
   CancelTradeOptions,
   TradeWithBotTrades,
@@ -46,7 +48,7 @@ export class TradeCancellationService {
     }: CancelTradeOptions = {},
   ): Promise<void> {
     // Parent and child flips commit together so a crash mid-call can't orphan bot trades on a terminal parent.
-    const tradeCancelled = await this.prisma.$transaction(async (tx) => {
+    const deallocation = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.trade.updateMany({
         where: {
           status: TradeStatus.IN_PROGRESS,
@@ -58,64 +60,51 @@ export class TradeCancellationService {
           cancelReason: reason,
         },
       });
-      if (count === 0) return false;
+      if (count === 0) return null;
 
-      await tx.botTrade.updateMany({
-        where: {
-          id: { in: trade.botTrades.map((bt) => bt.id) },
-          status: BotTradeStatus.IN_PROGRESS,
-        },
-        data: { status: BotTradeStatus.CANCELLED },
-      });
-      return true;
+      const cancelledLegIds = await this.cancelInProgressLegs(tx, trade.id);
+      return this.buildDeallocationPayload(tx, cancelledLegIds);
     });
 
     // Race-safe: another caller already flipped the trade — skip redis side effects to avoid double-deallocating.
-    if (!tradeCancelled) return;
+    if (!deallocation) return;
 
-    await this.applyCancelSideEffects(trade, { releaseUserLock: true });
+    await this.applyCancelSideEffects(trade, {
+      releaseUserLock: true,
+      deallocation,
+    });
   }
 
-  // Cancel the triggering leg plus every following in-progress leg; finalize the parent once none remain in progress. Returns false if the leg had already settled.
-  async cancelTradeFromLeg(
+  // Cancel the triggering leg plus every other in-progress leg, then finalize the parent. Returns false if the leg had already settled.
+  async cancelTradeForAbandonedLeg(
     trade: TradeWithBotTrades,
     botTradeId: BotTrade["id"],
     reason: TradeCancelReason,
   ): Promise<boolean> {
-    const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
-    if (!leg) return false;
+    if (!trade.botTrades.some((bt) => bt.id === botTradeId)) return false;
 
     const cancellation = await this.prisma.$transaction(async (tx) => {
       // Serialize the "am I the last leg?" check with completeBotTrade's claim on the same parent, else both strand it IN_PROGRESS.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${trade.id}))`;
 
-      // Triggering leg — no-op if a completion beat us to it, so it can't cancel the following legs.
+      // Triggering leg — no-op if a completion beat us to it, so it can't cancel the rest.
       const { count } = await tx.botTrade.updateMany({
         where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
         data: { status: BotTradeStatus.CANCELLED },
       });
       if (count === 0) return null;
 
-      // Following legs — downstream in the sequence, unreachable now this is abandoned.
-      await tx.botTrade.updateMany({
-        where: {
-          tradeId: trade.id,
-          executionOrder: { gt: leg.executionOrder },
-          status: BotTradeStatus.IN_PROGRESS,
-        },
-        data: { status: BotTradeStatus.CANCELLED },
-      });
+      // Every other in-progress leg. Legs run in the order the user walks into each bot, not in
+      // executionOrder, so cancelling only the following ones stranded the legs they never reached.
+      // The triggering leg is already CANCELLED by the update above and this transaction sees its own
+      // write, so it never comes back from here — hence it is re-added to cancelledLegIds by hand.
+      const alsoCancelled = await this.cancelInProgressLegs(tx, trade.id);
 
-      // Finalize the parent only once no leg (incl. a still-settling preceding one) is in progress.
-      const inProgressLegs = await tx.botTrade.count({
-        where: { tradeId: trade.id, status: BotTradeStatus.IN_PROGRESS },
-      });
-      if (inProgressLegs > 0) return { parentFinalized: false };
-
+      // Nothing is in progress now, so we finalize — unless another caller beat us to it and already released the lock.
       const completedLegs = await tx.botTrade.count({
         where: { tradeId: trade.id, status: BotTradeStatus.COMPLETED },
       });
-      await tx.trade.updateMany({
+      const finalized = await tx.trade.updateMany({
         where: { id: trade.id, status: TradeStatus.IN_PROGRESS },
         data: {
           status:
@@ -126,33 +115,62 @@ export class TradeCancellationService {
           cancelReason: reason,
         },
       });
-      return { parentFinalized: true };
-    }, CANCEL_FROM_LEG_TX_OPTIONS);
+      return {
+        ownsUserLock: finalized.count > 0,
+        deallocation: await this.buildDeallocationPayload(tx, [
+          botTradeId,
+          ...alsoCancelled,
+        ]),
+      };
+    }, CANCEL_ABANDONED_LEG_TX_OPTIONS);
 
     // Another caller already flipped the triggering leg — skip redis side effects.
     if (!cancellation) return false;
 
     await this.applyCancelSideEffects(trade, {
-      releaseUserLock: cancellation.parentFinalized,
-      fromExecutionOrder: leg.executionOrder,
+      releaseUserLock: cancellation.ownsUserLock,
+      deallocation: cancellation.deallocation,
     });
     return true;
   }
 
-  // Reverse reservations (legs from fromExecutionOrder onward), optionally release the user lock, and publish.
+  /**
+   * Flip every in-progress leg of a trade to CANCELLED and return exactly the ones this call flipped.
+   *
+   * The caller's `trade` object is a pre-transaction read, so a leg that completed in between still
+   * says IN_PROGRESS there. Deallocating off it would release a reservation completeBotTrade has
+   * already released, and deallocate_trade.lua's floor-at-0 would then eat a *concurrent* trade's
+   * reservation on the same (bot, item) — putting stock that is already spoken for back on sale.
+   *
+   * The UPDATE is the source of truth, never a SELECT before it: transactions run READ COMMITTED, so
+   * a leg can complete between a read and a write. Postgres re-checks `status` against the freshly
+   * committed row, so only legs still in progress are flipped and RETURNING yields precisely those.
+   */
+  private async cancelInProgressLegs(
+    tx: Prisma.TransactionClient,
+    tradeId: Trade["id"],
+  ): Promise<BotTrade["id"][]> {
+    const legs = await tx.botTrade.updateManyAndReturn({
+      where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
+      data: { status: BotTradeStatus.CANCELLED },
+      select: { id: true },
+    });
+
+    return legs.map((leg) => leg.id);
+  }
+
+  // Reverse the reservations this call actually cancelled, optionally release the user lock, and publish.
   private async applyCancelSideEffects(
     trade: TradeWithBotTrades,
     {
       releaseUserLock,
-      fromExecutionOrder = 0,
+      deallocation,
     }: {
       releaseUserLock: boolean;
-      fromExecutionOrder?: BotTrade["executionOrder"];
+      deallocation: SuccessfulRedisAllocationResult["allocation"];
     },
   ): Promise<void> {
-    await this.redis.deallocateTrade(
-      this.tradeToDeallocationPayload(trade, fromExecutionOrder),
-    );
+    await this.redis.deallocateTrade(deallocation);
     if (releaseUserLock) await this.redis.releaseUserTradeLock(trade.userId);
     this.itemQuantityService
       .publishQuantities(this.tradeUtils.getTradeItemDetails(trade))
@@ -166,27 +184,48 @@ export class TradeCancellationService {
       );
   }
 
-  // Deallocation payload for in-progress legs with executionOrder >= fromExecutionOrder (default 0 = all); completed legs keep their reservations.
-  tradeToDeallocationPayload(
-    trade: TradeWithBotTrades,
-    fromExecutionOrder: BotTrade["executionOrder"] = 0,
-  ): SuccessfulRedisAllocationResult["allocation"] {
-    const payload: SuccessfulRedisAllocationResult["allocation"] = {};
+  /**
+   * Deallocation payload for exactly the legs the cancelling transaction flipped, read back inside
+   * that transaction.
+   *
+   * Deliberately NOT built from the caller's `trade.botTrades`: the caller decides what to load, so a
+   * leg it omitted would be cancelled and then never deallocated — and once the leg is terminal no
+   * retry reaches the side effects, so that reservation is stranded forever. Reading it here means
+   * the payload cannot be partial by construction.
+   */
+  private async buildDeallocationPayload(
+    tx: Prisma.TransactionClient,
+    cancelledLegIds: BotTrade["id"][],
+  ): Promise<SuccessfulRedisAllocationResult["allocation"]> {
+    if (cancelledLegIds.length === 0) return {};
 
-    for (const botTrade of trade.botTrades) {
-      if (
-        botTrade.status === BotTradeStatus.IN_PROGRESS &&
-        botTrade.executionOrder >= fromExecutionOrder
-      ) {
-        payload[botTrade.botId] = {
-          executionOrder: botTrade.executionOrder,
-          items: botTrade.items.map((item) => ({
-            itemDetailsId: item.itemDetailsId,
-            quantity: item.quantity,
-            tradeRole: item.tradeRole,
-          })),
-        };
-      }
+    const legs = await tx.botTrade.findMany({
+      where: { id: { in: cancelledLegIds } },
+      select: {
+        botId: true,
+        executionOrder: true,
+        items: {
+          select: { itemDetailsId: true, quantity: true, tradeRole: true },
+        },
+      },
+    });
+
+    // The redis contract is keyed by bot, so two legs on one bot must MERGE — assigning would drop
+    // the first and strand its reservation. The allocator cannot currently produce that shape
+    // (allocate_trade.lua keys botAllocations by botId, so persist-trade writes one leg per bot) and
+    // no @@unique enforces it, so merge rather than depend on it.
+    const payload: SuccessfulRedisAllocationResult["allocation"] = {};
+    for (const leg of legs) {
+      const items = leg.items.map((item) => ({
+        itemDetailsId: item.itemDetailsId,
+        quantity: item.quantity,
+        tradeRole: item.tradeRole,
+      }));
+
+      const existing = payload[leg.botId];
+      payload[leg.botId] = existing
+        ? { ...existing, items: [...existing.items, ...items] }
+        : { executionOrder: leg.executionOrder, items };
     }
 
     return payload;

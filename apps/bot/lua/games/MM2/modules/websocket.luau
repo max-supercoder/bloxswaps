@@ -140,6 +140,12 @@ local function authenticateBot()
 		authToken = getgenv().SocketConfig.authToken,
 	})
 	getgenv().SocketConfig.isAuthenticated = true
+
+	-- Replay any durable settlement entries the API never recorded (crash, deploy, lost frame)
+	if getgenv().SettlementJournalModule then
+		getgenv().SettlementJournalModule.scheduleReplay()
+	end
+
 	task.spawn(function()
 		local Loading = PlayerGui.Loading
 		local DeviceSelect = PlayerGui:FindFirstChild("DeviceSelect", true)

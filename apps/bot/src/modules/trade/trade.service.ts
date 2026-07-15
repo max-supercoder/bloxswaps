@@ -9,6 +9,7 @@ import {
   TradeCancelReason,
   TradeRole,
   TradeStatus,
+  type User,
 } from "@bloxswaps/database";
 import {
   PrismaService,
@@ -70,7 +71,7 @@ function isTransientPrismaError(error: unknown): boolean {
 export class TradeService {
   private readonly logger = new Logger(TradeService.name);
 
-  private readonly tradeStatusLocks = new Map<string, Promise<void>>();
+  private readonly tradeStatusLocks = new Map<Trade["id"], Promise<void>>();
 
   private readonly tradeInclude = {
     botTrades: {
@@ -124,7 +125,7 @@ export class TradeService {
     await this.redis.markTradeJoined(tradeId, TRADE_JOINED_TTL_MS);
   }
 
-  private async acquireTradeLock(tradeId: string): Promise<() => void> {
+  private async acquireTradeLock(tradeId: Trade["id"]): Promise<() => void> {
     let release: (() => void) | undefined;
     const prev = this.tradeStatusLocks.get(tradeId) || Promise.resolve();
     const lock = new Promise<void>((resolve) => {
@@ -224,17 +225,26 @@ export class TradeService {
     // makes this idempotent — a duplicate event/retry returns null and the
     // post-commit work below is skipped. Returns the new balance so it can be
     // published after the commit.
-    const endingSiteBalance = await this.withIdempotentTxnRetry(() =>
+    const settlement = await this.withIdempotentTxnRetry(() =>
       this.prisma.$transaction(
         async (tx) => {
-          const updated = await tx.botTrade.updateMany({
-            where: {
-              id: botTrade.id,
-              status: { not: BotTradeStatus.COMPLETED },
-            },
+          // The pre-transaction read cannot decide `deallocate`: a cancel committing between it and
+          // this update releases the reservation itself, and a stale `true` would release it twice.
+          // Under READ COMMITTED the IN_PROGRESS update blocks on that cancel's row lock and then
+          // re-evaluates its WHERE, so exactly one of these two branches can ever match.
+          const fromInProgress = await tx.botTrade.updateMany({
+            where: { id: botTrade.id, status: BotTradeStatus.IN_PROGRESS },
             data: { status: BotTradeStatus.COMPLETED },
           });
-          if (updated.count === 0) return null;
+          const fromCancelled =
+            fromInProgress.count === 0
+              ? await tx.botTrade.updateMany({
+                  where: { id: botTrade.id, status: BotTradeStatus.CANCELLED },
+                  data: { status: BotTradeStatus.COMPLETED },
+                })
+              : { count: 0 };
+          if (fromInProgress.count === 0 && fromCancelled.count === 0)
+            return null;
 
           // Denormalize the completion onto this trade's items so volume queries
           // can filter on trade_item.completed without joining bot_trade.
@@ -266,7 +276,7 @@ export class TradeService {
             },
           });
 
-          return endingSiteBalance;
+          return { endingSiteBalance, deallocate: fromInProgress.count > 0 };
         },
         {
           maxWait: TRADE_COMPLETION_TX_MAX_WAIT_MS,
@@ -276,7 +286,8 @@ export class TradeService {
     );
 
     // Skip side-effects on duplicate events — settleTradeItemQuantitiesOnComplete is not idempotent.
-    if (!endingSiteBalance) return { success: true };
+    if (!settlement) return { success: true };
+    const { endingSiteBalance, deallocate } = settlement;
 
     // Publish post-commit so a rolled-back balance is never announced. Best-effort:
     // a publish failure must never abort the settle-job enqueue below.
@@ -333,7 +344,7 @@ export class TradeService {
         quantity: i.quantity,
         tradeRole: i.tradeRole,
       })),
-      deallocate: botTrade.status === BotTradeStatus.IN_PROGRESS,
+      deallocate,
     });
 
     return { success: true };
@@ -342,7 +353,7 @@ export class TradeService {
   /**
    * Claim the right to drive the parent terminal, serialized on the parent id.
    *
-   * completeBotTrade and TradeCancellationService.cancelTradeFromLeg both decide "am I the last
+   * completeBotTrade and TradeCancellationService.cancelTradeForAbandonedLeg both decide "am I the last
    * leg?". Without the advisory lock they each see the other's leg as still IN_PROGRESS, both skip,
    * and the parent is stranded IN_PROGRESS with terminal legs. The status-guarded updateMany makes
    * the claim atomic, so exactly one caller runs the settlement side effects.
@@ -429,7 +440,10 @@ export class TradeService {
    * Delegates to the shared TradeCancellationService — it handles the postgres
    * status updates, redis deallocation, and quantity publish in one step.
    */
-  async cancelEntireTrade(tradeId: string, cancelReason?: TradeCancelReason) {
+  async cancelEntireTrade(
+    tradeId: Trade["id"],
+    cancelReason?: TradeCancelReason,
+  ) {
     const trade = await this.prisma.trade.findUnique({
       where: { id: tradeId },
       include: {
@@ -467,7 +481,7 @@ export class TradeService {
     cancelReason: TradeCancelReason,
   ): void {
     setTimeout(() => {
-      this.cancelTradeFromLeg(botTradeId, cancelReason).catch((error) =>
+      this.cancelTradeForAbandonedLeg(botTradeId, cancelReason).catch((error) =>
         this.logger.error(
           `Failed deferred cancel for bot trade ${botTradeId}:`,
           error,
@@ -477,7 +491,7 @@ export class TradeService {
   }
 
   // Cancel a trade from a leg onward (this leg + following legs); no-ops if the leg already settled.
-  async cancelTradeFromLeg(
+  async cancelTradeForAbandonedLeg(
     botTradeId: BotTrade["id"],
     cancelReason: TradeCancelReason,
   ): Promise<boolean> {
@@ -495,7 +509,7 @@ export class TradeService {
     });
     if (!botTrade) return false;
 
-    return this.tradeCancellationService.cancelTradeFromLeg(
+    return this.tradeCancellationService.cancelTradeForAbandonedLeg(
       botTrade.trade,
       botTradeId,
       cancelReason,
@@ -508,7 +522,7 @@ export class TradeService {
    * @param inProgressOnly Only return if status is IN_PROGRESS
    */
   async getTradeById(
-    tradeId: string,
+    tradeId: Trade["id"],
     inProgressOnly = false,
   ): Promise<TradeWithAllRelations | null> {
     if (inProgressOnly) {
@@ -531,7 +545,7 @@ export class TradeService {
    * @param inProgressOnly Only return if status is IN_PROGRESS
    */
   async getBotTradeById(
-    botTradeId: number,
+    botTradeId: BotTrade["id"],
     inProgressOnly = false,
   ): Promise<BotTradeWithAllRelations | null> {
     if (inProgressOnly) {
@@ -554,8 +568,8 @@ export class TradeService {
    * can decide whether identity is unambiguous before recovering.
    */
   async getBotTradesByUser(
-    botId: string,
-    robloxUserId: string,
+    botId: Bot["id"],
+    robloxUserId: User["robloxUserId"],
   ): Promise<BotTradeWithAllRelations[]> {
     return this.prisma.botTrade.findMany({
       where: {
@@ -571,7 +585,8 @@ export class TradeService {
   /**
    * Get roblox user IDs that have active (IN_PROGRESS) bot trades for a specific bot
    */
-  async getActiveTradeUserIds(botId: string): Promise<Set<number>> {
+  // Set<number>, not Set<User["robloxUserId"]>: it is tested against the numeric ids the Roblox API returns.
+  async getActiveTradeUserIds(botId: Bot["id"]): Promise<Set<number>> {
     const botTrades = await this.prisma.botTrade.findMany({
       where: {
         botId,
@@ -590,7 +605,7 @@ export class TradeService {
    * (uncompleted) inventory request. Used to gate friend request acceptance.
    */
   async hasActiveTradeOrInventoryRequest(
-    robloxUserId: string,
+    robloxUserId: User["robloxUserId"],
   ): Promise<boolean> {
     const [trade, inventoryRequest] = await Promise.all([
       this.prisma.trade.findFirst({
@@ -614,32 +629,24 @@ export class TradeService {
   /**
    * Get trade details for a specific user
    * @param robloxUsername - The Roblox username of the user to get the trade for
-   * @returns The trade with all relations if found, otherwise null
+   * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
    */
+  // Let a query failure throw: swallowing it into null makes a broken database look exactly like a
+  // user with no trade, and every caller reads null as "they have none".
   async getUserTrade(
-    robloxUsername: string,
+    robloxUsername: User["robloxUsername"],
   ): Promise<TradeWithAllRelations | null> {
-    try {
-      const trade = await this.prisma.trade.findFirst({
-        where: {
-          user: {
-            robloxUsername: {
-              equals: robloxUsername,
-            },
+    return this.prisma.trade.findFirst({
+      where: {
+        user: {
+          robloxUsername: {
+            equals: robloxUsername,
           },
-          status: TradeStatus.IN_PROGRESS,
         },
-        include: this.tradeInclude,
-      });
-
-      return trade;
-    } catch (error) {
-      this.logger.error(
-        `Failed to get trade for user ${robloxUsername}:`,
-        error,
-      );
-      return null;
-    }
+        status: TradeStatus.IN_PROGRESS,
+      },
+      include: this.tradeInclude,
+    });
   }
 
   /**

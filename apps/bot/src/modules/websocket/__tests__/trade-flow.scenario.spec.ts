@@ -167,6 +167,8 @@ function createScenarioHarness() {
     createNoopHandler("update_item_details") as never,
     createNoopHandler("disconnect_modal") as never,
     createNoopHandler("debug_log") as never,
+    createNoopHandler("settlement_replay") as never,
+    createNoopHandler("settlement_corrupt") as never,
   );
   eventManager.onModuleInit();
 

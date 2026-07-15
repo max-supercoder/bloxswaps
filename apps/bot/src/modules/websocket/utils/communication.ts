@@ -2,6 +2,7 @@
 // MESSAGE GENERATION UTILITIES
 // ============================================================================
 
+import type { Bot } from "@bloxswaps/database";
 import type {
   BotAction,
   BotActionRequest,
@@ -24,7 +25,7 @@ export function generateMessageId(): string {
  */
 export function createBotActionRequest(
   action: BotAction,
-  botId: string,
+  botId: Bot["id"],
   data?: MessageData,
 ): BotActionRequest {
   return {

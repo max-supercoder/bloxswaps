@@ -30,3 +30,11 @@ export const TRADE_SETTLE_JOB_BACKOFF_MS = 1_000;
 
 // Defers a player_left DB cancel so an in-flight completion for the leaver's leg lands first and the cancel no-ops.
 export const PLAYER_LEFT_CANCEL_GRACE_MS = 10 * 1000;
+
+// The settlement-journal delete round-trip is idempotent and runs off the trade critical path,
+// so it gets a longer budget than TRADE_ACTION_TIMEOUT_MS - 10 seconds.
+export const SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS = 10 * 1000;
+
+// Where settlementJournal.luau writes its entries — Delta's executor workspace on the device.
+export const SETTLEMENT_JOURNAL_DEVICE_DIR =
+  "/storage/emulated/0/Delta/Workspace/bloxswaps_settlements";

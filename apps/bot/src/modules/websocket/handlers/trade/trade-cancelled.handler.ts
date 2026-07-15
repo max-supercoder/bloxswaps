@@ -1,3 +1,4 @@
+import type { Bot, BotTrade } from "@bloxswaps/database";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
@@ -5,9 +6,9 @@ import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
-import type { TradeCancelledMessage, TradeItem } from "../../schemas";
+import type { TradeCancelledMessage } from "../../schemas";
 import {
-  getInventoryKey,
+  collectItemsToCheck,
   hasAnyMovement,
   type InventoryVerificationResult,
   verifyTradeSettlement,
@@ -120,6 +121,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
             botTrade,
             settlementAssessment,
           );
+          this.deleteSettlementJournalOnCleanCancel(
+            botId,
+            botTrade,
+            settlementAssessment,
+          );
         }
 
         this.robloxBlockQueueService.addDelayedBlock(
@@ -174,7 +180,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   // Timeout-wrap so a hung game lookup never stalls the per-bot queue.
   private async runSettlementAssessment(
-    botId: string,
+    botId: Bot["id"],
     tradeState: TradeState,
   ): Promise<TradeSettlementAssessment> {
     return Promise.race([
@@ -194,7 +200,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   // Re-verify before promoting cancel→complete; alert and fall back to cancel if the recheck disagrees.
   private async handleSettlementRecheck(
-    botId: string,
+    botId: Bot["id"],
     tradeState: TradeState,
     botTrade: BotTradeWithAllRelations,
     firstAssessment: TradeSettlementAssessment,
@@ -229,7 +235,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
    * using quantity deltas.
    */
   private async assessTradeSettlement(
-    botId: string,
+    botId: Bot["id"],
     tradeState: TradeState,
   ): Promise<TradeSettlementAssessment> {
     const initialBotInventory = tradeState.gameData?.botInventory;
@@ -256,7 +262,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
 
     // Collect unique items to check (both directions, keyed by name:category)
-    const itemsToCheck = this.collectItemsToCheck(
+    const itemsToCheck = collectItemsToCheck(
       expectedUserItems,
       expectedBotItems,
     );
@@ -368,23 +374,36 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   }
 
   /**
-   * Collects unique items to check from both expected user and bot items.
+   * The bot's pending journal entry for this leg is now provably resolvable: this assessment ran
+   * in-window, against a baseline the bot took at trade start and has not traded against since.
+   * Only a VERIFIED clean_cancel qualifies — a `clean_cancel` with no `verification` short-circuited
+   * without ever reading the inventory, and deleting the only witness of a possible item move on
+   * that basis would be a permanent, silent loss.
+   *
+   * Fire-and-forget: the delete is a side-effect, and a failed round-trip just leaves the file for
+   * the next replay sweep.
    */
-  private collectItemsToCheck(
-    expectedUserItems: TradeItem[],
-    expectedBotItems: TradeItem[],
-  ): Array<{ name: string; category: string }> {
-    const seen = new Set<string>();
-    const items: Array<{ name: string; category: string }> = [];
+  private deleteSettlementJournalOnCleanCancel(
+    botId: Bot["id"],
+    botTrade: BotTradeWithAllRelations,
+    settlementAssessment: TradeSettlementAssessment,
+  ): void {
+    if (settlementAssessment.outcome !== "clean_cancel") return;
+    if (!settlementAssessment.verification) return;
 
-    for (const item of [...expectedUserItems, ...expectedBotItems]) {
-      const key = getInventoryKey(item.name, item.category);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      items.push({ name: item.name, category: item.category });
-    }
-
-    return items;
+    void this.ctx.gameSessionManager
+      .deleteSettlementJournal(botId, botTrade.id)
+      .catch((error: unknown) =>
+        this.log(
+          "warn",
+          "Failed to delete settlement journal after clean cancel",
+          {
+            botId,
+            botTradeId: botTrade.id,
+            error: error instanceof Error ? error.message : String(error),
+          },
+        ),
+      );
   }
 
   private hasPartialSettlementSignals(
@@ -405,7 +424,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
    * Normal cancellation flow.
    */
   private async handleAsCancellation(
-    botId: string,
+    botId: Bot["id"],
     tradeState: TradeState,
     botTrade: BotTradeWithAllRelations,
     settlementAssessment: TradeSettlementAssessment,
@@ -478,7 +497,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
    * parent trade resolves to PARTIALLY_COMPLETED inside cancelEntireTrade.
    */
   private async handleAsCompletion(
-    botId: string,
+    botId: Bot["id"],
     tradeState: TradeState,
     botTrade: BotTradeWithAllRelations,
     settlementAssessment: TradeSettlementAssessment,
@@ -558,8 +577,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
    * Cancellation flow when in-memory state is missing.
    */
   private async handleAsCancellationWithoutState(
-    botId: string,
-    botTradeId: number,
+    botId: Bot["id"],
+    botTradeId: BotTrade["id"],
   ): Promise<void> {
     const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
     if (!botTrade) {
@@ -620,7 +639,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   }
 
   private async notifyTradeIntegrityAssessment(
-    botId: string,
+    botId: Bot["id"],
     tradeState: TradeState,
     botTrade: BotTradeWithAllRelations,
     settlementAssessment: TradeSettlementAssessment,
@@ -908,12 +927,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   }
 
   private formatItemChanges(
-    changes: Array<{
-      name: string;
-      category: string;
-      expected: number;
-      actual: number;
-    }>,
+    changes: TradeSettlementVerification["details"]["botReceiptChanges"],
     hasExpectedItems: boolean,
     isAvailable: boolean,
     unavailableLabel: string,
@@ -936,7 +950,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     return visibleChanges.map((change) => change).join("; ");
   }
 
-  private formatTradeHistoryForDiscord(botId: string): string {
+  private formatTradeHistoryForDiscord(botId: Bot["id"]): string {
     const history = this.ctx.gameSessionManager.getTradeHistory(botId);
     if (history.length === 0) return "No trade history";
 

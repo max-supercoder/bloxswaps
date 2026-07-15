@@ -6,6 +6,9 @@ import { promisify } from "node:util";
 import type { Bot, BotCookie } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { ADB_COMMAND_TIMEOUT_MS } from "../../constants/bot.constants";
+import { SETTLEMENT_JOURNAL_DEVICE_DIR } from "../../constants/trade.constants";
+import type { SettlementCorruptMessage } from "../websocket/schemas";
 import { LuaConfigService } from "./lua-config.service";
 
 /**
@@ -48,7 +51,10 @@ export class AdbService {
    * @param command The ADB command to execute
    * @returns The command output
    */
-  private async executeAdbCommand(command: string): Promise<string> {
+  private async executeAdbCommand(
+    command: string,
+    timeout?: number,
+  ): Promise<string> {
     try {
       const args =
         command
@@ -58,6 +64,7 @@ export class AdbService {
       const { stdout } = await promisify(execFile)(this.adbPath, args, {
         env: { ...process.env, MSYS_NO_PATHCONV: "1" },
         windowsHide: true,
+        timeout,
       });
 
       return stdout.trim();
@@ -66,6 +73,39 @@ export class AdbService {
       this.logger.error(`ADB command error: ${message}`);
       throw error;
     }
+  }
+
+  /**
+   * Read a settlement journal file straight off the device.
+   *
+   * Pulling the raw bytes over ADB beats asking the Lua to ship them: a file torn badly enough to
+   * fail the executor's own readfile still reads fine here, and that is exactly the file a human
+   * needs to see.
+   */
+  async readSettlementJournalFile(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+    file: SettlementCorruptMessage["file"],
+  ): Promise<string> {
+    // The name comes off the device, so keep it to a bare filename — never let it walk the path.
+    // A dot-only name passes the character class but IS the path walk, so reject it explicitly.
+    if (!/^[\w.-]+$/.test(file) || file === "." || file === "..")
+      throw new Error(
+        `Refusing to read journal file with unsafe name: ${file}`,
+      );
+
+    // connectToDevice takes the device lock itself and the lock is not reentrant, so it has to run
+    // outside the lock this cat holds — wrapping both together deadlocks the chain.
+    await this.connectToDevice(ip, adbPort);
+
+    // Bounded because this one runs off an alert, not a bot lifecycle step: a wedged emulator must
+    // not hold the device lock and stall the reconnect that would fix it.
+    return this.withDeviceLock(ip, adbPort, () =>
+      this.executeAdbCommand(
+        `-s ${ip}:${adbPort} exec-out cat ${SETTLEMENT_JOURNAL_DEVICE_DIR}/${file}`,
+        ADB_COMMAND_TIMEOUT_MS,
+      ),
+    );
   }
 
   /**
@@ -256,6 +296,10 @@ export class AdbService {
         this.luaBasePath,
         "games/MM2/modules/debugHooks.luau",
       );
+      const settlementJournalModule = join(
+        this.luaBasePath,
+        "games/MM2/modules/settlementJournal.luau",
+      );
       const mainScript = join(this.luaBasePath, "games/MM2/index.luau");
 
       const DEST = "/storage/emulated/0/Delta/Autoexecute";
@@ -282,6 +326,9 @@ export class AdbService {
       );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${debugHooksModule}" ${DEST}/debugHooks.luau`,
+      );
+      await this.executeAdbCommand(
+        `-s ${ip}:${adbPort} push "${settlementJournalModule}" ${DEST}/settlementJournal.luau`,
       );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`,

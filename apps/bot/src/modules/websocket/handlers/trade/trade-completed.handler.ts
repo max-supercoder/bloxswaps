@@ -1,3 +1,10 @@
+import type {
+  Bot,
+  BotTrade,
+  ItemDetails,
+  TradeItem as TradeItemModel,
+  User,
+} from "@bloxswaps/database";
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -6,7 +13,8 @@ import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 import type { TradeCompletedMessage } from "../../schemas";
 import {
-  getInventoryKey,
+  collectItemsToCheck,
+  hasAnyMovement,
   verifyTradeSettlement,
 } from "../../utils/inventory-verification";
 import type { TradeState } from "../../websocket.types";
@@ -34,7 +42,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const { botId } = message;
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
-    let resolvedTradeId: number | undefined;
+    let resolvedTradeId: BotTrade["id"] | undefined;
 
     try {
       this.log(
@@ -87,6 +95,9 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         robloxUsername: tradeState.robloxUsername,
       });
 
+      // The user is credited, so the witness has done its job. Strictly after completeBotTrade.
+      this.deleteSettlementJournal(botId, tradeState.tradeId);
+
       // User-facing messaging only — runs after completeBotTrade commits but
       // must not hold the per-bot queue slot for its chat round-trips.
       void this.informIfMoreTrades(tradeState, botId).catch((error: unknown) =>
@@ -108,7 +119,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
    * Resolve trade state: in-memory -> botTradeId -> snapshot userId -> alert.
    */
   private async resolveTradeState(
-    botId: string,
+    botId: Bot["id"],
     message: TradeCompletedMessage,
   ): Promise<ResolvedCompletedTrade | null> {
     const inMemory =
@@ -238,6 +249,8 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         user.robloxUserId,
         botTrade.status,
       );
+      // Already credited in the same transaction that wrote COMPLETED, so the witness is spent.
+      this.deleteSettlementJournal(botId, botTrade.id);
       return null;
     }
 
@@ -285,7 +298,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
   }
 
   private async assertTradeSettlement(
-    botId: string,
+    botId: Bot["id"],
     tradeState: TradeState,
     botTrade: BotTradeWithAllRelations,
     message: TradeCompletedMessage,
@@ -313,7 +326,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       );
     }
 
-    const itemsToCheck = this.collectItemsToCheck(
+    const itemsToCheck = collectItemsToCheck(
       expectedUserItems,
       expectedBotItems,
     );
@@ -369,6 +382,15 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
     if (verification.tradeSettled) return;
 
+    // Verified in-window against a live baseline: nothing moved at all, so the journal entry
+    // witnesses nothing and must not be replayed into the credit this block is about to refuse.
+    // Partial movement keeps the file — that one needs a human.
+    const moved = hasAnyMovement([
+      ...verification.details.botReceiptChanges,
+      ...verification.details.botLossChanges,
+    ]);
+    if (!moved) this.deleteSettlementJournal(botId, botTrade.id);
+
     await this.ctx.notificationService.sendDiscordNotification(
       [
         `**CRITICAL: Suspicious Trade Completion Blocked**`,
@@ -391,32 +413,32 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     );
   }
 
-  private collectItemsToCheck(
-    expectedUserItems: Array<{ name: string; category: string }>,
-    expectedBotItems: Array<{ name: string; category: string }>,
-  ): Array<{ name: string; category: string }> {
-    const seen = new Set<string>();
-    const items: Array<{ name: string; category: string }> = [];
-
-    for (const item of [...expectedUserItems, ...expectedBotItems]) {
-      const key = getInventoryKey(item.name, item.category);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      items.push({ name: item.name, category: item.category });
-    }
-
-    return items;
+  // Fire-and-forget: a failed round-trip just leaves the file for the next replay sweep, which
+  // re-resolves it against the DB — it must never fail the completion it follows.
+  private deleteSettlementJournal(
+    botId: Bot["id"],
+    botTradeId: BotTrade["id"],
+  ): void {
+    void this.ctx.gameSessionManager
+      .deleteSettlementJournal(botId, botTradeId)
+      .catch((error: unknown) =>
+        this.log("warn", "Failed to delete settlement journal", {
+          botId,
+          botTradeId,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
   }
 
   private async alertDiscord(
-    botId: string,
+    botId: Bot["id"],
     title: string,
     description: string,
     message: TradeCompletedMessage,
-    botTradeId?: number,
-    robloxUsername?: string,
-    robloxUserId?: string,
-    previousStatus?: string,
+    botTradeId?: BotTrade["id"],
+    robloxUsername?: User["robloxUsername"],
+    robloxUserId?: User["robloxUserId"],
+    previousStatus?: BotTrade["status"],
   ): Promise<void> {
     const lines = [
       `**${title}**`,
@@ -464,7 +486,10 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     dbItems: BotTradeWithAllRelations["items"],
     messageItems: NonNullable<TradeCompletedMessage["tradeItems"]>,
   ): boolean {
-    const itemKey = (name: string, quantity: number) => `${name}:${quantity}`;
+    const itemKey = (
+      name: ItemDetails["inGameName"],
+      quantity: TradeItemModel["quantity"],
+    ) => `${name}:${quantity}`;
 
     const dbUserItems = new Set(
       dbItems

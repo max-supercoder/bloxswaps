@@ -5,6 +5,10 @@ export type { DisconnectModalMessage } from "./disconnect";
 export type { UpdateItemDetailsMessage } from "./inventory";
 export type { PlayerJoinedMessage, PlayerLeftMessage } from "./player";
 export type {
+  SettlementCorruptMessage,
+  SettlementReplayMessage,
+} from "./settlement";
+export type {
   TradeAcceptRequestedMessage,
   TradeCancelledMessage,
   TradeCompletedMessage,
@@ -21,6 +25,7 @@ import { DisconnectModalSchema } from "./disconnect";
 import { UpdateItemDetailsSchema } from "./inventory";
 import { PlayerJoinedSchema, PlayerLeftSchema } from "./player";
 import { BotActionResponseSchema, TradeResponseSchema } from "./responses";
+import { SettlementCorruptSchema, SettlementReplaySchema } from "./settlement";
 import {
   TradeAcceptRequestedSchema,
   TradeCancelledSchema,
@@ -47,6 +52,8 @@ const MessageSchema = z.discriminatedUnion("type", [
   TradeCompletedSchema,
   TradeCancelledSchema,
   TradeIdTimeoutSchema,
+  SettlementReplaySchema,
+  SettlementCorruptSchema,
   BotActionSchema,
   BotActionResponseSchema,
   TradeResponseSchema,
@@ -71,6 +78,8 @@ export const schemaRegistry = {
   trade_completed: TradeCompletedSchema,
   trade_cancelled: TradeCancelledSchema,
   trade_id_timeout: TradeIdTimeoutSchema,
+  settlement_replay: SettlementReplaySchema,
+  settlement_corrupt: SettlementCorruptSchema,
   bot_action: BotActionSchema,
   bot_action_response: BotActionResponseSchema,
   trade_response: TradeResponseSchema,
