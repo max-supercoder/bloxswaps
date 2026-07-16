@@ -69,7 +69,8 @@ export class RealtimeService {
           .findActiveInventoryRequest(userId)
           .then((request) => this.toRequestEvent(request)),
       ),
-      this.bot.getLobbySnapshot(),
+      // A lobby snapshot failure must not sink the trade/inventory replay with it.
+      this.bot.getLobbySnapshot().catch(() => []),
     ]);
 
     return [
@@ -123,6 +124,7 @@ export class RealtimeService {
   private botLobbyEvents$(): Observable<RealtimeEvent> {
     return this.bot.lobbyUpdates$.pipe(
       map((message) => this.toBotLobbyEvent(message)),
+      catchError(() => EMPTY),
     );
   }
 

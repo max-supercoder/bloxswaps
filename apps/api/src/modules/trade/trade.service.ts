@@ -267,15 +267,23 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     });
     if (!trade) throw new NotFoundException("Invalid trade leg");
 
-    // Only this leg's lobby matters — being in another bot's game doesn't make cancelling this leg unsafe.
-    if ((await this.redis.joinedBotTrades([botTradeId])).has(botTradeId))
+    const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
+    const isDeposit = !!leg && isDepositLeg(leg);
+
+    // A withdraw cancel only touches its own leg, so only that lobby matters. A deposit
+    // cancel cascades to every in-progress leg, so any of their lobbies blocks it.
+    const affectedLegIds = isDeposit
+      ? trade.botTrades
+          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+          .map((bt) => bt.id)
+      : [botTradeId];
+    if ((await this.redis.joinedBotTrades(affectedLegIds)).size > 0)
       throw new ConflictException(
         "You can't cancel this trade while you're in the bot's game",
       );
 
     // The deposit leg funds the withdrawals, so cancelling it cancels the whole trade.
-    const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
-    if (leg && isDepositLeg(leg)) {
+    if (isDeposit) {
       const cancelled = await this.tradeCancellation.cancelTradeFromLeg(
         trade,
         botTradeId,

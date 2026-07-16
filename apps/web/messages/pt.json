@@ -338,7 +338,7 @@
         "ADD_BOT": "Adicionar Bot",
         "JOIN_LOBBY": "Junte-se ao lobby",
         "DEPOSIT_TAB": "Depósito",
-        "WITHDRAW_TAB": "Levantar",
+        "WITHDRAW_TAB": "Levantamento",
         "PLAYERS_IN_LOBBY": "{count, number} de {max, number} jogadores na sala de espera",
         "WAIT_FOR_DEPOSIT": "Efetue primeiro o depósito",
         "VIEW_ITEMS": "Ver itens",

@@ -226,6 +226,14 @@ const ActiveTradeModal = function ActiveTradeModal({
   const depositPending =
     !!depositRow && depositRow.status !== BotTradeStatus.COMPLETED;
 
+  const [selectedTab, setSelectedTab] = useState<"deposit" | "withdraw">(
+    depositPending ? "deposit" : "withdraw",
+  );
+  // SSE flips depositPending when the deposit settles — move the user along to the withdrawals.
+  useEffect(() => {
+    if (!depositPending) setSelectedTab("withdraw");
+  }, [depositPending]);
+
   const listProps = {
     depositPending,
     cancellingLegId,
@@ -282,7 +290,10 @@ const ActiveTradeModal = function ActiveTradeModal({
               ) : depositRow && withdrawRows.length > 0 ? (
                 <Tabs
                   className="w-full"
-                  defaultSelectedKey={depositPending ? "deposit" : "withdraw"}
+                  selectedKey={selectedTab}
+                  onSelectionChange={(key) =>
+                    setSelectedTab(key === "deposit" ? "deposit" : "withdraw")
+                  }
                 >
                   <Tabs.ListContainer>
                     <Tabs.List

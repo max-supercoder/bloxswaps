@@ -338,7 +338,7 @@
         "ADD_BOT": "Tambah Bot",
         "JOIN_LOBBY": "Gabung Lobby",
         "DEPOSIT_TAB": "Setoran",
-        "WITHDRAW_TAB": "Tarik dana",
+        "WITHDRAW_TAB": "Penarikan",
         "PLAYERS_IN_LOBBY": "{count, number} dari {max, number} pemain di lobi",
         "WAIT_FOR_DEPOSIT": "Selesaikan proses deposit terlebih dahulu",
         "VIEW_ITEMS": "Lihat item",

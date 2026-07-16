@@ -337,14 +337,14 @@
         "YOU_RECEIVE": "USTED RECIBE",
         "ADD_BOT": "Añadir bot",
         "JOIN_LOBBY": "Unirse al vestíbulo",
-        "DEPOSIT_TAB": "Ingreso",
-        "WITHDRAW_TAB": "Retirar",
-        "PLAYERS_IN_LOBBY": "{count, number} de {max, number} jugadores en la sala",
+        "DEPOSIT_TAB": "Depósito",
+        "WITHDRAW_TAB": "Retiro",
+        "PLAYERS_IN_LOBBY": "{count, number} de {max, number} jugadores en el vestíbulo",
         "WAIT_FOR_DEPOSIT": "Realiza primero el depósito",
         "VIEW_ITEMS": "Ver elementos",
         "CANT_CANCEL_IN_GAME": "No puedes cancelar mientras estés en la partida.",
         "CANCEL_LEG": {
-          "TITLE": "¿Desea cancelar esta retirada?",
+          "TITLE": "¿Cancelar esta retirada?",
           "DESCRIPTION": "Solo se cancela la operación de este bot. El resto de tus operaciones continúan."
         },
         "CANCEL_DEPOSIT": {
