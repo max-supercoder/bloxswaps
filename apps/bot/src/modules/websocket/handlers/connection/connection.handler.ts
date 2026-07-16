@@ -1,16 +1,19 @@
-import { checkImpersonation } from "@bloxswaps/common";
+import { actionableLegs, checkImpersonation } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { BotWebSocket } from "../../../../common/types/connection.types";
-import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants";
+import {
+  LOBBY_CLEANING_INTERVAL,
+  LOBBY_COUNT_TTL_SECONDS,
+} from "../../../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { InventorySyncTask } from "../../../task/inventory-sync.task";
 import { TaskManagerService } from "../../../task/task-manager.service";
 import type { GameSessionManagerService } from "../../game-session-manager.service";
 import type { OnConnectMessage } from "../../schemas";
-import { currentBotTrade } from "../../utils/current-bot-trade";
 import { WebSocketManagerService } from "../../websocket-manager.service";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
@@ -34,6 +37,8 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   private readonly lobbyCheckIntervals = new Map<string, NodeJS.Timeout>();
   private readonly lobbyChecksInFlight = new Set<string>();
   private readonly idleSightings = new Map<string, Map<number, number>>();
+  // Last successfully published occupancy per bot — a failed publish stays eligible for retry next check.
+  private readonly publishedLobbyCounts = new Map<Bot["id"], number>();
   private static readonly IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK = 3;
 
   constructor(
@@ -42,8 +47,44 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     private readonly robloxBlockQueueService: RobloxBlockQueueService,
     private readonly taskManagerService: TaskManagerService,
     private readonly configService: ConfigService,
+    private readonly redis: RedisService,
+    private readonly pubSub: PubSubService,
   ) {
     super(ctx);
+  }
+
+  // Lobby occupancy for the web (count includes the bot itself: 5/12 = seats taken). The redis
+  // write refreshes the dead-man TTL every check; the publish is deduped against the last success.
+  // Both fire-and-forget: the next lobby check retries.
+  private syncLobbyCount(botId: Bot["id"], playerCount: number): void {
+    this.redis
+      .setBotLobbyCount(botId, playerCount, LOBBY_COUNT_TTL_SECONDS)
+      .catch((error) =>
+        this.logger.error(`Failed to write lobby count for ${botId}:`, error),
+      );
+    if (this.publishedLobbyCounts.get(botId) === playerCount) return;
+    this.pubSub
+      .publish("bot:lobby", { botId, playerCount })
+      .then(() => this.publishedLobbyCounts.set(botId, playerCount))
+      .catch((error) =>
+        this.logger.error(`Failed to publish bot:lobby for ${botId}:`, error),
+      );
+  }
+
+  // Bot went down: delete the redis key eagerly instead of waiting out the TTL, and push the empty
+  // lobby to subscribers — a live count is always ≥1 (the bot holds a seat), so 0 means "lobby gone".
+  private clearLobbyCount(botId: Bot["id"]): void {
+    this.publishedLobbyCounts.delete(botId);
+    this.redis
+      .clearBotLobbyCount(botId)
+      .catch((error) =>
+        this.logger.error(`Failed to clear lobby count for ${botId}:`, error),
+      );
+    this.pubSub
+      .publish("bot:lobby", { botId, playerCount: 0 })
+      .catch((error) =>
+        this.logger.error(`Failed to publish bot:lobby for ${botId}:`, error),
+      );
   }
 
   private getIdleSightings(botId: string): Map<number, number> {
@@ -76,11 +117,13 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
           this.lobbyCheckIntervals.delete(botId);
         }
         this.idleSightings.delete(botId);
+        this.clearLobbyCount(botId);
         return;
       }
 
       const players =
         await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
+      this.syncLobbyCount(botId, players.length);
 
       const statuses = await Promise.all(
         players.map(async (player) => {
@@ -255,13 +298,11 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     const joins: Promise<void>[] = [];
     for (const player of statuses) {
       const trade = player.userTrade;
-      if (
-        trade?.botTrades.some(
-          (bt) =>
-            bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
-        )
-      )
-        joins.push(this.ctx.tradeService.markTradeJoined(trade.id));
+      const leg = trade?.botTrades.find(
+        (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+      );
+      if (trade && leg)
+        joins.push(this.ctx.tradeService.markBotTradeJoined(trade, leg.id));
     }
     await Promise.all(joins);
   }
@@ -275,7 +316,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         statuses
           .filter(
             (p) =>
-              currentBotTrade(p.userTrade?.botTrades ?? [])?.botId === botId &&
+              actionableLegs(p.userTrade?.botTrades ?? []).some(
+                (leg) => leg.botId === botId,
+              ) &&
               !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
           )
           .map((p) => p.username),

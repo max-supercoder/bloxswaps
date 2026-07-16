@@ -1,4 +1,5 @@
 import { checkImpersonation } from "@bloxswaps/common";
+import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
 import {
@@ -130,7 +131,11 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           }),
         );
 
-    if (userTrade) await this.ctx.tradeService.markTradeJoined(userTrade.id);
+    const joinedLeg = userTrade?.botTrades.find(
+      (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+    );
+    if (userTrade && joinedLeg)
+      await this.ctx.tradeService.markBotTradeJoined(userTrade, joinedLeg.id);
 
     if (recentRequestId) {
       this.log("info", "Requesting inventory for user", {

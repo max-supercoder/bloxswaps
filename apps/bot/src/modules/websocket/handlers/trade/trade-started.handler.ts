@@ -1,3 +1,4 @@
+import { actionableLegs } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
@@ -15,7 +16,6 @@ import {
 import type { TradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 import type { GameData, TradeItem, TradeStartedMessage } from "../../schemas";
-import { currentBotTrade } from "../../utils/current-bot-trade";
 import { performFraudCheck } from "../../utils/fraud-detection";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
@@ -61,9 +61,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const { bot, userTrade, botTrade } =
       await this.resolveTradeContext(message);
 
-    // Execution order must be checked first — if the user is on the wrong bot,
-    // the fraud check would see incomplete items and produce false positives.
-    await this.assertExecutionOrder(bot, botTrade, userTrade, message);
+    // Deposit-first must be checked before the fraud check: on a gated withdraw
+    // bot the fraud check would see incomplete items and produce false positives.
+    await this.assertDepositFirst(bot, botTrade, userTrade, message);
     await this.assertNoFraud(bot, userTrade, botTrade, message);
 
     // Send botTradeId to Lua after fast guards pass so waitForBotTradeId()
@@ -244,36 +244,37 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     throw new Error(`Fraud detected for bot ${botId}: ${reason}`);
   }
 
-  private async assertExecutionOrder(
+  private async assertDepositFirst(
     bot: Bot,
     botTrade: BotTradeFromTrade,
     userTrade: TradeWithAllRelations,
     message: TradeStartedMessage,
   ): Promise<void> {
     const { botId, username } = message;
-    const nextPending = currentBotTrade(userTrade.botTrades);
-    if (!nextPending || nextPending.botId === botId) return;
+    const actionable = actionableLegs(userTrade.botTrades);
+    if (actionable.some((leg) => leg.botId === botId)) return;
 
-    const nextBot = await this.ctx.prisma.bot.findUnique({
-      where: { id: nextPending.botId },
+    // Not actionable here means the blocker is the IN_PROGRESS deposit leg on another bot.
+    const depositLeg = actionable[0];
+    const depositBot = await this.ctx.prisma.bot.findUnique({
+      where: { id: depositLeg.botId },
     });
     this.log(
       "warn",
-      "Execution order mismatch",
+      "Withdraw attempted before deposit leg completed",
       this.buildLogContext({
         message,
         extra: {
           parentTradeId: userTrade.id,
           botTradeId: botTrade.id,
           currentBotName: bot.name,
-          expectedNextBotId: nextPending.botId,
-          expectedNextBotName: nextBot?.name,
-          expectedExecutionOrder: nextPending.executionOrder,
+          depositBotId: depositLeg.botId,
+          depositBotName: depositBot?.name,
         },
       }),
     );
-    // Fire-and-forget all Lua/API calls — no DB mutation in this path. Decline is
-    // listed first so its WS frame is sent ahead of the chat, closing the wrong-order
+    // Fire-and-forget all Lua/API calls, no DB mutation in this path. Decline is
+    // listed first so its WS frame is sent ahead of the chat, closing the gated
     // window promptly (rejectTrade fire-and-forgets the Lua decline internally).
     void Promise.all([
       this.rejectTrade(botId, { targetUserId: message.userId }),
@@ -281,12 +282,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         botId,
         MESSAGE_TYPES.CHAT_MESSAGE,
         username,
-        `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
+        `Please deposit your items with ${depositBot?.name} first, then come back to withdraw.`,
       ),
     ]).catch((e: unknown) =>
-      this.logger.warn("Fire-and-forget execution order rejection failed", e),
+      this.logger.warn("Fire-and-forget deposit-first rejection failed", e),
     );
-    throw new Error(`Execution order mismatch for bot ${botId}`);
+    throw new Error(`Deposit leg not completed yet for bot ${botId}`);
   }
 
   private initTradeState(

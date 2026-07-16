@@ -1,3 +1,4 @@
+import { actionableLegs } from "@bloxswaps/common";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { PLAYER_STATS_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -65,6 +66,9 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       return;
     }
 
+    // They left this bot's lobby — unblock user-initiated cancellation of this leg.
+    await this.ctx.tradeService.clearBotTradeJoined(userTrade, leg.id);
+
     // Re-read the bot's open window now — the getUserTrade await above could have let it roll to
     // another leg, and the entry-time snapshot would be stale.
     const openTrade =
@@ -94,7 +98,11 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         );
     }
 
-    // Leg-scoped, so safe whichever trade the bot has open. Deferred so an in-flight completion wins.
+    // Only cancel when they left an actionable bot: leaving a withdraw bot while the deposit is pending is normal navigation, not a cancel.
+    if (!actionableLegs(userTrade.botTrades).some((leg) => leg.botId === botId))
+      return;
+
+    // Deferred so an in-flight completion wins.
     this.ctx.tradeService.scheduleTradeCancellation(
       leg.id,
       TradeCancelReason.PLAYER_LEFT,
