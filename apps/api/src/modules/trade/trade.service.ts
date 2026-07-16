@@ -2,9 +2,12 @@ import {
   TRADE_CLEANUP_STEP_EXTENSION_MS,
   TRADE_VALIDITY_TIMEOUT_MS,
 } from "@api/src/modules/trade/trade.constants";
+import { isDepositLeg } from "@bloxswaps/common";
 import {
+  BotTrade,
   BotTradeStatus,
   Trade,
+  TradeCancelReason,
   TradeRole,
   TradeStatus,
   User,
@@ -158,7 +161,29 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     createTradeRequest: CreateTradeRequestDto,
     session: AuthenticatedSession,
   ) {
-    return this.tradePipeline.execute(createTradeRequest, { session });
+    return this.tradePipeline.execute(createTradeRequest, {
+      session,
+    });
+  }
+
+  // The joined flags are wire-only (Redis bot_trade:{id}:joined) — stamp them wherever a snapshot is served.
+  // Parent-level joined = the user is in the lobby of a leg that can still be cancelled.
+  private async withJoined<
+    T extends { botTrades: Pick<BotTrade, "id" | "status">[] },
+  >(trade: T) {
+    const joined = await this.redis.joinedBotTrades(
+      trade.botTrades.map((bt) => bt.id),
+    );
+    return {
+      ...trade,
+      joined: trade.botTrades.some(
+        (bt) => bt.status === BotTradeStatus.IN_PROGRESS && joined.has(bt.id),
+      ),
+      botTrades: trade.botTrades.map((bt) => ({
+        ...bt,
+        joined: joined.has(bt.id),
+      })),
+    };
   }
 
   /**
@@ -193,9 +218,15 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     });
 
     for (const ongoingTrade of ongoingTrades) {
-      if (await this.redis.isTradeJoined(ongoingTrade.id))
+      // Only in-progress legs matter — lingering in a completed leg's lobby shouldn't block cancellation.
+      const joined = await this.redis.joinedBotTrades(
+        ongoingTrade.botTrades
+          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+          .map((bt) => bt.id),
+      );
+      if (joined.size > 0)
         throw new ConflictException(
-          "You can't cancel a trade once you've joined the game",
+          "You can't cancel a trade while you're in a bot's game",
         );
     }
 
@@ -214,10 +245,59 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  /**
+   * Cancel a single leg of the user's in-progress trade.
+   */
+  async cancelBotTrade(
+    userId: User["id"],
+    botTradeId: BotTrade["id"],
+  ): Promise<void> {
+    // Ownership + parent-IN_PROGRESS in one query.
+    const trade = await this.prisma.trade.findFirst({
+      where: {
+        userId,
+        status: TradeStatus.IN_PROGRESS,
+        botTrades: { some: { id: botTradeId } },
+      },
+      include: {
+        botTrades: {
+          include: { items: { include: { itemDetails: true } } },
+        },
+      },
+    });
+    if (!trade) throw new NotFoundException("Invalid trade leg");
+
+    // Only this leg's lobby matters — being in another bot's game doesn't make cancelling this leg unsafe.
+    if ((await this.redis.joinedBotTrades([botTradeId])).has(botTradeId))
+      throw new ConflictException(
+        "You can't cancel this trade while you're in the bot's game",
+      );
+
+    // The deposit leg funds the withdrawals, so cancelling it cancels the whole trade.
+    const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
+    if (leg && isDepositLeg(leg)) {
+      const cancelled = await this.tradeCancellation.cancelTradeFromLeg(
+        trade,
+        botTradeId,
+        TradeCancelReason.USER_CANCELLED,
+      );
+      if (!cancelled)
+        throw new ConflictException("Trade leg already completed");
+      return;
+    }
+
+    await this.tradeCancellation.cancelLeg(
+      trade,
+      botTradeId,
+      TradeCancelReason.USER_CANCELLED,
+    );
+  }
+
   async getTrade(tradeId: Trade["id"]) {
     const trade = await this.prisma.trade.findFirst({
       where: { id: tradeId },
       include: {
+        user: true,
         botTrades: {
           include: { items: { include: { price: true } }, bot: true },
         },
@@ -247,7 +327,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
 
     if (!trade) throw new NotFoundException("Invalid trade");
 
-    return trade;
+    return this.withJoined(trade);
   }
 
   /**
@@ -266,6 +346,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
         skip: (page - 1) * pageSize,
         take: pageSize,
         include: {
+          user: true,
           botTrades: {
             include: { items: { include: { price: true } }, bot: true },
           },
@@ -344,6 +425,6 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
 
     if (!trade) throw new NotFoundException("Invalid trade");
 
-    return trade;
+    return this.withJoined(trade);
   }
 }

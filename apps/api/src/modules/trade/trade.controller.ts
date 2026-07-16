@@ -1,4 +1,5 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
+import { BotTrade } from "@bloxswaps/database";
 import {
   CancelOngoingTradesResponseDto,
   CreateTradeRequestDto,
@@ -13,6 +14,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Query,
   SerializeOptions,
@@ -44,6 +46,18 @@ export class TradeController {
     @Session() session: AuthenticatedSession,
   ): Promise<CancelOngoingTradesResponseDto> {
     await this.tradeService.cancelOngoingTrades(session.user.id);
+    const cooldownExpiresAt =
+      await this.tradeCooldownService.getCooldownExpiresAt(session.user.id);
+    return { cooldownExpiresAt };
+  }
+
+  @Delete("bot-trades/:botTradeId")
+  @SerializeOptions({ type: CancelOngoingTradesResponseDto })
+  async cancelBotTrade(
+    @Param("botTradeId", ParseIntPipe) botTradeId: BotTrade["id"],
+    @Session() session: AuthenticatedSession,
+  ): Promise<CancelOngoingTradesResponseDto> {
+    await this.tradeService.cancelBotTrade(session.user.id, botTradeId);
     const cooldownExpiresAt =
       await this.tradeCooldownService.getCooldownExpiresAt(session.user.id);
     return { cooldownExpiresAt };
