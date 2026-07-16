@@ -48,15 +48,11 @@ const ActiveTradeModal = function ActiveTradeModal({
   const predictedCooldownSeconds = nextCooldown?.cooldownSeconds ?? null;
 
   const handleClose = useCallback(() => {
-    if (!isTradeActive) {
-      onClose();
-    }
+    if (!isTradeActive) onClose();
   }, [isTradeActive, onClose]);
 
   useEffect(() => {
-    if (!isTradeActive && isDrawerOpened) {
-      onClose();
-    }
+    if (!isTradeActive && isDrawerOpened) onClose();
   }, [isTradeActive, isDrawerOpened, onClose]);
 
   const { mutate: cancelTrade, isPending: isCancelTradeLoading } =
@@ -98,8 +94,12 @@ const ActiveTradeModal = function ActiveTradeModal({
   const { mutate: cancelBotTrade } = useCancelBotTrade(
     ({ cooldownExpiresAt }) => {
       setCancellingLegId(null);
-      // Non-null means this cancel ended the whole trade. The refreshed trade
-      // arrives over SSE, so the store is never hand-patched here.
+      // Non-null cooldown means this cancel ended the whole trade. Close now instead
+      // of waiting on the SSE refresh, so a delayed stream can't strand the modal.
+      if (cooldownExpiresAt) {
+        handleClose();
+        clearActiveTrade();
+      }
       onCancelCooldownResolved?.(
         cooldownExpiresAt ? new Date(cooldownExpiresAt) : null,
       );
@@ -277,9 +277,13 @@ const ActiveTradeModal = function ActiveTradeModal({
                 <button
                   className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] border border-white/6 bg-white/4 px-2 py-1 transition-colors hover:bg-white/6"
                   type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(activeTrade.id);
-                    toast.success(t("COMMON.COPIED"));
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(activeTrade.id);
+                      toast.success(t("COMMON.COPIED"));
+                    } catch {
+                      // Clipboard blocked/unavailable — don't claim success.
+                    }
                   }}
                 >
                   <span className="text-[10px] font-mono text-white/40 max-w-20 truncate">

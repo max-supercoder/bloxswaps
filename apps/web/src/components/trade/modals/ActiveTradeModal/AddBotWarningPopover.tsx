@@ -27,9 +27,7 @@ export function AddBotWarningPopover({
   );
 
   const handleConfirm = useCallback(() => {
-    if (dontShowAgain) {
-      setHideAddBotWarning(true);
-    }
+    if (dontShowAgain) setHideAddBotWarning(true);
     setIsOpen(false);
     onConfirm();
   }, [dontShowAgain, onConfirm, setHideAddBotWarning]);
@@ -112,9 +110,7 @@ export function AddBotWarningPopover({
           <Checkbox
             isSelected={dontShowAgain}
             onChange={(isSelected) => {
-              if (typeof isSelected === "boolean") {
-                setDontShowAgain(isSelected);
-              }
+              if (typeof isSelected === "boolean") setDontShowAgain(isSelected);
             }}
             className="m-0 flex w-full flex-row-reverse items-center justify-between gap-3 rounded-md px-1 py-0.5 transition-colors hover:bg-white/3"
           >

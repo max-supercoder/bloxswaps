@@ -14,7 +14,7 @@ import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useBotLobbyStore } from "@web/src/stores/botLobby";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatNumber } from "../shared";
 import { ItemSection } from "../TradeItems";
 import { AddBotWarningPopover } from "./AddBotWarningPopover";
@@ -86,6 +86,11 @@ export function BotTradeRow({
   const t = useTranslations();
   // The current-step leg (lowest in-progress execution order) opens expanded.
   const [isExpanded, setIsExpanded] = useState(isDefaultExpanded);
+  // Follow the current step as legs settle over SSE: expand when this row becomes
+  // the default, without collapsing rows the user opened or closed themselves.
+  useEffect(() => {
+    if (isDefaultExpanded) setIsExpanded(true);
+  }, [isDefaultExpanded]);
 
   const isInProgress = row.status === BotTradeStatus.IN_PROGRESS;
   const isJoinDisabled =

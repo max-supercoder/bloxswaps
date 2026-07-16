@@ -67,9 +67,8 @@ export function initRealtime() {
             .setSiteBalance(Number(payload.data.siteBalance));
           return;
         }
-        if (payload.type === "bot-lobby") {
+        if (payload.type === "bot-lobby")
           useBotLobbyStore.getState().applyLobbyUpdate(payload.data);
-        }
       },
       // Counts are replayed on (re)connect; clearing on close keeps stale ones from lingering.
       onClose: () => useBotLobbyStore.getState().clear(),
