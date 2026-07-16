@@ -1,4 +1,4 @@
-import type { Bot } from "@bloxswaps/database";
+import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import { Button, Checkbox, cn, Label, Popover } from "@heroui/react";
 import {
   ShieldWarningIcon,
@@ -16,7 +16,7 @@ export function AddBotWarningPopover({
 }: {
   onConfirm: () => void;
   isDisabled: boolean;
-  botName?: Bot["name"];
+  botName?: BotTradeResponseDto["bot"]["name"];
 }) {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);

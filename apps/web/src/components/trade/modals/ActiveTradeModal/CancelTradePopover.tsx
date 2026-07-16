@@ -8,11 +8,13 @@ import type { PredictedCooldownSeconds } from "./types";
 export function CancelTradePopover({
   onCancelTrade,
   isCancelTradeLoading,
+  isDisabled,
   predictedCooldownSeconds,
   isPredictingCooldown,
 }: {
   onCancelTrade: () => void;
   isCancelTradeLoading: boolean;
+  isDisabled: boolean;
   predictedCooldownSeconds: PredictedCooldownSeconds;
   isPredictingCooldown: boolean;
 }) {
@@ -27,6 +29,7 @@ export function CancelTradePopover({
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button
         className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs font-semibold text-white/60 transition-colors hover:bg-white/6"
+        isDisabled={isDisabled}
         isPending={isCancelTradeLoading}
         variant="ghost"
       >
@@ -66,6 +69,7 @@ export function CancelTradePopover({
             </Button>
             <Button
               className="h-7 rounded-lg bg-accent px-3 text-[11px] font-semibold text-white"
+              isDisabled={isDisabled}
               isPending={isCancelTradeLoading}
               variant="primary"
               onPress={() => {

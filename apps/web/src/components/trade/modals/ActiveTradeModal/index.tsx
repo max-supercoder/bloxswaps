@@ -81,15 +81,19 @@ const ActiveTradeModal = function ActiveTradeModal({
       },
     );
 
-  const handleCancelTrade = useCallback(() => {
-    cancelTrade();
-  }, [cancelTrade]);
-
   /* ─── Per-leg cancel ─── */
 
   const [cancellingLegId, setCancellingLegId] = useState<
     BotTradeResponseDto["id"] | null
   >(null);
+
+  // Whole-trade and per-leg cancels both terminalize the trade, so only one may run at a time.
+  const isCancelling = isCancelTradeLoading || cancellingLegId !== null;
+
+  const handleCancelTrade = useCallback(() => {
+    if (isCancelling) return;
+    cancelTrade();
+  }, [cancelTrade, isCancelling]);
 
   const { mutate: cancelBotTrade } = useCancelBotTrade(
     ({ cooldownExpiresAt }) => {
@@ -116,12 +120,12 @@ const ActiveTradeModal = function ActiveTradeModal({
 
   const handleCancelLeg = useCallback(
     (botTradeId: BotTradeResponseDto["id"]) => {
-      // One destructive request at a time — rapid clicks on other rows must not stack cancels.
-      if (cancellingLegId !== null) return;
+      // One destructive request at a time — no stacking legs, no racing the whole-trade cancel.
+      if (isCancelling) return;
       setCancellingLegId(botTradeId);
       cancelBotTrade(botTradeId);
     },
-    [cancelBotTrade, cancellingLegId],
+    [cancelBotTrade, isCancelling],
   );
 
   /* ─── Data processing ─── */
@@ -175,7 +179,8 @@ const ActiveTradeModal = function ActiveTradeModal({
           return {
             ...item,
             quantity,
-            displayName: details?.displayName || "Unknown Item",
+            displayName:
+              details?.displayName || t("PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM"),
             image: details?.image ?? "",
             rarity: details?.rarity ?? "COMMON",
             chroma: details?.chroma ?? false,
@@ -218,7 +223,7 @@ const ActiveTradeModal = function ActiveTradeModal({
           isDeposit,
         };
       }),
-    [getItemDetails, getJoinUrl, getProfileUrl, steps],
+    [getItemDetails, getJoinUrl, getProfileUrl, steps, t],
   );
 
   const depositRow = rows.find((row) => row.isDeposit);
@@ -229,14 +234,17 @@ const ActiveTradeModal = function ActiveTradeModal({
   const [selectedTab, setSelectedTab] = useState<"deposit" | "withdraw">(
     depositPending ? "deposit" : "withdraw",
   );
-  // SSE flips depositPending when the deposit settles — move the user along to the withdrawals.
+  // Seed on a new trade (the modal can mount before SSE populates it) and follow the
+  // deposit settling — move the user from the deposit tab to the withdrawals.
   useEffect(() => {
-    if (!depositPending) setSelectedTab("withdraw");
-  }, [depositPending]);
+    if (activeTrade?.id)
+      setSelectedTab(depositPending ? "deposit" : "withdraw");
+  }, [activeTrade?.id, depositPending]);
 
   const listProps = {
     depositPending,
     cancellingLegId,
+    isCancelling,
     onCancelLeg: handleCancelLeg,
     predictedCooldownSeconds,
     isPredictingCooldown,
@@ -271,7 +279,7 @@ const ActiveTradeModal = function ActiveTradeModal({
                   type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(activeTrade.id);
-                    toast.success("Copied!");
+                    toast.success(t("COMMON.COPIED"));
                   }}
                 >
                   <span className="text-[10px] font-mono text-white/40 max-w-20 truncate">
@@ -344,6 +352,7 @@ const ActiveTradeModal = function ActiveTradeModal({
             <Modal.Footer className="justify-start">
               <CancelTradePopover
                 isCancelTradeLoading={isCancelTradeLoading}
+                isDisabled={cancellingLegId !== null}
                 isPredictingCooldown={isPredictingCooldown}
                 onCancelTrade={handleCancelTrade}
                 predictedCooldownSeconds={predictedCooldownSeconds}

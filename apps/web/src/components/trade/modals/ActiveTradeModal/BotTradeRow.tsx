@@ -81,6 +81,7 @@ export function BotTradeRow({
   row,
   depositPending,
   cancellingLegId,
+  isCancelling,
   onCancelLeg,
   predictedCooldownSeconds,
   isPredictingCooldown,
@@ -168,7 +169,7 @@ export function BotTradeRow({
               ) : (
                 <BotTradeCancelPopover
                   isDeposit={row.isDeposit}
-                  isDisabled={cancellingLegId !== null && !isCancelPending}
+                  isDisabled={isCancelling && !isCancelPending}
                   isPending={isCancelPending}
                   isPredictingCooldown={isPredictingCooldown}
                   predictedCooldownSeconds={predictedCooldownSeconds}

@@ -75,6 +75,7 @@ export function BotTradeCancelPopover({
             </Button>
             <Button
               className="h-7 rounded-lg bg-danger px-3 text-[11px] font-semibold text-white"
+              isDisabled={isDisabled}
               isPending={isPending}
               variant="danger"
               onPress={() => {

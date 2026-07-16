@@ -25,6 +25,8 @@ export type PredictedCooldownSeconds =
 export interface LegActionProps {
   depositPending: boolean;
   cancellingLegId: BotTradeResponseDto["id"] | null;
+  // True while any cancel (whole-trade or a sibling leg) is in flight — blocks other cancels.
+  isCancelling: boolean;
   onCancelLeg: (botTradeId: BotTradeResponseDto["id"]) => void;
   predictedCooldownSeconds: PredictedCooldownSeconds;
   isPredictingCooldown: boolean;
