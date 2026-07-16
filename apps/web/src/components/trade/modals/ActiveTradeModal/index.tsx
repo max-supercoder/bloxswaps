@@ -1,6 +1,10 @@
-import { isDepositLeg } from "@bloxswaps/common";
+import { isDepositLeg, MM2_PLACE_ID } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus, TradeRole } from "@bloxswaps/database";
-import type { BotTradeResponseDto, TradeItemResponseDto } from "@bloxswaps/dto";
+import type {
+  BotTradeResponseDto,
+  CancelOngoingTradesResponseDto,
+  TradeItemResponseDto,
+} from "@bloxswaps/dto";
 import { Modal, Tabs, toast } from "@heroui/react";
 import { CopyIcon } from "@phosphor-icons/react";
 import { useNextCancellationCooldownQuery } from "@web/src/hooks/trade/useNextCancellationCooldownQuery";
@@ -22,7 +26,9 @@ import type { DecoratedLeg } from "./types";
 interface ActiveTradeModalProps {
   isDrawerOpened: boolean;
   onClose: () => void;
-  onCancelCooldownResolved?: (cooldownExpiresAt: Date | null) => void;
+  onCancelCooldownResolved?: (
+    cooldownExpiresAt: CancelOngoingTradesResponseDto["cooldownExpiresAt"],
+  ) => void;
 }
 
 const ActiveTradeModal = function ActiveTradeModal({
@@ -63,7 +69,6 @@ const ActiveTradeModal = function ActiveTradeModal({
         );
       },
       (error) => {
-        console.log("cancel trade error", error);
         if (isConflict(error)) {
           toast.danger(t("PAGES.TRADE.CANCEL.ERROR.JOINED.TITLE"), {
             description: t("PAGES.TRADE.CANCEL.ERROR.JOINED.DESCRIPTION"),
@@ -149,8 +154,8 @@ const ActiveTradeModal = function ActiveTradeModal({
     (linkCode: Bot["linkCode"]) => {
       if (!linkCode) return null;
       return isMobile
-        ? `roblox://experiences/start?placeId=142823291&linkCode=${linkCode}`
-        : `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${linkCode}#!/game-instances`;
+        ? `roblox://experiences/start?placeId=${MM2_PLACE_ID}&linkCode=${linkCode}`
+        : `https://www.roblox.com/games/${MM2_PLACE_ID}/Murder-Mystery-2?privateServerLinkCode=${linkCode}#!/game-instances`;
     },
     [isMobile],
   );

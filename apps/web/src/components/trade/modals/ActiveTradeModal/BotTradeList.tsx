@@ -73,12 +73,11 @@ export function BotTradeList({
 
   const sortedRows = useMemo(() => {
     if (!sortKey) return rows;
-    const numeric = (row: DecoratedLeg) =>
-      sortKey === "value"
-        ? row.legValue
-        : sortKey === "items"
-          ? row.itemCount
-          : (counts[row.bot.id] ?? -1);
+    const numeric = (row: DecoratedLeg) => {
+      if (sortKey === "value") return row.legValue;
+      if (sortKey === "items") return row.itemCount;
+      return counts[row.bot.id] ?? -1;
+    };
     const factor = sortDir === "asc" ? 1 : -1;
     return [...rows].sort((a, b) =>
       sortKey === "bot"

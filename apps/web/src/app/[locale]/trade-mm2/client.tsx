@@ -1,6 +1,7 @@
 "use client";
 import { Role, TradeRole } from "@bloxswaps/database";
 import type {
+  CancelOngoingTradesResponseDto,
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
 } from "@bloxswaps/dto";
@@ -318,7 +319,9 @@ export default function Client() {
   };
 
   const handleCancelCooldownResolved = useCallback(
-    (cooldownExpiresAt: Date | null) => {
+    (
+      cooldownExpiresAt: CancelOngoingTradesResponseDto["cooldownExpiresAt"],
+    ) => {
       if (isAdmin) return;
       setCancelCooldown(cooldownExpiresAt);
     },

@@ -2,6 +2,7 @@ import { Button, Popover } from "@heroui/react";
 import { WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { formatPredictedCooldown } from "./cooldown";
 import type { DecoratedLeg, PredictedCooldownSeconds } from "./types";
 
 export function BotTradeCancelPopover({
@@ -22,11 +23,10 @@ export function BotTradeCancelPopover({
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const namespace = isDeposit ? "CANCEL_DEPOSIT" : "CANCEL_LEG";
-  const cooldownText = isPredictingCooldown
-    ? "..."
-    : predictedCooldownSeconds != null
-      ? `${predictedCooldownSeconds}s`
-      : "?";
+  const cooldownText = formatPredictedCooldown(
+    predictedCooldownSeconds,
+    isPredictingCooldown,
+  );
 
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>

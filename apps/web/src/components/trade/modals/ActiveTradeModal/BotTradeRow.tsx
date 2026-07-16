@@ -1,6 +1,6 @@
 import { MM2_LOBBY_MAX_PLAYERS } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus, TradeRole } from "@bloxswaps/database";
-import type { BotTradeResponseDto } from "@bloxswaps/dto";
+import type { BotLobbyResponseDto, BotTradeResponseDto } from "@bloxswaps/dto";
 import { Button, cn, Tooltip } from "@heroui/react";
 import {
   CaretDownIcon,
@@ -42,6 +42,15 @@ function LegStatusIndicator({
   );
 }
 
+function lobbyCountClassName(
+  count: BotLobbyResponseDto["playerCount"] | undefined,
+  isFull: boolean,
+) {
+  if (count === undefined) return "text-white/30";
+  if (isFull) return "text-warning";
+  return "text-white/90";
+}
+
 export function LobbyCountChip({ botId }: { botId: Bot["id"] }) {
   const t = useTranslations();
   const count = useBotLobbyStore((state) => state.counts[botId]);
@@ -61,15 +70,7 @@ export function LobbyCountChip({ botId }: { botId: Bot["id"] }) {
       role="img"
     >
       <UsersIcon className="shrink-0 text-white/40" size={11} weight="fill" />
-      <span
-        className={cn(
-          isFull
-            ? "text-warning"
-            : count === undefined
-              ? "text-white/30"
-              : "text-white/90",
-        )}
-      >
+      <span className={lobbyCountClassName(count, isFull)}>
         {count ?? "—"}/{MM2_LOBBY_MAX_PLAYERS}
       </span>
     </span>
