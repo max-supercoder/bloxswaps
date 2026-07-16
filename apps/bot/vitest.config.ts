@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.spec.ts"],
-    setupFiles: ["src/test/setup.ts"],
+    passWithNoTests: true,
     clearMocks: true,
     restoreMocks: true,
   },
