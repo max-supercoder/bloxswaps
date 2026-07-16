@@ -94,15 +94,14 @@ const ActiveTradeModal = function ActiveTradeModal({
   const { mutate: cancelBotTrade } = useCancelBotTrade(
     ({ cooldownExpiresAt }) => {
       setCancellingLegId(null);
-      // Non-null cooldown means this cancel ended the whole trade. Close now instead
-      // of waiting on the SSE refresh, so a delayed stream can't strand the modal.
-      if (cooldownExpiresAt) {
-        handleClose();
-        clearActiveTrade();
-      }
-      onCancelCooldownResolved?.(
-        cooldownExpiresAt ? new Date(cooldownExpiresAt) : null,
-      );
+      // The API returns a cooldown only when this cancel ended the whole trade (deposit cancel,
+      // or the last withdraw leg). A null cooldown means the trade keeps running — leave the modal
+      // open and let the SSE refresh flip the cancelled row to its terminal state.
+      if (!cooldownExpiresAt) return;
+      // Close eagerly instead of waiting on the SSE refresh, so a delayed stream can't strand the modal.
+      handleClose();
+      clearActiveTrade();
+      onCancelCooldownResolved?.(new Date(cooldownExpiresAt));
     },
     (error) => {
       setCancellingLegId(null);

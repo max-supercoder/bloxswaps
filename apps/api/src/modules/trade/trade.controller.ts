@@ -57,9 +57,15 @@ export class TradeController {
     @Param("botTradeId", ParseIntPipe) botTradeId: BotTrade["id"],
     @Session() session: AuthenticatedSession,
   ): Promise<CancelOngoingTradesResponseDto> {
-    await this.tradeService.cancelBotTrade(session.user.id, botTradeId);
-    const cooldownExpiresAt =
-      await this.tradeCooldownService.getCooldownExpiresAt(session.user.id);
+    const tradeEnded = await this.tradeService.cancelBotTrade(
+      session.user.id,
+      botTradeId,
+    );
+    // A leg cancel only triggers a cooldown when it ends the whole trade — while the trade
+    // keeps running the user isn't creating a new one, so there is nothing to report.
+    const cooldownExpiresAt = tradeEnded
+      ? await this.tradeCooldownService.getCooldownExpiresAt(session.user.id)
+      : null;
     return { cooldownExpiresAt };
   }
 

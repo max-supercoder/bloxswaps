@@ -2,7 +2,7 @@ import {
   TRADE_CLEANUP_STEP_EXTENSION_MS,
   TRADE_VALIDITY_TIMEOUT_MS,
 } from "@api/src/modules/trade/trade.constants";
-import { isDepositLeg } from "@bloxswaps/common";
+import { depositCancelCascades, isDepositLeg } from "@bloxswaps/common";
 import {
   BotTrade,
   BotTradeStatus,
@@ -166,19 +166,15 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  // The joined flags are wire-only (Redis bot_trade:{id}:joined) — stamp them wherever a snapshot is served.
-  // Parent-level joined = the user is in the lobby of a leg that can still be cancelled.
-  private async withJoined<
-    T extends { botTrades: Pick<BotTrade, "id" | "status">[] },
-  >(trade: T) {
+  // The per-leg joined flag is wire-only (Redis bot_trade:{id}:joined) — stamp it wherever a snapshot is served.
+  private async withJoined<T extends { botTrades: Pick<BotTrade, "id">[] }>(
+    trade: T,
+  ) {
     const joined = await this.redis.joinedBotTrades(
       trade.botTrades.map((bt) => bt.id),
     );
     return {
       ...trade,
-      joined: trade.botTrades.some(
-        (bt) => bt.status === BotTradeStatus.IN_PROGRESS && joined.has(bt.id),
-      ),
       botTrades: trade.botTrades.map((bt) => ({
         ...bt,
         joined: joined.has(bt.id),
@@ -248,11 +244,13 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   /**
    * Cancel a single leg of the user's in-progress trade.
    */
+  // Returns true when this cancel ended the whole trade, false when the trade keeps running
+  // (a withdraw leg cancelled while siblings remain in progress).
   async cancelBotTrade(
     userId: User["id"],
     botTradeId: BotTrade["id"],
-  ): Promise<void> {
-    // Ownership + parent-IN_PROGRESS in one query.
+  ): Promise<boolean> {
+    // Ownership + parent-IN_PROGRESS in one query; siteBalance decides whether a deposit cancel cascades.
     const trade = await this.prisma.trade.findFirst({
       where: {
         userId,
@@ -260,6 +258,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
         botTrades: { some: { id: botTradeId } },
       },
       include: {
+        user: { select: { siteBalance: true } },
         botTrades: {
           include: { items: { include: { itemDetails: true } } },
         },
@@ -268,11 +267,16 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     if (!trade) throw new NotFoundException("Invalid trade leg");
 
     const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
-    const isDeposit = !!leg && isDepositLeg(leg);
+    // Cancelling the deposit tears down the whole trade only when the user can't fund the remaining
+    // withdrawals without its credit; otherwise it drops just the deposit and the funded withdraws continue.
+    const cascades =
+      !!leg &&
+      isDepositLeg(leg) &&
+      depositCancelCascades(trade.user.siteBalance, trade.appItemsValue);
 
-    // A withdraw cancel only touches its own leg, so only that lobby matters. A deposit
-    // cancel cascades to every in-progress leg, so any of their lobbies blocks it.
-    const affectedLegIds = isDeposit
+    // A cascading deposit cancel touches every in-progress leg, so any of their lobbies blocks it;
+    // a single-leg cancel only touches its own.
+    const affectedLegIds = cascades
       ? trade.botTrades
           .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
           .map((bt) => bt.id)
@@ -282,8 +286,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
         "You can't cancel this trade while you're in the bot's game",
       );
 
-    // The deposit leg funds the withdrawals, so cancelling it cancels the whole trade.
-    if (isDeposit) {
+    if (cascades) {
       const cancelled = await this.tradeCancellation.cancelTradeFromLeg(
         trade,
         botTradeId,
@@ -291,10 +294,10 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
       );
       if (!cancelled)
         throw new ConflictException("Trade leg already completed");
-      return;
+      return true;
     }
 
-    await this.tradeCancellation.cancelLeg(
+    return this.tradeCancellation.cancelLeg(
       trade,
       botTradeId,
       TradeCancelReason.USER_CANCELLED,

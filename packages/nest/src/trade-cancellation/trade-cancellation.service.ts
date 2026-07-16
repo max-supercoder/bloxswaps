@@ -114,7 +114,7 @@ export class TradeCancellationService {
       );
 
       return {
-        ownsUserLock: await this.finalizeParentIfNoLegsRemain(
+        finalizedTrade: await this.finalizeParentIfNoLegsRemain(
           tx,
           trade.id,
           reason,
@@ -130,19 +130,20 @@ export class TradeCancellationService {
     if (!cancellation) return false;
 
     await this.applyCancelSideEffects(trade, {
-      releaseUserLock: cancellation.ownsUserLock,
+      releaseUserLock: cancellation.finalizedTrade,
       deallocation: cancellation.deallocation,
     });
     return true;
   }
 
   // Cancel exactly ONE leg; the parent finalizes only when no in-progress legs remain.
-  // Throws Conflict if a completion won the race for this leg.
+  // Throws Conflict if a completion won the race for this leg. Returns true when this cancel
+  // finalized the whole trade (it was the last in-progress leg), false when the trade continues.
   async cancelLeg(
     trade: TradeWithBotTrades,
     botTradeId: BotTrade["id"],
     reason: TradeCancelReason,
-  ): Promise<void> {
+  ): Promise<boolean> {
     if (!trade.botTrades.some((bt) => bt.id === botTradeId))
       throw new NotFoundException("Invalid trade leg");
 
@@ -158,7 +159,7 @@ export class TradeCancellationService {
         throw new ConflictException("Trade leg already completed");
 
       return {
-        ownsUserLock: await this.finalizeParentIfNoLegsRemain(
+        finalizedTrade: await this.finalizeParentIfNoLegsRemain(
           tx,
           trade.id,
           reason,
@@ -168,9 +169,10 @@ export class TradeCancellationService {
     }, LEG_CANCEL_TX_OPTIONS);
 
     await this.applyCancelSideEffects(trade, {
-      releaseUserLock: cancellation.ownsUserLock,
+      releaseUserLock: cancellation.finalizedTrade,
       deallocation: cancellation.deallocation,
     });
+    return cancellation.finalizedTrade;
   }
 
   // Finalize the parent once no legs remain in progress. True means this call flipped it — unless another caller beat us to it and already released the lock.

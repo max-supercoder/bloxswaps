@@ -23,11 +23,6 @@ export class TradeResponseDto implements Partial<Trade> {
   @Expose()
   cancelReason: Trade["cancelReason"];
 
-  // Wire-only: whether the user is currently in a bot's game (Redis trade:{id}:joined) — no Prisma column.
-  // Optional: only stamped on snapshots where it matters (active trade, single-trade reads).
-  @Expose()
-  joined?: boolean;
-
   @Expose()
   @DecimalTransform()
   userItemsValue: Trade["userItemsValue"];
