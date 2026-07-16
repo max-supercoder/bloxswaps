@@ -225,13 +225,29 @@ export function BotTradeRow({
                     />
                   ))}
               </div>
-              <AddBotWarningPopover
-                botName={row.bot.name}
-                isDisabled={!isInProgress || !row.addUrl}
-                onConfirm={() => {
-                  if (row.addUrl) window.open(row.addUrl, "_blank");
-                }}
-              />
+              <div className="flex items-center gap-2">
+                <AddBotWarningPopover
+                  botName={row.bot.name}
+                  isDisabled={!isInProgress || !row.addUrl}
+                  onConfirm={() => {
+                    if (row.addUrl) window.open(row.addUrl, "_blank");
+                  }}
+                />
+                <Button
+                  aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}
+                  className={cn(
+                    "h-8 gap-1.5 rounded-lg bg-btn-grad px-3 text-[11px] font-semibold text-white",
+                    isJoinDisabled && "opacity-50",
+                  )}
+                  isDisabled={isJoinDisabled}
+                  onPress={() => {
+                    if (row.joinUrl) window.open(row.joinUrl, "_blank");
+                  }}
+                >
+                  <LinkSimpleIcon size={13} />
+                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
