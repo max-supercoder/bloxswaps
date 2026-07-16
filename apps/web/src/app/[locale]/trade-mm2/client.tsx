@@ -9,9 +9,9 @@ import { useQuery } from "@tanstack/react-query";
 
 import MobileStartTradeButton from "@web/src/components/trade/MobileStartTradeButton";
 import TradeTabs from "@web/src/components/trade/MobileTradeTabs";
+import ActiveTradeModal from "@web/src/components/trade/modals/ActiveTradeModal";
 import CartModal from "@web/src/components/trade/modals/CartModal";
 import CartReplacementModal from "@web/src/components/trade/modals/CartReplacementModal";
-import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobbyModal";
 import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelledModal";
 import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
@@ -411,7 +411,7 @@ export default function Client() {
       <CartReplacementModal />
 
       {/* Common modal for both views */}
-      <JoinTradeLobbyModal
+      <ActiveTradeModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onCancelCooldownResolved={handleCancelCooldownResolved}
         onClose={() => setJoinTradeLobbyModalOpen(false)}
