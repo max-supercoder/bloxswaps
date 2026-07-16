@@ -1,3 +1,4 @@
+import type { BotLobbyResponseDto } from "../bot/bot-lobby-response.dto";
 import type { InventoryRequestResponseDto } from "../inventory/inventory-request-response.dto";
 import type { TradeResponseDto } from "../trade/trade-response.dto";
 import type { UserBalanceResponseDto } from "../user/user-balance-response.dto";
@@ -7,4 +8,5 @@ import type { UserBalanceResponseDto } from "../user/user-balance-response.dto";
 export type RealtimeEvent =
   | { type: "trade"; data: TradeResponseDto }
   | { type: "inventory-request"; data: InventoryRequestResponseDto }
-  | { type: "balance"; data: UserBalanceResponseDto };
+  | { type: "balance"; data: UserBalanceResponseDto }
+  | { type: "bot-lobby"; data: BotLobbyResponseDto };

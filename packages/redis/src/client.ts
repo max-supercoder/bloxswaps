@@ -4,7 +4,6 @@ import {
   type Bot,
   type BotTrade,
   type ItemDetails,
-  type Trade,
   type TradeItem,
   TradeRole,
 } from "@bloxswaps/database";
@@ -110,14 +109,28 @@ export class RedisClient {
     await this.client.del(`user:${userId}:trade_lock`);
   }
 
-  // The user has joined a bot's game for this trade — blocks user-initiated
-  // cancellation until the key expires or the trade terminates.
-  async markTradeJoined(tradeId: Trade["id"], ttlMs: number): Promise<void> {
-    await this.client.set(`trade:${tradeId}:joined`, "1", { PX: ttlMs });
+  // The user is in this leg's bot lobby — blocks user-initiated cancellation of
+  // the leg until they leave, the key expires, or the leg terminates.
+  async markBotTradeJoined(
+    botTradeId: BotTrade["id"],
+    ttlMs: number,
+  ): Promise<void> {
+    await this.client.set(`bot_trade:${botTradeId}:joined`, "1", { PX: ttlMs });
   }
 
-  async isTradeJoined(tradeId: Trade["id"]): Promise<boolean> {
-    return (await this.client.exists(`trade:${tradeId}:joined`)) === 1;
+  async clearBotTradeJoined(botTradeId: BotTrade["id"]): Promise<void> {
+    await this.client.del(`bot_trade:${botTradeId}:joined`);
+  }
+
+  /** The subset of the given legs whose bot lobby the user is currently in. */
+  async joinedBotTrades(
+    botTradeIds: BotTrade["id"][],
+  ): Promise<Set<BotTrade["id"]>> {
+    if (botTradeIds.length === 0) return new Set();
+    const flags = await this.client.mGet(
+      botTradeIds.map((botTradeId) => `bot_trade:${botTradeId}:joined`),
+    );
+    return new Set(botTradeIds.filter((_, i) => flags[i] !== null));
   }
 
   /**
@@ -209,6 +222,45 @@ export class RedisClient {
       multi.expire("bots:live", ttlSeconds);
     }
     await multi.exec();
+  }
+
+  /**
+   * Lobby occupancy dead-man switch: refreshed by the bot's lobby reconcile
+   * loop; expires on its own if the bot dies without cleaning up.
+   */
+  async setBotLobbyCount(
+    botId: Bot["id"],
+    playerCount: number,
+    ttlSeconds: number,
+  ): Promise<void> {
+    // Guards the wire contract (bot:lobby demands a non-negative integer) at the storage boundary.
+    if (!Number.isInteger(playerCount) || playerCount < 0)
+      throw new Error(`Invalid lobby player count: ${playerCount}`);
+    await this.client.set(`bot:${botId}:lobby`, playerCount.toString(), {
+      EX: ttlSeconds,
+    });
+  }
+
+  async clearBotLobbyCount(botId: Bot["id"]): Promise<void> {
+    await this.client.del(`bot:${botId}:lobby`);
+  }
+
+  /** Snapshot live bots' lobby occupancy — expired, missing, or malformed counts are skipped. */
+  async fetchBotLobbyCounts(): Promise<Record<Bot["id"], number>> {
+    const liveBots = await this.client.sMembers("bots:live");
+    if (liveBots.length === 0) return {};
+
+    const counts = await this.client.mGet(
+      liveBots.map((botId) => `bot:${botId}:lobby`),
+    );
+    const snapshot: Record<Bot["id"], number> = {};
+    for (const [i, botId] of liveBots.entries()) {
+      const raw = counts[i];
+      if (raw === null) continue;
+      const count = Number(raw);
+      if (Number.isInteger(count) && count >= 0) snapshot[botId] = count;
+    }
+    return snapshot;
   }
 
   /**

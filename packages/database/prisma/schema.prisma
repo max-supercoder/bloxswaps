@@ -140,6 +140,7 @@ model BotTrade {
   id                      Int                      @id @default(autoincrement())
   status                  BotTradeStatus           @default(IN_PROGRESS)
   executionOrder          Int                      @map("execution_order")
+  cancelReason            TradeCancelReason?       @map("cancel_reason") // Why this leg was cancelled; cleared if a late settlement un-cancels it
   trade                   Trade                    @relation(fields: [tradeId], references: [id])
   tradeId                 String                   @map("trade_id")
   botId                   String                   @map("bot_id")
