@@ -1,3 +1,4 @@
+import { depositCancelCascades, isDepositLeg } from "@bloxswaps/common";
 import type { Bot, BotTrade } from "@bloxswaps/database";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
@@ -432,10 +433,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     const cancellationReason = this.resolveCancellationReason(tradeState);
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(
-        botTrade.trade.id,
-        cancellationReason,
-      ),
+      this.cancelDeclinedLeg(botTrade, cancellationReason),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -488,13 +486,31 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     );
   }
 
+  // A declined leg cancels only itself — withdraws are independent. Declining the deposit tears down
+  // the whole trade only when the user can't fund the remaining withdrawals without its credit.
+  private cancelDeclinedLeg(
+    botTrade: BotTradeWithAllRelations,
+    reason: TradeCancelReason,
+  ): Promise<unknown> {
+    const cascades =
+      isDepositLeg(botTrade) &&
+      depositCancelCascades(
+        botTrade.trade.user.siteBalance,
+        botTrade.trade.appItemsValue,
+      );
+    if (cascades)
+      return this.ctx.tradeService.cancelTradeFromLeg(botTrade.id, reason);
+    return this.ctx.tradeService.cancelLeg(botTrade.id, reason);
+  }
+
   /**
-   * Completion flow (full expected trade settlement detected despite cancellation signal).
+   * Completion flow (full expected trade settlement detected despite a cancellation signal).
    *
-   * For multi-bot trades, only this bot's leg has actually settled — the user
-   * walked away (a cancellation signal arrived). Sibling legs would otherwise
-   * stay IN_PROGRESS forever, so we cancel them after promoting this leg. The
-   * parent trade resolves to PARTIALLY_COMPLETED inside cancelEntireTrade.
+   * The signal arrived but this bot's leg actually settled, so we promote it to COMPLETED and
+   * leave the sibling legs IN_PROGRESS. Withdraws are independent and done in any order, so a
+   * decline on one leg is not an abandonment of the others — the user can still complete them,
+   * and the cleanup reaper cancels any they abandon. completeBotTrade finalizes the parent to
+   * COMPLETED once the last leg lands.
    */
   private async handleAsCompletion(
     botId: Bot["id"],
@@ -502,12 +518,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     botTrade: BotTradeWithAllRelations,
     settlementAssessment: TradeSettlementAssessment,
   ): Promise<void> {
-    // Completing this leg + cancelling siblings is the only critical work. Inventory refresh,
-    // "more trades" messaging, and the integrity alert are side-effects — fire-and-forget so a
-    // slow emulator round-trip or rate-limited webhook can't hold the per-bot queue slot.
+    // Completing this leg is the only critical work. Inventory refresh, "more trades" messaging,
+    // and the integrity alert are side-effects — fire-and-forget so a slow emulator round-trip or
+    // rate-limited webhook can't hold the per-bot queue slot.
     await this.ctx.tradeService
       .completeBotTrade(botTrade.id, botId)
-      .then(async () => {
+      .then(() => {
         this.log(
           "info",
           "Trade integrity: bot trade completed after cancelled signal",
@@ -519,11 +535,6 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
             robloxUserId: tradeState.robloxUserId,
             robloxUsername: tradeState.robloxUsername,
           },
-        );
-        // Cancel sibling legs the user won't visit. No-op for single-bot.
-        await this.ctx.tradeService.cancelEntireTrade(
-          botTrade.trade.id,
-          TradeCancelReason.DECLINED_IN_GAME,
         );
       })
       .catch((error: unknown) => {
@@ -612,10 +623,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(
-        botTrade.trade.id,
-        TradeCancelReason.DECLINED_IN_GAME,
-      ),
+      this.cancelDeclinedLeg(botTrade, TradeCancelReason.DECLINED_IN_GAME),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,

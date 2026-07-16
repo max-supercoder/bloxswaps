@@ -1,4 +1,8 @@
-import { actionableLegs } from "@bloxswaps/common";
+import {
+  actionableLegs,
+  depositCancelCascades,
+  isDepositLeg,
+} from "@bloxswaps/common";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { PLAYER_STATS_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -102,11 +106,25 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
     if (!actionableLegs(userTrade.botTrades).some((leg) => leg.botId === botId))
       return;
 
-    // Deferred so an in-flight completion wins.
-    this.ctx.tradeService.scheduleTradeCancellation(
-      leg.id,
-      TradeCancelReason.PLAYER_LEFT,
-    );
+    // Deferred so an in-flight completion wins. Leaving the deposit tears down the whole trade only
+    // when the user can't fund the remaining withdrawals without it; otherwise (funded deposit, or any
+    // withdraw lobby) just that leg is cancelled — withdraws are independent.
+    const cascades =
+      isDepositLeg(leg) &&
+      depositCancelCascades(
+        userTrade.user.siteBalance,
+        userTrade.appItemsValue,
+      );
+    if (cascades)
+      this.ctx.tradeService.scheduleTradeCancellation(
+        leg.id,
+        TradeCancelReason.PLAYER_LEFT,
+      );
+    else
+      this.ctx.tradeService.scheduleLegCancellation(
+        leg.id,
+        TradeCancelReason.PLAYER_LEFT,
+      );
   }
 
   async validate(message: PlayerLeftMessage): Promise<boolean> {

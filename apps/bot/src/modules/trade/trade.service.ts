@@ -18,7 +18,7 @@ import {
   TradeCancellationService,
 } from "@bloxswaps/nest";
 import { InjectQueue } from "@nestjs/bullmq";
-import { Injectable, Logger } from "@nestjs/common";
+import { ConflictException, Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
@@ -510,7 +510,7 @@ export class TradeService {
     return { success: true, cancelledCount: inProgressCount };
   }
 
-  // Player left mid-leg: defer the leg cancel so a completion already in flight for that leg lands first.
+  // Player left the deposit lobby: defer the whole-trade cancel so a completion already in flight lands first.
   scheduleTradeCancellation(
     botTradeId: BotTrade["id"],
     cancelReason: TradeCancelReason,
@@ -525,7 +525,23 @@ export class TradeService {
     }, PLAYER_LEFT_CANCEL_GRACE_MS);
   }
 
-  // Cancel a trade from a leg onward (this leg + following legs); no-ops if the leg already settled.
+  // Player left a withdraw lobby: defer cancelling only that leg (withdraws are independent),
+  // so a completion already in flight for it still lands first.
+  scheduleLegCancellation(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): void {
+    setTimeout(() => {
+      this.cancelLeg(botTradeId, cancelReason).catch((error) =>
+        this.logger.error(
+          `Failed deferred leg cancel for bot trade ${botTradeId}:`,
+          error,
+        ),
+      );
+    }, PLAYER_LEFT_CANCEL_GRACE_MS);
+  }
+
+  // Cancel the WHOLE trade via a triggering leg (that leg + every other in-progress leg); no-ops if it already settled.
   async cancelTradeFromLeg(
     botTradeId: BotTrade["id"],
     cancelReason: TradeCancelReason,
@@ -549,6 +565,38 @@ export class TradeService {
       botTradeId,
       cancelReason,
     );
+  }
+
+  // Cancel a single leg; the parent finalizes only when no in-progress legs remain. A ConflictException
+  // means a completion won the grace race for this leg, so it is a silent no-op, not a failure.
+  async cancelLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<void> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        trade: {
+          include: {
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return;
+
+    try {
+      await this.tradeCancellationService.cancelLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+    } catch (error) {
+      if (error instanceof ConflictException) return;
+      throw error;
+    }
   }
 
   /**
