@@ -5,7 +5,7 @@ import type {
   CancelOngoingTradesResponseDto,
   TradeItemResponseDto,
 } from "@bloxswaps/dto";
-import { Modal, Tabs, toast } from "@heroui/react";
+import { cn, Modal, Tabs, toast } from "@heroui/react";
 import { CopyIcon } from "@phosphor-icons/react";
 import { useNextCancellationCooldownQuery } from "@web/src/hooks/trade/useNextCancellationCooldownQuery";
 import {
@@ -296,50 +296,70 @@ const ActiveTradeModal = function ActiveTradeModal({
                   {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_BOT_TRADES")}
                 </p>
               ) : depositRow && withdrawRows.length > 0 ? (
-                <Tabs
-                  className="w-full"
-                  selectedKey={selectedTab}
-                  onSelectionChange={(key) =>
-                    setSelectedTab(key === "deposit" ? "deposit" : "withdraw")
-                  }
-                >
-                  <Tabs.ListContainer>
-                    <Tabs.List
-                      aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
+                <>
+                  <Tabs
+                    className="w-full"
+                    selectedKey={selectedTab}
+                    onSelectionChange={(key) =>
+                      setSelectedTab(key === "deposit" ? "deposit" : "withdraw")
+                    }
+                  >
+                    <Tabs.ListContainer>
+                      <Tabs.List
+                        aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
+                      >
+                        <Tabs.Tab id="deposit">
+                          {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DEPOSIT_TAB")}
+                          <Tabs.Indicator />
+                        </Tabs.Tab>
+                        <Tabs.Tab id="withdraw">
+                          {t("PAGES.TRADE.JOIN_TRADE_LOBBY.WITHDRAW_TAB")}
+                          <span className="ms-1.5 rounded-md bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white/70">
+                            {withdrawRows.length}
+                          </span>
+                          <Tabs.Indicator />
+                        </Tabs.Tab>
+                      </Tabs.List>
+                    </Tabs.ListContainer>
+                  </Tabs>
+                  {/* Both lists share one grid cell so the body reserves the
+                      taller tab's height — switching tabs never resizes the modal. */}
+                  <div className="grid pt-3">
+                    <div
+                      aria-hidden={selectedTab !== "deposit"}
+                      className={cn(
+                        "col-start-1 row-start-1",
+                        selectedTab !== "deposit" && "invisible",
+                      )}
+                      role="tabpanel"
                     >
-                      <Tabs.Tab id="deposit">
-                        {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DEPOSIT_TAB")}
-                        <Tabs.Indicator />
-                      </Tabs.Tab>
-                      <Tabs.Tab id="withdraw">
-                        {t("PAGES.TRADE.JOIN_TRADE_LOBBY.WITHDRAW_TAB")}
-                        <span className="ms-1.5 rounded-md bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white/70">
-                          {withdrawRows.length}
-                        </span>
-                        <Tabs.Indicator />
-                      </Tabs.Tab>
-                    </Tabs.List>
-                  </Tabs.ListContainer>
-                  <Tabs.Panel className="pt-3" id="deposit">
-                    <BotTradeList
-                      rows={[depositRow]}
-                      sortable={false}
-                      {...listProps}
-                    />
-                  </Tabs.Panel>
-                  <Tabs.Panel className="pt-3" id="withdraw">
-                    {depositPending && (
-                      <p className="mb-2 text-[11px] text-white/50">
-                        {t("PAGES.TRADE.JOIN_TRADE_LOBBY.WAIT_FOR_DEPOSIT")}
-                      </p>
-                    )}
-                    <BotTradeList
-                      rows={withdrawRows}
-                      sortable={withdrawRows.length > 1}
-                      {...listProps}
-                    />
-                  </Tabs.Panel>
-                </Tabs>
+                      <BotTradeList
+                        rows={[depositRow]}
+                        sortable={false}
+                        {...listProps}
+                      />
+                    </div>
+                    <div
+                      aria-hidden={selectedTab !== "withdraw"}
+                      className={cn(
+                        "col-start-1 row-start-1",
+                        selectedTab !== "withdraw" && "invisible",
+                      )}
+                      role="tabpanel"
+                    >
+                      {depositPending && (
+                        <p className="mb-2 text-[11px] text-white/50">
+                          {t("PAGES.TRADE.JOIN_TRADE_LOBBY.WAIT_FOR_DEPOSIT")}
+                        </p>
+                      )}
+                      <BotTradeList
+                        rows={withdrawRows}
+                        sortable={withdrawRows.length > 1}
+                        {...listProps}
+                      />
+                    </div>
+                  </div>
+                </>
               ) : (
                 <BotTradeList
                   rows={rows}

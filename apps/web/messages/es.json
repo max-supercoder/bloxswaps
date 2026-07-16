@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "USTED RECIBE",
         "ADD_BOT": "Añadir bot",
         "JOIN_LOBBY": "Unirse al vestíbulo",
+        "JOIN": "Únete",
         "DEPOSIT_TAB": "Depósito",
         "WITHDRAW_TAB": "Retiro",
         "PLAYERS_IN_LOBBY": "{count, number} de {max, number} jugadores en el vestíbulo",

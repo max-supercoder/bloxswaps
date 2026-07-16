@@ -21,23 +21,18 @@ import { AddBotWarningPopover } from "./AddBotWarningPopover";
 import { BotTradeCancelPopover } from "./BotTradeCancelPopover";
 import type { DecoratedLeg, LegActionProps } from "./types";
 
-function LegStatusIndicator({
-  status,
-}: {
-  status: BotTradeResponseDto["status"];
-}) {
-  if (status === BotTradeStatus.COMPLETED) {
-    return (
-      <CheckCircleIcon className="text-emerald-400" size={15} weight="fill" />
-    );
-  }
-  if (status === BotTradeStatus.CANCELLED) {
-    return <XCircleIcon className="text-accent" size={15} weight="fill" />;
-  }
+// Status badge pinned to the bot avatar. In-progress reads as a calm amber dot
+// (Alert Amber = pending), terminal states as their green/red glyph.
+function LegStatusBadge({ status }: { status: BotTradeResponseDto["status"] }) {
   return (
-    <span className="relative flex size-1.5">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/60 motion-reduce:animate-none" />
-      <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
+    <span className="absolute -end-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-overlay ring-2 ring-overlay">
+      {status === BotTradeStatus.COMPLETED ? (
+        <CheckCircleIcon className="text-emerald-400" size={14} weight="fill" />
+      ) : status === BotTradeStatus.CANCELLED ? (
+        <XCircleIcon className="text-accent" size={14} weight="fill" />
+      ) : (
+        <span className="size-2 rounded-full bg-warning motion-safe:animate-pulse" />
+      )}
     </span>
   );
 }
@@ -79,6 +74,7 @@ export function LobbyCountChip({ botId }: { botId: Bot["id"] }) {
 
 export function BotTradeRow({
   row,
+  isDefaultExpanded,
   depositPending,
   cancellingLegId,
   isCancelling,
@@ -86,9 +82,10 @@ export function BotTradeRow({
   predictedCooldownSeconds,
   isPredictingCooldown,
   noItemsText,
-}: { row: DecoratedLeg } & LegActionProps) {
+}: { row: DecoratedLeg; isDefaultExpanded: boolean } & LegActionProps) {
   const t = useTranslations();
-  const [isExpanded, setIsExpanded] = useState(false);
+  // The current-step leg (lowest in-progress execution order) opens expanded.
+  const [isExpanded, setIsExpanded] = useState(isDefaultExpanded);
 
   const isInProgress = row.status === BotTradeStatus.IN_PROGRESS;
   const isJoinDisabled =
@@ -103,12 +100,15 @@ export function BotTradeRow({
 
   return (
     <div>
-      <div className="flex items-center gap-2 px-3 py-2.5 transition-colors duration-200 hover:bg-surface">
-        <RobloxAvatar
-          alt={row.bot.name}
-          className="h-8 w-8 shrink-0"
-          src={row.bot.image || ""}
-        />
+      <div className="flex items-center gap-3 px-3 py-2.5 transition-colors duration-200 hover:bg-surface">
+        <div className="relative shrink-0">
+          <RobloxAvatar
+            alt={row.bot.name}
+            className="h-8 w-8"
+            src={row.bot.image || ""}
+          />
+          <LegStatusBadge status={row.status} />
+        </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-medium text-white/90">
             {row.bot.name}
@@ -122,25 +122,22 @@ export function BotTradeRow({
           </div>
         </div>
 
-        <span className="hidden w-[4.5rem] items-center justify-end gap-1 text-xs tabular-nums text-white/80 sm:flex">
+        <span className="hidden flex-1 items-center justify-end gap-1 text-xs tabular-nums text-white/80 sm:flex">
           <CoinIcon />
           {formatNumber(row.legValue)}
         </span>
-        <span className="hidden w-10 shrink-0 text-end text-xs tabular-nums text-white/50 sm:block">
+        <span className="hidden flex-1 text-end text-xs tabular-nums text-white/50 sm:block">
           {row.itemCount}
         </span>
-        <span className="hidden w-14 shrink-0 justify-center sm:flex">
+        <span className="hidden flex-1 justify-end sm:flex">
           <LobbyCountChip botId={row.bot.id} />
         </span>
 
-        <div className="flex w-[7.25rem] shrink-0 items-center justify-end gap-1.5 sm:w-40">
-          <span className="flex w-4 shrink-0 justify-center">
-            <LegStatusIndicator status={row.status} />
-          </span>
+        <div className="flex w-[6.5rem] shrink-0 items-center justify-end gap-1.5 ps-2 sm:w-24">
           <Button
             aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}
             className={cn(
-              "h-7 min-w-0 rounded-lg bg-btn-grad px-2 text-[11px] font-semibold text-white sm:flex-1",
+              "h-7 min-w-0 gap-1 rounded-lg bg-btn-grad px-2.5 text-[11px] font-semibold text-white sm:flex-1",
               isJoinDisabled && "opacity-50",
             )}
             isDisabled={isJoinDisabled}
@@ -148,35 +145,11 @@ export function BotTradeRow({
               if (row.joinUrl) window.open(row.joinUrl, "_blank");
             }}
           >
-            <LinkSimpleIcon className="sm:hidden" size={13} />
-            <span className="hidden truncate sm:block">
-              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}
+            <LinkSimpleIcon size={13} />
+            <span className="hidden sm:inline">
+              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN")}
             </span>
           </Button>
-          <span className="flex w-7 shrink-0 justify-center">
-            {isInProgress &&
-              (row.joined ? (
-                <Tooltip delay={0}>
-                  <Tooltip.Trigger aria-label={cantCancelLabel}>
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-white/20">
-                      <XIcon size={13} weight="bold" />
-                    </span>
-                  </Tooltip.Trigger>
-                  <Tooltip.Content>
-                    <p>{cantCancelLabel}</p>
-                  </Tooltip.Content>
-                </Tooltip>
-              ) : (
-                <BotTradeCancelPopover
-                  isDeposit={row.isDeposit}
-                  isDisabled={isCancelling && !isCancelPending}
-                  isPending={isCancelPending}
-                  isPredictingCooldown={isPredictingCooldown}
-                  predictedCooldownSeconds={predictedCooldownSeconds}
-                  onConfirm={() => onCancelLeg(row.id)}
-                />
-              ))}
-          </span>
           <Button
             aria-expanded={isExpanded}
             aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.VIEW_ITEMS")}
@@ -221,7 +194,32 @@ export function BotTradeRow({
               tradeRole={TradeRole.APP}
               emptyLabel={noItemsText}
             />
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                {isInProgress &&
+                  (row.joined ? (
+                    <Tooltip delay={0}>
+                      <Tooltip.Trigger aria-label={cantCancelLabel}>
+                        <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/8 px-3 text-[11px] font-semibold text-white/25">
+                          <XIcon size={12} weight="bold" />
+                          {t("COMMON.CANCEL")}
+                        </span>
+                      </Tooltip.Trigger>
+                      <Tooltip.Content>
+                        <p>{cantCancelLabel}</p>
+                      </Tooltip.Content>
+                    </Tooltip>
+                  ) : (
+                    <BotTradeCancelPopover
+                      isDeposit={row.isDeposit}
+                      isDisabled={isCancelling && !isCancelPending}
+                      isPending={isCancelPending}
+                      isPredictingCooldown={isPredictingCooldown}
+                      predictedCooldownSeconds={predictedCooldownSeconds}
+                      onConfirm={() => onCancelLeg(row.id)}
+                    />
+                  ))}
+              </div>
               <AddBotWarningPopover
                 botName={row.bot.name}
                 isDisabled={!isInProgress || !row.addUrl}

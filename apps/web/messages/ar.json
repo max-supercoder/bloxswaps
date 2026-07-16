@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "تتلقى",
         "ADD_BOT": "إضافة البوت",
         "JOIN_LOBBY": "انضم إلى اللوبي",
+        "JOIN": "انضم",
         "DEPOSIT_TAB": "الإيداع",
         "WITHDRAW_TAB": "سحب",
         "PLAYERS_IN_LOBBY": "{count, number} من {max, number} لاعبًا في الردهة",

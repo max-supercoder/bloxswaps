@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "PRIMEȘTI",
         "ADD_BOT": "Adaugă bot",
         "JOIN_LOBBY": "Intră în lobby",
+        "JOIN": "Alăturați-vă",
         "DEPOSIT_TAB": "Depunere",
         "WITHDRAW_TAB": "Retragere",
         "PLAYERS_IN_LOBBY": "{count, number} din {max, number} jucători în lobby",

@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "MATATANGGAP MO",
         "ADD_BOT": "Magdagdag ng Bot",
         "JOIN_LOBBY": "Sumali sa Lobby",
+        "JOIN": "Sumali",
         "DEPOSIT_TAB": "Magdeposito",
         "WITHDRAW_TAB": "Mag-withdraw",
         "PLAYERS_IN_LOBBY": "{count, number} sa {max, number} manlalaro sa lobby",

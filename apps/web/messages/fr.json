@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "VOUS RECEVEZ",
         "ADD_BOT": "Ajouter un bot",
         "JOIN_LOBBY": "Rejoindre le lobby",
+        "JOIN": "Rejoindre",
         "DEPOSIT_TAB": "Dépôt",
         "WITHDRAW_TAB": "Retrait",
         "PLAYERS_IN_LOBBY": "{count, number} des {max, number} joueurs dans le salon",

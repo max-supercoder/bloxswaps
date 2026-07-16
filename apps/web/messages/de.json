@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "SIE ERHALTEN",
         "ADD_BOT": "Bot hinzufügen",
         "JOIN_LOBBY": "Lobby beitreten",
+        "JOIN": "Mitmachen",
         "DEPOSIT_TAB": "Einzahlung",
         "WITHDRAW_TAB": "Auszahlung",
         "PLAYERS_IN_LOBBY": "{count, number} von {max, number} Spielern in der Lobby",

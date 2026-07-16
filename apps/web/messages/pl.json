@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "OTRZYMUJESZ",
         "ADD_BOT": "Dodaj bota",
         "JOIN_LOBBY": "Dołącz do lobby",
+        "JOIN": "Dołącz",
         "DEPOSIT_TAB": "Wpłata",
         "WITHDRAW_TAB": "Wypłata",
         "PLAYERS_IN_LOBBY": "{count, number} z {max, number} graczy w lobby",

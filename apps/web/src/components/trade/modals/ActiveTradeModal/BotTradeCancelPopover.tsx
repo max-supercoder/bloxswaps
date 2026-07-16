@@ -32,12 +32,13 @@ export function BotTradeCancelPopover({
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button
         aria-label={t(`PAGES.TRADE.JOIN_TRADE_LOBBY.${namespace}.TITLE`)}
-        className="h-7 w-7 min-w-0 rounded-lg bg-transparent p-0 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
+        className="h-8 gap-1.5 rounded-lg border border-danger/20 bg-danger/5 px-3 text-[11px] font-semibold text-danger/90 transition-colors hover:bg-danger/10 disabled:opacity-40"
         isDisabled={isDisabled}
         isPending={isPending}
         variant="ghost"
       >
-        <XIcon size={13} weight="bold" />
+        <XIcon size={12} weight="bold" />
+        {t("COMMON.CANCEL")}
       </Button>
       <Popover.Content className="w-[280px] overflow-hidden rounded-xl border border-white/[0.06] bg-overlay shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]">
         <Popover.Dialog className="flex flex-col p-0">

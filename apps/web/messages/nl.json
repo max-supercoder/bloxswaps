@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "JIJ ONTVANGT",
         "ADD_BOT": "Bot toevoegen",
         "JOIN_LOBBY": "Lobby joinen",
+        "JOIN": "Word lid",
         "DEPOSIT_TAB": "Storten",
         "WITHDRAW_TAB": "Opnemen",
         "PLAYERS_IN_LOBBY": "{count, number} van {max, number} spelers in de lobby",

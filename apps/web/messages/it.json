@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "RICEVI",
         "ADD_BOT": "Aggiungi bot",
         "JOIN_LOBBY": "Entra nella lobby",
+        "JOIN": "Iscriviti",
         "DEPOSIT_TAB": "Deposito",
         "WITHDRAW_TAB": "Prelievo",
         "PLAYERS_IN_LOBBY": "{count, number} dei {max, number} giocatori nella lobby",

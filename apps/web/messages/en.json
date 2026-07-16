@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "YOU RECEIVE",
         "ADD_BOT": "Add Bot",
         "JOIN_LOBBY": "Join Lobby",
+        "JOIN": "Join",
         "DEPOSIT_TAB": "Deposit",
         "WITHDRAW_TAB": "Withdraw",
         "PLAYERS_IN_LOBBY": "{count, number} of {max, number} players in the lobby",

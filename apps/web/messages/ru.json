@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "ВЫ ПОЛУЧАЕТЕ",
         "ADD_BOT": "Добавить бота",
         "JOIN_LOBBY": "Присоединиться к лобби",
+        "JOIN": "Присоединяйтесь",
         "DEPOSIT_TAB": "Передача предметов",
         "WITHDRAW_TAB": "Получение предметов",
         "PLAYERS_IN_LOBBY": "{count, number} из {max, number} игроков в лобби",

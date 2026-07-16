@@ -338,6 +338,7 @@
         "YOU_RECEIVE": "ANDA TERIMA",
         "ADD_BOT": "Tambah Bot",
         "JOIN_LOBBY": "Sertai Lobi",
+        "JOIN": "Sertai",
         "DEPOSIT_TAB": "Deposit",
         "WITHDRAW_TAB": "Pengeluaran",
         "PLAYERS_IN_LOBBY": "{count, number} daripada {max, number} pemain di lobi",
