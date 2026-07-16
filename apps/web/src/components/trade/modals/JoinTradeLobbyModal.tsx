@@ -1,4 +1,5 @@
-import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
+import { isDepositLeg, MM2_LOBBY_MAX_PLAYERS } from "@bloxswaps/common";
+import { type Bot, BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import {
   Button,
@@ -7,30 +8,38 @@ import {
   Label,
   Modal,
   Popover,
+  Tabs,
+  Tooltip,
   toast,
 } from "@heroui/react";
 import {
-  CaretLeftIcon,
-  CaretRightIcon,
+  CaretDownIcon,
   CheckCircleIcon,
   CopyIcon,
   LinkSimpleIcon,
   ShieldWarningIcon,
   UserPlusIcon,
+  UsersIcon,
   WarningCircleIcon,
   XCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useNextCancellationCooldownQuery } from "@web/src/hooks/trade/useNextCancellationCooldownQuery";
-import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
+import {
+  useCancelBotTrade,
+  useCancelTrade,
+} from "@web/src/hooks/trade/useTrade";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
-import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { isConflict } from "@web/src/lib/api/instance";
+import { useBotLobbyStore } from "@web/src/stores/botLobby";
 import { usePreferencesStore } from "@web/src/stores/preferences";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import { useTranslations } from "next-intl";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { formatNumber } from "./shared";
 import { ItemSection, type TradeItemWithMeta } from "./TradeItems";
 
 interface IStartTradeModal {
@@ -39,275 +48,207 @@ interface IStartTradeModal {
   onCancelCooldownResolved?: (cooldownExpiresAt: Date | null) => void;
 }
 
-/* ─── Stepper ─── */
+type DecoratedLeg = BotTradeResponseDto & {
+  joinUrl: string | null;
+  addUrl: string;
+  giveItems: TradeItemWithMeta[];
+  receiveItems: TradeItemWithMeta[];
+  giveValue: number;
+  receiveValue: number;
+  // The value this leg moves for the user: deposit legs give, withdraw legs receive.
+  legValue: number;
+  itemCount: number;
+  isDeposit: boolean;
+};
 
-function StepIndicator({
-  step,
-  index,
-  total,
-  isViewed,
-  isActive,
-  isCompleted,
-  isFailed,
-  onClick,
-}: {
-  step: Pick<BotTradeResponseDto, "executionOrder" | "bot">;
-  index: number;
-  total: number;
-  isViewed: boolean;
-  isActive: boolean;
-  isCompleted: boolean;
-  isFailed: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <div className="flex items-center shrink-0">
-      <button
-        className={cn(
-          "flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer shrink-0",
-          isViewed ? "bg-white/6" : "hover:bg-white/4",
-        )}
-        type="button"
-        onClick={onClick}
-      >
-        {/* Step circle */}
-        <div
-          className={cn(
-            "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 transition-colors",
-            isCompleted
-              ? "bg-emerald-500/20 text-emerald-400"
-              : isFailed
-                ? "bg-accent/20 text-accent"
-                : isActive
-                  ? "bg-accent/20 text-accent"
-                  : "bg-white/6 text-white/30",
-          )}
-        >
-          {isCompleted ? (
-            <CheckCircleIcon size={14} weight="fill" />
-          ) : isFailed ? (
-            <XCircleIcon size={14} weight="fill" />
-          ) : (
-            step.executionOrder
-          )}
-        </div>
-        {/* Bot name */}
-        <span
-          className={cn(
-            "text-[11px] font-medium truncate max-w-[70px]",
-            isViewed
-              ? "text-white/80"
-              : isCompleted
-                ? "text-emerald-400/70"
-                : isFailed
-                  ? "text-accent/70"
-                  : "text-white/30",
-          )}
-        >
-          {step.bot.name}
-        </span>
-      </button>
-      {/* Connecting line */}
-      {index < total - 1 && (
-        <div
-          className={cn(
-            "w-4 h-px mx-1 shrink-0",
-            isCompleted ? "bg-emerald-500/20" : "bg-white/6",
-          )}
-        />
-      )}
-    </div>
-  );
-}
+/* ─── Sorting ─── */
 
-function StepperArrow({
-  side,
-  visible,
-  onClick,
-}: {
-  side: "start" | "end";
-  visible: boolean;
-  onClick: () => void;
-}) {
-  const isStart = side === "start";
+type SortKey = "bot" | "value" | "items" | "players";
+type SortDir = "asc" | "desc";
+
+const SORT_DEFAULTS: Record<SortKey, SortDir> = {
+  bot: "asc",
+  value: "desc",
+  items: "desc",
+  players: "desc",
+};
+
+function SortIndicator({ active, dir }: { active: boolean; dir: SortDir }) {
   return (
-    <button
-      aria-hidden={!visible}
-      aria-label={isStart ? "Scroll steps left" : "Scroll steps right"}
+    <svg
+      aria-hidden="true"
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      fill="none"
       className={cn(
-        "absolute top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-overlay/90 text-white/70 backdrop-blur-sm transition-opacity duration-150 hover:border-white/20 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        isStart ? "inset-s-3" : "inset-e-3",
-        visible ? "opacity-100" : "pointer-events-none opacity-0",
+        "transition-opacity",
+        active ? "text-white opacity-100" : "text-white/30 opacity-60",
       )}
-      tabIndex={visible ? 0 : -1}
-      type="button"
-      onClick={onClick}
     >
-      {isStart ? (
-        <CaretLeftIcon className="rtl:rotate-180" size={14} weight="bold" />
-      ) : (
-        <CaretRightIcon className="rtl:rotate-180" size={14} weight="bold" />
-      )}
-    </button>
+      <path
+        d="M3 4l2-2 2 2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity={!active || dir === "asc" ? 1 : 0.25}
+      />
+      <path
+        d="M3 6l2 2 2-2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity={!active || dir === "desc" ? 1 : 0.25}
+      />
+    </svg>
   );
 }
 
-function Stepper({
-  steps,
-  viewedIndex,
-  activeExecutionOrder,
-  onStepClick,
+/* ─── Row pieces ─── */
+
+function LegStatusIndicator({
+  status,
 }: {
-  steps: Pick<BotTradeResponseDto, "executionOrder" | "status" | "bot">[];
-  viewedIndex: number;
-  activeExecutionOrder: BotTradeResponseDto["executionOrder"] | null;
-  onStepClick: (index: number) => void;
+  status: BotTradeResponseDto["status"];
 }) {
-  const isRTL = useIsRTL();
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollStart, setCanScrollStart] = useState(false);
-  const [canScrollEnd, setCanScrollEnd] = useState(false);
+  if (status === BotTradeStatus.COMPLETED) {
+    return (
+      <CheckCircleIcon className="text-emerald-400" size={15} weight="fill" />
+    );
+  }
+  if (status === BotTradeStatus.CANCELLED) {
+    return <XCircleIcon className="text-accent" size={15} weight="fill" />;
+  }
+  return (
+    <span className="relative flex size-1.5">
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/60 motion-reduce:animate-none" />
+      <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
+    </span>
+  );
+}
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const update = () => {
-      const max = el.scrollWidth - el.clientWidth;
-      // In RTL, scrollLeft is negative in modern browsers; use absolute distance.
-      const offset = Math.abs(el.scrollLeft);
-      setCanScrollStart(offset > 1);
-      setCanScrollEnd(offset < max - 1);
-    };
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener("scroll", update);
-      ro.disconnect();
-    };
-  }, []);
-
-  // Keep the viewed step in view as the user paginates.
-  useEffect(() => {
-    const node = scrollRef.current?.children[viewedIndex] as
-      | HTMLElement
-      | undefined;
-    node?.scrollIntoView({
-      behavior: "smooth",
-      inline: "nearest",
-      block: "nearest",
-    });
-  }, [viewedIndex]);
-
-  const handleScroll = (direction: "start" | "end") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const sign = direction === "end" ? 1 : -1;
-    el.scrollBy({ left: (isRTL ? -sign : sign) * 220, behavior: "smooth" });
-  };
+function LobbyCountChip({ botId }: { botId: Bot["id"] }) {
+  const t = useTranslations();
+  const count = useBotLobbyStore((state) => state.counts[botId]);
+  const isFull = count !== undefined && count >= MM2_LOBBY_MAX_PLAYERS;
 
   return (
-    <div className="relative -mx-6 -mt-4 border-b border-border">
-      <div
-        ref={scrollRef}
-        className="flex items-center overflow-x-auto px-6 py-3 scrollbar-none [&::-webkit-scrollbar]:hidden"
-        style={{
-          maskImage: `linear-gradient(to right, transparent 0, black ${canScrollStart ? "32px" : "0"}, black calc(100% - ${canScrollEnd ? "32px" : "0px"}), transparent 100%)`,
-          WebkitMaskImage: `linear-gradient(to right, transparent 0, black ${canScrollStart ? "32px" : "0"}, black calc(100% - ${canScrollEnd ? "32px" : "0px"}), transparent 100%)`,
-        }}
+    <span
+      aria-label={
+        count !== undefined
+          ? t("PAGES.TRADE.JOIN_TRADE_LOBBY.PLAYERS_IN_LOBBY", {
+              count,
+              max: MM2_LOBBY_MAX_PLAYERS,
+            })
+          : undefined
+      }
+      className="inline-flex items-center gap-1 rounded-md bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
+      role="img"
+    >
+      <UsersIcon className="shrink-0 text-white/40" size={11} weight="fill" />
+      <span
+        className={cn(
+          isFull
+            ? "text-warning"
+            : count === undefined
+              ? "text-white/30"
+              : "text-white/90",
+        )}
       >
-        {steps.map((step, index) => (
-          <StepIndicator
-            key={`step-${step.executionOrder}`}
-            index={index}
-            isActive={step.executionOrder === activeExecutionOrder}
-            isCompleted={step.status === BotTradeStatus.COMPLETED}
-            isFailed={step.status === BotTradeStatus.CANCELLED}
-            isViewed={index === viewedIndex}
-            onClick={() => onStepClick(index)}
-            step={step}
-            total={steps.length}
-          />
-        ))}
-      </div>
-
-      <StepperArrow
-        side="start"
-        visible={canScrollStart}
-        onClick={() => handleScroll("start")}
-      />
-      <StepperArrow
-        side="end"
-        visible={canScrollEnd}
-        onClick={() => handleScroll("end")}
-      />
-    </div>
+        {count ?? "—"}/{MM2_LOBBY_MAX_PLAYERS}
+      </span>
+    </span>
   );
 }
 
-/* ─── Step Content ─── */
+/* ─── Per-leg cancel popover ─── */
 
-function StepContent({
-  step,
-  noItemsText,
+function BotTradeCancelPopover({
+  isDeposit,
+  isPending,
+  isDisabled,
+  onConfirm,
+  predictedCooldownSeconds,
+  isPredictingCooldown,
 }: {
-  step: {
-    bot: { name: string; image: string | null; id: string };
-    giveItems: TradeItemWithMeta[];
-    receiveItems: TradeItemWithMeta[];
-    giveValue: number;
-    receiveValue: number;
-    status: BotTradeStatus;
-    executionOrder: number;
-  };
-  noItemsText: string;
+  isDeposit: DecoratedLeg["isDeposit"];
+  isPending: boolean;
+  isDisabled: boolean;
+  onConfirm: () => void;
+  predictedCooldownSeconds: number | null;
+  isPredictingCooldown: boolean;
 }) {
   const t = useTranslations();
-  const totalGive = step.giveItems.reduce((a, i) => a + i.quantity, 0);
-  const totalReceive = step.receiveItems.reduce((a, i) => a + i.quantity, 0);
+  const [isOpen, setIsOpen] = useState(false);
+  const namespace = isDeposit ? "CANCEL_DEPOSIT" : "CANCEL_LEG";
+  const cooldownText = isPredictingCooldown
+    ? "..."
+    : predictedCooldownSeconds != null
+      ? `${predictedCooldownSeconds}s`
+      : "?";
 
   return (
-    <div className="space-y-3">
-      {/* Bot info */}
-      <div className="flex items-center gap-3">
-        <RobloxAvatar
-          alt={step.bot.name}
-          className="h-10 w-10 shrink-0"
-          src={step.bot.image || ""}
-        />
-        <div className="min-w-0">
-          <p className="text-white/90 text-sm font-semibold truncate">
-            {step.bot.name}
-          </p>
-          <p className="text-white/30 text-[11px]">
-            {t("PAGES.TRADE.JOIN_TRADE_LOBBY.STEP", {
-              order: step.executionOrder,
-            })}
-          </p>
-        </div>
-      </div>
-
-      {/* Give items */}
-      <ItemSection
-        items={step.giveItems}
-        label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.YOU_PROVIDE")}
-        count={totalGive}
-        totalValue={step.giveValue}
-        tradeRole={TradeRole.USER}
-        emptyLabel={noItemsText}
-      />
-
-      {/* Receive items */}
-      <ItemSection
-        items={step.receiveItems}
-        label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.YOU_RECEIVE")}
-        count={totalReceive}
-        totalValue={step.receiveValue}
-        tradeRole={TradeRole.APP}
-        emptyLabel={noItemsText}
-      />
-    </div>
+    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Button
+        aria-label={t(`PAGES.TRADE.JOIN_TRADE_LOBBY.${namespace}.TITLE`)}
+        className="h-7 w-7 min-w-0 rounded-lg bg-transparent p-0 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
+        isDisabled={isDisabled}
+        isPending={isPending}
+        variant="ghost"
+      >
+        <XIcon size={13} weight="bold" />
+      </Button>
+      <Popover.Content className="w-[280px] overflow-hidden rounded-xl border border-white/[0.06] bg-overlay shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]">
+        <Popover.Dialog className="flex flex-col p-0">
+          <div className="flex items-center gap-2 px-3.5 py-2.5">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-danger/15 text-danger">
+              <WarningCircleIcon size={12} weight="fill" />
+            </div>
+            <p className="text-xs font-semibold text-foreground">
+              {t(`PAGES.TRADE.JOIN_TRADE_LOBBY.${namespace}.TITLE`)}
+            </p>
+          </div>
+          <div className="h-px bg-white/[0.05]" />
+          <div className="flex flex-col gap-1.5 px-3.5 py-2.5">
+            <p className="text-[11px] leading-snug text-foreground/55">
+              {t(`PAGES.TRADE.JOIN_TRADE_LOBBY.${namespace}.DESCRIPTION`)}
+            </p>
+            {isDeposit && (
+              <p className="text-[10px] leading-snug text-foreground/40">
+                {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_PREFIX")}{" "}
+                <span className="font-semibold text-amber-300">
+                  {cooldownText}
+                </span>{" "}
+                {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_SUFFIX")}
+              </p>
+            )}
+          </div>
+          <div className="h-px bg-white/[0.05]" />
+          <div className="flex items-center justify-end gap-1 px-2.5 py-2">
+            <Button
+              className="h-7 rounded-lg bg-transparent px-2.5 text-[11px] text-foreground/55 hover:bg-white/[0.04] hover:text-foreground"
+              variant="ghost"
+              onPress={() => setIsOpen(false)}
+            >
+              {t("COMMON.CANCEL")}
+            </Button>
+            <Button
+              className="h-7 rounded-lg bg-danger px-3 text-[11px] font-semibold text-white"
+              isPending={isPending}
+              variant="danger"
+              onPress={() => {
+                onConfirm();
+                setIsOpen(false);
+              }}
+            >
+              {t("COMMON.CONFIRM")}
+            </Button>
+          </div>
+        </Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 }
 
@@ -419,7 +360,7 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   }, [dontShowAgain, onConfirm, setHideAddBotWarning]);
 
   const buttonClassName = cn(
-    "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
+    "h-8 rounded-lg px-3 text-[11px] font-semibold transition-colors",
     !isDisabled
       ? "bg-white/6 border border-white/8 text-white/70 hover:bg-white/10"
       : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
@@ -546,6 +487,287 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   );
 };
 
+/* ─── Leg row ─── */
+
+function BotTradeRow({
+  row,
+  depositPending,
+  cancellingLegId,
+  onCancelLeg,
+  predictedCooldownSeconds,
+  isPredictingCooldown,
+  noItemsText,
+}: {
+  row: DecoratedLeg;
+  depositPending: boolean;
+  cancellingLegId: BotTradeResponseDto["id"] | null;
+  onCancelLeg: (botTradeId: BotTradeResponseDto["id"]) => void;
+  predictedCooldownSeconds: number | null;
+  isPredictingCooldown: boolean;
+  noItemsText: string;
+}) {
+  const t = useTranslations();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const isInProgress = row.status === BotTradeStatus.IN_PROGRESS;
+  const isJoinDisabled =
+    !row.joinUrl || !isInProgress || (!row.isDeposit && depositPending);
+  const isCancelPending = cancellingLegId === row.id;
+  const totalGive = row.giveItems.reduce((acc, item) => acc + item.quantity, 0);
+  const totalReceive = row.receiveItems.reduce(
+    (acc, item) => acc + item.quantity,
+    0,
+  );
+  const cantCancelLabel = t("PAGES.TRADE.JOIN_TRADE_LOBBY.CANT_CANCEL_IN_GAME");
+
+  return (
+    <div>
+      <div className="flex items-center gap-2 px-3 py-2.5 transition-colors duration-200 hover:bg-surface">
+        <RobloxAvatar
+          alt={row.bot.name}
+          className="h-8 w-8 shrink-0"
+          src={row.bot.image || ""}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-medium text-white/90">
+            {row.bot.name}
+          </p>
+          <div className="mt-0.5 flex items-center gap-2 sm:hidden">
+            <span className="flex items-center gap-1 text-[11px] tabular-nums text-white/60">
+              <CoinIcon />
+              {formatNumber(row.legValue)}
+            </span>
+            <LobbyCountChip botId={row.bot.id} />
+          </div>
+        </div>
+
+        <span className="hidden w-[4.5rem] items-center justify-end gap-1 text-xs tabular-nums text-white/80 sm:flex">
+          <CoinIcon />
+          {formatNumber(row.legValue)}
+        </span>
+        <span className="hidden w-10 shrink-0 text-end text-xs tabular-nums text-white/50 sm:block">
+          {row.itemCount}
+        </span>
+        <span className="hidden w-14 shrink-0 justify-center sm:flex">
+          <LobbyCountChip botId={row.bot.id} />
+        </span>
+
+        <div className="flex w-[7.25rem] shrink-0 items-center justify-end gap-1.5 sm:w-40">
+          <span className="flex w-4 shrink-0 justify-center">
+            <LegStatusIndicator status={row.status} />
+          </span>
+          <Button
+            aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}
+            className={cn(
+              "h-7 min-w-0 rounded-lg bg-btn-grad px-2 text-[11px] font-semibold text-white sm:flex-1",
+              isJoinDisabled && "opacity-50",
+            )}
+            isDisabled={isJoinDisabled}
+            onPress={() => {
+              if (row.joinUrl) window.open(row.joinUrl, "_blank");
+            }}
+          >
+            <LinkSimpleIcon className="sm:hidden" size={13} />
+            <span className="hidden truncate sm:block">
+              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}
+            </span>
+          </Button>
+          <span className="flex w-7 shrink-0 justify-center">
+            {isInProgress &&
+              (row.joined ? (
+                <Tooltip delay={0}>
+                  <Tooltip.Trigger aria-label={cantCancelLabel}>
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-white/20">
+                      <XIcon size={13} weight="bold" />
+                    </span>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content>
+                    <p>{cantCancelLabel}</p>
+                  </Tooltip.Content>
+                </Tooltip>
+              ) : (
+                <BotTradeCancelPopover
+                  isDeposit={row.isDeposit}
+                  isDisabled={cancellingLegId !== null && !isCancelPending}
+                  isPending={isCancelPending}
+                  isPredictingCooldown={isPredictingCooldown}
+                  predictedCooldownSeconds={predictedCooldownSeconds}
+                  onConfirm={() => onCancelLeg(row.id)}
+                />
+              ))}
+          </span>
+          <Button
+            aria-expanded={isExpanded}
+            aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.VIEW_ITEMS")}
+            className="h-7 w-7 min-w-0 rounded-lg bg-transparent p-0 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
+            variant="ghost"
+            onPress={() => setIsExpanded((expanded) => !expanded)}
+          >
+            <CaretDownIcon
+              className={cn(
+                "transition-transform duration-200 motion-reduce:transition-none",
+                isExpanded && "rotate-180",
+              )}
+              size={13}
+              weight="bold"
+            />
+          </Button>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
+          isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        {/* inert removes the collapsed content from keyboard navigation — zero height only hides it visually */}
+        <div className="min-h-0 overflow-hidden" inert={!isExpanded}>
+          <div className="space-y-3 px-3 pb-3">
+            <ItemSection
+              items={row.giveItems}
+              label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.YOU_PROVIDE")}
+              count={totalGive}
+              totalValue={row.giveValue}
+              tradeRole={TradeRole.USER}
+              emptyLabel={noItemsText}
+            />
+            <ItemSection
+              items={row.receiveItems}
+              label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.YOU_RECEIVE")}
+              count={totalReceive}
+              totalValue={row.receiveValue}
+              tradeRole={TradeRole.APP}
+              emptyLabel={noItemsText}
+            />
+            <div className="flex justify-end">
+              <AddBotWarningPopover
+                botName={row.bot.name}
+                isDisabled={!isInProgress || !row.addUrl}
+                onConfirm={() => {
+                  if (row.addUrl) window.open(row.addUrl, "_blank");
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Leg list ─── */
+
+function BotTradeList({
+  rows,
+  sortable,
+  depositPending,
+  cancellingLegId,
+  onCancelLeg,
+  predictedCooldownSeconds,
+  isPredictingCooldown,
+  noItemsText,
+}: {
+  rows: DecoratedLeg[];
+  sortable: boolean;
+  depositPending: boolean;
+  cancellingLegId: BotTradeResponseDto["id"] | null;
+  onCancelLeg: (botTradeId: BotTradeResponseDto["id"]) => void;
+  predictedCooldownSeconds: number | null;
+  isPredictingCooldown: boolean;
+  noItemsText: string;
+}) {
+  const t = useTranslations();
+  const counts = useBotLobbyStore((state) => state.counts);
+  // null keeps the default executionOrder order until a column is clicked.
+  const [sortKey, setSortKey] = useState<SortKey | null>(null);
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
+
+  const handleSortClick = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir(sortDir === "asc" ? "desc" : "asc");
+    } else {
+      setSortKey(key);
+      setSortDir(SORT_DEFAULTS[key]);
+    }
+  };
+
+  const sortedRows = useMemo(() => {
+    if (!sortKey) return rows;
+    const numeric = (row: DecoratedLeg) =>
+      sortKey === "value"
+        ? row.legValue
+        : sortKey === "items"
+          ? row.itemCount
+          : (counts[row.bot.id] ?? -1);
+    const factor = sortDir === "asc" ? 1 : -1;
+    return [...rows].sort((a, b) =>
+      sortKey === "bot"
+        ? factor * a.bot.name.localeCompare(b.bot.name)
+        : factor * (numeric(a) - numeric(b)),
+    );
+  }, [rows, sortKey, sortDir, counts]);
+
+  const headerButton = (key: SortKey, label: string) => (
+    <button
+      className={cn(
+        "inline-flex cursor-pointer items-center gap-1 text-[10px] font-semibold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        sortKey === key ? "text-white" : "text-white/40 hover:text-white/70",
+      )}
+      type="button"
+      onClick={() => handleSortClick(key)}
+    >
+      {label}
+      <SortIndicator active={sortKey === key} dir={sortDir} />
+    </button>
+  );
+
+  return (
+    <div className="overflow-hidden rounded-lg border border-border">
+      {sortable && (
+        <div className="hidden items-center gap-2 border-b border-border px-3 py-2 sm:flex">
+          <div className="flex-1 ps-10">
+            {headerButton("bot", t("PAGES.TRADE.JOIN_TRADE_LOBBY.COLUMNS.BOT"))}
+          </div>
+          <div className="flex w-[4.5rem] shrink-0 justify-end">
+            {headerButton(
+              "value",
+              t("PAGES.TRADE.JOIN_TRADE_LOBBY.COLUMNS.VALUE"),
+            )}
+          </div>
+          <div className="flex w-10 shrink-0 justify-end">
+            {headerButton(
+              "items",
+              t("PAGES.TRADE.JOIN_TRADE_LOBBY.COLUMNS.ITEMS"),
+            )}
+          </div>
+          <div className="flex w-14 shrink-0 justify-center">
+            {headerButton(
+              "players",
+              t("PAGES.TRADE.JOIN_TRADE_LOBBY.COLUMNS.PLAYERS"),
+            )}
+          </div>
+          <div className="w-40 shrink-0" />
+        </div>
+      )}
+      <div className="divide-y divide-separator/60">
+        {sortedRows.map((row) => (
+          <BotTradeRow
+            key={row.id}
+            cancellingLegId={cancellingLegId}
+            depositPending={depositPending}
+            isPredictingCooldown={isPredictingCooldown}
+            noItemsText={noItemsText}
+            predictedCooldownSeconds={predictedCooldownSeconds}
+            row={row}
+            onCancelLeg={onCancelLeg}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ─── Main Modal ─── */
 
 const JoinTradeLobbyModal = function JoinTradeLobbyModal({
@@ -555,7 +777,6 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
 }: IStartTradeModal) {
   const t = useTranslations();
   const activeTrade = useTradeStore((state) => state.activeTrade);
-  const currentStep = useTradeStore((state) => state.currentStep);
   const clearActiveTrade = useTradeStore((state) => state.clearActiveTrade);
   const isTradeActive = Boolean(activeTrade);
   const isModalOpen = isTradeActive || isDrawerOpened;
@@ -604,6 +825,45 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
     cancelTrade();
   }, [cancelTrade]);
 
+  /* ─── Per-leg cancel ─── */
+
+  const [cancellingLegId, setCancellingLegId] = useState<
+    BotTradeResponseDto["id"] | null
+  >(null);
+
+  const { mutate: cancelBotTrade } = useCancelBotTrade(
+    ({ cooldownExpiresAt }) => {
+      setCancellingLegId(null);
+      // Non-null means this cancel ended the whole trade. The refreshed trade
+      // arrives over SSE, so the store is never hand-patched here.
+      onCancelCooldownResolved?.(
+        cooldownExpiresAt ? new Date(cooldownExpiresAt) : null,
+      );
+    },
+    (error) => {
+      setCancellingLegId(null);
+      if (isConflict(error)) {
+        toast.danger(t("PAGES.TRADE.CANCEL.ERROR.TITLE"), {
+          description: t("PAGES.TRADE.CANCEL.ERROR.LEG.DESCRIPTION"),
+        });
+        return;
+      }
+      toast.danger(t("PAGES.TRADE.CANCEL.ERROR.TITLE"), {
+        description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
+      });
+    },
+  );
+
+  const handleCancelLeg = useCallback(
+    (botTradeId: BotTradeResponseDto["id"]) => {
+      // One destructive request at a time — rapid clicks on other rows must not stack cancels.
+      if (cancellingLegId !== null) return;
+      setCancellingLegId(botTradeId);
+      cancelBotTrade(botTradeId);
+    },
+    [cancelBotTrade, cancellingLegId],
+  );
+
   /* ─── Data processing ─── */
 
   const noItemsText = t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED");
@@ -639,7 +899,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
     [isMobile],
   );
 
-  const decoratedSteps = useMemo(
+  const rows: DecoratedLeg[] = useMemo(
     () =>
       steps.map((step) => {
         const joinUrl = getJoinUrl(step.bot.linkCode ?? undefined);
@@ -679,6 +939,8 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           0,
         );
 
+        const isDeposit = isDepositLeg(step);
+
         return {
           ...step,
           joinUrl,
@@ -687,36 +949,30 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           receiveItems,
           giveValue,
           receiveValue,
+          legValue: isDeposit ? giveValue : receiveValue,
+          itemCount: itemsWithDetails.reduce(
+            (acc, item) => acc + item.quantity,
+            0,
+          ),
+          isDeposit,
         };
       }),
     [getItemDetails, getJoinUrl, getProfileUrl, steps],
   );
 
-  /* ─── Pagination state ─── */
+  const depositRow = rows.find((row) => row.isDeposit);
+  const withdrawRows = rows.filter((row) => !row.isDeposit);
+  const depositPending =
+    !!depositRow && depositRow.status !== BotTradeStatus.COMPLETED;
 
-  const activeExecutionOrder = currentStep?.executionOrder ?? null;
-
-  const [viewedIndex, setViewedIndex] = useState(0);
-  const lastActiveOrderRef = useRef<number | null>(null);
-
-  // Auto-jump only when the active step actually advances (e.g. a step finishes),
-  // so the user can freely browse other steps without being snapped back on refresh.
-  useEffect(() => {
-    if (activeExecutionOrder == null) return;
-    if (lastActiveOrderRef.current === activeExecutionOrder) return;
-    const idx = decoratedSteps.findIndex(
-      (s) => s.executionOrder === activeExecutionOrder,
-    );
-    if (idx < 0) return;
-    lastActiveOrderRef.current = activeExecutionOrder;
-    setViewedIndex(idx);
-  }, [activeExecutionOrder, decoratedSteps]);
-
-  const viewedStep = decoratedSteps[viewedIndex];
-  const isViewingActiveStep =
-    viewedStep?.executionOrder === activeExecutionOrder;
-  const canGoPrev = viewedIndex > 0;
-  const canGoNext = viewedIndex < decoratedSteps.length - 1;
+  const listProps = {
+    depositPending,
+    cancellingLegId,
+    onCancelLeg: handleCancelLeg,
+    predictedCooldownSeconds,
+    isPredictingCooldown,
+    noItemsText,
+  };
 
   return (
     <Modal>
@@ -729,7 +985,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
         }}
       >
         <Modal.Container size="md">
-          <Modal.Dialog className="sm:max-w-[520px]">
+          <Modal.Dialog className="sm:max-w-[600px]">
             <Modal.Header className="flex-row items-start justify-between gap-3">
               <div>
                 <Modal.Heading>
@@ -758,106 +1014,68 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             </Modal.Header>
 
             <Modal.Body>
-              {/* Stepper */}
-              {decoratedSteps.length > 1 && (
-                <Stepper
-                  activeExecutionOrder={activeExecutionOrder}
-                  steps={decoratedSteps}
-                  viewedIndex={viewedIndex}
-                  onStepClick={setViewedIndex}
-                />
-              )}
-
-              {/* Content — paginated, one step at a time */}
-              {viewedStep ? (
-                <StepContent step={viewedStep} noItemsText={noItemsText} />
-              ) : (
+              {rows.length === 0 ? (
                 <p className="text-white/25 text-xs text-center py-8">
-                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_STEPS_FOUND")}
+                  {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_BOT_TRADES")}
                 </p>
-              )}
-
-              {/* Pagination arrows (only if multiple steps) */}
-              {decoratedSteps.length > 1 && (
-                <div className="-mx-6 -mb-4 flex items-center justify-between border-t border-border px-6 py-3">
-                  <button
-                    className={cn(
-                      "flex items-center gap-1 text-[11px] transition-colors",
-                      canGoPrev
-                        ? "text-white/50 hover:text-white/80 cursor-pointer"
-                        : "text-white/15 cursor-default",
+              ) : depositRow && withdrawRows.length > 0 ? (
+                <Tabs
+                  className="w-full"
+                  defaultSelectedKey={depositPending ? "deposit" : "withdraw"}
+                >
+                  <Tabs.ListContainer>
+                    <Tabs.List
+                      aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
+                    >
+                      <Tabs.Tab id="deposit">
+                        {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DEPOSIT_TAB")}
+                        <Tabs.Indicator />
+                      </Tabs.Tab>
+                      <Tabs.Tab id="withdraw">
+                        {t("PAGES.TRADE.JOIN_TRADE_LOBBY.WITHDRAW_TAB")}
+                        <span className="ms-1.5 rounded-md bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white/70">
+                          {withdrawRows.length}
+                        </span>
+                        <Tabs.Indicator />
+                      </Tabs.Tab>
+                    </Tabs.List>
+                  </Tabs.ListContainer>
+                  <Tabs.Panel className="pt-3" id="deposit">
+                    <BotTradeList
+                      rows={[depositRow]}
+                      sortable={false}
+                      {...listProps}
+                    />
+                  </Tabs.Panel>
+                  <Tabs.Panel className="pt-3" id="withdraw">
+                    {depositPending && (
+                      <p className="mb-2 text-[11px] text-white/50">
+                        {t("PAGES.TRADE.JOIN_TRADE_LOBBY.WAIT_FOR_DEPOSIT")}
+                      </p>
                     )}
-                    disabled={!canGoPrev}
-                    type="button"
-                    onClick={() => canGoPrev && setViewedIndex((i) => i - 1)}
-                  >
-                    <CaretLeftIcon size={12} />
-                    <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.PREV")}</span>
-                  </button>
-                  <span className="text-[11px] text-white/25">
-                    {viewedIndex + 1} / {decoratedSteps.length}
-                  </span>
-                  <button
-                    className={cn(
-                      "flex items-center gap-1 text-[11px] transition-colors",
-                      canGoNext
-                        ? "text-white/50 hover:text-white/80 cursor-pointer"
-                        : "text-white/15 cursor-default",
-                    )}
-                    disabled={!canGoNext}
-                    type="button"
-                    onClick={() => canGoNext && setViewedIndex((i) => i + 1)}
-                  >
-                    <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.NEXT")}</span>
-                    <CaretRightIcon size={12} />
-                  </button>
-                </div>
+                    <BotTradeList
+                      rows={withdrawRows}
+                      sortable={withdrawRows.length > 1}
+                      {...listProps}
+                    />
+                  </Tabs.Panel>
+                </Tabs>
+              ) : (
+                <BotTradeList
+                  rows={rows}
+                  sortable={rows.length > 1}
+                  {...listProps}
+                />
               )}
             </Modal.Body>
 
-            <Modal.Footer className="flex-wrap justify-between gap-2">
+            <Modal.Footer className="justify-start">
               <CancelTradePopOver
                 isCancelTradeLoading={isCancelTradeLoading}
                 isPredictingCooldown={isPredictingCooldown}
                 onCancelTrade={handleCancelTrade}
                 predictedCooldownSeconds={predictedCooldownSeconds}
               />
-
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Join Lobby */}
-                <Button
-                  aria-label="Join Private Lobby"
-                  className={cn(
-                    "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
-                    viewedStep?.joinUrl
-                      ? "bg-btn-grad text-white shadow-sm"
-                      : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
-                  )}
-                  isDisabled={!viewedStep?.joinUrl}
-                  onPress={() => {
-                    if (viewedStep?.joinUrl) {
-                      window.open(viewedStep.joinUrl, "_blank");
-                      handleClose();
-                    }
-                  }}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <LinkSimpleIcon size={14} />
-                    <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}</span>
-                  </span>
-                </Button>
-                {/* Add Bot */}
-                <AddBotWarningPopover
-                  isDisabled={!isViewingActiveStep || !viewedStep?.addUrl}
-                  botName={viewedStep?.bot.name}
-                  onConfirm={() => {
-                    if (viewedStep?.addUrl) {
-                      window.open(viewedStep.addUrl, "_blank");
-                      handleClose();
-                    }
-                  }}
-                />
-              </div>
             </Modal.Footer>
           </Modal.Dialog>
         </Modal.Container>

@@ -1,4 +1,4 @@
-import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
+import { TradeRole } from "@bloxswaps/database";
 import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
@@ -16,7 +16,7 @@ import { useTradeStore } from "../../stores/trade";
 
 export const useActiveTradeQuery = () => {
   const { isAuthenticated } = useAuthStore();
-  const { setActiveTrade, setCurrentStep } = useTradeStore();
+  const { setActiveTrade } = useTradeStore();
   const allItems = useProductsStore((state) => state.allItems);
   const userInventory = useInventoryStore((state) => state.userInventory);
   const setSelectedReceiveItems = useCartStore(
@@ -102,17 +102,10 @@ export const useActiveTradeQuery = () => {
     setSelectedReceiveItems(receiveItems);
     hasHydrated.current = true;
     setActiveTrade(data);
-    const currentStep = botTrades
-      .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
-      .sort((a, b) => a.executionOrder - b.executionOrder)
-      .at(0);
-
-    setCurrentStep(currentStep ?? null);
   }, [
     parseTradeItems,
     queryResult.data,
     setActiveTrade,
-    setCurrentStep,
     setSelectedReceiveItems,
     setSelectedSendItems,
   ]);

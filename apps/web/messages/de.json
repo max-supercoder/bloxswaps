@@ -199,6 +199,9 @@
           "JOINED": {
             "TITLE": "Fehler bei der Stornierung eines Handels",
             "DESCRIPTION": "Sobald du dem Spiel beigetreten bist, kannst du einen Handel nicht mehr stornieren. Verlasse das Spiel, um ihn zu stornieren."
+          },
+          "LEG": {
+            "DESCRIPTION": "Dieser Handel kann nicht mehr storniert werden. Er ist möglicherweise bereits abgeschlossen, oder du bist noch im Spiel."
           }
         }
       },
@@ -334,10 +337,27 @@
         "YOU_RECEIVE": "SIE ERHALTEN",
         "ADD_BOT": "Bot hinzufügen",
         "JOIN_LOBBY": "Lobby beitreten",
-        "STEP": "Schritt {order}",
-        "NO_STEPS_FOUND": "Keine Handelsschritte gefunden.",
-        "PREV": "Zurück",
-        "NEXT": "Weiter"
+        "DEPOSIT_TAB": "Einzahlung",
+        "WITHDRAW_TAB": "Auszahlung",
+        "PLAYERS_IN_LOBBY": "{count, number} von {max, number} Spielern in der Lobby",
+        "WAIT_FOR_DEPOSIT": "Führen Sie zunächst die Einzahlung durch",
+        "VIEW_ITEMS": "Elemente anzeigen",
+        "CANT_CANCEL_IN_GAME": "Während des Spiels ist ein Abbruch nicht möglich.",
+        "CANCEL_LEG": {
+          "TITLE": "Diese Auszahlung stornieren?",
+          "DESCRIPTION": "Nur der Handel dieses Bots wird storniert. Der Rest Ihrer Handelsaktivitäten läuft weiter."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Einzahlung stornieren?",
+          "DESCRIPTION": "Durch das Stornieren der Einzahlung wird der gesamte Handel storniert."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Wert",
+          "ITEMS": "Elemente",
+          "PLAYERS": "Spieler"
+        },
+        "NO_BOT_TRADES": "Es wurden keine Bot-Trades gefunden."
       },
       "VIEW_TRADE": {
         "TITLE": "Überblick über den Handel",
@@ -1836,6 +1856,7 @@
         "STATUS": "Status",
         "REASON": "Grund",
         "UPDATED": "Aktualisiert",
+        "USER": "Benutzer",
         "USER_ITEMS_VALUE": "Wert der Benutzerelemente",
         "APP_ITEMS_VALUE": "App-Artikel Wert",
         "BOT_TRADES": "Bot-Trades"

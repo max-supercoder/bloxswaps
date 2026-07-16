@@ -1,5 +1,5 @@
 "use client";
-import { BotTradeStatus, Role, TradeRole } from "@bloxswaps/database";
+import { Role, TradeRole } from "@bloxswaps/database";
 import type {
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
@@ -166,7 +166,6 @@ export default function Client() {
   const {
     activeTrade,
     setActiveTrade,
-    setCurrentStep,
     cancelCooldownExpiresAt,
     cancelCooldownInitialSeconds,
     setCancelCooldown,
@@ -273,13 +272,7 @@ export default function Client() {
         toast.success(t("PAGES.TRADE.CREATE.SUCCESS.TITLE"), {
           description: t("PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION"),
         });
-        const currentStep = responseData.botTrades
-          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
-          .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
-          .at(0);
-
         setActiveTrade(responseData);
-        setCurrentStep(currentStep ?? null);
         setJoinTradeLobbyModalOpen(true);
       },
       (error) => {

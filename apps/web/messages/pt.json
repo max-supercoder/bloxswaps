@@ -199,6 +199,9 @@
           "JOINED": {
             "TITLE": "Erro de cancelamento de negociação",
             "DESCRIPTION": "Não podes cancelar uma troca depois de entrares no jogo. Saia do jogo para cancelá-la."
+          },
+          "LEG": {
+            "DESCRIPTION": "Esta transação já não pode ser cancelada. Pode já ter sido concluída ou ainda pode estar a decorrer."
           }
         }
       },
@@ -334,10 +337,27 @@
         "YOU_RECEIVE": "VOCÊ RECEBE",
         "ADD_BOT": "Adicionar Bot",
         "JOIN_LOBBY": "Junte-se ao lobby",
-        "STEP": "Passo {order, number}",
-        "NO_STEPS_FOUND": "Não foram encontradas etapas de negociação.",
-        "PREV": "Anterior",
-        "NEXT": "Próximo"
+        "DEPOSIT_TAB": "Depósito",
+        "WITHDRAW_TAB": "Levantar",
+        "PLAYERS_IN_LOBBY": "{count, number} de {max, number} jogadores na sala de espera",
+        "WAIT_FOR_DEPOSIT": "Efetue primeiro o depósito",
+        "VIEW_ITEMS": "Ver itens",
+        "CANT_CANCEL_IN_GAME": "Não é possível cancelar enquanto estiveres no jogo",
+        "CANCEL_LEG": {
+          "TITLE": "Cancelar este levantamento?",
+          "DESCRIPTION": "Apenas a transação deste bot é cancelada. As restantes transações continuam."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Cancelar o depósito?",
+          "DESCRIPTION": "O cancelamento do depósito cancela toda a transação."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Valor",
+          "ITEMS": "Itens",
+          "PLAYERS": "Jogadores"
+        },
+        "NO_BOT_TRADES": "Não foram encontradas transações realizadas por bots."
       },
       "VIEW_TRADE": {
         "TITLE": "Visão geral do comércio",
@@ -1836,6 +1856,7 @@
         "STATUS": "Status",
         "REASON": "Motivo",
         "UPDATED": "Atualizado",
+        "USER": "Utilizador",
         "USER_ITEMS_VALUE": "Valor dos itens do utilizador",
         "APP_ITEMS_VALUE": "Valor dos itens da aplicação",
         "BOT_TRADES": "Negociações de bots"

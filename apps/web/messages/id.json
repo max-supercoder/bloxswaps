@@ -199,6 +199,9 @@
           "JOINED": {
             "TITLE": "Error Pembatalan Trade",
             "DESCRIPTION": "Anda tidak bisa membatalkan trade setelah bergabung ke game. Keluar dari game untuk membatalkannya."
+          },
+          "LEG": {
+            "DESCRIPTION": "Transaksi ini tidak dapat dibatalkan lagi. Transaksi tersebut mungkin sudah selesai, atau Anda masih berada dalam permainan."
           }
         }
       },
@@ -334,10 +337,27 @@
         "YOU_RECEIVE": "ANDA TERIMA",
         "ADD_BOT": "Tambah Bot",
         "JOIN_LOBBY": "Gabung Lobby",
-        "STEP": "Langkah {order, number}",
-        "NO_STEPS_FOUND": "Langkah trade tidak ditemukan.",
-        "PREV": "Sebelumnya",
-        "NEXT": "Berikutnya"
+        "DEPOSIT_TAB": "Setoran",
+        "WITHDRAW_TAB": "Tarik dana",
+        "PLAYERS_IN_LOBBY": "{count, number} dari {max, number} pemain di lobi",
+        "WAIT_FOR_DEPOSIT": "Selesaikan proses deposit terlebih dahulu",
+        "VIEW_ITEMS": "Lihat item",
+        "CANT_CANCEL_IN_GAME": "Anda tidak dapat membatalkan saat sedang bermain",
+        "CANCEL_LEG": {
+          "TITLE": "Apakah Anda ingin membatalkan penarikan ini?",
+          "DESCRIPTION": "Hanya transaksi bot ini yang dibatalkan. Transaksi Anda yang lain tetap berlanjut."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Batalkan setoran?",
+          "DESCRIPTION": "Membatalkan setoran akan membatalkan seluruh transaksi."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Nilai",
+          "ITEMS": "Item",
+          "PLAYERS": "Pemain"
+        },
+        "NO_BOT_TRADES": "Tidak ditemukan transaksi bot."
       },
       "VIEW_TRADE": {
         "TITLE": "Ringkasan Trade",
@@ -1836,6 +1856,7 @@
         "STATUS": "Status",
         "REASON": "Alasan",
         "UPDATED": "Diperbarui",
+        "USER": "Pengguna",
         "USER_ITEMS_VALUE": "Nilai Item Pengguna",
         "APP_ITEMS_VALUE": "Nilai Item Aplikasi",
         "BOT_TRADES": "Trade Bot"
