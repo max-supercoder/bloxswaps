@@ -773,7 +773,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Obraz kategorii",
-        "DEFAULT_DESCRIPTION": "Ta kategoria łączy poradniki MM2, wskazówki dotyczące handlu oraz materiały napisane, aby pomóc graczom na każdym poziomie lepiej zrozumieć grę. Nowe treści są dodawane regularnie, aby nadążać za aktualizacjami i zmianami, gdy tylko się pojawią."
+        "DEFAULT_DESCRIPTION": "Ta kategoria łączy poradniki {game}, wskazówki dotyczące handlu oraz materiały napisane, aby pomóc graczom na każdym poziomie lepiej zrozumieć grę. Nowe treści są dodawane regularnie, aby nadążać za aktualizacjami i zmianami, gdy tylko się pojawią."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty w",

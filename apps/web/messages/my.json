@@ -773,7 +773,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Imej kategori",
-        "DEFAULT_DESCRIPTION": "Kategori ini menghimpunkan panduan MM2, tip dagangan, dan sumber yang ditulis untuk membantu pemain di setiap tahap memahami permainan dengan lebih baik. Kandungan baharu ditambah secara berkala untuk mengikuti kemas kini dan perubahan semasa."
+        "DEFAULT_DESCRIPTION": "Kategori ini menghimpunkan panduan {game}, tip dagangan, dan sumber yang ditulis untuk membantu pemain di setiap tahap memahami permainan dengan lebih baik. Kandungan baharu ditambah secara berkala untuk mengikuti kemas kini dan perubahan semasa."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Pos dalam",

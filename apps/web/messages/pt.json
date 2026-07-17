@@ -773,7 +773,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Categoria imagem",
-        "DEFAULT_DESCRIPTION": "Esta categoria reúne guias de MM2, dicas de trading e recursos escritos para ajudar jogadores de todos os níveis a entender melhor o jogo. Novo conteúdo é adicionado regularmente para acompanhar as atualizações e mudanças à medida que acontecem."
+        "DEFAULT_DESCRIPTION": "Esta categoria reúne guias de {game}, dicas de trading e recursos escritos para ajudar jogadores de todos os níveis a entender melhor o jogo. Novo conteúdo é adicionado regularmente para acompanhar as atualizações e mudanças à medida que acontecem."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Mensagens em",

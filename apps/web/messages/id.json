@@ -773,7 +773,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Gambar kategori",
-        "DEFAULT_DESCRIPTION": "Kategori ini mengumpulkan panduan MM2, tips trading, dan sumber daya yang ditulis untuk membantu pemain di semua level memahami game dengan lebih baik. Konten baru ditambahkan secara rutin untuk mengikuti update dan perubahan saat terjadi."
+        "DEFAULT_DESCRIPTION": "Kategori ini mengumpulkan panduan {game}, tips trading, dan sumber daya yang ditulis untuk membantu pemain di semua level memahami game dengan lebih baik. Konten baru ditambahkan secara rutin untuk mengikuti update dan perubahan saat terjadi."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post di",

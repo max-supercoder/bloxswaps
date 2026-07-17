@@ -773,7 +773,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Kategorie Bild",
-        "DEFAULT_DESCRIPTION": "Diese Kategorie vereint MM2-Guides, Trading-Tipps und Ressourcen, die Spielern aller Stufen helfen, das Spiel besser zu verstehen. Es werden regelmäßig neue Inhalte hinzugefügt, um mit Updates und Änderungen Schritt zu halten, sobald sie erscheinen."
+        "DEFAULT_DESCRIPTION": "Diese Kategorie vereint {game}-Guides, Trading-Tipps und Ressourcen, die Spielern aller Stufen helfen, das Spiel besser zu verstehen. Es werden regelmäßig neue Inhalte hinzugefügt, um mit Updates und Änderungen Schritt zu halten, sobald sie erscheinen."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",

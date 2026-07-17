@@ -228,7 +228,8 @@ export default async function CategoryPage({
                 {category.title}
               </h1>
               <p className="text-xl text-white/80 max-w-3xl">
-                {t("HERO.DEFAULT_DESCRIPTION")}
+                {category.description ||
+                  t("HERO.DEFAULT_DESCRIPTION", { game: category.title ?? "" })}
               </p>
             </div>
           </div>

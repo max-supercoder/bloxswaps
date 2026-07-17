@@ -773,7 +773,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Category image",
-        "DEFAULT_DESCRIPTION": "This category brings together MM2 guides, trading tips, and resources written to help players at every level get a better understanding of the game. New content is added regularly to keep up with updates and changes as they happen."
+        "DEFAULT_DESCRIPTION": "This category brings together {game} guides, trading tips, and resources written to help players at every level get a better understanding of the game. New content is added regularly to keep up with updates and changes as they happen."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",

@@ -773,7 +773,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Categorieafbeelding",
-        "DEFAULT_DESCRIPTION": "Deze categorie bundelt MM2-gidsen, tradingtips en bronnen die spelers op elk niveau helpen de game beter te begrijpen. Er wordt regelmatig nieuwe content toegevoegd om updates en wijzigingen bij te houden zodra ze plaatsvinden."
+        "DEFAULT_DESCRIPTION": "Deze categorie bundelt {game}-gidsen, tradingtips en bronnen die spelers op elk niveau helpen de game beter te begrijpen. Er wordt regelmatig nieuwe content toegevoegd om updates en wijzigingen bij te houden zodra ze plaatsvinden."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",
