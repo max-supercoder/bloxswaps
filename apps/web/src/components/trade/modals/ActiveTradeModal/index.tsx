@@ -6,7 +6,7 @@ import type {
   TradeItemResponseDto,
 } from "@bloxswaps/dto";
 import { cn, Modal, Tabs, toast } from "@heroui/react";
-import { CopyIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CopyIcon, XCircleIcon } from "@phosphor-icons/react";
 import { useNextCancellationCooldownQuery } from "@web/src/hooks/trade/useNextCancellationCooldownQuery";
 import {
   useCancelBotTrade,
@@ -225,8 +225,15 @@ const ActiveTradeModal = function ActiveTradeModal({
     [getItemDetails, getJoinUrl, getProfileUrl, steps, t],
   );
 
-  const depositRow = rows.find((row) => row.isDeposit);
-  const withdrawRows = rows.filter((row) => !row.isDeposit);
+  // Cancelled legs drop out of the active view behind a muted, expandable tally.
+  const activeRows = rows.filter(
+    (row) => row.status !== BotTradeStatus.CANCELLED,
+  );
+  const cancelledRows = rows.filter(
+    (row) => row.status === BotTradeStatus.CANCELLED,
+  );
+  const depositRow = activeRows.find((row) => row.isDeposit);
+  const withdrawRows = activeRows.filter((row) => !row.isDeposit);
   const depositPending =
     !!depositRow && depositRow.status !== BotTradeStatus.COMPLETED;
 
@@ -239,6 +246,8 @@ const ActiveTradeModal = function ActiveTradeModal({
     if (activeTrade?.id)
       setSelectedTab(depositPending ? "deposit" : "withdraw");
   }, [activeTrade?.id, depositPending]);
+
+  const [showCancelled, setShowCancelled] = useState(false);
 
   const listProps = {
     depositPending,
@@ -294,7 +303,7 @@ const ActiveTradeModal = function ActiveTradeModal({
             </Modal.Header>
 
             <Modal.Body>
-              {rows.length === 0 ? (
+              {activeRows.length === 0 ? (
                 <p className="text-white/25 text-xs text-center py-8">
                   {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_BOT_TRADES")}
                 </p>
@@ -365,10 +374,52 @@ const ActiveTradeModal = function ActiveTradeModal({
                 </>
               ) : (
                 <BotTradeList
-                  rows={rows}
-                  sortable={rows.length > 1}
+                  rows={activeRows}
+                  sortable={activeRows.length > 1}
                   {...listProps}
                 />
+              )}
+              {cancelledRows.length > 0 && (
+                <div className="mt-2">
+                  <div className="flex justify-center">
+                    <button
+                      aria-expanded={showCancelled}
+                      className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-white/25 transition-colors hover:text-white/45"
+                      type="button"
+                      onClick={() => setShowCancelled((shown) => !shown)}
+                    >
+                      <XCircleIcon size={12} weight="fill" />
+                      {cancelledRows.length}
+                      <CaretDownIcon
+                        className={cn(
+                          "transition-transform duration-200 motion-reduce:transition-none",
+                          showCancelled && "rotate-180",
+                        )}
+                        size={11}
+                        weight="bold"
+                      />
+                    </button>
+                  </div>
+                  <div
+                    className={cn(
+                      "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
+                      showCancelled ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                    )}
+                  >
+                    <div
+                      className="min-h-0 overflow-hidden"
+                      inert={!showCancelled}
+                    >
+                      <div className="pt-2 opacity-60">
+                        <BotTradeList
+                          rows={cancelledRows}
+                          sortable={false}
+                          {...listProps}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
             </Modal.Body>
 
