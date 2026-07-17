@@ -5,12 +5,9 @@ import { ChartBarIcon } from "@phosphor-icons/react";
 import { TradesTable } from "@web/src/components/trades/TradesTable";
 import { usePastTradesQuery } from "@web/src/hooks/user/useTradesQuery";
 import { motion } from "motion/react";
-import { useState } from "react";
 
 export default function TradeHistoryTab() {
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const { data, isPending } = usePastTradesQuery({ page, pageSize });
+  const { data, isPending } = usePastTradesQuery();
 
   if (isPending) {
     return (
@@ -20,7 +17,7 @@ export default function TradeHistoryTab() {
     );
   }
 
-  if (!data || data.meta.total === 0) {
+  if (!data || data.length === 0) {
     return (
       <motion.div
         animate={{ opacity: 1 }}
@@ -43,18 +40,7 @@ export default function TradeHistoryTab() {
       initial={{ opacity: 0, y: 12 }}
       transition={{ duration: 0.3 }}
     >
-      <TradesTable
-        page={page}
-        pageSize={pageSize}
-        total={data.meta.total}
-        totalPages={data.meta.totalPages}
-        trades={data.items}
-        onPageChange={setPage}
-        onPageSizeChange={(size) => {
-          setPageSize(size);
-          setPage(1);
-        }}
-      />
+      <TradesTable trades={data} />
     </motion.div>
   );
 }

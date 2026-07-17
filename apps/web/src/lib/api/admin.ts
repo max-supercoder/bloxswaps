@@ -22,6 +22,7 @@ import type {
   UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
+import { MAX_PAGE_SIZE } from "../constants";
 import { api, handleError } from "./instance";
 
 const incrementUserBalance = async (
@@ -92,6 +93,24 @@ const fetchUserTrades = async (
   } catch (error) {
     throw handleError(error, "Failed to fetch user trades");
   }
+};
+
+// Fetch every trade for a user across pages — page 1 first, then the rest in parallel
+const fetchAllUserTrades = async (
+  robloxUsername: User["robloxUsername"],
+): Promise<TradeResponseDto[]> => {
+  const first = await fetchUserTrades(robloxUsername, {
+    page: 1,
+    pageSize: MAX_PAGE_SIZE,
+  });
+  if (first.meta.totalPages <= 1) return first.items;
+
+  const rest = await Promise.all(
+    Array.from({ length: first.meta.totalPages - 1 }, (_, i) =>
+      fetchUserTrades(robloxUsername, { page: i + 2, pageSize: MAX_PAGE_SIZE }),
+    ),
+  );
+  return [first, ...rest].flatMap((page) => page.items);
 };
 
 const fetchUserTransactions = async (
@@ -265,6 +284,7 @@ export const admin = {
   unbanUser,
   rescrapePrices,
   fetchUserTrades,
+  fetchAllUserTrades,
   fetchUserTransactions,
   getUserBalance,
   fetchTradeById,
