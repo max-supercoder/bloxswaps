@@ -131,9 +131,16 @@ export function BotTradeRow({
           <CoinIcon />
           {formatNumber(row.legValue)}
         </span>
-        <span className="hidden flex-1 text-end text-xs tabular-nums text-white/50 sm:block">
-          {row.itemCount}
-        </span>
+        {/* The deposit tab is a single headerless row, so a lone item count reads as a mystery
+            number — the items show on expand. Withdraw rows keep it under the sortable header. The
+            empty cell holds the column so value/lobby stay put when switching tabs. */}
+        {row.isDeposit ? (
+          <span className="hidden flex-1 sm:block" />
+        ) : (
+          <span className="hidden flex-1 text-end text-xs tabular-nums text-white/50 sm:block">
+            {row.itemCount}
+          </span>
+        )}
         <span className="hidden flex-1 justify-end sm:flex">
           <LobbyCountChip botId={row.bot.id} />
         </span>
