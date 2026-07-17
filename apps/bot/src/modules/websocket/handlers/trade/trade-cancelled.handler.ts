@@ -488,19 +488,21 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   // A declined leg cancels only itself — withdraws are independent. Declining the deposit tears down
   // the whole trade only when the user can't fund the remaining withdrawals without its credit.
-  private cancelDeclinedLeg(
+  private async cancelDeclinedLeg(
     botTrade: BotTradeWithAllRelations,
     reason: TradeCancelReason,
-  ): Promise<unknown> {
+  ): Promise<void> {
     const cascades =
       isDepositLeg(botTrade) &&
       depositCancelCascades(
         botTrade.trade.user.siteBalance,
         botTrade.trade.appItemsValue,
       );
-    if (cascades)
-      return this.ctx.tradeService.cancelTradeFromLeg(botTrade.id, reason);
-    return this.ctx.tradeService.cancelLeg(botTrade.id, reason);
+    if (cascades) {
+      await this.ctx.tradeService.cancelTradeFromLeg(botTrade.id, reason);
+      return;
+    }
+    await this.ctx.tradeService.cancelLeg(botTrade.id, reason);
   }
 
   /**

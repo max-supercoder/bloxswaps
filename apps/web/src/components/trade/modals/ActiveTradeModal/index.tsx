@@ -248,6 +248,10 @@ const ActiveTradeModal = function ActiveTradeModal({
   }, [activeTrade?.id, depositPending]);
 
   const [showCancelled, setShowCancelled] = useState(false);
+  // The modal instance persists across trades, so collapse the cancelled section for each new one.
+  useEffect(() => {
+    if (activeTrade?.id) setShowCancelled(false);
+  }, [activeTrade?.id]);
 
   const listProps = {
     depositPending,
