@@ -58,9 +58,12 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${category.title} - ${t("TITLE_SUFFIX")}`;
+  const title =
+    category.seoMetaTitle || `${category.title} - ${t("TITLE_SUFFIX")}`;
   const description =
-    category.description || `${t("DESCRIPTION_PREFIX")} ${category.title}`;
+    category.seoMetaDescription ||
+    category.description ||
+    `${t("DESCRIPTION_PREFIX")} ${category.title}`;
   const url = localizedUrl(locale, `blog/category/${categorySlug}`);
 
   const languages: Record<string, string> = Object.fromEntries(
