@@ -795,7 +795,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Immagine categoria",
-        "DEFAULT_DESCRIPTION": "Questa categoria raccoglie guide MM2, consigli di scambio e risorse scritte per aiutare i giocatori di ogni livello a comprendere meglio il gioco. Nuovi contenuti vengono aggiunti regolarmente per seguire aggiornamenti e modifiche quando avvengono."
+        "DEFAULT_DESCRIPTION": "Questa categoria raccoglie guide {game}, consigli di scambio e risorse scritte per aiutare i giocatori di ogni livello a comprendere meglio il gioco. Nuovi contenuti vengono aggiunti regolarmente per seguire aggiornamenti e modifiche quando avvengono."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post in",

@@ -795,7 +795,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Category image",
-        "DEFAULT_DESCRIPTION": "Pinagsasama ng category na ito ang MM2 guides, trading tips, at resources na ginawa para tulungan ang players sa bawat level na mas maintindihan ang game. Regular na nagdadagdag ng bagong content para makasabay sa updates at changes."
+        "DEFAULT_DESCRIPTION": "Pinagsasama ng category na ito ang {game} guides, trading tips, at resources na ginawa para tulungan ang players sa bawat level na mas maintindihan ang game. Regular na nagdadagdag ng bagong content para makasabay sa updates at changes."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts sa",

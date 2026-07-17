@@ -795,7 +795,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Imagine categorie",
-        "DEFAULT_DESCRIPTION": "Această categorie reunește ghiduri MM2, sfaturi de schimb și resurse scrise pentru a ajuta jucătorii de orice nivel să înțeleagă mai bine jocul. Conținut nou este adăugat regulat pentru a ține pasul cu actualizările și schimbările pe măsură ce apar."
+        "DEFAULT_DESCRIPTION": "Această categorie reunește ghiduri {game}, sfaturi de schimb și resurse scrise pentru a ajuta jucătorii de orice nivel să înțeleagă mai bine jocul. Conținut nou este adăugat regulat pentru a ține pasul cu actualizările și schimbările pe măsură ce apar."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postări în",

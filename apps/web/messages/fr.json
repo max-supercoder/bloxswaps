@@ -795,7 +795,7 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Image de catégorie",
-        "DEFAULT_DESCRIPTION": "Cette catégorie rassemble des guides MM2, des conseils de trading et des ressources rédigés pour aider les joueurs de tous niveaux à mieux comprendre le jeu. De nouveaux contenus sont ajoutés régulièrement pour suivre les mises à jour et les changements dès qu'ils surviennent."
+        "DEFAULT_DESCRIPTION": "Cette catégorie rassemble des guides {game}, des conseils de trading et des ressources rédigés pour aider les joueurs de tous niveaux à mieux comprendre le jeu. De nouveaux contenus sont ajoutés régulièrement pour suivre les mises à jour et les changements dès qu'ils surviennent."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postes en",
