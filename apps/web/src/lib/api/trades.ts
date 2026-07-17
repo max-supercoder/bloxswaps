@@ -7,6 +7,7 @@ import type {
   TradeResponseDto,
 } from "@bloxswaps/dto";
 import type { CreateTradeRequest } from "../../hooks/trade/useTrade";
+import { MAX_PAGE_SIZE } from "../constants";
 import { api, isNotFound } from "./instance";
 
 export const trades = {
@@ -51,6 +52,21 @@ export const trades = {
       params: { page, pageSize },
     });
     return response.data.data;
+  },
+  // Fetch every past trade across pages — page 1 first, then the rest in parallel
+  getAllPastTrades: async (): Promise<TradeResponseDto[]> => {
+    const first = await trades.getPastTrades({
+      page: 1,
+      pageSize: MAX_PAGE_SIZE,
+    });
+    if (first.meta.totalPages <= 1) return first.items;
+
+    const rest = await Promise.all(
+      Array.from({ length: first.meta.totalPages - 1 }, (_, i) =>
+        trades.getPastTrades({ page: i + 2, pageSize: MAX_PAGE_SIZE }),
+      ),
+    );
+    return [first, ...rest].flatMap((page) => page.items);
   },
   getNextCancellationCooldown:
     async (): Promise<TradeNextCancellationCooldownResponseDto> => {
