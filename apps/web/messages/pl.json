@@ -5,6 +5,7 @@
     "NO": "Nie",
     "CONFIRM": "Potwierdzenie",
     "CLOSE": "Zamknij",
+    "COPIED": "Skopiowano!",
     "NAVIGATION": "Nawigacja",
     "RETURN_TO_HOME": "Powrót do strony głównej",
     "SIGN_IN_VIA_ROBLOX": "Zaloguj się przez Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Błąd anulowania transakcji",
             "DESCRIPTION": "Nie można anulować transakcji po dołączeniu do gry. Aby anulować transakcję, należy opuścić grę."
+          },
+          "LEG": {
+            "DESCRIPTION": "Tej transakcji nie można już anulować. Być może została już zrealizowana, a może nadal uczestniczysz w grze."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "OTRZYMUJESZ",
         "ADD_BOT": "Dodaj bota",
         "JOIN_LOBBY": "Dołącz do lobby",
-        "STEP": "Krok {order}",
-        "NO_STEPS_FOUND": "Nie znaleziono kroków handlowych.",
-        "PREV": "Prev",
-        "NEXT": "Następny"
+        "JOIN": "Dołącz",
+        "DEPOSIT_TAB": "Wpłata",
+        "WITHDRAW_TAB": "Wypłata",
+        "PLAYERS_IN_LOBBY": "{count, number} z {max, number} graczy w lobby",
+        "WAIT_FOR_DEPOSIT": "Najpierw dokonaj wpłaty",
+        "VIEW_ITEMS": "Wyświetl pozycje",
+        "CANT_CANCEL_IN_GAME": "Nie można anulować operacji w trakcie gry",
+        "CANCEL_LEG": {
+          "TITLE": "Czy chcesz anulować tę wypłatę?",
+          "DESCRIPTION": "Anulowana zostaje wyłącznie transakcja tego bota. Pozostałe transakcje są kontynuowane."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Anulować wpłatę?",
+          "DESCRIPTION": "Anulowanie wpłaty powoduje anulowanie całej transakcji."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Wartość",
+          "ITEMS": "Elementy",
+          "PLAYERS": "Gracze"
+        },
+        "NO_BOT_TRADES": "Nie znaleziono transakcji botów."
       },
       "VIEW_TRADE": {
         "TITLE": "Przegląd handlu",
@@ -1836,6 +1858,7 @@
         "STATUS": "Status",
         "REASON": "Powód",
         "UPDATED": "Aktualizacja",
+        "USER": "Użytkownik",
         "USER_ITEMS_VALUE": "Wartość elementów użytkownika",
         "APP_ITEMS_VALUE": "Wartość elementów aplikacji",
         "BOT_TRADES": "Transakcje botów"

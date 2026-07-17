@@ -16,6 +16,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "dependencies": {
+    "@bloxswaps/database": "workspace:^"
+  },
   "devDependencies": {
     "typescript": "catalog:"
   }

@@ -5,6 +5,7 @@
     "NO": "Hindi",
     "CONFIRM": "Kumpirmahin",
     "CLOSE": "Isara",
+    "COPIED": "Nakopya!",
     "NAVIGATION": "Navigation",
     "RETURN_TO_HOME": "Bumalik sa Home",
     "SIGN_IN_VIA_ROBLOX": "Mag-sign in gamit ang Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Error sa Pagkansela ng Trade",
             "DESCRIPTION": "Hindi mo makakansela ang trade kapag nakasali ka na sa game. Umalis sa game para kanselahin ito."
+          },
+          "LEG": {
+            "DESCRIPTION": "Hindi na mababawi ang kalakalang ito. Maaaring tapos na ito, o ikaw ay nasa laro pa rin."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "MATATANGGAP MO",
         "ADD_BOT": "Magdagdag ng Bot",
         "JOIN_LOBBY": "Sumali sa Lobby",
-        "STEP": "Step {order, number}",
-        "NO_STEPS_FOUND": "Walang nahanap na trade steps.",
-        "PREV": "Nakaraan",
-        "NEXT": "Susunod"
+        "JOIN": "Sumali",
+        "DEPOSIT_TAB": "Magdeposito",
+        "WITHDRAW_TAB": "Mag-withdraw",
+        "PLAYERS_IN_LOBBY": "{count, number} sa {max, number} manlalaro sa lobby",
+        "WAIT_FOR_DEPOSIT": "Kumpletuhin muna ang deposito",
+        "VIEW_ITEMS": "Tingnan ang mga item",
+        "CANT_CANCEL_IN_GAME": "Hindi mo maaaring kanselahin habang nasa laro ka",
+        "CANCEL_LEG": {
+          "TITLE": "I-cancel ba ang withdrawal na ito?",
+          "DESCRIPTION": "Ang trade lang ng bot na ito ang nakansela. Nagpapatuloy pa rin ang natitirang bahagi ng iyong trade."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "I-cancel ang deposito?",
+          "DESCRIPTION": "Ang pagkansela ng deposito ay nagkakansela sa buong kalakalan."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Halaga",
+          "ITEMS": "Mga Bagay",
+          "PLAYERS": "Mga manlalaro"
+        },
+        "NO_BOT_TRADES": "Walang natagpuang kalakalan ng bot."
       },
       "VIEW_TRADE": {
         "TITLE": "Trade Overview",
@@ -1836,6 +1858,7 @@
         "STATUS": "Status",
         "REASON": "Dahilan",
         "UPDATED": "Updated",
+        "USER": "Gumagamit",
         "USER_ITEMS_VALUE": "User Items Value",
         "APP_ITEMS_VALUE": "App Items Value",
         "BOT_TRADES": "Bot Trades"

@@ -5,6 +5,7 @@
     "NO": "No",
     "CONFIRM": "Confirm",
     "CLOSE": "Close",
+    "COPIED": "Copied!",
     "NAVIGATION": "Navigation",
     "RETURN_TO_HOME": "Return to Home",
     "SIGN_IN_VIA_ROBLOX": "Sign In via Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Trade Cancellation Error",
             "DESCRIPTION": "You can't cancel a trade once you've joined the game. Leave the game to cancel it."
+          },
+          "LEG": {
+            "DESCRIPTION": "This trade can no longer be cancelled. It may already be completed, or you are still in the game."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "YOU RECEIVE",
         "ADD_BOT": "Add Bot",
         "JOIN_LOBBY": "Join Lobby",
-        "STEP": "Step {order, number}",
-        "NO_STEPS_FOUND": "No trade steps found.",
-        "PREV": "Prev",
-        "NEXT": "Next"
+        "JOIN": "Join",
+        "DEPOSIT_TAB": "Deposit",
+        "WITHDRAW_TAB": "Withdraw",
+        "PLAYERS_IN_LOBBY": "{count, number} of {max, number} players in the lobby",
+        "WAIT_FOR_DEPOSIT": "Complete the deposit first",
+        "VIEW_ITEMS": "View items",
+        "CANT_CANCEL_IN_GAME": "You can't cancel while you're in the game",
+        "CANCEL_LEG": {
+          "TITLE": "Cancel this withdrawal?",
+          "DESCRIPTION": "Only this bot's trade is cancelled. The rest of your trade continues."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Cancel the deposit?",
+          "DESCRIPTION": "Cancelling the deposit cancels the entire trade."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Value",
+          "ITEMS": "Items",
+          "PLAYERS": "Players"
+        },
+        "NO_BOT_TRADES": "No bot trades found."
       },
       "VIEW_TRADE": {
         "TITLE": "Trade Overview",
@@ -1836,6 +1858,7 @@
         "STATUS": "Status",
         "REASON": "Reason",
         "UPDATED": "Updated",
+        "USER": "User",
         "USER_ITEMS_VALUE": "User Items Value",
         "APP_ITEMS_VALUE": "App Items Value",
         "BOT_TRADES": "Bot Trades"

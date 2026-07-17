@@ -5,6 +5,7 @@
     "NO": "No",
     "CONFIRM": "Confirme",
     "CLOSE": "Cerrar",
+    "COPIED": "¡Copiado!",
     "NAVIGATION": "Navegación",
     "RETURN_TO_HOME": "Volver a Inicio",
     "SIGN_IN_VIA_ROBLOX": "Iniciar sesión a través de Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Error de cancelación de operación",
             "DESCRIPTION": "No puedes cancelar una operación una vez que te hayas unido al juego. Sal del juego para cancelarla."
+          },
+          "LEG": {
+            "DESCRIPTION": "Esta operación ya no se puede cancelar. Es posible que ya se haya completado o que aún estés en el juego."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "USTED RECIBE",
         "ADD_BOT": "Añadir bot",
         "JOIN_LOBBY": "Unirse al vestíbulo",
-        "STEP": "Paso {order}",
-        "NO_STEPS_FOUND": "No se han encontrado pasos de negociación.",
-        "PREV": "Anterior",
-        "NEXT": "Siguiente"
+        "JOIN": "Únete",
+        "DEPOSIT_TAB": "Depósito",
+        "WITHDRAW_TAB": "Retiro",
+        "PLAYERS_IN_LOBBY": "{count, number} de {max, number} jugadores en el vestíbulo",
+        "WAIT_FOR_DEPOSIT": "Realiza primero el depósito",
+        "VIEW_ITEMS": "Ver elementos",
+        "CANT_CANCEL_IN_GAME": "No puedes cancelar mientras estés en la partida.",
+        "CANCEL_LEG": {
+          "TITLE": "¿Cancelar esta retirada?",
+          "DESCRIPTION": "Solo se cancela la operación de este bot. El resto de tus operaciones continúan."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "¿Cancelar el depósito?",
+          "DESCRIPTION": "Si se cancela el depósito, se cancela toda la operación."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Valor",
+          "ITEMS": "Elementos",
+          "PLAYERS": "Jugadores"
+        },
+        "NO_BOT_TRADES": "No se han encontrado operaciones realizadas por bots."
       },
       "VIEW_TRADE": {
         "TITLE": "Panorama comercial",
@@ -1836,6 +1858,7 @@
         "STATUS": "Estado",
         "REASON": "Motivo",
         "UPDATED": "Actualizado",
+        "USER": "Usuario",
         "USER_ITEMS_VALUE": "Valor de los artículos del usuario",
         "APP_ITEMS_VALUE": "Valor de los artículos de la aplicación",
         "BOT_TRADES": "Operaciones con bots"

@@ -1,3 +1,8 @@
+import {
+  actionableLegs,
+  depositCancelCascades,
+  isDepositLeg,
+} from "@bloxswaps/common";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { PLAYER_STATS_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -65,6 +70,9 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       return;
     }
 
+    // They left this bot's lobby — unblock user-initiated cancellation of this leg.
+    await this.ctx.tradeService.clearBotTradeJoined(userTrade, leg.id);
+
     // Re-read the bot's open window now — the getUserTrade await above could have let it roll to
     // another leg, and the entry-time snapshot would be stale.
     const openTrade =
@@ -94,11 +102,29 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         );
     }
 
-    // Leg-scoped, so safe whichever trade the bot has open. Deferred so an in-flight completion wins.
-    this.ctx.tradeService.scheduleTradeCancellation(
-      leg.id,
-      TradeCancelReason.PLAYER_LEFT,
-    );
+    // Only cancel when they left an actionable bot: leaving a withdraw bot while the deposit is pending is normal navigation, not a cancel.
+    if (!actionableLegs(userTrade.botTrades).some((leg) => leg.botId === botId))
+      return;
+
+    // Deferred so an in-flight completion wins. Leaving the deposit tears down the whole trade only
+    // when the user can't fund the remaining withdrawals without it; otherwise (funded deposit, or any
+    // withdraw lobby) just that leg is cancelled — withdraws are independent.
+    const cascades =
+      isDepositLeg(leg) &&
+      depositCancelCascades(
+        userTrade.user.siteBalance,
+        userTrade.appItemsValue,
+      );
+    if (cascades)
+      this.ctx.tradeService.scheduleTradeCancellation(
+        leg.id,
+        TradeCancelReason.PLAYER_LEFT,
+      );
+    else
+      this.ctx.tradeService.scheduleLegCancellation(
+        leg.id,
+        TradeCancelReason.PLAYER_LEFT,
+      );
   }
 
   async validate(message: PlayerLeftMessage): Promise<boolean> {

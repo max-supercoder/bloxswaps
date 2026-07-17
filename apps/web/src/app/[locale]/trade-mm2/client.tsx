@@ -1,6 +1,7 @@
 "use client";
-import { BotTradeStatus, Role, TradeRole } from "@bloxswaps/database";
+import { Role, TradeRole } from "@bloxswaps/database";
 import type {
+  CancelOngoingTradesResponseDto,
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
 } from "@bloxswaps/dto";
@@ -9,9 +10,9 @@ import { useQuery } from "@tanstack/react-query";
 
 import MobileStartTradeButton from "@web/src/components/trade/MobileStartTradeButton";
 import TradeTabs from "@web/src/components/trade/MobileTradeTabs";
+import ActiveTradeModal from "@web/src/components/trade/modals/ActiveTradeModal";
 import CartModal from "@web/src/components/trade/modals/CartModal";
 import CartReplacementModal from "@web/src/components/trade/modals/CartReplacementModal";
-import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobbyModal";
 import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelledModal";
 import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
@@ -166,7 +167,6 @@ export default function Client() {
   const {
     activeTrade,
     setActiveTrade,
-    setCurrentStep,
     cancelCooldownExpiresAt,
     cancelCooldownInitialSeconds,
     setCancelCooldown,
@@ -273,13 +273,7 @@ export default function Client() {
         toast.success(t("PAGES.TRADE.CREATE.SUCCESS.TITLE"), {
           description: t("PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION"),
         });
-        const currentStep = responseData.botTrades
-          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
-          .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
-          .at(0);
-
         setActiveTrade(responseData);
-        setCurrentStep(currentStep ?? null);
         setJoinTradeLobbyModalOpen(true);
       },
       (error) => {
@@ -325,7 +319,9 @@ export default function Client() {
   };
 
   const handleCancelCooldownResolved = useCallback(
-    (cooldownExpiresAt: Date | null) => {
+    (
+      cooldownExpiresAt: CancelOngoingTradesResponseDto["cooldownExpiresAt"],
+    ) => {
       if (isAdmin) return;
       setCancelCooldown(cooldownExpiresAt);
     },
@@ -418,7 +414,7 @@ export default function Client() {
       <CartReplacementModal />
 
       {/* Common modal for both views */}
-      <JoinTradeLobbyModal
+      <ActiveTradeModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onCancelCooldownResolved={handleCancelCooldownResolved}
         onClose={() => setJoinTradeLobbyModalOpen(false)}

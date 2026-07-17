@@ -5,6 +5,7 @@
     "NO": "No",
     "CONFIRM": "Conferma",
     "CLOSE": "Chiudi",
+    "COPIED": "Copiato!",
     "NAVIGATION": "Navigazione",
     "RETURN_TO_HOME": "Torna alla home",
     "SIGN_IN_VIA_ROBLOX": "Accedi tramite Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Errore annullamento scambio",
             "DESCRIPTION": "Non puoi annullare uno scambio dopo essere entrato nel gioco. Esci dal gioco per annullarlo."
+          },
+          "LEG": {
+            "DESCRIPTION": "Questa operazione non può più essere annullata. Potrebbe essere già stata completata, oppure sei ancora in gioco."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "RICEVI",
         "ADD_BOT": "Aggiungi bot",
         "JOIN_LOBBY": "Entra nella lobby",
-        "STEP": "Passaggio {order, number}",
-        "NO_STEPS_FOUND": "Nessun passaggio di scambio trovato.",
-        "PREV": "Prec.",
-        "NEXT": "Avanti"
+        "JOIN": "Iscriviti",
+        "DEPOSIT_TAB": "Deposito",
+        "WITHDRAW_TAB": "Prelievo",
+        "PLAYERS_IN_LOBBY": "{count, number} dei {max, number} giocatori nella lobby",
+        "WAIT_FOR_DEPOSIT": "Effettuare prima il deposito",
+        "VIEW_ITEMS": "Visualizza gli elementi",
+        "CANT_CANCEL_IN_GAME": "Non è possibile annullare l'operazione mentre si è in gioco",
+        "CANCEL_LEG": {
+          "TITLE": "Annullare questo prelievo?",
+          "DESCRIPTION": "Viene annullata solo l'operazione di questo bot. Le altre operazioni proseguono normalmente."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Annullare il deposito?",
+          "DESCRIPTION": "L'annullamento del deposito comporta l'annullamento dell'intera operazione."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Valore",
+          "ITEMS": "Elementi",
+          "PLAYERS": "Giocatori"
+        },
+        "NO_BOT_TRADES": "Non sono state rilevate operazioni effettuate da bot."
       },
       "VIEW_TRADE": {
         "TITLE": "Panoramica scambio",
@@ -1836,6 +1858,7 @@
         "STATUS": "Stato",
         "REASON": "Motivo",
         "UPDATED": "Aggiornato",
+        "USER": "Utente",
         "USER_ITEMS_VALUE": "Valore oggetti utente",
         "APP_ITEMS_VALUE": "Valore oggetti app",
         "BOT_TRADES": "Scambi bot"

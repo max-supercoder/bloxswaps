@@ -1,0 +1,37 @@
+import {
+  type BotTrade,
+  BotTradeStatus,
+  type Trade,
+  type TradeItem,
+  TradeRole,
+  type User,
+} from "@bloxswaps/database";
+
+type LegWithItems = { items: Pick<TradeItem, "tradeRole">[] };
+
+// The deposit leg carries the user's items; withdrawals are funded by it, so it must complete first.
+export const isDepositLeg = <T extends LegWithItems>(leg: T): boolean =>
+  leg.items.some((item) => item.tradeRole === TradeRole.USER);
+
+// Cancelling the deposit only tears down the whole trade when the user can't fund the remaining
+// withdrawals without it. A deposit is cancellable only while IN_PROGRESS, so no withdrawal has
+// settled and none of this trade's values are applied yet: the user's live balance already excludes
+// the not-yet-credited deposit, and appItemsValue is the full sell-price of the still-in-progress
+// withdrawals. When it fits, the deposit alone is cancelled and the funded withdrawals continue.
+export const depositCancelCascades = (
+  siteBalance: User["siteBalance"],
+  appItemsValue: Trade["appItemsValue"],
+): boolean => siteBalance.lessThan(appItemsValue);
+
+// Legs the user may execute right now: the deposit leg while it is IN_PROGRESS, else every in-progress leg.
+export const actionableLegs = <
+  T extends LegWithItems & Pick<BotTrade, "status">,
+>(
+  botTrades: T[],
+): T[] => {
+  const inProgress = botTrades.filter(
+    (leg) => leg.status === BotTradeStatus.IN_PROGRESS,
+  );
+  const deposit = inProgress.filter(isDepositLeg);
+  return deposit.length > 0 ? deposit : inProgress;
+};

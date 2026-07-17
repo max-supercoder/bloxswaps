@@ -58,14 +58,21 @@ export class TradeCooldownService {
     return await this.prisma.trade.findMany({
       where: {
         userId,
-        cancelReason: {
-          in: [
-            TradeCancelReason.USER_CANCELLED,
-            TradeCancelReason.DECLINED_IN_GAME,
-          ],
-        },
         status: {
           in: [TradeStatus.CANCELLED, TradeStatus.PARTIALLY_COMPLETED],
+        },
+        // Count on the LEG reason, not the parent's: a per-leg cancel finalized by a
+        // sibling completion leaves the parent PARTIALLY_COMPLETED with a null reason,
+        // yet the cancelled leg still carries USER_CANCELLED — this must still count.
+        botTrades: {
+          some: {
+            cancelReason: {
+              in: [
+                TradeCancelReason.USER_CANCELLED,
+                TradeCancelReason.DECLINED_IN_GAME,
+              ],
+            },
+          },
         },
         updatedAt: {
           gte: subSeconds(now, TRADE_CANCELLATION_LOOKBACK_SECONDS),

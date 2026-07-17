@@ -73,4 +73,7 @@ export const SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED = 15;
 
 export const LOBBY_CLEANING_INTERVAL = 10000;
 
+// Lobby occupancy dead-man switch: the count expires after 3 missed 10s lobby reconciles - 30 seconds
+export const LOBBY_COUNT_TTL_SECONDS = 30;
+
 export const BLOCK_WARN_MESSAGE = `Please leave to avoid getting blocked, you have ${SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED} seconds`;

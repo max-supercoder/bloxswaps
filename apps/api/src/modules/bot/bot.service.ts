@@ -1,13 +1,41 @@
 import { type Bot, Prisma } from "@bloxswaps/database";
-import { PrismaService, RedisService } from "@bloxswaps/nest";
-import { Injectable } from "@nestjs/common";
+import { PrismaService, PubSubService, RedisService } from "@bloxswaps/nest";
+import type { BotLobbyMessage } from "@bloxswaps/pubsub";
+import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { Subject } from "rxjs";
 
 @Injectable()
-export class BotService {
+export class BotService implements OnModuleInit, OnModuleDestroy {
+  private readonly lobbyUpdates = new Subject<BotLobbyMessage>();
+  // Broadcast bus consumed by RealtimeService; not user-scoped, every stream gets lobby counts.
+  readonly lobbyUpdates$ = this.lobbyUpdates.asObservable();
+  private unsubscribeLobby?: () => Promise<void>;
+
   constructor(
     private prisma: PrismaService,
     private redis: RedisService,
+    private readonly pubSub: PubSubService,
   ) {}
+
+  async onModuleInit() {
+    this.unsubscribeLobby = await this.pubSub.subscribe(
+      "bot:lobby",
+      (message) => this.lobbyUpdates.next(message),
+    );
+  }
+
+  async onModuleDestroy() {
+    await this.unsubscribeLobby?.();
+    this.lobbyUpdates.complete();
+  }
+
+  async getLobbySnapshot(): Promise<BotLobbyMessage[]> {
+    const counts = await this.redis.fetchBotLobbyCounts();
+    return Object.entries(counts).map(([botId, playerCount]) => ({
+      botId,
+      playerCount,
+    }));
+  }
 
   /**
    * Choose live (websocket-connected) bots ordered by least in-progress load,

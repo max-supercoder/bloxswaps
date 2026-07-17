@@ -1,10 +1,12 @@
 import { sseKeepalive$ } from "@api/src/constants/sse.constants";
 import type { User } from "@bloxswaps/database";
 import {
+  BotLobbyResponseDto,
   InventoryRequestResponseDto,
   TradeResponseDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
+import type { BotLobbyMessage } from "@bloxswaps/pubsub";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { plainToInstance } from "class-transformer";
 import Decimal from "decimal.js";
@@ -20,6 +22,7 @@ import {
   mergeMap,
   type Observable,
 } from "rxjs";
+import { BotService } from "../bot/bot.service";
 import { InventoryService } from "../inventory/inventory.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
@@ -36,6 +39,7 @@ export class RealtimeService {
     private readonly trade: TradeService,
     private readonly inventory: InventoryService,
     private readonly user: UserService,
+    private readonly bot: BotService,
   ) {}
 
   getRealtimeUpdates(userId: User["id"]): Observable<RealtimeEvent> {
@@ -47,6 +51,7 @@ export class RealtimeService {
         this.tradeEvents$(userId),
         this.inventoryEvents$(userId),
         this.balanceEvents$(userId),
+        this.botLobbyEvents$(),
         sseKeepalive$,
       ),
     );
@@ -55,7 +60,7 @@ export class RealtimeService {
   private async replayInitialState(
     userId: User["id"],
   ): Promise<RealtimeEvent[]> {
-    const [trade, request] = await Promise.all([
+    const [trade, request, lobby] = await Promise.all([
       this.nullIfNotFound(
         this.trade.getUserActiveTrade(userId).then((t) => this.toTradeEvent(t)),
       ),
@@ -64,11 +69,15 @@ export class RealtimeService {
           .findActiveInventoryRequest(userId)
           .then((request) => this.toRequestEvent(request)),
       ),
+      // A lobby snapshot failure must not sink the trade/inventory replay with it.
+      this.bot.getLobbySnapshot().catch(() => []),
     ]);
 
-    return [trade, request].filter(
-      (event): event is RealtimeEvent => event !== null,
-    );
+    return [
+      trade,
+      request,
+      ...lobby.map((message) => this.toBotLobbyEvent(message)),
+    ].filter((event): event is RealtimeEvent => event !== null);
   }
 
   private async nullIfNotFound<T>(promise: Promise<T>): Promise<T | null> {
@@ -112,6 +121,13 @@ export class RealtimeService {
       .pipe(map((balance) => this.toBalanceEvent(balance)));
   }
 
+  private botLobbyEvents$(): Observable<RealtimeEvent> {
+    return this.bot.lobbyUpdates$.pipe(
+      map((message) => this.toBotLobbyEvent(message)),
+      catchError(() => EMPTY),
+    );
+  }
+
   private toTradeEvent(trade: TradeSource): RealtimeEvent {
     return {
       type: "trade",
@@ -138,6 +154,15 @@ export class RealtimeService {
         { siteBalance },
         { excludeExtraneousValues: true },
       ),
+    };
+  }
+
+  private toBotLobbyEvent(message: BotLobbyMessage): RealtimeEvent {
+    return {
+      type: "bot-lobby",
+      data: plainToInstance(BotLobbyResponseDto, message, {
+        excludeExtraneousValues: true,
+      }),
     };
   }
 }

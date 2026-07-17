@@ -5,6 +5,7 @@
     "NO": "Nu",
     "CONFIRM": "Confirmă",
     "CLOSE": "Închide",
+    "COPIED": "S-a copiat!",
     "NAVIGATION": "Navigare",
     "RETURN_TO_HOME": "Înapoi acasă",
     "SIGN_IN_VIA_ROBLOX": "Autentificare prin Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Eroare la anularea schimbului",
             "DESCRIPTION": "Nu poți anula un schimb după ce ai intrat în joc. Ieși din joc pentru a-l anula."
+          },
+          "LEG": {
+            "DESCRIPTION": "Această tranzacție nu mai poate fi anulată. Este posibil ca aceasta să fi fost deja finalizată sau să fiți încă în joc."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "PRIMEȘTI",
         "ADD_BOT": "Adaugă bot",
         "JOIN_LOBBY": "Intră în lobby",
-        "STEP": "Pasul {order, number}",
-        "NO_STEPS_FOUND": "Nu s-au găsit pași de schimb.",
-        "PREV": "Înapoi",
-        "NEXT": "Următorul"
+        "JOIN": "Alăturați-vă",
+        "DEPOSIT_TAB": "Depunere",
+        "WITHDRAW_TAB": "Retragere",
+        "PLAYERS_IN_LOBBY": "{count, number} din {max, number} jucători în lobby",
+        "WAIT_FOR_DEPOSIT": "Efectuați mai întâi depunerea",
+        "VIEW_ITEMS": "Vizualizați elementele",
+        "CANT_CANCEL_IN_GAME": "Nu poți anula operațiunea cât timp te afli în joc",
+        "CANCEL_LEG": {
+          "TITLE": "Doriți să anulați această retragere?",
+          "DESCRIPTION": "Doar tranzacția acestui bot este anulată. Restul tranzacțiilor dvs. continuă."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Anulați depunerea?",
+          "DESCRIPTION": "Anularea depunerii anulează întreaga tranzacție."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Valoare",
+          "ITEMS": "Elemente",
+          "PLAYERS": "Jucători"
+        },
+        "NO_BOT_TRADES": "Nu s-au găsit tranzacții efectuate de boți."
       },
       "VIEW_TRADE": {
         "TITLE": "Prezentare schimb",
@@ -1836,6 +1858,7 @@
         "STATUS": "Status",
         "REASON": "Motiv",
         "UPDATED": "Actualizat",
+        "USER": "Utilizator",
         "USER_ITEMS_VALUE": "Valoare obiecte utilizator",
         "APP_ITEMS_VALUE": "Valoare obiecte aplicație",
         "BOT_TRADES": "Schimburi bot"

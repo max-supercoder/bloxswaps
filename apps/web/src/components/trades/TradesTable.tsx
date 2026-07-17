@@ -720,6 +720,19 @@ export function TradesTable({
                     </div>
 
                     <div className="flex flex-col">
+                      {activeTrade.user && (
+                        <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                            {tTable("COLUMNS.USER")}
+                          </span>
+                          <span className="truncate text-right text-xs text-foreground/80">
+                            {activeTrade.user.robloxDisplayName}
+                            <span className="ms-1 text-foreground/50">
+                              @{activeTrade.user.robloxUsername}
+                            </span>
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
                         <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
                           {tTable("COLUMNS.STATUS")}

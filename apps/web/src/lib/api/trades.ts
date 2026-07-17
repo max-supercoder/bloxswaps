@@ -1,4 +1,5 @@
 import type {
+  BotTradeResponseDto,
   CancelOngoingTradesResponseDto,
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
@@ -35,6 +36,12 @@ export const trades = {
   cancel: async () => {
     const response =
       await api.delete<ApiResponse<CancelOngoingTradesResponseDto>>(`/trades`);
+    return response.data.data;
+  },
+  cancelBotTrade: async (botTradeId: BotTradeResponseDto["id"]) => {
+    const response = await api.delete<
+      ApiResponse<CancelOngoingTradesResponseDto>
+    >(`/trades/bot-trades/${botTradeId}`);
     return response.data.data;
   },
   getPastTrades: async ({ page, pageSize }: OffsetPaginationQueryDto) => {

@@ -5,6 +5,7 @@
     "NO": "Non",
     "CONFIRM": "Confirmer",
     "CLOSE": "Fermer",
+    "COPIED": "Copié !",
     "NAVIGATION": "Nav",
     "RETURN_TO_HOME": "Retour Accueil",
     "SIGN_IN_VIA_ROBLOX": "Connexion Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Erreur d'annulation de transaction",
             "DESCRIPTION": "Vous ne pouvez pas annuler une transaction une fois que vous avez rejoint la partie. Quittez la partie pour l'annuler."
+          },
+          "LEG": {
+            "DESCRIPTION": "Cette transaction ne peut plus être annulée. Elle est peut-être déjà terminée, ou vous êtes peut-être encore en cours de jeu."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "VOUS RECEVEZ",
         "ADD_BOT": "Ajouter un bot",
         "JOIN_LOBBY": "Rejoindre le lobby",
-        "STEP": "Étape {order}",
-        "NO_STEPS_FOUND": "Aucune étape de trading trouvée.",
-        "PREV": "Précédent",
-        "NEXT": "Suivant"
+        "JOIN": "Rejoindre",
+        "DEPOSIT_TAB": "Dépôt",
+        "WITHDRAW_TAB": "Retrait",
+        "PLAYERS_IN_LOBBY": "{count, number} des {max, number} joueurs dans le salon",
+        "WAIT_FOR_DEPOSIT": "Effectuez d'abord le dépôt",
+        "VIEW_ITEMS": "Afficher les éléments",
+        "CANT_CANCEL_IN_GAME": "Vous ne pouvez pas annuler tant que vous êtes dans le jeu.",
+        "CANCEL_LEG": {
+          "TITLE": "Annuler ce retrait ?",
+          "DESCRIPTION": "Seule la transaction de ce bot est annulée. Le reste de vos transactions se poursuit."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Annuler le dépôt ?",
+          "DESCRIPTION": "L'annulation du dépôt entraîne l'annulation de l'ensemble de la transaction."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Valeur",
+          "ITEMS": "Éléments",
+          "PLAYERS": "Joueurs"
+        },
+        "NO_BOT_TRADES": "Aucune transaction effectuée par un bot n'a été détectée."
       },
       "VIEW_TRADE": {
         "TITLE": "Vue d'ensemble du commerce",
@@ -1836,6 +1858,7 @@
         "STATUS": "Statut",
         "REASON": "Raison",
         "UPDATED": "Mis à jour",
+        "USER": "Utilisateur",
         "USER_ITEMS_VALUE": "Valeur des éléments utilisateur",
         "APP_ITEMS_VALUE": "Valeur des articles de l'application",
         "BOT_TRADES": "Transactions par bot"

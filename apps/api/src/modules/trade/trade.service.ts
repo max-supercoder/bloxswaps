@@ -2,9 +2,12 @@ import {
   TRADE_CLEANUP_STEP_EXTENSION_MS,
   TRADE_VALIDITY_TIMEOUT_MS,
 } from "@api/src/modules/trade/trade.constants";
+import { depositCancelCascades, isDepositLeg } from "@bloxswaps/common";
 import {
+  BotTrade,
   BotTradeStatus,
   Trade,
+  TradeCancelReason,
   TradeRole,
   TradeStatus,
   User,
@@ -158,7 +161,25 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     createTradeRequest: CreateTradeRequestDto,
     session: AuthenticatedSession,
   ) {
-    return this.tradePipeline.execute(createTradeRequest, { session });
+    return this.tradePipeline.execute(createTradeRequest, {
+      session,
+    });
+  }
+
+  // The per-leg joined flag is wire-only (Redis bot_trade:{id}:joined) — stamp it wherever a snapshot is served.
+  private async withJoined<T extends { botTrades: Pick<BotTrade, "id">[] }>(
+    trade: T,
+  ) {
+    const joined = await this.redis.joinedBotTrades(
+      trade.botTrades.map((bt) => bt.id),
+    );
+    return {
+      ...trade,
+      botTrades: trade.botTrades.map((bt) => ({
+        ...bt,
+        joined: joined.has(bt.id),
+      })),
+    };
   }
 
   /**
@@ -193,9 +214,15 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     });
 
     for (const ongoingTrade of ongoingTrades) {
-      if (await this.redis.isTradeJoined(ongoingTrade.id))
+      // Only in-progress legs matter — lingering in a completed leg's lobby shouldn't block cancellation.
+      const joined = await this.redis.joinedBotTrades(
+        ongoingTrade.botTrades
+          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+          .map((bt) => bt.id),
+      );
+      if (joined.size > 0)
         throw new ConflictException(
-          "You can't cancel a trade once you've joined the game",
+          "You can't cancel a trade while you're in a bot's game",
         );
     }
 
@@ -214,10 +241,74 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  /**
+   * Cancel a single leg of the user's in-progress trade.
+   */
+  // Returns true when this cancel ended the whole trade, false when the trade keeps running
+  // (a withdraw leg cancelled while siblings remain in progress).
+  async cancelBotTrade(
+    userId: User["id"],
+    botTradeId: BotTrade["id"],
+  ): Promise<boolean> {
+    // Ownership + parent-IN_PROGRESS in one query; siteBalance decides whether a deposit cancel cascades.
+    const trade = await this.prisma.trade.findFirst({
+      where: {
+        userId,
+        status: TradeStatus.IN_PROGRESS,
+        botTrades: { some: { id: botTradeId } },
+      },
+      include: {
+        user: { select: { siteBalance: true } },
+        botTrades: {
+          include: { items: { include: { itemDetails: true } } },
+        },
+      },
+    });
+    if (!trade) throw new NotFoundException("Invalid trade leg");
+
+    const leg = trade.botTrades.find((bt) => bt.id === botTradeId);
+    // Cancelling the deposit tears down the whole trade only when the user can't fund the remaining
+    // withdrawals without its credit; otherwise it drops just the deposit and the funded withdraws continue.
+    const cascades =
+      !!leg &&
+      isDepositLeg(leg) &&
+      depositCancelCascades(trade.user.siteBalance, trade.appItemsValue);
+
+    // A cascading deposit cancel touches every in-progress leg, so any of their lobbies blocks it;
+    // a single-leg cancel only touches its own.
+    const affectedLegIds = cascades
+      ? trade.botTrades
+          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+          .map((bt) => bt.id)
+      : [botTradeId];
+    if ((await this.redis.joinedBotTrades(affectedLegIds)).size > 0)
+      throw new ConflictException(
+        "You can't cancel this trade while you're in the bot's game",
+      );
+
+    if (cascades) {
+      const cancelled = await this.tradeCancellation.cancelTradeFromLeg(
+        trade,
+        botTradeId,
+        TradeCancelReason.USER_CANCELLED,
+      );
+      if (!cancelled)
+        throw new ConflictException("Trade leg already completed");
+      return true;
+    }
+
+    return this.tradeCancellation.cancelLeg(
+      trade,
+      botTradeId,
+      TradeCancelReason.USER_CANCELLED,
+    );
+  }
+
   async getTrade(tradeId: Trade["id"]) {
     const trade = await this.prisma.trade.findFirst({
       where: { id: tradeId },
       include: {
+        user: true,
         botTrades: {
           include: { items: { include: { price: true } }, bot: true },
         },
@@ -247,7 +338,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
 
     if (!trade) throw new NotFoundException("Invalid trade");
 
-    return trade;
+    return this.withJoined(trade);
   }
 
   /**
@@ -266,6 +357,7 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
         skip: (page - 1) * pageSize,
         take: pageSize,
         include: {
+          user: true,
           botTrades: {
             include: { items: { include: { price: true } }, bot: true },
           },
@@ -344,6 +436,6 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
 
     if (!trade) throw new NotFoundException("Invalid trade");
 
-    return trade;
+    return this.withJoined(trade);
   }
 }

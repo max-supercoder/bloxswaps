@@ -1,9 +1,9 @@
-import {
-  type Bot,
-  BotTradeStatus,
-  type Prisma,
-  type TradeCancelReason,
-  type TradeRole,
+import { actionableLegs } from "@bloxswaps/common";
+import type {
+  Bot,
+  Prisma,
+  TradeCancelReason,
+  TradeRole,
 } from "@bloxswaps/database";
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
@@ -142,27 +142,25 @@ export abstract class BaseEventHandler<
       });
       return;
     }
-    const nextPending = parentTrade.botTrades.find(
-      (bt) =>
-        bt.executionOrder === updatedTrade.executionOrder + 1 &&
-        bt.status === BotTradeStatus.IN_PROGRESS,
-    );
+    const remainingLegs = actionableLegs(parentTrade.botTrades);
 
-    this.log("info", "Next pending bot", { nextPending });
+    this.log("info", "Remaining actionable legs", {
+      remainingBotIds: remainingLegs.map((leg) => leg.botId),
+    });
 
     const username =
       parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
 
-    if (nextPending) {
-      const nextBot = await this.ctx.prisma.bot.findUnique({
-        where: { id: nextPending.botId },
+    if (remainingLegs.length > 0) {
+      const remainingBots = await this.ctx.prisma.bot.findMany({
+        where: { id: { in: remainingLegs.map((leg) => leg.botId) } },
       });
-      const nextBotName = nextBot?.name || "the next bot";
+      const names = remainingBots.map((bot) => bot.name).join(", ");
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.CHAT_MESSAGE,
         username,
-        `The next trade is with ${nextBotName}. Please join that bot next. `,
+        `You can now trade with ${names} in any order.`,
       );
     } else {
       await this.ctx.gameSessionManager.sendUserMessage(

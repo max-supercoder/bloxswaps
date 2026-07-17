@@ -5,6 +5,7 @@
     "NO": "Tidak",
     "CONFIRM": "Sahkan",
     "CLOSE": "Tutup",
+    "COPIED": "Disalin!",
     "NAVIGATION": "Navigasi",
     "RETURN_TO_HOME": "Kembali ke Laman Utama",
     "SIGN_IN_VIA_ROBLOX": "Log Masuk melalui Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Ralat Pembatalan Dagangan",
             "DESCRIPTION": "Anda tidak boleh membatalkan dagangan selepas menyertai permainan. Tinggalkan permainan untuk membatalkannya."
+          },
+          "LEG": {
+            "DESCRIPTION": "Perdagangan ini tidak dapat dibatalkan lagi. Ia mungkin sudah selesai, atau anda masih dalam permainan."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "ANDA TERIMA",
         "ADD_BOT": "Tambah Bot",
         "JOIN_LOBBY": "Sertai Lobi",
-        "STEP": "Langkah {order, number}",
-        "NO_STEPS_FOUND": "Tiada langkah dagangan ditemui.",
-        "PREV": "Sebelumnya",
-        "NEXT": "Seterusnya"
+        "JOIN": "Sertai",
+        "DEPOSIT_TAB": "Deposit",
+        "WITHDRAW_TAB": "Pengeluaran",
+        "PLAYERS_IN_LOBBY": "{count, number} daripada {max, number} pemain di lobi",
+        "WAIT_FOR_DEPOSIT": "Lengkapkan deposit terlebih dahulu",
+        "VIEW_ITEMS": "Lihat item",
+        "CANT_CANCEL_IN_GAME": "Anda tidak boleh membatalkan semasa anda berada dalam permainan",
+        "CANCEL_LEG": {
+          "TITLE": "Batalkan pengeluaran ini?",
+          "DESCRIPTION": "Hanya dagangan bot ini dibatalkan. Baki dagangan anda diteruskan."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Batalkan deposit?",
+          "DESCRIPTION": "Membatalkan deposit membatalkan keseluruhan dagangan."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Nilai",
+          "ITEMS": "Barang",
+          "PLAYERS": "Pemain"
+        },
+        "NO_BOT_TRADES": "Tiada perdagangan bot ditemui."
       },
       "VIEW_TRADE": {
         "TITLE": "Gambaran Dagangan",
@@ -1836,6 +1858,7 @@
         "STATUS": "Status",
         "REASON": "Sebab",
         "UPDATED": "Dikemas kini",
+        "USER": "Pengguna",
         "USER_ITEMS_VALUE": "Nilai Item Pengguna",
         "APP_ITEMS_VALUE": "Nilai Item Aplikasi",
         "BOT_TRADES": "Dagangan Bot"

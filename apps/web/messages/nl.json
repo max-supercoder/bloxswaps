@@ -5,6 +5,7 @@
     "NO": "Nee",
     "CONFIRM": "Bevestigen",
     "CLOSE": "Sluiten",
+    "COPIED": "Gekopieerd!",
     "NAVIGATION": "Navigatie",
     "RETURN_TO_HOME": "Terug naar home",
     "SIGN_IN_VIA_ROBLOX": "Inloggen via Roblox",
@@ -199,6 +200,9 @@
           "JOINED": {
             "TITLE": "Fout bij annuleren van trade",
             "DESCRIPTION": "Je kunt een trade niet annuleren zodra je de game hebt gejoind. Verlaat de game om deze te annuleren."
+          },
+          "LEG": {
+            "DESCRIPTION": "Deze transactie kan niet meer worden geannuleerd. Mogelijk is deze al voltooid, of ben je nog steeds in het spel."
           }
         }
       },
@@ -334,10 +338,28 @@
         "YOU_RECEIVE": "JIJ ONTVANGT",
         "ADD_BOT": "Bot toevoegen",
         "JOIN_LOBBY": "Lobby joinen",
-        "STEP": "Stap {order, number}",
-        "NO_STEPS_FOUND": "Geen tradestappen gevonden.",
-        "PREV": "Vorige",
-        "NEXT": "Volgende"
+        "JOIN": "Word lid",
+        "DEPOSIT_TAB": "Storten",
+        "WITHDRAW_TAB": "Opnemen",
+        "PLAYERS_IN_LOBBY": "{count, number} van {max, number} spelers in de lobby",
+        "WAIT_FOR_DEPOSIT": "Voer eerst de storting uit",
+        "VIEW_ITEMS": "Items bekijken",
+        "CANT_CANCEL_IN_GAME": "Je kunt niet annuleren terwijl je in het spel zit",
+        "CANCEL_LEG": {
+          "TITLE": "Deze opname annuleren?",
+          "DESCRIPTION": "Alleen de transactie van deze bot wordt geannuleerd. De rest van je transactie gaat gewoon door."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "De storting annuleren?",
+          "DESCRIPTION": "Als je de storting annuleert, wordt de hele transactie geannuleerd."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Waarde",
+          "ITEMS": "Items",
+          "PLAYERS": "Spelers"
+        },
+        "NO_BOT_TRADES": "Er zijn geen bot-transacties gevonden."
       },
       "VIEW_TRADE": {
         "TITLE": "Tradeoverzicht",
@@ -1836,6 +1858,7 @@
         "STATUS": "Status",
         "REASON": "Reden",
         "UPDATED": "Bijgewerkt",
+        "USER": "Gebruiker",
         "USER_ITEMS_VALUE": "Waarde gebruikersitems",
         "APP_ITEMS_VALUE": "Waarde app-items",
         "BOT_TRADES": "Bottrades"

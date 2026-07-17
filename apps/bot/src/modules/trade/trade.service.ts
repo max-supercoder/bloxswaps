@@ -18,7 +18,7 @@ import {
   TradeCancellationService,
 } from "@bloxswaps/nest";
 import { InjectQueue } from "@nestjs/bullmq";
-import { Injectable, Logger } from "@nestjs/common";
+import { ConflictException, Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
@@ -121,8 +121,29 @@ export class TradeService {
     >,
   ) {}
 
-  async markTradeJoined(tradeId: Trade["id"]) {
-    await this.redis.markTradeJoined(tradeId, TRADE_JOINED_TTL_MS);
+  async markBotTradeJoined(
+    trade: Pick<Trade, "id" | "userId">,
+    botTradeId: BotTrade["id"],
+  ) {
+    await this.redis.markBotTradeJoined(botTradeId, TRADE_JOINED_TTL_MS);
+    this.publishTradeStatus(trade);
+  }
+
+  async clearBotTradeJoined(
+    trade: Pick<Trade, "id" | "userId">,
+    botTradeId: BotTrade["id"],
+  ) {
+    await this.redis.clearBotTradeJoined(botTradeId);
+    this.publishTradeStatus(trade);
+  }
+
+  // Push a fresh snapshot so the web sees per-leg joined flags flip.
+  private publishTradeStatus(trade: Pick<Trade, "id" | "userId">) {
+    this.pubSub
+      .publish("trade:status", { tradeId: trade.id, userId: trade.userId })
+      .catch((error) =>
+        this.logger.error("Failed to publish trade:status", error),
+      );
   }
 
   private async acquireTradeLock(tradeId: Trade["id"]): Promise<() => void> {
@@ -240,7 +261,10 @@ export class TradeService {
             fromInProgress.count === 0
               ? await tx.botTrade.updateMany({
                   where: { id: botTrade.id, status: BotTradeStatus.CANCELLED },
-                  data: { status: BotTradeStatus.COMPLETED },
+                  data: {
+                    status: BotTradeStatus.COMPLETED,
+                    cancelReason: null,
+                  },
                 })
               : { count: 0 };
           if (fromInProgress.count === 0 && fromCancelled.count === 0)
@@ -353,7 +377,7 @@ export class TradeService {
   /**
    * Claim the right to drive the parent terminal, serialized on the parent id.
    *
-   * completeBotTrade and TradeCancellationService.cancelTradeForAbandonedLeg both decide "am I the last
+   * completeBotTrade and TradeCancellationService.cancelTradeFromLeg both decide "am I the last
    * leg?". Without the advisory lock they each see the other's leg as still IN_PROGRESS, both skip,
    * and the parent is stranded IN_PROGRESS with terminal legs. The status-guarded updateMany makes
    * the claim atomic, so exactly one caller runs the settlement side effects.
@@ -388,10 +412,21 @@ export class TradeService {
         });
         if (claimed.count > 0) return { status, ownsUserLock: true };
 
-        // Late completion promoting a parent an earlier cancel already finalized (and unlocked).
+        // Late completion promoting a parent an earlier cancel already finalized (and unlocked):
+        // CANCELLED climbs to PARTIALLY_COMPLETED/COMPLETED, PARTIALLY_COMPLETED to COMPLETED.
+        // A fully completed parent has nothing cancelled left, so its cancelReason is cleared.
         const promoted = await tx.trade.updateMany({
-          where: { id: tradeId, status: TradeStatus.CANCELLED },
-          data: { status },
+          where: {
+            id: tradeId,
+            status: {
+              in: [TradeStatus.CANCELLED, TradeStatus.PARTIALLY_COMPLETED],
+              not: status,
+            },
+          },
+          data: {
+            status,
+            ...(status === TradeStatus.COMPLETED && { cancelReason: null }),
+          },
         });
         return promoted.count > 0 ? { status, ownsUserLock: false } : null;
       },
@@ -475,13 +510,13 @@ export class TradeService {
     return { success: true, cancelledCount: inProgressCount };
   }
 
-  // Player left mid-leg: defer the leg cancel so a completion already in flight for that leg lands first.
+  // Player left the deposit lobby: defer the whole-trade cancel so a completion already in flight lands first.
   scheduleTradeCancellation(
     botTradeId: BotTrade["id"],
     cancelReason: TradeCancelReason,
   ): void {
     setTimeout(() => {
-      this.cancelTradeForAbandonedLeg(botTradeId, cancelReason).catch((error) =>
+      this.cancelTradeFromLeg(botTradeId, cancelReason).catch((error) =>
         this.logger.error(
           `Failed deferred cancel for bot trade ${botTradeId}:`,
           error,
@@ -490,8 +525,24 @@ export class TradeService {
     }, PLAYER_LEFT_CANCEL_GRACE_MS);
   }
 
-  // Cancel a trade from a leg onward (this leg + following legs); no-ops if the leg already settled.
-  async cancelTradeForAbandonedLeg(
+  // Player left a withdraw lobby: defer cancelling only that leg (withdraws are independent),
+  // so a completion already in flight for it still lands first.
+  scheduleLegCancellation(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): void {
+    setTimeout(() => {
+      this.cancelLeg(botTradeId, cancelReason).catch((error) =>
+        this.logger.error(
+          `Failed deferred leg cancel for bot trade ${botTradeId}:`,
+          error,
+        ),
+      );
+    }, PLAYER_LEFT_CANCEL_GRACE_MS);
+  }
+
+  // Cancel the WHOLE trade via a triggering leg (that leg + every other in-progress leg); no-ops if it already settled.
+  async cancelTradeFromLeg(
     botTradeId: BotTrade["id"],
     cancelReason: TradeCancelReason,
   ): Promise<boolean> {
@@ -509,11 +560,43 @@ export class TradeService {
     });
     if (!botTrade) return false;
 
-    return this.tradeCancellationService.cancelTradeForAbandonedLeg(
+    return this.tradeCancellationService.cancelTradeFromLeg(
       botTrade.trade,
       botTradeId,
       cancelReason,
     );
+  }
+
+  // Cancel a single leg; the parent finalizes only when no in-progress legs remain. A ConflictException
+  // means a completion won the grace race for this leg, so it is a silent no-op, not a failure.
+  async cancelLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<void> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        trade: {
+          include: {
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return;
+
+    try {
+      await this.tradeCancellationService.cancelLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+    } catch (error) {
+      if (error instanceof ConflictException) return;
+      throw error;
+    }
   }
 
   /**

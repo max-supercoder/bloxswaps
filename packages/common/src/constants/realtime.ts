@@ -4,4 +4,5 @@ export const REALTIME_EVENTS = [
   "trade",
   "inventory-request",
   "balance",
+  "bot-lobby",
 ] as const;
