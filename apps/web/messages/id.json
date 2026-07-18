@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Trade kedaluwarsa",
             "DESCRIPTION": "Trade ini kedaluwarsa sebelum dapat diselesaikan. Mulai trade baru saat Anda siap."
+          },
+          "USER_BANNED": {
+            "TITLE": "Akun Anda telah diblokir",
+            "DESCRIPTION": "Transaksi ini dibatalkan karena akun Anda telah diblokir. Jika Anda merasa ini adalah kesalahan, silakan hubungi kami melalui Discord."
           }
         }
       },

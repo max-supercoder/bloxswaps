@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Trade expired",
             "DESCRIPTION": "This trade expired before it could be completed. Start a new trade when you're ready."
+          },
+          "USER_BANNED": {
+            "TITLE": "Your account was banned",
+            "DESCRIPTION": "This trade was cancelled because your account has been banned. If you think this is a mistake, reach out on Discord."
           }
         }
       },

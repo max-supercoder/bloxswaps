@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Trade verlopen",
             "DESCRIPTION": "Deze trade verliep voordat deze kon worden voltooid. Start een nieuwe trade wanneer je klaar bent."
+          },
+          "USER_BANNED": {
+            "TITLE": "Je account is geblokkeerd",
+            "DESCRIPTION": "Deze transactie is geannuleerd omdat je account is geblokkeerd. Als je denkt dat dit een vergissing is, neem dan contact op via Discord."
           }
         }
       },

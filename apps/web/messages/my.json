@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Dagangan tamat tempoh",
             "DESCRIPTION": "Dagangan ini tamat tempoh sebelum dapat diselesaikan. Mulakan dagangan baharu apabila anda sedia."
+          },
+          "USER_BANNED": {
+            "TITLE": "Akaun anda telah diharamkan",
+            "DESCRIPTION": "Perdagangan ini dibatalkan kerana akaun anda telah diharamkan. Jika anda fikir ini adalah kesilapan, hubungi kami di Discord."
           }
         }
       },

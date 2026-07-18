@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Nag-expire ang trade",
             "DESCRIPTION": "Nag-expire ang trade na ito bago ito makumpleto. Magsimula ng bagong trade kapag handa ka na."
+          },
+          "USER_BANNED": {
+            "TITLE": "Na-ban ang iyong account",
+            "DESCRIPTION": "Kinansela ang kalakalan na ito dahil na-ban ang iyong account. Kung sa tingin mo ay pagkakamali ito, makipag-ugnayan sa Discord."
           }
         }
       },
