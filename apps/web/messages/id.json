@@ -359,7 +359,9 @@
           "ITEMS": "Item",
           "PLAYERS": "Pemain"
         },
-        "NO_BOT_TRADES": "Tidak ditemukan transaksi bot."
+        "NO_BOT_TRADES": "Tidak ditemukan transaksi bot.",
+        "COMPLETED_LABEL": "selesai",
+        "CANCELLED_LABEL": "dibatalkan"
       },
       "VIEW_TRADE": {
         "TITLE": "Ringkasan Trade",

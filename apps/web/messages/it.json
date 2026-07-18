@@ -359,7 +359,9 @@
           "ITEMS": "Elementi",
           "PLAYERS": "Giocatori"
         },
-        "NO_BOT_TRADES": "Non sono state rilevate operazioni effettuate da bot."
+        "NO_BOT_TRADES": "Non sono state rilevate operazioni effettuate da bot.",
+        "COMPLETED_LABEL": "completato",
+        "CANCELLED_LABEL": "annullato"
       },
       "VIEW_TRADE": {
         "TITLE": "Panoramica scambio",

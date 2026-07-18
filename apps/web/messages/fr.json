@@ -359,7 +359,9 @@
           "ITEMS": "Éléments",
           "PLAYERS": "Joueurs"
         },
-        "NO_BOT_TRADES": "Aucune transaction effectuée par un bot n'a été détectée."
+        "NO_BOT_TRADES": "Aucune transaction effectuée par un bot n'a été détectée.",
+        "COMPLETED_LABEL": "terminé",
+        "CANCELLED_LABEL": "annulé"
       },
       "VIEW_TRADE": {
         "TITLE": "Vue d'ensemble du commerce",

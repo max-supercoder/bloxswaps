@@ -359,7 +359,9 @@
           "ITEMS": "Elementy",
           "PLAYERS": "Gracze"
         },
-        "NO_BOT_TRADES": "Nie znaleziono transakcji botów."
+        "NO_BOT_TRADES": "Nie znaleziono transakcji botów.",
+        "COMPLETED_LABEL": "zrealizowano",
+        "CANCELLED_LABEL": "anulowano"
       },
       "VIEW_TRADE": {
         "TITLE": "Przegląd handlu",

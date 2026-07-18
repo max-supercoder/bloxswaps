@@ -14,7 +14,6 @@ import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useBotLobbyStore } from "@web/src/stores/botLobby";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
 import { formatNumber } from "../shared";
 import { ItemSection } from "../TradeItems";
 import { AddBotWarningPopover } from "./AddBotWarningPopover";
@@ -74,7 +73,8 @@ export function LobbyCountChip({ botId }: { botId: Bot["id"] }) {
 
 export function BotTradeRow({
   row,
-  isDefaultExpanded,
+  isExpanded,
+  onToggle,
   depositPending,
   cancellingLegId,
   isCancelling,
@@ -82,15 +82,12 @@ export function BotTradeRow({
   predictedCooldownSeconds,
   isPredictingCooldown,
   noItemsText,
-}: { row: DecoratedLeg; isDefaultExpanded: boolean } & LegActionProps) {
+}: {
+  row: DecoratedLeg;
+  isExpanded: boolean;
+  onToggle: () => void;
+} & LegActionProps) {
   const t = useTranslations();
-  // The current-step leg (lowest in-progress execution order) opens expanded.
-  const [isExpanded, setIsExpanded] = useState(isDefaultExpanded);
-  // Follow the current step as legs settle over SSE: expand when this row becomes
-  // the default, without collapsing rows the user opened or closed themselves.
-  useEffect(() => {
-    if (isDefaultExpanded) setIsExpanded(true);
-  }, [isDefaultExpanded]);
 
   const isInProgress = row.status === BotTradeStatus.IN_PROGRESS;
   const isJoinDisabled =
@@ -167,7 +164,7 @@ export function BotTradeRow({
             aria-label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.VIEW_ITEMS")}
             className="h-7 w-7 min-w-0 rounded-lg bg-transparent p-0 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
             variant="ghost"
-            onPress={() => setIsExpanded((expanded) => !expanded)}
+            onPress={onToggle}
           >
             <CaretDownIcon
               className={cn(

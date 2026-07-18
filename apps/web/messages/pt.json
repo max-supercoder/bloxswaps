@@ -359,7 +359,9 @@
           "ITEMS": "Itens",
           "PLAYERS": "Jogadores"
         },
-        "NO_BOT_TRADES": "Não foram encontradas transações realizadas por bots."
+        "NO_BOT_TRADES": "Não foram encontradas transações realizadas por bots.",
+        "COMPLETED_LABEL": "concluído",
+        "CANCELLED_LABEL": "cancelado"
       },
       "VIEW_TRADE": {
         "TITLE": "Visão geral do comércio",
