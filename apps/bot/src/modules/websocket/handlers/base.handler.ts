@@ -1,9 +1,17 @@
-import { actionableLegs } from "@bloxswaps/common";
+import {
+  actionableLegs,
+  depositCancelCascades,
+  isDepositLeg,
+} from "@bloxswaps/common";
 import type {
   Bot,
+  BotTrade,
   Prisma,
+  TradeItem as PrismaTradeItem,
+  Trade,
   TradeCancelReason,
   TradeRole,
+  User,
 } from "@bloxswaps/database";
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
@@ -202,6 +210,36 @@ export abstract class BaseEventHandler<
         options.cancelTradeId,
         options.cancelReason,
       );
+  }
+
+  // Reject a leg: decline in-game, then cancel just it — cascading to the whole trade only when the
+  // leg is missing or it's the deposit leg whose credit funds the remaining withdrawals.
+  protected async rejectLeg(
+    botId: Bot["id"],
+    trade: Pick<Trade, "id" | "appItemsValue"> & {
+      user: Pick<User, "siteBalance">;
+    },
+    leg:
+      | (Pick<BotTrade, "id"> & { items: Pick<PrismaTradeItem, "tradeRole">[] })
+      | undefined,
+    cancelReason: TradeCancelReason,
+    targetUserId?: User["robloxUserId"],
+  ): Promise<void> {
+    if (
+      !leg ||
+      (isDepositLeg(leg) &&
+        depositCancelCascades(trade.user.siteBalance, trade.appItemsValue))
+    ) {
+      await this.rejectTrade(botId, {
+        cancelTradeId: trade.id,
+        cancelReason,
+        targetUserId,
+      });
+      return;
+    }
+
+    await this.rejectTrade(botId, { targetUserId });
+    await this.ctx.tradeService.cancelLeg(leg.id, cancelReason);
   }
 
   protected buildLogContext(params: {

@@ -599,6 +599,54 @@ export class TradeService {
     }
   }
 
+  // Timeout cancel for a leg: cascade to the whole trade only when it's the deposit whose credit funds
+  // the withdrawals; otherwise just this leg. Returns whether anything was cancelled.
+  async cancelTimedOutLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<boolean> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        items: { include: { itemDetails: true } },
+        trade: {
+          include: {
+            user: true,
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return false;
+
+    if (
+      isDepositLeg(botTrade) &&
+      depositCancelCascades(
+        botTrade.trade.user.siteBalance,
+        botTrade.trade.appItemsValue,
+      )
+    )
+      return this.tradeCancellationService.cancelTradeFromLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+
+    try {
+      await this.tradeCancellationService.cancelLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConflictException) return false;
+      throw error;
+    }
+  }
+
   /**
    * Get a parent trade by id
    * @param tradeId Trade ID

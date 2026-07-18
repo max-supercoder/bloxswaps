@@ -1,4 +1,4 @@
-import { actionableLegs } from "@bloxswaps/common";
+import { actionableLegs, isDepositLeg } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
@@ -850,12 +850,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     ).catch((e: unknown) =>
       this.logger.warn("Failed to refresh user inventory", e),
     );
-    // Await only the DB cancellation
-    await this.rejectTrade(botId, {
-      cancelTradeId: userTrade.id,
-      cancelReason: TradeCancelReason.USER_MISSING_ITEMS,
-      targetUserId: userTrade.user.robloxUserId,
-    });
+    await this.rejectLeg(
+      botId,
+      userTrade,
+      userTrade.botTrades.find(isDepositLeg),
+      TradeCancelReason.USER_MISSING_ITEMS,
+      userTrade.user.robloxUserId,
+    );
   }
 
   private async handleBotMissingItems(
@@ -894,12 +895,16 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       .catch((e: unknown) =>
         this.logger.warn("Failed to send bot missing items message", e),
       );
-    // Await only the DB cancellation
-    await this.rejectTrade(bot.id, {
-      cancelTradeId: userTrade.id,
-      cancelReason: TradeCancelReason.BOT_MISSING_ITEMS,
-      targetUserId: userTrade.user.robloxUserId,
-    });
+    // The bot can't fulfill this leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
+    await this.rejectLeg(
+      bot.id,
+      userTrade,
+      userTrade.botTrades.find(
+        (bt) => bt.botId === bot.id && bt.status === BotTradeStatus.IN_PROGRESS,
+      ),
+      TradeCancelReason.BOT_MISSING_ITEMS,
+      userTrade.user.robloxUserId,
+    );
 
     if (botInventorySnapshot?.length) {
       try {
@@ -994,11 +999,15 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       .catch((e: unknown) =>
         this.logger.warn("Failed to send inventory unavailable message", e),
       );
-    // Await only the DB cancellation
-    await this.rejectTrade(bot.id, {
-      cancelTradeId: userTrade.id,
-      cancelReason: TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
-      targetUserId: userTrade.user.robloxUserId,
-    });
+    // Can't verify this bot for the leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
+    await this.rejectLeg(
+      bot.id,
+      userTrade,
+      userTrade.botTrades.find(
+        (bt) => bt.botId === bot.id && bt.status === BotTradeStatus.IN_PROGRESS,
+      ),
+      TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
+      userTrade.user.robloxUserId,
+    );
   }
 }
