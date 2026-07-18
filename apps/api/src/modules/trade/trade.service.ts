@@ -241,6 +241,34 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  // Force-cancel every in-progress trade when a user is banned. No in-game guard — a banned
+  // user's trades must not survive, whether or not they're sitting in a bot's lobby.
+  async cancelTradesForBannedUser(userId: User["id"]) {
+    const ongoingTrades = await this.prisma.trade.findMany({
+      where: { userId, status: TradeStatus.IN_PROGRESS },
+      include: {
+        botTrades: {
+          include: { items: { include: { itemDetails: true } } },
+        },
+      },
+    });
+
+    await Promise.all(
+      ongoingTrades.map((ongoingTrade) => {
+        const hasCompletedBotTrades = ongoingTrade.botTrades.some(
+          (bt) => bt.status === BotTradeStatus.COMPLETED,
+        );
+
+        return this.tradeCancellation.cancelTrade(ongoingTrade, {
+          status: hasCompletedBotTrades
+            ? TradeStatus.PARTIALLY_COMPLETED
+            : TradeStatus.CANCELLED,
+          reason: TradeCancelReason.USER_BANNED,
+        });
+      }),
+    );
+  }
+
   /**
    * Cancel a single leg of the user's in-progress trade.
    */

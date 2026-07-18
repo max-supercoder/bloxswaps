@@ -49,6 +49,7 @@ enum TradeCancelReason {
   BOT_INVENTORY_UNAVAILABLE // Bot inventory couldn't be fetched/verified before trading
   BOT_TIMEOUT // User held the bot in-game for too long without completing (120s limit)
   TRADE_EXPIRED // Trade not completed within 15min, cleaned up by backend
+  USER_BANNED // User was banned; their in-progress trades were cancelled
 }
 
 enum TradeRole {
