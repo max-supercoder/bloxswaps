@@ -360,7 +360,7 @@
           "PLAYERS": "Jugadores"
         },
         "NO_BOT_TRADES": "No se han encontrado operaciones realizadas por bots.",
-        "COMPLETED_LABEL": "Finalizado",
+        "COMPLETED_LABEL": "finalizado",
         "CANCELLED_LABEL": "cancelado"
       },
       "VIEW_TRADE": {

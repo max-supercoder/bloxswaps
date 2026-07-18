@@ -360,8 +360,8 @@
           "PLAYERS": "Jucători"
         },
         "NO_BOT_TRADES": "Nu s-au găsit tranzacții efectuate de boți.",
-        "COMPLETED_LABEL": "finalizat",
-        "CANCELLED_LABEL": "anulat"
+        "COMPLETED_LABEL": "finalizate",
+        "CANCELLED_LABEL": "anulate"
       },
       "VIEW_TRADE": {
         "TITLE": "Prezentare schimb",

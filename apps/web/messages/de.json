@@ -361,7 +361,7 @@
         },
         "NO_BOT_TRADES": "Es wurden keine Bot-Trades gefunden.",
         "COMPLETED_LABEL": "abgeschlossen",
-        "CANCELLED_LABEL": "abgesagt"
+        "CANCELLED_LABEL": "storniert"
       },
       "VIEW_TRADE": {
         "TITLE": "Überblick über den Handel",

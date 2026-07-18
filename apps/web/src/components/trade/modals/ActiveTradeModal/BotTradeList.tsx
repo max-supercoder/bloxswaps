@@ -106,6 +106,16 @@ export function BotTradeList({
     setExpandedId(defaultExpandedId ?? null);
   }, [defaultExpandedId]);
 
+  // If the open row leaves the list (it completed or was cancelled) without the step
+  // advancing, fall back to the current step so the list never sits fully collapsed.
+  useEffect(() => {
+    setExpandedId((current) =>
+      current !== null && !rows.some((row) => row.id === current)
+        ? (defaultExpandedId ?? null)
+        : current,
+    );
+  }, [rows, defaultExpandedId]);
+
   const headerButton = (key: SortKey, label: string) => (
     <button
       className={cn(

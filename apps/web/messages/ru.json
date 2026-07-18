@@ -360,7 +360,7 @@
           "PLAYERS": "Игроки"
         },
         "NO_BOT_TRADES": "Торговых операций с использованием ботов не обнаружено.",
-        "COMPLETED_LABEL": "выполнено",
+        "COMPLETED_LABEL": "завершено",
         "CANCELLED_LABEL": "отменено"
       },
       "VIEW_TRADE": {
