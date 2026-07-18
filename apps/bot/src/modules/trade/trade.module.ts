@@ -1,3 +1,4 @@
+import { TRADE_CLEANUP_QUEUE_NAME } from "@bloxswaps/common";
 import {
   ItemQuantityService,
   TradeCancellationService,
@@ -15,6 +16,7 @@ import { TradeTimeoutService } from "./trade-timeout.service";
   imports: [
     forwardRef(() => TaskModule),
     BullModule.registerQueue({ name: TRADE_SETTLE_QUEUE_NAME }),
+    BullModule.registerQueue({ name: TRADE_CLEANUP_QUEUE_NAME }),
   ],
   providers: [
     TradeService,

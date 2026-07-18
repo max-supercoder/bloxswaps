@@ -1,4 +1,11 @@
-import { PROGRESS_GOALS } from "@bloxswaps/common";
+import {
+  depositCancelCascades,
+  isDepositLeg,
+  PROGRESS_GOALS,
+  TRADE_CLEANUP_QUEUE_NAME,
+  TRADE_VALIDITY_TIMEOUT_MS,
+  tradeCleanupJobId,
+} from "@bloxswaps/common";
 import {
   type Bot,
   type BotTrade,
@@ -119,6 +126,8 @@ export class TradeService {
       void,
       "settle"
     >,
+    @InjectQueue(TRADE_CLEANUP_QUEUE_NAME)
+    private readonly tradeCleanupQueue: Queue,
   ) {}
 
   async markBotTradeJoined(
@@ -144,6 +153,20 @@ export class TradeService {
       .catch((error) =>
         this.logger.error("Failed to publish trade:status", error),
       );
+  }
+
+  // A completed leg proves the trade is live, so extend its cleanup to the end of the validity window.
+  // changeDelay is absolute from now, so this can only push the reap later, never past validity.
+  private async bumpTradeCleanup(trade: Pick<Trade, "id" | "createdAt">) {
+    const job = await this.tradeCleanupQueue.getJob(
+      tradeCleanupJobId(trade.id),
+    );
+    if (!job) return;
+    if ((await job.getState()) !== "delayed") return;
+    const remainingValidity =
+      trade.createdAt.getTime() + TRADE_VALIDITY_TIMEOUT_MS - Date.now();
+    if (remainingValidity <= 0) return;
+    await job.changeDelay(remainingValidity);
   }
 
   private async acquireTradeLock(tradeId: Trade["id"]): Promise<() => void> {
@@ -337,6 +360,10 @@ export class TradeService {
         status: TradeStatus.COMPLETED,
       });
     } else {
+      // A leg finished but the trade isn't done — push its cleanup out so the remaining legs have time.
+      await this.bumpTradeCleanup(parent).catch((error) =>
+        this.logger.error("Failed to bump trade cleanup", error),
+      );
       // Announce per-leg progress so multi-leg clients refresh and advance to the next bot.
       this.pubSub
         .publish("trade:status", {
