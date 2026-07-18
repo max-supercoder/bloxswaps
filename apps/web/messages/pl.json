@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Handel wygasł",
             "DESCRIPTION": "Ta transakcja wygasła przed jej zakończeniem. Rozpocznij nową transakcję, gdy będziesz gotowy."
+          },
+          "USER_BANNED": {
+            "TITLE": "Twoje konto zostało zablokowane",
+            "DESCRIPTION": "Ta transakcja została anulowana, ponieważ Twoje konto zostało zablokowane. Jeśli uważasz, że to pomyłka, skontaktuj się z nami na Discordzie."
           }
         }
       },

@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Operación caducada.",
             "DESCRIPTION": "Esta operación ha caducado antes de poder completarse. Inicie una nueva operación cuando esté listo."
+          },
+          "USER_BANNED": {
+            "TITLE": "Tu cuenta ha sido bloqueada",
+            "DESCRIPTION": "Esta operación se ha cancelado porque tu cuenta ha sido bloqueada. Si crees que se trata de un error, ponte en contacto con nosotros a través de Discord."
           }
         }
       },

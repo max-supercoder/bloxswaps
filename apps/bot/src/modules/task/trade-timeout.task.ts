@@ -27,7 +27,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   private static readonly POST_ACCEPT_GRACE_MS = 10_000;
 
   private readonly timeoutSeconds: number;
-  private readonly tradeService: Pick<TradeService, "cancelTradeFromLeg">;
+  private readonly tradeService: Pick<TradeService, "cancelTimedOutLeg">;
   private readonly gameSessionManager: Pick<
     GameSessionManagerService,
     "cancelTrade" | "clearBotTrade" | "getBotState"
@@ -39,7 +39,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     userId: Trade["userId"],
     botId: BotTrade["botId"],
     timeoutSeconds: number,
-    tradeService: Pick<TradeService, "cancelTradeFromLeg">,
+    tradeService: Pick<TradeService, "cancelTimedOutLeg">,
     gameSessionManager: Pick<
       GameSessionManagerService,
       "cancelTrade" | "clearBotTrade" | "getBotState"
@@ -219,7 +219,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
           reason: `Bot trade already ${current.status.toLowerCase()}`,
         };
 
-      const cancelled = await this.tradeService.cancelTradeFromLeg(
+      const cancelled = await this.tradeService.cancelTimedOutLeg(
         botTradeId,
         TradeCancelReason.BOT_TIMEOUT,
       );
@@ -260,7 +260,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     userId: Trade["userId"],
     botId: BotTrade["botId"],
     timeoutSeconds: number,
-    tradeService: Pick<TradeService, "cancelTradeFromLeg">,
+    tradeService: Pick<TradeService, "cancelTimedOutLeg">,
     gameSessionManager: Pick<
       GameSessionManagerService,
       "cancelTrade" | "clearBotTrade" | "getBotState"

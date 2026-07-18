@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Scambio scaduto",
             "DESCRIPTION": "Questo scambio è scaduto prima di poter essere completato. Avvia un nuovo scambio quando sei pronto."
+          },
+          "USER_BANNED": {
+            "TITLE": "Il tuo account è stato bloccato",
+            "DESCRIPTION": "Questa operazione è stata annullata perché il tuo account è stato bloccato. Se ritieni che si tratti di un errore, contattaci su Discord."
           }
         }
       },

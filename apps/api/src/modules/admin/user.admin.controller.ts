@@ -17,12 +17,16 @@ import {
 } from "@nestjs/common";
 import Decimal from "decimal.js";
 import { Roles } from "../auth/role.decorator";
+import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
 
 @Controller("/admin/users")
 @Roles(Role.ADMIN)
 export class UserAdminController {
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private tradeService: TradeService,
+  ) {}
 
   @Get(":robloxUsername/balance")
   @Roles(Role.ADMIN, Role.MODERATOR)
@@ -49,7 +53,8 @@ export class UserAdminController {
     @Param("robloxUsername") robloxUsername: string,
     @Body(new ValidationPipe()) args: BanUserRequestDto,
   ) {
-    await this.userService.banUser(robloxUsername, args.reason);
+    const ban = await this.userService.banUser(robloxUsername, args.reason);
+    await this.tradeService.cancelTradesForBannedUser(ban.userId);
   }
 
   @Post(":robloxUsername/unban")

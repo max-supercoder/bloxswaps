@@ -6,3 +6,4 @@ export * from "./price";
 export * from "./realtime";
 export * from "./sse";
 export * from "./time";
+export * from "./trade";

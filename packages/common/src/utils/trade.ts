@@ -9,6 +9,15 @@ import {
 
 type LegWithItems = { items: Pick<TradeItem, "tradeRole">[] };
 
+// Deterministic cleanup job id, so the API that schedules the job and the bot that bumps it address the same one.
+export const tradeCleanupJobId = (tradeId: Trade["id"]): string =>
+  `cleanup-${tradeId}`;
+
+// Payload of a trade-cleanup job, shared by the API producer and the bot that bumps it.
+export interface TradeCleanupJobData {
+  tradeId: Trade["id"];
+}
+
 // The deposit leg carries the user's items; withdrawals are funded by it, so it must complete first.
 export const isDepositLeg = <T extends LegWithItems>(leg: T): boolean =>
   leg.items.some((item) => item.tradeRole === TradeRole.USER);

@@ -1,8 +1,8 @@
 import {
-  TRADE_CLEANUP_STEP_EXTENSION_MS,
+  depositCancelCascades,
+  isDepositLeg,
   TRADE_VALIDITY_TIMEOUT_MS,
-} from "@api/src/modules/trade/trade.constants";
-import { depositCancelCascades, isDepositLeg } from "@bloxswaps/common";
+} from "@bloxswaps/common";
 import {
   BotTrade,
   BotTradeStatus,
@@ -24,16 +24,13 @@ import {
   type TradeWithBotTrades,
 } from "@bloxswaps/nest";
 import type { TradeStatusMessage } from "@bloxswaps/pubsub";
-import { InjectQueue } from "@nestjs/bullmq";
 import {
   ConflictException,
   Injectable,
-  Logger,
   NotFoundException,
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
-import { Queue } from "bullmq";
 import { subMilliseconds } from "date-fns";
 import {
   catchError,
@@ -59,7 +56,7 @@ import { ScheduleCleanupStep } from "./steps/schedule-cleanup.step";
 import { TradeActiveCheckStep } from "./steps/trade-active-check.step";
 import { UserInventoryCheckStep } from "./steps/user-inventory-check.step";
 import { TradePipeline } from "./trade.pipeline";
-import { CreatedTrade, TradeCleanupJobData } from "./trade.types";
+import { CreatedTrade } from "./trade.types";
 
 @Injectable()
 export class TradeService implements OnModuleInit, OnModuleDestroy {
@@ -71,15 +68,12 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   // Per-user bus consumed by RealtimeService; filtered downstream by userId.
   readonly tradeStatusUpdates$ = this.tradeStatusUpdates.asObservable();
   private unsubscribeTradeStatus?: () => Promise<void>;
-  private readonly logger = new Logger(TradeService.name);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly tradeCancellation: TradeCancellationService,
     private readonly pubSub: PubSubService,
-    @InjectQueue("trade")
-    private readonly tradeQueue: Queue<TradeCleanupJobData>,
     private readonly banCheckStep: BanCheckStep,
     private readonly tradeActiveCheckStep: TradeActiveCheckStep,
     private readonly itemCountsCheckStep: ItemCountsCheckStep,
@@ -111,22 +105,8 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
     this.unsubscribeTradeStatus = await this.pubSub.subscribe(
       "trade:status",
-      (message) => {
-        this.tradeStatusUpdates.next(message);
-        // Each completion pushes the expiry out so active multi-bot trades survive.
-        this.extendTradeCleanup(message.tradeId).catch((error) =>
-          this.logger.error("Failed to extend trade cleanup", error),
-        );
-      },
+      (message) => this.tradeStatusUpdates.next(message),
     );
-  }
-
-  // Reset the trade's cleanup job to fire TRADE_CLEANUP_STEP_EXTENSION_MS from now.
-  private async extendTradeCleanup(tradeId: Trade["id"]) {
-    const job = await this.tradeQueue.getJob(`cleanup-${tradeId}`);
-    if (!job) return;
-    if ((await job.getState()) !== "delayed") return;
-    await job.changeDelay(TRADE_CLEANUP_STEP_EXTENSION_MS);
   }
 
   async onModuleDestroy() {
@@ -236,6 +216,34 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
           status: hasCompletedBotTrades
             ? TradeStatus.PARTIALLY_COMPLETED
             : TradeStatus.CANCELLED,
+        });
+      }),
+    );
+  }
+
+  // Force-cancel every in-progress trade when a user is banned. No in-game guard — a banned
+  // user's trades must not survive, whether or not they're sitting in a bot's lobby.
+  async cancelTradesForBannedUser(userId: User["id"]) {
+    const ongoingTrades = await this.prisma.trade.findMany({
+      where: { userId, status: TradeStatus.IN_PROGRESS },
+      include: {
+        botTrades: {
+          include: { items: { include: { itemDetails: true } } },
+        },
+      },
+    });
+
+    await Promise.all(
+      ongoingTrades.map((ongoingTrade) => {
+        const hasCompletedBotTrades = ongoingTrade.botTrades.some(
+          (bt) => bt.status === BotTradeStatus.COMPLETED,
+        );
+
+        return this.tradeCancellation.cancelTrade(ongoingTrade, {
+          status: hasCompletedBotTrades
+            ? TradeStatus.PARTIALLY_COMPLETED
+            : TradeStatus.CANCELLED,
+          reason: TradeCancelReason.USER_BANNED,
         });
       }),
     );

@@ -1,4 +1,5 @@
 import { CLEANUP_TRADE_JOB_CONCURRENCY } from "@api/src/modules/trade/trade.constants";
+import { TRADE_CLEANUP_QUEUE_NAME } from "@bloxswaps/common";
 import {
   BotTradeStatus,
   TradeCancelReason,
@@ -9,7 +10,9 @@ import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { TradeCleanupJob, TradeJob } from "./trade.types";
 
 // Concurrency here effectively limits this cleanup job to taking up 5 connections in the DB connection pool at any given time
-@Processor("trade", { concurrency: CLEANUP_TRADE_JOB_CONCURRENCY })
+@Processor(TRADE_CLEANUP_QUEUE_NAME, {
+  concurrency: CLEANUP_TRADE_JOB_CONCURRENCY,
+})
 export class TradeConsumer extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,

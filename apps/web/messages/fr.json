@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Transaction expirée",
             "DESCRIPTION": "Cette transaction a expiré avant d'avoir pu être effectuée. Lancez une nouvelle transaction lorsque vous êtes prêt."
+          },
+          "USER_BANNED": {
+            "TITLE": "Votre compte a été suspendu",
+            "DESCRIPTION": "Cette transaction a été annulée car votre compte a été suspendu. Si vous pensez qu'il s'agit d'une erreur, contactez-nous sur Discord."
           }
         }
       },

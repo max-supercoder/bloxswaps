@@ -268,11 +268,14 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       tradeState.robloxUsername,
       "Bot items mismatched",
     );
-    await this.rejectTrade(botId, {
-      cancelTradeId: botTrade.trade.id,
-      cancelReason: TradeCancelReason.BOT_ITEMS_MISMATCHED,
-      targetUserId: tradeState.robloxUserId,
-    });
+    // The bot can't fulfill this leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
+    await this.rejectLeg(
+      botId,
+      botTrade.trade,
+      botTrade,
+      TradeCancelReason.BOT_ITEMS_MISMATCHED,
+      tradeState.robloxUserId,
+    );
     throw new Error(
       `Bot items mismatched for trade ${tradeState.tradeId} on bot ${botId}`,
     );

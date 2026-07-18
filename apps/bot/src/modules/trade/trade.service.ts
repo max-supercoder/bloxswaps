@@ -1,4 +1,12 @@
-import { PROGRESS_GOALS } from "@bloxswaps/common";
+import {
+  depositCancelCascades,
+  isDepositLeg,
+  PROGRESS_GOALS,
+  TRADE_CLEANUP_QUEUE_NAME,
+  TRADE_VALIDITY_TIMEOUT_MS,
+  TradeCleanupJobData,
+  tradeCleanupJobId,
+} from "@bloxswaps/common";
 import {
   type Bot,
   type BotTrade,
@@ -119,6 +127,12 @@ export class TradeService {
       void,
       "settle"
     >,
+    @InjectQueue(TRADE_CLEANUP_QUEUE_NAME)
+    private readonly tradeCleanupQueue: Queue<
+      TradeCleanupJobData,
+      void,
+      "cleanup"
+    >,
   ) {}
 
   async markBotTradeJoined(
@@ -144,6 +158,20 @@ export class TradeService {
       .catch((error) =>
         this.logger.error("Failed to publish trade:status", error),
       );
+  }
+
+  // A completed leg proves the trade is live, so extend its cleanup to the end of the validity window.
+  // changeDelay is absolute from now, so this can only push the reap later, never past validity.
+  private async bumpTradeCleanup(trade: Pick<Trade, "id" | "createdAt">) {
+    const job = await this.tradeCleanupQueue.getJob(
+      tradeCleanupJobId(trade.id),
+    );
+    if (!job) return;
+    if ((await job.getState()) !== "delayed") return;
+    const remainingValidity =
+      trade.createdAt.getTime() + TRADE_VALIDITY_TIMEOUT_MS - Date.now();
+    if (remainingValidity <= 0) return;
+    await job.changeDelay(remainingValidity);
   }
 
   private async acquireTradeLock(tradeId: Trade["id"]): Promise<() => void> {
@@ -337,6 +365,10 @@ export class TradeService {
         status: TradeStatus.COMPLETED,
       });
     } else {
+      // A leg finished but the trade isn't done — push its cleanup out so the remaining legs have time.
+      await this.bumpTradeCleanup(parent).catch((error) =>
+        this.logger.error("Failed to bump trade cleanup", error),
+      );
       // Announce per-leg progress so multi-leg clients refresh and advance to the next bot.
       this.pubSub
         .publish("trade:status", {
@@ -595,6 +627,54 @@ export class TradeService {
       );
     } catch (error) {
       if (error instanceof ConflictException) return;
+      throw error;
+    }
+  }
+
+  // Timeout cancel for a leg: cascade to the whole trade only when it's the deposit whose credit funds
+  // the withdrawals; otherwise just this leg. Returns whether anything was cancelled.
+  async cancelTimedOutLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<boolean> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        items: { include: { itemDetails: true } },
+        trade: {
+          include: {
+            user: true,
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return false;
+
+    if (
+      isDepositLeg(botTrade) &&
+      depositCancelCascades(
+        botTrade.trade.user.siteBalance,
+        botTrade.trade.appItemsValue,
+      )
+    )
+      return this.tradeCancellationService.cancelTradeFromLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+
+    try {
+      await this.tradeCancellationService.cancelLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConflictException) return false;
       throw error;
     }
   }

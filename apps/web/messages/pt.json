@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Negociação expirada",
             "DESCRIPTION": "Esta negociação expirou antes de poder ser concluída. Inicie uma nova negociação quando estiver pronto."
+          },
+          "USER_BANNED": {
+            "TITLE": "A sua conta foi bloqueada",
+            "DESCRIPTION": "Esta transação foi cancelada porque a sua conta foi bloqueada. Se achar que se trata de um erro, contacte-nos no Discord."
           }
         }
       },

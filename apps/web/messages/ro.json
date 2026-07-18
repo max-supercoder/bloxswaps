@@ -444,6 +444,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Schimb expirat",
             "DESCRIPTION": "Acest schimb a expirat înainte de a putea fi finalizat. Începe un schimb nou când ești gata."
+          },
+          "USER_BANNED": {
+            "TITLE": "Contul dvs. a fost blocat",
+            "DESCRIPTION": "Această tranzacție a fost anulată deoarece contul dvs. a fost blocat. Dacă considerați că este vorba de o eroare, contactați-ne pe Discord."
           }
         }
       },

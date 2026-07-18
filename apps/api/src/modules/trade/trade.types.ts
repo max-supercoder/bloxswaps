@@ -1,4 +1,5 @@
-import type { Prisma, Trade } from "@bloxswaps/database";
+import type { TradeCleanupJobData } from "@bloxswaps/common";
+import type { Prisma } from "@bloxswaps/database";
 import { TradeItemRequestDto } from "@bloxswaps/dto";
 import { Job } from "bullmq";
 import Decimal from "decimal.js";
@@ -16,10 +17,6 @@ export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
 
 export interface TradeStepContext {
   session: AuthenticatedSession;
-}
-
-export interface TradeCleanupJobData {
-  tradeId: Trade["id"];
 }
 
 export interface TradeValues {
