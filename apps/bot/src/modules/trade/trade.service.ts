@@ -4,6 +4,7 @@ import {
   PROGRESS_GOALS,
   TRADE_CLEANUP_QUEUE_NAME,
   TRADE_VALIDITY_TIMEOUT_MS,
+  TradeCleanupJobData,
   tradeCleanupJobId,
 } from "@bloxswaps/common";
 import {
@@ -127,7 +128,11 @@ export class TradeService {
       "settle"
     >,
     @InjectQueue(TRADE_CLEANUP_QUEUE_NAME)
-    private readonly tradeCleanupQueue: Queue,
+    private readonly tradeCleanupQueue: Queue<
+      TradeCleanupJobData,
+      void,
+      "cleanup"
+    >,
   ) {}
 
   async markBotTradeJoined(
