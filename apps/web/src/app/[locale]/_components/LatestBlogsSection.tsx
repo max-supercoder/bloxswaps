@@ -20,9 +20,9 @@ export default async function LatestBlogsSection() {
   if (latestPosts.length === 0) return null;
 
   return (
-    <section className="h-fit w-full">
+    <section className="h-fit w-full px-9 sm:px-16 xl:px-56 2xl:px-72">
       {/* Heading */}
-      <div className="text-center mb-8 px-4">
+      <div className="text-center mb-8">
         <h2 className="font-semibold text-2xl lg:text-3xl">
           {t.rich("HEADING", {
             accent: (chunks) => <span className="text-accent">{chunks}</span>,
@@ -31,7 +31,7 @@ export default async function LatestBlogsSection() {
         <p className="text-white/50 text-sm mt-1">{t("SUBTITLE")}</p>
       </div>
 
-      {/* Carousel with arrows on the sides */}
+      {/* Carousel with arrows */}
       <LatestBlogsSectionCarousel
         posts={latestPosts}
         locale={locale}
