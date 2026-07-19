@@ -121,6 +121,11 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
           some: {},
         },
       },
+      // buildItemSlugMap's dedup is first-wins, so a stable order keeps slugs
+      // stable across refreshes.
+      orderBy: {
+        id: "asc",
+      },
       include: {
         prices: {
           orderBy: {

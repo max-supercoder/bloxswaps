@@ -34,7 +34,7 @@ export default function PaginationFooter(props: Props) {
     onPageSizeChange,
     pageSizeOptions = PAGE_SIZE_OPTIONS,
   } = props;
-  const showPageSizeSelector = pageSizeOptions.length > 1;
+  const showPageSizeSelector = pageSizeOptions.length > 1 && !!onPageSizeChange;
   const t = useTranslations("COMMON");
   const pageNumbers = useMemo(
     () => generatePageNumbers(page, pageCount),

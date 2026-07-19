@@ -6,6 +6,7 @@ import type {
   UserProfileResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
+import { SSR_FETCH_TIMEOUT_MS } from "@web/src/lib/constants";
 import Decimal from "decimal.js";
 import { ApiError, api, handleError } from "./instance";
 
@@ -68,7 +69,7 @@ export async function getPublicProfileServer(
 ): Promise<UserProfileResponseDto> {
   const res = await fetch(
     `${env.NEXT_PUBLIC_API_BASE_URI}/users/${encodeURIComponent(username)}`,
-    { cache: "no-store" },
+    { cache: "no-store", signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS) },
   );
 
   if (!res.ok)
