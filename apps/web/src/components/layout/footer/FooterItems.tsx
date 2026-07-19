@@ -90,7 +90,7 @@ export default function FooterItems() {
       label: t("SOCIALS.INSTAGRAM"),
       icon: (
         <InstagramIcon
-          aria-label={t("SOCIALS.INSTAGRAM")}
+          aria-hidden
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-4 w-4"
         />
       ),
@@ -100,7 +100,7 @@ export default function FooterItems() {
       label: t("SOCIALS.TWITTER"),
       icon: (
         <TwitterIcon
-          aria-label={t("SOCIALS.TWITTER")}
+          aria-hidden
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
@@ -110,7 +110,7 @@ export default function FooterItems() {
       label: t("SOCIALS.TIKTOK"),
       icon: (
         <TikTokIcon
-          aria-label={t("SOCIALS.TIKTOK")}
+          aria-hidden
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
@@ -120,7 +120,7 @@ export default function FooterItems() {
       label: t("SOCIALS.YOUTUBE"),
       icon: (
         <YoutubeIcon
-          aria-label={t("SOCIALS.YOUTUBE")}
+          aria-hidden
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
@@ -130,7 +130,7 @@ export default function FooterItems() {
       label: t("SOCIALS.DISCORD"),
       icon: (
         <DiscordIcon
-          aria-label={t("SOCIALS.DISCORD")}
+          aria-hidden
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
@@ -203,6 +203,7 @@ export default function FooterItems() {
                 <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-accent/20 transition-all duration-300 border border-transparent group-hover:border-accent/40 group-hover:-translate-y-1 group-hover:shadow-[0_0_15px_rgba(234,56,77,0.3)]">
                   {item.icon}
                 </div>
+                <span className="sr-only">{item.label}</span>
               </a>
             ))}
           </div>
