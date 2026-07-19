@@ -15,6 +15,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
+import AlsoRead from "../_components/AlsoRead";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
 import BlogPostCard from "../_components/BlogPostCard";
 import {
@@ -22,6 +23,7 @@ import {
   getAllBlogPosts,
   getBlogPost,
   getLatestPosts,
+  getRelatedPosts,
 } from "../_utils";
 import {
   extractHeadings,
@@ -163,10 +165,16 @@ export default async function BlogPostPage({
     return redirect({ href: "/blog", locale });
   }
 
-  const latestPosts = await getLatestPosts(locale, slug, false);
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
   const { title, sys, image, body, author, category, description, summary } =
     post;
+  const categorySlug = category && "slug" in category ? category.slug : null;
+
+  const [latestPosts, relatedPosts] = await Promise.all([
+    getLatestPosts(locale, slug, false),
+    categorySlug ? getRelatedPosts(categorySlug, slug, locale, false) : [],
+  ]);
+
   const tContent = await getTranslations({
     locale,
     namespace: "PAGES.BLOG_POST.CONTENT",
@@ -178,6 +186,10 @@ export default async function BlogPostPage({
   const tToc = await getTranslations({
     locale,
     namespace: "PAGES.BLOG_POST.TABLE_OF_CONTENTS",
+  });
+  const tAlsoRead = await getTranslations({
+    locale,
+    namespace: "PAGES.BLOG_POST.ALSO_READ",
   });
 
   const headings = [
@@ -466,16 +478,24 @@ export default async function BlogPostPage({
                   )}
                 </div>
 
-                {/* Sidebar with Table of Contents */}
+                {/* Sidebar with Table of Contents and related posts */}
                 <aside
                   className={`${isRTL(locale) ? "lg:order-1" : ""} lg:w-72 shrink-0`}
                 >
-                  <div className="lg:sticky lg:top-10 lg:will-change-transform">
+                  <div className="flex flex-col gap-6 lg:sticky lg:top-10 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:will-change-transform">
                     {headings.length > 0 && (
                       <TableOfContents
                         headings={headings}
                         locale={locale}
                         translations={tToc}
+                      />
+                    )}
+                    {relatedPosts.length > 0 && (
+                      <AlsoRead
+                        locale={locale}
+                        localePrefix={localePrefix}
+                        posts={relatedPosts}
+                        title={tAlsoRead("TITLE")}
                       />
                     )}
                   </div>

@@ -730,6 +730,9 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Contenuti"
       },
+      "ALSO_READ": {
+        "TITLE": "Leggi anche"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Torna al blog",
         "SUMMARY_LABEL": "Sintesi rapida",

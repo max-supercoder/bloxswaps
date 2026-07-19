@@ -730,6 +730,9 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "المحتويات"
       },
+      "ALSO_READ": {
+        "TITLE": "اقرأ أيضًا"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "العودة إلى المدونة",
         "SUMMARY_LABEL": "ملخص سريع",

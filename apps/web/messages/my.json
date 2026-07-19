@@ -730,6 +730,9 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Kandungan"
       },
+      "ALSO_READ": {
+        "TITLE": "Baca Juga"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Kembali ke Blog",
         "SUMMARY_LABEL": "Ringkasan Pantas",

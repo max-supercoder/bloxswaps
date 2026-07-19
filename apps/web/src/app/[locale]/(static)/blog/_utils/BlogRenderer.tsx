@@ -92,7 +92,7 @@ function TableOfContents({
   };
 
   return (
-    <div className="hidden lg:block bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6 max-h-[calc(100vh-10rem)] overflow-y-auto">
+    <div className="hidden lg:block shrink-0 bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6">
       <div className="text-xl font-bold mb-4 text-white">
         {translations("TITLE")}
       </div>

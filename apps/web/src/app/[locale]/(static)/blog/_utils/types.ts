@@ -1,6 +1,7 @@
 import type {
   GetBlogPostBySlugQuery,
   GetBlogPostCollectionQuery,
+  GetBlogPostsByCategoryQuery,
 } from "@web/src/lib/contentful/__generated/sdk";
 
 export type BlogPageItem = NonNullable<
@@ -9,4 +10,19 @@ export type BlogPageItem = NonNullable<
 
 export type BlogCollectionItem = NonNullable<
   NonNullable<GetBlogPostCollectionQuery["blogCollection"]>["items"][number]
+>;
+
+// Posts reached through a category's linkedFrom, where the entry union is
+// narrowed to the Blog member (same narrowing as isBlogPost in ./index).
+export type CategoryPostItem = Extract<
+  NonNullable<
+    NonNullable<
+      NonNullable<
+        NonNullable<
+          GetBlogPostsByCategoryQuery["categoryCollection"]
+        >["items"][number]
+      >["linkedFrom"]
+    >["entryCollection"]
+  >["items"][number],
+  { __typename?: "Blog" }
 >;
