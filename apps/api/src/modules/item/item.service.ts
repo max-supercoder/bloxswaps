@@ -38,7 +38,7 @@ import {
   TOP_HOLDERS_LIMIT,
 } from "./item.constants";
 import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
-import { buildItemSlugMap } from "./item-slug.util";
+import { buildBaseSlug, buildItemSlugMap } from "./item-slug.util";
 
 @Injectable()
 export class ItemService implements OnModuleInit, OnModuleDestroy {
@@ -101,7 +101,6 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     // Get cached itemDetails (slugs already attached) and quantities
     const items = await this.itemDetailsCache.get();
     const quantitiesMap = await this.quantitiesCache.get();
-    // Inject quantities into the item details
     return items.map((item) => {
       const quantities = quantitiesMap[item.id] ?? {
         appAvailableQuantity: 0,
@@ -157,7 +156,10 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private async fetchItemsWithSlugs() {
     const items = await this.fetchItemsWithPrices();
     const slugMap = buildItemSlugMap(items);
-    return items.map((item) => ({ ...item, slug: slugMap.get(item.id) }));
+    return items.map((item) => ({
+      ...item,
+      slug: slugMap.get(item.id) ?? buildBaseSlug(item),
+    }));
   }
 
   async fetchQuantities() {

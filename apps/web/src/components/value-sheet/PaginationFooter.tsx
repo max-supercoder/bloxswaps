@@ -19,7 +19,7 @@ type Props = {
   pagedCount: number;
   filteredCount: number;
   getPageHref: (page: number) => Route;
-  onPageSizeChange: (size: number) => void;
+  onPageSizeChange?: (size: number) => void;
   pageSizeOptions?: readonly number[];
 };
 
@@ -66,7 +66,7 @@ export default function PaginationFooter(props: Props) {
               const selectedKey = Array.isArray(key) ? key[0] : key;
               const selected = String(selectedKey ?? pageSize);
               const v = parseInt(selected, 10);
-              onPageSizeChange(Number.isFinite(v) ? v : 50);
+              onPageSizeChange?.(Number.isFinite(v) ? v : 50);
             }}
           >
             <Select.Trigger className="flex h-8 items-center gap-1.5 rounded-lg border border-white/8 bg-white/5 px-2.5 text-white transition-colors data-[hover=true]:bg-white/[0.07] data-[hover=true]:border-white/12 data-[focus-visible=true]:ring-0 data-[focus=true]:border-accent/50 data-[focus=true]:bg-white/8">

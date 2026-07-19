@@ -3,6 +3,7 @@ import { env } from "@web/env.mts";
 import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
 import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
+import { parseInitialPage } from "@web/src/components/ui/pagination/pagination-utils";
 import { itemSeoName } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getValueSheetItemsCached } from "@web/src/lib/api/itemDatabase";
@@ -68,12 +69,6 @@ export const generateMetadata = async ({
     },
   });
 };
-
-function parseInitialPage(raw: string | string[] | undefined) {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  const n = parseInt(value ?? "1", 10);
-  return Number.isFinite(n) && n > 0 ? n : 1;
-}
 
 // Mirrors the client's default page size so the schema lists exactly the rows rendered
 const PAGE_SIZE = 10;
