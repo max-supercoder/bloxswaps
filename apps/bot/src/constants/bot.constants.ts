@@ -27,6 +27,9 @@ export const BOT_READ_RETRY_DELAY_MS = 500;
 // How often the websocket pings each bot to detect dead connections - 15 seconds (a silently-dead 1006 socket still reads OPEN, so this bounds detection latency)
 export const WS_HEARTBEAT_INTERVAL = 15000;
 
+// Consecutive missed pongs before a socket is terminated - 3, so a bot must be silent ~45s (not one 15s interval) before it is culled. A single slow pong from a busy or WAN-latent emulator no longer drops a live bot.
+export const WS_MAX_MISSED_PONGS = 3;
+
 // Cap inbound bot WS frames so a runaway message can't exhaust the bot service's memory - 16 MB (well above any inventory payload)
 export const MAX_WS_PAYLOAD_BYTES = 16 * 1024 * 1024;
 

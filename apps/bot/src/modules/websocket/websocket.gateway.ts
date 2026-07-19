@@ -12,6 +12,7 @@ import { sendDiscordNotification } from "../../common/utils/discord-notification
 import {
   MAX_WS_PAYLOAD_BYTES,
   WS_HEARTBEAT_INTERVAL,
+  WS_MAX_MISSED_PONGS,
 } from "../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { BotService } from "../bot/bot.service";
@@ -78,9 +79,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
 
   private initializeConnections(): void {
     this.wss.on("connection", (ws: BotWebSocket) => {
-      ws.isAlive = true;
+      ws.missedPongs = 0;
       ws.on("pong", () => {
-        ws.isAlive = true;
+        ws.missedPongs = 0;
       });
       ws.on("error", (error: Error) =>
         this.logger.error(
@@ -96,12 +97,15 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     this.heartbeatInterval = setInterval(() => {
       for (const client of this.wss.clients) {
         const ws = client as BotWebSocket;
-        if (ws.isAlive === false) {
+        if (ws.readyState !== WebSocket.OPEN) continue;
+        // Terminate only after several consecutive misses. A single slow pong — a busy or WAN-latent
+        // emulator — used to cull a live bot every 15s, mass-dropping a whole host's bots whenever it
+        // hitched. A pong resets the counter, so only a genuinely silent socket is reaped (~45s).
+        ws.missedPongs += 1;
+        if (ws.missedPongs >= WS_MAX_MISSED_PONGS) {
           ws.terminate();
           continue;
         }
-        if (ws.readyState !== WebSocket.OPEN) continue;
-        ws.isAlive = false;
         ws.ping();
       }
     }, WS_HEARTBEAT_INTERVAL);
