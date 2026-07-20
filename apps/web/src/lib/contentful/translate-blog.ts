@@ -32,6 +32,35 @@ const TARGET_LOCALES = locales.filter(
 const resolveTargetLang = (locale: string) =>
   TARGET_LANG_MAP[locale as TargetLocale] ?? locale.toUpperCase();
 
+type EntryLink = { sys: { id: string } };
+
+const isEntryLink = (value: unknown): value is EntryLink =>
+  typeof (value as EntryLink)?.sys?.id === "string";
+
+// Author and category entries are per-locale and linked to each other via
+// `alternates`. A translated post should point at the entry matching its own
+// locale, falling back to the source link when that locale doesn't exist yet.
+async function resolveLocalizedLink(
+  link: unknown,
+  targetLocale: string,
+  cmaToken: string,
+): Promise<EntryLink | undefined> {
+  if (!isEntryLink(link)) return undefined;
+  try {
+    const source = await cma.getEntry(link.sys.id, cmaToken);
+    if (source.fields.locale?.["en-US"] === targetLocale) return link;
+
+    for (const alt of source.fields.alternates?.["en-US"] || []) {
+      if (!isEntryLink(alt)) continue;
+      const entry = await cma.getEntry(alt.sys.id, cmaToken);
+      if (entry.fields.locale?.["en-US"] === targetLocale) return alt;
+    }
+  } catch {
+    /* fall through to the source link */
+  }
+  return link;
+}
+
 function slugify(text: string): string {
   const latinDecomposed = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   return latinDecomposed
@@ -125,6 +154,11 @@ export async function translateBlogEntry(
 
     const translatedSlug = slugify(translatedTitle);
 
+    const [localizedAuthor, localizedCategory] = await Promise.all([
+      resolveLocalizedLink(fields.author?.["en-US"], targetLocale, cmaToken),
+      resolveLocalizedLink(fields.category?.["en-US"], targetLocale, cmaToken),
+    ]);
+
     const entryFields: Record<string, Record<string, unknown>> = {
       title: { "en-US": translatedTitle },
       slug: { "en-US": translatedSlug },
@@ -137,11 +171,9 @@ export async function translateBlogEntry(
       ...(fields.image?.["en-US"]
         ? { image: { "en-US": fields.image["en-US"] } }
         : {}),
-      ...(fields.author?.["en-US"]
-        ? { author: { "en-US": fields.author["en-US"] } }
-        : {}),
-      ...(fields.category?.["en-US"]
-        ? { category: { "en-US": fields.category["en-US"] } }
+      ...(localizedAuthor ? { author: { "en-US": localizedAuthor } } : {}),
+      ...(localizedCategory
+        ? { category: { "en-US": localizedCategory } }
         : {}),
     };
 

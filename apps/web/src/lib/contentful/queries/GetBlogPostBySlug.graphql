@@ -96,12 +96,6 @@ query GetBlogPostBySlug(
             }
             seoMetaTitle
             seoMetaDescription
-            parentCategory {
-              ... on Category {
-                title
-                slug
-              }
-            }
           }
         }
         # Truncating here drops hreflang links and breaks return-link reciprocity,

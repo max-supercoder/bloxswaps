@@ -124,6 +124,17 @@ async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
   }
 }
 
+async function fetchAuthors(locale: string) {
+  const client = getContentfulClient({ preview: false });
+  try {
+    const result = await client.GetAuthorCollection({ locale, preview: false });
+    return result.authorCollection?.items?.filter((item) => !!item) || [];
+  } catch (error) {
+    console.error(`Error fetching authors (locale: ${locale}):`, error);
+    return [];
+  }
+}
+
 const REVALIDATE_PERIOD = 86400;
 
 const cachedGetAllBlogPosts = unstable_cache(
@@ -143,6 +154,11 @@ const cachedGetLatestPosts = unstable_cache(
   ["contentful-latest-posts"],
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
+
+const cachedGetAuthors = unstable_cache(fetchAuthors, ["contentful-authors"], {
+  tags: ["contentful-authors"],
+  revalidate: REVALIDATE_PERIOD,
+});
 
 const cachedGetCategory = unstable_cache(
   fetchCategory,
@@ -170,6 +186,15 @@ const getAllBlogPosts = async (locale: string, preview = false) => {
     return result.blogCollection?.items?.filter((item) => !!item) || [];
   }
   return cachedGetAllBlogPosts(locale);
+};
+
+const getAuthors = async (locale: string, preview = false) => {
+  if (preview) {
+    const client = getContentfulClient({ preview: true });
+    const result = await client.GetAuthorCollection({ locale, preview: true });
+    return result.authorCollection?.items?.filter((item) => !!item) || [];
+  }
+  return cachedGetAuthors(locale);
 };
 
 const getBlogPost = async (
@@ -286,6 +311,7 @@ export function sortPostsByDate<
 
 export {
   getAllBlogPosts,
+  getAuthors,
   getBlogPost,
   getCategory,
   getCategoryPostLocales,

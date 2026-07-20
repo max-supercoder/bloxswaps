@@ -22,7 +22,8 @@ directive @typeIdentifier(contentTypeId: String) on OBJECT
 """
 Represents a binary file in a space. An asset can be any file type.
 """
-type Asset {
+type Asset implements _Node {
+  _id: ID!
   contentType(locale: String, useFallbackLocale: Boolean): String
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
@@ -213,19 +214,91 @@ enum AssetOrder {
 """
 type Author implements Entry & _Node {
   _id: ID!
+  alternatesCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorAlternatesCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: AuthorFilter
+  ): AuthorAlternatesCollection
+  alternatesCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorAlternatesCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: AuthorFilter
+  ): AuthorAlternatesCursorCollection
   bio(locale: String, useFallbackLocale: Boolean): String
-  bioTranslations(locale: String, useFallbackLocale: Boolean): JSON
   contentfulMetadata: ContentfulMetadata!
   jobTitle(locale: String, useFallbackLocale: Boolean): String
   linkedFrom(allowedLocales: [String]): AuthorLinkingCollections
+  locale(locale: String, useFallbackLocale: Boolean): String
   name(locale: String, useFallbackLocale: Boolean): String
   profileImage(
     locale: String
     preview: Boolean
     useFallbackLocale: Boolean
   ): Asset
+  seoMetaDescription(locale: String, useFallbackLocale: Boolean): String
+  seoMetaTitle(locale: String, useFallbackLocale: Boolean): String
   socialLinks(locale: String, useFallbackLocale: Boolean): [String]
   sys: Sys!
+}
+
+type AuthorAlternatesCollection {
+  items: [Author]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum AuthorAlternatesCollectionOrder {
+  jobTitle_ASC
+  jobTitle_DESC
+  locale_ASC
+  locale_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+type AuthorAlternatesCursorCollection {
+  items: [Author]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum AuthorAlternatesCursorCollectionOrder {
+  jobTitle_ASC
+  jobTitle_DESC
+  locale_ASC
+  locale_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
 }
 
 type AuthorCollection {
@@ -244,8 +317,9 @@ type AuthorCursorCollection {
 input AuthorFilter {
   AND: [AuthorFilter]
   OR: [AuthorFilter]
+  alternates: cfAuthorNestedFilter
+  alternatesCollection_exists: Boolean
   bio: String
-  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]
@@ -260,6 +334,13 @@ input AuthorFilter {
   jobTitle_not: String
   jobTitle_not_contains: String
   jobTitle_not_in: [String]
+  locale: String
+  locale_contains: String
+  locale_exists: Boolean
+  locale_in: [String]
+  locale_not: String
+  locale_not_contains: String
+  locale_not_in: [String]
   name: String
   name_contains: String
   name_exists: Boolean
@@ -268,6 +349,20 @@ input AuthorFilter {
   name_not_contains: String
   name_not_in: [String]
   profileImage_exists: Boolean
+  seoMetaDescription: String
+  seoMetaDescription_contains: String
+  seoMetaDescription_exists: Boolean
+  seoMetaDescription_in: [String]
+  seoMetaDescription_not: String
+  seoMetaDescription_not_contains: String
+  seoMetaDescription_not_in: [String]
+  seoMetaTitle: String
+  seoMetaTitle_contains: String
+  seoMetaTitle_exists: Boolean
+  seoMetaTitle_in: [String]
+  seoMetaTitle_not: String
+  seoMetaTitle_not_contains: String
+  seoMetaTitle_not_in: [String]
   socialLinks_contains_all: [String]
   socialLinks_contains_none: [String]
   socialLinks_contains_some: [String]
@@ -276,6 +371,23 @@ input AuthorFilter {
 }
 
 type AuthorLinkingCollections {
+  authorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorLinkingCollectionsAuthorCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): AuthorCollection
+  authorCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorLinkingCollectionsAuthorCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): AuthorCursorCollection
   blogCollection(
     limit: Int = 100
     locale: String
@@ -308,6 +420,44 @@ type AuthorLinkingCollections {
     preview: Boolean
     useFallbackLocale: Boolean
   ): EntryCursorCollection
+}
+
+enum AuthorLinkingCollectionsAuthorCollectionOrder {
+  jobTitle_ASC
+  jobTitle_DESC
+  locale_ASC
+  locale_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+enum AuthorLinkingCollectionsAuthorCursorCollectionOrder {
+  jobTitle_ASC
+  jobTitle_DESC
+  locale_ASC
+  locale_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
 }
 
 enum AuthorLinkingCollectionsBlogCollectionOrder {
@@ -349,12 +499,14 @@ enum AuthorLinkingCollectionsBlogCursorCollectionOrder {
 }
 
 enum AuthorOrder {
-  bio_ASC
-  bio_DESC
   jobTitle_ASC
   jobTitle_DESC
+  locale_ASC
+  locale_DESC
   name_ASC
   name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
   sys_firstPublishedAt_ASC
   sys_firstPublishedAt_DESC
   sys_id_ASC
@@ -660,6 +812,25 @@ enum BlogOrder {
 """
 type Category implements Entry & _Node {
   _id: ID!
+  alternatesCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryAlternatesCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: CategoryFilter
+  ): CategoryAlternatesCollection
+  alternatesCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryAlternatesCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: CategoryFilter
+  ): CategoryAlternatesCursorCollection
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
   featuredImage(
@@ -669,17 +840,62 @@ type Category implements Entry & _Node {
   ): Asset
   linkedFrom(allowedLocales: [String]): CategoryLinkingCollections
   locale(locale: String, useFallbackLocale: Boolean): String
-  parentCategory(
-    locale: String
-    preview: Boolean
-    useFallbackLocale: Boolean
-    where: CategoryFilter
-  ): Category
   seoMetaDescription(locale: String, useFallbackLocale: Boolean): String
   seoMetaTitle(locale: String, useFallbackLocale: Boolean): String
   slug(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
   title(locale: String, useFallbackLocale: Boolean): String
+}
+
+type CategoryAlternatesCollection {
+  items: [Category]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum CategoryAlternatesCollectionOrder {
+  locale_ASC
+  locale_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type CategoryAlternatesCursorCollection {
+  items: [Category]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum CategoryAlternatesCursorCollectionOrder {
+  locale_ASC
+  locale_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 type CategoryCollection {
@@ -698,6 +914,8 @@ type CategoryCursorCollection {
 input CategoryFilter {
   AND: [CategoryFilter]
   OR: [CategoryFilter]
+  alternates: cfCategoryNestedFilter
+  alternatesCollection_exists: Boolean
   contentfulMetadata: ContentfulMetadataFilter
   description: String
   description_contains: String
@@ -714,8 +932,6 @@ input CategoryFilter {
   locale_not: String
   locale_not_contains: String
   locale_not_in: [String]
-  parentCategory: cfCategoryNestedFilter
-  parentCategory_exists: Boolean
   seoMetaDescription: String
   seoMetaDescription_contains: String
   seoMetaDescription_exists: Boolean
@@ -1480,8 +1696,8 @@ interface _Node {
 input cfAuthorNestedFilter {
   AND: [cfAuthorNestedFilter]
   OR: [cfAuthorNestedFilter]
+  alternatesCollection_exists: Boolean
   bio: String
-  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]
@@ -1496,6 +1712,13 @@ input cfAuthorNestedFilter {
   jobTitle_not: String
   jobTitle_not_contains: String
   jobTitle_not_in: [String]
+  locale: String
+  locale_contains: String
+  locale_exists: Boolean
+  locale_in: [String]
+  locale_not: String
+  locale_not_contains: String
+  locale_not_in: [String]
   name: String
   name_contains: String
   name_exists: Boolean
@@ -1504,6 +1727,20 @@ input cfAuthorNestedFilter {
   name_not_contains: String
   name_not_in: [String]
   profileImage_exists: Boolean
+  seoMetaDescription: String
+  seoMetaDescription_contains: String
+  seoMetaDescription_exists: Boolean
+  seoMetaDescription_in: [String]
+  seoMetaDescription_not: String
+  seoMetaDescription_not_contains: String
+  seoMetaDescription_not_in: [String]
+  seoMetaTitle: String
+  seoMetaTitle_contains: String
+  seoMetaTitle_exists: Boolean
+  seoMetaTitle_in: [String]
+  seoMetaTitle_not: String
+  seoMetaTitle_not_contains: String
+  seoMetaTitle_not_in: [String]
   socialLinks_contains_all: [String]
   socialLinks_contains_none: [String]
   socialLinks_contains_some: [String]
@@ -1563,6 +1800,7 @@ input cfBlogNestedFilter {
 input cfCategoryNestedFilter {
   AND: [cfCategoryNestedFilter]
   OR: [cfCategoryNestedFilter]
+  alternatesCollection_exists: Boolean
   contentfulMetadata: ContentfulMetadataFilter
   description: String
   description_contains: String
@@ -1579,7 +1817,6 @@ input cfCategoryNestedFilter {
   locale_not: String
   locale_not_contains: String
   locale_not_in: [String]
-  parentCategory_exists: Boolean
   seoMetaDescription: String
   seoMetaDescription_contains: String
   seoMetaDescription_exists: Boolean
