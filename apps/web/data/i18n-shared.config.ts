@@ -1,4 +1,4 @@
-export const locales = <const>[
+export const locales = [
   "en",
   "es",
   "fr",
@@ -13,7 +13,7 @@ export const locales = <const>[
   "it",
   "id",
   "nl",
-];
+] as const;
 export const defaultLocale = "en";
 
 // Country-based locale codes map to their ISO 639-1 language code for hreflang.
