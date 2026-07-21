@@ -359,7 +359,9 @@
           "ITEMS": "Mga Bagay",
           "PLAYERS": "Mga manlalaro"
         },
-        "NO_BOT_TRADES": "Walang natagpuang kalakalan ng bot."
+        "NO_BOT_TRADES": "Walang natagpuang kalakalan ng bot.",
+        "COMPLETED_LABEL": "natapos",
+        "CANCELLED_LABEL": "nakansela"
       },
       "VIEW_TRADE": {
         "TITLE": "Trade Overview",

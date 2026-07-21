@@ -6,7 +6,7 @@ import type {
   TradeItemResponseDto,
 } from "@bloxswaps/dto";
 import { cn, Modal, Tabs, toast } from "@heroui/react";
-import { CaretDownIcon, CopyIcon, XCircleIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, CopyIcon, XCircleIcon } from "@phosphor-icons/react";
 import { useNextCancellationCooldownQuery } from "@web/src/hooks/trade/useNextCancellationCooldownQuery";
 import {
   useCancelBotTrade,
@@ -21,6 +21,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import type { TradeItemWithMeta } from "../TradeItems";
 import { BotTradeList } from "./BotTradeList";
 import { CancelTradePopover } from "./CancelTradePopover";
+import { FinishedLegsSection } from "./FinishedLegsSection";
 import type { DecoratedLeg } from "./types";
 
 interface ActiveTradeModalProps {
@@ -225,17 +226,21 @@ const ActiveTradeModal = function ActiveTradeModal({
     [getItemDetails, getJoinUrl, getProfileUrl, steps, t],
   );
 
-  // Cancelled legs drop out of the active view behind a muted, expandable tally.
+  // Only in-progress legs stay in the active view; finished legs collapse into the
+  // completed / cancelled groups below.
   const activeRows = rows.filter(
-    (row) => row.status !== BotTradeStatus.CANCELLED,
+    (row) => row.status === BotTradeStatus.IN_PROGRESS,
+  );
+  const completedRows = rows.filter(
+    (row) => row.status === BotTradeStatus.COMPLETED,
   );
   const cancelledRows = rows.filter(
     (row) => row.status === BotTradeStatus.CANCELLED,
   );
   const depositRow = activeRows.find((row) => row.isDeposit);
   const withdrawRows = activeRows.filter((row) => !row.isDeposit);
-  const depositPending =
-    !!depositRow && depositRow.status !== BotTradeStatus.COMPLETED;
+  // An in-progress deposit still gates the withdrawals; once it completes it leaves activeRows.
+  const depositPending = !!depositRow;
 
   const [selectedTab, setSelectedTab] = useState<"deposit" | "withdraw">(
     depositPending ? "deposit" : "withdraw",
@@ -246,12 +251,6 @@ const ActiveTradeModal = function ActiveTradeModal({
     if (activeTrade?.id)
       setSelectedTab(depositPending ? "deposit" : "withdraw");
   }, [activeTrade?.id, depositPending]);
-
-  const [showCancelled, setShowCancelled] = useState(false);
-  // The modal instance persists across trades, so collapse the cancelled section for each new one.
-  useEffect(() => {
-    if (activeTrade?.id) setShowCancelled(false);
-  }, [activeTrade?.id]);
 
   const listProps = {
     depositPending,
@@ -307,7 +306,7 @@ const ActiveTradeModal = function ActiveTradeModal({
             </Modal.Header>
 
             <Modal.Body>
-              {activeRows.length === 0 ? (
+              {rows.length === 0 ? (
                 <p className="text-white/25 text-xs text-center py-8">
                   {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_BOT_TRADES")}
                 </p>
@@ -376,54 +375,44 @@ const ActiveTradeModal = function ActiveTradeModal({
                     </div>
                   </div>
                 </>
-              ) : (
+              ) : activeRows.length > 0 ? (
                 <BotTradeList
                   rows={activeRows}
                   sortable={activeRows.length > 1}
                   {...listProps}
                 />
+              ) : null}
+              {completedRows.length > 0 && (
+                <FinishedLegsSection
+                  key={`completed-${activeTrade?.id}`}
+                  rows={completedRows}
+                  icon={
+                    <CheckCircleIcon
+                      className="text-emerald-400"
+                      size={16}
+                      weight="fill"
+                    />
+                  }
+                  label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.COMPLETED_LABEL")}
+                  barClassName="border-emerald-500/25 bg-emerald-500/[0.08] hover:bg-emerald-500/[0.12]"
+                  {...listProps}
+                />
               )}
               {cancelledRows.length > 0 && (
-                <div className="mt-2">
-                  <div className="flex justify-center">
-                    <button
-                      aria-expanded={showCancelled}
-                      className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-white/25 transition-colors hover:text-white/45"
-                      type="button"
-                      onClick={() => setShowCancelled((shown) => !shown)}
-                    >
-                      <XCircleIcon size={12} weight="fill" />
-                      {cancelledRows.length}
-                      <CaretDownIcon
-                        className={cn(
-                          "transition-transform duration-200 motion-reduce:transition-none",
-                          showCancelled && "rotate-180",
-                        )}
-                        size={11}
-                        weight="bold"
-                      />
-                    </button>
-                  </div>
-                  <div
-                    className={cn(
-                      "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
-                      showCancelled ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                    )}
-                  >
-                    <div
-                      className="min-h-0 overflow-hidden"
-                      inert={!showCancelled}
-                    >
-                      <div className="pt-2 opacity-60">
-                        <BotTradeList
-                          rows={cancelledRows}
-                          sortable={false}
-                          {...listProps}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <FinishedLegsSection
+                  key={`cancelled-${activeTrade?.id}`}
+                  rows={cancelledRows}
+                  icon={
+                    <XCircleIcon
+                      className="text-accent"
+                      size={16}
+                      weight="fill"
+                    />
+                  }
+                  label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.CANCELLED_LABEL")}
+                  barClassName="border-accent/25 bg-accent/[0.08] hover:bg-accent/[0.12]"
+                  {...listProps}
+                />
               )}
             </Modal.Body>
 

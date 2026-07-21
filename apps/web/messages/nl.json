@@ -359,7 +359,9 @@
           "ITEMS": "Items",
           "PLAYERS": "Spelers"
         },
-        "NO_BOT_TRADES": "Er zijn geen bot-transacties gevonden."
+        "NO_BOT_TRADES": "Er zijn geen bot-transacties gevonden.",
+        "COMPLETED_LABEL": "voltooid",
+        "CANCELLED_LABEL": "geannuleerd"
       },
       "VIEW_TRADE": {
         "TITLE": "Tradeoverzicht",

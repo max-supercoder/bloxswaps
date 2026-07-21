@@ -359,7 +359,9 @@
           "ITEMS": "Barang",
           "PLAYERS": "Pemain"
         },
-        "NO_BOT_TRADES": "Tiada perdagangan bot ditemui."
+        "NO_BOT_TRADES": "Tiada perdagangan bot ditemui.",
+        "COMPLETED_LABEL": "selesai",
+        "CANCELLED_LABEL": "dibatalkan"
       },
       "VIEW_TRADE": {
         "TITLE": "Gambaran Dagangan",

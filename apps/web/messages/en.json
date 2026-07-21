@@ -359,7 +359,9 @@
           "ITEMS": "Items",
           "PLAYERS": "Players"
         },
-        "NO_BOT_TRADES": "No bot trades found."
+        "NO_BOT_TRADES": "No bot trades found.",
+        "COMPLETED_LABEL": "completed",
+        "CANCELLED_LABEL": "cancelled"
       },
       "VIEW_TRADE": {
         "TITLE": "Trade Overview",

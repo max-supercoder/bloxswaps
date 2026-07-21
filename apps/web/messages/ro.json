@@ -359,7 +359,9 @@
           "ITEMS": "Elemente",
           "PLAYERS": "Jucători"
         },
-        "NO_BOT_TRADES": "Nu s-au găsit tranzacții efectuate de boți."
+        "NO_BOT_TRADES": "Nu s-au găsit tranzacții efectuate de boți.",
+        "COMPLETED_LABEL": "finalizate",
+        "CANCELLED_LABEL": "anulate"
       },
       "VIEW_TRADE": {
         "TITLE": "Prezentare schimb",
