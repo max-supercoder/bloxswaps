@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@bloxswaps/common": "workspace:^",
+    "@bloxswaps/contentful": "workspace:^",
     "@bloxswaps/dto": "workspace:^",
     "@contentful/rich-text-react-renderer": "^16.1.6",
     "@contentful/rich-text-types": "^17.2.5",

@@ -1,6 +1,6 @@
 "use server";
 
-import { translateBlogEntry } from "@web/src/lib/contentful/translate-blog";
+import { translateBlogEntry } from "@bloxswaps/contentful";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function triggerTranslation(entryId: string) {

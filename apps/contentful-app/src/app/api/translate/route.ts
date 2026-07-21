@@ -1,0 +1,43 @@
+import { env } from "@app/env";
+import { handleAppRequest, requireEntryId } from "@app/lib/app-route";
+import { defaultLocale } from "@app/lib/locales";
+import { requestRevalidate } from "@app/lib/revalidate-client";
+import type { TargetLocale } from "@bloxswaps/contentful";
+import {
+  getBlogTranslationStatus,
+  translateBlogEntry,
+} from "@bloxswaps/contentful";
+
+// A single locale can take minutes on a long post; the sidebar sends one per call.
+export const maxDuration = 300;
+
+function parseTargets(value: unknown): TargetLocale[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const targets = value.filter((v): v is TargetLocale => typeof v === "string");
+  return targets.length ? targets : undefined;
+}
+
+export async function POST(request: Request) {
+  return handleAppRequest(request, async ({ body }) => {
+    const entryId = requireEntryId(body);
+    const targets = parseTargets(body.targets);
+
+    // Translation always runs from the English source, even when the sidebar
+    // was opened on one of the translations.
+    const { sourceEntryId, statuses } = await getBlogTranslationStatus(
+      entryId,
+      env.managementToken,
+    );
+    const result = await translateBlogEntry(sourceEntryId, targets);
+
+    const sourceSlug = statuses.find((s) => s.isSource)?.slug;
+    const revalidated = await requestRevalidate({
+      targets: [
+        ...(sourceSlug ? [{ locale: defaultLocale, slug: sourceSlug }] : []),
+        ...result.translated.map((t) => ({ locale: t.locale, slug: t.slug })),
+      ],
+    });
+
+    return { ...result, revalidated };
+  });
+}
