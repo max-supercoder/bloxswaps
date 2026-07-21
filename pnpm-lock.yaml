@@ -230,15 +230,18 @@ importers:
 
   apps/contentful-app:
     dependencies:
-      '@bloxswaps/contentful':
-        specifier: workspace:^
-        version: link:../../packages/contentful
       '@contentful/app-sdk':
         specifier: ^4.66.0
         version: 4.66.0
       '@contentful/node-apps-toolkit':
         specifier: ^4.0.1
         version: 4.0.1
+      '@contentful/rich-text-types':
+        specifier: ^17.2.5
+        version: 17.2.5
+      axios:
+        specifier: ^1.7.7
+        version: 1.18.1(debug@4.4.3)
       next:
         specifier: 16.1.1
         version: 16.1.1(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0)
@@ -301,9 +304,6 @@ importers:
       '@bloxswaps/common':
         specifier: workspace:^
         version: link:../../packages/common
-      '@bloxswaps/contentful':
-        specifier: workspace:^
-        version: link:../../packages/contentful
       '@bloxswaps/dto':
         specifier: workspace:^
         version: link:../../packages/dto
@@ -458,19 +458,6 @@ importers:
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../database
-    devDependencies:
-      typescript:
-        specifier: 'catalog:'
-        version: 5.8.3
-
-  packages/contentful:
-    dependencies:
-      '@contentful/rich-text-types':
-        specifier: ^17.2.5
-        version: 17.2.5
-      axios:
-        specifier: ^1.7.7
-        version: 1.18.1(debug@4.4.3)
     devDependencies:
       typescript:
         specifier: 'catalog:'

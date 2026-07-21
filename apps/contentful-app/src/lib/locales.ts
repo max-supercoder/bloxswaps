@@ -1,7 +1,25 @@
-// Small client-safe locale copy for the sidebar UI. Kept local so the client
-// bundle never pulls in the server-only translation code from
-// @bloxswaps/contentful. The web app and the package keep their own copies.
+// The sidebar app's own locale config. Client-safe (pure data + a pure
+// function), so both the client Sidebar and the server translation code import
+// it. The web app keeps its own copy in data/i18n-shared.config.
+export const locales = [
+  "en",
+  "es",
+  "fr",
+  "de",
+  "pt",
+  "ru",
+  "pl",
+  "ar",
+  "ro",
+  "ph",
+  "my",
+  "it",
+  "id",
+  "nl",
+] as const;
 export const defaultLocale = "en";
+
+export type Locale = (typeof locales)[number];
 
 const hreflangByLocale: Record<string, string> = {
   ph: "tl",

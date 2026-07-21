@@ -13,9 +13,10 @@
     "contentful:app-secret": "node ./scripts/setContentfulAppSecret.mts"
   },
   "dependencies": {
-    "@bloxswaps/contentful": "workspace:^",
     "@contentful/app-sdk": "^4.66.0",
     "@contentful/node-apps-toolkit": "^4.0.1",
+    "@contentful/rich-text-types": "^17.2.5",
+    "axios": "^1.7.7",
     "next": "16.1.1",
     "react": "19.2.3",
     "react-dom": "19.2.3"

@@ -1,12 +1,10 @@
 import { env } from "@app/env";
 import { handleAppRequest, requireEntryId } from "@app/lib/app-route";
+import { getBlogTranslationStatus } from "@app/lib/contentful/blog-translation-status";
+import { translateBlogEntry } from "@app/lib/contentful/translate-blog";
+import type { TargetLocale } from "@app/lib/contentful/translate-blog.types";
 import { defaultLocale } from "@app/lib/locales";
-import { requestRevalidate } from "@app/lib/revalidate-client";
-import type { TargetLocale } from "@bloxswaps/contentful";
-import {
-  getBlogTranslationStatus,
-  translateBlogEntry,
-} from "@bloxswaps/contentful";
+import { type BlogTarget, requestRevalidate } from "@app/lib/revalidate-client";
 
 // A single locale can take minutes on a long post; the sidebar sends one per call.
 export const maxDuration = 300;
@@ -30,13 +28,15 @@ export async function POST(request: Request) {
     );
     const result = await translateBlogEntry(sourceEntryId, targets);
 
+    const revalidateTargets: BlogTarget[] = result.translated.map((t) => ({
+      locale: t.locale,
+      slug: t.slug,
+    }));
     const sourceSlug = statuses.find((s) => s.isSource)?.slug;
-    const revalidated = await requestRevalidate({
-      targets: [
-        ...(sourceSlug ? [{ locale: defaultLocale, slug: sourceSlug }] : []),
-        ...result.translated.map((t) => ({ locale: t.locale, slug: t.slug })),
-      ],
-    });
+    if (sourceSlug)
+      revalidateTargets.unshift({ locale: defaultLocale, slug: sourceSlug });
+
+    const revalidated = await requestRevalidate({ targets: revalidateTargets });
 
     return { ...result, revalidated };
   });

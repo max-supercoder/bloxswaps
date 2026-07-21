@@ -1,11 +1,11 @@
 // Response shapes for the app's own routes. The translation status types come
-// from @bloxswaps/contentful (re-exported here for the client bundle).
-import type { TranslateResult } from "@bloxswaps/contentful";
+// from the local translation copy (re-exported here for the client bundle).
+import type { TranslateResult } from "./contentful/translate-blog.types";
 
 export type {
   BlogTranslationStatus,
   LocaleStatus,
-} from "@bloxswaps/contentful";
+} from "./contentful/translate-blog.types";
 
 export interface TranslateResponse extends TranslateResult {
   revalidated: string[];
