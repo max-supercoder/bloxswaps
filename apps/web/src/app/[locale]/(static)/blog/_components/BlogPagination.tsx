@@ -1,110 +1,73 @@
+"use client";
+
+import { cn } from "@heroui/react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
+import type { Route } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 interface BlogPaginationProps {
-  safePage: number;
+  page: number;
   totalPages: number;
-  prevHref: { pathname: string; query?: { page: number } };
-  nextHref: { pathname: string; query?: { page: number } };
-  previousLabel: string;
-  nextLabel: string;
+  basePath: string;
 }
 
+const BUTTON_BASE =
+  "inline-flex h-9 sm:h-10 items-center gap-2 px-3 sm:px-4 rounded-lg bg-dark-blue-two border text-sm font-medium rtl:flex-row-reverse";
+const BUTTON_ENABLED =
+  "border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const BUTTON_DISABLED = "border-blueGrey/10 text-white/30 cursor-not-allowed";
+
 export default function BlogPagination({
-  safePage,
+  page,
   totalPages,
-  prevHref,
-  nextHref,
-  previousLabel,
-  nextLabel,
+  basePath,
 }: BlogPaginationProps) {
+  const t = useTranslations("COMMON");
+
   if (totalPages <= 1) return null;
 
+  const getPageHref = (target: number): Route =>
+    (target <= 1 ? basePath : `${basePath}?page=${target}`) as Route;
+
   return (
-    <div className="flex items-center justify-center gap-4 pt-12">
-      {safePage > 1 ? (
-        <Link
-          href={prevHref}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Previous page</title>
-            <path
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-          {previousLabel}
-        </Link>
-      ) : (
-        <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Previous page disabled</title>
-            <path
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-          {previousLabel}
+    <div className="flex items-center justify-center gap-4 pt-12 text-white">
+      {page <= 1 ? (
+        <span aria-disabled="true" className={cn(BUTTON_BASE, BUTTON_DISABLED)}>
+          <ArrowLeftIcon size={16} className="rtl:rotate-180" />
+          <span className="hidden sm:inline">{t("PAGINATION.PREV_LABEL")}</span>
         </span>
+      ) : (
+        <Link
+          href={getPageHref(page - 1)}
+          rel="prev"
+          aria-label={t("PAGINATION.PREVIOUS")}
+          className={cn(BUTTON_BASE, BUTTON_ENABLED)}
+        >
+          <ArrowLeftIcon size={16} className="rtl:rotate-180" />
+          <span className="hidden sm:inline">{t("PAGINATION.PREV_LABEL")}</span>
+        </Link>
       )}
 
-      <span className="text-white/50 text-sm">
-        {safePage} / {totalPages}
+      <span className="text-sm text-white/50 tabular-nums">
+        {page} / {totalPages}
       </span>
 
-      {safePage < totalPages ? (
-        <Link
-          href={nextHref}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
-        >
-          {nextLabel}
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Next page</title>
-            <path
-              d="M14 5l7 7m0 0l-7 7m7-7H3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-        </Link>
-      ) : (
-        <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-          {nextLabel}
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Next page disabled</title>
-            <path
-              d="M14 5l7 7m0 0l-7 7m7-7H3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
+      {page >= totalPages ? (
+        <span aria-disabled="true" className={cn(BUTTON_BASE, BUTTON_DISABLED)}>
+          <span className="hidden sm:inline">{t("PAGINATION.NEXT_LABEL")}</span>
+          <ArrowRightIcon size={16} className="rtl:rotate-180" />
         </span>
+      ) : (
+        <Link
+          href={getPageHref(page + 1)}
+          rel="next"
+          aria-label={t("PAGINATION.NEXT")}
+          className={cn(BUTTON_BASE, BUTTON_ENABLED)}
+        >
+          <span className="hidden sm:inline">{t("PAGINATION.NEXT_LABEL")}</span>
+          <ArrowRightIcon size={16} className="rtl:rotate-180" />
+        </Link>
       )}
     </div>
   );

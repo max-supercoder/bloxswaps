@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Mostrati {start, number}–{end, number} di {total, number} oggetti",
       "PREVIOUS": "Pagina precedente",
       "NEXT": "Pagina successiva",
+      "PREV_LABEL": "Precedente",
+      "NEXT_LABEL": "Avanti",
       "GO_TO_PAGE": "Vai alla pagina {page, number}",
       "JUMP_BACK": "Torna indietro di {count, number} pagine",
       "JUMP_FORWARD": "Vai avanti di {count, number} pagine"
@@ -767,20 +769,23 @@
         "MAIN_TITLE_PART_1": "Il nostro",
         "MAIN_TITLE_PART_2": "blog",
         "MAIN_SUBTITLE": "Scopri gli ultimi approfondimenti, aggiornamenti e storie dal nostro team",
-        "LATEST_POST_TITLE_PART_1": "Ultimo",
-        "LATEST_POST_TITLE_PART_2": "post",
-        "MORE_ARTICLES_TITLE_PART_1": "Altri",
-        "MORE_ARTICLES_TITLE_PART_2": "articoli",
-        "PAGE_ARTICLES_TITLE_PART_1": "Articoli",
-        "PAGE_ARTICLES_TITLE_PART_2": "della pagina"
+        "FEATURED_TITLE_PART_1": "In primo piano",
+        "FEATURED_TITLE_PART_2": "Articoli",
+        "BROWSE_TITLE_PART_1": "Sfoglia per",
+        "BROWSE_TITLE_PART_2": "Gioco",
+        "LATEST_TITLE_PART_1": "Ultime notizie",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Articoli precedenti",
+        "NEXT": "Articoli successivi"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "NO_POSTS": {
         "MESSAGE": "Nessun post del blog trovato al momento.",
         "CHECK_BACK": "Torna presto per nuovi contenuti!"
-      },
-      "PAGINATION": {
-        "PREVIOUS": "Precedente",
-        "NEXT": "Successivo"
       },
       "POST_CARD": {
         "READ_ARTICLE": "Leggi articolo",

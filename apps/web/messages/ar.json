@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "عرض {start}–{end} من {total} غرض",
       "PREVIOUS": "الصفحة السابقة",
       "NEXT": "الصفحة التالية",
+      "PREV_LABEL": "السابق",
+      "NEXT_LABEL": "التالي",
       "GO_TO_PAGE": "انتقل إلى صفحة {page, number}",
       "JUMP_BACK": "الرجوع {count, number} صفحات",
       "JUMP_FORWARD": "التقدم {count, number} صفحات"
@@ -767,20 +769,23 @@
         "MAIN_TITLE_PART_1": "مدونتنا",
         "MAIN_TITLE_PART_2": "",
         "MAIN_SUBTITLE": "اكتشف أحدث الرؤى والتحديثات والقصص من فريقنا",
-        "LATEST_POST_TITLE_PART_1": "أحدث",
-        "LATEST_POST_TITLE_PART_2": "مقال",
-        "MORE_ARTICLES_TITLE_PART_1": "المزيد من",
-        "MORE_ARTICLES_TITLE_PART_2": "المقالات",
-        "PAGE_ARTICLES_TITLE_PART_1": "مقالات",
-        "PAGE_ARTICLES_TITLE_PART_2": "الصفحة"
+        "FEATURED_TITLE_PART_1": "مميزة",
+        "FEATURED_TITLE_PART_2": "المقالات",
+        "BROWSE_TITLE_PART_1": "تصفح حسب",
+        "BROWSE_TITLE_PART_2": "لعبة",
+        "LATEST_TITLE_PART_1": "الأحدث",
+        "LATEST_TITLE_PART_2": "المدونات"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "المقالات السابقة",
+        "NEXT": "المقالات التالية"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "NO_POSTS": {
         "MESSAGE": "لا توجد مقالات في الوقت الحالي.",
         "CHECK_BACK": "تفقد مجدداً قريباً لمحتوى جديد!"
-      },
-      "PAGINATION": {
-        "PREVIOUS": "السابق",
-        "NEXT": "التالي"
       },
       "POST_CARD": {
         "READ_ARTICLE": "قراءة المقال",

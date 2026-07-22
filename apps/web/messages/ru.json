@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов",
       "PREVIOUS": "Предыдущая страница",
       "NEXT": "Следующая страница",
+      "PREV_LABEL": "Предыдущий",
+      "NEXT_LABEL": "Далее",
       "GO_TO_PAGE": "Перейти на страницу {page, number}",
       "JUMP_BACK": "Назад на {count, number} страниц",
       "JUMP_FORWARD": "Вперёд на {count, number} страниц"
@@ -767,20 +769,23 @@
         "MAIN_TITLE_PART_1": "Наш сайт",
         "MAIN_TITLE_PART_2": "Блог",
         "MAIN_SUBTITLE": "Узнайте последние новости, обновления и истории от нашей команды.",
-        "LATEST_POST_TITLE_PART_1": "Последние",
-        "LATEST_POST_TITLE_PART_2": "Пост",
-        "MORE_ARTICLES_TITLE_PART_1": "Подробнее",
-        "MORE_ARTICLES_TITLE_PART_2": "Статьи",
-        "PAGE_ARTICLES_TITLE_PART_1": "Страница",
-        "PAGE_ARTICLES_TITLE_PART_2": "Статьи"
+        "FEATURED_TITLE_PART_1": "В центре внимания",
+        "FEATURED_TITLE_PART_2": "Статьи",
+        "BROWSE_TITLE_PART_1": "Просмотр по",
+        "BROWSE_TITLE_PART_2": "Игра",
+        "LATEST_TITLE_PART_1": "Последние новости",
+        "LATEST_TITLE_PART_2": "Блоги"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Предыдущие статьи",
+        "NEXT": "Следующие статьи"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "NO_POSTS": {
         "MESSAGE": "На данный момент записей в блоге не найдено.",
         "CHECK_BACK": "Загляните к нам, чтобы увидеть новые материалы!"
-      },
-      "PAGINATION": {
-        "PREVIOUS": "Предыдущий",
-        "NEXT": "Следующий"
       },
       "POST_CARD": {
         "READ_ARTICLE": "Читать статью",

@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Menampilkan {start, number}–{end, number} dari {total, number} item",
       "PREVIOUS": "Halaman sebelumnya",
       "NEXT": "Halaman berikutnya",
+      "PREV_LABEL": "Sebelumnya",
+      "NEXT_LABEL": "Selanjutnya",
       "GO_TO_PAGE": "Ke halaman {page, number}",
       "JUMP_BACK": "Mundur {count, number} halaman",
       "JUMP_FORWARD": "Maju {count, number} halaman"
@@ -767,20 +769,23 @@
         "MAIN_TITLE_PART_1": "Blog",
         "MAIN_TITLE_PART_2": "Kami",
         "MAIN_SUBTITLE": "Temukan insight, update, dan cerita terbaru dari tim kami",
-        "LATEST_POST_TITLE_PART_1": "Post",
-        "LATEST_POST_TITLE_PART_2": "Terbaru",
-        "MORE_ARTICLES_TITLE_PART_1": "Artikel",
-        "MORE_ARTICLES_TITLE_PART_2": "Lainnya",
-        "PAGE_ARTICLES_TITLE_PART_1": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_2": "Halaman"
+        "FEATURED_TITLE_PART_1": "Fitur Unggulan",
+        "FEATURED_TITLE_PART_2": "Artikel",
+        "BROWSE_TITLE_PART_1": "Telusuri berdasarkan",
+        "BROWSE_TITLE_PART_2": "Game",
+        "LATEST_TITLE_PART_1": "Terbaru",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel berikutnya"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "NO_POSTS": {
         "MESSAGE": "Belum ada post blog saat ini.",
         "CHECK_BACK": "Cek lagi nanti untuk konten baru!"
-      },
-      "PAGINATION": {
-        "PREVIOUS": "Sebelumnya",
-        "NEXT": "Berikutnya"
       },
       "POST_CARD": {
         "READ_ARTICLE": "Baca artikel",

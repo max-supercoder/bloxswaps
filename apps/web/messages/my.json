@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Menunjukkan {start, number}–{end, number} daripada {total, number} item",
       "PREVIOUS": "Halaman sebelumnya",
       "NEXT": "Halaman seterusnya",
+      "PREV_LABEL": "Sebelum",
+      "NEXT_LABEL": "Seterusnya",
       "GO_TO_PAGE": "Pergi ke halaman {page, number}",
       "JUMP_BACK": "Undur {count, number} halaman",
       "JUMP_FORWARD": "Maju {count, number} halaman"
@@ -767,20 +769,23 @@
         "MAIN_TITLE_PART_1": "Blog",
         "MAIN_TITLE_PART_2": "Kami",
         "MAIN_SUBTITLE": "Temui pandangan, kemas kini, dan kisah terkini daripada pasukan kami",
-        "LATEST_POST_TITLE_PART_1": "Pos",
-        "LATEST_POST_TITLE_PART_2": "Terkini",
-        "MORE_ARTICLES_TITLE_PART_1": "Lebih Banyak",
-        "MORE_ARTICLES_TITLE_PART_2": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_1": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_2": "Halaman"
+        "FEATURED_TITLE_PART_1": "Terserlah",
+        "FEATURED_TITLE_PART_2": "Artikel",
+        "BROWSE_TITLE_PART_1": "Telusuri mengikut",
+        "BROWSE_TITLE_PART_2": "Permainan",
+        "LATEST_TITLE_PART_1": "Terbaru",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel seterusnya"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "NO_POSTS": {
         "MESSAGE": "Tiada pos blog ditemui buat masa ini.",
         "CHECK_BACK": "Semak semula nanti untuk kandungan baharu!"
-      },
-      "PAGINATION": {
-        "PREVIOUS": "Sebelumnya",
-        "NEXT": "Seterusnya"
       },
       "POST_CARD": {
         "READ_ARTICLE": "Baca artikel",

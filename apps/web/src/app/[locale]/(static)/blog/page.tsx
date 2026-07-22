@@ -9,15 +9,33 @@ import generateSEO, {
   generateHreflangAlternates,
 } from "@web/src/utils/seo";
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import BlogPagination from "./_components/BlogPagination";
 import BlogPostCard from "./_components/BlogPostCard";
-import { getAllBlogPosts } from "./_utils";
+import BrowseByGame, {
+  type BrowseByGameGroup,
+  type BrowseByGamePost,
+} from "./_components/BrowseByGame";
+import FeaturedCarousel, {
+  type FeaturedCarouselItem,
+} from "./_components/FeaturedCarousel";
+import { getAllBlogPosts, getAllCategories, sortPostsByDate } from "./_utils";
+import type { BlogCollectionItem } from "./_utils/types";
 
-const POSTS_PER_PAGE = 15;
+const POSTS_PER_PAGE = 12;
+const FEATURED_LIMIT = 10;
+const POSTS_PER_GAME = 3;
+
+// The category field is a union; narrow to the entries that carry a usable slug.
+function postCategory(post: BlogCollectionItem) {
+  const category = post.category;
+  if (category && "slug" in category && category.slug) {
+    return { slug: category.slug, title: category.title ?? category.slug };
+  }
+  return null;
+}
 
 export async function generateMetadata({
   params,
@@ -115,43 +133,88 @@ export default async function BlogIndexPage({
 
   const tBlog = await getTranslations("PAGES.BLOG_INDEX");
 
-  // Get all posts (static, no preview mode)
-  const allPosts = await getAllBlogPosts(locale, false);
+  // Get all posts + categories (static, no preview mode)
+  const [allPosts, categories] = await Promise.all([
+    getAllBlogPosts(locale, false),
+    getAllCategories(locale),
+  ]);
 
   setRequestLocale(locale);
-  // Sort posts by publication date (newest first)
-  const sortedPosts = [...allPosts].sort((a, b) => {
-    const dateA = a?.sys?.firstPublishedAt
-      ? new Date(a.sys.firstPublishedAt).getTime()
-      : 0;
-    const dateB = b?.sys?.firstPublishedAt
-      ? new Date(b.sys.firstPublishedAt).getTime()
-      : 0;
-    return dateB - dateA;
-  });
+  const sortedPosts = sortPostsByDate(allPosts as BlogCollectionItem[]).filter(
+    (post) => post?.sys?.id && post.title && post.slug,
+  );
 
   const totalPosts = sortedPosts.length;
   const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
-
-  // Page 1: featured post (first) + grid of next 14
-  // Page 2+: grid of 15 posts
   const isFirstPage = safePage === 1;
-  const pageStart = (safePage - 1) * POSTS_PER_PAGE;
-  const pagePosts = sortedPosts.slice(pageStart, pageStart + POSTS_PER_PAGE);
-
-  const featuredPost =
-    isFirstPage && pagePosts.length > 0 ? pagePosts[0] : null;
-  const gridPosts = featuredPost ? pagePosts.slice(1) : pagePosts;
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
+  const postHref = (post: BlogCollectionItem) =>
+    `/${localePrefix}blog/${post.slug}`;
 
-  const blogHref = (
-    page: number,
-  ): { pathname: string; query?: { page: number } } =>
-    page === 1
-      ? { pathname: `/${localePrefix}blog` }
-      : { pathname: `/${localePrefix}blog`, query: { page } };
+  // Featured carousel — the most recent posts (page 1 only)
+  const featuredItems: FeaturedCarouselItem[] = isFirstPage
+    ? sortedPosts.slice(0, FEATURED_LIMIT).map((post) => ({
+        id: post.sys.id,
+        href: postHref(post),
+        title: post.title ?? "",
+        description: post.description,
+        imageUrl: post.image?.url,
+        imageAlt: post.image?.title || post.title || "",
+        date: post.sys.firstPublishedAt,
+        category: postCategory(post)?.title ?? null,
+      }))
+    : [];
+
+  // Browse by game — group posts by category, keep the icon + 3 most recent
+  const iconBySlug = new Map(
+    categories.map((c) => [c.slug, c.featuredImage?.url ?? null]),
+  );
+  const groupMap = new Map<
+    string,
+    { slug: string; title: string; posts: BlogCollectionItem[] }
+  >();
+  for (const post of sortedPosts) {
+    const category = postCategory(post);
+    if (!category) continue;
+    const group = groupMap.get(category.slug);
+    if (group) {
+      group.posts.push(post);
+    } else {
+      groupMap.set(category.slug, {
+        slug: category.slug,
+        title: category.title,
+        posts: [post],
+      });
+    }
+  }
+  const gameGroups: BrowseByGameGroup[] = isFirstPage
+    ? [...groupMap.values()]
+        .sort((a, b) => b.posts.length - a.posts.length)
+        .map((group) => ({
+          slug: group.slug,
+          title: group.title,
+          href: `/${localePrefix}blog/category/${group.slug}`,
+          iconUrl: iconBySlug.get(group.slug) ?? null,
+          count: group.posts.length,
+          posts: group.posts.slice(0, POSTS_PER_GAME).map(
+            (post): BrowseByGamePost => ({
+              id: post.sys.id,
+              href: postHref(post),
+              title: post.title ?? "",
+              description: post.description,
+              imageUrl: post.image?.url,
+              imageAlt: post.image?.title || post.title || "",
+              date: post.sys.firstPublishedAt,
+            }),
+          ),
+        }))
+    : [];
+
+  // Latest blogs — paginated grid across all categories
+  const pageStart = (safePage - 1) * POSTS_PER_PAGE;
+  const latestPosts = sortedPosts.slice(pageStart, pageStart + POSTS_PER_PAGE);
 
   // Generate JSON-LD structured data
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -241,277 +304,75 @@ export default async function BlogIndexPage({
               </p>
             </div>
           ) : (
-            <div className="flex flex-col space-y-16">
-              {/* Featured post (most recent) - only on page 1 */}
-              {featuredPost && (
-                <div className="w-full max-w-6xl mx-auto">
-                  <p className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-                    {tBlog("HEADINGS.LATEST_POST_TITLE_PART_1")}{" "}
-                    <span className="text-accent">
-                      {tBlog("HEADINGS.LATEST_POST_TITLE_PART_2")}
-                    </span>
-                  </p>
-                  <article className="group relative bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-accent/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-                      {/* Featured image */}
-                      <div className="relative h-64 md:h-full">
-                        {featuredPost.image?.url ? (
-                          <div className="relative w-full h-full overflow-hidden">
-                            <Image
-                              fill
-                              alt={
-                                featuredPost.image.title ||
-                                featuredPost.title ||
-                                ""
-                              }
-                              className="object-contain transition-transform duration-700 group-hover:scale-105"
-                              sizes="(max-width: 768px) 100vw, 50vw"
-                              src={featuredPost.image.url}
-                            />
-                            <div className="absolute inset-0 bg-linear-to-t from-black to-transparent opacity-60" />
-                          </div>
-                        ) : (
-                          <div className="absolute inset-0 bg-dark-blue-two" />
-                        )}
-                      </div>
-
-                      {/* Content side */}
-                      <div className="p-6 md:p-8 flex flex-col">
-                        {/* Category badge if available */}
-                        {featuredPost.category &&
-                          "title" in featuredPost.category &&
-                          featuredPost.category.title && (
-                            <div className="mb-4">
-                              <span className="px-3 py-1 bg-accent/20 text-accent-hover text-xs uppercase tracking-wider rounded-full font-medium">
-                                {featuredPost.category.title}
-                              </span>
-                            </div>
-                          )}
-
-                        {/* Date and author */}
-                        <div className="flex items-center mb-4 text-sm text-white/60">
-                          {featuredPost.sys.firstPublishedAt && (
-                            <p className="flex items-center mr-4">
-                              <svg
-                                className="w-4 h-4 mr-2 text-accent"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <title>Publication date</title>
-                                <path
-                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                />
-                              </svg>
-                              <time
-                                dateTime={String(
-                                  featuredPost.sys.firstPublishedAt,
-                                )}
-                              >
-                                {new Date(
-                                  featuredPost.sys.firstPublishedAt,
-                                ).toLocaleDateString(locale, {
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                })}
-                              </time>
-                            </p>
-                          )}
-
-                          {featuredPost.author?.name && (
-                            <p className="flex items-center">
-                              {featuredPost.author.profileImage?.url && (
-                                <span className="w-6 h-6 rounded-full overflow-hidden border border-accent/30 mr-2 shrink-0">
-                                  <Image
-                                    alt={featuredPost.author.name}
-                                    className="object-cover w-full h-full"
-                                    height={24}
-                                    src={featuredPost.author.profileImage.url}
-                                    width={24}
-                                  />
-                                </span>
-                              )}
-                              <span className="text-white/80">
-                                {tBlog("POST_CARD.BY_AUTHOR_PREFIX")}
-                                {featuredPost.author.name}
-                              </span>
-                            </p>
-                          )}
-                        </div>
-
-                        <h2 className="text-2xl md:text-3xl font-bold mb-4">
-                          {/* Stretched link: the anchor text is the title only, but the whole card is clickable */}
-                          <Link
-                            className="text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
-                            href={`/${localePrefix}blog/${featuredPost.slug}`}
-                          >
-                            {featuredPost.title}
-                          </Link>
-                        </h2>
-
-                        {featuredPost.description && (
-                          <p className="text-white/70 mb-6 line-clamp-3">
-                            {featuredPost.description}
-                          </p>
-                        )}
-
-                        <div className="mt-auto">
-                          <span
-                            aria-hidden="true"
-                            className="inline-flex items-center text-accent font-medium group-hover:text-accent-hover transition-all duration-300"
-                          >
-                            {tBlog("POST_CARD.READ_ARTICLE")}
-                            <svg
-                              aria-hidden="true"
-                              className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                d="M14 5l7 7m0 0l-7 7m7-7H3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                </div>
+            <div className="flex flex-col space-y-20 max-w-6xl mx-auto">
+              {/* Featured articles carousel — page 1 only */}
+              {featuredItems.length > 0 && (
+                <FeaturedCarousel
+                  items={featuredItems}
+                  locale={locale}
+                  heading={
+                    <>
+                      {tBlog("HEADINGS.FEATURED_TITLE_PART_1")}{" "}
+                      <span className="text-accent">
+                        {tBlog("HEADINGS.FEATURED_TITLE_PART_2")}
+                      </span>
+                    </>
+                  }
+                  readMoreLabel={tBlog("POST_CARD.READ_ARTICLE")}
+                  previousLabel={tBlog("CAROUSEL.PREVIOUS")}
+                  nextLabel={tBlog("CAROUSEL.NEXT")}
+                />
               )}
 
-              {/* Grid of posts */}
-              {gridPosts.length > 0 && (
-                <div className="w-full max-w-6xl mx-auto">
-                  <p className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-                    {isFirstPage
-                      ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_1")
-                      : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_1")}{" "}
+              {/* Browse by game — page 1 only */}
+              {gameGroups.length > 0 && (
+                <BrowseByGame
+                  groups={gameGroups}
+                  locale={locale}
+                  heading={
+                    <>
+                      {tBlog("HEADINGS.BROWSE_TITLE_PART_1")}{" "}
+                      <span className="text-accent">
+                        {tBlog("HEADINGS.BROWSE_TITLE_PART_2")}
+                      </span>
+                    </>
+                  }
+                  articleCountLabel={(count) =>
+                    tBlog("BROWSE_BY_GAME.ARTICLE_COUNT", { count })
+                  }
+                />
+              )}
+
+              {/* Latest blogs — paginated grid */}
+              {latestPosts.length > 0 && (
+                <section>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8">
+                    {tBlog("HEADINGS.LATEST_TITLE_PART_1")}{" "}
                     <span className="text-accent">
-                      {isFirstPage
-                        ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_2")
-                        : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_2")}
+                      {tBlog("HEADINGS.LATEST_TITLE_PART_2")}
                     </span>
-                  </p>
+                  </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {gridPosts.map((post) => {
-                      if (!post?.sys?.id || !post.title || !post.slug)
-                        return null;
-
-                      return (
-                        <BlogPostCard
-                          key={post.sys.id}
-                          href={`/${localePrefix}blog/${post.slug}`}
-                          title={post.title}
-                          description={post.description}
-                          imageUrl={post.image?.url}
-                          imageAlt={post.image?.title || post.title || ""}
-                          date={post.sys.firstPublishedAt}
-                          locale={locale}
-                          readMoreLabel={tBlog("POST_CARD.READ_ARTICLE")}
-                        />
-                      );
-                    })}
+                    {latestPosts.map((post) => (
+                      <BlogPostCard
+                        key={post.sys.id}
+                        href={postHref(post)}
+                        title={post.title}
+                        description={post.description}
+                        imageUrl={post.image?.url}
+                        imageAlt={post.image?.title || post.title || ""}
+                        date={post.sys.firstPublishedAt}
+                        locale={locale}
+                        readMoreLabel={tBlog("POST_CARD.READ_ARTICLE")}
+                      />
+                    ))}
                   </div>
-                </div>
-              )}
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="w-full max-w-6xl mx-auto flex items-center justify-center gap-4 pt-4">
-                  {safePage > 1 ? (
-                    <Link
-                      href={blogHref(safePage - 1)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <title>Previous page</title>
-                        <path
-                          d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                        />
-                      </svg>
-                      {tBlog("PAGINATION.PREVIOUS")}
-                    </Link>
-                  ) : (
-                    <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <title>Previous page disabled</title>
-                        <path
-                          d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                        />
-                      </svg>
-                      {tBlog("PAGINATION.PREVIOUS")}
-                    </span>
-                  )}
-
-                  <span className="text-white/50 text-sm">
-                    {safePage} / {totalPages}
-                  </span>
-
-                  {safePage < totalPages ? (
-                    <Link
-                      href={blogHref(safePage + 1)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
-                    >
-                      {tBlog("PAGINATION.NEXT")}
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <title>Next page</title>
-                        <path
-                          d="M14 5l7 7m0 0l-7 7m7-7H3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                        />
-                      </svg>
-                    </Link>
-                  ) : (
-                    <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-                      {tBlog("PAGINATION.NEXT")}
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <title>Next page disabled</title>
-                        <path
-                          d="M14 5l7 7m0 0l-7 7m7-7H3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                        />
-                      </svg>
-                    </span>
-                  )}
-                </div>
+                  <BlogPagination
+                    page={safePage}
+                    totalPages={totalPages}
+                    basePath={`/${localePrefix}blog`}
+                  />
+                </section>
               )}
             </div>
           )}

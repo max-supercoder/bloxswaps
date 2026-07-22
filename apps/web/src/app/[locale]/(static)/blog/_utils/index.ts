@@ -82,6 +82,21 @@ async function fetchLatestPosts(
   }
 }
 
+async function fetchAllCategories(locale: string) {
+  const client = getContentfulClient({ preview: false });
+  try {
+    const result = await client.GetCategoryCollection({
+      limit: 100,
+      preview: false,
+      locale,
+    });
+    return result.categoryCollection?.items?.filter((item) => !!item) || [];
+  } catch (error) {
+    console.error(`Error fetching categories (locale: ${locale}):`, error);
+    return [];
+  }
+}
+
 async function fetchCategory(categorySlug: string, locale: string) {
   const client = getContentfulClient({ preview: false });
   try {
@@ -144,6 +159,12 @@ const cachedGetLatestPosts = unstable_cache(
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
+const cachedGetAllCategories = unstable_cache(
+  fetchAllCategories,
+  ["contentful-all-categories"],
+  { tags: ["contentful-categories"], revalidate: REVALIDATE_PERIOD },
+);
+
 const cachedGetCategory = unstable_cache(
   fetchCategory,
   ["contentful-category"],
@@ -158,6 +179,8 @@ const cachedGetCategoryPostItems = unstable_cache(
     revalidate: REVALIDATE_PERIOD,
   },
 );
+
+const getAllCategories = (locale: string) => cachedGetAllCategories(locale);
 
 const getAllBlogPosts = async (locale: string, preview = false) => {
   if (preview) {
@@ -286,6 +309,7 @@ export function sortPostsByDate<
 
 export {
   getAllBlogPosts,
+  getAllCategories,
   getBlogPost,
   getCategory,
   getCategoryPostLocales,

@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Toont {start, number}–{end, number} van {total, number} items",
       "PREVIOUS": "Vorige pagina",
       "NEXT": "Volgende pagina",
+      "PREV_LABEL": "Vorige",
+      "NEXT_LABEL": "Volgende",
       "GO_TO_PAGE": "Ga naar pagina {page, number}",
       "JUMP_BACK": "Spring {count, number} pagina's terug",
       "JUMP_FORWARD": "Spring {count, number} pagina's vooruit"
@@ -767,20 +769,23 @@
         "MAIN_TITLE_PART_1": "Onze",
         "MAIN_TITLE_PART_2": "Blog",
         "MAIN_SUBTITLE": "Ontdek de nieuwste inzichten, updates en verhalen van ons team",
-        "LATEST_POST_TITLE_PART_1": "Nieuwste",
-        "LATEST_POST_TITLE_PART_2": "Post",
-        "MORE_ARTICLES_TITLE_PART_1": "Meer",
-        "MORE_ARTICLES_TITLE_PART_2": "Artikelen",
-        "PAGE_ARTICLES_TITLE_PART_1": "Pagina",
-        "PAGE_ARTICLES_TITLE_PART_2": "Artikelen"
+        "FEATURED_TITLE_PART_1": "Uitgelicht",
+        "FEATURED_TITLE_PART_2": "Artikelen",
+        "BROWSE_TITLE_PART_1": "Bladeren op",
+        "BROWSE_TITLE_PART_2": "Game",
+        "LATEST_TITLE_PART_1": "Laatste",
+        "LATEST_TITLE_PART_2": "Blogs"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Eerdere artikelen",
+        "NEXT": "Volgende artikelen"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "NO_POSTS": {
         "MESSAGE": "Momenteel geen blogposts gevonden.",
         "CHECK_BACK": "Kom binnenkort terug voor nieuwe content!"
-      },
-      "PAGINATION": {
-        "PREVIOUS": "Vorige",
-        "NEXT": "Volgende"
       },
       "POST_CARD": {
         "READ_ARTICLE": "Artikel lezen",
