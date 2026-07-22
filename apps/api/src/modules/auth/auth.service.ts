@@ -3,7 +3,7 @@ import {
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
 } from "@api/src/modules/auth/auth.constants";
-import { DAY_MS, isImpersonatingOfficial } from "@bloxswaps/common";
+import { checkImpersonation, DAY_MS } from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
@@ -74,8 +74,12 @@ export class AuthService {
     const robloxUser =
       await this.userService.getRobloxUserByUsername(robloxUsername);
 
-    // Block accounts whose name or display name impersonates an official BloxSwaps account
-    if (isImpersonatingOfficial(robloxUser.name, robloxUser.displayName))
+    // Block login only on a tight impersonation match (near-zero false positives) so a real user is
+    // never locked out; looser matches are handled in-lobby (block + alert), not here.
+    if (
+      checkImpersonation(robloxUser.name).isCloseToBotName ||
+      checkImpersonation(robloxUser.displayName).isCloseToBotName
+    )
       throw new ForbiddenException(
         "This account name impersonates an official BloxSwaps account and cannot be used to log in.",
       );
