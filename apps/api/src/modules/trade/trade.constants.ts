@@ -7,6 +7,12 @@ export const TRADE_CLEANUP_BASE_EXPIRY_MS = 10 * 60 * 1000;
 // Random extra delay (0–60s) added on top of the cleanup window so trades created in a burst don't all expire on the same tick and hit the DB together
 export const TRADE_CLEANUP_JITTER_MS = 60 * 1000;
 
+// When the cleanup fires but the user settled a leg within this window they're still actively working the trade, so it re-arms for another step instead of force-expiring the remaining legs - 5 minutes
+export const TRADE_CLEANUP_STEP_MS = 5 * 60 * 1000;
+
+// Absolute ceiling on how long the re-arm keeps an active trade alive, so a stuck trade can't hold its remaining bots' reservations forever - 45 minutes
+export const TRADE_CLEANUP_MAX_LIFESPAN_MS = 45 * 60 * 1000;
+
 // The receive items value threshold at which we require a user to import their inventory before trading
 export const INVENTORY_VERIFY_THRESHOLD = 1000;
 
