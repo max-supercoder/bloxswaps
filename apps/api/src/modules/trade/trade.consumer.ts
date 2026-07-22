@@ -62,10 +62,13 @@ export class TradeConsumer extends WorkerHost {
     // Don't want to retry this job if there is no trade matching the given ID
     if (!trade) return;
 
-    // Still actively settling legs? Re-arm the cleanup instead of force-expiring the remaining legs.
+    // Still actively settling legs? Re-arm the cleanup instead of force-expiring the remaining legs — but
+    // never past the absolute deadline (start + max lifespan), so a run always lands there to expire it.
     if (token && (await this.isActivelyProgressing(trade))) {
+      const deadline =
+        trade.createdAt.getTime() + TRADE_CLEANUP_MAX_LIFESPAN_MS;
       await tradeCleanupJob.moveToDelayed(
-        Date.now() + TRADE_CLEANUP_STEP_MS,
+        Math.min(deadline, Date.now() + TRADE_CLEANUP_STEP_MS),
         token,
       );
       throw new DelayedError();
