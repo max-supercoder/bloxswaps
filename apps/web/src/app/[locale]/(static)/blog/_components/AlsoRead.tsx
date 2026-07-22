@@ -19,9 +19,9 @@ export default function AlsoRead({
   return (
     <section className="bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6">
       <h2 className="text-xl font-bold mb-4 text-white">{title}</h2>
-      <ul className="space-y-4">
+      <ul className="divide-y divide-blueGrey/20">
         {posts.map((post) => (
-          <li key={post.sys.id}>
+          <li key={post.sys.id} className="py-4 first:pt-0 last:pb-0">
             <article className="group relative flex items-start gap-3">
               {post.image?.url && (
                 <div className="relative w-20 h-16 shrink-0 overflow-hidden rounded-lg">

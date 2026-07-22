@@ -17,17 +17,14 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
 import AlsoRead from "../_components/AlsoRead";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
-import BlogPostCard from "../_components/BlogPostCard";
 import {
   authorNameToSlug,
   getAllBlogPosts,
   getBlogPost,
-  getLatestPosts,
   getRelatedPosts,
 } from "../_utils";
 import {
   extractHeadings,
-  isRTL,
   richTextOptions,
   TableOfContents,
 } from "../_utils/BlogRenderer";
@@ -170,10 +167,9 @@ export default async function BlogPostPage({
     post;
   const categorySlug = category && "slug" in category ? category.slug : null;
 
-  const [latestPosts, relatedPosts] = await Promise.all([
-    getLatestPosts(locale, slug, false),
-    categorySlug ? getRelatedPosts(categorySlug, slug, locale, false) : [],
-  ]);
+  const relatedPosts = categorySlug
+    ? await getRelatedPosts(categorySlug, slug, locale, false)
+    : [];
 
   const tContent = await getTranslations({
     locale,
@@ -261,12 +257,86 @@ export default async function BlogPostPage({
     "@graph": [blogPostingSchema, breadcrumbSchema],
   };
 
+  const blogArticleBody = body?.json && (
+    <ContentfulRichText
+      json={body.json}
+      links={{
+        assets: {
+          block:
+            body.links?.assets?.block
+              ?.filter(
+                (b): b is NonNullable<typeof b> =>
+                  !!b && !!b.url && typeof b.url === "string",
+              )
+              .map((b) => ({
+                __typename: b.__typename,
+                // biome-ignore lint/style/noNonNullAssertion: <we know it's not null here>
+                url: b.url!,
+                title: b.title ?? undefined,
+                description: b.description ?? undefined,
+                width: b.width ?? undefined,
+                height: b.height ?? undefined,
+                sys: b.sys,
+              })) || [],
+        },
+        entries: {
+          block:
+            body.links?.entries?.block
+              ?.filter(
+                (e): e is NonNullable<typeof e> =>
+                  !!e && !!e.sys && !!e.__typename,
+              )
+              .map((e) => ({
+                __typename: e.__typename,
+                sys: e.sys,
+                ...(e.__typename === "Cta" && "url" in e && "content" in e
+                  ? {
+                      url: e.url ?? undefined,
+                      content: e.content ?? undefined,
+                    }
+                  : {}),
+              })) || [],
+          inline:
+            body.links?.entries?.inline
+              ?.filter(
+                (e): e is NonNullable<typeof e> =>
+                  !!e && !!e.sys && !!e.__typename,
+              )
+              .map((e) => ({
+                __typename: e.__typename,
+                sys: e.sys,
+                ...(e.__typename === "Cta" && "url" in e && "content" in e
+                  ? {
+                      url: e.url ?? undefined,
+                      content: e.content ?? undefined,
+                    }
+                  : {}),
+              })) || [],
+        },
+      }}
+      options={richTextOptions}
+    />
+  );
+
+  const blogTocBlock = headings.length > 0 && (
+    <TableOfContents headings={headings} locale={locale} translations={tToc} />
+  );
+
+  const blogAlsoReadBlock = relatedPosts.length > 0 && (
+    <AlsoRead
+      locale={locale}
+      localePrefix={localePrefix}
+      posts={relatedPosts}
+      title={tAlsoRead("TITLE")}
+    />
+  );
+
   return (
     <div className="min-h-screen py-24 mt-10">
       <div className="lg:container mx-auto px-0 sm:px-6 relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
-        <article className="relative z-10 max-w-full lg:max-w-6xl mx-auto px-4">
+        <article className="relative z-10 max-w-full lg:max-w-7xl mx-auto px-4">
           {/* Structured Data */}
           <JsonLd data={jsonLd} />
           <BlogAlternatesSetter
@@ -407,162 +477,25 @@ export default async function BlogPostPage({
                 </div>
               )}
 
-              <div className="flex flex-col lg:flex-row gap-10">
+              <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_16rem] lg:items-start lg:gap-8">
+                {/* Table of Contents rail */}
+                <aside className="hidden lg:block lg:sticky lg:top-10 lg:self-start lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:will-change-transform">
+                  {blogTocBlock}
+                </aside>
+
                 {/* Main Content */}
-                <div
-                  className={`${isRTL(locale) ? "lg:order-2" : ""} flex-1 prose-lg max-w-none`}
-                >
-                  {body?.json && (
-                    <ContentfulRichText
-                      json={body.json}
-                      links={{
-                        assets: {
-                          block:
-                            body.links?.assets?.block
-                              ?.filter(
-                                (b): b is NonNullable<typeof b> =>
-                                  !!b && !!b.url && typeof b.url === "string",
-                              )
-                              .map((b) => ({
-                                __typename: b.__typename,
-                                // biome-ignore lint/style/noNonNullAssertion: <we know it's not null here>
-                                url: b.url!,
-                                title: b.title ?? undefined,
-                                description: b.description ?? undefined,
-                                width: b.width ?? undefined,
-                                height: b.height ?? undefined,
-                                sys: b.sys,
-                              })) || [],
-                        },
-                        entries: {
-                          block:
-                            body.links?.entries?.block
-                              ?.filter(
-                                (e): e is NonNullable<typeof e> =>
-                                  !!e && !!e.sys && !!e.__typename,
-                              )
-                              .map((e) => ({
-                                __typename: e.__typename,
-                                sys: e.sys,
-                                ...(e.__typename === "Cta" &&
-                                "url" in e &&
-                                "content" in e
-                                  ? {
-                                      url: e.url ?? undefined,
-                                      content: e.content ?? undefined,
-                                    }
-                                  : {}),
-                              })) || [],
-                          inline:
-                            body.links?.entries?.inline
-                              ?.filter(
-                                (e): e is NonNullable<typeof e> =>
-                                  !!e && !!e.sys && !!e.__typename,
-                              )
-                              .map((e) => ({
-                                __typename: e.__typename,
-                                sys: e.sys,
-                                ...(e.__typename === "Cta" &&
-                                "url" in e &&
-                                "content" in e
-                                  ? {
-                                      url: e.url ?? undefined,
-                                      content: e.content ?? undefined,
-                                    }
-                                  : {}),
-                              })) || [],
-                        },
-                      }}
-                      options={richTextOptions}
-                    />
-                  )}
+                <div className="min-w-0 prose-lg max-w-none">
+                  {blogArticleBody}
                 </div>
 
-                {/* Sidebar with Table of Contents and related posts */}
-                <aside
-                  className={`${isRTL(locale) ? "lg:order-1" : ""} lg:w-72 shrink-0`}
-                >
-                  <div className="flex flex-col gap-6 lg:sticky lg:top-10 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:will-change-transform">
-                    {headings.length > 0 && (
-                      <TableOfContents
-                        headings={headings}
-                        locale={locale}
-                        translations={tToc}
-                      />
-                    )}
-                    {relatedPosts.length > 0 && (
-                      <AlsoRead
-                        locale={locale}
-                        localePrefix={localePrefix}
-                        posts={relatedPosts}
-                        title={tAlsoRead("TITLE")}
-                      />
-                    )}
-                  </div>
+                {/* Related posts rail */}
+                <aside className="lg:sticky lg:top-10 lg:self-start lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:will-change-transform">
+                  {blogAlsoReadBlock}
                 </aside>
               </div>
             </div>
           </div>
         </article>
-
-        {/* Recommended Posts Section - show either recommended posts or latest posts */}
-        {latestPosts.length > 0 && (
-          <section className="relative z-10 mt-16 pt-12 border-t border-blueGrey/20 max-w-full lg:max-w-6xl mx-auto px-4">
-            <div className="text-2xl font-bold mb-8 text-white">
-              {latestPosts.length ? (
-                <>
-                  {tContent("RECOMMENDED_POSTS_TITLE_PREFIX")}
-                  <span className="text-accent">
-                    {tContent("RECOMMENDED_POSTS_TITLE_HIGHLIGHT")}
-                  </span>
-                </>
-              ) : (
-                <>
-                  {tContent("LATEST_ARTICLES_TITLE_PREFIX")}
-                  <span className="text-accent">
-                    {tContent("LATEST_ARTICLES_TITLE_HIGHLIGHT")}
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {latestPosts.map(
-                (recPost: Awaited<ReturnType<typeof getBlogPost>>) => {
-                  if (!recPost || !("sys" in recPost) || !recPost.slug)
-                    return null;
-                  const isBlogPost =
-                    recPost.__typename === "Blog" ||
-                    ("slug" in recPost && "title" in recPost);
-                  if (!isBlogPost) return null;
-                  return (
-                    <BlogPostCard
-                      key={recPost.sys.id}
-                      href={`/${localePrefix}blog/${recPost.slug}`}
-                      title={recPost.title}
-                      imageUrl={recPost.image?.url}
-                      imageAlt={
-                        recPost.image?.title ||
-                        recPost.title ||
-                        tContent("DEFAULT_RELATED_POST_IMAGE_ALT")
-                      }
-                      imageContainerClass="h-44"
-                      imageObjectFit="object-contain"
-                      badge={tContent("ARTICLE_BADGE")}
-                      date={
-                        recPost.sys.firstPublishedAt
-                          ? String(recPost.sys.firstPublishedAt)
-                          : undefined
-                      }
-                      locale={locale}
-                      readMoreLabel={tContent("READ_ARTICLE_LINK")}
-                      showDescription={false}
-                    />
-                  );
-                },
-              )}
-            </div>
-          </section>
-        )}
       </div>
     </div>
   );
