@@ -78,7 +78,7 @@
       "message": "单次挑战执行后，插件会自动点击下一步（如hcaptcha单个九宫格识别点击之后，自动点击检查按钮）"
    },
    "option_general_cbdl": {
-      "message": "自动识别延迟"
+      "message": "自动打开延迟"
    },
    "option_general_clientKey": {
       "message": "密钥"
@@ -86,17 +86,20 @@
    "option_general_cp": {
       "message": "点击速度"
    },
+   "option_general_host": {
+      "message": "服务器地址"
+   },
    "option_general_inject_js": {
       "message": "注入js上下文"
    },
    "option_general_iscb": {
-      "message": "开启自动识别"
+      "message": "开启自动打开"
    },
    "option_general_istl": {
       "message": "开启次数限制"
    },
    "option_general_istl_tooltip": {
-      "message": "在插件执行captcha通过验证后，如果用户长未时间进行下一步，captcha有可能重置并需要重新识别。开启此设定会记录重新识别的次数，并在超过设定次数后停止"
+      "message": "在插件执行captcha通过验证后，如果用户长时间未进行下一步，captcha有可能重置并需要重新识别。开启此设定会记录重新识别的次数，并在超过设定次数后停止"
    },
    "option_general_jsControlObjectName": {
       "message": "js控制对象名"
@@ -129,7 +132,7 @@
       "message": "跳过拖动挑战"
    },
    "option_hcaptcha_isPassMoveCanvas": {
-      "message": "是否跳过动图挑战"
+      "message": "跳过动图挑战"
    },
    "option_hcaptcha_isSwitchToEnglishContent": {
       "message": "自动切换英文界面"
@@ -165,10 +168,10 @@
       "message": "hcaptcha请求重试次数"
    },
    "option_network_rd": {
-      "message": "rechaptcha请求延迟(ms)"
+      "message": "reCaptcha请求延迟(ms)"
    },
    "option_network_rt": {
-      "message": "rechaptcha请求重试次数"
+      "message": "reCaptcha请求重试次数"
    },
    "option_network_title": {
       "message": "network 设置"
@@ -282,10 +285,10 @@
       "message": "hCaptcha"
    },
    "popup_switch_label_3": {
-      "message": "Coinlist英文数字人机自动识别"
+      "message": "Coinlist 文字识别"
    },
    "popup_switch_label_4": {
-      "message": "Coinlist排队时粉色按钮自动点击"
+      "message": "Coinlist 按钮点击"
    },
    "popup_switch_label_5": {
       "message": "文字验证码"

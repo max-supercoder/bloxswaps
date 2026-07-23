@@ -16,8 +16,15 @@ const { ProxyAgent, fetch: undiciFetch } = require("undici");
 const { addExtra } = require("puppeteer-extra");
 const StealthPlugin = require("puppeteer-extra-plugin-stealth");
 const { executablePath } = require("puppeteer");
-const { cpSync, mkdtempSync, readFileSync, writeFileSync } = require("node:fs");
-const { tmpdir } = require("node:os");
+const {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} = require("node:fs");
+const { homedir, tmpdir } = require("node:os");
 const path = require("node:path");
 
 // rebrowser-puppeteer-core patches the Runtime.enable CDP leak that plain
@@ -30,8 +37,54 @@ puppeteer.use(StealthPlugin());
 // CHROME_PATH lets you point at a specific Chrome (e.g. the Chrome-for-Testing
 // build NOVA ships) — defaults to puppeteer's bundled Chrome
 const CHROME_EXE = process.env.CHROME_PATH || executablePath();
-const YES_EXTENSION_SOURCE = path.join(__dirname, "../captcha-extension");
-const OMO_EXTENSION_SOURCE = path.join(__dirname, "../omo-extension");
+// Chrome auto-updates the Web-Store-installed extensions in this profile, so build from the newest
+// installed version and a Chrome update flows through without re-vendoring. Falls back to the bundled
+// copy when it isn't installed; set EXTENSIONS_PIN_BUNDLED=1 to force the bundled copy.
+const CHROME_EXTENSIONS_DIR =
+  process.env.CHROME_EXTENSIONS_DIR ||
+  path.join(
+    process.env.LOCALAPPDATA || path.join(homedir(), "AppData", "Local"),
+    "Google/Chrome/User Data/Default/Extensions",
+  );
+
+// Compare "1.4.6_0"-style version-dir names numerically; highest wins.
+function cmpVersionDir(a, b) {
+  const pa = a.split("_")[0].split(".").map(Number);
+  const pb = b.split("_")[0].split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++)
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  return 0;
+}
+
+// Newest installed version of a Chrome extension id, or the bundled fallback if it isn't installed.
+function resolveExtensionSource(extId, fallback) {
+  if (process.env.EXTENSIONS_PIN_BUNDLED) return fallback;
+  const dir = path.join(CHROME_EXTENSIONS_DIR, extId);
+  if (!existsSync(dir)) return fallback;
+  const versions = readdirSync(dir)
+    .filter((v) => existsSync(path.join(dir, v, "manifest.json")))
+    .sort(cmpVersionDir);
+  return versions.length
+    ? path.join(dir, versions[versions.length - 1])
+    : fallback;
+}
+
+// One-line source label for the startup banner, e.g. "1.4.6 (chrome)".
+function extLabel(dir) {
+  const { version } = JSON.parse(
+    readFileSync(path.join(dir, "manifest.json"), "utf8"),
+  );
+  return `${version} (${dir.startsWith(CHROME_EXTENSIONS_DIR) ? "chrome" : "bundled"})`;
+}
+
+const YES_EXTENSION_SOURCE = resolveExtensionSource(
+  "jiofmdifioeejeilfkpegipdjiopiekl",
+  path.join(__dirname, "../captcha-extension"),
+);
+const OMO_EXTENSION_SOURCE = resolveExtensionSource(
+  "dfjghhjachoacpgpkmbpdlpppeagojhe",
+  path.join(__dirname, "../omo-extension"),
+);
 // Real desktop window size — viewport tracks the window (see defaultViewport: null)
 const WINDOW_WIDTH = Number(process.env.WINDOW_WIDTH) || 1280;
 const WINDOW_HEIGHT = Number(process.env.WINDOW_HEIGHT) || 800;
@@ -855,6 +908,8 @@ async function checkAccounts(accounts) {
 (async () => {
   SYS("Bloxswaps Captcha Poller");
   SYS(`Chrome: ${CHROME_EXE} (${WINDOW_WIDTH}x${WINDOW_HEIGHT})`);
+  SYS(`YesCaptcha ext: ${extLabel(YES_EXTENSION_SOURCE)}`);
+  SYS(`OmoCaptcha ext: ${extLabel(OMO_EXTENSION_SOURCE)}`);
   SYS(
     `Providers: ${PROVIDERS.map((p) => `${p.name}(${p.retries})`).join(" -> ")}`,
   );
