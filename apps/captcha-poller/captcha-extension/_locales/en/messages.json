@@ -6,7 +6,7 @@
       "message": "Insufficient balance"
    },
    "content_message_10": {
-      "message": "single recognition exceeded"
+      "message": "Single recognition limit exceeded"
    },
    "content_message_11": {
       "message": "Exceeded the limit (xxx times).You can modify it in settings."
@@ -18,22 +18,22 @@
       "message": "Automatic recognition has been activated"
    },
    "content_message_3": {
-      "message": "Automatic recognition is being recognized"
+      "message": "Recognizing..."
    },
    "content_message_4": {
       "message": "Automatic recognition completed"
    },
    "content_message_5": {
-      "message": "Automatic identification submit image interface identification"
+      "message": "Submitting image for recognition..."
    },
    "content_message_6": {
-      "message": "Automatic recognition automatic click"
+      "message": "Auto-clicking..."
    },
    "content_message_7": {
-      "message": "Automatically recognize click submit"
+      "message": "Auto-recognition: clicking submit"
    },
    "content_message_8": {
-      "message": "verify fail"
+      "message": "Verification failed"
    },
    "content_message_9": {
       "message": "network error"
@@ -168,10 +168,10 @@
       "message": "hcaptcha request try"
    },
    "option_network_rd": {
-      "message": "rechaptcha request delay(ms)"
+      "message": "reCaptcha request delay(ms)"
    },
    "option_network_rt": {
-      "message": "rechaptcha request try"
+      "message": "reCaptcha request try"
    },
    "option_network_title": {
       "message": "network config"
@@ -219,7 +219,7 @@
       "message": "advanced setting"
    },
    "popup_alert_network": {
-      "message": "network error"
+      "message": "network error, please check your network"
    },
    "popup_balance": {
       "message": "Balance"
@@ -249,7 +249,7 @@
       "message": "click speed"
    },
    "popup_panel_click_speed_helptext": {
-      "message": "Less than 200ms may fail to identify(hcaptcha)"
+      "message": "Less than 200ms may fail to identify (hCaptcha)"
    },
    "popup_panel_click_speed_tool_tip": {
       "message": "The interval between clicking images, in milliseconds"
@@ -258,7 +258,7 @@
       "message": "Times limit"
    },
    "popup_panel_end_times_tooltip": {
-      "message": "Stop after the set number of automatic identifications,Off means unlimited automatic identification.After stopping, it will prompt 'Limit exceeded'"
+      "message": "Stop after N recognitions. Off = unlimited. Shows 'Limit exceeded' when stopped."
    },
    "popup_panel_key": {
       "message": "key"
