@@ -138,9 +138,8 @@ export class AdbService {
     adbPort: NonNullable<Bot["adbPort"]>,
   ): Promise<void> {
     return this.withDeviceLock(ip, adbPort, async () => {
-      // A guest only counts as reachable in the "device" state. Parse each line to an exact endpoint
-      // and state — an offline/unauthorized entry still lists ip:port, and a prefix/substring match
-      // would treat a wedged guest as connected and skip the power-cycle escalation the loop needs.
+      // Only the "device" state counts as reachable — an offline/unauthorized entry still lists
+      // ip:port, so a substring match would pass a wedged guest and skip the restart escalation.
       const isOnline = (devices: string) =>
         devices.split("\n").some((line) => {
           const [endpoint, state] = line.trim().split(/\s+/);
