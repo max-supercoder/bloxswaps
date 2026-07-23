@@ -45,6 +45,9 @@ export const EMULATOR_REBOOT_ON_ATTEMPT = 3;
 // A reconnect only clears the attempt counter once its socket has held this long - one that registers then drops sooner (a crash-looping app) stays a failed attempt, so the loop climbs to EMULATOR_REBOOT_ON_ATTEMPT and power-cycles instead of resetting on every flap - 20 seconds.
 export const RECONNECT_STABLE_WINDOW_MS = 20 * 1000;
 
+// A reconnect holding the reconnecting lock past this is hung (a launch slot that never freed, a timeout-less call) - the periodic check force-clears the lock so the bot retries instead of being skipped forever. Well above the worst-case attempt (emulator power-cycle + boot + WS wait) - 10 minutes.
+export const RECONNECT_STUCK_TIMEOUT_MS = 10 * 60 * 1000;
+
 // Overall budget for a power-cycled emulator to boot and expose adb again (we poll adb connect until the device is online) - MuMu guests take ~30-90s, so give headroom.
 export const EMULATOR_RESTART_TIMEOUT_MS = 180 * 1000;
 

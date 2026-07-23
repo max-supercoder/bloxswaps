@@ -14,6 +14,7 @@ import {
   EMULATOR_RESTART_TIMEOUT_MS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
   RECONNECT_STABLE_WINDOW_MS,
+  RECONNECT_STUCK_TIMEOUT_MS,
 } from "../../constants/bot.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
@@ -296,8 +297,19 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         // Skip if already connected
         if (this.activeBots.has(bot.id)) continue;
 
-        // Skip if currently reconnecting
-        if (this.reconnecting.has(bot.id)) continue;
+        // Skip if currently reconnecting — but a lock held past the worst-case attempt is hung (a
+        // launch slot that never freed, a timeout-less call), so force-clear it and retry now.
+        if (this.reconnecting.has(bot.id)) {
+          if (
+            Date.now() - (this.lastReconnectTime.get(bot.id) ?? 0) <=
+            RECONNECT_STUCK_TIMEOUT_MS
+          )
+            continue;
+          this.logger.warn(
+            `[RECONNECT] Clearing stuck reconnect lock for bot ${bot.id}`,
+          );
+          this.reconnecting.delete(bot.id);
+        }
 
         // Try to reconnect
         this.tryReconnect(bot.id).catch((err) =>
@@ -380,9 +392,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Force a fresh restart. Drop any live connection first so tryReconnect's
-   * self-heal guard doesn't no-op on a "connected" bot. If an auto-reconnect
-   * is already in flight we let it finish rather than launching a duplicate.
+   * Force a fresh restart. Clear any live connection AND the reconnecting lock so tryReconnect's
+   * guards can't no-op — a forced restart must win even over a hung in-flight attempt (adb ops
+   * serialize on the device lock, so a brief overlap can't corrupt the launch).
    */
   async restartBot(botId: Bot["id"]): Promise<void> {
     this.activeBots.get(botId)?.terminate();
@@ -390,6 +402,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.reconnectAttempts.delete(botId);
     this.lastReconnectTime.delete(botId);
     this.connectedAt.delete(botId);
+    this.reconnecting.delete(botId);
     this.syncRedisLiveSet();
     await this.tryReconnect(botId, true);
   }
@@ -534,8 +547,12 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         error instanceof AdbRemoteDisabledError
       )
         return;
-      const current = this.reconnectAttempts.get(botId) ?? 0;
-      this.reconnectAttempts.set(botId, current + 1);
+      // Only bump the count if we still own the lock — a watchdog/restart may have force-cleared us
+      // and handed the bot to a newer attempt, whose count our late failure must not inflate.
+      if (this.reconnecting.get(botId) === token) {
+        const current = this.reconnectAttempts.get(botId) ?? 0;
+        this.reconnectAttempts.set(botId, current + 1);
+      }
       throw error;
     } finally {
       if (this.reconnecting.get(botId) === token)
