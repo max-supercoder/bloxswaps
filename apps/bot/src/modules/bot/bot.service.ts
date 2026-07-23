@@ -618,15 +618,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
-    try {
-      await this.adbService.connectToDevice(ip, adbPort);
-    } catch (error) {
-      // adb unreachable. From the 3rd attempt on, the guest itself is likely wedged — power-cycle it
-      // (the wrapper checks adb-remote and alerts if it's off) then reconnect. Earlier attempts rethrow.
-      if (attempts + 1 < EMULATOR_REBOOT_ON_ATTEMPT) throw error;
+    // From the 3rd attempt on, power-cycle the whole guest before reconnecting: two app relaunches
+    // failing means a plain restart isn't recovering it, and a crash-looping app keeps adb reachable —
+    // so reboot regardless of whether the guest still answers adb, not only when it's unreachable. The
+    // wrapper checks adb-remote and alerts if it's off.
+    if (attempts + 1 >= EMULATOR_REBOOT_ON_ATTEMPT) {
       await this.escalateEmulatorRestart(bot);
-      await this.adbService.connectToDevice(ip, adbPort);
     }
+
+    await this.adbService.connectToDevice(ip, adbPort);
 
     try {
       await this.adbService.injectCookie(ip, adbPort, cookie);
