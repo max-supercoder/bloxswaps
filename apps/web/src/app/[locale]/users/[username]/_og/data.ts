@@ -36,6 +36,34 @@ export function timeout() {
   return AbortSignal.timeout(FETCH_TIMEOUT_MS);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+// Upstream bodies aren't guaranteed to be the shape we asked for (error envelopes, proxy
+// pages), so narrow before reading nested fields — a bad body falls back, never throws.
+function thumbnailImageUrl(body: unknown): UserProfileResponseDto["avatarUrl"] {
+  if (!isRecord(body) || !Array.isArray(body.data)) return null;
+
+  const [thumbnail] = body.data;
+  if (!isRecord(thumbnail) || typeof thumbnail.imageUrl !== "string") {
+    return null;
+  }
+  return thumbnail.imageUrl;
+}
+
+// Only the fields the card would crash on are checked — the rest render as-is
+function isProfileResponse(
+  body: unknown,
+): body is ApiResponse<UserProfileResponseDto> {
+  if (!isRecord(body) || !isRecord(body.data)) return false;
+
+  return (
+    typeof body.data.robloxUsername === "string" &&
+    Array.isArray(body.data.inventory)
+  );
+}
+
 export async function readAssetDataUri(url: URL) {
   const buffer = await readFile(url);
   return `data:image/png;base64,${buffer.toString("base64")}`;
@@ -90,8 +118,7 @@ export async function loadAvatar(
     );
     if (!res.ok) return null;
 
-    const data = await res.json();
-    return loadRemoteImage(data?.data?.[0]?.imageUrl ?? null);
+    return loadRemoteImage(thumbnailImageUrl(await res.json()));
   } catch {
     return null;
   }
@@ -107,7 +134,9 @@ export async function getProfile(
     );
     if (!res.ok) return null;
 
-    const body: ApiResponse<UserProfileResponseDto> = await res.json();
+    const body: unknown = await res.json();
+    if (!isProfileResponse(body)) return null;
+
     return body.data;
   } catch {
     return null;
