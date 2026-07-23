@@ -10,6 +10,7 @@ interface BlogPaginationProps {
   page: number;
   totalPages: number;
   basePath: string;
+  query?: string;
 }
 
 const BUTTON_BASE =
@@ -22,13 +23,19 @@ export default function BlogPagination({
   page,
   totalPages,
   basePath,
+  query,
 }: BlogPaginationProps) {
   const t = useTranslations("COMMON");
 
   if (totalPages <= 1) return null;
 
-  const getPageHref = (target: number): Route =>
-    (target <= 1 ? basePath : `${basePath}?page=${target}`) as Route;
+  const getPageHref = (target: number): Route => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (target > 1) params.set("page", String(target));
+    const qs = params.toString();
+    return (qs ? `${basePath}?${qs}` : basePath) as Route;
+  };
 
   return (
     <div className="flex items-center justify-center gap-4 pt-12 text-white">

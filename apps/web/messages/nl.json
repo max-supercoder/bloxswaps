@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "Zoekgidsen, waarden, codes...",
+        "CLEAR": "Zoeken wissen",
+        "POPULAR_GAMES": "Populaire spellen",
+        "SEE_ALL_RESULTS": "Bekijk alle resultaten voor \"{query}\"",
+        "NO_SUGGESTIONS": "Geen overeenkomende artikelen",
+        "RESULTS_TITLE_PART_1": "Zoeken",
+        "RESULTS_TITLE_PART_2": "Resultaten",
+        "NO_RESULTS": "Er zijn geen artikelen gevonden voor \"{query}\"."
+      },
       "NO_POSTS": {
         "MESSAGE": "Momenteel geen blogposts gevonden.",
         "CHECK_BACK": "Kom binnenkort terug voor nieuwe content!"

@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "Căutați ghiduri, valori, coduri...",
+        "CLEAR": "Căutare clară",
+        "POPULAR_GAMES": "Jocuri populare",
+        "SEE_ALL_RESULTS": "Vedeți toate rezultatele pentru „{query}”",
+        "NO_SUGGESTIONS": "Nu există articole corespunzătoare",
+        "RESULTS_TITLE_PART_1": "Căutare",
+        "RESULTS_TITLE_PART_2": "Rezultate",
+        "NO_RESULTS": "Nu s-au găsit articole pentru „{query}”."
+      },
       "NO_POSTS": {
         "MESSAGE": "Momentan nu s-au găsit postări de blog.",
         "CHECK_BACK": "Revino curând pentru conținut nou!"

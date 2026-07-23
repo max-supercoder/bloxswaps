@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "Cari panduan, nilai, kode...",
+        "CLEAR": "Pencarian yang jelas",
+        "POPULAR_GAMES": "Game Populer",
+        "SEE_ALL_RESULTS": "Lihat semua hasil untuk \"{query}\"",
+        "NO_SUGGESTIONS": "Tidak ada artikel yang sesuai",
+        "RESULTS_TITLE_PART_1": "Cari",
+        "RESULTS_TITLE_PART_2": "Hasil",
+        "NO_RESULTS": "Tidak ditemukan artikel untuk \"{query}\"."
+      },
       "NO_POSTS": {
         "MESSAGE": "Belum ada post blog saat ini.",
         "CHECK_BACK": "Cek lagi nanti untuk konten baru!"

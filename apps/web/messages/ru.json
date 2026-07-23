@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "Руководства по поиску, значения, коды...",
+        "CLEAR": "Очистить поиск",
+        "POPULAR_GAMES": "Популярные игры",
+        "SEE_ALL_RESULTS": "Посмотреть все результаты по запросу «{query}»",
+        "NO_SUGGESTIONS": "Соответствующих статей нет",
+        "RESULTS_TITLE_PART_1": "Поиск",
+        "RESULTS_TITLE_PART_2": "Результаты",
+        "NO_RESULTS": "Статей с тегом «{query}» не найдено."
+      },
       "NO_POSTS": {
         "MESSAGE": "На данный момент записей в блоге не найдено.",
         "CHECK_BACK": "Загляните к нам, чтобы увидеть новые материалы!"

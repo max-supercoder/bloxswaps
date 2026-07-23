@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "ابحث عن الأدلة والقيم والرموز...",
+        "CLEAR": "مسح البحث",
+        "POPULAR_GAMES": "الألعاب الشهيرة",
+        "SEE_ALL_RESULTS": "عرض جميع النتائج لـ \"{query}\"",
+        "NO_SUGGESTIONS": "لا توجد مقالات مطابقة",
+        "RESULTS_TITLE_PART_1": "بحث",
+        "RESULTS_TITLE_PART_2": "النتائج",
+        "NO_RESULTS": "لم يتم العثور على أي مقالات لـ \"{query}\"."
+      },
       "NO_POSTS": {
         "MESSAGE": "لا توجد مقالات في الوقت الحالي.",
         "CHECK_BACK": "تفقد مجدداً قريباً لمحتوى جديد!"

@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "Panduan carian, nilai, kod...",
+        "CLEAR": "Bersihkan carian",
+        "POPULAR_GAMES": "Permainan Popular",
+        "SEE_ALL_RESULTS": "Lihat semua keputusan untuk \"{query}\"",
+        "NO_SUGGESTIONS": "Tiada artikel yang sepadan",
+        "RESULTS_TITLE_PART_1": "Carian",
+        "RESULTS_TITLE_PART_2": "Keputusan",
+        "NO_RESULTS": "Tiada artikel ditemui untuk \"{query}\"."
+      },
       "NO_POSTS": {
         "MESSAGE": "Tiada pos blog ditemui buat masa ini.",
         "CHECK_BACK": "Semak semula nanti untuk kandungan baharu!"

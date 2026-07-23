@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "Rechercher les guides, les valeurs, les codes…",
+        "CLEAR": "Recherche claire",
+        "POPULAR_GAMES": "Jeux populaires",
+        "SEE_ALL_RESULTS": "Voir tous les résultats pour « {query} »",
+        "NO_SUGGESTIONS": "Aucun article correspondant",
+        "RESULTS_TITLE_PART_1": "Rechercher",
+        "RESULTS_TITLE_PART_2": "Résultats",
+        "NO_RESULTS": "Aucun article n'a été trouvé pour « {query} »."
+      },
       "NO_POSTS": {
         "MESSAGE": "Aucun article de blog n'a été trouvé pour le moment.",
         "CHECK_BACK": "Revenez bientôt pour un nouveau contenu !"

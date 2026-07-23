@@ -2,7 +2,7 @@ import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { ClientError } from "graphql-request";
 import { unstable_cache } from "next/cache";
-import type { BlogPageItem } from "./types";
+import type { BlogCollectionItem, BlogPageItem } from "./types";
 
 // Contentful returns UNRESOLVABLE_LINK errors (e.g. an alternate that points at an
 // unpublished or deleted entry) alongside usable partial data; graphql-request
@@ -21,18 +21,29 @@ async function queryWithPartialData<T>(
   }
 }
 
-async function fetchAllBlogPosts(locale: string) {
-  const client = getContentfulClient({ preview: false });
+const CONTENTFUL_PAGE_SIZE = 100;
+const MAX_CONTENTFUL_PAGES = 20;
+
+async function fetchAllBlogPosts(locale: string, preview = false) {
+  const client = getContentfulClient({ preview });
+  const posts: BlogCollectionItem[] = [];
   try {
-    const result = await client.GetBlogPostCollection({
-      limit: 100,
-      preview: false,
-      locale,
-    });
-    return result.blogCollection?.items?.filter((item) => !!item) || [];
+    for (let page = 0; page < MAX_CONTENTFUL_PAGES; page += 1) {
+      const result = await client.GetBlogPostCollection({
+        limit: CONTENTFUL_PAGE_SIZE,
+        skip: page * CONTENTFUL_PAGE_SIZE,
+        preview,
+        locale,
+      });
+      const items = result.blogCollection?.items ?? [];
+      posts.push(...items.filter((item) => !!item));
+      if (items.length < CONTENTFUL_PAGE_SIZE) break;
+    }
+    return posts;
   } catch (error) {
     console.error(`Error fetching blog posts (locale: ${locale}):`, error);
-    return [];
+    if (posts.length > 0) throw error;
+    return posts;
   }
 }
 
@@ -142,7 +153,7 @@ async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
 const REVALIDATE_PERIOD = 86400;
 
 const cachedGetAllBlogPosts = unstable_cache(
-  fetchAllBlogPosts,
+  (locale: string) => fetchAllBlogPosts(locale, false),
   ["contentful-all-blog-posts"],
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
@@ -182,18 +193,8 @@ const cachedGetCategoryPostItems = unstable_cache(
 
 const getAllCategories = (locale: string) => cachedGetAllCategories(locale);
 
-const getAllBlogPosts = async (locale: string, preview = false) => {
-  if (preview) {
-    const client = getContentfulClient({ preview: true });
-    const result = await client.GetBlogPostCollection({
-      limit: 100,
-      preview: true,
-      locale,
-    });
-    return result.blogCollection?.items?.filter((item) => !!item) || [];
-  }
-  return cachedGetAllBlogPosts(locale);
-};
+const getAllBlogPosts = (locale: string, preview = false) =>
+  preview ? fetchAllBlogPosts(locale, true) : cachedGetAllBlogPosts(locale);
 
 const getBlogPost = async (
   slug: string,

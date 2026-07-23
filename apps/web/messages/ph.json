@@ -783,6 +783,16 @@
       "BROWSE_BY_GAME": {
         "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
+      "SEARCH": {
+        "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
+        "CLEAR": "I-clear ang paghahanap",
+        "POPULAR_GAMES": "Mga Sikat na Laro",
+        "SEE_ALL_RESULTS": "Tingnan ang lahat ng resulta para sa \"{query}\"",
+        "NO_SUGGESTIONS": "Walang tumutugmang mga artikulo",
+        "RESULTS_TITLE_PART_1": "Maghanap",
+        "RESULTS_TITLE_PART_2": "Mga resulta",
+        "NO_RESULTS": "Walang artikulong natagpuan para sa \"{query}\"."
+      },
       "NO_POSTS": {
         "MESSAGE": "Walang blog posts sa ngayon.",
         "CHECK_BACK": "Bumalik ulit para sa bagong content!"
