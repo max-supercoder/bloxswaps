@@ -138,23 +138,20 @@ export class AdbService {
     adbPort: NonNullable<Bot["adbPort"]>,
   ): Promise<void> {
     return this.withDeviceLock(ip, adbPort, async () => {
-      // Check if already connected
-      const devices = await this.executeAdbCommand("devices");
+      // A guest only counts as reachable in the "device" state. Parse each line to an exact endpoint
+      // and state — an offline/unauthorized entry still lists ip:port, and a prefix/substring match
+      // would treat a wedged guest as connected and skip the power-cycle escalation the loop needs.
+      const isOnline = (devices: string) =>
+        devices.split("\n").some((line) => {
+          const [endpoint, state] = line.trim().split(/\s+/);
+          return endpoint === `${ip}:${adbPort}` && state === "device";
+        });
 
-      const isConnected = devices
-        .split("\n")
-        .some(
-          (line) =>
-            line.startsWith(`${ip}:${adbPort}`) && line.includes("device"),
-        );
-      if (isConnected) return;
+      if (isOnline(await this.executeAdbCommand("devices"))) return;
 
-      // Not connected, try to connect
       await this.executeAdbCommand(`connect ${ip}:${adbPort}`);
 
-      // Verify connection was successful
-      const result = await this.executeAdbCommand("devices");
-      if (!result.includes(`${ip}:${adbPort}`))
+      if (!isOnline(await this.executeAdbCommand("devices")))
         throw new Error(`Failed to connect to ADB device ${ip}:${adbPort}`);
     });
   }
