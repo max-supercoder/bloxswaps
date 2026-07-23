@@ -618,10 +618,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
-    // From the 3rd attempt on, power-cycle the whole guest before reconnecting: two app relaunches
-    // failing means a plain restart isn't recovering it, and a crash-looping app keeps adb reachable —
-    // so reboot regardless of whether the guest still answers adb, not only when it's unreachable. The
-    // wrapper checks adb-remote and alerts if it's off.
+    // From the 3rd attempt on, power-cycle the guest regardless of adb — a crash-looping app keeps adb
+    // reachable, so an app-only relaunch never clears it and a reachability check alone would skip it.
     if (attempts + 1 >= EMULATOR_REBOOT_ON_ATTEMPT) {
       await this.escalateEmulatorRestart(bot);
     }
