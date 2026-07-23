@@ -1,4 +1,4 @@
-import { actionableLegs, checkImpersonation } from "@bloxswaps/common";
+import { actionableLegs, checkImpersonationPair } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
@@ -165,20 +165,14 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     players: PlayerWithTradeStatus[],
   ) {
     for (const player of players) {
-      const usernameCheck = checkImpersonation(player.username);
-      const displayNameCheck = checkImpersonation(player.displayName);
-      const isLikelyImpersonator =
-        usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
+      const impersonation = checkImpersonationPair(
+        player.username,
+        player.displayName,
+      );
+      const isLikelyImpersonator = impersonation.isImpersonator;
 
       if (!player.isBot && isLikelyImpersonator) {
-        const match = usernameCheck.isImpersonator
-          ? usernameCheck
-          : displayNameCheck;
-        const method = match.isCloseToBotName
-          ? match.hasCore && match.hasSwap
-            ? "pattern+editdist"
-            : "editdist"
-          : "pattern";
+        const method = impersonation.method;
         const bot = await this.ctx.prisma.bot.findUnique({
           where: { id: botId },
         });
@@ -192,7 +186,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
             `**Source:** lobby_check`,
           IMPERSONATION_ALERTS_WEBHOOK,
         );
-        if (match.isCloseToBotName) {
+        if (impersonation.isCloseToBotName) {
           void this.ctx.userService
             .banByRobloxUserId(
               player.userId.toString(),

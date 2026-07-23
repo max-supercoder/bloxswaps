@@ -8,14 +8,29 @@ import {
   type OnModuleInit,
 } from "@nestjs/common";
 import type { BotWebSocket } from "../../common/types/connection.types";
-import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
+import {
+  BOT_CONNECTION_TIMEOUT_DURATION,
+  EMULATOR_REBOOT_ON_ATTEMPT,
+  EMULATOR_RESTART_TIMEOUT_MS,
+  MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
+} from "../../constants/bot.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { NotificationService } from "../notification/notification.service";
 import type { SettlementCorruptMessage } from "../websocket/schemas";
-import { AdbService } from "./adb.service";
+import { AdbRemoteDisabledError, AdbService } from "./adb.service";
 import { MessagingService } from "./messaging.service";
 import { VipServerService } from "./vip-server.service";
+
+// A power-cycle can't be attempted right now (another restart holds the per-device or per-host slot).
+// A retry-next-backoff, not a bot failure — the reconnect loop must not count it as a failed attempt.
+class EmulatorRestartDeferredError extends Error {
+  constructor() {
+    super(
+      "Emulator restart deferred — its device or host restart slot is busy",
+    );
+  }
+}
 
 // Live-set TTL outlasts the periodic refresh cadence — if the bot process dies
 // the set expires within BOTS_LIVE_TTL_SECONDS and live inventory drops to zero.
@@ -54,6 +69,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // Per-host launch stagger: in-flight launch count + reconnects queued for a slot
   private readonly hostLaunchActive = new Map<Bot["ip"], number>();
   private readonly hostLaunchWaiters = new Map<Bot["ip"], Array<() => void>>();
+
+  // Emulator power-cycle guards: never race two restarts on the same device (keyed ip:adbPort), and
+  // cap concurrent cold-boots per host since booting several Android guests at once thrashes it.
+  private readonly restartingEmulators = new Set<string>();
+  private readonly hostRestartActive = new Map<Bot["ip"], number>();
+
+  // Bots already alerted that their emulator's adb-remote is off, so a human is pinged once rather
+  // than every reconnect cycle. Cleared when the bot successfully reconnects.
+  private readonly adbRemoteDisabledAlerted = new Set<Bot["id"]>();
 
   // Configuration
   private readonly maxReconnectAttempts = 5;
@@ -123,6 +147,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     // Clear reconnection state
     this.reconnecting.delete(botId);
     this.reconnectAttempts.delete(botId);
+    this.adbRemoteDisabledAlerted.delete(botId);
 
     // Set last reconnect time to now
     this.lastReconnectTime.set(botId, Date.now());
@@ -483,6 +508,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         this.releaseLaunchSlot(bot.ip);
       }
     } catch (error) {
+      // A deferred restart (host busy) or a disabled adb-remote (already alerted) isn't this bot
+      // failing to recover — don't burn a reconnect attempt; the next backoff cycle retries.
+      if (
+        error instanceof EmulatorRestartDeferredError ||
+        error instanceof AdbRemoteDisabledError
+      )
+        return;
       const current = this.reconnectAttempts.get(botId) ?? 0;
       this.reconnectAttempts.set(botId, current + 1);
       throw error;
@@ -513,6 +545,64 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
+   * Power-cycle a wedged emulator, guarded so two restarts never race on the same device and no
+   * more than MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST run per host. If MuMu's adb-remote is off a
+   * restart can't help, so we alert and skip rather than loop restarts that can never confirm.
+   */
+  private async escalateEmulatorRestart(bot: Bot): Promise<void> {
+    const { ip, adbPort } = validateBotConnection(bot);
+    const key = `${ip}:${adbPort}`;
+
+    // Another restart already holds this device or the host's single cold-boot slot — defer without
+    // penalising the bot; the next backoff cycle retries.
+    if (this.restartingEmulators.has(key))
+      throw new EmulatorRestartDeferredError();
+    const active = this.hostRestartActive.get(ip) ?? 0;
+    if (active >= MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST)
+      throw new EmulatorRestartDeferredError();
+
+    this.restartingEmulators.add(key);
+    this.hostRestartActive.set(ip, active + 1);
+    try {
+      this.logger.warn(
+        `[RESTART] Power-cycling emulator for bot ${bot.id} (${key})`,
+      );
+      await this.adbService.restartEmulator(ip, adbPort);
+      await this.adbService.waitForDeviceOnline(
+        ip,
+        adbPort,
+        EMULATOR_RESTART_TIMEOUT_MS,
+      );
+      this.logger.log(`[RESTART] Emulator for bot ${bot.id} back online`);
+    } catch (error) {
+      if (error instanceof AdbRemoteDisabledError) {
+        // A restart can't fix a disabled adb-remote — alert a human once, then propagate so the
+        // reconnect loop stops retrying-as-failure without disabling the bot.
+        if (!this.adbRemoteDisabledAlerted.has(bot.id)) {
+          this.adbRemoteDisabledAlerted.add(bot.id);
+          this.notificationService.sendDiscordNotification(
+            [
+              `**⚠️ ADB remote disabled** — ${bot.name} (${bot.id})`,
+              `Emulator \`${key}\` has ADB remote turned off; auto-restart can't recover it. Re-enable ADB in the MuMu settings.`,
+            ].join("\n"),
+            VIP_SERVER_WEBHOOK,
+          );
+          this.logger.error(
+            `[RESTART] ADB remote disabled on ${key}; manual fix needed`,
+          );
+        }
+      }
+      throw error;
+    } finally {
+      this.restartingEmulators.delete(key);
+      this.hostRestartActive.set(
+        ip,
+        Math.max(0, (this.hostRestartActive.get(ip) ?? 1) - 1),
+      );
+    }
+  }
+
+  /**
    * Core reconnection logic
    * @param botId - The ID of the bot to reconnect
    * @returns True if the bot was successfully reconnected, false otherwise
@@ -528,7 +618,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
-    await this.adbService.connectToDevice(ip, adbPort);
+    try {
+      await this.adbService.connectToDevice(ip, adbPort);
+    } catch (error) {
+      // adb unreachable. From the 3rd attempt on, the guest itself is likely wedged — power-cycle it
+      // (the wrapper checks adb-remote and alerts if it's off) then reconnect. Earlier attempts rethrow.
+      if (attempts + 1 < EMULATOR_REBOOT_ON_ATTEMPT) throw error;
+      await this.escalateEmulatorRestart(bot);
+      await this.adbService.connectToDevice(ip, adbPort);
+    }
 
     try {
       await this.adbService.injectCookie(ip, adbPort, cookie);

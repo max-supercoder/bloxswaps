@@ -1,4 +1,4 @@
-import { checkImpersonation } from "@bloxswaps/common";
+import { checkImpersonationPair } from "@bloxswaps/common";
 import {
   type FriendRequestListener,
   RobloxClient,
@@ -220,23 +220,17 @@ export class FriendRequestService {
       return true;
     }
 
-    const usernameCheck = checkImpersonation(playerInfo.name);
-    const displayNameCheck = checkImpersonation(playerInfo.displayName);
-    if (!usernameCheck.isImpersonator && !displayNameCheck.isImpersonator)
-      return false;
+    const impersonation = checkImpersonationPair(
+      playerInfo.name,
+      playerInfo.displayName,
+    );
+    if (!impersonation.isImpersonator) return false;
 
-    const match = usernameCheck.isImpersonator
-      ? usernameCheck
-      : displayNameCheck;
-    const isHighConfidence = match.isCloseToBotName;
-    const method = isHighConfidence
-      ? match.hasCore && match.hasSwap
-        ? "pattern+editdist"
-        : "editdist"
-      : "pattern";
+    const isHighConfidence = impersonation.isCloseToBotName;
+    const method = impersonation.method;
     const action = isHighConfidence
       ? "Blocked on all bots + banned"
-      : "Friend request declined (pattern-only, no ban)";
+      : "Friend request declined (no ban)";
 
     this.logger.warn(
       `[FriendRequest] Impersonator detected (${method}) for ${playerInfo.name} (${userId}) — ${action}`,

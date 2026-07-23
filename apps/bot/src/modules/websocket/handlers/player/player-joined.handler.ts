@@ -1,4 +1,4 @@
-import { checkImpersonation } from "@bloxswaps/common";
+import { checkImpersonationPair } from "@bloxswaps/common";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
@@ -48,10 +48,8 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     const { userTrade, recentRequestId } =
       await this.getPlayerTradeStatus(username);
 
-    const usernameCheck = checkImpersonation(username);
-    const displayNameCheck = checkImpersonation(displayName);
-    const isLikelyImpersonator =
-      usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
+    const impersonation = checkImpersonationPair(username, displayName);
+    const isLikelyImpersonator = impersonation.isImpersonator;
 
     const isBot = await this.ctx.prisma.bot.findUnique({
       where: { id: playerId.toString() },
@@ -60,15 +58,8 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     const hasNoTradeOrInventoryRequest = !userTrade && !recentRequestId;
 
     if (!isBot && isLikelyImpersonator) {
-      const match = usernameCheck.isImpersonator
-        ? usernameCheck
-        : displayNameCheck;
-      const isHighConfidence = match.isCloseToBotName;
-      const method = match.isCloseToBotName
-        ? match.hasCore && match.hasSwap
-          ? "pattern+editdist"
-          : "editdist"
-        : "pattern";
+      const isHighConfidence = impersonation.isCloseToBotName;
+      const method = impersonation.method;
       const bot = await this.ctx.prisma.bot.findUnique({
         where: { id: botId },
       });

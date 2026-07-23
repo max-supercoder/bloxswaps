@@ -1,5 +1,11 @@
 import { PrismaService } from "@bloxswaps/nest";
-import { Injectable, Logger } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
+import { ITEM_DETAILS_SYNC_INTERVAL_MS } from "../../../constants/trade.constants";
 import { InventoryService } from "../../inventory/inventory.service";
 import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { createBotActionRequest } from "../../websocket/utils/communication";
@@ -44,13 +50,21 @@ interface TriggerItemDetailsSyncResponse {
   error?: string;
 }
 
+interface UpdateItemImagesResponse {
+  success: boolean;
+  updated?: number;
+  skipped?: number;
+  error?: string;
+}
+
 /**
  * Socket.IO Inventory Handlers for Admin Panel
  * Handles all inventory-related operations from the admin interface
  */
 @Injectable()
-export class InventorySocketIoHandler {
+export class InventorySocketIoHandler implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(InventorySocketIoHandler.name);
+  private itemDetailsSyncInterval?: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -58,6 +72,18 @@ export class InventorySocketIoHandler {
     private readonly wsManager: WebSocketManagerService,
     private readonly gameSessionManager: GameSessionManagerService,
   ) {}
+
+  // Periodically pull the item catalog from a bot; storeItemDetails no-ops unless the count changed.
+  onModuleInit(): void {
+    this.itemDetailsSyncInterval = setInterval(() => {
+      void this.triggerItemDetailsSync(undefined, () => {});
+    }, ITEM_DETAILS_SYNC_INTERVAL_MS);
+  }
+
+  onModuleDestroy(): void {
+    if (this.itemDetailsSyncInterval)
+      clearInterval(this.itemDetailsSyncInterval);
+  }
 
   /**
    * Get bot inventory
@@ -300,6 +326,26 @@ export class InventorySocketIoHandler {
       if (callback) callback({ success: true, data: response });
     } catch (error) {
       this.logger.error("Error triggering item details sync:", error);
+      if (callback)
+        callback({
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+  };
+
+  /**
+   * Refresh item thumbnails — updates real images only, leaving blocked (placeholder/manual) ones alone.
+   */
+  updateItemImages = async (
+    callback: (data: UpdateItemImagesResponse) => void,
+  ): Promise<void> => {
+    try {
+      this.logger.log("Update item images request received");
+      const result = await this.inventoryService.refreshItemImages();
+      if (callback) callback({ success: true, ...result });
+    } catch (error) {
+      this.logger.error("Error refreshing item images:", error);
       if (callback)
         callback({
           success: false,
