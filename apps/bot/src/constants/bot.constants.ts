@@ -42,6 +42,9 @@ export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 // Reconnect attempt (1-indexed) from which a failed adb connect escalates to a full emulator power-cycle instead of just relaunching the app - two relaunches failing means the guest itself is likely wedged, which an app restart can't fix.
 export const EMULATOR_REBOOT_ON_ATTEMPT = 3;
 
+// A reconnect only clears the attempt counter once its socket has held this long - one that registers then drops sooner (a crash-looping app) stays a failed attempt, so the loop climbs to EMULATOR_REBOOT_ON_ATTEMPT and power-cycles instead of resetting on every flap - 20 seconds.
+export const RECONNECT_STABLE_WINDOW_MS = 20 * 1000;
+
 // Overall budget for a power-cycled emulator to boot and expose adb again (we poll adb connect until the device is online) - MuMu guests take ~30-90s, so give headroom.
 export const EMULATOR_RESTART_TIMEOUT_MS = 180 * 1000;
 

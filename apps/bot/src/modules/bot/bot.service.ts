@@ -13,6 +13,7 @@ import {
   EMULATOR_REBOOT_ON_ATTEMPT,
   EMULATOR_RESTART_TIMEOUT_MS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
+  RECONNECT_STABLE_WINDOW_MS,
 } from "../../constants/bot.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
@@ -57,6 +58,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly reconnecting = new Map<Bot["id"], symbol>();
   private readonly reconnectAttempts = new Map<Bot["id"], number>();
   private readonly lastReconnectTime = new Map<Bot["id"], number>();
+  // When each bot's socket last registered — a drop within RECONNECT_STABLE_WINDOW_MS is scored a flap.
+  private readonly connectedAt = new Map<Bot["id"], number>();
 
   // Bots already alerted as not-in-game, so the presence check doesn't re-alert them every tick.
   private readonly presenceDownAlerted = new Set<Bot["id"]>();
@@ -146,7 +149,6 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     // Clear reconnection state
     this.reconnecting.delete(botId);
-    this.reconnectAttempts.delete(botId);
     this.adbRemoteDisabledAlerted.delete(botId);
 
     // Set last reconnect time to now
@@ -155,6 +157,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     // Update the activeBots map if a WebSocket is provided
     if (ws) {
       this.activeBots.set(botId, ws);
+      this.connectedAt.set(botId, Date.now());
+      // Clear the attempt counter only once the socket holds RECONNECT_STABLE_WINDOW_MS — a connect
+      // that flaps within it (a crash-looping app) keeps its attempts so the loop reaches the reboot.
+      setTimeout(() => {
+        if (this.activeBots.get(botId) === ws)
+          this.reconnectAttempts.delete(botId);
+      }, RECONNECT_STABLE_WINDOW_MS);
       this.logger.log(
         `[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`,
       );
@@ -179,6 +188,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   handleDisconnection(botId: Bot["id"], ws?: BotWebSocket): void {
     if (ws && this.activeBots.get(botId) !== ws) return;
     if (this.activeBots.has(botId)) this.activeBots.delete(botId);
+    // A socket that dropped within the window is a flap (a crash-looping app) — score it a failed
+    // attempt so the reconnect loop climbs to the power-cycle instead of resetting on every cycle.
+    const connectedAt = this.connectedAt.get(botId);
+    this.connectedAt.delete(botId);
+    if (connectedAt && Date.now() - connectedAt < RECONNECT_STABLE_WINDOW_MS)
+      this.reconnectAttempts.set(
+        botId,
+        (this.reconnectAttempts.get(botId) ?? 0) + 1,
+      );
     this.logger.log(`Bot ${botId} disconnected`);
     this.syncRedisLiveSet();
 
@@ -357,6 +375,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.reconnecting.delete(botId);
     this.reconnectAttempts.delete(botId);
     this.lastReconnectTime.delete(botId);
+    this.connectedAt.delete(botId);
     this.logger.log(`[BOT_MANAGER] Cleared reconnect state for bot ${botId}`);
   }
 
@@ -370,6 +389,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.activeBots.delete(botId);
     this.reconnectAttempts.delete(botId);
     this.lastReconnectTime.delete(botId);
+    this.connectedAt.delete(botId);
     this.syncRedisLiveSet();
     await this.tryReconnect(botId, true);
   }
@@ -489,7 +509,6 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         );
         await this.waitForConnection(botId);
 
-        this.reconnectAttempts.delete(botId);
         this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
 
         this.prisma.bot
