@@ -22,6 +22,7 @@ const {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } = require("node:fs");
 const { homedir, tmpdir } = require("node:os");
@@ -32,6 +33,28 @@ const path = require("node:path");
 const puppeteer = addExtra(require("rebrowser-puppeteer-core"));
 puppeteer.use(StealthPlugin());
 
+// ─── logging ───────────────────────────────────────────────────────────────
+
+const pad = (s, w) => String(s).padEnd(w);
+const ts = () => {
+  const d = new Date();
+  return [d.getHours(), d.getMinutes(), d.getSeconds()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+};
+
+const SYS = (m) => console.log(`  ${ts()}   ${pad("SYS", 6)} ${m}`);
+const INFO = (m) => console.log(`  ${ts()}   ${pad("INFO", 6)} ${m}`);
+const OK = (m) => console.log(`  ${ts()}    ${pad("OK", 5)} ${m}`);
+const WARN = (m) => console.log(`  ${ts()}   ${pad("WARN", 6)} ${m}`);
+const ERR = (m) => console.log(`  ${ts()}   ${pad("ERR", 6)} ${m}`);
+const DIV = () =>
+  console.log(
+    `  ${ts()}   SYS    ──────────────────────────────────────────────────`,
+  );
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 // ─── config ────────────────────────────────────────────────────────────────
 
 // CHROME_PATH lets you point at a specific Chrome (e.g. the Chrome-for-Testing
@@ -39,7 +62,7 @@ puppeteer.use(StealthPlugin());
 const CHROME_EXE = process.env.CHROME_PATH || executablePath();
 // Chrome auto-updates the Web-Store-installed extensions in this profile, so build from the newest
 // installed version and a Chrome update flows through without re-vendoring. Falls back to the bundled
-// copy when it isn't installed; set EXTENSIONS_PIN_BUNDLED=1 to force the bundled copy.
+// copy when it isn't installed or the copy is incomplete; set EXTENSIONS_PIN_BUNDLED=1 to force bundled.
 const CHROME_EXTENSIONS_DIR =
   process.env.CHROME_EXTENSIONS_DIR ||
   path.join(
@@ -56,13 +79,47 @@ function cmpVersionDir(a, b) {
   return 0;
 }
 
-// Newest installed version of a Chrome extension id, or the bundled fallback if it isn't installed.
+// Every js/css a manifest's content_scripts + background declare — Chrome refuses
+// to load the whole extension if any of these is missing on disk ("Could not load
+// JavaScript/CSS '…' for script"). Content-script/background paths are concrete
+// (never globs), so a plain existsSync check is safe.
+function requiredExtensionFiles(dir) {
+  const manifest = JSON.parse(
+    readFileSync(path.join(dir, "manifest.json"), "utf8"),
+  );
+  const files = [];
+  for (const s of manifest.content_scripts || [])
+    files.push(...(s.js || []), ...(s.css || []));
+  const bg = manifest.background || {};
+  if (bg.service_worker) files.push(bg.service_worker);
+  if (bg.scripts) files.push(...bg.scripts);
+  return files;
+}
+
+// True when the manifest parses and every file it references is present. Chrome
+// mutates its live extension dir during auto-updates, so a version dir (or a copy
+// taken mid-update) can have a manifest but be missing resource files.
+function isExtensionComplete(dir) {
+  if (!existsSync(path.join(dir, "manifest.json"))) return false;
+  try {
+    return requiredExtensionFiles(dir).every((f) =>
+      existsSync(path.join(dir, f)),
+    );
+  } catch {
+    return false; // manifest present but mid-write / unparseable
+  }
+}
+
+// Newest COMPLETE installed version of a Chrome extension id, or the bundled
+// fallback. Skipping incomplete version dirs means a half-written mid-update dir
+// is ignored in favour of the previous good one (Chrome keeps it until the update
+// finalizes), so we never resolve to a partial tree.
 function resolveExtensionSource(extId, fallback) {
   if (process.env.EXTENSIONS_PIN_BUNDLED) return fallback;
   const dir = path.join(CHROME_EXTENSIONS_DIR, extId);
   if (!existsSync(dir)) return fallback;
   const versions = readdirSync(dir)
-    .filter((v) => existsSync(path.join(dir, v, "manifest.json")))
+    .filter((v) => isExtensionComplete(path.join(dir, v)))
     .sort(cmpVersionDir);
   return versions.length
     ? path.join(dir, versions[versions.length - 1])
@@ -77,13 +134,16 @@ function extLabel(dir) {
   return `${version} (${dir.startsWith(CHROME_EXTENSIONS_DIR) ? "chrome" : "bundled"})`;
 }
 
+// In-repo copies, used as the fallback when Chrome's copy is absent or incomplete.
+const YES_BUNDLED = path.join(__dirname, "../captcha-extension");
+const OMO_BUNDLED = path.join(__dirname, "../omo-extension");
 const YES_EXTENSION_SOURCE = resolveExtensionSource(
   "jiofmdifioeejeilfkpegipdjiopiekl",
-  path.join(__dirname, "../captcha-extension"),
+  YES_BUNDLED,
 );
 const OMO_EXTENSION_SOURCE = resolveExtensionSource(
   "dfjghhjachoacpgpkmbpdlpppeagojhe",
-  path.join(__dirname, "../omo-extension"),
+  OMO_BUNDLED,
 );
 // Real desktop window size — viewport tracks the window (see defaultViewport: null)
 const WINDOW_WIDTH = Number(process.env.WINDOW_WIDTH) || 1280;
@@ -188,13 +248,39 @@ function patchTiming(file) {
   writeFileSync(file, src);
 }
 
+// Don't copy the web-store _metadata/ signature into the temp copy: we modify files
+// below, and its presence lets Chrome content-verify (and reject) the modified copy.
+const skipMetadata = (src) => path.basename(src) !== "_metadata";
+
+// Snapshot an extension into a temp dir, verifying the copy is complete. Chrome's
+// live extension dir mutates during auto-updates, so a snapshot can land missing a
+// manifest-referenced file — Chrome then refuses the whole extension ("Could not
+// load JavaScript/CSS '…' for script"). If the snapshot is incomplete, fall back to
+// the bundled copy; the auto-updated one is picked up on the next restart. `extra`
+// lists non-manifest files the build step needs (e.g. configs.json).
+function copyExtension(source, fallback, prefix, extra = []) {
+  const isComplete = (d) =>
+    isExtensionComplete(d) && extra.every((f) => existsSync(path.join(d, f)));
+  const dir = mkdtempSync(path.join(tmpdir(), prefix));
+  cpSync(source, dir, { recursive: true, filter: skipMetadata });
+  if (isComplete(dir)) return dir;
+  rmSync(dir, { recursive: true, force: true });
+  if (source === fallback)
+    throw new Error(`bundled extension ${fallback} is incomplete`);
+  WARN(`incomplete copy from ${source} — falling back to bundled ${fallback}`);
+  const bundledDir = mkdtempSync(path.join(tmpdir(), prefix));
+  cpSync(fallback, bundledDir, { recursive: true, filter: skipMetadata });
+  if (!isComplete(bundledDir))
+    throw new Error(`bundled extension ${fallback} is incomplete`);
+  return bundledDir;
+}
+
 // Inject the YesCaptcha key into a temp copy of the extension. 1.4.5 seeds the key
 // into chrome.storage from BOTH config.js (imported by the service worker) and
 // background.js's own defaults — whichever wins the race. Patch both, or the empty
 // default can clobber the injected key.
 function buildYesExtension(key) {
-  const dir = mkdtempSync(path.join(tmpdir(), "yescaptcha-"));
-  cpSync(YES_EXTENSION_SOURCE, dir, { recursive: true });
+  const dir = copyExtension(YES_EXTENSION_SOURCE, YES_BUNDLED, "yescaptcha-");
   patchClientKey(path.join(dir, "config.js"), key);
   patchClientKey(path.join(dir, "background.js"), key);
   patchTiming(path.join(dir, "config.js"));
@@ -205,8 +291,9 @@ function buildYesExtension(key) {
 // Inject the OmoCaptcha key into a temp copy of the extension (configs.json).
 // The extension background seeds chrome.storage from configs.json on a fresh profile.
 function buildOmoExtension(key) {
-  const dir = mkdtempSync(path.join(tmpdir(), "omocaptcha-"));
-  cpSync(OMO_EXTENSION_SOURCE, dir, { recursive: true });
+  const dir = copyExtension(OMO_EXTENSION_SOURCE, OMO_BUNDLED, "omocaptcha-", [
+    "configs.json",
+  ]);
   const configPath = path.join(dir, "configs.json");
   const cfg = JSON.parse(readFileSync(configPath, "utf8"));
   cfg.api_key = key;
@@ -234,28 +321,6 @@ const PROVIDER_ORDER = (process.env.PROVIDER_ORDER || "omo,yes")
 const PROVIDERS = PROVIDER_ORDER.map((k) => PROVIDER_DEFS[k]).filter(Boolean);
 
 const prisma = new PrismaClient();
-
-// ─── logging ───────────────────────────────────────────────────────────────
-
-const pad = (s, w) => String(s).padEnd(w);
-const ts = () => {
-  const d = new Date();
-  return [d.getHours(), d.getMinutes(), d.getSeconds()]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
-};
-
-const SYS = (m) => console.log(`  ${ts()}   ${pad("SYS", 6)} ${m}`);
-const INFO = (m) => console.log(`  ${ts()}   ${pad("INFO", 6)} ${m}`);
-const OK = (m) => console.log(`  ${ts()}    ${pad("OK", 5)} ${m}`);
-const WARN = (m) => console.log(`  ${ts()}   ${pad("WARN", 6)} ${m}`);
-const ERR = (m) => console.log(`  ${ts()}   ${pad("ERR", 6)} ${m}`);
-const DIV = () =>
-  console.log(
-    `  ${ts()}   SYS    ──────────────────────────────────────────────────`,
-  );
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ─── discord ───────────────────────────────────────────────────────────────
 
