@@ -70,9 +70,8 @@ export default function BlogPostCard({
           </p>
         )}
         <h2 className="text-lg font-bold mb-3">
-          {/* Stretched link: the anchor text is the title only, but the whole card is clickable */}
           <Link
-            className="text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
+            className="line-clamp-2 text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
             href={href as Route}
           >
             {title}

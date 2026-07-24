@@ -80,14 +80,14 @@ export default function BrowseByGame({
               <Link
                 key={post.id}
                 href={post.href as Route}
-                className="group flex gap-4 p-3 rounded-xl bg-dark-blue-two/60 border border-blueGrey/10 hover:border-accent/20 transition-colors duration-200"
+                className="group flex h-28 gap-4 p-3 rounded-xl bg-dark-blue-two/60 border border-blueGrey/10 hover:border-accent/20 transition-colors duration-200"
               >
-                <span className="relative shrink-0 h-[72px] w-28 rounded-lg overflow-hidden bg-black/30">
+                <span className="relative shrink-0 h-full w-28 rounded-lg overflow-hidden bg-black/30">
                   {post.imageUrl ? (
                     <Image
                       fill
                       alt={post.imageAlt}
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="object-fill transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                       sizes="112px"
                       src={post.imageUrl}
@@ -96,7 +96,7 @@ export default function BrowseByGame({
                     <span className="absolute inset-0 bg-dark-blue-two" />
                   )}
                 </span>
-                <span className="min-w-0 flex flex-col">
+                <span className="min-w-0 flex flex-col overflow-hidden">
                   <span className="font-bold text-sm text-white leading-snug line-clamp-2 group-hover:text-accent-hover transition-colors duration-200">
                     {post.title}
                   </span>

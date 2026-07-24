@@ -191,7 +191,6 @@ export default async function BlogIndexPage({
           imageUrl: post.image?.url,
           imageAlt: post.image?.title || post.title || "",
           date: post.sys.firstPublishedAt,
-          category: postCategory(post)?.title ?? null,
         }))
       : [];
 
