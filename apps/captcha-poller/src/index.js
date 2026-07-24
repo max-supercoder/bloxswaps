@@ -252,35 +252,53 @@ function patchTiming(file) {
 // below, and its presence lets Chrome content-verify (and reject) the modified copy.
 const skipMetadata = (src) => path.basename(src) !== "_metadata";
 
+// Copy an extension into a fresh temp dir, returning it only if the snapshot is
+// complete. Returns null on any failure — including cpSync throwing because Chrome
+// deleted the source version dir mid-copy while finalizing an update — cleaning up
+// the temp dir so the caller can fall back.
+function snapshotExtension(source, prefix, isComplete) {
+  const dir = mkdtempSync(path.join(tmpdir(), prefix));
+  try {
+    cpSync(source, dir, { recursive: true, filter: skipMetadata });
+    if (isComplete(dir)) return dir;
+  } catch {}
+  rmSync(dir, { recursive: true, force: true });
+  return null;
+}
+
 // Snapshot an extension into a temp dir, verifying the copy is complete. Chrome's
 // live extension dir mutates during auto-updates, so a snapshot can land missing a
 // manifest-referenced file — Chrome then refuses the whole extension ("Could not
-// load JavaScript/CSS '…' for script"). If the snapshot is incomplete, fall back to
+// load JavaScript/CSS '…' for script"). If the snapshot is unusable, fall back to
 // the bundled copy; the auto-updated one is picked up on the next restart. `extra`
-// lists non-manifest files the build step needs (e.g. configs.json).
+// lists non-manifest files the build step needs (e.g. config.js, configs.json).
 function copyExtension(source, fallback, prefix, extra = []) {
   const isComplete = (d) =>
     isExtensionComplete(d) && extra.every((f) => existsSync(path.join(d, f)));
-  const dir = mkdtempSync(path.join(tmpdir(), prefix));
-  cpSync(source, dir, { recursive: true, filter: skipMetadata });
-  if (isComplete(dir)) return dir;
-  rmSync(dir, { recursive: true, force: true });
+  const dir = snapshotExtension(source, prefix, isComplete);
+  if (dir) return dir;
   if (source === fallback)
-    throw new Error(`bundled extension ${fallback} is incomplete`);
-  WARN(`incomplete copy from ${source} — falling back to bundled ${fallback}`);
-  const bundledDir = mkdtempSync(path.join(tmpdir(), prefix));
-  cpSync(fallback, bundledDir, { recursive: true, filter: skipMetadata });
-  if (!isComplete(bundledDir))
-    throw new Error(`bundled extension ${fallback} is incomplete`);
+    throw new Error(
+      `bundled extension ${fallback} is incomplete or unreadable`,
+    );
+  WARN(`unusable copy from ${source} — falling back to bundled ${fallback}`);
+  const bundledDir = snapshotExtension(fallback, prefix, isComplete);
+  if (!bundledDir)
+    throw new Error(
+      `bundled extension ${fallback} is incomplete or unreadable`,
+    );
   return bundledDir;
 }
 
 // Inject the YesCaptcha key into a temp copy of the extension. 1.4.5 seeds the key
 // into chrome.storage from BOTH config.js (imported by the service worker) and
 // background.js's own defaults — whichever wins the race. Patch both, or the empty
-// default can clobber the injected key.
+// default can clobber the injected key. config.js isn't manifest-referenced, so it's
+// listed explicitly — a snapshot missing it must fall back, not crash the patch below.
 function buildYesExtension(key) {
-  const dir = copyExtension(YES_EXTENSION_SOURCE, YES_BUNDLED, "yescaptcha-");
+  const dir = copyExtension(YES_EXTENSION_SOURCE, YES_BUNDLED, "yescaptcha-", [
+    "config.js",
+  ]);
   patchClientKey(path.join(dir, "config.js"), key);
   patchClientKey(path.join(dir, "background.js"), key);
   patchTiming(path.join(dir, "config.js"));
