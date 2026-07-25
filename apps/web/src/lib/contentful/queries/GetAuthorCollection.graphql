@@ -1,8 +1,10 @@
 query GetAuthorCollection($locale: String!, $preview: Boolean) {
-  authorCollection(preview: $preview, where: { locale: $locale }) {
+  authorCollection(preview: $preview, where: { language: { code: $locale } }) {
     items {
       name
-      locale
+      language {
+        code
+      }
       bio
       jobTitle
       seoMetaTitle

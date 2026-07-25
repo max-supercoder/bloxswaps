@@ -14,8 +14,18 @@ type ContentfulWebhookPayload = {
   };
   fields?: {
     slug?: Record<string, string>;
-    locale?: Record<string, string>;
+    // `language` links a `locale` entry whose id is `locale-<code>`.
+    language?: Record<string, { sys?: { id?: string } }>;
   };
+};
+
+// The webhook payload stores the reference as a link; the locale code is the
+// linked entry's id minus its `locale-` prefix.
+const localeFromLanguage = (
+  language: NonNullable<ContentfulWebhookPayload["fields"]>["language"],
+) => {
+  const id = language?.["en-US"]?.sys?.id ?? language?.en?.sys?.id;
+  return id ? id.replace(/^locale-/, "") : "en";
 };
 
 export async function POST(request: Request) {
@@ -33,8 +43,7 @@ export async function POST(request: Request) {
   const contentType = body.sys?.contentType?.sys?.id;
   const isDeleted = body.sys?.type === "DeletedEntry";
   const slug = body.fields?.slug?.["en-US"] ?? body.fields?.slug?.en;
-  const locale =
-    body.fields?.locale?.["en-US"] ?? body.fields?.locale?.en ?? "en";
+  const locale = localeFromLanguage(body.fields?.language);
   let revalidated: string[] = [];
 
   try {

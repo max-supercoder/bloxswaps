@@ -1,6 +1,6 @@
 import { defaultLocale, locales } from "@app/lib/locales";
 import * as cma from "./cma";
-import { TRANSLATABLE_LOCALES } from "./translate-blog";
+import { localeCodeOf, TRANSLATABLE_LOCALES } from "./translate-blog";
 import type {
   BlogTranslationStatus,
   CmaEntry,
@@ -8,7 +8,7 @@ import type {
   TargetLocale,
 } from "./translate-blog.types";
 
-const localeOf = (entry: CmaEntry) => entry.fields.locale?.["en-US"];
+const localeOf = (entry: CmaEntry) => localeCodeOf(entry);
 const slugOf = (entry: CmaEntry) => entry.fields.slug?.["en-US"] ?? null;
 
 /**

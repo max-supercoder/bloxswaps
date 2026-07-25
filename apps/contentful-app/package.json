@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit --incremental false",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "contentful:app-secret": "node ./scripts/setContentfulAppSecret.mts"
+    "contentful:app-secret": "node ./scripts/setContentfulAppSecret.mts",
+    "contentful:seed-locales": "node ./scripts/seedLocales.mts",
+    "contentful:migrate-locale-field": "node ./scripts/migrateLocaleField.mts"
   },
   "dependencies": {
     "@contentful/app-sdk": "^4.66.0",

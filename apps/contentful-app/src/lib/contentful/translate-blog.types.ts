@@ -18,7 +18,8 @@ export interface CmaEntryFields {
   description?: { "en-US": string };
   summary?: { "en-US": string };
   slug?: { "en-US": string };
-  locale?: { "en-US": string };
+  // Reference to a `locale` entry; its id is `locale-<code>`.
+  language?: { "en-US": { sys: { id: CmaEntry["sys"]["id"] } } };
   body?: { "en-US": Document };
   image?: { "en-US": unknown };
   author?: { "en-US": unknown };

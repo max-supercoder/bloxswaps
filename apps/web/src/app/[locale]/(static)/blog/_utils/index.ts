@@ -277,13 +277,17 @@ const getCategoryPosts = async (
   preview = false,
 ) => {
   const items = await getCategoryPostItems(categorySlug, preview);
-  return items.filter((item) => item.locale === locale);
+  return items.filter((item) => item.language?.code === locale);
 };
 
 const getCategoryPostLocales = async (categorySlug: string) => {
   const items = await getCategoryPostItems(categorySlug, false);
   return [
-    ...new Set(items.flatMap((item) => (item.locale ? [item.locale] : []))),
+    ...new Set(
+      items.flatMap((item) =>
+        item.language?.code ? [item.language.code] : [],
+      ),
+    ),
   ];
 };
 

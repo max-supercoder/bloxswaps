@@ -40,6 +40,29 @@ type EntryLink = { sys: { id: CmaEntry["sys"]["id"] } };
 const isEntryLink = (value: unknown): value is EntryLink =>
   typeof (value as EntryLink)?.sys?.id === "string";
 
+// Blog/author/category link their locale via a `language` reference to a
+// `locale` entry, whose id is `locale-<code>` (see seedLocales). Reading the
+// code off the id avoids an extra CMA fetch per entry.
+const LOCALE_ENTRY_PREFIX = "locale-";
+
+export const localeCodeOf = (entry: CmaEntry) => {
+  const id = entry.fields.language?.["en-US"]?.sys?.id;
+  if (!id) return undefined;
+  return id.startsWith(LOCALE_ENTRY_PREFIX)
+    ? id.slice(LOCALE_ENTRY_PREFIX.length)
+    : id;
+};
+
+const languageLink = (code: string) => ({
+  "en-US": {
+    sys: {
+      type: "Link",
+      linkType: "Entry",
+      id: `${LOCALE_ENTRY_PREFIX}${code}`,
+    },
+  },
+});
+
 // Author and category entries are per-locale and linked to each other via
 // `alternates`. A translated post should point at the entry matching its own
 // locale, falling back to the source link when that locale doesn't exist yet.
@@ -51,12 +74,12 @@ async function resolveLocalizedLink(
   if (!isEntryLink(link)) return undefined;
   try {
     const source = await cma.getEntry(link.sys.id, cmaToken);
-    if (source.fields.locale?.["en-US"] === targetLocale) return link;
+    if (localeCodeOf(source) === targetLocale) return link;
 
     for (const alt of source.fields.alternates?.["en-US"] || []) {
       if (!isEntryLink(alt)) continue;
       const entry = await cma.getEntry(alt.sys.id, cmaToken);
-      if (entry.fields.locale?.["en-US"] === targetLocale) return alt;
+      if (localeCodeOf(entry) === targetLocale) return alt;
     }
   } catch {
     /* fall through to the source link */
@@ -89,9 +112,10 @@ export async function translateBlogEntry(
   const sourceEntry = await cma.getEntry(sourceEntryId, cmaToken);
   const { fields } = sourceEntry;
 
-  if (fields.locale?.["en-US"] !== defaultLocale)
+  const sourceLocale = localeCodeOf(sourceEntry);
+  if (sourceLocale !== defaultLocale)
     throw new Error(
-      `Entry ${sourceEntryId} is not an English blog (locale: ${fields.locale?.["en-US"]})`,
+      `Entry ${sourceEntryId} is not an English blog (locale: ${sourceLocale})`,
     );
   if (
     !fields.title?.["en-US"] ||
@@ -111,7 +135,7 @@ export async function translateBlogEntry(
     if (!link?.sys?.id) continue;
     try {
       const altEntry = await cma.getEntry(link.sys.id, cmaToken);
-      const altLocale = altEntry.fields.locale?.["en-US"];
+      const altLocale = localeCodeOf(altEntry);
       if (altLocale) existingMap.set(altLocale, link.sys.id);
     } catch {
       /* entry may have been deleted */
@@ -177,7 +201,7 @@ export async function translateBlogEntry(
     const entryFields: Record<string, Record<string, unknown>> = {
       title: { "en-US": translatedTitle },
       slug: { "en-US": translatedSlug },
-      locale: { "en-US": targetLocale },
+      language: languageLink(targetLocale),
       body: { "en-US": translatedBody },
       ...(translatedDescription
         ? { description: { "en-US": translatedDescription } }
