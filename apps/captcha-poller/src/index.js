@@ -822,18 +822,21 @@ async function solveViaChallengePage(
     "--ignore-certificate-errors",
   ];
 
-  const browser = await puppeteer.launch({
-    executablePath: CHROME_EXE,
-    headless: false,
-    // Drop puppeteer's --enable-automation (sets navigator.webdriver + a detectable switch)
-    ignoreDefaultArgs: ["--enable-automation"],
-    args: browserArgs,
-    // null → CSS viewport follows the real window size, like a normal browser
-    // (a fixed defaultViewport is a puppeteer fingerprint tell)
-    defaultViewport: null,
-  });
-
+  // Launch inside the try so a launch rejection still runs the finally (ephemeral
+  // extension cleanup).
+  let browser;
   try {
+    browser = await puppeteer.launch({
+      executablePath: CHROME_EXE,
+      headless: false,
+      // Drop puppeteer's --enable-automation (sets navigator.webdriver + a detectable switch)
+      ignoreDefaultArgs: ["--enable-automation"],
+      args: browserArgs,
+      // null → CSS viewport follows the real window size, like a normal browser
+      // (a fixed defaultViewport is a puppeteer fingerprint tell)
+      defaultViewport: null,
+    });
+
     const page = await browser.newPage();
     await page.authenticate({
       username: proxy.username,
@@ -937,8 +940,13 @@ async function solveViaChallengePage(
 
     throw new Error("solve timeout");
   } finally {
-    await browser.close().catch(() => {});
-    if (ext.ephemeral) rmSync(ext.dir, { recursive: true, force: true });
+    if (browser) await browser.close().catch(() => {});
+    // Guard cleanup so a failed rmSync can't replace the solve/launch result
+    if (ext.ephemeral) {
+      try {
+        rmSync(ext.dir, { recursive: true, force: true });
+      } catch {}
+    }
   }
 }
 
