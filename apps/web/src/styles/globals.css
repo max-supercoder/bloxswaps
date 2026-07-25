@@ -410,6 +410,10 @@
   animation: giveaway-sheen 900ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
+@utility animate-hero-rule-draw {
+  animation: hero-rule-draw 900ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
 @utility no-spinners {
   -moz-appearance: textfield;
 
@@ -540,6 +544,18 @@
 
   to {
     transform: translateX(360%) skewX(-12deg);
+  }
+}
+
+/* Accent underline that draws itself out from zero once the hero headline has
+   landed. `both` holds the final width; the global reduced-motion rule snaps it. */
+@keyframes hero-rule-draw {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 9rem;
   }
 }
 

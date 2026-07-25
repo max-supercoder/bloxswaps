@@ -2,7 +2,6 @@
 
 import RadialGlow from "@web/src/app/[locale]/_components/common/RadialGlow";
 import { useTranslations } from "next-intl";
-import { SiRoblox } from "react-icons/si";
 import ServerCard from "./_components/ServerCard";
 import { COMMUNITY_SERVERS, FEATURED_SERVER } from "./_data/tradingServers";
 
@@ -27,19 +26,19 @@ export default function TradingServersClient() {
 
       {/* HEADER */}
       <section className="relative px-9 pt-20 pb-14 text-center sm:px-16 xl:px-56 2xl:px-72">
-        <div className="animate-slide-fade-in flex flex-col items-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-linear-to-b from-white/8 to-white/1 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/75 uppercase shadow-[0_2px_12px_-4px_rgba(0,0,0,0.5)]">
-            <SiRoblox className="size-3.5 text-accent" />
-            {t("HERO.EYEBROW")}
-          </span>
-
-          <h1 className="mt-6 text-4xl leading-[1.05] font-extrabold tracking-tight text-foreground sm:text-5xl xl:text-6xl">
+        <div className="flex flex-col items-center gap-6">
+          <h1 className="animate-slide-fade-in text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-foreground">
             {t.rich("HERO.TITLE", {
               accent: (chunks) => <span className="text-accent">{chunks}</span>,
             })}
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
+          <span
+            aria-hidden
+            className="animate-hero-rule-draw -mt-1 h-0.5 w-36 rounded-full bg-linear-to-r from-transparent via-accent to-transparent [animation-delay:380ms]"
+          />
+
+          <p className="animate-slide-fade-in max-w-xl text-base leading-relaxed text-white/60 sm:text-lg [animation-delay:100ms]">
             {t("HERO.SUBTITLE")}
           </p>
         </div>
