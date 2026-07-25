@@ -290,15 +290,23 @@ function copyExtension(source, fallback, prefix, extra = []) {
   return bundledDir;
 }
 
+// Non-manifest files each builder reads after copying — a snapshot missing one must
+// fall back (copyExtension's `extra`) instead of crashing the patch step, and the same
+// list re-verifies a cached copy before each launch (see makeProvider).
+const YES_EXTRA = ["config.js"];
+const OMO_EXTRA = ["configs.json"];
+
 // Inject the YesCaptcha key into a temp copy of the extension. 1.4.5 seeds the key
 // into chrome.storage from BOTH config.js (imported by the service worker) and
 // background.js's own defaults — whichever wins the race. Patch both, or the empty
-// default can clobber the injected key. config.js isn't manifest-referenced, so it's
-// listed explicitly — a snapshot missing it must fall back, not crash the patch below.
+// default can clobber the injected key.
 function buildYesExtension(key) {
-  const dir = copyExtension(YES_EXTENSION_SOURCE, YES_BUNDLED, "yescaptcha-", [
-    "config.js",
-  ]);
+  const dir = copyExtension(
+    YES_EXTENSION_SOURCE,
+    YES_BUNDLED,
+    "yescaptcha-",
+    YES_EXTRA,
+  );
   patchClientKey(path.join(dir, "config.js"), key);
   patchClientKey(path.join(dir, "background.js"), key);
   patchTiming(path.join(dir, "config.js"));
@@ -309,9 +317,12 @@ function buildYesExtension(key) {
 // Inject the OmoCaptcha key into a temp copy of the extension (configs.json).
 // The extension background seeds chrome.storage from configs.json on a fresh profile.
 function buildOmoExtension(key) {
-  const dir = copyExtension(OMO_EXTENSION_SOURCE, OMO_BUNDLED, "omocaptcha-", [
-    "configs.json",
-  ]);
+  const dir = copyExtension(
+    OMO_EXTENSION_SOURCE,
+    OMO_BUNDLED,
+    "omocaptcha-",
+    OMO_EXTRA,
+  );
   const configPath = path.join(dir, "configs.json");
   const cfg = JSON.parse(readFileSync(configPath, "utf8"));
   cfg.api_key = key;
@@ -319,18 +330,46 @@ function buildOmoExtension(key) {
   return dir;
 }
 
-const YES_EXTENSION_DIR = buildYesExtension(YESCAPTCHA_KEY);
-const OMO_EXTENSION_DIR = OMOCAPTCHA_KEY
-  ? buildOmoExtension(OMOCAPTCHA_KEY)
-  : null;
+// A provider owns a built extension copy and hands out a launch-ready dir. The copy is
+// built once up front (fail-fast + reused while intact), but files can vanish from
+// %TEMP% mid-run — Storage Sense, antivirus, temp cleaners — and Chrome then refuses
+// to load it ("Could not load JavaScript/CSS '…' for script"). acquire() re-verifies
+// before each launch and, if the cached copy lost files, builds a throwaway copy just
+// for that launch (never mutating the shared dir — concurrent launches still use it).
+function makeProvider({ name, retries, extra, build }) {
+  const dir = build();
+  const intact = (d) =>
+    isExtensionComplete(d) && extra.every((f) => existsSync(path.join(d, f)));
+  return {
+    name,
+    retries,
+    acquire() {
+      if (intact(dir)) return { dir, ephemeral: false };
+      WARN(
+        `${name} extension copy ${dir} lost files — rebuilding for this launch`,
+      );
+      return { dir: build(), ephemeral: true };
+    },
+  };
+}
 
 // Provider order via PROVIDER_ORDER (e.g. "yes,omo") — default OmoCaptcha first,
 // then fall back to YesCaptcha. Omo is skipped when unkeyed.
 const PROVIDER_DEFS = {
-  omo: OMO_EXTENSION_DIR
-    ? { name: "OmoCaptcha", dir: OMO_EXTENSION_DIR, retries: OMO_RETRIES }
+  omo: OMOCAPTCHA_KEY
+    ? makeProvider({
+        name: "OmoCaptcha",
+        retries: OMO_RETRIES,
+        extra: OMO_EXTRA,
+        build: () => buildOmoExtension(OMOCAPTCHA_KEY),
+      })
     : null,
-  yes: { name: "YesCaptcha", dir: YES_EXTENSION_DIR, retries: YES_RETRIES },
+  yes: makeProvider({
+    name: "YesCaptcha",
+    retries: YES_RETRIES,
+    extra: YES_EXTRA,
+    build: () => buildYesExtension(YESCAPTCHA_KEY),
+  }),
 };
 const PROVIDER_ORDER = (process.env.PROVIDER_ORDER || "omo,yes")
   .toLowerCase()
@@ -763,9 +802,13 @@ async function solveViaChallengePage(
   const posX = ((slotId - 1) * 60) % 720;
   const posY = ((slotId - 1) * 60) % 400;
 
+  // Re-verify the extension copy right before launch — files can vanish from %TEMP%
+  // between launches, and Chrome refuses to load an extension missing a referenced file.
+  const ext = provider.acquire();
+
   const browserArgs = [
-    `--disable-extensions-except=${provider.dir}`,
-    `--load-extension=${provider.dir}`,
+    `--disable-extensions-except=${ext.dir}`,
+    `--load-extension=${ext.dir}`,
     "--no-sandbox",
     "--disable-setuid-sandbox",
     // Hide the automation surface anti-bots probe for
@@ -779,18 +822,21 @@ async function solveViaChallengePage(
     "--ignore-certificate-errors",
   ];
 
-  const browser = await puppeteer.launch({
-    executablePath: CHROME_EXE,
-    headless: false,
-    // Drop puppeteer's --enable-automation (sets navigator.webdriver + a detectable switch)
-    ignoreDefaultArgs: ["--enable-automation"],
-    args: browserArgs,
-    // null → CSS viewport follows the real window size, like a normal browser
-    // (a fixed defaultViewport is a puppeteer fingerprint tell)
-    defaultViewport: null,
-  });
-
+  // Launch inside the try so a launch rejection still runs the finally (ephemeral
+  // extension cleanup).
+  let browser;
   try {
+    browser = await puppeteer.launch({
+      executablePath: CHROME_EXE,
+      headless: false,
+      // Drop puppeteer's --enable-automation (sets navigator.webdriver + a detectable switch)
+      ignoreDefaultArgs: ["--enable-automation"],
+      args: browserArgs,
+      // null → CSS viewport follows the real window size, like a normal browser
+      // (a fixed defaultViewport is a puppeteer fingerprint tell)
+      defaultViewport: null,
+    });
+
     const page = await browser.newPage();
     await page.authenticate({
       username: proxy.username,
@@ -894,7 +940,13 @@ async function solveViaChallengePage(
 
     throw new Error("solve timeout");
   } finally {
-    await browser.close().catch(() => {});
+    if (browser) await browser.close().catch(() => {});
+    // Guard cleanup so a failed rmSync can't replace the solve/launch result
+    if (ext.ephemeral) {
+      try {
+        rmSync(ext.dir, { recursive: true, force: true });
+      } catch {}
+    }
   }
 }
 
@@ -996,7 +1048,7 @@ async function checkAccounts(accounts) {
   SYS(
     `Providers: ${PROVIDERS.map((p) => `${p.name}(${p.retries})`).join(" -> ")}`,
   );
-  if (!OMO_EXTENSION_DIR)
+  if (!OMOCAPTCHA_KEY)
     WARN("OMOCAPTCHA_KEY not set — OmoCaptcha disabled, using YesCaptcha only");
   SYS(
     `Proxy: ZenRows ${ZENROWS_HOST}:${ZENROWS_PORT} (${ZENROWS_COUNTRY}, fresh session/IP per try)`,
