@@ -54,7 +54,8 @@
       "NEXT": "Halaman seterusnya",
       "GO_TO_PAGE": "Pergi ke halaman {page, number}",
       "JUMP_BACK": "Undur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman"
+      "JUMP_FORWARD": "Maju {count, number} halaman",
+      "PAGED_TITLE": "{title} - Halaman {page, number}"
     }
   },
   "EARN_COINS_MODAL": {

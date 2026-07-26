@@ -54,7 +54,8 @@
       "NEXT": "Next page",
       "GO_TO_PAGE": "Go to page {page, number}",
       "JUMP_BACK": "Jump back {count, number} pages",
-      "JUMP_FORWARD": "Jump forward {count, number} pages"
+      "JUMP_FORWARD": "Jump forward {count, number} pages",
+      "PAGED_TITLE": "{title} - Page {page, number}"
     }
   },
   "EARN_COINS_MODAL": {

@@ -54,7 +54,8 @@
       "NEXT": "Pagina următoare",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",
       "JUMP_BACK": "Sari înapoi {count, number} pagini",
-      "JUMP_FORWARD": "Sari înainte {count, number} pagini"
+      "JUMP_FORWARD": "Sari înainte {count, number} pagini",
+      "PAGED_TITLE": "{title} – Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {

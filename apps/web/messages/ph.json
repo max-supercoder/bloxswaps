@@ -54,7 +54,8 @@
       "NEXT": "Susunod na page",
       "GO_TO_PAGE": "Pumunta sa page {page, number}",
       "JUMP_BACK": "Bumalik ng {count, number} page",
-      "JUMP_FORWARD": "Sumulong ng {count, number} page"
+      "JUMP_FORWARD": "Sumulong ng {count, number} page",
+      "PAGED_TITLE": "{title} - Page {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
