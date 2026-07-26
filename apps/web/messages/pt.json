@@ -54,7 +54,8 @@
       "NEXT": "Próxima página",
       "GO_TO_PAGE": "Ir para a página {page, number}",
       "JUMP_BACK": "Recuar {count, number} páginas",
-      "JUMP_FORWARD": "Avançar {count, number} páginas"
+      "JUMP_FORWARD": "Avançar {count, number} páginas",
+      "PAGED_TITLE": "{title} - Página {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -852,7 +853,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Valores do MM2",
-      "SUBTITLE": "Valores em tempo real, disponibilidade e informações sobre o mercado para todos os artigos.",
+      "SUBTITLE": "Valores de negociação MM2 precisos, que reflitam a oferta e a procura reais.",
       "SEO": {
         "TITLE": "Valores do MM2 - Valores de negociação atualizados dos itens",
         "DESC": "Verifique os valores atuais de todos os itens do MM2. Preços actualizados para facas, armas e animais de estimação. Use valores precisos para fazer trocas justas e aumentar sua coleção."

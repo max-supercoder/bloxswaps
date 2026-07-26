@@ -54,7 +54,8 @@
       "NEXT": "Volgende pagina",
       "GO_TO_PAGE": "Ga naar pagina {page, number}",
       "JUMP_BACK": "Spring {count, number} pagina's terug",
-      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit"
+      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
+      "PAGED_TITLE": "{title} – Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -852,7 +853,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "MM2-waarden",
-      "SUBTITLE": "Live MM2-prijzen, vraag en aanbod, elk uur vernieuwd.",
+      "SUBTITLE": "Nauwkeurige MM2-handelswaarden die de werkelijke vraag en het werkelijke aanbod weerspiegelen.",
       "SEO": {
         "TITLE": "MM2-waarden – Actuele handelswaarden van items",
         "DESC": "Controleer actuele waarden voor alle MM2-items. Bijgewerkte prijzen voor messen, guns en pets. Gebruik nauwkeurige waarden om eerlijke trades te maken en je collectie te laten groeien."

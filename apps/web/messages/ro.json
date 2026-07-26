@@ -54,7 +54,8 @@
       "NEXT": "Pagina următoare",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",
       "JUMP_BACK": "Sari înapoi {count, number} pagini",
-      "JUMP_FORWARD": "Sari înainte {count, number} pagini"
+      "JUMP_FORWARD": "Sari înainte {count, number} pagini",
+      "PAGED_TITLE": "{title} – Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -852,7 +853,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Valorile MM2",
-      "SUBTITLE": "Prețuri, cerere și ofertă MM2 live, reîmprospătate orar.",
+      "SUBTITLE": "Valori de tranzacționare MM2 precise, care să reflecte cererea și oferta reale.",
       "SEO": {
         "TITLE": "Valori MM2 – Valori actualizate ale instrumentelor de tranzacționare",
         "DESC": "Verifică valorile actuale pentru toate obiectele MM2. Prețuri actualizate pentru cuțite, pistoale și pet-uri. Folosește valori exacte pentru schimburi corecte și pentru a-ți crește colecția."

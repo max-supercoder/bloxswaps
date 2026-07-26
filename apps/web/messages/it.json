@@ -54,7 +54,8 @@
       "NEXT": "Pagina successiva",
       "GO_TO_PAGE": "Vai alla pagina {page, number}",
       "JUMP_BACK": "Torna indietro di {count, number} pagine",
-      "JUMP_FORWARD": "Vai avanti di {count, number} pagine"
+      "JUMP_FORWARD": "Vai avanti di {count, number} pagine",
+      "PAGED_TITLE": "{title} - Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -852,7 +853,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "I valori di MM2",
-      "SUBTITLE": "Prezzi, domanda e offerta MM2 live, aggiornati ogni ora.",
+      "SUBTITLE": "Valori di trading MM2 accurati che riflettano la domanda e l'offerta reali.",
       "SEO": {
         "TITLE": "Valori MM2 - Valori di trading aggiornati degli articoli",
         "DESC": "Controlla i valori attuali di tutti gli oggetti MM2. Prezzi aggiornati per coltelli, pistole e pet. Usa valori accurati per fare scambi equi e far crescere la tua collezione."

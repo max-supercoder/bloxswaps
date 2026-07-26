@@ -54,7 +54,8 @@
       "NEXT": "Página siguiente",
       "GO_TO_PAGE": "Ir a la página {page, number}",
       "JUMP_BACK": "Retroceder {count, number} páginas",
-      "JUMP_FORWARD": "Avanzar {count, number} páginas"
+      "JUMP_FORWARD": "Avanzar {count, number} páginas",
+      "PAGED_TITLE": "{title} - Página {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -852,7 +853,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Valores de MM2",
-      "SUBTITLE": "Valores en tiempo real, disponibilidad y perspectivas de mercado para todos los artículos.",
+      "SUBTITLE": "Valores de negociación de MM2 precisos que reflejen la oferta y la demanda reales.",
       "SEO": {
         "TITLE": "Valores de MM2: precios de mercado actualizados de los artículos",
         "DESC": "Comprueba los valores actuales de todos los artículos MM2. Precios actualizados para cuchillos, armas y mascotas. Utiliza valores precisos para realizar intercambios justos y ampliar tu colección."

@@ -54,7 +54,8 @@
       "NEXT": "Halaman seterusnya",
       "GO_TO_PAGE": "Pergi ke halaman {page, number}",
       "JUMP_BACK": "Undur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman"
+      "JUMP_FORWARD": "Maju {count, number} halaman",
+      "PAGED_TITLE": "{title} - Halaman {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -852,7 +853,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Nilai MM2",
-      "SUBTITLE": "Harga, permintaan, dan bekalan MM2 langsung, disegar semula setiap jam.",
+      "SUBTITLE": "Nilai dagangan MM2 yang tepat mencerminkan permintaan dan penawaran sebenar.",
       "SEO": {
         "TITLE": "Nilai MM2 - Nilai Perdagangan Barangan Terkini",
         "DESC": "Semak nilai semasa untuk semua item MM2. Harga terkini untuk pisau, senjata, dan pet. Gunakan nilai tepat untuk membuat dagangan adil dan membina koleksi anda."
