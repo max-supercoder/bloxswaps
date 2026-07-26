@@ -335,7 +335,7 @@ export default async function BlogPostPage({
 
   return (
     <div className="min-h-screen py-24 mt-10">
-      <div className="relative mx-auto w-full max-w-448 px-4 sm:px-6">
+      <div className="relative mx-auto w-full max-w-432 px-4 sm:px-6">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
         {/* Structured Data */}
