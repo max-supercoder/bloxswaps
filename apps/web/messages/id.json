@@ -731,7 +731,8 @@
         "TITLE": "Isi"
       },
       "ALSO_READ": {
-        "TITLE": "Baca Juga"
+        "TITLE": "Baca Juga",
+        "VIEW_MORE": "Lihat Lainnya"
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Kembali ke Blog",

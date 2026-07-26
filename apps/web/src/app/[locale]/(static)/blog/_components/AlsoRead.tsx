@@ -1,3 +1,4 @@
+import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +9,8 @@ interface AlsoReadProps {
   locale: string;
   localePrefix: string;
   title: string;
+  categorySlug?: string | null;
+  viewMoreLabel: string;
 }
 
 export default function AlsoRead({
@@ -15,13 +18,32 @@ export default function AlsoRead({
   locale,
   localePrefix,
   title,
+  categorySlug,
+  viewMoreLabel,
 }: AlsoReadProps) {
   return (
     <section className="bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6">
-      <h2 className="text-xl font-bold mb-4 text-white">{title}</h2>
-      <ul className="divide-y divide-blueGrey/20">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <h2 className="text-xl font-bold text-white">{title}</h2>
+
+        {categorySlug && (
+          <Link
+            className="group shrink-0 inline-flex items-center gap-1 rounded-lg border border-blueGrey/20 px-2.5 py-1.5 text-xs font-semibold text-white/70 transition-colors hover:border-accent/40 hover:text-accent-hover"
+            href={`/${localePrefix}blog/category/${categorySlug}` as Route}
+          >
+            {viewMoreLabel}
+            <CaretRightIcon
+              className="transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180"
+              size={14}
+              weight="bold"
+            />
+          </Link>
+        )}
+      </div>
+
+      <ul className="space-y-4">
         {posts.map((post) => (
-          <li key={post.sys.id} className="py-4 first:pt-0 last:pb-0">
+          <li key={post.sys.id}>
             <article className="group relative flex items-start gap-3">
               {post.image?.url && (
                 <div className="relative w-20 h-16 shrink-0 overflow-hidden rounded-lg">

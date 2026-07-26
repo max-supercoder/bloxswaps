@@ -731,7 +731,8 @@
         "TITLE": "Conteúdo"
       },
       "ALSO_READ": {
-        "TITLE": "Leia também"
+        "TITLE": "Leia também",
+        "VIEW_MORE": "Ver mais"
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Voltar ao Blogue",

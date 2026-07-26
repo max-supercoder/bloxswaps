@@ -731,7 +731,8 @@
         "TITLE": "Inhoud"
       },
       "ALSO_READ": {
-        "TITLE": "Lees ook"
+        "TITLE": "Lees ook",
+        "VIEW_MORE": "Meer bekijken"
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Terug naar blog",

@@ -731,7 +731,8 @@
         "TITLE": "Kandungan"
       },
       "ALSO_READ": {
-        "TITLE": "Baca Juga"
+        "TITLE": "Baca Juga",
+        "VIEW_MORE": "Lihat Lagi"
       },
       "CONTENT": {
         "BACK_TO_BLOG": "Kembali ke Blog",
