@@ -23,28 +23,32 @@ export const generateMetadata = async ({
   const { locale } = await params;
   const { page } = await searchParams;
   const currentPage = parseInitialPage(page);
-  const tValueSheet = await getTranslations({
-    locale,
-    namespace: "PAGES.VALUE_SHEET",
-  });
-  const title = tValueSheet.has("SEO.TITLE")
+  const [tValueSheet, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.VALUE_SHEET" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
+  const baseTitle = tValueSheet.has("SEO.TITLE")
     ? tValueSheet("SEO.TITLE")
     : tValueSheet("TITLE");
+  const title =
+    currentPage > 1
+      ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
+      : baseTitle;
   const description = tValueSheet.has("SEO.DESC")
     ? tValueSheet("SEO.DESC")
     : tValueSheet("SUBTITLE");
 
-  // Self-referencing canonical per locale + hreflang for every locale with an
-  // x-default pointing at the English URL.
   const canonical = generateCanonicalUrl(
     "/mm2-values",
     locale,
     routing.defaultLocale,
+    currentPage,
   );
   const languages = generateHreflangAlternates(
     "/mm2-values",
     routing.locales,
     routing.defaultLocale,
+    currentPage,
   );
 
   return generateSEO({
@@ -54,10 +58,7 @@ export const generateMetadata = async ({
       canonical,
       languages,
     },
-    robots:
-      currentPage > 1
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: { index: true, follow: true },
     openGraph: {
       title,
       description,
@@ -151,7 +152,9 @@ export default async function ValueSheetPage({
         initialPage={initialPage}
         trendingIds={trendingIds}
       />
-      <ValueSheetSEOContent />
+      {/* Page copy + FAQ (and its FAQPage schema) belong to page 1 only —
+          paginated variants are just the item list and its pagination. */}
+      {initialPage === 1 && <ValueSheetSEOContent />}
     </>
   );
 }

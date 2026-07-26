@@ -54,7 +54,8 @@
       "NEXT": "Volgende pagina",
       "GO_TO_PAGE": "Ga naar pagina {page, number}",
       "JUMP_BACK": "Spring {count, number} pagina's terug",
-      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit"
+      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
+      "PAGED_TITLE": "{title} – Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
