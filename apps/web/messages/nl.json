@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "We konden geen gebruiker met die gebruikersnaam vinden.",
     "INVENTORY": "Inventaris",
     "NO_INVENTORY": "Geen items in inventaris",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
     "SEARCH_PLACEHOLDER": "Items zoeken...",
     "SEARCH_ARIA": "Items zoeken",
     "CLEAR_SEARCH": "Zoekopdracht wissen",

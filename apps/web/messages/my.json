@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat mencari pengguna dengan nama pengguna itu.",
     "INVENTORY": "Inventori",
     "NO_INVENTORY": "Tiada item dalam inventori",
+    "BREADCRUMBS": {
+      "HOME": "Laman Utama"
+    },
     "SEARCH_PLACEHOLDER": "Cari item...",
     "SEARCH_ARIA": "Cari item",
     "CLEAR_SEARCH": "Kosongkan carian",

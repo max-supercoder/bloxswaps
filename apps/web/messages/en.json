@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "We couldn't find a user with that username.",
     "INVENTORY": "Inventory",
     "NO_INVENTORY": "No items in inventory",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
     "SEARCH_PLACEHOLDER": "Search items...",
     "SEARCH_ARIA": "Search items",
     "CLEAR_SEARCH": "Clear search",

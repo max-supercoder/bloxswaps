@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nu am găsit un utilizator cu acel nume.",
     "INVENTORY": "Inventar",
     "NO_INVENTORY": "Niciun obiect în inventar",
+    "BREADCRUMBS": {
+      "HOME": "Acasă"
+    },
     "SEARCH_PLACEHOLDER": "Caută obiecte...",
     "SEARCH_ARIA": "Caută articole",
     "CLEAR_SEARCH": "Șterge căutarea",

@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "Мы не смогли найти пользователя с таким именем пользователя.",
     "INVENTORY": "Инвентарь",
     "NO_INVENTORY": "Нет предметов в инвентаре",
+    "BREADCRUMBS": {
+      "HOME": "Главная"
+    },
     "SEARCH_PLACEHOLDER": "Поиск предметов...",
     "SEARCH_ARIA": "Поиск предметов",
     "CLEAR_SEARCH": "Очистить поиск",

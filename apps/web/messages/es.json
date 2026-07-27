@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "No hemos podido encontrar ningún usuario con ese nombre de usuario.",
     "INVENTORY": "Inventario",
     "NO_INVENTORY": "No hay artículos en el inventario.",
+    "BREADCRUMBS": {
+      "HOME": "Inicio"
+    },
     "SEARCH_PLACEHOLDER": "Buscar objetos...",
     "SEARCH_ARIA": "Buscar objetos",
     "CLEAR_SEARCH": "Borrar búsqueda",

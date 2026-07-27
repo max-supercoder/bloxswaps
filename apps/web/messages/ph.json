@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "Hindi namin mahanap ang user na may username na iyon.",
     "INVENTORY": "Inventory",
     "NO_INVENTORY": "Walang items in inventory",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
     "SEARCH_PLACEHOLDER": "Maghanap ng items...",
     "SEARCH_ARIA": "Maghanap ng mga item",
     "CLEAR_SEARCH": "I-clear ang paghahanap",

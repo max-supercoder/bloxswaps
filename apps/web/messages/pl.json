@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nie mogliśmy znaleźć użytkownika o tej nazwie.",
     "INVENTORY": "Inwentaryzacja",
     "NO_INVENTORY": "Brak przedmiotów w ekwipunku",
+    "BREADCRUMBS": {
+      "HOME": "Strona główna"
+    },
     "SEARCH_PLACEHOLDER": "Szukaj przedmiotów...",
     "SEARCH_ARIA": "Szukaj przedmiotów",
     "CLEAR_SEARCH": "Wyczyść wyszukiwanie",

@@ -1919,6 +1919,9 @@
     "USER_NOT_FOUND_DESCRIPTION": "لم نتمكن من العثور على مستخدم باسم المستخدم هذا.",
     "INVENTORY": "المخزون",
     "NO_INVENTORY": "لا توجد عناصر في المخزون",
+    "BREADCRUMBS": {
+      "HOME": "الرئيسية"
+    },
     "SEARCH_PLACEHOLDER": "ابحث عن العناصر...",
     "SEARCH_ARIA": "البحث عن العناصر",
     "CLEAR_SEARCH": "مسح البحث",
