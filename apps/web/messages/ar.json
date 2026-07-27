@@ -754,7 +754,7 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
-        "DEFAULT_TITLE": "مدونة BloxSwaps – أدلة وأخبار ونصائح Roblox",
+        "DEFAULT_TITLE": "مدونة BloxSwaps – دليل واخر اخبار ونصائح Roblox",
         "DESCRIPTION": "استكشف أحدث رؤانا وتحديثاتنا وقصصنا من فريق BloxSwaps. اكتشف نصائح التريد وتحديثات المنصة وأبرز أحداث المجتمع.",
         "DESCRIPTION_PREFIX": "استكشف أحدث رؤانا وتحديثاتنا وقصصنا. اعثر على مقالات حول",
         "DESCRIPTION_SUFFIX": "والمزيد.",
@@ -765,8 +765,8 @@
         "BLOG": "المدونة"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "مدونتنا",
-        "MAIN_TITLE_PART_2": "",
+        "MAIN_TITLE_PART_1": "دليل واخر اخبار",
+        "MAIN_TITLE_PART_2": "روبلوكس",
         "MAIN_SUBTITLE": "اكتشف أحدث الرؤى والتحديثات والقصص من فريقنا",
         "LATEST_POST_TITLE_PART_1": "أحدث",
         "LATEST_POST_TITLE_PART_2": "مقال",
