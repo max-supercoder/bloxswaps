@@ -53,7 +53,7 @@ export default function MobileNav({ onDrawerClose }: Props) {
     } as const satisfies NavigationItem;
 
     const tradeIndex = navigationItems.findIndex(
-      (item) => item.name === t("COMMON.TRADE"),
+      (item) => item.name === t("NAV.TRADE"),
     );
     if (tradeIndex !== -1) {
       navigationItems.splice(tradeIndex + 1, 0, adminNavItem);

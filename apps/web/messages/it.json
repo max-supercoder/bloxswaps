@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "Si è verificato un errore durante il recupero dell'identità Roblox. Controlla la connessione."
   },
   "NAV": {
+    "TRADE": "Scambio MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Codice creator",
     "VALUES": "Valori",

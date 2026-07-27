@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "An error occurred while fetching Roblox identity. Check your connection."
   },
   "NAV": {
+    "TRADE": "MM2 Trade",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",

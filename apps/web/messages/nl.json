@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "Er is een fout opgetreden bij het ophalen van de Roblox-identiteit. Controleer je verbinding."
   },
   "NAV": {
+    "TRADE": "MM2-trade",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
