@@ -1,3 +1,4 @@
+import { WS_HEARTBEAT_INTERVAL, WS_MAX_MISSED_PONGS } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import {
   Injectable,
@@ -9,11 +10,7 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
-import {
-  MAX_WS_PAYLOAD_BYTES,
-  WS_HEARTBEAT_INTERVAL,
-  WS_MAX_MISSED_PONGS,
-} from "../../constants/bot.constants";
+import { MAX_WS_PAYLOAD_BYTES } from "../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { BotService } from "../bot/bot.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";

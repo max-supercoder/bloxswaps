@@ -1,4 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
+import type { MessageType } from "@bloxswaps/common";
 import type { Bot, BotTrade, User } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import {
@@ -6,7 +7,6 @@ import {
   BOT_READ_RETRY_DELAY_MS,
   TRADE_ACTION_TIMEOUT_MS,
 } from "../../constants/bot.constants";
-import type { MessageType } from "../../constants/messaging.constants";
 import { SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS } from "../../constants/trade.constants";
 import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";

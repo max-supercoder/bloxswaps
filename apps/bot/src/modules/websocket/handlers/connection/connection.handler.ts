@@ -1,13 +1,14 @@
-import { actionableLegs, checkImpersonationPair } from "@bloxswaps/common";
+import {
+  actionableLegs,
+  checkImpersonationPair,
+  LOBBY_COUNT_TTL_SECONDS,
+} from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { BotWebSocket } from "../../../../common/types/connection.types";
-import {
-  LOBBY_CLEANING_INTERVAL,
-  LOBBY_COUNT_TTL_SECONDS,
-} from "../../../../constants/bot.constants";
+import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { InventorySyncTask } from "../../../task/inventory-sync.task";

@@ -1,3 +1,7 @@
+import {
+  ROBLOX_BLOCK_RATE_LIMIT,
+  ROBLOX_UNBLOCK_RATE_LIMIT,
+} from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
@@ -15,8 +19,6 @@ import {
 import {
   BLOCK_QUEUE_PROCESS_INTERVAL,
   ROBLOX_BLOCK_DURATION,
-  ROBLOX_BLOCK_RATE_LIMIT,
-  ROBLOX_UNBLOCK_RATE_LIMIT,
   SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED,
   UNBLOCK_SCHEDULER_INTERVAL,
 } from "../../constants/bot.constants";

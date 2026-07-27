@@ -1,3 +1,8 @@
+import {
+  EMULATOR_REBOOT_ON_ATTEMPT,
+  EMULATOR_RESTART_TIMEOUT_MS,
+  MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
+} from "@bloxswaps/common";
 import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { PRESENCE_TYPE, RobloxClient } from "@bloxswaps/roblox";
@@ -10,9 +15,6 @@ import {
 import type { BotWebSocket } from "../../common/types/connection.types";
 import {
   BOT_CONNECTION_TIMEOUT_DURATION,
-  EMULATOR_REBOOT_ON_ATTEMPT,
-  EMULATOR_RESTART_TIMEOUT_MS,
-  MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
   RECONNECT_STABLE_WINDOW_MS,
   RECONNECT_STUCK_TIMEOUT_MS,
 } from "../../constants/bot.constants";

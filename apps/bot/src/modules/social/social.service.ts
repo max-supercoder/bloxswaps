@@ -1,3 +1,8 @@
+import {
+  LIST_CLEANUP_THRESHOLD,
+  ROBLOX_UNBLOCK_RATE_LIMIT,
+  ROBLOX_UNFRIEND_RATE_LIMIT,
+} from "@bloxswaps/common";
 import type { Bot, BotCookie } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
@@ -12,17 +17,10 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
-import {
-  ROBLOX_UNBLOCK_RATE_LIMIT,
-  ROBLOX_UNFRIEND_RATE_LIMIT,
-} from "../../constants/bot.constants";
 import { BotService } from "../bot/bot.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
-import {
-  LIST_CLEANUP_THRESHOLD,
-  SOCIALS_CONFIG,
-} from "./constants/social.constants";
+import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";
 import { FriendRequestService } from "./friend-request.service";
 import { CacheInstance } from "./social-cache.service";
