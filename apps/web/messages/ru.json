@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "Произошла ошибка при получении идентификационных данных Roblox. Проверьте соединение."
   },
   "NAV": {
+    "TRADE": "MM2 Торговля",
     "FAQ": "Часто задаваемые вопросы",
     "CREATOR_CODE": "Код создателя",
     "VALUES": "Values",
@@ -765,8 +766,8 @@
         "BLOG": "Блог"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Наш сайт",
-        "MAIN_TITLE_PART_2": "Блог",
+        "MAIN_TITLE_PART_1": "Гайды и новости",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Узнайте последние новости, обновления и истории от нашей команды.",
         "LATEST_POST_TITLE_PART_1": "Последние",
         "LATEST_POST_TITLE_PART_2": "Пост",
@@ -1918,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Мы не смогли найти пользователя с таким именем пользователя.",
     "INVENTORY": "Инвентарь",
     "NO_INVENTORY": "Нет предметов в инвентаре",
+    "BREADCRUMBS": {
+      "HOME": "Главная"
+    },
+    "SEARCH_PLACEHOLDER": "Поиск предметов...",
+    "SEARCH_ARIA": "Поиск предметов",
+    "CLEAR_SEARCH": "Очистить поиск",
+    "SEARCH_EMPTY": "Нет элементов, соответствующих вашему запросу",
+    "SORT_ARIA": "Сортировать инвентарь",
+    "SORT": {
+      "PRICE_HIGH": "Цена: высокая → низкая",
+      "PRICE_LOW": "Цена: Низкая → Высокая",
+      "NAME_ASC": "Имя: A → Z",
+      "NAME_DESC": "Имя: Z → A",
+      "QTY_HIGH": "Количество: От большего → К меньшему"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Общая стоимость инвентаря",
       "COMPLETED_TRADES": "Завершенные сделки",

@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "Terjadi error saat mengambil identitas Roblox. Periksa koneksi Anda."
   },
   "NAV": {
+    "TRADE": "Trade MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
@@ -765,8 +766,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blog",
-        "MAIN_TITLE_PART_2": "Kami",
+        "MAIN_TITLE_PART_1": "Panduan & Berita",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Temukan insight, update, dan cerita terbaru dari tim kami",
         "LATEST_POST_TITLE_PART_1": "Post",
         "LATEST_POST_TITLE_PART_2": "Terbaru",
@@ -1918,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat menemukan pengguna dengan username itu.",
     "INVENTORY": "Inventaris",
     "NO_INVENTORY": "Tidak ada item di inventaris",
+    "BREADCRUMBS": {
+      "HOME": "Beranda"
+    },
+    "SEARCH_PLACEHOLDER": "Cari item...",
+    "SEARCH_ARIA": "Cari item",
+    "CLEAR_SEARCH": "Hapus pencarian",
+    "SEARCH_EMPTY": "Tidak ada item yang cocok dengan pencarian Anda",
+    "SORT_ARIA": "Urutkan inventaris",
+    "SORT": {
+      "PRICE_HIGH": "Harga: Tinggi → Rendah",
+      "PRICE_LOW": "Harga: Rendah → Tinggi",
+      "NAME_ASC": "Nama: A → Z",
+      "NAME_DESC": "Nama: Z → A",
+      "QTY_HIGH": "Jumlah: Tinggi → Rendah"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Total Nilai Inventaris",
       "COMPLETED_TRADES": "Trade Selesai",

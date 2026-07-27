@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "Se ha producido un error al recuperar la identidad de Roblox. Comprueba tu conexión."
   },
   "NAV": {
+    "TRADE": "MM2 Intercambio",
     "FAQ": "Preguntas Frecuentes",
     "CREATOR_CODE": "Código del creador",
     "VALUES": "Values",
@@ -765,8 +766,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Nuestra",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Guías y noticias de",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Descubra las últimas ideas, actualizaciones e historias de nuestro equipo",
         "LATEST_POST_TITLE_PART_1": "Última",
         "LATEST_POST_TITLE_PART_2": "Publicar en",
@@ -1918,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "No hemos podido encontrar ningún usuario con ese nombre de usuario.",
     "INVENTORY": "Inventario",
     "NO_INVENTORY": "No hay artículos en el inventario.",
+    "BREADCRUMBS": {
+      "HOME": "Inicio"
+    },
+    "SEARCH_PLACEHOLDER": "Buscar objetos...",
+    "SEARCH_ARIA": "Buscar objetos",
+    "CLEAR_SEARCH": "Borrar búsqueda",
+    "SEARCH_EMPTY": "Ningún elemento coincide con tu búsqueda",
+    "SORT_ARIA": "Ordenar inventario",
+    "SORT": {
+      "PRICE_HIGH": "Precio: Alto → Bajo",
+      "PRICE_LOW": "Precio: Bajo → Alto",
+      "NAME_ASC": "Nombre: A → Z",
+      "NAME_DESC": "Nombre: Z → A",
+      "QTY_HIGH": "Cantidad: Mayor → Menor"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valor total del inventario",
       "COMPLETED_TRADES": "Operaciones completadas",

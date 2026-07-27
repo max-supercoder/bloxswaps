@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "Ralat berlaku semasa mendapatkan identiti Roblox. Semak sambungan anda."
   },
   "NAV": {
+    "TRADE": "Dagangan MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kod Pencipta",
     "VALUES": "Nilai",
@@ -765,8 +766,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blog",
-        "MAIN_TITLE_PART_2": "Kami",
+        "MAIN_TITLE_PART_1": "Panduan & Berita",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Temui pandangan, kemas kini, dan kisah terkini daripada pasukan kami",
         "LATEST_POST_TITLE_PART_1": "Pos",
         "LATEST_POST_TITLE_PART_2": "Terkini",
@@ -1918,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat mencari pengguna dengan nama pengguna itu.",
     "INVENTORY": "Inventori",
     "NO_INVENTORY": "Tiada item dalam inventori",
+    "BREADCRUMBS": {
+      "HOME": "Laman Utama"
+    },
+    "SEARCH_PLACEHOLDER": "Cari item...",
+    "SEARCH_ARIA": "Cari item",
+    "CLEAR_SEARCH": "Kosongkan carian",
+    "SEARCH_EMPTY": "Tiada item sepadan dengan carian anda",
+    "SORT_ARIA": "Susun inventori",
+    "SORT": {
+      "PRICE_HIGH": "Harga: Tinggi → Rendah",
+      "PRICE_LOW": "Harga: Rendah → Tinggi",
+      "NAME_ASC": "Nama: A → Z",
+      "NAME_DESC": "Nama: Z → A",
+      "QTY_HIGH": "Kuantiti: Tinggi → Rendah"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Jumlah Nilai Inventori",
       "COMPLETED_TRADES": "Dagangan Selesai",

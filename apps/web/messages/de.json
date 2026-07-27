@@ -108,6 +108,7 @@
     "CONNECTION_ERROR": "Beim Abrufen der Roblox-Identität ist ein Fehler aufgetreten. Überprüfe deine Verbindung."
   },
   "NAV": {
+    "TRADE": "MM2 Handel",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
@@ -765,8 +766,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Unser",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "Guides & News",
         "MAIN_SUBTITLE": "Entdecken Sie die neuesten Erkenntnisse, Aktualisierungen und Geschichten aus unserem Team",
         "LATEST_POST_TITLE_PART_1": "Neueste",
         "LATEST_POST_TITLE_PART_2": "Beitrag",
@@ -1918,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Wir konnten keinen Benutzer mit diesem Benutzernamen finden.",
     "INVENTORY": "Bestand",
     "NO_INVENTORY": "Keine Artikel im Inventar",
+    "BREADCRUMBS": {
+      "HOME": "Startseite"
+    },
+    "SEARCH_PLACEHOLDER": "Elemente suchen...",
+    "SEARCH_ARIA": "Items suchen",
+    "CLEAR_SEARCH": "Suche löschen",
+    "SEARCH_EMPTY": "Keine Elemente entsprechen Ihrer Suche",
+    "SORT_ARIA": "Inventar sortieren",
+    "SORT": {
+      "PRICE_HIGH": "Preis: Hoch → Niedrig",
+      "PRICE_LOW": "Preis: Niedrig → Hoch",
+      "NAME_ASC": "Name: A → Z",
+      "NAME_DESC": "Name: Z → A",
+      "QTY_HIGH": "Menge: Hoch → Niedrig"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Gesamtwert des Bestands",
       "COMPLETED_TRADES": "Abgeschlossene Trades",
