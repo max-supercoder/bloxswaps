@@ -1919,6 +1919,18 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nous n'avons pas trouvé d'utilisateur avec ce nom d'utilisateur.",
     "INVENTORY": "Inventaire",
     "NO_INVENTORY": "Aucun article en stock",
+    "SEARCH_PLACEHOLDER": "Rechercher des objets...",
+    "SEARCH_ARIA": "Rechercher des objets",
+    "CLEAR_SEARCH": "Effacer la recherche",
+    "SEARCH_EMPTY": "Aucun élément ne correspond à votre recherche",
+    "SORT_ARIA": "Trier l'inventaire",
+    "SORT": {
+      "PRICE_HIGH": "Prix : haut → bas",
+      "PRICE_LOW": "Prix : Bas → Haut",
+      "NAME_ASC": "Nom : A → Z",
+      "NAME_DESC": "Nom : Z → A",
+      "QTY_HIGH": "Quantité : Élevée → Faible"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valeur totale des stocks",
       "COMPLETED_TRADES": "Transactions terminées",

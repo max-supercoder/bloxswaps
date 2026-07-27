@@ -1919,6 +1919,18 @@
     "USER_NOT_FOUND_DESCRIPTION": "Non abbiamo trovato un utente con quel nome utente.",
     "INVENTORY": "Inventario",
     "NO_INVENTORY": "Nessun oggetto nell'inventario",
+    "SEARCH_PLACEHOLDER": "Cerca oggetti...",
+    "SEARCH_ARIA": "Cerca oggetti",
+    "CLEAR_SEARCH": "Cancella ricerca",
+    "SEARCH_EMPTY": "Nessun oggetto corrisponde alla ricerca",
+    "SORT_ARIA": "Ordina inventario",
+    "SORT": {
+      "PRICE_HIGH": "Prezzo: alto → basso",
+      "PRICE_LOW": "Prezzo: basso → alto",
+      "NAME_ASC": "Nome: A → Z",
+      "NAME_DESC": "Nome: Z → A",
+      "QTY_HIGH": "Quantità: Alta → Bassa"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valore totale inventario",
       "COMPLETED_TRADES": "Scambi completati",

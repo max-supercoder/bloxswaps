@@ -1919,6 +1919,18 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nu am găsit un utilizator cu acel nume.",
     "INVENTORY": "Inventar",
     "NO_INVENTORY": "Niciun obiect în inventar",
+    "SEARCH_PLACEHOLDER": "Caută obiecte...",
+    "SEARCH_ARIA": "Caută articole",
+    "CLEAR_SEARCH": "Șterge căutarea",
+    "SEARCH_EMPTY": "Niciun obiect nu se potrivește căutării tale",
+    "SORT_ARIA": "Sortează inventarul",
+    "SORT": {
+      "PRICE_HIGH": "Preț: mare → mic",
+      "PRICE_LOW": "Preț: mic → mare",
+      "NAME_ASC": "Nume: A → Z",
+      "NAME_DESC": "Nume: Z → A",
+      "QTY_HIGH": "Cantitate: Mare → Mică"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valoare totală inventar",
       "COMPLETED_TRADES": "Schimburi finalizate",

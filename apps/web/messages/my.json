@@ -1919,6 +1919,18 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat mencari pengguna dengan nama pengguna itu.",
     "INVENTORY": "Inventori",
     "NO_INVENTORY": "Tiada item dalam inventori",
+    "SEARCH_PLACEHOLDER": "Cari item...",
+    "SEARCH_ARIA": "Cari item",
+    "CLEAR_SEARCH": "Kosongkan carian",
+    "SEARCH_EMPTY": "Tiada item sepadan dengan carian anda",
+    "SORT_ARIA": "Susun inventori",
+    "SORT": {
+      "PRICE_HIGH": "Harga: Tinggi → Rendah",
+      "PRICE_LOW": "Harga: Rendah → Tinggi",
+      "NAME_ASC": "Nama: A → Z",
+      "NAME_DESC": "Nama: Z → A",
+      "QTY_HIGH": "Kuantiti: Tinggi → Rendah"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Jumlah Nilai Inventori",
       "COMPLETED_TRADES": "Dagangan Selesai",

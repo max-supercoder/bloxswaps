@@ -1919,6 +1919,18 @@
     "USER_NOT_FOUND_DESCRIPTION": "لم نتمكن من العثور على مستخدم باسم المستخدم هذا.",
     "INVENTORY": "المخزون",
     "NO_INVENTORY": "لا توجد عناصر في المخزون",
+    "SEARCH_PLACEHOLDER": "ابحث عن العناصر...",
+    "SEARCH_ARIA": "البحث عن العناصر",
+    "CLEAR_SEARCH": "مسح البحث",
+    "SEARCH_EMPTY": "لا توجد عناصر تطابق بحثك",
+    "SORT_ARIA": "ترتيب المخزون",
+    "SORT": {
+      "PRICE_HIGH": "السعر: من الأعلى إلى الأدنى",
+      "PRICE_LOW": "السعر: من الأدنى إلى الأعلى",
+      "NAME_ASC": "الاسم: أ ← ي",
+      "NAME_DESC": "الاسم: ي ← أ",
+      "QTY_HIGH": "الكمية: من الأعلى إلى الأدنى"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "إجمالي قيمة المخزون",
       "COMPLETED_TRADES": "التداولات المكتملة",

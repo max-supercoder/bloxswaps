@@ -1919,6 +1919,18 @@
     "USER_NOT_FOUND_DESCRIPTION": "We couldn't find a user with that username.",
     "INVENTORY": "Inventory",
     "NO_INVENTORY": "No items in inventory",
+    "SEARCH_PLACEHOLDER": "Search items...",
+    "SEARCH_ARIA": "Search items",
+    "CLEAR_SEARCH": "Clear search",
+    "SEARCH_EMPTY": "No items match your search",
+    "SORT_ARIA": "Sort inventory",
+    "SORT": {
+      "PRICE_HIGH": "Price: High → Low",
+      "PRICE_LOW": "Price: Low → High",
+      "NAME_ASC": "Name: A → Z",
+      "NAME_DESC": "Name: Z → A",
+      "QTY_HIGH": "Quantity: High → Low"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Total Inventory Value",
       "COMPLETED_TRADES": "Completed Trades",

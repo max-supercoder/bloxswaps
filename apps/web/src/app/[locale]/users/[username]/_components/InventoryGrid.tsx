@@ -16,13 +16,13 @@ type SortId =
   | "name_desc"
   | "qty_high";
 
-const SORT_OPTIONS: { id: SortId; label: string }[] = [
-  { id: "price_high", label: "Price: High to Low" },
-  { id: "price_low", label: "Price: Low to High" },
-  { id: "name_asc", label: "Name: A-Z" },
-  { id: "name_desc", label: "Name: Z-A" },
-  { id: "qty_high", label: "Quantity: High to Low" },
-];
+const SORT_OPTIONS = [
+  { id: "price_high", labelKey: "SORT.PRICE_HIGH" },
+  { id: "price_low", labelKey: "SORT.PRICE_LOW" },
+  { id: "name_asc", labelKey: "SORT.NAME_ASC" },
+  { id: "name_desc", labelKey: "SORT.NAME_DESC" },
+  { id: "qty_high", labelKey: "SORT.QTY_HIGH" },
+] as const satisfies readonly { id: SortId; labelKey: string }[];
 
 function sortItems(
   items: InventoryItemDetailsResponseDto[],
@@ -125,7 +125,7 @@ export default function InventoryGrid({
         {inventory.length > 0 && (
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <SearchField
-              aria-label="Search items"
+              aria-label={t("SEARCH_ARIA")}
               className="w-full max-w-[200px]"
               value={searchQuery}
               onChange={handleSearchChange}
@@ -134,11 +134,11 @@ export default function InventoryGrid({
                 <SearchField.SearchIcon className="ms-3 h-3.5 w-3.5 text-gray-400" />
                 <SearchField.Input
                   className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-white outline-none placeholder:text-white/40"
-                  placeholder="Search items..."
+                  placeholder={t("SEARCH_PLACEHOLDER")}
                 />
                 {searchQuery ? (
                   <SearchField.ClearButton
-                    aria-label="Clear search"
+                    aria-label={t("CLEAR_SEARCH")}
                     className="me-2 h-6 w-6 rounded text-white/50 transition-colors hover:text-white"
                     onPress={() => handleSearchChange("")}
                   />
@@ -146,7 +146,7 @@ export default function InventoryGrid({
               </SearchField.Group>
             </SearchField>
             <Select
-              aria-label="Sort inventory"
+              aria-label={t("SORT_ARIA")}
               className="w-full max-w-[180px]"
               fullWidth
               value={sortBy}
@@ -172,9 +172,9 @@ export default function InventoryGrid({
                     <ListBox.Item
                       key={opt.id}
                       id={opt.id}
-                      textValue={opt.label}
+                      textValue={t(opt.labelKey)}
                     >
-                      {opt.label}
+                      {t(opt.labelKey)}
                     </ListBox.Item>
                   ))}
                 </ListBox>
@@ -202,7 +202,7 @@ export default function InventoryGrid({
           />
         ) : (
           <Card className="p-8 bg-overlay border border-border/50 rounded-xl text-center">
-            <p className="text-gray-400">No items match your search</p>
+            <p className="text-gray-400">{t("SEARCH_EMPTY")}</p>
           </Card>
         )
       ) : (

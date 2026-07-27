@@ -1919,6 +1919,18 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nie mogliśmy znaleźć użytkownika o tej nazwie.",
     "INVENTORY": "Inwentaryzacja",
     "NO_INVENTORY": "Brak przedmiotów w ekwipunku",
+    "SEARCH_PLACEHOLDER": "Szukaj przedmiotów...",
+    "SEARCH_ARIA": "Szukaj przedmiotów",
+    "CLEAR_SEARCH": "Wyczyść wyszukiwanie",
+    "SEARCH_EMPTY": "Żadne elementy nie pasują do wyszukiwania",
+    "SORT_ARIA": "Sortuj ekwipunek",
+    "SORT": {
+      "PRICE_HIGH": "Cena: wysoka → niska",
+      "PRICE_LOW": "Cena: Niska → Wysoka",
+      "NAME_ASC": "Nazwa: A → Z",
+      "NAME_DESC": "Nazwa: Z → A",
+      "QTY_HIGH": "Ilość: Od największej → Do najmniejszej"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Całkowita wartość zapasów",
       "COMPLETED_TRADES": "Zakończone transakcje",
