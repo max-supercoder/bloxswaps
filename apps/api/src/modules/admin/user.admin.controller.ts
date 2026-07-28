@@ -1,9 +1,8 @@
-import { Role } from "@bloxswaps/database";
+import { Role, User } from "@bloxswaps/database";
 import {
   BanUserRequestDto,
   IncrementUserBalanceRequestDto,
   UserBalanceResponseDto,
-  UserResponseDto,
 } from "@bloxswaps/dto";
 import {
   Body,
@@ -28,38 +27,40 @@ export class UserAdminController {
     private tradeService: TradeService,
   ) {}
 
-  @Get(":robloxUsername/balance")
+  @Get(":robloxUserId/balance")
   @Roles(Role.ADMIN, Role.MODERATOR)
   @SerializeOptions({ type: UserBalanceResponseDto })
-  async getUserSiteBalance(@Param("robloxUsername") robloxUsername: string) {
-    return await this.userService.getUserByRobloxUsername(robloxUsername);
+  async getUserSiteBalance(
+    @Param("robloxUserId") robloxUserId: User["robloxUserId"],
+  ) {
+    return await this.userService.getUserByRobloxUserId(robloxUserId);
   }
 
-  @Patch(":robloxUsername/increment-balance")
+  @Patch(":robloxUserId/increment-balance")
   @SerializeOptions({ type: UserBalanceResponseDto })
   async incrementUserBalance(
-    @Param("robloxUsername") robloxUsername: string,
+    @Param("robloxUserId") robloxUserId: User["robloxUserId"],
     @Body(new ValidationPipe()) args: IncrementUserBalanceRequestDto,
-  ): Promise<UserResponseDto> {
-    return await this.userService.incrementUserBalanceByRobloxUsername(
-      robloxUsername,
+  ) {
+    return await this.userService.incrementUserBalanceByRobloxUserId(
+      robloxUserId,
       new Decimal(args.siteBalanceIncrement),
     );
   }
 
-  @Post(":robloxUsername/ban")
+  @Post(":robloxUserId/ban")
   @Roles(Role.ADMIN, Role.MODERATOR)
   async banUser(
-    @Param("robloxUsername") robloxUsername: string,
+    @Param("robloxUserId") robloxUserId: User["robloxUserId"],
     @Body(new ValidationPipe()) args: BanUserRequestDto,
   ) {
-    const ban = await this.userService.banUser(robloxUsername, args.reason);
+    const ban = await this.userService.banUser(robloxUserId, args.reason);
     await this.tradeService.cancelTradesForBannedUser(ban.userId);
   }
 
-  @Post(":robloxUsername/unban")
+  @Post(":robloxUserId/unban")
   @Roles(Role.ADMIN, Role.MODERATOR)
-  async unbanUser(@Param("robloxUsername") robloxUsername: string) {
-    await this.userService.unbanUser(robloxUsername);
+  async unbanUser(@Param("robloxUserId") robloxUserId: User["robloxUserId"]) {
+    await this.userService.unbanUser(robloxUserId);
   }
 }

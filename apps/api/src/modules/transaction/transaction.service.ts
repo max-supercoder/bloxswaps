@@ -17,11 +17,9 @@ export class TransactionService {
     });
   }
 
-  async getUserTransactionsByRobloxUsername(
-    robloxUsername: User["robloxUsername"],
-  ) {
-    // First search for user by username so that we can use user id index on site balance transaction table
-    const user = await this.userService.getUserByRobloxUsername(robloxUsername);
+  async getUserTransactionsByRobloxUserId(robloxUserId: User["robloxUserId"]) {
+    // Resolve to the user id first so the site_balance_transaction user_id index is used
+    const user = await this.userService.getUserByRobloxUserId(robloxUserId);
     return await this.getUserTransactions(user.id);
   }
 }

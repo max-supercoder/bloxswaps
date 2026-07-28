@@ -129,7 +129,7 @@ export default function UserSearchModal({
                   <div className="divide-y divide-[#1A1A1D]/30">
                     {searchResults.map((user) => (
                       <button
-                        key={`${user.id}-${user.username}`}
+                        key={user.robloxUserId}
                         className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface/30"
                         type="button"
                         onClick={() => handleUserSelect(user)}
