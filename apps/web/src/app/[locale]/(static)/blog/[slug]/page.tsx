@@ -351,7 +351,7 @@ export default async function BlogPostPage({
           ])}
         />
 
-        <div className="relative z-10 xl:ps-64 xl:pe-76">
+        <div className="relative z-10 xl:ps-88 xl:pe-88">
           <Breadcrumbs
             items={breadcrumbItems}
             locale={locale}
@@ -396,7 +396,7 @@ export default async function BlogPostPage({
           )}
         </div>
 
-        <div className="relative z-10 flex flex-col gap-8 xl:grid xl:grid-cols-[14rem_minmax(0,1fr)_17rem] xl:items-start xl:gap-8">
+        <div className="relative z-10 flex flex-col gap-8 xl:grid xl:grid-cols-[20rem_minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
           {/* Table of Contents rail */}
           <aside className="hidden xl:block xl:sticky xl:top-10 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
             {blogTocBlock}
