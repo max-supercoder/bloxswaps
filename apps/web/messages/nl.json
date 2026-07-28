@@ -56,7 +56,8 @@
       "NEXT_LABEL": "Volgende",
       "GO_TO_PAGE": "Ga naar pagina {page, number}",
       "JUMP_BACK": "Spring {count, number} pagina's terug",
-      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit"
+      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
+      "PAGED_TITLE": "{title} – Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -109,6 +110,7 @@
     "CONNECTION_ERROR": "Er is een fout opgetreden bij het ophalen van de Roblox-identiteit. Controleer je verbinding."
   },
   "NAV": {
+    "TRADE": "MM2-trade",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
@@ -766,8 +768,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Onze",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "gidsen & nieuws",
         "MAIN_SUBTITLE": "Ontdek de nieuwste inzichten, updates en verhalen van ons team",
         "FEATURED_TITLE_PART_1": "Uitgelicht",
         "FEATURED_TITLE_PART_2": "Artikelen",
@@ -867,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "MM2-waarden",
-      "SUBTITLE": "Live MM2-prijzen, vraag en aanbod, elk uur vernieuwd.",
+      "SUBTITLE": "Nauwkeurige MM2-handelswaarden die de werkelijke vraag en het werkelijke aanbod weerspiegelen.",
       "SEO": {
         "TITLE": "MM2-waarden – Actuele handelswaarden van items",
         "DESC": "Controleer actuele waarden voor alle MM2-items. Bijgewerkte prijzen voor messen, guns en pets. Gebruik nauwkeurige waarden om eerlijke trades te maken en je collectie te laten groeien."
@@ -1932,6 +1934,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "We konden geen gebruiker met die gebruikersnaam vinden.",
     "INVENTORY": "Inventaris",
     "NO_INVENTORY": "Geen items in inventaris",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "SEARCH_PLACEHOLDER": "Items zoeken...",
+    "SEARCH_ARIA": "Items zoeken",
+    "CLEAR_SEARCH": "Zoekopdracht wissen",
+    "SEARCH_EMPTY": "Geen items komen overeen met je zoekopdracht",
+    "SORT_ARIA": "Inventaris sorteren",
+    "SORT": {
+      "PRICE_HIGH": "Prijs: hoog → laag",
+      "PRICE_LOW": "Prijs: laag → hoog",
+      "NAME_ASC": "Naam: A → Z",
+      "NAME_DESC": "Naam: Z → A",
+      "QTY_HIGH": "Aantal: Hoog → Laag"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Totale inventariswaarde",
       "COMPLETED_TRADES": "Voltooide trades",

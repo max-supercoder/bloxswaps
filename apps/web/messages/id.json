@@ -56,7 +56,8 @@
       "NEXT_LABEL": "Selanjutnya",
       "GO_TO_PAGE": "Ke halaman {page, number}",
       "JUMP_BACK": "Mundur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman"
+      "JUMP_FORWARD": "Maju {count, number} halaman",
+      "PAGED_TITLE": "{title} - Halaman {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -109,6 +110,7 @@
     "CONNECTION_ERROR": "Terjadi error saat mengambil identitas Roblox. Periksa koneksi Anda."
   },
   "NAV": {
+    "TRADE": "Trade MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
@@ -766,8 +768,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blog",
-        "MAIN_TITLE_PART_2": "Kami",
+        "MAIN_TITLE_PART_1": "Panduan & Berita",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Temukan insight, update, dan cerita terbaru dari tim kami",
         "FEATURED_TITLE_PART_1": "Fitur Unggulan",
         "FEATURED_TITLE_PART_2": "Artikel",
@@ -867,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Nilai-nilai MM2",
-      "SUBTITLE": "Harga, permintaan, dan supply MM2 live, diperbarui tiap jam.",
+      "SUBTITLE": "Nilai perdagangan MM2 yang akurat yang mencerminkan permintaan dan penawaran yang sebenarnya.",
       "SEO": {
         "TITLE": "Nilai MM2 - Nilai Perdagangan Item Terkini",
         "DESC": "Cek nilai terkini untuk semua item MM2. Harga terbaru untuk pisau, pistol, dan pet. Gunakan nilai akurat untuk membuat trade yang adil dan mengembangkan koleksi Anda."
@@ -1932,6 +1934,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat menemukan pengguna dengan username itu.",
     "INVENTORY": "Inventaris",
     "NO_INVENTORY": "Tidak ada item di inventaris",
+    "BREADCRUMBS": {
+      "HOME": "Beranda"
+    },
+    "SEARCH_PLACEHOLDER": "Cari item...",
+    "SEARCH_ARIA": "Cari item",
+    "CLEAR_SEARCH": "Hapus pencarian",
+    "SEARCH_EMPTY": "Tidak ada item yang cocok dengan pencarian Anda",
+    "SORT_ARIA": "Urutkan inventaris",
+    "SORT": {
+      "PRICE_HIGH": "Harga: Tinggi → Rendah",
+      "PRICE_LOW": "Harga: Rendah → Tinggi",
+      "NAME_ASC": "Nama: A → Z",
+      "NAME_DESC": "Nama: Z → A",
+      "QTY_HIGH": "Jumlah: Tinggi → Rendah"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Total Nilai Inventaris",
       "COMPLETED_TRADES": "Trade Selesai",

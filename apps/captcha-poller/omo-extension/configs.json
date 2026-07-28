@@ -1,5 +1,5 @@
 {
-  "api_key": "",
+  "api_key": "YOUR_CLIEN_KEY",
   "appId": "",
   "power_on": true,
   "tiktok": {
@@ -9,9 +9,9 @@
     "isActive": true
   },
   "funcaptcha": {
-    "delayClick": 200,
+    "delayClick": 100,
     "loop": true,
-    "loopCount": 2,
+    "loopCount": 1,
     "isActive": true,
     "maxImageCaptcha": 25
   },

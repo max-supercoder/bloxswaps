@@ -56,7 +56,8 @@
       "NEXT_LABEL": "Next",
       "GO_TO_PAGE": "Go to page {page, number}",
       "JUMP_BACK": "Jump back {count, number} pages",
-      "JUMP_FORWARD": "Jump forward {count, number} pages"
+      "JUMP_FORWARD": "Jump forward {count, number} pages",
+      "PAGED_TITLE": "{title} - Page {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -109,6 +110,7 @@
     "CONNECTION_ERROR": "An error occurred while fetching Roblox identity. Check your connection."
   },
   "NAV": {
+    "TRADE": "MM2 Trade",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
@@ -766,8 +768,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Our",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "Guides & News",
         "MAIN_SUBTITLE": "Discover the latest insights, updates, and stories from our team",
         "FEATURED_TITLE_PART_1": "Featured",
         "FEATURED_TITLE_PART_2": "Articles",
@@ -867,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "MM2 Values",
-      "SUBTITLE": "Live MM2 prices, demand, and supply, refreshed hourly.",
+      "SUBTITLE": "Accurate MM2 trading values reflecting real demand and supply.",
       "SEO": {
         "TITLE": "MM2 Values - Up to Date Item Trading Values",
         "DESC": "Check current values for all MM2 items. Updated prices for knives, guns, and pets. Use accurate values to make fair trades and grow your collection."
@@ -1932,6 +1934,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "We couldn't find a user with that username.",
     "INVENTORY": "Inventory",
     "NO_INVENTORY": "No items in inventory",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "SEARCH_PLACEHOLDER": "Search items...",
+    "SEARCH_ARIA": "Search items",
+    "CLEAR_SEARCH": "Clear search",
+    "SEARCH_EMPTY": "No items match your search",
+    "SORT_ARIA": "Sort inventory",
+    "SORT": {
+      "PRICE_HIGH": "Price: High → Low",
+      "PRICE_LOW": "Price: Low → High",
+      "NAME_ASC": "Name: A → Z",
+      "NAME_DESC": "Name: Z → A",
+      "QTY_HIGH": "Quantity: High → Low"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Total Inventory Value",
       "COMPLETED_TRADES": "Completed Trades",

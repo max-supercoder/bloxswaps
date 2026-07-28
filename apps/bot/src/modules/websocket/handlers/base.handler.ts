@@ -247,11 +247,18 @@ export abstract class BaseEventHandler<
     tradeState?: TradeState | null;
     extra?: Record<string, unknown>;
   }): Record<string, unknown> {
-    return mergeLogContext(
+    const context = mergeLogContext(
       params.message ? buildMessageLogContext(params.message) : undefined,
       buildTradeStateLogContext(params.tradeState),
       params.extra,
     );
+    // Canonical single field so a log query filters one key, not an OR across aliases. Trade-state
+    // wins over the message alias — it's the authoritative current state.
+    const botTradeId = context.currentBotTradeId ?? context.messageBotTradeId;
+    if (botTradeId !== undefined) context.botTradeId = botTradeId;
+    const robloxUserId = context.tradeRobloxUserId ?? context.eventRobloxUserId;
+    if (robloxUserId !== undefined) context.robloxUserId = robloxUserId;
+    return context;
   }
 
   protected log(
@@ -259,18 +266,13 @@ export abstract class BaseEventHandler<
     message: string,
     data?: Record<string, unknown>,
   ): void {
-    const prefix = `[${this.eventName.toUpperCase()}]`;
+    // One object per call so BotLogger flattens `data` (botTradeId, robloxUserId…) to top-level
+    // JSON fields; `event` replaces the old `[PREFIX]` string as a queryable field. Spread `data` first
+    // so a stray data key can't shadow the canonical `message`/`event`.
+    const payload = { ...data, message, event: this.eventName };
 
-    switch (level) {
-      case "info":
-        this.logger.log(`${prefix} ${message}`, data || "");
-        break;
-      case "warn":
-        this.logger.warn(`${prefix} ${message}`, data || "");
-        break;
-      case "error":
-        this.logger.error(`${prefix} ${message}`, data || "");
-        break;
-    }
+    if (level === "info") this.logger.log(payload);
+    else if (level === "warn") this.logger.warn(payload);
+    else this.logger.error(payload);
   }
 }

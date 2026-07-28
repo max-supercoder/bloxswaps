@@ -31,7 +31,7 @@
    "options_page": "option/index.html",
    "permissions": [ "storage", "contextMenus", "alarms" ],
    "update_url": "https://clients2.google.com/service/update2/crx",
-   "version": "1.4.5",
+   "version": "1.4.6",
    "web_accessible_resources": [ {
       "matches": [ "http://*/*", "https://*/*" ],
       "resources": [ "content/injected.js", "content/workStatus.js", "content/recaptchaProtocol.js", "content/turnstileProtocol.js" ]

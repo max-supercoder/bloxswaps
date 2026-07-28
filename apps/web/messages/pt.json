@@ -56,7 +56,8 @@
       "NEXT_LABEL": "Seguinte",
       "GO_TO_PAGE": "Ir para a página {page, number}",
       "JUMP_BACK": "Recuar {count, number} páginas",
-      "JUMP_FORWARD": "Avançar {count, number} páginas"
+      "JUMP_FORWARD": "Avançar {count, number} páginas",
+      "PAGED_TITLE": "{title} - Página {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -109,6 +110,7 @@
     "CONNECTION_ERROR": "Ocorreu um erro ao obter a identidade do Roblox. Verifica a tua ligação."
   },
   "NAV": {
+    "TRADE": "MM2 Negociar",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Código do Criador",
     "VALUES": "Values",
@@ -766,8 +768,8 @@
         "BLOG": "Blogue"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "O nosso",
-        "MAIN_TITLE_PART_2": "Blogue",
+        "MAIN_TITLE_PART_1": "Guias e notícias de",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Descubra as últimas informações, actualizações e histórias da nossa equipa",
         "FEATURED_TITLE_PART_1": "Em destaque",
         "FEATURED_TITLE_PART_2": "Artigos",
@@ -867,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Valores do MM2",
-      "SUBTITLE": "Valores em tempo real, disponibilidade e informações sobre o mercado para todos os artigos.",
+      "SUBTITLE": "Valores de negociação MM2 precisos, que reflitam a oferta e a procura reais.",
       "SEO": {
         "TITLE": "Valores do MM2 - Valores de negociação atualizados dos itens",
         "DESC": "Verifique os valores atuais de todos os itens do MM2. Preços actualizados para facas, armas e animais de estimação. Use valores precisos para fazer trocas justas e aumentar sua coleção."
@@ -1932,6 +1934,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Não foi possível encontrar um utilizador com esse nome de utilizador.",
     "INVENTORY": "Inventário",
     "NO_INVENTORY": "Nenhum item no inventário",
+    "BREADCRUMBS": {
+      "HOME": "Início"
+    },
+    "SEARCH_PLACEHOLDER": "Pesquisar itens...",
+    "SEARCH_ARIA": "Pesquisar itens",
+    "CLEAR_SEARCH": "Limpar pesquisa",
+    "SEARCH_EMPTY": "Nenhum item corresponde à sua pesquisa",
+    "SORT_ARIA": "Ordenar inventário",
+    "SORT": {
+      "PRICE_HIGH": "Preço: Alto → Baixo",
+      "PRICE_LOW": "Preço: Baixo → Alto",
+      "NAME_ASC": "Nome: A → Z",
+      "NAME_DESC": "Nome: Z → A",
+      "QTY_HIGH": "Quantidade: Maior → Menor"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valor total do inventário",
       "COMPLETED_TRADES": "Negociações concluídas",

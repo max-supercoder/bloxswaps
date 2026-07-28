@@ -129,6 +129,10 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       "triggerItemDetailsSync",
       this.inventorySocketIoHandler.triggerItemDetailsSync,
     );
+    socket.on(
+      "updateItemImages",
+      this.inventorySocketIoHandler.updateItemImages,
+    );
 
     // User inventory management
     socket.on(

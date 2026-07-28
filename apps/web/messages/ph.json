@@ -56,7 +56,8 @@
       "NEXT_LABEL": "Susunod",
       "GO_TO_PAGE": "Pumunta sa page {page, number}",
       "JUMP_BACK": "Bumalik ng {count, number} page",
-      "JUMP_FORWARD": "Sumulong ng {count, number} page"
+      "JUMP_FORWARD": "Sumulong ng {count, number} page",
+      "PAGED_TITLE": "{title} - Page {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -109,6 +110,7 @@
     "CONNECTION_ERROR": "May error habang kinukuha ang Roblox identity. Suriin ang connection mo."
   },
   "NAV": {
+    "TRADE": "MM2 Trade",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
@@ -766,8 +768,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Aming",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Mga Gabay at Balita sa",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Tuklasin ang latest insights, updates, at stories mula sa aming team",
         "FEATURED_TITLE_PART_1": "Tampok",
         "FEATURED_TITLE_PART_2": "Mga Artikulo",
@@ -867,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Mga Halaga ng MM2",
-      "SUBTITLE": "Live na MM2 prices, demand, at supply, nire-refresh kada oras.",
+      "SUBTITLE": "Tumpak na mga halaga ng kalakalan sa MM2 na sumasalamin sa tunay na demand at suplay.",
       "SEO": {
         "TITLE": "MM2 Mga Halaga - Pinakabagong Halaga ng Kalakalan ng Mga Item",
         "DESC": "Tingnan ang kasalukuyang values para sa lahat ng MM2 items. Updated prices para sa knives, guns, at pets. Gumamit ng accurate values para makagawa ng fair trades at mapalago ang collection mo."
@@ -1932,6 +1934,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Hindi namin mahanap ang user na may username na iyon.",
     "INVENTORY": "Inventory",
     "NO_INVENTORY": "Walang items in inventory",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "SEARCH_PLACEHOLDER": "Maghanap ng items...",
+    "SEARCH_ARIA": "Maghanap ng mga item",
+    "CLEAR_SEARCH": "I-clear ang paghahanap",
+    "SEARCH_EMPTY": "Walang items na tumugma sa search mo",
+    "SORT_ARIA": "Ayusin ang imbentaryo",
+    "SORT": {
+      "PRICE_HIGH": "Presyo: Mataas → Mababa",
+      "PRICE_LOW": "Presyo: Mababa → Mataas",
+      "NAME_ASC": "Pangalan: A → Z",
+      "NAME_DESC": "Pangalan: Z → A",
+      "QTY_HIGH": "Dami: Mataas → Mababa"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Kabuuang Inventory Value",
       "COMPLETED_TRADES": "Nakumpletong Trades",

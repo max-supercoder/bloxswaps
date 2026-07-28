@@ -130,6 +130,9 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
           take: 1,
         },
       },
+      // Unordered, Postgres returns rows in heap order, which drifts between
+      // queries — that made slug assignment and value-sheet pagination unstable.
+      orderBy: { id: "asc" },
     });
   }
 

@@ -61,22 +61,25 @@ export async function generateMetadata({
 
   setRequestLocale(locale);
 
-  const t = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_INDEX.METADATA",
-  });
+  const [t, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.BLOG_INDEX.METADATA" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
   const posts = await getAllBlogPosts(locale, false);
   const latestPost = posts[0];
 
-  const title = t("DEFAULT_TITLE");
+  const baseTitle = t("DEFAULT_TITLE");
+  const title =
+    currentPage > 1
+      ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
+      : baseTitle;
   const description = t("DESCRIPTION");
   const canonicalUrl = generateCanonicalUrl(
     "/blog",
     locale,
     routing.defaultLocale,
+    currentPage,
   );
-  const url =
-    currentPage > 1 ? `${canonicalUrl}?page=${currentPage}` : canonicalUrl;
 
   // Get the OG image from the latest post or fallback
   const ogImage =
@@ -86,6 +89,7 @@ export async function generateMetadata({
     "/blog",
     routing.locales,
     routing.defaultLocale,
+    currentPage,
   );
 
   return {
@@ -93,10 +97,7 @@ export async function generateMetadata({
       title,
       description,
     }),
-    robots:
-      currentPage > 1 || isSearching
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: { index: true, follow: true },
     alternates: {
       canonical: canonicalUrl,
       languages,
@@ -104,7 +105,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      url,
+      url: canonicalUrl,
       siteName: env.NEXT_PUBLIC_SITE_NAME,
       images: [
         {
