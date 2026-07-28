@@ -82,8 +82,6 @@ module "redis" {
   source = "../../modules/redis"
 
   environment = var.environment
-  # Must stay non-burstable: t3.medium ran out of CPU credits on 2026-07-24 and was clamped
-  # to its 20% baseline permanently, which stalled every session read.
   node_type       = "cache.m7g.large"
   private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
