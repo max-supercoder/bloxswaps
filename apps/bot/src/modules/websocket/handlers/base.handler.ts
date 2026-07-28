@@ -29,11 +29,15 @@ import type { HandlerContext } from "./handler-context.service";
 
 type RejectTradeOptions =
   | {
-      cancelTradeId: string;
+      cancelTradeId: Trade["id"];
       cancelReason: TradeCancelReason;
-      targetUserId?: string;
+      targetUserId?: User["robloxUserId"];
     }
-  | { cancelTradeId?: never; cancelReason?: never; targetUserId?: string };
+  | {
+      cancelTradeId?: never;
+      cancelReason?: never;
+      targetUserId?: User["robloxUserId"];
+    };
 
 export abstract class BaseEventHandler<
   TMessage extends WebSocketMessage = WebSocketMessage,
@@ -125,9 +129,7 @@ export abstract class BaseEventHandler<
     const [userTrade, recentRequestId] = user
       ? await Promise.all([
           this.ctx.tradeService.getUserTrade(user.id),
-          this.ctx.inventoryService
-            .recentInventoryRequest(user.id)
-            .then((r) => r.recentRequestId),
+          this.ctx.inventoryService.recentInventoryRequest(user.id),
         ])
       : [null, undefined];
 
@@ -201,7 +203,7 @@ export abstract class BaseEventHandler<
   }
 
   protected async rejectTrade(
-    botId: string,
+    botId: Bot["id"],
     options: RejectTradeOptions = {},
   ): Promise<void> {
     // Fire-and-forget the Lua decline — don't block the queue for a 30s ack

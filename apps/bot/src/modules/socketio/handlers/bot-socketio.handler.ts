@@ -11,7 +11,7 @@ import { GameSessionManagerService } from "../../websocket/game-session-manager.
 import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
 interface BotIdData {
-  botId?: string;
+  botId?: Bot["id"];
   unblockBanned?: boolean;
 }
 
@@ -22,8 +22,8 @@ interface BotResponse {
 
 interface LobbyPlayerStatus {
   userId: number;
-  username: string;
-  displayName: string;
+  username: User["robloxUsername"];
+  displayName: User["robloxDisplayName"];
   isBot: boolean;
   hasTrade: boolean;
   hasRecentInventoryRequest: boolean;
@@ -36,14 +36,14 @@ interface LobbyPlayerStatus {
 
 interface CurrentTradeStatus {
   botTradeId: number;
-  robloxUserId: string;
-  robloxUsername: string;
+  robloxUserId: User["robloxUserId"];
+  robloxUsername: User["robloxUsername"];
   startedAt?: number;
   elapsedSeconds?: number;
 }
 
 interface LobbyPlayersResponse extends BotResponse {
-  botId?: string;
+  botId?: Bot["id"];
   totalPlayers?: number;
   idlePlayers?: number;
   delayedBlocks?: number;
@@ -52,7 +52,7 @@ interface LobbyPlayersResponse extends BotResponse {
 }
 
 interface ClearLobbyResponse extends BotResponse {
-  botId?: string;
+  botId?: Bot["id"];
   totalPlayers?: number;
   attemptedImmediateBlocks?: number;
   skippedBots?: number;
@@ -81,7 +81,7 @@ export class BotSocketIoHandler {
 
   private async resolveTargetBotId(
     data: BotIdData | undefined,
-  ): Promise<string> {
+  ): Promise<Bot["id"]> {
     if (data?.botId) return data.botId;
 
     const availableBot = await this.wsManager.getAvailableBot();
@@ -96,19 +96,20 @@ export class BotSocketIoHandler {
     player: { userId: number; username: User["robloxUsername"] },
     botId: Bot["id"],
   ) {
-    const user = await this.userService.getUser(player.userId.toString());
+    const robloxUserId = player.userId.toString();
+    const user = await this.userService.getUser(robloxUserId);
 
-    const [userTrade, recentRequest, bot] = await Promise.all([
+    // Absence spelled the same way as base.handler getPlayerTradeStatus, so an edit to one
+    // is obviously the same edit to the other.
+    const [userTrade, recentRequestId, bot] = await Promise.all([
       user ? this.tradeService.getUserTrade(user.id) : null,
-      user
-        ? this.inventoryService.recentInventoryRequest(user.id)
-        : { recentRequestId: undefined },
-      this.prisma.bot.findUnique({ where: { id: player.userId.toString() } }),
+      user ? this.inventoryService.recentInventoryRequest(user.id) : undefined,
+      this.prisma.bot.findUnique({ where: { id: robloxUserId } }),
     ]);
 
     return {
       userTrade,
-      hasRecentInventoryRequest: Boolean(recentRequest.recentRequestId),
+      hasRecentInventoryRequest: Boolean(recentRequestId),
       isBot: Boolean(bot),
       hasDelayedBlock: this.robloxBlockQueueService.hasDelayedBlock(
         player.userId,

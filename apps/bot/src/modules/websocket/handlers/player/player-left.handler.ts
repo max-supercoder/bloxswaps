@@ -52,10 +52,9 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
     // Resolve the leaver's in-progress leg on THIS bot from the DB — in-memory currentTrade may have rolled to the next trade (busy-bot case).
     // Keyed on the roblox id: a user who renamed mid-session used to be unfindable here, so their leg never cancelled on leave.
-    const user = await this.ctx.userService.getUser(playerId.toString());
-    const userTrade = user
-      ? await this.ctx.tradeService.getUserTrade(user.id)
-      : null;
+    const userTrade = await this.ctx.tradeService.getUserTradeByRobloxUserId(
+      playerId.toString(),
+    );
     const leg = userTrade?.botTrades.find(
       (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
     );

@@ -381,8 +381,13 @@ export class GameSessionManagerService implements OnModuleInit {
     // get_all_players isn't zod-validated (BotActionResponse.data is z.record(z.unknown())), so
     // userId is a cast rather than a guarantee. Drop rows we can't identify — skipping a player
     // costs them a trade prompt, whereas mis-identifying one wrongly blocks a real user.
-    const identifiable = players.filter((player) =>
-      Number.isFinite(player.userId),
+    // A roblox id is a positive integer, so 0/negative/fractional are as unusable as undefined:
+    // they'd miss the lookup and the player would read as "no account", which is the block path.
+    const identifiable = players.filter(
+      (player) =>
+        player != null &&
+        Number.isSafeInteger(player.userId) &&
+        player.userId > 0,
     );
     if (identifiable.length !== players.length)
       this.logger.warn("Dropped lobby players with no usable userId", {

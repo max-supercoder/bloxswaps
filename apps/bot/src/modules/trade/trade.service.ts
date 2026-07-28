@@ -794,9 +794,8 @@ export class TradeService {
    * @param userId - The database id of the user to get the trade for
    * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
    */
-  // Keyed on the internal userId, not the username: usernames are mutable (syncUserIdentityIfStale
-  // rewrites them from Roblox), so a renamed user's trade used to become invisible mid-session.
-  // It also seeks @@index([userId, status, createdAt]) instead of joining through the citext column.
+  // Seeks @@index([userId, status, createdAt]) directly. Use this when the caller already holds the
+  // user; use getUserTradeByRobloxUserId when it only has the roblox id.
   // No createdAt bound — a settling trade legitimately outlives TRADE_VALIDITY_TIMEOUT_MS, which is
   // an API admission check, not the lifecycle ceiling (see api trade.constants TRADE_CLEANUP_MAX_LIFESPAN_MS).
   // Let a query failure throw: swallowing it into null makes a broken database look exactly like a
@@ -808,6 +807,24 @@ export class TradeService {
       where: { userId, status: TradeStatus.IN_PROGRESS },
       // A user can hold more than one IN_PROGRESS trade; without this the unordered findFirst can
       // pin the oldest one forever. Free on the composite index.
+      orderBy: { createdAt: "desc" },
+      include: this.tradeInclude,
+    });
+  }
+
+  /**
+   * Get trade details for a specific user by their Roblox id
+   * @param robloxUserId - The Roblox id of the user to get the trade for
+   * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
+   */
+  // Resolved by roblox id rather than username because usernames are mutable
+  // (syncUserIdentityIfStale rewrites them), so a renamed user's trade used to become invisible
+  // mid-session. One query: unique seek on roblox_user_id, then the trade composite index.
+  async getUserTradeByRobloxUserId(
+    robloxUserId: User["robloxUserId"],
+  ): Promise<TradeWithAllRelations | null> {
+    return this.prisma.trade.findFirst({
+      where: { user: { robloxUserId }, status: TradeStatus.IN_PROGRESS },
       orderBy: { createdAt: "desc" },
       include: this.tradeInclude,
     });

@@ -143,10 +143,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     if (!bot) throw new Error(`Bot ${botId} not found`);
 
     // message.userId is the roblox id the event itself carries — resolve on that, not the name.
-    const user = await this.ctx.userService.getUser(message.userId);
-    const userTrade = user
-      ? await this.ctx.tradeService.getUserTrade(user.id)
-      : null;
+    const userTrade = await this.ctx.tradeService.getUserTradeByRobloxUserId(
+      message.userId,
+    );
     if (!userTrade) {
       this.log(
         "warn",

@@ -34,9 +34,9 @@ type PlayerWithTradeStatus = LobbyPlayer &
 export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
 
-  private readonly lobbyCheckIntervals = new Map<string, NodeJS.Timeout>();
-  private readonly lobbyChecksInFlight = new Set<string>();
-  private readonly idleSightings = new Map<string, Map<number, number>>();
+  private readonly lobbyCheckIntervals = new Map<Bot["id"], NodeJS.Timeout>();
+  private readonly lobbyChecksInFlight = new Set<Bot["id"]>();
+  private readonly idleSightings = new Map<Bot["id"], Map<number, number>>();
   // Last successfully published occupancy per bot — a failed publish stays eligible for retry next check.
   private readonly publishedLobbyCounts = new Map<Bot["id"], number>();
   private static readonly IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK = 3;
@@ -87,7 +87,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       );
   }
 
-  private getIdleSightings(botId: string): Map<number, number> {
+  private getIdleSightings(botId: Bot["id"]): Map<number, number> {
     const existing = this.idleSightings.get(botId);
     if (existing) return existing;
 
@@ -96,7 +96,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     return created;
   }
 
-  private clearIdleSighting(botId: string, userId: number): void {
+  private clearIdleSighting(botId: Bot["id"], userId: number): void {
     const sightings = this.idleSightings.get(botId);
     if (!sightings) return;
 
