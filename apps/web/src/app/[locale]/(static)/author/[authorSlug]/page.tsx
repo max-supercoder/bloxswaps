@@ -39,8 +39,6 @@ const POSTS_PER_PAGE = 15;
 export const revalidate = 86400;
 export const dynamicParams = true;
 
-// Resolve an author by slug, falling back to the default locale so the author
-// page stays accessible for locales that don't have posts by this author yet
 async function findAuthorBySlug(authorSlug: string, locale: string) {
   const authorFromPosts = (
     posts: Awaited<ReturnType<typeof getAllBlogPosts>>,
@@ -65,10 +63,10 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
 
-  const t = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_AUTHOR.METADATA",
-  });
+  const [t, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.BLOG_AUTHOR.METADATA" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
 
   const author = await findAuthorBySlug(authorSlug, locale);
 
@@ -79,26 +77,29 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
 
-  const title = t("TITLE", { name: author.name });
+  const baseTitle = t("TITLE", { name: author.name });
+  const title =
+    currentPage > 1
+      ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
+      : baseTitle;
   const description = t("DESCRIPTION", { name: author.name });
   const canonicalUrl = generateCanonicalUrl(
     `/author/${authorSlug}`,
     locale,
     routing.defaultLocale,
+    currentPage,
   );
   const languages = generateHreflangAlternates(
     `/author/${authorSlug}`,
     routing.locales,
     routing.defaultLocale,
+    currentPage,
   );
 
   return {
     title,
     description,
-    robots:
-      currentPage > 1
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: { index: true, follow: true },
     alternates: { canonical: canonicalUrl, languages },
     openGraph: {
       title,
