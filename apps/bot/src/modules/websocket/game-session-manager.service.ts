@@ -370,13 +370,26 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async getAllLobbyPlayers(botId: Bot["id"]) {
-    return (
+    const players =
       (
         await this.executeBotRead<BotActionResponse<"get_all_players">>(
           botId,
           "get_all_players",
         )
-      ).data?.players || []
+      ).data?.players || [];
+
+    // get_all_players isn't zod-validated (BotActionResponse.data is z.record(z.unknown())), so
+    // userId is a cast rather than a guarantee. Drop rows we can't identify — skipping a player
+    // costs them a trade prompt, whereas mis-identifying one wrongly blocks a real user.
+    const identifiable = players.filter((player) =>
+      Number.isFinite(player.userId),
     );
+    if (identifiable.length !== players.length)
+      this.logger.warn("Dropped lobby players with no usable userId", {
+        botId,
+        dropped: players.length - identifiable.length,
+      });
+
+    return identifiable;
   }
 }

@@ -127,15 +127,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
       const statuses = await Promise.all(
         players.map(async (player) => {
-          const [{ userTrade, recentRequestId }, bot] = await Promise.all([
-            this.getPlayerTradeStatus(player.username),
-            this.ctx.prisma.bot.findUnique({
-              where: { id: player.userId.toString() },
-            }),
-          ]);
+          const [{ user, userTrade, recentRequestId }, bot] = await Promise.all(
+            [
+              this.getPlayerTradeStatus(player.userId.toString()),
+              this.ctx.prisma.bot.findUnique({
+                where: { id: player.userId.toString() },
+              }),
+            ],
+          );
 
           return {
             ...player,
+            user,
             userTrade,
             recentRequestId,
             isBot: Boolean(bot),
@@ -213,8 +216,12 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     statuses: PlayerWithTradeStatus[],
   ) {
     for (const player of statuses) {
-      if (player.recentRequestId)
-        this.fetchAndUpdateUserInventory(botId, player.username);
+      if (player.user && player.recentRequestId)
+        void this.fetchAndUpdateUserInventory(
+          botId,
+          player.user.id,
+          player.username,
+        );
     }
   }
 

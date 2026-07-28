@@ -1,4 +1,4 @@
-import { BotTradeStatus } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus, type User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
@@ -6,6 +6,7 @@ import { InventoryService } from "../../inventory/inventory.service";
 import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
 import { SocialService } from "../../social/social.service";
 import { TradeService } from "../../trade/trade.service";
+import { UserService } from "../../user/user.service";
 import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
@@ -75,6 +76,7 @@ export class BotSocketIoHandler {
     private readonly socialService: SocialService,
     private readonly wsManager: WebSocketManagerService,
     private readonly prisma: PrismaService,
+    private readonly userService: UserService,
   ) {}
 
   private async resolveTargetBotId(
@@ -89,12 +91,18 @@ export class BotSocketIoHandler {
   }
 
   private async resolvePlayerLobbyState(
-    player: { userId: number; username: string },
-    botId: string,
+    // userId stays numeric — it is the roblox id as the lobby roster reports it, and
+    // RobloxBlockQueueService keys on the numeric form throughout.
+    player: { userId: number; username: User["robloxUsername"] },
+    botId: Bot["id"],
   ) {
+    const user = await this.userService.getUser(player.userId.toString());
+
     const [userTrade, recentRequest, bot] = await Promise.all([
-      this.tradeService.getUserTrade(player.username),
-      this.inventoryService.recentInventoryRequest(player.username),
+      user ? this.tradeService.getUserTrade(user.id) : null,
+      user
+        ? this.inventoryService.recentInventoryRequest(user.id)
+        : { recentRequestId: undefined },
       this.prisma.bot.findUnique({ where: { id: player.userId.toString() } }),
     ]);
 
