@@ -41,7 +41,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
   return (
     <div className="w-full">
-      <div className="mx-auto w-full max-w-5xl px-3 sm:px-6 pt-10 relative z-10">
+      <div className="mx-auto w-full max-w-5xl px-3 sm:px-0 pt-10 relative z-10">
         <Breadcrumbs items={breadcrumbItems} locale={locale} />
       </div>
       <PublicProfileClient username={username} />
