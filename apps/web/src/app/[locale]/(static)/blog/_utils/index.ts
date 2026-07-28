@@ -2,7 +2,7 @@ import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { ClientError } from "graphql-request";
 import { unstable_cache } from "next/cache";
-import type { BlogPageItem } from "./types";
+import type { BlogPageItem, RelatedPostItem } from "./types";
 
 // Contentful returns UNRESOLVABLE_LINK errors (e.g. an alternate that points at an
 // unpublished or deleted entry) alongside usable partial data; graphql-request
@@ -266,7 +266,10 @@ const getRelatedPosts = async (
 ) => {
   const posts = await getCategoryPosts(categorySlug, locale, preview);
   return sortPostsByDate(
-    posts.filter((post) => post.slug !== currentPostSlug),
+    posts.filter(
+      (post): post is RelatedPostItem =>
+        !!post.slug && post.slug !== currentPostSlug,
+    ),
   ).slice(0, RELATED_POSTS_LIMIT);
 };
 

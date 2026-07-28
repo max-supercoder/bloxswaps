@@ -26,3 +26,5 @@ export type CategoryPostItem = Extract<
   >["items"][number],
   { __typename?: "Blog" }
 >;
+
+export type RelatedPostItem = CategoryPostItem & { slug: string };

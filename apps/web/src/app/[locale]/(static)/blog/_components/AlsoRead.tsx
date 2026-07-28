@@ -2,10 +2,10 @@ import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { CategoryPostItem } from "../_utils/types";
+import type { RelatedPostItem } from "../_utils/types";
 
 interface AlsoReadProps {
-  posts: CategoryPostItem[];
+  posts: RelatedPostItem[];
   locale: string;
   localePrefix: string;
   title: string;
