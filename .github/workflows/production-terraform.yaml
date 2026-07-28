@@ -11,10 +11,6 @@ on:
         options:
           - plan
           - apply
-      target:
-        description: 'Optional resource address to -target (blank = whole environment)'
-        required: false
-        type: string
 
 permissions:
   id-token: write
@@ -49,20 +45,9 @@ jobs:
       - name: Terraform Init
         run: terraform init
 
-      # The api/proxy/bot-api task definitions are owned by their deploy workflows, not by
-      # Terraform, so an untargeted plan always wants to reset their image back to the
-      # placeholder and deregister the revision the service is live on. Use target to scope
-      # a change to one module until that drift is resolved.
       - name: Terraform Plan
         id: plan
-        env:
-          TF_TARGET: ${{ inputs.target }}
-        run: |
-          if [ -n "$TF_TARGET" ]; then
-            terraform plan -input=false -out=tfplan -target="$TF_TARGET"
-          else
-            terraform plan -input=false -out=tfplan
-          fi
+        run: terraform plan -input=false -out=tfplan
 
       - name: Terraform Apply
         if: github.event.inputs.action == 'apply'
