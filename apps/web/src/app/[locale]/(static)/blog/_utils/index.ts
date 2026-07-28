@@ -42,7 +42,7 @@ async function fetchAllBlogPosts(locale: string, preview = false) {
     return posts;
   } catch (error) {
     console.error(`Error fetching blog posts (locale: ${locale}):`, error);
-    if (posts.length > 0) throw error;
+    if (posts.length === 0) throw error;
     return posts;
   }
 }

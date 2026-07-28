@@ -781,10 +781,10 @@
         "NEXT": "Nächste Artikel"
       },
       "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
+        "ARTICLE_COUNT": "{count, plural, one {# Artikel} other {# Artikel}}"
       },
       "SEARCH": {
-        "PLACEHOLDER": "Suchanleitungen, Werte, Codes...",
+        "PLACEHOLDER": "Guides, Werte, Codes suchen...",
         "CLEAR": "Suche löschen",
         "POPULAR_GAMES": "Beliebte Spiele",
         "SEE_ALL_RESULTS": "Alle Ergebnisse für „{query}“ anzeigen",

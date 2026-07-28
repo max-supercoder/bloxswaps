@@ -145,6 +145,8 @@ export default async function BlogIndexPage({
 
   if (!hasLocale(routing.locales, locale)) notFound();
 
+  setRequestLocale(locale);
+
   const tBlog = await getTranslations("PAGES.BLOG_INDEX");
 
   // Get all posts + categories (static, no preview mode)
@@ -153,7 +155,6 @@ export default async function BlogIndexPage({
     getAllCategories(locale),
   ]);
 
-  setRequestLocale(locale);
   const sortedPosts = sortPostsByDate(allPosts as BlogCollectionItem[]).filter(
     (post) => post?.sys?.id && post.title && post.slug,
   );

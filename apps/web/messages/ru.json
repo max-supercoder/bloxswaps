@@ -781,7 +781,7 @@
         "NEXT": "Следующие статьи"
       },
       "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
+        "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Руководства по поиску, значения, коды...",

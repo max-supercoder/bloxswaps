@@ -781,7 +781,7 @@
         "NEXT": "Articoli successivi"
       },
       "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
+        "ARTICLE_COUNT": "{count, plural, one {# articolo} other {# articoli}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Cercare guide, valori, codici...",
