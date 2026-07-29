@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { BotStateSnapshot } from "@bloxswaps/common";
 import {
   type Bot,
   type BotTrade,
@@ -261,6 +262,33 @@ export class RedisClient {
       if (Number.isInteger(count) && count >= 0) snapshot[botId] = count;
     }
     return snapshot;
+  }
+
+  /**
+   * The ops console's per-bot read model: one hash, every field JSON-encoded, rewritten whole and
+   * given a fresh TTL on each write. Carries the RUNTIME half only — identity stays on the `bot`
+   * row, which the console already reads. The TTL is a dead-man switch matching bots:live: a bot
+   * service that dies expires its read model rather than leaving a stale fleet on screen.
+   */
+  async setBotState(
+    botId: Bot["id"],
+    state: BotStateSnapshot,
+    ttlSeconds: number,
+  ): Promise<void> {
+    const fields: Record<string, string> = {};
+    for (const [field, value] of Object.entries(state)) {
+      // Guards the wire contract at the storage boundary: the reader JSON.parses every field, and
+      // undefined is not JSON. A field with no reading is null ("not measured"), never absent.
+      if (value === undefined)
+        throw new Error(`Bot state field "${field}" is undefined, not null`);
+      fields[field] = JSON.stringify(value);
+    }
+
+    const key = `bot:state:${botId}`;
+    const multi = this.client.multi();
+    multi.hSet(key, fields);
+    multi.expire(key, ttlSeconds);
+    await multi.exec();
   }
 
   /**

@@ -7,6 +7,7 @@ import { TaskModule } from "../task/task.module";
 import { TradeModule } from "../trade/trade.module";
 import { UserModule } from "../user/user.module";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
+import { BotStatePublisherService } from "./bot-state-publisher.service";
 import { EventManagerService } from "./event-manager.service";
 import { GameSessionManagerService } from "./game-session-manager.service";
 import { ConnectionHandler } from "./handlers/connection/connection.handler";
@@ -43,6 +44,7 @@ import { WebSocketManagerService } from "./websocket-manager.service";
     BotCommunicationManagerService,
     GameSessionManagerService,
     EventManagerService,
+    BotStatePublisherService,
     // Handler context (shared deps for all handlers)
     HandlerContext,
     // All handlers

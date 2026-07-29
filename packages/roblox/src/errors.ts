@@ -57,6 +57,52 @@ export function isRateLimited(error: RobloxApiError): boolean {
   return String(error.headers["x-envoy-ratelimited"]) === "true";
 }
 
+/** Why a call carrying a `.ROBLOSECURITY` failed, as far as the response can prove. */
+export type RobloxFailureKind =
+  // Roblox refused the identity itself — rotating to another cookie is the correct response
+  | "rejected"
+  // A captcha stands between us and the call; the cookie is fine
+  | "challenge"
+  // Stale CSRF token, and the response hands back a fresh one. `request()` already replays these
+  // once for `needsCsrf` calls, so reaching a caller means the replay did not help or was not tried.
+  | "csrf"
+  | "rate-limited"
+  // Never reached Roblox, or Roblox broke: a socket error, a timeout, a 5xx
+  | "transient"
+  // A response we have no rule for. Callers must decide explicitly rather than assume.
+  | "unknown";
+
+/**
+ * Classifies a failed authenticated call from STRUCTURE only — status and headers, never the body's
+ * prose. Roblox's error copy is not ours and matching on it would put a third party's wording on the
+ * path that decides whether a bot keeps its cookie.
+ *
+ * 403 is the reason this exists: Roblox answers a stale CSRF token, a captcha challenge, and a real
+ * authorization failure all with 403, and the first two carry the same "Token Validation Failed"
+ * message a dead 401 does. They are told apart by the response headers, not by the text — a CSRF
+ * 403 returns `x-csrf-token`, a challenge 403 returns `rblx-challenge-id`/`-type`/`-metadata`.
+ * Challenge is tested first because a challenge response can carry both.
+ */
+export function classifyRobloxFailure(error: unknown): RobloxFailureKind {
+  if (!(error instanceof RobloxApiError)) return "transient";
+  if (isRateLimited(error)) return "rate-limited";
+  if (error.status >= 500) return "transient";
+  if (error.status === 401) return "rejected";
+
+  if (error.status === 403) {
+    if (
+      error.headers["rblx-challenge-type"] !== undefined ||
+      error.headers["rblx-challenge-id"] !== undefined
+    ) {
+      return "challenge";
+    }
+    // Roblox returns the token to retry with, so this 403 is a round trip, not a refusal
+    if (error.headers["x-csrf-token"] !== undefined) return "csrf";
+  }
+
+  return "unknown";
+}
+
 // Take the longest window, so the global bucket's "0" never shortens a real endpoint backoff.
 export function rateLimitResetMs(
   error: RobloxApiError,

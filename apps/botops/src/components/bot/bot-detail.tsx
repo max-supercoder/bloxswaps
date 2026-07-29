@@ -1,5 +1,11 @@
 "use client";
 
+import type {
+  BotBudgets,
+  BotCookieState,
+  BotLists,
+  BotWsState,
+} from "@bloxswaps/common";
 import {
   ACCOUNT_LIST_LIMIT,
   EMULATOR_RESTART_TIMEOUT_MS,
@@ -58,13 +64,7 @@ import { describeImpact } from "@botops/src/lib/impact";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { BotDetailPayload } from "@botops/src/types/api-payload";
-import type {
-  BotBudgets,
-  BotCookieState,
-  BotLists,
-  BotState,
-  BotWsState,
-} from "@botops/src/types/bot-state";
+import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
 import type { FleetEvent } from "@botops/src/types/fleet-event";
@@ -107,16 +107,18 @@ const HOUR_SECONDS = 3600;
 // operator learns it once — never a 0, a dash or an empty bar standing in for a measurement.
 const NOT_REPORTED = "Not reported";
 
-// The panel's whole job is a confident call. Idle, drift and live all turn on the game session, and
-// nothing publishes it, so with that missing there is nothing to be confident about.
+// The panel's whole job is a confident call. Idle, drift and live all turn on the game session, so
+// with that missing there is nothing to be confident about. Each of these three lines is only shown
+// against the reading it is about being absent, so it says the bot is silent — not that the platform
+// can never know — and stops being shown the moment that bot reports.
 const UNDIAGNOSABLE_HEADLINE = "We cannot diagnose this bot";
 const UNDIAGNOSABLE_EXPLANATION =
-  "Its socket is open — that much bots:live tells us. Nothing publishes the game session, lobby or emulator readings a diagnosis is written from, so any headline here would be a guess. The recovery paths below still run; read what each one touches before you use it.";
+  "Its socket is open — that much we can see. It is not reporting the game session, lobby or emulator readings a diagnosis is written from, so any headline here would be a guess. The recovery paths below still run; read what each one touches before you use it.";
 
 const BUDGETS_UNREPORTED =
-  "The bot service keeps its block and unblock counters in memory and nothing counts unfriend calls at all, so we cannot show you what is left in this minute.";
+  "This bot is not reporting its block, unblock and unfriend budgets, so we cannot show you what is left in this minute.";
 const LISTS_UNREPORTED =
-  "Neither list is cached — the blocklist size is tracked per process and the friends list is fetched, counted, then dropped.";
+  "This bot is not reporting the size of its friends list or its blocklist.";
 
 // The diagnosis panel wears the bot's status colour — a 34% border over a 7% tint. Tailwind never
 // sees an interpolated class name, so every pair is spelled out.
@@ -794,12 +796,24 @@ function BudgetMeters({ budgets }: { budgets: BotBudgets }) {
         value={budgets.unblock}
         valueLabel={`${budgets.unblock} of ${ROBLOX_UNBLOCK_RATE_LIMIT} left`}
       />
+      {/* Nothing counts unfriend calls, so an empty bar here would read as a spent budget rather
+          than an untaken measurement — the limit is still worth naming, the remainder is not. */}
       <Meter
         label="unfriend"
         maxValue={ROBLOX_UNFRIEND_RATE_LIMIT}
-        severity={budgets.unfriend < UNFRIEND_WARNING_LEFT ? "warn" : "ok"}
-        value={budgets.unfriend}
-        valueLabel={`${budgets.unfriend} of ${ROBLOX_UNFRIEND_RATE_LIMIT} left`}
+        severity={
+          budgets.unfriend === null
+            ? "unknown"
+            : budgets.unfriend < UNFRIEND_WARNING_LEFT
+              ? "warn"
+              : "ok"
+        }
+        value={budgets.unfriend ?? 0}
+        valueLabel={
+          budgets.unfriend === null
+            ? `${ROBLOX_UNFRIEND_RATE_LIMIT} a minute — how many are left is not reported`
+            : `${budgets.unfriend} of ${ROBLOX_UNFRIEND_RATE_LIMIT} left`
+        }
       />
     </>
   );

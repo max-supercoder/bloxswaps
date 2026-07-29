@@ -1,3 +1,4 @@
+import type { BotCookieState, BotRecoveryState } from "@bloxswaps/common";
 import {
   EMULATOR_REBOOT_ON_ATTEMPT,
   LOBBY_COUNT_TTL_SECONDS,
@@ -12,18 +13,15 @@ import {
   TRADE_ELAPSED_DANGER_SECONDS,
   TRADE_ELAPSED_WARNING_SECONDS,
 } from "@botops/src/constants/thresholds";
-import type {
-  BotCookieState,
-  BotRecoveryState,
-  BotState,
-} from "@botops/src/types/bot-state";
+import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { Severity } from "@botops/src/types/severity";
 
 // Guard order is STATUS_PRECEDENCE: drain > down > auth > captcha > idle > drift > live.
 // `unknown` slots in after captcha: those four decide on inputs we either have or can treat as
-// absent, whereas idle/drift/live all turn on `session`, which nothing publishes. Falling through
-// to "idle" there would label the whole fleet "Not in game" off a measurement nobody took.
+// absent, whereas idle/drift/live all turn on `session`, which a bot with no snapshot does not
+// report. Falling through to "idle" there would label a whole fleet "Not in game" off a measurement
+// nobody took.
 export function deriveBotStatus(state: BotState): BotStatus {
   if (state.drain) return "drain";
   if (!state.ws.open) return "down";

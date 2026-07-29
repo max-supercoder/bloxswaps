@@ -7,9 +7,13 @@ export const LIVE_BOTS_KEY = "bots:live";
 // bot:<botId>:lobby — current lobby occupancy under a 30s TTL. The count includes the bot itself
 export const botLobbyKey = (botId: Bot["id"]) => `bot:${botId}:lobby`;
 
-// Keys ARCHITECTURE.md specifies for the full read model. Nothing writes them yet — apps/bot owns
-// that half — so the fields they would carry read as null until it lands.
+// bot:state:<botId> — the runtime half of a bot's read model, one hash of JSON-encoded fields under
+// a 90s TTL, written by apps/bot via RedisClient.setBotState. Shape is BotStateSnapshot in
+// @bloxswaps/common. A bot the producer has not reached has no hash at all, which is the signal to
+// fall back to the derived record rather than an error.
 export const BOT_STATE_KEY_PREFIX = "bot:state:";
+
+// Keys ARCHITECTURE.md specifies that nothing writes yet, so the fields they would carry read as null
 export const BOT_CAPTCHA_KEY_PREFIX = "bot:captcha:";
 export const EVENTS_STREAM_KEY = "events:stream";
 

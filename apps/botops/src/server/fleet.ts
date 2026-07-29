@@ -1,20 +1,22 @@
-import type { Bot } from "@bloxswaps/database";
-import { BotTradeStatus, type Prisma } from "@bloxswaps/database";
 import type {
   BotCookieState,
   BotLobbyState,
-  BotState,
+  BotStateSnapshot,
   BotTradeSnapshot,
   BotWsState,
-} from "@botops/src/types/bot-state";
+} from "@bloxswaps/common";
+import type { Bot } from "@bloxswaps/database";
+import { BotTradeStatus, type Prisma } from "@bloxswaps/database";
+import type { BotState } from "@botops/src/types/bot-state";
 import type { HostState } from "@botops/src/types/host-state";
 import { RouteError } from "./errors";
 import { getPrisma } from "./prisma";
 import { readBotSnapshots, readLiveBotIds, readLobbyStates } from "./redis";
 
-// Postgres holds the roster and the open legs, Redis holds the little liveness apps/bot publishes,
-// and everything else in BotState has no producer at all and stays null. See src/types/bot-state.ts
-// for which field is missing why, and src/server/prisma.ts for why this app talks to Postgres.
+// Postgres holds the roster and the open legs, and apps/bot publishes the runtime half as the
+// `bot:state:<botId>` snapshot. A bot the producer has not reached has no snapshot, so the same
+// shape is derived from bots:live, bot:<id>:lobby and the open leg instead, with null for every
+// field neither source can answer. See src/server/prisma.ts for why this app talks to Postgres.
 
 // Only the scalars BotState renders — this runs on every 5s poll.
 const ROSTER_SELECT = {
@@ -54,27 +56,20 @@ const tradeSnapshot = (leg: OpenLeg): BotTradeSnapshot => ({
   startedAt: null,
 });
 
-const composeBotState = (
-  bot: RosterBot,
+// The fallback path: everything the console could answer before apps/bot published a snapshot —
+// socket liveness from bots:live, the cookie row count from Postgres, the lobby key with its
+// ttl-derived write time, and the open leg. Every other field has no source here, so it is null.
+const deriveRuntime = (
   open: BotWsState["open"],
   inRotation: BotCookieState["inRotation"],
   lobby: BotLobbyState | null,
   trade: BotTradeSnapshot | null,
-): BotState => ({
-  botId: bot.id,
-  name: bot.name,
-  enabled: bot.enabled,
-  lobbyOwner: bot.lobbyOwner,
-  host: hostLabel(bot.ip),
-  ip: bot.ip,
-  adbPort: bot.adbPort,
-  placeId: bot.placeId,
-  linkCode: bot.linkCode,
+): BotStateSnapshot => ({
   ws: { open, lastPongAt: null, missedPongs: null },
-  // A live bot:<id>:lobby key is the platform's own proof of a game session: apps/bot writes it from
-  // the lobby check, which runs only while botState.isConnected and only after getAllLobbyPlayers
-  // returns, and deletes it the moment the bot drops. So lobby presence => inGame, and its write
-  // time is the freshest activity timestamp available. Which server it is in is not knowable here.
+  // An inference, not a reading: apps/bot writes bot:<id>:lobby from the lobby check, which runs
+  // only while botState.isConnected and only after getAllLobbyPlayers returns, and deletes it the
+  // moment the bot drops. So a live key proves a game session, and its write time is the freshest
+  // activity timestamp available. Which server the bot is in is not knowable from the key at all.
   session: lobby
     ? { inGame: true, inOwnServer: null, lastActivity: lobby.reconciledAt }
     : null,
@@ -88,6 +83,44 @@ const composeBotState = (
   captcha: null,
   drain: null,
   inventorySyncedAt: null,
+});
+
+// Precedence, in one place. The snapshot is the bot's own account of itself and wins every field it
+// carries, nulls included — a null there is a measurement ("the lobby is gone", "no leg running"),
+// where the same null on the derived record only ever means nobody looked:
+//   ws.open — the snapshot is written by the process that owns the socket, on every delta; bots:live
+//     is a 10s sweep under a 90s ttl, so it can still list a bot whose socket has closed. They
+//     disagree only inside that window, and there the snapshot wins.
+//   session — the derived inGame is inferred from the lobby key and its inOwnServer is always null;
+//     the snapshot measures inOwnServer for real, which is what makes drift detectable at all.
+//   lobby — the same producer writes both keys, so its reconciledAt supersedes the estimate
+//     readLobbyStates computes from the key's remaining ttl. That estimate is lossy: it dates the
+//     last write rather than the last check, and a key with no ttl left is dropped entirely.
+//   cookie — the snapshot's inRotation is what the bot actually loaded, and it is the only source
+//     for state, expiry and the last rejection; the derived one is a bot_cookie row count alone.
+// trade is the exception: bot_trade is an independent system of record, not a second guess at the
+// same one, so the two are unioned rather than overridden — an ops console must not drop a leg
+// either side knows about. The snapshot's copy is preferred because only it can carry startedAt.
+const resolveRuntime = (
+  snapshot: BotStateSnapshot | undefined,
+  derived: BotStateSnapshot,
+): BotStateSnapshot =>
+  snapshot ? { ...snapshot, trade: snapshot.trade ?? derived.trade } : derived;
+
+const composeBotState = (
+  bot: RosterBot,
+  runtime: BotStateSnapshot,
+): BotState => ({
+  botId: bot.id,
+  name: bot.name,
+  enabled: bot.enabled,
+  lobbyOwner: bot.lobbyOwner,
+  host: hostLabel(bot.ip),
+  ip: bot.ip,
+  adbPort: bot.adbPort,
+  placeId: bot.placeId,
+  linkCode: bot.linkCode,
+  ...runtime,
 });
 
 export const readBotStates = async (): Promise<BotState[]> => {
@@ -120,17 +153,20 @@ export const readBotStates = async (): Promise<BotState[]> => {
     legByBot.set(leg.botId, tradeSnapshot(leg));
   }
 
-  return roster.map(
-    (bot) =>
-      snapshots.get(bot.id) ??
-      composeBotState(
-        bot,
-        live.has(bot.id),
-        // groupBy omits a bot with no cookie rows, and none in rotation is a real reading
-        inRotationByBot.get(bot.id) ?? 0,
-        lobbies.get(bot.id) ?? null,
-        legByBot.get(bot.id) ?? null,
+  return roster.map((bot) =>
+    composeBotState(
+      bot,
+      resolveRuntime(
+        snapshots.get(bot.id),
+        deriveRuntime(
+          live.has(bot.id),
+          // groupBy omits a bot with no cookie rows, and none in rotation is a real reading
+          inRotationByBot.get(bot.id) ?? 0,
+          lobbies.get(bot.id) ?? null,
+          legByBot.get(bot.id) ?? null,
+        ),
       ),
+    ),
   );
 };
 
@@ -153,15 +189,17 @@ export const readBotState = async (botId: Bot["id"]): Promise<BotState> => {
     readBotSnapshots([botId]),
   ]);
 
-  return (
-    snapshots.get(botId) ??
-    composeBotState(
-      bot,
-      live.has(botId),
-      inRotation,
-      lobbies.get(botId) ?? null,
-      leg ? tradeSnapshot(leg) : null,
-    )
+  return composeBotState(
+    bot,
+    resolveRuntime(
+      snapshots.get(botId),
+      deriveRuntime(
+        live.has(botId),
+        inRotation,
+        lobbies.get(botId) ?? null,
+        leg ? tradeSnapshot(leg) : null,
+      ),
+    ),
   );
 };
 

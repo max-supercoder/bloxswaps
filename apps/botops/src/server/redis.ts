@@ -1,3 +1,4 @@
+import type { BotLobbyState, BotStateSnapshot } from "@bloxswaps/common";
 import { LOBBY_COUNT_TTL_SECONDS } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { env } from "@botops/env.mts";
@@ -8,7 +9,6 @@ import {
   EVENTS_STREAM_KEY,
   LIVE_BOTS_KEY,
 } from "@botops/src/constants/read-model";
-import type { BotLobbyState, BotState } from "@botops/src/types/bot-state";
 import type { FleetEvent } from "@botops/src/types/fleet-event";
 import { createClient } from "redis";
 import { z } from "zod";
@@ -46,18 +46,10 @@ const parseRecord = <T>(key: string, schema: z.ZodType<T>, record: unknown) => {
   return result.data;
 };
 
-// Mirrors BotState exactly, nullables included: a producer that cannot measure a field says so
-// rather than sending a zero.
-const botStateSchema = z.object({
-  botId: z.string().min(1),
-  name: z.string().min(1),
-  enabled: z.boolean(),
-  lobbyOwner: z.boolean(),
-  host: z.string().min(1),
-  ip: z.string().min(1),
-  adbPort: z.number().int().nullable(),
-  placeId: z.string().nullable(),
-  linkCode: z.string().nullable(),
+// Mirrors BotStateSnapshot exactly, nullables included: a producer that cannot measure a field says
+// so rather than sending a zero, and the reader must accept that null rather than reject the record.
+// Identity is not in here — it comes off the `bot` row, so the snapshot carries the runtime half only.
+const botStateSnapshotSchema = z.object({
   ws: z.object({
     open: z.boolean(),
     lastPongAt: z.number().nullable(),
@@ -66,7 +58,8 @@ const botStateSchema = z.object({
   session: z
     .object({
       inGame: z.boolean(),
-      inOwnServer: z.boolean(),
+      // Null is a legal reading: the bot is in a game the producer cannot name. See BotSessionState.
+      inOwnServer: z.boolean().nullable(),
       lastActivity: z.number(),
     })
     .nullable(),
@@ -100,7 +93,7 @@ const botStateSchema = z.object({
     .object({
       block: z.number().int(),
       unblock: z.number().int(),
-      unfriend: z.number().int(),
+      unfriend: z.number().int().nullable(),
     })
     .nullable(),
   lists: z
@@ -109,7 +102,7 @@ const botStateSchema = z.object({
   drain: z.boolean().nullable(),
   captcha: z.boolean().nullable(),
   inventorySyncedAt: z.number().nullable(),
-}) satisfies z.ZodType<BotState>;
+}) satisfies z.ZodType<BotStateSnapshot>;
 
 const fleetEventSchema = z.object({
   id: z.string().min(1),
@@ -195,6 +188,10 @@ export const readLiveBotIds = async (): Promise<Set<Bot["id"]>> => {
 // Same semantics as RedisClient.fetchBotLobbyCounts: a missing or malformed count is skipped, never
 // read as 0. The bot counts itself, so a live lobby is always >= 1 and an absent key means the
 // lobby is gone — the caller renders that as unknown, not as an empty server.
+//
+// This is the fallback for a bot with no snapshot, and its reconciledAt is lossy: the key carries no
+// write timestamp, so the time is inferred from the remaining ttl, which dates the last write rather
+// than the last lobby check, and a key already past its ttl is dropped instead of dated.
 export const readLobbyStates = async (
   botIds: Bot["id"][],
 ): Promise<Map<Bot["id"], BotLobbyState>> => {
@@ -226,13 +223,14 @@ export const readLobbyStates = async (
   return lobbies;
 };
 
-// bot:state:<botId> is the read model ARCHITECTURE.md specifies, and nothing writes it yet. When the
-// producer lands its snapshot WINS over the record fleet.ts derives: it is the bot's own account of
-// itself, where the derived one can only ever report identity, socket liveness, lobby occupancy and
-// the open leg. Until then this returns empty and the derived record is all there is.
+// bot:state:<botId> is apps/bot's own account of the bot: a hash of JSON-encoded fields under a 90s
+// ttl, rewritten whole on every delta. It wins over the record fleet.ts derives, which can only ever
+// report socket liveness, lobby occupancy, a cookie row count and the open leg. A bot the producer
+// has not reached — or a whole fleet running a build that predates it — simply has no entry here,
+// and an empty map is the "fall back to the derived record" answer rather than a failure.
 export const readBotSnapshots = async (
   botIds: Bot["id"][],
-): Promise<Map<Bot["id"], BotState>> => {
+): Promise<Map<Bot["id"], BotStateSnapshot>> => {
   if (botIds.length === 0) return new Map();
 
   const redis = await getClient();
@@ -243,12 +241,12 @@ export const readBotSnapshots = async (
     }),
   );
 
-  const snapshots = new Map<Bot["id"], BotState>();
+  const snapshots = new Map<Bot["id"], BotStateSnapshot>();
   for (const { botId, key, fields } of records) {
     if (Object.keys(fields).length === 0) continue;
     snapshots.set(
       botId,
-      parseRecord(key, botStateSchema, decodeFields(key, fields)),
+      parseRecord(key, botStateSnapshotSchema, decodeFields(key, fields)),
     );
   }
   return snapshots;

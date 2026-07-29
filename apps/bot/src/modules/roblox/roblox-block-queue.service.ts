@@ -1,4 +1,5 @@
 import {
+  type BotBudgets,
   ROBLOX_BLOCK_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
 } from "@bloxswaps/common";
@@ -43,6 +44,9 @@ interface ActiveBlockState {
 }
 
 type QueueType = "block" | "unblock";
+
+// Roblox's per-account block/unblock budgets are counted over a rolling minute
+const RATE_LIMIT_WINDOW_MS = 60_000;
 
 // Interface for the GameSessionManager dependency (injected later, not at construction)
 interface GameSessionManagerLike {
@@ -721,5 +725,43 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    */
   isUserBlocked(userId: number, botId: Bot["id"]): boolean {
     return Boolean(this.blockedUsersByBot.get(botId)?.has(userId));
+  }
+
+  /**
+   * What this bot has left in the current 60s window, for the fleet read model.
+   *
+   * The counters roll over lazily — `processQueue` only zeroes one when it next looks at that bot —
+   * so a read has to apply the same rollover itself or it reports a spent budget for a window that
+   * elapsed minutes ago. It does NOT write the reset back: handing the queue a fresh window it never
+   * actually took would let a bot exceed the real rate limit.
+   */
+  budgets(botId: Bot["id"]): BotBudgets {
+    const now = Date.now();
+    const remaining = (
+      counts: Map<Bot["id"], number>,
+      resets: Map<Bot["id"], number>,
+      limit: number,
+    ) => {
+      const windowStarted = resets.get(botId);
+      if (windowStarted === undefined) return limit;
+      // Mirrors the 60000 in processQueue's rollover check
+      if (now - windowStarted >= RATE_LIMIT_WINDOW_MS) return limit;
+      return Math.max(0, limit - (counts.get(botId) ?? 0));
+    };
+
+    return {
+      block: remaining(
+        this.blockCountByBot,
+        this.blockResetByBot,
+        ROBLOX_BLOCK_RATE_LIMIT,
+      ),
+      unblock: remaining(
+        this.unblockCountByBot,
+        this.unblockResetByBot,
+        ROBLOX_UNBLOCK_RATE_LIMIT,
+      ),
+      // Nothing counts unfriend calls — ROBLOX_UNFRIEND_RATE_LIMIT is a batch size, not a budget
+      unfriend: null,
+    };
   }
 }

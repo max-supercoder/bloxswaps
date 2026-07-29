@@ -1,5 +1,6 @@
 "use client";
 
+import type { BotCookieState } from "@bloxswaps/common";
 import {
   EMULATOR_REBOOT_ON_ATTEMPT,
   LIST_CLEANUP_THRESHOLD,
@@ -57,7 +58,7 @@ import { planStaggeredRestart } from "@botops/src/lib/stagger";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import { useSelectionStore } from "@botops/src/stores/selection";
-import type { BotCookieState, BotState } from "@botops/src/types/bot-state";
+import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
 import type { HostState } from "@botops/src/types/host-state";
@@ -90,12 +91,16 @@ type FleetFilter = BotStatus | "all" | "attention";
 type SortKey = "name" | "status" | "host" | "heartbeat";
 type SortDirection = "ascending" | "descending";
 
-// `unmeasurable` marks a filter whose count can only ever be 0 today, because nothing publishes the
-// field it selects on. A bare 0 would read as "checked, none found" — the opposite of the truth.
+// These four chips select on a snapshot field a bot may or may not report, and a bot that reports
+// nothing falls through to a healthy-looking status rather than into "No data" — so a bare 0 here
+// reads as "checked, none found" when the truth is that nobody looked. `reports` answers whether one
+// bot published the field and `note` replaces the count when no bot in the loaded fleet did.
+// Derived per load rather than hardcoded: the chip starts counting the moment a producer publishes
+// the field, and goes back to admitting it if that producer stops.
 const FILTERS: {
   key: FleetFilter;
   label: string;
-  unmeasurable?: string;
+  unmeasurable?: { reports: (bot: BotState) => boolean; note: string };
 }[] = [
   { key: "all", label: "All" },
   { key: "attention", label: "Needs attention" },
@@ -104,26 +109,36 @@ const FILTERS: {
   {
     key: "drift",
     label: "Wrong lobby",
-    unmeasurable:
-      "Which server a bot is in is not published yet, so a drifted bot cannot be told from a healthy one. This count stays at zero until the read model lands.",
+    unmeasurable: {
+      // A session with a null inOwnServer is a bot we know is in a game but cannot place
+      reports: (bot) =>
+        bot.session !== null && bot.session.inOwnServer !== null,
+      note: "No bot is reporting which server it is in, so a drifted bot cannot be told from a healthy one. This count stays at zero until one does.",
+    },
   },
   {
     key: "auth",
-    label: "Cookie 401",
-    unmeasurable:
-      "Cookie rejection is not published yet, so a 401 shows as the bot simply being up.",
+    label: "Cookie rejected",
+    unmeasurable: {
+      reports: (bot) => bot.cookie.state !== null,
+      note: "No bot is reporting the health of its cookie rotation, so a rejected cookie shows as the bot simply being up.",
+    },
   },
   {
     key: "captcha",
     label: "Captcha",
-    unmeasurable:
-      "Nothing writes bot:captcha:<botId> yet — the bot service has no captcha concept at all.",
+    unmeasurable: {
+      reports: (bot) => bot.captcha !== null,
+      note: "No bot is reporting whether it is sitting on a captcha, so this count stays at zero until one does.",
+    },
   },
   {
     key: "drain",
     label: "Draining",
-    unmeasurable:
-      "Drain is a new concept the bot service does not expose yet, so no bot can report it.",
+    unmeasurable: {
+      reports: (bot) => bot.drain !== null,
+      note: "No bot is reporting whether it is draining, so one taking no new trades looks like any other.",
+    },
   },
   { key: "unknown", label: "No data" },
 ];
@@ -239,8 +254,8 @@ const tradeCell = (bot: BotState, now: number) => {
   };
 };
 
-// "401" · "4d left" · "3 ok" — the rotation size unless the cookie is in trouble. Nothing records
-// cookie health, so with no state the cell must not sign the rotation off as "ok".
+// "401" · "4d left" · "3 ok" — the rotation size unless the cookie is in trouble. A bot that reports
+// no state has not had its cookies checked, so the cell must not sign the rotation off as "ok".
 const cookieText = (cookie: BotCookieState, now: number) => {
   if (cookie.state === null) return NOT_REPORTED;
   if (cookie.state === "rejected") return "401";
@@ -326,8 +341,8 @@ function FleetTableRow({
   );
 
   const { bot, status, host } = row;
-  // The restart queue and the reconnect flag are both unpublished, so the spinner stays off. Not
-  // spinning claims nothing; the recovery cell is where the row admits it has no reading.
+  // Nothing publishes the restart queue, and a bot that reports no recovery state is not spinning
+  // either. Not spinning claims nothing; the recovery cell is where the row admits it has no reading.
   const busy =
     host?.restartQueue?.running === bot.botId ||
     Boolean(bot.recovery?.reconnecting);
@@ -741,7 +756,11 @@ export function FleetScreen() {
             label={item.label}
             onSelect={() => setFilter(item.key)}
             status={chipStatus(item.key)}
-            unmeasurable={item.unmeasurable}
+            unmeasurable={
+              item.unmeasurable && !bots.some(item.unmeasurable.reports)
+                ? item.unmeasurable.note
+                : undefined
+            }
           />
         ))}
 

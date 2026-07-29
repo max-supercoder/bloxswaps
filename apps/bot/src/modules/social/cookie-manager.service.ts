@@ -1,4 +1,7 @@
+import type { BotCookieState } from "@bloxswaps/common";
+import type { Bot } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
+import { classifyRobloxFailure } from "@bloxswaps/roblox";
 import { Injectable } from "@nestjs/common";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
@@ -10,11 +13,19 @@ import type { CookieInfo } from "./types/social.types";
  */
 @Injectable()
 export class CookieManagerService {
-  private ownerCookies = new Map<string, CookieInfo[]>();
+  private ownerCookies = new Map<Bot["id"], CookieInfo[]>();
   private currentIndexes = new Map<string, number>();
   private readonly validCookieCache = new CacheInstance<CookieInfo>(
     SOCIALS_CONFIG.cache.validCookies,
   );
+
+  // The most recent evidence about a bot's cookies, from executeWithCookieRetry. Runtime-only, and
+  // absent until an authenticated call has actually run — which the read model reports as unmeasured.
+  private readonly cookieStates = new Map<
+    Bot["id"],
+    NonNullable<BotCookieState["state"]>
+  >();
+  private readonly cookieRejectedAt = new Map<Bot["id"], number>();
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -101,7 +112,7 @@ export class CookieManagerService {
    * @returns Result of the operation or null if all attempts failed
    */
   async executeWithCookieRetry<T>(
-    botId: string,
+    botId: Bot["id"],
     operation: (cookie: CookieInfo) => Promise<T>,
     maxAttempts = SOCIALS_CONFIG.retry.maxAttempts,
   ): Promise<T | null> {
@@ -109,16 +120,38 @@ export class CookieManagerService {
       const cookie = await this.getValidCookie(botId);
 
       try {
-        return await operation(cookie);
-      } catch {
-        // Remove failed cookie and try next one
-        this.removeCookie(botId, cookie.id);
+        const result = await operation(cookie);
+        this.cookieStates.set(botId, "ok");
+        return result;
+      } catch (error) {
+        // Only Roblox refusing the identity retires a cookie. A 429, a captcha, a stale CSRF token
+        // or a 5xx says nothing about it, and retiring on those burned a bot's whole rotation on
+        // conditions it would have recovered from. "unknown" still retires, so a response we have no
+        // rule for behaves exactly as it did before — this split can only ever evict less, never more.
+        const failure = classifyRobloxFailure(error);
+        if (failure === "rejected") {
+          this.cookieStates.set(botId, "rejected");
+          this.cookieRejectedAt.set(botId, Date.now());
+        }
+        if (failure === "rejected" || failure === "unknown")
+          this.removeCookie(botId, cookie.id);
 
         if (attempt === maxAttempts - 1) return null;
       }
     }
 
     return null;
+  }
+
+  /** The cookie half of the bot's ops read model. */
+  cookieState(botId: Bot["id"]): BotCookieState {
+    return {
+      inRotation: this.ownerCookies.get(botId)?.length ?? 0,
+      state: this.cookieStates.get(botId) ?? null,
+      // Nothing in the system records when a .ROBLOSECURITY expires, so "expiring" is unprovable.
+      expiresAt: null,
+      last401At: this.cookieRejectedAt.get(botId) ?? null,
+    };
   }
 
   /**

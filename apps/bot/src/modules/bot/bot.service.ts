@@ -1,4 +1,6 @@
 import {
+  type BotRecoveryState,
+  type BotSessionState,
   EMULATOR_REBOOT_ON_ATTEMPT,
   EMULATOR_RESTART_TIMEOUT_MS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
@@ -21,6 +23,7 @@ import {
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { NotificationService } from "../notification/notification.service";
+import type { BotStateNotifier } from "../websocket/bot-state-publisher.service";
 import type { SettlementCorruptMessage } from "../websocket/schemas";
 import { AdbRemoteDisabledError, AdbService } from "./adb.service";
 import { MessagingService } from "./messaging.service";
@@ -76,6 +79,18 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
   // Bots already alerted as not-in-game, so the presence check doesn't re-alert them every tick.
   private readonly presenceDownAlerted = new Set<Bot["id"]>();
+
+  // Each bot's last presence reading, which checkBotPresence otherwise only alerts on. Absent until
+  // a check has actually run for that bot — the read model reports that as not measured, not false.
+  private readonly inGameByBot = new Map<
+    Bot["id"],
+    BotSessionState["inGame"]
+  >();
+
+  // Handed over by BotStatePublisherService at init: that service reads this one, so BotService
+  // cannot inject it back without a circular dependency. Every call is fire-and-forget, so an unset
+  // notifier is a silent no-op and the publisher's periodic refresh catches up.
+  private botStateNotifier: BotStateNotifier | null = null;
 
   // Skip a presence check while the previous one is still running (a slow tick can outlast the interval).
   private presenceCheckInFlight = false;
@@ -154,6 +169,27 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    */
   getActiveBots(): Map<Bot["id"], BotWebSocket> {
     return this.activeBots;
+  }
+
+  setBotStateNotifier(notifier: BotStateNotifier): void {
+    this.botStateNotifier = notifier;
+  }
+
+  /** Roblox presence as of the last check — null where no check has read this bot yet. */
+  isInGame(botId: Bot["id"]): BotSessionState["inGame"] | null {
+    return this.inGameByBot.get(botId) ?? null;
+  }
+
+  /** Reconnect progress for the ops read model — null until this bot has had an attempt. */
+  recoveryState(botId: Bot["id"]): BotRecoveryState | null {
+    const lastAttemptAt = this.lastReconnectTime.get(botId);
+    if (lastAttemptAt === undefined) return null;
+
+    return {
+      attempt: this.reconnectAttempts.get(botId) ?? 0,
+      reconnecting: this.reconnecting.has(botId),
+      lastAttemptAt,
+    };
   }
 
   /**
@@ -362,8 +398,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
       for (const bot of bots) {
         const type = presenceByUserId.get(bot.id)?.userPresenceType;
+        const inGame = type === PRESENCE_TYPE.InGame;
+        this.inGameByBot.set(bot.id, inGame);
 
-        if (type === PRESENCE_TYPE.InGame) {
+        if (inGame) {
           // Recovered — clear the flag, and announce it only if we'd alerted this bot as down.
           if (this.presenceDownAlerted.delete(bot.id))
             void this.notificationService.sendDiscordNotification(
@@ -528,6 +566,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     const token = Symbol();
     this.reconnecting.set(botId, token);
     this.lastReconnectTime.set(botId, Date.now());
+    this.botStateNotifier?.publish(botId);
 
     try {
       this.logger.log(
@@ -617,6 +656,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     } finally {
       if (this.reconnecting.get(botId) === token)
         this.reconnecting.delete(botId);
+      // publish() is fire-and-forget and cannot throw, so it can't displace an in-flight error here.
+      this.botStateNotifier?.publish(botId);
     }
   }
 

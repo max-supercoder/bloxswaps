@@ -1,4 +1,6 @@
 import {
+  type BotLists,
+  type BotSessionState,
   LIST_CLEANUP_THRESHOLD,
   ROBLOX_UNBLOCK_RATE_LIMIT,
   ROBLOX_UNFRIEND_RATE_LIMIT,
@@ -54,6 +56,18 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   private readonly lobbyOwnersCache = new CacheInstance<Bot[]>(
     SOCIALS_CONFIG.cache.lobbyOwners,
   );
+
+  // Readings the sweeps below already take and then discard — the ops read model reports them.
+  // Only ever written from a check that actually returned, so a missing entry is "not measured".
+  private readonly inOwnServer = new Map<
+    Bot["id"],
+    NonNullable<BotSessionState["inOwnServer"]>
+  >();
+  private readonly friendCounts = new Map<Bot["id"], BotLists["friends"]>();
+  private readonly blocklistCounts = new Map<
+    Bot["id"],
+    BotLists["blocklist"]
+  >();
 
   // Interval references for cleanup
   private friendCleanupIntervalRef: ReturnType<typeof setInterval> | null =
@@ -245,6 +259,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             Number(botId),
             cookie.cookie,
           );
+          this.friendCounts.set(botId, friends.length);
 
           // Escalate to an unconditional sweep once the list crosses the threshold.
           const unconditional =
@@ -326,6 +341,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       if (!cookie) throw new Error("No valid cookie found for bot");
 
       const blockedUserIds = await this.getBlockedUserIds(cookie.cookie);
+      this.blocklistCounts.set(botId, blockedUserIds.length);
       this.logger.log(
         `Found ${blockedUserIds.length} blocked users for bot ${botId}`,
       );
@@ -505,6 +521,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         const isBotInLobby = servers.some((s) =>
           s.players.some((p) => p.id === Number(owner.id)),
         );
+        this.inOwnServer.set(owner.id, isBotInLobby);
 
         if (!isBotInLobby) {
           await this.socialErrorService.logError(
@@ -533,12 +550,29 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     );
 
     if (!result) {
+      // Every cookie failed, so this cycle took no reading at all — drop the last one rather than
+      // let the console keep reporting it as current.
+      this.inOwnServer.delete(owner.id);
       await this.socialErrorService.logError(
         new Error("Error fetching lobby status after trying multiple cookies"),
         { operation: "Lobby Check", botId: owner.id },
         "high",
       );
     }
+  }
+
+  /** Whether the bot was last seen in the private server it owns — null where nothing has read it. */
+  isInOwnServer(botId: Bot["id"]): BotSessionState["inOwnServer"] {
+    return this.inOwnServer.get(botId) ?? null;
+  }
+
+  /** Friend and blocklist sizes as of this bot's last sweep — null until both have been read. */
+  listSizes(botId: Bot["id"]): BotLists | null {
+    const friends = this.friendCounts.get(botId);
+    const blocklist = this.blocklistCounts.get(botId);
+    if (friends === undefined || blocklist === undefined) return null;
+
+    return { blocklist, friends };
   }
 
   /**

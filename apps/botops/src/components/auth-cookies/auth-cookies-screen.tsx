@@ -1,5 +1,6 @@
 "use client";
 
+import type { BotCookieState } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import {
   DataTable,
@@ -29,7 +30,7 @@ import {
 import { describeImpact } from "@botops/src/lib/impact";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
-import type { BotCookieState, BotState } from "@botops/src/types/bot-state";
+import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { HostState } from "@botops/src/types/host-state";
 import { cn } from "@heroui/react";
@@ -277,12 +278,15 @@ export function AuthCookiesScreen() {
         />
       </div>
 
-      <p className="max-w-[86ch] text-[11px] text-muted">
-        bot_cookie stores the cookie and the bot it belongs to, and nothing
-        else. Until it carries a state, an expiry and the time of the last 401,
-        the only cookie fact this screen can give you is how many each bot has
-        in rotation.
-      </p>
+      {/* Retracts itself the moment one bot reports a state, exactly like the tiles above it */}
+      {stated.length === 0 && (
+        <p className="max-w-[86ch] text-[11px] text-muted">
+          bot_cookie stores the cookie and the bot it belongs to, and nothing
+          else, and no bot is reporting the health of its rotation. Until one
+          does, the only cookie fact this screen can give you is how many each
+          bot has in rotation.
+        </p>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState message={emptyMessage()} />

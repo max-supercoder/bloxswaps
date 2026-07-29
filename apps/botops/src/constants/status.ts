@@ -6,7 +6,9 @@ export const STATUS_LABELS: Record<BotStatus, string> = {
   drift: "Wrong lobby",
   idle: "Not in game",
   captcha: "Captcha",
-  auth: "Cookie 401",
+  // Not "Cookie 401": Roblox rejects a dead cookie with a 403 as readily as a 401, so naming one
+  // status code describes a subset of the state and reads as a miss on the rest.
+  auth: "Cookie rejected",
   down: "Offline",
   drain: "Draining",
   unknown: "No data",

@@ -39,3 +39,8 @@ export const ACCOUNT_LIST_LIMIT = 1000;
 // Once a friends/blocklist passes 50% of the cap, scheduled cleanup escalates to
 // an unconditional sweep (ignores active-trade / banned exemptions) to reclaim room.
 export const LIST_CLEANUP_THRESHOLD = ACCOUNT_LIST_LIMIT / 2;
+
+// --- read model: the bot:state:<botId> hash ---
+
+// Dead-man switch on a bot's whole snapshot hash, refreshed on every write - 90 seconds, the same TTL bots:live carries, so a dead bot service expires the console's read model instead of leaving a stale fleet on screen.
+export const BOT_STATE_TTL_SECONDS = 90;
