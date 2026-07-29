@@ -15,7 +15,12 @@ end
 local invKey = "bot:" .. input.botId .. ":inventory"
 for _, item in ipairs(input.items) do
 	local delta = (item.tradeRole == "APP") and -item.quantity or item.quantity
-	redis.call("HINCRBY", invKey, item.itemDetailsId, delta)
+	local held = redis.call("HINCRBY", invKey, item.itemDetailsId, delta)
+	-- Drop exhausted stock instead of leaving a 0 field (see deallocate_trade).
+	-- Only at exactly 0 — a negative is an anomaly and stays visible.
+	if held == 0 then
+		redis.call("HDEL", invKey, item.itemDetailsId)
+	end
 end
 
 -- Floor reservations at 0 — a double-release would otherwise go negative and
@@ -28,8 +33,10 @@ if input.deallocate then
 			or "bot:" .. input.botId .. ":in_progress_user"
 		local v = redis.call("HINCRBY", key, item.itemDetailsId, -item.quantity)
 		if v < 0 then
-			redis.call("HSET", key, item.itemDetailsId, 0)
 			clamped = clamped + 1
+		end
+		if v <= 0 then
+			redis.call("HDEL", key, item.itemDetailsId)
 		end
 	end
 	local load = tonumber(redis.call("ZINCRBY", "bots:load", -1, input.botId))

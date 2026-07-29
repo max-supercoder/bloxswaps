@@ -32,9 +32,18 @@ export class RedisClient {
   );
 
   private readonly client: ReturnType<typeof this.makeClient>;
+  /**
+   * Dedicated socket for the inventory fan-out. node-redis returns replies in
+   * request order on a single socket, so a multi-megabyte snapshot sharing the
+   * main client would stall every session read and allocateTrade queued behind it.
+   */
+  private readonly readClient: ReturnType<typeof this.makeClient>;
 
   constructor(url: string) {
     this.client = this.makeClient(url);
+    this.readClient = this.client.duplicate();
+    // node-redis throws on an unhandled "error" — failures surface at the call site.
+    this.readClient.on("error", () => undefined);
   }
 
   private makeClient(url: string) {
@@ -82,11 +91,11 @@ export class RedisClient {
   }
 
   async connect(): Promise<void> {
-    await this.client.connect();
+    await Promise.all([this.client.connect(), this.readClient.connect()]);
   }
 
   async disconnect(): Promise<void> {
-    await this.client.quit();
+    await Promise.all([this.client.quit(), this.readClient.quit()]);
   }
 
   /**
@@ -193,10 +202,12 @@ export class RedisClient {
   ): Promise<void> {
     const key = `bot:${botId}:inventory`;
     const existingFields = await this.client.hKeys(key);
-    const newFields = new Set(Object.keys(items));
-    const fieldsToDelete = existingFields.filter((f) => !newFields.has(f));
+    // Zero-quantity entries are stored as an absent field, not a 0 — a retained
+    // zero is a permanent tombstone that every fan-out read then pays for.
+    const entries = Object.entries(items).filter(([, qty]) => qty > 0);
+    const keptFields = new Set(entries.map(([field]) => field));
+    const fieldsToDelete = existingFields.filter((f) => !keptFields.has(f));
 
-    const entries = Object.entries(items);
     if (entries.length === 0 && fieldsToDelete.length === 0) return;
 
     const multi = this.client.multi();
@@ -272,16 +283,16 @@ export class RedisClient {
    */
   async fetchBotInventories(): Promise<BotInventoriesSnapshot> {
     const [registeredBots, liveBots] = await Promise.all([
-      this.client.sMembers("bots:registered"),
-      this.client.sMembers("bots:live"),
+      this.readClient.sMembers("bots:registered"),
+      this.readClient.sMembers("bots:live"),
     ]);
     const liveBotsSet = new Set(liveBots);
 
     const promises: Promise<Record<string, string>>[] = [];
     for (const botId of registeredBots) {
-      promises.push(this.client.hGetAll(`bot:${botId}:inventory`));
-      promises.push(this.client.hGetAll(`bot:${botId}:in_progress_app`));
-      promises.push(this.client.hGetAll(`bot:${botId}:in_progress_user`));
+      promises.push(this.readClient.hGetAll(`bot:${botId}:inventory`));
+      promises.push(this.readClient.hGetAll(`bot:${botId}:in_progress_app`));
+      promises.push(this.readClient.hGetAll(`bot:${botId}:in_progress_user`));
     }
     const results = await Promise.all(promises);
 
