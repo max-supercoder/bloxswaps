@@ -20,7 +20,12 @@ export interface BotWsState {
 
 export interface BotSessionState {
   inGame: boolean;
-  inOwnServer: boolean;
+  // Null until the read model publishes it. `bot:<id>:lobby` proves the bot is IN a game — apps/bot
+  // only writes that key after getAllLobbyPlayers succeeds on a connected bot — but says nothing
+  // about WHICH server, so drift is undetectable from Redis alone. Null must never read as drift:
+  // it means "not measured", and every bot in the fleet is a lobbyOwner that joins its own server
+  // by design, so drift is the exception we currently cannot see rather than the default.
+  inOwnServer: boolean | null;
   lastActivity: number;
 }
 

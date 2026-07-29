@@ -78,16 +78,17 @@ export function RdpDialog({ session }: { session: RdpSession }) {
     }
 
     closeOverlays();
-    launchRdp(host, username, () =>
+    launchRdp(host, username, () => {
+      downloadRdpFile(host, username);
       pushToast({
-        tone: "warning",
-        title: "No rdp:// handler registered",
-        body: "We fell back to a .rdp file — open it once and Windows claims the scheme",
-      }),
-    );
+        tone: "info",
+        title: "Remote Desktop did not open?",
+        body: `We have downloaded the .rdp file — open it to connect. Windows only claims rdp: links once a Remote Desktop client app is installed.`,
+      });
+    });
     pushToast({
       tone: "success",
-      title: `Opening ${host.label}`,
+      title: `Handing ${host.label} to Remote Desktop`,
       body: `${address} as ${username} — Remote Desktop takes the password`,
     });
   };

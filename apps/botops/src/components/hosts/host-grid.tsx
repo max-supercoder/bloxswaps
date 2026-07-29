@@ -3,6 +3,7 @@
 import {
   EMULATOR_RESTART_TIMEOUT_MS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
+  slugifyName,
 } from "@bloxswaps/common";
 import type { AvailabilityCell } from "@botops/src/components/ui/availability-strip";
 import { AvailabilityStrip } from "@botops/src/components/ui/availability-strip";
@@ -38,7 +39,7 @@ import {
   pluralize,
 } from "@botops/src/lib/format";
 import { describeHostImpact } from "@botops/src/lib/impact";
-import { launchRdp } from "@botops/src/lib/rdp";
+import { downloadRdpFile, launchRdp } from "@botops/src/lib/rdp";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
@@ -241,16 +242,17 @@ function HostCard({ host, bots, role }: HostCardProps) {
       return;
     }
 
-    launchRdp(host, RDP_DEFAULT_USERNAME, () =>
+    launchRdp(host, RDP_DEFAULT_USERNAME, () => {
+      downloadRdpFile(host, RDP_DEFAULT_USERNAME);
       pushToast({
-        tone: "warning",
-        title: "No rdp:// handler registered",
-        body: "We fell back to a .rdp file — open it once and Windows claims the scheme",
-      }),
-    );
+        tone: "info",
+        title: "Remote Desktop did not open?",
+        body: `We have downloaded ${slugifyName(host.label)}.rdp — open it to connect. Windows only claims rdp: links once a Remote Desktop client app is installed.`,
+      });
+    });
     pushToast({
       tone: "success",
-      title: `Opening ${host.label}`,
+      title: `Handing ${host.label} to Remote Desktop`,
       body: `${address} as ${RDP_DEFAULT_USERNAME} — Remote Desktop takes the password`,
     });
   };

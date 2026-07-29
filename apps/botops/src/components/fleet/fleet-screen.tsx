@@ -90,15 +90,41 @@ type FleetFilter = BotStatus | "all" | "attention";
 type SortKey = "name" | "status" | "host" | "heartbeat";
 type SortDirection = "ascending" | "descending";
 
-const FILTERS: { key: FleetFilter; label: string }[] = [
+// `unmeasurable` marks a filter whose count can only ever be 0 today, because nothing publishes the
+// field it selects on. A bare 0 would read as "checked, none found" — the opposite of the truth.
+const FILTERS: {
+  key: FleetFilter;
+  label: string;
+  unmeasurable?: string;
+}[] = [
   { key: "all", label: "All" },
   { key: "attention", label: "Needs attention" },
   { key: "live", label: "Live" },
   { key: "idle", label: "Not in game" },
-  { key: "drift", label: "Wrong lobby" },
-  { key: "auth", label: "Cookie 401" },
-  { key: "captcha", label: "Captcha" },
-  { key: "drain", label: "Draining" },
+  {
+    key: "drift",
+    label: "Wrong lobby",
+    unmeasurable:
+      "Which server a bot is in is not published yet, so a drifted bot cannot be told from a healthy one. This count stays at zero until the read model lands.",
+  },
+  {
+    key: "auth",
+    label: "Cookie 401",
+    unmeasurable:
+      "Cookie rejection is not published yet, so a 401 shows as the bot simply being up.",
+  },
+  {
+    key: "captcha",
+    label: "Captcha",
+    unmeasurable:
+      "Nothing writes bot:captcha:<botId> yet — the bot service has no captcha concept at all.",
+  },
+  {
+    key: "drain",
+    label: "Draining",
+    unmeasurable:
+      "Drain is a new concept the bot service does not expose yet, so no bot can report it.",
+  },
   { key: "unknown", label: "No data" },
 ];
 
@@ -715,6 +741,7 @@ export function FleetScreen() {
             label={item.label}
             onSelect={() => setFilter(item.key)}
             status={chipStatus(item.key)}
+            unmeasurable={item.unmeasurable}
           />
         ))}
 

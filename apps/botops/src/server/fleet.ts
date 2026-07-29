@@ -71,7 +71,13 @@ const composeBotState = (
   placeId: bot.placeId,
   linkCode: bot.linkCode,
   ws: { open, lastPongAt: null, missedPongs: null },
-  session: null,
+  // A live bot:<id>:lobby key is the platform's own proof of a game session: apps/bot writes it from
+  // the lobby check, which runs only while botState.isConnected and only after getAllLobbyPlayers
+  // returns, and deletes it the moment the bot drops. So lobby presence => inGame, and its write
+  // time is the freshest activity timestamp available. Which server it is in is not knowable here.
+  session: lobby
+    ? { inGame: true, inOwnServer: null, lastActivity: lobby.reconciledAt }
+    : null,
   lobby,
   cookie: { inRotation, state: null, expiresAt: null, last401At: null },
   emulator: null,

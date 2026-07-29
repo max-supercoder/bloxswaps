@@ -10,6 +10,9 @@ interface FilterChipProps {
   onSelect: () => void;
   // Fleet chips carry the status glyph; the event severity chips have none
   status?: BotStatus;
+  // Set when nothing publishes the field this filter selects on, so its count is structurally 0
+  // rather than measured. The text says why — an unexplained 0 reads as "none found".
+  unmeasurable?: string;
 }
 
 export function FilterChip({
@@ -18,6 +21,7 @@ export function FilterChip({
   active,
   onSelect,
   status,
+  unmeasurable,
 }: FilterChipProps) {
   return (
     <button
@@ -32,12 +36,22 @@ export function FilterChip({
       data-btn
       data-chip
       onClick={onSelect}
+      title={unmeasurable}
       type="button"
     >
       {/* Decorative here — the chip's own label already names the filter */}
       {status && <span aria-hidden data-st={status} />}
       {label}
-      <span className="text-muted tabular-nums">{count}</span>
+      {unmeasurable ? (
+        <>
+          <span aria-hidden className="text-muted">
+            —
+          </span>
+          <span className="sr-only">not measured</span>
+        </>
+      ) : (
+        <span className="text-muted tabular-nums">{count}</span>
+      )}
     </button>
   );
 }

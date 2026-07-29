@@ -31,7 +31,9 @@ export function deriveBotStatus(state: BotState): BotStatus {
   if (state.captcha) return "captcha";
   if (!state.session) return "unknown";
   if (!state.session.inGame) return "idle";
-  if (!state.session.inOwnServer) return "drift";
+  // `false` is a measured wrong lobby; `null` is nobody measured. Treating null as drift would
+  // paint the whole fleet amber off an observation that was never taken.
+  if (state.session.inOwnServer === false) return "drift";
   return "live";
 }
 

@@ -34,43 +34,32 @@ export function downloadRdpFile(host: HostState, username: string) {
   setTimeout(() => URL.revokeObjectURL(url), RDP_BLOB_REVOKE_MS);
 }
 
-// Hands the host off to the OS-registered Remote Desktop client, and falls back to a generated .rdp
-// only when nothing claims the scheme — the tab stays put in that case, so we can detect it.
+// Hands the host off to an OS-registered Remote Desktop client, then tells the caller the .rdp file
+// is the way in if nothing opened.
+//
+// It does NOT try to detect whether the handoff worked, because that cannot be done from a browser.
+// The only available signal is losing focus, and it is ambiguous in both directions: opening a tab
+// steals focus by itself, and Windows' own "no app is associated with this file" dialog steals it
+// too — so a machine with NO handler registered looks exactly like a successful launch. Two rounds
+// of trying to be clever here both suppressed the fallback on precisely the machines that needed
+// it. Announcing the file instead of guessing is the honest version.
 export function launchRdp(
   host: HostState,
   username: string,
-  onFileFallback: () => void,
+  onFileOffer: () => void,
 ) {
   if (typeof window === "undefined") {
     throw new Error("Remote Desktop can only be opened from the browser");
   }
 
-  const uri = rdpUri(host.ip, username);
-  let handled = false;
-  const markHandled = () => {
-    handled = true;
-  };
-  // Losing focus, or the page being backgrounded, is the only signal available that the OS took the
-  // URI — nothing reports success for a custom scheme.
-  window.addEventListener("blur", markHandled, { once: true });
-  document.addEventListener("visibilitychange", markHandled, { once: true });
-
-  // Same-window assignment, NOT a new tab. A tab hands focus to itself, which fires the very blur
-  // this uses to detect the OS taking over — so `handled` was always true and the .rdp fallback
-  // below could never run, on any machine. Navigating to an unclaimed custom scheme does not unload
-  // the page, so nothing is lost when nothing answers; the click that got here is the user gesture
-  // browsers require before dispatching one.
+  // Same-window assignment, not a new tab: navigating to an unclaimed custom scheme does not unload
+  // the page, so nothing is lost when nothing answers, and the click that got here is the user
+  // gesture browsers require before dispatching one.
   try {
-    window.location.href = uri;
+    window.location.href = rdpUri(host.ip, username);
   } catch {
-    // An unparseable or refused scheme is exactly what the fallback exists for
+    // An unparseable or refused scheme still leaves the file, which is what the caller offers
   }
 
-  setTimeout(() => {
-    window.removeEventListener("blur", markHandled);
-    document.removeEventListener("visibilitychange", markHandled);
-    if (handled) return;
-    downloadRdpFile(host, username);
-    onFileFallback();
-  }, RDP_HANDOFF_TIMEOUT_MS);
+  setTimeout(onFileOffer, RDP_HANDOFF_TIMEOUT_MS);
 }
