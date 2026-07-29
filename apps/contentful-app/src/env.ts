@@ -11,6 +11,9 @@ export const env = {
   get contentfulSpaceId() {
     return required("CONTENTFUL_SPACE_ID");
   },
+  get contentfulEnvironment() {
+    return process.env.CONTENTFUL_ENVIRONMENT || "master";
+  },
   get appSigningSecret() {
     return required("CONTENTFUL_APP_SIGNING_SECRET");
   },

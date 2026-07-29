@@ -9,7 +9,7 @@ and a manual "refresh live pages" button.
 
 ## Architecture
 
-```
+```text
 Contentful editor (iframe)
         │  loads
         ▼

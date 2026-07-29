@@ -1,3 +1,4 @@
+import { env } from "@app/env";
 import type { CmaEntry } from "./translate-blog.types";
 
 const CMA_BASE = "https://api.contentful.com";
@@ -7,12 +8,8 @@ const cmaHeaders = (token: string) => ({
   "Content-Type": "application/vnd.contentful.management.v1+json",
 });
 
-const cmaUrl = (path: string) => {
-  const spaceId = process.env.CONTENTFUL_SPACE_ID;
-  if (!spaceId) throw new Error("CONTENTFUL_SPACE_ID is not configured");
-  const environment = process.env.CONTENTFUL_ENVIRONMENT || "master";
-  return `${CMA_BASE}/spaces/${spaceId}/environments/${environment}${path}`;
-};
+const cmaUrl = (path: string) =>
+  `${CMA_BASE}/spaces/${env.contentfulSpaceId}/environments/${env.contentfulEnvironment}${path}`;
 
 async function cmaFetch<T = CmaEntry>(
   url: string,

@@ -54,7 +54,11 @@ export function verifyAppRequest(
     throw new UnauthorizedAppRequest(
       `Request from unexpected space ${spaceId}`,
     );
-  if (!environmentId || !userId)
+  if (environmentId !== env.contentfulEnvironment)
+    throw new UnauthorizedAppRequest(
+      `Request from unexpected environment ${environmentId}`,
+    );
+  if (!userId)
     throw new UnauthorizedAppRequest("Request is missing Contentful context");
 
   return { userId, spaceId, environmentId };

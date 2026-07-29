@@ -10,8 +10,7 @@
   box-sizing: border-box;
   padding: 0 0 12px;
   color: var(--f36-gray-900);
-  font-family:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.5;
 }

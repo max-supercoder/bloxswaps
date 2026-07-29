@@ -6,6 +6,8 @@ export interface BlogTarget {
   slug: string;
 }
 
+const REVALIDATE_TIMEOUT_MS = 30_000;
+
 /**
  * Cache revalidation must run inside the web app's Next.js process, so this
  * calls the web app's revalidate endpoint server-to-server. Failures are
@@ -22,6 +24,7 @@ export async function requestRevalidate(
       secret: env.revalidateSecret,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(REVALIDATE_TIMEOUT_MS),
   });
 
   const json = await response.json().catch(() => ({}));
