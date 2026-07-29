@@ -29,18 +29,22 @@ import type { HandlerContext } from "./handler-context.service";
 
 type RejectTradeOptions =
   | {
-      cancelTradeId: string;
+      cancelTradeId: Trade["id"];
       cancelReason: TradeCancelReason;
-      targetUserId?: string;
+      targetUserId?: User["robloxUserId"];
     }
-  | { cancelTradeId?: never; cancelReason?: never; targetUserId?: string };
+  | {
+      cancelTradeId?: never;
+      cancelReason?: never;
+      targetUserId?: User["robloxUserId"];
+    };
 
 export abstract class BaseEventHandler<
   TMessage extends WebSocketMessage = WebSocketMessage,
 > {
   protected readonly logger = new Logger(this.constructor.name);
   protected readonly formatTradeItems = formatTradeItemsForLog;
-  private static readonly pendingInventoryFetches = new Set<string>();
+  private static readonly pendingInventoryFetches = new Set<User["id"]>();
 
   protected toTradeItems(
     items: ReadonlyArray<
@@ -62,16 +66,22 @@ export abstract class BaseEventHandler<
 
   constructor(protected readonly ctx: HandlerContext) {}
 
-  public async fetchAndUpdateUserInventory(botId: string, username: string) {
-    if (BaseEventHandler.pendingInventoryFetches.has(username)) return;
-    BaseEventHandler.pendingInventoryFetches.add(username);
+  // Two identities, deliberately: the DB write keys on userId, but the in-game inventory read
+  // has to address the player by their live name — Lua resolves players by name only.
+  public async fetchAndUpdateUserInventory(
+    botId: Bot["id"],
+    userId: User["id"],
+    robloxUsername: User["robloxUsername"],
+  ) {
+    if (BaseEventHandler.pendingInventoryFetches.has(userId)) return;
+    BaseEventHandler.pendingInventoryFetches.add(userId);
 
     return this.ctx.gameSessionManager
-      .getUserInventory(botId, username)
+      .getUserInventory(botId, robloxUsername)
       .then((inventoryResponse) => {
         if (inventoryResponse.success && inventoryResponse.data?.items) {
           return this.ctx.inventoryService.updateUserInventory(
-            username,
+            userId,
             inventoryResponse.data.items,
           );
         }
@@ -79,12 +89,13 @@ export abstract class BaseEventHandler<
       .catch((error: unknown) => {
         this.log("error", "Failed to fetch and update user inventory", {
           botId,
-          username,
+          userId,
+          robloxUsername,
           error,
         });
       })
       .finally(() => {
-        BaseEventHandler.pendingInventoryFetches.delete(username);
+        BaseEventHandler.pendingInventoryFetches.delete(userId);
       });
   }
 
@@ -110,14 +121,19 @@ export abstract class BaseEventHandler<
     });
   }
 
-  protected async getPlayerTradeStatus(username: string) {
-    const [userTrade, recentRequestId] = await Promise.all([
-      this.ctx.tradeService.getUserTrade(username),
-      this.ctx.inventoryService
-        .recentInventoryRequest(username)
-        .then((r) => r.recentRequestId),
-    ]);
-    return { userTrade, recentRequestId };
+  protected async getPlayerTradeStatus(robloxUserId: User["robloxUserId"]) {
+    const user = await this.ctx.userService.getUser(robloxUserId);
+
+    // Most lobby players never signed up — skip both reads entirely for them. Kept as one
+    // expression rather than an early return so the result stays a single object shape.
+    const [userTrade, recentRequestId] = user
+      ? await Promise.all([
+          this.ctx.tradeService.getUserTrade(user.id),
+          this.ctx.inventoryService.recentInventoryRequest(user.id),
+        ])
+      : [null, undefined];
+
+    return { user, userTrade, recentRequestId };
   }
 
   abstract handle(message: TMessage, ctx?: BotWebSocket): Promise<void>;
@@ -187,7 +203,7 @@ export abstract class BaseEventHandler<
   }
 
   protected async rejectTrade(
-    botId: string,
+    botId: Bot["id"],
     options: RejectTradeOptions = {},
   ): Promise<void> {
     // Fire-and-forget the Lua decline — don't block the queue for a 30s ack
