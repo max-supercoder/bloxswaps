@@ -370,17 +370,21 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async getAllLobbyPlayers(botId: Bot["id"]) {
-    const players =
-      (
-        await this.executeBotRead<BotActionResponse<"get_all_players">>(
-          botId,
-          "get_all_players",
-        )
-      ).data?.players || [];
+    const { data } = await this.executeBotRead<
+      BotActionResponse<"get_all_players">
+    >(botId, "get_all_players");
 
-    // get_all_players isn't zod-validated (BotActionResponse.data is z.record(z.unknown())), so
-    // userId is a cast rather than a guarantee. Drop rows we can't identify — skipping a player
-    // costs them a trade prompt, whereas mis-identifying one wrongly blocks a real user.
+    // get_all_players isn't zod-validated (BotActionResponse.data is z.record(z.unknown())), and
+    // Lua encodes an empty array as {} — so the roster is not guaranteed to be one.
+    const players = data?.players;
+    if (!Array.isArray(players)) {
+      if (players != null)
+        this.logger.warn("Discarded malformed lobby roster", { botId });
+      return [];
+    }
+
+    // userId is likewise a cast rather than a guarantee. Drop rows we can't identify — skipping a
+    // player costs them a trade prompt, whereas mis-identifying one wrongly blocks a real user.
     // A roblox id is a positive integer, so 0/negative/fractional are as unusable as undefined:
     // they'd miss the lookup and the player would read as "no account", which is the block path.
     const identifiable = players.filter(
