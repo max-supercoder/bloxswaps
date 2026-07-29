@@ -1,12 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import {
-  type Bot,
-  type BotTrade,
-  type ItemDetails,
-  type TradeItem,
-  TradeRole,
-} from "@bloxswaps/database";
+import type { Bot, BotTrade, ItemDetails } from "@bloxswaps/database";
 import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
@@ -176,21 +170,6 @@ export class RedisClient {
     return { applied };
   }
 
-  /** Apply the inventory changes from a completed bot trade. */
-  async settleBotTradeInventory(
-    botTrade: BotTrade & { items: TradeItem[] },
-  ): Promise<void> {
-    const { botId } = botTrade;
-    const multi = this.client.multi();
-    const inventoryKey = `bot:${botId}:inventory`;
-    for (const item of botTrade.items) {
-      const delta =
-        item.tradeRole === TradeRole.APP ? -item.quantity : item.quantity;
-      multi.hIncrBy(inventoryKey, item.itemDetailsId, delta);
-    }
-    await multi.exec();
-  }
-
   /**
    * Replace the bot's inventory hash with the given snapshot via diff-and-apply
    * inside a single multi/exec, so the hash is never temporarily empty —
@@ -203,8 +182,9 @@ export class RedisClient {
     const key = `bot:${botId}:inventory`;
     const existingFields = await this.client.hKeys(key);
     // Zero-quantity entries are stored as an absent field, not a 0 — a retained
-    // zero is a permanent tombstone that every fan-out read then pays for.
-    const entries = Object.entries(items).filter(([, qty]) => qty > 0);
+    // zero is a permanent tombstone that every fan-out read then pays for. Only
+    // exact zeroes; a negative is an anomaly and stays visible (as in apply_settlement).
+    const entries = Object.entries(items).filter(([, qty]) => qty !== 0);
     const keptFields = new Set(entries.map(([field]) => field));
     const fieldsToDelete = existingFields.filter((f) => !keptFields.has(f));
 
