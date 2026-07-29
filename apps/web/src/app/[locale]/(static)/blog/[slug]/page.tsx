@@ -398,7 +398,7 @@ export default async function BlogPostPage({
 
         <div className="relative z-10 flex flex-col gap-8 xl:grid xl:grid-cols-[20rem_minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
           {/* Table of Contents rail */}
-          <aside className="hidden xl:block xl:sticky xl:top-10 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
+          <aside className="hidden xl:block xl:sticky xl:top-18 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
             {blogTocBlock}
           </aside>
 
@@ -494,7 +494,7 @@ export default async function BlogPostPage({
           </article>
 
           {/* Related posts rail */}
-          <aside className="xl:sticky xl:top-10 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
+          <aside className="xl:sticky xl:top-18 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
             {blogAlsoReadBlock}
           </aside>
         </div>
