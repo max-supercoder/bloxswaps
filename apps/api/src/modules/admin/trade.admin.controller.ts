@@ -1,4 +1,4 @@
-import { Role } from "@bloxswaps/database";
+import { Role, Trade, User } from "@bloxswaps/database";
 import {
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
@@ -23,20 +23,20 @@ export class TradeAdminController {
   @Get(":tradeId")
   @SerializeOptions({ type: TradeResponseDto })
   @Roles(Role.ADMIN, Role.MODERATOR)
-  async getTrade(@Param("tradeId") tradeId: string) {
+  async getTrade(@Param("tradeId") tradeId: Trade["id"]) {
     return await this.tradeService.getTrade(tradeId);
   }
 
-  @Get("user/:robloxUsername")
+  @Get("user/:robloxUserId")
   @SerializeOptions({ type: OffsetPaginatedTradesResponseDto })
   @Roles(Role.ADMIN, Role.MODERATOR)
   async getUserTradeHistory(
-    @Param("robloxUsername") robloxUsername: string,
+    @Param("robloxUserId") robloxUserId: User["robloxUserId"],
     @Query(new ValidationPipe({ transform: true }))
     pagination: OffsetPaginationQueryDto,
   ) {
-    return this.tradeService.getUserTradesByRobloxUsername(
-      robloxUsername,
+    return this.tradeService.getUserTradesByRobloxUserId(
+      robloxUserId,
       pagination,
     );
   }

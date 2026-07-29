@@ -1,4 +1,4 @@
-import { checkImpersonation } from "@bloxswaps/common";
+import { checkImpersonationPair } from "@bloxswaps/common";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
@@ -44,14 +44,11 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       PLAYER_STATS_WEBHOOK,
     );
 
-    const user = await this.ctx.userService.getUser(username);
-    const { userTrade, recentRequestId } =
-      await this.getPlayerTradeStatus(username);
+    const { user, userTrade, recentRequestId } =
+      await this.getPlayerTradeStatus(playerId.toString());
 
-    const usernameCheck = checkImpersonation(username);
-    const displayNameCheck = checkImpersonation(displayName);
-    const isLikelyImpersonator =
-      usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
+    const impersonation = checkImpersonationPair(username, displayName);
+    const isLikelyImpersonator = impersonation.isImpersonator;
 
     const isBot = await this.ctx.prisma.bot.findUnique({
       where: { id: playerId.toString() },
@@ -60,15 +57,8 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     const hasNoTradeOrInventoryRequest = !userTrade && !recentRequestId;
 
     if (!isBot && isLikelyImpersonator) {
-      const match = usernameCheck.isImpersonator
-        ? usernameCheck
-        : displayNameCheck;
-      const isHighConfidence = match.isCloseToBotName;
-      const method = match.isCloseToBotName
-        ? match.hasCore && match.hasSwap
-          ? "pattern+editdist"
-          : "editdist"
-        : "pattern";
+      const isHighConfidence = impersonation.isCloseToBotName;
+      const method = impersonation.method;
       const bot = await this.ctx.prisma.bot.findUnique({
         where: { id: botId },
       });
@@ -137,13 +127,14 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     if (userTrade && joinedLeg)
       await this.ctx.tradeService.markBotTradeJoined(userTrade, joinedLeg.id);
 
-    if (recentRequestId) {
+    if (user && recentRequestId) {
       this.log("info", "Requesting inventory for user", {
         robloxUsername: username,
       });
 
-      // Fire-and-forget — a slow inventory round-trip must not stall the join
-      void this.fetchAndUpdateUserInventory(botId, username);
+      // Fire-and-forget — a slow inventory round-trip must not stall the join.
+      // `username` is the live name off this join event, so it is the right one to address in-game.
+      void this.fetchAndUpdateUserInventory(botId, user.id, username);
       if (!userTrade) {
         this.robloxBlockQueueService.addDelayedBlock(playerId, botId);
         setTimeout(() => {

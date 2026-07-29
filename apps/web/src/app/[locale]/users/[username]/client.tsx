@@ -140,7 +140,7 @@ export default function PublicProfileClient({
     : "https://www.roblox.com";
 
   return (
-    <div className="w-full min-h-screen mx-auto px-3 sm:px-6 py-8 relative overflow-visible mt-10">
+    <div className="w-full min-h-screen mx-auto px-3 sm:px-6 py-8 relative overflow-visible">
       <RadialGlow className="absolute -top-20 -left-20 w-80 h-80 opacity-15" />
       <RadialGlow className="absolute top-1/3 -right-32 w-96 h-96 opacity-10" />
 

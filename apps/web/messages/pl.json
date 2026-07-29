@@ -54,7 +54,8 @@
       "NEXT": "Następna strona",
       "GO_TO_PAGE": "Przejdź do strony {page, number}",
       "JUMP_BACK": "Cofnij o {count, number} stron",
-      "JUMP_FORWARD": "Przejdź o {count, number} stron dalej"
+      "JUMP_FORWARD": "Przejdź o {count, number} stron dalej",
+      "PAGED_TITLE": "{title} – Strona {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -107,6 +108,7 @@
     "CONNECTION_ERROR": "Wystąpił błąd podczas pobierania tożsamości Roblox. Sprawdź połączenie."
   },
   "NAV": {
+    "TRADE": "MM2 Handel",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
@@ -359,7 +361,9 @@
           "ITEMS": "Elementy",
           "PLAYERS": "Gracze"
         },
-        "NO_BOT_TRADES": "Nie znaleziono transakcji botów."
+        "NO_BOT_TRADES": "Nie znaleziono transakcji botów.",
+        "COMPLETED_LABEL": "zrealizowano",
+        "CANCELLED_LABEL": "anulowano"
       },
       "VIEW_TRADE": {
         "TITLE": "Przegląd handlu",
@@ -762,8 +766,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Nasz",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Poradniki i nowości o",
+        "MAIN_TITLE_PART_2": "Robloxie",
         "MAIN_SUBTITLE": "Odkryj najnowsze spostrzeżenia, aktualizacje i historie od naszego zespołu",
         "LATEST_POST_TITLE_PART_1": "Najnowsze",
         "LATEST_POST_TITLE_PART_2": "Post",
@@ -850,7 +854,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Wartości MM2",
-      "SUBTITLE": "Aktualne wartości, dostępność i informacje rynkowe dla wszystkich produktów.",
+      "SUBTITLE": "Dokładne wartości transakcyjne MM2 odzwierciedlające rzeczywisty popyt i podaż.",
       "SEO": {
         "TITLE": "Wartości MM2 – aktualne wartości transakcyjne poszczególnych pozycji",
         "DESC": "Sprawdzono aktualne wartości wszystkich przedmiotów MM2. Zaktualizowane ceny noży, broni i zwierzaków. Korzystaj z dokładnych wartości, aby dokonywać uczciwych transakcji i powiększać swoją kolekcję."
@@ -1915,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nie mogliśmy znaleźć użytkownika o tej nazwie.",
     "INVENTORY": "Inwentaryzacja",
     "NO_INVENTORY": "Brak przedmiotów w ekwipunku",
+    "BREADCRUMBS": {
+      "HOME": "Strona główna"
+    },
+    "SEARCH_PLACEHOLDER": "Szukaj przedmiotów...",
+    "SEARCH_ARIA": "Szukaj przedmiotów",
+    "CLEAR_SEARCH": "Wyczyść wyszukiwanie",
+    "SEARCH_EMPTY": "Żadne elementy nie pasują do wyszukiwania",
+    "SORT_ARIA": "Sortuj ekwipunek",
+    "SORT": {
+      "PRICE_HIGH": "Cena: wysoka → niska",
+      "PRICE_LOW": "Cena: Niska → Wysoka",
+      "NAME_ASC": "Nazwa: A → Z",
+      "NAME_DESC": "Nazwa: Z → A",
+      "QTY_HIGH": "Ilość: Od największej → Do najmniejszej"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Całkowita wartość zapasów",
       "COMPLETED_TRADES": "Zakończone transakcje",

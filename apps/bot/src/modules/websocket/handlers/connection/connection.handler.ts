@@ -1,4 +1,4 @@
-import { actionableLegs, checkImpersonation } from "@bloxswaps/common";
+import { actionableLegs, checkImpersonationPair } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
@@ -34,9 +34,9 @@ type PlayerWithTradeStatus = LobbyPlayer &
 export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
 
-  private readonly lobbyCheckIntervals = new Map<string, NodeJS.Timeout>();
-  private readonly lobbyChecksInFlight = new Set<string>();
-  private readonly idleSightings = new Map<string, Map<number, number>>();
+  private readonly lobbyCheckIntervals = new Map<Bot["id"], NodeJS.Timeout>();
+  private readonly lobbyChecksInFlight = new Set<Bot["id"]>();
+  private readonly idleSightings = new Map<Bot["id"], Map<number, number>>();
   // Last successfully published occupancy per bot — a failed publish stays eligible for retry next check.
   private readonly publishedLobbyCounts = new Map<Bot["id"], number>();
   private static readonly IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK = 3;
@@ -87,7 +87,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       );
   }
 
-  private getIdleSightings(botId: string): Map<number, number> {
+  private getIdleSightings(botId: Bot["id"]): Map<number, number> {
     const existing = this.idleSightings.get(botId);
     if (existing) return existing;
 
@@ -96,7 +96,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     return created;
   }
 
-  private clearIdleSighting(botId: string, userId: number): void {
+  private clearIdleSighting(botId: Bot["id"], userId: number): void {
     const sightings = this.idleSightings.get(botId);
     if (!sightings) return;
 
@@ -127,15 +127,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
       const statuses = await Promise.all(
         players.map(async (player) => {
-          const [{ userTrade, recentRequestId }, bot] = await Promise.all([
-            this.getPlayerTradeStatus(player.username),
-            this.ctx.prisma.bot.findUnique({
-              where: { id: player.userId.toString() },
-            }),
-          ]);
+          const [{ user, userTrade, recentRequestId }, bot] = await Promise.all(
+            [
+              this.getPlayerTradeStatus(player.userId.toString()),
+              this.ctx.prisma.bot.findUnique({
+                where: { id: player.userId.toString() },
+              }),
+            ],
+          );
 
           return {
             ...player,
+            user,
             userTrade,
             recentRequestId,
             isBot: Boolean(bot),
@@ -165,20 +168,14 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     players: PlayerWithTradeStatus[],
   ) {
     for (const player of players) {
-      const usernameCheck = checkImpersonation(player.username);
-      const displayNameCheck = checkImpersonation(player.displayName);
-      const isLikelyImpersonator =
-        usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
+      const impersonation = checkImpersonationPair(
+        player.username,
+        player.displayName,
+      );
+      const isLikelyImpersonator = impersonation.isImpersonator;
 
       if (!player.isBot && isLikelyImpersonator) {
-        const match = usernameCheck.isImpersonator
-          ? usernameCheck
-          : displayNameCheck;
-        const method = match.isCloseToBotName
-          ? match.hasCore && match.hasSwap
-            ? "pattern+editdist"
-            : "editdist"
-          : "pattern";
+        const method = impersonation.method;
         const bot = await this.ctx.prisma.bot.findUnique({
           where: { id: botId },
         });
@@ -192,7 +189,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
             `**Source:** lobby_check`,
           IMPERSONATION_ALERTS_WEBHOOK,
         );
-        if (match.isCloseToBotName) {
+        if (impersonation.isCloseToBotName) {
           void this.ctx.userService
             .banByRobloxUserId(
               player.userId.toString(),
@@ -219,8 +216,12 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     statuses: PlayerWithTradeStatus[],
   ) {
     for (const player of statuses) {
-      if (player.recentRequestId)
-        this.fetchAndUpdateUserInventory(botId, player.username);
+      if (player.user && player.recentRequestId)
+        void this.fetchAndUpdateUserInventory(
+          botId,
+          player.user.id,
+          player.username,
+        );
     }
   }
 

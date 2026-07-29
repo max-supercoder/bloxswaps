@@ -54,7 +54,8 @@
       "NEXT": "Pagina successiva",
       "GO_TO_PAGE": "Vai alla pagina {page, number}",
       "JUMP_BACK": "Torna indietro di {count, number} pagine",
-      "JUMP_FORWARD": "Vai avanti di {count, number} pagine"
+      "JUMP_FORWARD": "Vai avanti di {count, number} pagine",
+      "PAGED_TITLE": "{title} - Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -107,6 +108,7 @@
     "CONNECTION_ERROR": "Si è verificato un errore durante il recupero dell'identità Roblox. Controlla la connessione."
   },
   "NAV": {
+    "TRADE": "Scambio MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Codice creator",
     "VALUES": "Valori",
@@ -359,7 +361,9 @@
           "ITEMS": "Elementi",
           "PLAYERS": "Giocatori"
         },
-        "NO_BOT_TRADES": "Non sono state rilevate operazioni effettuate da bot."
+        "NO_BOT_TRADES": "Non sono state rilevate operazioni effettuate da bot.",
+        "COMPLETED_LABEL": "completato",
+        "CANCELLED_LABEL": "annullato"
       },
       "VIEW_TRADE": {
         "TITLE": "Panoramica scambio",
@@ -762,8 +766,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Il nostro",
-        "MAIN_TITLE_PART_2": "blog",
+        "MAIN_TITLE_PART_1": "Guide e notizie su",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Scopri gli ultimi approfondimenti, aggiornamenti e storie dal nostro team",
         "LATEST_POST_TITLE_PART_1": "Ultimo",
         "LATEST_POST_TITLE_PART_2": "post",
@@ -850,7 +854,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "I valori di MM2",
-      "SUBTITLE": "Prezzi, domanda e offerta MM2 live, aggiornati ogni ora.",
+      "SUBTITLE": "Valori di trading MM2 accurati che riflettano la domanda e l'offerta reali.",
       "SEO": {
         "TITLE": "Valori MM2 - Valori di trading aggiornati degli articoli",
         "DESC": "Controlla i valori attuali di tutti gli oggetti MM2. Prezzi aggiornati per coltelli, pistole e pet. Usa valori accurati per fare scambi equi e far crescere la tua collezione."
@@ -1915,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Non abbiamo trovato un utente con quel nome utente.",
     "INVENTORY": "Inventario",
     "NO_INVENTORY": "Nessun oggetto nell'inventario",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "SEARCH_PLACEHOLDER": "Cerca oggetti...",
+    "SEARCH_ARIA": "Cerca oggetti",
+    "CLEAR_SEARCH": "Cancella ricerca",
+    "SEARCH_EMPTY": "Nessun oggetto corrisponde alla ricerca",
+    "SORT_ARIA": "Ordina inventario",
+    "SORT": {
+      "PRICE_HIGH": "Prezzo: alto → basso",
+      "PRICE_LOW": "Prezzo: basso → alto",
+      "NAME_ASC": "Nome: A → Z",
+      "NAME_DESC": "Nome: Z → A",
+      "QTY_HIGH": "Quantità: Alta → Bassa"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valore totale inventario",
       "COMPLETED_TRADES": "Scambi completati",

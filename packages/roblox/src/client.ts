@@ -190,7 +190,7 @@ export class RobloxClient {
     return this.fetchThumbnails(
       assetIds,
       (batch) =>
-        `/v1/assets?assetIds=${batch.join(",")}&size=${ASSET_THUMBNAIL_SIZE}&format=Png`,
+        `/v1/assets?assetIds=${batch.join(",")}&size=${ASSET_THUMBNAIL_SIZE}&format=Webp`,
     );
   }
 

@@ -54,7 +54,8 @@
       "NEXT": "Pagina următoare",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",
       "JUMP_BACK": "Sari înapoi {count, number} pagini",
-      "JUMP_FORWARD": "Sari înainte {count, number} pagini"
+      "JUMP_FORWARD": "Sari înainte {count, number} pagini",
+      "PAGED_TITLE": "{title} – Pagina {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -107,6 +108,7 @@
     "CONNECTION_ERROR": "A apărut o eroare la preluarea identității Roblox. Verifică-ți conexiunea."
   },
   "NAV": {
+    "TRADE": "Schimb MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
@@ -359,7 +361,9 @@
           "ITEMS": "Elemente",
           "PLAYERS": "Jucători"
         },
-        "NO_BOT_TRADES": "Nu s-au găsit tranzacții efectuate de boți."
+        "NO_BOT_TRADES": "Nu s-au găsit tranzacții efectuate de boți.",
+        "COMPLETED_LABEL": "finalizate",
+        "CANCELLED_LABEL": "anulate"
       },
       "VIEW_TRADE": {
         "TITLE": "Prezentare schimb",
@@ -762,8 +766,8 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blogul",
-        "MAIN_TITLE_PART_2": "nostru",
+        "MAIN_TITLE_PART_1": "Ghiduri și noutăți",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Descoperă cele mai recente informații, actualizări și povești de la echipa noastră",
         "LATEST_POST_TITLE_PART_1": "Cea mai recentă",
         "LATEST_POST_TITLE_PART_2": "postare",
@@ -850,7 +854,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Valorile MM2",
-      "SUBTITLE": "Prețuri, cerere și ofertă MM2 live, reîmprospătate orar.",
+      "SUBTITLE": "Valori de tranzacționare MM2 precise, care să reflecte cererea și oferta reale.",
       "SEO": {
         "TITLE": "Valori MM2 – Valori actualizate ale instrumentelor de tranzacționare",
         "DESC": "Verifică valorile actuale pentru toate obiectele MM2. Prețuri actualizate pentru cuțite, pistoale și pet-uri. Folosește valori exacte pentru schimburi corecte și pentru a-ți crește colecția."
@@ -1915,6 +1919,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nu am găsit un utilizator cu acel nume.",
     "INVENTORY": "Inventar",
     "NO_INVENTORY": "Niciun obiect în inventar",
+    "BREADCRUMBS": {
+      "HOME": "Acasă"
+    },
+    "SEARCH_PLACEHOLDER": "Caută obiecte...",
+    "SEARCH_ARIA": "Caută articole",
+    "CLEAR_SEARCH": "Șterge căutarea",
+    "SEARCH_EMPTY": "Niciun obiect nu se potrivește căutării tale",
+    "SORT_ARIA": "Sortează inventarul",
+    "SORT": {
+      "PRICE_HIGH": "Preț: mare → mic",
+      "PRICE_LOW": "Preț: mic → mare",
+      "NAME_ASC": "Nume: A → Z",
+      "NAME_DESC": "Nume: Z → A",
+      "QTY_HIGH": "Cantitate: Mare → Mică"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valoare totală inventar",
       "COMPLETED_TRADES": "Schimburi finalizate",

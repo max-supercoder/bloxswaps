@@ -110,6 +110,7 @@ function WinnerCard({ winner, prize, value, image, rarity }: RecentWinner) {
         pathname: "/users/[username]",
         params: { username: winner.user.robloxUsername },
       }}
+      rel="nofollow"
       className="flex w-[240px] items-center gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3 transition-colors hover:border-accent/40 hover:bg-surface/70"
     >
       <div className="relative size-12 shrink-0">

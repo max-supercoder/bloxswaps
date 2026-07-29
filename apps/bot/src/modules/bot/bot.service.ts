@@ -8,14 +8,41 @@ import {
   type OnModuleInit,
 } from "@nestjs/common";
 import type { BotWebSocket } from "../../common/types/connection.types";
-import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
+import {
+  BOT_CONNECTION_TIMEOUT_DURATION,
+  EMULATOR_REBOOT_ON_ATTEMPT,
+  EMULATOR_RESTART_TIMEOUT_MS,
+  MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
+  RECONNECT_STABLE_WINDOW_MS,
+  RECONNECT_STUCK_TIMEOUT_MS,
+} from "../../constants/bot.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { NotificationService } from "../notification/notification.service";
 import type { SettlementCorruptMessage } from "../websocket/schemas";
-import { AdbService } from "./adb.service";
+import { AdbRemoteDisabledError, AdbService } from "./adb.service";
 import { MessagingService } from "./messaging.service";
 import { VipServerService } from "./vip-server.service";
+
+// A power-cycle can't be attempted right now (another restart holds the per-device or per-host slot).
+// A retry-next-backoff, not a bot failure — the reconnect loop must not count it as a failed attempt.
+class EmulatorRestartDeferredError extends Error {
+  constructor() {
+    super(
+      "Emulator restart deferred — its device or host restart slot is busy",
+    );
+  }
+}
+
+// A queued launch-slot wait was abandoned because a watchdog/restart force-cleared the attempt.
+// A silent skip like the deferred-restart case — not a bot failure, so it must not count an attempt.
+class LaunchSlotAbandonedError extends Error {
+  constructor() {
+    super(
+      "Launch-slot wait abandoned — the reconnect attempt was force-cleared",
+    );
+  }
+}
 
 // Live-set TTL outlasts the periodic refresh cadence — if the bot process dies
 // the set expires within BOTS_LIVE_TTL_SECONDS and live inventory drops to zero.
@@ -42,6 +69,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly reconnecting = new Map<Bot["id"], symbol>();
   private readonly reconnectAttempts = new Map<Bot["id"], number>();
   private readonly lastReconnectTime = new Map<Bot["id"], number>();
+  // When each bot's socket last registered — a drop within RECONNECT_STABLE_WINDOW_MS is scored a flap.
+  private readonly connectedAt = new Map<Bot["id"], number>();
 
   // Bots already alerted as not-in-game, so the presence check doesn't re-alert them every tick.
   private readonly presenceDownAlerted = new Set<Bot["id"]>();
@@ -51,9 +80,24 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
   private liveSyncChain: Promise<void> = Promise.resolve();
 
-  // Per-host launch stagger: in-flight launch count + reconnects queued for a slot
-  private readonly hostLaunchActive = new Map<Bot["ip"], number>();
-  private readonly hostLaunchWaiters = new Map<Bot["ip"], Array<() => void>>();
+  // Per-host launch stagger: tokens holding an in-flight launch slot + reconnects queued for one.
+  // Leases are token-owned so a hung attempt's slot can be reclaimed out-of-band (releaseLease) and
+  // its own late finally can't drop a newer attempt's slot — release is idempotent per token.
+  private readonly hostLaunchActive = new Map<Bot["ip"], Set<symbol>>();
+  private readonly hostLaunchWaiters = new Map<
+    Bot["ip"],
+    Array<{ token: symbol; grant: () => void; cancel: (error: Error) => void }>
+  >();
+  private readonly launchLeaseHost = new Map<symbol, Bot["ip"]>();
+
+  // Emulator power-cycle guards: never race two restarts on the same device (keyed ip:adbPort), and
+  // cap concurrent cold-boots per host since booting several Android guests at once thrashes it.
+  private readonly restartingEmulators = new Set<string>();
+  private readonly hostRestartActive = new Map<Bot["ip"], number>();
+
+  // Bots already alerted that their emulator's adb-remote is off, so a human is pinged once rather
+  // than every reconnect cycle. Cleared when the bot successfully reconnects.
+  private readonly adbRemoteDisabledAlerted = new Set<Bot["id"]>();
 
   // Configuration
   private readonly maxReconnectAttempts = 5;
@@ -120,9 +164,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       `[HANDLE_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`,
     );
 
-    // Clear reconnection state
-    this.reconnecting.delete(botId);
-    this.reconnectAttempts.delete(botId);
+    // Clear reconnection state — also release the in-flight attempt's launch-slot lease (the socket
+    // is up, so its launch is done), which frees the slot for a queued reconnect and can't strand it.
+    this.abandonReconnect(botId);
+    this.adbRemoteDisabledAlerted.delete(botId);
 
     // Set last reconnect time to now
     this.lastReconnectTime.set(botId, Date.now());
@@ -130,6 +175,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     // Update the activeBots map if a WebSocket is provided
     if (ws) {
       this.activeBots.set(botId, ws);
+      this.connectedAt.set(botId, Date.now());
+      // Clear the attempt counter only once the socket holds RECONNECT_STABLE_WINDOW_MS — a connect
+      // that flaps within it (a crash-looping app) keeps its attempts so the loop reaches the reboot.
+      setTimeout(() => {
+        if (this.activeBots.get(botId) === ws)
+          this.reconnectAttempts.delete(botId);
+      }, RECONNECT_STABLE_WINDOW_MS);
       this.logger.log(
         `[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`,
       );
@@ -154,6 +206,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   handleDisconnection(botId: Bot["id"], ws?: BotWebSocket): void {
     if (ws && this.activeBots.get(botId) !== ws) return;
     if (this.activeBots.has(botId)) this.activeBots.delete(botId);
+    // A socket that dropped within the window is a flap (a crash-looping app) — score it a failed
+    // attempt so the reconnect loop climbs to the power-cycle instead of resetting on every cycle.
+    const connectedAt = this.connectedAt.get(botId);
+    this.connectedAt.delete(botId);
+    if (connectedAt && Date.now() - connectedAt < RECONNECT_STABLE_WINDOW_MS)
+      this.reconnectAttempts.set(
+        botId,
+        (this.reconnectAttempts.get(botId) ?? 0) + 1,
+      );
     this.logger.log(`Bot ${botId} disconnected`);
     this.syncRedisLiveSet();
 
@@ -253,8 +314,19 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         // Skip if already connected
         if (this.activeBots.has(bot.id)) continue;
 
-        // Skip if currently reconnecting
-        if (this.reconnecting.has(bot.id)) continue;
+        // Skip if currently reconnecting — but a lock held past the worst-case attempt is hung (a
+        // launch slot that never freed, a timeout-less call), so force-clear it and retry now.
+        if (this.reconnecting.has(bot.id)) {
+          if (
+            Date.now() - (this.lastReconnectTime.get(bot.id) ?? 0) <=
+            RECONNECT_STUCK_TIMEOUT_MS
+          )
+            continue;
+          this.logger.warn(
+            `[RECONNECT] Clearing stuck reconnect lock for bot ${bot.id}`,
+          );
+          this.abandonReconnect(bot.id);
+        }
 
         // Try to reconnect
         this.tryReconnect(bot.id).catch((err) =>
@@ -329,22 +401,40 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * Clear all reconnection state for a bot, allowing a fresh restart
    */
   clearReconnectState(botId: Bot["id"]): void {
-    this.reconnecting.delete(botId);
+    this.abandonReconnect(botId);
     this.reconnectAttempts.delete(botId);
     this.lastReconnectTime.delete(botId);
+    this.connectedAt.delete(botId);
     this.logger.log(`[BOT_MANAGER] Cleared reconnect state for bot ${botId}`);
   }
 
+  // Force-abandon a bot's in-flight reconnect: reclaim its launch-slot lease (a hung attempt holds
+  // one and its own finally may never run) then drop the lock so a fresh attempt can start.
+  private abandonReconnect(botId: Bot["id"]): void {
+    const token = this.reconnecting.get(botId);
+    if (!token) return;
+    this.reconnecting.delete(botId);
+    this.releaseLease(token);
+  }
+
+  // A newer attempt (or a restart/watchdog force-clear) has taken this bot from us. Re-checked before
+  // each device side effect so a superseded attempt stops instead of racing the current one on-device.
+  private isReconnectSuperseded(botId: Bot["id"], token: symbol): boolean {
+    return this.reconnecting.get(botId) !== token;
+  }
+
   /**
-   * Force a fresh restart. Drop any live connection first so tryReconnect's
-   * self-heal guard doesn't no-op on a "connected" bot. If an auto-reconnect
-   * is already in flight we let it finish rather than launching a duplicate.
+   * Force a fresh restart. Clear any live connection AND the reconnecting lock so tryReconnect's
+   * guards can't no-op — a forced restart must win even over a hung in-flight attempt (adb ops
+   * serialize on the device lock, so a brief overlap can't corrupt the launch).
    */
   async restartBot(botId: Bot["id"]): Promise<void> {
     this.activeBots.get(botId)?.terminate();
     this.activeBots.delete(botId);
     this.reconnectAttempts.delete(botId);
     this.lastReconnectTime.delete(botId);
+    this.connectedAt.delete(botId);
+    this.abandonReconnect(botId);
     this.syncRedisLiveSet();
     await this.tryReconnect(botId, true);
   }
@@ -362,28 +452,45 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     return this.adbService.readSettlementJournalFile(bot.ip, bot.adbPort, file);
   }
 
-  private acquireLaunchSlot(host: Bot["ip"]): Promise<void> {
-    const active = this.hostLaunchActive.get(host) ?? 0;
-    if (active < this.maxConcurrentLaunchesPerHost) {
-      this.hostLaunchActive.set(host, active + 1);
+  private acquireLaunchSlot(host: Bot["ip"], token: symbol): Promise<void> {
+    this.launchLeaseHost.set(token, host);
+    const active = this.hostLaunchActive.get(host) ?? new Set<symbol>();
+    this.hostLaunchActive.set(host, active);
+    if (active.size < this.maxConcurrentLaunchesPerHost) {
+      active.add(token);
       return Promise.resolve();
     }
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       const waiters = this.hostLaunchWaiters.get(host) ?? [];
-      waiters.push(resolve);
+      waiters.push({
+        token,
+        grant: () => {
+          active.add(token);
+          resolve();
+        },
+        cancel: reject,
+      });
       this.hostLaunchWaiters.set(host, waiters);
     });
   }
 
-  // Hand the slot to the next queued reconnect if one is waiting, else free it
-  private releaseLaunchSlot(host: Bot["ip"]): void {
-    const next = this.hostLaunchWaiters.get(host)?.shift();
-    if (next) {
-      next();
+  // Release the slot a token holds, or cancel its queued wait. Idempotent by token: a stale attempt's
+  // late finally — after a watchdog/restart already reclaimed its lease — is a no-op, so it can't drop
+  // a newer holder's slot. A freed active slot is handed to the next queued waiter.
+  private releaseLease(token: symbol): void {
+    const host = this.launchLeaseHost.get(token);
+    if (!host) return;
+    this.launchLeaseHost.delete(token);
+
+    if (this.hostLaunchActive.get(host)?.delete(token)) {
+      this.hostLaunchWaiters.get(host)?.shift()?.grant();
       return;
     }
-    const active = this.hostLaunchActive.get(host) ?? 1;
-    this.hostLaunchActive.set(host, Math.max(0, active - 1));
+
+    const waiters = this.hostLaunchWaiters.get(host);
+    const index = waiters?.findIndex((waiter) => waiter.token === token) ?? -1;
+    if (waiters && index !== -1)
+      waiters.splice(index, 1)[0].cancel(new LaunchSlotAbandonedError());
   }
 
   /**
@@ -430,8 +537,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       if (!bot.ip) throw new Error(`Bot ${botId} has no ip configured`);
 
       // Cap concurrent launches per host so reconnect storms don't thrash the GPU
-      await this.acquireLaunchSlot(bot.ip);
+      await this.acquireLaunchSlot(bot.ip, token);
       try {
+        // A restart/watchdog may have force-cleared us while we were acquiring (e.g. blocked on the DB
+        // read under pool exhaustion). We now hold a real slot but a newer attempt owns the bot — bail
+        // so the finally releases it, instead of launching as an orphan whose slot nothing can reclaim.
+        if (this.isReconnectSuperseded(botId, token)) return;
+
         // The bot may have self-healed (its own WS reconnect) while queued for a
         // slot — don't reset its VIP server or relaunch a bot that's already live.
         // A forced restart overrides this: a socket reconnect ≠ in-game health.
@@ -458,13 +570,16 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           }
         }
 
+        // Superseded during the cookie/VIP awaits — stop before the launch so we don't relaunch the
+        // device under the newer attempt (its lease is already reclaimed; ours frees via the finally).
+        if (this.isReconnectSuperseded(botId, token)) return;
+
         await this.initializeBot(bot, cookie);
         this.logger.log(
           `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
         );
         await this.waitForConnection(botId);
 
-        this.reconnectAttempts.delete(botId);
         this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
 
         this.prisma.bot
@@ -480,9 +595,20 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           })
           .catch(() => {});
       } finally {
-        this.releaseLaunchSlot(bot.ip);
+        this.releaseLease(token);
       }
     } catch (error) {
+      // A deferred restart (host busy), a disabled adb-remote (already alerted), or a force-cleared
+      // launch-slot wait isn't this bot failing to recover — don't burn a reconnect attempt.
+      if (
+        error instanceof EmulatorRestartDeferredError ||
+        error instanceof AdbRemoteDisabledError ||
+        error instanceof LaunchSlotAbandonedError
+      )
+        return;
+      // Superseded by a watchdog/restart force-clear — our late failure is meaningless: don't inflate
+      // the newer attempt's count or surface an error for an attempt nothing is awaiting.
+      if (this.reconnecting.get(botId) !== token) return;
       const current = this.reconnectAttempts.get(botId) ?? 0;
       this.reconnectAttempts.set(botId, current + 1);
       throw error;
@@ -513,6 +639,64 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
+   * Power-cycle a wedged emulator, guarded so two restarts never race on the same device and no
+   * more than MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST run per host. If MuMu's adb-remote is off a
+   * restart can't help, so we alert and skip rather than loop restarts that can never confirm.
+   */
+  private async escalateEmulatorRestart(bot: Bot): Promise<void> {
+    const { ip, adbPort } = validateBotConnection(bot);
+    const key = `${ip}:${adbPort}`;
+
+    // Another restart already holds this device or the host's single cold-boot slot — defer without
+    // penalising the bot; the next backoff cycle retries.
+    if (this.restartingEmulators.has(key))
+      throw new EmulatorRestartDeferredError();
+    const active = this.hostRestartActive.get(ip) ?? 0;
+    if (active >= MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST)
+      throw new EmulatorRestartDeferredError();
+
+    this.restartingEmulators.add(key);
+    this.hostRestartActive.set(ip, active + 1);
+    try {
+      this.logger.warn(
+        `[RESTART] Power-cycling emulator for bot ${bot.id} (${key})`,
+      );
+      await this.adbService.restartEmulator(ip, adbPort);
+      await this.adbService.waitForDeviceOnline(
+        ip,
+        adbPort,
+        EMULATOR_RESTART_TIMEOUT_MS,
+      );
+      this.logger.log(`[RESTART] Emulator for bot ${bot.id} back online`);
+    } catch (error) {
+      if (error instanceof AdbRemoteDisabledError) {
+        // A restart can't fix a disabled adb-remote — alert a human once, then propagate so the
+        // reconnect loop stops retrying-as-failure without disabling the bot.
+        if (!this.adbRemoteDisabledAlerted.has(bot.id)) {
+          this.adbRemoteDisabledAlerted.add(bot.id);
+          this.notificationService.sendDiscordNotification(
+            [
+              `**⚠️ ADB remote disabled** — ${bot.name} (${bot.id})`,
+              `Emulator \`${key}\` has ADB remote turned off; auto-restart can't recover it. Re-enable ADB in the MuMu settings.`,
+            ].join("\n"),
+            VIP_SERVER_WEBHOOK,
+          );
+          this.logger.error(
+            `[RESTART] ADB remote disabled on ${key}; manual fix needed`,
+          );
+        }
+      }
+      throw error;
+    } finally {
+      this.restartingEmulators.delete(key);
+      this.hostRestartActive.set(
+        ip,
+        Math.max(0, (this.hostRestartActive.get(ip) ?? 1) - 1),
+      );
+    }
+  }
+
+  /**
    * Core reconnection logic
    * @param botId - The ID of the bot to reconnect
    * @returns True if the bot was successfully reconnected, false otherwise
@@ -527,6 +711,12 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     );
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
+
+    // From the 3rd attempt on, power-cycle the guest regardless of adb — a crash-looping app keeps adb
+    // reachable, so an app-only relaunch never clears it and a reachability check alone would skip it.
+    if (attempts + 1 >= EMULATOR_REBOOT_ON_ATTEMPT) {
+      await this.escalateEmulatorRestart(bot);
+    }
 
     await this.adbService.connectToDevice(ip, adbPort);
 
