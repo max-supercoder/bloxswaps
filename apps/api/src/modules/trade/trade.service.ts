@@ -352,11 +352,11 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
   /**
    * Get a page of trades for a user (admin), including active trades.
    */
-  async getUserTradesByRobloxUsername(
-    robloxUsername: User["robloxUsername"],
+  async getUserTradesByRobloxUserId(
+    robloxUserId: User["robloxUserId"],
     { page, pageSize }: OffsetPaginationQueryDto,
   ) {
-    const where = { user: { robloxUsername: { equals: robloxUsername } } };
+    const where = { user: { robloxUserId } };
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.trade.findMany({
