@@ -12,7 +12,7 @@ foreach ($vm in $instances) { $live[(Get-StableAdbPort $vm.Index)] = $true }
 # the next boot and the drift becomes permanent. Sweeping them first lets an instance reclaim its own
 # port; anything outside the provisioned range belongs to something else and is left alone.
 $ceiling = Get-StableAdbPort ($MAX_INSTANCE_INDEX + 1)
-$swept = @(Get-AdbProxyPorts | Where-Object {
+$swept = @((Get-AdbProxyMap).Keys | Where-Object {
   $_ -ge $ADB_PORT_BASE -and $_ -lt $ceiling -and -not $live.ContainsKey($_)
 })
 foreach ($port in $swept) { Remove-AdbProxy $port }

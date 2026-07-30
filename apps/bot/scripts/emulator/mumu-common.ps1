@@ -70,10 +70,14 @@ function Get-LiveAdbListener {
     Sort-Object LocalPort | Select-Object -First 1
 }
 
-function Get-AdbProxyPorts {
+# Listen port -> connect port. A netsh entry can exist without being active: if the instance already
+# holds the listen port when IP Helper tries to bind it, the entry stays in the config doing nothing.
+function Get-AdbProxyMap {
+  $map = @{}
   netsh interface portproxy show v4tov4 |
-    Select-String '^\s*0\.0\.0\.0\s+(\d+)\s' |
-    ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
+    Select-String '^\s*0\.0\.0\.0\s+(\d+)\s+\S+\s+(\d+)' |
+    ForEach-Object { $map[[int]$_.Matches[0].Groups[1].Value] = [int]$_.Matches[0].Groups[2].Value }
+  $map
 }
 
 function Remove-AdbProxy {

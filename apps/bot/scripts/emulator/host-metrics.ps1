@@ -5,17 +5,15 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 . (Join-Path $PSScriptRoot 'mumu-common.ps1')
 
-# Probes the stable port rather than the live one, so a broken port-proxy shows up as unreachable
-# exactly the way the bot service would see it.
-function Test-AdbPort {
-  param([Parameter(Mandatory)][int]$Port)
-  $client = New-Object Net.Sockets.TcpClient
-  try {
-    $connect = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
-    if (-not $connect.AsyncWaitHandle.WaitOne(1000)) { return $false }
-    $client.EndConnect($connect)
-    return $true
-  } catch { return $false } finally { $client.Dispose() }
+# A TCP connect is not evidence: a port-proxy completes the handshake and only then discovers its
+# backend is gone, so a dangling bridge probes as healthy. Reachability is decided from who actually
+# serves the stable port instead.
+function Get-ServedBy {
+  param($Listener, [Parameter(Mandatory)][int]$StablePort, $ProxyTarget)
+  if ($Listener -and $Listener.LocalAddress -eq '0.0.0.0' -and $Listener.LocalPort -eq $StablePort) { return 'instance' }
+  if ($ProxyTarget -and $Listener -and $ProxyTarget -eq $Listener.LocalPort) { return 'proxy' }
+  if ($ProxyTarget) { return 'proxy-dangling' }
+  return 'none'
 }
 
 $os = Get-CimInstance Win32_OperatingSystem
@@ -26,15 +24,19 @@ $remap = if (Test-Path $statusPath) { Get-Content $statusPath -Raw | ConvertFrom
 $remapState = @{}
 foreach ($i in @($remap.instances)) { if ($i) { $remapState[[int]$i.index] = $i.state } }
 
+$proxies = Get-AdbProxyMap
+
 $emulators = foreach ($vm in (Get-RunningInstances | Sort-Object Index)) {
   $stable = Get-StableAdbPort $vm.Index
   $listener = Get-LiveAdbListener -Index $vm.Index -ProcessId $vm.ProcessId
+  $servedBy = Get-ServedBy -Listener $listener -StablePort $stable -ProxyTarget $proxies[$stable]
   [pscustomobject]@{
     index      = $vm.Index
     stablePort = $stable
     livePort   = if ($listener) { $listener.LocalPort } else { $null }
     remapState = $remapState[$vm.Index]
-    adbOk      = Test-AdbPort $stable
+    servedBy   = $servedBy
+    adbOk      = $servedBy -in 'instance', 'proxy'
     bootedAt   = $vm.StartedAt.ToUniversalTime().ToString('o')
   }
 }

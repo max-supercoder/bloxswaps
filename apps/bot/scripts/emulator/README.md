@@ -111,8 +111,21 @@ resolution and GPU mode are inherited from the template; only the fingerprint is
 
 `host-metrics.ps1` prints one compact JSON object and is safe to run over SSH. It never calls
 MuMuManager, which reports every instance as stopped outside the interactive session — instance state
-comes from CIM and the TCP table instead. `adbOk` probes the **stable** port, so a broken portproxy shows
-up the same way the bot service would see it.
+comes from CIM and the TCP table instead.
+
+`servedBy` says who actually answers on the stable port, and `adbOk` is just `instance` or `proxy`:
+
+| `servedBy` | meaning |
+|---|---|
+| `instance` | MuMu holds the stable port on `0.0.0.0` — no bridge needed. |
+| `proxy` | A portproxy maps the stable port to the live port MuMu really bound. |
+| `proxy-dangling` | A portproxy entry exists but nothing is listening behind it. **Bot is dark.** |
+| `none` | Nothing serves the stable port — loopback-only bind with no bridge, or still booting. |
+
+Do **not** infer reachability from a TCP connect: a portproxy completes the handshake and only then
+discovers its backend is gone, so a dangling bridge probes as healthy. `proxy-dangling` is a real state —
+a `netsh` entry can sit in the config without ever being bound, if the instance already held the port
+when IP Helper tried to claim it. The next remap pass clears it.
 
 ## ADB-remote check
 
