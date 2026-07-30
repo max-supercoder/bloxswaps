@@ -322,8 +322,8 @@ export default async function BlogIndexPage({
   return (
     <>
       <JsonLd data={jsonLd} />
-      <div className="relative min-h-screen py-24 mt-10 overflow-hidden">
-        <div className="absolute inset-x-0 -top-24 h-125 bg-custom-radial opacity-30 pointer-events-none" />
+      <div className="relative min-h-screen py-24 mt-10 overflow-x-clip">
+        <div className="absolute inset-x-0 -top-24 h-125 bg-custom-radial-top opacity-30 pointer-events-none" />
         <div className="container relative z-10 mx-auto px-4 sm:px-6">
           {/* Header section with enhanced visuals */}
           <div className="mb-8">
