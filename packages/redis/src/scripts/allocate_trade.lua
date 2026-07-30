@@ -52,6 +52,12 @@ local function initBotIfNeeded(botId)
 	end
 end
 
+-- An MM2 trade window holds at most 4 items per side, and each bot-trade is one window, so a single bot
+-- can only give this many distinct items. Cap distinct APP items per bot so a many-item withdrawal spreads
+-- across more bots instead of overfilling one bot's window (which the game can't fulfil).
+local MAX_APP_ITEMS_PER_BOT = 4
+local botAppItemCount = {}
+
 -- Loop through all items that are being given by bots, and try to allocate the user to trade with bots that have these items
 -- Prioritise trading with bots that have these items by lowest load first. Only allow trading with live bots.
 for _, item in ipairs(request["appItems"]) do
@@ -63,28 +69,32 @@ for _, item in ipairs(request["appItems"]) do
 		if remainingToFind <= 0 then
 			break
 		end
-		-- The number of this item that the bot currently holds in its inventory
-		local botInventory = tonumber(redis.call("HGET", "bot:" .. botId .. ":inventory", item.itemDetailsId) or "0")
-		-- The number of this item that the bot has promised to give in other in progress trades
-		local botInProgressApp =
-			tonumber(redis.call("HGET", "bot:" .. botId .. ":in_progress_app", item.itemDetailsId) or "0")
-		-- The net number of this item that the bot can give right now
-		local botAvailable = botInventory - botInProgressApp
+		-- Skip a bot already giving the max distinct items its single trade window can hold
+		if (botAppItemCount[botId] or 0) < MAX_APP_ITEMS_PER_BOT then
+			-- The number of this item that the bot currently holds in its inventory
+			local botInventory = tonumber(redis.call("HGET", "bot:" .. botId .. ":inventory", item.itemDetailsId) or "0")
+			-- The number of this item that the bot has promised to give in other in progress trades
+			local botInProgressApp =
+				tonumber(redis.call("HGET", "bot:" .. botId .. ":in_progress_app", item.itemDetailsId) or "0")
+			-- The net number of this item that the bot can give right now
+			local botAvailable = botInventory - botInProgressApp
 
-		-- If the bot has some available to give, allocate these to this trade
-		if botAvailable > 0 then
-			local allocateQuantity = math.min(remainingToFind, botAvailable)
+			-- If the bot has some available to give, allocate these to this trade
+			if botAvailable > 0 then
+				local allocateQuantity = math.min(remainingToFind, botAvailable)
 
-			initBotIfNeeded(botId)
-			firstAllocatedBotId = firstAllocatedBotId or botId
+				initBotIfNeeded(botId)
+				firstAllocatedBotId = firstAllocatedBotId or botId
 
-			table.insert(botAllocations[botId].items, {
-				itemDetailsId = item.itemDetailsId,
-				quantity = allocateQuantity,
-				tradeRole = "APP",
-			})
+				table.insert(botAllocations[botId].items, {
+					itemDetailsId = item.itemDetailsId,
+					quantity = allocateQuantity,
+					tradeRole = "APP",
+				})
 
-			remainingToFind = remainingToFind - allocateQuantity
+				botAppItemCount[botId] = (botAppItemCount[botId] or 0) + 1
+				remainingToFind = remainingToFind - allocateQuantity
+			end
 		end
 	end
 
