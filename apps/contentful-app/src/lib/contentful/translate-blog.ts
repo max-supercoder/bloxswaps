@@ -238,9 +238,18 @@ export async function translateBlogEntry(
         { content_type: "blog", "fields.slug": translatedSlug, limit: "1" },
         cmaToken,
       );
-      const existing = searchResult.items[0];
+      const match = searchResult.items[0];
 
-      if (searchResult.total > 0 && existing) {
+      const existing =
+        match &&
+        localeCodeOf(match) === targetLocale &&
+        (match.fields.alternates?.["en-US"] || []).some(
+          (link) => link.sys.id === sourceEntryId,
+        )
+          ? match
+          : undefined;
+
+      if (existing) {
         entryFields.alternates = existing.fields.alternates || { "en-US": [] };
         const updated = await cma.updateEntry(
           existing.sys.id,
