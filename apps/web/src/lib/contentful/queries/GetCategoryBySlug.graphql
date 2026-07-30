@@ -1,6 +1,6 @@
 query GetCategoryBySlug($slug: String!, $preview: Boolean, $locale: String) {
   categoryCollection(
-    where: { slug: $slug, locale: $locale }
+    where: { slug: $slug, language: { code: $locale } }
     limit: 1
     preview: $preview
   ) {
@@ -9,7 +9,9 @@ query GetCategoryBySlug($slug: String!, $preview: Boolean, $locale: String) {
         title
         slug
         description
-        locale
+        language {
+          code
+        }
         featuredImage {
           url
           title

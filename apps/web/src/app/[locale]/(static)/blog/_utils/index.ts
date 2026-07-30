@@ -2,7 +2,11 @@ import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { ClientError } from "graphql-request";
 import { unstable_cache } from "next/cache";
-import type { BlogPageItem, RelatedPostItem } from "./types";
+import type {
+  BlogCollectionItem,
+  BlogPageItem,
+  RelatedPostItem,
+} from "./types";
 
 // Contentful returns UNRESOLVABLE_LINK errors (e.g. an alternate that points at an
 // unpublished or deleted entry) alongside usable partial data; graphql-request
@@ -21,18 +25,29 @@ async function queryWithPartialData<T>(
   }
 }
 
-async function fetchAllBlogPosts(locale: string) {
-  const client = getContentfulClient({ preview: false });
+const CONTENTFUL_PAGE_SIZE = 100;
+const MAX_CONTENTFUL_PAGES = 20;
+
+async function fetchAllBlogPosts(locale: string, preview = false) {
+  const client = getContentfulClient({ preview });
+  const posts: BlogCollectionItem[] = [];
   try {
-    const result = await client.GetBlogPostCollection({
-      limit: 100,
-      preview: false,
-      locale,
-    });
-    return result.blogCollection?.items?.filter((item) => !!item) || [];
+    for (let page = 0; page < MAX_CONTENTFUL_PAGES; page += 1) {
+      const result = await client.GetBlogPostCollection({
+        limit: CONTENTFUL_PAGE_SIZE,
+        skip: page * CONTENTFUL_PAGE_SIZE,
+        preview,
+        locale,
+      });
+      const items = result.blogCollection?.items ?? [];
+      posts.push(...items.filter((item) => !!item));
+      if (items.length < CONTENTFUL_PAGE_SIZE) break;
+    }
+    return posts;
   } catch (error) {
     console.error(`Error fetching blog posts (locale: ${locale}):`, error);
-    return [];
+    if (posts.length === 0) throw error;
+    return posts;
   }
 }
 
@@ -82,6 +97,21 @@ async function fetchLatestPosts(
   }
 }
 
+async function fetchAllCategories(locale: string) {
+  const client = getContentfulClient({ preview: false });
+  try {
+    const result = await client.GetCategoryCollection({
+      limit: 100,
+      preview: false,
+      locale,
+    });
+    return result.categoryCollection?.items?.filter((item) => !!item) || [];
+  } catch (error) {
+    console.error(`Error fetching categories (locale: ${locale}):`, error);
+    return [];
+  }
+}
+
 async function fetchCategory(categorySlug: string, locale: string) {
   const client = getContentfulClient({ preview: false });
   try {
@@ -100,7 +130,7 @@ async function fetchCategory(categorySlug: string, locale: string) {
 
 const isBlogPost = <T extends object | null>(
   item: T,
-): item is Extract<T, { __typename?: "Blog" }> => !!item && "locale" in item;
+): item is Extract<T, { __typename?: "Blog" }> => !!item && "language" in item;
 
 // linkedFrom can't filter linked entries by locale, so fetch all posts at the
 // default locale once and let callers scope/dedupe by the page locale.
@@ -124,10 +154,21 @@ async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
   }
 }
 
+async function fetchAuthors(locale: string) {
+  const client = getContentfulClient({ preview: false });
+  try {
+    const result = await client.GetAuthorCollection({ locale, preview: false });
+    return result.authorCollection?.items?.filter((item) => !!item) || [];
+  } catch (error) {
+    console.error(`Error fetching authors (locale: ${locale}):`, error);
+    return [];
+  }
+}
+
 const REVALIDATE_PERIOD = 86400;
 
 const cachedGetAllBlogPosts = unstable_cache(
-  fetchAllBlogPosts,
+  (locale: string) => fetchAllBlogPosts(locale, false),
   ["contentful-all-blog-posts"],
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
@@ -144,6 +185,17 @@ const cachedGetLatestPosts = unstable_cache(
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
+const cachedGetAllCategories = unstable_cache(
+  fetchAllCategories,
+  ["contentful-all-categories"],
+  { tags: ["contentful-categories"], revalidate: REVALIDATE_PERIOD },
+);
+
+const cachedGetAuthors = unstable_cache(fetchAuthors, ["contentful-authors"], {
+  tags: ["contentful-authors"],
+  revalidate: REVALIDATE_PERIOD,
+});
+
 const cachedGetCategory = unstable_cache(
   fetchCategory,
   ["contentful-category"],
@@ -159,17 +211,18 @@ const cachedGetCategoryPostItems = unstable_cache(
   },
 );
 
-const getAllBlogPosts = async (locale: string, preview = false) => {
+const getAllCategories = (locale: string) => cachedGetAllCategories(locale);
+
+const getAllBlogPosts = (locale: string, preview = false) =>
+  preview ? fetchAllBlogPosts(locale, true) : cachedGetAllBlogPosts(locale);
+
+const getAuthors = async (locale: string, preview = false) => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
-    const result = await client.GetBlogPostCollection({
-      limit: 100,
-      preview: true,
-      locale,
-    });
-    return result.blogCollection?.items?.filter((item) => !!item) || [];
+    const result = await client.GetAuthorCollection({ locale, preview: true });
+    return result.authorCollection?.items?.filter((item) => !!item) || [];
   }
-  return cachedGetAllBlogPosts(locale);
+  return cachedGetAuthors(locale);
 };
 
 const getBlogPost = async (
@@ -252,7 +305,7 @@ const getCategoryPosts = async (
   preview = false,
 ) => {
   const items = await getCategoryPostItems(categorySlug, preview);
-  return items.filter((item) => item.locale === locale);
+  return items.filter((item) => item.language?.code === locale);
 };
 
 // same-category posts the sidebar "Also Read" widget lists
@@ -276,7 +329,11 @@ const getRelatedPosts = async (
 const getCategoryPostLocales = async (categorySlug: string) => {
   const items = await getCategoryPostItems(categorySlug, false);
   return [
-    ...new Set(items.flatMap((item) => (item.locale ? [item.locale] : []))),
+    ...new Set(
+      items.flatMap((item) =>
+        item.language?.code ? [item.language.code] : [],
+      ),
+    ),
   ];
 };
 
@@ -304,6 +361,8 @@ export function sortPostsByDate<
 
 export {
   getAllBlogPosts,
+  getAllCategories,
+  getAuthors,
   getBlogPost,
   getCategory,
   getCategoryPostLocales,

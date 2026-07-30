@@ -52,9 +52,12 @@
       "SHOWING_RANGE": "Menampilkan {start, number}–{end, number} dari {total, number} item",
       "PREVIOUS": "Halaman sebelumnya",
       "NEXT": "Halaman berikutnya",
+      "PREV_LABEL": "Sebelumnya",
+      "NEXT_LABEL": "Selanjutnya",
       "GO_TO_PAGE": "Ke halaman {page, number}",
       "JUMP_BACK": "Mundur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman"
+      "JUMP_FORWARD": "Maju {count, number} halaman",
+      "PAGED_TITLE": "{title} - Halaman {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -107,6 +110,7 @@
     "CONNECTION_ERROR": "Terjadi error saat mengambil identitas Roblox. Periksa koneksi Anda."
   },
   "NAV": {
+    "TRADE": "Trade MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
@@ -359,7 +363,9 @@
           "ITEMS": "Item",
           "PLAYERS": "Pemain"
         },
-        "NO_BOT_TRADES": "Tidak ditemukan transaksi bot."
+        "NO_BOT_TRADES": "Tidak ditemukan transaksi bot.",
+        "COMPLETED_LABEL": "selesai",
+        "CANCELLED_LABEL": "dibatalkan"
       },
       "VIEW_TRADE": {
         "TITLE": "Ringkasan Trade",
@@ -744,7 +750,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terbaru",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait"
       },
@@ -766,26 +771,38 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blog",
-        "MAIN_TITLE_PART_2": "Kami",
+        "MAIN_TITLE_PART_1": "Panduan & Berita",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Temukan insight, update, dan cerita terbaru dari tim kami",
-        "LATEST_POST_TITLE_PART_1": "Post",
-        "LATEST_POST_TITLE_PART_2": "Terbaru",
-        "MORE_ARTICLES_TITLE_PART_1": "Artikel",
-        "MORE_ARTICLES_TITLE_PART_2": "Lainnya",
-        "PAGE_ARTICLES_TITLE_PART_1": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_2": "Halaman"
+        "FEATURED_TITLE_PART_1": "Fitur Unggulan",
+        "FEATURED_TITLE_PART_2": "Artikel",
+        "BROWSE_TITLE_PART_1": "Telusuri berdasarkan",
+        "BROWSE_TITLE_PART_2": "Game",
+        "LATEST_TITLE_PART_1": "Terbaru",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel berikutnya"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, other {# artikel}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Cari panduan, nilai, kode...",
+        "CLEAR": "Pencarian yang jelas",
+        "POPULAR_GAMES": "Game Populer",
+        "SEE_ALL_RESULTS": "Lihat semua hasil untuk \"{query}\"",
+        "NO_SUGGESTIONS": "Tidak ada artikel yang sesuai",
+        "RESULTS_TITLE_PART_1": "Cari",
+        "RESULTS_TITLE_PART_2": "Hasil",
+        "NO_RESULTS": "Tidak ditemukan artikel untuk \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Belum ada post blog saat ini.",
         "CHECK_BACK": "Cek lagi nanti untuk konten baru!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Sebelumnya",
-        "NEXT": "Berikutnya"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Baca artikel",
         "BY_AUTHOR_PREFIX": "Oleh "
       }
     },
@@ -808,7 +825,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post di",
         "DEFAULT_POST_IMAGE_ALT": "Gambar post",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "UNKNOWN_DATE": "Tanggal tidak diketahui"
       },
       "NO_POSTS": {
@@ -840,8 +856,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel oleh",
-        "DEFAULT_POST_IMAGE_ALT": "Gambar post",
-        "READ_ARTICLE_LINK": "Baca artikel"
+        "DEFAULT_POST_IMAGE_ALT": "Gambar post"
       },
       "NO_POSTS": {
         "MESSAGE": "Tidak ada artikel ditemukan untuk penulis ini.",
@@ -854,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Nilai-nilai MM2",
-      "SUBTITLE": "Harga, permintaan, dan supply MM2 live, diperbarui tiap jam.",
+      "SUBTITLE": "Nilai perdagangan MM2 yang akurat yang mencerminkan permintaan dan penawaran yang sebenarnya.",
       "SEO": {
         "TITLE": "Nilai MM2 - Nilai Perdagangan Item Terkini",
         "DESC": "Cek nilai terkini untuk semua item MM2. Harga terbaru untuk pisau, pistol, dan pet. Gunakan nilai akurat untuk membuat trade yang adil dan mengembangkan koleksi Anda."
@@ -1514,7 +1529,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "TERBARU DARI <accent>BLOG</accent> KAMI",
         "SUBTITLE": "Tips, panduan, dan update untuk membantu Anda trading lebih cerdas.",
-        "READ_ARTICLE": "Baca Artikel",
         "VIEW_ALL": "Lihat Semua Artikel"
       },
       "CTA_SECTION": {
@@ -1919,6 +1933,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat menemukan pengguna dengan username itu.",
     "INVENTORY": "Inventaris",
     "NO_INVENTORY": "Tidak ada item di inventaris",
+    "BREADCRUMBS": {
+      "HOME": "Beranda"
+    },
+    "SEARCH_PLACEHOLDER": "Cari item...",
+    "SEARCH_ARIA": "Cari item",
+    "CLEAR_SEARCH": "Hapus pencarian",
+    "SEARCH_EMPTY": "Tidak ada item yang cocok dengan pencarian Anda",
+    "SORT_ARIA": "Urutkan inventaris",
+    "SORT": {
+      "PRICE_HIGH": "Harga: Tinggi → Rendah",
+      "PRICE_LOW": "Harga: Rendah → Tinggi",
+      "NAME_ASC": "Nama: A → Z",
+      "NAME_DESC": "Nama: Z → A",
+      "QTY_HIGH": "Jumlah: Tinggi → Rendah"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Total Nilai Inventaris",
       "COMPLETED_TRADES": "Trade Selesai",

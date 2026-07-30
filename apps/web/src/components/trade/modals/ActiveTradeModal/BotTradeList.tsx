@@ -2,7 +2,7 @@ import { BotTradeStatus } from "@bloxswaps/database";
 import { cn } from "@heroui/react";
 import { useBotLobbyStore } from "@web/src/stores/botLobby";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BotTradeRow } from "./BotTradeRow";
 import type { DecoratedLeg, LegActionProps } from "./types";
 
@@ -97,6 +97,25 @@ export function BotTradeList({
     ).id;
   }, [rows]);
 
+  // Single-open accordion. Follow the current step as legs settle — but only when the
+  // default actually changes, so a manual open/close survives an SSE refresh at the same step.
+  const [expandedId, setExpandedId] = useState<DecoratedLeg["id"] | null>(
+    defaultExpandedId ?? null,
+  );
+  useEffect(() => {
+    setExpandedId(defaultExpandedId ?? null);
+  }, [defaultExpandedId]);
+
+  // If the open row leaves the list (it completed or was cancelled) without the step
+  // advancing, fall back to the current step so the list never sits fully collapsed.
+  useEffect(() => {
+    setExpandedId((current) =>
+      current !== null && !rows.some((row) => row.id === current)
+        ? (defaultExpandedId ?? null)
+        : current,
+    );
+  }, [rows, defaultExpandedId]);
+
   const headerButton = (key: SortKey, label: string) => (
     <button
       className={cn(
@@ -144,7 +163,10 @@ export function BotTradeList({
         {sortedRows.map((row) => (
           <BotTradeRow
             key={row.id}
-            isDefaultExpanded={row.id === defaultExpandedId}
+            isExpanded={row.id === expandedId}
+            onToggle={() =>
+              setExpandedId((current) => (current === row.id ? null : row.id))
+            }
             row={row}
             {...legActionProps}
           />

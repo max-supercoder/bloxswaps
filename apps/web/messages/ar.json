@@ -52,9 +52,12 @@
       "SHOWING_RANGE": "عرض {start}–{end} من {total} غرض",
       "PREVIOUS": "الصفحة السابقة",
       "NEXT": "الصفحة التالية",
+      "PREV_LABEL": "السابق",
+      "NEXT_LABEL": "التالي",
       "GO_TO_PAGE": "انتقل إلى صفحة {page, number}",
       "JUMP_BACK": "الرجوع {count, number} صفحات",
-      "JUMP_FORWARD": "التقدم {count, number} صفحات"
+      "JUMP_FORWARD": "التقدم {count, number} صفحات",
+      "PAGED_TITLE": "{title} - صفحة {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -107,6 +110,7 @@
     "CONNECTION_ERROR": "حدث خطأ أثناء جلب هوية Roblox. تحقق من اتصالك."
   },
   "NAV": {
+    "TRADE": "MM2 تريد",
     "FAQ": "الأسئلة الشائعة",
     "CREATOR_CODE": "كود صانع المحتوى",
     "VALUES": "القيم",
@@ -359,7 +363,9 @@
           "ITEMS": "البنود",
           "PLAYERS": "اللاعبون"
         },
-        "NO_BOT_TRADES": "لم يتم العثور على أي عمليات تداول بواسطة الروبوتات."
+        "NO_BOT_TRADES": "لم يتم العثور على أي عمليات تداول بواسطة الروبوتات.",
+        "COMPLETED_LABEL": "مكتملة",
+        "CANCELLED_LABEL": "ملغاة"
       },
       "VIEW_TRADE": {
         "TITLE": "نظرة عامة على التبادل",
@@ -744,7 +750,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "هذا",
         "LATEST_ARTICLES_TITLE_PREFIX": "أحدث ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "المقالات",
-        "READ_ARTICLE_LINK": "قراءة المقال",
         "ARTICLE_BADGE": "مقال",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "صورة المقال ذي الصلة"
       },
@@ -755,7 +760,7 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
-        "DEFAULT_TITLE": "مدونة BloxSwaps – أدلة وأخبار ونصائح Roblox",
+        "DEFAULT_TITLE": "مدونة BloxSwaps – دليل واخر اخبار ونصائح Roblox",
         "DESCRIPTION": "استكشف أحدث رؤانا وتحديثاتنا وقصصنا من فريق BloxSwaps. اكتشف نصائح التريد وتحديثات المنصة وأبرز أحداث المجتمع.",
         "DESCRIPTION_PREFIX": "استكشف أحدث رؤانا وتحديثاتنا وقصصنا. اعثر على مقالات حول",
         "DESCRIPTION_SUFFIX": "والمزيد.",
@@ -766,26 +771,38 @@
         "BLOG": "المدونة"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "مدونتنا",
-        "MAIN_TITLE_PART_2": "",
+        "MAIN_TITLE_PART_1": "دليل واخر اخبار",
+        "MAIN_TITLE_PART_2": "روبلوكس",
         "MAIN_SUBTITLE": "اكتشف أحدث الرؤى والتحديثات والقصص من فريقنا",
-        "LATEST_POST_TITLE_PART_1": "أحدث",
-        "LATEST_POST_TITLE_PART_2": "مقال",
-        "MORE_ARTICLES_TITLE_PART_1": "المزيد من",
-        "MORE_ARTICLES_TITLE_PART_2": "المقالات",
-        "PAGE_ARTICLES_TITLE_PART_1": "مقالات",
-        "PAGE_ARTICLES_TITLE_PART_2": "الصفحة"
+        "FEATURED_TITLE_PART_1": "مميزة",
+        "FEATURED_TITLE_PART_2": "المقالات",
+        "BROWSE_TITLE_PART_1": "تصفح حسب",
+        "BROWSE_TITLE_PART_2": "لعبة",
+        "LATEST_TITLE_PART_1": "الأحدث",
+        "LATEST_TITLE_PART_2": "المدونات"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "المقالات السابقة",
+        "NEXT": "المقالات التالية"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, =0 {لا توجد مقالات} one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "ابحث عن الأدلة والقيم والرموز...",
+        "CLEAR": "مسح البحث",
+        "POPULAR_GAMES": "الألعاب الشهيرة",
+        "SEE_ALL_RESULTS": "عرض جميع النتائج لـ \"{query}\"",
+        "NO_SUGGESTIONS": "لا توجد مقالات مطابقة",
+        "RESULTS_TITLE_PART_1": "بحث",
+        "RESULTS_TITLE_PART_2": "النتائج",
+        "NO_RESULTS": "لم يتم العثور على أي مقالات لـ \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "لا توجد مقالات في الوقت الحالي.",
         "CHECK_BACK": "تفقد مجدداً قريباً لمحتوى جديد!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "السابق",
-        "NEXT": "التالي"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "قراءة المقال",
         "BY_AUTHOR_PREFIX": "بقلم "
       }
     },
@@ -808,7 +825,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "المقالات في",
         "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
-        "READ_ARTICLE_LINK": "قراءة المقال",
         "UNKNOWN_DATE": "تاريخ غير معروف"
       },
       "NO_POSTS": {
@@ -840,8 +856,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "مقالات",
-        "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
-        "READ_ARTICLE_LINK": "قراءة المقال"
+        "DEFAULT_POST_IMAGE_ALT": "صورة المقال"
       },
       "NO_POSTS": {
         "MESSAGE": "لم يتم العثور على مقالات لهذا الكاتب.",
@@ -854,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "قيم MM2",
-      "SUBTITLE": "قيم حية وتوافر ورؤى سوقية لجميع الأغراض.",
+      "SUBTITLE": "قيم تداول MM2 دقيقة تعكس العرض والطلب الفعليين.",
       "SEO": {
         "TITLE": "قيم MM2 - قيم تداول العناصر المحدثة",
         "DESC": "تحقق من القيم الحالية لجميع أغراض MM2. أسعار محدّثة للسكاكين والبنادق والحيوانات الأليفة. استخدم القيم الدقيقة لإجراء صفقات عادلة وتنمية مجموعتك."
@@ -1514,7 +1529,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "أحدث مقالات <accent>مدونتنا</accent>",
         "SUBTITLE": "نصائح وأدلة وتحديثات لمساعدتك على التريد بشكل أذكى.",
-        "READ_ARTICLE": "اقرأ المقال",
         "VIEW_ALL": "عرض جميع المقالات"
       },
       "CTA_SECTION": {
@@ -1919,6 +1933,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "لم نتمكن من العثور على مستخدم باسم المستخدم هذا.",
     "INVENTORY": "المخزون",
     "NO_INVENTORY": "لا توجد عناصر في المخزون",
+    "BREADCRUMBS": {
+      "HOME": "الرئيسية"
+    },
+    "SEARCH_PLACEHOLDER": "ابحث عن العناصر...",
+    "SEARCH_ARIA": "البحث عن العناصر",
+    "CLEAR_SEARCH": "مسح البحث",
+    "SEARCH_EMPTY": "لا توجد عناصر تطابق بحثك",
+    "SORT_ARIA": "ترتيب المخزون",
+    "SORT": {
+      "PRICE_HIGH": "السعر: من الأعلى إلى الأدنى",
+      "PRICE_LOW": "السعر: من الأدنى إلى الأعلى",
+      "NAME_ASC": "الاسم: أ ← ي",
+      "NAME_DESC": "الاسم: ي ← أ",
+      "QTY_HIGH": "الكمية: من الأعلى إلى الأدنى"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "إجمالي قيمة المخزون",
       "COMPLETED_TRADES": "التداولات المكتملة",

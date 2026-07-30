@@ -6,7 +6,12 @@ import type {
 } from "@contentful/rich-text-types";
 import axios from "axios";
 
-const DEEPL_ENDPOINT = "https://api-free.deepl.com/v2/translate";
+// Free-tier keys end in ":fx" and use api-free; Pro keys use api.deepl.com.
+// Hitting the wrong host returns 403 "Wrong endpoint", so pick it from the key.
+const deeplEndpoint = (apiKey: string) =>
+  apiKey.endsWith(":fx")
+    ? "https://api-free.deepl.com/v2/translate"
+    : "https://api.deepl.com/v2/translate";
 const BATCH_SIZE = 40;
 const RETRY_CONFIG = {
   maxRetries: 3,
@@ -108,7 +113,7 @@ function isRetryableError(error: unknown): boolean {
 async function requestDeepL(payload: Record<string, unknown>, apiKey: string) {
   for (let attempt = 0; attempt <= RETRY_CONFIG.maxRetries; attempt++) {
     try {
-      return await axios.post(DEEPL_ENDPOINT, payload, {
+      return await axios.post(deeplEndpoint(apiKey), payload, {
         headers: {
           Authorization: `DeepL-Auth-Key ${apiKey}`,
           "Content-Type": "application/json",

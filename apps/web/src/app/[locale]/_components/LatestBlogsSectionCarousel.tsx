@@ -71,25 +71,27 @@ export default function LatestBlogsSectionCarousel({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative">
-        <Button
-          onPress={() => scroll("left")}
-          className="absolute z-30 top-1/2 -translate-y-1/2 inset-s-0 lg:-inset-s-14 h-10 w-10 bg-[#23283A]/80 backdrop-blur-sm lg:bg-[#23283A] lg:backdrop-blur-none rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
-          isIconOnly
-          isDisabled={isAtStart}
-          aria-label="Previous articles"
-        >
-          <MdChevronLeft className="rtl:rotate-180" size={24} />
-        </Button>
-        <Button
-          onPress={() => scroll("right")}
-          className="absolute z-30 top-1/2 -translate-y-1/2 inset-e-0 lg:-inset-e-14 h-10 w-10 bg-[#23283A]/80 backdrop-blur-sm lg:bg-[#23283A] lg:backdrop-blur-none rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
-          isIconOnly
-          isDisabled={isAtEnd}
-          aria-label="Next articles"
-        >
-          <MdChevronRight className="rtl:rotate-180" size={24} />
-        </Button>
+      <div className="relative -mx-5 px-10 lg:mx-0 lg:px-0">
+        <div className="pointer-events-none absolute inset-0 z-30">
+          <Button
+            onPress={() => scroll("left")}
+            className="pointer-events-auto absolute top-1/2 -translate-y-1/2 inset-s-0 lg:-inset-s-12 h-9 w-9 md:w-10 md:h-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
+            isIconOnly
+            isDisabled={isAtStart}
+            aria-label="Previous articles"
+          >
+            <MdChevronLeft className="rtl:rotate-180" size={20} />
+          </Button>
+          <Button
+            onPress={() => scroll("right")}
+            className="pointer-events-auto absolute top-1/2 -translate-y-1/2 inset-e-0 lg:-inset-e-12 h-9 w-9 md:w-10 md:h-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
+            isIconOnly
+            isDisabled={isAtEnd}
+            aria-label="Next articles"
+          >
+            <MdChevronRight className="rtl:rotate-180" size={20} />
+          </Button>
+        </div>
 
         {/* Items carousel */}
         <div

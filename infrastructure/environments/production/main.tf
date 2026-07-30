@@ -81,8 +81,8 @@ module "grafana" {
 module "redis" {
   source = "../../modules/redis"
 
-  environment     = var.environment
-  node_type       = "cache.t3.medium"
+  environment = var.environment
+  node_type       = "cache.m7g.large"
   private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
   client_sg_ids = {

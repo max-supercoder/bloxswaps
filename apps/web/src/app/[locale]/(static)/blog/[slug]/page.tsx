@@ -1,5 +1,5 @@
 // Assuming your seo utils are here
-import { toHreflang } from "@web/data/i18n-shared.config";
+import { toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
@@ -82,9 +82,10 @@ export async function generateMetadata({
   const alternates = post.alternatesCollection?.items;
   if (alternates) {
     for (const alt of alternates) {
-      if (!alt?.slug || !alt.locale) continue;
-      const altUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${alt.locale === "en" ? "" : `${alt.locale}/`}blog/${encodeURIComponent(alt.slug)}`;
-      languages[toHreflang(alt.locale)] = altUrl;
+      const altLocale = alt?.language?.code;
+      if (!alt?.slug || !altLocale) continue;
+      const altUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${altLocale === "en" ? "" : `${altLocale}/`}blog/${encodeURIComponent(alt.slug)}`;
+      languages[toHreflang(altLocale)] = altUrl;
     }
   }
 
@@ -345,9 +346,10 @@ export default async function BlogPostPage({
             [locale, slug],
             ...(post.alternatesCollection?.items ?? [])
               .filter(
-                (a): a is NonNullable<typeof a> => !!a?.slug && !!a.locale,
+                (a): a is NonNullable<typeof a> =>
+                  !!a?.slug && !!a.language?.code,
               )
-              .map((a) => [a.locale, a.slug]),
+              .map((a) => [a.language?.code, a.slug]),
           ])}
         />
 

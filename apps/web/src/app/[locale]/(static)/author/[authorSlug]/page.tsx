@@ -31,6 +31,7 @@ import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
 import {
   authorNameToSlug,
   getAllBlogPosts,
+  getAuthors,
   sortPostsByDate,
 } from "../../blog/_utils";
 
@@ -39,19 +40,13 @@ const POSTS_PER_PAGE = 15;
 export const revalidate = 86400;
 export const dynamicParams = true;
 
-// Resolve an author by slug, falling back to the default locale so the author
-// page stays accessible for locales that don't have posts by this author yet
 async function findAuthorBySlug(authorSlug: string, locale: string) {
-  const authorFromPosts = (
-    posts: Awaited<ReturnType<typeof getAllBlogPosts>>,
-  ) =>
-    posts
-      .map((p) => p?.author)
-      .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+  const bySlug = (authors: Awaited<ReturnType<typeof getAuthors>>) =>
+    authors.find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
 
-  const author = authorFromPosts(await getAllBlogPosts(locale, false));
+  const author = bySlug(await getAuthors(locale, false));
   if (author?.name || locale === routing.defaultLocale) return author;
-  return authorFromPosts(await getAllBlogPosts(routing.defaultLocale, false));
+  return bySlug(await getAuthors(routing.defaultLocale, false));
 }
 
 export async function generateMetadata({
@@ -65,10 +60,10 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
 
-  const t = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_AUTHOR.METADATA",
-  });
+  const [t, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.BLOG_AUTHOR.METADATA" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
 
   const author = await findAuthorBySlug(authorSlug, locale);
 
@@ -79,26 +74,29 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
 
-  const title = t("TITLE", { name: author.name });
+  const baseTitle = t("TITLE", { name: author.name });
+  const title =
+    currentPage > 1
+      ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
+      : baseTitle;
   const description = t("DESCRIPTION", { name: author.name });
   const canonicalUrl = generateCanonicalUrl(
     `/author/${authorSlug}`,
     locale,
     routing.defaultLocale,
+    currentPage,
   );
   const languages = generateHreflangAlternates(
     `/author/${authorSlug}`,
     routing.locales,
     routing.defaultLocale,
+    currentPage,
   );
 
   return {
     title,
     description,
-    robots:
-      currentPage > 1
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: { index: true, follow: true },
     alternates: { canonical: canonicalUrl, languages },
     openGraph: {
       title,
@@ -163,13 +161,8 @@ export default async function AuthorPage({
 
   if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
-  // bioTranslations is a Contentful JSON field keyed by locale; fall back to the
-  // default `bio` field (English) when this locale has no translation yet.
-  const bioByLocale = author.bioTranslations as
-    | Partial<Record<Locale, string>>
-    | null
-    | undefined;
-  const localizedBio = bioByLocale?.[locale] ?? author.bio ?? null;
+  // The author entry is already locale-specific, so its bio needs no lookup.
+  const localizedBio = author.bio ?? null;
 
   // Posts for this locale only — when the author has none here yet, the grid
   // falls back to the empty state rather than redirecting away.
@@ -188,16 +181,6 @@ export default async function AuthorPage({
   const pagePosts = sortedPosts.slice(pageStart, pageStart + POSTS_PER_PAGE);
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-
-  const authorHref = (
-    page: number,
-  ): { pathname: string; query?: { page: number } } =>
-    page === 1
-      ? { pathname: `/${localePrefix}author/${authorSlug}` }
-      : {
-          pathname: `/${localePrefix}author/${authorSlug}`,
-          query: { page },
-        };
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tAuthorPage("BREADCRUMBS.HOME"), href: "/" },
@@ -397,9 +380,6 @@ export default async function AuthorPage({
                     imageContainerClass="aspect-video"
                     date={post.sys.firstPublishedAt}
                     locale={locale}
-                    readMoreLabel={tAuthorPage(
-                      "POSTS_SECTION.READ_ARTICLE_LINK",
-                    )}
                   />
                 );
               })}
@@ -413,12 +393,9 @@ export default async function AuthorPage({
           )}
 
           <BlogPagination
-            safePage={safePage}
+            page={safePage}
             totalPages={totalPages}
-            prevHref={authorHref(safePage - 1)}
-            nextHref={authorHref(safePage + 1)}
-            previousLabel={tAuthorPage("PAGINATION.PREVIOUS")}
-            nextLabel={tAuthorPage("PAGINATION.NEXT")}
+            basePath={`/${localePrefix}author/${authorSlug}`}
           />
         </div>
       </div>

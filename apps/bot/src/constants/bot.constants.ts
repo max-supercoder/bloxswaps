@@ -39,6 +39,28 @@ export const MAX_WS_BACKPRESSURE_BYTES = 1024 * 1024;
 // Maximum retries for bot inventory sync
 export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 
+// Reconnect attempt (1-indexed) from which a failed adb connect escalates to a full emulator power-cycle instead of just relaunching the app - two relaunches failing means the guest itself is likely wedged, which an app restart can't fix.
+export const EMULATOR_REBOOT_ON_ATTEMPT = 3;
+
+// A reconnect only clears the attempt counter once its socket has held this long - one that registers then drops sooner (a crash-looping app) stays a failed attempt, so the loop climbs to EMULATOR_REBOOT_ON_ATTEMPT and power-cycles instead of resetting on every flap - 20 seconds.
+export const RECONNECT_STABLE_WINDOW_MS = 20 * 1000;
+
+// A reconnect holding the reconnecting lock past this is hung (a launch slot that never freed, a timeout-less call) - the periodic check force-clears the lock so the bot retries instead of being skipped forever. Well above the worst-case attempt (emulator power-cycle + boot + WS wait) - 10 minutes.
+export const RECONNECT_STUCK_TIMEOUT_MS = 10 * 60 * 1000;
+
+// Overall budget for a power-cycled emulator to boot and expose adb again (we poll adb connect until the device is online) - MuMu guests take ~30-90s, so give headroom.
+export const EMULATOR_RESTART_TIMEOUT_MS = 180 * 1000;
+
+// Budget for the SSH call that triggers the host-side restart wrapper (checks MuMu adb-remote, shuts the guest down, relaunches) - separate from the adb boot-wait above.
+export const EMULATOR_SSH_TIMEOUT_MS = 120 * 1000;
+
+// Cap concurrent emulator power-cycles per host - 1. Cold-booting several Android guests at once hammers the host GPU/disk, and a restart is a last-ditch recovery, not a hot path.
+export const MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST = 1;
+
+// Host-side restart wrapper - setup-host.ps1 installs it at this exact path on every host, so it's fixed, not configurable.
+export const EMULATOR_RESTART_WRAPPER_PATH =
+  "C:\\bloxswaps\\restart-emulator.ps1";
+
 // Active trade timeout constants (prevents bot hostage)
 const MAX_TRADE_TIMEOUT = 120;
 // Base trade timeout is randomized per trade in this range so the cutoff isn't a fixed, fingerprintable value

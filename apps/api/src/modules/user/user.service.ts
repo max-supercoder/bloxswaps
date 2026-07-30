@@ -5,6 +5,7 @@ import {
   ROBLOX_HEADSHOT_SIZE,
 } from "@api/src/constants/endpoints.constants";
 import {
+  Ban,
   Prisma,
   SiteBalanceTransactionReason,
   TradeStatus,
@@ -13,7 +14,6 @@ import {
 import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import { BalanceUpdateMessage } from "@bloxswaps/pubsub";
 import {
-  BadRequestException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
@@ -152,8 +152,23 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     return user;
   }
 
+  // Identity lookups key on the immutable roblox id — robloxUsername is rewritten whenever the bot
+  // refreshes a profile, so a renamed (or reused) name can resolve to the wrong person.
+  // Explicit throw rather than findUniqueOrThrow: there is no global Prisma exception filter, so
+  // P2025 would surface as a 500. Admin search runs against Roblox, so "no account here" is routine.
+  async getUserByRobloxUserId(
+    robloxUserId: User["robloxUserId"],
+  ): Promise<User> {
+    const user = await this.prisma.user.findUnique({ where: { robloxUserId } });
+
+    if (!user)
+      throw new NotFoundException("No BloxSwaps account for this Roblox user");
+
+    return user;
+  }
+
   async incrementUserBalance(
-    userId: string,
+    userId: User["id"],
     siteBalanceDifference: Decimal,
     reason: SiteBalanceTransactionReason = SiteBalanceTransactionReason.ADMIN,
     tx?: Prisma.TransactionClient,
@@ -198,15 +213,15 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     return user;
   }
 
-  async incrementUserBalanceByRobloxUsername(
-    robloxUsername: User["robloxUsername"],
+  async incrementUserBalanceByRobloxUserId(
+    robloxUserId: User["robloxUserId"],
     siteBalanceDifference: Decimal,
   ) {
-    const userId = (await this.getUserByRobloxUsername(robloxUsername)).id;
+    const userId = (await this.getUserByRobloxUserId(robloxUserId)).id;
     return await this.incrementUserBalance(userId, siteBalanceDifference);
   }
 
-  async getUserSiteBalance(userId: string) {
+  async getUserSiteBalance(userId: User["id"]) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: {
         id: userId,
@@ -246,20 +261,16 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     return !!(await this.prisma.ban.findFirst({ where: { userId } }));
   }
 
-  async banUser(robloxUserName: User["robloxUsername"], reason?: string) {
-    try {
-      const user = await this.getUserByRobloxUsername(robloxUserName);
-      return await this.prisma.ban.upsert({
-        where: { userId: user.id },
-        update: { reason },
-        create: {
-          user: { connect: { id: user.id } },
-          reason,
-        },
-      });
-    } catch {
-      throw new BadRequestException("Could not find user");
-    }
+  async banUser(robloxUserId: User["robloxUserId"], reason?: Ban["reason"]) {
+    const user = await this.getUserByRobloxUserId(robloxUserId);
+    return this.prisma.ban.upsert({
+      where: { userId: user.id },
+      update: { reason },
+      create: {
+        user: { connect: { id: user.id } },
+        reason,
+      },
+    });
   }
 
   async userHasImportedInventory(userId: User["id"]) {
@@ -268,16 +279,12 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     }));
   }
 
-  async unbanUser(robloxUserName: User["robloxUsername"]) {
-    try {
-      const user = await this.getUserByRobloxUsername(robloxUserName);
-      // Use deleteMany as it does not throw if no records exist, that is won't throw if the user not banned
-      await this.prisma.ban.deleteMany({
-        where: { userId: user.id },
-      });
-    } catch {
-      throw new BadRequestException("Could not find user");
-    }
+  async unbanUser(robloxUserId: User["robloxUserId"]) {
+    const user = await this.getUserByRobloxUserId(robloxUserId);
+    // Use deleteMany as it does not throw if no records exist, that is won't throw if the user not banned
+    await this.prisma.ban.deleteMany({
+      where: { userId: user.id },
+    });
   }
 
   async getPublicProfile(username: User["robloxUsername"]) {

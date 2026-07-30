@@ -791,23 +791,41 @@ export class TradeService {
 
   /**
    * Get trade details for a specific user
-   * @param robloxUsername - The Roblox username of the user to get the trade for
+   * @param userId - The database id of the user to get the trade for
    * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
    */
+  // Seeks @@index([userId, status, createdAt]) directly. Use this when the caller already holds the
+  // user; use getUserTradeByRobloxUserId when it only has the roblox id.
+  // No createdAt bound — a settling trade legitimately outlives TRADE_VALIDITY_TIMEOUT_MS, which is
+  // an API admission check, not the lifecycle ceiling (see api trade.constants TRADE_CLEANUP_MAX_LIFESPAN_MS).
   // Let a query failure throw: swallowing it into null makes a broken database look exactly like a
   // user with no trade, and every caller reads null as "they have none".
   async getUserTrade(
-    robloxUsername: User["robloxUsername"],
+    userId: User["id"],
   ): Promise<TradeWithAllRelations | null> {
     return this.prisma.trade.findFirst({
-      where: {
-        user: {
-          robloxUsername: {
-            equals: robloxUsername,
-          },
-        },
-        status: TradeStatus.IN_PROGRESS,
-      },
+      where: { userId, status: TradeStatus.IN_PROGRESS },
+      // A user can hold more than one IN_PROGRESS trade; without this the unordered findFirst can
+      // pin the oldest one forever. Free on the composite index.
+      orderBy: { createdAt: "desc" },
+      include: this.tradeInclude,
+    });
+  }
+
+  /**
+   * Get trade details for a specific user by their Roblox id
+   * @param robloxUserId - The Roblox id of the user to get the trade for
+   * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
+   */
+  // Resolved by roblox id rather than username because usernames are mutable
+  // (syncUserIdentityIfStale rewrites them), so a renamed user's trade used to become invisible
+  // mid-session. One query: unique seek on roblox_user_id, then the trade composite index.
+  async getUserTradeByRobloxUserId(
+    robloxUserId: User["robloxUserId"],
+  ): Promise<TradeWithAllRelations | null> {
+    return this.prisma.trade.findFirst({
+      where: { user: { robloxUserId }, status: TradeStatus.IN_PROGRESS },
+      orderBy: { createdAt: "desc" },
       include: this.tradeInclude,
     });
   }

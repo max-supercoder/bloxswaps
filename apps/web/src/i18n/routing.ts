@@ -1,4 +1,4 @@
-import { defaultLocale, locales } from "@web/data/i18n-shared.config";
+import { defaultLocale, locales } from "@bloxswaps/common";
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
@@ -29,7 +29,6 @@ export const routing = defineRouting({
     "/mm2-values/[slug]": "/mm2-values/[slug]",
     "/mm2-trade-checker": "/mm2-trade-checker",
     "/mm2-trading-servers": "/mm2-trading-servers",
-    "/translate-blog": "/translate-blog",
     "/users/[username]": "/users/[username]",
   },
 });

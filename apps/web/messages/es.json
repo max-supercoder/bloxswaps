@@ -52,9 +52,12 @@
       "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} artículos",
       "PREVIOUS": "Página anterior",
       "NEXT": "Página siguiente",
+      "PREV_LABEL": "Anterior",
+      "NEXT_LABEL": "Siguiente",
       "GO_TO_PAGE": "Ir a la página {page, number}",
       "JUMP_BACK": "Retroceder {count, number} páginas",
-      "JUMP_FORWARD": "Avanzar {count, number} páginas"
+      "JUMP_FORWARD": "Avanzar {count, number} páginas",
+      "PAGED_TITLE": "{title} - Página {page, number}"
     }
   },
   "EARN_COINS_MODAL": {
@@ -107,6 +110,7 @@
     "CONNECTION_ERROR": "Se ha producido un error al recuperar la identidad de Roblox. Comprueba tu conexión."
   },
   "NAV": {
+    "TRADE": "MM2 Intercambio",
     "FAQ": "Preguntas Frecuentes",
     "CREATOR_CODE": "Código del creador",
     "VALUES": "Values",
@@ -359,7 +363,9 @@
           "ITEMS": "Elementos",
           "PLAYERS": "Jugadores"
         },
-        "NO_BOT_TRADES": "No se han encontrado operaciones realizadas por bots."
+        "NO_BOT_TRADES": "No se han encontrado operaciones realizadas por bots.",
+        "COMPLETED_LABEL": "finalizado",
+        "CANCELLED_LABEL": "cancelado"
       },
       "VIEW_TRADE": {
         "TITLE": "Panorama comercial",
@@ -744,7 +750,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
         "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
-        "READ_ARTICLE_LINK": "Leer el artículo",
         "ARTICLE_BADGE": "Artículo",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada"
       },
@@ -766,26 +771,38 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Nuestra",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Guías y noticias de",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Descubra las últimas ideas, actualizaciones e historias de nuestro equipo",
-        "LATEST_POST_TITLE_PART_1": "Última",
-        "LATEST_POST_TITLE_PART_2": "Publicar en",
-        "MORE_ARTICLES_TITLE_PART_1": "Más",
-        "MORE_ARTICLES_TITLE_PART_2": "Artículos",
-        "PAGE_ARTICLES_TITLE_PART_1": "Página",
-        "PAGE_ARTICLES_TITLE_PART_2": "Artículos"
+        "FEATURED_TITLE_PART_1": "Destacado",
+        "FEATURED_TITLE_PART_2": "Artículos",
+        "BROWSE_TITLE_PART_1": "Explorar por",
+        "BROWSE_TITLE_PART_2": "Juego",
+        "LATEST_TITLE_PART_1": "Últimas novedades",
+        "LATEST_TITLE_PART_2": "Blogs"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artículos anteriores",
+        "NEXT": "Próximos artículos"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Guías de búsqueda, valores, códigos...",
+        "CLEAR": "Búsqueda clara",
+        "POPULAR_GAMES": "Juegos populares",
+        "SEE_ALL_RESULTS": "Ver todos los resultados para «{query}»",
+        "NO_SUGGESTIONS": "No hay artículos coincidentes",
+        "RESULTS_TITLE_PART_1": "Buscar",
+        "RESULTS_TITLE_PART_2": "Resultados",
+        "NO_RESULTS": "No se han encontrado artículos para «{query}»."
       },
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas de blog por el momento.",
         "CHECK_BACK": "Vuelva pronto para ver nuevos contenidos."
       },
-      "PAGINATION": {
-        "PREVIOUS": "Anterior",
-        "NEXT": "Siguiente"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Leer el artículo",
         "BY_AUTHOR_PREFIX": "Por"
       }
     },
@@ -808,7 +825,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
         "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
-        "READ_ARTICLE_LINK": "Leer el artículo",
         "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
@@ -840,8 +856,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artículos de",
-        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo",
-        "READ_ARTICLE_LINK": "Leer el artículo"
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo"
       },
       "NO_POSTS": {
         "MESSAGE": "No se encontraron artículos para este autor.",
@@ -854,7 +869,7 @@
     },
     "VALUE_SHEET": {
       "TITLE": "Valores de MM2",
-      "SUBTITLE": "Valores en tiempo real, disponibilidad y perspectivas de mercado para todos los artículos.",
+      "SUBTITLE": "Valores de negociación de MM2 precisos que reflejen la oferta y la demanda reales.",
       "SEO": {
         "TITLE": "Valores de MM2: precios de mercado actualizados de los artículos",
         "DESC": "Comprueba los valores actuales de todos los artículos MM2. Precios actualizados para cuchillos, armas y mascotas. Utiliza valores precisos para realizar intercambios justos y ampliar tu colección."
@@ -1514,7 +1529,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "LO ÚLTIMO DE NUESTRO <accent>BLOG</accent>",
         "SUBTITLE": "Consejos, guías y actualizaciones para ayudarte a tradear con más inteligencia.",
-        "READ_ARTICLE": "Leer artículo",
         "VIEW_ALL": "Ver todos los artículos"
       },
       "CTA_SECTION": {
@@ -1919,6 +1933,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "No hemos podido encontrar ningún usuario con ese nombre de usuario.",
     "INVENTORY": "Inventario",
     "NO_INVENTORY": "No hay artículos en el inventario.",
+    "BREADCRUMBS": {
+      "HOME": "Inicio"
+    },
+    "SEARCH_PLACEHOLDER": "Buscar objetos...",
+    "SEARCH_ARIA": "Buscar objetos",
+    "CLEAR_SEARCH": "Borrar búsqueda",
+    "SEARCH_EMPTY": "Ningún elemento coincide con tu búsqueda",
+    "SORT_ARIA": "Ordenar inventario",
+    "SORT": {
+      "PRICE_HIGH": "Precio: Alto → Bajo",
+      "PRICE_LOW": "Precio: Bajo → Alto",
+      "NAME_ASC": "Nombre: A → Z",
+      "NAME_DESC": "Nombre: Z → A",
+      "QTY_HIGH": "Cantidad: Mayor → Menor"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valor total del inventario",
       "COMPLETED_TRADES": "Operaciones completadas",

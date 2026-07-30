@@ -12,8 +12,13 @@ for botId, alloc in pairs(allocation) do
 			or "bot:" .. botId .. ":in_progress_user"
 		local v = redis.call("HINCRBY", key, item.itemDetailsId, -item.quantity)
 		if v < 0 then
-			redis.call("HSET", key, item.itemDetailsId, 0)
 			clamped = clamped + 1
+		end
+		-- Delete rather than write back a 0. Every reader already treats absent as
+		-- zero (allocate_trade's `or "0"`, parseHash's `?? 0`), and a retained zero
+		-- is a permanent tombstone — they had grown to ~76% of every fan-out read.
+		if v <= 0 then
+			redis.call("HDEL", key, item.itemDetailsId)
 		end
 	end
 	local load = tonumber(redis.call("ZINCRBY", "bots:load", -1, botId))

@@ -2,6 +2,7 @@ import type {
   GetBlogPostBySlugQuery,
   GetBlogPostCollectionQuery,
   GetBlogPostsByCategoryQuery,
+  GetCategoryCollectionQuery,
 } from "@web/src/lib/contentful/__generated/sdk";
 
 export type BlogPageItem = NonNullable<
@@ -28,3 +29,7 @@ export type CategoryPostItem = Extract<
 >;
 
 export type RelatedPostItem = CategoryPostItem & { slug: string };
+
+export type CategoryCollectionItem = NonNullable<
+  NonNullable<GetCategoryCollectionQuery["categoryCollection"]>["items"][number]
+>;
