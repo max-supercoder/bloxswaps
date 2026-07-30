@@ -1,9 +1,15 @@
 import { env } from "@app/env";
 import { defaultLocale, type Locale, locales } from "@bloxswaps/common";
+import type { Document } from "@contentful/rich-text-types";
 import * as cma from "./cma";
-import { translateConstrained, translateRichText } from "./deepl";
+import {
+  translateBatch,
+  translateConstrained,
+  translateRichText,
+} from "./deepl";
 import type {
   CmaEntry,
+  CmaEntryFields,
   TargetLocale,
   TranslateResult,
 } from "./translate-blog.types";
@@ -30,9 +36,6 @@ export const isTranslatableLocale = (locale: Locale): locale is TargetLocale =>
   locale !== defaultLocale && locale in TARGET_LANG_MAP;
 
 const TARGET_LOCALES = locales.filter(isTranslatableLocale);
-
-const SUMMARY_MIN_LENGTH = 300;
-const SUMMARY_MAX_LENGTH = 500;
 
 const resolveTargetLang = (locale: TargetLocale) =>
   TARGET_LANG_MAP[locale] ?? locale.toUpperCase();
@@ -90,7 +93,7 @@ async function resolveLocalizedLink(
 }
 
 function slugify(text: string): string {
-  const latinDecomposed = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const latinDecomposed = text.normalize("NFD").replace(/[̀-ͯ]/g, "");
   return latinDecomposed
     .normalize("NFC")
     .toLowerCase()
@@ -98,33 +101,186 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export async function translateBlogEntry(
+// ── Per-content-type translation config ─────────────────────────────────
+//
+// Each content type differs in which fields carry translatable text, which are
+// copied verbatim across locales (name, slug, images), how the slug is derived,
+// and which linked entries need re-pointing at the locale-matching entry.
+
+interface FieldSpec {
+  id: string;
+  kind: "text" | "richtext";
+  /** Constrain the translation to this length (DeepL is nudged to fit). */
+  maxLength?: number;
+  /** Optional field only attached when the result falls inside [min, max]. */
+  window?: [number, number];
+  /** Human label passed to DeepL for context. */
+  label: string;
+  /** Must always be present + attached (validated on the source). */
+  required?: boolean;
+}
+
+interface TypeConfig {
+  contentType: string;
+  /** Source fields that must exist for the entry to be translatable. */
+  requiredSource: string[];
+  translate: FieldSpec[];
+  /** Fields copied unchanged from the source (images, name, jobTitle, …). */
+  copy: string[];
+  /** Entry-link fields re-pointed at the locale-matching entry. */
+  localizedLinks: string[];
+  slug: "fromTitle" | "copy" | "none";
+  /** Which translated field drives the slug when slug === "fromTitle". */
+  slugFromField?: string;
+  /** Dedupe orphaned translations by slug — only safe when slugs are unique. */
+  findExistingBySlug: boolean;
+}
+
+const CONFIGS: Record<string, TypeConfig> = {
+  blog: {
+    contentType: "blog",
+    requiredSource: ["title", "body", "slug"],
+    translate: [
+      {
+        id: "title",
+        kind: "text",
+        maxLength: 60,
+        label: "blog post title",
+        required: true,
+      },
+      {
+        id: "description",
+        kind: "text",
+        maxLength: 160,
+        label: "blog post meta description",
+      },
+      {
+        id: "summary",
+        kind: "text",
+        maxLength: 500,
+        window: [300, 500],
+        label: "blog post quick-answer summary",
+      },
+      { id: "body", kind: "richtext", label: "blog post body", required: true },
+    ],
+    copy: ["image"],
+    localizedLinks: ["author", "category"],
+    slug: "fromTitle",
+    slugFromField: "title",
+    findExistingBySlug: true,
+  },
+  category: {
+    contentType: "category",
+    // Title + slug stay the same across locales; only the prose is translated.
+    requiredSource: ["title", "slug", "description"],
+    translate: [
+      {
+        id: "description",
+        kind: "text",
+        maxLength: 300,
+        label: "blog category description",
+        required: true,
+      },
+      {
+        id: "seoMetaTitle",
+        kind: "text",
+        maxLength: 60,
+        label: "category SEO meta title",
+      },
+      {
+        id: "seoMetaDescription",
+        kind: "text",
+        maxLength: 160,
+        window: [120, 160],
+        label: "category SEO meta description",
+      },
+    ],
+    copy: ["title", "slug", "featuredImage"],
+    localizedLinks: [],
+    slug: "copy",
+    findExistingBySlug: false,
+  },
+  author: {
+    contentType: "author",
+    requiredSource: ["name"],
+    translate: [
+      { id: "bio", kind: "text", label: "author bio" },
+      {
+        id: "seoMetaTitle",
+        kind: "text",
+        maxLength: 60,
+        label: "author SEO meta title",
+      },
+      {
+        id: "seoMetaDescription",
+        kind: "text",
+        maxLength: 160,
+        window: [120, 160],
+        label: "author SEO meta description",
+      },
+    ],
+    copy: ["name", "jobTitle", "profileImage", "socialLinks"],
+    localizedLinks: [],
+    slug: "none",
+    findExistingBySlug: false,
+  },
+};
+
+async function translateField(
+  spec: FieldSpec,
+  fields: CmaEntryFields,
+  targetLang: string,
+  deeplKey: string,
+): Promise<string | Document | undefined> {
+  const value = fields[spec.id]?.["en-US"];
+  if (value == null || value === "") return undefined;
+
+  if (spec.kind === "richtext")
+    return translateRichText(value as Document, targetLang, deeplKey);
+  if (spec.maxLength != null)
+    return translateConstrained(
+      value as string,
+      targetLang,
+      deeplKey,
+      spec.maxLength,
+      spec.label,
+    );
+  const [translated] = await translateBatch(
+    [value as string],
+    targetLang,
+    deeplKey,
+  );
+  return translated ?? "";
+}
+
+export async function translateEntry(
   sourceEntryId: CmaEntry["sys"]["id"],
   targetLocales?: readonly TargetLocale[],
 ): Promise<TranslateResult> {
   const deeplKey = env.deeplApiKey;
   const cmaToken = env.managementToken;
 
-  // 1. Fetch and validate the source English entry
+  // 1. Fetch the source, resolve its config, and validate it's an English entry
   const sourceEntry = await cma.getEntry(sourceEntryId, cmaToken);
   const { fields } = sourceEntry;
+
+  const contentTypeId = sourceEntry.sys.contentType?.sys.id;
+  const config = contentTypeId ? CONFIGS[contentTypeId] : undefined;
+  if (!config)
+    throw new Error(
+      `Translation is not supported for content type "${contentTypeId ?? "unknown"}"`,
+    );
 
   const sourceLocale = localeCodeOf(sourceEntry);
   if (sourceLocale !== defaultLocale)
     throw new Error(
-      `Entry ${sourceEntryId} is not an English blog (locale: ${sourceLocale})`,
+      `Entry ${sourceEntryId} is not an English ${config.contentType} (locale: ${sourceLocale})`,
     );
-  if (
-    !fields.title?.["en-US"] ||
-    !fields.body?.["en-US"] ||
-    !fields.slug?.["en-US"]
-  )
-    throw new Error("Source entry is missing title, body, or slug");
-
-  const sourceTitle = fields.title["en-US"];
-  const sourceDescription = fields.description?.["en-US"];
-  const sourceSummary = fields.summary?.["en-US"];
-  const sourceBody = fields.body["en-US"];
+  const missing = config.requiredSource.filter((f) => !fields[f]?.["en-US"]);
+  if (missing.length)
+    throw new Error(
+      `Source ${config.contentType} is missing required field(s): ${missing.join(", ")}`,
+    );
 
   // 2. Build existing alternates map (locale -> entryId)
   const existingMap = new Map<string, string>();
@@ -154,69 +310,59 @@ export async function translateBlogEntry(
   for (const targetLocale of selectedTargets) {
     const targetLang = resolveTargetLang(targetLocale);
 
-    const [
-      translatedTitle,
-      translatedDescription,
-      translatedSummary,
-      translatedBody,
-    ] = await Promise.all([
-      translateConstrained(
-        sourceTitle,
-        targetLang,
-        deeplKey,
-        60,
-        "blog post title",
+    const translated = await Promise.all(
+      config.translate.map((spec) =>
+        translateField(spec, fields, targetLang, deeplKey),
       ),
-      sourceDescription
-        ? translateConstrained(
-            sourceDescription,
-            targetLang,
-            deeplKey,
-            160,
-            "blog post meta description",
-          )
-        : Promise.resolve(""),
-      sourceSummary
-        ? translateConstrained(
-            sourceSummary,
-            targetLang,
-            deeplKey,
-            SUMMARY_MAX_LENGTH,
-            "blog post quick-answer summary",
-          )
-        : Promise.resolve(""),
-      translateRichText(sourceBody, targetLang, deeplKey),
-    ]);
-
-    const translatedSlug = slugify(translatedTitle);
-
-    const [localizedAuthor, localizedCategory] = await Promise.all([
-      resolveLocalizedLink(fields.author?.["en-US"], targetLocale, cmaToken),
-      resolveLocalizedLink(fields.category?.["en-US"], targetLocale, cmaToken),
-    ]);
+    );
 
     const entryFields: Record<string, Record<string, unknown>> = {
-      title: { "en-US": translatedTitle },
-      slug: { "en-US": translatedSlug },
       language: languageLink(targetLocale),
-      body: { "en-US": translatedBody },
-      ...(translatedDescription
-        ? { description: { "en-US": translatedDescription } }
-        : {}),
-      // Only attach the summary when the translation lands inside the field's
-      // size window; otherwise skip the optional field to keep the entry valid.
-      ...(translatedSummary.length >= SUMMARY_MIN_LENGTH &&
-      translatedSummary.length <= SUMMARY_MAX_LENGTH
-        ? { summary: { "en-US": translatedSummary } }
-        : {}),
-      ...(fields.image?.["en-US"]
-        ? { image: { "en-US": fields.image["en-US"] } }
-        : {}),
-      ...(localizedAuthor ? { author: { "en-US": localizedAuthor } } : {}),
-      ...(localizedCategory
-        ? { category: { "en-US": localizedCategory } }
-        : {}),
     };
+
+    config.translate.forEach((spec, i) => {
+      const value = translated[i];
+      if (value === undefined) {
+        if (spec.required)
+          throw new Error(
+            `Translation for required field "${spec.id}" is empty`,
+          );
+        return;
+      }
+      // Optional fields with a size window are skipped when out of range, so a
+      // too-short/too-long translation never blocks publishing the entry.
+      if (spec.window && typeof value === "string") {
+        const [min, max] = spec.window;
+        if (value.length < min || value.length > max) return;
+      }
+      entryFields[spec.id] = { "en-US": value };
+    });
+
+    for (const id of config.copy) {
+      const value = fields[id]?.["en-US"];
+      if (value !== undefined) entryFields[id] = { "en-US": value };
+    }
+
+    let slug: string | null = null;
+    if (config.slug === "fromTitle") {
+      slug = slugify(
+        (entryFields[config.slugFromField ?? "title"]?.["en-US"] as string) ??
+          "",
+      );
+      entryFields.slug = { "en-US": slug };
+    } else if (config.slug === "copy") {
+      slug = (fields.slug?.["en-US"] as string) ?? null;
+      if (slug != null) entryFields.slug = { "en-US": slug };
+    }
+
+    for (const id of config.localizedLinks) {
+      const localized = await resolveLocalizedLink(
+        fields[id]?.["en-US"],
+        targetLocale,
+        cmaToken,
+      );
+      if (localized) entryFields[id] = { "en-US": localized };
+    }
 
     let entryId: CmaEntry["sys"]["id"];
     let created = false;
@@ -234,11 +380,21 @@ export async function translateBlogEntry(
       await cma.publishEntry(existingId, updated.sys.version, cmaToken);
       entryId = existingId;
     } else {
-      const searchResult = await cma.searchEntries(
-        { content_type: "blog", "fields.slug": translatedSlug, limit: "1" },
-        cmaToken,
-      );
-      const match = searchResult.items[0];
+      // Dedupe an orphaned translation by slug — only for types whose slugs are
+      // unique per locale (blog). Category/author share a slug across locales.
+      const match =
+        config.findExistingBySlug && slug
+          ? (
+              await cma.searchEntries(
+                {
+                  content_type: config.contentType,
+                  "fields.slug": slug,
+                  limit: "1",
+                },
+                cmaToken,
+              )
+            ).items[0]
+          : undefined;
 
       const existing =
         match &&
@@ -261,7 +417,11 @@ export async function translateBlogEntry(
         entryId = existing.sys.id;
       } else {
         entryFields.alternates = { "en-US": [] };
-        const newEntry = await cma.createEntry("blog", entryFields, cmaToken);
+        const newEntry = await cma.createEntry(
+          config.contentType,
+          entryFields,
+          cmaToken,
+        );
         await cma.publishEntry(newEntry.sys.id, newEntry.sys.version, cmaToken);
         entryId = newEntry.sys.id;
         created = true;
@@ -269,12 +429,7 @@ export async function translateBlogEntry(
     }
 
     entryIdByLocale.set(targetLocale, entryId);
-    results.push({
-      locale: targetLocale,
-      entryId,
-      slug: translatedSlug,
-      created,
-    });
+    results.push({ locale: targetLocale, entryId, slug, created });
   }
 
   // 4. Link all entries together via the alternates field
@@ -300,5 +455,9 @@ export async function translateBlogEntry(
     await cma.publishEntry(entryId, updated.sys.version, cmaToken);
   }
 
-  return { sourceEntryId, translated: results };
+  return {
+    sourceEntryId,
+    contentType: config.contentType,
+    translated: results,
+  };
 }

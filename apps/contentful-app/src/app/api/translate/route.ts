@@ -1,7 +1,7 @@
 import { env } from "@app/env";
 import { handleAppRequest, requireEntryId } from "@app/lib/app-route";
 import { getBlogTranslationStatus } from "@app/lib/contentful/blog-translation-status";
-import { translateBlogEntry } from "@app/lib/contentful/translate-blog";
+import { translateEntry } from "@app/lib/contentful/translate-blog";
 import type { TargetLocale } from "@app/lib/contentful/translate-blog.types";
 import { type BlogTarget, requestRevalidate } from "@app/lib/revalidate-client";
 import { defaultLocale } from "@bloxswaps/common";
@@ -26,12 +26,16 @@ export async function POST(request: Request) {
       entryId,
       env.managementToken,
     );
-    const result = await translateBlogEntry(sourceEntryId, targets);
+    const result = await translateEntry(sourceEntryId, targets);
 
-    const revalidateTargets: BlogTarget[] = result.translated.map((t) => ({
-      locale: t.locale,
-      slug: t.slug,
-    }));
+    // Only blog pages have the slug-based revalidation endpoint. Category and
+    // author caches are busted by the Contentful publish webhook instead, so
+    // skip the explicit call for them.
+    if (result.contentType !== "blog") return result;
+
+    const revalidateTargets: BlogTarget[] = result.translated.flatMap((t) =>
+      t.slug ? [{ locale: t.locale, slug: t.slug }] : [],
+    );
     const sourceSlug = statuses.find((s) => s.isSource)?.slug;
     if (sourceSlug)
       revalidateTargets.unshift({ locale: defaultLocale, slug: sourceSlug });
