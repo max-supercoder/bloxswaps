@@ -1,5 +1,6 @@
 export * from "./affiliate";
 export * from "./auth";
+export * from "./i18n";
 export * from "./impersonation";
 export * from "./lobby";
 export * from "./price";

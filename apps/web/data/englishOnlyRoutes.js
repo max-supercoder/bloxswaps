@@ -1,3 +1,3 @@
-const routes = ["/admin", "/translate-blog"];
+const routes = ["/admin"];
 
 module.exports = routes;

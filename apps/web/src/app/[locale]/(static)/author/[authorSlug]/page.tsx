@@ -31,6 +31,7 @@ import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
 import {
   authorNameToSlug,
   getAllBlogPosts,
+  getAuthors,
   sortPostsByDate,
 } from "../../blog/_utils";
 
@@ -40,16 +41,12 @@ export const revalidate = 86400;
 export const dynamicParams = true;
 
 async function findAuthorBySlug(authorSlug: string, locale: string) {
-  const authorFromPosts = (
-    posts: Awaited<ReturnType<typeof getAllBlogPosts>>,
-  ) =>
-    posts
-      .map((p) => p?.author)
-      .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+  const bySlug = (authors: Awaited<ReturnType<typeof getAuthors>>) =>
+    authors.find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
 
-  const author = authorFromPosts(await getAllBlogPosts(locale, false));
+  const author = bySlug(await getAuthors(locale, false));
   if (author?.name || locale === routing.defaultLocale) return author;
-  return authorFromPosts(await getAllBlogPosts(routing.defaultLocale, false));
+  return bySlug(await getAuthors(routing.defaultLocale, false));
 }
 
 export async function generateMetadata({
@@ -164,13 +161,8 @@ export default async function AuthorPage({
 
   if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
-  // bioTranslations is a Contentful JSON field keyed by locale; fall back to the
-  // default `bio` field (English) when this locale has no translation yet.
-  const bioByLocale = author.bioTranslations as
-    | Partial<Record<Locale, string>>
-    | null
-    | undefined;
-  const localizedBio = bioByLocale?.[locale] ?? author.bio ?? null;
+  // The author entry is already locale-specific, so its bio needs no lookup.
+  const localizedBio = author.bio ?? null;
 
   // Posts for this locale only — when the author has none here yet, the grid
   // falls back to the empty state rather than redirecting away.

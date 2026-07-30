@@ -22,7 +22,8 @@ directive @typeIdentifier(contentTypeId: String) on OBJECT
 """
 Represents a binary file in a space. An asset can be any file type.
 """
-type Asset {
+type Asset implements _Node {
+  _id: ID!
   contentType(locale: String, useFallbackLocale: Boolean): String
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
@@ -213,10 +214,35 @@ enum AssetOrder {
 """
 type Author implements Entry & _Node {
   _id: ID!
+  alternatesCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorAlternatesCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: AuthorFilter
+  ): AuthorAlternatesCollection
+  alternatesCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorAlternatesCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: AuthorFilter
+  ): AuthorAlternatesCursorCollection
   bio(locale: String, useFallbackLocale: Boolean): String
-  bioTranslations(locale: String, useFallbackLocale: Boolean): JSON
   contentfulMetadata: ContentfulMetadata!
+  internalName(locale: String, useFallbackLocale: Boolean): String
   jobTitle(locale: String, useFallbackLocale: Boolean): String
+  language(
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: LocaleFilter
+  ): Locale
   linkedFrom(allowedLocales: [String]): AuthorLinkingCollections
   name(locale: String, useFallbackLocale: Boolean): String
   profileImage(
@@ -224,8 +250,61 @@ type Author implements Entry & _Node {
     preview: Boolean
     useFallbackLocale: Boolean
   ): Asset
+  seoMetaDescription(locale: String, useFallbackLocale: Boolean): String
+  seoMetaTitle(locale: String, useFallbackLocale: Boolean): String
   socialLinks(locale: String, useFallbackLocale: Boolean): [String]
   sys: Sys!
+}
+
+type AuthorAlternatesCollection {
+  items: [Author]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum AuthorAlternatesCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  jobTitle_ASC
+  jobTitle_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+type AuthorAlternatesCursorCollection {
+  items: [Author]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum AuthorAlternatesCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  jobTitle_ASC
+  jobTitle_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
 }
 
 type AuthorCollection {
@@ -244,8 +323,9 @@ type AuthorCursorCollection {
 input AuthorFilter {
   AND: [AuthorFilter]
   OR: [AuthorFilter]
+  alternates: cfAuthorNestedFilter
+  alternatesCollection_exists: Boolean
   bio: String
-  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]
@@ -253,6 +333,13 @@ input AuthorFilter {
   bio_not_contains: String
   bio_not_in: [String]
   contentfulMetadata: ContentfulMetadataFilter
+  internalName: String
+  internalName_contains: String
+  internalName_exists: Boolean
+  internalName_in: [String]
+  internalName_not: String
+  internalName_not_contains: String
+  internalName_not_in: [String]
   jobTitle: String
   jobTitle_contains: String
   jobTitle_exists: Boolean
@@ -260,6 +347,8 @@ input AuthorFilter {
   jobTitle_not: String
   jobTitle_not_contains: String
   jobTitle_not_in: [String]
+  language: cfLocaleNestedFilter
+  language_exists: Boolean
   name: String
   name_contains: String
   name_exists: Boolean
@@ -268,6 +357,20 @@ input AuthorFilter {
   name_not_contains: String
   name_not_in: [String]
   profileImage_exists: Boolean
+  seoMetaDescription: String
+  seoMetaDescription_contains: String
+  seoMetaDescription_exists: Boolean
+  seoMetaDescription_in: [String]
+  seoMetaDescription_not: String
+  seoMetaDescription_not_contains: String
+  seoMetaDescription_not_in: [String]
+  seoMetaTitle: String
+  seoMetaTitle_contains: String
+  seoMetaTitle_exists: Boolean
+  seoMetaTitle_in: [String]
+  seoMetaTitle_not: String
+  seoMetaTitle_not_contains: String
+  seoMetaTitle_not_in: [String]
   socialLinks_contains_all: [String]
   socialLinks_contains_none: [String]
   socialLinks_contains_some: [String]
@@ -276,6 +379,23 @@ input AuthorFilter {
 }
 
 type AuthorLinkingCollections {
+  authorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorLinkingCollectionsAuthorCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): AuthorCollection
+  authorCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorLinkingCollectionsAuthorCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): AuthorCursorCollection
   blogCollection(
     limit: Int = 100
     locale: String
@@ -310,11 +430,47 @@ type AuthorLinkingCollections {
   ): EntryCursorCollection
 }
 
+enum AuthorLinkingCollectionsAuthorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  jobTitle_ASC
+  jobTitle_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+enum AuthorLinkingCollectionsAuthorCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  jobTitle_ASC
+  jobTitle_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
 enum AuthorLinkingCollectionsBlogCollectionOrder {
   description_ASC
   description_DESC
-  locale_ASC
-  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -332,8 +488,6 @@ enum AuthorLinkingCollectionsBlogCollectionOrder {
 enum AuthorLinkingCollectionsBlogCursorCollectionOrder {
   description_ASC
   description_DESC
-  locale_ASC
-  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -349,12 +503,14 @@ enum AuthorLinkingCollectionsBlogCursorCollectionOrder {
 }
 
 enum AuthorOrder {
-  bio_ASC
-  bio_DESC
+  internalName_ASC
+  internalName_DESC
   jobTitle_ASC
   jobTitle_DESC
   name_ASC
   name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
   sys_firstPublishedAt_ASC
   sys_firstPublishedAt_DESC
   sys_id_ASC
@@ -400,8 +556,13 @@ type Blog implements Entry & _Node {
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
   image(locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
+  language(
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: LocaleFilter
+  ): Locale
   linkedFrom(allowedLocales: [String]): BlogLinkingCollections
-  locale(locale: String, useFallbackLocale: Boolean): String
   slug(locale: String, useFallbackLocale: Boolean): String
   summary(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
@@ -418,8 +579,6 @@ type BlogAlternatesCollection {
 enum BlogAlternatesCollectionOrder {
   description_ASC
   description_DESC
-  locale_ASC
-  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -443,8 +602,6 @@ type BlogAlternatesCursorCollection {
 enum BlogAlternatesCursorCollectionOrder {
   description_ASC
   description_DESC
-  locale_ASC
-  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -532,13 +689,8 @@ input BlogFilter {
   description_not_contains: String
   description_not_in: [String]
   image_exists: Boolean
-  locale: String
-  locale_contains: String
-  locale_exists: Boolean
-  locale_in: [String]
-  locale_not: String
-  locale_not_contains: String
-  locale_not_in: [String]
+  language: cfLocaleNestedFilter
+  language_exists: Boolean
   slug: String
   slug_contains: String
   slug_exists: Boolean
@@ -601,8 +753,6 @@ type BlogLinkingCollections {
 enum BlogLinkingCollectionsBlogCollectionOrder {
   description_ASC
   description_DESC
-  locale_ASC
-  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -620,8 +770,6 @@ enum BlogLinkingCollectionsBlogCollectionOrder {
 enum BlogLinkingCollectionsBlogCursorCollectionOrder {
   description_ASC
   description_DESC
-  locale_ASC
-  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -639,8 +787,6 @@ enum BlogLinkingCollectionsBlogCursorCollectionOrder {
 enum BlogOrder {
   description_ASC
   description_DESC
-  locale_ASC
-  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -660,6 +806,25 @@ enum BlogOrder {
 """
 type Category implements Entry & _Node {
   _id: ID!
+  alternatesCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryAlternatesCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: CategoryFilter
+  ): CategoryAlternatesCollection
+  alternatesCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryAlternatesCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: CategoryFilter
+  ): CategoryAlternatesCursorCollection
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
   featuredImage(
@@ -667,19 +832,70 @@ type Category implements Entry & _Node {
     preview: Boolean
     useFallbackLocale: Boolean
   ): Asset
-  linkedFrom(allowedLocales: [String]): CategoryLinkingCollections
-  locale(locale: String, useFallbackLocale: Boolean): String
-  parentCategory(
+  internalName(locale: String, useFallbackLocale: Boolean): String
+  language(
     locale: String
     preview: Boolean
     useFallbackLocale: Boolean
-    where: CategoryFilter
-  ): Category
+    where: LocaleFilter
+  ): Locale
+  linkedFrom(allowedLocales: [String]): CategoryLinkingCollections
   seoMetaDescription(locale: String, useFallbackLocale: Boolean): String
   seoMetaTitle(locale: String, useFallbackLocale: Boolean): String
   slug(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
   title(locale: String, useFallbackLocale: Boolean): String
+}
+
+type CategoryAlternatesCollection {
+  items: [Category]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum CategoryAlternatesCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type CategoryAlternatesCursorCollection {
+  items: [Category]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum CategoryAlternatesCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 type CategoryCollection {
@@ -698,6 +914,8 @@ type CategoryCursorCollection {
 input CategoryFilter {
   AND: [CategoryFilter]
   OR: [CategoryFilter]
+  alternates: cfCategoryNestedFilter
+  alternatesCollection_exists: Boolean
   contentfulMetadata: ContentfulMetadataFilter
   description: String
   description_contains: String
@@ -707,15 +925,15 @@ input CategoryFilter {
   description_not_contains: String
   description_not_in: [String]
   featuredImage_exists: Boolean
-  locale: String
-  locale_contains: String
-  locale_exists: Boolean
-  locale_in: [String]
-  locale_not: String
-  locale_not_contains: String
-  locale_not_in: [String]
-  parentCategory: cfCategoryNestedFilter
-  parentCategory_exists: Boolean
+  internalName: String
+  internalName_contains: String
+  internalName_exists: Boolean
+  internalName_in: [String]
+  internalName_not: String
+  internalName_not_contains: String
+  internalName_not_in: [String]
+  language: cfLocaleNestedFilter
+  language_exists: Boolean
   seoMetaDescription: String
   seoMetaDescription_contains: String
   seoMetaDescription_exists: Boolean
@@ -783,8 +1001,8 @@ type CategoryLinkingCollections {
 }
 
 enum CategoryLinkingCollectionsCategoryCollectionOrder {
-  locale_ASC
-  locale_DESC
+  internalName_ASC
+  internalName_DESC
   seoMetaTitle_ASC
   seoMetaTitle_DESC
   slug_ASC
@@ -802,8 +1020,8 @@ enum CategoryLinkingCollectionsCategoryCollectionOrder {
 }
 
 enum CategoryLinkingCollectionsCategoryCursorCollectionOrder {
-  locale_ASC
-  locale_DESC
+  internalName_ASC
+  internalName_DESC
   seoMetaTitle_ASC
   seoMetaTitle_DESC
   slug_ASC
@@ -821,8 +1039,8 @@ enum CategoryLinkingCollectionsCategoryCursorCollectionOrder {
 }
 
 enum CategoryOrder {
-  locale_ASC
-  locale_DESC
+  internalName_ASC
+  internalName_DESC
   seoMetaTitle_ASC
   seoMetaTitle_DESC
   slug_ASC
@@ -1230,6 +1448,324 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://
 scalar JSON
 
 """
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale)
+"""
+type Locale implements Entry & _Node {
+  _id: ID!
+  abbr(locale: String, useFallbackLocale: Boolean): String
+  code(locale: String, useFallbackLocale: Boolean): String
+  contentfulMetadata: ContentfulMetadata!
+  deeplCode(locale: String, useFallbackLocale: Boolean): String
+  direction(locale: String, useFallbackLocale: Boolean): String
+  enabled(locale: String, useFallbackLocale: Boolean): Boolean
+  englishName(locale: String, useFallbackLocale: Boolean): String
+  flag(locale: String, useFallbackLocale: Boolean): String
+  hreflang(locale: String, useFallbackLocale: Boolean): String
+  linkedFrom(allowedLocales: [String]): LocaleLinkingCollections
+  name(locale: String, useFallbackLocale: Boolean): String
+  sortOrder(locale: String, useFallbackLocale: Boolean): Int
+  sys: Sys!
+}
+
+type LocaleCollection {
+  items: [Locale]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+type LocaleCursorCollection {
+  items: [Locale]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+input LocaleFilter {
+  AND: [LocaleFilter]
+  OR: [LocaleFilter]
+  abbr: String
+  abbr_contains: String
+  abbr_exists: Boolean
+  abbr_in: [String]
+  abbr_not: String
+  abbr_not_contains: String
+  abbr_not_in: [String]
+  code: String
+  code_contains: String
+  code_exists: Boolean
+  code_in: [String]
+  code_not: String
+  code_not_contains: String
+  code_not_in: [String]
+  contentfulMetadata: ContentfulMetadataFilter
+  deeplCode: String
+  deeplCode_contains: String
+  deeplCode_exists: Boolean
+  deeplCode_in: [String]
+  deeplCode_not: String
+  deeplCode_not_contains: String
+  deeplCode_not_in: [String]
+  direction: String
+  direction_contains: String
+  direction_exists: Boolean
+  direction_in: [String]
+  direction_not: String
+  direction_not_contains: String
+  direction_not_in: [String]
+  enabled: Boolean
+  enabled_exists: Boolean
+  enabled_not: Boolean
+  englishName: String
+  englishName_contains: String
+  englishName_exists: Boolean
+  englishName_in: [String]
+  englishName_not: String
+  englishName_not_contains: String
+  englishName_not_in: [String]
+  flag: String
+  flag_contains: String
+  flag_exists: Boolean
+  flag_in: [String]
+  flag_not: String
+  flag_not_contains: String
+  flag_not_in: [String]
+  hreflang: String
+  hreflang_contains: String
+  hreflang_exists: Boolean
+  hreflang_in: [String]
+  hreflang_not: String
+  hreflang_not_contains: String
+  hreflang_not_in: [String]
+  name: String
+  name_contains: String
+  name_exists: Boolean
+  name_in: [String]
+  name_not: String
+  name_not_contains: String
+  name_not_in: [String]
+  sortOrder: Int
+  sortOrder_exists: Boolean
+  sortOrder_gt: Int
+  sortOrder_gte: Int
+  sortOrder_in: [Int]
+  sortOrder_lt: Int
+  sortOrder_lte: Int
+  sortOrder_not: Int
+  sortOrder_not_in: [Int]
+  sys: SysFilter
+}
+
+type LocaleLinkingCollections {
+  authorCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsAuthorCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): AuthorCollection
+  authorCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsAuthorCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): AuthorCursorCollection
+  blogCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsBlogCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): BlogCollection
+  blogCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsBlogCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogCursorCollection
+  categoryCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsCategoryCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): CategoryCollection
+  categoryCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsCategoryCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): CategoryCursorCollection
+  entryCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
+}
+
+enum LocaleLinkingCollectionsAuthorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  jobTitle_ASC
+  jobTitle_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+enum LocaleLinkingCollectionsAuthorCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  jobTitle_ASC
+  jobTitle_DESC
+  name_ASC
+  name_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+enum LocaleLinkingCollectionsBlogCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum LocaleLinkingCollectionsBlogCursorCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum LocaleLinkingCollectionsCategoryCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum LocaleLinkingCollectionsCategoryCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum LocaleOrder {
+  abbr_ASC
+  abbr_DESC
+  code_ASC
+  code_DESC
+  deeplCode_ASC
+  deeplCode_DESC
+  direction_ASC
+  direction_DESC
+  enabled_ASC
+  enabled_DESC
+  englishName_ASC
+  englishName_DESC
+  flag_ASC
+  flag_DESC
+  hreflang_ASC
+  hreflang_DESC
+  name_ASC
+  name_DESC
+  sortOrder_ASC
+  sortOrder_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+"""
 The 'Quality' type represents quality as whole numeric values between `1` and `100`.
 """
 scalar Quality
@@ -1391,6 +1927,31 @@ type Query {
     useFallbackLocale: Boolean
     where: EntryFilter
   ): EntryCursorCollection
+  locale(
+    id: String!
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): Locale
+  localeCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: LocaleFilter
+  ): LocaleCollection
+  localeCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: LocaleFilter
+  ): LocaleCursorCollection
 }
 
 interface ResourceLink {
@@ -1480,8 +2041,8 @@ interface _Node {
 input cfAuthorNestedFilter {
   AND: [cfAuthorNestedFilter]
   OR: [cfAuthorNestedFilter]
+  alternatesCollection_exists: Boolean
   bio: String
-  bioTranslations_exists: Boolean
   bio_contains: String
   bio_exists: Boolean
   bio_in: [String]
@@ -1489,6 +2050,13 @@ input cfAuthorNestedFilter {
   bio_not_contains: String
   bio_not_in: [String]
   contentfulMetadata: ContentfulMetadataFilter
+  internalName: String
+  internalName_contains: String
+  internalName_exists: Boolean
+  internalName_in: [String]
+  internalName_not: String
+  internalName_not_contains: String
+  internalName_not_in: [String]
   jobTitle: String
   jobTitle_contains: String
   jobTitle_exists: Boolean
@@ -1496,6 +2064,7 @@ input cfAuthorNestedFilter {
   jobTitle_not: String
   jobTitle_not_contains: String
   jobTitle_not_in: [String]
+  language_exists: Boolean
   name: String
   name_contains: String
   name_exists: Boolean
@@ -1504,6 +2073,20 @@ input cfAuthorNestedFilter {
   name_not_contains: String
   name_not_in: [String]
   profileImage_exists: Boolean
+  seoMetaDescription: String
+  seoMetaDescription_contains: String
+  seoMetaDescription_exists: Boolean
+  seoMetaDescription_in: [String]
+  seoMetaDescription_not: String
+  seoMetaDescription_not_contains: String
+  seoMetaDescription_not_in: [String]
+  seoMetaTitle: String
+  seoMetaTitle_contains: String
+  seoMetaTitle_exists: Boolean
+  seoMetaTitle_in: [String]
+  seoMetaTitle_not: String
+  seoMetaTitle_not_contains: String
+  seoMetaTitle_not_in: [String]
   socialLinks_contains_all: [String]
   socialLinks_contains_none: [String]
   socialLinks_contains_some: [String]
@@ -1529,13 +2112,7 @@ input cfBlogNestedFilter {
   description_not_contains: String
   description_not_in: [String]
   image_exists: Boolean
-  locale: String
-  locale_contains: String
-  locale_exists: Boolean
-  locale_in: [String]
-  locale_not: String
-  locale_not_contains: String
-  locale_not_in: [String]
+  language_exists: Boolean
   slug: String
   slug_contains: String
   slug_exists: Boolean
@@ -1563,6 +2140,7 @@ input cfBlogNestedFilter {
 input cfCategoryNestedFilter {
   AND: [cfCategoryNestedFilter]
   OR: [cfCategoryNestedFilter]
+  alternatesCollection_exists: Boolean
   contentfulMetadata: ContentfulMetadataFilter
   description: String
   description_contains: String
@@ -1572,14 +2150,14 @@ input cfCategoryNestedFilter {
   description_not_contains: String
   description_not_in: [String]
   featuredImage_exists: Boolean
-  locale: String
-  locale_contains: String
-  locale_exists: Boolean
-  locale_in: [String]
-  locale_not: String
-  locale_not_contains: String
-  locale_not_in: [String]
-  parentCategory_exists: Boolean
+  internalName: String
+  internalName_contains: String
+  internalName_exists: Boolean
+  internalName_in: [String]
+  internalName_not: String
+  internalName_not_contains: String
+  internalName_not_in: [String]
+  language_exists: Boolean
   seoMetaDescription: String
   seoMetaDescription_contains: String
   seoMetaDescription_exists: Boolean
@@ -1609,4 +2187,79 @@ input cfCategoryNestedFilter {
   title_not: String
   title_not_contains: String
   title_not_in: [String]
+}
+
+input cfLocaleNestedFilter {
+  AND: [cfLocaleNestedFilter]
+  OR: [cfLocaleNestedFilter]
+  abbr: String
+  abbr_contains: String
+  abbr_exists: Boolean
+  abbr_in: [String]
+  abbr_not: String
+  abbr_not_contains: String
+  abbr_not_in: [String]
+  code: String
+  code_contains: String
+  code_exists: Boolean
+  code_in: [String]
+  code_not: String
+  code_not_contains: String
+  code_not_in: [String]
+  contentfulMetadata: ContentfulMetadataFilter
+  deeplCode: String
+  deeplCode_contains: String
+  deeplCode_exists: Boolean
+  deeplCode_in: [String]
+  deeplCode_not: String
+  deeplCode_not_contains: String
+  deeplCode_not_in: [String]
+  direction: String
+  direction_contains: String
+  direction_exists: Boolean
+  direction_in: [String]
+  direction_not: String
+  direction_not_contains: String
+  direction_not_in: [String]
+  enabled: Boolean
+  enabled_exists: Boolean
+  enabled_not: Boolean
+  englishName: String
+  englishName_contains: String
+  englishName_exists: Boolean
+  englishName_in: [String]
+  englishName_not: String
+  englishName_not_contains: String
+  englishName_not_in: [String]
+  flag: String
+  flag_contains: String
+  flag_exists: Boolean
+  flag_in: [String]
+  flag_not: String
+  flag_not_contains: String
+  flag_not_in: [String]
+  hreflang: String
+  hreflang_contains: String
+  hreflang_exists: Boolean
+  hreflang_in: [String]
+  hreflang_not: String
+  hreflang_not_contains: String
+  hreflang_not_in: [String]
+  name: String
+  name_contains: String
+  name_exists: Boolean
+  name_in: [String]
+  name_not: String
+  name_not_contains: String
+  name_not_in: [String]
+  sortOrder: Int
+  sortOrder_exists: Boolean
+  sortOrder_gt: Int
+  sortOrder_gte: Int
+  sortOrder_in: [Int]
+  sortOrder_lt: Int
+  sortOrder_lte: Int
+  sortOrder_not: Int
+  sortOrder_not_in: [Int]
+  sys: SysFilter
 }
