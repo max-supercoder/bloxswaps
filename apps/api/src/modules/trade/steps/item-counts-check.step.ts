@@ -35,9 +35,9 @@ export class ItemCountsCheckStep extends TradeStep<
       throw new BadRequestException(
         "You can only give a maximum of 4 distinct items in your trade",
       );
-    if (roleCounts[TradeRole.APP] > 4)
+    if (roleCounts[TradeRole.APP] > 16)
       throw new BadRequestException(
-        "You can only receive a maximum of 4 distinct items in your trade",
+        "You can only receive a maximum of 16 distinct items in your trade",
       );
 
     return input;

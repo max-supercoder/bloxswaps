@@ -12,7 +12,7 @@ export class CreateTradeRequestDto {
   @Expose()
   @IsArray()
   @ArrayMinSize(1, { message: "At least one item is required in a trade" })
-  @ArrayMaxSize(8, { message: "A maximum of 8 items can be traded at once" })
+  @ArrayMaxSize(20, { message: "A maximum of 20 items can be traded at once" })
   @ValidateNested({ each: true })
   @Type(() => TradeItemRequestDto)
   items: TradeItemRequestDto[];
