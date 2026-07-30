@@ -6,6 +6,11 @@ All generated code must match Ben's conventions — derived from the existing co
 
 - Minimal code. No abstractions until repetition forces it.
 - No comments on obvious code. One-line comment only when there's a gotcha or non-obvious intent.
+- **If it takes a paragraph to justify why a workaround is OK, the code is wrong — fix the code.** A
+  long comment is not documentation, it's a defect report written by the person who introduced it.
+  The usual shapes: explaining which of two sources wins (delete one), explaining why a value is a
+  lie in some cases (make it nullable and render it honestly), explaining why a deviation from a
+  documented design is acceptable (change the code or change the doc).
 - Constants go in a dedicated `constants/` file with a one-line comment if the value isn't self-explanatory.
 
 ```ts
