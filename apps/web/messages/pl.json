@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Wyświetlanie {start, number}-{end, number} z {total, number} pozycji",
       "PREVIOUS": "Poprzednia strona",
       "NEXT": "Następna strona",
+      "PREV_LABEL": "Poprzedni",
+      "NEXT_LABEL": "Dalej",
       "GO_TO_PAGE": "Przejdź do strony {page, number}",
       "JUMP_BACK": "Cofnij o {count, number} stron",
       "JUMP_FORWARD": "Przejdź o {count, number} stron dalej",
@@ -744,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "spodobać",
         "LATEST_ARTICLES_TITLE_PREFIX": "Najnowsze ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artykuły",
-        "READ_ARTICLE_LINK": "Przeczytaj artykuł",
         "ARTICLE_BADGE": "Artykuł",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Powiązany obraz postu"
       },
@@ -769,23 +770,35 @@
         "MAIN_TITLE_PART_1": "Poradniki i nowości o",
         "MAIN_TITLE_PART_2": "Robloxie",
         "MAIN_SUBTITLE": "Odkryj najnowsze spostrzeżenia, aktualizacje i historie od naszego zespołu",
-        "LATEST_POST_TITLE_PART_1": "Najnowsze",
-        "LATEST_POST_TITLE_PART_2": "Post",
-        "MORE_ARTICLES_TITLE_PART_1": "Więcej",
-        "MORE_ARTICLES_TITLE_PART_2": "Artykuły",
-        "PAGE_ARTICLES_TITLE_PART_1": "Strona",
-        "PAGE_ARTICLES_TITLE_PART_2": "Artykuły"
+        "FEATURED_TITLE_PART_1": "Polecane",
+        "FEATURED_TITLE_PART_2": "Artykuły",
+        "BROWSE_TITLE_PART_1": "Przeglądaj według",
+        "BROWSE_TITLE_PART_2": "Gra",
+        "LATEST_TITLE_PART_1": "Najnowsze",
+        "LATEST_TITLE_PART_2": "Blogi"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Poprzednie artykuły",
+        "NEXT": "Kolejne artykuły"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Przeszukaj przewodniki, wartości, kody...",
+        "CLEAR": "Wyczyść wyniki wyszukiwania",
+        "POPULAR_GAMES": "Popularne gry",
+        "SEE_ALL_RESULTS": "Zobacz wszystkie wyniki dla „{query}”",
+        "NO_SUGGESTIONS": "Brak pasujących artykułów",
+        "RESULTS_TITLE_PART_1": "Wyszukiwanie",
+        "RESULTS_TITLE_PART_2": "Wyniki",
+        "NO_RESULTS": "Nie znaleziono artykułów dla „{query}”."
       },
       "NO_POSTS": {
         "MESSAGE": "W tej chwili nie znaleziono żadnych wpisów na blogu.",
         "CHECK_BACK": "Wkrótce pojawi się nowa zawartość!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Poprzedni",
-        "NEXT": "Następny"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Przeczytaj artykuł",
         "BY_AUTHOR_PREFIX": "Przez"
       }
     },
@@ -808,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty w",
         "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
-        "READ_ARTICLE_LINK": "Przeczytaj artykuł",
         "UNKNOWN_DATE": "Nieznana data"
       },
       "NO_POSTS": {
@@ -840,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artykuły autora",
-        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu",
-        "READ_ARTICLE_LINK": "Przeczytaj artykuł"
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu"
       },
       "NO_POSTS": {
         "MESSAGE": "Nie znaleziono artykułów tego autora.",
@@ -1514,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "NAJNOWSZE Z NASZEGO <accent> BLOGA </accent>",
         "SUBTITLE": "Wskazówki, przewodniki i aktualizacje, które pomogą Ci handlować mądrzej.",
-        "READ_ARTICLE": "Przeczytaj artykuł",
         "VIEW_ALL": "Zobacz wszystkie artykuły"
       },
       "CTA_SECTION": {

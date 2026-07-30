@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Ipinapakita ang {start, number}–{end, number} ng {total, number} item",
       "PREVIOUS": "Nakaraang page",
       "NEXT": "Susunod na page",
+      "PREV_LABEL": "Nauna",
+      "NEXT_LABEL": "Susunod",
       "GO_TO_PAGE": "Pumunta sa page {page, number}",
       "JUMP_BACK": "Bumalik ng {count, number} page",
       "JUMP_FORWARD": "Sumulong ng {count, number} page",
@@ -744,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Magustuhan",
         "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-        "READ_ARTICLE_LINK": "Basahin ang article",
         "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
       },
@@ -769,23 +770,35 @@
         "MAIN_TITLE_PART_1": "Mga Gabay at Balita sa",
         "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Tuklasin ang latest insights, updates, at stories mula sa aming team",
-        "LATEST_POST_TITLE_PART_1": "Pinakabago",
-        "LATEST_POST_TITLE_PART_2": "Post",
-        "MORE_ARTICLES_TITLE_PART_1": "Higit pa",
-        "MORE_ARTICLES_TITLE_PART_2": "Articles",
-        "PAGE_ARTICLES_TITLE_PART_1": "Page",
-        "PAGE_ARTICLES_TITLE_PART_2": "Articles"
+        "FEATURED_TITLE_PART_1": "Tampok",
+        "FEATURED_TITLE_PART_2": "Mga Artikulo",
+        "BROWSE_TITLE_PART_1": "Mag-browse ayon sa",
+        "BROWSE_TITLE_PART_2": "Laro",
+        "LATEST_TITLE_PART_1": "Pinakabago",
+        "LATEST_TITLE_PART_2": "Mga blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Mga nakaraang artikulo",
+        "NEXT": "Susunod na mga artikulo"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# artikulo} other {# na artikulo}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
+        "CLEAR": "I-clear ang paghahanap",
+        "POPULAR_GAMES": "Mga Sikat na Laro",
+        "SEE_ALL_RESULTS": "Tingnan ang lahat ng resulta para sa \"{query}\"",
+        "NO_SUGGESTIONS": "Walang tumutugmang mga artikulo",
+        "RESULTS_TITLE_PART_1": "Maghanap",
+        "RESULTS_TITLE_PART_2": "Mga resulta",
+        "NO_RESULTS": "Walang artikulong natagpuan para sa \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Walang blog posts sa ngayon.",
         "CHECK_BACK": "Bumalik ulit para sa bagong content!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Nakaraan",
-        "NEXT": "Susunod"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Basahin ang article",
         "BY_AUTHOR_PREFIX": "Ni "
       }
     },
@@ -808,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts sa",
         "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Basahin ang article",
         "UNKNOWN_DATE": "Hindi kilalang petsa"
       },
       "NO_POSTS": {
@@ -840,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articles ni",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Basahin ang article"
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
       },
       "NO_POSTS": {
         "MESSAGE": "Walang articles na nahanap para sa author na ito.",
@@ -1514,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "PINAKABAGO MULA SA AMING <accent>BLOG</accent>",
         "SUBTITLE": "Tips, guides, at updates para tulungan kang mag-trade nang mas smart.",
-        "READ_ARTICLE": "Basahin ang Article",
         "VIEW_ALL": "Tingnan All Articles"
       },
       "CTA_SECTION": {

@@ -13,7 +13,6 @@ interface BlogPostCardProps {
   badge?: string;
   date?: string | null;
   locale: string;
-  readMoreLabel: string;
   showDescription?: boolean;
   sizes?: string;
 }
@@ -29,7 +28,6 @@ export default function BlogPostCard({
   badge,
   date,
   locale,
-  readMoreLabel,
   showDescription = true,
   sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw",
 }: BlogPostCardProps) {
@@ -69,42 +67,19 @@ export default function BlogPostCard({
             </time>
           </p>
         )}
-        <h2 className="text-lg font-bold mb-3">
-          {/* Stretched link: the anchor text is the title only, but the whole card is clickable */}
+        <h2 className="text-lg font-bold">
           <Link
-            className="text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
+            className="line-clamp-2 text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
             href={href as Route}
           >
             {title}
           </Link>
         </h2>
         {showDescription && description && (
-          <p className="text-sm text-white/60 mb-4 line-clamp-2">
+          <p className="mt-3 text-sm text-white/60 line-clamp-2">
             {description}
           </p>
         )}
-        <div className="mt-auto pt-3">
-          <span
-            aria-hidden="true"
-            className="text-accent font-medium group-hover:text-accent-hover transition-all duration-300 flex items-center text-sm"
-          >
-            {readMoreLabel}
-            <svg
-              aria-hidden="true"
-              className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M14 5l7 7m0 0l-7 7m7-7H3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-              />
-            </svg>
-          </span>
-        </div>
       </div>
     </article>
   );

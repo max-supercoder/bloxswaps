@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Se afișează {start, number}–{end, number} din {total, number} obiecte",
       "PREVIOUS": "Pagina anterioară",
       "NEXT": "Pagina următoare",
+      "PREV_LABEL": "Anterior",
+      "NEXT_LABEL": "Următorul",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",
       "JUMP_BACK": "Sari înapoi {count, number} pagini",
       "JUMP_FORWARD": "Sari înainte {count, number} pagini",
@@ -744,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "placă",
         "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
-        "READ_ARTICLE_LINK": "Citește articolul",
         "ARTICLE_BADGE": "Articol",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată"
       },
@@ -769,23 +770,35 @@
         "MAIN_TITLE_PART_1": "Ghiduri și noutăți",
         "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Descoperă cele mai recente informații, actualizări și povești de la echipa noastră",
-        "LATEST_POST_TITLE_PART_1": "Cea mai recentă",
-        "LATEST_POST_TITLE_PART_2": "postare",
-        "MORE_ARTICLES_TITLE_PART_1": "Mai multe",
-        "MORE_ARTICLES_TITLE_PART_2": "articole",
-        "PAGE_ARTICLES_TITLE_PART_1": "Pagina",
-        "PAGE_ARTICLES_TITLE_PART_2": "Articole"
+        "FEATURED_TITLE_PART_1": "Recomandat",
+        "FEATURED_TITLE_PART_2": "Articole",
+        "BROWSE_TITLE_PART_1": "Răsfoiți după",
+        "BROWSE_TITLE_PART_2": "Joc",
+        "LATEST_TITLE_PART_1": "Ultimele noutăți",
+        "LATEST_TITLE_PART_2": "Bloguri"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Articole anterioare",
+        "NEXT": "Articole următoare"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Căutați ghiduri, valori, coduri...",
+        "CLEAR": "Căutare clară",
+        "POPULAR_GAMES": "Jocuri populare",
+        "SEE_ALL_RESULTS": "Vedeți toate rezultatele pentru „{query}”",
+        "NO_SUGGESTIONS": "Nu există articole corespunzătoare",
+        "RESULTS_TITLE_PART_1": "Căutare",
+        "RESULTS_TITLE_PART_2": "Rezultate",
+        "NO_RESULTS": "Nu s-au găsit articole pentru „{query}”."
       },
       "NO_POSTS": {
         "MESSAGE": "Momentan nu s-au găsit postări de blog.",
         "CHECK_BACK": "Revino curând pentru conținut nou!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Anterior",
-        "NEXT": "Următorul"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Citește articolul",
         "BY_AUTHOR_PREFIX": "De "
       }
     },
@@ -808,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postări în",
         "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
-        "READ_ARTICLE_LINK": "Citește articolul",
         "UNKNOWN_DATE": "Dată necunoscută"
       },
       "NO_POSTS": {
@@ -840,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articole de",
-        "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
-        "READ_ARTICLE_LINK": "Citește articolul"
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare"
       },
       "NO_POSTS": {
         "MESSAGE": "Nu s-au găsit articole pentru acest autor.",
@@ -1514,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "CELE MAI NOI DE PE <accent>BLOGUL</accent> NOSTRU",
         "SUBTITLE": "Sfaturi, ghiduri și actualizări pentru schimburi mai inteligente.",
-        "READ_ARTICLE": "Citește articolul",
         "VIEW_ALL": "Vezi toate articolele"
       },
       "CTA_SECTION": {

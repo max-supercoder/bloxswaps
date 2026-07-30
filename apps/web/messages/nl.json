@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Toont {start, number}–{end, number} van {total, number} items",
       "PREVIOUS": "Vorige pagina",
       "NEXT": "Volgende pagina",
+      "PREV_LABEL": "Vorige",
+      "NEXT_LABEL": "Volgende",
       "GO_TO_PAGE": "Ga naar pagina {page, number}",
       "JUMP_BACK": "Spring {count, number} pagina's terug",
       "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
@@ -744,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Interessant",
         "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
-        "READ_ARTICLE_LINK": "Artikel lezen",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post"
       },
@@ -769,23 +770,35 @@
         "MAIN_TITLE_PART_1": "Roblox",
         "MAIN_TITLE_PART_2": "gidsen & nieuws",
         "MAIN_SUBTITLE": "Ontdek de nieuwste inzichten, updates en verhalen van ons team",
-        "LATEST_POST_TITLE_PART_1": "Nieuwste",
-        "LATEST_POST_TITLE_PART_2": "Post",
-        "MORE_ARTICLES_TITLE_PART_1": "Meer",
-        "MORE_ARTICLES_TITLE_PART_2": "Artikelen",
-        "PAGE_ARTICLES_TITLE_PART_1": "Pagina",
-        "PAGE_ARTICLES_TITLE_PART_2": "Artikelen"
+        "FEATURED_TITLE_PART_1": "Uitgelicht",
+        "FEATURED_TITLE_PART_2": "Artikelen",
+        "BROWSE_TITLE_PART_1": "Bladeren op",
+        "BROWSE_TITLE_PART_2": "Game",
+        "LATEST_TITLE_PART_1": "Laatste",
+        "LATEST_TITLE_PART_2": "Blogs"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Eerdere artikelen",
+        "NEXT": "Volgende artikelen"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artikelen}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Zoekgidsen, waarden, codes...",
+        "CLEAR": "Zoeken wissen",
+        "POPULAR_GAMES": "Populaire spellen",
+        "SEE_ALL_RESULTS": "Bekijk alle resultaten voor \"{query}\"",
+        "NO_SUGGESTIONS": "Geen overeenkomende artikelen",
+        "RESULTS_TITLE_PART_1": "Zoeken",
+        "RESULTS_TITLE_PART_2": "Resultaten",
+        "NO_RESULTS": "Er zijn geen artikelen gevonden voor \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Momenteel geen blogposts gevonden.",
         "CHECK_BACK": "Kom binnenkort terug voor nieuwe content!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Vorige",
-        "NEXT": "Volgende"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Artikel lezen",
         "BY_AUTHOR_PREFIX": "Door "
       }
     },
@@ -808,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",
         "DEFAULT_POST_IMAGE_ALT": "Postafbeelding",
-        "READ_ARTICLE_LINK": "Artikel lezen",
         "UNKNOWN_DATE": "Onbekende datum"
       },
       "NO_POSTS": {
@@ -840,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikelen van",
-        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding",
-        "READ_ARTICLE_LINK": "Artikel lezen"
+        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding"
       },
       "NO_POSTS": {
         "MESSAGE": "Geen artikelen gevonden voor deze auteur.",
@@ -1514,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "NIEUWSTE VAN ONZE <accent>BLOG</accent>",
         "SUBTITLE": "Tips, gidsen en updates om slimmer te traden.",
-        "READ_ARTICLE": "Artikel lezen",
         "VIEW_ALL": "Alle artikelen bekijken"
       },
       "CTA_SECTION": {

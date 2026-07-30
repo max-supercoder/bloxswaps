@@ -1,111 +1,134 @@
+"use client";
+
+import { cn, Pagination } from "@heroui/react";
+import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
+import type { Route } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 interface BlogPaginationProps {
-  safePage: number;
+  page: number;
   totalPages: number;
-  prevHref: { pathname: string; query?: { page: number } };
-  nextHref: { pathname: string; query?: { page: number } };
-  previousLabel: string;
-  nextLabel: string;
+  basePath: string;
+  query?: string;
 }
 
+const ITEM_BASE =
+  "inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center rounded-md tabular-nums transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
 export default function BlogPagination({
-  safePage,
+  page,
   totalPages,
-  prevHref,
-  nextHref,
-  previousLabel,
-  nextLabel,
+  basePath,
+  query,
 }: BlogPaginationProps) {
+  const t = useTranslations("COMMON");
+
   if (totalPages <= 1) return null;
 
+  const pageNumbers = generatePageNumbers(page, totalPages);
+
+  const getPageHref = (target: number): Route => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (target > 1) params.set("page", String(target));
+    const qs = params.toString();
+    return (qs ? `${basePath}?${qs}` : basePath) as Route;
+  };
+
   return (
-    <div className="flex items-center justify-center gap-4 pt-12">
-      {safePage > 1 ? (
-        <Link
-          href={prevHref}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Previous page</title>
-            <path
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-          {previousLabel}
-        </Link>
-      ) : (
-        <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Previous page disabled</title>
-            <path
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-          {previousLabel}
-        </span>
-      )}
+    <Pagination className="text-white justify-center pt-12">
+      <Pagination.Content className="justify-center gap-1 sm:gap-2">
+        <Pagination.Item>
+          {page <= 1 ? (
+            <span
+              aria-disabled="true"
+              className={cn(
+                ITEM_BASE,
+                "text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180",
+              )}
+            >
+              <Pagination.PreviousIcon />
+            </span>
+          ) : (
+            <Link
+              href={getPageHref(page - 1)}
+              rel="prev"
+              aria-label={t("PAGINATION.PREVIOUS")}
+              className={cn(
+                ITEM_BASE,
+                "text-white/40 hover:text-white rtl:rotate-180",
+              )}
+            >
+              <Pagination.PreviousIcon />
+            </Link>
+          )}
+        </Pagination.Item>
 
-      <span className="text-white/50 text-sm">
-        {safePage} / {totalPages}
-      </span>
+        {pageNumbers.map((entry) => {
+          const hideOnMobile =
+            entry.type === "ellipsis" || entry.value !== page;
+          return entry.type === "ellipsis" ? (
+            <Pagination.Item
+              key={entry.key}
+              className={cn(hideOnMobile && "hidden sm:flex")}
+            >
+              <Pagination.Ellipsis className="text-white/25" />
+            </Pagination.Item>
+          ) : entry.value === page ? (
+            <Pagination.Item key={entry.value}>
+              <span
+                aria-current="page"
+                className={cn(
+                  ITEM_BASE,
+                  "relative border border-white/8 bg-white/5 text-white font-semibold after:absolute after:inset-x-[28%] after:bottom-0.75 after:h-0.5 after:rounded-full after:bg-accent after:content-['']",
+                )}
+              >
+                {entry.value}
+              </span>
+            </Pagination.Item>
+          ) : (
+            <Pagination.Item
+              key={entry.value}
+              className={cn(hideOnMobile && "hidden sm:flex")}
+            >
+              <Link
+                href={getPageHref(entry.value)}
+                aria-label={t("PAGINATION.GO_TO_PAGE", { page: entry.value })}
+                className={cn(ITEM_BASE, "text-white/40 hover:text-white/80")}
+              >
+                {entry.value}
+              </Link>
+            </Pagination.Item>
+          );
+        })}
 
-      {safePage < totalPages ? (
-        <Link
-          href={nextHref}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-accent/40 hover:text-accent-hover transition-all duration-200 text-sm font-medium"
-        >
-          {nextLabel}
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Next page</title>
-            <path
-              d="M14 5l7 7m0 0l-7 7m7-7H3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-        </Link>
-      ) : (
-        <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-          {nextLabel}
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <title>Next page disabled</title>
-            <path
-              d="M14 5l7 7m0 0l-7 7m7-7H3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-        </span>
-      )}
-    </div>
+        <Pagination.Item>
+          {page >= totalPages ? (
+            <span
+              aria-disabled="true"
+              className={cn(
+                ITEM_BASE,
+                "text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180",
+              )}
+            >
+              <Pagination.NextIcon />
+            </span>
+          ) : (
+            <Link
+              href={getPageHref(page + 1)}
+              rel="next"
+              aria-label={t("PAGINATION.NEXT")}
+              className={cn(
+                ITEM_BASE,
+                "text-white/40 hover:text-white rtl:rotate-180",
+              )}
+            >
+              <Pagination.NextIcon />
+            </Link>
+          )}
+        </Pagination.Item>
+      </Pagination.Content>
+    </Pagination>
   );
 }

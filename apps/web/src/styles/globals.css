@@ -362,6 +362,9 @@
   --background-image-custom-radial: radial-gradient(47.97% 135.63% at 82.56% 100%,
       rgba(234, 56, 77, 0.15) 0%,
       rgba(10, 11, 18, 0) 100%);
+  --background-image-custom-radial-top: radial-gradient(47.97% 100% at 82.56% 0%,
+      rgba(234, 56, 77, 0.15) 0%,
+      rgba(10, 11, 18, 0) 100%);
   --background-image-grad-1: linear-gradient(101deg,
       #161720 0.08%,
       rgba(22, 23, 32, 0.55) 50%,

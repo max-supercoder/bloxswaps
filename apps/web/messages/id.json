@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Menampilkan {start, number}–{end, number} dari {total, number} item",
       "PREVIOUS": "Halaman sebelumnya",
       "NEXT": "Halaman berikutnya",
+      "PREV_LABEL": "Sebelumnya",
+      "NEXT_LABEL": "Selanjutnya",
       "GO_TO_PAGE": "Ke halaman {page, number}",
       "JUMP_BACK": "Mundur {count, number} halaman",
       "JUMP_FORWARD": "Maju {count, number} halaman",
@@ -744,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terbaru",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait"
       },
@@ -769,23 +770,35 @@
         "MAIN_TITLE_PART_1": "Panduan & Berita",
         "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Temukan insight, update, dan cerita terbaru dari tim kami",
-        "LATEST_POST_TITLE_PART_1": "Post",
-        "LATEST_POST_TITLE_PART_2": "Terbaru",
-        "MORE_ARTICLES_TITLE_PART_1": "Artikel",
-        "MORE_ARTICLES_TITLE_PART_2": "Lainnya",
-        "PAGE_ARTICLES_TITLE_PART_1": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_2": "Halaman"
+        "FEATURED_TITLE_PART_1": "Fitur Unggulan",
+        "FEATURED_TITLE_PART_2": "Artikel",
+        "BROWSE_TITLE_PART_1": "Telusuri berdasarkan",
+        "BROWSE_TITLE_PART_2": "Game",
+        "LATEST_TITLE_PART_1": "Terbaru",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel berikutnya"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, other {# artikel}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Cari panduan, nilai, kode...",
+        "CLEAR": "Pencarian yang jelas",
+        "POPULAR_GAMES": "Game Populer",
+        "SEE_ALL_RESULTS": "Lihat semua hasil untuk \"{query}\"",
+        "NO_SUGGESTIONS": "Tidak ada artikel yang sesuai",
+        "RESULTS_TITLE_PART_1": "Cari",
+        "RESULTS_TITLE_PART_2": "Hasil",
+        "NO_RESULTS": "Tidak ditemukan artikel untuk \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Belum ada post blog saat ini.",
         "CHECK_BACK": "Cek lagi nanti untuk konten baru!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Sebelumnya",
-        "NEXT": "Berikutnya"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Baca artikel",
         "BY_AUTHOR_PREFIX": "Oleh "
       }
     },
@@ -808,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post di",
         "DEFAULT_POST_IMAGE_ALT": "Gambar post",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "UNKNOWN_DATE": "Tanggal tidak diketahui"
       },
       "NO_POSTS": {
@@ -840,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel oleh",
-        "DEFAULT_POST_IMAGE_ALT": "Gambar post",
-        "READ_ARTICLE_LINK": "Baca artikel"
+        "DEFAULT_POST_IMAGE_ALT": "Gambar post"
       },
       "NO_POSTS": {
         "MESSAGE": "Tidak ada artikel ditemukan untuk penulis ini.",
@@ -1514,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "TERBARU DARI <accent>BLOG</accent> KAMI",
         "SUBTITLE": "Tips, panduan, dan update untuk membantu Anda trading lebih cerdas.",
-        "READ_ARTICLE": "Baca Artikel",
         "VIEW_ALL": "Lihat Semua Artikel"
       },
       "CTA_SECTION": {

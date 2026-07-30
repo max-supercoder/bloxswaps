@@ -151,16 +151,6 @@ export default async function CategoryPage({
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
 
-  const categoryHref = (
-    page: number,
-  ): { pathname: string; query?: { page: number } } =>
-    page === 1
-      ? { pathname: `/${localePrefix}blog/category/${categorySlug}` }
-      : {
-          pathname: `/${localePrefix}blog/category/${categorySlug}`,
-          query: { page },
-        };
-
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: t("BREADCRUMBS.HOME"), href: "/" },
     { label: t("BREADCRUMBS.BLOG"), href: "/blog" },
@@ -279,19 +269,15 @@ export default async function CategoryPage({
                   }
                   date={post.sys.firstPublishedAt}
                   locale={postLocale}
-                  readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
                 />
               );
             })}
           </div>
 
           <BlogPagination
-            safePage={safePage}
+            page={safePage}
             totalPages={totalPages}
-            prevHref={categoryHref(safePage - 1)}
-            nextHref={categoryHref(safePage + 1)}
-            previousLabel={t("PAGINATION.PREVIOUS")}
-            nextLabel={t("PAGINATION.NEXT")}
+            basePath={`/${localePrefix}blog/category/${categorySlug}`}
           />
 
           {posts.length === 0 && (

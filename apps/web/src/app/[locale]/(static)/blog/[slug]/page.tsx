@@ -536,7 +536,6 @@ export default async function BlogPostPage({
                           : undefined
                       }
                       locale={locale}
-                      readMoreLabel={tContent("READ_ARTICLE_LINK")}
                       showDescription={false}
                     />
                   );

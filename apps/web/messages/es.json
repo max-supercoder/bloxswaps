@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} artículos",
       "PREVIOUS": "Página anterior",
       "NEXT": "Página siguiente",
+      "PREV_LABEL": "Anterior",
+      "NEXT_LABEL": "Siguiente",
       "GO_TO_PAGE": "Ir a la página {page, number}",
       "JUMP_BACK": "Retroceder {count, number} páginas",
       "JUMP_FORWARD": "Avanzar {count, number} páginas",
@@ -744,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
         "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
-        "READ_ARTICLE_LINK": "Leer el artículo",
         "ARTICLE_BADGE": "Artículo",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada"
       },
@@ -769,23 +770,35 @@
         "MAIN_TITLE_PART_1": "Guías y noticias de",
         "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Descubra las últimas ideas, actualizaciones e historias de nuestro equipo",
-        "LATEST_POST_TITLE_PART_1": "Última",
-        "LATEST_POST_TITLE_PART_2": "Publicar en",
-        "MORE_ARTICLES_TITLE_PART_1": "Más",
-        "MORE_ARTICLES_TITLE_PART_2": "Artículos",
-        "PAGE_ARTICLES_TITLE_PART_1": "Página",
-        "PAGE_ARTICLES_TITLE_PART_2": "Artículos"
+        "FEATURED_TITLE_PART_1": "Destacado",
+        "FEATURED_TITLE_PART_2": "Artículos",
+        "BROWSE_TITLE_PART_1": "Explorar por",
+        "BROWSE_TITLE_PART_2": "Juego",
+        "LATEST_TITLE_PART_1": "Últimas novedades",
+        "LATEST_TITLE_PART_2": "Blogs"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artículos anteriores",
+        "NEXT": "Próximos artículos"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Guías de búsqueda, valores, códigos...",
+        "CLEAR": "Búsqueda clara",
+        "POPULAR_GAMES": "Juegos populares",
+        "SEE_ALL_RESULTS": "Ver todos los resultados para «{query}»",
+        "NO_SUGGESTIONS": "No hay artículos coincidentes",
+        "RESULTS_TITLE_PART_1": "Buscar",
+        "RESULTS_TITLE_PART_2": "Resultados",
+        "NO_RESULTS": "No se han encontrado artículos para «{query}»."
       },
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas de blog por el momento.",
         "CHECK_BACK": "Vuelva pronto para ver nuevos contenidos."
       },
-      "PAGINATION": {
-        "PREVIOUS": "Anterior",
-        "NEXT": "Siguiente"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Leer el artículo",
         "BY_AUTHOR_PREFIX": "Por"
       }
     },
@@ -808,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
         "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
-        "READ_ARTICLE_LINK": "Leer el artículo",
         "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
@@ -840,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artículos de",
-        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo",
-        "READ_ARTICLE_LINK": "Leer el artículo"
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo"
       },
       "NO_POSTS": {
         "MESSAGE": "No se encontraron artículos para este autor.",
@@ -1514,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "LO ÚLTIMO DE NUESTRO <accent>BLOG</accent>",
         "SUBTITLE": "Consejos, guías y actualizaciones para ayudarte a tradear con más inteligencia.",
-        "READ_ARTICLE": "Leer artículo",
         "VIEW_ALL": "Ver todos los artículos"
       },
       "CTA_SECTION": {

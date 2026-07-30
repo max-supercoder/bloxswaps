@@ -182,16 +182,6 @@ export default async function AuthorPage({
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
 
-  const authorHref = (
-    page: number,
-  ): { pathname: string; query?: { page: number } } =>
-    page === 1
-      ? { pathname: `/${localePrefix}author/${authorSlug}` }
-      : {
-          pathname: `/${localePrefix}author/${authorSlug}`,
-          query: { page },
-        };
-
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tAuthorPage("BREADCRUMBS.HOME"), href: "/" },
     { label: tAuthorPage("BREADCRUMBS.BLOG"), href: "/blog" },
@@ -390,9 +380,6 @@ export default async function AuthorPage({
                     imageContainerClass="aspect-video"
                     date={post.sys.firstPublishedAt}
                     locale={locale}
-                    readMoreLabel={tAuthorPage(
-                      "POSTS_SECTION.READ_ARTICLE_LINK",
-                    )}
                   />
                 );
               })}
@@ -406,12 +393,9 @@ export default async function AuthorPage({
           )}
 
           <BlogPagination
-            safePage={safePage}
+            page={safePage}
             totalPages={totalPages}
-            prevHref={authorHref(safePage - 1)}
-            nextHref={authorHref(safePage + 1)}
-            previousLabel={tAuthorPage("PAGINATION.PREVIOUS")}
-            nextLabel={tAuthorPage("PAGINATION.NEXT")}
+            basePath={`/${localePrefix}author/${authorSlug}`}
           />
         </div>
       </div>

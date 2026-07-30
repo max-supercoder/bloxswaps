@@ -52,6 +52,8 @@
       "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов",
       "PREVIOUS": "Предыдущая страница",
       "NEXT": "Следующая страница",
+      "PREV_LABEL": "Предыдущий",
+      "NEXT_LABEL": "Далее",
       "GO_TO_PAGE": "Перейти на страницу {page, number}",
       "JUMP_BACK": "Назад на {count, number} страниц",
       "JUMP_FORWARD": "Вперёд на {count, number} страниц",
@@ -744,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "понравиться",
         "LATEST_ARTICLES_TITLE_PREFIX": "Последние ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "статьи",
-        "READ_ARTICLE_LINK": "Читать статью",
         "ARTICLE_BADGE": "Статья",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста"
       },
@@ -769,23 +770,35 @@
         "MAIN_TITLE_PART_1": "Гайды и новости",
         "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Узнайте последние новости, обновления и истории от нашей команды.",
-        "LATEST_POST_TITLE_PART_1": "Последние",
-        "LATEST_POST_TITLE_PART_2": "Пост",
-        "MORE_ARTICLES_TITLE_PART_1": "Подробнее",
-        "MORE_ARTICLES_TITLE_PART_2": "Статьи",
-        "PAGE_ARTICLES_TITLE_PART_1": "Страница",
-        "PAGE_ARTICLES_TITLE_PART_2": "Статьи"
+        "FEATURED_TITLE_PART_1": "В центре внимания",
+        "FEATURED_TITLE_PART_2": "Статьи",
+        "BROWSE_TITLE_PART_1": "Просмотр по",
+        "BROWSE_TITLE_PART_2": "Игра",
+        "LATEST_TITLE_PART_1": "Последние новости",
+        "LATEST_TITLE_PART_2": "Блоги"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Предыдущие статьи",
+        "NEXT": "Следующие статьи"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Руководства по поиску, значения, коды...",
+        "CLEAR": "Очистить поиск",
+        "POPULAR_GAMES": "Популярные игры",
+        "SEE_ALL_RESULTS": "Посмотреть все результаты по запросу «{query}»",
+        "NO_SUGGESTIONS": "Соответствующих статей нет",
+        "RESULTS_TITLE_PART_1": "Поиск",
+        "RESULTS_TITLE_PART_2": "Результаты",
+        "NO_RESULTS": "Статей с тегом «{query}» не найдено."
       },
       "NO_POSTS": {
         "MESSAGE": "На данный момент записей в блоге не найдено.",
         "CHECK_BACK": "Загляните к нам, чтобы увидеть новые материалы!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Предыдущий",
-        "NEXT": "Следующий"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Читать статью",
         "BY_AUTHOR_PREFIX": "По ссылке"
       }
     },
@@ -808,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
         "DEFAULT_POST_IMAGE_ALT": "Разместить изображение",
-        "READ_ARTICLE_LINK": "Читать статью",
         "UNKNOWN_DATE": "Неизвестная дата"
       },
       "NO_POSTS": {
@@ -840,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Статьи от",
-        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи",
-        "READ_ARTICLE_LINK": "Читать статью"
+        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи"
       },
       "NO_POSTS": {
         "MESSAGE": "Для этого автора статьи не найдены.",
@@ -1514,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "ПОСЛЕДНИЕ НОВОСТИ ИЗ НАШЕГО <accent>БЛОГА</accent>",
         "SUBTITLE": "Советы, руководства и обновления, которые помогут вам торговать умнее.",
-        "READ_ARTICLE": "Читать статью",
         "VIEW_ALL": "Посмотреть все статьи"
       },
       "CTA_SECTION": {
