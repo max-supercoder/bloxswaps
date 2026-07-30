@@ -827,6 +827,11 @@ type Category implements Entry & _Node {
   ): CategoryAlternatesCursorCollection
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
+  featureIcon(
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): Asset
   featuredImage(
     locale: String
     preview: Boolean
@@ -924,6 +929,7 @@ input CategoryFilter {
   description_not: String
   description_not_contains: String
   description_not_in: [String]
+  featureIcon_exists: Boolean
   featuredImage_exists: Boolean
   internalName: String
   internalName_contains: String
@@ -1456,14 +1462,9 @@ type Locale implements Entry & _Node {
   code(locale: String, useFallbackLocale: Boolean): String
   contentfulMetadata: ContentfulMetadata!
   deeplCode(locale: String, useFallbackLocale: Boolean): String
-  direction(locale: String, useFallbackLocale: Boolean): String
-  enabled(locale: String, useFallbackLocale: Boolean): Boolean
   englishName(locale: String, useFallbackLocale: Boolean): String
-  flag(locale: String, useFallbackLocale: Boolean): String
-  hreflang(locale: String, useFallbackLocale: Boolean): String
   linkedFrom(allowedLocales: [String]): LocaleLinkingCollections
   name(locale: String, useFallbackLocale: Boolean): String
-  sortOrder(locale: String, useFallbackLocale: Boolean): Int
   sys: Sys!
 }
 
@@ -1505,16 +1506,6 @@ input LocaleFilter {
   deeplCode_not: String
   deeplCode_not_contains: String
   deeplCode_not_in: [String]
-  direction: String
-  direction_contains: String
-  direction_exists: Boolean
-  direction_in: [String]
-  direction_not: String
-  direction_not_contains: String
-  direction_not_in: [String]
-  enabled: Boolean
-  enabled_exists: Boolean
-  enabled_not: Boolean
   englishName: String
   englishName_contains: String
   englishName_exists: Boolean
@@ -1522,20 +1513,6 @@ input LocaleFilter {
   englishName_not: String
   englishName_not_contains: String
   englishName_not_in: [String]
-  flag: String
-  flag_contains: String
-  flag_exists: Boolean
-  flag_in: [String]
-  flag_not: String
-  flag_not_contains: String
-  flag_not_in: [String]
-  hreflang: String
-  hreflang_contains: String
-  hreflang_exists: Boolean
-  hreflang_in: [String]
-  hreflang_not: String
-  hreflang_not_contains: String
-  hreflang_not_in: [String]
   name: String
   name_contains: String
   name_exists: Boolean
@@ -1543,15 +1520,6 @@ input LocaleFilter {
   name_not: String
   name_not_contains: String
   name_not_in: [String]
-  sortOrder: Int
-  sortOrder_exists: Boolean
-  sortOrder_gt: Int
-  sortOrder_gte: Int
-  sortOrder_in: [Int]
-  sortOrder_lt: Int
-  sortOrder_lte: Int
-  sortOrder_not: Int
-  sortOrder_not_in: [Int]
   sys: SysFilter
 }
 
@@ -1741,20 +1709,10 @@ enum LocaleOrder {
   code_DESC
   deeplCode_ASC
   deeplCode_DESC
-  direction_ASC
-  direction_DESC
-  enabled_ASC
-  enabled_DESC
   englishName_ASC
   englishName_DESC
-  flag_ASC
-  flag_DESC
-  hreflang_ASC
-  hreflang_DESC
   name_ASC
   name_DESC
-  sortOrder_ASC
-  sortOrder_DESC
   sys_firstPublishedAt_ASC
   sys_firstPublishedAt_DESC
   sys_id_ASC
@@ -2149,6 +2107,7 @@ input cfCategoryNestedFilter {
   description_not: String
   description_not_contains: String
   description_not_in: [String]
+  featureIcon_exists: Boolean
   featuredImage_exists: Boolean
   internalName: String
   internalName_contains: String
@@ -2214,16 +2173,6 @@ input cfLocaleNestedFilter {
   deeplCode_not: String
   deeplCode_not_contains: String
   deeplCode_not_in: [String]
-  direction: String
-  direction_contains: String
-  direction_exists: Boolean
-  direction_in: [String]
-  direction_not: String
-  direction_not_contains: String
-  direction_not_in: [String]
-  enabled: Boolean
-  enabled_exists: Boolean
-  enabled_not: Boolean
   englishName: String
   englishName_contains: String
   englishName_exists: Boolean
@@ -2231,20 +2180,6 @@ input cfLocaleNestedFilter {
   englishName_not: String
   englishName_not_contains: String
   englishName_not_in: [String]
-  flag: String
-  flag_contains: String
-  flag_exists: Boolean
-  flag_in: [String]
-  flag_not: String
-  flag_not_contains: String
-  flag_not_in: [String]
-  hreflang: String
-  hreflang_contains: String
-  hreflang_exists: Boolean
-  hreflang_in: [String]
-  hreflang_not: String
-  hreflang_not_contains: String
-  hreflang_not_in: [String]
   name: String
   name_contains: String
   name_exists: Boolean
@@ -2252,14 +2187,5 @@ input cfLocaleNestedFilter {
   name_not: String
   name_not_contains: String
   name_not_in: [String]
-  sortOrder: Int
-  sortOrder_exists: Boolean
-  sortOrder_gt: Int
-  sortOrder_gte: Int
-  sortOrder_in: [Int]
-  sortOrder_lt: Int
-  sortOrder_lte: Int
-  sortOrder_not: Int
-  sortOrder_not_in: [Int]
   sys: SysFilter
 }

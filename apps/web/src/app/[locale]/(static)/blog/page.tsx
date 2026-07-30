@@ -198,7 +198,7 @@ export default async function BlogIndexPage({
 
   // Browse by game — group posts by category, keep the icon + 3 most recent
   const iconBySlug = new Map(
-    categories.map((c) => [c.slug, c.featuredImage?.url ?? null]),
+    categories.map((c) => [c.slug, c.featureIcon?.url ?? null]),
   );
   const groupMap = new Map<
     string,

@@ -1084,6 +1084,7 @@ export type Category = Entry &
     alternatesCursorCollection?: Maybe<CategoryAlternatesCursorCollection>;
     contentfulMetadata: ContentfulMetadata;
     description?: Maybe<Scalars["String"]["output"]>;
+    featureIcon?: Maybe<Asset>;
     featuredImage?: Maybe<Asset>;
     internalName?: Maybe<Scalars["String"]["output"]>;
     language?: Maybe<Locale>;
@@ -1123,6 +1124,13 @@ export type CategoryAlternatesCursorCollectionArgs = {
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategoryDescriptionArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategoryFeatureIconArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
@@ -1259,6 +1267,7 @@ export type CategoryFilter = {
   description_not_in?: InputMaybe<
     Array<InputMaybe<Scalars["String"]["input"]>>
   >;
+  featureIcon_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   featuredImage_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   internalName?: InputMaybe<Scalars["String"]["input"]>;
   internalName_contains?: InputMaybe<Scalars["String"]["input"]>;
@@ -1749,14 +1758,9 @@ export type Locale = Entry &
     code?: Maybe<Scalars["String"]["output"]>;
     contentfulMetadata: ContentfulMetadata;
     deeplCode?: Maybe<Scalars["String"]["output"]>;
-    direction?: Maybe<Scalars["String"]["output"]>;
-    enabled?: Maybe<Scalars["Boolean"]["output"]>;
     englishName?: Maybe<Scalars["String"]["output"]>;
-    flag?: Maybe<Scalars["String"]["output"]>;
-    hreflang?: Maybe<Scalars["String"]["output"]>;
     linkedFrom?: Maybe<LocaleLinkingCollections>;
     name?: Maybe<Scalars["String"]["output"]>;
-    sortOrder?: Maybe<Scalars["Int"]["output"]>;
     sys: Sys;
   };
 
@@ -1779,31 +1783,7 @@ export type LocaleDeeplCodeArgs = {
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale) */
-export type LocaleDirectionArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
-};
-
-/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale) */
-export type LocaleEnabledArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
-};
-
-/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale) */
 export type LocaleEnglishNameArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
-};
-
-/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale) */
-export type LocaleFlagArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
-};
-
-/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale) */
-export type LocaleHreflangArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
@@ -1815,12 +1795,6 @@ export type LocaleLinkedFromArgs = {
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale) */
 export type LocaleNameArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
-};
-
-/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/locale) */
-export type LocaleSortOrderArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
@@ -1865,16 +1839,6 @@ export type LocaleFilter = {
   deeplCode_not?: InputMaybe<Scalars["String"]["input"]>;
   deeplCode_not_contains?: InputMaybe<Scalars["String"]["input"]>;
   deeplCode_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  direction?: InputMaybe<Scalars["String"]["input"]>;
-  direction_contains?: InputMaybe<Scalars["String"]["input"]>;
-  direction_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  direction_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  direction_not?: InputMaybe<Scalars["String"]["input"]>;
-  direction_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  direction_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  enabled_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  enabled_not?: InputMaybe<Scalars["Boolean"]["input"]>;
   englishName?: InputMaybe<Scalars["String"]["input"]>;
   englishName_contains?: InputMaybe<Scalars["String"]["input"]>;
   englishName_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1884,20 +1848,6 @@ export type LocaleFilter = {
   englishName_not_in?: InputMaybe<
     Array<InputMaybe<Scalars["String"]["input"]>>
   >;
-  flag?: InputMaybe<Scalars["String"]["input"]>;
-  flag_contains?: InputMaybe<Scalars["String"]["input"]>;
-  flag_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  flag_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  flag_not?: InputMaybe<Scalars["String"]["input"]>;
-  flag_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  flag_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  hreflang?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_contains?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  hreflang_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  hreflang_not?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   name_contains?: InputMaybe<Scalars["String"]["input"]>;
   name_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1905,15 +1855,6 @@ export type LocaleFilter = {
   name_not?: InputMaybe<Scalars["String"]["input"]>;
   name_not_contains?: InputMaybe<Scalars["String"]["input"]>;
   name_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  sortOrder?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  sortOrder_gt?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_gte?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
-  sortOrder_lt?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_lte?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_not?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_not_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
   sys?: InputMaybe<SysFilter>;
 };
 
@@ -2132,20 +2073,10 @@ export enum LocaleOrder {
   CodeDesc = "code_DESC",
   DeeplCodeAsc = "deeplCode_ASC",
   DeeplCodeDesc = "deeplCode_DESC",
-  DirectionAsc = "direction_ASC",
-  DirectionDesc = "direction_DESC",
-  EnabledAsc = "enabled_ASC",
-  EnabledDesc = "enabled_DESC",
   EnglishNameAsc = "englishName_ASC",
   EnglishNameDesc = "englishName_DESC",
-  FlagAsc = "flag_ASC",
-  FlagDesc = "flag_DESC",
-  HreflangAsc = "hreflang_ASC",
-  HreflangDesc = "hreflang_DESC",
   NameAsc = "name_ASC",
   NameDesc = "name_DESC",
-  SortOrderAsc = "sortOrder_ASC",
-  SortOrderDesc = "sortOrder_DESC",
   SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
   SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
   SysIdAsc = "sys_id_ASC",
@@ -2603,6 +2534,7 @@ export type CfCategoryNestedFilter = {
   description_not_in?: InputMaybe<
     Array<InputMaybe<Scalars["String"]["input"]>>
   >;
+  featureIcon_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   featuredImage_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   internalName?: InputMaybe<Scalars["String"]["input"]>;
   internalName_contains?: InputMaybe<Scalars["String"]["input"]>;
@@ -2676,16 +2608,6 @@ export type CfLocaleNestedFilter = {
   deeplCode_not?: InputMaybe<Scalars["String"]["input"]>;
   deeplCode_not_contains?: InputMaybe<Scalars["String"]["input"]>;
   deeplCode_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  direction?: InputMaybe<Scalars["String"]["input"]>;
-  direction_contains?: InputMaybe<Scalars["String"]["input"]>;
-  direction_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  direction_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  direction_not?: InputMaybe<Scalars["String"]["input"]>;
-  direction_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  direction_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  enabled_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  enabled_not?: InputMaybe<Scalars["Boolean"]["input"]>;
   englishName?: InputMaybe<Scalars["String"]["input"]>;
   englishName_contains?: InputMaybe<Scalars["String"]["input"]>;
   englishName_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -2695,20 +2617,6 @@ export type CfLocaleNestedFilter = {
   englishName_not_in?: InputMaybe<
     Array<InputMaybe<Scalars["String"]["input"]>>
   >;
-  flag?: InputMaybe<Scalars["String"]["input"]>;
-  flag_contains?: InputMaybe<Scalars["String"]["input"]>;
-  flag_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  flag_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  flag_not?: InputMaybe<Scalars["String"]["input"]>;
-  flag_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  flag_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  hreflang?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_contains?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  hreflang_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  hreflang_not?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  hreflang_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   name_contains?: InputMaybe<Scalars["String"]["input"]>;
   name_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -2716,15 +2624,6 @@ export type CfLocaleNestedFilter = {
   name_not?: InputMaybe<Scalars["String"]["input"]>;
   name_not_contains?: InputMaybe<Scalars["String"]["input"]>;
   name_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  sortOrder?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  sortOrder_gt?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_gte?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
-  sortOrder_lt?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_lte?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_not?: InputMaybe<Scalars["Int"]["input"]>;
-  sortOrder_not_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
   sys?: InputMaybe<SysFilter>;
 };
 
@@ -3113,6 +3012,13 @@ export type GetCategoryCollectionQuery = {
         width?: number | null;
         height?: number | null;
       } | null;
+      featureIcon?: {
+        __typename?: "Asset";
+        url?: string | null;
+        title?: string | null;
+        width?: number | null;
+        height?: number | null;
+      } | null;
     } | null>;
   } | null;
 };
@@ -3430,6 +3336,12 @@ export const GetCategoryCollectionDocument = gql`
         url
         title
         description
+        width
+        height
+      }
+      featureIcon {
+        url
+        title
         width
         height
       }

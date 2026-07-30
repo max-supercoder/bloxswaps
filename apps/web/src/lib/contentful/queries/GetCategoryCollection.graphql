@@ -27,6 +27,12 @@ query GetCategoryCollection(
         width
         height
       }
+      featureIcon {
+        url
+        title
+        width
+        height
+      }
     }
   }
 }

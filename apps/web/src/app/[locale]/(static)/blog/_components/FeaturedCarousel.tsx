@@ -1,9 +1,9 @@
 "use client";
 
 import { Button, cn } from "@heroui/react";
-import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import BlogPostCard from "./BlogPostCard";
 
 export interface FeaturedCarouselItem {
@@ -99,7 +99,7 @@ export default function FeaturedCarousel({
             )}
             onPress={() => scroll("prev")}
           >
-            <ArrowLeftIcon size={18} className="rtl:rotate-180" />
+            <MdChevronLeft size={18} className="rtl:rotate-180" />
           </Button>
           <Button
             isIconOnly
@@ -108,7 +108,7 @@ export default function FeaturedCarousel({
             className={cn(ARROW_BASE, isAtEnd ? ARROW_DISABLED : ARROW_ENABLED)}
             onPress={() => scroll("next")}
           >
-            <ArrowRightIcon size={18} className="rtl:rotate-180" />
+            <MdChevronRight size={18} className="rtl:rotate-180" />
           </Button>
         </div>
       </div>
