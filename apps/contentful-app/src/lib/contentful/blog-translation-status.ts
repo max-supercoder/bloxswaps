@@ -21,7 +21,13 @@ export async function getBlogTranslationStatus(
   const current = await cma.getEntry(entryId, cmaToken);
   const currentLocale = localeOf(current);
   if (!currentLocale)
-    throw new Error(`Entry ${entryId} has no locale field — not a blog entry`);
+    return {
+      sourceEntryId: entryId,
+      currentEntryId: entryId,
+      currentLocale: "",
+      statuses: [],
+      notReady: "Set a Language for this blog to enable translation.",
+    };
 
   // The sidebar may be open on a translation; walk to the English source first.
   let source = current;

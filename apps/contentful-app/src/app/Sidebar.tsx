@@ -160,6 +160,13 @@ export default function Sidebar() {
       </div>
     );
 
+  if (status.notReady)
+    return (
+      <div className={styles.root}>
+        <p className={styles.note}>{status.notReady}</p>
+      </div>
+    );
+
   const targets = status.statuses.filter((s) => !s.isSource && s.translatable);
   const missing = targets.filter((s) => !s.entryId);
   const busy = pending.length > 0 || revalidating;

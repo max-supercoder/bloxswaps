@@ -56,4 +56,5 @@ export interface BlogTranslationStatus {
   currentEntryId: CmaEntry["sys"]["id"];
   currentLocale: string;
   statuses: LocaleStatus[];
+  notReady?: string;
 }
