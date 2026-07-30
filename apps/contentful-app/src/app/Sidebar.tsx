@@ -6,7 +6,7 @@ import type {
   RevalidateResponse,
   TranslateResponse,
 } from "@app/lib/app-types";
-import { defaultLocale, toHreflang } from "@app/lib/locales";
+import { defaultLocale, toHreflang } from "@bloxswaps/common";
 import { init, type SidebarAppSDK } from "@contentful/app-sdk";
 import { useCallback, useEffect, useState } from "react";
 import styles from "./sidebar.module.css";

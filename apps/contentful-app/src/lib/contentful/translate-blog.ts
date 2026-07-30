@@ -1,4 +1,5 @@
-import { defaultLocale, type Locale, locales } from "@app/lib/locales";
+import { env } from "@app/env";
+import { defaultLocale, type Locale, locales } from "@bloxswaps/common";
 import * as cma from "./cma";
 import { translateConstrained, translateRichText } from "./deepl";
 import type {
@@ -25,15 +26,16 @@ const TARGET_LANG_MAP: Partial<Record<Exclude<Locale, "en">, string>> = {
   my: "MS",
 };
 
-const TARGET_LOCALES = locales.filter(
-  (l): l is TargetLocale => l !== defaultLocale && l in TARGET_LANG_MAP,
-);
+export const isTranslatableLocale = (locale: Locale): locale is TargetLocale =>
+  locale !== defaultLocale && locale in TARGET_LANG_MAP;
+
+const TARGET_LOCALES = locales.filter(isTranslatableLocale);
 
 const SUMMARY_MIN_LENGTH = 300;
 const SUMMARY_MAX_LENGTH = 500;
 
-const resolveTargetLang = (locale: string) =>
-  TARGET_LANG_MAP[locale as TargetLocale] ?? locale.toUpperCase();
+const resolveTargetLang = (locale: TargetLocale) =>
+  TARGET_LANG_MAP[locale] ?? locale.toUpperCase();
 
 type EntryLink = { sys: { id: CmaEntry["sys"]["id"] } };
 
@@ -96,17 +98,12 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export const TRANSLATABLE_LOCALES: readonly TargetLocale[] = TARGET_LOCALES;
-
 export async function translateBlogEntry(
   sourceEntryId: CmaEntry["sys"]["id"],
   targetLocales?: readonly TargetLocale[],
 ): Promise<TranslateResult> {
-  const deeplKey = process.env.DEEPL_API_KEY;
-  const cmaToken = process.env.CONTENTFUL_MANAGEMENT_TOKEN;
-  if (!deeplKey) throw new Error("DEEPL_API_KEY is not configured");
-  if (!cmaToken)
-    throw new Error("CONTENTFUL_MANAGEMENT_TOKEN is not configured");
+  const deeplKey = env.deeplApiKey;
+  const cmaToken = env.managementToken;
 
   // 1. Fetch and validate the source English entry
   const sourceEntry = await cma.getEntry(sourceEntryId, cmaToken);

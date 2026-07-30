@@ -3,8 +3,8 @@ import { handleAppRequest, requireEntryId } from "@app/lib/app-route";
 import { getBlogTranslationStatus } from "@app/lib/contentful/blog-translation-status";
 import { translateBlogEntry } from "@app/lib/contentful/translate-blog";
 import type { TargetLocale } from "@app/lib/contentful/translate-blog.types";
-import { defaultLocale } from "@app/lib/locales";
 import { type BlogTarget, requestRevalidate } from "@app/lib/revalidate-client";
+import { defaultLocale } from "@bloxswaps/common";
 
 // A single locale can take minutes on a long post; the sidebar sends one per call.
 export const maxDuration = 300;

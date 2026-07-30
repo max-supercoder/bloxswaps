@@ -1,4 +1,4 @@
-import { defaultLocale, locales } from "@web/data/i18n-shared.config";
+import { defaultLocale, locales } from "@bloxswaps/common";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 export type BlogTarget = { locale: string; slug: string };

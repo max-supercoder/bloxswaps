@@ -1,5 +1,5 @@
 import { env } from "@app/env";
-import type { Locale } from "@app/lib/locales";
+import type { Locale } from "@bloxswaps/common";
 
 export interface BlogTarget {
   locale: Locale;

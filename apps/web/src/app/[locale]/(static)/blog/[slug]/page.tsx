@@ -1,5 +1,5 @@
 // Assuming your seo utils are here
-import { toHreflang } from "@web/data/i18n-shared.config";
+import { toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";

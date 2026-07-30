@@ -1,6 +1,3 @@
-// Server-only config for the Contentful app. Never import this from a client
-// component — it holds secrets.
-
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not configured`);
@@ -19,6 +16,9 @@ export const env = {
   },
   get managementToken() {
     return required("CONTENTFUL_MANAGEMENT_TOKEN");
+  },
+  get deeplApiKey() {
+    return required("DEEPL_API_KEY");
   },
   // Web endpoint that performs the actual Next.js cache revalidation.
   get webRevalidateUrl() {

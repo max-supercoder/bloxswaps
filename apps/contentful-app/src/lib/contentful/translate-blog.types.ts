@@ -1,4 +1,4 @@
-import type { Locale } from "@app/lib/locales";
+import type { Locale } from "@bloxswaps/common";
 import type { Document } from "@contentful/rich-text-types";
 
 export type TargetLocale = Exclude<Locale, "en">;

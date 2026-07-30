@@ -1,4 +1,4 @@
-import { defaultLocale, locales } from "@web/data/i18n-shared.config";
+import { defaultLocale, locales } from "@bloxswaps/common";
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({

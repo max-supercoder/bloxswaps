@@ -1,11 +1,10 @@
-import { defaultLocale, locales } from "@app/lib/locales";
+import { defaultLocale, locales } from "@bloxswaps/common";
 import * as cma from "./cma";
-import { localeCodeOf, TRANSLATABLE_LOCALES } from "./translate-blog";
+import { isTranslatableLocale, localeCodeOf } from "./translate-blog";
 import type {
   BlogTranslationStatus,
   CmaEntry,
   LocaleStatus,
-  TargetLocale,
 } from "./translate-blog.types";
 
 const localeOf = (entry: CmaEntry) => localeCodeOf(entry);
@@ -54,9 +53,7 @@ export async function getBlogTranslationStatus(
       entryId: entry?.sys.id ?? null,
       slug: entry ? slugOf(entry) : null,
       isSource: locale === defaultLocale,
-      translatable:
-        locale === defaultLocale ||
-        TRANSLATABLE_LOCALES.includes(locale as TargetLocale),
+      translatable: locale === defaultLocale || isTranslatableLocale(locale),
     };
   });
 
