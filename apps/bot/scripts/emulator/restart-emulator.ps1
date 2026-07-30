@@ -7,9 +7,8 @@
 param([Parameter(Mandatory = $true)][int]$AdbPort)
 
 $ErrorActionPreference = 'Stop'
-$dir = 'C:\bloxswaps'
-$req = Join-Path $dir 'restart-request.json'
-$res = Join-Path $dir 'restart-result.json'
+$req = Join-Path $PSScriptRoot 'restart-request.json'
+$res = Join-Path $PSScriptRoot 'restart-result.json'
 $nonce = [guid]::NewGuid().ToString()
 
 # Drop the request for the interactive task and clear any stale result before triggering it.
