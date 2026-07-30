@@ -100,7 +100,7 @@ async function fetchCategory(categorySlug: string, locale: string) {
 
 const isBlogPost = <T extends object | null>(
   item: T,
-): item is Extract<T, { __typename?: "Blog" }> => !!item && "locale" in item;
+): item is Extract<T, { __typename?: "Blog" }> => !!item && "language" in item;
 
 // linkedFrom can't filter linked entries by locale, so fetch all posts at the
 // default locale once and let callers scope/dedupe by the page locale.
