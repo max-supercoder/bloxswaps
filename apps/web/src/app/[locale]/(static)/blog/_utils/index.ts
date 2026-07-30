@@ -126,7 +126,7 @@ async function fetchCategory(categorySlug: string, locale: string) {
 
 const isBlogPost = <T extends object | null>(
   item: T,
-): item is Extract<T, { __typename?: "Blog" }> => !!item && "locale" in item;
+): item is Extract<T, { __typename?: "Blog" }> => !!item && "language" in item;
 
 // linkedFrom can't filter linked entries by locale, so fetch all posts at the
 // default locale once and let callers scope/dedupe by the page locale.
@@ -146,6 +146,17 @@ async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
     );
   } catch (error) {
     console.error(`Error fetching category posts:`, error);
+    return [];
+  }
+}
+
+async function fetchAuthors(locale: string) {
+  const client = getContentfulClient({ preview: false });
+  try {
+    const result = await client.GetAuthorCollection({ locale, preview: false });
+    return result.authorCollection?.items?.filter((item) => !!item) || [];
+  } catch (error) {
+    console.error(`Error fetching authors (locale: ${locale}):`, error);
     return [];
   }
 }
@@ -176,6 +187,11 @@ const cachedGetAllCategories = unstable_cache(
   { tags: ["contentful-categories"], revalidate: REVALIDATE_PERIOD },
 );
 
+const cachedGetAuthors = unstable_cache(fetchAuthors, ["contentful-authors"], {
+  tags: ["contentful-authors"],
+  revalidate: REVALIDATE_PERIOD,
+});
+
 const cachedGetCategory = unstable_cache(
   fetchCategory,
   ["contentful-category"],
@@ -195,6 +211,15 @@ const getAllCategories = (locale: string) => cachedGetAllCategories(locale);
 
 const getAllBlogPosts = (locale: string, preview = false) =>
   preview ? fetchAllBlogPosts(locale, true) : cachedGetAllBlogPosts(locale);
+
+const getAuthors = async (locale: string, preview = false) => {
+  if (preview) {
+    const client = getContentfulClient({ preview: true });
+    const result = await client.GetAuthorCollection({ locale, preview: true });
+    return result.authorCollection?.items?.filter((item) => !!item) || [];
+  }
+  return cachedGetAuthors(locale);
+};
 
 const getBlogPost = async (
   slug: string,
@@ -276,13 +301,17 @@ const getCategoryPosts = async (
   preview = false,
 ) => {
   const items = await getCategoryPostItems(categorySlug, preview);
-  return items.filter((item) => item.locale === locale);
+  return items.filter((item) => item.language?.code === locale);
 };
 
 const getCategoryPostLocales = async (categorySlug: string) => {
   const items = await getCategoryPostItems(categorySlug, false);
   return [
-    ...new Set(items.flatMap((item) => (item.locale ? [item.locale] : []))),
+    ...new Set(
+      items.flatMap((item) =>
+        item.language?.code ? [item.language.code] : [],
+      ),
+    ),
   ];
 };
 
@@ -311,6 +340,7 @@ export function sortPostsByDate<
 export {
   getAllBlogPosts,
   getAllCategories,
+  getAuthors,
   getBlogPost,
   getCategory,
   getCategoryPostLocales,

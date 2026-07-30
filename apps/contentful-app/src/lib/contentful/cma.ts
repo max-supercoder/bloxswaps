@@ -1,4 +1,4 @@
-import { env } from "../../../env.mts";
+import { env } from "@app/env";
 import type { CmaEntry } from "./translate-blog.types";
 
 const CMA_BASE = "https://api.contentful.com";
@@ -9,7 +9,7 @@ const cmaHeaders = (token: string) => ({
 });
 
 const cmaUrl = (path: string) =>
-  `${CMA_BASE}/spaces/${env.CONTENTFUL_SPACE_ID}/environments/${env.CONTENTFUL_ENVIRONMENT || "master"}${path}`;
+  `${CMA_BASE}/spaces/${env.contentfulSpaceId}/environments/${env.contentfulEnvironment}${path}`;
 
 async function cmaFetch<T = CmaEntry>(
   url: string,
@@ -25,7 +25,7 @@ async function cmaFetch<T = CmaEntry>(
   return res.json();
 }
 
-export const getEntry = (entryId: string, token: string) =>
+export const getEntry = (entryId: CmaEntry["sys"]["id"], token: string) =>
   cmaFetch<CmaEntry>(cmaUrl(`/entries/${entryId}`), token);
 
 export const searchEntries = (query: Record<string, string>, token: string) =>
@@ -46,8 +46,8 @@ export const createEntry = (
   });
 
 export const updateEntry = (
-  entryId: string,
-  version: number,
+  entryId: CmaEntry["sys"]["id"],
+  version: CmaEntry["sys"]["version"],
   fields: Record<string, unknown>,
   token: string,
 ) =>
@@ -57,7 +57,11 @@ export const updateEntry = (
     body: JSON.stringify({ fields }),
   });
 
-export const publishEntry = (entryId: string, version: number, token: string) =>
+export const publishEntry = (
+  entryId: CmaEntry["sys"]["id"],
+  version: CmaEntry["sys"]["version"],
+  token: string,
+) =>
   cmaFetch<CmaEntry>(cmaUrl(`/entries/${entryId}/published`), token, {
     method: "PUT",
     headers: { "X-Contentful-Version": String(version) },

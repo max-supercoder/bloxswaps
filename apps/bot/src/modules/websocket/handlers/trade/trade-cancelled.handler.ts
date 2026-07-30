@@ -566,6 +566,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
     void this.fetchAndUpdateUserInventory(
       botId,
+      tradeState.userId,
       tradeState.robloxUsername,
     ).catch((error: unknown) =>
       this.log("error", "Failed to refresh user inventory", { botId, error }),

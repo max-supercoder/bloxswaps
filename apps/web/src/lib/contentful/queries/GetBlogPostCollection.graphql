@@ -9,7 +9,7 @@ query GetBlogPostCollection(
     preview: $preview
     order: sys_firstPublishedAt_DESC
     skip: $skip
-    where: { locale: $locale }
+    where: { language: { code: $locale } }
   ) {
     items {
       sys {
@@ -20,7 +20,9 @@ query GetBlogPostCollection(
       title
       description
       slug
-      locale
+      language {
+        code
+      }
       category {
         ... on Category {
           title
@@ -37,7 +39,6 @@ query GetBlogPostCollection(
       author {
         name
         bio
-        bioTranslations
         jobTitle
         socialLinks
         profileImage {

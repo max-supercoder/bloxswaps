@@ -5,7 +5,7 @@ query GetBlogPostBySlug(
   $alternatesLimit: Int!
 ) {
   blogCollection(
-    where: { slug: $slug, locale: $locale }
+    where: { slug: $slug, language: { code: $locale } }
     preview: $preview
     limit: 1
     order: sys_firstPublishedAt_DESC
@@ -21,7 +21,9 @@ query GetBlogPostBySlug(
         description
         summary
         slug
-        locale
+        language {
+          code
+        }
         body {
           json
           links {
@@ -96,12 +98,6 @@ query GetBlogPostBySlug(
             }
             seoMetaTitle
             seoMetaDescription
-            parentCategory {
-              ... on Category {
-                title
-                slug
-              }
-            }
           }
         }
         # Truncating here drops hreflang links and breaks return-link reciprocity,
@@ -113,7 +109,9 @@ query GetBlogPostBySlug(
                 id
               }
               slug
-              locale
+              language {
+                code
+              }
             }
           }
         }

@@ -1,4 +1,3 @@
-import { toHreflang } from "@web/data/i18n-shared.config";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
@@ -8,7 +7,11 @@ import { routing } from "@web/src/i18n/routing";
 import type { Blog } from "@web/src/lib/contentful/__generated/sdk";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
-import { generateBreadcrumbListSchema } from "@web/src/utils/seo";
+import {
+  generateBreadcrumbListSchema,
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -40,10 +43,10 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
 
-  const t = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_CATEGORY.METADATA",
-  });
+  const [t, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.BLOG_CATEGORY.METADATA" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
 
   const category = await getCategory(categorySlug, locale, false);
 
@@ -58,29 +61,33 @@ export async function generateMetadata({
     };
   }
 
-  const title =
+  const baseTitle =
     category.seoMetaTitle || `${category.title} - ${t("TITLE_SUFFIX")}`;
+  const title =
+    currentPage > 1
+      ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
+      : baseTitle;
   const description =
     category.seoMetaDescription ||
     category.description ||
     `${t("DESCRIPTION_PREFIX")} ${category.title}`;
-  const url = localizedUrl(locale, `blog/category/${categorySlug}`);
-
-  const languages: Record<string, string> = Object.fromEntries(
-    routing.locales.map((loc) => [
-      toHreflang(loc),
-      localizedUrl(loc, `blog/category/${categorySlug}`),
-    ]),
+  const url = generateCanonicalUrl(
+    `/blog/category/${categorySlug}`,
+    locale,
+    routing.defaultLocale,
+    currentPage,
   );
-  languages["x-default"] = languages[routing.defaultLocale] ?? url;
+  const languages = generateHreflangAlternates(
+    `/blog/category/${categorySlug}`,
+    routing.locales,
+    routing.defaultLocale,
+    currentPage,
+  );
 
   return {
     title,
     description,
-    robots:
-      currentPage > 1
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: { index: true, follow: true },
     alternates: {
       canonical: url,
       languages,
@@ -181,7 +188,7 @@ export default async function CategoryPage({
     hasPart: sortedPosts.filter(Boolean).map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
-      url: localizedUrl(post.locale ?? locale, `blog/${post.slug}`),
+      url: localizedUrl(post.language?.code ?? locale, `blog/${post.slug}`),
       ...(post.sys.firstPublishedAt && {
         datePublished: post.sys.firstPublishedAt,
       }),
@@ -245,7 +252,7 @@ export default async function CategoryPage({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {pagePosts.map((post) => {
               if (!post?.slug) return null;
-              const postLocale = (post.locale as string) ?? locale;
+              const postLocale = post.language?.code ?? locale;
               const postPrefix =
                 postLocale === routing.defaultLocale ? "" : `${postLocale}/`;
               return (

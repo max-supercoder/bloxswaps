@@ -1,10 +1,11 @@
-import type { BotTrade, Trade, TradeItem, User } from "@bloxswaps/database";
-
-// Inlined instead of imported: a value import of @bloxswaps/database constructs the Prisma client
-// singleton in every consumer of this barrel — including the Next.js middleware, where the missing
-// query engine kills the process on each request. `satisfies` keeps them checked against the schema.
-const TRADE_ROLE_USER = "USER" satisfies TradeItem["tradeRole"];
-const BOT_TRADE_IN_PROGRESS = "IN_PROGRESS" satisfies BotTrade["status"];
+import {
+  type BotTrade,
+  BotTradeStatus,
+  type Trade,
+  type TradeItem,
+  TradeRole,
+  type User,
+} from "@bloxswaps/database";
 
 type LegWithItems = { items: Pick<TradeItem, "tradeRole">[] };
 
@@ -19,7 +20,7 @@ export interface TradeCleanupJobData {
 
 // The deposit leg carries the user's items; withdrawals are funded by it, so it must complete first.
 export const isDepositLeg = <T extends LegWithItems>(leg: T): boolean =>
-  leg.items.some((item) => item.tradeRole === TRADE_ROLE_USER);
+  leg.items.some((item) => item.tradeRole === TradeRole.USER);
 
 // Cancelling the deposit only tears down the whole trade when the user can't fund the remaining
 // withdrawals without it. A deposit is cancellable only while IN_PROGRESS, so no withdrawal has
@@ -38,7 +39,7 @@ export const actionableLegs = <
   botTrades: T[],
 ): T[] => {
   const inProgress = botTrades.filter(
-    (leg) => leg.status === BOT_TRADE_IN_PROGRESS,
+    (leg) => leg.status === BotTradeStatus.IN_PROGRESS,
   );
   const deposit = inProgress.filter(isDepositLeg);
   return deposit.length > 0 ? deposit : inProgress;

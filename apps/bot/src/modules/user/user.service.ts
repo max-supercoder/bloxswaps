@@ -1,5 +1,5 @@
 import { DAY_MS } from "@bloxswaps/common";
-import type { User } from "@bloxswaps/database";
+import type { Ban, User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
 import { Injectable, Logger } from "@nestjs/common";
@@ -14,17 +14,16 @@ export class UserService {
   ) {}
 
   /**
-   * Get a user by their Roblox username
-   * @param robloxUsername - The Roblox username of the user to get
+   * Get a user by their Roblox id
+   * @param robloxUserId - The Roblox id of the user to get
    * @returns The user object if found, otherwise null
    */
-  async getUser(robloxUsername: string) {
-    const user = await this.prisma.user.findFirst({
-      where: {
-        robloxUsername: {
-          equals: robloxUsername,
-        },
-      },
+  // Nullable by design — most lobby joiners have never signed up, so `!user` is ordinary control
+  // flow. Throwing here would reject the whole-lobby Promise.all and silently disable impersonator
+  // detection, blocking and trade dispatch for every player on that tick.
+  async getUser(robloxUserId: User["robloxUserId"]) {
+    return this.prisma.user.findUnique({
+      where: { robloxUserId },
       select: {
         id: true,
         robloxUserId: true,
@@ -34,7 +33,6 @@ export class UserService {
         roles: true,
       },
     });
-    return user || null;
   }
 
   // Refresh stored identity (username/displayName/avatar) from Roblox at most once
@@ -69,7 +67,7 @@ export class UserService {
    * @param robloxUserId - The Roblox ID of the user to check
    * @returns True if user is an admin, false otherwise
    */
-  async isAdmin(robloxUserId: string): Promise<boolean> {
+  async isAdmin(robloxUserId: User["robloxUserId"]): Promise<boolean> {
     try {
       const user = await this.prisma.user.findUnique({
         where: {
@@ -87,7 +85,7 @@ export class UserService {
     }
   }
 
-  async isUser(robloxUserId: string): Promise<boolean> {
+  async isUser(robloxUserId: User["robloxUserId"]): Promise<boolean> {
     const user = await this.prisma.user.findUnique({
       where: { robloxUserId },
       select: { id: true },
@@ -95,7 +93,10 @@ export class UserService {
     return user !== null;
   }
 
-  async banByRobloxUserId(robloxUserId: string, reason: string): Promise<void> {
+  async banByRobloxUserId(
+    robloxUserId: User["robloxUserId"],
+    reason: NonNullable<Ban["reason"]>,
+  ): Promise<void> {
     const user = await this.prisma.user.findUnique({
       where: { robloxUserId },
       select: { id: true },
@@ -110,7 +111,7 @@ export class UserService {
     });
   }
 
-  async isBanned(robloxUserId: string): Promise<boolean> {
+  async isBanned(robloxUserId: User["robloxUserId"]): Promise<boolean> {
     const ban = await this.prisma.ban.findFirst({
       where: {
         user: {
@@ -125,7 +126,9 @@ export class UserService {
    * Return a Set of robloxUserIds (from the provided list) that are banned.
    * Single query - use this instead of calling isBanned in a loop.
    */
-  async getBannedUserIds(robloxUserIds: string[]): Promise<Set<string>> {
+  async getBannedUserIds(
+    robloxUserIds: User["robloxUserId"][],
+  ): Promise<Set<User["robloxUserId"]>> {
     if (robloxUserIds.length === 0) return new Set();
     const bans = await this.prisma.ban.findMany({
       where: { user: { robloxUserId: { in: robloxUserIds } } },

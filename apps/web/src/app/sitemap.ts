@@ -119,13 +119,7 @@ export default async function sitemap(props: {
 
   const sitemapEntries: MetadataRoute.Sitemap = [];
 
-  const excludedRoutePrefixes = [
-    "/admin",
-    "/affiliate",
-    "/profile",
-    "/profit",
-    "/translate-blog",
-  ];
+  const excludedRoutePrefixes = ["/admin", "/affiliate", "/profile", "/profit"];
   const isExcludedFromSitemap = (routePath: string) =>
     excludedRoutePrefixes.some(
       (prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`),

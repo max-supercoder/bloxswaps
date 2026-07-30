@@ -142,7 +142,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
 
-    const userTrade = await this.ctx.tradeService.getUserTrade(username);
+    // message.userId is the roblox id the event itself carries — resolve on that, not the name.
+    const userTrade = await this.ctx.tradeService.getUserTradeByRobloxUserId(
+      message.userId,
+    );
     if (!userTrade) {
       this.log(
         "warn",
@@ -846,6 +849,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       );
     void this.fetchAndUpdateUserInventory(
       botId,
+      userTrade.user.id,
       userTrade.user.robloxUsername,
     ).catch((e: unknown) =>
       this.logger.warn("Failed to refresh user inventory", e),

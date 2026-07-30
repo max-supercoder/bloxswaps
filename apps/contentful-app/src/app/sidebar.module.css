@@ -1,0 +1,165 @@
+/* Mirrors Forma 36 tokens so the panel reads as native Contentful UI. */
+.root {
+  --f36-blue: #0059c8;
+  --f36-gray-200: #e7ebee;
+  --f36-gray-600: #67728a;
+  --f36-gray-900: #192532;
+  --f36-green: #0eb87f;
+  --f36-red: #bd002a;
+
+  box-sizing: border-box;
+  padding: 0 0 12px;
+  color: var(--f36-gray-900);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: inherit;
+}
+
+.section + .section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--f36-gray-200);
+}
+
+.heading {
+  margin: 0 0 8px;
+  color: var(--f36-gray-600);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.note {
+  margin: 0 0 10px;
+  color: var(--f36-gray-600);
+  font-size: 12px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--f36-gray-200);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--f36-gray-200);
+}
+
+.dotPresent {
+  background: var(--f36-green);
+}
+
+.dotError {
+  background: var(--f36-red);
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code {
+  color: var(--f36-gray-600);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.status {
+  flex: 0 0 auto;
+  color: var(--f36-gray-600);
+  font-size: 12px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid var(--f36-gray-200);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--f36-blue);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #f7f9fa;
+}
+
+.button:disabled {
+  color: var(--f36-gray-600);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.buttonPrimary {
+  width: 100%;
+  padding: 9px 12px;
+  border-color: var(--f36-blue);
+  background: var(--f36-blue);
+  color: #fff;
+  font-size: 14px;
+}
+
+.buttonPrimary:hover:not(:disabled) {
+  background: #004bab;
+}
+
+.buttonSecondary {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+
+.buttonSecondary + .buttonSecondary,
+.buttonPrimary + .buttonSecondary {
+  margin-top: 8px;
+}
+
+.feedback {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f7f9fa;
+  font-size: 12px;
+}
+
+.feedbackError {
+  background: #ffe0e5;
+  color: var(--f36-red);
+}
+
+.rowError {
+  margin: 2px 0 6px;
+  color: var(--f36-red);
+  font-size: 12px;
+}

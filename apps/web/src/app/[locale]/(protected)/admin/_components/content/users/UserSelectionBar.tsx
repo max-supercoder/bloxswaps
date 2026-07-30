@@ -2,11 +2,11 @@
 
 import { Button, Spinner } from "@heroui/react";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { admin } from "@web/src/lib/api/admin";
+import { useUserBalanceQuery } from "@web/src/hooks/admin/useUserBalanceQuery";
+import { isNotFound } from "@web/src/lib/api/instance";
 import { useAdminStore } from "@web/src/stores/admin";
 import { AnimatePresence, motion } from "motion/react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
@@ -20,15 +20,11 @@ export default function UserSelectionBar({
 }: UserSelectionBarProps) {
   const { selectedUser, clearSelectedUser } = useAdminStore();
 
-  const { data: balanceData, isPending: isLoadingBalance } = useQuery({
-    queryKey: ["userBalance", selectedUser?.username],
-    queryFn: async () => {
-      if (!selectedUser) return null;
-      return admin.getUserBalance(selectedUser.username);
-    },
-    enabled: !!selectedUser,
-    staleTime: 30 * 1000,
-  });
+  const {
+    data: balanceData,
+    isPending: isLoadingBalance,
+    error: balanceError,
+  } = useUserBalanceQuery();
 
   const balance = Number(balanceData?.siteBalance || 0);
 
@@ -58,9 +54,18 @@ export default function UserSelectionBar({
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-gray-400">Balance:</span>
-              {isLoadingBalance ? (
-                <Spinner color="current" size="sm" />
-              ) : (
+              {isLoadingBalance && <Spinner color="current" size="sm" />}
+              {/* Admin search covers all of Roblox, so a 404 here is routine — don't render a
+                  confident 0. Any other failure is a real error and must not be reported as
+                  "no account", which would be a claim about the user rather than the request. */}
+              {balanceError && (
+                <span className="text-sm text-gray-400">
+                  {isNotFound(balanceError)
+                    ? "No BloxSwaps account"
+                    : "Couldn't load balance"}
+                </span>
+              )}
+              {!isLoadingBalance && !balanceError && (
                 <AnimatedNumber
                   className="gap-1"
                   prefix={<CoinIcon />}

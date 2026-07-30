@@ -12,13 +12,19 @@ import type {
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
+import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { giveawayKeys } from "../giveaway/useGiveawayQueries";
 import { adminGiveawayKeys } from "./useAdminGiveawaysQuery";
 import { adminItemGroupKeys } from "./useAdminItemGroupsQuery";
 import { ADMIN_SETTINGS_QUERY_KEY } from "./useAdminSettingsQuery";
+import { adminUserKeys } from "./useUserBalanceQuery";
 
 const onError = (error: unknown) => {
   console.error(error);
@@ -28,43 +34,54 @@ const onError = (error: unknown) => {
 };
 
 type OnBalanceUpdateSuccessParams = {
-  updatedSiteBalance: UserBalanceResponseDto["siteBalance"];
+  queryClient: QueryClient;
+  robloxUserId: User["robloxUserId"];
+  updatedBalance: UserBalanceResponseDto;
   setBalanceAmount: (amount: string) => void;
-  selectedUserName: User["robloxUsername"];
+  selectedUserName: AdminSearchResultRobloxUser["username"];
 };
 
 const onBalanceUpdateSuccess = ({
-  updatedSiteBalance,
+  queryClient,
+  robloxUserId,
+  updatedBalance,
   setBalanceAmount,
   selectedUserName,
 }: OnBalanceUpdateSuccessParams) => {
+  // The mutation returns the new balance, so write it straight into the cache — otherwise the
+  // selection bar keeps showing the pre-mutation number for its 30s staleTime.
+  queryClient.setQueryData(adminUserKeys.balance(robloxUserId), updatedBalance);
   setBalanceAmount("0");
   toast.success("Balance updated", {
-    description: ` ${selectedUserName}'s balance is now ${updatedSiteBalance} coins`,
+    description: ` ${selectedUserName}'s balance is now ${updatedBalance.siteBalance} coins`,
   });
 };
 
 export function useAddBalance() {
+  // Above the throw below — hooks must run unconditionally.
+  const queryClient = useQueryClient();
   const { selectedUser, setBalanceAmount } = useAdminStore();
   if (!selectedUser) throw new Error("No user selected");
   return useMutation({
     mutationFn: async (
       amount: IncrementUserBalanceRequestDto["siteBalanceIncrement"],
     ) => {
-      return admin.incrementUserBalance(selectedUser.username, amount);
+      return admin.incrementUserBalance(selectedUser.robloxUserId, amount);
     },
-    onSuccess: (data) => {
+    onSuccess: (data) =>
       onBalanceUpdateSuccess({
-        selectedUserName: selectedUser?.username,
-        setBalanceAmount: setBalanceAmount,
-        updatedSiteBalance: data.siteBalance,
-      });
-    },
+        queryClient,
+        robloxUserId: selectedUser.robloxUserId,
+        updatedBalance: data,
+        setBalanceAmount,
+        selectedUserName: selectedUser.username,
+      }),
     onError,
   });
 }
 
 export function useSubtractBalance() {
+  const queryClient = useQueryClient();
   const { selectedUser, setBalanceAmount } = useAdminStore();
   if (!selectedUser) throw new Error("No user selected");
 
@@ -72,15 +89,16 @@ export function useSubtractBalance() {
     mutationFn: async (
       amount: IncrementUserBalanceRequestDto["siteBalanceIncrement"],
     ) => {
-      return admin.incrementUserBalance(selectedUser.username, -amount);
+      return admin.incrementUserBalance(selectedUser.robloxUserId, -amount);
     },
-    onSuccess: (data) => {
+    onSuccess: (data) =>
       onBalanceUpdateSuccess({
-        selectedUserName: selectedUser?.username,
-        setBalanceAmount: setBalanceAmount,
-        updatedSiteBalance: data.siteBalance,
-      });
-    },
+        queryClient,
+        robloxUserId: selectedUser.robloxUserId,
+        updatedBalance: data,
+        setBalanceAmount,
+        selectedUserName: selectedUser.username,
+      }),
     onError,
   });
 }
@@ -91,7 +109,7 @@ export function useBanUser() {
 
   return useMutation({
     mutationFn: async (reason?: BanUserRequestDto["reason"]) => {
-      return admin.banUser(selectedUser.username, reason);
+      return admin.banUser(selectedUser.robloxUserId, reason);
     },
     onSuccess: () => {
       toast.success("Action successful", {
@@ -108,7 +126,7 @@ export function useUnbanUser() {
 
   return useMutation({
     mutationFn: async () => {
-      return admin.unbanUser(selectedUser.username);
+      return admin.unbanUser(selectedUser.robloxUserId);
     },
     onSuccess: () => {
       toast.success("Action successful", {
