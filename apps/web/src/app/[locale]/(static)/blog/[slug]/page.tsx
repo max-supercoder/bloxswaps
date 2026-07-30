@@ -320,7 +320,7 @@ export default async function BlogPostPage({
   );
 
   const blogTocBlock = headings.length > 0 && (
-    <TableOfContents headings={headings} locale={locale} translations={tToc} />
+    <TableOfContents headings={headings} translations={tToc} />
   );
 
   const blogAlsoReadBlock = relatedPosts.length > 0 && (
@@ -399,8 +399,8 @@ export default async function BlogPostPage({
         </div>
 
         <div className="relative z-10 flex flex-col gap-8 xl:grid xl:grid-cols-[20rem_minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
-          {/* Table of Contents rail */}
-          <aside className="hidden xl:block xl:sticky xl:top-18 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
+          {/* Table of Contents — collapsible above the article until it becomes a rail at xl */}
+          <aside className="xl:sticky xl:top-18 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
             {blogTocBlock}
           </aside>
 
