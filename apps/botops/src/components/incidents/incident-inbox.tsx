@@ -26,9 +26,7 @@ import Link from "next/link";
 // The design truncates the diagnosis paragraph so a row stays one glance, not one read
 const EXPLANATION_LIMIT = 150;
 
-// A bot can outlive its host record, and diagnose() needs one either way. Nothing is known about a
-// host we have no row for, so every field stays null rather than becoming a stand-in the diagnosis
-// would read back as a measurement.
+// A bot can outlive its host record — all-null so diagnose() reads no stand-in as a measurement
 const UNKNOWN_HOST = {
   cpuPercent: null,
   ramPercent: null,
@@ -37,9 +35,7 @@ const UNKNOWN_HOST = {
   restartQueue: null,
 } satisfies Omit<HostState, "ip" | "label">;
 
-// The 6px spine. Tailwind never sees `bg-${STATUS_TOKEN[status]}`, so the ladder is spelled out.
-// `unknown` is here for exhaustiveness only — ATTENTION_STATUSES excludes it, so it never reaches
-// a row, and a bot we cannot read is never an incident.
+// Spelled out because Tailwind never sees an interpolated `bg-${...}` class name
 const SPINE_CLASS: Record<BotStatus, string> = {
   live: "bg-success",
   drift: "bg-warning",
@@ -54,16 +50,11 @@ const SPINE_CLASS: Record<BotStatus, string> = {
 const ROW_BUTTON =
   "flex h-7 items-center rounded-[7px] border border-border bg-surface px-2.5 text-[11.5px] transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]";
 
-// When the status itself started. Only a down bot has a closed socket, so for the other four
-// attention statuses the heartbeat is seconds old however long the bot has been stuck — it would
-// render as a constant. Every branch is null today: the pong handler stamps no time, bot_cookie has
-// no 401 column, no captcha flag exists and the session is never published. The row prints "—"
-// rather than dating an incident to the moment we happened to look at it.
+// Only a down bot has a closed socket to date, and nothing writes a captcha flag — so it has none
 const incidentStartedAt = (bot: BotState, status: BotStatus): number | null => {
-  if (status === "down") return bot.ws.lastPongAt;
-  if (status === "auth") return bot.cookie.last401At;
+  if (status === "down") return bot.snapshot?.ws.lastPongAt ?? null;
   if (status === "captcha") return null;
-  return bot.session?.lastActivity ?? null;
+  return bot.snapshot?.session?.lastActivity ?? null;
 };
 
 interface Incident {
@@ -139,8 +130,7 @@ export function IncidentInbox() {
   const pushToast = useOverlaysStore((state) => state.pushToast);
 
   const bots = data?.bots ?? [];
-  // An unreadable bot is deliberately not an incident, but an inbox that went quiet about it would
-  // read as "the fleet is fine" — the empty state names them instead.
+  // Unreadable bots are not incidents, but the empty state still has to name them
   const unreadable = bots.filter(
     (bot) => deriveBotStatus(bot) === "unknown",
   ).length;
@@ -169,8 +159,7 @@ export function IncidentInbox() {
             ? `${explanation.slice(0, EXPLANATION_LIMIT)}…`
             : explanation,
         ageSeconds: startedAt === null ? null : secondsSince(startedAt, now),
-        // Nothing automatic clears an offline host or a captcha gate — a human has to. Everything
-        // else is already being worked by the reconnect loop.
+        // Only down and captcha need a human — the reconnect loop already works everything else
         owner:
           status === "down" || status === "captcha"
             ? "unassigned"

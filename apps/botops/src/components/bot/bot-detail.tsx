@@ -2,8 +2,8 @@
 
 import type {
   BotBudgets,
-  BotCookieState,
   BotLists,
+  BotStateSnapshot,
   BotWsState,
 } from "@bloxswaps/common";
 import {
@@ -27,6 +27,7 @@ import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
 import { Panel } from "@botops/src/components/ui/panel";
 import { StatusGlyph } from "@botops/src/components/ui/status-marker";
+import { MIN_COOKIE_ROTATION } from "@botops/src/constants/cookies";
 import { EVENT_SEVERITY_TEXT_CLASS } from "@botops/src/constants/events";
 import { ROUTES } from "@botops/src/constants/nav";
 import { BOT_TIMELINE_SIZE } from "@botops/src/constants/read-model";
@@ -39,10 +40,14 @@ import { useRunCommand } from "@botops/src/hooks/commands/useCommandMutations";
 import { useBot, useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
 import type { AccessGate } from "@botops/src/lib/access";
-import { adminGate, canRun, isAdmin } from "@botops/src/lib/access";
+import {
+  adminGate,
+  canRun,
+  commandGate,
+  isAdmin,
+} from "@botops/src/lib/access";
 import { ApiError } from "@botops/src/lib/api/instance";
 import {
-  cookieSeverity,
   deriveBotStatus,
   heartbeatSeverity,
   lobbyCountSeverity,
@@ -54,10 +59,8 @@ import {
   formatAge,
   formatDuration,
   formatHostPort,
-  formatTimeLeft,
   pluralize,
   secondsSince,
-  secondsUntil,
 } from "@botops/src/lib/format";
 import type { Impact } from "@botops/src/lib/impact";
 import { describeImpact } from "@botops/src/lib/impact";
@@ -95,33 +98,20 @@ import { notFound, useRouter } from "next/navigation";
 const HEADER_BUTTON_CLASS = "h-7 px-2.5 text-[11.5px]";
 const PANEL_BUTTON_CLASS = "h-[30px] px-[11px] text-[12px]";
 
-// Fewer than this many unfriend calls left in the minute is a warning — the handoff's threshold
-// table, which reads it off ROBLOX_UNFRIEND_RATE_LIMIT rather than storing it in the bot service.
+// Unfriend calls left in the minute below which the meter warns
 const UNFRIEND_WARNING_LEFT = 3;
 
-// Hours in the availability strip, one cell each
 const AVAILABILITY_HOURS = 12;
 const HOUR_SECONDS = 3600;
 
-// The host cards' wording for a reading nothing produces. One phrase across the console, so an
-// operator learns it once — never a 0, a dash or an empty bar standing in for a measurement.
 const NOT_REPORTED = "Not reported";
-
-// The panel's whole job is a confident call. Idle, drift and live all turn on the game session, so
-// with that missing there is nothing to be confident about. Each of these three lines is only shown
-// against the reading it is about being absent, so it says the bot is silent — not that the platform
-// can never know — and stops being shown the moment that bot reports.
-const UNDIAGNOSABLE_HEADLINE = "We cannot diagnose this bot";
-const UNDIAGNOSABLE_EXPLANATION =
-  "Its socket is open — that much we can see. It is not reporting the game session, lobby or emulator readings a diagnosis is written from, so any headline here would be a guess. The recovery paths below still run; read what each one touches before you use it.";
 
 const BUDGETS_UNREPORTED =
   "This bot is not reporting its block, unblock and unfriend budgets, so we cannot show you what is left in this minute.";
 const LISTS_UNREPORTED =
   "This bot is not reporting the size of its friends list or its blocklist.";
 
-// The diagnosis panel wears the bot's status colour — a 34% border over a 7% tint. Tailwind never
-// sees an interpolated class name, so every pair is spelled out.
+// Spelled out because Tailwind never sees an interpolated class name
 const DIAGNOSIS_SKIN: Record<BotStatus, string> = {
   live: "border-[color:color-mix(in_oklab,var(--success)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--success)_7%,var(--overlay)),var(--overlay))]",
   drift:
@@ -137,9 +127,7 @@ const DIAGNOSIS_SKIN: Record<BotStatus, string> = {
     "border-[color:color-mix(in_oklab,var(--muted)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--muted)_7%,var(--overlay)),var(--overlay))]",
 };
 
-// A healthy signal reads plain — only trouble earns a colour. "muted" is a state we measured and
-// know is quiet (a bot holding no leg); "unknown" is a state nobody measured. They share an ink but
-// never a wording: the value beside them reads "Idle" for one and "Not reported" for the other.
+// "muted" is a measured quiet (no leg), "unknown" is unmeasured — same ink, different wording
 type SignalTone = Severity | "muted";
 
 const SIGNAL_VALUE_CLASS: Record<SignalTone, string> = {
@@ -150,15 +138,18 @@ const SIGNAL_VALUE_CLASS: Record<SignalTone, string> = {
   muted: "text-muted",
 };
 
+// Null is the bot not reporting whether it is draining — never "in rotation"
+type Draining = BotStateSnapshot["drain"];
+
 // The toggle says what the click does next, not what the bot is doing now
-const drainTitle = (gate: AccessGate | null, draining: BotState["drain"]) => {
+const drainTitle = (gate: AccessGate | null, draining: Draining) => {
   if (gate) return gate.title;
   if (draining) return "Put this bot back in rotation";
   return "Finish the current leg and take no new ones";
 };
 
 // The label doubles as the readout, so an unknown state names itself instead of borrowing "Drain"
-const drainLabel = (draining: BotState["drain"]) => {
+const drainLabel = (draining: Draining) => {
   if (draining === null) return NOT_REPORTED;
   return draining ? "Draining" : "Drain";
 };
@@ -172,35 +163,49 @@ interface Signal {
   note: string;
 }
 
-// The socket tile tracks the heartbeat rather than the derived bot status: a socket can be open and
-// still be two pings late, which is the thing the tile exists to show. bots:live settles open vs
-// closed on its own, so a missing pong time downgrades the reading without denying the socket.
-const socketStatus = (ws: BotWsState, severity: Severity): BotStatus => {
+type Snapshot = BotStateSnapshot | null;
+type Ws = BotWsState | null;
+type Session = BotStateSnapshot["session"];
+
+const UNREPORTED_NOTE = "nothing on record for this bot";
+
+// Tracks the heartbeat, not the derived status — an open socket can still be two pings late
+const socketStatus = (ws: Ws, severity: Severity): BotStatus => {
+  if (ws === null) return "unknown";
   if (!ws.open) return "down";
   if (severity === "unknown") return "unknown";
   if (severity === "ok") return "live";
   return "drift";
 };
 
-const socketValue = (open: BotWsState["open"], beatSeconds: number | null) => {
-  if (!open) return "Closed";
+const socketValue = (ws: Ws, beatSeconds: number | null) => {
+  if (ws === null) return NOT_REPORTED;
+  if (!ws.open) return "Closed";
   if (beatSeconds === null) return NOT_REPORTED;
   return `${beatSeconds}s ago`;
 };
 
-const wsNote = (missedPongs: BotWsState["missedPongs"]) =>
-  missedPongs === null
-    ? `no pong count on record · pinged every ${WS_HEARTBEAT_INTERVAL / 1000}s`
-    : `${missedPongs}/${WS_MAX_MISSED_PONGS} missed pongs · pinged every ${WS_HEARTBEAT_INTERVAL / 1000}s`;
+const socketTone = (ws: Ws, severity: Severity): SignalTone => {
+  if (ws === null) return "unknown";
+  return ws.open ? severity : "danger";
+};
 
-const sessionStatus = (session: BotState["session"]): BotStatus => {
+const wsNote = (ws: Ws) => {
+  const ping = `pinged every ${WS_HEARTBEAT_INTERVAL / 1000}s`;
+  if (ws === null || ws.missedPongs === null) {
+    return `no pong count on record · ${ping}`;
+  }
+  return `${ws.missedPongs}/${WS_MAX_MISSED_PONGS} missed pongs · ${ping}`;
+};
+
+const sessionStatus = (session: Session): BotStatus => {
   if (session === null) return "unknown";
   if (!session.inGame) return "idle";
   if (!session.inOwnServer) return "drift";
   return "live";
 };
 
-const sessionValue = (session: BotState["session"]) => {
+const sessionValue = (session: Session) => {
   if (session === null) return NOT_REPORTED;
   if (!session.inGame) return "No session";
   if (!session.inOwnServer) return "Wrong lobby";
@@ -213,106 +218,97 @@ const sessionNote = (
   captchaSince: BotDetailPayload["captchaSince"],
   now: number,
 ) => {
-  if (bot.captcha && captchaSince !== null) {
+  const session = bot.snapshot?.session ?? null;
+  if (bot.snapshot?.captcha && captchaSince !== null) {
     return `captcha gate first seen ${formatAge(secondsSince(captchaSince, now))}`;
   }
-  if (bot.session === null) {
+  if (session === null) {
     return "the presence check alerts on its result, then discards it";
   }
-  if (bot.session.inGame) return `place ${bot.placeId ?? "id not on record"}`;
+  if (session.inGame) return `place ${bot.placeId ?? "id not on record"}`;
   return "app at the menu, or crash-looped after launch";
 };
 
-// An absent lobby key is the lobby being gone, and the bot counts itself, so a live lobby can never
-// read 0 — rendering one would invent an empty room rather than admit to an unread key.
+// The bot counts itself, so a live lobby can never read 0 — an absent key is a lobby gone
 const lobbyStatus = (severity: Severity): BotStatus => {
   if (severity === "unknown") return "unknown";
   return severity === "ok" ? "live" : "drift";
 };
 
-const lobbyNote = (ageSeconds: number | null, severity: Severity) => {
-  if (ageSeconds === null) {
-    return `no count on record — the ${LOBBY_COUNT_TTL_SECONDS}s lobby key is gone`;
-  }
+const lobbyNote = (
+  snapshot: Snapshot,
+  ageSeconds: number | null,
+  severity: Severity,
+) => {
+  if (!snapshot) return UNREPORTED_NOTE;
+  if (ageSeconds === null)
+    return "no lobby on record — the bot says it is gone";
   if (severity === "warn") {
-    return `count stale — the ${LOBBY_COUNT_TTL_SECONDS}s TTL expired`;
+    return `count stale — last reconciled over ${LOBBY_COUNT_TTL_SECONDS}s ago`;
   }
   return `reconciled ${ageSeconds}s ago`;
 };
 
-const cookieStatus = (cookie: BotCookieState): BotStatus => {
-  if (cookie.state === null) return "unknown";
-  if (cookie.state === "rejected") return "auth";
-  if (cookie.state === "expiring") return "captcha";
+// A bot_cookie row count — nothing records whether Roblox still accepts any of them
+const cookieStatus = (cookieCount: BotState["cookieCount"]): BotStatus => {
+  if (cookieCount === 0) return "down";
+  if (cookieCount < MIN_COOKIE_ROTATION) return "captcha";
   return "live";
 };
 
-// A null state makes the two timestamps unknown too, so "no expiry on record" is only sayable below
-const cookieValue = (cookie: BotCookieState, now: number) => {
-  if (cookie.state === null) return NOT_REPORTED;
-  if (cookie.state === "rejected") return "Rejected (401)";
-  if (cookie.expiresAt === null) return "Valid, no expiry on record";
-  return cookie.state === "expiring"
-    ? formatTimeLeft(secondsUntil(cookie.expiresAt, now))
-    : "Valid";
-};
+type Emulator = BotStateSnapshot["emulator"];
 
-// The row count is a real reading even when the health triple beside it is not
-const cookieNote = (cookie: BotCookieState) => {
-  const rotation = `${pluralize(cookie.inRotation, "cookie")} in rotation`;
-  if (cookie.state === null)
-    return `${rotation} · nothing records cookie health`;
-  return rotation;
-};
-
-const emulatorStatus = (emulator: BotState["emulator"]): BotStatus => {
+const emulatorStatus = (emulator: Emulator): BotStatus => {
   if (emulator === null) return "unknown";
   return emulator.adbOk ? "live" : "down";
 };
 
-const emulatorValue = (emulator: BotState["emulator"], now: number) => {
+const emulatorValue = (emulator: Emulator, now: number) => {
   if (emulator === null) return NOT_REPORTED;
   if (emulator.bootedAt === null) return "Not booted";
   return `${formatDuration(secondsSince(emulator.bootedAt, now))} up`;
 };
 
 // The address comes off the bot row, so it is worth quoting even when nothing has probed it
-const emulatorNote = (bot: BotState) => {
+const emulatorNote = (bot: BotState, emulator: Emulator) => {
   const address = formatHostPort(bot.ip, bot.adbPort);
-  if (bot.emulator === null) return `nothing probes adb — ${address} on record`;
-  return bot.emulator.adbOk
+  if (emulator === null) return `nothing probes adb — ${address} on record`;
+  return emulator.adbOk
     ? `adb reachable at ${address}`
     : "adb unreachable — check adb-remote on the host";
 };
 
-// A bot holding no leg is parked, not healthy — the bar glyph says so without claiming success.
-// bot_trade answers that outright, so "Idle" here is a measurement, unlike a missing start time.
-const tradeStatus = (
-  trade: BotState["trade"],
-  severity: Severity,
-): BotStatus => {
-  if (trade === null) return "drain";
+// A silent bot is not idle — calling it that is how an operator restarts a bot mid-trade
+const tradeStatus = (snapshot: Snapshot, severity: Severity): BotStatus => {
+  if (!snapshot) return "unknown";
+  if (!snapshot.trade) return "drain";
   if (severity === "unknown") return "unknown";
   if (severity === "ok") return "live";
   return "captcha";
 };
 
-const tradeValue = (
-  trade: BotState["trade"],
-  elapsedSeconds: number | null,
-) => {
-  if (trade === null) return "Idle";
+const tradeValue = (snapshot: Snapshot, elapsedSeconds: number | null) => {
+  if (!snapshot) return NOT_REPORTED;
+  if (!snapshot.trade) return "Idle";
   if (elapsedSeconds === null) return NOT_REPORTED;
   return `${elapsedSeconds}s`;
 };
 
-const tradeNote = (trade: BotState["trade"], elapsedSeconds: number | null) => {
-  if (trade === null) return "no leg in progress";
+const tradeTone = (snapshot: Snapshot, severity: Severity): SignalTone => {
+  if (!snapshot) return "unknown";
+  return snapshot.trade ? severity : "muted";
+};
+
+const tradeNote = (snapshot: Snapshot, elapsedSeconds: number | null) => {
+  if (!snapshot) return UNREPORTED_NOTE;
+  if (!snapshot.trade) return "no leg in progress";
+
+  const { botTradeId, robloxUsername } = snapshot.trade;
   const cap =
     elapsedSeconds === null
       ? "no start time on record"
       : `${MAX_TRADE_TIMEOUT}s cap`;
-  return `${trade.robloxUsername} · botTrade #${trade.botTradeId} · ${cap}`;
+  return `${robloxUsername} · botTrade #${botTradeId} · ${cap}`;
 };
 
 const blockSeverity = (left: BotBudgets["block"]): Severity => {
@@ -329,69 +325,69 @@ const buildSignals = (
   captchaSince: BotDetailPayload["captchaSince"],
   now: number,
 ): Signal[] => {
-  const beat =
-    bot.ws.lastPongAt === null ? null : secondsSince(bot.ws.lastPongAt, now);
+  const { snapshot } = bot;
+  const ws = snapshot?.ws ?? null;
+  const session = snapshot?.session ?? null;
+  const lobby = snapshot?.lobby ?? null;
+  const emulator = snapshot?.emulator ?? null;
+
+  const beat = ws?.lastPongAt == null ? null : secondsSince(ws.lastPongAt, now);
   const beatSeverity = heartbeatSeverity(beat);
   const lobbyAge =
-    bot.lobby === null ? null : secondsSince(bot.lobby.reconciledAt, now);
+    lobby === null ? null : secondsSince(lobby.reconciledAt, now);
   const lobbySeverity = lobbyCountSeverity(lobbyAge);
-  const elapsed =
-    bot.trade === null || bot.trade.startedAt === null
-      ? null
-      : secondsSince(bot.trade.startedAt, now);
+  const startedAt = snapshot?.trade?.startedAt ?? null;
+  const elapsed = startedAt === null ? null : secondsSince(startedAt, now);
   const tradeSeverity = tradeElapsedSeverity(elapsed);
 
   return [
     {
       label: "Socket",
       icon: PlugsConnectedIcon,
-      status: socketStatus(bot.ws, beatSeverity),
-      value: socketValue(bot.ws.open, beat),
-      tone: bot.ws.open ? beatSeverity : "danger",
-      note: wsNote(bot.ws.missedPongs),
+      status: socketStatus(ws, beatSeverity),
+      value: socketValue(ws, beat),
+      tone: socketTone(ws, beatSeverity),
+      note: wsNote(ws),
     },
     {
       label: "Game session",
       icon: GameControllerIcon,
-      status: sessionStatus(bot.session),
-      value: sessionValue(bot.session),
-      tone: STATUS_SEVERITY[sessionStatus(bot.session)],
+      status: sessionStatus(session),
+      value: sessionValue(session),
+      tone: STATUS_SEVERITY[sessionStatus(session)],
       note: sessionNote(bot, captchaSince, now),
     },
     {
       label: "Lobby",
       icon: UsersThreeIcon,
       status: lobbyStatus(lobbySeverity),
-      value:
-        bot.lobby === null
-          ? NOT_REPORTED
-          : pluralize(bot.lobby.count, "player"),
+      value: lobby === null ? NOT_REPORTED : pluralize(lobby.count, "player"),
       tone: lobbySeverity,
-      note: lobbyNote(lobbyAge, lobbySeverity),
+      note: lobbyNote(snapshot, lobbyAge, lobbySeverity),
     },
     {
-      label: "Cookie",
+      label: "Cookies",
       icon: CookieIcon,
-      status: cookieStatus(bot.cookie),
-      value: cookieValue(bot.cookie, now),
-      tone: cookieSeverity(bot.cookie.state),
-      note: cookieNote(bot.cookie),
+      status: cookieStatus(bot.cookieCount),
+      value: pluralize(bot.cookieCount, "cookie"),
+      tone: STATUS_SEVERITY[cookieStatus(bot.cookieCount)],
+      note: "on file in bot_cookie · nothing records whether Roblox still takes them",
     },
     {
       label: "Emulator",
       icon: DesktopTowerIcon,
-      status: emulatorStatus(bot.emulator),
-      value: emulatorValue(bot.emulator, now),
-      tone: STATUS_SEVERITY[emulatorStatus(bot.emulator)],
-      note: emulatorNote(bot),
+      status: emulatorStatus(emulator),
+      value: emulatorValue(emulator, now),
+      tone: STATUS_SEVERITY[emulatorStatus(emulator)],
+      note: emulatorNote(bot, emulator),
     },
     {
       label: "Trade",
       icon: SwapIcon,
-      status: tradeStatus(bot.trade, tradeSeverity),
-      value: tradeValue(bot.trade, elapsed),
-      tone: bot.trade === null ? "muted" : tradeSeverity,
-      note: tradeNote(bot.trade, elapsed),
+      status: tradeStatus(snapshot, tradeSeverity),
+      value: tradeValue(snapshot, elapsed),
+      tone: tradeTone(snapshot, tradeSeverity),
+      note: tradeNote(snapshot, elapsed),
     },
   ];
 };
@@ -402,8 +398,7 @@ const hourSeverity = (inHour: FleetEvent[]): Severity => {
   return "ok";
 };
 
-// The read model keeps no availability history, so the strip is built from the same events the
-// timeline shows: one cell per hour, worst severity in the hour wins.
+// No availability history in the read model — built from the timeline, worst severity per hour
 const buildAvailability = (
   timeline: FleetEvent[],
   now: number,
@@ -423,8 +418,7 @@ const buildAvailability = (
     };
   });
 
-// A cell here is titled "9h ago" and keeps its severity in the colour alone, so the strip is read out
-// as the hours that were not clean rather than as 12 unlabelled buckets.
+// Cells carry severity in colour alone, so the summary names the hours that were not clean
 const availabilitySummary = (cells: AvailabilityCell[]) => {
   const flagged = cells.filter((cell) => cell.severity !== "ok");
   if (flagged.length === 0) return `All ${AVAILABILITY_HOURS} hours healthy`;
@@ -502,15 +496,15 @@ function BotHeader({
   const openRdp = useOverlaysStore((state) => state.openRdp);
   const pushToast = useOverlaysStore((state) => state.pushToast);
 
-  // With no drain state on record the toggle cannot say which way it would flip, so it is gated
-  // rather than rendered unpressed — an untinted chip reads as "in rotation", which we do not know.
+  // Gated rather than rendered unpressed — an untinted chip would read as "in rotation"
+  const draining = bot.snapshot?.drain ?? null;
   const drainGate: AccessGate | null =
-    bot.drain === null
+    draining === null
       ? {
           title: "Drain state not reported",
           body: "Nothing records whether this bot is draining, so we cannot tell you what this toggle would change.",
         }
-      : adminGate(canRun(role, "setDrain"), "Draining a bot");
+      : commandGate(canRun(role, "setDrain"), "Draining a bot", bot, host);
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -546,10 +540,10 @@ function BotHeader({
         <button
           aria-disabled={drainGate !== null}
           // No state to advertise means no toggle: the control drops to a plain gated button
-          aria-pressed={bot.drain ?? undefined}
+          aria-pressed={draining ?? undefined}
           className={cn(
             "flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-surface px-2.5 text-[11.5px] text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]",
-            bot.drain &&
+            draining &&
               "border-[color:color-mix(in_oklab,var(--warning)_50%,var(--border))] bg-[color:color-mix(in_oklab,var(--warning)_16%,var(--surface))]",
             drainGate && "opacity-50",
           )}
@@ -566,14 +560,14 @@ function BotHeader({
             runCommand.mutate({
               name: "setDrain",
               botId: bot.botId,
-              drain: !bot.drain,
+              drain: !draining,
             });
           }}
-          title={drainTitle(drainGate, bot.drain)}
+          title={drainTitle(drainGate, draining)}
           type="button"
         >
           <FunnelIcon size={14} />
-          {drainLabel(bot.drain)}
+          {drainLabel(draining)}
         </button>
 
         <GatedButton
@@ -617,22 +611,20 @@ function DiagnosisPanel({
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
   const openRdp = useOverlaysStore((state) => state.openRdp);
 
-  // "unknown" is the one status whose inputs were never measured, so there is nothing to diagnose
-  // from and no fix to recommend. Every other branch of diagnose() reads a reading we actually have.
-  const diagnosis =
-    status === "unknown" ? null : diagnose(bot, host, fleet, now);
+  const diagnosis = diagnose(bot, host, fleet, now);
   const impacts = describeImpact(bot, host, now);
 
   const handlers: Record<
     DiagnosisFixKind,
     { gate: AccessGate | null; run: () => void }
   > = {
+    // Reaching the host is the one action that does not depend on the bot reporting anything
     rdp: {
       gate: adminGate(isAdmin(role), "Opening a host session"),
       run: () => openRdp(host, bot),
     },
     restart: {
-      gate: adminGate(canRun(role, "restartBot"), "Restart bot"),
+      gate: commandGate(canRun(role, "restartBot"), "Restart bot", bot, host),
       run: () =>
         openConfirm({
           title: `Restart ${bot.name}?`,
@@ -644,15 +636,19 @@ function DiagnosisPanel({
         }),
     },
     vipRestart: {
-      gate: adminGate(canRun(role, "resetVipServer"), "Reset VIP + restart"),
+      gate: commandGate(
+        canRun(role, "resetVipServer"),
+        "Reset VIP + restart",
+        bot,
+        host,
+      ),
       run: () =>
         openConfirm({
           title: `Reset ${bot.name}'s VIP server and restart?`,
           sub: "Rotates the join code, kicks everyone inside, then relaunches so the bot rejoins on the new code.",
           cta: "Reset VIP + restart",
           impacts,
-          // Chained rather than fired together: the relaunch is only worth running once the new
-          // join code has been persisted.
+          // Chained: the relaunch is only worth running once the new join code is persisted
           onRun: () =>
             runCommand.mutate(
               { name: "resetVipServer", botId: bot.botId },
@@ -664,7 +660,12 @@ function DiagnosisPanel({
         }),
     },
     emulator: {
-      gate: adminGate(canRun(role, "restartEmulator"), "Power-cycle emulator"),
+      gate: commandGate(
+        canRun(role, "restartEmulator"),
+        "Power-cycle emulator",
+        bot,
+        host,
+      ),
       run: () =>
         openConfirm({
           title: `Power-cycle ${bot.name}'s emulator?`,
@@ -676,7 +677,12 @@ function DiagnosisPanel({
         }),
     },
     drain: {
-      gate: adminGate(canRun(role, "setDrain"), "Taking a bot out of drain"),
+      gate: commandGate(
+        canRun(role, "setDrain"),
+        "Taking a bot out of drain",
+        bot,
+        host,
+      ),
       run: () =>
         runCommand.mutate({
           name: "setDrain",
@@ -686,18 +692,6 @@ function DiagnosisPanel({
     },
   };
 
-  // The three recovery paths below stay whatever happens — an undiagnosable bot is still one an
-  // operator has to act on. Only the primary recommendation drops out, because it was the guess.
-  const recommended = diagnosis && (
-    <GatedButton
-      gate={handlers[diagnosis.fix.kind].gate}
-      icon={FIX_ICONS[diagnosis.fix.icon]}
-      label={diagnosis.fix.label}
-      onRun={handlers[diagnosis.fix.kind].run}
-      variant="primary"
-    />
-  );
-
   return (
     <section className={cn("rounded-lg border p-pane", DIAGNOSIS_SKIN[status])}>
       <div className="flex items-center gap-2">
@@ -706,15 +700,19 @@ function DiagnosisPanel({
           className={STATUS_TEXT_CLASS[status]}
           size={16}
         />
-        <h2 className="font-bold text-[13px]">
-          {diagnosis ? diagnosis.headline : UNDIAGNOSABLE_HEADLINE}
-        </h2>
+        <h2 className="font-bold text-[13px]">{diagnosis.headline}</h2>
       </div>
       <p className="mt-2 max-w-[78ch] text-[12.5px] text-muted leading-[1.6]">
-        {diagnosis ? diagnosis.explanation : UNDIAGNOSABLE_EXPLANATION}
+        {diagnosis.explanation}
       </p>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {recommended}
+        <GatedButton
+          gate={handlers[diagnosis.fix.kind].gate}
+          icon={FIX_ICONS[diagnosis.fix.icon]}
+          label={diagnosis.fix.label}
+          onRun={handlers[diagnosis.fix.kind].run}
+          variant="primary"
+        />
         <GatedButton
           gate={handlers.restart.gate}
           label="Restart bot"
@@ -749,8 +747,7 @@ function SignalCard({ signal }: { signal: Signal }) {
         <span className="font-semibold text-[9.5px] text-muted uppercase tracking-[0.08em]">
           {signal.label}
         </span>
-        {/* The value below names the state in words, so this glyph is a redundant severity cue and
-            carries no screen-reader copy of its own — unlike StatusMarker. */}
+        {/* Redundant cue — the value names the state, so no screen-reader copy of its own */}
         <span aria-hidden className="ml-auto" data-st={signal.status} />
       </div>
       <div
@@ -768,8 +765,7 @@ function SignalCard({ signal }: { signal: Signal }) {
   );
 }
 
-// A meter with no numerator is not drawn at all: a bar at 0% reads as an exhausted budget or an
-// empty list, which is the opposite of "nobody measured it". Same wording as the host cards.
+// No meter at all — a 0% bar reads as an exhausted budget, not as an unmeasured one
 function Unreported({ reason }: { reason: string }) {
   return (
     <div>
@@ -796,8 +792,7 @@ function BudgetMeters({ budgets }: { budgets: BotBudgets }) {
         value={budgets.unblock}
         valueLabel={`${budgets.unblock} of ${ROBLOX_UNBLOCK_RATE_LIMIT} left`}
       />
-      {/* Nothing counts unfriend calls, so an empty bar here would read as a spent budget rather
-          than an untaken measurement — the limit is still worth naming, the remainder is not. */}
+      {/* Nothing counts unfriend calls — the limit is worth naming, the remainder is not */}
       <Meter
         label="unfriend"
         maxValue={ROBLOX_UNFRIEND_RATE_LIMIT}
@@ -853,24 +848,27 @@ function ListMeters({ lists }: { lists: BotLists }) {
 }
 
 function BudgetPanel({ bot }: { bot: BotState }) {
+  const budgets = bot.snapshot?.budgets ?? null;
+  const lists = bot.snapshot?.lists ?? null;
+
   return (
     <Panel meta="per account, per 60s" title="Roblox rate-limit budget">
       <div className="p-pane">
         <div className="flex flex-col gap-2.5">
-          {bot.budgets === null ? (
+          {budgets === null ? (
             <Unreported reason={BUDGETS_UNREPORTED} />
           ) : (
-            <BudgetMeters budgets={bot.budgets} />
+            <BudgetMeters budgets={budgets} />
           )}
         </div>
 
         <div className="my-3 h-px bg-separator" />
 
         <div className="flex flex-col gap-2.5">
-          {bot.lists === null ? (
+          {lists === null ? (
             <Unreported reason={LISTS_UNREPORTED} />
           ) : (
-            <ListMeters lists={bot.lists} />
+            <ListMeters lists={lists} />
           )}
         </div>
       </div>
@@ -936,27 +934,27 @@ function ActionsPanel({
   const runCommand = useRunCommand();
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
 
-  // Both sweeps run over whatever is on the account, so an unread list size changes the sentence
-  // rather than the action — never a count we did not take.
+  // An unread list size changes the sentence, not the action
+  const lists = bot.snapshot?.lists ?? null;
   const blocklistImpact: Impact =
-    bot.lists === null
+    lists === null
       ? {
           text: `Every account on the list is unblocked, paced at ${ROBLOX_UNBLOCK_RATE_LIMIT} per 60s — nothing reports how many that is`,
           severity: "unknown",
         }
       : {
-          text: `${pluralize(bot.lists.blocklist, "account")} to unblock, paced at ${ROBLOX_UNBLOCK_RATE_LIMIT} per 60s`,
+          text: `${pluralize(lists.blocklist, "account")} to unblock, paced at ${ROBLOX_UNBLOCK_RATE_LIMIT} per 60s`,
           severity: "ok",
         };
 
   const cleanupImpact: Impact =
-    bot.lists === null
+    lists === null
       ? {
           text: `Both lists sweep back under ${LIST_CLEANUP_THRESHOLD} entries — neither size is reported`,
           severity: "unknown",
         }
       : {
-          text: `Friends ${bot.lists.friends} and blocklist ${bot.lists.blocklist} sweep back under ${LIST_CLEANUP_THRESHOLD} entries`,
+          text: `Friends ${lists.friends} and blocklist ${lists.blocklist} sweep back under ${LIST_CLEANUP_THRESHOLD} entries`,
           severity: "ok",
         };
 
@@ -969,7 +967,7 @@ function ActionsPanel({
     {
       label: "Clear lobby",
       icon: BroomIcon,
-      gate: adminGate(canRun(role, "clearLobby"), "Clear lobby"),
+      gate: commandGate(canRun(role, "clearLobby"), "Clear lobby", bot, host),
       run: () =>
         openConfirm({
           title: `Clear ${bot.name}'s lobby?`,
@@ -983,7 +981,12 @@ function ActionsPanel({
     {
       label: "Clear blocklist",
       icon: ProhibitInsetIcon,
-      gate: adminGate(canRun(role, "clearBlocklist"), "Clear blocklist"),
+      gate: commandGate(
+        canRun(role, "clearBlocklist"),
+        "Clear blocklist",
+        bot,
+        host,
+      ),
       run: () =>
         openConfirm({
           title: `Clear ${bot.name}'s blocklist?`,
@@ -1007,7 +1010,7 @@ function ActionsPanel({
     {
       label: "Cleanup (unfriend + unblock)",
       icon: UserMinusIcon,
-      gate: adminGate(canRun(role, "cleanupBot"), "Cleanup"),
+      gate: commandGate(canRun(role, "cleanupBot"), "Cleanup", bot, host),
       run: () =>
         openConfirm({
           title: `Clean up ${bot.name}?`,
@@ -1028,14 +1031,24 @@ function ActionsPanel({
     {
       label: "Sync inventory",
       icon: ArrowsClockwiseIcon,
-      gate: adminGate(canRun(role, "syncBotInventory"), "Sync inventory"),
+      gate: commandGate(
+        canRun(role, "syncBotInventory"),
+        "Sync inventory",
+        bot,
+        host,
+      ),
       run: () =>
         runCommand.mutate({ name: "syncBotInventory", botId: bot.botId }),
     },
     {
       label: "Reset VIP server",
       icon: KeyIcon,
-      gate: adminGate(canRun(role, "resetVipServer"), "Reset VIP server"),
+      gate: commandGate(
+        canRun(role, "resetVipServer"),
+        "Reset VIP server",
+        bot,
+        host,
+      ),
       run: () =>
         openConfirm({
           title: `Reset ${bot.name}'s VIP server?`,
@@ -1049,8 +1062,7 @@ function ActionsPanel({
     {
       label: "Pull settlement journal",
       icon: FileTextIcon,
-      // The bot writes the journal on the emulator, but the admin gateway has no command for
-      // reading it back yet, so this stays visible and inert rather than pretending to work.
+      // No gateway command reads the journal back yet — visible and inert rather than fake
       gate: {
         title: "Not exposed yet",
         body: "The bot service has no settlement-journal command on its admin gateway, so this cannot run from here.",
@@ -1106,7 +1118,7 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
   if (!host) {
     return (
       <EmptyState
-        message={`Waiting for ${bot.host} to report in — a host snapshot expires after 60 seconds, and this bot's diagnosis is written against its host.`}
+        message={`${bot.host} is not in this read of the roster, and this bot's diagnosis is written against its host. The next poll will pick it up.`}
       />
     );
   }

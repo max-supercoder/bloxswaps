@@ -7,9 +7,7 @@ interface FeedState {
   paused: boolean;
   // Seconds the numbers on screen have been frozen. Only runs while connection is not "live".
   staleSeconds: number;
-  // Epoch ms of the newest state we trust. This is the clock every age and elapsed time on
-  // screen is measured against, and it stops advancing the moment the feed stops being live —
-  // a dashboard that keeps counting after losing its socket looks identical to a fleet going dark.
+  // Epoch ms of the newest trusted state — every age is measured against it, frozen when not live
   lastGoodAt: number;
 }
 

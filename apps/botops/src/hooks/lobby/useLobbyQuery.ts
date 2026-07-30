@@ -9,8 +9,7 @@ export const lobbyKeys = {
   players: (botId: Bot["id"]) => [...lobbyKeys.all, "players", botId] as const,
 };
 
-// This is a live round trip into the bot's own VIP server, not a Redis read, so it is paced slower
-// than the fleet snapshots and only runs once a bot is picked.
+// A live round trip into the bot's own VIP server, not a Redis read — hence the slower pace
 export const useLobbyPlayers = (botId: Bot["id"]) => {
   const paused = useFeedStore((state) => state.paused);
 
@@ -18,8 +17,7 @@ export const useLobbyPlayers = (botId: Bot["id"]) => {
     queryKey: lobbyKeys.players(botId),
     queryFn: () => commands.lobbyPlayers(botId),
     enabled: Boolean(botId),
-    // A paused feed freezes the clock the mid-trade banner ages against, so a leg that starts after
-    // the pause would clamp to 0s elapsed while it walks toward the self-cancel cap
+    // A paused clock would clamp a leg that starts after the pause to 0s elapsed
     refetchInterval: paused ? false : LOBBY_POLL_INTERVAL_MS,
   });
 };

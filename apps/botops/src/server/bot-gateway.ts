@@ -16,8 +16,7 @@ import { RouteError } from "./errors";
 // The connect handshake is a round trip, not a recovery — it fails fast or not at all.
 const CONNECT_TIMEOUT_MS = 15_000;
 
-// syncAllBotInventories and updateItemImages register their callback as the FIRST socket argument,
-// so they must be emitted with no payload at all.
+// These register their ack callback as the FIRST socket argument, so they take no payload at all.
 const CALLBACK_FIRST_COMMANDS: BotCommandName[] = [
   "syncAllBotInventories",
   "updateItemImages",
@@ -43,10 +42,7 @@ const commandSchema = z.discriminatedUnion("name", [
   withBotId("resetVipServer"),
   withOptionalBotId("getLobbyPlayerStatuses"),
   withOptionalBotId("clearLobby"),
-  // clearBlocklist and cleanupBot throw "botId is required" in the gateway — only
-  // getLobbyPlayerStatuses, clearLobby and triggerItemDetailsSync go through resolveTargetBotId and
-  // can fall back to whichever bot is available. Requiring it here makes an omission a 400 at parse
-  // time rather than a 502 relayed back from the bot service.
+  // The gateway rejects these without a botId — requiring it here makes an omission a 400, not a 502
   withRequiredSweepTarget("clearBlocklist"),
   z.object({
     name: z.literal("clearAllBlocklists"),
@@ -99,14 +95,7 @@ const commandSchema = z.discriminatedUnion("name", [
   }),
 ]);
 
-// Extra ack fields (the lobby player list, the clear-lobby counts, an inventory read's `data`) ride
-// along untouched; the api client declares the richer shape per command, exactly as apps/web
-// declares a response DTO.
-//
-// `message` is OPTIONAL because five implemented handlers never send one — getBotInventory,
-// getUserInventory, syncAllBotInventories, triggerItemDetailsSync and updateItemImages answer with
-// `data` / `results` / `updated`+`skipped` instead. Requiring it turned a working command into a
-// 502 and threw away the payload, which for the two inventory reads is the entire point of calling.
+// `message` is optional: five handlers ack with `data`/`results` instead, and requiring it 502s them
 const ackSchema = z
   .object({ success: z.boolean(), message: z.string().optional() })
   .passthrough();
@@ -149,10 +138,7 @@ export const sendCommand = async (
 
   const socket = io(BOT_SOCKETIO_URL, {
     path: "/socket.io/",
-    // websocket first, but an ingress that does not forward the Upgrade header fails it outright —
-    // admin traffic to this gateway has historically gone over polling. Listing polling second is
-    // not enough on its own: socket.io-client gives up after the first transport unless
-    // tryAllTransports is set, which is why a proxied gateway reads as "websocket error".
+    // socket.io-client gives up after the first transport unless tryAllTransports is set
     transports: ["websocket", "polling"],
     tryAllTransports: true,
     auth: { key: SITE_AUTH_KEY },
@@ -165,8 +151,6 @@ export const sendCommand = async (
       socket.once("connect", resolve);
       socket.once("connect_error", (error: Error) =>
         reject(
-          // "unreachable" and "the command failed" are different problems with different fixes, so
-          // the operator gets to see which one happened.
           new RouteError(
             `Could not reach the bot service to send the command: ${error.message}`,
             502,
@@ -181,10 +165,7 @@ export const sendCommand = async (
       .timeout(commandTimeoutMs(name))
       .emitWithAck(name, ...args)
       .catch(() => {
-        // emitWithAck rejects on timeout with a bare Error. The command WAS sent, so this is an
-        // unknown outcome, not a failure — a restart routinely outlives any budget. Saying
-        // "something went wrong" here is what makes an operator click Restart again, which
-        // force-clears the in-flight attempt mid-launch.
+        // The command was sent, so a timeout is an unknown outcome rather than a failure
         throw new RouteError(
           `${name} was sent, but the bot service did not answer within ${Math.round(commandTimeoutMs(name) / 1000)}s. It may still be running — check the bot's state before sending it again.`,
           504,

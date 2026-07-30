@@ -39,8 +39,7 @@ const SEVERITY_CHIPS: { key: SeverityFilter; label: string }[] = [
   { key: "debug", label: "Debug" },
 ];
 
-// The fleet emits continuously, so the term the buffer is filtered on settles before it is used —
-// filtering thousands of rows on every keystroke is what makes a live table feel broken.
+// Filtering thousands of rows on every keystroke is what makes a live table feel broken
 const useSettledQuery = (value: string, delayMs: number) => {
   const [settled, setSettled] = useState(value);
 
@@ -85,8 +84,6 @@ function EventRow({ event, botName, now }: EventRowProps) {
         <span className="truncate" title={event.message}>
           {event.message}
         </span>
-        {/* The one field worth reading on a cancellation, so it ships as its own tag rather than
-            only as prose inside the message */}
         {event.cancelReason && (
           <span className="flex-none rounded-full bg-surface px-1.5 py-px font-mono text-[10px] text-warning">
             {event.cancelReason}
@@ -121,8 +118,7 @@ export function EventStream() {
     [bots],
   );
 
-  // The feed clock re-renders this screen every second, so the one expensive thing it does runs on
-  // a change of filter or buffer instead — never on a change of clock.
+  // The feed clock re-renders this screen every second — the filter must not run with it
   const rows = useMemo(
     () =>
       (events ?? []).filter((event) => {
@@ -144,8 +140,7 @@ export function EventStream() {
     overscan: EVENT_OVERSCAN_ROWS,
   });
 
-  // Rows are measured from the DOM as well as estimated, so a density switch has to reach the rows
-  // the virtualiser already sized under the old --rh.
+  // Rows are DOM-measured too, so a density switch has to re-measure what the old --rh sized
   // biome-ignore lint/correctness/useExhaustiveDependencies: trigger-only — density is not read here
   useEffect(() => {
     virtualizer.measure();
@@ -160,8 +155,7 @@ export function EventStream() {
 
   if (!events) return <EmptyState message="Reading the event stream…" />;
 
-  // An empty buffer is not an empty fleet: nothing on the platform writes this stream, so the
-  // filters below would only ever narrow nothing down to nothing.
+  // An empty buffer is not an empty fleet — nothing writes this stream yet
   if (events.length === 0) {
     return (
       <EmptyState
@@ -215,16 +209,14 @@ export function EventStream() {
             <span>Message</span>
           </DataTableHeader>
 
-          {/* The virtualiser owns this element: it reads the scroll offset off it, and the rows
-              inside are positioned rather than laid out. */}
+          {/* The virtualiser owns this element — it reads the scroll offset off it */}
           <div className="max-h-[560px] overflow-y-auto" ref={scrollRef}>
             <div
               className="relative w-full"
               style={{ height: virtualizer.getTotalSize() }}
             >
               {virtualizer.getVirtualItems().map((virtualRow) => {
-                // The virtualiser counts these same rows, so the miss is the index signature
-                // being honest rather than a case that happens
+                // Never misses — the virtualiser counts these same rows
                 const event = rows[virtualRow.index];
                 if (!event) return null;
 

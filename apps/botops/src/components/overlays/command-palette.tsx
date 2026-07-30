@@ -98,7 +98,7 @@ export function CommandPalette() {
   const role = operator?.role ?? "none";
 
   const confirmRestartOffline = (targets: BotState[]) => {
-    const holding = targets.filter((bot) => bot.trade !== null).length;
+    const holding = targets.filter((bot) => bot.snapshot?.trade).length;
 
     openConfirm({
       title: "Restart every offline bot",

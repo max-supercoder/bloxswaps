@@ -23,9 +23,7 @@ interface AvailabilityStripProps {
   cells: AvailabilityCell[];
   // Names the strip for a reader that gets none of the colour it is drawn in
   label: string;
-  // A fleet or host cell is titled "name — status", so each one is worth walking on its own. A
-  // 12-hour cell is titled "9h ago" and keeps its severity in the colour alone, so there the strip
-  // stays a single graphic and `label` carries the whole reading.
+  // Set when each cell's title is worth walking on its own; otherwise the strip is one graphic
   namedCells?: boolean;
   // 2px on the 22-cell fleet strip, 3px on the 12-cell bot and host strips
   gapPx?: 2 | 3;

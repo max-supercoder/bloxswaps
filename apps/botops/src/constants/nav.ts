@@ -2,8 +2,7 @@ import type { Bot } from "@bloxswaps/database";
 import type { Route } from "next";
 import { LOBBY_BOT_PARAM } from "./lobby";
 
-// `icon` is the @phosphor-icons/react export name; `counter` names the live count the item shows
-// on its right edge (bots is muted, captcha is amber, incidents is danger).
+// `icon` is the @phosphor-icons/react export name; `counter` names the live count on the right edge
 export const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: "Gauge", counter: null },
   { href: "/fleet", label: "Fleet", icon: "ListDashes", counter: "bots" },
@@ -36,12 +35,8 @@ export const NAV_ITEMS = [
   { href: "/audit", label: "Audit log", icon: "ListChecks", counter: null },
 ] as const;
 
-// The three screens with no nav entry, plus Fleet, which Compare and Staggered restart both link
-// back to. Their paths live here so the palette, the fleet rows and the bulk bar cannot drift from
-// the pages themselves.
-// `typedRoutes` rejects an interpolated slug because a bare `string` could carry a `/` or a `?` and
-// silently address a different route. Encoding the id removes both, which is what makes the
-// assertion true rather than merely convenient.
+// encodeURIComponent is what makes each `as Route` honest — it strips the `/` and `?` that make
+// typedRoutes reject an interpolated slug.
 export const ROUTES = {
   bot: (botId: Bot["id"]) => `/bots/${encodeURIComponent(botId)}` as Route,
   fleet: "/fleet",

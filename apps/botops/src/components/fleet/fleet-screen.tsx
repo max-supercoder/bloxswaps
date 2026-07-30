@@ -1,6 +1,5 @@
 "use client";
 
-import type { BotCookieState } from "@bloxswaps/common";
 import {
   EMULATOR_REBOOT_ON_ATTEMPT,
   LIST_CLEANUP_THRESHOLD,
@@ -16,6 +15,7 @@ import {
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { FilterChip } from "@botops/src/components/ui/filter-chip";
 import { StatusMarker } from "@botops/src/components/ui/status-marker";
+import { MIN_COOKIE_ROTATION } from "@botops/src/constants/cookies";
 import {
   FLEET_EMPTY_MESSAGE,
   FLEET_ERROR_MESSAGE,
@@ -32,14 +32,12 @@ import { useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
 import type { AccessGate } from "@botops/src/lib/access";
 import {
-  ADMIN_ONLY_TOOLTIP,
-  adminOnlyToastBody,
+  adminGate,
   canRun,
   commandGate,
   isAdmin,
 } from "@botops/src/lib/access";
 import {
-  cookieSeverity,
   deriveBotStatus,
   heartbeatSeverity,
   lobbyCountSeverity,
@@ -48,16 +46,15 @@ import {
 } from "@botops/src/lib/bot-status";
 import {
   formatHostPort,
-  formatTimeLeft,
   pluralize,
   secondsSince,
-  secondsUntil,
 } from "@botops/src/lib/format";
 import { describeImpact } from "@botops/src/lib/impact";
 import { planStaggeredRestart } from "@botops/src/lib/stagger";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import { useSelectionStore } from "@botops/src/stores/selection";
+import type { BotCommandName } from "@botops/src/types/bot-command";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
@@ -76,32 +73,28 @@ import {
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
-// ☐ · Bot · Status · Host · ♥ age · Lobby · Trade · Cookie · Recovery · Actions
+// ☐ · Bot · Status · Host · ♥ age · Lobby · Trade · Cookies · Recovery · Actions
 const COLUMNS =
   "28px minmax(150px,1.4fr) 122px 104px 86px 86px 128px 88px 96px 96px";
 
-// The fixed tracks above plus their gaps and the row padding — below this the grid would overflow
-// the scroller instead of the scroller taking over
+// The fixed tracks above plus their gaps and the row padding — narrower and the grid overflows
 const FLEET_TABLE_MIN_WIDTH_PX = 1080;
 
-// The same wording the host cards use for an unpublished metric — one phrase for "we have no reading"
 const NOT_REPORTED = "Not reported";
 
 type FleetFilter = BotStatus | "all" | "attention";
 type SortKey = "name" | "status" | "host" | "heartbeat";
 type SortDirection = "ascending" | "descending";
 
-// These four chips select on a snapshot field a bot may or may not report, and a bot that reports
-// nothing falls through to a healthy-looking status rather than into "No data" — so a bare 0 here
-// reads as "checked, none found" when the truth is that nobody looked. `reports` answers whether one
-// bot published the field and `note` replaces the count when no bot in the loaded fleet did.
-// Derived per load rather than hardcoded: the chip starts counting the moment a producer publishes
-// the field, and goes back to admitting it if that producer stops.
-const FILTERS: {
+// `unmeasurable`: nothing records the field. `unreported`: no bot in this load has published it
+interface FleetFilterChip {
   key: FleetFilter;
   label: string;
-  unmeasurable?: { reports: (bot: BotState) => boolean; note: string };
-}[] = [
+  unmeasurable?: string;
+  unreported?: { reports: (bot: BotState) => boolean; note: string };
+}
+
+const FILTERS: FleetFilterChip[] = [
   { key: "all", label: "All" },
   { key: "attention", label: "Needs attention" },
   { key: "live", label: "Live" },
@@ -109,42 +102,46 @@ const FILTERS: {
   {
     key: "drift",
     label: "Wrong lobby",
-    unmeasurable: {
+    unreported: {
       // A session with a null inOwnServer is a bot we know is in a game but cannot place
-      reports: (bot) =>
-        bot.session !== null && bot.session.inOwnServer !== null,
+      reports: ({ snapshot }) =>
+        (snapshot?.session?.inOwnServer ?? null) !== null,
       note: "No bot is reporting which server it is in, so a drifted bot cannot be told from a healthy one. This count stays at zero until one does.",
     },
   },
   {
     key: "auth",
     label: "Cookie rejected",
-    unmeasurable: {
-      reports: (bot) => bot.cookie.state !== null,
-      note: "No bot is reporting the health of its cookie rotation, so a rejected cookie shows as the bot simply being up.",
-    },
+    unmeasurable:
+      "Nothing on the platform records whether Roblox rejected a bot's cookie — bot_cookie holds the cookie and the bot it belongs to, and nothing else. A rejected cookie shows as the bot simply being up, and this count stays at zero.",
   },
   {
     key: "captcha",
     label: "Captcha",
-    unmeasurable: {
-      reports: (bot) => bot.captcha !== null,
+    unreported: {
+      reports: ({ snapshot }) => (snapshot?.captcha ?? null) !== null,
       note: "No bot is reporting whether it is sitting on a captcha, so this count stays at zero until one does.",
     },
   },
   {
     key: "drain",
     label: "Draining",
-    unmeasurable: {
-      reports: (bot) => bot.drain !== null,
+    unreported: {
+      reports: ({ snapshot }) => (snapshot?.drain ?? null) !== null,
       note: "No bot is reporting whether it is draining, so one taking no new trades looks like any other.",
     },
   },
   { key: "unknown", label: "No data" },
 ];
 
-// A healthy age is not good news, just normal — only lateness earns a colour. An age nobody
-// measured earns none either: a tint would make it look like a reading we took.
+const chipNote = (chip: FleetFilterChip, bots: BotState[]) => {
+  if (chip.unmeasurable) return chip.unmeasurable;
+  if (chip.unreported && !bots.some(chip.unreported.reports)) {
+    return chip.unreported.note;
+  }
+  return undefined;
+};
+
 const AGE_TEXT_CLASS: Record<Severity, string> = {
   ok: "text-foreground",
   warn: "text-warning",
@@ -152,7 +149,6 @@ const AGE_TEXT_CLASS: Record<Severity, string> = {
   unknown: "text-muted",
 };
 
-// Cookie and recovery stay quiet until something is actually wrong
 const QUIET_TEXT_CLASS: Record<Severity, string> = {
   ok: "text-muted",
   warn: "text-warning",
@@ -162,7 +158,7 @@ const QUIET_TEXT_CLASS: Record<Severity, string> = {
 
 const BULK_BUTTON_CLASS = "h-[27px] px-2.5 text-[11.5px]";
 
-// The host snapshot has a 60s ttl, so a reporting bot can outlive its host's record
+// `host` is undefined only for a bot added between the two queries the fleet payload is read with
 interface FleetRow {
   bot: BotState;
   status: BotStatus;
@@ -183,9 +179,10 @@ const matchesQuery = (bot: BotState, needle: string) =>
     .toLowerCase()
     .includes(needle);
 
-// Null when the pong carried no timestamp — that is an age we never took, not an age of zero
-const heartbeatAge = (bot: BotState, now: number) =>
-  bot.ws.lastPongAt === null ? null : secondsSince(bot.ws.lastPongAt, now);
+const heartbeatAge = ({ snapshot }: BotState, now: number) => {
+  const lastPongAt = snapshot?.ws.lastPongAt ?? null;
+  return lastPongAt === null ? null : secondsSince(lastPongAt, now);
+};
 
 const compare = (a: FleetRow, z: FleetRow, key: SortKey, now: number) => {
   if (key === "name") return a.bot.name.localeCompare(z.bot.name);
@@ -209,9 +206,11 @@ const compare = (a: FleetRow, z: FleetRow, key: SortKey, now: number) => {
   );
 };
 
-// A closed socket has no beat to age. An open one still needs a pong timestamp to have one.
+const UNREPORTED_CELL = { text: NOT_REPORTED, ink: "text-muted" };
+
 const heartbeatCell = (bot: BotState, now: number) => {
-  if (!bot.ws.open) return { text: "—", ink: "text-muted" };
+  if (!bot.snapshot) return UNREPORTED_CELL;
+  if (!bot.snapshot.ws.open) return { text: "—", ink: "text-muted" };
 
   const age = heartbeatAge(bot, now);
   return {
@@ -220,59 +219,46 @@ const heartbeatCell = (bot: BotState, now: number) => {
   };
 };
 
-// bot:<id>:lobby is rewritten on every lobby check and the bot counts itself, so an absent key on a
-// live bot means the lobby is gone — never a count of 0, and never a count we simply missed.
-const lobbyCell = (bot: BotState, now: number) => {
-  if (!bot.ws.open) return { text: "—", ink: "text-muted" };
-  if (!bot.lobby) return { text: "no lobby", ink: "text-muted" };
+// The bot counts itself, so an absent lobby is a lobby gone — never a count of 0
+const lobbyCell = ({ snapshot }: BotState, now: number) => {
+  if (!snapshot) return UNREPORTED_CELL;
+  if (!snapshot.ws.open) return { text: "—", ink: "text-muted" };
+  if (!snapshot.lobby) return { text: "no lobby", ink: "text-muted" };
 
   const severity = lobbyCountSeverity(
-    secondsSince(bot.lobby.reconciledAt, now),
+    secondsSince(snapshot.lobby.reconciledAt, now),
   );
   return {
     text:
-      severity === "ok" ? String(bot.lobby.count) : `${bot.lobby.count} ·stale`,
+      severity === "ok"
+        ? String(snapshot.lobby.count)
+        : `${snapshot.lobby.count} ·stale`,
     ink: AGE_TEXT_CLASS[severity],
   };
 };
 
-// A leg with no start time still names its counterparty — bot_trade carries no column to age it,
-// and a "0s" would read as a trade that just opened rather than one we cannot time.
-const tradeCell = (bot: BotState, now: number) => {
-  if (!bot.trade) return { text: "idle", ink: "text-muted" };
+const tradeCell = ({ snapshot }: BotState, now: number) => {
+  if (!snapshot) return UNREPORTED_CELL;
+  if (!snapshot.trade) return { text: "idle", ink: "text-muted" };
 
-  const elapsed =
-    bot.trade.startedAt === null
-      ? null
-      : secondsSince(bot.trade.startedAt, now);
+  const { robloxUsername, startedAt } = snapshot.trade;
+  const elapsed = startedAt === null ? null : secondsSince(startedAt, now);
   return {
-    text:
-      elapsed === null
-        ? bot.trade.robloxUsername
-        : `${elapsed}s ${bot.trade.robloxUsername}`,
+    text: elapsed === null ? robloxUsername : `${elapsed}s ${robloxUsername}`,
     ink: SEVERITY_TEXT_CLASS[tradeElapsedSeverity(elapsed)],
   };
-};
-
-// "401" · "4d left" · "3 ok" — the rotation size unless the cookie is in trouble. A bot that reports
-// no state has not had its cookies checked, so the cell must not sign the rotation off as "ok".
-const cookieText = (cookie: BotCookieState, now: number) => {
-  if (cookie.state === null) return NOT_REPORTED;
-  if (cookie.state === "rejected") return "401";
-  if (cookie.state === "expiring" && cookie.expiresAt !== null) {
-    return formatTimeLeft(secondsUntil(cookie.expiresAt, now));
-  }
-  return `${cookie.inRotation} ok`;
 };
 
 // A live operation wins over the attempt counter — it is what the row is doing right now
 const recoveryText = (bot: BotState, host: HostState | undefined) => {
   if (host?.restartQueue?.running === bot.botId) return "Power-cycling";
   if (host?.restartQueue?.queued.includes(bot.botId)) return "Queued";
-  if (!bot.recovery) return NOT_REPORTED;
-  if (bot.recovery.reconnecting) return "Reconnecting";
-  if (bot.recovery.attempt > 0) {
-    return `attempt ${bot.recovery.attempt}/${EMULATOR_REBOOT_ON_ATTEMPT}`;
+
+  const recovery = bot.snapshot?.recovery;
+  if (!recovery) return NOT_REPORTED;
+  if (recovery.reconnecting) return "Reconnecting";
+  if (recovery.attempt > 0) {
+    return `attempt ${recovery.attempt}/${EMULATOR_REBOOT_ON_ATTEMPT}`;
   }
   return "—";
 };
@@ -341,11 +327,10 @@ function FleetTableRow({
   );
 
   const { bot, status, host } = row;
-  // Nothing publishes the restart queue, and a bot that reports no recovery state is not spinning
-  // either. Not spinning claims nothing; the recovery cell is where the row admits it has no reading.
+  // Not spinning claims nothing — the recovery cell is where the row admits it has no reading
   const busy =
     host?.restartQueue?.running === bot.botId ||
-    Boolean(bot.recovery?.reconnecting);
+    Boolean(bot.snapshot?.recovery?.reconnecting);
 
   const heartbeat = heartbeatCell(bot, now);
   const lobby = lobbyCell(bot, now);
@@ -407,20 +392,22 @@ function FleetTableRow({
       <span className={cn("truncate tabular-nums", trade.ink)}>
         {trade.text}
       </span>
-      {/* The rotation size is a real row count even when the health of those cookies is not */}
+      {/* A bot_cookie row count — nothing records whether Roblox still accepts any of them */}
       <span
         className={cn(
-          "truncate tabular-nums",
-          QUIET_TEXT_CLASS[cookieSeverity(bot.cookie.state)],
+          "truncate tabular-nums text-muted",
+          bot.cookieCount < MIN_COOKIE_ROTATION && "text-warning",
         )}
-        title={`${pluralize(bot.cookie.inRotation, "cookie")} in rotation`}
+        title={`${pluralize(bot.cookieCount, "cookie")} in rotation`}
       >
-        {cookieText(bot.cookie, now)}
+        {bot.cookieCount}
       </span>
       <span
         className={cn(
           "truncate tabular-nums",
-          QUIET_TEXT_CLASS[recoverySeverity(bot.recovery?.attempt ?? null)],
+          QUIET_TEXT_CLASS[
+            recoverySeverity(bot.snapshot?.recovery?.attempt ?? null)
+          ],
         )}
       >
         {recoveryText(bot, host)}
@@ -491,26 +478,22 @@ function FleetTableRow({
 
 function BulkAction({
   label,
-  gated,
+  gate,
   onRun,
 }: {
   label: string;
-  gated: boolean;
+  gate: AccessGate | null;
   onRun: () => void;
 }) {
   const pushToast = useOverlaysStore((state) => state.pushToast);
 
   const button = (
     <Button
-      aria-disabled={gated}
-      className={cn(BULK_BUTTON_CLASS, gated && "opacity-50")}
+      aria-disabled={gate !== null}
+      className={cn(BULK_BUTTON_CLASS, gate && "opacity-50")}
       onPress={() => {
-        if (gated) {
-          pushToast({
-            tone: "warning",
-            title: ADMIN_ONLY_TOOLTIP,
-            body: adminOnlyToastBody(label),
-          });
+        if (gate) {
+          pushToast({ tone: "warning", title: gate.title, body: gate.body });
           return;
         }
         onRun();
@@ -522,12 +505,12 @@ function BulkAction({
     </Button>
   );
 
-  if (!gated) return button;
+  if (!gate) return button;
 
   return (
     <Tooltip delay={0}>
       {button}
-      <Tooltip.Content>{ADMIN_ONLY_TOOLTIP}</Tooltip.Content>
+      <Tooltip.Content>{gate.title}</Tooltip.Content>
     </Tooltip>
   );
 }
@@ -548,7 +531,19 @@ function SelectionBar({
 
   const bots = selected.map((row) => row.bot);
   const count = bots.length;
-  const trading = bots.filter((bot) => bot.trade !== null).length;
+  const trading = bots.filter((bot) => bot.snapshot?.trade).length;
+
+  // One bot publishing nothing makes the whole summed impact a guess
+  const unreported = bots.filter((bot) => bot.snapshot === null).length;
+  const bulkGate = (command: BotCommandName, action: string) => {
+    const denied = adminGate(canRun(role, command), action);
+    if (denied) return denied;
+    if (unreported === 0) return null;
+    return {
+      title: "Not reporting",
+      body: `${pluralize(unreported, "bot")} in the selection published no state, so we cannot say what ${action.toLowerCase()} would touch.`,
+    };
+  };
 
   const restart = () =>
     openConfirm({
@@ -639,17 +634,17 @@ function SelectionBar({
       <span className="font-semibold text-[11.5px]">{count} selected</span>
       <div className="ml-auto flex gap-1.5">
         <BulkAction
-          gated={!canRun(role, "staggeredRestart")}
+          gate={bulkGate("staggeredRestart", "Restarting a selection")}
           label="Restart"
           onRun={restart}
         />
         <BulkAction
-          gated={!canRun(role, "setDrain")}
+          gate={bulkGate("setDrain", "Draining a selection")}
           label="Drain"
           onRun={drain}
         />
         <BulkAction
-          gated={!canRun(role, "cleanupBot")}
+          gate={bulkGate("cleanupBot", "Cleaning up a selection")}
           label="Cleanup"
           onRun={cleanup}
         />
@@ -708,8 +703,7 @@ export function FleetScreen() {
     )
     .sort((a, z) => compare(a, z, sortKey, now) * direction);
 
-  // Resolved against the whole fleet, not the filtered view, so narrowing the table never
-  // silently shrinks what a bulk action is about to touch.
+  // The whole fleet, not the filtered view — narrowing the table must not shrink a bulk action
   const selected = rows.filter((row) => selectedBotIds.has(row.bot.botId));
 
   const sortBy = (key: SortKey) => {
@@ -756,11 +750,7 @@ export function FleetScreen() {
             label={item.label}
             onSelect={() => setFilter(item.key)}
             status={chipStatus(item.key)}
-            unmeasurable={
-              item.unmeasurable && !bots.some(item.unmeasurable.reports)
-                ? item.unmeasurable.note
-                : undefined
-            }
+            unmeasurable={chipNote(item, bots)}
           />
         ))}
 
@@ -823,7 +813,7 @@ export function FleetScreen() {
             </DataTableSortButton>
             <span>Lobby</span>
             <span>Trade</span>
-            <span>Cookie</span>
+            <span>Cookies</span>
             <span>Recovery</span>
             <span className="justify-self-end">Actions</span>
           </DataTableHeader>

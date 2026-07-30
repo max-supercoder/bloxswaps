@@ -78,8 +78,7 @@ export function Header() {
   const clock = hydrated
     ? new Date(lastGoodAt).toLocaleTimeString("en-GB")
     : "";
-  // Persisted preferences rehydrate before React does, so the server markup always carries the
-  // store defaults — the toggles show those until hydration catches up, or they mismatch.
+  // Server markup carries the store defaults, so the toggles wait for hydration or they mismatch
   const density = hydrated ? storedDensity : "compact";
   const highContrast = hydrated && storedContrast === "high";
   const feedLocked = connection === "reconnecting" || connection === "expired";
@@ -114,8 +113,7 @@ export function Header() {
           <span className={cn("font-semibold", CHIP_TEXT[connection])}>
             {CONNECTION_LABELS[connection]}
           </span>
-          {/* Both the clock and the staleness count rewrite every second, so they stay out of the
-              live region — otherwise it announces once a second and drowns out everything else. */}
+          {/* Out of the live region — rewriting every second would announce once a second */}
           <span aria-hidden className="text-muted">
             {resolveChipDetail(connection, staleSeconds, clock)}
           </span>
@@ -161,8 +159,7 @@ export function Header() {
           ))}
         </ToggleButtonGroup>
 
-        {/* HeroUI's ToggleButton forwards react-aria props only, so the hover label is a Tooltip
-            rather than a native title — same affordance, and it reaches keyboard focus too. */}
+        {/* HeroUI ToggleButton takes react-aria props only, so the hover label is a Tooltip */}
         <Tooltip delay={0}>
           <ToggleButton
             aria-label="High-contrast mode"

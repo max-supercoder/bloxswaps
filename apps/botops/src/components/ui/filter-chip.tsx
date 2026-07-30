@@ -10,8 +10,7 @@ interface FilterChipProps {
   onSelect: () => void;
   // Fleet chips carry the status glyph; the event severity chips have none
   status?: BotStatus;
-  // Set when nothing publishes the field this filter selects on, so its count is structurally 0
-  // rather than measured. The text says why — an unexplained 0 reads as "none found".
+  // Set when the count is structurally 0 — an unexplained 0 reads as "none found"
   unmeasurable?: string;
 }
 

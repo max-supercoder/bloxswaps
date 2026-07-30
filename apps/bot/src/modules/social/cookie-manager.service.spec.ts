@@ -17,8 +17,9 @@ function makeService(): CookieManagerService {
 }
 
 describe("executeWithCookieRetry eviction policy", () => {
-  it("retires the cookie and records the rejection when Roblox refuses the identity", async () => {
+  it("retires the cookie when Roblox refuses the identity", async () => {
     const service = makeService();
+    const removeCookie = vi.spyOn(service, "removeCookie");
 
     const result = await service.executeWithCookieRetry(
       BOT_ID,
@@ -27,16 +28,12 @@ describe("executeWithCookieRetry eviction policy", () => {
     );
 
     expect(result).toBeNull();
-    expect(service.cookieState(BOT_ID)).toMatchObject({
-      inRotation: COOKIES.length - 1,
-      state: "rejected",
-      expiresAt: null,
-    });
-    expect(service.cookieState(BOT_ID).last401At).toBeGreaterThan(0);
+    expect(removeCookie).toHaveBeenCalledWith(BOT_ID, COOKIES[0].id);
   });
 
   it("retires the cookie on a response we have no rule for, as it always did", async () => {
     const service = makeService();
+    const removeCookie = vi.spyOn(service, "removeCookie");
 
     await service.executeWithCookieRetry(
       BOT_ID,
@@ -44,10 +41,7 @@ describe("executeWithCookieRetry eviction policy", () => {
       1,
     );
 
-    expect(service.cookieState(BOT_ID)).toMatchObject({
-      inRotation: COOKIES.length - 1,
-      state: null,
-    });
+    expect(removeCookie).toHaveBeenCalledWith(BOT_ID, COOKIES[0].id);
   });
 
   it.each([
@@ -61,6 +55,7 @@ describe("executeWithCookieRetry eviction policy", () => {
     ["socket error", new Error("ECONNRESET")],
   ])("keeps the cookie on a %s", async (_label, error) => {
     const service = makeService();
+    const removeCookie = vi.spyOn(service, "removeCookie");
 
     await service.executeWithCookieRetry(
       BOT_ID,
@@ -68,11 +63,7 @@ describe("executeWithCookieRetry eviction policy", () => {
       1,
     );
 
-    expect(service.cookieState(BOT_ID)).toMatchObject({
-      inRotation: COOKIES.length,
-      state: null,
-      last401At: null,
-    });
+    expect(removeCookie).not.toHaveBeenCalled();
   });
 
   it("still consumes an attempt per failure and returns null after the last one", async () => {
@@ -85,18 +76,15 @@ describe("executeWithCookieRetry eviction policy", () => {
     expect(result).toBeNull();
   });
 
-  it("records the cookies as healthy once an operation succeeds", async () => {
+  it("keeps every cookie when the operation succeeds", async () => {
     const service = makeService();
+    const removeCookie = vi.spyOn(service, "removeCookie");
 
     const result = await service.executeWithCookieRetry(BOT_ID, () =>
       Promise.resolve("done"),
     );
 
     expect(result).toBe("done");
-    expect(service.cookieState(BOT_ID)).toMatchObject({
-      inRotation: COOKIES.length,
-      state: "ok",
-      last401At: null,
-    });
+    expect(removeCookie).not.toHaveBeenCalled();
   });
 });

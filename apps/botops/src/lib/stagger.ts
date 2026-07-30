@@ -42,10 +42,10 @@ const sliceIntoWaves = (bots: BotState[]) => {
   );
 };
 
-// Bots holding a trade go last so no leg is cancelled mid-flight.
+// Bots holding a trade go last so no leg is cancelled mid-flight
 export function planStaggeredRestart(targets: BotState[]): RestartWave[] {
-  const free = sliceIntoWaves(targets.filter((bot) => bot.trade === null));
-  const trading = sliceIntoWaves(targets.filter((bot) => bot.trade !== null));
+  const free = sliceIntoWaves(targets.filter((bot) => !bot.snapshot?.trade));
+  const trading = sliceIntoWaves(targets.filter((bot) => bot.snapshot?.trade));
 
   return [...free, ...trading].map((bots, index) => ({
     index: index + 1,

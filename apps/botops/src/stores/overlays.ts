@@ -11,8 +11,7 @@ export interface ConfirmRequest {
   title: string;
   sub: string;
   cta: string;
-  // Whatever describeImpact() returned for the target. Required, so a bare "Are you sure?" with
-  // nothing under "What this touches" cannot be opened.
+  // Required, so a bare "Are you sure?" with nothing under "What this touches" cannot be opened
   impacts: Impact[];
   onRun: () => void;
 }

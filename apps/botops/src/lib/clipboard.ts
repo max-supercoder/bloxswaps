@@ -1,5 +1,4 @@
-// navigator.clipboard is permission-gated and rejects silently in some contexts, so fall back to a
-// selection copy and resolve only when something actually landed on the clipboard.
+// navigator.clipboard is permission-gated, so fall back to a selection copy
 export async function copyText(text: string): Promise<void> {
   if (navigator.clipboard) {
     try {

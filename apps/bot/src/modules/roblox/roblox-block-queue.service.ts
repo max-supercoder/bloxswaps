@@ -728,12 +728,8 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * What this bot has left in the current 60s window, for the fleet read model.
-   *
-   * The counters roll over lazily — `processQueue` only zeroes one when it next looks at that bot —
-   * so a read has to apply the same rollover itself or it reports a spent budget for a window that
-   * elapsed minutes ago. It does NOT write the reset back: handing the queue a fresh window it never
-   * actually took would let a bot exceed the real rate limit.
+   * Calls left in the current window. `processQueue` rolls the counters over lazily, so a read has to
+   * apply the rollover itself — but never write it back, or the queue takes a window it never had.
    */
   budgets(botId: Bot["id"]): BotBudgets {
     const now = Date.now();

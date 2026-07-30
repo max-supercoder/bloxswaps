@@ -10,9 +10,7 @@ export const fleetKeys = {
   bot: (botId: Bot["id"]) => [...fleetKeys.all, "bot", botId] as const,
 };
 
-// A paused feed stops the clock every age on screen is measured against, so the snapshots have to
-// stop with it — polling on would read arriving timestamps against a frozen clock and clamp every
-// age to 0s, which is the one reading that says the fleet is perfectly fresh.
+// A paused feed freezes the clock ages are measured against, so the poll has to stop with it
 export const useFleet = () => {
   const paused = useFeedStore((state) => state.paused);
 

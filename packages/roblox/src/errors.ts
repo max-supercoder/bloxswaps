@@ -63,8 +63,7 @@ export type RobloxFailureKind =
   | "rejected"
   // A captcha stands between us and the call; the cookie is fine
   | "challenge"
-  // Stale CSRF token, and the response hands back a fresh one. `request()` already replays these
-  // once for `needsCsrf` calls, so reaching a caller means the replay did not help or was not tried.
+  // Stale CSRF token. `request()` already replays these once, so reaching a caller means it did not help
   | "csrf"
   | "rate-limited"
   // Never reached Roblox, or Roblox broke: a socket error, a timeout, a 5xx
@@ -73,15 +72,9 @@ export type RobloxFailureKind =
   | "unknown";
 
 /**
- * Classifies a failed authenticated call from STRUCTURE only — status and headers, never the body's
- * prose. Roblox's error copy is not ours and matching on it would put a third party's wording on the
- * path that decides whether a bot keeps its cookie.
- *
- * 403 is the reason this exists: Roblox answers a stale CSRF token, a captcha challenge, and a real
- * authorization failure all with 403, and the first two carry the same "Token Validation Failed"
- * message a dead 401 does. They are told apart by the response headers, not by the text — a CSRF
- * 403 returns `x-csrf-token`, a challenge 403 returns `rblx-challenge-id`/`-type`/`-metadata`.
- * Challenge is tested first because a challenge response can carry both.
+ * Structure only — status and headers, never Roblox's error prose. 403 is why this exists: a stale
+ * CSRF token, a captcha and a real auth failure all answer 403 with the same "Token Validation
+ * Failed" text, and only the headers tell them apart. Challenge first — a challenge 403 carries both.
  */
 export function classifyRobloxFailure(error: unknown): RobloxFailureKind {
   if (!(error instanceof RobloxApiError)) return "transient";

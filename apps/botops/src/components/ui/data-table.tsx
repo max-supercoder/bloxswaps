@@ -58,8 +58,7 @@ interface DataTableBodyProps {
   className?: string;
 }
 
-// Rows live in their own element so the zebra `even:` count starts at the first row,
-// not at the header. It also takes the max-height when a screen caps the scroll.
+// Own element so the zebra `even:` count starts at the first row, not at the header
 export function DataTableBody({ children, className }: DataTableBodyProps) {
   return <div className={className}>{children}</div>;
 }

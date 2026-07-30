@@ -1,15 +1,15 @@
 # @bloxswaps/botops
 
 Internal operations console for the Roblox bot fleet. It reads a live snapshot of every
-bot (socket, game session, lobby, cookie, emulator, recovery, current trade) and lets an
-operator triage and act on it — restart, drain, reboot the emulator, refresh cookies,
-block a lobby player, send a canned message.
+bot (socket, game session, lobby, emulator, recovery, current trade) and lets an operator
+triage and act on it — restart, drain, reboot the emulator, inject a cookie, block a lobby
+player, send a canned message.
 
 Read-only against Postgres and Redis. Commands go to the bot gateway over Socket.IO.
 
 `ARCHITECTURE.md` says this console opens no Prisma connection, because `apps/api` owns
-Postgres. That is still where this is going — a roster endpoint on `apps/api` — but nothing
-writes the Redis read model yet, and the cold half of the fleet exists only in Postgres. So
+Postgres. That is still where this is going — a roster endpoint on `apps/api` — but the
+roster exists only in Postgres and `apps/bot` publishes the runtime half alone. So
 `src/server/prisma.ts` opens a read-only connection as a deliberate, approved bootstrap. It
 is the one place in the app that does, and `src/server/fleet.ts` is the only caller.
 
@@ -92,31 +92,37 @@ is all you need to build against. Only set it when you intend to act on the flee
 
 Every route handler reads real infrastructure. There are no fixtures.
 
-`src/server/fleet.ts` assembles each `BotState` from the two sources that exist today:
+`src/server/fleet.ts` assembles each `BotState` from exactly two sources, and they answer different
+questions — nothing here has to choose a winner:
 
 | Source | What it answers |
 |---|---|
 | Postgres `bot` | Which bots exist, and their name, ip, adb port, place id, link code, lobby-owner flag and enabled flag. |
-| Postgres `bot_cookie` | How many cookies each bot holds in rotation. |
-| Postgres `bot_trade` | The bot's open leg, and the counterparty's Roblox username off the parent trade. |
-| Redis `bots:live` | Whether the bot's socket is open. Rewritten whole every 10s under a 90s TTL. |
-| Redis `bot:<botId>:lobby` | Lobby occupancy, and — from the key's remaining TTL — when it was last reconciled. The count **includes the bot itself**, so an absent key means the lobby is gone, not that it is empty. |
+| Postgres `bot_cookie` | How many cookies each bot has on file. Nothing anywhere records whether Roblox still accepts one. |
+| Redis `bot:state:<botId>` | The whole runtime half, as `BotStateSnapshot` in `@bloxswaps/common`: socket, game session, lobby, recovery, open leg, rate-limit budgets, list sizes and inventory sync. Written by `apps/bot` on every delta under a 90s TTL. |
 
-Everything else on `BotState` and all of `HostState`'s measurements come back `null`, because
-nothing on the platform writes them. `null` means **we did not measure this** — never zero and
-never false. `src/types/bot-state.ts` names, field by field, why each one has no producer.
+Inside the snapshot, `null` means **we did not measure this** — never zero and never false.
+`packages/common/src/types/bot-state.ts` names, field by field, what each one means.
 
-A host is a distinct `ip` on the roster; there is no host table. Its label is derived — `HOST-` plus
-the ip's last octet — in `hostLabel()` in `src/server/fleet.ts`, the one place that names a host.
+The snapshot itself is nullable, and that is a different fact: `bot.snapshot === null` means
+`apps/bot` has published nothing for that bot, so its runtime half is unknown rather than empty.
+When **every** bot is in that state the console is degraded — `isFleetDegraded` in
+`src/lib/bot-status.ts` — and the full-width banner says the bot service is not reporting. A fleet
+that is publishing with every socket closed is a different emergency and shows as offline bots.
+`commandGate` holds every command aimed at a bot with no snapshot, so a degraded console is inert
+without needing a flag of its own.
 
-If `bot:state:<botId>` is ever populated, that snapshot wins over the derived record for that bot.
-Nothing writes it today.
+`HostState`'s measurements all come back `null` — no host agent exists. A host is a distinct `ip` on
+the roster; there is no host table. Its label is derived — `HOST-` plus the ip's last octet — in
+`hostLabel()` in `src/server/fleet.ts`, the one place that names a host.
+
+`apps/bot` also announces each delta on the `bot:state` pub/sub channel. `src/server/bot-state-stream.ts`
+holds one Redis subscriber per server instance and fans it out to `GET /api/bot-state`, an SSE
+stream carrying `{ botId }` and nothing else; the browser invalidates that bot's query and re-reads
+the hash. This never goes through `apps/api`.
 
 ## Not built in this pass
 
-- **The Redis read model in `apps/bot`.** Nothing writes the `bot:state` / `host:state`
-  snapshots or the `events:stream` this app reads. The fleet, hosts and bot screens run on the
-  derived record above; the event feed and timeline stay empty until it lands.
 - **The audit log's backing store.** No Prisma table records operator commands and `apps/api`
   exposes no endpoint, so `GET /api/audit` returns `501` and the screen shows its error state.
   Every command is logged to stdout with its actor in the meantime.

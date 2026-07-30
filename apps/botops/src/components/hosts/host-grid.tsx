@@ -55,8 +55,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
-// The card marker borrows four of the bot glyph shapes but none of their copy — "Live in lobby"
-// says nothing about a host, so the accessible name is written for a host here.
+// Borrows the bot glyph shapes but not their copy — a host needs its own accessible name
 type HostMarker = Extract<BotStatus, "live" | "drift" | "down" | "unknown">;
 
 const HOST_MARKER_LABEL: Record<HostMarker, string> = {
@@ -69,9 +68,7 @@ const HOST_MARKER_LABEL: Record<HostMarker, string> = {
 // Names the icon-only button that opens the RDP dialog instead of launching straight into the host
 const CREDENTIAL_RDP_LABEL = "Connect with a specific username";
 
-// `unknown` is what an operator gets today: no host agent measures adb, and a bot's status turns on
-// a session nothing publishes. A card claiming every bot is healthy off that is the worst reading
-// on the screen, so a single unread bot — or an unread host — drops the whole card to no signal.
+// One unread bot, or an unread host, drops the whole card to no signal
 const markerFor = (
   adbOk: HostState["adbOk"],
   needingAttention: number,
@@ -128,9 +125,7 @@ function HostMetric({ label, value, ink }: HostMetricProps) {
   );
 }
 
-// adbOk is null until a host agent publishes one. "adb reachable" off no measurement is the claim
-// that sends an operator to the wrong host, so the third state is drawn as its own row rather than
-// folded into either half of the pair.
+// The null state gets its own row — "adb reachable" off no measurement misroutes an operator
 function AdbRow({ adbOk }: { adbOk: HostState["adbOk"] }) {
   if (adbOk === null) {
     return (
@@ -178,8 +173,7 @@ function AdbRow({ adbOk }: { adbOk: HostState["adbOk"] }) {
   );
 }
 
-// A denied control stays visible and disabled, so a moderator knows at a glance whether they can fix
-// the host or have to page someone.
+// A denied control stays visible and disabled rather than hidden
 function AdminGate({
   gated,
   children,
@@ -209,8 +203,7 @@ function HostCard({ host, bots, role }: HostCardProps) {
   const pushToast = useOverlaysStore((state) => state.pushToast);
   const runCommand = useRunCommand();
 
-  // An `unknown` bot is neither healthy nor a problem, so it stays out of both counts instead of
-  // landing in the wrong one — "0 / 14 healthy" off a session nobody measured is a page-out.
+  // An `unknown` bot is in neither count — "0 / 14 healthy" off no measurement is a page-out
   const statuses = bots.map((bot) => ({ bot, status: deriveBotStatus(bot) }));
   const known = statuses.filter(({ status }) => status !== "unknown");
   const unreported = statuses.length - known.length;
@@ -295,8 +288,7 @@ function HostCard({ host, bots, role }: HostCardProps) {
       </div>
 
       <div className="flex flex-col gap-[11px] p-pane">
-        {/* No host agent publishes host:state:<ip> yet, so all three arrive null. A 0% CPU reading
-            on a live host is a lie an operator would act on — show it as absent. */}
+        {/* All three arrive null today — a 0% CPU on a live host is a lie acted on */}
         <div className="grid grid-cols-3 gap-2">
           <HostMetric
             ink={cpuInk(host.cpuPercent)}
@@ -370,8 +362,7 @@ function HostCard({ host, bots, role }: HostCardProps) {
             </Button>
           </AdminGate>
 
-          {/* HeroUI's Button forwards react-aria props only, so the hover label is a Tooltip rather
-              than a native title — same affordance, and it reaches keyboard focus too. */}
+          {/* HeroUI Button takes react-aria props only, so the hover label is a Tooltip */}
           <Tooltip delay={0}>
             <Button
               aria-label={CREDENTIAL_RDP_LABEL}
@@ -403,8 +394,7 @@ function HostCard({ host, bots, role }: HostCardProps) {
 }
 
 export function HostGrid() {
-  // The fleet payload carries hosts and bots in one snapshot — the cards count bot health per host,
-  // and two separate polls would let the two halves disagree mid-render.
+  // One snapshot: two polls would let the hosts and their bots disagree mid-render
   const { data, error } = useFleet();
   const { data: operator } = useOperator();
   const role = operator?.role ?? "none";

@@ -65,8 +65,7 @@ export function OverlayHost() {
       )}
       {paletteOpen && <CommandPalette />}
       {rdp && <RdpDialog session={rdp} />}
-      {/* closeOverlays, not toggleKeyboardPanel: Escape reaches both this and the dialog's own
-          dismiss handler, and a toggle would reopen the panel if it landed second */}
+      {/* closeOverlays, not the toggle — Escape reaches both handlers and would reopen it */}
       {keyboardPanelOpen && <KeyboardPanel onClose={closeOverlays} />}
       <Toaster />
     </>

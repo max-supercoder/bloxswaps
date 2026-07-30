@@ -5,7 +5,7 @@ export const env = createEnv({
   server: {
     // The live read model every screen reads through.
     REDIS_URL: z.string().url().optional(),
-    // The cold half of the fleet — which bots exist, and their host, cookies and open leg.
+    // The roster — which bots exist, their host, and how many cookies each has on file.
     DATABASE_URL: z.string().url().optional(),
     BOT_SOCKETIO_URL: z.string().url().optional(),
     // Admin key the bot gateway checks before it accepts an operator command.

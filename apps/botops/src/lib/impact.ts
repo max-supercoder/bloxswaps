@@ -9,31 +9,35 @@ export interface Impact {
   severity: Severity;
 }
 
-// The confirm dialog's "What this touches" list. Never ship a bare "Are you sure?".
-//
-// An unmeasured input says so and carries `unknown`; it never collapses to a zero. "0 players in
-// the lobby will be dropped" is the one line here that would walk an operator through a destructive
-// action they would otherwise have stopped at, and it reads identically whether the lobby is empty
-// or whether nothing is reporting it.
+// An unmeasured input reads as `unknown`, never 0 — "0 players will be dropped" is the dangerous lie
 export function describeImpact(
   state: BotState,
   host: HostState,
   now: number,
 ): Impact[] {
+  const { snapshot } = state;
+  if (snapshot === null) {
+    return [
+      {
+        text: `${state.name} has published no state, so we cannot say whether anyone is in its lobby or whether it is holding a trade`,
+        severity: "unknown",
+      },
+    ];
+  }
+
   const impacts: Impact[] = [
-    state.lobby === null
+    snapshot.lobby === null
       ? {
           text: "Anyone in the lobby will be dropped, and we cannot say how many — nothing reports this bot's lobby count",
           severity: "unknown",
         }
       : {
-          text: `${pluralize(state.lobby.count, "player")} in the lobby will be dropped`,
+          text: `${pluralize(snapshot.lobby.count, "player")} in the lobby will be dropped`,
           severity: "ok",
         },
   ];
 
-  // A null `trade` is the one absence we can trust: it means no leg is IN_PROGRESS on bot_trade
-  const trade = state.trade;
+  const trade = snapshot.trade;
   if (trade) {
     impacts.push({
       text:
@@ -70,17 +74,14 @@ export function describeImpact(
   return impacts;
 }
 
-// The host-wide sibling of describeImpact. "Restart its bots" has no single BotState to describe, so
-// the confirm names the whole set it power-cycles instead.
 export function describeHostImpact(
   host: HostState,
   bots: BotState[],
 ): Impact[] {
-  const midTrade = bots.filter((bot) => bot.trade !== null).length;
-  // Sum only the lobbies that reported, and count the rest — a bot with no lobby key is missing
-  // from the total, so the total is a floor rather than the answer
+  const midTrade = bots.filter((bot) => bot.snapshot?.trade).length;
+  // The total is a floor — bots with no lobby on record are counted separately, never as 0
   const counts = bots.flatMap((bot) =>
-    bot.lobby === null ? [] : [bot.lobby.count],
+    bot.snapshot?.lobby ? [bot.snapshot.lobby.count] : [],
   );
   const players = counts.reduce((total, count) => total + count, 0);
   const unreported = bots.length - counts.length;

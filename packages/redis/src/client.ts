@@ -265,10 +265,9 @@ export class RedisClient {
   }
 
   /**
-   * The ops console's per-bot read model: one hash, every field JSON-encoded, rewritten whole and
-   * given a fresh TTL on each write. Carries the RUNTIME half only — identity stays on the `bot`
-   * row, which the console already reads. The TTL is a dead-man switch matching bots:live: a bot
-   * service that dies expires its read model rather than leaving a stale fleet on screen.
+   * The ops console's per-bot read model — the runtime half only; identity stays on the `bot` row.
+   * Dead-man switch like bots:live: a dead bot service expires the console's fleet instead of
+   * leaving it stale on screen.
    */
   async setBotState(
     botId: Bot["id"],
@@ -277,8 +276,7 @@ export class RedisClient {
   ): Promise<void> {
     const fields: Record<string, string> = {};
     for (const [field, value] of Object.entries(state)) {
-      // Guards the wire contract at the storage boundary: the reader JSON.parses every field, and
-      // undefined is not JSON. A field with no reading is null ("not measured"), never absent.
+      // The reader JSON.parses every field and undefined is not JSON — no reading means null
       if (value === undefined)
         throw new Error(`Bot state field "${field}" is undefined, not null`);
       fields[field] = JSON.stringify(value);

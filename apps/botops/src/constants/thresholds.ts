@@ -1,9 +1,7 @@
 import { MAX_TRADE_TIMEOUT, WS_HEARTBEAT_INTERVAL } from "@bloxswaps/common";
 
-// Everything the bot service itself enforces now lives in @bloxswaps/common — import it from there.
-// What is left here is botops' own presentation policy: when a reading turns amber or red on screen.
-// The bot has no constant for any of these, so they are derived from the shared ones rather than
-// written as literals and they retune with the fleet.
+// Presentation policy only — when a reading turns amber or red. The bot enforces none of these, so
+// they are derived from the shared constants rather than written as literals.
 
 // One missed ping
 export const HEARTBEAT_WARNING_SECONDS = WS_HEARTBEAT_INTERVAL / 1000;

@@ -16,8 +16,7 @@ const makeQueryClient = () =>
 
 let browserQueryClient: QueryClient | undefined;
 
-// The server builds a throwaway client per request; the browser reuses one so a remount does not
-// throw the cache away.
+// The server builds a throwaway per request; the browser reuses one across remounts
 const getQueryClient = () => {
   if (typeof window === "undefined") return makeQueryClient();
   browserQueryClient ??= makeQueryClient();
@@ -26,8 +25,7 @@ const getQueryClient = () => {
 
 export default function Providers({ children }: { children: ReactNode }) {
   return (
-    // motion drives opacity and transform as inline styles, which the prefers-reduced-motion block
-    // in globals.css cannot reach — MotionConfig is the only thing that hands it the OS setting.
+    // motion writes inline styles that the reduced-motion block in globals.css cannot reach
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={getQueryClient()}>
         {children}

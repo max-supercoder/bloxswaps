@@ -1,9 +1,4 @@
-// Message templates the bot sends to users in-game, and the wire values that select them.
-// Promoted verbatim from apps/bot/src/constants/messaging.constants.ts so botops can preview
-// exactly what the bot sends. LEVEL_REQUIREMENT and THANK_YOU carry typos that are live in
-// production chat today — correcting them is a product change, not a refactor. Leave them.
-// The bot's ANTI_CENSORSHIP_VARIATIONS stays in apps/bot: it mutates the text at send time and
-// no other workspace needs it.
+// Verbatim from apps/bot — the typos in LEVEL_REQUIREMENT and THANK_YOU are live in production chat.
 
 export const MESSAGE_TEMPLATES = {
   INVENTORY_COMPLETE: "Hi %s | your inventory import has been completed",

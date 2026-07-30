@@ -26,7 +26,8 @@ export const SCREENS = {
   },
   auth: {
     title: "Auth & cookies",
-    description: "Cookie rotation, 401s and expiry watchlist",
+    description:
+      "How many cookies each bot has on file, and injecting a fresh one",
   },
   captcha: {
     title: "Captcha queue",

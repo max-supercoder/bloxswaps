@@ -88,10 +88,9 @@ export function StaggerPlan() {
     }
 
     const botIds = targets.map((bot) => bot.botId);
-    const holding = targets.filter((bot) => bot.trade !== null).length;
-    // A bot with no bot:<id>:lobby key has no lobby left to drop — the key's absence is "gone",
-    // not "unread", so it is left out of the sum rather than counted as an unknown quantity.
-    const lobbies = targets.flatMap((bot) => bot.lobby ?? []);
+    const holding = targets.filter((bot) => bot.snapshot?.trade).length;
+    // Unreported and absent lobbies both drop out, so the total is a floor rather than the answer
+    const lobbies = targets.flatMap((bot) => bot.snapshot?.lobby ?? []);
     const players = lobbies.reduce((total, lobby) => total + lobby.count, 0);
 
     openConfirm({

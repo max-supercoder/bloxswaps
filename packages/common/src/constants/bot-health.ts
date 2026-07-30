@@ -1,5 +1,4 @@
-// Fleet health thresholds the bot service enforces and botops reads back to judge a bot's state.
-// Names and values are unchanged from the bot files they were promoted from.
+// Fleet health thresholds the bot enforces and botops reads back — promoted verbatim, names and all.
 
 // --- from apps/bot/src/constants/bot.constants.ts ---
 

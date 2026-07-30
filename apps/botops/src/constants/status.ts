@@ -6,17 +6,14 @@ export const STATUS_LABELS: Record<BotStatus, string> = {
   drift: "Wrong lobby",
   idle: "Not in game",
   captcha: "Captcha",
-  // Not "Cookie 401": Roblox rejects a dead cookie with a 403 as readily as a 401, so naming one
-  // status code describes a subset of the state and reads as a miss on the rest.
+  // Not "Cookie 401" — Roblox rejects a dead cookie with a 403 as readily as a 401
   auth: "Cookie rejected",
   down: "Offline",
   drain: "Draining",
   unknown: "No data",
 };
 
-// Worst first — the sort key for triage, incidents and the status wall. `unknown` sits below every
-// real problem but above the two states we know are fine: nothing is wrong with it as far as we can
-// tell, and as far as we can tell is the whole point.
+// Worst first. `unknown` ranks under every real problem but over the two states we know are fine.
 export const STATUS_TRIAGE_RANK: Record<BotStatus, number> = {
   down: 0,
   auth: 1,
@@ -28,10 +25,7 @@ export const STATUS_TRIAGE_RANK: Record<BotStatus, number> = {
   live: 7,
 };
 
-// "Needs a human" — what the incident inbox, the sidebar badge and the overview KPI all count.
-// A draining bot is finishing its leg on purpose and a live one is fine, so neither is in here.
-// Neither is `unknown`: "we cannot see it" is not "it needs you", and listing it would make the
-// inbox scream about the whole fleet the moment the read model goes partial.
+// "Needs a human". `unknown` is excluded, or a partial read model makes the inbox scream fleet-wide.
 export const ATTENTION_STATUSES: ReadonlySet<BotStatus> = new Set([
   "down",
   "auth",
@@ -40,9 +34,7 @@ export const ATTENTION_STATUSES: ReadonlySet<BotStatus> = new Set([
   "idle",
 ]);
 
-// Eight statuses collapsed onto four tones — in rotation, needs watching, needs a human, and no
-// signal at all. Every availability strip reads through this so the fleet band and a host card
-// cannot disagree.
+// Every availability strip tones through this, so the fleet band and a host card cannot disagree
 export const STATUS_SEVERITY: Record<BotStatus, Severity> = {
   live: "ok",
   drain: "ok",

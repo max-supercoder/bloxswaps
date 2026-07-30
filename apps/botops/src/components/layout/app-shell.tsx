@@ -1,5 +1,6 @@
 "use client";
 
+import { useBotStateStream } from "@botops/src/hooks/fleet/useBotStateStream";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { usePreferencesStore } from "@botops/src/stores/preferences";
 import type { ReactNode } from "react";
@@ -11,15 +12,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const statusMode = usePreferencesStore((state) => state.statusMode);
   const tick = useFeedStore((state) => state.tick);
 
-  // One owner for the whole console: every age, elapsed time and staleness counter on screen is
-  // measured against the feed clock this advances, and it freezes when the feed stops being live.
+  // One owner, so a screen change does not tear down and re-open the stream
+  useBotStateStream();
+
+  // The feed clock every age on screen is measured against — frozen when the feed is not live
   useEffect(() => {
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [tick]);
 
-  // Stamped on the document root rather than the shell: HeroUI dialogs and the command palette
-  // portal to document.body, so a scope on this div would leave every overlay at the defaults.
+  // On the document root, not the shell — overlays portal to document.body
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.contrast = contrast;

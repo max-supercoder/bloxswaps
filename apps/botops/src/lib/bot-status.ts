@@ -1,4 +1,4 @@
-import type { BotCookieState, BotRecoveryState } from "@bloxswaps/common";
+import type { BotRecoveryState } from "@bloxswaps/common";
 import {
   EMULATOR_REBOOT_ON_ATTEMPT,
   LOBBY_COUNT_TTL_SECONDS,
@@ -17,23 +17,22 @@ import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { Severity } from "@botops/src/types/severity";
 
-// Guard order is STATUS_PRECEDENCE: drain > down > auth > captcha > idle > drift > live.
-// `unknown` slots in after captcha: those four decide on inputs we either have or can treat as
-// absent, whereas idle/drift/live all turn on `session`, which a bot with no snapshot does not
-// report. Falling through to "idle" there would label a whole fleet "Not in game" off a measurement
-// nobody took.
-export function deriveBotStatus(state: BotState): BotStatus {
-  if (state.drain) return "drain";
-  if (!state.ws.open) return "down";
-  if (state.cookie.state === "rejected") return "auth";
-  if (state.captcha) return "captcha";
-  if (!state.session) return "unknown";
-  if (!state.session.inGame) return "idle";
-  // `false` is a measured wrong lobby; `null` is nobody measured. Treating null as drift would
-  // paint the whole fleet amber off an observation that was never taken.
-  if (state.session.inOwnServer === false) return "drift";
+// `unknown` twice: idle/drift/live all read `session`, so an unmeasured one must not fall to idle
+export function deriveBotStatus({ snapshot }: BotState): BotStatus {
+  if (!snapshot) return "unknown";
+  if (snapshot.drain) return "drain";
+  if (!snapshot.ws.open) return "down";
+  if (snapshot.captcha) return "captcha";
+  if (!snapshot.session) return "unknown";
+  if (!snapshot.session.inGame) return "idle";
+  // `false` is a measured wrong lobby; `null` is nobody measured, which is not drift
+  if (snapshot.session.inOwnServer === false) return "drift";
   return "live";
 }
+
+// The producer is silent, not the fleet — every socket closed is a different emergency
+export const isFleetDegraded = (bots: BotState[]) =>
+  bots.length > 0 && bots.every((bot) => bot.snapshot === null);
 
 export function heartbeatSeverity(ageSeconds: number | null): Severity {
   if (ageSeconds === null) return "unknown";
@@ -55,13 +54,6 @@ export function tradeElapsedSeverity(elapsedSeconds: number | null): Severity {
   return "ok";
 }
 
-export function cookieSeverity(state: BotCookieState["state"]): Severity {
-  if (state === null) return "unknown";
-  if (state === "rejected") return "danger";
-  if (state === "expiring") return "warn";
-  return "ok";
-}
-
 // At EMULATOR_REBOOT_ON_ATTEMPT the reconnect loop stops relaunching and power-cycles the guest
 export function recoverySeverity(
   attempt: BotRecoveryState["attempt"] | null,
@@ -72,9 +64,7 @@ export function recoverySeverity(
   return "ok";
 }
 
-// Everything that needs a human, worst first — the incident inbox, the compare fallback set and the
-// staggered-restart target set are all this same list. An `unknown` bot is not in it: ATTENTION_STATUSES
-// excludes it, so a partial read model cannot manufacture incidents.
+// ATTENTION_STATUSES excludes `unknown`, so a partial read model cannot manufacture incidents
 export const botsNeedingAttention = (bots: BotState[]): BotState[] =>
   bots
     .filter((bot) => ATTENTION_STATUSES.has(deriveBotStatus(bot)))

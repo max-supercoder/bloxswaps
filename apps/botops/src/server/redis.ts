@@ -1,27 +1,22 @@
-import type { BotLobbyState, BotStateSnapshot } from "@bloxswaps/common";
-import { LOBBY_COUNT_TTL_SECONDS } from "@bloxswaps/common";
+import type { BotStateSnapshot } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { env } from "@botops/env.mts";
 import {
   BOT_CAPTCHA_KEY_PREFIX,
   BOT_STATE_KEY_PREFIX,
-  botLobbyKey,
   EVENTS_STREAM_KEY,
-  LIVE_BOTS_KEY,
 } from "@botops/src/constants/read-model";
 import type { FleetEvent } from "@botops/src/types/fleet-event";
 import { createClient } from "redis";
 import { z } from "zod";
 import { RouteError } from "./errors";
 
-// Redis stores no types, so the writer JSON-encodes every hash field, stream field and string value.
-// A value that is not JSON, or a record that does not match the contract, throws — half a snapshot
-// on an ops console is worse than none, because it still looks like fleet state.
+// Every field is JSON-encoded; a bad one throws, because half a snapshot still looks like fleet state
 const decodeValue = (key: string, value: string): unknown => {
   try {
     return JSON.parse(value);
   } catch {
-    // The value can hold a cookie state or a trade partner's name, so it stays out of the response.
+    // The value can hold a trade partner's name, so it stays out of the response.
     console.error("botops redis decode failed", { key, value });
     throw new RouteError(`Redis ${key} is not JSON`, 502);
   }
@@ -46,9 +41,7 @@ const parseRecord = <T>(key: string, schema: z.ZodType<T>, record: unknown) => {
   return result.data;
 };
 
-// Mirrors BotStateSnapshot exactly, nullables included: a producer that cannot measure a field says
-// so rather than sending a zero, and the reader must accept that null rather than reject the record.
-// Identity is not in here — it comes off the `bot` row, so the snapshot carries the runtime half only.
+// Nullables are load-bearing: null means the producer could not measure the field, so it must parse
 const botStateSnapshotSchema = z.object({
   ws: z.object({
     open: z.boolean(),
@@ -66,12 +59,6 @@ const botStateSnapshotSchema = z.object({
   lobby: z
     .object({ count: z.number().int(), reconciledAt: z.number() })
     .nullable(),
-  cookie: z.object({
-    inRotation: z.number().int(),
-    state: z.enum(["ok", "expiring", "rejected"]).nullable(),
-    expiresAt: z.number().nullable(),
-    last401At: z.number().nullable(),
-  }),
   emulator: z
     .object({ adbOk: z.boolean(), bootedAt: z.number().nullable() })
     .nullable(),
@@ -146,10 +133,7 @@ const fleetEventSchema = z.object({
     .nullable(),
 }) satisfies z.ZodType<FleetEvent>;
 
-// The pending connect is what is cached, not the resolved client: /api/fleet reads bot and host
-// state in parallel, and caching only the result lets every concurrent caller build its own client
-// and orphan all but the last. A rejected connect or a closed client clears it so the next read
-// reconnects instead of reusing a dead one.
+// The pending connect is cached, not the client — parallel readers would each build and orphan one
 let clientPromise: Promise<ReturnType<typeof createClient>> | undefined;
 
 const getClient = () => {
@@ -177,57 +161,7 @@ const getClient = () => {
   return clientPromise;
 };
 
-// bots:live is the fleet's dead-man switch: apps/bot rewrites the whole set every 10s under a 90s
-// ttl, so membership is the platform's own answer to "is this bot's socket open". An expired set
-// reads as every bot down, which is what a dead bot service means.
-export const readLiveBotIds = async (): Promise<Set<Bot["id"]>> => {
-  const redis = await getClient();
-  return new Set(await redis.sMembers(LIVE_BOTS_KEY));
-};
-
-// Same semantics as RedisClient.fetchBotLobbyCounts: a missing or malformed count is skipped, never
-// read as 0. The bot counts itself, so a live lobby is always >= 1 and an absent key means the
-// lobby is gone — the caller renders that as unknown, not as an empty server.
-//
-// This is the fallback for a bot with no snapshot, and its reconciledAt is lossy: the key carries no
-// write timestamp, so the time is inferred from the remaining ttl, which dates the last write rather
-// than the last lobby check, and a key already past its ttl is dropped instead of dated.
-export const readLobbyStates = async (
-  botIds: Bot["id"][],
-): Promise<Map<Bot["id"], BotLobbyState>> => {
-  if (botIds.length === 0) return new Map();
-
-  const redis = await getClient();
-  const keys = botIds.map(botLobbyKey);
-  // node-redis writes every command queued in the same tick in one packet, so the ttl reads cost
-  // one round trip alongside the MGET rather than one each.
-  const [counts, ttls] = await Promise.all([
-    redis.mGet(keys),
-    Promise.all(keys.map((key) => redis.pTTL(key))),
-  ]);
-
-  const now = Date.now();
-  const ttlMs = LOBBY_COUNT_TTL_SECONDS * 1_000;
-  const lobbies = new Map<Bot["id"], BotLobbyState>();
-  for (const [index, botId] of botIds.entries()) {
-    const raw = counts[index];
-    const ttl = ttls[index];
-    // An absent key answers null, and a negative pTTL is "no expiry" or "key gone" — either way the
-    // write time is unknowable, and the stored count carries no timestamp to fall back on.
-    if (!raw || ttl === undefined || ttl < 0) continue;
-
-    const count = Number(raw);
-    if (!Number.isInteger(count) || count < 0) continue;
-    lobbies.set(botId, { count, reconciledAt: now - (ttlMs - ttl) });
-  }
-  return lobbies;
-};
-
-// bot:state:<botId> is apps/bot's own account of the bot: a hash of JSON-encoded fields under a 90s
-// ttl, rewritten whole on every delta. It wins over the record fleet.ts derives, which can only ever
-// report socket liveness, lobby occupancy, a cookie row count and the open leg. A bot the producer
-// has not reached — or a whole fleet running a build that predates it — simply has no entry here,
-// and an empty map is the "fall back to the derived record" answer rather than a failure.
+// An absent hash is the reading, not a failure: that bot's runtime half renders as unreported
 export const readBotSnapshots = async (
   botIds: Bot["id"][],
 ): Promise<Map<Bot["id"], BotStateSnapshot>> => {
@@ -252,8 +186,7 @@ export const readBotSnapshots = async (
   return snapshots;
 };
 
-// bot:captcha:<botId> holds the epoch ms the challenge was first seen and is deleted on resume,
-// so its absence is the "no captcha" answer rather than a missing record.
+// Deleted on resume, so an absent key is the "no captcha" answer rather than a missing record
 export const readCaptchaSince = async (
   botId: Bot["id"],
 ): Promise<number | null> => {

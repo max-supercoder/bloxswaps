@@ -6,10 +6,7 @@ import type {
 } from "@botops/src/types/bot-command";
 import { api, handleError } from "./instance";
 
-// The server's own budget for the slowest command (a restart that power-cycles the emulator), plus
-// room for the round trip. Below this the browser would abort a request the server is still
-// serving, and the operator would read a failure while the restart runs on — the exact mistake the
-// gateway's own timeout handling exists to prevent.
+// Above the server's slowest command budget — below it the browser aborts a request still running
 const COMMAND_REQUEST_TIMEOUT_MS = 250_000;
 
 // The route handler throws on a `success: false` ack, so anything that returns here succeeded.

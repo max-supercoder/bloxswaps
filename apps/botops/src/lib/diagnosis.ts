@@ -5,7 +5,7 @@ import {
 import type { BotState } from "@botops/src/types/bot-state";
 import type { HostState } from "@botops/src/types/host-state";
 import { deriveBotStatus } from "./bot-status";
-import { daysUntil, formatHostPort, pluralize, secondsSince } from "./format";
+import { formatHostPort, pluralize, secondsSince } from "./format";
 
 export type DiagnosisFixKind =
   | "rdp"
@@ -14,11 +14,9 @@ export type DiagnosisFixKind =
   | "vipRestart"
   | "drain";
 
-// @phosphor-icons/react export names, same convention as NAV_ITEMS — a union rather than a bare
-// string so the registry that turns them into components has to cover every one.
+// @phosphor-icons/react export names — a union so the icon registry has to cover every one
 export type DiagnosisFixIcon =
   | "ArrowClockwise"
-  | "Cookie"
   | "Key"
   | "MonitorArrowUp"
   | "Play"
@@ -36,31 +34,35 @@ export interface Diagnosis {
   fix: DiagnosisFix;
 }
 
-// `fleet` is explicit because the adb branch counts the other dark bots on the same host, and `now`
-// because the prose quotes a live heartbeat age — neither may come from module state.
-//
-// Every input this reads is nullable, and a null one never gets a default. `host.adbOk` unmeasured
-// is not "adb is down", an unread recovery counter is not "attempt 0", and a bot with no published
-// session gets "Not enough data to diagnose" rather than the idle headline. A diagnosis is what an
-// operator acts on, so a confident sentence off an absent input is worse than no sentence at all.
+// A null input never gets a default — a confident headline off an absent reading is worse than none
 export function diagnose(
   state: BotState,
   host: HostState,
   fleet: BotState[],
   now: number,
 ): Diagnosis {
+  const { snapshot } = state;
+  if (!snapshot) {
+    return {
+      headline: "This bot is not reporting",
+      explanation:
+        "It has published no state at all — not a closed socket, not an idle app, nothing. Everything above comes off the roster in Postgres, which says only that the bot exists. Open the host and read the emulator's screen; the commands on this page stay held until the bot service reports for it.",
+      fix: { kind: "rdp", label: "Open host", icon: "MonitorArrowUp" },
+    };
+  }
+
   const status = deriveBotStatus(state);
   const heartbeat =
-    state.ws.lastPongAt === null
+    snapshot.ws.lastPongAt === null
       ? null
-      : secondsSince(state.ws.lastPongAt, now);
+      : secondsSince(snapshot.ws.lastPongAt, now);
 
-  // Nested rather than three sibling guards so `recovery` narrows — an unmeasured adb flag and an
-  // unread attempt counter are separate absences, and each changes the headline, not just a number.
   if (status === "down") {
     if (host.adbOk === false) {
       const onHost = fleet.filter((bot) => bot.ip === host.ip);
-      const dark = onHost.filter((bot) => !bot.ws.open).length;
+      const dark = onHost.filter(
+        (bot) => deriveBotStatus(bot) === "down",
+      ).length;
       return {
         headline: "The host lost adb, not the bot",
         explanation: `adb connect ${formatHostPort(host.ip, state.adbPort)} never reaches device state, and ${dark} of ${onHost.length} bots on ${host.label} are dark. If MuMu's adb-remote setting is off, a power-cycle can never confirm over adb — a human has to open the host.`,
@@ -68,30 +70,18 @@ export function diagnose(
       };
     }
 
-    if (state.recovery === null) {
+    if (snapshot.recovery === null) {
       return {
         headline: "The socket is closed",
-        explanation: `Nothing publishes how many times the reconnect loop has already relaunched this bot, so we cannot say whether it is one attempt from a power-cycle or has only just dropped. Start with a relaunch — it is cheap. At attempt ${EMULATOR_REBOOT_ON_ATTEMPT} the loop power-cycles the guest on its own, and that costs ${EMULATOR_RESTART_TIMEOUT_MS / 1000}s of boot, one restart at a time per host.`,
+        explanation: `This bot is not reporting how many times the reconnect loop has already relaunched it, so we cannot say whether it is one attempt from a power-cycle or has only just dropped. Start with a relaunch — it is cheap. At attempt ${EMULATOR_REBOOT_ON_ATTEMPT} the loop power-cycles the guest on its own, and that costs ${EMULATOR_RESTART_TIMEOUT_MS / 1000}s of boot, one restart at a time per host.`,
         fix: { kind: "restart", label: "Restart bot", icon: "ArrowClockwise" },
       };
     }
 
     return {
       headline: "Two relaunches failed — next step is a power-cycle",
-      explanation: `Attempt ${state.recovery.attempt} of ${EMULATOR_REBOOT_ON_ATTEMPT}. At attempt ${EMULATOR_REBOOT_ON_ATTEMPT} the reconnect loop stops relaunching the app and power-cycles the guest instead, because a crash-looping app can't be fixed by another launch. Budget ${EMULATOR_RESTART_TIMEOUT_MS / 1000}s for boot; one restart at a time per host.`,
+      explanation: `Attempt ${snapshot.recovery.attempt} of ${EMULATOR_REBOOT_ON_ATTEMPT}. At attempt ${EMULATOR_REBOOT_ON_ATTEMPT} the reconnect loop stops relaunching the app and power-cycles the guest instead, because a crash-looping app can't be fixed by another launch. Budget ${EMULATOR_RESTART_TIMEOUT_MS / 1000}s for boot; one restart at a time per host.`,
       fix: { kind: "emulator", label: "Power-cycle emulator", icon: "Power" },
-    };
-  }
-
-  if (status === "auth") {
-    return {
-      headline: "Roblox rejected the cookie",
-      explanation: `${pluralize(state.cookie.inRotation, "cookie")} left in rotation for this bot; the failed one was dropped. Nothing recovers until a fresh .ROBLOSECURITY is injected into the emulator's WebView cookie DB and the app relaunched.`,
-      fix: {
-        kind: "restart",
-        label: "Inject cookie & restart",
-        icon: "Cookie",
-      },
     };
   }
 
@@ -108,7 +98,7 @@ export function diagnose(
     return {
       headline: "Not enough data to diagnose",
       explanation:
-        "The socket is open and the cookie has not been rejected, but nothing publishes whether this bot is in MM2 or in the VIP server it owns — so we cannot tell live from not in game from wrong lobby. Open the host and read the emulator's screen until the bot service publishes its session.",
+        "The socket is open — that much this bot is reporting. It is not reporting whether it is in MM2 or in the VIP server it owns, so we cannot tell live from not in game from wrong lobby, and any headline here would be a guess. Open the host and read the emulator's screen.",
       fix: { kind: "rdp", label: "Open host", icon: "MonitorArrowUp" },
     };
   }
@@ -125,7 +115,7 @@ export function diagnose(
   if (status === "idle") {
     const socket =
       heartbeat === null
-        ? "The socket is open, but nothing records the last pong, so we cannot quote a heartbeat age"
+        ? "The socket is open, but the bot is not reporting its last pong, so we cannot quote a heartbeat age"
         : `Heartbeat is ${heartbeat}s, so the socket is genuinely alive`;
     return {
       headline: "Socket up, no game session",
@@ -145,20 +135,15 @@ export function diagnose(
 
   const socket =
     heartbeat === null ? "Socket open" : `Socket alive at ${heartbeat}s`;
-  // An absent lobby key means the lobby is gone, not that nobody is in it — the bot counts itself
+  // An absent lobby means the bot reports it as gone, not that nobody is in it — it counts itself
   const lobby =
-    state.lobby === null
+    snapshot.lobby === null
       ? "lobby occupancy not reported"
-      : `in its own lobby with ${pluralize(state.lobby.count, "player")}`;
-  // A cookie with no recorded expiry is still in rotation, so the sentence says what we know
-  const cookie =
-    state.cookie.expiresAt === null
-      ? "cookie expiry unknown"
-      : `cookie good for ${daysUntil(state.cookie.expiresAt, now)} days`;
+      : `in its own lobby with ${pluralize(snapshot.lobby.count, "player")}`;
 
   return {
     headline: "Healthy",
-    explanation: `${socket}, ${lobby}, ${cookie}.`,
+    explanation: `${socket}, ${lobby}, ${pluralize(state.cookieCount, "cookie")} on file.`,
     fix: { kind: "restart", label: "Restart anyway", icon: "ArrowClockwise" },
   };
 }

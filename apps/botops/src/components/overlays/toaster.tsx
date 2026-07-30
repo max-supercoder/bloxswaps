@@ -60,8 +60,7 @@ function ToastCard({ toast }: { toast: Toast }) {
 export function Toaster() {
   const toasts = useOverlaysStore((state) => state.toasts);
 
-  // <output> is role="status" natively. The region stays mounted even when empty, so a screen
-  // reader has something to announce additions into.
+  // <output> is role="status"; it stays mounted when empty so additions get announced
   return (
     <output
       aria-live="polite"

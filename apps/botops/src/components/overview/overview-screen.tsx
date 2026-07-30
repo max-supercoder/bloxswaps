@@ -61,8 +61,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 
-// NAV_ITEMS is a fixed tuple, so the two screens this one links out to come off it by position
-// rather than a second copy of their paths.
+// A fixed tuple, so the two screens this one links out to come off it by position
 const [, FLEET_NAV, , EVENTS_NAV] = NAV_ITEMS;
 
 const PANEL_BUTTON =
@@ -85,11 +84,10 @@ const FIX_COMMAND = {
 const RESTART_SUB =
   "The bot force-stops Roblox, re-pushes the lua modules and rejoins its lobby.";
 
-// A dark bot's last pong is how long it has been gone, not how fresh it is. With no pong timestamp
-// at all there is no age either way — "0s ago" on a bot nobody has heard from is the worst reading
-// this card could give.
-const heartbeatLabel = (ws: BotState["ws"], now: number) => {
-  if (ws.lastPongAt === null) return "heartbeat not reported";
+// A dark bot's last pong is how long it has been gone, not how fresh it is
+const heartbeatLabel = (snapshot: BotState["snapshot"], now: number) => {
+  const ws = snapshot?.ws;
+  if (!ws || ws.lastPongAt === null) return "heartbeat not reported";
 
   const age = secondsSince(ws.lastPongAt, now);
   return ws.open ? formatAge(age) : `${formatDuration(age)} dark`;
@@ -138,7 +136,7 @@ function TriageCard({
 
   const status = deriveBotStatus(bot);
   const { headline, explanation, fix } = diagnose(bot, host, fleet, now);
-  const age = heartbeatLabel(bot.ws, now);
+  const age = heartbeatLabel(bot.snapshot, now);
 
   // Opening the RDP dialog is not itself privileged — the dialog gates its own Connect button
   const gated =
@@ -176,8 +174,7 @@ function TriageCard({
           return;
         }
 
-        // Chained rather than fired together: the relaunch is only worth running once the new
-        // join code has been persisted.
+        // Chained: the relaunch is only worth running once the new join code is persisted
         if (fix.kind === "vipRestart") {
           runCommand.mutate(
             { name: "resetVipServer", botId: bot.botId },
@@ -271,8 +268,7 @@ function TriagePanel({
     })
     .slice(0, MAX_TRIAGE_CARDS);
 
-  // Nothing publishes a game session, so those bots derive as "unknown" and ATTENTION_STATUSES
-  // leaves them out. An empty list is only an all-clear for the bots we can actually read.
+  // An empty list is only an all-clear for the bots we can read
   const blind = bots.filter((bot) => deriveBotStatus(bot) === "unknown").length;
 
   return (
@@ -286,7 +282,7 @@ function TriagePanel({
       meta={
         blind === 0
           ? "diagnosis and the one action that fixes it"
-          : `${blind} of ${bots.length} bots report no game session`
+          : `${blind} of ${bots.length} bots cannot be placed either way`
       }
       title="Triage — worst first"
     >
@@ -320,9 +316,7 @@ const rotationSeverity = (percent: number): Severity => {
   return "danger";
 };
 
-// Reuses the bot marker shapes, as the design does — a host with no adb is as dark as a dead bot.
-// A reachable host with no bots in the snapshot has no rotation to fail, so it reads live, as /hosts
-// reads the same host. A null adbOk is nobody having probed it, which is not "unreachable".
+// A null adbOk is nobody having probed the host, which is not "unreachable"
 const hostMarker = (
   adbOk: HostState["adbOk"],
   percent: number | null,
@@ -338,8 +332,7 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
   const openRdp = useOverlaysStore((state) => state.openRdp);
   const pushToast = useOverlaysStore((state) => state.pushToast);
 
-  // A bot with no session says nothing about rotation, so it is out of the denominator too —
-  // counting it as out of rotation would read a whole host as dead off a measurement nobody took.
+  // A bot with no session is out of the denominator too, not just the numerator
   const statuses = bots
     .filter((bot) => bot.ip === host.ip)
     .map((bot) => deriveBotStatus(bot));
@@ -347,13 +340,11 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
   const inRotation = readable.filter(
     (status) => status === "live" || status === "drain",
   ).length;
-  // null, never 0: with nothing readable on the host there is no rotation to read, and a 0% reads
-  // as dead
+  // null, never 0 — nothing readable means no rotation to read, and a 0% reads as dead
   const percent = readable.length
     ? Math.round((inRotation / readable.length) * 100)
     : null;
-  // Nothing publishes host:state:<ip> yet — host-grid.tsx calls an unreported metric absent for the
-  // same reason: a 0% cpu on a live host is a number an operator would act on.
+  // A 0% cpu on a live host is a number an operator would act on — say absent instead
   const cpu =
     host.cpuPercent === null
       ? "cpu not reported"
@@ -381,8 +372,7 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
   return (
     <div className="grid min-h-row grid-cols-[96px_1fr_auto] items-center gap-2.5 border-[color-mix(in_oklab,var(--separator)_55%,transparent)] border-b py-[7px]">
       <div className="flex min-w-0 items-center gap-[7px]">
-        {/* Not StatusGlyph: its screen-reader copy is the bot vocabulary. The counter to the right
-            narrates rotation in words, so adb is the one thing the glyph says that no text does. */}
+        {/* Not StatusGlyph — its screen-reader copy is the bot vocabulary, not a host's */}
         <span aria-hidden data-st={hostMarker(host.adbOk, percent)} />
         {host.adbOk === false && (
           <span className="sr-only">This host lost adb</span>
@@ -442,8 +432,7 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
 }
 
 function HostsPanel({ bots, hosts }: { bots: BotState[]; hosts: HostState[] }) {
-  // adbOk is null when nothing has probed the host, which is not the same as unreachable —
-  // "0 of 3 reachable" off no probe is a number an operator would page someone over
+  // A null adbOk is unprobed, not unreachable — "0 of 3 reachable" would page someone
   const probed = hosts.filter((host) => host.adbOk !== null);
   const meta =
     probed.length === 0

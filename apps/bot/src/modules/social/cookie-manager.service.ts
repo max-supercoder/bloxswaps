@@ -1,4 +1,3 @@
-import type { BotCookieState } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { classifyRobloxFailure } from "@bloxswaps/roblox";
@@ -19,14 +18,6 @@ export class CookieManagerService {
     SOCIALS_CONFIG.cache.validCookies,
   );
 
-  // The most recent evidence about a bot's cookies, from executeWithCookieRetry. Runtime-only, and
-  // absent until an authenticated call has actually run — which the read model reports as unmeasured.
-  private readonly cookieStates = new Map<
-    Bot["id"],
-    NonNullable<BotCookieState["state"]>
-  >();
-  private readonly cookieRejectedAt = new Map<Bot["id"], number>();
-
   constructor(private readonly prisma: PrismaService) {}
 
   /**
@@ -39,11 +30,6 @@ export class CookieManagerService {
     this.ownerCookies.set(owner, cookies);
   }
 
-  /**
-   * Get next cookie in rotation for an owner
-   * @param owner Owner ID
-   * @returns Next cookie in rotation or null if none available
-   */
   /**
    * Remove a failed cookie from rotation
    * @param owner Owner ID
@@ -120,19 +106,11 @@ export class CookieManagerService {
       const cookie = await this.getValidCookie(botId);
 
       try {
-        const result = await operation(cookie);
-        this.cookieStates.set(botId, "ok");
-        return result;
+        return await operation(cookie);
       } catch (error) {
-        // Only Roblox refusing the identity retires a cookie. A 429, a captcha, a stale CSRF token
-        // or a 5xx says nothing about it, and retiring on those burned a bot's whole rotation on
-        // conditions it would have recovered from. "unknown" still retires, so a response we have no
-        // rule for behaves exactly as it did before — this split can only ever evict less, never more.
+        // Only a refused (or unclassified) identity retires a cookie — a 429, captcha, CSRF or 5xx
+        // says nothing about it, and retiring on those burned a bot's whole rotation.
         const failure = classifyRobloxFailure(error);
-        if (failure === "rejected") {
-          this.cookieStates.set(botId, "rejected");
-          this.cookieRejectedAt.set(botId, Date.now());
-        }
         if (failure === "rejected" || failure === "unknown")
           this.removeCookie(botId, cookie.id);
 
@@ -141,17 +119,6 @@ export class CookieManagerService {
     }
 
     return null;
-  }
-
-  /** The cookie half of the bot's ops read model. */
-  cookieState(botId: Bot["id"]): BotCookieState {
-    return {
-      inRotation: this.ownerCookies.get(botId)?.length ?? 0,
-      state: this.cookieStates.get(botId) ?? null,
-      // Nothing in the system records when a .ROBLOSECURITY expires, so "expiring" is unprovable.
-      expiresAt: null,
-      last401At: this.cookieRejectedAt.get(botId) ?? null,
-    };
   }
 
   /**

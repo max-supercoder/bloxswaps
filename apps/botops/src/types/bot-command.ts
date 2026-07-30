@@ -76,15 +76,13 @@ export type BotCommand =
     }
   | { name: "staggeredRestart"; botIds: Bot["id"][] };
 
-// Verbatim BotResponse from the gateway's ack callback. `success` is that existing wire contract,
-// not an error signal we invented — the client throws on `success: false` rather than returning it.
+// Verbatim BotResponse from the gateway ack — `success` is its wire contract; the client throws on false
 export interface BotCommandAck {
   success: boolean;
   message: string;
 }
 
-// CurrentTradeStatus on the gateway's LobbyPlayersResponse. Its startedAt/elapsedSeconds are
-// optional upstream but always sent alongside an in-progress leg, which is the only time it exists.
+// CurrentTradeStatus on the gateway's LobbyPlayersResponse — optional upstream, always sent with a leg
 export interface LobbyTrade {
   botTradeId: BotTrade["id"];
   robloxUserId: User["robloxUserId"];
@@ -93,9 +91,7 @@ export interface LobbyTrade {
   elapsedSeconds: number;
 }
 
-// getLobbyPlayerStatuses acks with more than { success, message } — LobbyPlayersResponse in
-// apps/bot's bot-socketio.handler.ts. Its fields are optional upstream only because a failed ack
-// omits them, and the client throws on those, so they are required here.
+// LobbyPlayersResponse in apps/bot — optional upstream only on a failed ack, which the client throws on
 export interface LobbyPlayersAck extends BotCommandAck {
   botId: Bot["id"];
   totalPlayers: number;

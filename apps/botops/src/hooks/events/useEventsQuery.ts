@@ -10,16 +10,14 @@ export const eventKeys = {
     [...eventKeys.all, "list", after] as const,
 };
 
-// Pass the cursor the screen already holds to backfill only what is newer; null asks for the
-// latest page, which is what every screen wants on first paint.
+// null asks for the latest page; a cursor backfills only what is newer than it
 export const useEvents = (after: FleetEvent["id"] | null) => {
   const paused = useFeedStore((state) => state.paused);
 
   return useQuery({
     queryKey: eventKeys.list(after),
     queryFn: () => events.list(after),
-    // A paused feed freezes the clock these rows are aged against, so an event polled in after the
-    // pause would clamp to 0s and read as the freshest thing on the board
+    // A paused clock would clamp an event polled in after the pause to 0s
     refetchInterval: paused ? false : EVENTS_POLL_INTERVAL_MS,
     staleTime: EVENTS_POLL_INTERVAL_MS,
   });

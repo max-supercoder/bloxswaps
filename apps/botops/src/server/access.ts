@@ -8,8 +8,7 @@ import { RouteError } from "./errors";
 const ASSERTION_HEADER = "Cf-Access-Jwt-Assertion";
 const EMAIL_HEADER = "Cf-Access-Authenticated-User-Email";
 
-// RFC 2606 reserves .invalid, so this address can never be delivered to and can never be a real
-// Access identity. It renders in the sidebar footer, where it has to read as obviously fake.
+// RFC 2606 reserves .invalid, so this can never collide with a real Access identity
 const DEV_OPERATOR_EMAIL = "local-dev@botops.invalid";
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
@@ -25,8 +24,7 @@ const parseEmailList = (value: string | undefined) =>
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
 
-// apps/api owns Prisma, but User has no email column and no endpoint maps an Access identity to
-// User.roles, so the operator list is an env allowlist until one exists. See the handoff notes.
+// User has no email column and nothing maps an Access identity to roles, so the allowlist is env
 const resolveRole = (email: Operator["email"]): Operator["role"] => {
   if (parseEmailList(env.BOTOPS_ADMIN_EMAILS).includes(email)) return "admin";
   if (parseEmailList(env.BOTOPS_MODERATOR_EMAILS).includes(email)) {
@@ -38,19 +36,14 @@ const resolveRole = (email: Operator["email"]): Operator["role"] => {
 export const verifyAccess = async (headers: Headers): Promise<Operator> => {
   const { CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD } = env;
 
-  // No Cloudflare sits in front of the origin on localhost, so without this branch the console
-  // layout and every route 500 and no screen opens at all. `next build` hard-codes NODE_ENV to
-  // "production", so a deployed bundle cannot reach it — a custom flag could be set in production
-  // by mistake, this cannot. Both Access vars being absent is the second gate: set them and the
-  // real verification runs even in dev.
+  // No Cloudflare on localhost; `next build` pins NODE_ENV=production so a deploy cannot reach this
   if (
     process.env.NODE_ENV === "development" &&
     !CF_ACCESS_TEAM_DOMAIN &&
     !CF_ACCESS_AUD
   ) {
     const allowlisted = resolveRole(DEV_OPERATOR_EMAIL);
-    // Admin by default so every screen is explorable; put the address in BOTOPS_MODERATOR_EMAILS to
-    // see what a moderator sees.
+    // Admin by default; add the address to BOTOPS_MODERATOR_EMAILS to see the moderator view
     const role = allowlisted === "none" ? "admin" : allowlisted;
 
     console.warn(
@@ -94,8 +87,7 @@ export const verifyAccess = async (headers: Headers): Promise<Operator> => {
   }
   const email = payload.email.toLowerCase();
 
-  // The header is what the rest of the stack reads, so it has to agree with the signed claim —
-  // trusting it on its own would make the identity spoofable by anything that reaches the origin.
+  // The header is spoofable on its own, so it has to agree with the signed claim
   const headerEmail = headers.get(EMAIL_HEADER)?.toLowerCase();
   if (headerEmail && headerEmail !== email) {
     throw new RouteError(

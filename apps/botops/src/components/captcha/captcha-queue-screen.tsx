@@ -1,13 +1,7 @@
 import { BOT_CAPTCHA_KEY_PREFIX } from "@botops/src/constants/read-model";
-// The screen has no state left to hold, so it stays a Server Component — and the default icon build
-// reads IconContext, which a server render cannot. This is the same package's server entry.
+// /ssr entry: the default icon build reads IconContext, which a server render cannot
 import { FlaskIcon } from "@phosphor-icons/react/ssr";
 
-// This screen used to list the bots it inferred a challenge on, from socket up + no game session +
-// adb fine. Two of those three have no producer: the presence poll alerts on its result and throws
-// it away, and no adb health flag is recorded anywhere. One signal out of three cannot tell a
-// captcha from a crash-looped app, and a queue that guesses sends an operator to the wrong host —
-// so the screen holds the explanation and lists nothing until the bot writes the flag itself.
 export function CaptchaQueueScreen() {
   return (
     <div className="flex gap-2.5 rounded-md border border-[color-mix(in_oklab,var(--warning)_45%,var(--border))] border-dashed bg-[color-mix(in_oklab,var(--warning)_7%,var(--overlay))] px-[13px] py-[11px]">
@@ -20,13 +14,13 @@ export function CaptchaQueueScreen() {
           The bot service has no captcha concept, so{" "}
           <span className="font-mono">{`${BOT_CAPTCHA_KEY_PREFIX}<botId>`}</span>{" "}
           is never written. The queue used to infer a challenge from an open
-          socket, no game session and healthy adb — the last two are not
-          published either, and one signal out of three cannot tell a challenge
-          from a crash-looped app. When the bot writes the key on a challenge
-          and deletes it when the session resumes, this queue fills itself.
-          Until then a gated bot sits under No data on the fleet screen, with an
-          open socket and nothing else to go on, and you open its host from
-          there.
+          socket, no game session and healthy adb. A bot now reports the first
+          two, but nothing probes adb, and an app stuck at the menu is a
+          crash-loop as often as it is a challenge — so this queue would send
+          you to the wrong host as often as the right one. When the bot writes
+          the key on a challenge and deletes it when the session resumes, this
+          queue fills itself. Until then a gated bot sits under Not in game on
+          the fleet screen, and you open its host from there.
         </p>
       </div>
     </div>

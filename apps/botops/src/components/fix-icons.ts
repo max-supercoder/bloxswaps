@@ -2,7 +2,6 @@ import type { DiagnosisFixIcon } from "@botops/src/lib/diagnosis";
 import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowClockwiseIcon,
-  CookieIcon,
   KeyIcon,
   MonitorArrowUpIcon,
   PlayIcon,
@@ -13,7 +12,6 @@ import {
 // NAV_ITEMS. This is where the names become components.
 export const FIX_ICONS: Record<DiagnosisFixIcon, Icon> = {
   ArrowClockwise: ArrowClockwiseIcon,
-  Cookie: CookieIcon,
   Key: KeyIcon,
   MonitorArrowUp: MonitorArrowUpIcon,
   Play: PlayIcon,

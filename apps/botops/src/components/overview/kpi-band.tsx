@@ -16,8 +16,7 @@ import { pluralize, secondsSince } from "@botops/src/lib/format";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 
-// bot_trade tells us a leg is open but carries no timestamp to age it, so "Oldest 0s" would read as
-// a trade that had just started rather than one we cannot time at all.
+// A leg can be open with no start time — "Oldest 0s" would read as freshly started
 const tradeNote = (inFlight: number, ages: number[]) => {
   if (inFlight === 0) return `Nothing in flight · cap ${MAX_TRADE_TIMEOUT}s`;
   if (ages.length === 0) {
@@ -44,34 +43,29 @@ export function KpiBand({ bots, now }: { bots: BotState[]; now: number }) {
     title: `${bot.name} — ${STATUS_LABELS[status]}`,
   }));
 
-  // "live" turns on a game session nothing publishes, so a bot without one is not a bot out of the
-  // lobby — it is a bot we cannot place either way, and it is counted as neither. With the whole
-  // fleet like that there is no ratio to give at all, and "0 / 22" would read as a dead fleet.
+  // A bot with no session is counted as neither — a whole fleet like that has no ratio at all
   const blind = count("unknown");
   const noneReadable = bots.length > 0 && blind === bots.length;
   const needsAHuman = fleet.filter((entry) =>
     ATTENTION_STATUSES.has(entry.status),
   ).length;
 
-  const inFlight = bots.filter((bot) => bot.trade !== null).length;
-  // flatMap rather than filter + map so the elapsed times come off a non-null trade and a leg with
-  // no start time drops out instead of aging from zero
-  const tradeAges = bots.flatMap((bot) =>
-    bot.trade && bot.trade.startedAt !== null
-      ? [secondsSince(bot.trade.startedAt, now)]
-      : [],
-  );
+  const inFlight = bots.filter((bot) => bot.snapshot?.trade).length;
+  // flatMap so a leg with no start time drops out instead of aging from zero
+  const tradeAges = bots.flatMap((bot) => {
+    const startedAt = bot.snapshot?.trade?.startedAt ?? null;
+    return startedAt === null ? [] : [secondsSince(startedAt, now)];
+  });
 
-  // A culled socket reports no heartbeat at all, so an offline bot would drag the median to
-  // whatever its last pong was rather than saying anything about the bots still talking to us.
-  const openSockets = fleet.filter(({ bot }) => bot.ws.open);
+  // Open sockets only — an offline bot's last pong would drag the median
+  const openSockets = fleet.filter(({ bot }) => bot.snapshot?.ws.open);
   const heartbeats = openSockets
-    .flatMap(({ bot }) =>
-      bot.ws.lastPongAt === null ? [] : [secondsSince(bot.ws.lastPongAt, now)],
-    )
+    .flatMap(({ bot }) => {
+      const lastPongAt = bot.snapshot?.ws.lastPongAt ?? null;
+      return lastPongAt === null ? [] : [secondsSince(lastPongAt, now)];
+    })
     .sort((a, z) => a - z);
-  // undefined when no open socket carries a pong time — a 0s median there reads as the freshest
-  // fleet possible at the exact moment nothing is telling us anything, so render it as absent.
+  // undefined when no open socket carries a pong time — a 0s median would read as the freshest
   const medianHeartbeat = heartbeats[Math.floor(heartbeats.length / 2)];
 
   return (

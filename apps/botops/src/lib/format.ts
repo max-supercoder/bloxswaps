@@ -9,12 +9,6 @@ const DAY_SECONDS = 24 * HOUR_SECONDS;
 export const secondsSince = (at: number, now: number) =>
   Math.max(0, Math.floor((now - at) / 1000));
 
-export const secondsUntil = (at: number, now: number) =>
-  Math.max(0, Math.floor((at - now) / 1000));
-
-export const daysUntil = (at: number, now: number) =>
-  Math.floor(secondsUntil(at, now) / DAY_SECONDS);
-
 // "42s" · "3m" · "2h" · "4d" — the compact form every table column uses
 export const formatDuration = (seconds: number) => {
   if (seconds < MINUTE_SECONDS) return `${seconds}s`;
@@ -29,12 +23,6 @@ export const formatAge = (seconds: number) => `${formatDuration(seconds)} ago`;
 // "24 seconds ago" — the connection chip and banner spell the staleness counter out in full
 export const formatSecondsAgo = (seconds: number) =>
   `${seconds} second${seconds === 1 ? "" : "s"} ago`;
-
-// "4d left" — under a day it drops to hours so a cookie about to die never reads "0d left"
-export const formatTimeLeft = (seconds: number) =>
-  seconds < DAY_SECONDS
-    ? `${Math.floor(seconds / HOUR_SECONDS)}h left`
-    : `${Math.floor(seconds / DAY_SECONDS)}d left`;
 
 // "HOST-C:7404" or "10.20.4.13:7404" — adbPort is nullable, so a bot without one renders bare
 export const formatHostPort = (

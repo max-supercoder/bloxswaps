@@ -1,5 +1,6 @@
 import { AppShell } from "@botops/src/components/layout/app-shell";
 import { ConnectionBanner } from "@botops/src/components/layout/connection-banner";
+import { DegradedBanner } from "@botops/src/components/layout/degraded-banner";
 import { Header } from "@botops/src/components/layout/header";
 import { NoAccess } from "@botops/src/components/layout/no-access";
 import { ScreenTransition } from "@botops/src/components/layout/screen-transition";
@@ -25,6 +26,7 @@ export default async function ConsoleLayout({
       <main className="flex min-w-0 flex-1 flex-col">
         <Header />
         <div className="min-w-0 flex-1 px-[18px] pt-4 pb-10">
+          <DegradedBanner />
           <ConnectionBanner />
           <ScreenTransition>{children}</ScreenTransition>
         </div>

@@ -213,6 +213,9 @@ importers:
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../../packages/database
+      '@bloxswaps/pubsub':
+        specifier: workspace:^
+        version: link:../../packages/pubsub
       '@heroui/react':
         specifier: ^3.0.1
         version: 3.0.4(@react-spectrum/provider@3.11.0(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@types/react@19.0.12)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(tailwindcss@4.3.0)

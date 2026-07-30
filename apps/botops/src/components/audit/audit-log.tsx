@@ -43,7 +43,6 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         {/* A command result, not a bot status: the shapes are reused, the name is the wire value */}
         <span aria-hidden data-st={failed ? "down" : "live"} />
         <span className="sr-only">{entry.result}</span>
-        {/* The one place "failed" belongs — it is the gateway's own verbatim result */}
         <span className="truncate">
           {failed ? `failed — ${entry.detail}` : entry.detail}
         </span>
@@ -58,8 +57,7 @@ export function AuditLog() {
 
   if (isPending) return <EmptyState message="Loading the audit log…" />;
 
-  // GET /api/audit answers 501 until apps/api persists commands, so this is the state an operator
-  // actually sees. Saying "we could not load it" would read as a transient failure worth retrying.
+  // /api/audit answers 501 until apps/api persists commands — this is the state an operator sees
   if (!data) {
     return (
       <div className="flex gap-2.5 rounded-md border border-[color-mix(in_oklab,var(--warning)_45%,var(--border))] border-dashed bg-[color-mix(in_oklab,var(--warning)_7%,var(--overlay))] px-[13px] py-[11px]">

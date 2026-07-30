@@ -1,5 +1,6 @@
 "use client";
 
+import type { BotBudgets } from "@bloxswaps/common";
 import {
   MESSAGE_TEMPLATES,
   MM2_LOBBY_MAX_PLAYERS,
@@ -105,18 +106,15 @@ const TEMPLATE_BUTTON = cn(
 // The design shortens bsw_vault_07 to v07 so the whole connected fleet fits in a couple of rows
 const chipLabel = (name: Bot["name"]) => name.replace("bsw_vault_", "v");
 
-// The bot:<id>:lobby key is the only thing that dates the count, and its write time comes from the
-// remaining ttl. Without the key there is no age to quote, and "reconciled 0s ago" would read as
-// the freshest number on the screen.
+// Without a snapshot there is no age to quote — "reconciled 0s ago" would read as the freshest
 const lobbyCountNote = (ageSeconds: number | null) => {
   if (ageSeconds === null) return "reconciled time not reported";
   if (lobbyCountSeverity(ageSeconds) === "warn") return "count is stale";
   return `reconciled ${formatAge(ageSeconds)}`;
 };
 
-// Nothing publishes the per-account block counter, so "0 left" and "3 left" are equally unfounded.
-// The confirm says what the call costs and stops short of claiming what is left.
-const blockBudgetImpact = (budgets: BotState["budgets"]): Impact => {
+// With no budget reported the confirm says what the call costs, never what is left
+const blockBudgetImpact = (budgets: BotBudgets | null): Impact => {
   if (budgets === null)
     return {
       text: `Spends 1 of the ${ROBLOX_BLOCK_RATE_LIMIT} block-user calls a minute — how many are left is not reported`,
@@ -268,8 +266,7 @@ function LobbyHeader({ bot, bots, host }: LobbyHeaderProps) {
 
 interface LobbyStatProps {
   label: string;
-  // Already formatted — the tile only sizes and colours it. Null when nothing publishes the number,
-  // which reads as absent rather than as a zero the operator would plan around.
+  // Already formatted; null when nothing publishes the number — rendered absent, never as a zero
   value: string | null;
   note: string;
   // Left off when the number is neutral, so a plain count never renders as "healthy"
@@ -343,7 +340,7 @@ function PlayerRow({
       cta: "Block now",
       impacts: [
         { text: "Removed from the lobby within seconds", severity: "warn" },
-        blockBudgetImpact(bot.budgets),
+        blockBudgetImpact(bot.snapshot?.budgets ?? null),
         { text: "Auto-unblocked after 30s by the scheduler", severity: "ok" },
       ],
       onRun: () =>
@@ -549,11 +546,12 @@ function LobbyBody({ bot }: { bot: BotState }) {
   }
   if (!lobby) return <EmptyState message="Reading the lobby…" />;
 
+  const budgets = bot.snapshot?.budgets ?? null;
+  const reconciledAt = bot.snapshot?.lobby?.reconciledAt ?? null;
   const countAge =
-    bot.lobby === null ? null : secondsSince(bot.lobby.reconciledAt, now);
+    reconciledAt === null ? null : secondsSince(reconciledAt, now);
   const countStale = lobbyCountSeverity(countAge) === "warn";
-  // MM2_LOBBY_MAX_PLAYERS counts the bot's own seat and so does totalPlayers, so the two compare
-  // directly — no off-by-one either way
+  // Both count the bot's own seat, so they compare directly — no off-by-one either way
   const lobbyFull = lobby.totalPlayers >= MM2_LOBBY_MAX_PLAYERS;
   const trade = lobby.currentTrade;
   // The ack's elapsedSeconds ages between the 10s polls; startedAt keeps the banner honest
@@ -586,9 +584,7 @@ function LobbyBody({ bot }: { bot: BotState }) {
       )}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(148px,1fr))] gap-grid">
-        {/* totalPlayers comes back from the bot on this read, so the number stands on its own —
-            only the reconcile time under it depends on the Redis key. Read against the cap, because
-            a full lobby is the one occupancy an operator has to act on: nobody else can join. */}
+        {/* Read against the cap — a full lobby is the one occupancy an operator has to act on */}
         <LobbyStat
           label="In lobby"
           note={
@@ -617,11 +613,11 @@ function LobbyBody({ bot }: { bot: BotState }) {
         <LobbyStat
           label="Block budget"
           note="per 60s, per account"
-          tone={bot.budgets?.block === 0 ? "danger" : undefined}
+          tone={budgets?.block === 0 ? "danger" : undefined}
           value={
-            bot.budgets === null
+            budgets === null
               ? null
-              : `${bot.budgets.block}/${ROBLOX_BLOCK_RATE_LIMIT}`
+              : `${budgets.block}/${ROBLOX_BLOCK_RATE_LIMIT}`
           }
         />
       </div>
@@ -673,7 +669,7 @@ export function LiveServerScreen() {
   // A pasted link wins even when that bot's socket is down, so the URL always shows what it says
   const bots = [...(fleet?.bots ?? [])]
     .sort((left, right) => left.name.localeCompare(right.name))
-    .filter((entry) => entry.ws.open || entry.botId === requested);
+    .filter((entry) => entry.snapshot?.ws.open || entry.botId === requested);
   const bot = bots.find((entry) => entry.botId === requested) ?? bots[0];
   const host = fleet?.hosts.find((entry) => entry.ip === bot?.ip);
 
