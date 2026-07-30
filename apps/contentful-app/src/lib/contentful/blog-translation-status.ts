@@ -26,7 +26,7 @@ export async function getBlogTranslationStatus(
       currentEntryId: entryId,
       currentLocale: "",
       statuses: [],
-      notReady: "Set a Language for this blog to enable translation.",
+      notReady: "Set a Language for this entry to enable translation.",
     };
 
   // The sidebar may be open on a translation; walk to the English source first.
