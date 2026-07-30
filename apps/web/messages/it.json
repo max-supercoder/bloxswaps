@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "piacerti",
         "LATEST_ARTICLES_TITLE_PREFIX": "Ultimi ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articoli",
-        "READ_ARTICLE_LINK": "Leggi articolo",
         "ARTICLE_BADGE": "Articolo",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Immagine post correlato"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Torna presto per nuovi contenuti!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Leggi articolo",
         "BY_AUTHOR_PREFIX": "Di "
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post in",
         "DEFAULT_POST_IMAGE_ALT": "Immagine post",
-        "READ_ARTICLE_LINK": "Leggi articolo",
         "UNKNOWN_DATE": "Data sconosciuta"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articoli di",
-        "DEFAULT_POST_IMAGE_ALT": "Immagine post",
-        "READ_ARTICLE_LINK": "Leggi articolo"
+        "DEFAULT_POST_IMAGE_ALT": "Immagine post"
       },
       "NO_POSTS": {
         "MESSAGE": "Nessun articolo trovato per questo autore.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "ULTIME DAL NOSTRO <accent>BLOG</accent>",
         "SUBTITLE": "Consigli, guide e aggiornamenti per aiutarti a scambiare meglio.",
-        "READ_ARTICLE": "Leggi articolo",
         "VIEW_ALL": "Vedi tutti gli articoli"
       },
       "CTA_SECTION": {

@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Interessant",
         "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
-        "READ_ARTICLE_LINK": "Artikel lezen",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Kom binnenkort terug voor nieuwe content!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Artikel lezen",
         "BY_AUTHOR_PREFIX": "Door "
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",
         "DEFAULT_POST_IMAGE_ALT": "Postafbeelding",
-        "READ_ARTICLE_LINK": "Artikel lezen",
         "UNKNOWN_DATE": "Onbekende datum"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikelen van",
-        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding",
-        "READ_ARTICLE_LINK": "Artikel lezen"
+        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding"
       },
       "NO_POSTS": {
         "MESSAGE": "Geen artikelen gevonden voor deze auteur.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "NIEUWSTE VAN ONZE <accent>BLOG</accent>",
         "SUBTITLE": "Tips, gidsen en updates om slimmer te traden.",
-        "READ_ARTICLE": "Artikel lezen",
         "VIEW_ALL": "Alle artikelen bekijken"
       },
       "CTA_SECTION": {

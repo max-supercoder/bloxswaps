@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interessieren",
         "LATEST_ARTICLES_TITLE_PREFIX": "Neueste ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikel",
-        "READ_ARTICLE_LINK": "Artikel lesen",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild zum Beitrag"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Schauen Sie bald wieder vorbei für neue Inhalte!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Artikel lesen",
         "BY_AUTHOR_PREFIX": "Unter"
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",
         "DEFAULT_POST_IMAGE_ALT": "Bild posten",
-        "READ_ARTICLE_LINK": "Artikel lesen",
         "UNKNOWN_DATE": "Unbekanntes Datum"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel von",
-        "DEFAULT_POST_IMAGE_ALT": "Artikelbild",
-        "READ_ARTICLE_LINK": "Artikel lesen"
+        "DEFAULT_POST_IMAGE_ALT": "Artikelbild"
       },
       "NO_POSTS": {
         "MESSAGE": "Keine Artikel für diesen Autor gefunden.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "NEUESTE BEITRÄGE AUS UNSEREM <accent>BLOG</accent>",
         "SUBTITLE": "Tipps, Anleitungen und Updates, die Ihnen helfen, smarter zu handeln.",
-        "READ_ARTICLE": "Artikel lesen",
         "VIEW_ALL": "Alle Artikel anzeigen"
       },
       "CTA_SECTION": {

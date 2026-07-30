@@ -380,7 +380,6 @@ export default async function BlogIndexPage({
                       </span>
                     </>
                   }
-                  readMoreLabel={tBlog("POST_CARD.READ_ARTICLE")}
                   previousLabel={tBlog("CAROUSEL.PREVIOUS")}
                   nextLabel={tBlog("CAROUSEL.NEXT")}
                 />
@@ -438,7 +437,6 @@ export default async function BlogIndexPage({
                             imageAlt={post.image?.title || post.title || ""}
                             date={post.sys.firstPublishedAt}
                             locale={locale}
-                            readMoreLabel={tBlog("POST_CARD.READ_ARTICLE")}
                           />
                         ))}
                       </div>

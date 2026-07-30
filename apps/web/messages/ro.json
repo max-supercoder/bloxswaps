@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "placă",
         "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
-        "READ_ARTICLE_LINK": "Citește articolul",
         "ARTICLE_BADGE": "Articol",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Revino curând pentru conținut nou!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Citește articolul",
         "BY_AUTHOR_PREFIX": "De "
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postări în",
         "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
-        "READ_ARTICLE_LINK": "Citește articolul",
         "UNKNOWN_DATE": "Dată necunoscută"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articole de",
-        "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
-        "READ_ARTICLE_LINK": "Citește articolul"
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare"
       },
       "NO_POSTS": {
         "MESSAGE": "Nu s-au găsit articole pentru acest autor.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "CELE MAI NOI DE PE <accent>BLOGUL</accent> NOSTRU",
         "SUBTITLE": "Sfaturi, ghiduri și actualizări pentru schimburi mai inteligente.",
-        "READ_ARTICLE": "Citește articolul",
         "VIEW_ALL": "Vezi toate articolele"
       },
       "CTA_SECTION": {

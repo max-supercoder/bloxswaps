@@ -380,9 +380,6 @@ export default async function AuthorPage({
                     imageContainerClass="aspect-video"
                     date={post.sys.firstPublishedAt}
                     locale={locale}
-                    readMoreLabel={tAuthorPage(
-                      "POSTS_SECTION.READ_ARTICLE_LINK",
-                    )}
                   />
                 );
               })}

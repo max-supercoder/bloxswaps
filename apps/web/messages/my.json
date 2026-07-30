@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terkini",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Semak semula nanti untuk kandungan baharu!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Baca artikel",
         "BY_AUTHOR_PREFIX": "Oleh "
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Pos dalam",
         "DEFAULT_POST_IMAGE_ALT": "Imej pos",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "UNKNOWN_DATE": "Tarikh tidak diketahui"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel oleh",
-        "DEFAULT_POST_IMAGE_ALT": "Imej pos",
-        "READ_ARTICLE_LINK": "Baca artikel"
+        "DEFAULT_POST_IMAGE_ALT": "Imej pos"
       },
       "NO_POSTS": {
         "MESSAGE": "Tiada artikel ditemui untuk pengarang ini.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "TERKINI DARIPADA <accent>BLOG</accent> KAMI",
         "SUBTITLE": "Tip, panduan, dan kemas kini untuk membantu anda berdagang lebih bijak.",
-        "READ_ARTICLE": "Baca Artikel",
         "VIEW_ALL": "Lihat Semua Artikel"
       },
       "CTA_SECTION": {

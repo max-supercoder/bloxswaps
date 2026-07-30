@@ -269,7 +269,6 @@ export default async function CategoryPage({
                   }
                   date={post.sys.firstPublishedAt}
                   locale={postLocale}
-                  readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
                 />
               );
             })}

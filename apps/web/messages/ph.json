@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Magustuhan",
         "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-        "READ_ARTICLE_LINK": "Basahin ang article",
         "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Bumalik ulit para sa bagong content!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Basahin ang article",
         "BY_AUTHOR_PREFIX": "Ni "
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts sa",
         "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Basahin ang article",
         "UNKNOWN_DATE": "Hindi kilalang petsa"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articles ni",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Basahin ang article"
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
       },
       "NO_POSTS": {
         "MESSAGE": "Walang articles na nahanap para sa author na ito.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "PINAKABAGO MULA SA AMING <accent>BLOG</accent>",
         "SUBTITLE": "Tips, guides, at updates para tulungan kang mag-trade nang mas smart.",
-        "READ_ARTICLE": "Basahin ang Article",
         "VIEW_ALL": "Tingnan All Articles"
       },
       "CTA_SECTION": {

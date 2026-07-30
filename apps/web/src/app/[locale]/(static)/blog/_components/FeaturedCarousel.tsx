@@ -20,7 +20,6 @@ interface FeaturedCarouselProps {
   items: FeaturedCarouselItem[];
   locale: string;
   heading: React.ReactNode;
-  readMoreLabel: string;
   previousLabel: string;
   nextLabel: string;
 }
@@ -38,7 +37,6 @@ export default function FeaturedCarousel({
   items,
   locale,
   heading,
-  readMoreLabel,
   previousLabel,
   nextLabel,
 }: FeaturedCarouselProps) {
@@ -134,7 +132,6 @@ export default function FeaturedCarousel({
                 imageAlt={item.imageAlt}
                 date={item.date}
                 locale={locale}
-                readMoreLabel={readMoreLabel}
               />
             </div>
           ))}

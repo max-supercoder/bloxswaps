@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Enjoy",
         "LATEST_ARTICLES_TITLE_PREFIX": "Latest ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-        "READ_ARTICLE_LINK": "Read article",
         "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Check back soon for new content!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Read article",
         "BY_AUTHOR_PREFIX": "By "
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",
         "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Read article",
         "UNKNOWN_DATE": "Unknown date"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articles by",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Read article"
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
       },
       "NO_POSTS": {
         "MESSAGE": "No articles found for this author.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "LATEST FROM OUR <accent>BLOG</accent>",
         "SUBTITLE": "Tips, guides, and updates to help you trade smarter.",
-        "READ_ARTICLE": "Read Article",
         "VIEW_ALL": "View All Articles"
       },
       "CTA_SECTION": {

@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "понравиться",
         "LATEST_ARTICLES_TITLE_PREFIX": "Последние ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "статьи",
-        "READ_ARTICLE_LINK": "Читать статью",
         "ARTICLE_BADGE": "Статья",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Загляните к нам, чтобы увидеть новые материалы!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Читать статью",
         "BY_AUTHOR_PREFIX": "По ссылке"
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
         "DEFAULT_POST_IMAGE_ALT": "Разместить изображение",
-        "READ_ARTICLE_LINK": "Читать статью",
         "UNKNOWN_DATE": "Неизвестная дата"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Статьи от",
-        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи",
-        "READ_ARTICLE_LINK": "Читать статью"
+        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи"
       },
       "NO_POSTS": {
         "MESSAGE": "Для этого автора статьи не найдены.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "ПОСЛЕДНИЕ НОВОСТИ ИЗ НАШЕГО <accent>БЛОГА</accent>",
         "SUBTITLE": "Советы, руководства и обновления, которые помогут вам торговать умнее.",
-        "READ_ARTICLE": "Читать статью",
         "VIEW_ALL": "Посмотреть все статьи"
       },
       "CTA_SECTION": {

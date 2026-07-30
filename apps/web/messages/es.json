@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
         "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
-        "READ_ARTICLE_LINK": "Leer el artículo",
         "ARTICLE_BADGE": "Artículo",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "Vuelva pronto para ver nuevos contenidos."
       },
       "POST_CARD": {
-        "READ_ARTICLE": "Leer el artículo",
         "BY_AUTHOR_PREFIX": "Por"
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
         "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
-        "READ_ARTICLE_LINK": "Leer el artículo",
         "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artículos de",
-        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo",
-        "READ_ARTICLE_LINK": "Leer el artículo"
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo"
       },
       "NO_POSTS": {
         "MESSAGE": "No se encontraron artículos para este autor.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "LO ÚLTIMO DE NUESTRO <accent>BLOG</accent>",
         "SUBTITLE": "Consejos, guías y actualizaciones para ayudarte a tradear con más inteligencia.",
-        "READ_ARTICLE": "Leer artículo",
         "VIEW_ALL": "Ver todos los artículos"
       },
       "CTA_SECTION": {

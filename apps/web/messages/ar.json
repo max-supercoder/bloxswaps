@@ -746,7 +746,6 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "هذا",
         "LATEST_ARTICLES_TITLE_PREFIX": "أحدث ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "المقالات",
-        "READ_ARTICLE_LINK": "قراءة المقال",
         "ARTICLE_BADGE": "مقال",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "صورة المقال ذي الصلة"
       },
@@ -800,7 +799,6 @@
         "CHECK_BACK": "تفقد مجدداً قريباً لمحتوى جديد!"
       },
       "POST_CARD": {
-        "READ_ARTICLE": "قراءة المقال",
         "BY_AUTHOR_PREFIX": "بقلم "
       }
     },
@@ -823,7 +821,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "المقالات في",
         "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
-        "READ_ARTICLE_LINK": "قراءة المقال",
         "UNKNOWN_DATE": "تاريخ غير معروف"
       },
       "NO_POSTS": {
@@ -855,8 +852,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "مقالات",
-        "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
-        "READ_ARTICLE_LINK": "قراءة المقال"
+        "DEFAULT_POST_IMAGE_ALT": "صورة المقال"
       },
       "NO_POSTS": {
         "MESSAGE": "لم يتم العثور على مقالات لهذا الكاتب.",
@@ -1529,7 +1525,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "أحدث مقالات <accent>مدونتنا</accent>",
         "SUBTITLE": "نصائح وأدلة وتحديثات لمساعدتك على التريد بشكل أذكى.",
-        "READ_ARTICLE": "اقرأ المقال",
         "VIEW_ALL": "عرض جميع المقالات"
       },
       "CTA_SECTION": {
