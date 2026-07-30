@@ -323,7 +323,7 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
       }
 
       const selectable = createReceiveSelectable(item);
-      if (state.selectedReceiveItems.length >= 16) {
+      if (state.selectedReceiveItems.length >= 4) {
         return { replacementPrompt: { side: "receive", newItem: selectable } };
       }
 
