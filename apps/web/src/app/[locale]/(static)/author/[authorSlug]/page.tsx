@@ -230,8 +230,6 @@ export default async function AuthorPage({
     <div className="min-h-screen py-24 mt-10">
       <JsonLd data={jsonLd} />
       <div className="container mx-auto px-4 sm:px-6 relative">
-        <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
-
         <div className="relative z-10 max-w-6xl mx-auto">
           <Breadcrumbs
             items={breadcrumbItems}

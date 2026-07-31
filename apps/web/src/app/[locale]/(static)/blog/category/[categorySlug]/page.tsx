@@ -204,8 +204,6 @@ export default async function CategoryPage({
     <div className="min-h-screen -mt-24 pt-16 pb-24">
       <JsonLd data={jsonLd} />
       <div className="relative">
-        <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
-
         {/* Hero Section */}
         <div className="relative h-[40vh] min-h-[400px]">
           {category.featuredImage?.url && (
