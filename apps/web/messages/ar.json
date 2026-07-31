@@ -748,7 +748,7 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "المقالات",
         "ARTICLE_BADGE": "مقال",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "صورة المقال ذي الصلة",
-        "FAQ_TITLE": "الأسئلة الشائعة"
+        "FAQ_TITLE": "<accent>الأسئلة</accent> الشائعة"
       },
       "PREVIEW_MODE": {
         "TITLE": "وضع المعاينة نشط",

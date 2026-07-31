@@ -748,7 +748,7 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articles",
         "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Image du poste connexe",
-        "FAQ_TITLE": "Foire aux questions"
+        "FAQ_TITLE": "Foire aux <accent>questions</accent>"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode de prévisualisation actif",

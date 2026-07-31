@@ -195,7 +195,14 @@ export default async function BlogPostPage({
       : []),
     ...(body?.json ? extractHeadings(body.json) : []),
     ...(faqItems.length
-      ? [{ id: FAQ_HEADING_ID, text: tContent("FAQ_TITLE"), level: 2 }]
+      ? [
+          {
+            id: FAQ_HEADING_ID,
+            // The heading accents its last words; the contents list wants them plain
+            text: tContent.markup("FAQ_TITLE", { accent: (chunks) => chunks }),
+            level: 2,
+          },
+        ]
       : []),
   ];
 
@@ -507,14 +514,6 @@ export default async function BlogPostPage({
                   </div>
                 </aside>
               </div>
-
-              {faqItems.length > 0 && (
-                <BlogFAQ
-                  items={faqItems}
-                  rtl={isRTL(locale)}
-                  title={tContent("FAQ_TITLE")}
-                />
-              )}
             </div>
           </div>
         </article>
@@ -575,6 +574,16 @@ export default async function BlogPostPage({
               )}
             </div>
           </section>
+        )}
+
+        {faqItems.length > 0 && (
+          <BlogFAQ
+            items={faqItems}
+            rtl={isRTL(locale)}
+            title={tContent.rich("FAQ_TITLE", {
+              accent: (chunks) => <span className="text-accent">{chunks}</span>,
+            })}
+          />
         )}
       </div>
     </div>
