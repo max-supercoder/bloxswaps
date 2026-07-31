@@ -39,6 +39,19 @@ export function revalidateBlogTargets(targets: BlogTarget[]): string[] {
   return revalidated;
 }
 
+/** Invalidates one locale's blog index — used when its featured article list changes. */
+export function revalidateBlogIndex(locale: string): string[] {
+  const revalidated: string[] = [];
+
+  revalidateTag("contentful-blog-list", { expire: 0 });
+  revalidated.push("tag:contentful-blog-list");
+
+  revalidatePath(blogIndexPath(locale));
+  revalidated.push(`path:${blogIndexPath(locale)}`);
+
+  return revalidated;
+}
+
 /** Invalidates every blog cache in every locale — used for deletes and full flushes. */
 export function revalidateAllBlogs(): string[] {
   const revalidated: string[] = [];

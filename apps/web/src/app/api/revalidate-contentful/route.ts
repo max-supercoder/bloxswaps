@@ -1,6 +1,7 @@
 import { env } from "@web/env.mts";
 import {
   revalidateAllBlogs,
+  revalidateBlogIndex,
   revalidateBlogTargets,
 } from "@web/src/lib/contentful/revalidate-blog";
 import { revalidateTag } from "next/cache";
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
     } else if (contentType === "blog" && slug) {
       // refreshes the site cache when content is published or deleted.
       revalidated = revalidateBlogTargets([{ locale, slug }]);
+    } else if (contentType === "blogFeatured") {
+      // The featured list has no page of its own — only its locale's blog index.
+      revalidated = revalidateBlogIndex(locale);
     } else if (contentType === "category") {
       // Category updated: only invalidate category caches
       revalidateTag("contentful-categories", { expire: 0 });
