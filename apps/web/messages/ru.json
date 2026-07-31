@@ -747,7 +747,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Последние ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "статьи",
         "ARTICLE_BADGE": "Статья",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста",
+        "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>"
       },
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",

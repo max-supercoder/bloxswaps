@@ -747,7 +747,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Artigos mais ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "recentes",
         "ARTICLE_BADGE": "Artigo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagem de postagem relacionada"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagem de postagem relacionada",
+        "FAQ_TITLE": "<accent>Perguntas</accent> frequentes"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo de pré-visualização ativo",

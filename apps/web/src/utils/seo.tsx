@@ -89,6 +89,26 @@ export function generateBreadcrumbListSchema(
   };
 }
 
+export interface FaqQuestionSchema {
+  question: string;
+  answer: string;
+}
+
+export function generateFaqPageSchema(items: FaqQuestionSchema[]): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}
+
 const pageQuery = (page?: number) => (page && page > 1 ? `?page=${page}` : "");
 
 /**

@@ -747,7 +747,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Neueste ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikel",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild zum Beitrag"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild zum Beitrag",
+        "FAQ_TITLE": "Häufig gestellte <accent>Fragen</accent>"
       },
       "PREVIEW_MODE": {
         "TITLE": "Vorschaumodus aktiv",

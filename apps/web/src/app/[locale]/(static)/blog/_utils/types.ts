@@ -13,6 +13,15 @@ export type BlogCollectionItem = NonNullable<
   NonNullable<GetBlogPostCollectionQuery["blogCollection"]>["items"][number]
 >;
 
+type BlogFaqItem = NonNullable<
+  NonNullable<NonNullable<BlogPageItem>["faqCollection"]>["items"][number]
+>;
+
+export type ResolvedFaqItem = BlogFaqItem & {
+  question: NonNullable<BlogFaqItem["question"]>;
+  answer: NonNullable<BlogFaqItem["answer"]>;
+};
+
 export type CategoryCollectionItem = NonNullable<
   NonNullable<GetCategoryCollectionQuery["categoryCollection"]>["items"][number]
 >;

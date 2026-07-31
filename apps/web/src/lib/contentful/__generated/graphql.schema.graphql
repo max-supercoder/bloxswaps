@@ -555,6 +555,25 @@ type Blog implements Entry & _Node {
   category(locale: String, preview: Boolean, useFallbackLocale: Boolean): Entry
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
+  faqCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogFaqCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: FaqItemFilter
+  ): BlogFaqCollection
+  faqCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogFaqCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: FaqItemFilter
+  ): BlogFaqCursorCollection
   image(locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
   language(
     locale: String
@@ -667,6 +686,45 @@ type BlogCursorCollection {
   items: [Blog]!
   limit: Int!
   pages: CursorPages!
+}
+
+type BlogFaqCollection {
+  items: [FaqItem]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum BlogFaqCollectionOrder {
+  question_ASC
+  question_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+type BlogFaqCursorCollection {
+  items: [FaqItem]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum BlogFaqCursorCollectionOrder {
+  question_ASC
+  question_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
 }
 
 """
@@ -833,6 +891,8 @@ input BlogFilter {
   description_not: String
   description_not_contains: String
   description_not_in: [String]
+  faq: cfFaqItemNestedFilter
+  faqCollection_exists: Boolean
   image_exists: Boolean
   language: cfLocaleNestedFilter
   language_exists: Boolean
@@ -1448,6 +1508,170 @@ input EntryFilter {
 }
 
 enum EntryOrder {
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+"""
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/faqItem)
+"""
+type FaqItem implements Entry & _Node {
+  _id: ID!
+  answer(locale: String, useFallbackLocale: Boolean): FaqItemAnswer
+  contentfulMetadata: ContentfulMetadata!
+  linkedFrom(allowedLocales: [String]): FaqItemLinkingCollections
+  question(locale: String, useFallbackLocale: Boolean): String
+  sys: Sys!
+}
+
+type FaqItemAnswer {
+  json: JSON!
+  links: FaqItemAnswerLinks!
+}
+
+type FaqItemAnswerAssets {
+  block: [Asset]!
+  hyperlink: [Asset]!
+}
+
+type FaqItemAnswerEntries {
+  block: [Entry]!
+  hyperlink: [Entry]!
+  inline: [Entry]!
+}
+
+type FaqItemAnswerLinks {
+  assets: FaqItemAnswerAssets!
+  entries: FaqItemAnswerEntries!
+  resources: FaqItemAnswerResources!
+}
+
+type FaqItemAnswerResources {
+  block: [FaqItemAnswerResourcesBlock!]!
+  hyperlink: [FaqItemAnswerResourcesHyperlink!]!
+  inline: [FaqItemAnswerResourcesInline!]!
+}
+
+type FaqItemAnswerResourcesBlock implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type FaqItemAnswerResourcesHyperlink implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type FaqItemAnswerResourcesInline implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type FaqItemCollection {
+  items: [FaqItem]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+type FaqItemCursorCollection {
+  items: [FaqItem]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+input FaqItemFilter {
+  AND: [FaqItemFilter]
+  OR: [FaqItemFilter]
+  answer_contains: String
+  answer_exists: Boolean
+  answer_not_contains: String
+  contentfulMetadata: ContentfulMetadataFilter
+  question: String
+  question_contains: String
+  question_exists: Boolean
+  question_in: [String]
+  question_not: String
+  question_not_contains: String
+  question_not_in: [String]
+  sys: SysFilter
+}
+
+type FaqItemLinkingCollections {
+  blogCollection(
+    limit: Int = 100
+    locale: String
+    order: [FaqItemLinkingCollectionsBlogCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): BlogCollection
+  blogCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [FaqItemLinkingCollectionsBlogCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogCursorCollection
+  entryCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
+}
+
+enum FaqItemLinkingCollectionsBlogCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum FaqItemLinkingCollectionsBlogCursorCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum FaqItemOrder {
+  question_ASC
+  question_DESC
   sys_firstPublishedAt_ASC
   sys_firstPublishedAt_DESC
   sys_id_ASC
@@ -2141,6 +2365,31 @@ type Query {
     useFallbackLocale: Boolean
     where: EntryFilter
   ): EntryCursorCollection
+  faqItem(
+    id: String!
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): FaqItem
+  faqItemCollection(
+    limit: Int = 100
+    locale: String
+    order: [FaqItemOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: FaqItemFilter
+  ): FaqItemCollection
+  faqItemCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [FaqItemOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: FaqItemFilter
+  ): FaqItemCursorCollection
   locale(
     id: String!
     locale: String
@@ -2325,6 +2574,7 @@ input cfBlogNestedFilter {
   description_not: String
   description_not_contains: String
   description_not_in: [String]
+  faqCollection_exists: Boolean
   image_exists: Boolean
   language_exists: Boolean
   slug: String
@@ -2402,6 +2652,23 @@ input cfCategoryNestedFilter {
   title_not: String
   title_not_contains: String
   title_not_in: [String]
+}
+
+input cfFaqItemNestedFilter {
+  AND: [cfFaqItemNestedFilter]
+  OR: [cfFaqItemNestedFilter]
+  answer_contains: String
+  answer_exists: Boolean
+  answer_not_contains: String
+  contentfulMetadata: ContentfulMetadataFilter
+  question: String
+  question_contains: String
+  question_exists: Boolean
+  question_in: [String]
+  question_not: String
+  question_not_contains: String
+  question_not_in: [String]
+  sys: SysFilter
 }
 
 input cfLocaleNestedFilter {

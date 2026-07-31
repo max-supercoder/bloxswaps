@@ -100,6 +100,21 @@ query GetBlogPostBySlug(
             seoMetaDescription
           }
         }
+        # Optional — an article with no questions renders no FAQ section and no
+        # FAQPage schema. The limit matches the field's max validation.
+        faqCollection(limit: 20) {
+          items {
+            ... on FaqItem {
+              sys {
+                id
+              }
+              question
+              answer {
+                json
+              }
+            }
+          }
+        }
         # Truncating here drops hreflang links and breaks return-link reciprocity,
         # so the limit is driven by the locale count, not a fixed number.
         alternatesCollection(limit: $alternatesLimit) {
