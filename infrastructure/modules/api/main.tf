@@ -107,9 +107,10 @@ module "alb" {
   source  = "terraform-aws-modules/alb/aws"
   version = "10.3.0"
 
-  name    = "bloxswaps-${var.environment}-api-alb"
-  vpc_id  = var.vpc_id
-  subnets = var.public_subnets
+  name     = "bloxswaps-${var.environment}-api-alb"
+  vpc_id   = var.vpc_id
+  internal = var.internal
+  subnets  = var.internal ? var.private_subnets : var.public_subnets
 
   security_groups            = [aws_security_group.alb.id]
   enable_deletion_protection = var.environment == "production"

@@ -34,6 +34,12 @@ variable "certificate_arn" {
   type        = string
 }
 
+variable "internal" {
+  description = "Make the ALB internal (VPN/VPC-only, in private subnets) instead of internet-facing"
+  type        = bool
+  default     = false
+}
+
 variable "private_subnets" {
   description = "The private subnets to place the DB in"
   type        = list(string)

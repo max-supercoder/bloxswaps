@@ -60,7 +60,9 @@ module "api" {
   redis_url = module.redis.redis_url
 
   proxy_secret_arn = module.proxy.proxy_secret_arn
-  # API sizing uses the module's small defaults (256/512, 1 task).
+  
+  # Staging API should not be publicly accessible
+  internal = true
 }
 
 module "proxy" {
