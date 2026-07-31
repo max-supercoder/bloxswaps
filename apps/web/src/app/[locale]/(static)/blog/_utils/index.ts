@@ -6,6 +6,7 @@ import type {
   BlogCollectionItem,
   BlogPageItem,
   FeaturedBlogItem,
+  ResolvedFaqItem,
 } from "./types";
 
 // Contentful returns UNRESOLVABLE_LINK errors (e.g. an alternate that points at an
@@ -356,6 +357,12 @@ const getCategoryPostLocales = async (categorySlug: string) => {
     ),
   ];
 };
+
+export function getFaqItems(post: BlogPageItem): ResolvedFaqItem[] {
+  return (post?.faqCollection?.items ?? []).filter(
+    (item): item is ResolvedFaqItem => !!item?.question && !!item.answer,
+  );
+}
 
 export function authorNameToSlug(name: string): string {
   return name

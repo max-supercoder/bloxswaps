@@ -747,7 +747,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terkini",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan",
+        "FAQ_TITLE": "Soalan Lazim"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod Pratonton Aktif",

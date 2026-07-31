@@ -747,7 +747,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
         "ARTICLE_BADGE": "Articol",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată",
+        "FAQ_TITLE": "Întrebări frecvente"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod previzualizare activ",

@@ -12,6 +12,7 @@ import {
   ShieldCheckIcon,
 } from "@phosphor-icons/react";
 import { env } from "@web/env.mts";
+import { FAQDisclosure } from "@web/src/components/faq/FAQDisclosure";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -37,43 +38,6 @@ interface FAQItem {
 interface FAQCategoriesProps {
   searchTerm: string;
   setSearchTerm: (searchTerm: string) => void;
-}
-
-function FAQDisclosure({
-  answer,
-  answerClassName,
-  question,
-  questionClassName,
-  style,
-}: {
-  answer: ReactNode;
-  answerClassName: string;
-  question: string;
-  questionClassName: string;
-  style: CSSProperties;
-}) {
-  return (
-    <Accordion.Item className="rounded-lg border border-grey/20 bg-dark-blue-two">
-      <Accordion.Heading>
-        <Accordion.Trigger
-          aria-label={question}
-          className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4"
-        >
-          <p className={questionClassName} style={style}>
-            {question}
-          </p>
-          <Accordion.Indicator className="shrink-0 text-white/40" />
-        </Accordion.Trigger>
-      </Accordion.Heading>
-      <Accordion.Panel>
-        <Accordion.Body className="px-4 pb-3 sm:px-6 sm:pb-4">
-          <div className={`${answerClassName} pt-4`} style={style}>
-            {answer}
-          </div>
-        </Accordion.Body>
-      </Accordion.Panel>
-    </Accordion.Item>
-  );
 }
 
 export const FAQCategories = ({
@@ -209,10 +173,6 @@ export const FAQCategories = ({
     },
   } as const;
 
-  const accordionTitleClass =
-    "text-base font-medium text-white/90 sm:text-lg md:text-xl";
-  const accordionContentClass = "faq-answer text-sm text-zinc-400 sm:text-base";
-
   return (
     <section className="py-8 sm:py-10 md:py-12" dir={dir}>
       <AnimatePresence mode="wait">
@@ -277,9 +237,7 @@ export const FAQCategories = ({
                           <FAQDisclosure
                             key={`faq-${category.key}-${item.question}`}
                             answer={item.answer}
-                            answerClassName={accordionContentClass}
                             question={item.question}
-                            questionClassName={accordionTitleClass}
                             style={textStyle}
                           />
                         ))}
@@ -318,9 +276,7 @@ export const FAQCategories = ({
                   <FAQDisclosure
                     key={item.question}
                     answer={item.answer}
-                    answerClassName={accordionContentClass}
                     question={item.question}
-                    questionClassName={accordionTitleClass}
                     style={textStyle}
                   />
                 ))}

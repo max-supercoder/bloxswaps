@@ -747,7 +747,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
         "ARTICLE_BADGE": "Artículo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada",
+        "FAQ_TITLE": "Preguntas frecuentes"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo Vista Previa Activo",

@@ -747,7 +747,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terbaru",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait",
+        "FAQ_TITLE": "Pertanyaan yang Sering Diajukan"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode Pratinjau Aktif",
