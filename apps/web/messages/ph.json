@@ -751,7 +751,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
         "ARTICLE_BADGE": "Article",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image",
+        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",

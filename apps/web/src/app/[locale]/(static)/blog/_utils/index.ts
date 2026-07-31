@@ -5,7 +5,9 @@ import { unstable_cache } from "next/cache";
 import type {
   BlogCollectionItem,
   BlogPageItem,
+  FeaturedBlogItem,
   RelatedPostItem,
+  ResolvedFaqItem,
 } from "./types";
 
 // Contentful returns UNRESOLVABLE_LINK errors (e.g. an alternate that points at an
@@ -93,6 +95,33 @@ async function fetchLatestPosts(
       `Error fetching latest blog posts (locale: ${locale}):`,
       error,
     );
+    return [];
+  }
+}
+
+// The hand-picked carousel list. An unpublished or deleted article comes back as
+// an unresolvable link (null item) rather than an error, so nulls are dropped;
+// a mislinked post from another language is dropped too — its slug would 404 on
+// this locale's /blog path.
+async function fetchFeaturedPosts(
+  locale: string,
+  limit: number,
+  preview: boolean,
+): Promise<FeaturedBlogItem[]> {
+  const client = getContentfulClient({ preview });
+  try {
+    const result = await queryWithPartialData(() =>
+      client.GetFeaturedBlogPosts({ limit, preview, locale }),
+    );
+    const items =
+      result?.blogFeaturedCollection?.items?.[0]?.articlesCollection?.items ??
+      [];
+    return items.filter(
+      (item): item is FeaturedBlogItem =>
+        !!item?.slug && item.language?.code === locale,
+    );
+  } catch (error) {
+    console.error(`Error fetching featured posts (locale: ${locale}):`, error);
     return [];
   }
 }
@@ -185,6 +214,12 @@ const cachedGetLatestPosts = unstable_cache(
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
+const cachedGetFeaturedPosts = unstable_cache(
+  (locale: string, limit: number) => fetchFeaturedPosts(locale, limit, false),
+  ["contentful-featured-posts"],
+  { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
+);
+
 const cachedGetAllCategories = unstable_cache(
   fetchAllCategories,
   ["contentful-all-categories"],
@@ -215,6 +250,11 @@ const getAllCategories = (locale: string) => cachedGetAllCategories(locale);
 
 const getAllBlogPosts = (locale: string, preview = false) =>
   preview ? fetchAllBlogPosts(locale, true) : cachedGetAllBlogPosts(locale);
+
+const getFeaturedPosts = (locale: string, limit: number, preview = false) =>
+  preview
+    ? fetchFeaturedPosts(locale, limit, true)
+    : cachedGetFeaturedPosts(locale, limit);
 
 const getAuthors = async (locale: string, preview = false) => {
   if (preview) {
@@ -337,6 +377,12 @@ const getCategoryPostLocales = async (categorySlug: string) => {
   ];
 };
 
+export function getFaqItems(post: BlogPageItem): ResolvedFaqItem[] {
+  return (post?.faqCollection?.items ?? []).filter(
+    (item): item is ResolvedFaqItem => !!item?.question && !!item.answer,
+  );
+}
+
 export function authorNameToSlug(name: string): string {
   return name
     .toLowerCase()
@@ -367,6 +413,7 @@ export {
   getCategory,
   getCategoryPostLocales,
   getCategoryPosts,
+  getFeaturedPosts,
   getLatestPosts,
   getRelatedPosts,
 };

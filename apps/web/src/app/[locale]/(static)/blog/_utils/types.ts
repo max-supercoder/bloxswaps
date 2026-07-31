@@ -3,6 +3,7 @@ import type {
   GetBlogPostCollectionQuery,
   GetBlogPostsByCategoryQuery,
   GetCategoryCollectionQuery,
+  GetFeaturedBlogPostsQuery,
 } from "@web/src/lib/contentful/__generated/sdk";
 
 export type BlogPageItem = NonNullable<
@@ -30,6 +31,25 @@ export type CategoryPostItem = Extract<
 
 export type RelatedPostItem = CategoryPostItem & { slug: string };
 
+type BlogFaqItem = NonNullable<
+  NonNullable<NonNullable<BlogPageItem>["faqCollection"]>["items"][number]
+>;
+
+export type ResolvedFaqItem = BlogFaqItem & {
+  question: NonNullable<BlogFaqItem["question"]>;
+  answer: NonNullable<BlogFaqItem["answer"]>;
+};
+
 export type CategoryCollectionItem = NonNullable<
   NonNullable<GetCategoryCollectionQuery["categoryCollection"]>["items"][number]
+>;
+
+export type FeaturedBlogItem = NonNullable<
+  NonNullable<
+    NonNullable<
+      NonNullable<
+        GetFeaturedBlogPostsQuery["blogFeaturedCollection"]
+      >["items"][number]
+    >["articlesCollection"]
+  >["items"][number]
 >;

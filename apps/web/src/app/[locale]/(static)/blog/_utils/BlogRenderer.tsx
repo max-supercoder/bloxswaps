@@ -82,6 +82,34 @@ function TocList({
   );
 }
 
+// Flattens a rich text document to prose. Schema.org answers carry no markup,
+// so only the text values survive — paragraphs and list items become newlines.
+function documentToPlainText(richTextJson: Document): string {
+  const collect = (node: Block | Inline | Text): string => {
+    if ("value" in node) return node.value;
+    if (!("content" in node) || !Array.isArray(node.content)) return "";
+
+    const text = node.content.map(collect).join("");
+    return node.nodeType === BLOCKS.PARAGRAPH ||
+      node.nodeType === BLOCKS.LIST_ITEM
+      ? `${text}\n`
+      : text;
+  };
+
+  return richTextJson.content
+    .map(collect)
+    .join("")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+}
+
+// Helper function to check if locale is RTL
+function isRTL(locale: string): boolean {
+  // Common RTL languages
+  const rtlLocales = ["ar", "he", "fa", "ur"];
+  return rtlLocales.includes(locale);
+}
+
 // Table of Contents component
 function TableOfContents({
   headings,
@@ -220,4 +248,10 @@ const richTextOptions: {
   },
 };
 
-export { extractHeadings, richTextOptions, TableOfContents };
+export {
+  documentToPlainText,
+  extractHeadings,
+  isRTL,
+  richTextOptions,
+  TableOfContents,
+};

@@ -751,7 +751,8 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post",
+        "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>"
       },
       "PREVIEW_MODE": {
         "TITLE": "Voorbeeldmodus actief",

@@ -23,9 +23,14 @@ import FeaturedCarousel, {
   type FeaturedCarouselItem,
 } from "./_components/FeaturedCarousel";
 import PopularGames, { type PopularGame } from "./_components/PopularGames";
-import { getAllBlogPosts, getAllCategories, sortPostsByDate } from "./_utils";
+import {
+  getAllBlogPosts,
+  getAllCategories,
+  getFeaturedPosts,
+  sortPostsByDate,
+} from "./_utils";
 import { buildSearchHaystack, matchesSearch } from "./_utils/search";
-import type { BlogCollectionItem } from "./_utils/types";
+import type { BlogCollectionItem, FeaturedBlogItem } from "./_utils/types";
 
 const POSTS_PER_PAGE = 12;
 const FEATURED_LIMIT = 10;
@@ -53,9 +58,8 @@ export async function generateMetadata({
   searchParams,
 }: PageProps<"/[locale]/blog">): Promise<Metadata> {
   const { locale } = await params;
-  const { page: pageParam, q: qParam } = await searchParams;
+  const { page: pageParam } = await searchParams;
   const currentPage = parsePage(pageParam);
-  const isSearching = typeof qParam === "string" && qParam.trim().length > 0;
 
   if (!hasLocale(routing.locales, locale)) notFound();
 
@@ -150,10 +154,11 @@ export default async function BlogIndexPage({
 
   const tBlog = await getTranslations("PAGES.BLOG_INDEX");
 
-  // Get all posts + categories (static, no preview mode)
-  const [allPosts, categories] = await Promise.all([
+  // Get all posts + categories + the curated featured list (static, no preview mode)
+  const [allPosts, categories, featuredPosts] = await Promise.all([
     getAllBlogPosts(locale, false),
     getAllCategories(locale),
+    getFeaturedPosts(locale, FEATURED_LIMIT),
   ]);
 
   const sortedPosts = sortPostsByDate(allPosts as BlogCollectionItem[]).filter(
@@ -179,13 +184,19 @@ export default async function BlogIndexPage({
   const isFirstPage = safePage === 1;
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-  const postHref = (post: BlogCollectionItem) =>
+  const postHref = (post: Pick<BlogCollectionItem, "slug">) =>
     `/${localePrefix}blog/${post.slug}`;
 
-  // Featured carousel — the most recent posts (page 1, non-search only)
+  // Featured carousel (page 1, non-search only) — the Featured Articles entry for
+  // this locale, in the order the editor arranged it. Locales without an entry
+  // fall back to the newest posts.
+  const featuredSource: FeaturedBlogItem[] = featuredPosts.length
+    ? featuredPosts
+    : sortedPosts.slice(0, FEATURED_LIMIT);
+
   const featuredItems: FeaturedCarouselItem[] =
     !isSearching && isFirstPage
-      ? sortedPosts.slice(0, FEATURED_LIMIT).map((post) => ({
+      ? featuredSource.map((post) => ({
           id: post.sys.id,
           href: postHref(post),
           title: post.title ?? "",
@@ -323,7 +334,6 @@ export default async function BlogIndexPage({
     <>
       <JsonLd data={jsonLd} />
       <div className="relative min-h-screen py-24 mt-10 overflow-x-clip">
-        <div className="absolute inset-x-0 -top-24 h-125 bg-custom-radial-top opacity-30 pointer-events-none" />
         <div className="container relative z-10 mx-auto px-4 sm:px-6">
           {/* Header section with enhanced visuals */}
           <div className="mb-8">

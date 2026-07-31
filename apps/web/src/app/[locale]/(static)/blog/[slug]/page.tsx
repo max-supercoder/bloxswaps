@@ -8,23 +8,30 @@ import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
-import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
+import {
+  generateBreadcrumbListSchema,
+  generateFaqPageSchema,
+} from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server"; // Import getTranslations
+import { getTranslations } from "next-intl/server";
 import AlsoRead from "../_components/AlsoRead";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
+import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
 import {
   authorNameToSlug,
   getAllBlogPosts,
   getBlogPost,
+  getFaqItems,
   getRelatedPosts,
 } from "../_utils";
 import {
+  documentToPlainText,
   extractHeadings,
+  isRTL,
   richTextOptions,
   TableOfContents,
 } from "../_utils/BlogRenderer";
@@ -189,11 +196,23 @@ export default async function BlogPostPage({
     namespace: "PAGES.BLOG_POST.ALSO_READ",
   });
 
+  const faqItems = getFaqItems(post);
+
   const headings = [
     ...(summary
       ? [{ id: SUMMARY_HEADING_ID, text: tContent("SUMMARY_LABEL"), level: 2 }]
       : []),
     ...(body?.json ? extractHeadings(body.json) : []),
+    ...(faqItems.length
+      ? [
+          {
+            id: FAQ_HEADING_ID,
+            // The heading accents its last words; the contents list wants them plain
+            text: tContent.markup("FAQ_TITLE", { accent: (chunks) => chunks }),
+            level: 2,
+          },
+        ]
+      : []),
   ];
 
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -255,7 +274,20 @@ export default async function BlogPostPage({
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [blogPostingSchema, breadcrumbSchema],
+    "@graph": [
+      blogPostingSchema,
+      breadcrumbSchema,
+      ...(faqItems.length
+        ? [
+            generateFaqPageSchema(
+              faqItems.map(({ question, answer }) => ({
+                question,
+                answer: documentToPlainText(answer.json),
+              })),
+            ),
+          ]
+        : []),
+    ],
   };
 
   const blogArticleBody = body?.json && (
@@ -500,6 +532,16 @@ export default async function BlogPostPage({
             {blogAlsoReadBlock}
           </aside>
         </div>
+
+        {faqItems.length > 0 && (
+          <BlogFAQ
+            items={faqItems}
+            rtl={isRTL(locale)}
+            title={tContent.rich("FAQ_TITLE", {
+              accent: (chunks) => <span className="text-accent">{chunks}</span>,
+            })}
+          />
+        )}
       </div>
     </div>
   );
