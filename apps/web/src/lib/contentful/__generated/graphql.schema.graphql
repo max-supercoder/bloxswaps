@@ -669,6 +669,151 @@ type BlogCursorCollection {
   pages: CursorPages!
 }
 
+"""
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blogFeatured)
+"""
+type BlogFeatured implements Entry & _Node {
+  _id: ID!
+  articlesCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogFeaturedArticlesCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: BlogFilter
+  ): BlogFeaturedArticlesCollection
+  articlesCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogFeaturedArticlesCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: BlogFilter
+  ): BlogFeaturedArticlesCursorCollection
+  contentfulMetadata: ContentfulMetadata!
+  internalName(locale: String, useFallbackLocale: Boolean): String
+  language(
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: LocaleFilter
+  ): Locale
+  linkedFrom(allowedLocales: [String]): BlogFeaturedLinkingCollections
+  sys: Sys!
+}
+
+type BlogFeaturedArticlesCollection {
+  items: [Blog]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum BlogFeaturedArticlesCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type BlogFeaturedArticlesCursorCollection {
+  items: [Blog]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum BlogFeaturedArticlesCursorCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type BlogFeaturedCollection {
+  items: [BlogFeatured]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+type BlogFeaturedCursorCollection {
+  items: [BlogFeatured]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+input BlogFeaturedFilter {
+  AND: [BlogFeaturedFilter]
+  OR: [BlogFeaturedFilter]
+  articles: cfBlogNestedFilter
+  articlesCollection_exists: Boolean
+  contentfulMetadata: ContentfulMetadataFilter
+  internalName: String
+  internalName_contains: String
+  internalName_exists: Boolean
+  internalName_in: [String]
+  internalName_not: String
+  internalName_not_contains: String
+  internalName_not_in: [String]
+  language: cfLocaleNestedFilter
+  language_exists: Boolean
+  sys: SysFilter
+}
+
+type BlogFeaturedLinkingCollections {
+  entryCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
+}
+
+enum BlogFeaturedOrder {
+  internalName_ASC
+  internalName_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
 input BlogFilter {
   AND: [BlogFilter]
   OR: [BlogFilter]
@@ -733,6 +878,23 @@ type BlogLinkingCollections {
     preview: Boolean
     useFallbackLocale: Boolean
   ): BlogCursorCollection
+  blogFeaturedCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogLinkingCollectionsBlogFeaturedCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): BlogFeaturedCollection
+  blogFeaturedCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogLinkingCollectionsBlogFeaturedCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogFeaturedCursorCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -782,6 +944,32 @@ enum BlogLinkingCollectionsBlogCursorCollectionOrder {
   sys_publishedVersion_DESC
   title_ASC
   title_DESC
+}
+
+enum BlogLinkingCollectionsBlogFeaturedCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+enum BlogLinkingCollectionsBlogFeaturedCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
 }
 
 enum BlogOrder {
@@ -1558,6 +1746,23 @@ type LocaleLinkingCollections {
     preview: Boolean
     useFallbackLocale: Boolean
   ): BlogCursorCollection
+  blogFeaturedCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsBlogFeaturedCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): BlogFeaturedCollection
+  blogFeaturedCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsBlogFeaturedCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogFeaturedCursorCollection
   categoryCollection(
     limit: Int = 100
     locale: String
@@ -1662,6 +1867,32 @@ enum LocaleLinkingCollectionsBlogCursorCollectionOrder {
   sys_publishedVersion_DESC
   title_ASC
   title_DESC
+}
+
+enum LocaleLinkingCollectionsBlogFeaturedCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+enum LocaleLinkingCollectionsBlogFeaturedCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
 }
 
 enum LocaleLinkingCollectionsCategoryCollectionOrder {
@@ -1816,6 +2047,31 @@ type Query {
     useFallbackLocale: Boolean
     where: BlogFilter
   ): BlogCursorCollection
+  blogFeatured(
+    id: String!
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogFeatured
+  blogFeaturedCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogFeaturedOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: BlogFeaturedFilter
+  ): BlogFeaturedCollection
+  blogFeaturedCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogFeaturedOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: BlogFeaturedFilter
+  ): BlogFeaturedCursorCollection
   category(
     id: String!
     locale: String
