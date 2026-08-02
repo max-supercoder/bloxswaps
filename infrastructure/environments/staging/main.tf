@@ -60,7 +60,7 @@ module "api" {
   redis_url = module.redis.redis_url
 
   proxy_secret_arn = module.proxy.proxy_secret_arn
-  
+
   # Staging API should not be publicly accessible
   internal = true
 }
