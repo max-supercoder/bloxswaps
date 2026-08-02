@@ -11,9 +11,10 @@ APP_ENV="${NODE_ENV:-development}"
 echo "Entrypoint: Running in APP_ENV='${APP_ENV}' environment."
 
 # --- Conditional Logic ---
-# If the environment is NOT production, skip all database setup and execute the main command.
-if [ "$APP_ENV" != "production" ]; then
-    echo "Entrypoint: Non-production environment ('${APP_ENV}'). Skipping database environment variable setup."
+# Only local development supplies DATABASE_URL directly (via .env); every deployed
+# environment (production, staging, ...) builds it from the DB_* parts below.
+if [ "$APP_ENV" = "development" ]; then
+    echo "Entrypoint: Development environment ('${APP_ENV}'). Skipping database environment variable setup."
     echo "Entrypoint: Starting application directly..."
     exec "$@" # Execute the CMD passed to the Docker container
 fi
