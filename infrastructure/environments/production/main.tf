@@ -56,6 +56,13 @@ module "api" {
   redis_url = module.redis.redis_url
 
   proxy_secret_arn = module.proxy.proxy_secret_arn
+
+  cpu    = 2048
+  memory = 4096
+
+  desired_count            = 2
+  autoscaling_min_capacity = 2
+  autoscaling_max_capacity = 10
 }
 
 module "proxy" {

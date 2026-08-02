@@ -42,8 +42,9 @@ variable "db_username" {
 }
 
 variable "grafana_sg_id" {
-  description = "Managed Grafana Security Group ID"
+  description = "Managed Grafana Security Group ID (null to skip the Grafana ingress rule)"
   type        = string
+  default     = null
 }
 
 variable "bot_api_sg_id" {

@@ -34,6 +34,12 @@ variable "certificate_arn" {
   type        = string
 }
 
+variable "internal" {
+  description = "Make the ALB internal (VPN/VPC-only, in private subnets) instead of internet-facing"
+  type        = bool
+  default     = false
+}
+
 variable "private_subnets" {
   description = "The private subnets to place the DB in"
   type        = list(string)
@@ -74,4 +80,35 @@ variable "proxy_secret_arn" {
 variable "redis_url" {
   description = "The Redis connection URL"
   type        = string
+}
+
+# Sizing defaults are the small (staging) values; production overrides them.
+variable "cpu" {
+  description = "Task-level CPU units for the API service"
+  type        = number
+  default     = 256
+}
+
+variable "memory" {
+  description = "Task-level memory (MiB) for the API service"
+  type        = number
+  default     = 512
+}
+
+variable "desired_count" {
+  description = "Desired number of API tasks"
+  type        = number
+  default     = 1
+}
+
+variable "autoscaling_min_capacity" {
+  description = "Minimum number of API tasks"
+  type        = number
+  default     = 1
+}
+
+variable "autoscaling_max_capacity" {
+  description = "Maximum number of API tasks"
+  type        = number
+  default     = 2
 }

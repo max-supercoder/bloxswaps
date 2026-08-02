@@ -1,0 +1,109 @@
+name: Bloxswaps Staging API Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/api/**'
+      - 'packages/database/**'
+      - 'packages/dto/**'
+      - 'packages/pubsub/**'
+      - 'pnpm-lock.yaml'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-staging-api
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: us-east-2
+  ECR_REPOSITORY: bloxswaps-api
+  ECS_SERVICE: bloxswaps-staging-api-service
+  ECS_CLUSTER: bloxswaps-staging-cluster
+  CONTAINER_NAME: bloxswaps-staging-api-container
+  SSM_IMAGE_PARAM: /bloxswaps/staging/api/image
+  DOCKER_BUILD_CONTEXT: .
+  DOCKERFILE_PATH: ./apps/api/Dockerfile
+
+jobs:
+  build:
+    name: Build Image & Push to ECR
+    runs-on: ubuntu-latest
+    environment: Staging
+    outputs:
+      image: ${{ steps.build-image.outputs.image }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsStagingEcsDeploy
+          role-session-name: gh-build-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -f ${{ env.DOCKERFILE_PATH }} -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG ${{ env.DOCKER_BUILD_CONTEXT }}
+
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+  deploy:
+    name: Deploy to Staging ECS
+    runs-on: ubuntu-latest
+    environment: Staging
+    needs: build
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsStagingEcsDeploy
+          role-session-name: gh-deploy-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Download current Task Definition
+        run: |
+          aws ecs describe-task-definition --task-definition ${{ env.ECS_SERVICE }} --query taskDefinition > raw-task-definition.json
+
+          # Delete keys that cause "Unexpected Parameter" error
+          jq 'del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy) | .containerDefinitions |= map(del(.restartPolicy, .versionConsistency))' raw-task-definition.json > task-definition.json
+
+      - name: Update Image in Task Definition
+        id: render-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ needs.build.outputs.image }}
+
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render-task-def.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Record validated image tag for prod promotion
+        run: |
+          aws ssm put-parameter --name "${{ env.SSM_IMAGE_PARAM }}" --type String --overwrite --value "${{ github.sha }}"
+
+          echo "Recorded staging image tag for promotion: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
