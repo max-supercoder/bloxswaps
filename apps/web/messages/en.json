@@ -736,6 +736,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Contents"
       },
+      "ALSO_READ": {
+        "TITLE": "Also Read",
+        "VIEW_MORE": "View More"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Back to Blog",
         "SUMMARY_LABEL": "Quick Summary",

@@ -736,6 +736,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Inhoud"
       },
+      "ALSO_READ": {
+        "TITLE": "Lees ook",
+        "VIEW_MORE": "Meer bekijken"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Terug naar blog",
         "SUMMARY_LABEL": "Korte samenvatting",

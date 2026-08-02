@@ -736,6 +736,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Nilalaman"
       },
+      "ALSO_READ": {
+        "TITLE": "Basahin din",
+        "VIEW_MORE": "Tingnan Pa"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Bumalik sa Blog",
         "SUMMARY_LABEL": "Mabilis na Buod",

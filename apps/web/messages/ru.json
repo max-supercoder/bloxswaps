@@ -736,6 +736,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Содержание"
       },
+      "ALSO_READ": {
+        "TITLE": "Читайте также",
+        "VIEW_MORE": "Показать больше"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Назад к блогу",
         "SUMMARY_LABEL": "Краткое резюме",

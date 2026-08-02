@@ -736,6 +736,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Cuprins"
       },
+      "ALSO_READ": {
+        "TITLE": "Citește și",
+        "VIEW_MORE": "Vezi mai mult"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Înapoi la blog",
         "SUMMARY_LABEL": "Rezumat rapid",

@@ -736,6 +736,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Inhalt"
       },
+      "ALSO_READ": {
+        "TITLE": "Lesen Sie auch",
+        "VIEW_MORE": "Mehr anzeigen"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Zurück zu Blog",
         "SUMMARY_LABEL": "Kurzzusammenfassung",

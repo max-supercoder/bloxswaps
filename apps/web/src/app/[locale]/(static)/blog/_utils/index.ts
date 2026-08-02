@@ -6,6 +6,7 @@ import type {
   BlogCollectionItem,
   BlogPageItem,
   FeaturedBlogItem,
+  RelatedPostItem,
   ResolvedFaqItem,
 } from "./types";
 
@@ -347,6 +348,24 @@ const getCategoryPosts = async (
   return items.filter((item) => item.language?.code === locale);
 };
 
+// same-category posts the sidebar "Also Read" widget lists
+const RELATED_POSTS_LIMIT = 5;
+
+const getRelatedPosts = async (
+  categorySlug: string,
+  currentPostSlug: string,
+  locale: string,
+  preview = false,
+) => {
+  const posts = await getCategoryPosts(categorySlug, locale, preview);
+  return sortPostsByDate(
+    posts.filter(
+      (post): post is RelatedPostItem =>
+        !!post.slug && post.slug !== currentPostSlug,
+    ),
+  ).slice(0, RELATED_POSTS_LIMIT);
+};
+
 const getCategoryPostLocales = async (categorySlug: string) => {
   const items = await getCategoryPostItems(categorySlug, false);
   return [
@@ -396,4 +415,5 @@ export {
   getCategoryPosts,
   getFeaturedPosts,
   getLatestPosts,
+  getRelatedPosts,
 };
