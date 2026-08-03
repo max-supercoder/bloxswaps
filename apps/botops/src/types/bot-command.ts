@@ -19,7 +19,6 @@ export type BotCommandName =
   | "getUserInventory"
   // Not registered on the gateway yet — see ARCHITECTURE.md
   | "restartEmulator"
-  | "setDrain"
   | "blockUserImmediately"
   | "clearDelayedBlock"
   | "sendUserMessage"
@@ -44,7 +43,6 @@ export type BotCommand =
   | { name: "updateItemImages" }
   | { name: "getUserInventory"; userId: User["robloxUserId"] }
   | { name: "restartEmulator"; botId: Bot["id"] }
-  | { name: "setDrain"; botId: Bot["id"]; drain: boolean }
   | {
       name: "blockUserImmediately";
       botId: Bot["id"];

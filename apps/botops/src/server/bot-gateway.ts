@@ -58,11 +58,6 @@ const commandSchema = z.discriminatedUnion("name", [
   z.object({ name: z.literal("getUserInventory"), userId: z.string().min(1) }),
   withBotId("restartEmulator"),
   z.object({
-    name: z.literal("setDrain"),
-    botId: botIdSchema,
-    drain: z.boolean(),
-  }),
-  z.object({
     name: z.literal("blockUserImmediately"),
     botId: botIdSchema,
     userId: z.number().int(),
