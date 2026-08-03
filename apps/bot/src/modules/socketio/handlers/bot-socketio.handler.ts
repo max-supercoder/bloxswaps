@@ -501,6 +501,15 @@ export class BotSocketIoHandler {
     }
   };
 
+  private async runStaggeredRestart(botIds: Bot["id"][]): Promise<void> {
+    for (const botId of botIds) {
+      await this.botService.restartBot(botId).catch((error) => {
+        this.logger.error(`Staggered restart failed for bot ${botId}:`, error);
+      });
+    }
+    this.logger.log(`Staggered restart finished for ${botIds.length} bots`);
+  }
+
   restartEmulator = async (
     data: BotIdData | undefined,
     callback: (data: BotResponse) => void,
@@ -546,17 +555,7 @@ export class BotSocketIoHandler {
           message: `Restarting ${botIds.length} bots one at a time — watch the fleet for progress`,
         });
 
-      void (async () => {
-        for (const botId of botIds) {
-          await this.botService.restartBot(botId).catch((error) => {
-            this.logger.error(
-              `Staggered restart failed for bot ${botId}:`,
-              error,
-            );
-          });
-        }
-        this.logger.log(`Staggered restart finished for ${botIds.length} bots`);
-      })();
+      this.runStaggeredRestart(botIds);
     } catch (error) {
       this.logger.error(`Error starting staggered restart:`, error);
       if (callback)
