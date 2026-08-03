@@ -69,7 +69,7 @@ import type { BotStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
 import type { HostState } from "@botops/src/types/host-state";
 import type { Severity } from "@botops/src/types/severity";
-import { Button, cn, Tooltip } from "@heroui/react";
+import { Button, cn, Switch, Tabs, Tooltip } from "@heroui/react";
 import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowLeftIcon,
@@ -81,8 +81,6 @@ import {
   GameControllerIcon,
   KeyIcon,
   MonitorArrowUpIcon,
-  PauseIcon,
-  PlayIcon,
   PlugsConnectedIcon,
   ProhibitInsetIcon,
   SwapIcon,
@@ -448,17 +446,25 @@ function BotHeader({
           onRun={() => openRdp(host, bot)}
           variant="secondary"
         />
-        <GatedButton
-          className={HEADER_BUTTON_CLASS}
-          gate={adminGate(
-            isAdmin(role),
-            bot.enabled ? "Disabling a bot" : "Enabling a bot",
-          )}
-          icon={bot.enabled ? PauseIcon : PlayIcon}
-          label={bot.enabled ? "Disable" : "Enable"}
-          onRun={confirmSetEnabled}
-          variant="secondary"
-        />
+        {/* The switch reads as state at a glance; the confirm keeps it from being a one-click park */}
+        <Switch
+          aria-label={
+            bot.enabled ? `Disable ${bot.name}` : `Enable ${bot.name}`
+          }
+          className="ms-1"
+          isDisabled={setEnabled.isPending}
+          isSelected={bot.enabled}
+          onChange={confirmSetEnabled}
+        >
+          <Switch.Content>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            <span className="text-[11.5px] text-muted">
+              {bot.enabled ? "Enabled" : "Disabled"}
+            </span>
+          </Switch.Content>
+        </Switch>
       </div>
     </div>
   );
@@ -938,10 +944,14 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
   const role = operator?.role ?? "none";
   const status = deriveBotStatus(bot);
 
+  // Reading a lobby is a live round trip into the bot — a closed socket can only time out
+  const socketOpen = Boolean(bot.snapshot?.ws.open);
+
   return (
     <div className="flex flex-col gap-3">
       <BotHeader bot={bot} host={host} role={role} status={status} />
 
+      {/* Never behind a tab: it is the answer the operator opened this page for */}
       <DiagnosisPanel
         bot={bot}
         fleet={fleet.bots}
@@ -951,19 +961,56 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
         status={status}
       />
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-grid">
-        {buildSignals(bot, now).map((signal) => (
-          <SignalCard key={signal.label} signal={signal} />
-        ))}
-      </div>
+      <Tabs defaultSelectedKey="signals">
+        <Tabs.ListContainer>
+          <Tabs.List aria-label={`${bot.name} detail`}>
+            <Tabs.Tab id="signals">
+              Signals
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="limits">
+              Limits
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="lobby" isDisabled={!socketOpen}>
+              Lobby
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="cookies" isDisabled={!isAdmin(role)}>
+              Cookies
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="actions">
+              Actions
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
 
-      <BudgetPanel bot={bot} />
+        <Tabs.Panel className="pt-3" id="signals">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-grid">
+            {buildSignals(bot, now).map((signal) => (
+              <SignalCard key={signal.label} signal={signal} />
+            ))}
+          </div>
+        </Tabs.Panel>
 
-      <CookiesPanel botId={bot.botId} />
+        <Tabs.Panel className="pt-3" id="limits">
+          <BudgetPanel bot={bot} />
+        </Tabs.Panel>
 
-      <LobbyPanel bot={bot} host={host} />
+        <Tabs.Panel className="pt-3" id="lobby">
+          <LobbyPanel bot={bot} host={host} />
+        </Tabs.Panel>
 
-      <ActionsPanel bot={bot} host={host} now={now} role={role} />
+        <Tabs.Panel className="pt-3" id="cookies">
+          <CookiesPanel botId={bot.botId} />
+        </Tabs.Panel>
+
+        <Tabs.Panel className="pt-3" id="actions">
+          <ActionsPanel bot={bot} host={host} now={now} role={role} />
+        </Tabs.Panel>
+      </Tabs>
     </div>
   );
 }
