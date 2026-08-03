@@ -4,6 +4,7 @@ import {
   EMULATOR_REBOOT_ON_ATTEMPT,
   EMULATOR_RESTART_TIMEOUT_MS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
+  MAX_EMULATOR_ESCALATIONS,
 } from "@bloxswaps/common";
 import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
@@ -73,6 +74,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // clear or finally must not release a lock another attempt holds
   private readonly reconnecting = new Map<Bot["id"], symbol>();
   private readonly reconnectAttempts = new Map<Bot["id"], number>();
+  // Power-cycles run since this bot last held a socket. Escalating on every attempt past the
+  // threshold would cold-boot the guest in a loop and hold the host's only restart slot while doing it.
+  private readonly emulatorEscalations = new Map<Bot["id"], number>();
+  private readonly escalationExhaustedAlerted = new Set<Bot["id"]>();
   private readonly lastReconnectTime = new Map<Bot["id"], number>();
   // When each bot's socket last registered — a drop within RECONNECT_STABLE_WINDOW_MS is scored a flap.
   private readonly connectedAt = new Map<Bot["id"], number>();
@@ -217,8 +222,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       // Clear the attempt counter only once the socket holds RECONNECT_STABLE_WINDOW_MS — a connect
       // that flaps within it (a crash-looping app) keeps its attempts so the loop reaches the reboot.
       setTimeout(() => {
-        if (this.activeBots.get(botId) === ws)
-          this.reconnectAttempts.delete(botId);
+        if (this.activeBots.get(botId) !== ws) return;
+        this.reconnectAttempts.delete(botId);
+        this.emulatorEscalations.delete(botId);
+        this.escalationExhaustedAlerted.delete(botId);
       }, RECONNECT_STABLE_WINDOW_MS);
       this.logger.log(
         `[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`,
@@ -443,6 +450,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   clearReconnectState(botId: Bot["id"]): void {
     this.abandonReconnect(botId);
     this.reconnectAttempts.delete(botId);
+    this.emulatorEscalations.delete(botId);
+    this.escalationExhaustedAlerted.delete(botId);
     this.lastReconnectTime.delete(botId);
     this.connectedAt.delete(botId);
     this.logger.log(`[BOT_MANAGER] Cleared reconnect state for bot ${botId}`);
@@ -472,6 +481,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.activeBots.get(botId)?.terminate();
     this.activeBots.delete(botId);
     this.reconnectAttempts.delete(botId);
+    this.emulatorEscalations.delete(botId);
+    this.escalationExhaustedAlerted.delete(botId);
     this.lastReconnectTime.delete(botId);
     this.connectedAt.delete(botId);
     this.abandonReconnect(botId);
@@ -690,6 +701,20 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     const { ip, adbPort } = validateBotConnection(bot);
     const key = `${ip}:${adbPort}`;
 
+    // Past the cap a reboot is not the answer, and retrying one holds the host's only slot forever.
+    // A bare return, not a throw: stop cold-booting, but let the cheap relaunch below keep trying.
+    const escalations = this.emulatorEscalations.get(bot.id) ?? 0;
+    if (escalations >= MAX_EMULATOR_ESCALATIONS) {
+      if (!this.escalationExhaustedAlerted.has(bot.id)) {
+        this.escalationExhaustedAlerted.add(bot.id);
+        this.notificationService.sendDiscordNotification(
+          `**Emulator power-cycles exhausted** — ${bot.name} (${bot.id}) is still down after ${escalations} cold boots on ${key}. Open the host; the loop has stopped power-cycling it and is only relaunching the app now.`,
+          VIP_SERVER_WEBHOOK,
+        );
+      }
+      return;
+    }
+
     // Another restart already holds this device or the host's single cold-boot slot — defer without
     // penalising the bot; the next backoff cycle retries.
     if (this.restartingEmulators.has(key))
@@ -704,12 +729,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(
         `[RESTART] Power-cycling emulator for bot ${bot.id} (${key})`,
       );
+      this.emulatorEscalations.set(bot.id, escalations + 1);
       await this.adbService.restartEmulator(ip, adbPort);
       await this.adbService.waitForDeviceOnline(
         ip,
         adbPort,
         EMULATOR_RESTART_TIMEOUT_MS,
       );
+      // The guest is new, so give it a clean run of attempts rather than power-cycling every retry
+      this.reconnectAttempts.delete(bot.id);
       this.logger.log(`[RESTART] Emulator for bot ${bot.id} back online`);
     } catch (error) {
       if (error instanceof AdbRemoteDisabledError) {
@@ -755,7 +783,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
-    // From the 3rd attempt on, power-cycle the guest regardless of adb — a crash-looping app keeps adb
+    // From the 3rd attempt, power-cycle the guest regardless of adb — a crash-looping app keeps adb
     // reachable, so an app-only relaunch never clears it and a reachability check alone would skip it.
     if (attempts + 1 >= EMULATOR_REBOOT_ON_ATTEMPT) {
       await this.escalateEmulatorRestart(bot);
