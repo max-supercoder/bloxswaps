@@ -21,9 +21,7 @@ import type { Severity } from "@botops/src/types/severity";
 // `unknown` twice: idle/drift/live all read `session`, so an unmeasured one must not fall to idle
 export function deriveBotStatus({ snapshot }: BotState): BotStatus {
   if (!snapshot) return "unknown";
-  if (snapshot.drain) return "drain";
   if (!snapshot.ws.open) return "down";
-  if (snapshot.captcha) return "captcha";
   if (!snapshot.session) return "unknown";
   if (!snapshot.session.inGame) return "idle";
   // `false` is a measured wrong lobby; `null` is nobody measured, which is not drift

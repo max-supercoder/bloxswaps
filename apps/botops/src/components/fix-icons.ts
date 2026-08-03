@@ -4,7 +4,6 @@ import {
   ArrowClockwiseIcon,
   KeyIcon,
   MonitorArrowUpIcon,
-  PlayIcon,
   PowerIcon,
 } from "@phosphor-icons/react";
 
@@ -13,6 +12,5 @@ export const FIX_ICONS: Record<DiagnosisFixIcon, Icon> = {
   ArrowClockwise: ArrowClockwiseIcon,
   Key: KeyIcon,
   MonitorArrowUp: MonitorArrowUpIcon,
-  Play: PlayIcon,
   Power: PowerIcon,
 };

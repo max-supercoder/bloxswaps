@@ -60,7 +60,6 @@ import type { DiagnosisFixKind } from "@botops/src/lib/diagnosis";
 import { diagnose } from "@botops/src/lib/diagnosis";
 import {
   formatAge,
-  formatDuration,
   formatHostPort,
   pluralize,
   secondsSince,
@@ -69,7 +68,6 @@ import type { Impact } from "@botops/src/lib/impact";
 import { describeImpact } from "@botops/src/lib/impact";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
-import type { BotDetailPayload } from "@botops/src/types/api-payload";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
@@ -83,10 +81,8 @@ import {
   ArrowsClockwiseIcon,
   BroomIcon,
   CookieIcon,
-  DesktopTowerIcon,
   FileTextIcon,
   FirstAidKitIcon,
-  FunnelIcon,
   GameControllerIcon,
   KeyIcon,
   MonitorArrowUpIcon,
@@ -136,19 +132,6 @@ const SIGNAL_VALUE_CLASS: Record<SignalTone, string> = {
   danger: "text-danger",
   unknown: "text-muted",
   muted: "text-muted",
-};
-
-type Draining = BotStateSnapshot["drain"];
-
-const drainTitle = (gate: AccessGate | null, draining: Draining) => {
-  if (gate) return gate.title;
-  if (draining) return "Put this bot back in rotation";
-  return "Finish the current leg and take no new ones";
-};
-
-const drainLabel = (draining: Draining) => {
-  if (draining === null) return NOT_REPORTED;
-  return draining ? "Draining" : "Drain";
 };
 
 interface Signal {
@@ -209,15 +192,8 @@ const sessionValue = (session: Session) => {
   return "In its VIP server";
 };
 
-const sessionNote = (
-  bot: BotState,
-  captchaSince: BotDetailPayload["captchaSince"],
-  now: number,
-) => {
+const sessionNote = (bot: BotState) => {
   const session = bot.snapshot?.session ?? null;
-  if (bot.snapshot?.captcha && captchaSince !== null) {
-    return `captcha gate first seen ${formatAge(secondsSince(captchaSince, now))}`;
-  }
   if (session === null) {
     return "the presence check alerts on its result, then discards it";
   }
@@ -250,27 +226,6 @@ const cookieStatus = (cookieCount: BotState["cookieCount"]): BotStatus => {
   if (cookieCount === 0) return "down";
   if (cookieCount < MIN_COOKIE_ROTATION) return "captcha";
   return "live";
-};
-
-type Emulator = BotStateSnapshot["emulator"];
-
-const emulatorStatus = (emulator: Emulator): BotStatus => {
-  if (emulator === null) return "unknown";
-  return emulator.adbOk ? "live" : "down";
-};
-
-const emulatorValue = (emulator: Emulator, now: number) => {
-  if (emulator === null) return NOT_REPORTED;
-  if (emulator.bootedAt === null) return "Not booted";
-  return `${formatDuration(secondsSince(emulator.bootedAt, now))} up`;
-};
-
-const emulatorNote = (bot: BotState, emulator: Emulator) => {
-  const address = formatHostPort(bot.ip, bot.adbPort);
-  if (emulator === null) return `nothing probes adb — ${address} on record`;
-  return emulator.adbOk
-    ? `adb reachable at ${address}`
-    : "adb unreachable — check adb-remote on the host";
 };
 
 // A silent bot is not idle — calling it that is how an operator restarts a bot mid-trade
@@ -315,16 +270,11 @@ const blockSeverity = (left: BotBudgets["block"]): Severity => {
 const listSeverity = (size: BotLists["blocklist"]): Severity =>
   size > LIST_CLEANUP_THRESHOLD ? "warn" : "ok";
 
-const buildSignals = (
-  bot: BotState,
-  captchaSince: BotDetailPayload["captchaSince"],
-  now: number,
-): Signal[] => {
+const buildSignals = (bot: BotState, now: number): Signal[] => {
   const { snapshot } = bot;
   const ws = snapshot?.ws ?? null;
   const session = snapshot?.session ?? null;
   const lobby = snapshot?.lobby ?? null;
-  const emulator = snapshot?.emulator ?? null;
 
   const beat = ws?.lastPongAt == null ? null : secondsSince(ws.lastPongAt, now);
   const beatSeverity = heartbeatSeverity(beat);
@@ -350,7 +300,7 @@ const buildSignals = (
       status: sessionStatus(session),
       value: sessionValue(session),
       tone: STATUS_SEVERITY[sessionStatus(session)],
-      note: sessionNote(bot, captchaSince, now),
+      note: sessionNote(bot),
     },
     {
       label: "Lobby",
@@ -367,14 +317,6 @@ const buildSignals = (
       value: pluralize(bot.cookieCount, "cookie"),
       tone: STATUS_SEVERITY[cookieStatus(bot.cookieCount)],
       note: "on file in bot_cookie · nothing records whether Roblox still takes them",
-    },
-    {
-      label: "Emulator",
-      icon: DesktopTowerIcon,
-      status: emulatorStatus(emulator),
-      value: emulatorValue(emulator, now),
-      tone: STATUS_SEVERITY[emulatorStatus(emulator)],
-      note: emulatorNote(bot, emulator),
     },
     {
       label: "Trade",
@@ -487,18 +429,9 @@ function BotHeader({
   role: OperatorRole;
 }) {
   const router = useRouter();
-  const runCommand = useRunCommand();
+  const _runCommand = useRunCommand();
   const openRdp = useOverlaysStore((state) => state.openRdp);
-  const pushToast = useOverlaysStore((state) => state.pushToast);
-
-  const draining = bot.snapshot?.drain ?? null;
-  const drainGate: AccessGate | null =
-    draining === null
-      ? {
-          title: "Drain state not reported",
-          body: "Nothing records whether this bot is draining, so we cannot tell you what this toggle would change.",
-        }
-      : commandGate(canRun(role, "setDrain"), "Draining a bot", bot, host);
+  const _pushToast = useOverlaysStore((state) => state.pushToast);
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -531,38 +464,6 @@ function BotHeader({
       </span>
 
       <div className="ml-auto flex gap-1.5">
-        <button
-          aria-disabled={drainGate !== null}
-          aria-pressed={draining ?? undefined}
-          className={cn(
-            "flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-surface px-2.5 text-[11.5px] text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]",
-            draining &&
-              "border-[color:color-mix(in_oklab,var(--warning)_50%,var(--border))] bg-[color:color-mix(in_oklab,var(--warning)_16%,var(--surface))]",
-            drainGate && "opacity-50",
-          )}
-          data-btn
-          onClick={() => {
-            if (drainGate) {
-              pushToast({
-                tone: "warning",
-                title: drainGate.title,
-                body: drainGate.body,
-              });
-              return;
-            }
-            runCommand.mutate({
-              name: "setDrain",
-              botId: bot.botId,
-              drain: !draining,
-            });
-          }}
-          title={drainTitle(drainGate, draining)}
-          type="button"
-        >
-          <FunnelIcon size={14} />
-          {drainLabel(draining)}
-        </button>
-
         <GatedButton
           className={HEADER_BUTTON_CLASS}
           gate={adminGate(isAdmin(role), "Opening a host session")}
@@ -666,20 +567,6 @@ function DiagnosisPanel({
           impacts,
           onRun: () =>
             runCommand.mutate({ name: "restartEmulator", botId: bot.botId }),
-        }),
-    },
-    drain: {
-      gate: commandGate(
-        canRun(role, "setDrain"),
-        "Taking a bot out of drain",
-        bot,
-        host,
-      ),
-      run: () =>
-        runCommand.mutate({
-          name: "setDrain",
-          botId: bot.botId,
-          drain: false,
         }),
     },
   };
@@ -1104,7 +991,7 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
     return <EmptyState message="Reading this bot's snapshot" />;
   }
 
-  const { bot, captchaSince, timeline } = data;
+  const { bot, timeline } = data;
   const host = fleet.hosts.find((entry) => entry.ip === bot.ip);
   if (!host) {
     return (
@@ -1132,7 +1019,7 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
       />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-grid">
-        {buildSignals(bot, captchaSince, now).map((signal) => (
+        {buildSignals(bot, now).map((signal) => (
           <SignalCard key={signal.label} signal={signal} />
         ))}
       </div>

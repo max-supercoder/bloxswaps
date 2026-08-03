@@ -77,7 +77,6 @@ const FIX_COMMAND = {
   restart: "restartBot",
   vipRestart: "resetVipServer",
   emulator: "restartEmulator",
-  drain: "setDrain",
 } as const satisfies Record<Exclude<DiagnosisFixKind, "rdp">, BotCommandName>;
 
 const RESTART_SUB =
@@ -154,11 +153,6 @@ function TriageCard({
 
     if (fix.kind === "rdp") {
       openRdp(host, bot);
-      return;
-    }
-
-    if (fix.kind === "drain") {
-      runCommand.mutate({ name: "setDrain", botId: bot.botId, drain: false });
       return;
     }
 

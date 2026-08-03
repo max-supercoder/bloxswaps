@@ -2,7 +2,6 @@ import type { BotStateSnapshot } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { env } from "@botops/env.mts";
 import {
-  BOT_CAPTCHA_KEY_PREFIX,
   BOT_STATE_KEY_PREFIX,
   EVENTS_STREAM_KEY,
 } from "@botops/src/constants/read-model";
@@ -58,9 +57,6 @@ const botStateSnapshotSchema = z.object({
   lobby: z
     .object({ count: z.number().int(), reconciledAt: z.number() })
     .nullable(),
-  emulator: z
-    .object({ adbOk: z.boolean(), bootedAt: z.number().nullable() })
-    .nullable(),
   recovery: z
     .object({
       attempt: z.number().int(),
@@ -83,8 +79,6 @@ const botStateSnapshotSchema = z.object({
   lists: z
     .object({ blocklist: z.number().int(), friends: z.number().int() })
     .nullable(),
-  drain: z.boolean().nullable(),
-  captcha: z.boolean().nullable(),
   inventorySyncedAt: z.number().nullable(),
 }) satisfies z.ZodType<BotStateSnapshot>;
 
@@ -186,17 +180,6 @@ export const readBotSnapshots = async (
     }
   }
   return snapshots;
-};
-
-// Deleted on resume, so an absent key is the "no captcha" answer rather than a missing record
-export const readCaptchaSince = async (
-  botId: Bot["id"],
-): Promise<number | null> => {
-  const redis = await getClient();
-  const key = `${BOT_CAPTCHA_KEY_PREFIX}${botId}`;
-  const value = await redis.get(key);
-  if (value === null) return null;
-  return parseRecord(key, z.number(), decodeValue(key, value));
 };
 
 // Newest first, so the caller can hand events[0].id straight back as the next `after` cursor.

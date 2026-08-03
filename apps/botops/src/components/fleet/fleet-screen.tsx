@@ -115,18 +115,14 @@ const FILTERS: FleetFilterChip[] = [
   {
     key: "captcha",
     label: "Captcha",
-    unreported: {
-      reports: ({ snapshot }) => (snapshot?.captcha ?? null) !== null,
-      note: "No bot is reporting whether it is sitting on a captcha, so this count stays at zero until one does.",
-    },
+    unmeasurable:
+      "Nothing writes a captcha gate to the read model — the poller holds it in its own process — so a bot stuck on one looks like any other bot in a game, and this count stays at zero.",
   },
   {
     key: "drain",
     label: "Draining",
-    unreported: {
-      reports: ({ snapshot }) => (snapshot?.drain ?? null) !== null,
-      note: "No bot is reporting whether it is draining, so one taking no new trades looks like any other.",
-    },
+    unmeasurable:
+      "The bot service has no drain concept, so nothing can take a bot out of rotation without restarting it, and this count stays at zero.",
   },
   { key: "unknown", label: "No data" },
 ];

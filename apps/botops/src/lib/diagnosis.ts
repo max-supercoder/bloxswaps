@@ -7,19 +7,13 @@ import type { HostState } from "@botops/src/types/host-state";
 import { deriveBotStatus } from "./bot-status";
 import { formatHostPort, pluralize, secondsSince } from "./format";
 
-export type DiagnosisFixKind =
-  | "rdp"
-  | "emulator"
-  | "restart"
-  | "vipRestart"
-  | "drain";
+export type DiagnosisFixKind = "rdp" | "emulator" | "restart" | "vipRestart";
 
 // @phosphor-icons/react export names — a union so the icon registry has to cover every one
 export type DiagnosisFixIcon =
   | "ArrowClockwise"
   | "Key"
   | "MonitorArrowUp"
-  | "Play"
   | "Power";
 
 export interface DiagnosisFix {
@@ -85,15 +79,6 @@ export function diagnose(
     };
   }
 
-  if (status === "captcha") {
-    return {
-      headline: "Captcha gate on login",
-      explanation:
-        "Roblox is showing a challenge inside the emulator. No API path clears this — someone opens the host, solves it, then the bot relaunches. Planned: the bot writes a captcha flag to Redis so this queue fills itself.",
-      fix: { kind: "rdp", label: "Open host", icon: "MonitorArrowUp" },
-    };
-  }
-
   if (status === "unknown") {
     return {
       headline: "Not enough data to diagnose",
@@ -121,15 +106,6 @@ export function diagnose(
       headline: "Socket up, no game session",
       explanation: `The bot is talking to us but reports no MM2 session — the app is sitting at the menu or crash-looped after launch. ${socket}. A relaunch is cheap and almost always enough.`,
       fix: { kind: "restart", label: "Restart bot", icon: "ArrowClockwise" },
-    };
-  }
-
-  if (status === "drain") {
-    return {
-      headline: "Draining by request",
-      explanation:
-        "This bot finishes the leg it holds and takes no new ones. Nothing is wrong with it — turn drain off to put it back in rotation.",
-      fix: { kind: "drain", label: "Take out of drain", icon: "Play" },
     };
   }
 

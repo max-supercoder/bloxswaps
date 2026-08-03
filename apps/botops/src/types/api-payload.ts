@@ -10,8 +10,6 @@ export interface FleetPayload {
 
 export interface BotDetailPayload {
   bot: BotState;
-  // Epoch ms the captcha gate was first seen — bot:captcha:<botId>, deleted on resume
-  captchaSince: number | null;
   timeline: FleetEvent[];
 }
 
