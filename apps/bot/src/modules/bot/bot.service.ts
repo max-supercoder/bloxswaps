@@ -19,6 +19,7 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
+import { WebSocket } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import {
   BOT_CONNECTION_TIMEOUT_DURATION,
@@ -359,8 +360,17 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       const bots = await this.prisma.bot.findMany({ where: { enabled: true } });
 
       for (const bot of bots) {
-        // Skip if already connected
-        if (this.activeBots.has(bot.id)) continue;
+        // Trust the socket, not the map: a dead entry left by a diverged close would otherwise skip
+        // this bot on every tick forever, and only a manual restart would ever bring it back.
+        const live = this.activeBots.get(bot.id);
+        if (live?.readyState === WebSocket.OPEN) continue;
+        if (live) {
+          this.logger.warn(
+            `[RECONNECT] Reclaiming bot ${bot.id} from a socket that is no longer open`,
+          );
+          this.handleDisconnection(bot.id, live);
+          this.activeBots.delete(bot.id);
+        }
 
         // Skip if currently reconnecting — but a lock held past the worst-case attempt is hung (a
         // launch slot that never freed, a timeout-less call), so force-clear it and retry now.
