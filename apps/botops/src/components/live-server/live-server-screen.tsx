@@ -59,7 +59,7 @@ import type { BotState } from "@botops/src/types/bot-state";
 import type { HostState } from "@botops/src/types/host-state";
 import type { LobbyPlayer } from "@botops/src/types/lobby-player";
 import type { Severity } from "@botops/src/types/severity";
-import { cn } from "@heroui/react";
+import { ComboBox, cn, Input, ListBox } from "@heroui/react";
 import {
   ArrowsClockwiseIcon,
   BroomIcon,
@@ -101,8 +101,6 @@ const TEMPLATE_BUTTON = cn(
   "flex max-w-[290px] flex-col items-start gap-[3px] rounded-[7px] border border-border bg-surface px-2.5 py-[7px] text-left",
   PRESSABLE,
 );
-
-const chipLabel = (name: Bot["name"]) => name.replace("bsw_vault_", "v");
 
 // Without a snapshot there is no age to quote — "reconciled 0s ago" would read as the freshest
 const lobbyCountNote = (ageSeconds: number | null) => {
@@ -204,31 +202,32 @@ function LobbyHeader({ bot, bots, host }: LobbyHeaderProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-[11px] text-muted" id="lobby-of">
-        Lobby of
-      </span>
-      <fieldset aria-labelledby="lobby-of" className="flex flex-wrap gap-1">
-        {bots.map((entry) => (
-          <button
-            aria-pressed={entry.botId === bot.botId}
-            className={cn(
-              "flex h-[28px] items-center gap-1.5 rounded-[7px] border px-2.5 text-[11.5px]",
-              PRESSABLE,
-              entry.botId !== bot.botId && "border-border bg-surface",
-              entry.botId === bot.botId &&
-                "border-[color:color-mix(in_oklab,var(--accent)_55%,var(--border))] bg-[color:color-mix(in_oklab,var(--accent)_14%,var(--surface))]",
-            )}
-            data-btn
-            data-chip
-            key={entry.botId}
-            onClick={() => select(entry.botId)}
-            type="button"
-          >
-            <StatusGlyph status={deriveBotStatus(entry)} />
-            {chipLabel(entry.name)}
-          </button>
-        ))}
-      </fieldset>
+      <ComboBox
+        aria-label="Lobby of"
+        className="w-[230px]"
+        onSelectionChange={(key) => key !== null && select(String(key))}
+        selectedKey={bot.botId}
+      >
+        <ComboBox.InputGroup>
+          <Input placeholder="Search bots…" />
+          <ComboBox.Trigger />
+        </ComboBox.InputGroup>
+        <ComboBox.Popover>
+          <ListBox>
+            {bots.map((entry) => (
+              <ListBox.Item
+                id={entry.botId}
+                key={entry.botId}
+                textValue={entry.name}
+              >
+                <StatusGlyph status={deriveBotStatus(entry)} />
+                {entry.name}
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </ComboBox.Popover>
+      </ComboBox>
 
       <ActionButton
         action={`getLobbyPlayerStatuses on ${bot.name}`}
