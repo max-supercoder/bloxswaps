@@ -17,6 +17,7 @@
     "@bloxswaps/common": "workspace:^",
     "@bloxswaps/database": "workspace:^",
     "@bloxswaps/pubsub": "workspace:^",
+    "@bloxswaps/roblox": "workspace:^",
     "@heroui/react": "^3.0.1",
     "@heroui/styles": "^3.0.1",
     "@phosphor-icons/react": "^2.1.1",

@@ -5,12 +5,14 @@ import { Panel } from "@botops/src/components/ui/panel";
 import {
   useAddCookie,
   useBotCookies,
+  useCheckCookie,
   useDeleteCookie,
   useUpdateCookie,
 } from "@botops/src/hooks/cookies/useCookieQueries";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
 import { ADMIN_ONLY_TOOLTIP, isAdmin } from "@botops/src/lib/access";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
+import type { CookieCheck } from "@botops/src/types/cookie-check";
 import { Button, cn, Input, TextField } from "@heroui/react";
 import { EyeIcon, EyeSlashIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -21,11 +23,45 @@ const FIELD_CLASS = "flex-1 font-mono text-[11px]";
 const mask = (cookie: BotCookie["cookie"]) =>
   `${cookie.slice(0, 6)}…${cookie.slice(-6)} · ${cookie.length} chars`;
 
+const CHECK_LABEL: Record<CookieCheck["state"], string> = {
+  valid: "Accepted",
+  "wrong-account": "Wrong account",
+  rejected: "Rejected",
+  unknown: "Could not tell",
+};
+
+const CHECK_CLASS: Record<CookieCheck["state"], string> = {
+  valid: "text-success",
+  "wrong-account": "text-warning",
+  rejected: "text-danger",
+  unknown: "text-muted",
+};
+
+function CheckResult({ check }: { check: CookieCheck }) {
+  const who =
+    check.robloxUsername === null
+      ? (check.detail ?? "")
+      : `${check.robloxUsername} · ${check.robloxUserId}`;
+
+  return (
+    <span
+      className={cn(
+        "whitespace-nowrap text-[10.5px]",
+        CHECK_CLASS[check.state],
+      )}
+    >
+      {CHECK_LABEL[check.state]}
+      {who && <span className="text-muted"> · {who}</span>}
+    </span>
+  );
+}
+
 function CookieRow({ botId, cookie }: { botId: Bot["id"]; cookie: BotCookie }) {
   const [revealed, setRevealed] = useState(false);
   const [draft, setDraft] = useState(cookie.cookie);
   const update = useUpdateCookie(botId);
   const remove = useDeleteCookie(botId);
+  const check = useCheckCookie(botId);
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
 
   const dirty = draft.trim() !== cookie.cookie;
@@ -56,6 +92,8 @@ function CookieRow({ botId, cookie }: { botId: Bot["id"]; cookie: BotCookie }) {
         </span>
       )}
 
+      {check.data && <CheckResult check={check.data} />}
+
       <Button
         aria-label={revealed ? "Hide the cookie" : "Show the cookie"}
         onPress={() => setRevealed(!revealed)}
@@ -63,6 +101,16 @@ function CookieRow({ botId, cookie }: { botId: Bot["id"]; cookie: BotCookie }) {
         variant="ghost"
       >
         {revealed ? <EyeSlashIcon size={14} /> : <EyeIcon size={14} />}
+      </Button>
+
+      {/* Disabled while dirty — the check reads the stored value, not the edit in the box */}
+      <Button
+        isDisabled={check.isPending || dirty}
+        onPress={() => check.mutate(cookie.id)}
+        size="sm"
+        variant="secondary"
+      >
+        {check.isPending ? "Checking…" : "Check"}
       </Button>
 
       <Button

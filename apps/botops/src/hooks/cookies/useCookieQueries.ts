@@ -62,3 +62,9 @@ export const useDeleteCookie = (botId: Bot["id"]) =>
     (cookieId) => cookies.remove(botId, cookieId),
     "Cookie deleted",
   );
+
+// Not cached and not polled — a check is a live call out to Roblox, made only when asked for
+export const useCheckCookie = (botId: Bot["id"]) =>
+  useMutation({
+    mutationFn: (cookieId: BotCookie["id"]) => cookies.check(botId, cookieId),
+  });

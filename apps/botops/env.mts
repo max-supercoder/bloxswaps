@@ -10,6 +10,9 @@ export const env = createEnv({
     BOT_SOCKETIO_URL: z.string().url().optional(),
     // Admin key the bot gateway checks before it accepts an operator command.
     SITE_AUTH_KEY: z.string().optional(),
+    // Cookie checks go through our proxy — never straight at roblox.com from a datacenter IP
+    PROXY_URL: z.string().url().optional(),
+    PROXY_KEY: z.string().optional(),
     // Cloudflare Access. Unset locally; the deployed console sits behind the tunnel.
     CF_ACCESS_TEAM_DOMAIN: z.string().optional(),
     CF_ACCESS_AUD: z.string().optional(),
@@ -23,6 +26,8 @@ export const env = createEnv({
     DATABASE_URL: process.env.DATABASE_URL,
     BOT_SOCKETIO_URL: process.env.BOT_SOCKETIO_URL,
     SITE_AUTH_KEY: process.env.SITE_AUTH_KEY,
+    PROXY_URL: process.env.PROXY_URL,
+    PROXY_KEY: process.env.PROXY_KEY,
     CF_ACCESS_TEAM_DOMAIN: process.env.CF_ACCESS_TEAM_DOMAIN,
     CF_ACCESS_AUD: process.env.CF_ACCESS_AUD,
     BOTOPS_ADMIN_EMAILS: process.env.BOTOPS_ADMIN_EMAILS,
