@@ -99,6 +99,14 @@ export const verifyAccess = async (headers: Headers): Promise<Operator> => {
   return { email, local: false, role: resolveRole(email) };
 };
 
+export const assertAdmin = (operator: Operator, action: string) => {
+  if (operator.role === "admin") return;
+  throw new RouteError(
+    `${operator.email} has the ${operator.role} role, which cannot do this: ${action}`,
+    403,
+  );
+};
+
 export const assertCanRun = (operator: Operator, command: BotCommandName) => {
   if (canRun(operator.role, command)) return;
   throw new RouteError(

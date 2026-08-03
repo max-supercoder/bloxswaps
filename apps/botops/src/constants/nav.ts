@@ -7,12 +7,6 @@ export const NAV_ITEMS = [
   { href: "/fleet", label: "Fleet", icon: "ListDashes", counter: "bots" },
   { href: "/hosts", label: "Hosts", icon: "HardDrives", counter: null },
   {
-    href: "/auth-cookies",
-    label: "Auth & cookies",
-    icon: "Cookie",
-    counter: null,
-  },
-  {
     href: "/incidents",
     label: "Incidents",
     icon: "Siren",

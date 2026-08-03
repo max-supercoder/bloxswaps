@@ -20,6 +20,7 @@ import {
   WS_MAX_MISSED_PONGS,
 } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
+import { CookiesPanel } from "@botops/src/components/bot/cookies-panel";
 import { LobbyPanel } from "@botops/src/components/bot/lobby-panel";
 import { FIX_ICONS } from "@botops/src/components/fix-icons";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
@@ -920,6 +921,8 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
       </div>
 
       <BudgetPanel bot={bot} />
+
+      <CookiesPanel botId={bot.botId} />
 
       <LobbyPanel bot={bot} host={host} />
 
