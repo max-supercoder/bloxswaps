@@ -311,9 +311,7 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
     .filter((bot) => bot.ip === host.ip)
     .map((bot) => deriveBotStatus(bot));
   const readable = statuses.filter((status) => status !== "unknown");
-  const inRotation = readable.filter(
-    (status) => status === "live" || status === "drain",
-  ).length;
+  const inRotation = readable.filter((status) => status === "live").length;
   // null, never 0 — nothing readable means no rotation to read, and a 0% reads as dead
   const percent = readable.length
     ? Math.round((inRotation / readable.length) * 100)

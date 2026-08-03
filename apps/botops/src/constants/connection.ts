@@ -4,8 +4,8 @@ import type { ConnectionState, OperatorRole } from "../types/connection";
 // Reuses the status marker shapes so a frozen feed reads in the same vocabulary as a broken bot
 export const CONNECTION_MARKER: Record<ConnectionState, BotStatus> = {
   live: "live",
-  paused: "drain",
-  reconnecting: "captcha",
+  paused: "idle",
+  reconnecting: "drift",
   expired: "down",
 };
 

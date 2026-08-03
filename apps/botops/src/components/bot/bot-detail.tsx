@@ -107,12 +107,7 @@ const DIAGNOSIS_SKIN: Record<BotStatus, string> = {
   drift:
     "border-[color:color-mix(in_oklab,var(--warning)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--warning)_7%,var(--overlay)),var(--overlay))]",
   idle: "border-[color:color-mix(in_oklab,var(--color-info)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--color-info)_7%,var(--overlay)),var(--overlay))]",
-  captcha:
-    "border-[color:color-mix(in_oklab,var(--warning)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--warning)_7%,var(--overlay)),var(--overlay))]",
-  auth: "border-[color:color-mix(in_oklab,var(--danger)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--danger)_7%,var(--overlay)),var(--overlay))]",
   down: "border-[color:color-mix(in_oklab,var(--danger)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--danger)_7%,var(--overlay)),var(--overlay))]",
-  drain:
-    "border-[color:color-mix(in_oklab,var(--muted)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--muted)_7%,var(--overlay)),var(--overlay))]",
   unknown:
     "border-[color:color-mix(in_oklab,var(--muted)_34%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--muted)_7%,var(--overlay)),var(--overlay))]",
 };
@@ -222,17 +217,17 @@ const lobbyNote = (
 // A bot_cookie row count — nothing records whether Roblox still accepts any of them
 const cookieStatus = (cookieCount: BotState["cookieCount"]): BotStatus => {
   if (cookieCount === 0) return "down";
-  if (cookieCount < MIN_COOKIE_ROTATION) return "captcha";
+  if (cookieCount < MIN_COOKIE_ROTATION) return "drift";
   return "live";
 };
 
 // A silent bot is not idle — calling it that is how an operator restarts a bot mid-trade
 const tradeStatus = (snapshot: Snapshot, severity: Severity): BotStatus => {
   if (!snapshot) return "unknown";
-  if (!snapshot.trade) return "drain";
+  if (!snapshot.trade) return "idle";
   if (severity === "unknown") return "unknown";
   if (severity === "ok") return "live";
-  return "captcha";
+  return "drift";
 };
 
 const tradeValue = (snapshot: Snapshot, elapsedSeconds: number | null) => {

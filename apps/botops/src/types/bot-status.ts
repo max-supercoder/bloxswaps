@@ -1,15 +1,4 @@
-// `auth` has no guard in deriveBotStatus — nothing records a rejected cookie; it exists for its label
-export type BotStatus =
-  | "live"
-  | "drift"
-  | "idle"
-  | "captcha"
-  | "auth"
-  | "down"
-  | "drain"
-  | "unknown";
+// Exactly what deriveBotStatus can return — nothing else is a state a bot is ever in
+export type BotStatus = "live" | "drift" | "idle" | "down" | "unknown";
 
-export type HostStatus = Extract<
-  BotStatus,
-  "live" | "drift" | "down" | "unknown"
->;
+export type HostStatus = Exclude<BotStatus, "idle">;

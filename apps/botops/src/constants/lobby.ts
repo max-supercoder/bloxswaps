@@ -16,13 +16,13 @@ export const LOBBY_PLAYER_STATE_LABELS: Record<LobbyPlayerState, string> = {
 
 // Borrowed BotStatus shapes — a lobby state has no marker of its own
 export const LOBBY_PLAYER_STATE_MARKER: Record<LobbyPlayerState, BotStatus> = {
-  ourBot: "drain",
+  ourBot: "idle",
   tradeOnAnotherBot: "drift",
   tradeOnThisBot: "idle",
   tradingNow: "live",
   inventoryRequest: "live",
-  blockSending: "captcha",
-  blockDelayed: "captcha",
+  blockSending: "drift",
+  blockDelayed: "drift",
   blocked: "down",
   idle: "idle",
 };

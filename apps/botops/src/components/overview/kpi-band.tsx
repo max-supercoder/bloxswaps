@@ -110,7 +110,7 @@ export function KpiBand({ bots, now }: { bots: BotState[]; now: number }) {
 
       <KpiCard
         label="Needs a human"
-        note={`${count("down")} offline · ${count("auth")} auth · ${count("captcha")} captcha · ${count("drift") + count("idle")} drifted · ${blind} not reported`}
+        note={`${count("down")} offline · ${count("drift") + count("idle")} drifted · ${blind} not reported`}
         tone="danger"
         unit="bots"
         value={String(needsAHuman)}

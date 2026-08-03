@@ -76,9 +76,7 @@ function HostCard({ host, bots, role }: HostCardProps) {
   const statuses = bots.map((bot) => ({ bot, status: deriveBotStatus(bot) }));
   const known = statuses.filter(({ status }) => status !== "unknown");
   const unreported = statuses.length - known.length;
-  const healthy = known.filter(
-    ({ status }) => status === "live" || status === "drain",
-  ).length;
+  const healthy = known.filter(({ status }) => status === "live").length;
   const marker = deriveHostStatus(host, bots);
   const cells: AvailabilityCell[] = statuses.map(({ bot, status }) => ({
     id: bot.botId,

@@ -73,7 +73,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
 const COLUMNS =
-  "28px minmax(150px,1.4fr) 122px 104px 86px 86px 128px 96px 96px";
+  "28px minmax(150px,1.4fr) 122px 74px 104px 86px 86px 128px 96px 96px";
 
 const FLEET_TABLE_MIN_WIDTH_PX = 1080;
 
@@ -103,24 +103,6 @@ const FILTERS: FleetFilterChip[] = [
         (snapshot?.session?.inOwnServer ?? null) !== null,
       note: "No bot is reporting which server it is in, so a drifted bot cannot be told from a healthy one. This count stays at zero until one does.",
     },
-  },
-  {
-    key: "auth",
-    label: "Cookie rejected",
-    unmeasurable:
-      "Nothing on the platform records whether Roblox rejected a bot's cookie — bot_cookie holds the cookie and the bot it belongs to, and nothing else. A rejected cookie shows as the bot simply being up, and this count stays at zero.",
-  },
-  {
-    key: "captcha",
-    label: "Captcha",
-    unmeasurable:
-      "Nothing writes a captcha gate to the read model — the poller holds it in its own process — so a bot stuck on one looks like any other bot in a game, and this count stays at zero.",
-  },
-  {
-    key: "drain",
-    label: "Draining",
-    unmeasurable:
-      "The bot service has no drain concept, so nothing can take a bot out of rotation without restarting it, and this count stays at zero.",
   },
   { key: "unknown", label: "No data" },
   { key: "disabled", label: "Disabled" },
@@ -350,14 +332,6 @@ function FleetTableRow({
         >
           {bot.name}
         </button>
-        {!bot.enabled && (
-          <span
-            className="flex-none rounded-[4px] bg-surface px-1 py-px font-bold text-[9px] text-warning tracking-[0.05em]"
-            title="Disabled — the bot service does not reconnect it"
-          >
-            OFF
-          </span>
-        )}
         {bot.lobbyOwner && (
           <span
             className="flex-none rounded-[4px] bg-surface px-1 py-px font-bold text-[9px] text-muted tracking-[0.05em]"
@@ -376,6 +350,16 @@ function FleetTableRow({
       </div>
 
       <StatusMarker status={status} />
+
+      {/* Parked in the DB, not a runtime state — the reconnect loop skips a disabled bot entirely */}
+      <span
+        className={cn(
+          "truncate text-[11px]",
+          bot.enabled ? "text-muted" : "font-semibold text-warning",
+        )}
+      >
+        {bot.enabled ? "Enabled" : "Disabled"}
+      </span>
 
       <span className="truncate font-mono text-[11px] text-muted">
         {formatHostPort(bot.host, bot.adbPort)}
@@ -519,7 +503,7 @@ function SelectionBar({
 
   const bots = selected.map((row) => row.bot);
   const count = bots.length;
-  const trading = bots.filter((bot) => bot.snapshot?.trade).length;
+  const _trading = bots.filter((bot) => bot.snapshot?.trade).length;
 
   // One bot publishing nothing makes the whole summed impact a guess
   const unreported = bots.filter((bot) => bot.snapshot === null).length;
@@ -558,41 +542,6 @@ function SelectionBar({
         }),
     });
 
-  const drain = () =>
-    openConfirm({
-      title: `Drain ${pluralize(count, "bot")}?`,
-      sub: "Each one finishes the leg it is on and then takes no new trades.",
-      cta: `Drain ${count}`,
-      impacts: [
-        {
-          text: `${pluralize(count, "bot")} stop taking new trades — nobody is kicked and no lobby is dropped`,
-          severity: "ok",
-        },
-        trading > 0
-          ? {
-              text: `${pluralize(trading, "bot")} finish the trade they are on first`,
-              severity: "warn",
-            }
-          : {
-              text: "No bot in the selection is holding a trade",
-              severity: "ok",
-            },
-        {
-          text: "Draining is reversible from each bot's detail screen",
-          severity: "ok",
-        },
-      ],
-      onRun: () => {
-        for (const bot of bots) {
-          runCommand.mutate({
-            name: "setDrain",
-            botId: bot.botId,
-            drain: true,
-          });
-        }
-      },
-    });
-
   const cleanup = () =>
     openConfirm({
       title: `Clean up ${pluralize(count, "bot")}?`,
@@ -624,11 +573,6 @@ function SelectionBar({
           gate={bulkGate("staggeredRestart", "Restarting a selection")}
           label="Restart"
           onRun={restart}
-        />
-        <BulkAction
-          gate={bulkGate("setDrain", "Draining a selection")}
-          label="Drain"
-          onRun={drain}
         />
         <BulkAction
           gate={bulkGate("cleanupBot", "Cleaning up a selection")}
@@ -770,6 +714,7 @@ export function FleetScreen() {
             >
               Status
             </DataTableSortButton>
+            <span>Enabled</span>
             <DataTableSortButton
               direction={directionOf("host")}
               onSort={() => sortBy("host")}

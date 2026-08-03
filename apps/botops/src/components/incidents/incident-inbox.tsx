@@ -40,20 +40,15 @@ const SPINE_CLASS: Record<BotStatus, string> = {
   live: "bg-success",
   drift: "bg-warning",
   idle: "bg-info",
-  captcha: "bg-warning",
-  auth: "bg-danger",
   down: "bg-danger",
-  drain: "bg-muted",
   unknown: "bg-muted",
 };
 
 const ROW_BUTTON =
   "flex h-7 items-center rounded-[7px] border border-border bg-surface px-2.5 text-[11.5px] transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]";
 
-// Only a down bot has a closed socket to date, and nothing writes a captcha flag — so it has none
 const incidentStartedAt = (bot: BotState, status: BotStatus): number | null => {
   if (status === "down") return bot.snapshot?.ws.lastPongAt ?? null;
-  if (status === "captcha") return null;
   return bot.snapshot?.session?.lastActivity ?? null;
 };
 
@@ -159,11 +154,8 @@ export function IncidentInbox() {
             ? `${explanation.slice(0, EXPLANATION_LIMIT)}…`
             : explanation,
         ageSeconds: startedAt === null ? null : secondsSince(startedAt, now),
-        // Only down and captcha need a human — the reconnect loop already works everything else
-        owner:
-          status === "down" || status === "captcha"
-            ? "unassigned"
-            : "auto-recovery",
+        // Only a closed socket needs a human — the reconnect loop already works everything else
+        owner: status === "down" ? "unassigned" : "auto-recovery",
       };
     });
 

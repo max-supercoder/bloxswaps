@@ -264,29 +264,13 @@
     transform: rotate(45deg);
   }
 
-  [data-st='captcha'] {
-    background: var(--warning);
-    border-radius: 0;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  }
 
-  [data-st='auth'] {
-    background: var(--danger);
-    border-radius: 0;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  }
 
   [data-st='down'] {
     background: var(--danger);
     border-radius: 1px;
   }
 
-  [data-st='drain'] {
-    width: 11px;
-    height: 3px;
-    border-radius: 1px;
-    background: var(--muted);
-  }
 
   /* No signal. A broken outline, deliberately unlike the solid `down` square and the
      continuous `idle` ring — the gaps read as "nobody told us", not "we know it is off". */
