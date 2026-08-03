@@ -1,4 +1,6 @@
+import type { Bot } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
+import { classifyRobloxFailure } from "@bloxswaps/roblox";
 import { Injectable } from "@nestjs/common";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
@@ -10,7 +12,7 @@ import type { CookieInfo } from "./types/social.types";
  */
 @Injectable()
 export class CookieManagerService {
-  private ownerCookies = new Map<string, CookieInfo[]>();
+  private ownerCookies = new Map<Bot["id"], CookieInfo[]>();
   private currentIndexes = new Map<string, number>();
   private readonly validCookieCache = new CacheInstance<CookieInfo>(
     SOCIALS_CONFIG.cache.validCookies,
@@ -28,11 +30,6 @@ export class CookieManagerService {
     this.ownerCookies.set(owner, cookies);
   }
 
-  /**
-   * Get next cookie in rotation for an owner
-   * @param owner Owner ID
-   * @returns Next cookie in rotation or null if none available
-   */
   /**
    * Remove a failed cookie from rotation
    * @param owner Owner ID
@@ -101,7 +98,7 @@ export class CookieManagerService {
    * @returns Result of the operation or null if all attempts failed
    */
   async executeWithCookieRetry<T>(
-    botId: string,
+    botId: Bot["id"],
     operation: (cookie: CookieInfo) => Promise<T>,
     maxAttempts = SOCIALS_CONFIG.retry.maxAttempts,
   ): Promise<T | null> {
@@ -110,9 +107,12 @@ export class CookieManagerService {
 
       try {
         return await operation(cookie);
-      } catch {
-        // Remove failed cookie and try next one
-        this.removeCookie(botId, cookie.id);
+      } catch (error) {
+        // Only a refused (or unclassified) identity retires a cookie — a 429, captcha, CSRF or 5xx
+        // says nothing about it, and retiring on those burned a bot's whole rotation.
+        const failure = classifyRobloxFailure(error);
+        if (failure === "rejected" || failure === "unknown")
+          this.removeCookie(botId, cookie.id);
 
         if (attempt === maxAttempts - 1) return null;
       }

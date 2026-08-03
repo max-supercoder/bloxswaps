@@ -41,13 +41,6 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
 } as const;
 
-// Roblox caps friends and blocks at 1000 per account.
-export const ACCOUNT_LIST_LIMIT = 1000;
-
-// Once a friends/blocklist passes 50% of the cap, scheduled cleanup escalates to
-// an unconditional sweep (ignores active-trade / banned exemptions) to reclaim room.
-export const LIST_CLEANUP_THRESHOLD = ACCOUNT_LIST_LIMIT / 2;
-
 /**
  * Network error codes that should trigger retries
  */

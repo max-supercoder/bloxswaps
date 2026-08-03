@@ -1,4 +1,4 @@
-import { actionableLegs, isDepositLeg } from "@bloxswaps/common";
+import { actionableLegs, isDepositLeg, MESSAGE_TYPES } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
@@ -7,7 +7,6 @@ import {
 } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { calculateTradeTimeout } from "../../../../constants/bot.constants";
-import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import {
   FRAUD_ALERTS_WEBHOOK,
   INVENTORY_DIAGNOSTICS_WEBHOOK,

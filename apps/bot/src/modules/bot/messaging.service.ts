@@ -1,10 +1,10 @@
-import { Injectable } from "@nestjs/common";
 import {
-  ANTI_CENSORSHIP_VARIATIONS,
   MESSAGE_TEMPLATES,
   MESSAGE_TYPES,
   type MessageType,
-} from "../../constants/messaging.constants";
+} from "@bloxswaps/common";
+import { Injectable } from "@nestjs/common";
+import { ANTI_CENSORSHIP_VARIATIONS } from "../../constants/messaging.constants";
 
 /**
  * Messaging Service - Handles message decision logic and anti-censorship variations

@@ -1,3 +1,4 @@
+import { WS_HEARTBEAT_INTERVAL, WS_MAX_MISSED_PONGS } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import {
   Injectable,
@@ -9,14 +10,11 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
-import {
-  MAX_WS_PAYLOAD_BYTES,
-  WS_HEARTBEAT_INTERVAL,
-  WS_MAX_MISSED_PONGS,
-} from "../../constants/bot.constants";
+import { MAX_WS_PAYLOAD_BYTES } from "../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { BotService } from "../bot/bot.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
+import { BotStatePublisherService } from "./bot-state-publisher.service";
 import { EventManagerService } from "./event-manager.service";
 import { GameSessionManagerService } from "./game-session-manager.service";
 import type { EventType, WebSocketMessage } from "./schemas";
@@ -45,6 +43,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     private readonly botCommunicationManager: BotCommunicationManagerService,
     private readonly gameSessionManager: GameSessionManagerService,
     private readonly botService: BotService,
+    private readonly botStatePublisher: BotStatePublisherService,
   ) {}
 
   onModuleInit(): void {
@@ -82,6 +81,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
       ws.missedPongs = 0;
       ws.on("pong", () => {
         ws.missedPongs = 0;
+        ws.lastPongAt = Date.now();
       });
       ws.on("error", (error: Error) =>
         this.logger.error(
@@ -115,6 +115,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     // Clean up expired operations every 30 seconds
     this.cleanupInterval = setInterval(() => {
       try {
+        // First, so the ops read model's TTL is refreshed even if the cleanup below throws.
+        this.botStatePublisher.publishAll();
+
         this.botCommunicationManager.cleanupExpiredOperations();
 
         const pendingCount =
@@ -342,6 +345,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         });
         this.wsManager.removeConnection(ws.id);
         this.botService.handleDisconnection(ws.id, ws);
+        this.botStatePublisher.publish(ws.id);
       } else {
         this.logger.log(`Connection closed with code ${code}: ${reason}`);
       }
