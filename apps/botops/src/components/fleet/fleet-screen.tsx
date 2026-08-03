@@ -27,12 +27,15 @@ import {
   SEVERITY_TEXT_CLASS,
   STATUS_TRIAGE_RANK,
 } from "@botops/src/constants/status";
+import { useSetBotEnabled } from "@botops/src/hooks/bots/useBotMutations";
 import { useRunCommand } from "@botops/src/hooks/commands/useCommandMutations";
 import { useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
 import type { AccessGate } from "@botops/src/lib/access";
 import {
+  ADMIN_ONLY_TOOLTIP,
   adminGate,
+  adminOnlyToastBody,
   canRun,
   commandGate,
   isAdmin,
@@ -297,6 +300,8 @@ function FleetTableRow({
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
   const openRdp = useOverlaysStore((state) => state.openRdp);
   const toggle = useSelectionStore((state) => state.toggle);
+  const setEnabled = useSetBotEnabled(row.bot.botId);
+  const pushToast = useOverlaysStore((state) => state.pushToast);
   const selected = useSelectionStore((state) =>
     state.selectedBotIds.has(row.bot.botId),
   );
@@ -352,14 +357,32 @@ function FleetTableRow({
       <StatusMarker status={status} />
 
       {/* Parked in the DB, not a runtime state — the reconnect loop skips a disabled bot entirely */}
-      <span
+      <button
+        aria-disabled={!isAdmin(role)}
         className={cn(
-          "truncate text-[11px]",
-          bot.enabled ? "text-muted" : "font-semibold text-warning",
+          "cursor-pointer justify-self-start truncate rounded-[5px] px-1.5 py-px text-[11px] transition-[filter] duration-fast ease-brand hover:brightness-[1.25]",
+          bot.enabled ? "text-muted" : "bg-surface font-semibold text-warning",
+          (!isAdmin(role) || setEnabled.isPending) && "opacity-50",
         )}
+        data-btn
+        onClick={() => {
+          if (!isAdmin(role)) {
+            pushToast({
+              tone: "warning",
+              title: ADMIN_ONLY_TOOLTIP,
+              body: adminOnlyToastBody(
+                bot.enabled ? "Disabling a bot" : "Enabling a bot",
+              ),
+            });
+            return;
+          }
+          setEnabled.mutate(!bot.enabled);
+        }}
+        title={bot.enabled ? "Disable this bot" : "Enable this bot"}
+        type="button"
       >
         {bot.enabled ? "Enabled" : "Disabled"}
-      </span>
+      </button>
 
       <span className="truncate font-mono text-[11px] text-muted">
         {formatHostPort(bot.host, bot.adbPort)}
