@@ -20,6 +20,7 @@ import {
   WS_MAX_MISSED_PONGS,
 } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
+import { LobbyPanel } from "@botops/src/components/bot/lobby-panel";
 import { FIX_ICONS } from "@botops/src/components/fix-icons";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
@@ -420,15 +421,6 @@ function BotHeader({
           onRun={() => openRdp(host, bot)}
           variant="secondary"
         />
-        <Button
-          className={HEADER_BUTTON_CLASS}
-          onPress={() => router.push(ROUTES.liveServer(bot.botId))}
-          size="sm"
-          variant="primary"
-        >
-          <UsersThreeIcon size={14} />
-          Live server
-        </Button>
       </div>
     </div>
   );
@@ -928,6 +920,8 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
       </div>
 
       <BudgetPanel bot={bot} />
+
+      <LobbyPanel bot={bot} host={host} />
 
       <ActionsPanel bot={bot} host={host} now={now} role={role} />
     </div>

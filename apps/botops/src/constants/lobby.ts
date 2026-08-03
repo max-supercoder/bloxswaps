@@ -2,8 +2,6 @@ import { MESSAGE_TYPES } from "@bloxswaps/common";
 import type { BotStatus } from "../types/bot-status";
 import type { LobbyPlayer, LobbyPlayerState } from "../types/lobby-player";
 
-export const LOBBY_BOT_PARAM = "bot";
-
 export const LOBBY_PLAYER_STATE_LABELS: Record<LobbyPlayerState, string> = {
   ourBot: "Our own bot — never blocked",
   tradeOnAnotherBot: "Open trade — its leg is on a different bot",

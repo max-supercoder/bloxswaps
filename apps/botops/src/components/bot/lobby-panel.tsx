@@ -6,7 +6,7 @@ import {
   MM2_LOBBY_MAX_PLAYERS,
   ROBLOX_BLOCK_RATE_LIMIT,
 } from "@bloxswaps/common";
-import type { Bot, User } from "@bloxswaps/database";
+import type { User } from "@bloxswaps/database";
 import {
   DataTable,
   DataTableBody,
@@ -15,23 +15,19 @@ import {
 } from "@botops/src/components/ui/data-table";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Panel } from "@botops/src/components/ui/panel";
-import { StatusGlyph } from "@botops/src/components/ui/status-marker";
 import {
-  LOBBY_BOT_PARAM,
   LOBBY_PLAYER_STATE_LABELS,
   LOBBY_PLAYER_STATE_MARKER,
   MESSAGE_TEMPLATE_ORDER,
   OPERATOR_MESSAGE_TYPES,
   robloxProfileUrl,
 } from "@botops/src/constants/lobby";
-import { ROUTES } from "@botops/src/constants/nav";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import {
   SEVERITY_TEXT_CLASS,
   STATUS_TEXT_CLASS,
 } from "@botops/src/constants/status";
 import { useRunCommand } from "@botops/src/hooks/commands/useCommandMutations";
-import { useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { useLobbyPlayers } from "@botops/src/hooks/lobby/useLobbyQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
 import {
@@ -40,7 +36,6 @@ import {
   canRun,
 } from "@botops/src/lib/access";
 import {
-  deriveBotStatus,
   lobbyCountSeverity,
   tradeElapsedSeverity,
 } from "@botops/src/lib/bot-status";
@@ -59,7 +54,7 @@ import type { BotState } from "@botops/src/types/bot-state";
 import type { HostState } from "@botops/src/types/host-state";
 import type { LobbyPlayer } from "@botops/src/types/lobby-player";
 import type { Severity } from "@botops/src/types/severity";
-import { ComboBox, cn, Input, ListBox } from "@heroui/react";
+import { cn } from "@heroui/react";
 import {
   ArrowsClockwiseIcon,
   BroomIcon,
@@ -68,7 +63,6 @@ import {
   ProhibitIcon,
   SwapIcon,
 } from "@phosphor-icons/react";
-import { useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 const LOBBY_COLUMNS = "minmax(160px,1.2fr) 112px minmax(180px,1.4fr) 260px";
@@ -176,20 +170,14 @@ function ActionButton({
 
 interface LobbyHeaderProps {
   bot: BotState;
-  bots: BotState[];
   host: HostState;
 }
 
-function LobbyHeader({ bot, bots, host }: LobbyHeaderProps) {
-  const router = useRouter();
+function LobbyHeader({ bot, host }: LobbyHeaderProps) {
   const { isFetching, refetch } = useLobbyPlayers(bot.botId);
   const { mutate: runCommand } = useRunCommand();
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
   const now = useFeedStore((state) => state.lastGoodAt);
-
-  // Replace, not push: which lobby you are reading is a filter, so Back leaves the screen
-  const select = (botId: Bot["id"]) =>
-    router.replace(ROUTES.liveServer(botId), { scroll: false });
 
   const clearLobby = () =>
     openConfirm({
@@ -202,33 +190,6 @@ function LobbyHeader({ bot, bots, host }: LobbyHeaderProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <ComboBox
-        aria-label="Lobby of"
-        className="w-[230px]"
-        onSelectionChange={(key) => key !== null && select(String(key))}
-        selectedKey={bot.botId}
-      >
-        <ComboBox.InputGroup>
-          <Input placeholder="Search bots…" />
-          <ComboBox.Trigger />
-        </ComboBox.InputGroup>
-        <ComboBox.Popover>
-          <ListBox>
-            {bots.map((entry) => (
-              <ListBox.Item
-                id={entry.botId}
-                key={entry.botId}
-                textValue={entry.name}
-              >
-                <StatusGlyph status={deriveBotStatus(entry)} />
-                {entry.name}
-                <ListBox.ItemIndicator />
-              </ListBox.Item>
-            ))}
-          </ListBox>
-        </ComboBox.Popover>
-      </ComboBox>
-
       <ActionButton
         action={`getLobbyPlayerStatuses on ${bot.name}`}
         className={cn(HEADER_BUTTON, "ml-auto")}
@@ -642,42 +603,10 @@ function LobbyBody({ bot }: { bot: BotState }) {
   );
 }
 
-export function LiveServerScreen() {
-  const { data: fleet, isPending, isError } = useFleet();
-  const searchParams = useSearchParams();
-
-  if (isPending) return <EmptyState message="Reading the fleet…" />;
-  // A failed poll leaves the last good snapshot in the cache — keep showing it rather than blanking
-  if (isError && !fleet) {
-    return (
-      <EmptyState message="The fleet snapshot did not come back. Reload the page to try again." />
-    );
-  }
-
-  const requested = searchParams.get(LOBBY_BOT_PARAM);
-  // A pasted link wins even when that bot's socket is down, so the URL always shows what it says
-  const bots = [...(fleet?.bots ?? [])]
-    .sort((left, right) => left.name.localeCompare(right.name))
-    .filter((entry) => entry.snapshot?.ws.open || entry.botId === requested);
-  const bot = bots.find((entry) => entry.botId === requested) ?? bots[0];
-  const host = fleet?.hosts.find((entry) => entry.ip === bot?.ip);
-
-  if (!bot) {
-    return (
-      <EmptyState message="No bot has an open socket right now — the switcher fills in as they reconnect." />
-    );
-  }
-  if (!host) {
-    return (
-      <EmptyState
-        message={`We have no host record for ${bot.name} yet — its lobby opens once the host reports in.`}
-      />
-    );
-  }
-
+export function LobbyPanel({ bot, host }: LobbyHeaderProps) {
   return (
     <div className="flex flex-col gap-3">
-      <LobbyHeader bot={bot} bots={bots} host={host} />
+      <LobbyHeader bot={bot} host={host} />
       <LobbyBody bot={bot} />
     </div>
   );
