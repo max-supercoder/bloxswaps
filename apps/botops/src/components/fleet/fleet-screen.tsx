@@ -63,7 +63,15 @@ import type { BotStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
 import type { HostState } from "@botops/src/types/host-state";
 import type { Severity } from "@botops/src/types/severity";
-import { Button, Checkbox, cn, Input, TextField, Tooltip } from "@heroui/react";
+import {
+  Button,
+  Checkbox,
+  cn,
+  Input,
+  Switch,
+  TextField,
+  Tooltip,
+} from "@heroui/react";
 import {
   ArrowClockwiseIcon,
   ArrowRightIcon,
@@ -315,6 +323,40 @@ function FleetTableRow({
 
   const openBot = () => router.push(ROUTES.bot(bot.botId));
 
+  const confirmSetEnabled = (enabled: BotState["enabled"]) => {
+    if (!isAdmin(role)) {
+      pushToast({
+        tone: "warning",
+        title: ADMIN_ONLY_TOOLTIP,
+        body: adminOnlyToastBody(
+          enabled ? "Enabling a bot" : "Disabling a bot",
+        ),
+      });
+      return;
+    }
+
+    openConfirm({
+      title: enabled ? `Enable ${bot.name}?` : `Disable ${bot.name}?`,
+      sub: enabled
+        ? "The bot service starts reconnecting it on the next sweep."
+        : "The bot service stops reconnecting it. A session already running is left alone.",
+      impacts: [
+        enabled
+          ? {
+              text: "It rejoins the rotation and can be handed trades again",
+              severity: "warn",
+            }
+          : {
+              text: "It takes no new trades once its current session ends",
+              severity: "warn",
+            },
+        { text: "Reversible from this row", severity: "ok" },
+      ],
+      cta: enabled ? "Enable" : "Disable",
+      onRun: () => setEnabled.mutate(enabled),
+    });
+  };
+
   return (
     <DataTableRow columns={COLUMNS} selected={selected}>
       <Checkbox
@@ -357,32 +399,19 @@ function FleetTableRow({
       <StatusMarker status={status} />
 
       {/* Parked in the DB, not a runtime state — the reconnect loop skips a disabled bot entirely */}
-      <button
-        aria-disabled={!isAdmin(role)}
-        className={cn(
-          "cursor-pointer justify-self-start truncate rounded-[5px] px-1.5 py-px text-[11px] transition-[filter] duration-fast ease-brand hover:brightness-[1.25]",
-          bot.enabled ? "text-muted" : "bg-surface font-semibold text-warning",
-          (!isAdmin(role) || setEnabled.isPending) && "opacity-50",
-        )}
-        data-btn
-        onClick={() => {
-          if (!isAdmin(role)) {
-            pushToast({
-              tone: "warning",
-              title: ADMIN_ONLY_TOOLTIP,
-              body: adminOnlyToastBody(
-                bot.enabled ? "Disabling a bot" : "Enabling a bot",
-              ),
-            });
-            return;
-          }
-          setEnabled.mutate(!bot.enabled);
-        }}
-        title={bot.enabled ? "Disable this bot" : "Enable this bot"}
-        type="button"
+      <Switch
+        aria-label={`${bot.enabled ? "Disable" : "Enable"} ${bot.name}`}
+        className="justify-self-start"
+        isDisabled={setEnabled.isPending}
+        isSelected={bot.enabled}
+        onChange={() => confirmSetEnabled(!bot.enabled)}
       >
-        {bot.enabled ? "Enabled" : "Disabled"}
-      </button>
+        <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+        </Switch.Content>
+      </Switch>
 
       <span className="truncate font-mono text-[11px] text-muted">
         {formatHostPort(bot.host, bot.adbPort)}
