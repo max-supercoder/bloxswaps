@@ -2,8 +2,10 @@ import { actionableLegs, isDepositLeg, MESSAGE_TYPES } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
+  Role,
   TradeCancelReason,
   TradeRole,
+  TradeStatus,
 } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { calculateTradeTimeout } from "../../../../constants/bot.constants";
@@ -59,6 +61,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const { botId, userId } = message;
     const { bot, userTrade, botTrade } =
       await this.resolveTradeContext(message);
+
+    await this.assertNotHoldingForAdmin(bot, userTrade, message);
 
     // Deposit-first must be checked before the fraud check: on a gated withdraw
     // bot the fraud check would see incomplete items and produce false positives.
@@ -129,6 +133,53 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           eventRobloxUserId: userId,
         },
       }),
+    );
+  }
+
+  /**
+   * The lua auto-accepts whoever asks first, so an admin waiting on this bot would otherwise lose the
+   * window to a faster user. Decline the window instead and let sendTradeRequests reach the admin.
+   *
+   * Gated on the admin being IN the lobby AND holding a leg here, so nothing can pin the bot open: an
+   * admin who leaves, or whose leg ends, stops counting on the very next window.
+   */
+  private async assertNotHoldingForAdmin(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    message: TradeStartedMessage,
+  ): Promise<void> {
+    if (userTrade.user.roles.includes(Role.ADMIN)) return;
+
+    const lobby = await this.ctx.gameSessionManager
+      .getAllLobbyPlayers(bot.id)
+      .catch(() => []);
+    if (lobby.length === 0) return;
+
+    const waitingAdmin = await this.ctx.prisma.user.findFirst({
+      where: {
+        robloxUserId: { in: lobby.map((player) => String(player.userId)) },
+        roles: { has: Role.ADMIN },
+        trades: {
+          some: {
+            status: TradeStatus.IN_PROGRESS,
+            botTrades: {
+              some: { botId: bot.id, status: BotTradeStatus.IN_PROGRESS },
+            },
+          },
+        },
+      },
+      select: { robloxUsername: true },
+    });
+    if (!waitingAdmin) return;
+
+    this.log("info", "Holding the bot for an admin waiting in its lobby", {
+      botId: bot.id,
+      declinedUser: message.username,
+      waitingAdmin: waitingAdmin.robloxUsername,
+    });
+    await this.rejectTrade(bot.id, { targetUserId: message.userId });
+    throw new Error(
+      `Bot ${bot.id} is held for admin ${waitingAdmin.robloxUsername}`,
     );
   }
 
