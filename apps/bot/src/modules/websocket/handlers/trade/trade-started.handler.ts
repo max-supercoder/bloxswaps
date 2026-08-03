@@ -150,37 +150,51 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   ): Promise<void> {
     if (userTrade.user.roles.includes(Role.ADMIN)) return;
 
-    const lobby = await this.ctx.gameSessionManager
-      .getAllLobbyPlayers(bot.id)
-      .catch(() => []);
-    if (lobby.length === 0) return;
-
-    const waitingAdmin = await this.ctx.prisma.user.findFirst({
+    // Driven off bot_trade(bot_id, status) so it reads the handful of live legs on this bot, not
+    // the 17M-row table. Almost no window has an admin waiting, and this keeps the lobby round
+    // trip below out of the trade-start path for every one of them.
+    const liveLegs = await this.ctx.prisma.botTrade.findMany({
       where: {
-        robloxUserId: { in: lobby.map((player) => String(player.userId)) },
-        roles: { has: Role.ADMIN },
-        trades: {
-          some: {
-            status: TradeStatus.IN_PROGRESS,
-            botTrades: {
-              some: { botId: bot.id, status: BotTradeStatus.IN_PROGRESS },
+        botId: bot.id,
+        status: BotTradeStatus.IN_PROGRESS,
+        trade: { status: TradeStatus.IN_PROGRESS },
+      },
+      select: {
+        trade: {
+          select: {
+            user: {
+              select: {
+                robloxUserId: true,
+                robloxUsername: true,
+                roles: true,
+              },
             },
           },
         },
       },
-      select: { robloxUsername: true },
     });
-    if (!waitingAdmin) return;
+    const waitingAdmins = liveLegs
+      .map((leg) => leg.trade.user)
+      .filter((user) => user.roles.includes(Role.ADMIN));
+    if (waitingAdmins.length === 0) return;
+
+    // Only now is a roster read worth it: an admin holds a leg here, so presence decides the gate.
+    const lobby = await this.ctx.gameSessionManager
+      .getAllLobbyPlayers(bot.id)
+      .catch(() => []);
+    const present = new Set(lobby.map((player) => String(player.userId)));
+    const holder = waitingAdmins.find((admin) =>
+      present.has(admin.robloxUserId),
+    );
+    if (!holder) return;
 
     this.log("info", "Holding the bot for an admin waiting in its lobby", {
       botId: bot.id,
       declinedUser: message.username,
-      waitingAdmin: waitingAdmin.robloxUsername,
+      waitingAdmin: holder.robloxUsername,
     });
     await this.rejectTrade(bot.id, { targetUserId: message.userId });
-    throw new Error(
-      `Bot ${bot.id} is held for admin ${waitingAdmin.robloxUsername}`,
-    );
+    throw new Error(`Bot ${bot.id} is held for admin ${holder.robloxUsername}`);
   }
 
   private async resolveTradeContext(message: TradeStartedMessage): Promise<{
