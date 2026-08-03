@@ -1,0 +1,20 @@
+import { assertCanRun } from "@botops/src/server/access";
+import { parseCommand, sendCommand } from "@botops/src/server/bot-gateway";
+import { respond } from "@botops/src/server/route";
+import type { BotCommandAck } from "@botops/src/types/bot-command";
+
+export const POST = (request: Request) =>
+  respond(request, async (operator): Promise<BotCommandAck> => {
+    const command = parseCommand(await request.json());
+    assertCanRun(operator, command.name);
+
+    // The payload stays out — sendUserMessage and blockUserImmediately carry player identity
+    console.info("botops command", {
+      actorEmail: operator.email,
+      role: operator.role,
+      command: command.name,
+      botId: "botId" in command ? command.botId : null,
+    });
+
+    return sendCommand(command);
+  });
