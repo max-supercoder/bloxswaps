@@ -382,7 +382,32 @@ function BotHeader({
 }) {
   const router = useRouter();
   const openRdp = useOverlaysStore((state) => state.openRdp);
+  const openConfirm = useOverlaysStore((state) => state.openConfirm);
   const setEnabled = useSetBotEnabled(bot.botId);
+
+  const confirmSetEnabled = () => {
+    const enabled = !bot.enabled;
+    openConfirm({
+      title: enabled ? `Enable ${bot.name}?` : `Disable ${bot.name}?`,
+      sub: enabled
+        ? "The bot service starts reconnecting it on the next sweep."
+        : "The bot service stops reconnecting it. A session already running is left alone.",
+      impacts: [
+        enabled
+          ? {
+              text: "It rejoins the rotation and can be handed trades again",
+              severity: "warn",
+            }
+          : {
+              text: "It takes no new trades once its current session ends",
+              severity: "warn",
+            },
+        { text: "Reversible from here or the fleet table", severity: "ok" },
+      ],
+      cta: enabled ? "Enable" : "Disable",
+      onRun: () => setEnabled.mutate(enabled),
+    });
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -431,7 +456,7 @@ function BotHeader({
           )}
           icon={bot.enabled ? PauseIcon : PlayIcon}
           label={bot.enabled ? "Disable" : "Enable"}
-          onRun={() => setEnabled.mutate(!bot.enabled)}
+          onRun={confirmSetEnabled}
           variant="secondary"
         />
       </div>
