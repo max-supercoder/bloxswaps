@@ -106,8 +106,6 @@ export class BotStatePublisherService
             }
           : null,
       lobby: this.lobbies.get(botId) ?? null,
-      // No adb reachability or boot timestamp is retained anywhere in this process.
-      emulator: null,
       recovery: this.botService.recoveryState(botId),
       trade: trade
         ? {
@@ -118,9 +116,6 @@ export class BotStatePublisherService
         : null,
       budgets: this.blockQueue.budgets(botId),
       lists: this.socialService.listSizes(botId),
-      // The bot has no drain concept, and the captcha poller owns its own key.
-      drain: null,
-      captcha: null,
       inventorySyncedAt: this.inventorySyncedAt.get(botId) ?? null,
     };
   }

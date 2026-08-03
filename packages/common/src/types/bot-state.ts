@@ -22,11 +22,6 @@ export interface BotLobbyState {
   reconciledAt: number;
 }
 
-export interface BotEmulatorState {
-  adbOk: boolean;
-  bootedAt: number | null;
-}
-
 export interface BotRecoveryState {
   attempt: number;
   reconnecting: boolean;
@@ -58,15 +53,11 @@ export interface BotStateSnapshot {
   session: BotSessionState | null;
   // Null means the lobby is GONE, which is not a count of 0 — see BotLobbyState.count
   lobby: BotLobbyState | null;
-  emulator: BotEmulatorState | null;
   recovery: BotRecoveryState | null;
   // Null means no leg is IN_PROGRESS for this bot
   trade: BotTradeSnapshot | null;
   // Counted in-process and always readable, unlike the fields a dead subsystem leaves null
   budgets: BotBudgets;
   lists: BotLists | null;
-  // Finishing its current leg and taking no new ones
-  drain: boolean | null;
-  captcha: boolean | null;
   inventorySyncedAt: number | null;
 }
