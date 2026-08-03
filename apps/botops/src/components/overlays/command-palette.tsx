@@ -27,7 +27,6 @@ import {
   MagnifyingGlassIcon,
   PauseIcon,
   PlayIcon,
-  QueueIcon,
   RobotIcon,
   RowsIcon,
 } from "@phosphor-icons/react";
@@ -161,13 +160,6 @@ export function CommandPalette() {
       icon: NAV_ICONS[item.icon],
       run: () => router.push(item.href),
     })),
-    {
-      id: "stagger",
-      label: "Plan a staggered restart",
-      hint: "action",
-      icon: QueueIcon,
-      run: () => router.push(ROUTES.stagger),
-    },
     ...restartItems,
     ...feedItems,
     {

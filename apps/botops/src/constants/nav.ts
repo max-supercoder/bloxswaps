@@ -18,7 +18,4 @@ export const NAV_ITEMS = [
 export const ROUTES = {
   bot: (botId: Bot["id"]) => `/bots/${encodeURIComponent(botId)}` as Route,
   fleet: "/fleet",
-  // Live server has a nav entry, but only this form opens it on a named bot
-  compare: "/compare",
-  stagger: "/staggered-restart",
 } as const;

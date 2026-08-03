@@ -15,7 +15,6 @@ import {
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { FilterChip } from "@botops/src/components/ui/filter-chip";
 import { StatusMarker } from "@botops/src/components/ui/status-marker";
-import { MIN_COOKIE_ROTATION } from "@botops/src/constants/cookies";
 import {
   FLEET_EMPTY_MESSAGE,
   FLEET_ERROR_MESSAGE,
@@ -69,17 +68,16 @@ import {
   KeyIcon,
   MagnifyingGlassIcon,
   MonitorArrowUpIcon,
-  QueueIcon,
 } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
 const COLUMNS =
-  "28px minmax(150px,1.4fr) 122px 104px 86px 86px 128px 88px 96px 96px";
+  "28px minmax(150px,1.4fr) 122px 104px 86px 86px 128px 96px 96px";
 
 const FLEET_TABLE_MIN_WIDTH_PX = 1080;
 
-type FleetFilter = BotStatus | "all" | "attention";
+type FleetFilter = BotStatus | "all" | "attention" | "disabled";
 type SortKey = "name" | "status" | "host" | "heartbeat";
 type SortDirection = "ascending" | "descending";
 
@@ -98,7 +96,7 @@ const FILTERS: FleetFilterChip[] = [
   { key: "idle", label: "Not in game" },
   {
     key: "drift",
-    label: "Wrong lobby",
+    label: "Not in its server",
     unreported: {
       // A session with a null inOwnServer is a bot we know is in a game but cannot place
       reports: ({ snapshot }) =>
@@ -125,6 +123,7 @@ const FILTERS: FleetFilterChip[] = [
       "The bot service has no drain concept, so nothing can take a bot out of rotation without restarting it, and this count stays at zero.",
   },
   { key: "unknown", label: "No data" },
+  { key: "disabled", label: "Disabled" },
 ];
 
 const chipNote = (chip: FleetFilterChip, bots: BotState[]) => {
@@ -159,10 +158,15 @@ interface FleetRow {
 }
 
 const chipStatus = (key: FleetFilter): BotStatus | undefined =>
-  key === "all" || key === "attention" ? undefined : key;
+  key === "all" || key === "attention" || key === "disabled" ? undefined : key;
 
-const matchesFilter = (filter: FleetFilter, status: BotStatus) => {
+const matchesFilter = (
+  filter: FleetFilter,
+  bot: BotState,
+  status: BotStatus,
+) => {
   if (filter === "all") return true;
+  if (filter === "disabled") return !bot.enabled;
   if (filter === "attention") return ATTENTION_STATUSES.has(status);
   return filter === status;
 };
@@ -346,6 +350,14 @@ function FleetTableRow({
         >
           {bot.name}
         </button>
+        {!bot.enabled && (
+          <span
+            className="flex-none rounded-[4px] bg-surface px-1 py-px font-bold text-[9px] text-warning tracking-[0.05em]"
+            title="Disabled — the bot service does not reconnect it"
+          >
+            OFF
+          </span>
+        )}
         {bot.lobbyOwner && (
           <span
             className="flex-none rounded-[4px] bg-surface px-1 py-px font-bold text-[9px] text-muted tracking-[0.05em]"
@@ -377,16 +389,6 @@ function FleetTableRow({
       </span>
       <span className={cn("truncate tabular-nums", trade.ink)}>
         {trade.text}
-      </span>
-      {/* A bot_cookie row count — nothing records whether Roblox still accepts any of them */}
-      <span
-        className={cn(
-          "truncate tabular-nums text-muted",
-          bot.cookieCount < MIN_COOKIE_ROTATION && "text-warning",
-        )}
-        title={`${pluralize(bot.cookieCount, "cookie")} in rotation`}
-      >
-        {bot.cookieCount}
       </span>
       <span
         className={cn(
@@ -510,7 +512,7 @@ function SelectionBar({
   now: number;
   role: OperatorRole;
 }) {
-  const router = useRouter();
+  const _router = useRouter();
   const runCommand = useRunCommand();
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
   const clear = useSelectionStore((state) => state.clear);
@@ -634,14 +636,6 @@ function SelectionBar({
           onRun={cleanup}
         />
         <Button
-          className={BULK_BUTTON_CLASS}
-          onPress={() => router.push(ROUTES.compare)}
-          size="sm"
-          variant="primary"
-        >
-          Compare
-        </Button>
-        <Button
           className={cn(BULK_BUTTON_CLASS, "text-muted")}
           onPress={clear}
           size="sm"
@@ -655,7 +649,7 @@ function SelectionBar({
 }
 
 export function FleetScreen() {
-  const router = useRouter();
+  const _router = useRouter();
   const { data, error, isPending } = useFleet();
   const { data: operator } = useOperator();
   const now = useFeedStore((state) => state.lastGoodAt);
@@ -684,7 +678,8 @@ export function FleetScreen() {
   const visible = rows
     .filter(
       (row) =>
-        matchesFilter(filter, row.status) && matchesQuery(row.bot, needle),
+        matchesFilter(filter, row.bot, row.status) &&
+        matchesQuery(row.bot, needle),
     )
     .sort((a, z) => compare(a, z, sortKey, now) * direction);
 
@@ -730,7 +725,8 @@ export function FleetScreen() {
             key={item.key}
             active={filter === item.key}
             count={
-              rows.filter((row) => matchesFilter(item.key, row.status)).length
+              rows.filter((row) => matchesFilter(item.key, row.bot, row.status))
+                .length
             }
             label={item.label}
             onSelect={() => setFilter(item.key)}
@@ -743,15 +739,6 @@ export function FleetScreen() {
           <span className="text-[11px] text-muted tabular-nums">
             {visible.length} of {pluralize(bots.length, "bot")}
           </span>
-          <Button
-            className="h-[30px] px-2.5 text-[11.5px]"
-            onPress={() => router.push(ROUTES.stagger)}
-            size="sm"
-            variant="secondary"
-          >
-            <QueueIcon size={14} />
-            Staggered restart
-          </Button>
         </div>
       </div>
 
@@ -798,7 +785,6 @@ export function FleetScreen() {
             </DataTableSortButton>
             <span>Lobby</span>
             <span>Trade</span>
-            <span>Cookies</span>
             <span>Recovery</span>
             <span className="justify-self-end">Actions</span>
           </DataTableHeader>

@@ -35,6 +35,7 @@ import {
   STATUS_SEVERITY,
   STATUS_TEXT_CLASS,
 } from "@botops/src/constants/status";
+import { useSetBotEnabled } from "@botops/src/hooks/bots/useBotMutations";
 import { useRunCommand } from "@botops/src/hooks/commands/useCommandMutations";
 import { useBot, useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
@@ -80,6 +81,8 @@ import {
   GameControllerIcon,
   KeyIcon,
   MonitorArrowUpIcon,
+  PauseIcon,
+  PlayIcon,
   PlugsConnectedIcon,
   ProhibitInsetIcon,
   SwapIcon,
@@ -172,14 +175,18 @@ const wsNote = (ws: Ws) => {
 const sessionStatus = (session: Session): BotStatus => {
   if (session === null) return "unknown";
   if (!session.inGame) return "idle";
-  if (!session.inOwnServer) return "drift";
+  // `null` is a lobby check that took no reading — only a measured `false` is a wrong lobby
+  if (session.inOwnServer === null) return "unknown";
+  if (session.inOwnServer === false) return "drift";
   return "live";
 };
 
 const sessionValue = (session: Session) => {
   if (session === null) return NOT_REPORTED;
   if (!session.inGame) return "No session";
-  if (!session.inOwnServer) return "Wrong lobby";
+  if (session.inOwnServer === null) return NOT_REPORTED;
+  // The bot service restarts on this reading, so it is already being acted on when we render it
+  if (session.inOwnServer === false) return "Not in its server";
   return "In its VIP server";
 };
 
@@ -379,9 +386,8 @@ function BotHeader({
   role: OperatorRole;
 }) {
   const router = useRouter();
-  const _runCommand = useRunCommand();
   const openRdp = useOverlaysStore((state) => state.openRdp);
-  const _pushToast = useOverlaysStore((state) => state.pushToast);
+  const setEnabled = useSetBotEnabled(bot.botId);
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -420,6 +426,17 @@ function BotHeader({
           icon={MonitorArrowUpIcon}
           label="Open host"
           onRun={() => openRdp(host, bot)}
+          variant="secondary"
+        />
+        <GatedButton
+          className={HEADER_BUTTON_CLASS}
+          gate={adminGate(
+            isAdmin(role),
+            bot.enabled ? "Disabling a bot" : "Enabling a bot",
+          )}
+          icon={bot.enabled ? PauseIcon : PlayIcon}
+          label={bot.enabled ? "Disable" : "Enable"}
+          onRun={() => setEnabled.mutate(!bot.enabled)}
           variant="secondary"
         />
       </div>
