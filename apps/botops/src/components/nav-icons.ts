@@ -4,10 +4,7 @@ import {
   CookieIcon,
   GaugeIcon,
   HardDrivesIcon,
-  ListChecksIcon,
   ListDashesIcon,
-  PulseIcon,
-  ShieldWarningIcon,
   SirenIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
@@ -17,10 +14,7 @@ export const NAV_ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], Icon> = {
   Gauge: GaugeIcon,
   ListDashes: ListDashesIcon,
   UsersThree: UsersThreeIcon,
-  Pulse: PulseIcon,
   HardDrives: HardDrivesIcon,
   Cookie: CookieIcon,
-  ShieldWarning: ShieldWarningIcon,
   Siren: SirenIcon,
-  ListChecks: ListChecksIcon,
 };

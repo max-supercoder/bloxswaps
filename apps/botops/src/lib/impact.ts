@@ -12,7 +12,7 @@ export interface Impact {
 // An unmeasured input reads as `unknown`, never 0 — "0 players will be dropped" is the dangerous lie
 export function describeImpact(
   state: BotState,
-  host: HostState,
+  _host: HostState,
   now: number,
 ): Impact[] {
   const { snapshot } = state;
@@ -52,24 +52,6 @@ export function describeImpact(
       severity: "ok",
     });
   }
-
-  // The design read a `busy` flag off the bot; the real slot is held by the host's restart queue
-  if (host.restartQueue === null) {
-    impacts.push({
-      text: `${host.label} restart slots are unknown — nothing publishes what is already power-cycling there`,
-      severity: "unknown",
-    });
-    return impacts;
-  }
-
-  const slots =
-    host.restartQueue.running === null
-      ? "free"
-      : `busy (cap is ${MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST} per host)`;
-  impacts.push({
-    text: `${host.label} restart slots: ${slots}`,
-    severity: "ok",
-  });
 
   return impacts;
 }

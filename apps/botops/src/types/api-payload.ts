@@ -1,6 +1,4 @@
-import type { AuditEntry } from "./audit-entry";
 import type { BotState } from "./bot-state";
-import type { FleetEvent } from "./fleet-event";
 import type { HostState } from "./host-state";
 
 export interface FleetPayload {
@@ -10,16 +8,4 @@ export interface FleetPayload {
 
 export interface BotDetailPayload {
   bot: BotState;
-  timeline: FleetEvent[];
-}
-
-// Newest first, so events[0] is the most recent and its id is the cursor to poll ?after= with
-export interface EventsPayload {
-  events: FleetEvent[];
-  cursor: FleetEvent["id"] | null;
-}
-
-export interface AuditPayload {
-  entries: AuditEntry[];
-  cursor: AuditEntry["when"] | null;
 }

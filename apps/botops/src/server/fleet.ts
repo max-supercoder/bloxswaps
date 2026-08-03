@@ -73,20 +73,11 @@ export const readBotState = async (botId: Bot["id"]): Promise<BotState> => {
   return composeBotState(bot, cookieCount, snapshots.get(botId));
 };
 
-// No host agent exists, so every measurement is null — 0/true would read as a healthy idle machine
 export const readHostStates = async (): Promise<HostState[]> => {
   const hosts = await getPrisma().bot.groupBy({
     by: ["ip"],
     orderBy: { ip: "asc" },
   });
 
-  return hosts.map(({ ip }) => ({
-    ip,
-    label: hostLabel(ip),
-    cpuPercent: null,
-    ramPercent: null,
-    uptimeSeconds: null,
-    adbOk: null,
-    restartQueue: null,
-  }));
+  return hosts.map(({ ip }) => ({ ip, label: hostLabel(ip) }));
 };

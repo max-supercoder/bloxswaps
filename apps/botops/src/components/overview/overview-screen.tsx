@@ -12,17 +12,14 @@ import {
   FLEET_ERROR_MESSAGE,
   FLEET_LOADING_MESSAGE,
 } from "@botops/src/constants/empty-states";
-import { EVENT_SEVERITY_TEXT_CLASS } from "@botops/src/constants/events";
 import { NAV_ITEMS, ROUTES } from "@botops/src/constants/nav";
 import {
   HOST_ROTATION_WARNING_PERCENT,
   MAX_TRIAGE_CARDS,
-  RECENT_EVENTS_COUNT,
 } from "@botops/src/constants/overview";
 import { RDP_PORT } from "@botops/src/constants/rdp";
 import { STATUS_LABELS, STATUS_TEXT_CLASS } from "@botops/src/constants/status";
 import { useRunCommand } from "@botops/src/hooks/commands/useCommandMutations";
-import { useEvents } from "@botops/src/hooks/events/useEventsQuery";
 import { useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
 import {
@@ -57,11 +54,10 @@ import {
   FirstAidKitIcon,
   HardDrivesIcon,
   MonitorArrowUpIcon,
-  PulseIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 
-const [, FLEET_NAV, , EVENTS_NAV] = NAV_ITEMS;
+const [, FLEET_NAV, , _EVENTS_NAV] = NAV_ITEMS;
 
 const PANEL_BUTTON =
   "flex h-[25px] items-center rounded-[6px] border border-border bg-surface px-[9px] text-[11px] text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]";
@@ -322,10 +318,6 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
   const percent = readable.length
     ? Math.round((inRotation / readable.length) * 100)
     : null;
-  const cpu =
-    host.cpuPercent === null
-      ? "cpu not reported"
-      : `cpu ${Math.round(host.cpuPercent)}%`;
   const address = `${host.ip}:${RDP_PORT}`;
 
   const copyAddress = async () => {
@@ -351,12 +343,6 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
       <div className="flex min-w-0 items-center gap-[7px]">
         {/* Not StatusGlyph — its screen-reader copy is the bot vocabulary, not a host's */}
         <span aria-hidden data-st={deriveHostStatus(host, bots)} />
-        {host.adbOk === false && (
-          <span className="sr-only">This host lost adb</span>
-        )}
-        {host.adbOk === null && (
-          <span className="sr-only">No adb reading for this host</span>
-        )}
         <span className="truncate font-semibold text-[11.5px]">
           {host.label}
         </span>
@@ -378,7 +364,7 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
           />
         )}
         <span className="min-w-24 whitespace-nowrap text-right text-[10.5px] text-muted tabular-nums">
-          {percent === null ? cpu : `${inRotation}/${readable.length} · ${cpu}`}
+          {percent === null ? "" : `${inRotation}/${readable.length}`}
         </span>
       </div>
 
@@ -409,12 +395,7 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
 }
 
 function HostsPanel({ bots, hosts }: { bots: BotState[]; hosts: HostState[] }) {
-  // A null adbOk is unprobed, not unreachable — "0 of 3 reachable" would page someone
-  const probed = hosts.filter((host) => host.adbOk !== null);
-  const meta =
-    probed.length === 0
-      ? "adb reachability not reported"
-      : `${probed.filter((host) => host.adbOk).length} of ${probed.length} reachable`;
+  const meta = `${hosts.length} ${hosts.length === 1 ? "host" : "hosts"}`;
 
   return (
     <Panel
@@ -427,51 +408,6 @@ function HostsPanel({ bots, hosts }: { bots: BotState[]; hosts: HostState[] }) {
           <HostRow bots={bots} host={host} key={host.ip} />
         ))}
       </div>
-    </Panel>
-  );
-}
-
-function StateChangesPanel({ now }: { now: number }) {
-  const { data } = useEvents(null);
-  const events = (data?.events ?? []).slice(0, RECENT_EVENTS_COUNT);
-
-  return (
-    <Panel
-      action={
-        <Link className={PANEL_BUTTON} data-btn href={EVENTS_NAV.href}>
-          All events
-        </Link>
-      }
-      icon={<PulseIcon className="flex-none text-muted" size={16} />}
-      title="State changes"
-    >
-      {events.length === 0 ? (
-        <p className="p-pane text-[11.5px] text-muted">
-          Nothing has changed state yet.
-        </p>
-      ) : (
-        <div className="max-h-[246px] overflow-y-auto">
-          {events.map((event) => (
-            <div
-              className="grid min-h-row grid-cols-[52px_128px_1fr] items-center gap-[9px] border-[color-mix(in_oklab,var(--separator)_45%,transparent)] border-b px-pane py-[7px] text-row"
-              key={event.id}
-            >
-              <span className="font-mono text-[10.5px] text-muted tabular-nums">
-                {formatAge(secondsSince(event.occurredAt, now))}
-              </span>
-              <span
-                className={cn(
-                  "truncate font-mono text-[10.5px]",
-                  EVENT_SEVERITY_TEXT_CLASS[event.severity],
-                )}
-              >
-                {event.type}
-              </span>
-              <span className="truncate">{event.message}</span>
-            </div>
-          ))}
-        </div>
-      )}
     </Panel>
   );
 }
@@ -489,7 +425,6 @@ export function OverviewScreen() {
       <TriagePanel bots={data.bots} hosts={data.hosts} now={now} />
       <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-grid">
         <HostsPanel bots={data.bots} hosts={data.hosts} />
-        <StateChangesPanel now={now} />
       </div>
     </div>
   );

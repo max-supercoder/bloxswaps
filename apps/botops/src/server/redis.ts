@@ -1,11 +1,7 @@
 import type { BotStateSnapshot } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { env } from "@botops/env.mts";
-import {
-  BOT_STATE_KEY_PREFIX,
-  EVENTS_STREAM_KEY,
-} from "@botops/src/constants/read-model";
-import type { FleetEvent } from "@botops/src/types/fleet-event";
+import { BOT_STATE_KEY_PREFIX } from "@botops/src/constants/read-model";
 import { createClient } from "redis";
 import { z } from "zod";
 import { RouteError } from "./errors";
@@ -82,48 +78,6 @@ const botStateSnapshotSchema = z.object({
   inventorySyncedAt: z.number().nullable(),
 }) satisfies z.ZodType<BotStateSnapshot>;
 
-const fleetEventSchema = z.object({
-  id: z.string().min(1),
-  type: z.enum([
-    "trade.started",
-    "trade.completed",
-    "trade.cancelled",
-    "ws.connected",
-    "ws.disconnected",
-    "ws.pong_missed",
-    "adb.connect_failed",
-    "emulator.restart",
-    "cookie.401",
-    "captcha.detected",
-    "lobby.reconcile",
-    "block.queued",
-    "block.applied",
-    "inventory.sync",
-    "vip.reset",
-    "settlement.corrupt",
-  ]),
-  severity: z.enum(["error", "warn", "info", "debug"]),
-  message: z.string(),
-  occurredAt: z.number(),
-  botId: z.string().nullable(),
-  cancelReason: z
-    .enum([
-      "USER_CANCELLED",
-      "DECLINED_IN_GAME",
-      "PLAYER_LEFT",
-      "PARENT_TRADE_INACTIVE",
-      "FRAUD_DETECTED",
-      "BOT_ITEMS_MISMATCHED",
-      "USER_MISSING_ITEMS",
-      "BOT_MISSING_ITEMS",
-      "BOT_INVENTORY_UNAVAILABLE",
-      "BOT_TIMEOUT",
-      "TRADE_EXPIRED",
-      "USER_BANNED",
-    ])
-    .nullable(),
-}) satisfies z.ZodType<FleetEvent>;
-
 // The pending connect is cached, not the client — parallel readers would each build and orphan one
 let clientPromise: Promise<ReturnType<typeof createClient>> | undefined;
 
@@ -180,27 +134,4 @@ export const readBotSnapshots = async (
     }
   }
   return snapshots;
-};
-
-// Newest first, so the caller can hand events[0].id straight back as the next `after` cursor.
-export const readEvents = async (
-  after: FleetEvent["id"] | null,
-  count: number,
-): Promise<FleetEvent[]> => {
-  const redis = await getClient();
-  // XRANGE is inclusive at both ends, so "(" makes the cursor exclusive.
-  const entries = after
-    ? (
-        await redis.xRange(EVENTS_STREAM_KEY, `(${after}`, "+", {
-          COUNT: count,
-        })
-      ).reverse()
-    : await redis.xRevRange(EVENTS_STREAM_KEY, "+", "-", { COUNT: count });
-
-  return entries.map((entry) =>
-    parseRecord(EVENTS_STREAM_KEY, fleetEventSchema, {
-      ...decodeFields(EVENTS_STREAM_KEY, entry.message),
-      id: entry.id,
-    }),
-  );
 };

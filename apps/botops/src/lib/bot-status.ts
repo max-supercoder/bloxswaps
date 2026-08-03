@@ -63,18 +63,15 @@ export function recoverySeverity(
   return "ok";
 }
 
-// A bot known to be in trouble outranks a host we could not probe — adbOk is null on every host today
+// Nothing measures a host, so its glyph is only ever the worst of the bots sitting on it
 export function deriveHostStatus(
   host: HostState,
   bots: BotState[],
 ): HostStatus {
-  if (host.adbOk === false) return "down";
-
   const statuses = bots
     .filter((bot) => bot.ip === host.ip)
     .map((bot) => deriveBotStatus(bot));
   if (statuses.some((status) => ATTENTION_STATUSES.has(status))) return "drift";
-  if (host.adbOk === null) return "unknown";
   if (statuses.some((status) => status === "unknown")) return "unknown";
   return "live";
 }

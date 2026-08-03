@@ -5,7 +5,7 @@ import {
 import type { BotState } from "@botops/src/types/bot-state";
 import type { HostState } from "@botops/src/types/host-state";
 import { deriveBotStatus } from "./bot-status";
-import { formatHostPort, pluralize, secondsSince } from "./format";
+import { pluralize, secondsSince } from "./format";
 
 export type DiagnosisFixKind = "rdp" | "emulator" | "restart" | "vipRestart";
 
@@ -31,8 +31,8 @@ export interface Diagnosis {
 // A null input never gets a default — a confident headline off an absent reading is worse than none
 export function diagnose(
   state: BotState,
-  host: HostState,
-  fleet: BotState[],
+  _host: HostState,
+  _fleet: BotState[],
   now: number,
 ): Diagnosis {
   const { snapshot } = state;
@@ -52,18 +52,6 @@ export function diagnose(
       : secondsSince(snapshot.ws.lastPongAt, now);
 
   if (status === "down") {
-    if (host.adbOk === false) {
-      const onHost = fleet.filter((bot) => bot.ip === host.ip);
-      const dark = onHost.filter(
-        (bot) => deriveBotStatus(bot) === "down",
-      ).length;
-      return {
-        headline: "The host lost adb, not the bot",
-        explanation: `adb connect ${formatHostPort(host.ip, state.adbPort)} never reaches device state, and ${dark} of ${onHost.length} bots on ${host.label} are dark. If MuMu's adb-remote setting is off, a power-cycle can never confirm over adb — a human has to open the host.`,
-        fix: { kind: "rdp", label: "Open host", icon: "MonitorArrowUp" },
-      };
-    }
-
     if (snapshot.recovery === null) {
       return {
         headline: "The socket is closed",

@@ -3,8 +3,6 @@ import { ApiError } from "@botops/src/lib/api/instance";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { auditKeys } from "../audit/useAuditQuery";
-import { eventKeys } from "../events/useEventsQuery";
 import { fleetKeys } from "../fleet/useFleetQuery";
 import { lobbyKeys } from "../lobby/useLobbyQuery";
 
@@ -17,13 +15,9 @@ export const useRunCommand = () => {
   return useMutation({
     mutationFn: commands.run,
     onSuccess: ({ message }, command) => {
-      // The audit log is stamped in wall-clock, so it refreshes whatever the feed is doing
-      queryClient.invalidateQueries({ queryKey: auditKeys.all });
-
       // invalidateQueries ignores refetchInterval, so the pause gate has to be repeated here
       if (!paused) {
         queryClient.invalidateQueries({ queryKey: fleetKeys.all });
-        queryClient.invalidateQueries({ queryKey: eventKeys.all });
         queryClient.invalidateQueries({ queryKey: lobbyKeys.all });
       }
 

@@ -21,19 +21,13 @@ import {
 } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { FIX_ICONS } from "@botops/src/components/fix-icons";
-import type { AvailabilityCell } from "@botops/src/components/ui/availability-strip";
-import { AvailabilityStrip } from "@botops/src/components/ui/availability-strip";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
 import { Panel } from "@botops/src/components/ui/panel";
 import { StatusGlyph } from "@botops/src/components/ui/status-marker";
 import { MIN_COOKIE_ROTATION } from "@botops/src/constants/cookies";
-import { EVENT_SEVERITY_TEXT_CLASS } from "@botops/src/constants/events";
 import { ROUTES } from "@botops/src/constants/nav";
-import {
-  BOT_TIMELINE_SIZE,
-  NOT_REPORTED,
-} from "@botops/src/constants/read-model";
+import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import {
   STATUS_LABELS,
   STATUS_SEVERITY,
@@ -59,7 +53,6 @@ import {
 import type { DiagnosisFixKind } from "@botops/src/lib/diagnosis";
 import { diagnose } from "@botops/src/lib/diagnosis";
 import {
-  formatAge,
   formatHostPort,
   pluralize,
   secondsSince,
@@ -71,7 +64,6 @@ import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
-import type { FleetEvent } from "@botops/src/types/fleet-event";
 import type { HostState } from "@botops/src/types/host-state";
 import type { Severity } from "@botops/src/types/severity";
 import { Button, cn, Tooltip } from "@heroui/react";
@@ -98,9 +90,6 @@ const HEADER_BUTTON_CLASS = "h-7 px-2.5 text-[11.5px]";
 const PANEL_BUTTON_CLASS = "h-[30px] px-[11px] text-[12px]";
 
 const UNFRIEND_WARNING_LEFT = 3;
-
-const AVAILABILITY_HOURS = 12;
-const HOUR_SECONDS = 3600;
 
 const SNAPSHOT_UNREPORTED =
   "This bot is not publishing a read model at all, so nothing about this minute is known.";
@@ -327,47 +316,6 @@ const buildSignals = (bot: BotState, now: number): Signal[] => {
       note: tradeNote(snapshot, elapsed),
     },
   ];
-};
-
-const hourSeverity = (inHour: FleetEvent[]): Severity => {
-  if (inHour.some((event) => event.severity === "error")) return "danger";
-  if (inHour.some((event) => event.severity === "warn")) return "warn";
-  return "ok";
-};
-
-// No availability history in the read model — built from the timeline, worst severity per hour
-const buildAvailability = (
-  timeline: FleetEvent[],
-  now: number,
-): AvailabilityCell[] =>
-  Array.from({ length: AVAILABILITY_HOURS }, (_, index) => {
-    const hoursAgo = AVAILABILITY_HOURS - index;
-    const inHour = timeline.filter(
-      (event) =>
-        Math.floor(secondsSince(event.occurredAt, now) / HOUR_SECONDS) ===
-        hoursAgo - 1,
-    );
-
-    return {
-      id: `${hoursAgo}h`,
-      severity: hourSeverity(inHour),
-      title: `${hoursAgo}h ago`,
-    };
-  });
-
-// Cells carry severity in colour alone, so the summary names the hours that were not clean
-const availabilitySummary = (cells: AvailabilityCell[]) => {
-  const flagged = cells.filter((cell) => cell.severity !== "ok");
-  if (flagged.length === 0) return `All ${AVAILABILITY_HOURS} hours healthy`;
-
-  const hours = flagged
-    .map(
-      (cell) =>
-        `${cell.severity === "danger" ? "errors" : "warnings"} ${cell.title}`,
-    )
-    .join(", ");
-
-  return `${AVAILABILITY_HOURS - flagged.length} of ${AVAILABILITY_HOURS} hours healthy · ${hours}`;
 };
 
 function GatedButton({
@@ -755,50 +703,6 @@ function BudgetPanel({ bot }: { bot: BotState }) {
   );
 }
 
-function TimelinePanel({
-  timeline,
-  now,
-}: {
-  timeline: FleetEvent[];
-  now: number;
-}) {
-  return (
-    <Panel
-      className="flex flex-col"
-      meta={`last ${BOT_TIMELINE_SIZE} events on this bot`}
-      title="Timeline"
-    >
-      {timeline.length === 0 ? (
-        <p className="px-pane py-[18px] text-[11.5px] text-muted">
-          Nothing has happened on this bot in the events we hold.
-        </p>
-      ) : (
-        <div className="max-h-[298px] flex-1 overflow-y-auto">
-          {timeline.map((event) => (
-            <div
-              className="grid grid-cols-[46px_132px_1fr] items-baseline gap-[9px] border-[color:color-mix(in_oklab,var(--separator)_40%,transparent)] border-b px-pane py-[7px] text-[11.5px]"
-              key={event.id}
-            >
-              <span className="font-mono text-[10.5px] text-muted tabular-nums">
-                {formatAge(secondsSince(event.occurredAt, now))}
-              </span>
-              <span
-                className={cn(
-                  "font-mono text-[10.5px]",
-                  EVENT_SEVERITY_TEXT_CLASS[event.severity],
-                )}
-              >
-                {event.type}
-              </span>
-              <span>{event.message}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </Panel>
-  );
-}
-
 function ActionsPanel({
   bot,
   host,
@@ -991,7 +895,7 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
     return <EmptyState message="Reading this bot's snapshot" />;
   }
 
-  const { bot, timeline } = data;
+  const { bot } = data;
   const host = fleet.hosts.find((entry) => entry.ip === bot.ip);
   if (!host) {
     return (
@@ -1003,7 +907,6 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
 
   const role = operator?.role ?? "none";
   const status = deriveBotStatus(bot);
-  const availability = buildAvailability(timeline, now);
 
   return (
     <div className="flex flex-col gap-3">
@@ -1024,25 +927,7 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <BudgetPanel bot={bot} />
-        <TimelinePanel now={now} timeline={timeline} />
-      </div>
-
-      <Panel padded>
-        <h2 className="mb-1 font-bold text-[12.5px]">
-          Availability · last {AVAILABILITY_HOURS} hours
-        </h2>
-        <p className="mb-2.5 text-[11px] text-muted">
-          One cell per hour, worst event in the hour. Built from the{" "}
-          {BOT_TIMELINE_SIZE} events we hold for this bot, so an hour with
-          nothing recorded reads as healthy.
-        </p>
-        <AvailabilityStrip
-          cells={availability}
-          label={availabilitySummary(availability)}
-        />
-      </Panel>
+      <BudgetPanel bot={bot} />
 
       <ActionsPanel bot={bot} host={host} now={now} role={role} />
     </div>

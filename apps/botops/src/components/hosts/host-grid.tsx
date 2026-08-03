@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  EMULATOR_RESTART_TIMEOUT_MS,
-  MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
-  slugifyName,
-} from "@bloxswaps/common";
+import { slugifyName } from "@bloxswaps/common";
 import type { AvailabilityCell } from "@botops/src/components/ui/availability-strip";
 import { AvailabilityStrip } from "@botops/src/components/ui/availability-strip";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
@@ -13,10 +9,6 @@ import {
   FLEET_ERROR_MESSAGE,
   FLEET_LOADING_MESSAGE,
 } from "@botops/src/constants/empty-states";
-import {
-  HOST_CPU_DANGER_PERCENT,
-  HOST_CPU_WARNING_PERCENT,
-} from "@botops/src/constants/hosts";
 import { RDP_DEFAULT_USERNAME, RDP_PORT } from "@botops/src/constants/rdp";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import { STATUS_LABELS, STATUS_SEVERITY } from "@botops/src/constants/status";
@@ -30,11 +22,7 @@ import {
   isAdmin,
 } from "@botops/src/lib/access";
 import { deriveBotStatus, deriveHostStatus } from "@botops/src/lib/bot-status";
-import {
-  formatDuration,
-  formatPercent,
-  pluralize,
-} from "@botops/src/lib/format";
+import { pluralize } from "@botops/src/lib/format";
 import { describeHostImpact } from "@botops/src/lib/impact";
 import { downloadRdpFile, launchRdp } from "@botops/src/lib/rdp";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
@@ -43,13 +31,7 @@ import type { HostStatus } from "@botops/src/types/bot-status";
 import type { OperatorRole } from "@botops/src/types/connection";
 import type { HostState } from "@botops/src/types/host-state";
 import { Button, cn, Tooltip } from "@heroui/react";
-import {
-  MonitorArrowUpIcon,
-  PlugsConnectedIcon,
-  PlugsIcon,
-  QuestionIcon,
-  UserGearIcon,
-} from "@phosphor-icons/react";
+import { MonitorArrowUpIcon, UserGearIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 const HOST_MARKER_LABEL: Record<HostStatus, string> = {
@@ -60,97 +42,6 @@ const HOST_MARKER_LABEL: Record<HostStatus, string> = {
 };
 
 const CREDENTIAL_RDP_LABEL = "Connect with a specific username";
-
-const cpuInk = (cpuPercent: HostState["cpuPercent"]) => {
-  if (cpuPercent === null) return undefined;
-  if (cpuPercent > HOST_CPU_DANGER_PERCENT) return "text-danger";
-  if (cpuPercent > HOST_CPU_WARNING_PERCENT) return "text-warning";
-  return "text-foreground";
-};
-
-// Nothing publishes a host's restart queue, so "queue empty" would be a claim, not a reading
-const restartNote = (queue: HostState["restartQueue"]) => {
-  if (queue === null)
-    return `Restart queue not reported, so we cannot tell you whether a bot here is power-cycling. Cold boot takes 30–90s, budgeted at ${EMULATOR_RESTART_TIMEOUT_MS / 1000}s.`;
-  if (queue.running)
-    return `Restart queue: 1 running, cap is ${MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST} per host — the rest wait.`;
-  return `Restart queue empty · cold boot takes 30–90s, budgeted at ${EMULATOR_RESTART_TIMEOUT_MS / 1000}s.`;
-};
-
-interface HostMetricProps {
-  label: string;
-  value: string | null;
-  ink?: string;
-}
-
-function HostMetric({ label, value, ink }: HostMetricProps) {
-  return (
-    <div>
-      <div className="text-[9.5px] font-semibold uppercase tracking-[0.07em] text-muted">
-        {label}
-      </div>
-      <div className="flex h-[19px] items-baseline">
-        {value === null ? (
-          <span className="text-[11px] font-semibold text-muted">
-            {NOT_REPORTED}
-          </span>
-        ) : (
-          <span className={cn("text-[15px] font-bold tabular-nums", ink)}>
-            {value}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// The null state gets its own row — "adb reachable" off no measurement misroutes an operator
-function AdbRow({ adbOk }: { adbOk: HostState["adbOk"] }) {
-  if (adbOk === null) {
-    return (
-      <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-2">
-        <QuestionIcon className="flex-none text-muted" size={15} />
-        <span className="text-[11.5px] font-semibold text-muted">
-          adb state not reported
-        </span>
-        <span className="text-[10.5px] text-muted">
-          no host agent polls it yet
-        </span>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-2 rounded-md border px-2.5 py-2",
-        adbOk && "border-border bg-surface",
-        !adbOk &&
-          "border-[color:color-mix(in_oklab,var(--danger)_40%,var(--border))] bg-[color:color-mix(in_oklab,var(--danger)_10%,var(--surface))]",
-      )}
-    >
-      {adbOk ? (
-        <PlugsConnectedIcon className="flex-none text-success" size={15} />
-      ) : (
-        <PlugsIcon className="flex-none text-danger" size={15} />
-      )}
-      <span
-        className={cn(
-          "text-[11.5px] font-semibold",
-          adbOk && "text-success",
-          !adbOk && "text-danger",
-        )}
-      >
-        {adbOk ? "adb reachable" : "adb unreachable"}
-      </span>
-      <span className="text-[10.5px] text-muted">
-        {adbOk
-          ? "polled on every reconnect"
-          : "wrapper returned ADB_REMOTE_DISABLED"}
-      </span>
-    </div>
-  );
-}
 
 function AdminGate({
   gated,
@@ -248,12 +139,7 @@ function HostCard({ host, bots, role }: HostCardProps) {
   };
 
   return (
-    <Panel
-      className={cn(
-        host.adbOk === false &&
-          "border-[color:color-mix(in_oklab,var(--danger)_34%,var(--border))]",
-      )}
-    >
+    <Panel>
       <div className="flex items-center gap-2 border-b border-separator px-pane py-[11px]">
         <span aria-hidden data-st={marker} />
         <span className="sr-only">{HOST_MARKER_LABEL[marker]}</span>
@@ -262,33 +148,6 @@ function HostCard({ host, bots, role }: HostCardProps) {
       </div>
 
       <div className="flex flex-col gap-[11px] p-pane">
-        {/* All three arrive null today — a 0% CPU on a live host is a lie acted on */}
-        <div className="grid grid-cols-3 gap-2">
-          <HostMetric
-            ink={cpuInk(host.cpuPercent)}
-            label="CPU"
-            value={
-              host.cpuPercent === null ? null : formatPercent(host.cpuPercent)
-            }
-          />
-          <HostMetric
-            label="RAM"
-            value={
-              host.ramPercent === null ? null : formatPercent(host.ramPercent)
-            }
-          />
-          <HostMetric
-            label="Uptime"
-            value={
-              host.uptimeSeconds === null
-                ? null
-                : formatDuration(host.uptimeSeconds)
-            }
-          />
-        </div>
-
-        <AdbRow adbOk={host.adbOk} />
-
         <div>
           <div className="flex items-baseline gap-2 text-[11px]">
             <span className="text-muted">Bots healthy</span>
@@ -317,10 +176,6 @@ function HostCard({ host, bots, role }: HostCardProps) {
             />
           </div>
         </div>
-
-        <p className="text-[11px] leading-[1.5] text-muted">
-          {restartNote(host.restartQueue)}
-        </p>
 
         <div className="flex gap-1.5">
           <AdminGate gated={rdpGated}>

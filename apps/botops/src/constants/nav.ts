@@ -12,7 +12,6 @@ export const NAV_ITEMS = [
     icon: "UsersThree",
     counter: null,
   },
-  { href: "/events", label: "Events", icon: "Pulse", counter: null },
   { href: "/hosts", label: "Hosts", icon: "HardDrives", counter: null },
   {
     href: "/auth-cookies",
@@ -21,18 +20,11 @@ export const NAV_ITEMS = [
     counter: null,
   },
   {
-    href: "/captcha",
-    label: "Captcha",
-    icon: "ShieldWarning",
-    counter: "captcha",
-  },
-  {
     href: "/incidents",
     label: "Incidents",
     icon: "Siren",
     counter: "incidents",
   },
-  { href: "/audit", label: "Audit log", icon: "ListChecks", counter: null },
 ] as const;
 
 // encodeURIComponent is what makes `as Route` honest — typedRoutes rejects a raw interpolated slug

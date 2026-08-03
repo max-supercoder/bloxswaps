@@ -55,8 +55,6 @@ function NavCounter({
     <span
       className={cn(
         "ml-auto rounded-full px-[5px] py-px text-[10px] font-bold tabular-nums",
-        counter === "captcha" &&
-          "bg-[color-mix(in_oklab,var(--warning)_20%,transparent)] text-warning",
         counter === "incidents" &&
           "bg-[color-mix(in_oklab,var(--danger)_22%,transparent)] text-danger",
       )}
@@ -75,7 +73,6 @@ export function Sidebar({ operator }: { operator: Operator }) {
   const statuses = (data?.bots ?? []).map(deriveBotStatus);
   const counts: NavCounts = {
     bots: statuses.length,
-    captcha: statuses.filter((status) => status === "captcha").length,
     incidents: statuses.filter((status) => ATTENTION_STATUSES.has(status))
       .length,
   };

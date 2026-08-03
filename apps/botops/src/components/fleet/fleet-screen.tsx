@@ -242,11 +242,7 @@ const tradeCell = ({ snapshot }: BotState, now: number) => {
   };
 };
 
-// A live operation wins over the attempt counter — it is what the row is doing right now
-const recoveryText = (bot: BotState, host: HostState | undefined) => {
-  if (host?.restartQueue?.running === bot.botId) return "Power-cycling";
-  if (host?.restartQueue?.queued.includes(bot.botId)) return "Queued";
-
+const recoveryText = (bot: BotState) => {
   const recovery = bot.snapshot?.recovery;
   if (!recovery) return NOT_REPORTED;
   if (recovery.reconnecting) return "Reconnecting";
@@ -320,9 +316,7 @@ function FleetTableRow({
   );
 
   const { bot, status, host } = row;
-  const busy =
-    host?.restartQueue?.running === bot.botId ||
-    Boolean(bot.snapshot?.recovery?.reconnecting);
+  const busy = Boolean(bot.snapshot?.recovery?.reconnecting);
 
   const heartbeat = heartbeatCell(bot, now);
   const lobby = lobbyCell(bot, now);
@@ -402,7 +396,7 @@ function FleetTableRow({
           ],
         )}
       >
-        {recoveryText(bot, host)}
+        {recoveryText(bot)}
       </span>
 
       <div className="flex justify-self-end gap-1">
