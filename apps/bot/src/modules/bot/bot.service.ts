@@ -710,22 +710,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * more than MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST run per host. If MuMu's adb-remote is off a
    * restart can't help, so we alert and skip rather than loop restarts that can never confirm.
    */
-  private async escalateEmulatorRestart(bot: Bot): Promise<void> {
+  private async powerCycleEmulator(bot: Bot): Promise<void> {
     const { ip, adbPort } = validateBotConnection(bot);
     const key = `${ip}:${adbPort}`;
-
-    // Bare return, not a throw — stop cold-booting but let the cheap relaunch below keep trying
-    const escalations = this.emulatorEscalations.get(bot.id) ?? 0;
-    if (escalations >= MAX_EMULATOR_ESCALATIONS) {
-      if (!this.escalationExhaustedAlerted.has(bot.id)) {
-        this.escalationExhaustedAlerted.add(bot.id);
-        this.notificationService.sendDiscordNotification(
-          `**Emulator power-cycles exhausted** — ${bot.name} (${bot.id}) is still down after ${escalations} cold boots on ${key}. Open the host; the loop has stopped power-cycling it and is only relaunching the app now.`,
-          VIP_SERVER_WEBHOOK,
-        );
-      }
-      return;
-    }
 
     // Another restart already holds this device or the host's single cold-boot slot — defer without
     // penalising the bot; the next backoff cycle retries.
@@ -741,7 +728,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(
         `[RESTART] Power-cycling emulator for bot ${bot.id} (${key})`,
       );
-      this.emulatorEscalations.set(bot.id, escalations + 1);
+      this.emulatorEscalations.set(
+        bot.id,
+        (this.emulatorEscalations.get(bot.id) ?? 0) + 1,
+      );
       await this.adbService.restartEmulator(ip, adbPort);
       await this.adbService.waitForDeviceOnline(
         ip,
@@ -777,6 +767,33 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         Math.max(0, (this.hostRestartActive.get(ip) ?? 1) - 1),
       );
     }
+  }
+
+  private async escalateEmulatorRestart(bot: Bot): Promise<void> {
+    // Bare return, not a throw — stop cold-booting but let the cheap relaunch below keep trying
+    const escalations = this.emulatorEscalations.get(bot.id) ?? 0;
+    if (escalations >= MAX_EMULATOR_ESCALATIONS) {
+      if (!this.escalationExhaustedAlerted.has(bot.id)) {
+        this.escalationExhaustedAlerted.add(bot.id);
+        this.notificationService.sendDiscordNotification(
+          `**Emulator power-cycles exhausted** — ${bot.name} (${bot.id}) is still down after ${escalations} cold boots on ${bot.ip}. Open the host; the loop has stopped power-cycling it and is only relaunching the app now.`,
+          VIP_SERVER_WEBHOOK,
+        );
+      }
+      return;
+    }
+
+    await this.powerCycleEmulator(bot);
+  }
+
+  // An operator watched this one, so the escalation cap doesn't apply — the device and host ones do
+  async restartEmulator(botId: Bot["id"]): Promise<void> {
+    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+
+    await this.powerCycleEmulator(bot);
+    this.emulatorEscalations.delete(botId);
+    this.escalationExhaustedAlerted.delete(botId);
   }
 
   /**
