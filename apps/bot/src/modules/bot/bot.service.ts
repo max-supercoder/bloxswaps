@@ -8,7 +8,11 @@ import {
 } from "@bloxswaps/common";
 import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
-import { PRESENCE_TYPE, RobloxClient } from "@bloxswaps/roblox";
+import {
+  classifyRobloxFailure,
+  PRESENCE_TYPE,
+  RobloxClient,
+} from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
@@ -804,28 +808,48 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     await this.adbService.pushLuaScript(ip, adbPort);
   }
 
-  private async getBotCookie(bot: Bot): Promise<BotCookie["cookie"]> {
+  /**
+   * The bot's first cookie Roblox still accepts. Tries each in turn, because injecting a refused one
+   * strands the bot for good — it would fail the same way on every reconnect.
+   */
+  private async getValidatedCookie(bot: Bot): Promise<BotCookie["cookie"]> {
     const cookies = await this.prisma.botCookie.findMany({
       where: { botId: bot.id },
       select: { cookie: true },
+      orderBy: { id: "asc" },
     });
-    const cookie = cookies[0]?.cookie;
-    if (!cookie) {
+
+    if (cookies.length === 0) {
       this.notificationService.sendDiscordNotification(
         `**Bot Cookie Missing** — ${bot.name} (${bot.id}) has no cookie in the database.`,
         VIP_SERVER_WEBHOOK,
       );
       throw new Error(`No cookie found for bot ${bot.name}`);
     }
-    return cookie;
-  }
 
-  private async getValidatedCookie(bot: Bot): Promise<BotCookie["cookie"]> {
-    const cookie = await this.getBotCookie(bot);
-    const cookieValid = await this.validateCookie(cookie, bot.name, bot.id);
-    if (!cookieValid)
-      throw new Error(`Cookie expired or invalid for bot ${bot.name}`);
-    return cookie;
+    for (const { cookie } of cookies) {
+      try {
+        await this.roblox.getAuthenticatedUser(cookie);
+        return cookie;
+      } catch (error) {
+        // Only a refusal is worth trying the next cookie for. A 429 or a 5xx says nothing about this
+        // one, and walking the rest during a Roblox blip would report every cookie as dead.
+        const failure = classifyRobloxFailure(error);
+        if (failure !== "rejected" && failure !== "unknown") throw error;
+        this.logger.warn(
+          `Roblox refused a cookie for bot ${bot.name}, trying the next one`,
+        );
+      }
+    }
+
+    this.notificationService.sendDiscordNotification(
+      [
+        `**Every Cookie Refused** — ${bot.name} (${bot.id})`,
+        `- Roblox rejected all ${cookies.length} on file. Paste a fresh one in botops.`,
+      ].join("\n"),
+      VIP_SERVER_WEBHOOK,
+    );
+    throw new Error(`Roblox refused every cookie on file for bot ${bot.name}`);
   }
 
   async resetVipServer(
@@ -833,32 +857,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   ): Promise<{ joinCode: NonNullable<Bot["linkCode"]> }> {
     const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
-    const cookie = await this.getBotCookie(bot);
+    const cookie = await this.getValidatedCookie(bot);
     return this.vipServerService.resetForBot(bot, cookie);
-  }
-
-  private async validateCookie(
-    cookie: BotCookie["cookie"],
-    botName: Bot["name"],
-    botId: Bot["id"],
-  ): Promise<boolean> {
-    try {
-      await this.roblox.getAuthenticatedUser(cookie);
-      return true;
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      this.logger.error(
-        `Cookie validation failed for bot ${botName}: ${errorMessage}`,
-      );
-      this.notificationService.sendDiscordNotification(
-        [
-          `**Bot Cookie Expired/Invalid** — ${botName} (${botId})`,
-          `- **Error:** ${errorMessage}`,
-        ].join("\n"),
-        VIP_SERVER_WEBHOOK,
-      );
-      return false;
-    }
   }
 }
