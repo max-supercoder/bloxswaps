@@ -3,7 +3,7 @@ import {
   checkImpersonationPair,
   LOBBY_COUNT_TTL_SECONDS,
 } from "@bloxswaps/common";
-import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus, Role } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -317,19 +317,20 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     botId: Bot["id"],
     statuses: PlayerWithTradeStatus[],
   ) {
-    const uniqueUsernames = Array.from(
-      new Set(
-        statuses
-          .filter(
-            (p) =>
-              actionableLegs(p.userTrade?.botTrades ?? []).some(
-                (leg) => leg.botId === botId,
-              ) &&
-              !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
-          )
-          .map((p) => p.username),
-      ),
+    const waiting = statuses.filter(
+      (p) =>
+        actionableLegs(p.userTrade?.botTrades ?? []).some(
+          (leg) => leg.botId === botId,
+        ) && !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
     );
+
+    // An admin waiting on this bot is served alone, and everyone else waits for the next pass. This
+    // can only ever be read from players who already hold an actionable leg here, so an admin simply
+    // sitting in the lobby — or one whose leg finishes or cancels — never holds the bot open.
+    const admins = waiting.filter((p) => p.user?.roles.includes(Role.ADMIN));
+    const serving = admins.length > 0 ? admins : waiting;
+
+    const uniqueUsernames = Array.from(new Set(serving.map((p) => p.username)));
 
     for (const username of uniqueUsernames) {
       try {
