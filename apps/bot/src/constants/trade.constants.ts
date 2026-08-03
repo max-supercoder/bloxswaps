@@ -5,12 +5,6 @@ export const INVENTORY_DETAILS_BATCH_SIZE = 15;
 // How often to re-pull the item catalog from a bot; storeItemDetails no-ops unless the item count changed.
 export const ITEM_DETAILS_SYNC_INTERVAL_MS = 7 * 60 * 1000;
 
-// Roblox "image unavailable" placeholder thumbnail hashes. Substring-matched — only the hash is stable in
-// the signed CDN URL (host, token, expiry all rotate) wrapping it.
-export const PLACEHOLDER_THUMBNAIL_HASHES = [
-  "8bdcd57878e4ba66da6fad1b4c3b94f3",
-] as const;
-
 // Wall-clock budget for the user-inventory replace txn. Sized to absorb the
 // per-user advisory-lock wait when concurrent syncs for the same user queue.
 export const INVENTORY_SYNC_TX_TIMEOUT_MS = 15_000;
