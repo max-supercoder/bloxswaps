@@ -136,13 +136,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     );
   }
 
-  /**
-   * The lua auto-accepts whoever asks first, so an admin waiting on this bot would otherwise lose the
-   * window to a faster user. Decline the window instead and let sendTradeRequests reach the admin.
-   *
-   * Gated on the admin being IN the lobby AND holding a leg here, so nothing can pin the bot open: an
-   * admin who leaves, or whose leg ends, stops counting on the very next window.
-   */
+  // The lua auto-accepts whoever asks first, so a waiting admin would lose the window to a faster user
   private async assertNotHoldingForAdmin(
     bot: Bot,
     userTrade: TradeWithAllRelations,
@@ -150,9 +144,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   ): Promise<void> {
     if (userTrade.user.roles.includes(Role.ADMIN)) return;
 
-    // Driven off bot_trade(bot_id, status) so it reads the handful of live legs on this bot, not
-    // the 17M-row table. Almost no window has an admin waiting, and this keeps the lobby round
-    // trip below out of the trade-start path for every one of them.
+    // Indexed read first: it keeps the lobby round trip below off every window with no admin waiting
     const liveLegs = await this.ctx.prisma.botTrade.findMany({
       where: {
         botId: bot.id,
@@ -178,7 +170,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       .filter((user) => user.roles.includes(Role.ADMIN));
     if (waitingAdmins.length === 0) return;
 
-    // Only now is a roster read worth it: an admin holds a leg here, so presence decides the gate.
+    // An admin holds a leg here, so presence decides the gate
     const lobby = await this.ctx.gameSessionManager
       .getAllLobbyPlayers(bot.id)
       .catch(() => []);

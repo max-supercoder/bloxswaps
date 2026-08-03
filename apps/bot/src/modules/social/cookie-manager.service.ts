@@ -7,12 +7,7 @@ import { CacheInstance } from "./social-cache.service";
 import { SocialNotificationService } from "./social-notification.service";
 import type { CookieInfo } from "./types/social.types";
 
-/**
- * Hands out a bot's cookie and rotates off the ones Roblox refuses.
- *
- * Retired by VALUE, not id: pasting a fresh cookie over a refused row in the ops console keeps the
- * row's id, and retiring by id would leave the replacement unusable until this process restarted.
- */
+// Retired by value, not id — an edit in the ops console keeps the row id but earns a fresh try
 @Injectable()
 export class CookieManagerService {
   private readonly retired = new Map<Bot["id"], Set<BotCookie["cookie"]>>();
@@ -65,10 +60,7 @@ export class CookieManagerService {
     return next;
   }
 
-  /**
-   * Run `operation` against the bot's cookies, rotating off each one Roblox refuses. Returns null
-   * once the attempts are spent or every cookie has been refused — callers treat that as "no reading".
-   */
+  // Null once the attempts are spent or every cookie is refused — callers read that as no reading
   async executeWithCookieRetry<T>(
     botId: Bot["id"],
     operation: (cookie: CookieInfo) => Promise<T>,
@@ -85,8 +77,7 @@ export class CookieManagerService {
       try {
         return await operation(cookie);
       } catch (error) {
-        // Only a refused (or unclassified) identity retires a cookie — a 429, captcha, CSRF or 5xx
-        // says nothing about it, and retiring on those burned a bot's whole rotation.
+        // A 429, captcha, CSRF or 5xx says nothing about the cookie — only a refusal retires it
         const failure = classifyRobloxFailure(error);
         if (failure === "rejected" || failure === "unknown")
           this.retireCookie(botId, cookie.cookie);

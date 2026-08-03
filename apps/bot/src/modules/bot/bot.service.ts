@@ -78,8 +78,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // clear or finally must not release a lock another attempt holds
   private readonly reconnecting = new Map<Bot["id"], symbol>();
   private readonly reconnectAttempts = new Map<Bot["id"], number>();
-  // Power-cycles run since this bot last held a socket. Escalating on every attempt past the
-  // threshold would cold-boot the guest in a loop and hold the host's only restart slot while doing it.
+  // Escalating on every attempt past the threshold cold-boots the guest in a loop
   private readonly emulatorEscalations = new Map<Bot["id"], number>();
   private readonly escalationExhaustedAlerted = new Set<Bot["id"]>();
   private readonly lastReconnectTime = new Map<Bot["id"], number>();
@@ -705,8 +704,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     const { ip, adbPort } = validateBotConnection(bot);
     const key = `${ip}:${adbPort}`;
 
-    // Past the cap a reboot is not the answer, and retrying one holds the host's only slot forever.
-    // A bare return, not a throw: stop cold-booting, but let the cheap relaunch below keep trying.
+    // Bare return, not a throw — stop cold-booting but let the cheap relaunch below keep trying
     const escalations = this.emulatorEscalations.get(bot.id) ?? 0;
     if (escalations >= MAX_EMULATOR_ESCALATIONS) {
       if (!this.escalationExhaustedAlerted.has(bot.id)) {
@@ -808,10 +806,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     await this.adbService.pushLuaScript(ip, adbPort);
   }
 
-  /**
-   * The bot's first cookie Roblox still accepts. Tries each in turn, because injecting a refused one
-   * strands the bot for good — it would fail the same way on every reconnect.
-   */
+  // Tries each in turn: injecting a refused cookie strands the bot on every future reconnect too
   private async getValidatedCookie(bot: Bot): Promise<BotCookie["cookie"]> {
     const cookies = await this.prisma.botCookie.findMany({
       where: { botId: bot.id },
@@ -832,8 +827,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         await this.roblox.getAuthenticatedUser(cookie);
         return cookie;
       } catch (error) {
-        // Only a refusal is worth trying the next cookie for. A 429 or a 5xx says nothing about this
-        // one, and walking the rest during a Roblox blip would report every cookie as dead.
+        // A 429 or 5xx says nothing about this cookie — walking on would mark them all dead
         const failure = classifyRobloxFailure(error);
         if (failure !== "rejected" && failure !== "unknown") throw error;
         this.logger.warn(

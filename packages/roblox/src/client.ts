@@ -43,9 +43,7 @@ interface ThumbnailEntry {
   state: string;
 }
 
-// Roblox answers a private or moderated asset with state "Completed" and a placeholder image, so the
-// URL is the only thing that says the art is missing. Verified against the live API: every affected
-// item on the fleet came back Completed while serving the PrivateImage placeholder.
+// A private asset answers "Completed" with a placeholder, so only the URL says the art is missing
 const PLACEHOLDER_THUMBNAIL_MARKERS = [
   "PrivateImage",
   "8bdcd57878e4ba66da6fad1b4c3b94f3",
@@ -271,8 +269,7 @@ export class RobloxClient {
         method: "GET",
       });
       for (const entry of data.data ?? []) {
-        // Anything but Completed is a thumbnail Roblox has not rendered; a placeholder is one it
-        // will not. Neither belongs in the map — a caller with no entry keeps whatever it stored.
+        // No entry means the caller keeps whatever image it already stored
         if (entry.state !== "Completed") continue;
         if (isPlaceholderThumbnail(entry.imageUrl)) continue;
         result.set(entry.targetId, entry.imageUrl);

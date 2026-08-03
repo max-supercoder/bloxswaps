@@ -324,9 +324,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         ) && !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
     );
 
-    // An admin waiting on this bot is served alone, and everyone else waits for the next pass. This
-    // can only ever be read from players who already hold an actionable leg here, so an admin simply
-    // sitting in the lobby — or one whose leg finishes or cancels — never holds the bot open.
+    // Read from players already holding a leg here, so an idle admin can never hold the bot open
     const admins = waiting.filter((p) => p.user?.roles.includes(Role.ADMIN));
     const serving = admins.length > 0 ? admins : waiting;
 
