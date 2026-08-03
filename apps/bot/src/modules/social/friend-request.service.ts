@@ -165,7 +165,7 @@ export class FriendRequestService {
     if (await this.handleImpersonator(lobbyOwnerId, userId)) return;
 
     try {
-      const success = await this.cookieManager.executeWithCookieRetry(
+      await this.cookieManager.executeWithCookieRetry(
         lobbyOwnerId,
         async (currentCookie) => {
           await this.retryService.withBackoff(
@@ -182,12 +182,6 @@ export class FriendRequestService {
           return true;
         },
       );
-
-      if (!success) {
-        this.logger.error(
-          `Failed to accept friend request from ${userId} for ${lobbyOwnerId} after trying multiple cookies`,
-        );
-      }
     } catch (error) {
       this.logger.error(
         `Failed to accept friend request for ${lobbyOwnerId}:`,

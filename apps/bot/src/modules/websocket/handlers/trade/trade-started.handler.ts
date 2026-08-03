@@ -171,9 +171,20 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     if (waitingAdmins.length === 0) return;
 
     // An admin holds a leg here, so presence decides the gate
+    // A roster we cannot read leaves the gate off — declining paying users on a failed read is worse
     const lobby = await this.ctx.gameSessionManager
       .getAllLobbyPlayers(bot.id)
-      .catch(() => []);
+      .catch((error) => {
+        this.log(
+          "warn",
+          "Lobby read failed while checking for a waiting admin",
+          {
+            botId: bot.id,
+            error: error instanceof Error ? error.message : String(error),
+          },
+        );
+        return [];
+      });
     const present = new Set(lobby.map((player) => String(player.userId)));
     const holder = waitingAdmins.find((admin) =>
       present.has(admin.robloxUserId),

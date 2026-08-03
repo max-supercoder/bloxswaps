@@ -60,31 +60,28 @@ export class CookieManagerService {
     return next;
   }
 
-  // Null once the attempts are spent or every cookie is refused — callers read that as no reading
+  // Throws once the attempts are spent, carrying the last failure rather than hiding it behind null
   async executeWithCookieRetry<T>(
     botId: Bot["id"],
     operation: (cookie: CookieInfo) => Promise<T>,
     maxAttempts = SOCIALS_CONFIG.retry.maxAttempts,
-  ): Promise<T | null> {
+  ): Promise<T> {
+    let lastError: unknown;
+
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      let cookie: CookieInfo;
-      try {
-        cookie = await this.getValidCookie(botId);
-      } catch {
-        return null;
-      }
+      const cookie = await this.getValidCookie(botId);
 
       try {
         return await operation(cookie);
       } catch (error) {
-        // A 429, captcha, CSRF or 5xx says nothing about the cookie — only a refusal retires it
-        const failure = classifyRobloxFailure(error);
-        if (failure === "rejected" || failure === "unknown")
+        lastError = error;
+        // Only a refusal retires — an unrecognised 4xx is our bug, not a dead identity
+        if (classifyRobloxFailure(error) === "rejected")
           this.retireCookie(botId, cookie.cookie);
       }
     }
 
-    return null;
+    throw lastError ?? new Error(`No cookie attempt ran for bot ${botId}`);
   }
 
   /** Forget what this bot's cookies are, including which were refused. */

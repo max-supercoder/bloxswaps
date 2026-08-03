@@ -837,9 +837,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         await this.roblox.getAuthenticatedUser(cookie);
         return cookie;
       } catch (error) {
-        // A 429 or 5xx says nothing about this cookie — walking on would mark them all dead
-        const failure = classifyRobloxFailure(error);
-        if (failure !== "rejected" && failure !== "unknown") throw error;
+        // Anything but a refusal says nothing about this cookie — walking on would mark them all dead
+        if (classifyRobloxFailure(error) !== "rejected") throw error;
         this.logger.warn(
           `Roblox refused a cookie for bot ${bot.name}, trying the next one`,
         );
