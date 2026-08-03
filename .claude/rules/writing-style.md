@@ -6,11 +6,42 @@ All generated code must match Ben's conventions — derived from the existing co
 
 - Minimal code. No abstractions until repetition forces it.
 - No comments on obvious code. One-line comment only when there's a gotcha or non-obvious intent.
+- **If it takes a paragraph to justify why a workaround is OK, the code is wrong — fix the code.** A
+  long comment is not documentation, it's a defect report written by the person who introduced it.
+  The usual shapes: explaining which of two sources wins (delete one), explaining why a value is a
+  lie in some cases (make it nullable and render it honestly), explaining why a deviation from a
+  documented design is acceptable (change the code or change the doc).
 - Constants go in a dedicated `constants/` file with a one-line comment if the value isn't self-explanatory.
 
 ```ts
 // THe number of seconds that a trade has to execute once created - set to 5 minutes
 export const TRADE_VALIDITY_TIMEOUT = 5 * 60;
+```
+
+## No Pass-Through Wrappers
+
+- Never wrap a call in a function that only forwards it. If the body is a single `return x.y()` with no added logic, delete the wrapper and call `x.y()` at the site. Same for a method that only re-exports a dependency's method, a hook that only returns a store selector, and an API-layer function that only calls another API-layer function.
+- A wrapper earns its place only when it adds something: a guard, a transform, error mapping, a narrowed type, or a stable identity a memo/dep-array actually needs.
+
+```ts
+// ❌ a name in front of a call
+callTheGetFunction: () => {
+  return this.function.get();
+}
+getBot(botId: Bot["id"]) {
+  return this.prisma.bot.findUnique({ where: { id: botId } });
+}
+
+// ✅ call it
+this.function.get();
+this.prisma.bot.findUnique({ where: { id: botId } });
+
+// ✅ a wrapper that earns it — throws instead of returning null
+async getBot(botId: Bot["id"]) {
+  const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
+  if (!bot) throw new NotFoundException(`Bot ${botId} not found`);
+  return bot;
+}
 ```
 
 ## Shared Code (`@bloxswaps/common`)

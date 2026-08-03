@@ -1,4 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
+import type { MessageType } from "@bloxswaps/common";
 import type { Bot, BotTrade, User } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import {
@@ -6,10 +7,10 @@ import {
   BOT_READ_RETRY_DELAY_MS,
   TRADE_ACTION_TIMEOUT_MS,
 } from "../../constants/bot.constants";
-import type { MessageType } from "../../constants/messaging.constants";
 import { SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS } from "../../constants/trade.constants";
 import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
+import type { BotStateNotifier } from "./bot-state-publisher.service";
 import type { GameData, TradeItem } from "./schemas";
 import {
   createBotActionRequest,
@@ -51,6 +52,10 @@ export class GameSessionManagerService implements OnModuleInit {
   private tradeHistory: Map<Bot["id"], TradeHistoryEntry[]> = new Map();
   private readonly LOADING_TIMEOUT_MS = 45000;
 
+  // Handed over by BotStatePublisherService at init — it reads this service, so injecting it here
+  // would be circular. Every call is fire-and-forget, so an unset notifier is a silent no-op.
+  private botStateNotifier: BotStateNotifier | null = null;
+
   constructor(
     private readonly wsManager: WebSocketManagerService,
     private readonly messagingService: MessagingService,
@@ -59,6 +64,10 @@ export class GameSessionManagerService implements OnModuleInit {
 
   onModuleInit(): void {
     this.robloxBlockQueueService.setGameSessionManager(this);
+  }
+
+  setBotStateNotifier(notifier: BotStateNotifier): void {
+    this.botStateNotifier = notifier;
   }
 
   recordTradeEvent(
@@ -127,6 +136,7 @@ export class GameSessionManagerService implements OnModuleInit {
       startedAt: tradeState.startedAt ?? Date.now(),
     };
     this.updateBotStateAndNotify(botId, { currentTrade: stamped });
+    this.botStateNotifier?.publish(botId);
   }
 
   clearBotTrade(botId: Bot["id"], expectedTradeId?: BotTrade["id"]): void {
@@ -141,6 +151,7 @@ export class GameSessionManagerService implements OnModuleInit {
         : undefined,
     );
     this.updateBotStateAndNotify(botId, { currentTrade: null });
+    this.botStateNotifier?.publish(botId);
   }
 
   async sendBotAction(

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { BotStateSnapshot } from "@bloxswaps/common";
 import type { Bot, BotTrade, ItemDetails } from "@bloxswaps/database";
 import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
@@ -252,6 +253,31 @@ export class RedisClient {
       if (Number.isInteger(count) && count >= 0) snapshot[botId] = count;
     }
     return snapshot;
+  }
+
+  /**
+   * The ops console's per-bot read model — the runtime half only; identity stays on the `bot` row.
+   * Dead-man switch like bots:live: a dead bot service expires the console's fleet instead of
+   * leaving it stale on screen.
+   */
+  async setBotState(
+    botId: Bot["id"],
+    state: BotStateSnapshot,
+    ttlSeconds: number,
+  ): Promise<void> {
+    const fields: Record<string, string> = {};
+    for (const [field, value] of Object.entries(state)) {
+      // The reader JSON.parses every field and undefined is not JSON — no reading means null
+      if (value === undefined)
+        throw new Error(`Bot state field "${field}" is undefined, not null`);
+      fields[field] = JSON.stringify(value);
+    }
+
+    const key = `bot:state:${botId}`;
+    const multi = this.client.multi();
+    multi.hSet(key, fields);
+    multi.expire(key, ttlSeconds);
+    await multi.exec();
   }
 
   /**

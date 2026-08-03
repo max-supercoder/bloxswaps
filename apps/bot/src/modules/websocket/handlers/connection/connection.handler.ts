@@ -1,17 +1,19 @@
-import { actionableLegs, checkImpersonationPair } from "@bloxswaps/common";
+import {
+  actionableLegs,
+  checkImpersonationPair,
+  LOBBY_COUNT_TTL_SECONDS,
+} from "@bloxswaps/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { BotWebSocket } from "../../../../common/types/connection.types";
-import {
-  LOBBY_CLEANING_INTERVAL,
-  LOBBY_COUNT_TTL_SECONDS,
-} from "../../../../constants/bot.constants";
+import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { InventorySyncTask } from "../../../task/inventory-sync.task";
 import { TaskManagerService } from "../../../task/task-manager.service";
+import { BotStatePublisherService } from "../../bot-state-publisher.service";
 import type { GameSessionManagerService } from "../../game-session-manager.service";
 import type { OnConnectMessage } from "../../schemas";
 import { WebSocketManagerService } from "../../websocket-manager.service";
@@ -49,6 +51,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     private readonly configService: ConfigService,
     private readonly redis: RedisService,
     private readonly pubSub: PubSubService,
+    private readonly botStatePublisher: BotStatePublisherService,
   ) {
     super(ctx);
   }
@@ -57,6 +60,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   // write refreshes the dead-man TTL every check; the publish is deduped against the last success.
   // Both fire-and-forget: the next lobby check retries.
   private syncLobbyCount(botId: Bot["id"], playerCount: number): void {
+    this.botStatePublisher.recordLobbyReconcile(botId, playerCount);
     this.redis
       .setBotLobbyCount(botId, playerCount, LOBBY_COUNT_TTL_SECONDS)
       .catch((error) =>
@@ -75,6 +79,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   // lobby to subscribers — a live count is always ≥1 (the bot holds a seat), so 0 means "lobby gone".
   private clearLobbyCount(botId: Bot["id"]): void {
     this.publishedLobbyCounts.delete(botId);
+    this.botStatePublisher.clearLobby(botId);
     this.redis
       .clearBotLobbyCount(botId)
       .catch((error) =>
@@ -391,6 +396,8 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         isAuthenticated: true,
       });
 
+      this.botStatePublisher.publish(botId);
+
       // Trigger inventory sync immediately upon successful authentication
       this.triggerInventorySync(botId);
 
@@ -462,6 +469,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         .executeTask(syncTask)
         .then((result) => {
           if (result) {
+            this.botStatePublisher.recordInventorySync(botId);
             this.log("info", "Inventory sync completed successfully", {
               botId,
             });

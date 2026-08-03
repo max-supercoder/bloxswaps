@@ -2,6 +2,7 @@ import {
   actionableLegs,
   depositCancelCascades,
   isDepositLeg,
+  MESSAGE_TYPES,
 } from "@bloxswaps/common";
 import type {
   Bot,
@@ -16,7 +17,6 @@ import type {
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
 import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
-import { MESSAGE_TYPES } from "../../../constants/messaging.constants";
 import type { EventType, TradeItem, WebSocketMessage } from "../schemas";
 import {
   buildMessageLogContext,

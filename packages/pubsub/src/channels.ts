@@ -1,6 +1,7 @@
 import {
   balanceUpdateMessageSchema,
   botLobbyMessageSchema,
+  botStateMessageSchema,
   inventoryRequestCompletedMessageSchema,
   itemQuantityMessageSchema,
   tradeStatusMessageSchema,
@@ -12,6 +13,7 @@ export const CHANNELS = {
   "trade:status": tradeStatusMessageSchema,
   "balance:update": balanceUpdateMessageSchema,
   "bot:lobby": botLobbyMessageSchema,
+  "bot:state": botStateMessageSchema,
 } as const;
 
 export type ChannelName = keyof typeof CHANNELS;

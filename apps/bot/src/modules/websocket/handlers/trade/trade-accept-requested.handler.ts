@@ -1,6 +1,6 @@
+import { MESSAGE_TYPES } from "@bloxswaps/common";
 import { type Bot, TradeCancelReason, TradeRole } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
-import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { FRAUD_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { TradeAcceptRequestedMessage, TradeItem } from "../../schemas";
