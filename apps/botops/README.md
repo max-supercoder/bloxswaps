@@ -42,24 +42,25 @@ All server-side; there are no `NEXT_PUBLIC_` vars. Validated in `env.mts`
 | `DATABASE_URL` | yes | Postgres holding the roster, the cookie rows and the open trade legs. Read-only. |
 | `BOT_SOCKETIO_URL` | to send commands | Base URL of the bot gateway's Socket.IO server. |
 | `SITE_AUTH_KEY` | to send commands | Admin key the bot gateway checks before accepting an operator command. |
-| `CF_ACCESS_TEAM_DOMAIN` | yes | Cloudflare Access team domain, e.g. `bloxswaps.cloudflareaccess.com`. |
-| `CF_ACCESS_AUD` | yes | Cloudflare Access application audience tag. |
-| `BOTOPS_ADMIN_EMAILS` | yes | Comma-separated emails granted the admin role. |
-| `BOTOPS_MODERATOR_EMAILS` | no | Comma-separated emails granted the moderator role. |
+| `BOTOPS_ALB_ARN` | yes | ARN of the load balancer in front of the console. The signed identity is only trusted when the assertion's `signer` equals it. |
+| `PROXY_URL` | to check cookies | Our proxy, so cookie checks never hit `*.roblox.com` from a datacenter IP. |
+| `PROXY_KEY` | to check cookies | Key the proxy checks. |
+| `AWS_REGION` | no | Where the load balancer publishes its signing keys. Defaults to `us-east-2`. |
 
-An Access identity in neither allowlist resolves to `role: none` and sees the no-access page, so
-`BOTOPS_ADMIN_EMAILS` has to be set before anyone can use the deployed console.
+Roles come from Identity Center groups, not from anything in this repo: `Administrators` grants
+admin and `Engineers` grants moderator, mapped in `src/constants/access.ts`. Add or remove people
+in AWS and nothing here changes. Somebody in neither group resolves to `role: none` and sees the
+no-access page.
 
 Every value is optional in the Zod schema and guarded at its consumer instead, so a missing one
 throws a specific error rather than failing the whole boot. The auth gate throws a 500 when
-`CF_ACCESS_*` are unset, so a deployed console can never serve fleet state unauthenticated.
+`BOTOPS_ALB_ARN` is unset, so a deployed console can never serve fleet state unauthenticated.
 
 ## Running it locally
 
 Nothing sits in front of the origin on localhost, so `src/server/access.ts` resolves a development
-operator instead — `local-dev@botops.invalid`, admin unless you put that address in
-`BOTOPS_MODERATOR_EMAILS`. It requires **both** `process.env.NODE_ENV === "development"` and
-`CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` unset. `next build` hard-codes `NODE_ENV` to
+operator instead — `local-dev@botops.invalid`, always admin. It requires **both**
+`process.env.NODE_ENV === "development"` and `BOTOPS_ALB_ARN` unset. `next build` hard-codes `NODE_ENV` to
 `"production"`, so a production bundle cannot take that branch. Every request that does logs a
 `botops: NOT AUTHENTICATED` warning to the server console, and the sidebar footer carries a
 `LOCAL DEV` marker under your email — if you cannot see that marker, you are not on the local login.
@@ -74,7 +75,7 @@ DATABASE_URL=postgresql://<prod postgres host>:5432/<db>
 
 **You must be on the VPN.** Neither prod Redis nor prod Postgres is reachable from a normal
 connection; both sit inside the VPC and both will simply time out until the tunnel is up. Leave
-`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` and `SITE_AUTH_KEY` unset.
+`BOTOPS_ALB_ARN` and `SITE_AUTH_KEY` unset.
 
 ### Leave `BOT_SOCKETIO_URL` unset
 
