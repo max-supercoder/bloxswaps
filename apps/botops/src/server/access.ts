@@ -1,102 +1,144 @@
 import { env } from "@botops/env.mts";
+import {
+  GROUP_CLAIM_NAMES,
+  ROLE_BY_IDENTITY_CENTER_GROUP,
+} from "@botops/src/constants/access";
 import { canRun } from "@botops/src/lib/access";
 import type { BotCommandName } from "@botops/src/types/bot-command";
 import type { Operator } from "@botops/src/types/operator";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { importSPKI, type JWTPayload, jwtVerify, type KeyLike } from "jose";
 import { RouteError } from "./errors";
 
-const ASSERTION_HEADER = "Cf-Access-Jwt-Assertion";
-const EMAIL_HEADER = "Cf-Access-Authenticated-User-Email";
+// Signed by the load balancer once Cognito has federated the sign-in to Identity Center
+const DATA_HEADER = "x-amzn-oidc-data";
+const IDENTITY_HEADER = "x-amzn-oidc-identity";
 
-// RFC 2606 reserves .invalid, so this can never collide with a real Access identity
+// The ALB signs ES256 and publishes the matching public key per region, keyed by the token's kid
+const ALB_KEY_ALGORITHM = "ES256";
+const albKeyUrl = (region: string, kid: string) =>
+  `https://public-keys.auth.elb.${region}.amazonaws.com/${kid}`;
+
+// RFC 2606 reserves .invalid, so this can never collide with a real Identity Center identity
 const DEV_OPERATOR_EMAIL = "local-dev@botops.invalid";
 
-let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
+const keyCache = new Map<string, Promise<KeyLike>>();
 
-const getJwks = (teamDomain: string) => {
-  jwks ??= createRemoteJWKSet(new URL(`${teamDomain}/cdn-cgi/access/certs`));
-  return jwks;
+const getAlbKey = (region: string, kid: string) => {
+  const cached = keyCache.get(kid);
+  if (cached) return cached;
+
+  const pending = fetch(albKeyUrl(region, kid))
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new RouteError(
+          `The load balancer's public key ${kid} could not be fetched (${response.status})`,
+          401,
+        );
+      }
+      return importSPKI(await response.text(), ALB_KEY_ALGORITHM);
+    })
+    .catch((error: unknown) => {
+      // A failed fetch must not stay cached, or one blip locks the console out until a restart
+      keyCache.delete(kid);
+      throw error;
+    });
+
+  keyCache.set(kid, pending);
+  return pending;
 };
 
-const parseEmailList = (value: string | undefined) =>
-  (value ?? "")
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
+// Group names arrive as an array, a lone string, or a bracketed list depending on the mapping
+const readGroups = (payload: JWTPayload): string[] => {
+  const claim = GROUP_CLAIM_NAMES.map((name) => payload[name]).find(
+    (value) => value !== undefined,
+  );
 
-// User has no email column and nothing maps an Access identity to roles, so the allowlist is env
-const resolveRole = (email: Operator["email"]): Operator["role"] => {
-  if (parseEmailList(env.BOTOPS_ADMIN_EMAILS).includes(email)) return "admin";
-  if (parseEmailList(env.BOTOPS_MODERATOR_EMAILS).includes(email)) {
-    return "moderator";
-  }
-  return "none";
+  if (Array.isArray(claim)) return claim.map(String);
+  if (typeof claim !== "string") return [];
+  return claim
+    .replace(/^\[|\]$/g, "")
+    .split(",")
+    .map((group) => group.trim())
+    .filter(Boolean);
+};
+
+// Most privileged group wins, so adding someone to Administrators is enough on its own
+const resolveRole = (groups: string[]): Operator["role"] => {
+  const roles = groups
+    .map((group) => ROLE_BY_IDENTITY_CENTER_GROUP[group])
+    .filter(Boolean);
+  if (roles.includes("admin")) return "admin";
+  return roles[0] ?? "none";
 };
 
 export const verifyAccess = async (headers: Headers): Promise<Operator> => {
-  const { CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD } = env;
+  const { AWS_REGION, BOTOPS_ALB_ARN } = env;
 
-  // No Cloudflare on localhost; `next build` pins NODE_ENV=production so a deploy cannot reach this
-  if (
-    process.env.NODE_ENV === "development" &&
-    !CF_ACCESS_TEAM_DOMAIN &&
-    !CF_ACCESS_AUD
-  ) {
-    const allowlisted = resolveRole(DEV_OPERATOR_EMAIL);
-    // Admin by default; add the address to BOTOPS_MODERATOR_EMAILS to see the moderator view
-    const role = allowlisted === "none" ? "admin" : allowlisted;
-
+  // No load balancer on localhost; `next build` pins NODE_ENV=production so a deploy can't reach this
+  if (process.env.NODE_ENV === "development" && !BOTOPS_ALB_ARN) {
     console.warn(
-      `botops: NOT AUTHENTICATED — Cloudflare Access is unconfigured, so this request runs as the local development operator ${DEV_OPERATOR_EMAIL} with the ${role} role.`,
+      `botops: NOT AUTHENTICATED — no load balancer is configured, so this request runs as the local development operator ${DEV_OPERATOR_EMAIL} with the admin role.`,
     );
-
-    return { email: DEV_OPERATOR_EMAIL, local: true, role };
+    return { email: DEV_OPERATOR_EMAIL, local: true, role: "admin" };
   }
 
-  if (!CF_ACCESS_TEAM_DOMAIN || !CF_ACCESS_AUD) {
+  if (!BOTOPS_ALB_ARN) {
     throw new RouteError(
-      "CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD must be set — this origin serves live fleet state and cannot run unauthenticated",
+      "BOTOPS_ALB_ARN must be set — this origin serves live fleet state and cannot run unauthenticated",
       500,
     );
   }
 
-  const assertion = headers.get(ASSERTION_HEADER);
+  const assertion = headers.get(DATA_HEADER);
   if (!assertion) {
     throw new RouteError(
-      `Missing ${ASSERTION_HEADER} — reach the console through Cloudflare Access`,
+      `Missing ${DATA_HEADER} — reach the console through the load balancer, not the task directly`,
       401,
     );
   }
 
   const { payload } = await jwtVerify(
     assertion,
-    getJwks(CF_ACCESS_TEAM_DOMAIN),
-    { issuer: CF_ACCESS_TEAM_DOMAIN, audience: CF_ACCESS_AUD },
+    (header) => {
+      // Without this any load balancer in the region could mint a token this endpoint would trust
+      if (header.signer !== BOTOPS_ALB_ARN) {
+        throw new RouteError(
+          "The assertion was signed by a different load balancer",
+          401,
+        );
+      }
+      if (!header.kid) {
+        throw new RouteError("The assertion names no signing key", 401);
+      }
+      return getAlbKey(AWS_REGION, header.kid);
+    },
+    { algorithms: [ALB_KEY_ALGORITHM] },
   ).catch((error: unknown) => {
+    if (error instanceof RouteError) throw error;
     throw new RouteError(
-      `Cloudflare Access assertion rejected: ${error instanceof Error ? error.message : "unknown error"}`,
+      `Load balancer assertion rejected: ${error instanceof Error ? error.message : "unknown error"}`,
       401,
     );
   });
 
   if (typeof payload.email !== "string") {
-    throw new RouteError(
-      "Cloudflare Access assertion carries no email claim",
-      401,
-    );
+    throw new RouteError("The assertion carries no email claim", 401);
   }
-  const email = payload.email.toLowerCase();
 
   // The header is spoofable on its own, so it has to agree with the signed claim
-  const headerEmail = headers.get(EMAIL_HEADER)?.toLowerCase();
-  if (headerEmail && headerEmail !== email) {
+  const headerIdentity = headers.get(IDENTITY_HEADER);
+  if (headerIdentity && payload.sub && headerIdentity !== payload.sub) {
     throw new RouteError(
-      `${EMAIL_HEADER} does not match the signed Access identity`,
+      `${IDENTITY_HEADER} does not match the signed identity`,
       401,
     );
   }
 
-  return { email, local: false, role: resolveRole(email) };
+  return {
+    email: payload.email.toLowerCase(),
+    local: false,
+    role: resolveRole(readGroups(payload)),
+  };
 };
 
 export const assertAdmin = (operator: Operator, action: string) => {

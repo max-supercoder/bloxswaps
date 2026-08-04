@@ -26,10 +26,10 @@ export function NoAccess({ email }: { email: Operator["email"] }) {
           </h2>
         </div>
         <p className="text-[12.5px] text-muted leading-[1.6] text-pretty">
-          Cloudflare Access let you in, but{" "}
-          <span className="text-foreground">{email}</span> has no admin or
-          moderator role on Bloxswaps, so there&apos;s nothing here you can see
-          yet. Ask an admin to add your role, then reload.
+          AWS signed you in, but{" "}
+          <span className="text-foreground">{email}</span> is in neither
+          operators group, so there&apos;s nothing here you can see yet. Ask an
+          admin to add you in Identity Center, then reload.
         </p>
         <div className="mt-[18px] flex gap-2">
           <button

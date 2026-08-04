@@ -13,13 +13,10 @@ export const env = createEnv({
     // Cookie checks go through our proxy — never straight at roblox.com from a datacenter IP
     PROXY_URL: z.string().url().optional(),
     PROXY_KEY: z.string().optional(),
-    // Cloudflare Access. Unset locally; the deployed console sits behind the tunnel.
-    CF_ACCESS_TEAM_DOMAIN: z.string().optional(),
-    CF_ACCESS_AUD: z.string().optional(),
-    // Comma-separated operator allowlists. User has no email column, so an Access identity cannot
-    // be resolved to User.roles until apps/api exposes an endpoint keyed on the operator's email.
-    BOTOPS_ADMIN_EMAILS: z.string().optional(),
-    BOTOPS_MODERATOR_EMAILS: z.string().optional(),
+    // Where the ALB publishes its signing keys. Unset locally; the deployed console sits behind one.
+    AWS_REGION: z.string().default("us-east-2"),
+    // The one load balancer whose signature is trusted — see access.ts for why this is not optional
+    BOTOPS_ALB_ARN: z.string().optional(),
   },
   runtimeEnv: {
     REDIS_URL: process.env.REDIS_URL,
@@ -28,10 +25,8 @@ export const env = createEnv({
     SITE_AUTH_KEY: process.env.SITE_AUTH_KEY,
     PROXY_URL: process.env.PROXY_URL,
     PROXY_KEY: process.env.PROXY_KEY,
-    CF_ACCESS_TEAM_DOMAIN: process.env.CF_ACCESS_TEAM_DOMAIN,
-    CF_ACCESS_AUD: process.env.CF_ACCESS_AUD,
-    BOTOPS_ADMIN_EMAILS: process.env.BOTOPS_ADMIN_EMAILS,
-    BOTOPS_MODERATOR_EMAILS: process.env.BOTOPS_MODERATOR_EMAILS,
+    AWS_REGION: process.env.AWS_REGION,
+    BOTOPS_ALB_ARN: process.env.BOTOPS_ALB_ARN,
   },
 });
 

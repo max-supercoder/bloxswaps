@@ -44,7 +44,7 @@ const BANNERS: Record<Exclude<ConnectionState, "live">, Banner> = {
     icon: LockKeyIcon,
     title: "Session expired",
     body: () =>
-      "Your Cloudflare Access session ended, so nothing on this page is updating. Reload to sign back in.",
+      "Your AWS session ended, so nothing on this page is updating. Reload to sign back in.",
     cta: "Reload",
     iconClass: "text-danger",
     panelClass:
