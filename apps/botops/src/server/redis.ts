@@ -67,11 +67,6 @@ const botStateSnapshotSchema = z.object({
       startedAt: z.number().nullable(),
     })
     .nullable(),
-  budgets: z.object({
-    block: z.number().int(),
-    unblock: z.number().int(),
-    unfriend: z.number().int().nullable(),
-  }),
   lists: z
     .object({ blocklist: z.number().int(), friends: z.number().int() })
     .nullable(),

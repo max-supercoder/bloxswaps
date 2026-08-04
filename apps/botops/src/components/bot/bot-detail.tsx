@@ -1,11 +1,6 @@
 "use client";
 
-import type {
-  BotBudgets,
-  BotLists,
-  BotStateSnapshot,
-  BotWsState,
-} from "@bloxswaps/common";
+import type { BotLists, BotStateSnapshot, BotWsState } from "@bloxswaps/common";
 import {
   ACCOUNT_LIST_LIMIT,
   EMULATOR_RESTART_TIMEOUT_MS,
@@ -13,15 +8,14 @@ import {
   LOBBY_COUNT_TTL_SECONDS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
   MAX_TRADE_TIMEOUT,
-  ROBLOX_BLOCK_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
-  ROBLOX_UNFRIEND_RATE_LIMIT,
   WS_HEARTBEAT_INTERVAL,
   WS_MAX_MISSED_PONGS,
 } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { CookiesPanel } from "@botops/src/components/bot/cookies-panel";
 import { LobbyPanel } from "@botops/src/components/bot/lobby-panel";
+import { TradePanel } from "@botops/src/components/bot/trade-panel";
 import { FIX_ICONS } from "@botops/src/components/fix-icons";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
@@ -92,10 +86,6 @@ import { notFound, useRouter } from "next/navigation";
 const HEADER_BUTTON_CLASS = "h-7 px-2.5 text-[11.5px]";
 const PANEL_BUTTON_CLASS = "h-[30px] px-[11px] text-[12px]";
 
-const UNFRIEND_WARNING_LEFT = 3;
-
-const SNAPSHOT_UNREPORTED =
-  "This bot is not publishing a read model at all, so nothing about this minute is known.";
 const LISTS_UNREPORTED =
   "This bot is not reporting the size of its friends list or its blocklist.";
 
@@ -250,12 +240,6 @@ const tradeNote = (snapshot: Snapshot, elapsedSeconds: number | null) => {
       ? "no start time on record"
       : `${MAX_TRADE_TIMEOUT}s cap`;
   return `${robloxUsername} · botTrade #${botTradeId} · ${cap}`;
-};
-
-const blockSeverity = (left: BotBudgets["block"]): Severity => {
-  if (left === 0) return "danger";
-  if (left === 1) return "warn";
-  return "ok";
 };
 
 const listSeverity = (size: BotLists["blocklist"]): Severity =>
@@ -637,45 +621,6 @@ function Unreported({ reason }: { reason: string }) {
   );
 }
 
-function BudgetMeters({ budgets }: { budgets: BotBudgets }) {
-  return (
-    <>
-      <Meter
-        label="block-user"
-        maxValue={ROBLOX_BLOCK_RATE_LIMIT}
-        severity={blockSeverity(budgets.block)}
-        value={budgets.block}
-        valueLabel={`${budgets.block} of ${ROBLOX_BLOCK_RATE_LIMIT} left`}
-      />
-      <Meter
-        label="unblock-user"
-        maxValue={ROBLOX_UNBLOCK_RATE_LIMIT}
-        severity="ok"
-        value={budgets.unblock}
-        valueLabel={`${budgets.unblock} of ${ROBLOX_UNBLOCK_RATE_LIMIT} left`}
-      />
-      {/* Nothing counts unfriend calls — the limit is worth naming, the remainder is not */}
-      <Meter
-        label="unfriend"
-        maxValue={ROBLOX_UNFRIEND_RATE_LIMIT}
-        severity={
-          budgets.unfriend === null
-            ? "unknown"
-            : budgets.unfriend < UNFRIEND_WARNING_LEFT
-              ? "warn"
-              : "ok"
-        }
-        value={budgets.unfriend ?? 0}
-        valueLabel={
-          budgets.unfriend === null
-            ? `${ROBLOX_UNFRIEND_RATE_LIMIT} a minute — how many are left is not reported`
-            : `${budgets.unfriend} of ${ROBLOX_UNFRIEND_RATE_LIMIT} left`
-        }
-      />
-    </>
-  );
-}
-
 function ListMeters({ lists }: { lists: BotLists }) {
   return (
     <>
@@ -709,24 +654,12 @@ function ListMeters({ lists }: { lists: BotLists }) {
   );
 }
 
-function BudgetPanel({ bot }: { bot: BotState }) {
-  const budgets = bot.snapshot?.budgets ?? null;
+function ListsPanel({ bot }: { bot: BotState }) {
   const lists = bot.snapshot?.lists ?? null;
 
   return (
-    <Panel meta="per account, per 60s" title="Roblox rate-limit budget">
+    <Panel meta="per account" title="Account lists">
       <div className="p-pane">
-        <div className="flex flex-col gap-2.5">
-          {/* Null only when the whole snapshot is missing — the producer always counts budgets */}
-          {budgets === null ? (
-            <Unreported reason={SNAPSHOT_UNREPORTED} />
-          ) : (
-            <BudgetMeters budgets={budgets} />
-          )}
-        </div>
-
-        <div className="my-3 h-px bg-separator" />
-
         <div className="flex flex-col gap-2.5">
           {lists === null ? (
             <Unreported reason={LISTS_UNREPORTED} />
@@ -972,6 +905,11 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
               Limits
               <Tabs.Indicator />
             </Tabs.Tab>
+            {/* Enabled off the snapshot's leg, so the tab is live the moment a trade starts */}
+            <Tabs.Tab id="trade" isDisabled={!bot.snapshot?.trade}>
+              Trade
+              <Tabs.Indicator />
+            </Tabs.Tab>
             <Tabs.Tab id="lobby" isDisabled={!socketOpen}>
               Lobby
               <Tabs.Indicator />
@@ -996,7 +934,11 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
         </Tabs.Panel>
 
         <Tabs.Panel className="pt-3" id="limits">
-          <BudgetPanel bot={bot} />
+          <ListsPanel bot={bot} />
+        </Tabs.Panel>
+
+        <Tabs.Panel className="pt-3" id="trade">
+          <TradePanel botId={bot.botId} now={now} />
         </Tabs.Panel>
 
         <Tabs.Panel className="pt-3" id="lobby">

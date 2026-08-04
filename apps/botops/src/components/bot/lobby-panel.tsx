@@ -1,6 +1,5 @@
 "use client";
 
-import type { BotBudgets } from "@bloxswaps/common";
 import {
   MESSAGE_TEMPLATES,
   MM2_LOBBY_MAX_PLAYERS,
@@ -103,22 +102,10 @@ const lobbyCountNote = (ageSeconds: number | null) => {
   return `reconciled ${formatAge(ageSeconds)}`;
 };
 
-// With no budget reported the confirm says what the call costs, never what is left
-const blockBudgetImpact = (budgets: BotBudgets | null): Impact => {
-  if (budgets === null)
-    return {
-      text: `Spends 1 of the ${ROBLOX_BLOCK_RATE_LIMIT} block-user calls a minute — how many are left is not reported`,
-      severity: "warn",
-    };
-  if (budgets.block === 0)
-    return {
-      text: "No block-user calls left this minute — Roblox will reject it",
-      severity: "danger",
-    };
-  return {
-    text: `Spends 1 of ${ROBLOX_BLOCK_RATE_LIMIT} block-user calls this minute`,
-    severity: "ok",
-  };
+// Nothing counts what is left, so the confirm states the call's cost and claims nothing more
+const BLOCK_BUDGET_IMPACT: Impact = {
+  text: `Spends 1 of the ${ROBLOX_BLOCK_RATE_LIMIT} block-user calls a minute`,
+  severity: "ok",
 };
 
 interface ActionButtonProps {
@@ -292,7 +279,7 @@ function PlayerRow({
       cta: "Block now",
       impacts: [
         { text: "Removed from the lobby within seconds", severity: "warn" },
-        blockBudgetImpact(bot.snapshot?.budgets ?? null),
+        BLOCK_BUDGET_IMPACT,
         { text: "Auto-unblocked after 30s by the scheduler", severity: "ok" },
       ],
       onRun: () =>
@@ -497,7 +484,6 @@ function LobbyBody({ bot }: { bot: BotState }) {
   }
   if (!lobby) return <EmptyState message="Reading the lobby…" />;
 
-  const budgets = bot.snapshot?.budgets ?? null;
   const reconciledAt = bot.snapshot?.lobby?.reconciledAt ?? null;
   const countAge =
     reconciledAt === null ? null : secondsSince(reconciledAt, now);
@@ -559,16 +545,6 @@ function LobbyBody({ bot }: { bot: BotState }) {
           note="15s warning sent"
           tone={lobby.delayedBlocks > 0 ? "warn" : undefined}
           value={String(lobby.delayedBlocks)}
-        />
-        <LobbyStat
-          label="Block budget"
-          note="per 60s, per account"
-          tone={budgets?.block === 0 ? "danger" : undefined}
-          value={
-            budgets === null
-              ? null
-              : `${budgets.block}/${ROBLOX_BLOCK_RATE_LIMIT}`
-          }
         />
       </div>
 

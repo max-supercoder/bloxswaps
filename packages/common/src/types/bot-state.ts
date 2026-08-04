@@ -35,14 +35,6 @@ export interface BotTradeSnapshot {
   startedAt: number | null;
 }
 
-// Roblox calls left in each per-account, per-60s bucket
-export interface BotBudgets {
-  block: number;
-  unblock: number;
-  // Nothing counts unfriend calls — ROBLOX_UNFRIEND_RATE_LIMIT is a batch size, not a budget
-  unfriend: number | null;
-}
-
 export interface BotLists {
   blocklist: number;
   friends: number;
@@ -56,8 +48,6 @@ export interface BotStateSnapshot {
   recovery: BotRecoveryState | null;
   // Null means no leg is IN_PROGRESS for this bot
   trade: BotTradeSnapshot | null;
-  // Counted in-process and always readable, unlike the fields a dead subsystem leaves null
-  budgets: BotBudgets;
   lists: BotLists | null;
   inventorySyncedAt: number | null;
 }

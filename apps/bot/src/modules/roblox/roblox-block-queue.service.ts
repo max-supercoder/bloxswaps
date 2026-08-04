@@ -1,5 +1,4 @@
 import {
-  type BotBudgets,
   ROBLOX_BLOCK_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
 } from "@bloxswaps/common";
@@ -45,7 +44,7 @@ interface ActiveBlockState {
 
 type QueueType = "block" | "unblock";
 
-// Roblox's per-account block/unblock budgets are counted over a rolling minute
+// Roblox meters block/unblock per account over a rolling minute
 const RATE_LIMIT_WINDOW_MS = 60_000;
 
 // Interface for the GameSessionManager dependency (injected later, not at construction)
@@ -488,7 +487,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
         if ((this.rateLimitedUntil.get(`${type}:${botId}`) ?? 0) > now)
           continue;
         // Reset this bot's counter if the 60s window has rolled over
-        if (now - (resetMap.get(botId) ?? now) >= 60000) {
+        if (now - (resetMap.get(botId) ?? now) >= RATE_LIMIT_WINDOW_MS) {
           countMap.set(botId, 0);
           resetMap.set(botId, now);
         }
@@ -725,39 +724,5 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    */
   isUserBlocked(userId: number, botId: Bot["id"]): boolean {
     return Boolean(this.blockedUsersByBot.get(botId)?.has(userId));
-  }
-
-  /**
-   * Calls left in the current window. `processQueue` rolls the counters over lazily, so a read has to
-   * apply the rollover itself — but never write it back, or the queue takes a window it never had.
-   */
-  budgets(botId: Bot["id"]): BotBudgets {
-    const now = Date.now();
-    const remaining = (
-      counts: Map<Bot["id"], number>,
-      resets: Map<Bot["id"], number>,
-      limit: number,
-    ) => {
-      const windowStarted = resets.get(botId);
-      if (windowStarted === undefined) return limit;
-      // Mirrors the 60000 in processQueue's rollover check
-      if (now - windowStarted >= RATE_LIMIT_WINDOW_MS) return limit;
-      return Math.max(0, limit - (counts.get(botId) ?? 0));
-    };
-
-    return {
-      block: remaining(
-        this.blockCountByBot,
-        this.blockResetByBot,
-        ROBLOX_BLOCK_RATE_LIMIT,
-      ),
-      unblock: remaining(
-        this.unblockCountByBot,
-        this.unblockResetByBot,
-        ROBLOX_UNBLOCK_RATE_LIMIT,
-      ),
-      // Nothing counts unfriend calls — ROBLOX_UNFRIEND_RATE_LIMIT is a batch size, not a budget
-      unfriend: null,
-    };
   }
 }

@@ -8,7 +8,6 @@ import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import { WebSocket } from "ws";
 import { BotService } from "../bot/bot.service";
-import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 import { SocialService } from "../social/social.service";
 import { GameSessionManagerService } from "./game-session-manager.service";
 
@@ -36,7 +35,6 @@ export class BotStatePublisherService
     private readonly gameSessionManager: GameSessionManagerService,
     private readonly botService: BotService,
     private readonly socialService: SocialService,
-    private readonly blockQueue: RobloxBlockQueueService,
     private readonly redis: RedisService,
     private readonly pubSub: PubSubService,
   ) {}
@@ -114,7 +112,6 @@ export class BotStatePublisherService
             startedAt: trade.startedAt ?? null,
           }
         : null,
-      budgets: this.blockQueue.budgets(botId),
       lists: this.socialService.listSizes(botId),
       inventorySyncedAt: this.inventorySyncedAt.get(botId) ?? null,
     };
