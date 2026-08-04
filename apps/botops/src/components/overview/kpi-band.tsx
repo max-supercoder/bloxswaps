@@ -89,12 +89,6 @@ export function KpiBand({ bots, now }: { bots: BotState[]; now: number }) {
       </KpiCard>
 
       <KpiCard
-        label="Fleet uptime · 7d"
-        note="The bot snapshot holds no history, so there is nothing to average yet"
-        value="—"
-      />
-
-      <KpiCard
         label="Trades in flight"
         note={tradeNote(inFlight, tradeAges)}
         unit="bots"
