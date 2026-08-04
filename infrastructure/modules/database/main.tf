@@ -38,6 +38,20 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_bot_api" {
   description                  = "Allow PostgreSQL access from bot API ECS Service"
 }
 
+# botops is optional per-environment, so skip when no botops SG is supplied
+resource "aws_vpc_security_group_ingress_rule" "db_from_botops" {
+  count = var.botops_sg_id == null ? 0 : 1
+
+  security_group_id = aws_security_group.db.id
+
+  referenced_security_group_id = var.botops_sg_id
+
+  from_port   = 5432
+  to_port     = 5432
+  ip_protocol = "tcp"
+  description = "Allow PostgreSQL access from botops ECS Service"
+}
+
 # Grafana is optional per-environment, so skip when no Grafana SG is supplied
 resource "aws_vpc_security_group_ingress_rule" "db_from_grafana" {
   count = var.grafana_sg_id == null ? 0 : 1
