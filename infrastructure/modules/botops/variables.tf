@@ -98,3 +98,14 @@ variable "memory" {
   type        = number
   default     = 1024
 }
+
+variable "identity_store_id" {
+  description = "Identity Center identity store holding the operator groups"
+  type        = string
+}
+
+variable "identity_center_region" {
+  description = "Region the Identity Center instance lives in, which is not the region everything else runs in"
+  type        = string
+  default     = "eu-west-2"
+}

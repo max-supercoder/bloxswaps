@@ -17,6 +17,9 @@ export const env = createEnv({
     AWS_REGION: z.string().default("us-east-2"),
     // The one load balancer whose signature is trusted — see access.ts for why this is not optional
     BOTOPS_ALB_ARN: z.string().optional(),
+    // Identity Center holds operator group membership; it cannot send it in the SAML assertion
+    IDENTITY_STORE_ID: z.string().optional(),
+    IDENTITY_CENTER_REGION: z.string().default("eu-west-2"),
   },
   runtimeEnv: {
     REDIS_URL: process.env.REDIS_URL,
@@ -27,6 +30,8 @@ export const env = createEnv({
     PROXY_KEY: process.env.PROXY_KEY,
     AWS_REGION: process.env.AWS_REGION,
     BOTOPS_ALB_ARN: process.env.BOTOPS_ALB_ARN,
+    IDENTITY_STORE_ID: process.env.IDENTITY_STORE_ID,
+    IDENTITY_CENTER_REGION: process.env.IDENTITY_CENTER_REGION,
   },
 });
 

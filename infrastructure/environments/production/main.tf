@@ -138,6 +138,7 @@ module "botops" {
   region          = var.region
 
   saml_metadata_url = var.botops_saml_metadata_url
+  identity_store_id = "d-9c67558979"
 
   redis_url = module.redis.redis_url
 
