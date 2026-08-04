@@ -144,6 +144,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   ): Promise<void> {
     if (userTrade.user.roles.includes(Role.ADMIN)) return;
 
+    // A decline carries no leg id, so trade_cancelled attributes it to whatever leg the bot's state
+    // still points at. Firing one while another trade owns that state would cancel that leg instead
+    // of this window — leave those to the stale-state clear in buildTradeState.
+    if (this.ctx.gameSessionManager.getBotState(bot.id)?.currentTrade) return;
+
     // Indexed read first: it keeps the lobby round trip below off every window with no admin waiting
     const adminLegs = await this.ctx.prisma.botTrade.findMany({
       where: {
