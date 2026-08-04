@@ -16,6 +16,13 @@ export const IMPLEMENTED_COMMANDS: ReadonlySet<BotCommandName> = new Set([
   "triggerItemDetailsSync",
   "getUserInventory",
   "updateItemImages",
+  "restartEmulator",
+  "staggeredRestart",
+  "blockUserImmediately",
+  "clearDelayedBlock",
+  "sendUserMessage",
+  "sendTradeRequest",
+  "declineTrade",
 ]);
 
 // Covers a 60s reconnect plus a 180s power-cycle — fail sooner and the obvious retry kills it
