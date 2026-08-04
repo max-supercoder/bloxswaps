@@ -134,11 +134,18 @@ export const verifyAccess = async (headers: Headers): Promise<Operator> => {
     );
   }
 
-  return {
-    email: payload.email.toLowerCase(),
-    local: false,
-    role: resolveRole(readGroups(payload)),
-  };
+  const groups = readGroups(payload);
+  const role = resolveRole(groups);
+
+  // Names only, never values: a locked-out operator is almost always a claim that never arrived,
+  // and without this the only symptom is a blank console with nothing to explain it.
+  if (role === "none") {
+    console.warn(
+      `botops: no operator role for ${payload.email} — groups seen: [${groups.join(", ")}], claims present: [${Object.keys(payload).join(", ")}]`,
+    );
+  }
+
+  return { email: payload.email.toLowerCase(), local: false, role };
 };
 
 export const assertAdmin = (operator: Operator, action: string) => {
