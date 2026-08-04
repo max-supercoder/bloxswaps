@@ -43,6 +43,20 @@ interface ThumbnailEntry {
   state: string;
 }
 
+// A private asset answers "Completed" with a placeholder, so only the URL says the art is missing
+const PLACEHOLDER_THUMBNAIL_MARKERS = [
+  "PrivateImage",
+  "8bdcd57878e4ba66da6fad1b4c3b94f3",
+];
+
+export const isPlaceholderThumbnail = (
+  imageUrl: string | null | undefined,
+): boolean =>
+  Boolean(
+    imageUrl &&
+      PLACEHOLDER_THUMBNAIL_MARKERS.some((marker) => imageUrl.includes(marker)),
+  );
+
 export class RobloxClient {
   private readonly ctx: RequestContext;
 
@@ -255,7 +269,10 @@ export class RobloxClient {
         method: "GET",
       });
       for (const entry of data.data ?? []) {
-        if (entry.imageUrl) result.set(entry.targetId, entry.imageUrl);
+        // No entry means the caller keeps whatever image it already stored
+        if (entry.state !== "Completed") continue;
+        if (isPlaceholderThumbnail(entry.imageUrl)) continue;
+        result.set(entry.targetId, entry.imageUrl);
       }
     }
     return result;

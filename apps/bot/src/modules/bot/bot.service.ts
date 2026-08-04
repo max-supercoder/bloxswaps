@@ -4,16 +4,22 @@ import {
   EMULATOR_REBOOT_ON_ATTEMPT,
   EMULATOR_RESTART_TIMEOUT_MS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
+  MAX_EMULATOR_ESCALATIONS,
 } from "@bloxswaps/common";
 import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
-import { PRESENCE_TYPE, RobloxClient } from "@bloxswaps/roblox";
+import {
+  classifyRobloxFailure,
+  PRESENCE_TYPE,
+  RobloxClient,
+} from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
+import { WebSocket } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import {
   BOT_CONNECTION_TIMEOUT_DURATION,
@@ -73,6 +79,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // clear or finally must not release a lock another attempt holds
   private readonly reconnecting = new Map<Bot["id"], symbol>();
   private readonly reconnectAttempts = new Map<Bot["id"], number>();
+  // Escalating on every attempt past the threshold cold-boots the guest in a loop
+  private readonly emulatorEscalations = new Map<Bot["id"], number>();
+  private readonly escalationExhaustedAlerted = new Set<Bot["id"]>();
   private readonly lastReconnectTime = new Map<Bot["id"], number>();
   // When each bot's socket last registered — a drop within RECONNECT_STABLE_WINDOW_MS is scored a flap.
   private readonly connectedAt = new Map<Bot["id"], number>();
@@ -217,8 +226,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       // Clear the attempt counter only once the socket holds RECONNECT_STABLE_WINDOW_MS — a connect
       // that flaps within it (a crash-looping app) keeps its attempts so the loop reaches the reboot.
       setTimeout(() => {
-        if (this.activeBots.get(botId) === ws)
-          this.reconnectAttempts.delete(botId);
+        if (this.activeBots.get(botId) !== ws) return;
+        this.reconnectAttempts.delete(botId);
+        this.emulatorEscalations.delete(botId);
+        this.escalationExhaustedAlerted.delete(botId);
       }, RECONNECT_STABLE_WINDOW_MS);
       this.logger.log(
         `[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`,
@@ -349,8 +360,17 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       const bots = await this.prisma.bot.findMany({ where: { enabled: true } });
 
       for (const bot of bots) {
-        // Skip if already connected
-        if (this.activeBots.has(bot.id)) continue;
+        // Trust the socket, not the map: a dead entry left by a diverged close would otherwise skip
+        // this bot on every tick forever, and only a manual restart would ever bring it back.
+        const live = this.activeBots.get(bot.id);
+        if (live?.readyState === WebSocket.OPEN) continue;
+        if (live) {
+          this.logger.warn(
+            `[RECONNECT] Reclaiming bot ${bot.id} from a socket that is no longer open`,
+          );
+          this.handleDisconnection(bot.id, live);
+          this.activeBots.delete(bot.id);
+        }
 
         // Skip if currently reconnecting — but a lock held past the worst-case attempt is hung (a
         // launch slot that never freed, a timeout-less call), so force-clear it and retry now.
@@ -443,6 +463,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   clearReconnectState(botId: Bot["id"]): void {
     this.abandonReconnect(botId);
     this.reconnectAttempts.delete(botId);
+    this.emulatorEscalations.delete(botId);
+    this.escalationExhaustedAlerted.delete(botId);
     this.lastReconnectTime.delete(botId);
     this.connectedAt.delete(botId);
     this.logger.log(`[BOT_MANAGER] Cleared reconnect state for bot ${botId}`);
@@ -472,6 +494,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.activeBots.get(botId)?.terminate();
     this.activeBots.delete(botId);
     this.reconnectAttempts.delete(botId);
+    this.emulatorEscalations.delete(botId);
+    this.escalationExhaustedAlerted.delete(botId);
     this.lastReconnectTime.delete(botId);
     this.connectedAt.delete(botId);
     this.abandonReconnect(botId);
@@ -686,7 +710,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * more than MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST run per host. If MuMu's adb-remote is off a
    * restart can't help, so we alert and skip rather than loop restarts that can never confirm.
    */
-  private async escalateEmulatorRestart(bot: Bot): Promise<void> {
+  private async powerCycleEmulator(bot: Bot): Promise<void> {
     const { ip, adbPort } = validateBotConnection(bot);
     const key = `${ip}:${adbPort}`;
 
@@ -704,12 +728,18 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(
         `[RESTART] Power-cycling emulator for bot ${bot.id} (${key})`,
       );
+      this.emulatorEscalations.set(
+        bot.id,
+        (this.emulatorEscalations.get(bot.id) ?? 0) + 1,
+      );
       await this.adbService.restartEmulator(ip, adbPort);
       await this.adbService.waitForDeviceOnline(
         ip,
         adbPort,
         EMULATOR_RESTART_TIMEOUT_MS,
       );
+      // The guest is new, so give it a clean run of attempts rather than power-cycling every retry
+      this.reconnectAttempts.delete(bot.id);
       this.logger.log(`[RESTART] Emulator for bot ${bot.id} back online`);
     } catch (error) {
       if (error instanceof AdbRemoteDisabledError) {
@@ -739,6 +769,33 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  private async escalateEmulatorRestart(bot: Bot): Promise<void> {
+    // Bare return, not a throw — stop cold-booting but let the cheap relaunch below keep trying
+    const escalations = this.emulatorEscalations.get(bot.id) ?? 0;
+    if (escalations >= MAX_EMULATOR_ESCALATIONS) {
+      if (!this.escalationExhaustedAlerted.has(bot.id)) {
+        this.escalationExhaustedAlerted.add(bot.id);
+        this.notificationService.sendDiscordNotification(
+          `**Emulator power-cycles exhausted** — ${bot.name} (${bot.id}) is still down after ${escalations} cold boots on ${bot.ip}. Open the host; the loop has stopped power-cycling it and is only relaunching the app now.`,
+          VIP_SERVER_WEBHOOK,
+        );
+      }
+      return;
+    }
+
+    await this.powerCycleEmulator(bot);
+  }
+
+  // An operator watched this one, so the escalation cap doesn't apply — the device and host ones do
+  async restartEmulator(botId: Bot["id"]): Promise<void> {
+    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+
+    await this.powerCycleEmulator(bot);
+    this.emulatorEscalations.delete(botId);
+    this.escalationExhaustedAlerted.delete(botId);
+  }
+
   /**
    * Core reconnection logic
    * @param botId - The ID of the bot to reconnect
@@ -755,7 +812,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
-    // From the 3rd attempt on, power-cycle the guest regardless of adb — a crash-looping app keeps adb
+    // From the 3rd attempt, power-cycle the guest regardless of adb — a crash-looping app keeps adb
     // reachable, so an app-only relaunch never clears it and a reachability check alone would skip it.
     if (attempts + 1 >= EMULATOR_REBOOT_ON_ATTEMPT) {
       await this.escalateEmulatorRestart(bot);
@@ -776,28 +833,43 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     await this.adbService.pushLuaScript(ip, adbPort);
   }
 
-  private async getBotCookie(bot: Bot): Promise<BotCookie["cookie"]> {
+  // Tries each in turn: injecting a refused cookie strands the bot on every future reconnect too
+  private async getValidatedCookie(bot: Bot): Promise<BotCookie["cookie"]> {
     const cookies = await this.prisma.botCookie.findMany({
       where: { botId: bot.id },
       select: { cookie: true },
+      orderBy: { id: "asc" },
     });
-    const cookie = cookies[0]?.cookie;
-    if (!cookie) {
+
+    if (cookies.length === 0) {
       this.notificationService.sendDiscordNotification(
         `**Bot Cookie Missing** — ${bot.name} (${bot.id}) has no cookie in the database.`,
         VIP_SERVER_WEBHOOK,
       );
       throw new Error(`No cookie found for bot ${bot.name}`);
     }
-    return cookie;
-  }
 
-  private async getValidatedCookie(bot: Bot): Promise<BotCookie["cookie"]> {
-    const cookie = await this.getBotCookie(bot);
-    const cookieValid = await this.validateCookie(cookie, bot.name, bot.id);
-    if (!cookieValid)
-      throw new Error(`Cookie expired or invalid for bot ${bot.name}`);
-    return cookie;
+    for (const { cookie } of cookies) {
+      try {
+        await this.roblox.getAuthenticatedUser(cookie);
+        return cookie;
+      } catch (error) {
+        // Anything but a refusal says nothing about this cookie — walking on would mark them all dead
+        if (classifyRobloxFailure(error) !== "rejected") throw error;
+        this.logger.warn(
+          `Roblox refused a cookie for bot ${bot.name}, trying the next one`,
+        );
+      }
+    }
+
+    this.notificationService.sendDiscordNotification(
+      [
+        `**Every Cookie Refused** — ${bot.name} (${bot.id})`,
+        `- Roblox rejected all ${cookies.length} on file. Paste a fresh one in botops.`,
+      ].join("\n"),
+      VIP_SERVER_WEBHOOK,
+    );
+    throw new Error(`Roblox refused every cookie on file for bot ${bot.name}`);
   }
 
   async resetVipServer(
@@ -805,32 +877,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   ): Promise<{ joinCode: NonNullable<Bot["linkCode"]> }> {
     const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
-    const cookie = await this.getBotCookie(bot);
+    const cookie = await this.getValidatedCookie(bot);
     return this.vipServerService.resetForBot(bot, cookie);
-  }
-
-  private async validateCookie(
-    cookie: BotCookie["cookie"],
-    botName: Bot["name"],
-    botId: Bot["id"],
-  ): Promise<boolean> {
-    try {
-      await this.roblox.getAuthenticatedUser(cookie);
-      return true;
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      this.logger.error(
-        `Cookie validation failed for bot ${botName}: ${errorMessage}`,
-      );
-      this.notificationService.sendDiscordNotification(
-        [
-          `**Bot Cookie Expired/Invalid** — ${botName} (${botId})`,
-          `- **Error:** ${errorMessage}`,
-        ].join("\n"),
-        VIP_SERVER_WEBHOOK,
-      );
-      return false;
-    }
   }
 }

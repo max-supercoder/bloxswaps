@@ -50,7 +50,11 @@ export class FriendRequestService {
     // If there's already an active listener, don't create another
     if (this.activeListeners.has(lobbyOwnerId)) return;
 
-    const cookie = await this.cookieManager.getValidCookie(lobbyOwnerId);
+    // processBatch rejects the whole batch on one throw, so a bot with no usable cookie would
+    // strand every bot behind it for an hour instead of just retrying itself in a minute.
+    const cookie = await this.cookieManager
+      .getValidCookie(lobbyOwnerId)
+      .catch(() => null);
     if (!cookie) {
       this.logger.error(`No valid cookies found for ${lobbyOwnerId}`);
       await this.socialNotificationService.sendErrorNotification(
@@ -165,7 +169,7 @@ export class FriendRequestService {
     if (await this.handleImpersonator(lobbyOwnerId, userId)) return;
 
     try {
-      const success = await this.cookieManager.executeWithCookieRetry(
+      await this.cookieManager.executeWithCookieRetry(
         lobbyOwnerId,
         async (currentCookie) => {
           await this.retryService.withBackoff(
@@ -182,12 +186,6 @@ export class FriendRequestService {
           return true;
         },
       );
-
-      if (!success) {
-        this.logger.error(
-          `Failed to accept friend request from ${userId} for ${lobbyOwnerId} after trying multiple cookies`,
-        );
-      }
     } catch (error) {
       this.logger.error(
         `Failed to accept friend request for ${lobbyOwnerId}:`,

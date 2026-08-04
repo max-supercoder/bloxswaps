@@ -17,6 +17,11 @@ export const MAX_TRADE_TIMEOUT = 120;
 // Reconnect attempt (1-indexed) from which a failed adb connect escalates to a full emulator power-cycle instead of just relaunching the app - two relaunches failing means the guest itself is likely wedged, which an app restart can't fix.
 export const EMULATOR_REBOOT_ON_ATTEMPT = 3;
 
+// Consecutive power-cycles before the loop stops escalating and alerts instead - a guest that is still
+// dead after this many cold boots has a fault a reboot cannot clear, and each escalation holds its
+// host's single restart slot, starving every other bot on that host.
+export const MAX_EMULATOR_ESCALATIONS = 3;
+
 // Overall budget for a power-cycled emulator to boot and expose adb again (we poll adb connect until the device is online) - MuMu guests take ~30-90s, so give headroom.
 export const EMULATOR_RESTART_TIMEOUT_MS = 180 * 1000;
 

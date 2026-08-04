@@ -3,7 +3,7 @@ import {
   checkImpersonationPair,
   LOBBY_COUNT_TTL_SECONDS,
 } from "@bloxswaps/common";
-import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus, Role } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -317,19 +317,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     botId: Bot["id"],
     statuses: PlayerWithTradeStatus[],
   ) {
-    const uniqueUsernames = Array.from(
-      new Set(
-        statuses
-          .filter(
-            (p) =>
-              actionableLegs(p.userTrade?.botTrades ?? []).some(
-                (leg) => leg.botId === botId,
-              ) &&
-              !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
-          )
-          .map((p) => p.username),
-      ),
+    const waiting = statuses.filter(
+      (p) =>
+        actionableLegs(p.userTrade?.botTrades ?? []).some(
+          (leg) => leg.botId === botId,
+        ) && !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
     );
+
+    // Read from players already holding a leg here, so an idle admin can never hold the bot open
+    const admins = waiting.filter((p) => p.user?.roles.includes(Role.ADMIN));
+    const serving = admins.length > 0 ? admins : waiting;
+
+    const uniqueUsernames = Array.from(new Set(serving.map((p) => p.username)));
 
     for (const username of uniqueUsernames) {
       try {

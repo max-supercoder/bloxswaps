@@ -91,6 +91,8 @@ export function classifyRobloxFailure(error: unknown): RobloxFailureKind {
     }
     // Roblox returns the token to retry with, so this 403 is a round trip, not a refusal
     if (error.headers["x-csrf-token"] !== undefined) return "csrf";
+    // Neither shape: Roblox refuses a dead cookie with a bare 403 as readily as a 401
+    return "rejected";
   }
 
   return "unknown";
