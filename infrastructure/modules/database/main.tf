@@ -38,9 +38,10 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_bot_api" {
   description                  = "Allow PostgreSQL access from bot API ECS Service"
 }
 
-# botops is optional per-environment, so skip when no botops SG is supplied
+# Gated on a plain flag, not on the SG id: botops does not exist yet on a first apply, and a count
+# that reads an unknown attribute fails the whole plan.
 resource "aws_vpc_security_group_ingress_rule" "db_from_botops" {
-  count = var.botops_sg_id == null ? 0 : 1
+  count = var.enable_botops ? 1 : 0
 
   security_group_id = aws_security_group.db.id
 

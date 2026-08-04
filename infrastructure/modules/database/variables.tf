@@ -53,7 +53,13 @@ variable "bot_api_sg_id" {
 }
 
 variable "botops_sg_id" {
-  description = "The botops service Security Group ID (null to skip the botops ingress rule)"
+  description = "The botops service Security Group ID"
   type        = string
   default     = null
+}
+
+variable "enable_botops" {
+  description = "Whether this environment runs botops, which decides if the botops ingress rule exists"
+  type        = bool
+  default     = false
 }
