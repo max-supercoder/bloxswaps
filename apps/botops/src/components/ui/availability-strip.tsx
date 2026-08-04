@@ -1,0 +1,68 @@
+import type { Severity } from "@botops/src/types/severity";
+import { cn } from "@heroui/react";
+
+export interface AvailabilityCell {
+  id: string;
+  severity: Severity;
+  title: string;
+}
+
+const CELL_CLASS: Record<Severity, string> = {
+  ok: "bg-[color:color-mix(in_oklab,var(--success)_50%,var(--overlay))]",
+  warn: "bg-[color:color-mix(in_oklab,var(--warning)_55%,var(--overlay))]",
+  danger: "bg-[color:color-mix(in_oklab,var(--danger)_65%,var(--overlay))]",
+  // No mix at all — an unmeasured cell reads as bare track, not as a dim version of a real reading
+  unknown: "bg-surface",
+};
+
+const CELL_CLASS_BASE = "h-5 min-w-[3px] flex-1 rounded-[2px]";
+
+interface AvailabilityStripProps {
+  cells: AvailabilityCell[];
+  label: string;
+  // Set when each cell's title is worth walking on its own; otherwise the strip is one graphic
+  namedCells?: boolean;
+  gapPx?: 2 | 3;
+}
+
+export function AvailabilityStrip({
+  cells,
+  label,
+  namedCells = false,
+  gapPx = 3,
+}: AvailabilityStripProps) {
+  const stripClass = cn(
+    "flex",
+    gapPx === 2 && "gap-[2px]",
+    gapPx === 3 && "gap-[3px]",
+  );
+
+  // role="img" prunes the cells from the accessibility tree, so the label is the whole alternative
+  if (!namedCells) {
+    return (
+      <div aria-label={label} className={stripClass} role="img">
+        {cells.map((cell) => (
+          <span
+            className={cn(CELL_CLASS_BASE, CELL_CLASS[cell.severity])}
+            key={cell.id}
+            title={cell.title}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <ul aria-label={label} className={stripClass}>
+      {cells.map((cell) => (
+        <li
+          className={cn(CELL_CLASS_BASE, CELL_CLASS[cell.severity])}
+          key={cell.id}
+          title={cell.title}
+        >
+          <span className="sr-only">{cell.title}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

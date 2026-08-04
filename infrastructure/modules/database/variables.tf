@@ -51,3 +51,9 @@ variable "bot_api_sg_id" {
   description = "The security group ID for the bot API service"
   type        = string
 }
+
+variable "botops_sg_id" {
+  description = "The botops service Security Group ID (null to skip the botops ingress rule)"
+  type        = string
+  default     = null
+}

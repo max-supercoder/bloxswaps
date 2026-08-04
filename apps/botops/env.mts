@@ -1,0 +1,33 @@
+import { createEnv } from "@t3-oss/env-nextjs";
+import { z } from "zod";
+
+export const env = createEnv({
+  server: {
+    // The live read model every screen reads through.
+    REDIS_URL: z.string().url().optional(),
+    // The roster — which bots exist, their host, and how many cookies each has on file.
+    DATABASE_URL: z.string().url().optional(),
+    BOT_SOCKETIO_URL: z.string().url().optional(),
+    // Admin key the bot gateway checks before it accepts an operator command.
+    SITE_AUTH_KEY: z.string().optional(),
+    // Cookie checks go through our proxy — never straight at roblox.com from a datacenter IP
+    PROXY_URL: z.string().url().optional(),
+    PROXY_KEY: z.string().optional(),
+    // Where the ALB publishes its signing keys. Unset locally; the deployed console sits behind one.
+    AWS_REGION: z.string().default("us-east-2"),
+    // The one load balancer whose signature is trusted — see access.ts for why this is not optional
+    BOTOPS_ALB_ARN: z.string().optional(),
+  },
+  runtimeEnv: {
+    REDIS_URL: process.env.REDIS_URL,
+    DATABASE_URL: process.env.DATABASE_URL,
+    BOT_SOCKETIO_URL: process.env.BOT_SOCKETIO_URL,
+    SITE_AUTH_KEY: process.env.SITE_AUTH_KEY,
+    PROXY_URL: process.env.PROXY_URL,
+    PROXY_KEY: process.env.PROXY_KEY,
+    AWS_REGION: process.env.AWS_REGION,
+    BOTOPS_ALB_ARN: process.env.BOTOPS_ALB_ARN,
+  },
+});
+
+export default env;

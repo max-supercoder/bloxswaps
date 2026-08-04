@@ -17,6 +17,7 @@ module "database" {
   api_sg_id       = module.api.api_sg_id
   grafana_sg_id   = module.grafana.grafana_sg_id
   bot_api_sg_id   = module.bot_api.bot_api_sg_id
+  botops_sg_id    = module.botops.botops_sg_id
   instance_class  = "db.r7g.large"
 }
 
@@ -88,7 +89,7 @@ module "grafana" {
 module "redis" {
   source = "../../modules/redis"
 
-  environment = var.environment
+  environment     = var.environment
   node_type       = "cache.m7g.large"
   private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
@@ -96,6 +97,7 @@ module "redis" {
     vpn     = module.vpn.vpn_sg_id
     api     = module.api.api_sg_id
     bot_api = module.bot_api.bot_api_sg_id
+    botops  = module.botops.botops_sg_id
   }
 }
 
@@ -118,4 +120,23 @@ module "bot_api" {
   redis_url = module.redis.redis_url
 
   proxy_secret_arn = module.proxy.proxy_secret_arn
+}
+
+module "botops" {
+  source = "../../modules/botops"
+
+  environment     = var.environment
+  cluster_arn     = module.cluster.cluster_arn
+  vpc_id          = module.network.vpc_id
+  private_subnets = module.network.private_subnets
+  public_subnets  = module.network.public_subnets
+  certificate_arn = var.certificate_arn
+  region          = var.region
+
+  saml_metadata_url = var.botops_saml_metadata_url
+
+  redis_url = module.redis.redis_url
+
+  proxy_secret_arn   = module.proxy.proxy_secret_arn
+  bot_api_secret_arn = module.bot_api.bot_api_secret_arn
 }
