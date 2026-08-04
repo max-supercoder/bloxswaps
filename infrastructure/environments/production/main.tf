@@ -76,6 +76,9 @@ module "proxy" {
   private_subnets = module.network.private_subnets
   public_subnets  = module.network.public_subnets
   certificate_arn = var.certificate_arn
+
+  cpu    = 512
+  memory = 1024
 }
 
 module "grafana" {
