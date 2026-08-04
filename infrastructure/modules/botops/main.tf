@@ -12,17 +12,6 @@ resource "aws_cognito_user_pool" "botops" {
   admin_create_user_config {
     allow_admin_create_user_only = true
   }
-
-  schema {
-    name                = "groups"
-    attribute_data_type = "String"
-    mutable             = true
-
-    string_attribute_constraints {
-      min_length = 1
-      max_length = 2048
-    }
-  }
 }
 
 resource "aws_cognito_user_pool_domain" "botops" {
@@ -44,10 +33,10 @@ resource "aws_cognito_identity_provider" "identity_center" {
     IDPSignout  = "true"
   }
 
-  # The console reads its role off the groups claim, so the SAML attribute has to reach the token
+  # Only email: Identity Center cannot send group membership, so the console reads it from the
+  # directory instead. See modules/botops tasks_iam_role_statements.
   attribute_mapping = {
-    email           = "email"
-    "custom:groups" = "groups"
+    email = "email"
   }
 }
 
@@ -240,6 +229,19 @@ module "ecs" {
 
   create_tasks_iam_role = true
 
+  # Identity Center cannot put group membership in the SAML assertion, so the console reads it back
+  tasks_iam_role_statements = [
+    {
+      effect = "Allow"
+      actions = [
+        "identitystore:GetUserId",
+        "identitystore:ListGroupMembershipsForMember",
+        "identitystore:DescribeGroup",
+      ]
+      resources = ["*"]
+    }
+  ]
+
   task_exec_iam_statements = [
     {
       effect  = "Allow"
@@ -295,7 +297,9 @@ module "ecs" {
         { name = "REDIS_URL", value = var.redis_url },
         { name = "PROXY_URL", value = var.proxy_url },
         { name = "BOT_SOCKETIO_URL", value = var.bot_socketio_url },
-        { name = "BOTOPS_ALB_ARN", value = module.alb.arn }
+        { name = "BOTOPS_ALB_ARN", value = module.alb.arn },
+        { name = "IDENTITY_STORE_ID", value = var.identity_store_id },
+        { name = "IDENTITY_CENTER_REGION", value = var.identity_center_region }
       ]
 
       secrets = [

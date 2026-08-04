@@ -1,13 +1,11 @@
 import { env } from "@botops/env.mts";
-import {
-  GROUP_CLAIM_NAMES,
-  ROLE_BY_IDENTITY_CENTER_GROUP,
-} from "@botops/src/constants/access";
+import { ROLE_BY_IDENTITY_CENTER_GROUP } from "@botops/src/constants/access";
 import { canRun } from "@botops/src/lib/access";
 import type { BotCommandName } from "@botops/src/types/bot-command";
 import type { Operator } from "@botops/src/types/operator";
 import { importSPKI, type JWTPayload, jwtVerify, type KeyLike } from "jose";
 import { RouteError } from "./errors";
+import { readOperatorGroups } from "./identity-center";
 
 // Signed by the load balancer once Cognito has federated the sign-in to Identity Center
 const DATA_HEADER = "x-amzn-oidc-data";
@@ -45,21 +43,6 @@ const getAlbKey = (region: string, kid: string) => {
 
   keyCache.set(kid, pending);
   return pending;
-};
-
-// Group names arrive as an array, a lone string, or a bracketed list depending on the mapping
-const readGroups = (payload: JWTPayload): string[] => {
-  const claim = GROUP_CLAIM_NAMES.map((name) => payload[name]).find(
-    (value) => value !== undefined,
-  );
-
-  if (Array.isArray(claim)) return claim.map(String);
-  if (typeof claim !== "string") return [];
-  return claim
-    .replace(/^\[|\]$/g, "")
-    .split(",")
-    .map((group) => group.trim())
-    .filter(Boolean);
 };
 
 // Most privileged group wins, so adding someone to Administrators is enough on its own
@@ -134,18 +117,20 @@ export const verifyAccess = async (headers: Headers): Promise<Operator> => {
     );
   }
 
-  const groups = readGroups(payload);
+  const email = payload.email.toLowerCase();
+  // A directory read that fails must not read as "no groups", so this is allowed to throw
+  const groups = await readOperatorGroups(email);
   const role = resolveRole(groups);
 
   // Names only, never values: a locked-out operator is almost always a claim that never arrived,
   // and without this the only symptom is a blank console with nothing to explain it.
   if (role === "none") {
     console.warn(
-      `botops: no operator role for ${payload.email} — groups seen: [${groups.join(", ")}], claims present: [${Object.keys(payload).join(", ")}]`,
+      `botops: no operator role for ${email} — Identity Center groups: [${groups.join(", ")}]`,
     );
   }
 
-  return { email: payload.email.toLowerCase(), local: false, role };
+  return { email, local: false, role };
 };
 
 export const assertAdmin = (operator: Operator, action: string) => {
