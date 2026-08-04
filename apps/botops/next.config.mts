@@ -1,8 +1,15 @@
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
+  // Ships a self-contained server the runtime image can run without the workspace around it
+  output: "standalone",
+  // pnpm hoists to the repo root, so tracing from apps/botops alone misses every linked package
+  outputFileTracingRoot: join(import.meta.dirname, "../.."),
+  // Turbopack emits browser source maps unconditionally — this console's source is not public
+  productionBrowserSourceMaps: false,
   // Prisma's generated client loads its query engine off disk, so bundling it breaks the roster
   // read. Next externalises @prisma/client by default but not our wrapper around a custom output.
   serverExternalPackages: ["@bloxswaps/database"],
