@@ -145,29 +145,41 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     if (userTrade.user.roles.includes(Role.ADMIN)) return;
 
     // Indexed read first: it keeps the lobby round trip below off every window with no admin waiting
-    const liveLegs = await this.ctx.prisma.botTrade.findMany({
+    const adminLegs = await this.ctx.prisma.botTrade.findMany({
       where: {
         botId: bot.id,
         status: BotTradeStatus.IN_PROGRESS,
-        trade: { status: TradeStatus.IN_PROGRESS },
+        trade: {
+          status: TradeStatus.IN_PROGRESS,
+          user: { roles: { has: Role.ADMIN } },
+        },
       },
       select: {
         trade: {
           select: {
             user: {
+              select: { robloxUserId: true, robloxUsername: true },
+            },
+            botTrades: {
               select: {
-                robloxUserId: true,
-                robloxUsername: true,
-                roles: true,
+                botId: true,
+                status: true,
+                items: { select: { tradeRole: true } },
               },
             },
           },
         },
       },
     });
-    const waitingAdmins = liveLegs
-      .map((leg) => leg.trade.user)
-      .filter((user) => user.roles.includes(Role.ADMIN));
+
+    // Same predicate the outgoing gate serves on: a withdrawal still waiting on its deposit can't
+    // execute here yet, so it must not hold the bot against a user who can trade now.
+    const waitingAdmins = adminLegs
+      .map((leg) => leg.trade)
+      .filter((trade) =>
+        actionableLegs(trade.botTrades).some((leg) => leg.botId === bot.id),
+      )
+      .map((trade) => trade.user);
     if (waitingAdmins.length === 0) return;
 
     // An admin holds a leg here, so presence decides the gate
