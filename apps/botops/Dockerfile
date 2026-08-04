@@ -29,8 +29,6 @@ WORKDIR /usr/src/app
 RUN apt-get update -y && apt-get install -y openssl curl && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
-# Next binds localhost by default, which the load balancer cannot reach across the container edge
-ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 
 # The standalone server, then the two things tracing deliberately leaves behind
@@ -42,4 +40,6 @@ USER node
 
 EXPOSE 3000
 
-CMD ["node", "apps/botops/server.js"]
+# ECS injects its own HOSTNAME, and next binds whatever it finds there — which is the task's own
+# name, not loopback. Setting it here wins over the injected value, so localhost always answers.
+CMD ["sh", "-c", "HOSTNAME=0.0.0.0 exec node apps/botops/server.js"]
