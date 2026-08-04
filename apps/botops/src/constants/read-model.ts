@@ -8,3 +8,5 @@ export const NOT_REPORTED = "Not reported";
 export const FLEET_POLL_INTERVAL_MS = 5_000;
 // A live round trip to the bot itself, so it is paced slower than the snapshots
 export const LOBBY_POLL_INTERVAL_MS = 10_000;
+// A plain Postgres read, so it can keep pace with the snapshots the bot page already renders
+export const LIVE_TRADE_POLL_INTERVAL_MS = 5_000;
