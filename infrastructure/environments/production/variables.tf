@@ -51,5 +51,5 @@ variable "ssh_key_name" {
 variable "botops_saml_metadata_url" {
   description = "SAML metadata URL of the IAM Identity Center application that federates operators into botops"
   type        = string
-  default     = ""
+  default     = "https://portal.sso.eu-west-2.amazonaws.com/saml/metadata/MjI1MTM1NzUwMTU5X2lucy03NTM1YmZmZDU5ZTU0MzMw"
 }
