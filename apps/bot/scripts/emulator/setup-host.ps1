@@ -27,9 +27,11 @@ Register-ScheduledTask -TaskName 'MuMuRestartInstance' -Force `
 # The remap only touches netsh and the TCP table, so it runs as SYSTEM and survives a logged-out host.
 $remapAction = New-ScheduledTaskAction -Execute 'powershell.exe' `
   -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f (Join-Path $dir 'remap-adb.ps1'))
+# One minute, not five: this timer is the only thing that catches drift the restart path did not
+# cause, and the bot is unreachable for however long it waits.
 $remapTriggers = @(
   New-ScheduledTaskTrigger -AtStartup
-  New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+  New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration (New-TimeSpan -Days 3650)
 )
 Register-ScheduledTask -TaskName 'MuMuAdbRemap' -Force `
   -Action $remapAction -Trigger $remapTriggers `

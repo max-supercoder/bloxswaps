@@ -51,15 +51,17 @@ try {
   & $mgr control -v $index launch 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) { Write-Result $nonce 'ERROR' "launch failed for index $index ($LASTEXITCODE)"; return }
 
-  # Re-bridge as soon as the instance binds, instead of leaving the bot dark until the 5-minute timer.
-  $deadline = (Get-Date).AddSeconds(45)
+  # Re-bridge the moment the instance binds. Remapping once after a fixed wait is what left a slow
+  # cold boot unbridged until the 5-minute timer, with the bot reconnecting against a dead port the
+  # whole time. The deadline matches EMULATOR_RESTART_TIMEOUT_MS so we never give up before it does.
+  $deadline = (Get-Date).AddSeconds(180)
   $listener = $null
   while (-not $listener -and (Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 3
     $vm = Get-RunningInstances | Where-Object { $_.Index -eq $index } | Select-Object -First 1
     if ($vm) { $listener = Get-LiveAdbListener -Index $index -ProcessId $vm.ProcessId }
   }
-  & (Join-Path $PSScriptRoot 'remap-adb.ps1') | Out-Null
+  if ($listener) { & (Join-Path $PSScriptRoot 'remap-adb.ps1') | Out-Null }
 
   $reached = if ($listener) { "adb on $($listener.LocalPort)" } else { 'adb not up yet' }
   Write-Result $nonce 'OK' "restarted index $index ($reached)"
