@@ -1,5 +1,6 @@
 "use client";
 
+import { itemDisplayName } from "@bloxswaps/common";
 import type {
   ItemDetailsQuantityResponseDto,
   ItemHoldersResponseDto,
@@ -75,9 +76,7 @@ export default function ItemDetailClient({
 
   const rarityColor = rarityHex(item.rarity, false);
   const nameColor = item.chroma ? "#FE02D3" : rarityColor;
-  const displayName = item.chroma
-    ? `Chroma ${item.displayName}`
-    : item.displayName;
+  const displayName = itemDisplayName(item);
   const demand = item.currentPrices?.demand ?? null;
   const demandKey = demandLabelKey(demand);
 
