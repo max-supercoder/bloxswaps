@@ -2,8 +2,10 @@ import { actionableLegs, isDepositLeg, MESSAGE_TYPES } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
+  Role,
   TradeCancelReason,
   TradeRole,
+  TradeStatus,
 } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { calculateTradeTimeout } from "../../../../constants/bot.constants";
@@ -59,6 +61,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const { botId, userId } = message;
     const { bot, userTrade, botTrade } =
       await this.resolveTradeContext(message);
+
+    await this.assertNotHoldingForAdmin(bot, userTrade, message);
 
     // Deposit-first must be checked before the fraud check: on a gated withdraw
     // bot the fraud check would see incomplete items and produce false positives.
@@ -130,6 +134,87 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         },
       }),
     );
+  }
+
+  // The lua auto-accepts whoever asks first, so a waiting admin would lose the window to a faster user
+  private async assertNotHoldingForAdmin(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    message: TradeStartedMessage,
+  ): Promise<void> {
+    if (userTrade.user.roles.includes(Role.ADMIN)) return;
+
+    // A decline carries no leg id, so trade_cancelled attributes it to whatever leg the bot's state
+    // still points at. Firing one while another trade owns that state would cancel that leg instead
+    // of this window — leave those to the stale-state clear in buildTradeState.
+    if (this.ctx.gameSessionManager.getBotState(bot.id)?.currentTrade) return;
+
+    // Indexed read first: it keeps the lobby round trip below off every window with no admin waiting
+    const adminLegs = await this.ctx.prisma.botTrade.findMany({
+      where: {
+        botId: bot.id,
+        status: BotTradeStatus.IN_PROGRESS,
+        trade: {
+          status: TradeStatus.IN_PROGRESS,
+          user: { roles: { has: Role.ADMIN } },
+        },
+      },
+      select: {
+        trade: {
+          select: {
+            user: {
+              select: { robloxUserId: true, robloxUsername: true },
+            },
+            botTrades: {
+              select: {
+                botId: true,
+                status: true,
+                items: { select: { tradeRole: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    // Same predicate the outgoing gate serves on: a withdrawal still waiting on its deposit can't
+    // execute here yet, so it must not hold the bot against a user who can trade now.
+    const waitingAdmins = adminLegs
+      .map((leg) => leg.trade)
+      .filter((trade) =>
+        actionableLegs(trade.botTrades).some((leg) => leg.botId === bot.id),
+      )
+      .map((trade) => trade.user);
+    if (waitingAdmins.length === 0) return;
+
+    // An admin holds a leg here, so presence decides the gate
+    // A roster we cannot read leaves the gate off — declining paying users on a failed read is worse
+    const lobby = await this.ctx.gameSessionManager
+      .getAllLobbyPlayers(bot.id)
+      .catch((error) => {
+        this.log(
+          "warn",
+          "Lobby read failed while checking for a waiting admin",
+          {
+            botId: bot.id,
+            error: error instanceof Error ? error.message : String(error),
+          },
+        );
+        return [];
+      });
+    const present = new Set(lobby.map((player) => String(player.userId)));
+    const holder = waitingAdmins.find((admin) =>
+      present.has(admin.robloxUserId),
+    );
+    if (!holder) return;
+
+    this.log("info", "Holding the bot for an admin waiting in its lobby", {
+      botId: bot.id,
+      declinedUser: message.username,
+      waitingAdmin: holder.robloxUsername,
+    });
+    await this.rejectTrade(bot.id, { targetUserId: message.userId });
+    throw new Error(`Bot ${bot.id} is held for admin ${holder.robloxUsername}`);
   }
 
   private async resolveTradeContext(message: TradeStartedMessage): Promise<{
