@@ -50,7 +50,11 @@ export class FriendRequestService {
     // If there's already an active listener, don't create another
     if (this.activeListeners.has(lobbyOwnerId)) return;
 
-    const cookie = await this.cookieManager.getValidCookie(lobbyOwnerId);
+    // processBatch rejects the whole batch on one throw, so a bot with no usable cookie would
+    // strand every bot behind it for an hour instead of just retrying itself in a minute.
+    const cookie = await this.cookieManager
+      .getValidCookie(lobbyOwnerId)
+      .catch(() => null);
     if (!cookie) {
       this.logger.error(`No valid cookies found for ${lobbyOwnerId}`);
       await this.socialNotificationService.sendErrorNotification(
