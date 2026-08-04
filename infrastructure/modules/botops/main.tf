@@ -12,6 +12,19 @@ resource "aws_cognito_user_pool" "botops" {
   admin_create_user_config {
     allow_admin_create_user_only = true
   }
+
+  # Unused — roles are read from the directory, not a claim. Cognito refuses to drop a schema item
+  # once the pool exists, so removing this block fails the apply rather than tidying anything.
+  schema {
+    name                = "groups"
+    attribute_data_type = "String"
+    mutable             = true
+
+    string_attribute_constraints {
+      min_length = 1
+      max_length = 2048
+    }
+  }
 }
 
 resource "aws_cognito_user_pool_domain" "botops" {
