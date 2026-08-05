@@ -58,7 +58,8 @@
       "JUMP_BACK": "Cofnij o {count, number} stron",
       "JUMP_FORWARD": "Przejdź o {count, number} stron dalej",
       "PAGED_TITLE": "{title} – Strona {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Ustaw jako źródło Google"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Zarabianie monet",

@@ -58,7 +58,8 @@
       "JUMP_BACK": "Sari înapoi {count, number} pagini",
       "JUMP_FORWARD": "Sari înainte {count, number} pagini",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Setați ca sursă Google"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Câștigă monede",

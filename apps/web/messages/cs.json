@@ -58,7 +58,8 @@
       "JUMP_BACK": "Přejít zpět o {count, number} stránek",
       "JUMP_FORWARD": "Přejít vpřed o {count, number} stránek",
       "PAGED_TITLE": "{title} – stránka {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Nastavit jako zdroj Google"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Získejte mince",
