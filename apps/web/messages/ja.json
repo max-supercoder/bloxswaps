@@ -1,0 +1,2133 @@
+{
+  "COMMON": {
+    "MENU": "メニュー",
+    "YES": "はい",
+    "NO": "いいえ",
+    "CONFIRM": "確認",
+    "CLOSE": "閉じる",
+    "COPIED": "コピーしました！",
+    "NAVIGATION": "ナビゲーション",
+    "RETURN_TO_HOME": "ホームに戻る",
+    "SIGN_IN_VIA_ROBLOX": "Robloxでサインイン",
+    "ITEM": "{count, plural, =0 {アイテムなし} one {1個のアイテム} other {#個のアイテム}}",
+    "KEEP": "保持",
+    "NEXT": "次へ",
+    "RESET": "リセット",
+    "REFRESH": "更新",
+    "CANCEL": "キャンセル",
+    "HOW_IT_WORKS": "仕組み",
+    "CLICK": "クリック",
+    "ENGLISH_ONLY_TOOLTIP": "このページは英語でのみご利用いただけます",
+    "LANGUAGE": "言語",
+    "CHANGE": "変更",
+    "LOADING": "読み込み中",
+    "SUCCESS": "成功",
+    "ERROR": "エラー",
+    "FAILED": "失敗",
+    "NO_ITEMS_SELECTED": "アイテムが選択されていません",
+    "ERROR_ENCOUNTERED": "エラーが発生しました",
+    "UNKNOWN_ERROR": "不明なエラー",
+    "OOPS_SOMETHING_WENT_WRONG": "問題が発生しました",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "リクエストの処理中に予期しないエラーが発生しました。",
+    "RECENT_TRADES_LOADED": "最近の取引を読み込みました",
+    "FAILED_TO_FETCH_RECENT_TRADES": "最近の取引を取得できませんでした",
+    "BOT_RESTART_INITIATED": "ボットの再起動を開始しました",
+    "FAILED_TO_RESTART_BOT": "ボットを再起動できませんでした",
+    "GIVEN_ITEMS": "渡したアイテム",
+    "RECEIVED_ITEMS": "受け取ったアイテム",
+    "TRADE": "取引",
+    "TRADES": "取引",
+    "USERS": "ユーザー",
+    "SYSTEM": "システム",
+    "VIEW_TRADE": "取引を表示",
+    "JOIN_TRADE": "取引に参加",
+    "CANCEL_TRADE": "取引をキャンセル",
+    "START_TRADE": "取引を開始",
+    "BREADCRUMBS": {
+      "HOME": "ホーム"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "1ページあたりの行数",
+      "ROWS_LABEL": "{count, number}行",
+      "SHOWING_RANGE": "全{total, number}件中 {start, number}～{end, number}件を表示",
+      "PREVIOUS": "前のページ",
+      "NEXT": "次のページ",
+      "PREV_LABEL": "前へ",
+      "NEXT_LABEL": "次へ",
+      "GO_TO_PAGE": "{page, number}ページへ移動",
+      "JUMP_BACK": "{count, number}ページ戻る",
+      "JUMP_FORWARD": "{count, number}ページ進む",
+      "PAGED_TITLE": "{title} - {page, number}ページ"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "コインを獲得",
+    "SUBTITLE": "BloxSwapsでコインを入手する方法",
+    "DISCORD": {
+      "TITLE": "Discordプレゼント企画",
+      "DESCRIPTION": "Discordに参加して、定期的なコインプレゼントやコミュニティイベントに参加しましょう。"
+    },
+    "CREATOR": {
+      "TITLE": "アフィリエイトプログラム",
+      "DESCRIPTION": "クリエイターコードを適用し、取引してマイルストーンを達成しましょう。",
+      "CREATE_CODE": "または自分のコードを作成し、他のユーザーの取引から報酬を獲得できます。"
+    },
+    "DEPOSIT": {
+      "TITLE": "アイテムを入金",
+      "DESCRIPTION": "MM2アイテムを入金すると、その価値に応じたコインを受け取れます。"
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Robloxでログイン",
+    "ENTER_USERNAME": "続行するにはRobloxユーザー名を入力してください",
+    "ROBLOX_USERNAME": "Robloxユーザー名",
+    "USERNAME_PLACEHOLDER": "ユーザー名を入力",
+    "PRESS_ENTER_TO_CONTINUE": "Enterキーを押して続行",
+    "IS_THIS_YOUR_ACCOUNT": "これはあなたのRobloxアカウントですか？",
+    "IMPERSONATION_WARNING": "このユーザー名はBloxSwapsの公式アカウントに見えます。BloxSwapsのスタッフやボットになりすましたアカウントではログインできません。別のRobloxアカウントでサインインしてください。",
+    "VIEW_ROBLOX_PROFILE": "Robloxプロフィールを表示",
+    "CONFIRM_ACCOUNT_MESSAGE": "続行するには「はい、私です」、別のユーザー名を入力するには「いいえ、やり直す」をクリックしてください。",
+    "PRESS_ENTER_TO_CONFIRM": "Enterキーを押して確認",
+    "VERIFICATION_INSTRUCTIONS": "アカウントを認証するには、次のパスフレーズをRobloxプロフィールに追加してください：",
+    "COPY_PASSPHRASE": "パスフレーズをコピー",
+    "GET_NEW_PASSPHRASE": "新しいパスフレーズを取得",
+    "INSTRUCTIONS": "手順：",
+    "STEP_1": "上のパスフレーズをコピーします",
+    "STEP_2": "Robloxプロフィールを開きます",
+    "STEP_3": "自己紹介欄に貼り付けます",
+    "STEP_4": "完了したら下の認証ボタンをクリックします",
+    "OPEN_ROBLOX_PROFILE": "Robloxプロフィールを開く",
+    "PRESS_ENTER_TO_VERIFY": "完了したらEnterキーを押して認証",
+    "CONTINUE": "続行",
+    "YES_ITS_ME": "はい、私です",
+    "NO_TRY_AGAIN": "いいえ、やり直す",
+    "VERIFY": "認証",
+    "BACK": "戻る",
+    "INVALID_USERNAME_ERROR": "Robloxユーザー名が無効か、ユーザーが見つかりません。確認してもう一度お試しください。",
+    "FETCH_PROFILE_ERROR": "Robloxプロフィールの取得中にエラーが発生しました。もう一度お試しください。",
+    "USER_NOT_FOUND_ERROR": "Robloxユーザーが見つからないか、APIエラーが発生しました。",
+    "FETCH_IDENTITY_ERROR": "Roblox IDを取得できませんでした（エラー {status}）。もう一度お試しください。",
+    "CONNECTION_ERROR": "Roblox IDの取得中にエラーが発生しました。接続を確認してください。"
+  },
+  "NAV": {
+    "TRADE": "MM2取引",
+    "FAQ": "よくある質問",
+    "CREATOR_CODE": "クリエイターコード",
+    "VALUES": "相場",
+    "TRADE_CHECKER": "MM2取引チェッカー",
+    "FREE_MM2_ITEMS": "無料MM2アイテム"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - 即時MM2取引ボット – Murder Mystery 2アイテムを取引",
+        "DESC": "24時間365日稼働の自動ボットでMM2武器を即時取引。迅速・安全で、手間のかからないMurder Mystery 2取引を実現します。",
+        "KEYWORDS": "MM2取引, Murder Mystery 2, アイテム取引, BloxSwaps, MM2アイテム, 取引ボット, MM2武器, Godly, Chroma, Ancient, Vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "メイン画像"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "MM2アイテムを即時取引 - 24時間365日対応",
+        "DESC": "数千種類のMM2アイテムを閲覧して即時取引。自動ボットシステムが2分以内に取引を完了します。安全・迅速で詐欺のない取引。"
+      },
+      "COMMON": {
+        "YOUR_OFFER": "あなたの提示",
+        "YOU_RECEIVE": "受け取るアイテム",
+        "YOU_PROVIDE": "渡すアイテム",
+        "SEND": "送る",
+        "RECEIVE": "受け取る",
+        "MY_SKINS": "自分のスキン",
+        "ALL_SKINS": "すべてのスキン",
+        "RESET_FILTERS": "フィルターをリセット",
+        "REMOVE": "削除",
+        "CART": "カート",
+        "IMPORT_INVENTORY": "インベントリを<br></br>インポート",
+        "OVERSTOCK": "在庫過多",
+        "OUT_OF_STOCK": "在庫切れ",
+        "CLEAR_CART": "カートを空にする",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {差額：} other {アイテムの差引価値}}",
+        "IN_CART": "カート内",
+        "JOIN_LOBBY": "ロビーに参加"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "取引の読み込みエラー",
+        "TRADE_LOADING_ERROR_MESSAGE": "取引ページの読み込み中にエラーが発生しました。"
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "取引を作成しました",
+          "DESCRIPTION": "取引が正常に作成されました。取引履歴で確認できます。"
+        },
+        "ERROR": {
+          "TITLE": "取引作成エラー",
+          "GENERIC": {
+            "TITLE": "取引作成エラー",
+            "DESCRIPTION": "取引の作成中にエラーが発生しました。もう一度お試しください。"
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "すべてのGodlyを読み込み中"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "アイテムを検索...",
+        "PIN_FILTERS": "再読み込み時もフィルターを固定",
+        "SORT": {
+          "PRICE_HIGH": "価格：高い順",
+          "PRICE_LOW": "価格：安い順",
+          "NAME_ASC": "名前：A → Z",
+          "NAME_DESC": "名前：Z → A",
+          "STOCK_HIGH": "在庫：多い順",
+          "STOCK_LOW": "在庫：少ない順"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "取引をキャンセル",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "キャンセルの確認",
+          "DESCRIPTION": "この取引をキャンセルしますか？",
+          "COOLDOWN_PREFIX": "キャンセル後、新しい取引を開始するまで",
+          "COOLDOWN_SUFFIX": "待つ必要があります。"
+        },
+        "SUCCESS": {
+          "TITLE": "取引をキャンセルしました",
+          "DESCRIPTION": "取引が正常にキャンセルされました。取引履歴で確認できます。"
+        },
+        "ERROR": {
+          "TITLE": "取引キャンセルエラー",
+          "GENERIC": {
+            "TITLE": "取引キャンセルエラー",
+            "DESCRIPTION": "取引のキャンセル中にエラーが発生しました。もう一度お試しください。"
+          },
+          "JOINED": {
+            "TITLE": "取引キャンセルエラー",
+            "DESCRIPTION": "ゲームに参加した後は取引をキャンセルできません。キャンセルするにはゲームから退出してください。"
+          },
+          "LEG": {
+            "DESCRIPTION": "この取引はキャンセルできません。すでに完了しているか、まだゲーム内にいる可能性があります。"
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "アイテム数が上限に達しました",
+          "DESCRIPTION": "このアイテムはインベントリにこれ以上ありません"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "在庫過多の上限に達しました",
+          "DESCRIPTION": "カートに追加できるのは{displayName}を{availableQuantity}個までです"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "アイテムは追加済みです",
+          "DESCRIPTION": "{displayName}はすでに提示内容に含まれています"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "アイテムは追加済みです",
+          "DESCRIPTION": "{displayName}はすでに受取リストに含まれています"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "アイテムをカートから削除しました",
+          "DESCRIPTION": "{displayName}は在庫切れになりました"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "カート内の数量を調整しました",
+          "DESCRIPTION": "{displayName}を{availableQuantity}個に減らしました（在庫僅少）"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "クールダウン中",
+        "DESCRIPTION": "{seconds}秒後に新しい取引を開始できます"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "進行中の取引があります",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "新しい取引を開始する前に、現在の取引を完了してください。",
+        "NO_ITEMS_FOUND": "アイテムが見つかりません",
+        "TRY_ADJUSTING_FILTERS": "フィルターまたは検索条件を変更してください。",
+        "FAILED_TO_LOAD": "アイテムを読み込めませんでした",
+        "TRY_AGAIN": "再試行"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "受取アイテムを絞り込む",
+        "FILTER_SEND_ITEMS": "送付アイテムを絞り込む",
+        "TITLE": "アイテムを絞り込む",
+        "HIDE_OUT_OF_STOCK": "在庫切れを非表示",
+        "HIDE_OVERSTOCK": "在庫過多を非表示",
+        "RESET_ALL_WARNING": "両側のフィルターがリセットされます。",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "アイテムの表示",
+          "SHOW_FAVORITES_ONLY": "お気に入りのみ表示",
+          "FAVORITES_INFO": "アイテムのハートアイコンをタップするとお気に入りに登録できます。有効にすると、お気に入りのアイテムだけが表示されます。",
+          "FAVORITES_INFO_DESKTOP": "アイテムのハートアイコンをクリックするとお気に入りに登録できます。有効にすると、お気に入りのアイテムだけが表示されます。"
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "価格範囲",
+          "DESCRIPTION": "取引したい価格帯を選択してください。"
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "MM2武器をすぐに取引",
+          "SUBTITLE": "ログインしてMM2インベントリを表示します。欲しいMM2アイテムと交換する武器を選択してください。ボットのインベントリにある数千種類のアイテムから選び、すぐに受け取れます。"
+        },
+        "TITLE": "あなたの提示",
+        "SUBTITLE": "インベントリから取引したいアイテムを追加してください。",
+        "BODY": "左側のアイテムを確認し、提示内容を作成してください。",
+        "MOBILE_EMPTY_STATE": "提示するアイテムを追加して取引を開始しましょう！"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "受け取るアイテム",
+        "SUBTITLE": "当社のインベントリから受け取りたいアイテムを選択してください。",
+        "BODY": "右側から欲しいMM2アイテムを選び、取引を完成させてください。",
+        "MOBILE_EMPTY_STATE": "当社から受け取りたいアイテムを選択してください！"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "取引後の残高",
+        "DEPOSIT_NEEDED": "必要な入金額",
+        "CURRENT_BALANCE": "現在の残高",
+        "AFTER_TRADE": "取引後",
+        "ADDITIONAL_COINS_NEEDED": "追加で必要なコイン",
+        "YOUR_OFFER": "あなたの提示",
+        "YOU_RECEIVE": "受け取るアイテム"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "カートの上限に達しました",
+        "DESCRIPTION": "{sideLabel}に保持できるアイテムは4個までです。既存のアイテムを置き換えるか、新しい選択をキャンセルしてください。",
+        "INCOMING_ITEM_LABEL": "追加するアイテム",
+        "REPLACE_PROMPT": "既存のアイテムを置き換える",
+        "REPLACE_BUTTON": "アイテムを置き換える"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "提示するアイテムを追加して取引を開始しましょう！",
+        "CHOOSE_ITEMS_MESSAGE": "当社から受け取りたいアイテムを選択してください！"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "渡したアイテム",
+        "RECEIVED_ITEMS": "受け取ったアイテム"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "インベントリ取得",
+        "STEP_1": {
+          "TITLE": "ステップ1：ボットを見つけて参加",
+          "BODY": "まず、Murder Mystery 2で当社のボットを見つけて参加してください。このボットがインベントリをスキャンし、希望するアイテムを送ります。",
+          "TRADING_BOT_NAME": "取引ボット",
+          "TRADING_BOT_DESCRIPTION": "プロフィールからボットをフレンドに追加し、そのゲームに参加してください。",
+          "TRADING_BOT_LINK": "プライベートロビーに参加"
+        },
+        "STEP_2": {
+          "TITLE": "ステップ2：自動スキャンして戻る",
+          "BODY": "参加すると、ボットがインベントリを自動的にスキャンし、接続を解除します（取引は不要です）。その後、このページに戻ってください。",
+          "BODY_2": "インベントリは自動的に読み込まれます。読み込まれない場合は更新をクリックしてください。",
+          "REFRESH_INVENTORY": "インベントリを更新"
+        },
+        "STEP_3": {
+          "TITLE": "ステップ3：アイテムを受け取る",
+          "BODY": "ボットがインベントリをスキャンすると、希望するアイテムを受け取れます。"
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "追加前に確認",
+        "DESCRIPTION": "詐欺師やなりすましにご注意ください。正しいボットを追加し、正しいアカウントと取引していることを必ず再確認してください。",
+        "VERIFY_BOT": "追加しようとしているアカウント：",
+        "NEVER_SHOW_AGAIN": "今後表示しない"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "キャンセル中..."
+        },
+        "TITLE": "進行中の取引",
+        "DESCRIPTION": "ボットを追加し、ゲーム内で取引リクエストを承認してください。",
+        "YOU_PROVIDE": "渡すアイテム",
+        "YOU_RECEIVE": "受け取るアイテム",
+        "ADD_BOT": "ボットを追加",
+        "JOIN_LOBBY": "ロビーに参加",
+        "JOIN": "参加",
+        "DEPOSIT_TAB": "入金",
+        "WITHDRAW_TAB": "出金",
+        "PLAYERS_IN_LOBBY": "ロビー内のプレイヤー：{max, number}人中{count, number}人",
+        "WAIT_FOR_DEPOSIT": "先に入金を完了してください",
+        "VIEW_ITEMS": "アイテムを表示",
+        "CANT_CANCEL_IN_GAME": "ゲーム内にいる間はキャンセルできません",
+        "CANCEL_LEG": {
+          "TITLE": "この出金をキャンセルしますか？",
+          "DESCRIPTION": "このボットとの取引だけがキャンセルされます。残りの取引は続行されます。"
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "入金をキャンセルしますか？",
+          "DESCRIPTION": "入金をキャンセルすると、取引全体がキャンセルされます。"
+        },
+        "COLUMNS": {
+          "BOT": "ボット",
+          "VALUE": "価値",
+          "ITEMS": "アイテム",
+          "PLAYERS": "プレイヤー"
+        },
+        "NO_BOT_TRADES": "ボット取引が見つかりません。",
+        "COMPLETED_LABEL": "完了",
+        "CANCELLED_LABEL": "キャンセル済み"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "取引概要",
+        "NO_ITEMS_SELECTED": "アイテムが選択されていません",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "セクションをクリックすると、すべてのアイテムを表示できます",
+        "QTY": "数量",
+        "ITEM_ALT": "アイテム",
+        "UNNAMED_ITEM": "名称未設定のアイテム"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - 即時MM2取引ボット – Murder Mystery 2アイテムを取引",
+        "DESC": "24時間365日稼働の自動ボットでMM2武器を即時取引。迅速・安全で、手間のかからないMurder Mystery 2取引を実現します。",
+        "KEYWORDS": "MM2取引, Murder Mystery 2, アイテム取引, BloxSwaps, MM2アイテム, 取引ボット, MM2武器, Godly, Chroma, Ancient, Vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "メイン画像"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "取引が完了しました",
+          "DESCRIPTION": "アイテムの交換が正常に完了しました。",
+          "YOU_GAVE": "渡したアイテム",
+          "YOU_RECEIVED": "受け取ったアイテム",
+          "NET_VALUE": "差引価値",
+          "DONE": "完了",
+          "NO_ITEMS": "アイテムなし",
+          "REVIEW_PROMPT": "取引はいかがでしたか？",
+          "REVIEW_CTA": "Trustpilotにレビューを投稿"
+        },
+        "CANCELLED": {
+          "TITLE": "取引がキャンセルされました",
+          "PARTIALLY_COMPLETED_TITLE": "取引が一部完了しました",
+          "DESCRIPTION": "取引を完了できませんでした。",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "一部のアイテムは交換されましたが、取引全体を完了できませんでした。完了した取引分のコインを受け取っています。",
+          "GOT_IT": "了解",
+          "REASON_LABEL": "理由"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "問題が発生しました",
+            "DESCRIPTION": "取引が予期せずキャンセルされました。新しい取引を開始してください。問題が続く場合はDiscordでお問い合わせください。"
+          },
+          "USER_CANCELLED": {
+            "TITLE": "取引をキャンセルしました",
+            "DESCRIPTION": "サイトからこの取引をキャンセルしました。"
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "ゲーム内で取引が拒否されました",
+            "DESCRIPTION": "MM2の取引画面で取引が拒否されたか、完了できませんでした。ボットに取引リクエストを送り、取引を完了してください。"
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "ゲームから退出しました",
+            "DESCRIPTION": "取引が完了する前にボットのサーバーから退出しました。ボットとの取引が完了するまでゲーム内に残ってください。"
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "前の取引がキャンセルされました",
+            "DESCRIPTION": "取引の前段階がキャンセルされたため、残りの取引も停止されました。新しい取引を開始してもう一度お試しください。"
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "セキュリティにより検出されました",
+            "DESCRIPTION": "この取引中に不審な残高変動が検出されました。誤りだと思われる場合はDiscordでお問い合わせください。"
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "アイテムが一致しませんでした",
+            "DESCRIPTION": "ボットが取引画面に誤ったアイテムを追加しました。取引を保護するため自動的に検出されました。もう一度お試しください。"
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "アイテムが不足しています",
+            "DESCRIPTION": "提示した一部のアイテムがMM2インベントリに見つかりませんでした。インベントリは自動的に同期されます。"
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "ボットのアイテムが不足しています",
+            "DESCRIPTION": "ボットのインベントリに必要なアイテムが見つかりませんでした。別の取引が同時に完了した場合に発生することがあります。もう一度お試しください。"
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "ボットがインベントリを読み込めませんでした",
+            "DESCRIPTION": "ボットがインベントリを読み込めませんでした。通常は一時的な問題です。しばらくしてからもう一度お試しください。"
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "取引がタイムアウトしました",
+            "DESCRIPTION": "取引画面が長時間開かれたまま完了しませんでした。アイテムを準備し、速やかに取引を確定してください。"
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "取引の有効期限が切れました",
+            "DESCRIPTION": "完了前にこの取引の有効期限が切れました。準備ができたら新しい取引を開始してください。"
+          },
+          "USER_BANNED": {
+            "TITLE": "アカウントが停止されています",
+            "DESCRIPTION": "アカウントが停止されているため、この取引はキャンセルされました。誤りだと思われる場合はDiscordでお問い合わせください。"
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "MM2アイテムを取引",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2には、Robloxでも特に活発な取引コミュニティがあります。プレイヤーは、一般的なドロップ品からゲーム内でも最も希少なアイテムまで、<knives>ナイフ</knives>、<guns>銃</guns>、<pets>ペット</pets>を取引しています。その中には<godly>Godly</godly>、<chroma>Chroma</chroma>、<ancient>Ancient</ancient>も含まれます。",
+            "PARAGRAPH_2": "アイテムの価値は需要、希少性、ゲームのアップデートによって変動するため、公正な取引レートを把握することは本格的にMM2をプレイするうえで欠かせません。現在の相場を片方が把握していないだけで取引が失敗することも多く、インベントリを増やしたいプレイヤーにとって大きなストレスになります。",
+            "PARAGRAPH_3": "BloxSwapsなら、取引に伴う不確実性を減らせます。自動取引、安全な決済、250万件を超える取引実績により、詐欺や不公平な取引を心配せずにMM2アイテムを交換できます。"
+          },
+          "SECTION_1": {
+            "HEADING": "MM2アイテムのレアリティとは？",
+            "PARAGRAPH_1": "MM2アイテムは、入手難易度や取引価値を示す8段階のレアリティに分類されます。",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Commonアイテムは数が多く、価値は低めです。GodlyとAncientは標準的な上位レアリティで、Uniqueには開発者から個別に贈られたアイテムが含まれます。"
+          },
+          "SECTION_2": {
+            "HEADING": "MM2で取引する方法",
+            "PARAGRAPH_1": "取引ボタンを使用するにはレベル10に到達する必要があります。取引が解放されたら、次の手順に従ってください：",
+            "STEP_ITEMS": {
+              "1": "Robloxを起動し、任意のMM2サーバーに参加します。",
+              "2": "プレイヤーリスト（右上）を開き、取引したいユーザーをクリックします。",
+              "3": "「Trade」を選択し、相手の承認を待ちます。",
+              "4": "取引画面に最大4個のアイテムを追加し、相手の提示内容を確認します。",
+              "5": "内容が公平であれば、カウントダウン後に「Accept」をクリックします。"
+            },
+            "PARAGRAPH_2": "MM2では1回の取引につき最大4個までしか交換できないため、大規模な交換には複数回の取引画面か、BloxSwapsのような自動サービスが必要です。"
+          },
+          "SECTION_3": {
+            "HEADING": "MM2で最も希少なアイテムは？",
+            "PARAGRAPH_1": "MM2で最も希少なアイテムはNik's Scytheです。ゲーム制作者のNikilisと、ごく一部の信頼されたユーザーだけが所有するAncientレアリティのナイフで、クレート、イベント、クラフトから入手できたことはありません。",
+            "PARAGRAPH_2": "存在する個数が非常に少ないため、所有者が取引を希望した場合に限りBloxSwapsなどの取引サイトに掲載され、入手可能な時期は予測できません。"
+          },
+          "SECTION_4": {
+            "HEADING": "Murder Mystery 2でGodlyを入手する方法",
+            "PARAGRAPH_1": "Godlyアイテムは希少なため、多くのプレイヤーはいくつかの方法を組み合わせて入手します：",
+            "LIST_ITEMS": {
+              "1": "対象の武器クレートを開封する（排出率は1%未満）。",
+              "2": "分解可能な素材を消費するレシピでクラフトする。",
+              "3": "限定Godlyがドロップする季節イベントや期間限定イベントに参加する。",
+              "4": "欲しいアイテムを狙ってプレイヤー同士で取引する。",
+              "5": "BloxSwapsで不要なアイテムをGodlyへ即時アップグレードする。"
+            },
+            "PARAGRAPH_2": "特定のGodlyを狙っている場合、通常はBloxSwapsでの取引が最も速い方法です。"
+          },
+          "SECTION_5": {
+            "HEADING": "注意すべきMM2取引詐欺",
+            "INTRO": "MM2取引には実際のリスクがあり、コミュニティ内では詐欺行為も発生しています。特に注意すべき代表的な手口を紹介します。",
+            "PARAGRAPH_1": "シャーキングはよくある手口の一つで、偽または古い<valuesLink>MM2相場</valuesLink>を使い、あなたのアイテムが実際より大幅に安いと思い込ませます。取引を承認する前に必ず信頼できる情報源で価格を確認し、<checkerLink>取引チェッカー</checkerLink>を使って提示内容が公平か確認してください。",
+            "PARAGRAPH_2": "直前のアイテムすり替えは、承認タイマーが切れる直前に高価なアイテムを安価なものへ差し替える手口です。確認画面を急いで進めず、双方の内容が合意どおりか必ずもう一度確認してください。",
+            "PARAGRAPH_3": "フィッシングリンクや偽の複製ツールも一般的です。これらはRobloxアカウントのCookieを盗み、詐欺師がアカウントへ完全にアクセスできるようにすることを目的としています。正規のツールでアイテムを複製することはできないため、そのような主張をするサービスは利用しないでください。",
+            "PARAGRAPH_4": "承認前にすべての提示内容を再確認し、信頼できるプラットフォームのみを利用してインベントリを守りましょう。"
+          }
+        },
+        "FAQ_TITLE": "よくある質問",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "BloxSwapsは信頼できますか？",
+            "PARAGRAPH_1": "はい。BloxSwapsは250万件を超える取引実績を持つ正規のMM2取引プラットフォームです。すべての取引は自動システムで処理されるため、個々のプレイヤーと直接やり取りする必要がなく、それに伴うリスクも避けられます。また、取引中に問題が発生した場合に備え、24時間365日のサポートも提供しています。"
+          },
+          "ITEM_2": {
+            "QUESTION": "BloxSwapsの自動MM2取引はどのように機能しますか？",
+            "PARAGRAPH_1": "BloxSwapsはボットのインベントリシステムで動作します。プラットフォーム上で取引可能なMM2アイテムを閲覧し、欲しいアイテムを選び、表示価格に相当するアイテムを自分のインベントリから追加します。双方の内容が揃ったら確定すると、取引が即時に実行されます。"
+          },
+          "ITEM_3": {
+            "QUESTION": "BloxSwapsではどのMM2アイテムを取引できますか？",
+            "PARAGRAPH_1": "BloxSwapsではGodly、Chroma、Ancient、Vintage、Legendaryなど、幅広いMM2アイテムを取引できます。取引を確定する前に、プラットフォーム上のインベントリを閲覧して現在の在庫を確認できます。"
+          },
+          "ITEM_4": {
+            "QUESTION": "提示するアイテムの価値が、欲しいアイテムより高い場合はどうなりますか？",
+            "PARAGRAPH_1": "提示したアイテムの価値がBloxSwapsのインベントリから受け取るアイテムの価値を上回る場合、差額はBloxSwapsコインに変換されます。コインはアカウントに保存され、今後のプラットフォーム上の取引に使用できます。"
+          },
+          "ITEM_5": {
+            "QUESTION": "BloxSwapsでのMM2取引にはどのくらい時間がかかりますか？",
+            "PARAGRAPH_1": "ほとんどの取引は自動システムにより数秒で完了します。提示内容を確定し、ボットのロビーに参加し、アイテムの在庫があれば、待ち時間なく取引が実行されます。"
+          },
+          "ITEM_6": {
+            "QUESTION": "BloxSwapsで取引できない場合はどうすればよいですか？",
+            "PARAGRAPH_1": "問題が発生した場合は、DiscordサーバーからBloxSwapsサポートチームへ直接お問い合わせください。チームは24時間365日対応しており、取引上の問題解決、特定アイテムに関する質問、その他のサポートを提供します。"
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "よくある質問",
+      "META_TITLE": "BloxSwaps - よくある質問",
+      "META_DESCRIPTION": "Murder Mystery 2の究極の取引プラットフォーム、BloxSwapsに関するあらゆる疑問への回答をご覧ください",
+      "META_KEYWORDS": "MM2取引, Murder Mystery 2アイテム, BloxSwaps FAQ, MM2 Godly, MM2 Chroma, 安全なMM2取引, 即時MM2取引",
+      "QUESTIONS": {
+        "Q1": "BloxSwapsとは？",
+        "A1": "BloxSwapsは、究極の<b>Murder Mystery 2（MM2）</b>取引プラットフォームです。MM2アイテムを好みのアイテムへ迅速・安全・簡単に交換したいなら、BloxSwapsが対応します。不要なナイフや銃を手軽に取引し、詐欺を避けながら憧れの<b>Godly</b>へアップグレードできます。BloxSwapsが<b>MM2</b>コミュニティで選ばれる理由をご紹介します。<br></br>BloxSwapsは、<b>Murder Mystery 2</b>のプレイヤーがゲーム内アイテムを欲しいアイテムへ即時交換できるプラットフォームです。Godlyナイフを探している場合も、Rareの銃を手放したい場合も、BloxSwapsならスムーズで安全に取引できます。<b>MM2</b>専用に設計されており、透明性と安全性を確保しながら迅速に取引できます。",
+        "Q2": "Murder Mystery 2で取引する方法",
+        "A2": "Murder Mystery 2では、取引が希少で価値の高いアイテムを集める主な方法の一つです。他のプレイヤーと取引するには：<br></br><ol><li>RobloxでMM2を開きます。</li><li>取引したいプレイヤーを見つけます。</li><li>相手のプロフィールをクリックし、取引オプションを選択します。</li><li>双方がアイテムを提示し、合意すると取引が完了します。</li></ol><br></br>MM2での取引は楽しい反面、信頼できる相手や条件の良い取引を見つけるのは簡単ではありません。そこで役立つのが<b>BloxSwaps</b>です。",
+        "Q3": "BloxSwapsの使い方",
+        "A3": "BloxSwapsは簡単、迅速、効率的に利用できます。次の手順で始められます：<ol><li><b>ログイン：</b>Robloxを使ってログインします。</li><li><b>アイテムを選択：</b>「あなたの提示」セクションで、インベントリから取引したいアイテムを選びます。</li><li><b>インベントリを閲覧：</b>「受け取るアイテム」セクションで、BloxSwapsの豊富な在庫を確認します。欲しいアイテムがきっと見つかります。</li><li><b>即時交換：</b>希望する取引を見つけたら交換を確定し、ボットをフレンドに追加してロビーへ参加すると、取引が即時に完了します。</li></ol><br></br>手順はこれだけです。長時間待ったり、信頼できる取引相手を探し続けたりする必要はありません。",
+        "Q4": "BloxSwapsは信頼できますか？",
+        "A4": "はい。BloxSwapsは完全に正規のサービスであり、数千人のMM2プレイヤーから信頼されています。安全なシステムにより、すべての取引が公平に行われ、双方がアイテムを即時に受け取れるようにしています。アイテムとアカウントの安全を最優先し、リスクを抑えて取引できるように設計されています。<br></br>BloxSwapsでは詐欺防止対策も実施し、すべての取引の透明性を確保しています。アイテムが安全に扱われることを確認しながら、安心して取引できます。",
+        "Q5": "BloxSwapsではどのアイテムを取引できますか？",
+        "A5": "BloxSwapsはMurder Mystery 2（MM2）アイテムに特化しています。Godly、Chroma、Ancient、Vintageなど、さまざまなMM2アイテムを取引できます。希少で需要の高いアイテムを幅広く在庫しているため、探しているものを簡単に見つけられます。",
+        "Q6": "BloxSwapsはどのように取引の安全性を確保していますか？",
+        "A6": "BloxSwapsでは、安全な取引のために複数層のセキュリティを採用しています。安全な認証方法、透明性のある取引プロセス、リアルタイム認証を使用しています。すべての取引を監視して不正を防止し、双方が合意内容を履行した場合にのみ取引が実行されるよう設計されています。",
+        "Q7": "取引に失敗した場合はどうなりますか？",
+        "A7": "技術的な問題で取引に失敗することはまれですが、その場合でもBloxSwapsではアイテムを失わないようにしています。取引を完了できない場合、システムがアイテムを所有者へ自動的に返却します。また、カスタマーサポートチームが取引関連の問題に対応し、迅速な解決を支援します。",
+        "Q8": "BloxSwapsではMM2アイテムの価値をどのように決めていますか？",
+        "A8": "BloxSwapsでは、希少性、需要、市場動向に基づいてMM2アイテムを評価します。価格システムは現在の市場価値を反映するよう定期的に更新され、公平な提示を受けられるようにしています。GodlyやChromaなどの特別なアイテムについては、登場時期、入手可能数、コレクター需要なども考慮します。",
+        "Q9": "BloxSwapsで限定版MM2アイテムを見つけられますか？",
+        "A9": "はい。BloxSwapsでは、限定版やイベント限定のMM2アイテムが取引可能になることがあります。ハロウィンやクリスマスイベントの季節限定Godly、その他の希少なプロモーションアイテムなどが含まれます。新しいアイテムが入荷した場合や、ユーザーが希少なアイテムを取引プールへ追加した場合に、インベントリは随時更新されます。",
+        "Q10": "BloxSwapsの仕組みは？",
+        "A10": "BloxSwapsでは、手持ちのMM2アイテムを、サイト上の豊富なインベントリにある憧れのアイテムへ即時交換できます。Murder Mystery 2アイテムを選択し、利用可能なインベントリを閲覧して取引を開始するだけです。簡単、安全、即時に完了します。",
+        "Q11": "取引手数料はかかりますか？",
+        "A11": "BloxSwapsは通常のMM2トレーダーと同様に、アイテムを売買します。手数料は需要と供給を考慮し、アイテムごとに異なります。BloxSwapsに表示される価格は確定価格で、その場で取引できるため、時間を節約しながら公平に取引できます。少額の手数料は運営費に充てられ、プラットフォームの安全性と効率性の維持に役立てられます。",
+        "Q12": "BloxSwapsではどのアイテムを取引できますか？",
+        "A12": "BloxSwapsでは、Commonからお気に入りのGodlyまで、あらゆるMurder Mystery 2アイテムを取引できます。数千点のアイテムを在庫しているため、誰でも欲しいアイテムを見つけられます。",
+        "Q13": "アイテムが在庫過多になるのはなぜですか？",
+        "A13": "BloxSwapsはすべてのMM2アイテムを買い取ることを目指していますが、数量に上限がないわけではありません。在庫過多の基準は、サイトの成長、需要、供給に応じて変化します。特定のアイテムが設定数に達すると、インベントリから売れるまで追加購入を停止します。これにより、すべてのアイテムを適切に在庫しつつ、需要のないアイテムでインベントリが埋まるのを防ぎます。",
+        "Q14": "取引の完了にはどのくらい時間がかかりますか？",
+        "A14": "取引は即時に完了します。BloxSwapsでMM2アイテムを選択するか、インベントリをインポートしてください。インポートするとアイテムがサイト上に表示され、個別に検索する手間を省けます。次に、取引したいアイテムとサイトのインベントリから欲しいアイテムを選びます。取引を確定し、ロビーに参加するとアイテムを受け取れます。",
+        "Q15": "BloxSwapsでインベントリは安全ですか？",
+        "A15": "はい。BloxSwapsがお客様のアイテムを預かることはないため、インベントリは安全です。Robloxアカウント情報を求めることもありません。Robloxプロフィールの説明文を変更するよう誰かに求められても、絶対に変更しないでください。",
+        "Q16": "ロビーに参加できないのはなぜですか？",
+        "A16": "取引を開始すると、「ロビーに参加するリンク」と「ボットをフレンドに追加」の2つの選択肢が表示されます。最初の方法は、ボタンを1回クリックするだけでロビーに入れるため最も簡単です。ただし、「参加する権限がありません」というエラーが表示される場合があります。この場合、アカウントの年齢設定が13歳未満です。解決するには、2番目の方法を選び、ボットへフレンドリクエストを送信してください。ボットが追加を承認したら、プロフィールからロビーに参加して取引を完了できます。",
+        "Q17": "BloxSwapsは詐欺ですか？",
+        "A17": "いいえ。BloxSwapsは詐欺ではなく、多くのコンテンツクリエイターがMM2アイテムを安全に取引できる方法として紹介しています。Robloxアカウントへのアクセスを求めることはなく、あくまで取引プラットフォームです。また、すべての価格はウェブサイト上に明確に表示され、隠れた手数料はありません。",
+        "Q18": "取引を返金できますか？",
+        "A18": "申し訳ありませんが、完了後の取引は取り消せません。アイテムを受け取るとすぐにサイト上へ出品され、別のユーザーが取引できる状態になるためです。そのため、取引を元に戻すことはできません。取引を完了する前に、受け取るアイテムに満足していることを必ず確認してください。",
+        "Q19": "ボットが取引してくれないのはなぜですか？",
+        "A19": "ボットが取引を開始しない場合、いくつかの原因が考えられます。まず、ボットがチャットで発言しているか確認してください。他のプレイヤーと会話していれば、ボットは正常に動作しています。取引されない理由としては、他のプレイヤーが先に取引キューに並んでいる、ロビーへの再参加が必要、サイト上で取引をキャンセルして再試行する必要がある、といった可能性があります。ボットがロビーで停止し、チャットにも発言していない場合は、ボットに問題が発生しています。Discordサーバーの「Support」へ至急連絡してください。",
+        "Q20": "ボットがロビーにいないのはなぜですか？",
+        "A20": "ボットがロビーにいない場合、再起動中の可能性があります。数分待っても参加しない場合は、Discordの「Support」へ連絡してください。",
+        "Q21": "アイテムが在庫切れなのはなぜですか？",
+        "A21": "BloxSwapsではすべてのアイテムを在庫するよう努めていますが、常に入手できないアイテムがある場合は価格調整が必要な可能性があります。お気に入りのアイテムを入荷できるよう対応します。",
+        "Q22": "ボットがフレンド追加してくれないのはなぜですか？",
+        "A22": "ボットからのフレンド追加を確認するには、ページの更新が必要な場合があります。通常はすぐに追加されます。追加されない場合は当社側の問題の可能性があるため、時間を置いてお試しください。ユーザー数の増加に応じてサービスを強化し、このような問題を解消していきます。",
+        "Q23": "ボットにブロックされるのはなぜですか？",
+        "A23": "取引が完了するか有効期限が切れると、一時的にブロックされます。これはサーバーから退出させ、他のユーザーのために空きを確保するためです。すぐにブロックは解除されるため、その後もサイトを利用できます。",
+        "Q24": "サイト残高が反映されません",
+        "A24": "サイト残高を受け取れない場合は、サイトを更新して数分お待ちください。しばらく経っても表示されない場合は、Discordの「Support」へお問い合わせください。",
+        "Q25": "特定アイテムの在庫上限を確認する方法は？",
+        "A25": "当社へ売却できる数量を確認するには、「すべてのスキン」を開き、確認したいアイテムを入力してください。そのアイテムの在庫過多上限が表示され、上限に達すると同じアイテムをそれ以上追加できなくなります。"
+      },
+      "HERO_SUBTITLE": "Murder Mystery 2の究極の取引プラットフォーム、BloxSwapsに関するあらゆる疑問への回答をご覧ください",
+      "SEARCH_PLACEHOLDER": "質問を検索...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "検索をクリア",
+      "CHIP_TEXT": "よくある質問",
+      "CATEGORY_GENERAL": "一般",
+      "CATEGORY_TRADING": "取引",
+      "CATEGORY_SECURITY": "セキュリティ",
+      "CATEGORY_ITEMS": "MM2アイテム",
+      "CATEGORY_BOT": "ボット",
+      "ALL_QUESTIONS_TITLE": "すべての質問",
+      "BROWSE_BY_CATEGORY": "カテゴリ別によくある質問を閲覧",
+      "SEARCH_RESULTS_TITLE": "検索結果",
+      "SEARCH_RESULTS_COUNT": "「{searchTerm}」の検索結果：{count, plural, one {#件} other {#件}}",
+      "NO_RESULTS_FOUND": "検索条件に一致する質問は見つかりませんでした。",
+      "DISCORD_SUPPORT_TITLE": "まだ質問がありますか？コミュニティに参加しましょう",
+      "DISCORD_SUPPORT_PROMPT": "Discordのコミュニティとサポートスタッフが対応します。",
+      "DISCORD_SUPPORT_BUTTON": "Discordに参加",
+      "POPULAR_QUESTIONS_TITLE": "よく見られる質問",
+      "POPULAR_QUESTIONS_SUBTITLE": "BloxSwapsに関する代表的な質問への回答をすぐに確認できます"
+    },
+    "NOT_FOUND": {
+      "TITLE": "ページが見つかりません",
+      "ERROR_CODE": "404エラー",
+      "MESSAGE": "お探しのページは見つかりませんでした。移動または削除された可能性があります。",
+      "RETURN_TO_HOME": "ホームに戻る",
+      "MASCOT_ALT": "404マスコット"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "予期しないエラーが発生しました。担当チームに通知されました。",
+      "TRY_AGAIN": "再試行",
+      "SOMETHING_WENT_WRONG": "問題が発生しました"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "BloxSwaps - プライバシーポリシー",
+      "META_DESCRIPTION": "MM2取引ボットの利用時に、データをどのように保護・使用するかをご確認ください。お客様のプライバシーと安全を最優先しています。ポリシー全文はこちら。",
+      "TITLE": "プライバシーポリシー",
+      "EFFECTIVE_DATE": "施行日：2025年5月1日",
+      "INTRO": "BloxSwapsでは、お客様のプライバシーを重視しています。本プライバシーポリシーでは、情報の収集、利用、保護方法について説明します。",
+      "SECTION_COLLECT_TITLE": "1. 収集する情報",
+      "SECTION_COLLECT_BODY_1": "当社は以下の情報を収集する場合があります：",
+      "SECTION_COLLECT_ITEM_1": "Robloxユーザー名",
+      "SECTION_COLLECT_ITEM_2": "IPアドレス",
+      "SECTION_COLLECT_ITEM_3": "利用データ（閲覧したページ、実行した操作など）",
+      "SECTION_COLLECT_ITEM_4": "利便性向上のためのCookie",
+      "SECTION_COLLECT_BODY_2": "以下の情報は収集しません：",
+      "SECTION_COLLECT_NOT_ITEM_1": "Robloxパスワード",
+      "SECTION_COLLECT_NOT_ITEM_2": "機密性の高い個人情報または金融情報",
+      "SECTION_USE_TITLE": "2. 情報の利用方法",
+      "SECTION_USE_BODY_1": "当社は以下の目的でデータを利用します：",
+      "SECTION_USE_ITEM_1": "プラットフォームの運営と改善",
+      "SECTION_USE_ITEM_2": "不正利用の防止とセキュリティの維持",
+      "SECTION_USE_ITEM_3": "取引の追跡と検証",
+      "SECTION_USE_BODY_2": "当社は個人データを第三者へ販売または共有しません。",
+      "SECTION_COOKIES_TITLE": "3. Cookie",
+      "SECTION_COOKIES_BODY_1": "BloxSwapsは以下の目的でCookieを使用する場合があります：",
+      "SECTION_COOKIES_ITEM_1": "セッション情報の保存",
+      "SECTION_COOKIES_ITEM_2": "改善のためのサイト利用状況の追跡",
+      "SECTION_COOKIES_BODY_2": "ブラウザでCookieを無効にできますが、一部の機能が正常に動作しない場合があります。",
+      "SECTION_DATA_PROTECTION_TITLE": "4. データ保護",
+      "SECTION_DATA_PROTECTION_BODY": "当社は業界標準のセキュリティ対策を用い、合理的な方法でデータを保護します。ただし、インターネット経由の送信方法に100%安全なものはありません。",
+      "SECTION_THIRD_PARTY_TITLE": "5. 外部サイトへのリンク",
+      "SECTION_THIRD_PARTY_BODY": "本サービスには外部サイトへのリンクが含まれる場合があります。当社は、それらのサイトのコンテンツまたはプライバシー慣行について責任を負いません。",
+      "SECTION_CHILDREN_TITLE": "6. 子どものプライバシー",
+      "SECTION_CHILDREN_BODY": "当社は、13歳未満の子どもから故意に情報を収集しません。そのような収集が判明した場合は削除します。",
+      "SECTION_CHANGES_TITLE": "7. 本ポリシーの変更",
+      "SECTION_CHANGES_BODY": "当社は本ポリシーを定期的に更新する場合があります。サービスを継続して利用することで、更新後のポリシーに同意したものとみなされます。",
+      "SECTION_CONTACT_TITLE": "8. お問い合わせ",
+      "SECTION_CONTACT_BODY": "本ポリシーに関するご質問は、以下のメールアドレスへお問い合わせください："
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "BloxSwaps - 返金ポリシー",
+      "META_DESCRIPTION": "MM2ボット取引の返金ポリシーをご確認ください。対象条件、適用要件、対象となる場合の返金申請方法について説明します。",
+      "TITLE": "返金ポリシー",
+      "HEADLINE": "返金または取引の取り消しには対応していません。",
+      "PARAGRAPH_1": "BloxSwapsは、ユーザーがお気に入りのMM2アイテムを即時に売買できる取引プラットフォームです。取引が完了すると、アイテムは直ちにサイトへ掲載され、他のユーザーが取引できる状態になります。",
+      "PARAGRAPH_2": "アイテムがすでに売却されている可能性があるため、取引を取り消すことはできません。",
+      "NOTICE": "取引を完了する前に十分に確認し、内容に納得していることをご確認ください。",
+      "CONTACT_TITLE": "お問い合わせ",
+      "CONTACT_TEXT": "返金ポリシーに関するご質問は、以下へお問い合わせください："
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "BloxSwaps - 利用規約",
+      "META_DESCRIPTION": "MM2ボットを利用する前に利用規約をご確認ください。お客様の権利と責任、紛争や不正利用への対応について説明します。",
+      "TITLE": "利用規約",
+      "EFFECTIVE_DATE": "施行日：2025年5月1日",
+      "INTRO": "BloxSwapsへようこそ。当社ウェブサイトへアクセスまたは利用することで、以下の利用規約を遵守し、その適用を受けることに同意したものとみなされます。同意しない場合は、サイトを利用しないでください。",
+      "SECTION_OVERVIEW_TITLE": "1. 概要",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwapsは、RobloxゲームMurder Mystery 2（MM2）のプレイヤー向けに設計された独立系の自動取引プラットフォームです。本サービスは、体系的で使いやすい環境におけるアイテム取引を支援します。",
+      "SECTION_OVERVIEW_BODY_2": "重要：BloxSwapsは、Roblox Corporation、Murder Mystery 2、または関連する開発者と提携、承認、運営関係にありません。",
+      "SECTION_ELIGIBILITY_TITLE": "2. 利用資格",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2は、保護者の許可がある場合を除き、13歳以上であることを求めています。BloxSwapsにも同じ条件が適用されます。18歳未満の場合は、親または保護者の許可が必要です。",
+      "SECTION_ACCOUNT_TITLE": "3. アカウントと利用",
+      "SECTION_ACCOUNT_BODY_1": "RobloxアカウントおよびBloxSwapsを通じて行われるすべての操作は、お客様の責任となります。BloxSwapsがお客様のRobloxアカウントへアクセスすることはなく、アカウントの安全管理はお客様の責任であることをご了承ください。",
+      "SECTION_ACCOUNT_AGREE_INTRO": "お客様は以下の行為を行わないことに同意します：",
+      "SECTION_ACCOUNT_ITEM_1": "プラットフォームの悪用、ハッキング、リバースエンジニアリングを試みること。",
+      "SECTION_ACCOUNT_ITEM_2": "サービスを妨害する自動ツール（ボット／スクリプト）を使用すること。",
+      "SECTION_ACCOUNT_ITEM_3": "詐欺、欺瞞行為、他のユーザーへの嫌がらせを行うこと。",
+      "SECTION_TRADING_TITLE": "4. 取引に関する免責事項",
+      "SECTION_TRADING_BODY": "BloxSwapsはゲーム内の仕組みを利用して取引を支援しますが、ゲーム内アイテムの入手可能性、価値、永続性を保証するものではありません。",
+      "SECTION_TRADING_ITEM_1": "処理が完了した取引はすべて確定となります。",
+      "SECTION_TRADING_ITEM_2": "RobloxまたはMM2のポリシーに関連するゲーム内変更やアカウント停止について、当社は責任を負いません。",
+      "SECTION_AFFILIATION_TITLE": "5. 提携関係について",
+      "SECTION_AFFILIATION_BODY": "BloxSwapsは独立したサービスです。以下の組織・サービスとは関係ありません：",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "これらに関連する開発者またはスタジオ",
+      "SECTION_MODIFICATIONS_TITLE": "6. 規約の変更",
+      "SECTION_MODIFICATIONS_BODY": "当社は本規約をいつでも更新または変更する権利を留保します。サービスを継続して利用することで、改定後の規約に同意したものとみなされます。",
+      "SECTION_LIABILITY_TITLE": "7. 責任の制限",
+      "SECTION_LIABILITY_BODY": "法律で認められる最大限の範囲において、BloxSwapsは以下について責任を負いません：",
+      "SECTION_LIABILITY_ITEM_1": "仮想アイテムの紛失",
+      "SECTION_LIABILITY_ITEM_2": "アカウントの停止／利用制限",
+      "SECTION_LIABILITY_ITEM_3": "プラットフォームの停止またはサービスエラー",
+      "SECTION_CONTACT_TITLE": "8. お問い合わせ",
+      "SECTION_CONTACT_BODY": "ご質問やご懸念がある場合は、以下へお問い合わせください："
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "記事が見つかりません",
+        "POST_NOT_FOUND_DESCRIPTION": "お探しのブログ記事は見つかりませんでした。",
+        "DEFAULT_POST_TITLE": "ブログ記事",
+        "DEFAULT_POST_DESCRIPTION": "注目のブログ記事をご覧ください。"
+      },
+      "BREADCRUMBS": {
+        "HOME": "ホーム",
+        "BLOG": "ブログ",
+        "UNTITLED_CATEGORY": "タイトル未設定のカテゴリ",
+        "UNTITLED_POST": "タイトル未設定の記事"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "目次"
+      },
+      "ALSO_READ": {
+        "TITLE": "こちらもおすすめ",
+        "VIEW_MORE": "もっと見る"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "ブログに戻る",
+        "SUMMARY_LABEL": "要点",
+        "DEFAULT_COVER_IMAGE_ALT": "ブログ記事のカバー画像",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "著者",
+        "BY_AUTHOR_PREFIX": "著者：",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "こちらも",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "おすすめ",
+        "LATEST_ARTICLES_TITLE_PREFIX": "最新",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "記事",
+        "ARTICLE_BADGE": "記事",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像",
+        "FAQ_TITLE": "よくある<accent>質問</accent>"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "プレビューモードが有効です",
+        "DESCRIPTION": "下書きコンテンツを表示しています。"
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "BloxSwapsブログ – Robloxガイド・ニュース・ヒント",
+        "DESCRIPTION": "BloxSwapsチームによる最新の解説、アップデート、ストーリーをご覧ください。取引のヒント、プラットフォーム更新情報、コミュニティの話題を紹介します。",
+        "DESCRIPTION_PREFIX": "最新の解説、アップデート、ストーリーをご覧ください。記事のテーマ：",
+        "DESCRIPTION_SUFFIX": "など。",
+        "OG_IMAGE_ALT": "ブログのメイン画像"
+      },
+      "BREADCRUMBS": {
+        "HOME": "ホーム",
+        "BLOG": "ブログ"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "ガイド＆ニュース",
+        "MAIN_SUBTITLE": "チームからの最新情報、アップデート、ストーリーをご覧ください",
+        "FEATURED_TITLE_PART_1": "注目の",
+        "FEATURED_TITLE_PART_2": "記事",
+        "BROWSE_TITLE_PART_1": "ゲーム別に",
+        "BROWSE_TITLE_PART_2": "閲覧",
+        "LATEST_TITLE_PART_1": "最新",
+        "LATEST_TITLE_PART_2": "ブログ"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "前の記事",
+        "NEXT": "次の記事"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {#件の記事} other {#件の記事}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "ガイド、相場、コードを検索...",
+        "CLEAR": "検索をクリア",
+        "POPULAR_GAMES": "人気のゲーム",
+        "SEE_ALL_RESULTS": "「{query}」の検索結果をすべて表示",
+        "NO_SUGGESTIONS": "一致する記事はありません",
+        "RESULTS_TITLE_PART_1": "検索",
+        "RESULTS_TITLE_PART_2": "結果",
+        "NO_RESULTS": "「{query}」に一致する記事は見つかりませんでした。"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "現在、ブログ記事はありません。",
+        "CHECK_BACK": "新しいコンテンツの公開をお待ちください。"
+      },
+      "POST_CARD": {
+        "BY_AUTHOR_PREFIX": "著者："
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "カテゴリが見つかりません",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "お探しのカテゴリは見つかりませんでした。",
+        "TITLE_SUFFIX": "ブログカテゴリ",
+        "DESCRIPTION_PREFIX": "このカテゴリの全記事："
+      },
+      "BREADCRUMBS": {
+        "HOME": "ホーム",
+        "BLOG": "ブログ",
+        "DEFAULT_CATEGORY_TITLE": "カテゴリ"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "カテゴリ画像",
+        "DEFAULT_DESCRIPTION": "このカテゴリでは、あらゆるレベルのプレイヤーがゲームをより深く理解できるよう、{game}のガイド、取引のヒント、各種リソースをまとめています。アップデートや変更に対応するため、新しいコンテンツを定期的に追加しています。"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "カテゴリ：",
+        "DEFAULT_POST_IMAGE_ALT": "記事画像",
+        "UNKNOWN_DATE": "日付不明"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "このカテゴリには記事がありません。",
+        "BACK_TO_BLOG_LINK": "ブログに戻る"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "前へ",
+        "NEXT": "次へ"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "著者が見つかりません",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "お探しの著者は見つかりませんでした。",
+        "TITLE": "{name}による最新Robloxニュースとガイド",
+        "TITLE_PREFIX": "著者：",
+        "DESCRIPTION_PREFIX": "以下の著者によるすべての記事：",
+        "DESCRIPTION": "{name}によるBloxSwapsの記事をすべて閲覧できます。Robloxニュース、MM2ガイド、取引のヒント、MM2アイテム相場の解説をご覧ください。"
+      },
+      "BREADCRUMBS": {
+        "HOME": "ホーム",
+        "BLOG": "ブログ"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "著者プロフィール画像",
+        "ARTICLE_SINGULAR": "記事",
+        "ARTICLE_PLURAL": "記事"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "著者：",
+        "DEFAULT_POST_IMAGE_ALT": "記事画像"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "この著者の記事は見つかりませんでした。",
+        "BACK_TO_BLOG_LINK": "ブログに戻る"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "前へ",
+        "NEXT": "次へ"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "MM2相場",
+      "SUBTITLE": "実際の需要と供給を反映した正確なMM2取引相場。",
+      "SEO": {
+        "TITLE": "MM2相場 - 最新のアイテム取引価値",
+        "DESC": "すべてのMM2アイテムの現在価値を確認できます。ナイフ、銃、ペットの価格を最新状態に更新。正確な相場を使って公平に取引し、コレクションを増やしましょう。"
+      },
+      "FILTERS": {
+        "TRIGGER": "フィルター",
+        "EXPAND": "フィルターを表示",
+        "COLLAPSE": "フィルターを非表示",
+        "TRENDING": "トレンド",
+        "SEARCH_PLACEHOLDER": "名前で検索...",
+        "RARITY": "レアリティ",
+        "TYPE": "種類",
+        "PRICE": "価格",
+        "SORT": "並べ替え",
+        "RESET": "フィルターをクリア",
+        "BROWSE_ALL": "すべて",
+        "SCROLL_PREV": "前へスクロール",
+        "SCROLL_NEXT": "次へスクロール"
+      },
+      "SORT": {
+        "MARKET_DESC": "市場価値：高い順",
+        "MARKET_ASC": "市場価値：低い順",
+        "DEMAND_DESC": "需要：高い順",
+        "DEMAND_ASC": "需要：低い順",
+        "NAME_ASC": "名前：A → Z",
+        "NAME_DESC": "名前：Z → A"
+      },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "追跡中のユニークアイテム数",
+        "TOTAL_COPIES": "追跡中の総個数"
+      },
+      "TABLE": {
+        "COL_ITEM": "アイテム",
+        "COL_NAME": "名前",
+        "COL_TYPE": "種類",
+        "COL_RARITY": "レアリティ",
+        "COL_DEMAND": "需要",
+        "COL_MARKET": "価値",
+        "COL_CHANGE": "24時間の変動",
+        "COL_CHANGE_SHORT": "24時間",
+        "CHANGE_NEW": "新規",
+        "COL_SUPPLY": "供給",
+        "COL_HOLDERS": "所有者",
+        "EMPTY": "表示するアイテムがありません。",
+        "EMPTY_FILTERED": "このフィルターに一致するアイテムはありません。",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "アイテム情報",
+        "ALL": "すべて",
+        "DEMAND": "需要",
+        "EMPTY": "価格履歴はまだありません。",
+        "EMPTY_VOLUME": "取引履歴はまだありません。",
+        "LOWEST_VALUE": "最安値",
+        "HIGHEST_VALUE": "最高値",
+        "CURRENT_VALUE": "現在価値",
+        "PRICE": "価格",
+        "VALUE": "価値",
+        "VOLUME": "取引量",
+        "BUY_VOLUME": "購入量",
+        "SELL_VALUE": "売却価値",
+        "SELL_VOLUME": "売却量",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "もっと見る",
+        "DELTA_FLAT": "変動なし",
+        "DELTA_UNAVAILABLE": "新規掲載",
+        "CUSTOM_RANGE": "期間を指定",
+        "CHOOSE_DATES": "日付を選択",
+        "CLEAR_RANGE": "期間をクリア",
+        "FORECAST": "予測",
+        "FORECAST_RISING": "上昇",
+        "FORECAST_STABLE": "安定",
+        "FORECAST_DROPPING": "下落",
+        "FORECAST_RISING_REASON": "買い手が売り手を上回っています",
+        "FORECAST_STABLE_REASON": "売買が均衡しています",
+        "FORECAST_DROPPING_REASON": "売り手が買い手を上回っています"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "{rarity}レアリティの全アイテムについて、最新のMM2相場、需要、履歴を掲載。",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "MM2 Unique相場",
+            "SEO_TITLE": "MM2 Unique相場一覧",
+            "SEO_DESC": "MM2 Uniqueの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のUniqueレアリティとは？",
+                "PARAGRAPH": "UniqueはMM2で最上位のレアリティで、Ancientより上に位置します。多くのUniqueアイテムはイベントのリーダーボード上位入賞によって獲得されたため、入手が非常に困難です。Uniqueアイテムの大半は取引不可であり、相場一覧にほとんど掲載されない理由もそこにあります。取引可能なUnique武器はCorruptのみで、もともとは2014年のData Loss Glitchの影響を受けたプレイヤーへ配布されました。"
+              },
+              "SECTION_2": {
+                "HEADING": "UniqueのMM2相場",
+                "PARAGRAPH": "ほぼすべてのUniqueアイテムが取引不可であるため、このページに掲載される価値は、実際に所有者間で移動できるアイテムだけを対象としています。価格は所有者がどの程度取引を希望するかという希少性だけで決まり、通常の市場変動はほとんどありません。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でUniqueアイテムを取引する方法",
+                "PARAGRAPH": "Uniqueアイテムの取引はまれで、通常は上位アイテムによる非常に強い提示が必要です。確定前にMM2取引チェッカーを使い、提示内容がアイテムの価値に見合っているか確認してください。BloxSwapsで取引可能なUniqueアイテムを閲覧し、在庫を確認できます。"
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2 Chroma相場",
+            "SEO_TITLE": "MM2 Chroma相場一覧",
+            "SEO_DESC": "MM2 Chromaの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各Chromaアイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のChromaレアリティとは？",
+                "PARAGRAPH": "Chromaアイテムは、MM2で特に人気の高い武器です。色がアニメーションで変化するエフェクトを備えており、他のすべてのレアリティとは視覚的に大きく異なります。対象のクレートを開封すると入手できますが、排出率は非常に低いため、多くのプレイヤーにとって取引が最も現実的な入手方法です。"
+              },
+              "SECTION_2": {
+                "HEADING": "ChromaのMM2相場",
+                "PARAGRAPH": "ChromaアイテムはMM2取引市場の最上位に近い位置にあります。高い需要と限られた供給によって価値が決まり、各アイテムの取引活発度に応じて定期的に変動します。このページの一覧には、実際の取引活動に基づいて更新された現在の市場価値が反映されています。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でChromaアイテムを取引する方法",
+                "PARAGRAPH": "Chromaアイテムは安定した需要により価値を維持しやすく、取引で信頼性の高い資産となります。Chroma武器を含む取引では、複数の高価なGodlyアイテムまたは別のChroma武器を提示することが一般的です。提示を確定する前にMM2取引チェッカーで価値を比較し、BloxSwapsで取引可能なChromaアイテムを閲覧して即時取引できます。"
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage相場",
+            "SEO_TITLE": "MM2 Vintage相場一覧",
+            "SEO_DESC": "MM2 Vintage相場一覧で、定期更新される価格、需要、供給を確認できます。各Vintageアイテムの価値を調べ、BloxSwapsで取引しましょう。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のVintageレアリティとは？",
+                "PARAGRAPH": "VintageアイテムはMM2の初期に登場し、現在は通常のゲームプレイでは入手できない武器です。クレートからの排出やクラフトでは入手できないため、取引が唯一の入手方法です。供給数が固定されていることと歴史的な価値が、現在の市場価格を支えています。"
+              },
+              "SECTION_2": {
+                "HEADING": "VintageのMM2相場",
+                "PARAGRAPH": "Vintageアイテムは現在利用できる方法では入手できないため、価値は取引需要と、所有者がどの程度手放す意思があるかだけで決まります。このページの相場は、現在の市場活動を反映するよう定期的に更新されます。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でVintageアイテムを取引する方法",
+                "PARAGRAPH": "VintageアイテムはGodlyやChroma武器より取引頻度が低いため、条件の良い取引を探すには根気が必要です。提示前にMM2取引チェッカーで現在価値を確認し、BloxSwapsでVintageの在庫を閲覧すれば、他のプレイヤーと直接交渉せずに候補を探せます。"
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 Ancient相場",
+            "SEO_TITLE": "MM2 Ancient相場一覧",
+            "SEO_DESC": "MM2 Ancient相場一覧で、定期更新される価格、需要、供給を確認できます。各Ancientアイテムの価値を調べ、BloxSwapsで取引しましょう。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のAncientレアリティとは？",
+                "PARAGRAPH": "Ancientアイテムは、通常のゲームプレイでは入手できなくなった上位武器です。格式と価値ではChromaの下に位置し、クレートやクラフトでは入手できないため、取引が唯一の入手方法です。供給が限られているため価格は高く保たれますが、需要や新アイテムの登場によって価値が変動することがあります。"
+              },
+              "SECTION_2": {
+                "HEADING": "AncientのMM2相場",
+                "PARAGRAPH": "AncientアイテムはMM2で最も価値の高い武器の一つです。供給が完全に固定され、需要の変化がより大きく影響するため、価格はGodlyより変動しやすい傾向があります。このページの相場は、実際の取引記録に基づく現在の市場データを反映しています。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でAncientアイテムを取引する方法",
+                "PARAGRAPH": "Ancientアイテムを取引するには、通常、GodlyまたはChroma武器を強力に組み合わせて提示する必要があります。提示を承認する前に、MM2取引チェッカーを使って公平な取引であることを必ず確認してください。BloxSwapsで取引可能なAncientアイテムを閲覧し、交渉を繰り返さずに即時取引することもできます。"
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2 Godly相場",
+            "SEO_TITLE": "MM2 Godly相場一覧",
+            "SEO_DESC": "現在のMM2 Godly相場一覧で、定期更新される価格、需要、供給を確認できます。各Godlyの価値を調べ、BloxSwapsで取引しましょう。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のGodlyレアリティとは？",
+                "PARAGRAPH": "GodlyアイテムはMM2取引の中心です。ゲーム内で最も活発に取引される高価な武器で、クレートの開封、クラフト、期間限定イベント、プレイヤー間取引で入手できます。上位取引の多くはGodly武器を軸に行われるため、本格的なトレーダーにとって標準的な通貨のような役割を果たします。"
+              },
+              "SECTION_2": {
+                "HEADING": "GodlyのMM2相場",
+                "PARAGRAPH": "Godlyの価値は、アイテムの種類、需要、入手方法によって大きく異なります。イベント限定Godlyは供給が限られるため、クラフト可能なものより高い価値を維持する傾向があります。このページでは現在のすべてのGodlyアイテムを掲載し、実際の取引活動に基づいて相場を定期的に更新しています。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でGodlyアイテムを取引する方法",
+                "PARAGRAPH": "GodlyアイテムはMM2取引で最も流動性が高く、より希少なレアリティより交換しやすい資産です。ChromaやAncientへアップグレードする取引や、複数の下位アイテムへ交換する取引によく使われます。承認前にMM2取引チェッカーで提示内容を評価し、BloxSwapsでGodlyアイテムを即時取引できます。"
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2 Legendary相場",
+            "SEO_TITLE": "MM2 Legendary相場一覧",
+            "SEO_DESC": "MM2 Legendaryの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のLegendaryレアリティとは？",
+                "PARAGRAPH": "LegendaryアイテムはMM2でGodlyの1段階下に位置します。クレートから5%の確率で排出されるほか、12個のRareシャードを使ったクラフトやイベントでも入手できます。現在、ナイフと銃を合わせて50種類以上のLegendary武器があり、比較的アイテム数の多いレアリティです。"
+              },
+              "SECTION_2": {
+                "HEADING": "LegendaryのMM2相場",
+                "PARAGRAPH": "Legendaryは供給が比較的安定しているため、上位レアリティより価値が安定しています。需要も影響し、見た目や当初の入手方法によって、一部のLegendaryアイテムは他より明確に高い価値を持ちます。このページの相場は現在の市場データを反映しています。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でLegendaryアイテムを取引する方法",
+                "PARAGRAPH": "Legendaryアイテムは、複数をまとめて1つの上位武器の価値に合わせる取引でよく使われます。取引前にMM2取引チェッカーを使い、双方の合計価値が公平に釣り合っているか確認してください。BloxSwapsでLegendaryアイテムを直接探して取引することもできます。"
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2 Rare相場",
+            "SEO_TITLE": "MM2 Rare相場一覧",
+            "SEO_DESC": "MM2 Rareの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のRareレアリティとは？",
+                "PARAGRAPH": "RareアイテムはMM2の中位武器で、UncommonとCommonより上、LegendaryとGodlyよりかなり下に位置します。クレートや取引で入手でき、比較的よく見つかります。多くのRareアイテムは価値が控えめで、主に取引の価値調整や、インベントリを作り始めたプレイヤー向けに使われます。"
+              },
+              "SECTION_2": {
+                "HEADING": "RareのMM2相場",
+                "PARAGRAPH": "Rareアイテムの価値は全般的に低く、取引で目立った価値を持つものはごく一部です。このページでは現在の市場活動に基づいて相場を更新していますが、このレアリティで大幅な価格変動が起きることはまれです。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でRareアイテムを取引する方法",
+                "PARAGRAPH": "Rareアイテムは主に、複数をまとめて1つの上位アイテムの価値に合わせるために役立ちます。取引を確定する前にMM2取引チェッカーを使い、提示内容が公平か確認してください。すぐにアップグレードしたい場合、BloxSwapsならRareアイテムをより価値の高い武器へ即時交換できます。"
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2 Uncommon相場",
+            "SEO_TITLE": "MM2 Uncommon相場一覧",
+            "SEO_DESC": "MM2 Uncommonの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のUncommonレアリティとは？",
+                "PARAGRAPH": "UncommonアイテムはMM2の下位武器で、クレートや通常のゲームプレイから簡単に入手できます。単体での取引価値はごく低く、本格的な取引の中心になることはほとんどありません。多くのプレイヤーがクレート開封中に頻繁に入手し、大きな提示内容に少額を加えるために使用します。"
+              },
+              "SECTION_2": {
+                "HEADING": "UncommonのMM2相場",
+                "PARAGRAPH": "UncommonアイテムはMM2で最も価値が低い部類に入り、変動もほとんどありません。このページの相場は現在の市場データに基づいていますが、このレアリティの価格は長期的に安定する傾向があります。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でUncommonアイテムを取引する方法",
+                "PARAGRAPH": "Uncommonアイテムを単体で取引する価値はほとんどありません。中位アイテムの価値に合わせるため、大きな提示内容にまとめて加える場合に最も役立ちます。提示に追加する前にMM2取引チェッカーで確認し、より良いアイテムへ交換したい場合はBloxSwapsを閲覧してください。"
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2 Common相場",
+            "SEO_TITLE": "MM2 Common相場一覧",
+            "SEO_DESC": "MM2 Commonの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のCommonレアリティとは？",
+                "PARAGRAPH": "CommonアイテムはMM2で最も頻繁に入手できる武器です。クレートから定期的に排出され、ほぼすべてのプレイヤーが入手できるため、取引価値はごく低くなります。本格的な取引で使われることはほとんどありませんが、提示内容の価値を少し調整するために加えられる場合があります。"
+              },
+              "SECTION_2": {
+                "HEADING": "CommonのMM2相場",
+                "PARAGRAPH": "Commonアイテムはゲーム内で最も価値が低いアイテムです。供給が多く需要が低いため、価格はほとんど変動しません。このページの相場は定期的に更新されますが、このレアリティで変化が起きることはまれです。"
+              },
+              "SECTION_3": {
+                "HEADING": "MM2でCommonアイテムを取引する方法",
+                "PARAGRAPH": "Commonアイテムは単体での取引用途が限られています。双方の合計価値を公平な条件に近づけるため、大きな提示内容へ追加されることがあります。MM2取引チェッカーで提示内容に与える影響を確認し、より価値の高いアイテムへ交換したい場合はBloxSwapsをご確認ください。"
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2クリスマスクレート＆キー相場",
+            "SEO_TITLE": "MM2クリスマスクレート＆キー相場一覧",
+            "SEO_DESC": "ラッピングペーパーボックスや季節限定キーを含む、現在のMM2クリスマスクレート＆キー相場を確認できます。BloxSwapsで最新の価格、需要、供給を掲載。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のクリスマスMiscアイテムとは？",
+                "PARAGRAPH": "クリスマスMiscアイテムは、MM2のクリスマスイベントで登場した季節限定コレクションで、キーやギフトアイテムが含まれます。イベント期間中のみ入手でき、すべてMiscに分類されます。イベント終了後は取引が唯一の入手方法です。"
+              },
+              "SECTION_2": {
+                "HEADING": "クリスマスのMM2相場",
+                "PARAGRAPH": "クリスマスMiscアイテムの多くは単体価値が低めですが、Snowflake Key 2018のような古いイベントアイテムは供給が少ないため、やや高い価値を持ちます。このページの相場は現在の取引活動に基づいて定期的に更新されます。"
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2ハロウィンクレート＆キー相場",
+            "SEO_TITLE": "MM2ハロウィンクレート＆キー相場一覧",
+            "SEO_DESC": "Skeleton Keyやキャンディを含む、現在のMM2ハロウィンクレート＆キー相場を確認できます。BloxSwapsで価格、需要、供給を毎時更新。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2のハロウィンMiscアイテムとは？",
+                "PARAGRAPH": "ハロウィンMiscアイテムは、MM2のハロウィンイベントで登場した季節限定コレクションで、キーやキャンディアイテムが含まれます。すべてMiscに分類され、イベント期間中のみ入手できました。現在は取引が唯一の入手方法です。"
+              },
+              "SECTION_2": {
+                "HEADING": "ハロウィンのMM2相場",
+                "PARAGRAPH": "ハロウィンMiscアイテムは全般的に価値が低めですが、Skeleton Key 2018のようなイベントキーは、同カテゴリの他アイテムよりやや高い需要があります。このページの相場は現在の市場データを反映し、定期的に更新されます。"
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "すべてのMM2 {type}アイテムについて、最新の価値、需要、価格履歴を掲載。",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2銃相場",
+            "SEO_TITLE": "MM2銃相場一覧",
+            "SEO_DESC": "MM2銃の全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2銃相場",
+                "PARAGRAPH": "銃はMM2の遠距離武器で、ナイフ、ペットと並ぶ3つの主要アイテムカテゴリの一つです。Commonのドロップ品からゲーム内でも特に価値の高いChromaやAncientまで、すべてのレアリティに存在します。このページではMM2のすべての銃の相場を掲載し、現在の市場活動に基づいて定期的に更新しています。"
+              },
+              "SECTION_2": {
+                "HEADING": "MM2の銃を入手する方法",
+                "PARAGRAPH": "MM2の銃は、クレートの開封、クラフト、期間限定イベント、取引で入手できます。Chromaなどの上位レアリティはクレートからの排出率が非常に低いため、特定の武器を狙うには取引が最も確実です。BloxSwapsで取引可能な銃を閲覧し、即時取引できます。"
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2ナイフ相場",
+            "SEO_TITLE": "MM2ナイフ相場一覧",
+            "SEO_DESC": "MM2ナイフの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2ナイフ相場",
+                "PARAGRAPH": "ナイフはMM2の主要武器であり、ゲーム内で最も取引されるアイテムカテゴリです。すべてのレアリティに存在し、MM2取引市場の大半を占めます。このページではMM2ナイフの全一覧を掲載し、現在の市場価格を反映するよう定期的に更新しています。"
+              },
+              "SECTION_2": {
+                "HEADING": "MM2のナイフを入手する方法",
+                "PARAGRAPH": "ナイフはクレート、クラフト、イベント、取引で入手できます。希少で需要の高いナイフは取引以外で入手できる機会がほとんどないため、強力なコレクションを作るには取引が最も現実的です。BloxSwapsで取引可能なナイフを閲覧し、直接取引できます。"
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2ペット相場",
+            "SEO_TITLE": "MM2ペット相場一覧",
+            "SEO_DESC": "MM2ペットの全相場一覧を閲覧できます。価格、需要、供給を定期的に更新。各アイテムの現在価値を確認し、BloxSwapsで取引できます。",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2ペット相場",
+                "PARAGRAPH": "ペットはMM2のプレイ中にキャラクターの後をついてくる装飾用の仲間です。ゲームプレイには影響しませんが、活発に収集・取引されており、希少なペットは高い価値を持ちます。武器と同様に複数のレアリティがあり、このページでは市場活動に基づいて定期更新される相場を掲載しています。"
+              },
+              "SECTION_2": {
+                "HEADING": "MM2のペットを入手する方法",
+                "PARAGRAPH": "ペットは対象のクレート開封と取引で入手できます。上位レアリティのペットは排出率が低く、クレートだけで入手するのは困難なため、特定のペットを狙うには取引が最も効果的です。BloxSwapsで取引可能なペットを閲覧し、即時取引できます。"
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "ホーム",
+          "VALUES": "MM2相場"
+        },
+        "BACK": "相場一覧に戻る",
+        "SEARCH_PLACEHOLDER": "アイテムを検索...",
+        "SEARCH_EMPTY": "検索に一致するアイテムはありません",
+        "MARKET_VALUE": "市場価値",
+        "TRADE_FOR": "{name}と取引",
+        "COPY_LINK": "リンクをコピー",
+        "LINK_COPIED": "リンクをコピーしました！",
+        "CATEGORY": "カテゴリ",
+        "RARITY": "レアリティ",
+        "DEMAND": "需要",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "低",
+          "MEDIUM": "中",
+          "HIGH": "高",
+          "VERY_HIGH": "非常に高い"
+        },
+        "VALUE_HISTORY": "価値の推移",
+        "SIMILAR_ITEMS": "類似アイテム",
+        "SIMILAR_ITEMS_EMPTY": "類似アイテムはありません",
+        "NOT_FOUND_TITLE": "アイテムが見つかりません",
+        "SEO_TITLE": "Murder Mystery 2における{name}の価値",
+        "SEO_DESC": "MM2における{name}の現在価値を確認し、安全な自動取引と迅速な受け渡しを提供するBloxSwapsで取引する価値があるか判断できます。",
+        "FAQ_TITLE": "よくある質問",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2で{name}はいくらの価値がありますか？",
+            "ANSWER": "MM2における{name}の現在価値は{value}です。この価値は実際の取引活動に基づき、現在の市場を反映するよう定期的に更新されます。"
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2で{name}のレアリティは何ですか？",
+            "ANSWER": "{name}はMM2の{rarity}レアリティアイテムです。"
+          },
+          "ITEM_3": {
+            "QUESTION": "{name}はMM2で取引に向いているアイテムですか？",
+            "ANSWER_VERY_HIGH": "{name}は需要が非常に高く、高価なアイテムの中でも取引しやすい部類に入ります。",
+            "ANSWER_HIGH": "{name}は需要が高いため、取引相手を見つけるのは難しくありません。",
+            "ANSWER_MEDIUM": "{name}の需要は中程度です。取引できますが、適切な提示を見つけるまで時間がかかる場合があります。",
+            "ANSWER_LOW": "{name}は需要が低いため、取引を完了しにくく、価値が変動する可能性があります。",
+            "ANSWER_NONE": "{name}にはまだ追跡対象の需要レベルがありません。取引活動は現在のプレイヤーの関心によって変わります。"
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2アイテムの価値はどのくらいの頻度で変わりますか？",
+            "ANSWER": "MM2アイテムの価値は、需要、供給、ゲームアップデートに応じて変動します。BloxSwapsでは実際の取引活動を反映するよう相場を定期的に更新し、表示価格を現在の市場に合わせています。"
+          },
+          "ITEM_5": {
+            "QUESTION": "MM2で{name}はどこで取引できますか？",
+            "ANSWER": "{name}はBloxSwapsで直接取引できます。取引可能なインベントリを閲覧し、表示価格に相当するアイテムを自分のアカウントから追加すると、自動システムで取引が即時に完了します。"
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "MM2取引相場",
+            "PARAGRAPH_1": "MM2相場とは、ナイフ、銃、ペットを含むゲーム内の取引可能な各アイテムに割り当てられた数値です。この数値はプレイヤー市場における現在価値を示し、取引の双方が公平な条件か、一方的な条件か、そもそも応じる価値がないかを判断するために使用します。",
+            "PARAGRAPH_2": "各アイテムには固有の数値があり、時間とともに変動します。先月ある価値だったGodlyが、需要や市場活動によって現在は高くなったり低くなったりすることがあります。"
+          },
+          "SECTION_2": {
+            "HEADING": "MM2アイテムのレアリティ",
+            "INTRO": "MM2アイテムはレアリティ別に分類されます。レアリティは価値に大きく影響しますが、需要と入手可能性も同じ程度に重要です。",
+            "LIST_ITEMS": {
+              "1": "<unique>Unique</unique>（例：Corrupt）：最高レアリティですが、大半は報酬として付与され取引不可のため、取引に出ることはほとんどありません。",
+              "2": "<ancient>Ancient</ancient>（例：Elderwood Scythe）：非常に希少で、このレアリティに属するアイテム数もごく少ないため、ゲーム内でも特に高い価値を持ちます。",
+              "3": "<chroma>Chroma</chroma>（例：Chroma Luger）：Godlyアイテムの色が変化するバリエーションで、標準的なGodlyより希少かつ大幅に高い価値を持ちます。",
+              "4": "<godly>Godly</godly>（例：Luger）：最も活発に取引される上位アイテムです。経験豊富なトレーダーの多くが複数所有し、高額取引の大半を占めます。",
+              "5": "<vintage>Vintage</vintage>（例：Ghost）：初代Murder Mysteryから引き継がれ、現在は他の方法で入手できない武器です。希少性そのものが価値の源泉です。",
+              "6": "<legendary>Legendary</legendary>（例：Cotton Candy）：Godlyの下位に位置し、主にアップグレードの足掛かりとして使われます。複数をまとめて1つのGodlyへ交換することが一般的です。",
+              "7": "<rare>Rare</rare>、<uncommon>Uncommon</uncommon>、<common>Common</common>：価値の低い下位レアリティで、主に取引を始めたばかりの段階や、上位アイテムへの交換用にまとめて使われます。",
+              "8": "<pet>ペット</pet>（例：Mr. Reindeer）：独自のレアリティ区分があります。装飾専用でゲームプレイには影響しませんが、取引可能で、希少性と需要により価値が決まります。"
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "MM2相場一覧の使い方",
+            "PARAGRAPH_1": "BloxSwapsのMM2相場一覧は、ゲーム内のすべての取引可能なアイテムを網羅し、実際の取引動向に基づいて自動更新されます。アイテムを確認するには一覧を開き、名前で検索してください。各項目に現在価値、レアリティ、需要スコアが表示されます。",
+            "PARAGRAPH_2": "取引を始める前に、双方のすべてのアイテムの価値を確認し、合計を比較してください。自分側が高ければ価値を損しています。双方が近ければ公平な取引です。相手側が高ければ自分に有利です。より速く判断するには、<link>MM2取引チェッカー</link>へ双方のアイテムを入力すると、勝ち、公平、負けの結果を即時に確認できます。"
+          },
+          "SECTION_4": {
+            "HEADING": "価値はどのように決まりますか？",
+            "PARAGRAPH_1": "MM2には公式のゲーム内価格システムがありません。すべての価値は開発者が設定したものではなく、実際の取引活動に基づいてコミュニティが形成しています。",
+            "PARAGRAPH_2": "アイテムの価値には複数の要因が影響します。入手が難しいほど高く評価されるため、希少性が最も大きな要因です。需要も同じくらい重要で、希少でも欲しがるプレイヤーが少なければ価値は低くなります。入手方法も影響し、取引でしか入手できないアイテムは、現在もクレートから出るものより高く評価される傾向があります。季節限定や期間限定アイテムは、イベントや販売期間の終了と同時に供給が止まるため、通常アイテムより変動しやすくなります。",
+            "PARAGRAPH_3": "市場は常に動いており、固定された価値はありません。新アイテムの登場、コミュニティの関心の変化、プレイヤーの取引方法の変化によって、アイテムの価値は上下します。"
+          }
+        },
+        "FAQ_TITLE": "よくある質問",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2相場とは何ですか？",
+            "ANSWER": "MM2相場とは、Murder Mystery 2の取引でアイテムがどの程度の価値を持つかを示す、コミュニティ主導の価格です。ゲーム開発者が設定したものではないため、取引の活発さ、希少性、欲しがるプレイヤーの数に応じて変動します。"
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2で最も価値の高いアイテムは何ですか？",
+            "ANSWER": "Nik's ScytheはMM2で最も価値の高いアイテムで、現在1,100,000と評価されています。クレート、イベント、クラフトで入手できたことのないAncientレアリティのナイフで、ゲーム制作者のNikilisと、ごく一部の信頼されたプレイヤーにのみ配布されました。"
+          },
+          "ITEM_3": {
+            "QUESTION": "BloxSwapsのMM2相場はどのくらいの頻度で更新されますか？",
+            "ANSWER": "BloxSwapsの相場は、現在の取引活動に基づいて定期的に更新されます。価格は各時点で実際に成立している取引を反映するため、古い推定値ではなく正確な市場データを利用できます。"
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2の需要と価値の違いは何ですか？",
+            "ANSWER": "価値は取引におけるアイテムの価格です。需要は、そのアイテムを探しているプレイヤーの活発さを示します。価値が高くても取引を希望するプレイヤーが少なければ需要は低くなり、価値が低くても広く求められていれば需要は高くなります。取引に応じるべきか判断する際は、両方の要素が重要です。"
+          }
+        }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "流通量",
+        "HOLDERS": "所有者",
+        "AVG_PER_OWNER": "所有者1人あたりの平均",
+        "TOP_HOLDERS": "上位所有者",
+        "PUBLIC_ONLY_NOTE": "供給数には確認済みの全個体が含まれます。公開プロフィールを持つ所有者のみ表示されます。",
+        "NO_HOLDERS": "このアイテムを公開している所有者はまだいません。",
+        "HOLDER_COLUMN": "所有者",
+        "SHARE_COLUMN": "保有割合",
+        "OWNED_COLUMN": "所有数"
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2取引チェッカー | WFL計算ツール",
+        "DESC": "取引前にMM2の取引が勝ち、公平、負けのどれかを確認できます。BloxSwapsのMM2取引チェッカーが正確なデータでアイテム価値を即時分析します。"
+      },
+      "TITLE": "MM2取引チェッカー",
+      "SUBTITLE": "MM2取引が勝ち、公平、負けのどれかを確認",
+      "YOUR_OFFER": "あなたの提示",
+      "THEIR_OFFER": "相手の提示",
+      "ADD_ITEM": "アイテムを追加",
+      "CLEAR_ALL": "クリア",
+      "TOTAL_VALUE": "価値",
+      "RESULT": {
+        "WIN": "勝ち",
+        "FAIR": "公平",
+        "LOSS": "負け",
+        "EMPTY": "両側にアイテムを追加して確認してください"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "アイテムを検索",
+        "PLACEHOLDER": "名前で検索...",
+        "NO_RESULTS": "アイテムが見つかりません",
+        "ALREADY_ADDED": "追加済み"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "アイテムを編集",
+        "QUANTITY": "数量",
+        "REMOVE": "アイテムを削除"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "MM2取引計算ツール",
+        "PARAGRAPH_1": "取引チェッカーを使うと、承認前にその取引が見合うものか確認できます。自分が提示するアイテムの合計価値と、相手が提示するアイテムの合計価値を比較し、取引が勝ち、公平、負けのどれに当たるかを表示します。",
+        "PARAGRAPH_1B": "BloxSwaps取引チェッカーは、現在の市場活動に基づく正確な相場を使用し、実際の取引価値を反映したリアルタイムデータを提供します。自分に有利な条件が見つかるまでさまざまな組み合わせを試せるため、賢く交渉し、不適切な判断で価値の高いアイテムを失うことを防げます。",
+        "HEADING_2": "MM2取引チェッカーの使い方",
+        "PARAGRAPH_2_INTRO": "BloxSwaps取引チェッカーは簡単に使えます。手順は次のとおりです：",
+        "PARAGRAPH_2_STEPS": {
+          "1": "MM2取引チェッカーを開きます",
+          "2": "「あなたの提示」セクションに自分が提示するアイテムを入力します",
+          "3": "「相手の提示」セクションに相手が提示するアイテムを入力します",
+          "4": "各セクションの上部に合計価値が表示されます"
+        },
+        "PARAGRAPH_2_OUTRO": "両方の価値が表示されたら比較し、その取引に応じる価値があるか判断します。自分側の価値が相手側より低ければ、自分にとって勝ちの取引です。双方が同じか非常に近ければ公平です。自分側の価値が高ければ負けになるため、再検討するか、より良いアイテムを提示するよう交渉してください。価値より安く手放さないため、取引を承認する前にこの情報を活用しましょう。",
+        "HEADING_3": "MM2のWFLとは？",
+        "PARAGRAPH_3": "WFLはWin、Fair、Lossの略です。Murder Mystery 2のトレーダーが、成立前の取引結果を表すために使う用語です。自分のアイテムと相手のアイテムを交換する際、WFLの結果によって、価値を得る取引か、同等の取引か、受け取る以上の価値を手放す取引かが分かります。",
+        "PARAGRAPH_3B": "Winは、受け取るアイテムの価値が手放すアイテムより高いことを意味します。Fairは双方の価値がほぼ同じです。Lossは、受け取る価値より多くの価値を手放すことを意味します。",
+        "PARAGRAPH_3C": "多くのMM2トレーダーは、詐欺やアイテムの過小評価を避けるため、取引へ同意する前にWFLを確認します。アイテム価値は需要と希少性によって変動するため、先週は公平だった取引が今日は負けになることもあります。初心者だけでなく、取引するたびに現在価値を確認することが重要です。",
+        "PARAGRAPH_3D": "当社のMM2取引チェッカーは、最新の<valuesLink>MM2相場</valuesLink>を取得してWFL結果を即時に計算するため、取引を確定する前に自分の条件を常に把握できます。",
+        "FAQ_TITLE": "よくある質問",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "公平なMM2取引とは何ですか？",
+            "PARAGRAPH_1": "公平なMM2取引とは、双方のアイテムの合計価値が同じか非常に近い取引です。何かを承認する前に、BloxSwaps取引チェッカーで双方を比較してください。"
+          },
+          "ITEM_2": {
+            "QUESTION": "BloxSwaps取引チェッカーの相場はどの程度正確ですか？",
+            "PARAGRAPH_1": "BloxSwaps取引チェッカーは現在の市場活動に基づく相場を使用するため、各時点で実際に成立している取引価格を反映します。需要の変化や新アイテムの登場に合わせて定期的に更新されます。"
+          },
+          "ITEM_3": {
+            "QUESTION": "アカウントなしで取引チェッカーを利用できますか？",
+            "PARAGRAPH_1": "はい。BloxSwaps取引チェッカーは無料で利用でき、アカウントも不要です。双方にアイテムを追加すると、残りは計算ツールが処理します。"
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2アイテムの価値が変わるのはなぜですか？",
+            "PARAGRAPH_1": "価値は供給、需要、ゲームアップデートに応じて変動します。新しいイベントによって特定アイテムの需要が高まる一方、入手しやすくなったアイテムは通常価値が下がります。取引前に毎回相場を確認すれば、最新情報を把握できます。"
+          },
+          "ITEM_5": {
+            "QUESTION": "取引チェッカーと相場一覧の違いは何ですか？",
+            "PARAGRAPH_1": "相場一覧では各アイテムの価値を確認できます。取引チェッカーはその価値を使って取引の双方の合計を比較し、公平、勝ち、負けのどれかを分かりやすく示します。"
+          }
+        }
+      }
+    },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "稼働中のMM2取引サーバー一覧",
+        "DESC": "稼働中のMM2取引サーバーをまとめて確認できます。適切な取引コミュニティとつながり、BloxSwapsで安全な自動取引を行いましょう。"
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2サーバー",
+        "TITLE": "MM2<accent>取引サーバー</accent>",
+        "SUBTITLE": "実際に取引を希望するプレイヤーを見つけるのは簡単ではありません。稼働中のMM2取引サーバーをすべてまとめたため、トレーダーが集まるサーバーへすぐに参加できます。",
+        "TAG_DEVICES": "モバイル・タブレット・PC対応",
+        "TAG_ACTIVE": "アクティブなトレーダー",
+        "TAG_FREE": "無料で参加"
+      },
+      "FEATURED": {
+        "BADGE": "BloxSwaps公式サーバー",
+        "NAME": "BloxSwaps取引サーバー",
+        "DESCRIPTION": "BloxSwapsが管理するMM2サーバーです。迅速で公平な交換を目的としたBloxSwapsコミュニティで、安全に取引できます。",
+        "STAT_MODERATED": "管理あり"
+      },
+      "SERVERS_HEADING": "コミュニティMM2取引サーバー",
+      "SERVERS_SUBHEADING": "以下から任意のサーバーを選んで参加してください。満員の場合は別のサーバーをお試しください。",
+      "SERVER_NAME": "取引サーバー {number}",
+      "JOIN": "サーバーに参加",
+      "COPY": "コピー",
+      "COPIED": "コピー済み",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "MM2の取引サーバー",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2にはゲーム内取引システムがありますが、通常サーバーがアクティブなトレーダーを探すのに最適とは限りません。標準サーバーの多くのプレイヤーは試合をするために参加しており、インベントリの確認や条件交渉を目的としていないため、取引に応じる相手を見つけるのは困難です。",
+        "INTRO_PARAGRAPH_2": "取引サーバーは、この問題を解決するために用意されています。参加者全員が取引を目的とする専用スペースで、ナイフ、銃、その他のアイテムについて条件をまとめたいプレイヤーが集まるロビーです。",
+        "INTRO_PARAGRAPH_3": "取引サーバーには直接リンクからアクセスでき、数多く存在しますが、品質には大きな差があります。活動していないものや古いリンクもあり、知らない相手との公平な取引も必ずしも簡単ではありません。利用できるサーバーは多数ありますが、リンク切れや活動停止は頻繁に起こります。このページに掲載するサーバーはすべて確認済みで、常に最新状態に保たれているため、使用可能なリンクから参加できます。",
+        "HEADING_1": "MM2取引サーバーとは？",
+        "PARAGRAPH_1": "MM2取引サーバーは、アイテム取引専用のプライベートサーバーです。外観は通常のMM2サーバーと同じですが、標準のサーバーブラウザではなく直接リンクからのみアクセスできます。",
+        "PARAGRAPH_1B": "見慣れた環境ですが、標準サーバーとは動作が異なります。コインは出現せず、XPも獲得できず、ハードコアやアサシンなどのモードも利用できません。取引だけに特化しているため、目的が明確で、通常のゲームプレイ用サーバーとして扱われることもありません。",
+        "PARAGRAPH_1C": "ロビー内のすべてのプレイヤーが取引を希望しているため、通常サーバーよりはるかに多くの提示へアクセスできます。特定のGodlyナイフやRareアイテム、公平なアップグレードを探すプレイヤーが集まり、MM2で最も活発な取引環境となっています。",
+        "HEADING_2": "MM2取引サーバーに参加する方法",
+        "PARAGRAPH_2_INTRO": "取引サーバーには数秒で参加できます。手順は次のとおりです：",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Robloxの設定を開き、「プライベートサーバーに招待できるユーザー」を「全員」に設定します。この設定を行わないと、サーバーリンクは機能しません。",
+          "2": "MM2アカウントがレベル10以上であることを確認してください。レベル10に到達するまで取引はロックされています。アカウントが13歳未満として登録されている場合、Robloxのプライバシー制限により取引サーバーのリンクへ参加できません。",
+          "3": "上の一覧から任意のサーバーを選び、リンクをクリックしてRobloxから直接参加します。",
+          "4": "ロビーに入ったら、任意のプレイヤー名をクリックし、「Trade」を選択して取引リクエストを送信します。",
+          "5": "サーバーが満員の場合は一覧に戻り、別のサーバーをお試しください。"
+        },
+        "HEADING_3": "MM2取引サーバーで取引する際のヒント",
+        "TIPS_INTRO": "取引サーバーではアクティブなトレーダーが集まるロビーに参加できますが、悪い取引をするより、取引しない方がましです。参加前に注意点を知っておくことで、大きな違いが生まれます。",
+        "TIPS_VALUES": "初心者によくある間違いは、取引前に自分のアイテム価値を確認しないことです。見た目が豪華でも価値が低いアイテムがある一方、地味に見えても大幅に高い価値を持つアイテムもあります。提示を承認する前に、必ず最新の<valuesLink>MM2相場</valuesLink>ページを確認してください。",
+        "TIPS_DEMAND": "需要は表示価値と同じくらい重要です。数値上は価値が高くても、需要が低いため手放しにくいアイテムがあります。需要の高いアイテムは取引しやすく、価値も安定して維持される傾向があります。",
+        "TIPS_CHECKER": "双方に複数のアイテムがある取引では、暗算で価値を計算するのは困難です。確定前に<checkerLink>MM2取引チェッカー</checkerLink>を使い、公平な条件かすぐに確認してください。",
+        "TIPS_SCAMS": "詐欺にも注意が必要です。よくある手口は、取引確定直前に高価なアイテムを削除する直前すり替えです。承認を押す前に必ず双方を再確認し、相手がどれほど信用できそうでも信用取引は行わないでください。より安全に取引したい場合は、当社の自動システムで<tradeLink>MM2アイテムを取引</tradeLink>できます。",
+        "FAQ_TITLE": "よくある質問",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2で取引するには一定のレベルが必要ですか？",
+            "PARAGRAPH_1": "はい。MM2で取引するにはレベル10以上である必要があります。レベル10に到達すると、追加の操作なしで取引が自動的に解放されます。"
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2取引サーバーに参加できないのはなぜですか？",
+            "PARAGRAPH_1": "最も一般的な原因はRobloxのプライバシー設定です。Robloxアカウント設定で「プライベートサーバーに招待できるユーザー」が「全員」になっていることを確認してください。アカウントが13歳未満として登録されている場合、Robloxのプライバシー制限により取引サーバーのリンクへ参加できません。"
+          },
+          "ITEM_3": {
+            "QUESTION": "MM2の取引が公平かどうか確認する方法は？",
+            "PARAGRAPH_1": "何かを承認する前に、取引に含まれるすべてのアイテム価値を確認してください。BloxSwapsのMM2相場一覧で個別の価値を調べるか、双方に複数のアイテムがある場合はMM2取引チェッカーを利用できます。"
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2取引サーバーで詐欺に遭うことはありますか？",
+            "PARAGRAPH_1": "詐欺は実際に発生します。代表的な手口は、確定直前に高価なアイテムを削除する直前すり替えと、アイテム価値を知らない初心者へ経験者が意図的に安い条件を提示するシャーキングです。承認前に必ず相場を確認し、双方の内容を慎重に見直し、信用取引は絶対に行わないでください。"
+          },
+          "ITEM_5": {
+            "QUESTION": "MM2ではどのアイテムを取引できますか？",
+            "PARAGRAPH_1": "ナイフ、銃、ペットを含むほとんどのアイテムを取引できます。一部のイベント報酬や初期アイテムなど、取引できないものもあります。取引画面に表示されないアイテムは取引できません。"
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - MM2アイテムを即時取引できるウェブサイト",
+        "DESC": "BloxSwapsでMM2アイテムを即時取引。24時間365日稼働の自動ボット、数千種類のアイテム、2分以内に完了する安全な取引。"
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>安全・即時</accent>のMM2アイテム取引！",
+        "SUBTITLE": "欲しいMM2アイテムを<accent>詐欺なしで、すばやく簡単に。</accent>",
+        "DESCRIPTION": "高度なMM2取引サイトで、数千人のトレーダーに加わりましょう。24時間365日稼働するボットシステムで即時取引し、希少な武器へアクセスして、安全な取引を2分以内に完了できます。",
+        "CTA_BUTTON": "取引を開始",
+        "STATS": {
+          "TRADES_COMPLETED": "完了した取引",
+          "REGISTERED_USERS": "登録ユーザー",
+          "MM2_ITEMS_AVAILABLE": "取引可能なMM2アイテム",
+          "LIVE_SUPPORT": "ライブサポート"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "お気に入りの<accent>クリエイターも利用</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "<accent>最も取引されているMM2</accent>アイテム"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "<accent>簡単3ステップ</accent>で取引開始！",
+        "VIDEO_PROGRESS_ARIA": "動画の進行状況",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "アカウントを接続",
+            "DESCRIPTION": "Robloxユーザー名でサインインして開始します。完全に安全で、パスワードを求めることはありません。インベントリを即時にスキャンします。"
+          },
+          "STEP_2": {
+            "HEADING": "取引内容を選択",
+            "DESCRIPTION": "手放したい古いアイテムを選び、豊富なショップから新しく受け取りたい憧れのアイテムを選択します。"
+          },
+          "STEP_3": {
+            "HEADING": "すぐに交換",
+            "DESCRIPTION": "確認をクリックし、Robloxでボットをフレンドに追加するか、ゲームサーバーへ直接参加すると、ボットが新しいアイテムをすぐに取引します。"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "詐欺師の\n心配なし",
+            "DESCRIPTION": "知らない相手との取引には不安があります。当社の取引ボットは毎回公平に動作するよう設定されているため、ここでは詐欺を心配する必要はありません。"
+          },
+          "CARD_2": {
+            "TITLE": "豊富な\nインベントリ",
+            "DESCRIPTION": "現在、数千種類のアイテムと数百万相当の価値を在庫しています。名前を挙げれば、探しているものがきっと見つかります。"
+          },
+          "CARD_3": {
+            "TITLE": "圧倒的な\nスピード",
+            "DESCRIPTION": "取引相手を探す時間を無駄にする必要はありません。システムは24時間365日自動で稼働し、ボタンを押すとすぐに新しいアイテムを受け取れます。"
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "<accent>ブログ</accent>の最新記事",
+        "SUBTITLE": "より賢く取引するためのヒント、ガイド、最新情報。",
+        "VIEW_ALL": "すべての記事を見る"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "インベントリの",
+        "HEADING_LINE_2": "アップグレードを開始",
+        "DESCRIPTION": "ロビーで待つ時間は不要です。ボットを使って、欲しいアイテムを今すぐ受け取りましょう。",
+        "CTA_BUTTON": "取引を開始",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "キャラクターの後ろにあるGingerscope",
+          "CHARACTER_ALT": "CTAキャラクター",
+          "GINGERSCOPE_BACKGROUND_ALT": "背景にあるGingerscope"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "BloxSwapsとは？",
+          "PARAGRAPH_1": "BloxSwapsは、初の完全自動MM2取引ウェブサイトです。24時間365日稼働する自動ボットシステムを通じて、確認済みのナイフ、銃、その他のMM2武器数千点へ即時にアクセスできます。",
+          "PARAGRAPH_2": "BloxSwapsは、詐欺師への対応や個々のトレーダーを探して交渉するために何時間も費やすことなく、迅速で安全な取引を求める数千人のMM2プレイヤーに毎日利用されています。実際の市場価値に基づく透明性の高い価格を提供するため、不当に安い提示や不公平な条件を避け、何を取引しているかを正確に把握できます。"
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "BloxSwapsの使い方は？",
+          "INTRO": "BloxSwapsは簡単に利用できます。技術的な処理はプラットフォームが行うため、ユーザーは欲しいアイテムの選択に集中できます。利用手順は次のとおりです：",
+          "STEPS": {
+            "1": "<tradePageLink>MM2取引</tradePageLink>ページを開きます。",
+            "2": "「取引を開始」をクリックします。",
+            "3": "Robloxユーザー名を入力し、「続行」をクリックします。",
+            "4": "正しいユーザー名であれば「はい、私です」を選択します。違う場合は、正しいユーザー名でもう一度お試しください。",
+            "5": "表示されたキーワードをRobloxアカウントの自己紹介欄へコピーし、アカウントを認証します。",
+            "6": "「認証」をクリックします。",
+            "7": "当社のコレクションから欲しいアイテム（受け取るアイテム）と、取引に出すアイテム（あなたの提示）を選び、「取引を開始」をクリックします。",
+            "8": "ボットのロビーに参加して取引を完了します。"
+          },
+          "OUTRO": "取引価値が釣り合っていることを確認してください。価値を多く提示した場合、差額は今後の取引で使えるサイト内コインに変換されます。多くの取引は、認証からアイテム受取まで2分以内に完了し、他のプラットフォームでトレーダーを探して条件交渉するために何時間も費やす必要がありません。"
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "BloxSwapsコインの使い方は？",
+          "PARAGRAPH_1": "取引では、価値が完全に一致しない場合があります。渡すアイテムの価値と受け取るアイテムの価値が異なる場合、BloxSwapsが差額を自動的にコインへ変換し、今後の取引で利用できるようにします。",
+          "INTRO": "コインの利用方法は簡単です：",
+          "STEPS": {
+            "1": "インベントリから欲しいアイテムを選択します。",
+            "2": "「アイテムの差引価値」がプラスまたは0であることを確認します。",
+            "3": "「取引を開始」をクリックします。",
+            "4": "ボットのロビーに参加して取引を完了します。"
+          },
+          "OUTRO": "取引が完了すると、コインが残高から差し引かれます。残ったコインはアカウントに保持され、今後の取引で利用できます。この仕組みにより、価格の異なるアイテムを取引しても価値を失うことがなく、毎回完全に価値を一致させることを心配せず、欲しいアイテムを柔軟に入手できます。"
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "BloxSwapsは安全に利用できますか？",
+          "PARAGRAPH_1": "BloxSwapsはRobloxの利用規約を完全に遵守して運営されています。従来のプレイヤー間取引には、詐欺師、複製アイテム、不公平な条件といったリスクがあります。BloxSwapsは自動化と認証によって、これらのリスクを排除します。ボットが実際の市場価値に基づく透明性の高い価格で取引を即時処理するため、取引を確定する前に受け取る内容を正確に把握できます。"
+        },
+        "TRADE_HELP": {
+          "TITLE": "取引についてサポートが必要です。どうすればよいですか？",
+          "PARAGRAPH_1": "サポートが必要な場合は、いつでも<discordLink>Discordからお問い合わせ</discordLink>いただけます。サーバーに参加し、発生している問題を説明するメッセージを送信してください。できるだけ早く回答します。"
+        },
+        "VALUE_LIST": {
+          "TITLE": "最も正確なMM2相場一覧",
+          "PARAGRAPH_1": "BloxSwapsでは、信頼できる市場データと実際の需要・供給に基づく最新の<valuesLink>MM2相場</valuesLink>ページを運営しています。古い推定値ではなく、実際に成立している取引価格を反映するよう、相場を定期的に確認・調整しています。",
+          "PARAGRAPH_2": "取引前に、Commonのナイフや銃から希少なGodlyやAncientまで、コレクション内のあらゆるアイテムの現在価値を調べられます。これにより推測に頼る必要がなくなり、確定前に公平な条件か判断できます。",
+          "PARAGRAPH_3": "MM2取引を始めたばかりなら、相場一覧は市場を学ぶための優れた出発点です。経験者にとっても、第三者の情報源に頼らずに価値をすばやく確認できる参考資料になります。"
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "よくある<accent>質問</accent>",
+        "QUESTIONS": {
+          "Q1": "BloxSwapsで取引するためにアカウントを作成する必要がありますか？",
+          "A1": "アカウントを作成する必要はありません。Robloxユーザー名を使い、Robloxプロフィールの自己紹介欄から直接本人確認を行います。BloxSwapsがRobloxパスワードを求めることは一切ありません。",
+          "Q2": "BloxSwapsではどのMM2アイテムでも取引できますか？",
+          "A2": "BloxSwapsでは、ナイフ、銃、その他の武器を含む数千種類のMM2アイテムを扱っています。取引可能なアイテムは現在の在庫によって異なります。取引ページでインベントリ全体を閲覧し、現在利用できるものを確認できます。",
+          "Q3": "BloxSwapsコインとは何ですか？有効期限はありますか？",
+          "A3": "BloxSwapsコインは、提示したアイテムの価値が受け取るアイテムの価値を上回った場合に自動生成されます。差額はコインとしてアカウントに保存されます。残ったコインに有効期限はなく、今後のあらゆる取引に利用できます。",
+          "Q4": "BloxSwapsは今後、他のゲームにも対応しますか？",
+          "A4": "BloxSwapsではMM2以外への展開を積極的に進めており、より多くのゲームに対応してプレイヤーへ新しい取引機会を提供する予定です。新しいゲームがプラットフォームへ追加される際に、詳細を発表します。",
+          "Q5": "BloxSwapsはモバイルで利用できますか？",
+          "A5": "はい。BloxSwapsはモバイルに完全対応しており、デスクトップ、タブレット、スマートフォンを含むすべてのデバイスで動作します。どのデバイスからでも、インベントリの閲覧、アカウント認証、取引の完了を問題なく行えます。"
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "無料Godly",
+      "DESCRIPTION": "お気に入りのクリエイターのコードを下に入力し、アイテム取引を始めましょう。",
+      "INPUT_PLACEHOLDER": "コードを入力",
+      "CLAIM_BUTTON": "受け取る"
+    },
+    "SUCCESS": {
+      "TITLE": "コードを適用しました",
+      "DESCRIPTION": "クリエイターコードが適用されました。取引を開始して報酬を獲得できます。"
+    },
+    "ERROR": {
+      "TITLE": "コードを適用できませんでした",
+      "DESCRIPTION": "クリエイターコードを適用できません。コードを確認して、もう一度お試しください。"
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "クリエイターコードの進捗",
+        "DEFAULT_SUBTITLE": "取引マイルストーンを確認"
+      },
+      "TRADING_GOALS": "取引目標",
+      "UNITS": {
+        "COINS": "コイン",
+        "BONUS_COINS": "ボーナスコイン"
+      },
+      "STATUS": {
+        "COMPLETE": "完了",
+        "PERCENT_COMPLETE": "%完了",
+        "TO_GO": "残り",
+        "MAX": "最大！",
+        "REWARD": "報酬："
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "獲得した報酬の合計"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "クリエイターコードの進捗",
+        "CURRENT_MILESTONE_PROGRESS": "現在のマイルストーン進捗",
+        "PROGRESS_TO_AMOUNT": "{amount}コインまでの進捗"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "プロフィール",
+    "LOGOUT": "ログアウト",
+    "START_TRADING": "取引を開始",
+    "BALANCE": "残高"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwapsは、安全な取引と充実したカスタマーサポートを提供する、あらゆる取引ニーズに対応した信頼できるプラットフォームです。",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "利用規約",
+      "PRIVACY_POLICY": "プライバシーポリシー",
+      "REFUND_POLICY": "返金ポリシー"
+    },
+    "MM2": "MM2",
+    "RESOURCES": "リソース",
+    "SUPPORT": "サポート",
+    "ROUTES": {
+      "FAQ": "よくある質問",
+      "BLOG": "ブログ",
+      "MM2_VALUES": "MM2相場",
+      "TRADE": "MM2取引",
+      "AFFILIATE": "アフィリエイト",
+      "TRADE_CHECKER": "MM2取引チェッカー",
+      "FREE_MM2_ITEMS": "無料MM2アイテム",
+      "TRADING_SERVERS": "MM2取引サーバー"
+    },
+    "SOCIALS": {
+      "TITLE": "ソーシャルメディア",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "BloxSwapsアフィリエイトプログラム - MM2紹介取引で10%の報酬を獲得",
+      "DESCRIPTION": "BloxSwapsアフィリエイトプログラムに参加し、紹介したユーザーによるすべてのMM2取引から10%の報酬を獲得できます。独自の紹介コードを作成し、Murder Mystery 2取引から今日から継続収入を得ましょう。",
+      "KEYWORDS": "BloxSwapsアフィリエイト, MM2紹介プログラム, Murder Mystery 2報酬, MM2で稼ぐ, アフィリエイトマーケティング, 紹介報酬, 取引による継続収入, MM2アフィリエイトプログラム"
+    },
+    "PAGE": {
+      "TITLE": "アフィリエイトプログラム",
+      "SUBTITLE": "BloxSwapsをネットワークで共有して報酬を獲得"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "総取引数",
+      "TOTAL_PROFIT": "総利益",
+      "UNCLAIMED_PROFIT": "未受取の利益",
+      "CLAIM_BUTTON": "受け取る"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "紹介リンク",
+      "TITLE_CREATE": "紹介リンクを作成",
+      "GUIDELINES": {
+        "TITLE": "紹介コードのガイドライン",
+        "MAX_LENGTH": "最大25文字",
+        "ALPHANUMERIC_ONLY": "英数字のみ",
+        "NO_SPECIAL_CHARS": "特殊文字とスペースは使用不可",
+        "CANNOT_EDIT_WARNING": "作成後は編集できません"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "紹介コード入力",
+        "PLACEHOLDER": "YourCustomCode123",
+        "DESCRIPTION_LOCKED": "アフィリエイトコードはロックされており、変更できません。このリンクを共有して報酬を獲得しましょう。",
+        "DESCRIPTION_EDITING": "チェックマークをクリックしてコードを保存してください。",
+        "DESCRIPTION_CREATE": "独自のアフィリエイトコードを作成し、紹介取引から10%の報酬を獲得しましょう"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "紹介コードを入力してください",
+        "LENGTH_ERROR": "コードは25文字以内で入力してください",
+        "INVALID_CHARS_ERROR": "使用できるのは英字と数字のみです"
+      },
+      "COPY": {
+        "TOOLTIP": "紹介リンクをコピー",
+        "COPIED_TOOLTIP": "コピーしました！",
+        "COPIED_ARIA": "リンクをコピーしました",
+        "COPY_ARIA": "紹介リンクをコピー"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "紹介コードを作成",
+        "SAVE_TOOLTIP": "変更を保存",
+        "CANCEL_TOOLTIP": "編集をキャンセル",
+        "SAVE_CANCEL_ARIA": "変更を保存またはキャンセル",
+        "CREATE_ARIA": "紹介コードを作成"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "未保存の変更"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "アフィリエイトコードを確認",
+      "SUBTITLE": "永久コードを作成しますか？",
+      "REFERRAL_CODE_SECTION": "紹介コード",
+      "NOTICE_SECTION": "重要なお知らせ",
+      "NOTICE_TEXT": "このアフィリエイトコードは、作成後に変更または削除できません。取引から10%の報酬を獲得するための永久的な紹介IDとなります。",
+      "CANCEL_BUTTON": "キャンセル",
+      "CREATE_BUTTON": "コードを作成"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "コードはロックされています",
+      "DESCRIPTION": "アフィリエイトコードは有効化されており、変更できません。リンクをコピーして他のユーザーと共有できます。"
+    },
+    "APPLIED_CODE": {
+      "TITLE": "適用中のアフィリエイトコード",
+      "DESCRIPTION_EMPTY": "他のユーザーのアフィリエイトコードを入力すると、あなたの取引実績がそのユーザーに付与されます。",
+      "DESCRIPTION_APPLIED": "このアフィリエイトに取引実績を付与しています。変更するには編集して再適用してください。",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "適用",
+      "APPLY_TOOLTIP": "このアフィリエイトコードを適用",
+      "EMPTY_LABEL": "コードは適用されていません"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "コードは編集できません",
+        "DESCRIPTION": "アフィリエイトコードは作成後に編集できません。既存のコードはコピーのみ可能です。"
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "成功",
+        "DESCRIPTION": "アフィリエイトコードを作成しました。"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "エラー",
+        "DESCRIPTION": "アフィリエイトコードを作成できませんでした"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "コードを適用しました",
+        "DESCRIPTION": "今後の取引実績がこのアフィリエイトに付与されます。"
+      },
+      "APPLY_ERROR": {
+        "TITLE": "コードを適用できませんでした",
+        "DESCRIPTION": "アフィリエイトコードを適用できませんでした"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "成功",
+        "DESCRIPTION": "アフィリエイト収益を受け取りました。"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "エラー",
+        "DESCRIPTION": "アフィリエイト収益を受け取れませんでした"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "プロフィールセクション",
+    "SIDEBAR": {
+      "OPEN_NAV": "プロフィールナビゲーションを開く",
+      "NAV_ARIA": "プロフィールセクション"
+    },
+    "TABS": {
+      "OVERVIEW": "概要",
+      "TRANSACTIONS": "取引明細",
+      "TRADE_HISTORY": "取引履歴",
+      "AFFILIATE": "アフィリエイト",
+      "SETTINGS": "設定"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "アバター",
+      "TITLE_FALLBACK": "プロフィール",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Robloxプロフィールを開く",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Robloxプロフィールを表示",
+      "APPLIED_CODE_LABEL": "適用中のコード："
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "適用中のアフィリエイトコード",
+      "NO_CODE_APPLIED": "コードは適用されていません",
+      "TOTAL_INVENTORY_VALUE": "インベントリの合計価値",
+      "NO_TRADES": "取引履歴はまだありません。取引を開始すると、ここに統計が表示されます。",
+      "TOTAL_TRADES": "総取引数",
+      "COMPLETION_RATE": "完了率",
+      "TOTAL_VALUE_TRADED": "取引した合計価値",
+      "TRADE_STATUS_BREAKDOWN": "取引ステータスの内訳",
+      "TRADES_LABEL": "件の取引",
+      "STATUS": {
+        "COMPLETED": "完了",
+        "CANCELLED": "キャンセル済み",
+        "PARTIALLY_COMPLETED": "一部完了",
+        "IN_PROGRESS": "進行中"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "取引明細はまだありません。",
+      "NO_MATCHES": "選択したフィルターに一致する取引明細はありません。",
+      "FOUND_COUNT": "{count, plural, =0 {取引明細は見つかりませんでした} one {1件の取引明細が見つかりました} other {#件の取引明細が見つかりました}}",
+      "TABLE_ARIA": "取引明細テーブル",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "日付",
+        "AMOUNT": "金額",
+        "REASON": "理由",
+        "TYPE": "種類",
+        "STARTING": "開始時",
+        "ENDING": "終了時",
+        "RELATED": "関連"
+      },
+      "FILTER_BY_REASON": "種類で絞り込む",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "取引IDの全部または一部を貼り付け",
+      "SEARCH_TRADE_ID_TITLE": "取引IDで検索",
+      "RELATED_BOT": "ボット #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {#件の関連項目} other {#件の関連項目}}",
+      "HIDE_RELATED": "関連項目を非表示",
+      "OTHER_COUNT": "{count, plural, one {他#件} other {他#件}}",
+      "SHOW_DETAILS": "詳細を表示",
+      "HIDE_DETAILS": "詳細を非表示",
+      "MODAL_TITLE": "取引明細の詳細",
+      "MODAL_TRADE_DETAILS": "関連する取引",
+      "COPY_SUCCESS_TITLE": "コピーしました！",
+      "COPY_SUCCESS_DESC": "取引IDをクリップボードにコピーしました。",
+      "COPY_FAILED_TITLE": "コピーできませんでした",
+      "COPY_FAILED_DESC": "取引IDをコピーできません。",
+      "SHOWING_RANGE": "全{total, number}件中 {start, number}～{end, number}件を表示",
+      "SHOWING_TOTAL": "（合計{total, number}件）",
+      "ROWS_PER_PAGE_ARIA": "1ページあたりの行数",
+      "ROWS_LABEL": "{count, number}行",
+      "PREVIOUS": "前へ",
+      "NEXT": "次へ"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "取引の詳細を読み込み中...",
+      "FAILED": "取引を読み込めませんでした：{message}",
+      "UNKNOWN_ERROR": "不明なエラー",
+      "NOT_FOUND": "取引が見つかりません"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "取引履歴テーブル",
+      "COLUMNS": {
+        "TRADE_ID": "取引ID",
+        "STATUS": "ステータス",
+        "REASON": "理由",
+        "UPDATED": "更新日時",
+        "USER": "ユーザー",
+        "USER_ITEMS_VALUE": "ユーザーアイテムの価値",
+        "APP_ITEMS_VALUE": "アプリアイテムの価値",
+        "BOT_TRADES": "ボット取引"
+      },
+      "FILTER_BY_STATUS": "ステータスで絞り込む",
+      "STATUSES": {
+        "COMPLETED": "完了",
+        "CANCELLED": "キャンセル済み",
+        "PARTIALLY_COMPLETED": "一部完了",
+        "IN_PROGRESS": "進行中"
+      },
+      "COPY_SUCCESS_TITLE": "コピーしました！",
+      "COPY_SUCCESS_DESC": "取引IDをクリップボードにコピーしました。",
+      "COPY_FAILED_TITLE": "コピーできませんでした",
+      "COPY_FAILED_DESC": "取引IDをコピーできません。",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "現在のフィルターに一致する取引はありません",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "取引ID、アイテム、レアリティで検索…",
+      "SEARCH_TRADE_ID_TITLE": "取引を検索",
+      "SHOW_DETAILS": "詳細を表示",
+      "HIDE_DETAILS": "詳細を非表示",
+      "SHOWING_RANGE": "全{total, number}件中 {start, number}～{end, number}件を表示",
+      "SHOWING_TOTAL": "（合計{total, number}件）",
+      "ROWS_PER_PAGE_ARIA": "1ページあたりの行数",
+      "ROWS_LABEL": "{count, number}行",
+      "PREVIOUS": "前へ",
+      "NEXT": "次へ",
+      "BOT_TRADE": {
+        "USER_GAVE": "ユーザーが渡したアイテム",
+        "USER_RECEIVED": "ユーザーが受け取ったアイテム",
+        "NO_ITEMS": "アイテムなし",
+        "THIS_TRANSACTION": "この取引明細",
+        "HIDE_OTHER_TRADES": "他のボット取引を非表示",
+        "SHOW_OTHER_TRADES_ONE": "他のボット取引を{count, number}件表示",
+        "SHOW_OTHER_TRADES_MANY": "他のボット取引を{count, number}件表示"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "公開プロフィール",
+      "PUBLIC_PROFILE_DESCRIPTION": "他のユーザーがプロフィール、インベントリ、取引統計を閲覧できるようにします。",
+      "SHARE_LINK": "共有リンク",
+      "COPY_LINK": "リンクをコピー",
+      "LINK_COPIED": "リンクをコピーしました！"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "非公開プロフィール",
+    "PRIVATE_DESCRIPTION": "このユーザーはプロフィールを非公開に設定しています。",
+    "USER_NOT_FOUND": "ユーザーが見つかりません",
+    "USER_NOT_FOUND_DESCRIPTION": "そのユーザー名のユーザーは見つかりませんでした。",
+    "INVENTORY": "インベントリ",
+    "NO_INVENTORY": "インベントリにアイテムがありません",
+    "BREADCRUMBS": {
+      "HOME": "ホーム"
+    },
+    "SEARCH_PLACEHOLDER": "アイテムを検索...",
+    "SEARCH_ARIA": "アイテムを検索",
+    "CLEAR_SEARCH": "検索をクリア",
+    "SEARCH_EMPTY": "検索に一致するアイテムはありません",
+    "SORT_ARIA": "インベントリを並べ替え",
+    "SORT": {
+      "PRICE_HIGH": "価格：高い順",
+      "PRICE_LOW": "価格：安い順",
+      "NAME_ASC": "名前：A → Z",
+      "NAME_DESC": "名前：Z → A",
+      "QTY_HIGH": "数量：多い順"
+    },
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "インベントリの合計価値",
+      "COMPLETED_TRADES": "完了した取引",
+      "TOTAL_VALUE_TRADED": "取引した合計価値"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "{name}のアバター",
+      "OPEN_ROBLOX_PROFILE": "Robloxプロフィールを表示"
+    },
+    "SEO": {
+      "TITLE": "{username}のプロフィール - BloxSwaps",
+      "DESCRIPTION": "BloxSwapsで{username}のMM2インベントリ、取引統計、プロフィールを表示します。"
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "無料MM2 Godly | BloxSwapsプレゼント企画",
+      "DESCRIPTION": "タスクを完了して応募口数を獲得し、毎日のMM2プレゼント企画に参加して無料Godlyアイテムを当てましょう。応募口数が多いほど当選確率が上がります。",
+      "KEYWORDS": "MM2プレゼント, 無料Godly, Murder Mystery 2プレゼント, MM2アイテムを獲得, 無料MM2アイテム, BloxSwapsプレゼント, Robloxプレゼント"
+    },
+    "HERO": {
+      "TITLE": "無料MM2 Godly",
+      "SUBTITLE": "タスクを完了して応募し、条件なしで無料MM2アイテムを獲得しましょう。",
+      "BADGE_DAILY": "毎日開催",
+      "BADGE_FREE": "無料で応募",
+      "BADGE_INSTANT": "無料コインを獲得"
+    },
+    "LEADERBOARD": {
+      "BADGE": "ライブランキング",
+      "WINNERS": "当選者",
+      "ENTRIES_AVAILABLE": "応募可能口数",
+      "ACTIVE": "開催中",
+      "TOP_PRIZES": "上位賞品",
+      "RANKED_BY_VALUE": "価値順",
+      "TITLE": "ランキング",
+      "COUNT": "{count, plural, one {開催中のプレゼント企画 #件} other {開催中のプレゼント企画 #件}}",
+      "COL_PRIZE": "賞品",
+      "COL_VALUE": "価値",
+      "COL_ENTRIES": "応募口数",
+      "COL_WINNERS": "当選者",
+      "COL_ENDS": "終了まで",
+      "ENTER": "応募",
+      "MAX_ENTRIES": "最大{count}口"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "最近の当選者",
+      "WON": "{prize}を獲得",
+      "EMPTY": "当選者はまだいません。最初に応募しましょう。"
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "仕組み",
+      "STEP": "ステップ{number}",
+      "STEP_1": {
+        "TITLE": "プレゼント企画を選択",
+        "DESCRIPTION": "開催中のプレゼント企画を閲覧し、欲しい賞品を開きます。"
+      },
+      "STEP_2": {
+        "TITLE": "タスクを完了",
+        "DESCRIPTION": "各プレゼント企画には簡単なタスクがあります。すべて完了すると応募できます。"
+      },
+      "STEP_3": {
+        "TITLE": "無料で獲得",
+        "DESCRIPTION": "タイマーが終了すると当選者がランダムに選ばれ、コインが残高へ追加されます。"
+      }
+    },
+    "EMPTY": {
+      "TITLE": "現在開催中のプレゼント企画はありません",
+      "DESCRIPTION": "新しい企画を定期的に開催します。しばらくしてからご確認ください。"
+    },
+    "ERROR": {
+      "TITLE": "プレゼント企画を読み込めませんでした",
+      "DESCRIPTION": "問題が発生しました。しばらくしてからもう一度お試しください。"
+    },
+    "DETAIL": {
+      "BACK": "プレゼント企画一覧に戻る",
+      "YOUR_ENTRIES": "応募口数",
+      "TIME_LEFT": "残り時間",
+      "WINNERS": "当選者",
+      "TASKS_TITLE": "応募口数を獲得",
+      "ENDED": "終了",
+      "ENDED_NOTICE": "このプレゼント企画は終了しました。当選者は選出済みです。",
+      "WINNERS_TITLE": "当選者",
+      "WINNERS_PENDING": "当選者を抽選中…",
+      "NO_WINNERS": "当選者はいません。この企画には応募がありませんでした。",
+      "VALUE": "価値",
+      "STARTS_IN": "開始まで"
+    },
+    "COUNTDOWN": {
+      "DAYS": "日",
+      "HOURS": "時間",
+      "MINUTES": "分",
+      "SECONDS": "秒"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+#口} other {+#口}}",
+      "COMPLETE": "完了する",
+      "CLAIM": "受け取る",
+      "CLAIMING": "受取中...",
+      "COMPLETED": "完了",
+      "LOGIN_REQUIRED": "サインインして獲得",
+      "VERIFYING": "確認中..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "応募口数を獲得しました！",
+        "DESCRIPTION": "応募口数がプレゼント企画へ追加されました。"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "応募口数を追加できませんでした",
+        "DESCRIPTION": "しばらくしてからタスクをもう一度お試しください。"
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "MM2で無料Godlyを入手する方法",
+          "PARAGRAPH_1": "BloxSwapsでは、毎日、毎週、毎月の3つのプレゼント企画を常時同時開催しています。各企画には決められた賞品があり、簡単なタスクを完了すると応募口数を獲得できます。完了するタスクが多いほど応募口数が増え、当選確率も上がります。抽選のような仕組みで、各企画につき1人の当選者が選ばれ、応募口数が増えるたびに当選確率が高まります。"
+        },
+        "SECTION_2": {
+          "HEADING": "獲得できる賞品",
+          "PARAGRAPH_1": "プレゼント企画ではさまざまなMM2アイテムを扱い、主な賞品はGodly武器です。GodlyはMM2で最も希少で人気の高いアイテムの一つで、BloxSwapsなら正規の方法で無料獲得を狙えます。企画ごとに賞品が入れ替わるため、常に異なるアイテムへ応募できます。"
+        },
+        "SECTION_3": {
+          "HEADING": "プレゼント企画への応募方法",
+          "INTRO": "BloxSwapsのプレゼント企画には簡単に応募できます。開催中の各企画には、応募口数を獲得できるタスクが用意されています。手順は次のとおりです：",
+          "LIST_ITEMS": {
+            "1": "このページで開催中のプレゼント企画を閲覧します。",
+            "2": "応募したいプレゼント企画を選択します。",
+            "3": "利用可能なタスクを完了して応募口数を獲得します。",
+            "4": "抽選を待ちます。すべての応募から当選者がランダムに選ばれます。"
+          },
+          "OUTRO": "完了するタスクが多いほど応募口数が増え、当選確率も高くなります。"
+        },
+        "SECTION_4": {
+          "HEADING": "無料MM2 Godly",
+          "PARAGRAPH_1": "GodlyアイテムはMM2で最も価値の高い武器で、通常のゲームプレイでは入手が非常に困難です。BloxSwapsのプレゼント企画ではGodlyのナイフや銃が定期的に賞品となり、Corrupt、Elderwood Scythe、Batwingなどを無料で獲得するチャンスがあります。毎日、毎週、毎月の企画へ新しい賞品が追加されるため、常に応募する価値のあるアイテムが用意されています。"
+        }
+      },
+      "FAQ_TITLE": "よくある質問",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "当選者はどのように選ばれますか？",
+          "ANSWER": "当選者は、そのプレゼント企画で集まったすべての応募からランダムに選ばれます。抽選と同じ仕組みで、応募口数が多いほど当選確率が高くなります。"
+        },
+        "ITEM_2": {
+          "QUESTION": "同時にいくつのプレゼント企画が開催されますか？",
+          "ANSWER": "毎日、毎週、毎月の企画が常に最低3つ同時開催されます。それぞれ独自の賞品と応募枠があるため、3つすべてへ同時に応募できます。追加の企画が期間限定で開催される場合もあります。"
+        },
+        "ITEM_3": {
+          "QUESTION": "応募口数はいくつ獲得できますか？",
+          "ANSWER": "獲得できる応募口数は、各プレゼント企画で利用できるタスク数によって異なります。より多くのタスクを完了すると、より多くの応募口数を獲得できます。"
+        },
+        "ITEM_4": {
+          "QUESTION": "複数のプレゼント企画に応募できますか？",
+          "ANSWER": "はい。各企画が開催中であれば、複数のプレゼント企画へ同時に応募できます。"
+        },
+        "ITEM_5": {
+          "QUESTION": "プレゼント企画はいつリセットされますか？",
+          "ANSWER": "各企画はそれぞれの周期でリセットされます。毎日の企画は24時間ごと、毎週の企画は7日ごと、毎月の企画は各月の初めにリセットされます。"
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "その他のプレゼント企画"
+    },
+    "FEATURED": {
+      "BADGE": "注目のプレゼント企画",
+      "WORTH": "価値"
+    },
+    "ENTRY": {
+      "TITLE": "タスクを完了して応募",
+      "PROGRESS": "{done, number}/{total, number}件完了",
+      "ENTERED": "応募済みです。幸運を祈ります"
+    },
+    "PRIZES_MORE": "{names}など！",
+    "CARD": {
+      "JOIN": "参加",
+      "STARTS_SOON": "まもなく開始",
+      "JOINED": "参加済み"
+    }
+  }
+}

@@ -1,0 +1,2133 @@
+{
+  "COMMON": {
+    "MENU": "Menü",
+    "YES": "Evet",
+    "NO": "Hayır",
+    "CONFIRM": "Onayla",
+    "CLOSE": "Kapat",
+    "COPIED": "Kopyalandı!",
+    "NAVIGATION": "Gezinme",
+    "RETURN_TO_HOME": "Ana Sayfaya Dön",
+    "SIGN_IN_VIA_ROBLOX": "Roblox ile Giriş Yap",
+    "ITEM": "{count, plural, =0 {Eşya yok} one {1 eşya} other {# eşya}}",
+    "KEEP": "Tut",
+    "NEXT": "İleri",
+    "RESET": "Sıfırla",
+    "REFRESH": "Yenile",
+    "CANCEL": "İptal",
+    "HOW_IT_WORKS": "Nasıl çalışır?",
+    "CLICK": "Tıkla",
+    "ENGLISH_ONLY_TOOLTIP": "Bu sayfa yalnızca İngilizce olarak kullanılabilir",
+    "LANGUAGE": "Dil",
+    "CHANGE": "Değiştir",
+    "LOADING": "Yükleniyor",
+    "SUCCESS": "Başarılı",
+    "ERROR": "Hata",
+    "FAILED": "Başarısız",
+    "NO_ITEMS_SELECTED": "Eşya seçilmedi",
+    "ERROR_ENCOUNTERED": "Bir Hatayla Karşılaşıldı",
+    "UNKNOWN_ERROR": "Bilinmeyen hata",
+    "OOPS_SOMETHING_WENT_WRONG": "Hay aksi! Bir şeyler ters gitti",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "İsteğiniz işlenirken beklenmeyen bir hatayla karşılaştık.",
+    "RECENT_TRADES_LOADED": "Son takaslar yüklendi",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Son takaslar alınamadı",
+    "BOT_RESTART_INITIATED": "Bot yeniden başlatma işlemi başlatıldı",
+    "FAILED_TO_RESTART_BOT": "Bot yeniden başlatılamadı",
+    "GIVEN_ITEMS": "Verilen Eşyalar",
+    "RECEIVED_ITEMS": "Alınan Eşyalar",
+    "TRADE": "Takas",
+    "TRADES": "Takaslar",
+    "USERS": "Kullanıcılar",
+    "SYSTEM": "Sistem",
+    "VIEW_TRADE": "Takası Görüntüle",
+    "JOIN_TRADE": "Takasa Katıl",
+    "CANCEL_TRADE": "Takası İptal Et",
+    "START_TRADE": "Takas Başlat",
+    "BREADCRUMBS": {
+      "HOME": "Ana Sayfa"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Sayfa başına satır",
+      "ROWS_LABEL": "{count, number} satır",
+      "SHOWING_RANGE": "Toplam {total, number} eşyanın {start, number}–{end, number} arası gösteriliyor",
+      "PREVIOUS": "Önceki sayfa",
+      "NEXT": "Sonraki sayfa",
+      "PREV_LABEL": "Önceki",
+      "NEXT_LABEL": "Sonraki",
+      "GO_TO_PAGE": "{page, number}. sayfaya git",
+      "JUMP_BACK": "{count, number} sayfa geri git",
+      "JUMP_FORWARD": "{count, number} sayfa ileri git",
+      "PAGED_TITLE": "{title} - Sayfa {page, number}"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Coin Kazan",
+    "SUBTITLE": "BloxSwaps'te coin kazanma yolları",
+    "DISCORD": {
+      "TITLE": "Discord Çekilişleri",
+      "DESCRIPTION": "Düzenli coin çekilişleri ve topluluk etkinlikleri için Discord sunucumuza katılın."
+    },
+    "CREATOR": {
+      "TITLE": "Satış Ortaklığı Programı",
+      "DESCRIPTION": "Bir içerik üretici kodu kullanın ve hedeflere ulaşmak için takas yapın.",
+      "CREATE_CODE": "Ya da kendi kodunuzu oluşturun ve başkalarının takaslarından kazanın."
+    },
+    "DEPOSIT": {
+      "TITLE": "Eşya Yatır",
+      "DESCRIPTION": "Değerlerine göre coin almak için MM2 eşyaları yatırın."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Roblox ile Giriş Yap",
+    "ENTER_USERNAME": "Devam etmek için Roblox kullanıcı adınızı girin",
+    "ROBLOX_USERNAME": "Roblox Kullanıcı Adı",
+    "USERNAME_PLACEHOLDER": "Kullanıcı adınızı girin",
+    "PRESS_ENTER_TO_CONTINUE": "Devam etmek için Enter'a basın",
+    "IS_THIS_YOUR_ACCOUNT": "Bu sizin Roblox hesabınız mı?",
+    "IMPERSONATION_WARNING": "Bu kullanıcı adı resmi bir BloxSwaps hesabına benziyor. BloxSwaps çalışanlarını veya botlarını taklit eden hesaplarla giriş yapılamaz — lütfen farklı bir Roblox hesabıyla giriş yapın.",
+    "VIEW_ROBLOX_PROFILE": "Roblox Profilini Görüntüle",
+    "CONFIRM_ACCOUNT_MESSAGE": "Devam etmek için \"Evet, benim\" seçeneğine, farklı bir kullanıcı adı girmek için \"Hayır, tekrar dene\" seçeneğine tıklayın.",
+    "PRESS_ENTER_TO_CONFIRM": "Onaylamak için Enter'a basın",
+    "VERIFICATION_INSTRUCTIONS": "Hesabınızı doğrulamak için lütfen aşağıdaki parolayı Roblox profilinize ekleyin:",
+    "COPY_PASSPHRASE": "Parolayı kopyala",
+    "GET_NEW_PASSPHRASE": "Yeni parola al",
+    "INSTRUCTIONS": "Talimatlar:",
+    "STEP_1": "Yukarıdaki parolayı kopyalayın",
+    "STEP_2": "Roblox profilinize gidin",
+    "STEP_3": "Hakkında bölümünüze yapıştırın",
+    "STEP_4": "Tamamladığınızda aşağıdaki doğrula düğmesine tıklayın",
+    "OPEN_ROBLOX_PROFILE": "Roblox Profilini Aç",
+    "PRESS_ENTER_TO_VERIFY": "Tamamladığınızda doğrulamak için Enter'a basın",
+    "CONTINUE": "Devam Et",
+    "YES_ITS_ME": "Evet, benim",
+    "NO_TRY_AGAIN": "Hayır, tekrar dene",
+    "VERIFY": "Doğrula",
+    "BACK": "Geri",
+    "INVALID_USERNAME_ERROR": "Geçersiz Roblox kullanıcı adı veya kullanıcı bulunamadı. Lütfen kontrol edip tekrar deneyin.",
+    "FETCH_PROFILE_ERROR": "Roblox profiliniz alınırken bir hata oluştu. Lütfen tekrar deneyin.",
+    "USER_NOT_FOUND_ERROR": "Roblox kullanıcısı bulunamadı veya API hatası oluştu.",
+    "FETCH_IDENTITY_ERROR": "Roblox kimliği alınamadı (Hata {status}). Lütfen tekrar deneyin.",
+    "CONNECTION_ERROR": "Roblox kimliği alınırken bir hata oluştu. Bağlantınızı kontrol edin."
+  },
+  "NAV": {
+    "TRADE": "MM2 Takası",
+    "FAQ": "SSS",
+    "CREATOR_CODE": "İçerik Üretici Kodu",
+    "VALUES": "Değerler",
+    "TRADE_CHECKER": "MM2 Takas Kontrolü",
+    "FREE_MM2_ITEMS": "Ücretsiz MM2 Eşyaları"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Anında MM2 Takas Botu – Murder Mystery 2 Eşyalarını Takas Et",
+        "DESC": "7/24 çalışan otomatik botumuzla MM2 silahlarını anında takas edin. Hızlı, güvenli ve zahmetsiz Murder Mystery 2 takası.",
+        "KEYWORDS": "MM2 takası, Murder Mystery 2, eşya takası, BloxSwaps, MM2 eşyaları, takas botu, MM2 silahları, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Ana Görsel"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "MM2 Eşyalarını Anında Takas Et - 7/24 Takas",
+        "DESC": "Binlerce MM2 eşyasına göz atın ve anında takas edin. Otomatik bot sistemi takasları 2 dakikadan kısa sürede tamamlar. Güvenli, hızlı ve dolandırıcılıktan uzak takas."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Teklifin",
+        "YOU_RECEIVE": "Alacakların",
+        "YOU_PROVIDE": "Vereceklerin",
+        "SEND": "Gönder",
+        "RECEIVE": "Al",
+        "MY_SKINS": "Eşyalarım",
+        "ALL_SKINS": "Tüm Eşyalar",
+        "RESET_FILTERS": "Filtreleri Sıfırla",
+        "REMOVE": "Kaldır",
+        "CART": "Sepet",
+        "IMPORT_INVENTORY": "Envanteri<br></br> İçe Aktar",
+        "OVERSTOCK": "Fazla Stok",
+        "OUT_OF_STOCK": "Stokta Yok",
+        "CLEAR_CART": "Sepeti Temizle",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Eşya Değeri}}",
+        "IN_CART": "Sepette",
+        "JOIN_LOBBY": "Lobiye Katıl"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Takas Yükleme Hatası",
+        "TRADE_LOADING_ERROR_MESSAGE": "Takas sayfası yüklenirken bir hata oluştu."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Takas Oluşturuldu",
+          "DESCRIPTION": "Takasınız başarıyla oluşturuldu. Artık takas geçmişinde görüntüleyebilirsiniz."
+        },
+        "ERROR": {
+          "TITLE": "Takas Oluşturma Hatası",
+          "GENERIC": {
+            "TITLE": "Takas Oluşturma Hatası",
+            "DESCRIPTION": "Takas oluşturulurken bir hata oluştu. Lütfen tekrar deneyin."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Tüm Godly eşyalar yükleniyor"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Eşyalarınızda arayın...",
+        "PIN_FILTERS": "Yeniden yüklemede filtreleri sabitle",
+        "SORT": {
+          "PRICE_HIGH": "Fiyat: Yüksek → Düşük",
+          "PRICE_LOW": "Fiyat: Düşük → Yüksek",
+          "NAME_ASC": "Ad: A → Z",
+          "NAME_DESC": "Ad: Z → A",
+          "STOCK_HIGH": "Stok: Yüksek → Düşük",
+          "STOCK_LOW": "Stok: Düşük → Yüksek"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Takası İptal Et",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "İptali Onayla",
+          "DESCRIPTION": "Takasınızı iptal etmek istediğinizden emin misiniz?",
+          "COOLDOWN_PREFIX": "İptal ettikten sonra",
+          "COOLDOWN_SUFFIX": "yeni bir takasa başlamadan önce beklemelisiniz."
+        },
+        "SUCCESS": {
+          "TITLE": "Takas İptal Edildi",
+          "DESCRIPTION": "Takasınız başarıyla iptal edildi. Artık takas geçmişinde görüntüleyebilirsiniz."
+        },
+        "ERROR": {
+          "TITLE": "Takas İptal Hatası",
+          "GENERIC": {
+            "TITLE": "Takas İptal Hatası",
+            "DESCRIPTION": "Takas iptal edilirken bir hata oluştu. Lütfen tekrar deneyin."
+          },
+          "JOINED": {
+            "TITLE": "Takas İptal Hatası",
+            "DESCRIPTION": "Oyuna katıldıktan sonra takası iptal edemezsiniz. İptal etmek için oyundan çıkın."
+          },
+          "LEG": {
+            "DESCRIPTION": "Bu takas artık iptal edilemez. Zaten tamamlanmış olabilir veya hâlâ oyunda olabilirsiniz."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Maksimum eşya sayısına ulaşıldı",
+          "DESCRIPTION": "Envanterinizde bu eşyadan başka yok"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Fazla stok sınırına ulaşıldı",
+          "DESCRIPTION": "Sepetinizde en fazla {availableQuantity}x{displayName} bulunabilir"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Eşya zaten eklendi",
+          "DESCRIPTION": "{displayName} zaten teklifinizde"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Eşya zaten eklendi",
+          "DESCRIPTION": "{displayName} zaten alacaklar listenizde"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Eşya sepetten kaldırıldı",
+          "DESCRIPTION": "{displayName} artık stokta yok"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Sepet miktarı ayarlandı",
+          "DESCRIPTION": "{displayName}, {availableQuantity} adede düşürüldü (sınırlı stok)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Bekleme Süresi Etkin",
+        "DESCRIPTION": "{seconds} saniye sonra yeni bir takas başlatabilirsiniz"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Aktif Takas Devam Ediyor",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Yeni bir takasa başlamadan önce lütfen mevcut takasınızı tamamlayın.",
+        "NO_ITEMS_FOUND": "Eşya Bulunamadı",
+        "TRY_ADJUSTING_FILTERS": "Filtrelerinizi veya arama ölçütlerinizi değiştirmeyi deneyin.",
+        "FAILED_TO_LOAD": "Eşyalar Yüklenemedi",
+        "TRY_AGAIN": "Tekrar Dene"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Alınacak Eşyaları Filtrele",
+        "FILTER_SEND_ITEMS": "Gönderilecek Eşyaları Filtrele",
+        "TITLE": "Eşyaları Filtrele",
+        "HIDE_OUT_OF_STOCK": "Stokta olmayanları gizle",
+        "HIDE_OVERSTOCK": "Fazla stoktakileri gizle",
+        "RESET_ALL_WARNING": "Bu işlem her iki taraftaki filtreleri de sıfırlar.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Eşya Görünürlüğü",
+          "SHOW_FAVORITES_ONLY": "Yalnızca favorileri göster",
+          "FAVORITES_INFO": "Eşyaları favorilere eklemek için kalp simgesine dokunun. Yalnızca favori eşyaları göstermek için bunu etkinleştirin.",
+          "FAVORITES_INFO_DESKTOP": "Eşyaları favorilere eklemek için kalp simgesine tıklayın. Yalnızca favori eşyaları göstermek için bunu etkinleştirin."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Fiyat Seçici",
+          "DESCRIPTION": "Takas yapmak istediğiniz fiyat aralığını seçin."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "MM2 Silahlarınızı Anında Takas Edin",
+          "SUBTITLE": "MM2 envanterinizi görmek için giriş yapın. Hayalinizdeki MM2 eşyalarıyla takas etmek istediğiniz silahları seçin. Botlarımızın envanterindeki binlerce eşya arasından seçim yapın ve anında alın."
+        },
+        "TITLE": "Teklifin",
+        "SUBTITLE": "Envanterinizden takas etmek istediğiniz eşyaları ekleyin.",
+        "BODY": "Teklifinizi oluşturmaya başlamak için soldaki eşyalarınıza göz atın.",
+        "MOBILE_EMPTY_STATE": "Takasa başlamak için teklifinize birkaç eşya ekleyin!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Alacakların",
+        "SUBTITLE": "Envanterimizden almak istediğiniz eşyaları seçin.",
+        "BODY": "Takası tamamlamak için sağ taraftan hayalinizdeki MM2 eşyalarını seçin.",
+        "MOBILE_EMPTY_STATE": "Bizden almak istediğiniz eşyaları seçin!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "İşlem Sonrası Bakiye",
+        "DEPOSIT_NEEDED": "Yatırılması Gereken",
+        "CURRENT_BALANCE": "Mevcut Bakiye",
+        "AFTER_TRADE": "Takas Sonrası",
+        "ADDITIONAL_COINS_NEEDED": "Gerekli Ek Coin",
+        "YOUR_OFFER": "Teklifin",
+        "YOU_RECEIVE": "Alacakların"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Sepet sınırına ulaşıldı",
+        "DESCRIPTION": "{sideLabel} bölümünde en fazla dört eşya tutabilirsiniz. Değiştirmek için bir eşya seçin veya yeni seçimi iptal edin.",
+        "INCOMING_ITEM_LABEL": "Gelen eşya",
+        "REPLACE_PROMPT": "Mevcut bir eşyayı değiştir",
+        "REPLACE_BUTTON": "Eşyayı değiştir"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Takasa başlamak için teklifinize birkaç eşya ekleyin!",
+        "CHOOSE_ITEMS_MESSAGE": "Bizden almak istediğiniz eşyaları seçin!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Verilen Eşyalar",
+        "RECEIVED_ITEMS": "Alınan Eşyalar"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Envanter İsteği",
+        "STEP_1": {
+          "TITLE": "1. Adım: Botumuzu Bulun ve Katılın",
+          "BODY": "Öncelikle Murder Mystery 2'de botumuzu bulup oyununa katılmanız gerekir. Bu bot envanterinizi tarar ve istediğiniz eşyaları size gönderir.",
+          "TRADING_BOT_NAME": "Takas Botu",
+          "TRADING_BOT_DESCRIPTION": "Profili üzerinden botu arkadaş olarak ekleyin ve oyununa katılın.",
+          "TRADING_BOT_LINK": "Özel Lobiye Katıl"
+        },
+        "STEP_2": {
+          "TITLE": "2. Adım: Otomatik Tarama ve Geri Dönüş",
+          "BODY": "Katıldıktan sonra bot envanterinizi otomatik olarak tarar ve bağlantınızı keser (takas gerekmez). Ardından buraya geri dönün.",
+          "BODY_2": "Envanteriniz otomatik olarak yüklenmelidir. Yüklenmezse yenileye tıklayın.",
+          "REFRESH_INVENTORY": "Envanteri Yenile"
+        },
+        "STEP_3": {
+          "TITLE": "3. Adım: Eşyalarınızı Alın",
+          "BODY": "Bot envanterinizi taradıktan sonra istediğiniz eşyaları alırsınız."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Eklemeden Önce Doğrulayın",
+        "DESCRIPTION": "Dolandırıcılara ve taklit hesaplara karşı dikkatli olun. Doğru botu eklediğinizi ve doğru hesapla takas yaptığınızı her zaman iki kez kontrol edin.",
+        "VERIFY_BOT": "Eklemek üzeresiniz:",
+        "NEVER_SHOW_AGAIN": "Bunu bir daha gösterme"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "İptal ediliyor..."
+        },
+        "TITLE": "Aktif Takas",
+        "DESCRIPTION": "Botu ekleyin ve oyun içindeki takas isteğini kabul edin.",
+        "YOU_PROVIDE": "VERECEKLERİN",
+        "YOU_RECEIVE": "ALACAKLARIN",
+        "ADD_BOT": "Botu Ekle",
+        "JOIN_LOBBY": "Lobiye Katıl",
+        "JOIN": "Katıl",
+        "DEPOSIT_TAB": "Yatır",
+        "WITHDRAW_TAB": "Çek",
+        "PLAYERS_IN_LOBBY": "Lobide {max, number} oyuncudan {count, number} tanesi var",
+        "WAIT_FOR_DEPOSIT": "Önce yatırma işlemini tamamlayın",
+        "VIEW_ITEMS": "Eşyaları görüntüle",
+        "CANT_CANCEL_IN_GAME": "Oyundayken iptal edemezsiniz",
+        "CANCEL_LEG": {
+          "TITLE": "Bu çekme işlemi iptal edilsin mi?",
+          "DESCRIPTION": "Yalnızca bu botun takası iptal edilir. Takasınızın geri kalanı devam eder."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Yatırma işlemi iptal edilsin mi?",
+          "DESCRIPTION": "Yatırma işlemini iptal etmek tüm takası iptal eder."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Değer",
+          "ITEMS": "Eşyalar",
+          "PLAYERS": "Oyuncular"
+        },
+        "NO_BOT_TRADES": "Bot takası bulunamadı.",
+        "COMPLETED_LABEL": "tamamlandı",
+        "CANCELLED_LABEL": "iptal edildi"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Takas Özeti",
+        "NO_ITEMS_SELECTED": "Eşya seçilmedi",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Tüm eşyaları görmek için bir bölüme tıklayın",
+        "QTY": "Adet",
+        "ITEM_ALT": "Eşya",
+        "UNNAMED_ITEM": "Adsız Eşya"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Anında MM2 Takas Botu – Murder Mystery 2 Eşyalarını Takas Et",
+        "DESC": "7/24 çalışan otomatik botumuzla MM2 silahlarını anında takas edin. Hızlı, güvenli ve zahmetsiz Murder Mystery 2 takası.",
+        "KEYWORDS": "MM2 takası, Murder Mystery 2, eşya takası, BloxSwaps, MM2 eşyaları, takas botu, MM2 silahları, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Ana Görsel"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Takas Tamamlandı",
+          "DESCRIPTION": "Eşyalarınız başarıyla takas edildi.",
+          "YOU_GAVE": "Verdiklerin",
+          "YOU_RECEIVED": "Aldıkların",
+          "NET_VALUE": "Net Değer",
+          "DONE": "Bitti",
+          "NO_ITEMS": "Eşya yok",
+          "REVIEW_PROMPT": "Takas deneyiminizden memnun kaldınız mı?",
+          "REVIEW_CTA": "Trustpilot'ta değerlendirme bırakın"
+        },
+        "CANCELLED": {
+          "TITLE": "Takas İptal Edildi",
+          "PARTIALLY_COMPLETED_TITLE": "Takas Kısmen Tamamlandı",
+          "DESCRIPTION": "Takasınız tamamlanamadı.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Bazı eşyalar takas edildi ancak işlem tamamen tamamlanamadı. Tamamlanan takaslar için coin aldınız.",
+          "GOT_IT": "Anladım",
+          "REASON_LABEL": "Neden"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Bir şeyler ters gitti",
+            "DESCRIPTION": "Takasınız beklenmedik şekilde iptal edildi. Yeni bir takas başlatmayı deneyin — sorun devam ederse Discord üzerinden bize ulaşın."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Takası siz iptal ettiniz",
+            "DESCRIPTION": "Bu takası site üzerinden iptal ettiniz."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Takas oyun içinde reddedildi",
+            "DESCRIPTION": "Takas reddedildi veya MM2 takas penceresinde tamamlanamadı. Bota bir takas isteği gönderdiğinizden ve işlemi tamamladığınızdan emin olun."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Oyundan çıktınız",
+            "DESCRIPTION": "Takas tamamlanmadan botun sunucusundan çıktınız. Bot sizinle olan takası tamamlayana kadar oyunda kalın."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Önceki takas iptal edildi",
+            "DESCRIPTION": "Takasınızın önceki bir bölümü iptal edildiği için kalan bölümler de durduruldu. Tekrar denemek için yeni bir takas başlatın."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Güvenlik sistemi tarafından işaretlendi",
+            "DESCRIPTION": "Sistemimiz bu takas sırasında şüpheli bir bakiye değişikliği tespit etti. Bunun bir hata olduğunu düşünüyorsanız Discord üzerinden bize ulaşın."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Eşyalar eşleşmedi",
+            "DESCRIPTION": "Bot takas penceresine yanlış eşyaları ekledi. Takasınızı korumak için bu durum otomatik olarak tespit edildi. Tekrar deneyin."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Eksik eşyalarınız var",
+            "DESCRIPTION": "Teklifinizdeki bazı eşyalar MM2 envanterinizde bulunamadı. Envanteriniz otomatik olarak eşitlenir."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Botta eksik eşyalar var",
+            "DESCRIPTION": "Bot gerekli eşyaları envanterinde bulamadı. Bu durum, aynı anda başka bir takas tamamlandıysa yaşanabilir. Tekrar deneyin."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Bot envanteri yükleyemedi",
+            "DESCRIPTION": "Bot envanterini yükleyemedi. Bu genellikle geçici bir durumdur — kısa bir süre sonra tekrar deneyin."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Takas zaman aşımına uğradı",
+            "DESCRIPTION": "Takas penceresi tamamlanmadan çok uzun süre açık kaldı. Eşyalarınızın hazır olduğundan emin olun ve takası hızlıca onaylayın."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Takasın süresi doldu",
+            "DESCRIPTION": "Bu takas tamamlanamadan süresi doldu. Hazır olduğunuzda yeni bir takas başlatın."
+          },
+          "USER_BANNED": {
+            "TITLE": "Hesabınız yasaklandı",
+            "DESCRIPTION": "Hesabınız yasaklandığı için bu takas iptal edildi. Bunun bir hata olduğunu düşünüyorsanız Discord üzerinden bize ulaşın."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "MM2 Eşyalarını Takas Et",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2, Roblox'taki en aktif takas topluluklarından birine sahiptir. Oyuncular; sıradan eşyalardan oyundaki en nadir eşyalara kadar uzanan <knives>bıçakları</knives>, <guns>silahları</guns> ve <pets>evcil hayvanları</pets> takas eder. Bunlara <godly>Godly</godly>, <chroma>Chroma</chroma> ve <ancient>Ancient</ancient> eşyalar da dahildir.",
+            "PARAGRAPH_2": "Eşya değerleri talebe, nadirliğe ve oyun güncellemelerine göre değişir. Bu nedenle adil takas oranlarını takip etmek, ciddi her MM2 oyuncusunun uğraştığı bir konudur. Birçok takas yalnızca taraflardan biri güncel değerleri bilmediği için kötü sonuçlanır; bu da envanterinizi geliştirmeye çalışırken oldukça can sıkıcıdır.",
+            "PARAGRAPH_3": "BloxSwaps bu süreçteki belirsizliği ortadan kaldırır. Otomatik takas, güvenli işlemler ve tamamlanmış 2,5 milyondan fazla takas sayesinde dolandırıcılık veya adil olmayan teklifler konusunda endişelenmeden MM2 eşyalarını takas edebilirsiniz."
+          },
+          "SECTION_1": {
+            "HEADING": "MM2 eşya nadirlikleri nelerdir?",
+            "PARAGRAPH_1": "MM2 eşyaları, bulunma zorluklarını ve takas değerlerini belirleyen sekiz nadirlik seviyesine ayrılır.",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Common eşyalar bol bulunur ve düşük değerlidir. Godly ve Ancient eşyalar standart üst düzey nadirliklerdir; Unique ise geliştiricilerin tek seferlik hediyelerini kapsar."
+          },
+          "SECTION_2": {
+            "HEADING": "MM2'de Nasıl Takas Yapılır?",
+            "PARAGRAPH_1": "Takas düğmesinin açılması için önce 10. seviyeye ulaşmanız gerekir. Takas yapabildiğinizde şu adımları izleyin:",
+            "STEP_ITEMS": {
+              "1": "Roblox'u açın ve herhangi bir MM2 sunucusuna katılın.",
+              "2": "Oyuncu listesini (sağ üstte) açın ve takas yapmak istediğiniz kullanıcıya tıklayın.",
+              "3": "'Trade' seçeneğini belirleyin ve kabul etmesini bekleyin.",
+              "4": "Pencereye en fazla dört eşya ekleyin ve karşı tarafın teklifini inceleyin.",
+              "5": "Takas adil görünüyorsa geri sayımın ardından 'Accept' seçeneğine tıklayın."
+            },
+            "PARAGRAPH_2": "MM2 takasları dört eşyayla sınırlar. Bu nedenle daha büyük takaslar için birden fazla takas penceresi veya BloxSwaps gibi otomatik bir hizmet gerekir."
+          },
+          "SECTION_3": {
+            "HEADING": "MM2'deki en nadir eşya hangisidir?",
+            "PARAGRAPH_1": "MM2'deki en nadir eşya, oyunun geliştiricisi Nikilis ve birkaç güvenilir kullanıcı için ayrılmış Ancient nadirliğinde bir bıçak olan Nik's Scythe'tır. Kasalardan, etkinliklerden veya üretim yoluyla hiçbir zaman elde edilememiştir.",
+            "PARAGRAPH_2": "Yalnızca birkaç kopyası bulunduğundan BloxSwaps gibi takas sitelerinde ancak bir sahibi takas etmeyi seçtiğinde görünür; bu nedenle ne zaman bulunabileceği öngörülemez."
+          },
+          "SECTION_4": {
+            "HEADING": "Murder Mystery 2'de Godly Nasıl Elde Edilir?",
+            "PARAGRAPH_1": "Godly eşyalar nadirdir. Bu nedenle çoğu oyuncu onları elde etmek için birkaç yöntemi birlikte kullanır:",
+            "LIST_ITEMS": {
+              "1": "Belirli silah kasalarını açmak; ancak çıkma olasılığı %1'in altındadır.",
+              "2": "Parçalanabilir malzemeleri kullanan üretim tarifleri.",
+              "3": "Özel Godly eşyalar veren tatil veya sınırlı süreli etkinlikler.",
+              "4": "İstediğiniz belirli bir eşyayı hedeflemek için oyuncularla takas yapmak.",
+              "5": "İstemediğiniz eşyaları BloxSwaps üzerinden anında bir Godly eşyaya yükseltmek."
+            },
+            "PARAGRAPH_2": "Belirli bir Godly eşya arıyorsanız BloxSwaps üzerinden takas yapmak genellikle en hızlı yoldur."
+          },
+          "SECTION_5": {
+            "HEADING": "Dikkat Edilmesi Gereken MM2 Takas Dolandırıcılıkları",
+            "INTRO": "MM2 takası gerçek riskler taşır ve toplulukta dolandırıcılar aktiftir. En sık karşılaşılan yöntemler şunlardır.",
+            "PARAGRAPH_1": "Sharking, birinin sahte veya güncel olmayan <valuesLink>MM2 değerlerini</valuesLink> kullanarak eşyanızın gerçek değerinden çok daha düşük olduğuna sizi inandırmaya çalıştığı en yaygın yöntemlerden biridir. Herhangi bir takası kabul etmeden önce eşya fiyatlarını güvenilir bir kaynaktan doğrulayın ve teklifi onaylamadan önce adil olup olmadığını kontrol etmek için bir <checkerLink>takas kontrolü</checkerLink> kullanın.",
+            "PARAGRAPH_2": "Son saniyede eşya değiştirme, kabul süresi dolmadan hemen önce yüksek değerli bir eşyanın çok daha ucuz bir eşyayla değiştirilmesidir. Onay ekranını aceleyle geçmeyin; her iki taraftaki eşyaların da kararlaştırılanlarla eşleştiğini kontrol etmek için birkaç saniye ayırın.",
+            "PARAGRAPH_3": "Kimlik avı bağlantıları ve sahte çoğaltma araçları da yaygındır. Bunlar Roblox hesap çerezinizi çalmak ve dolandırıcılara hesabınıza tam erişim vermek için tasarlanır. Hiçbir meşru araç eşyaları çoğaltamaz; bu nedenle aksini iddia eden şeylerden uzak durun.",
+            "PARAGRAPH_4": "Kabul etmeden önce her teklifi iki kez kontrol edin ve envanterinizi güvende tutmak için güvenilir platformları kullanın."
+          }
+        },
+        "FAQ_TITLE": "Sıkça Sorulan Sorular",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "BloxSwaps güvenilir mi?",
+            "PARAGRAPH_1": "Evet. BloxSwaps, 2,5 milyondan fazla tamamlanmış takasa sahip meşru bir MM2 takas platformudur. Tüm takaslar otomatik bir sistem üzerinden yürütülür; böylece tek tek oyuncularla uğraşma gereği ve bunun getirdiği riskler ortadan kalkar. Platform ayrıca takas sırasında bir sorun yaşanması hâlinde 7/24 destek sunar."
+          },
+          "ITEM_2": {
+            "QUESTION": "BloxSwaps'te otomatik MM2 takası nasıl çalışır?",
+            "PARAGRAPH_1": "BloxSwaps bir bot envanter sistemiyle çalışır. Platformdaki mevcut MM2 eşyalarına göz atar, istediğiniz eşyayı seçer ve ardından kendi envanterinizden listelenen fiyatla eşleşen eşyaları eklersiniz. Her iki taraf da doldurulduğunda onay verirsiniz ve takas anında gerçekleşir."
+          },
+          "ITEM_3": {
+            "QUESTION": "BloxSwaps'te hangi MM2 eşyalarını takas edebilirim?",
+            "PARAGRAPH_1": "BloxSwaps; Godly, Chroma, Ancient, Vintage ve Legendary dâhil çok çeşitli MM2 eşyalarının takasını destekler. Takası onaylamadan önce platformdaki mevcut envantere göz atarak stokta tam olarak nelerin bulunduğunu görebilirsiniz."
+          },
+          "ITEM_4": {
+            "QUESTION": "Eşyalarım, almak istediğim eşyadan daha değerliyse ne olur?",
+            "PARAGRAPH_1": "Teklif ettiğiniz eşyaların değeri BloxSwaps envanterinden aldığınız eşyaların değerini aşarsa kalan değer BloxSwaps coinlerine dönüştürülür. Bu coinler hesabınızda saklanır ve platformdaki gelecekteki takaslarda kullanılabilir."
+          },
+          "ITEM_5": {
+            "QUESTION": "BloxSwaps'te bir MM2 takası ne kadar sürer?",
+            "PARAGRAPH_1": "Çoğu takas otomatik sistem üzerinden saniyeler içinde tamamlanır. Teklifinizi onaylayıp bot lobisine katıldıktan ve eşyalar kullanılabilir durumdaysa takas bekleme süresi olmadan gerçekleşir."
+          },
+          "ITEM_6": {
+            "QUESTION": "BloxSwaps'te takas yaparken sorun yaşıyorum. Ne yapmalıyım?",
+            "PARAGRAPH_1": "Bir sorunla karşılaşırsanız Discord sunucusu üzerinden doğrudan BloxSwaps destek ekibiyle iletişime geçin. Ekip 7/24 hizmet verir ve takas sorunlarını çözebilir, belirli eşyalar hakkındaki soruları yanıtlayabilir veya ihtiyaç duyduğunuz diğer konularda yardımcı olabilir."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Sıkça Sorulan Sorular",
+      "META_TITLE": "BloxSwaps - Sıkça Sorulan Sorular",
+      "META_DESCRIPTION": "BloxSwaps hakkındaki tüm sorularınızın yanıtlarını bulun - en kapsamlı Murder Mystery 2 takas platformu",
+      "META_KEYWORDS": "MM2 takası, Murder Mystery 2 eşyaları, BloxSwaps SSS, MM2 Godly eşyaları, MM2 Chroma eşyaları, güvenli MM2 takası, anında MM2 takasları",
+      "QUESTIONS": {
+        "Q1": "BloxSwaps Nedir?",
+        "A1": "BloxSwaps, kapsamlı bir <b>Murder Mystery 2 (MM2)</b> takas platformudur. MM2 eşyalarınızı tercih ettiğiniz başka eşyalarla hızlı, güvenli ve zahmetsiz biçimde takas etmek istiyorsanız BloxSwaps yanınızdadır. İstemediğiniz bıçak ve silahları kolayca takas edin, hayalinizdeki <b>Godly</b> eşyaya yükseltin ve dolandırıcılıklardan korunun. BloxSwaps'i <b>MM2</b> topluluğunun önde gelen tercihlerinden biri yapan özelliklere yakından bakalım. <br></br> BloxSwaps, <b>Murder Mystery 2</b> oyuncularının oyun içi eşyalarını istedikleri başka eşyalarla anında değiştirebildiği bir platformdur. İster bir Godly bıçak arıyor ister nadir bir silahı takas etmek istiyor olun, BloxSwaps takas ihtiyaçlarınız için sorunsuz ve güvenli bir çözüm sunar. Platformumuz <b>MM2</b> için özel olarak tasarlanmıştır ve tam şeffaflık ile güvenlik içinde hızlı takaslar sağlar.",
+        "Q2": "Murder Mystery 2'de Nasıl Takas Yapılır?",
+        "A2": "Murder Mystery 2'de takas, nadir ve değerli eşyalar toplamanın temel yollarından biridir. Diğer oyuncularla takas yapmak için: <br></br><ol><li>Roblox'ta MM2 oyununu açın.</li><li>Takas yapmak istediğiniz oyuncuyu bulun.</li><li>Profiline tıklayın ve takas seçeneğini belirleyin.</li><li>Her iki oyuncu da eşya teklif edebilir; anlaşmaya varıldığında takas tamamlanır.</li></ol><br></br>MM2'de takas yapmak heyecan verici olsa da güvenilir oyuncular ve iyi teklifler bulmak her zaman kolay değildir. İşte <b>BloxSwaps</b> burada devreye girer!",
+        "Q3": "BloxSwaps Nasıl Kullanılır?",
+        "A3": "BloxSwaps'i kullanmak basit, hızlı ve verimlidir. Başlamak için şu adımları izleyin: <ol><li><b>Giriş yapın:</b> Roblox üzerinden giriş yaparak başlayın.</li> <li><b>Eşyalarınızı seçin:</b> \"Teklifin\" bölümünde envanterinizden takas etmek istediğiniz eşyaları seçin.</li> <li><b>Envanterimize göz atın:</b> BloxSwaps'in geniş envanterindeki mevcut tüm eşyaları gösteren \"Alacakların\" bölümüne göz atın. İstediğiniz eşyaları bulmanız çok kolay!</li> <li><b>Anında takas edin:</b> Uygun takası bulduğunuzda işlemi onaylayın, botu arkadaş olarak ekleyin, lobiye katılın ve takası anında tamamlayın.</li></ol><br></br>İşte bu kadar kolay! Güvenilir takas ortakları aramak veya durmadan beklemek artık yok.",
+        "Q4": "BloxSwaps Güvenilir mi?",
+        "A4": "Evet, BloxSwaps tamamen meşrudur ve binlerce MM2 oyuncusu tarafından güvenle kullanılır. Güvenli sistemimiz her takasın adil olmasını ve tüm tarafların eşyalarını anında almasını sağlar. Eşyalarınızın ve hesaplarınızın güvenliğini ön planda tutar, tüm takasların risksiz biçimde gerçekleştirilmesini sağlarız. <br></br> BloxSwaps ayrıca dolandırıcılık karşıtı önlemler uygular ve her işlemin şeffaf olmasını sağlar. Platformumuzda eşyalarınızın güvende olduğunu bilerek gönül rahatlığıyla takas yapabilirsiniz.",
+        "Q5": "BloxSwaps'te hangi eşyaları takas edebilirim?",
+        "A5": "BloxSwaps, Murder Mystery 2 (MM2) eşyalarında uzmanlaşmıştır. Godly, Chroma, Ancient, Vintage ve daha fazlası dâhil çok çeşitli MM2 eşyalarını takas edebilirsiniz. Platformumuz nadir ve yoğun talep gören eşyalardan oluşan kapsamlı bir envanter sunar; böylece aradığınız şeyi kolayca bulabilirsiniz.",
+        "Q6": "BloxSwaps takas güvenliğini nasıl sağlar?",
+        "A6": "BloxSwaps güvenli takaslar sağlamak için birden fazla güvenlik katmanı uygular. Sistemimiz güvenli kimlik doğrulama yöntemleri, şeffaf işlem süreçleri ve gerçek zamanlı doğrulama kullanır. Dolandırıcılığı önlemek için her takas izlenir ve takas sistemimiz yalnızca iki taraf da anlaşmadaki yükümlülüğünü yerine getirdiğinde işlemi tamamlayacak şekilde tasarlanmıştır.",
+        "Q7": "Bir takas başarısız olursa ne olur?",
+        "A7": "Teknik sorunlar nedeniyle bir takasın başarısız olduğu nadir durumlarda BloxSwaps eşyalarınızı kaybetmemenizi sağlar. Takas tamamlanamazsa sistemimiz eşyaları otomatik olarak sahiplerine iade eder. Ayrıca müşteri destek ekibimiz takasla ilgili her türlü konuda yardımcı olmaya hazırdır ve sorunları hızla çözmek için çalışır.",
+        "Q8": "BloxSwaps'te MM2 eşyalarının değeri nasıl belirlenir?",
+        "A8": "BloxSwaps, MM2 eşyalarını nadirlik, talep ve piyasa eğilimlerine göre değerlendirir. Fiyatlandırma sistemimiz güncel piyasa değerlerini yansıtacak şekilde düzenli olarak güncellenir; böylece her zaman adil takas teklifleri alırsınız. Godly ve Chroma gibi özel eşyalarda yaş, sınırlı bulunabilirlik ve koleksiyoncu talebi gibi ek etkenler de dikkate alınır.",
+        "Q9": "BloxSwaps'te sınırlı üretim MM2 eşyaları bulabilir miyim?",
+        "A9": "Evet! BloxSwaps'te genellikle sınırlı üretim ve etkinliğe özel MM2 eşyaları takasa sunulur. Bunlara Cadılar Bayramı ve Noel etkinliklerinden sezonluk Godly eşyalar ile diğer nadir promosyon eşyaları dahildir. Yeni eşyalar kullanıma sunuldukça veya kullanıcılar nadir buldukları eşyaları takas havuzuna ekledikçe envanterimiz sürekli güncellenir.",
+        "Q10": "BloxSwaps Nasıl Çalışır?",
+        "A10": "BloxSwaps, mevcut MM2 eşyalarınızı sitedeki DEV envanterimizde bulunan hayalinizdeki eşyalarla anında takas etmenizi sağlar. Murder Mystery 2 eşyalarınızı seçin, mevcut envanterimize göz atın ve takası başlatın. Süreç kolay, güvenli ve anlıktır!",
+        "Q11": "Takas İçin Ücret Alınıyor mu?",
+        "A11": "BloxSwaps, eşya alıp satan normal bir MM2 takasçısı gibi çalışır. Ücretler arz ve talep dikkate alınarak eşyadan eşyaya değişir. BloxSwaps'teki fiyatlar nihai ve anlıktır; bu da zaman kazandıran, adil bir takas deneyimi sağlar. Alınan küçük ücretler platformun güvenliğini ve verimliliğini korumaya yardımcı olan işletme maliyetlerini karşılar.",
+        "Q12": "BloxSwaps'te Hangi Eşyaları Takas Edebilirim?",
+        "A12": "BloxSwaps, Common eşyalardan en sevdiğiniz Godly eşyaya kadar tüm Murder Mystery 2 eşyalarını takas etmenizi sağlar. Stokta binlerce eşya bulunduğundan herkes hayalindeki eşyayı bulabilir!",
+        "Q13": "Eşyalarım Neden Fazla Stokta?",
+        "A13": "BloxSwaps her MM2 eşyasını satın alsa da bu, sınırsız miktarda satın aldığımız anlamına gelmez. Fazla stok sınırları sitenin büyümesine, arz ve talebe göre değişir. Belirli bir eşyadan belirlenen miktara ulaştığımızda envanterimizden satana kadar daha fazlasını satın almayız. Bu sayede her eşyayı stokta tutabilir ve envanterimizin kimsenin istemediği eşyalarla dolmasını önleyebiliriz.",
+        "Q14": "Bir Takası Tamamlamak Ne Kadar Sürer?",
+        "A14": "Takaslar anında tamamlanır. BloxSwaps'te MM2 eşyalarınızı seçin veya envanterinizi içe aktarın (bu işlem eşyalarınızı sitede gösterir ve tek tek arama zahmetini ortadan kaldırır). Ardından takas etmek istediğiniz eşyaları ve site envanterinden hayalinizdeki eşyayı seçin. Takası onaylayın, lobiye katılın ve eşyalarınızı alın!",
+        "Q15": "Envanteriniz BloxSwaps'te Güvende mi?",
+        "A15": "Evet, eşyalarınızı hiçbir zaman elimizde tutmadığımız için envanteriniz BloxSwaps'te güvendedir! Roblox hesap bilgilerinizi de hiçbir zaman istemeyiz. Birisi sizden Roblox profil açıklamanızı değiştirmenizi istiyorsa bunu YAPMAYIN!",
+        "Q16": "Lobiye Neden Katılamıyorum?",
+        "A16": "Takası başlattığınızda iki seçeneğiniz olduğunu görebilirsiniz: lobiye katılma bağlantısı veya botu arkadaş olarak ekleme. İlk seçenek en kolay yöntemdir; tek tıklamayla lobiye girersiniz. Ancak \"Katılma izniniz yok\" şeklinde bir hata alabilirsiniz. Bu hata, hesabınızın 13 yaş altı olduğunu gösterir. Çözmek için bota arkadaşlık isteği gönderdiğiniz ikinci seçeneği kullanın. Bot sizi eklediğinde profilinden lobiye katılıp takasınızı tamamlayın!",
+        "Q17": "BloxSwaps Bir Dolandırıcılık mı?",
+        "A17": "Hayır! BloxSwaps bir dolandırıcılık değildir ve birçok içerik üreticisi MM2 eşyalarını takas etmenin güvenli bir yolu olarak platformu tanıtmıştır. Roblox hesabınıza erişim istemeyiz; yalnızca bir takas platformuyuz. Ayrıca tüm fiyatlar web sitesinde açıkça belirtilir ve gizli ücret yoktur!",
+        "Q18": "Takasımı İade Edebilir miyim?",
+        "A18": "Ne yazık ki tamamlandıktan sonra takasınızı geri alamazsınız. Bize bir eşya verdiğiniz anda eşya satışa çıkarılır ve başka bir kullanıcının takas edebilmesi için kullanılabilir hâle gelir. Bu nedenle takasları geri çevirmek mümkün değildir. Takası tamamlamadan önce alacağınız eşyalardan memnun olduğunuzdan emin olun!",
+        "Q19": "Bot Neden Benimle Takas Yapmıyor?",
+        "A19": "Botun sizinle takas yapmamasının birkaç nedeni olabilir. Öncelikle botun sohbette konuşup konuşmadığını kontrol edin. Konuşuyor ve diğer oyuncularla iletişim kuruyorsa bot çalışıyor demektir. Sizinle takas yapmamasının olası nedenleri şunlardır: Takas sırasında sizden önce sırada olan başka oyuncular olabilir; sabırlı olun. Lobiden çıkıp tekrar katılmayı deneyin. Sitedeki takası iptal edip yeniden deneyin. Bot lobide hareketsiz duruyor ve sohbette konuşmuyorsa botta bir sorun vardır. Sorunun en kısa sürede giderilmesi için Discord sunucusundaki \"Destek\" ekibine bildirin.",
+        "Q20": "Bot Neden Lobide Değil?",
+        "A20": "Bot lobide değilse yeniden başlatılıyor olabilir. Birkaç dakika sonra hâlâ katılmadıysa sorunun en kısa sürede giderilmesi için Discord üzerinden \"Destek\" ekibiyle iletişime geçin!",
+        "Q21": "Eşyalar Neden Stokta Yok?",
+        "A21": "BloxSwaps'te her eşyayı stokta tutmaya çalışırız. Ancak bir eşya sürekli bulunamıyorsa bazı fiyatları ayarlamamız gerekebilir. En sevdiğiniz eşyaları yeniden stoka getirmek için çalışacağımızdan emin olabilirsiniz!",
+        "Q22": "Bot Neden Beni Eklemiyor?",
+        "A22": "Botun sizi geri eklediğini görmek için sayfayı yenilemeniz gerekebilir. Geri ekleme işlemi anında gerçekleşmelidir; gerçekleşmiyorsa bizim tarafımızda bir sorun olabilir ve daha sonra tekrar denemeniz gerekebilir. Kullanıcı sayımız arttıkça hizmetlerimizi geliştirmemiz gerekebilir; bu yükseltmeler söz konusu sorunları çözecektir.",
+        "Q23": "Bot Beni Neden Engelliyor?",
+        "A23": "Bir takası tamamladığınızda veya takasın süresi dolduğunda engellenirsiniz. Engelleme, diğer kullanıcılara yer açmak için sizi sunucudan çıkarmamızı sağlar. Endişelenmeyin; siteyi kullanmaya devam edebilmeniz için engeliniz hemen kaldırılır.",
+        "Q24": "Site Bakiyem Gelmedi",
+        "A24": "Site bakiyeniz gelmediyse siteyi yenileyin ve birkaç dakika bekleyin. Bir süre geçmesine rağmen hâlâ görünmüyorsa Discord üzerinden \"Destek\" ekibiyle iletişime geçin.",
+        "Q25": "Belirli Eşyaların Stok Sınırlarını Nasıl Kontrol Edebiliriz?",
+        "A25": "Bize bir eşyadan kaç adet satabileceğinizi kontrol etmek için \"Tüm Eşyalar\" bölümüne gidin ve merak ettiğiniz eşyayı arayın. Bu işlem eşyanın fazla stok sınırını gösterir; sınıra ulaşıldığında o eşyadan daha fazla ekleyemezsiniz."
+      },
+      "HERO_SUBTITLE": "BloxSwaps hakkındaki tüm sorularınızın yanıtlarını bulun - en kapsamlı Murder Mystery 2 takas platformu",
+      "SEARCH_PLACEHOLDER": "Sorularda ara...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Aramayı Temizle",
+      "CHIP_TEXT": "SSS",
+      "CATEGORY_GENERAL": "Genel",
+      "CATEGORY_TRADING": "Takas",
+      "CATEGORY_SECURITY": "Güvenlik",
+      "CATEGORY_ITEMS": "MM2 Eşyaları",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Tüm Sorular",
+      "BROWSE_BY_CATEGORY": "Sıkça sorulan tüm sorulara kategoriye göre göz atın",
+      "SEARCH_RESULTS_TITLE": "Arama Sonuçları",
+      "SEARCH_RESULTS_COUNT": "\"{searchTerm}\" için {count, plural, one {# sonuç} other {# sonuç}} bulundu.",
+      "NO_RESULTS_FOUND": "Aramanızla eşleşen soru bulunamadı.",
+      "DISCORD_SUPPORT_TITLE": "Başka sorularınız mı var? Topluluğumuza katılın!",
+      "DISCORD_SUPPORT_PROMPT": "Discord'daki topluluğumuzdan ve destek ekibimizden yardım alın.",
+      "DISCORD_SUPPORT_BUTTON": "Discord'umuza Katılın",
+      "POPULAR_QUESTIONS_TITLE": "Popüler Sorular",
+      "POPULAR_QUESTIONS_SUBTITLE": "BloxSwaps hakkındaki en sık sorulan sorulara hızlı yanıtlar bulun"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Sayfa Bulunamadı",
+      "ERROR_CODE": "404 Hatası",
+      "MESSAGE": "Aradığınız sayfayı bulamadık. Taşınmış veya silinmiş olabilir.",
+      "RETURN_TO_HOME": "Ana Sayfaya Dön",
+      "MASCOT_ALT": "404 Maskotu"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Beklenmeyen bir hata oluştu. Ekibimize bilgi verildi.",
+      "TRY_AGAIN": "Tekrar Dene",
+      "SOMETHING_WENT_WRONG": "Bir şeyler ters gitti"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "BloxSwaps - Gizlilik Politikası",
+      "META_DESCRIPTION": "MM2 takas botumuzu kullanırken verilerinizi nasıl koruduğumuzu ve kullandığımızı öğrenin. Gizliliğiniz ve güvenliğiniz önceliğimizdir. Politikamızın tamamını buradan okuyun.",
+      "TITLE": "Gizlilik Politikası",
+      "EFFECTIVE_DATE": "Yürürlük Tarihi: 1 Mayıs 2025",
+      "INTRO": "BloxSwaps olarak gizliliğinize önem veriyoruz. Bu Gizlilik Politikası, bilgilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu açıklar.",
+      "SECTION_COLLECT_TITLE": "1. Topladığımız Bilgiler",
+      "SECTION_COLLECT_BODY_1": "Aşağıdaki bilgileri toplayabiliriz:",
+      "SECTION_COLLECT_ITEM_1": "Roblox kullanıcı adınız",
+      "SECTION_COLLECT_ITEM_2": "IP adresiniz",
+      "SECTION_COLLECT_ITEM_3": "Kullanım verileri (ziyaret edilen sayfalar, gerçekleştirilen işlemler vb.)",
+      "SECTION_COLLECT_ITEM_4": "Deneyiminizi geliştirmek için çerezler",
+      "SECTION_COLLECT_BODY_2": "Aşağıdaki bilgileri toplamayız:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Roblox parolanız",
+      "SECTION_COLLECT_NOT_ITEM_2": "Hassas kişisel veya finansal bilgiler",
+      "SECTION_USE_TITLE": "2. Bilgilerinizi Nasıl Kullanırız?",
+      "SECTION_USE_BODY_1": "Verilerinizi şu amaçlarla kullanırız:",
+      "SECTION_USE_ITEM_1": "Platformu işletmek ve geliştirmek",
+      "SECTION_USE_ITEM_2": "Kötüye kullanımı önlemek ve güvenliği sağlamak",
+      "SECTION_USE_ITEM_3": "Takasları takip etmek ve doğrulamak",
+      "SECTION_USE_BODY_2": "Kişisel verilerinizi üçüncü taraflara satmayız veya onlarla paylaşmayız.",
+      "SECTION_COOKIES_TITLE": "3. Çerezler",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps çerezleri şu amaçlarla kullanabilir:",
+      "SECTION_COOKIES_ITEM_1": "Oturum bilgilerini saklamak",
+      "SECTION_COOKIES_ITEM_2": "İyileştirmeler için site kullanımını takip etmek",
+      "SECTION_COOKIES_BODY_2": "Tarayıcınızda çerezleri devre dışı bırakabilirsiniz ancak bazı özellikler düzgün çalışmayabilir.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Veri Koruma",
+      "SECTION_DATA_PROTECTION_BODY": "Sektör standardı güvenlik uygulamalarını kullanarak verilerinizi korumak için makul önlemler alırız. Ancak internet üzerinden hiçbir aktarım yöntemi %100 güvenli değildir.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Üçüncü Taraf Bağlantıları",
+      "SECTION_THIRD_PARTY_BODY": "Hizmetimiz harici sitelere bağlantılar içerebilir. Bu sitelerin içeriklerinden veya gizlilik uygulamalarından sorumlu değiliz.",
+      "SECTION_CHILDREN_TITLE": "6. Çocukların Gizliliği",
+      "SECTION_CHILDREN_BODY": "13 yaşından küçük çocuklardan bilerek bilgi toplamayız. Böyle bir toplama yapıldığını fark edersek söz konusu bilgileri sileriz.",
+      "SECTION_CHANGES_TITLE": "7. Bu Politikadaki Değişiklikler",
+      "SECTION_CHANGES_BODY": "Bu politikayı dönemsel olarak güncelleyebiliriz. Hizmeti kullanmaya devam etmeniz, güncellenen politikayı kabul ettiğiniz anlamına gelir.",
+      "SECTION_CONTACT_TITLE": "8. Bize Ulaşın",
+      "SECTION_CONTACT_BODY": "Bu politika hakkında sorularınız için bize şu adresten e-posta gönderin:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "BloxSwaps - İade Politikası",
+      "META_DESCRIPTION": "MM2 bot takaslarına ilişkin iade politikamızı okuyun. Uygunluk koşullarını, şartları ve uygun durumlarda nasıl iade talep edileceğini öğrenin.",
+      "TITLE": "İade Politikası",
+      "HEADLINE": "İade veya takasın geri alınması mümkün değildir.",
+      "PARAGRAPH_1": "BloxSwaps, kullanıcıların en sevdikleri MM2 eşyalarını anında alıp satmalarını sağlayan bir takas platformudur. Bir takası tamamladığınız anda eşyalarınız sitede listelenir ve diğer kullanıcılar tarafından takas edilebilir hâle gelir.",
+      "PARAGRAPH_2": "Eşyalarınız satılmış olabileceğinden takasınızı geri almak mümkün değildir.",
+      "NOTICE": "Bir takası tamamlamadan önce lütfen araştırmanızı yapın ve kararınızdan memnun olduğunuzdan emin olun!",
+      "CONTACT_TITLE": "Bize Ulaşın",
+      "CONTACT_TEXT": "İade politikamız hakkında sorularınız varsa lütfen şu adresten bizimle iletişime geçin:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "BloxSwaps - Hizmet Şartları",
+      "META_DESCRIPTION": "MM2 botunu kullanmadan önce hizmet şartlarımızı inceleyin. Haklarınızı, sorumluluklarınızı ve anlaşmazlıkları veya kötüye kullanımı nasıl ele aldığımızı öğrenin.",
+      "TITLE": "Hizmet Şartları",
+      "EFFECTIVE_DATE": "Yürürlük Tarihi: 1 Mayıs 2025",
+      "INTRO": "BloxSwaps'e hoş geldiniz. Web sitemize erişerek veya siteyi kullanarak aşağıdaki Hizmet Şartları'na uymayı ve bunlarla bağlı olmayı kabul edersiniz. Kabul etmiyorsanız lütfen siteyi kullanmayın.",
+      "SECTION_OVERVIEW_TITLE": "1. Genel Bakış",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps, Roblox oyunu Murder Mystery 2 (MM2) oyuncuları için tasarlanmış bağımsız ve otomatik bir takas platformudur. Hizmetimiz, kullanıcı dostu ve düzenli bir ortamda eşya takası yapılmasını sağlar.",
+      "SECTION_OVERVIEW_BODY_2": "Önemli: BloxSwaps; Roblox Corporation, Murder Mystery 2 veya bunlarla ilişkili geliştiricilerle bağlantılı değildir, onlar tarafından desteklenmez veya işletilmez.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Uygunluk",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2, ebeveyn izniniz olmadığı sürece 13 yaşında veya daha büyük olmanızı gerektirir. Aynı kural BloxSwaps için de geçerlidir. 18 yaşından küçükseniz ebeveyninizden veya vasinizden izin almalısınız.",
+      "SECTION_ACCOUNT_TITLE": "3. Hesap ve Kullanım",
+      "SECTION_ACCOUNT_BODY_1": "Roblox hesabınızdan ve BloxSwaps üzerinden gerçekleştirilen tüm etkinliklerden siz sorumlusunuz. BloxSwaps'in Roblox hesabınıza ERİŞMEDİĞİNİ ve hesabınızın güvenliğinin sizin sorumluluğunuzda olduğunu kabul edersiniz.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Şunları yapmamayı kabul edersiniz:",
+      "SECTION_ACCOUNT_ITEM_1": "Platformdan yararlanmaya, platformu hacklemeye veya tersine mühendislik uygulamaya çalışmak.",
+      "SECTION_ACCOUNT_ITEM_2": "Hizmeti aksatan otomatik araçlar (botlar/komut dosyaları) kullanmak.",
+      "SECTION_ACCOUNT_ITEM_3": "Dolandırıcılık, aldatıcı davranış veya diğer kullanıcıları kötüye kullanma eylemlerinde bulunmak.",
+      "SECTION_TRADING_TITLE": "4. Takas Sorumluluk Reddi",
+      "SECTION_TRADING_BODY": "BloxSwaps, oyun içi mekanikleri kullanarak takasları kolaylaştırır ancak oyun içi eşyaların bulunabilirliğini, değerini veya kalıcılığını garanti edemez.",
+      "SECTION_TRADING_ITEM_1": "İşleme alındıktan sonra tüm takaslar kesindir.",
+      "SECTION_TRADING_ITEM_2": "Roblox veya MM2 politikalarıyla ilgili oyun içi değişikliklerden ya da yasaklamalardan sorumlu değiliz.",
+      "SECTION_AFFILIATION_TITLE": "5. Bağlantı Bulunmaması",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps bağımsız bir hizmettir. Aşağıdakilerle bağlantımız yoktur:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Bu kuruluşlarla bağlantılı herhangi bir geliştirici veya stüdyo",
+      "SECTION_MODIFICATIONS_TITLE": "6. Değişiklikler",
+      "SECTION_MODIFICATIONS_BODY": "Bu Şartları dilediğimiz zaman güncelleme veya değiştirme hakkını saklı tutarız. Hizmeti kullanmaya devam etmeniz, yenilenen şartları kabul ettiğiniz anlamına gelir.",
+      "SECTION_LIABILITY_TITLE": "7. Sorumluluğun Sınırlandırılması",
+      "SECTION_LIABILITY_BODY": "BloxSwaps, yasaların izin verdiği azami ölçüde aşağıdakilerden sorumlu değildir:",
+      "SECTION_LIABILITY_ITEM_1": "Kaybolan sanal eşyalar",
+      "SECTION_LIABILITY_ITEM_2": "Hesap yasakları/askıya almaları",
+      "SECTION_LIABILITY_ITEM_3": "Platformun çalışmaması veya hizmet hataları",
+      "SECTION_CONTACT_TITLE": "8. İletişim",
+      "SECTION_CONTACT_BODY": "Sorularınız veya endişeleriniz için şu adresten bize ulaşın:"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Gönderi Bulunamadı",
+        "POST_NOT_FOUND_DESCRIPTION": "Aradığınız blog gönderisi bulunamadı.",
+        "DEFAULT_POST_TITLE": "Blog Gönderisi",
+        "DEFAULT_POST_DESCRIPTION": "Bu ilgi çekici blog gönderisini okuyun."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Ana Sayfa",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Başlıksız Kategori",
+        "UNTITLED_POST": "Başlıksız Gönderi"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "İçindekiler"
+      },
+      "ALSO_READ": {
+        "TITLE": "Bunları da Okuyun",
+        "VIEW_MORE": "Daha Fazla Gör"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Bloga Dön",
+        "SUMMARY_LABEL": "Kısa Özet",
+        "DEFAULT_COVER_IMAGE_ALT": "Blog gönderisi kapak görseli",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Yazar",
+        "BY_AUTHOR_PREFIX": "Yazan: ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "Şunlar da İlginizi ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Çekebilir",
+        "LATEST_ARTICLES_TITLE_PREFIX": "En Son ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Makaleler",
+        "ARTICLE_BADGE": "Makale",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "İlgili gönderi görseli",
+        "FAQ_TITLE": "Sıkça Sorulan <accent>Sorular</accent>"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Önizleme Modu Etkin",
+        "DESCRIPTION": "Taslak içeriği görüntülüyorsunuz."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "BloxSwaps Blog – Roblox Rehberleri, Haberleri ve İpuçları",
+        "DESCRIPTION": "BloxSwaps ekibinin en yeni görüşlerini, güncellemelerini ve hikâyelerini keşfedin. Takas ipuçlarını, platform güncellemelerini ve topluluktan öne çıkanları inceleyin.",
+        "DESCRIPTION_PREFIX": "En yeni görüşlerimizi, güncellemelerimizi ve hikâyelerimizi keşfedin. Şu konulardaki makaleleri bulun:",
+        "DESCRIPTION_SUFFIX": "ve daha fazlası.",
+        "OG_IMAGE_ALT": "Blog ana görseli"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Ana Sayfa",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "Rehberleri ve Haberleri",
+        "MAIN_SUBTITLE": "Ekibimizin en yeni görüşlerini, güncellemelerini ve hikâyelerini keşfedin",
+        "FEATURED_TITLE_PART_1": "Öne Çıkan",
+        "FEATURED_TITLE_PART_2": "Makaleler",
+        "BROWSE_TITLE_PART_1": "Oyuna Göre",
+        "BROWSE_TITLE_PART_2": "Göz Atın",
+        "LATEST_TITLE_PART_1": "En Yeni",
+        "LATEST_TITLE_PART_2": "Blog Yazıları"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Önceki makaleler",
+        "NEXT": "Sonraki makaleler"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# makale} other {# makale}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Rehberlerde, değerlerde ve kodlarda ara...",
+        "CLEAR": "Aramayı temizle",
+        "POPULAR_GAMES": "Popüler Oyunlar",
+        "SEE_ALL_RESULTS": "\"{query}\" için tüm sonuçları gör",
+        "NO_SUGGESTIONS": "Eşleşen makale yok",
+        "RESULTS_TITLE_PART_1": "Arama",
+        "RESULTS_TITLE_PART_2": "Sonuçları",
+        "NO_RESULTS": "\"{query}\" için makale bulunamadı."
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Şu anda blog gönderisi bulunmuyor.",
+        "CHECK_BACK": "Yeni içerikler için yakında tekrar kontrol edin!"
+      },
+      "POST_CARD": {
+        "BY_AUTHOR_PREFIX": "Yazan: "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Kategori Bulunamadı",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Aradığınız kategori bulunamadı.",
+        "TITLE_SUFFIX": "Blog Kategorisi",
+        "DESCRIPTION_PREFIX": "Şu kategorideki tüm gönderilere göz atın:"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Ana Sayfa",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Kategori"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Kategori görseli",
+        "DEFAULT_DESCRIPTION": "Bu kategori, her seviyeden oyuncunun oyunu daha iyi anlamasına yardımcı olmak için hazırlanmış {game} rehberlerini, takas ipuçlarını ve kaynakları bir araya getirir. Güncellemeleri ve değişiklikleri takip etmek amacıyla düzenli olarak yeni içerikler eklenir."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Şu Kategorideki Gönderiler:",
+        "DEFAULT_POST_IMAGE_ALT": "Gönderi görseli",
+        "UNKNOWN_DATE": "Bilinmeyen tarih"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Bu kategoride gönderi bulunamadı.",
+        "BACK_TO_BLOG_LINK": "Bloga Dön"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Önceki",
+        "NEXT": "Sonraki"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Yazar Bulunamadı",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Aradığınız yazar bulunamadı.",
+        "TITLE": "{name} Tarafından Hazırlanan En Yeni Roblox Haberlerini ve Rehberlerini Okuyun",
+        "TITLE_PREFIX": "Yazarın Makaleleri:",
+        "DESCRIPTION_PREFIX": "Şu yazarın tüm makalelerini okuyun:",
+        "DESCRIPTION": "{name} tarafından yazılan tüm BloxSwaps makalelerine göz atın. Roblox haberlerini, MM2 rehberlerini, takas ipuçlarını ve MM2 eşya değeri analizlerini okuyun."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Ana Sayfa",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Yazar profil görseli",
+        "ARTICLE_SINGULAR": "makale",
+        "ARTICLE_PLURAL": "makale"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Yazarın Makaleleri:",
+        "DEFAULT_POST_IMAGE_ALT": "Gönderi görseli"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Bu yazara ait makale bulunamadı.",
+        "BACK_TO_BLOG_LINK": "Bloga Dön"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Önceki",
+        "NEXT": "Sonraki"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "MM2 Değerleri",
+      "SUBTITLE": "Gerçek arz ve talebi yansıtan doğru MM2 takas değerleri.",
+      "SEO": {
+        "TITLE": "MM2 Değerleri - Güncel Eşya Takas Değerleri",
+        "DESC": "Tüm MM2 eşyalarının güncel değerlerini kontrol edin. Bıçaklar, silahlar ve evcil hayvanlar için güncel fiyatlar. Adil takaslar yapmak ve koleksiyonunuzu büyütmek için doğru değerleri kullanın."
+      },
+      "FILTERS": {
+        "TRIGGER": "Filtreler",
+        "EXPAND": "Filtreleri göster",
+        "COLLAPSE": "Filtreleri gizle",
+        "TRENDING": "Trendler",
+        "SEARCH_PLACEHOLDER": "Ada göre ara...",
+        "RARITY": "Nadirlik",
+        "TYPE": "Tür",
+        "PRICE": "Fiyat",
+        "SORT": "Sırala",
+        "RESET": "Filtreleri temizle",
+        "BROWSE_ALL": "Tümü",
+        "SCROLL_PREV": "Öncekine kaydır",
+        "SCROLL_NEXT": "Sonrakine kaydır"
+      },
+      "SORT": {
+        "MARKET_DESC": "Piyasa Değeri: Yüksek → Düşük",
+        "MARKET_ASC": "Piyasa Değeri: Düşük → Yüksek",
+        "DEMAND_DESC": "Talep: Yüksek → Düşük",
+        "DEMAND_ASC": "Talep: Düşük → Yüksek",
+        "NAME_ASC": "Ad: A → Z",
+        "NAME_DESC": "Ad: Z → A"
+      },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Takip edilen benzersiz eşya",
+        "TOTAL_COPIES": "Takip edilen toplam kopya"
+      },
+      "TABLE": {
+        "COL_ITEM": "Eşya",
+        "COL_NAME": "Ad",
+        "COL_TYPE": "Tür",
+        "COL_RARITY": "Nadirlik",
+        "COL_DEMAND": "Talep",
+        "COL_MARKET": "Değer",
+        "COL_CHANGE": "24 Saatlik Değişim",
+        "COL_CHANGE_SHORT": "24 sa.",
+        "CHANGE_NEW": "Yeni",
+        "COL_SUPPLY": "Arz",
+        "COL_HOLDERS": "Sahipler",
+        "EMPTY": "Görüntülenecek eşya yok.",
+        "EMPTY_FILTERED": "Bu filtrelerle eşleşen eşya yok.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Eşya bilgisi",
+        "ALL": "Tümü",
+        "DEMAND": "Talep",
+        "EMPTY": "Henüz fiyat geçmişi yok.",
+        "EMPTY_VOLUME": "Henüz takas yok.",
+        "LOWEST_VALUE": "En Düşük Değer",
+        "HIGHEST_VALUE": "En Yüksek Değer",
+        "CURRENT_VALUE": "Güncel Değer",
+        "PRICE": "Fiyat",
+        "VALUE": "Değer",
+        "VOLUME": "Hacim",
+        "BUY_VOLUME": "Alım Hacmi",
+        "SELL_VALUE": "Satış Değeri",
+        "SELL_VOLUME": "Satış Hacmi",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Daha Fazla Gör",
+        "DELTA_FLAT": "Değişiklik yok",
+        "DELTA_UNAVAILABLE": "Yeni listeleme",
+        "CUSTOM_RANGE": "Özel aralık",
+        "CHOOSE_DATES": "Tarihleri seç",
+        "CLEAR_RANGE": "Aralığı temizle",
+        "FORECAST": "Tahmin",
+        "FORECAST_RISING": "Yükseliyor",
+        "FORECAST_STABLE": "Dengeli",
+        "FORECAST_DROPPING": "Düşüyor",
+        "FORECAST_RISING_REASON": "Alımlar satışları geride bırakıyor",
+        "FORECAST_STABLE_REASON": "Alım ve satım dengeli",
+        "FORECAST_DROPPING_REASON": "Satışlar alımları geride bırakıyor"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Canlı MM2 değerleri, talep ve geçmiş bilgileriyle tüm {rarity} nadirliğindeki eşyalar.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "MM2 Unique Değerleri",
+            "SEO_TITLE": "MM2 Unique Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 Unique değerleri listesine göz atın. Her eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Unique Nadirliği Nedir?",
+                "PARAGRAPH": "Unique, MM2'de Ancient seviyesinin üzerinde yer alan en yüksek nadirlik seviyesidir. Unique eşyaların çoğu etkinlik liderlik tablolarında dereceye girilerek kazanılmıştır; bu da onları elde etmeyi son derece zorlaştırır. Unique eşyaların büyük çoğunluğu takas edilemez, bu nedenle değer listelerinde çok azı görünür. Corrupt, takas edilebilen tek Unique silahtır ve ilk olarak 2014'teki Data Loss Glitch sorunundan etkilenen oyunculara verilmiştir."
+              },
+              "SECTION_2": {
+                "HEADING": "Unique MM2 Değerleri",
+                "PARAGRAPH": "Unique eşyaların neredeyse tamamı takas edilemediğinden bu sayfada listelenen değerler yalnızca gerçekten el değiştirebilen eşyaları yansıtır. Fiyatlar tamamen sahiplerinin bu eşyaları ne kadar seyrek takas etmek istediğine bağlıdır; bu nedenle düzenli piyasa hareketi sınırlıdır."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Unique Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Unique bir eşya için takas yapmak nadirdir ve genellikle üst düzey eşyalardan oluşan güçlü bir teklif gerekir. Karar vermeden önce teklifinizin eşyanın değerine uyduğundan emin olmak için MM2 takas kontrolünü kullanın. Stoktakileri görmek için BloxSwaps'teki mevcut Unique eşyalara göz atın."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2 Chroma Değerleri",
+            "SEO_TITLE": "MM2 Chroma Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 Chroma değerleri listesine göz atın. Her Chroma eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Chroma Nadirliği Nedir?",
+                "PARAGRAPH": "Chroma eşyalar MM2'de en çok aranan silahlar arasındadır. Hareketli renk değiştirme efektleri sayesinde görsel olarak diğer tüm nadirlik seviyelerinden ayrılırlar. Chroma silahlar belirli kasalar açılarak elde edilebilir ancak çıkma olasılığı çok düşüktür; bu nedenle çoğu oyuncu için en pratik yol takastır."
+              },
+              "SECTION_2": {
+                "HEADING": "Chroma MM2 Değerleri",
+                "PARAGRAPH": "Chroma eşyalar MM2 takas piyasasının üst sıralarında yer alır. Değerleri yüksek talep ve sınırlı arz tarafından belirlenir; belirli eşyaların ne kadar aktif takas edildiğine göre düzenli olarak değişir. Bu sayfadaki liste, gerçek takas hareketlerine göre güncellenen güncel piyasa değerlerini yansıtır."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Chroma Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Chroma eşyalar sürekli talep gördükleri için değerlerini iyi korur ve takaslarda güvenilir varlıklar olarak kabul edilir. Chroma silahları içeren çoğu takasta karşılığında birden fazla yüksek değerli Godly eşya veya başka Chroma silahlar teklif etmek gerekir. Herhangi bir teklifi onaylamadan önce değerleri karşılaştırmak için MM2 takas kontrolünü kullanın ve anında takas yapmak için BloxSwaps'teki mevcut Chroma eşyalara göz atın."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage Değerleri",
+            "SEO_TITLE": "MM2 Vintage Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak yenilenen arz bilgileriyle MM2 Vintage değerleri listesini kontrol edin. Her Vintage eşyanın değerini öğrenin ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Vintage Nadirliği Nedir?",
+                "PARAGRAPH": "Vintage eşyalar, MM2'nin önceki dönemlerinden kalan ve artık normal oynanışla elde edilemeyen silahlardır. Kasalardan çıkarılamaz veya üretilemezler; dolayısıyla onları edinmenin tek yolu takastır. Bu eşyaların sabit arzı ve tarihsel önemi, güncel piyasadaki değerlerini belirler."
+              },
+              "SECTION_2": {
+                "HEADING": "Vintage MM2 Değerleri",
+                "PARAGRAPH": "Vintage eşyalar hiçbir aktif yöntemle elde edilemediğinden değerleri tamamen takas talebine ve sahiplerinin onları ne sıklıkla elden çıkarmak istediğine bağlıdır. Bu sayfadaki değerler güncel piyasa hareketlerini yansıtmak için düzenli olarak güncellenir."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Vintage Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Vintage eşyalar Godly veya Chroma silahlara göre daha seyrek takas edilir; bu nedenle iyi bir teklif ararken sabırlı olmak gerekir. Teklif vermeden önce MM2 takas kontrolüyle güncel değerleri inceleyin ve diğer oyuncularla doğrudan pazarlık yapmadan seçenek bulmak için BloxSwaps'teki Vintage stoklarına göz atın."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 Ancient Değerleri",
+            "SEO_TITLE": "MM2 Ancient Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak yenilenen arz bilgileriyle MM2 Ancient değerleri listesini kontrol edin. Her Ancient eşyanın değerini öğrenin ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Ancient Nadirliği Nedir?",
+                "PARAGRAPH": "Ancient eşyalar artık normal oynanışla elde edilemeyen üst düzey silahlardır. Prestij ve değer açısından Chroma'nın altında yer alırlar; kasalardan çıkarılamadıkları veya üretilemedikleri için onları edinmenin tek yolu takastır. Sınırlı bulunabilirlik fiyatlarını yüksek tutar ancak değerler talebe ve yeni eşya çıkışlarına göre değişebilir."
+              },
+              "SECTION_2": {
+                "HEADING": "Ancient MM2 Değerleri",
+                "PARAGRAPH": "Ancient eşyalar MM2'deki en yüksek değerli silahlar arasındadır. Arzları gerçekten sabit olduğundan ve talep değişiklikleri daha büyük etki yaratabildiğinden fiyatları Godly eşyalara göre daha oynak olabilir. Bu sayfada listelenen değerler aktif takas kayıtlarına dayalı güncel piyasa verilerini yansıtır."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Ancient Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Ancient bir eşya için takas yapmak genellikle Godly veya Chroma silahlardan oluşan güçlü bir kombinasyon teklif etmeyi gerektirir. Herhangi bir teklifi kabul etmeden önce MM2 takas kontrolünü kullanarak takasın adil olduğunu mutlaka doğrulayın. Ayrıca BloxSwaps'teki mevcut Ancient eşyalara göz atabilir ve karşılıklı pazarlık yapmadan takası anında tamamlayabilirsiniz."
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2 Godly Değerleri",
+            "SEO_TITLE": "MM2 Godly Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle güncel MM2 Godly değerleri listesini kontrol edin. Her Godly eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Godly Nadirliği Nedir?",
+                "PARAGRAPH": "Godly eşyalar MM2 takasının merkezindedir. Oyundaki en aktif takas edilen yüksek değerli silahlardır ve kasa açma, üretim, sınırlı süreli etkinlikler ve oyuncu takaslarıyla elde edilebilirler. Üst düzey takasların çoğu Godly silahlar etrafında şekillenir; bu da onları ciddi takasçılar için standart para birimi hâline getirir."
+              },
+              "SECTION_2": {
+                "HEADING": "Godly MM2 Değerleri",
+                "PARAGRAPH": "Godly değerleri belirli eşyaya, talebe ve nasıl elde edildiğine göre büyük ölçüde değişir. Etkinliğe özel Godly eşyalar, sınırlı bulunabilirlik nedeniyle üretilebilenlere kıyasla daha yüksek değerini koruma eğilimindedir. Bu sayfadaki liste, gerçek takas hareketlerine göre düzenli olarak güncellenen değerlerle tüm güncel Godly eşyaları kapsar."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Godly Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Godly eşyalar MM2 takasındaki en likit varlıklardır; yani daha nadir seviyelerdeki eşyalara göre daha kolay el değiştirirler. Genellikle Chroma veya Ancient eşyalara yükselmek ya da daha düşük seviyeye inip birden fazla düşük değerli eşya almak için kullanılırlar. Herhangi bir teklifi kabul etmeden önce değerlendirmek için MM2 takas kontrolünü kullanın ve Godly eşyaları anında takas etmek için BloxSwaps'i inceleyin."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2 Legendary Değerleri",
+            "SEO_TITLE": "MM2 Legendary Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 Legendary değerleri listesine göz atın. Her eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Legendary Nadirliği Nedir?",
+                "PARAGRAPH": "Legendary eşyalar MM2'de Godly seviyesinin bir basamak altında yer alır. Kasalardan çıkma olasılıkları %5'tir; ayrıca on iki Rare parçası kullanılarak üretilebilir veya etkinliklerden elde edilebilirler. Oyunda bıçaklar ve silahlar arasında şu anda 50'den fazla Legendary silah bulunur; bu da onları en kalabalık nadirlik seviyelerinden biri yapar."
+              },
+              "SECTION_2": {
+                "HEADING": "Legendary MM2 Değerleri",
+                "PARAGRAPH": "Arz daha istikrarlı olduğu için Legendary değerleri üst seviyelere göre daha dengelidir. Talep yine de önemlidir; bazı Legendary eşyalar görünümleri ve ilk elde edilme biçimleri nedeniyle diğerlerinden belirgin biçimde daha değerlidir. Bu sayfadaki değerler güncel piyasa verilerini yansıtır."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Legendary Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Legendary eşyalar, tek bir üst düzey silahın değerini karşılamak için çok eşyalı takaslarda yaygın olarak kullanılır. Takas yapmadan önce her iki taraftaki toplamların adil biçimde eşleştiğinden emin olmak için MM2 takas kontrolünü kullanın. Legendary eşyaları doğrudan BloxSwaps'te bulup takas da edebilirsiniz."
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2 Rare Değerleri",
+            "SEO_TITLE": "MM2 Rare Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 Rare değerleri listesine göz atın. Her eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Rare Nadirliği Nedir?",
+                "PARAGRAPH": "Rare eşyalar MM2'de orta seviyeli silahlardır; Uncommon ve Common seviyelerinin üzerinde, Legendary ve Godly seviyelerinin ise oldukça altında yer alırlar. Kasalardan ve takas yoluyla elde edilebilirler; yeterince yaygın oldukları için bulmak zor değildir. Çoğu Rare eşyanın değeri sınırlıdır ve çoğunlukla takaslarda tamamlayıcı olarak veya envanterini yeni oluşturmaya başlayan oyuncular tarafından kullanılır."
+              },
+              "SECTION_2": {
+                "HEADING": "Rare MM2 Değerleri",
+                "PARAGRAPH": "Rare eşya değerleri genellikle düşüktür; yalnızca birkaç öne çıkan eşya anlamlı bir takas değerine sahiptir. Bu sayfadaki değerler güncel piyasa hareketlerine göre güncel tutulur ancak bu seviyede büyük fiyat dalgalanmaları pek görülmez."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Rare Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Rare eşyalar çoğunlukla tek bir üst düzey eşyanın değerini karşılamak için birlikte paketlendiğinde işe yarar. Herhangi bir teklifi onaylamadan önce sunduklarınızın adil olup olmadığını MM2 takas kontrolüyle inceleyin. Hızla yükseltme yapmak istiyorsanız BloxSwaps, Rare eşyaları daha yüksek değerli silahlarla anında değiştirmenizi sağlar."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2 Uncommon Değerleri",
+            "SEO_TITLE": "MM2 Uncommon Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 Uncommon değerleri listesine göz atın. Her eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Uncommon Nadirliği Nedir?",
+                "PARAGRAPH": "Uncommon eşyalar MM2'de kasalardan ve normal oynanıştan kolayca elde edilen düşük seviyeli silahlardır. Tek başlarına çok az takas değerine sahiptirler ve ciddi takasların odağında nadiren yer alırlar. Çoğu oyuncu kasa açarken Uncommon eşyalarla sık karşılaşır ve bunları daha büyük takas tekliflerine küçük eklemeler olarak kullanır."
+              },
+              "SECTION_2": {
+                "HEADING": "Uncommon MM2 Değerleri",
+                "PARAGRAPH": "Uncommon eşyalar MM2'deki en düşük değerlerden bazılarına sahiptir ve fazla dalgalanmaz. Bu sayfada listelenen değerler güncel piyasa verilerine dayanır; bu seviyedeki fiyatlar zaman içinde genellikle sabit kalır."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Uncommon Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Uncommon eşyaları tek başına takas etmek nadiren değerlidir. Orta seviyeli bir eşyanın değerini karşılamaya yardımcı olmak için daha büyük tekliflerde bir araya getirildiklerinde daha kullanışlıdırlar. Herhangi bir teklife eklemeden önce MM2 takas kontrolünü kullanın; daha iyi bir eşyaya yükseltmek istiyorsanız BloxSwaps'e göz atın."
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2 Common Değerleri",
+            "SEO_TITLE": "MM2 Common Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 Common değerleri listesine göz atın. Her eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Common Nadirliği Nedir?",
+                "PARAGRAPH": "Common eşyalar MM2'de en sık elde edilen silahlardır. Kasalardan düzenli olarak çıkar ve neredeyse her oyuncuda bulunur; bu da takas değerlerini çok düşük tutar. Common eşyalar ciddi takaslarda nadiren kullanılır ancak bir teklifi tamamlamak için küçük eklemeler olarak işe yarayabilir."
+              },
+              "SECTION_2": {
+                "HEADING": "Common MM2 Değerleri",
+                "PARAGRAPH": "Common eşyalar oyundaki en düşük değerlere sahiptir. Arzları yüksek, talepleri düşük olduğu için fiyatları pek değişmez. Bu sayfadaki değerler düzenli olarak güncellenir ancak bu seviyedeki değişiklikler seyrektir."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2'de Common Eşyalar Nasıl Takas Edilir?",
+                "PARAGRAPH": "Common eşyaların tek başına takasta kullanım alanı sınırlıdır. Bazen toplam değeri adil bir teklife yaklaştırmak için daha büyük tekliflere eklenirler. Bir teklif içindeki etkilerini görmek için MM2 takas kontrolünü kullanın; daha yüksek değerli eşyalara yükseltmek istiyorsanız BloxSwaps'i inceleyin."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2 Noel Kasaları ve Anahtarları Değerleri",
+            "SEO_TITLE": "MM2 Noel Kasaları ve Anahtarları Değer Listesi",
+            "SEO_DESC": "Ambalaj kâğıdı kutuları ve sezonluk anahtarlar dâhil güncel MM2 Noel kasası ve anahtar değerlerini kontrol edin. BloxSwaps'te canlı fiyatları, talebi ve arzı görün.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Noel Misc Eşyaları Nelerdir?",
+                "PARAGRAPH": "Noel Misc eşyaları, anahtarlar ve hediye eşyaları dâhil MM2'nin Noel etkinliklerinden gelen sezonluk koleksiyonluklardır. Yalnızca etkinlik döneminde kullanılabilir durumdaydılar ve tümü Misc kategorisindedir. Etkinlik sona erdikten sonra onları edinmenin tek yolu takastır."
+              },
+              "SECTION_2": {
+                "HEADING": "Noel MM2 Değerleri",
+                "PARAGRAPH": "Çoğu Noel Misc eşyasının tekil değeri düşüktür; Snowflake Key 2018 gibi eski etkinlik eşyaları daha düşük arz nedeniyle biraz daha değerlidir. Bu sayfadaki değerler güncel takas hareketlerine göre düzenli olarak güncellenir."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2 Cadılar Bayramı Kasaları ve Anahtarları Değerleri",
+            "SEO_TITLE": "MM2 Cadılar Bayramı Kasaları ve Anahtarları Değer Listesi",
+            "SEO_DESC": "İskelet anahtarları ve şekerler dâhil güncel MM2 Cadılar Bayramı kasası ve anahtar değerlerini kontrol edin. BloxSwaps'te saatlik canlı fiyatları, talebi ve arzı görün.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2'de Cadılar Bayramı Misc Eşyaları Nelerdir?",
+                "PARAGRAPH": "Cadılar Bayramı Misc eşyaları, anahtarlar ve şeker eşyaları dâhil MM2'nin Cadılar Bayramı etkinliklerinden gelen sezonluk koleksiyonluklardır. Tümü Misc kategorisindedir ve yalnızca etkinlik döneminde elde edilebilirdi. Artık onları edinmenin tek yolu takastır."
+              },
+              "SECTION_2": {
+                "HEADING": "Cadılar Bayramı MM2 Değerleri",
+                "PARAGRAPH": "Cadılar Bayramı Misc eşyaları genellikle düşük değerlidir; ancak Skeleton Key 2018 gibi etkinlik anahtarları kategorideki diğer eşyalardan biraz daha fazla talep görür. Bu sayfadaki değerler düzenli güncellemelerle güncel piyasa verilerini yansıtır."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Canlı değerler, talep ve fiyat geçmişiyle tüm MM2 {type} eşyaları.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2 Silah Değerleri",
+            "SEO_TITLE": "MM2 Silah Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 silah değerleri listesine göz atın. Her eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Silah Değerleri",
+                "PARAGRAPH": "Silahlar MM2'de menzilli silahlardır ve bıçaklar ile evcil hayvanların yanında üç ana eşya kategorisinden biridir. Common eşyalardan oyundaki en değerli Chroma ve Ancient eşyalara kadar tüm nadirlik seviyelerinde bulunurlar. Bu sayfada listelenen değerler MM2'deki tüm silahları kapsar ve güncel piyasa hareketlerine göre düzenli olarak güncellenir."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2 Silahları Nasıl Elde Edilir?",
+                "PARAGRAPH": "MM2 silahları kasa açma, üretim, sınırlı süreli etkinlikler ve takas yoluyla elde edilebilir. Chroma gibi daha yüksek nadirlikteki silahların kasadan çıkma olasılığı çok düşüktür; bu nedenle belirli bir silahı hedeflemek için en güvenilir yol takastır. Mevcut silahlara göz atabilir ve BloxSwaps'te anında takas yapabilirsiniz."
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2 Bıçak Değerleri",
+            "SEO_TITLE": "MM2 Bıçak Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 bıçak değerleri listesine göz atın. Her eşyanın değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Bıçak Değerleri",
+                "PARAGRAPH": "Bıçaklar MM2'deki temel silah ve oyunda en çok takas edilen eşya kategorisidir. Her nadirlik seviyesinde bulunurlar ve MM2 takas piyasasının büyük bölümünü oluştururlar. Bu sayfadaki değerler, güncel piyasa fiyatlarını yansıtmak için düzenli olarak güncellenen eksiksiz MM2 bıçak listesini kapsar."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2 Bıçakları Nasıl Elde Edilir?",
+                "PARAGRAPH": "Bıçaklar kasalardan, üretimden, etkinliklerden ve takas yoluyla elde edilebilir. Nadir ve yoğun talep gören bıçakları takas dışında edinmek çoğu zaman mümkün değildir; bu nedenle güçlü bir koleksiyon oluşturmak için en pratik seçenek takastır. Mevcut bıçaklara göz atın ve doğrudan BloxSwaps'te takas yapın."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2 Evcil Hayvan Değerleri",
+            "SEO_TITLE": "MM2 Evcil Hayvan Değerleri Listesi",
+            "SEO_DESC": "Canlı fiyatlar, talep ve düzenli olarak güncellenen arz bilgileriyle eksiksiz MM2 evcil hayvan değerleri listesine göz atın. Her eşyanın güncel değerini görün ve BloxSwaps'te takas yapın.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 Evcil Hayvan Değerleri",
+                "PARAGRAPH": "Evcil hayvanlar MM2'de oyun sırasında karakterinizi takip eden kozmetik yoldaşlardır. Oynanışı etkilemezler ancak aktif olarak toplanıp takas edilirler; daha nadir evcil hayvanlar önemli değerlere ulaşabilir. Silahlar gibi evcil hayvanlar da birden fazla nadirlik seviyesinde bulunur ve değerleri piyasa hareketlerine göre düzenli güncellemelerle bu sayfada listelenir."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2 Evcil Hayvanları Nasıl Elde Edilir?",
+                "PARAGRAPH": "Evcil hayvanlar belirli kasaları açarak ve takas yoluyla elde edilebilir. Daha yüksek nadirlikteki evcil hayvanların kasadan çıkma olasılığı düşük olduğundan yalnızca kasa açarak edinilmeleri zordur; bu yüzden belirli bir evcil hayvanı hedeflemenin en etkili yolu takastır. Mevcut evcil hayvanlara göz atabilir ve BloxSwaps'te takası anında tamamlayabilirsiniz."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Ana Sayfa",
+          "VALUES": "MM2 Değerleri"
+        },
+        "BACK": "Değerlere dön",
+        "SEARCH_PLACEHOLDER": "Eşyalarda ara...",
+        "SEARCH_EMPTY": "Aramanızla eşleşen eşya yok",
+        "MARKET_VALUE": "Piyasa Değeri",
+        "TRADE_FOR": "{name} için Takas Yap",
+        "COPY_LINK": "Bağlantıyı kopyala",
+        "LINK_COPIED": "Bağlantı kopyalandı!",
+        "CATEGORY": "Kategori",
+        "RARITY": "Nadirlik",
+        "DEMAND": "Talep",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Düşük",
+          "MEDIUM": "Orta",
+          "HIGH": "Yüksek",
+          "VERY_HIGH": "Çok Yüksek"
+        },
+        "VALUE_HISTORY": "Değer Geçmişi",
+        "SIMILAR_ITEMS": "Benzer Eşyalar",
+        "SIMILAR_ITEMS_EMPTY": "Benzer eşya yok",
+        "NOT_FOUND_TITLE": "Eşya bulunamadı",
+        "SEO_TITLE": "Murder Mystery 2'de {name} Değeri",
+        "SEO_DESC": "MM2'deki güncel {name} değerini kontrol edin ve güvenli, otomatik işlemler ile hızlı teslimat sunan BloxSwaps'te takas etmeye değip değmediğine karar verin.",
+        "FAQ_TITLE": "SSS",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2'de {name} Ne Kadar Değerli?",
+            "ANSWER": "{name} şu anda MM2'de {value} değerindedir. Bu değer aktif takas hareketlerine dayanır ve güncel piyasayı yansıtmak için düzenli olarak güncellenir."
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2'de {name} Hangi Nadirliktedir?",
+            "ANSWER": "{name}, MM2'de {rarity} nadirliğinde bir eşyadır."
+          },
+          "ITEM_3": {
+            "QUESTION": "{name}, MM2'de Takas İçin İyi Bir Eşya mı?",
+            "ANSWER_VERY_HIGH": "{name} çok yüksek talep görür; bu da onu takaslarda el değiştirmesi daha kolay yüksek değerli eşyalardan biri yapar.",
+            "ANSWER_HIGH": "{name} yüksek talep görür; dolayısıyla bu eşya için bir takas ortağı bulmak zor olmamalıdır.",
+            "ANSWER_MEDIUM": "{name} orta düzeyde talep görür. Takas edilebilir ancak doğru teklifi bulmak daha uzun sürebilir.",
+            "ANSWER_LOW": "{name} düşük talep görür; bu da takasların tamamlanmasını zorlaştırabilir ve değerlerin dalgalanmasına yol açabilir.",
+            "ANSWER_NONE": "{name} için henüz takip edilen bir talep seviyesi yoktur; bu nedenle takas hareketi oyuncuların güncel ilgisine bağlıdır."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2 Eşya Değerleri Ne Sıklıkla Değişir?",
+            "ANSWER": "MM2 eşya değerleri talebe, arza ve oyun güncellemelerine göre değişir. BloxSwaps değerleri gerçek takas hareketlerini yansıtmak için düzenli olarak günceller; böylece gördüğünüz fiyatlar güncel piyasayla uyumlu tutulur."
+          },
+          "ITEM_5": {
+            "QUESTION": "MM2'de {name} Nerede Takas Edilebilir?",
+            "ANSWER": "{name} eşyasını doğrudan BloxSwaps'te takas edebilirsiniz. Mevcut envantere göz atın, hesabınızdan listelenen fiyatla eşleşen eşyaları ekleyin; takas otomatik sistem üzerinden anında tamamlanır."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "MM2 Takas Değerleri",
+            "PARAGRAPH_1": "MM2 değerleri; bıçaklar, silahlar ve evcil hayvanlar dâhil oyundaki takas edilebilir her eşyaya verilen sayısal puanlardır. Bu sayılar her eşyanın oyuncu piyasasındaki güncel değerini yansıtır ve takasın iki tarafı da teklifin adil, tek taraflı veya tamamen değersiz olup olmadığına karar vermek için bunları kullanır.",
+            "PARAGRAPH_2": "Her eşyanın kendine ait bir puanı vardır ve bu puanlar zamanla değişir. Geçen ay belirli bir değere sahip olan bir Godly eşya, talep ve piyasa hareketlerine göre bugün daha fazla veya daha az değerli olabilir."
+          },
+          "SECTION_2": {
+            "HEADING": "MM2 Eşya Nadirlikleri",
+            "INTRO": "MM2 eşyaları nadirlik seviyelerine ayrılır. Seviye değer üzerinde büyük rol oynasa da talep ve bulunabilirlik de en az onun kadar önemlidir.",
+            "LIST_ITEMS": {
+              "1": "<unique>Unique</unique> (ör. Corrupt): en yüksek nadirliktir ancak çoğu ödül olarak verilir ve takas edilemez; bu yüzden takaslarda nadiren görülür.",
+              "2": "<ancient>Ancient</ancient> (ör. Elderwood Scythe): bu seviyede çok az eşya bulunduğu için son derece nadirdir ve oyundaki en yüksek değerlerden bazılarına sahiptir.",
+              "3": "<chroma>Chroma</chroma> (ör. Chroma Luger): Godly eşyaların renk değiştiren türleridir; standart Godly eşyalardan daha nadirdir ve çok daha yüksek değerlidir.",
+              "4": "<godly>Godly</godly> (ör. Luger): en aktif takas edilen üst düzey eşyalardır. Deneyimli takasçıların çoğunda birkaç tane bulunur ve yüksek değerli takasların büyük bölümünü oluştururlar.",
+              "5": "<vintage>Vintage</vintage> (ör. Ghost): orijinal Murder Mystery oyunundan aktarılan ve artık başka hiçbir şekilde elde edilemeyen silahlardır. Değerleri tamamen kıtlıklarından gelir.",
+              "6": "<legendary>Legendary</legendary> (ör. Cotton Candy): Godly seviyesinin altında yer alır ve çoğunlukla ara basamak olarak kullanılır; oyuncular tek bir Godly eşya karşılığında takas etmek için birkaçını biriktirir.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> ve <common>Common</common>: düşük değerli alt seviyelerdir; çoğunlukla takasa yeni başlarken veya üst düzey eşyalar için paket hâlinde kullanılır.",
+              "8": "<pet>Evcil hayvanlar</pet> (ör. Mr. Reindeer): kendilerine ait nadirlik seviyelerini izler. Tamamen kozmetiktir ve oynanışı etkilemezler ancak takas edilebilirler; değerleri nadirlik ve talebe göre belirlenir."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "MM2 Değerleri Listesi Nasıl Kullanılır?",
+            "PARAGRAPH_1": "BloxSwaps MM2 değerleri listesi oyundaki takas edilebilir her eşyayı kapsar ve gerçek takas eğilimlerine göre otomatik olarak güncellenir. Bir eşyayı kontrol etmek için listeyi açın ve adına göre arayın. Her kayıt, mevcut değeriyle birlikte nadirliğini ve talep puanını gösterir.",
+            "PARAGRAPH_2": "Herhangi bir takasa girmeden önce iki taraftaki tüm eşyaların değerlerini kontrol edip toplamları karşılaştırın. Sizin tarafınız daha yüksekse değer kaybediyorsunuz demektir. İki taraf birbirine yakınsa takas adildir. Diğer oyuncu daha fazla teklif ediyorsa takas sizin lehinizedir. Daha hızlı bir yöntem için <link>MM2 takas kontrolümüze</link> iki taraftaki eşyaları girerek anında Kazanç, Adil veya Kayıp sonucu alın."
+          },
+          "SECTION_4": {
+            "HEADING": "Değerler Nasıl Belirlenir?",
+            "PARAGRAPH_1": "MM2'de resmi bir oyun içi fiyatlandırma sistemi yoktur. Tüm değerler geliştiriciler tarafından belirlenmek yerine gerçek takas hareketlerine dayalı olarak topluluk tarafından oluşturulur.",
+            "PARAGRAPH_2": "Bir eşyanın değerini birkaç etken belirler. Doğal yollardan elde edilmesi daha zor eşyalar daha yüksek puan aldığı için nadirlik en büyük rolü oynar. Talep de en az bunun kadar önemlidir; bir eşya nadir olsa bile az sayıda oyuncu istiyorsa düşük değerde kalabilir. Eşyanın elde edilme biçimi de etkilidir; yalnızca takasla edinilebilen eşyalar genellikle hâlâ kasadan çıkabilenlerden daha yüksek puan alır. Sezonluk ve sınırlı eşyalar, etkinlik veya sınırlı dönem sona erdiğinde arzları durduğu için standart eşyalardan daha fazla dalgalanma eğilimindedir.",
+            "PARAGRAPH_3": "Piyasa düzenli olarak hareket eder ve hiçbir değer sabit kalmaz. Eşyalar; yeni çıkışlara, topluluk ilgisindeki değişimlere ve oyuncuların aktif takas biçimlerindeki dönüşümlere göre yükselip düşer."
+          }
+        },
+        "FAQ_TITLE": "SSS",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2 Değerleri Nedir?",
+            "ANSWER": "MM2 değerleri, Murder Mystery 2 takasında bir eşyanın ne kadar değerli olduğunu gösteren topluluk kaynaklı fiyatlardır. Oyunun geliştiricileri tarafından belirlenmezler; bu nedenle bir eşyanın ne kadar aktif takas edildiğine, ne kadar nadir olduğuna ve kaç oyuncunun istediğine göre değişirler."
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2'deki En Değerli Eşya Hangisidir?",
+            "ANSWER": "Nik's Scythe, şu anda 1.100.000 olarak listelenen MM2'deki en değerli eşyadır. Kasalardan, etkinliklerden veya üretimden hiçbir zaman elde edilememiş Ancient nadirliğinde bir bıçaktır ve yalnızca oyunun geliştiricisi Nikilis ile az sayıda güvenilir oyuncuya verilmiştir."
+          },
+          "ITEM_3": {
+            "QUESTION": "BloxSwaps'te MM2 Değerleri Ne Sıklıkla Güncellenir?",
+            "ANSWER": "BloxSwaps'teki değerler güncel takas hareketlerine göre düzenli olarak yenilenir. Fiyatlar eşyaların herhangi bir anda gerçekten hangi değerlerden takas edildiğini yansıtır; böylece eski tahminler yerine her zaman doğru piyasa verileriyle çalışırsınız."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2'de Talep ile Değer Arasındaki Fark Nedir?",
+            "ANSWER": "Değer, bir eşyanın takastaki fiyatıdır. Talep ise oyuncuların o eşyayı ne kadar aktif aradığını gösterir. Az sayıda oyuncu aktif olarak takas etmeye çalışıyorsa yüksek değerli bir eşyanın talebi düşük olabilir; yaygın biçimde aranıyorsa daha düşük değerli bir eşyanın talebi yüksek olabilir. Bir takasın kabul edilmeye değer olup olmadığına karar verirken iki etken de önemlidir."
+          }
+        }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Dolaşımdaki Arz",
+        "HOLDERS": "Sahipler",
+        "AVG_PER_OWNER": "Sahip Başına Ortalama",
+        "TOP_HOLDERS": "En Çok Sahip Olanlar",
+        "PUBLIC_ONLY_NOTE": "Arz, doğrulanmış tüm kopyaları kapsar. Yalnızca profili herkese açık olan sahipler listelenir.",
+        "NO_HOLDERS": "Bu eşyanın henüz herkese açık sahibi yok.",
+        "HOLDER_COLUMN": "Sahip",
+        "SHARE_COLUMN": "Pay",
+        "OWNED_COLUMN": "Sahip Olunan"
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2 Takas Kontrolü | WFL Hesaplayıcı",
+        "DESC": "Takas etmeden önce MM2 takasınızın kazanç, adil veya kayıp olup olmadığını kontrol edin. BloxSwaps MM2 Takas Kontrolü, doğru verilerle eşya değerlerini anında analiz eder."
+      },
+      "TITLE": "MM2 Takas Kontrolü",
+      "SUBTITLE": "MM2 takasınızın Kazanç, Adil veya Kayıp olup olmadığını kontrol edin",
+      "YOUR_OFFER": "Teklifin",
+      "THEIR_OFFER": "Karşı Tarafın Teklifi",
+      "ADD_ITEM": "Eşya Ekle",
+      "CLEAR_ALL": "Temizle",
+      "TOTAL_VALUE": "Değer",
+      "RESULT": {
+        "WIN": "Kazanç",
+        "FAIR": "Adil",
+        "LOSS": "Kayıp",
+        "EMPTY": "Kontrol etmek için iki tarafa da eşya ekleyin"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Eşyalarda Ara",
+        "PLACEHOLDER": "Ada göre ara...",
+        "NO_RESULTS": "Eşya bulunamadı",
+        "ALREADY_ADDED": "Zaten Eklendi"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Eşyayı Düzenle",
+        "QUANTITY": "Miktar",
+        "REMOVE": "Eşyayı Kaldır"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "MM2 Takas Hesaplayıcı",
+        "PARAGRAPH_1": "Takas kontrolleri, bir takası kabul etmeden önce buna değip değmediğini görmenize yardımcı olur. Sunduğunuz eşyaların toplam değeriyle diğer oyuncunun sunduğu eşyaların toplam değerini karşılaştırır ve teklifin kazanç, adil veya kayıp olup olmadığını gösterir.",
+        "PARAGRAPH_1B": "BloxSwaps Takas Kontrolü, güncel piyasa hareketlerine dayalı en doğru değerleri kullanır; böylece aktif takasta eşyaların gerçek değerini yansıtan gerçek zamanlı verilerle çalışırsınız. Lehinize olan bir teklif bulana kadar farklı takas kombinasyonlarını deneyebilir, daha akıllı pazarlık yapabilir ve kötü kararlar yüzünden değerli eşyalarınızı kaybetmekten kaçınabilirsiniz.",
+        "HEADING_2": "MM2 Takas Kontrolü Nasıl Kullanılır?",
+        "PARAGRAPH_2_INTRO": "BloxSwaps Takas Kontrolü'nü kullanmak kolaydır. Şu adımları izleyin:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "MM2 Takas Kontrolü sayfamıza gidin",
+          "2": "Sunduğunuz eşyaları \"Teklifin\" bölümüne girin",
+          "3": "Diğer takasçının sunduğu eşyaları \"Karşı Tarafın Teklifi\" bölümüne girin",
+          "4": "Toplam değer her bölümün üst kısmında görünür"
+        },
+        "PARAGRAPH_2_OUTRO": "Her iki değeri gördüğünüzde takasın buna değip değmediğini anlamak için karşılaştırın. Sizin tarafınızın değeri karşı taraftan düşükse takastan kazançlı çıkarsınız. İki değer eşit veya birbirine çok yakınsa teklif adildir. Sizin tarafınızın değeri daha yüksekse kaybediyorsunuz demektir; yeniden düşünmeli veya daha iyi eşyalar için pazarlık yapmalısınız. Değerli eşyaları gerçek değerlerinden daha ucuza vermemek için herhangi bir takası kabul etmeden önce bu bilgileri kullanın.",
+        "HEADING_3": "MM2'de WFL Nedir?",
+        "PARAGRAPH_3": "WFL, Win, Fair veya Loss ifadelerinin kısaltmasıdır. Murder Mystery 2 takasçılarının bir takasın sonucunu gerçekleşmeden önce tanımlamak için kullandığı bir terimdir. Eşyalarınızı başka birinin eşyaları karşılığında teklif ettiğinizde WFL sonucu değer kazanıp kazanmadığınızı, eşit değerde takas yapıp yapmadığınızı veya aldığınızdan daha fazlasını verip vermediğinizi gösterir.",
+        "PARAGRAPH_3B": "Win, aldığınız eşyaların verdiğiniz eşyalardan daha değerli olduğu anlamına gelir. Fair takas, iki tarafın değerlerinin yaklaşık olarak eşit olduğunu gösterir. Loss ise aldığınızdan daha fazla değer verdiğiniz anlamına gelir.",
+        "PARAGRAPH_3C": "Çoğu MM2 takasçısı dolandırılmamak veya eşyalarına düşük değer biçilmesini önlemek için takası kabul etmeden önce WFL durumunu kontrol eder. Eşya değerleri talep ve nadirliğe göre değiştiğinden geçen hafta adil olan bir takas bugün kayıp olabilir. Bu nedenle yalnızca oyuna yeni başladığınızda değil, her takas yaptığınızda güncel değerleri kontrol etmek önemlidir.",
+        "PARAGRAPH_3D": "MM2 takas kontrolümüz, güncel <valuesLink>MM2 değerlerini</valuesLink> kullanarak WFL sonuçlarını anında hesaplar; böylece takası onaylamadan önce durumunuzu her zaman bilirsiniz.",
+        "FAQ_TITLE": "Sıkça Sorulan Sorular",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Adil bir MM2 takası nedir?",
+            "PARAGRAPH_1": "Adil bir MM2 takasında iki taraftaki eşyaların toplam değeri eşit veya birbirine çok yakındır. Herhangi bir şeyi kabul etmeden önce iki tarafı karşılaştırmak için BloxSwaps Takas Kontrolü'nü kullanın."
+          },
+          "ITEM_2": {
+            "QUESTION": "BloxSwaps Takas Kontrolü'ndeki değerler ne kadar doğru?",
+            "PARAGRAPH_1": "BloxSwaps Takas Kontrolü güncel piyasa hareketlerine dayalı değerleri kullanır; dolayısıyla eşyaların herhangi bir anda gerçekten hangi değerlerden takas edildiğini yansıtır. Değerler, talep değişimleri ve yeni eşya çıkışlarıyla uyumlu kalmak için düzenli olarak güncellenir."
+          },
+          "ITEM_3": {
+            "QUESTION": "Takas kontrolünü hesap olmadan kullanabilir miyim?",
+            "PARAGRAPH_1": "Evet, BloxSwaps Takas Kontrolü ücretsizdir ve hesap gerektirmez. Eşyaları iki tarafa da ekleyin; geri kalanını hesaplayıcı halleder."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2 eşya değerleri neden değişir?",
+            "PARAGRAPH_1": "Değerler arz, talep ve oyun güncellemelerine göre değişir. Yeni bir etkinlik belirli eşyalara olan talebi artırabilir; bir eşyanın daha kolay elde edilir hâle gelmesi ise genellikle değerini düşürür. Her takastan önce değerleri kontrol etmek güncel kalmanızı sağlar."
+          },
+          "ITEM_5": {
+            "QUESTION": "Takas kontrolü ile değer listesi arasındaki fark nedir?",
+            "PARAGRAPH_1": "Değer listesi tek tek eşyaların ne kadar değerli olduğunu gösterir. Takas kontrolü bu değerleri alır, takasın iki tarafındaki toplamları karşılaştırır ve teklifin adil, kazançlı veya kayıp olduğunu açıkça gösterir."
+          }
+        }
+      }
+    },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Tüm Aktif MM2 Takas Sunucuları",
+        "DESC": "Tüm aktif MM2 takas sunucularını tek yerde bulun. Doğru takas topluluklarıyla bağlantı kurun ve BloxSwaps'te güvenli, otomatik takaslar yapın."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2 sunucuları",
+        "TITLE": "MM2 <accent>Takas Sunucuları</accent>",
+        "SUBTITLE": "Gerçekten takas yapmak isteyen oyuncuları bulmak zor olabilir. Aktif tüm MM2 takas sunucularını bir araya getirdik; böylece doğrudan takasçılarla dolu bir sunucuya katılabilirsiniz.",
+        "TAG_DEVICES": "Mobil, Tablet ve PC'de Çalışır",
+        "TAG_ACTIVE": "Aktif takasçılar",
+        "TAG_FREE": "Ücretsiz katılım"
+      },
+      "FEATURED": {
+        "BADGE": "Resmî BloxSwaps Sunucusu",
+        "NAME": "BloxSwaps Takas Sunucusu",
+        "DESCRIPTION": "Kendi moderasyonlu MM2 sunucumuz. Hızlı ve adil takaslar için oluşturulan BloxSwaps topluluğuyla güvenli biçimde takas yapmak üzere katılın.",
+        "STAT_MODERATED": "Moderasyonlu"
+      },
+      "SERVERS_HEADING": "Topluluk MM2 Takas Sunucuları",
+      "SERVERS_SUBHEADING": "Katılmak için aşağıdaki sunuculardan birini seçin. Biri doluysa başka birini deneyin.",
+      "SERVER_NAME": "Takas Sunucusu {number}",
+      "JOIN": "Sunucuya katıl",
+      "COPY": "Kopyala",
+      "COPIED": "Kopyalandı",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "MM2'de Takas Sunucuları",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2'nin oyun içinde yerleşik bir takas sistemi vardır ancak normal sunucular aktif takasçılar bulmak için her zaman en iyi yer değildir. Standart sunuculardaki çoğu oyuncu envanterlere göz atmak için değil, maç yapmak için oradadır; bu da durup teklif görüşmeye istekli birini bulmayı zorlaştırır.",
+        "INTRO_PARAGRAPH_2": "Takas sunucuları özellikle bu sorunu çözmek için vardır. Oradaki herkesin takas yapmak amacıyla bulunduğu özel bir alan sunarlar; bıçaklar, silahlar ve diğer eşyalar için anlaşmaya varmaya çalışan oyuncularla dolu bir lobidir.",
+        "INTRO_PARAGRAPH_3": "Bu sunuculara doğrudan bağlantılarla erişilir ve onlarca seçenek bulunur; ancak kalite büyük ölçüde değişir. Bazıları etkin değildir, bazılarının bağlantıları eskidir ve yabancılar arasında adil bir takas bulmak her zaman kolay değildir. Çok sayıda sunucu olsa da bağlantılar sık sık kullanılamaz hâle gelir ve sunucular kapanır. Bu sayfada listelenen her sunucu doğrulanır ve güncel tutulur; böylece her zaman çalışan bir bağlantınız olur.",
+        "HEADING_1": "MM2 Takas Sunucuları Nedir?",
+        "PARAGRAPH_1": "MM2 takas sunucuları tamamen eşya takasına ayrılmış özel sunuculardır. Normal MM2 sunucularıyla aynı görünürler ancak standart sunucu tarayıcısı yerine yalnızca doğrudan bağlantıyla erişilebilirler.",
+        "PARAGRAPH_1B": "Ortam tanıdık görünse de bu sunucular standart sunuculardan farklı çalışır. Coin oluşmaz, XP kazanılmaz ve hardcore ile assassin gibi modlar kullanılamaz. Tüm odak takastadır; bu da süreci sade tutar ve oyuncuların sunucuları normal oyun sunucusu gibi kullanmasını önler.",
+        "PARAGRAPH_1C": "Lobideki her oyuncu aktif olarak takas aradığından normal bir sunucuya kıyasla çok daha geniş bir teklif havuzuna erişirsiniz. Oyuncular belirli Godly bıçakları, nadir eşyaları veya yalnızca adil bir yükseltme arayarak gelir; bu da burayı MM2'nin sunduğu en aktif takas ortamı yapar.",
+        "HEADING_2": "MM2 Takas Sunucularına Nasıl Katılınır?",
+        "PARAGRAPH_2_INTRO": "Bir takas sunucusuna katılmak yalnızca birkaç saniye sürer. Şu adımları izleyin:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Roblox ayarlarınızı açın ve \"Beni özel sunuculara kim davet edebilir?\" seçeneğini \"Herkes\" olarak ayarlayın. Aksi hâlde sunucu bağlantıları çalışmaz.",
+          "2": "MM2 hesabınızın 10. seviye veya üzeri olduğundan emin olun. Bu seviyeye ulaşana kadar takas kilitlidir. Hesabınız 13 yaş altı olarak kayıtlıysa Roblox'un gizlilik kısıtlamaları nedeniyle takas sunucusu bağlantılarına hiç katılamazsınız.",
+          "3": "Yukarıdaki listeden herhangi bir sunucuyu seçin ve Roblox üzerinden doğrudan katılmak için bağlantıya tıklayın.",
+          "4": "Lobiye girdikten sonra herhangi bir oyuncunun adına tıklayın ve takas isteği göndermek için \"Trade\" seçeneğini belirleyin.",
+          "5": "Sunucu doluysa geri dönüp listeden başka bir sunucuyu deneyin."
+        },
+        "HEADING_3": "MM2 Takas Sunucularında Takas İpuçları",
+        "TIPS_INTRO": "Takas sunucuları sizi aktif takasçılarla dolu bir lobiye yerleştirir; bu avantajlıdır ancak kötü bir takas, hiç takas yapmamaktan daha kötüdür. Katılmadan önce nelere dikkat etmeniz gerektiğini bilmek büyük fark yaratır.",
+        "TIPS_VALUES": "Yeni oyuncuların en sık yaptığı hata, takas öncesinde eşyalarının değerini kontrol etmemektir. Etkileyici görünen bir eşyanın değeri düşük olabilir; sade görünen bir eşya ise çok daha değerli olabilir. Herhangi bir teklifi kabul etmeden önce mutlaka güncel bir <valuesLink>MM2 değerleri</valuesLink> sayfasını kontrol edin.",
+        "TIPS_DEMAND": "Talep, listelenen değer kadar önemlidir. Bir eşya kâğıt üzerinde yüksek değere sahip olsa da talep düşükse takas edilmesi zor olabilir. Yüksek talep gören eşyalar daha kolay el değiştirir ve değerlerini daha güvenilir biçimde koruma eğilimindedir.",
+        "TIPS_CHECKER": "Bir takasın iki tarafında da birden fazla eşya varsa değerleri zihinden hesaplamak zordur. Karar vermeden önce adil bir teklif alıp almadığınızı hızla görmek için mutlaka <checkerLink>MM2 takas kontrolünü</checkerLink> kullanın.",
+        "TIPS_SCAMS": "Dolandırıcılıklara da dikkat edilmelidir. Yaygın yöntemlerden biri, takasçı onay vermenizden hemen önce yüksek değerli bir eşyayı kaldırdığında gerçekleşen son saniye değişimidir. Kabul etmeden önce iki tarafı da her zaman iki kez kontrol edin ve bir oyuncu ne kadar ikna edici görünürse görünsün asla güvene dayalı takas yapmayın. Tamamen daha güvenli bir deneyim için bunun yerine otomatik sistemimiz üzerinden <tradeLink>MM2 eşyalarını takas edebilirsiniz</tradeLink>.",
+        "FAQ_TITLE": "SSS",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2'de takas yapmak için belirli bir seviyede olmam gerekir mi?",
+            "PARAGRAPH_1": "Evet, MM2'de takas yapabilmek için en az 10. seviyede olmanız gerekir. Bu seviyeye ulaştığınızda ek bir adım gerekmeden takas otomatik olarak açılır."
+          },
+          "ITEM_2": {
+            "QUESTION": "Bir MM2 takas sunucusuna neden katılamıyorum?",
+            "PARAGRAPH_1": "En yaygın neden Roblox gizlilik ayarlarınızdır. Roblox hesap ayarlarınızda \"Beni özel sunuculara kim davet edebilir?\" seçeneğinin \"Herkes\" olarak ayarlandığından emin olun. Hesabınız 13 yaş altı olarak kayıtlıysa Roblox'un gizlilik kısıtlamaları nedeniyle takas sunucusu bağlantılarına katılamazsınız."
+          },
+          "ITEM_3": {
+            "QUESTION": "MM2'de bir takasın adil olduğunu nasıl anlarım?",
+            "PARAGRAPH_1": "Herhangi bir şeyi kabul etmeden önce takastaki tüm eşyaların değerini kontrol edin. Tek tek eşya değerlerini aramak için BloxSwaps MM2 değerleri listesini, iki tarafta da birden fazla eşya varsa MM2 takas kontrolü aracını kullanabilirsiniz."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2 takas sunucularında dolandırılabilir miyim?",
+            "PARAGRAPH_1": "Dolandırıcılıklar yaşanabilir. En yaygın yöntemler, takasçının siz onay vermeden hemen önce yüksek değerli bir eşyayı kaldırdığı son saniye değişimi ve deneyimli bir takasçının eşyalarının değerini bilmeyen yeni bir oyuncuya kasıtlı olarak çok düşük teklif verdiği sharking yöntemidir. Herhangi bir şeyi kabul etmeden önce değerleri mutlaka kontrol edin, kabul düğmesine basmadan önce iki tarafı dikkatle inceleyin ve asla güvene dayalı takas yapmayın."
+          },
+          "ITEM_5": {
+            "QUESTION": "MM2'de hangi eşyaları takas edebilirim?",
+            "PARAGRAPH_1": "Bıçaklar, silahlar ve evcil hayvanlar dâhil çoğu eşyayı takas edebilirsiniz. Bazı etkinlik ödülleri ve varsayılan eşyalar gibi belirli eşyalar takas edilemez. Bir eşya takas penceresinde görünmüyorsa takas edilemez."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Anında MM2 Takas Sitesi",
+        "DESC": "BloxSwaps ile MM2 eşyalarını anında takas edin. 7/24 otomatik bot sistemi, binlerce eşya ve 2 dakikadan kısa sürede tamamlanan takaslar. Hızlı ve güvenli."
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>GÜVENLİ VE ANINDA</accent> MM2 EŞYA TAKASI!",
+        "SUBTITLE": "İstediğiniz MM2 eşyalarını <accent>dolandırılmadan, hızlı ve kolayca alın.</accent>",
+        "DESCRIPTION": "En gelişmiş MM2 takas sitesinde binlerce takasçıya katılın. 7/24 bot sistemimizle anında takas yapın, nadir silahlara erişin ve güvenli takasları 2 dakikadan kısa sürede tamamlayın.",
+        "CTA_BUTTON": "Takasa Başla",
+        "STATS": {
+          "TRADES_COMPLETED": "Tamamlanan Takaslar",
+          "REGISTERED_USERS": "Kayıtlı Kullanıcılar",
+          "MM2_ITEMS_AVAILABLE": "Mevcut MM2 Eşyaları",
+          "LIVE_SUPPORT": "Canlı Destek"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "<accent>SEVDİĞİNİZ İÇERİK ÜRETİCİLERİNİN</accent> GÜVENDİĞİ PLATFORM"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "<accent>EN ÇOK TAKAS EDİLEN MM2</accent> EŞYALARIMIZ"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "<accent>3 KOLAY ADIMDA</accent> TAKASA BAŞLAYIN!",
+        "VIDEO_PROGRESS_ARIA": "Video ilerlemesi",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Hesabınızı Bağlayın",
+            "DESCRIPTION": "Başlamak için Roblox kullanıcı adınızla giriş yapın. %100 güvenlidir (parolanızı asla istemeyiz!) ve envanteriniz anında taranır."
+          },
+          "STEP_2": {
+            "HEADING": "Takasınızı Seçin",
+            "DESCRIPTION": "Takas etmek istediğiniz eski eşyaları seçin, ardından büyük mağazamızdan almak istediğiniz yeni hayal eşyalarınızı belirleyin."
+          },
+          "STEP_3": {
+            "HEADING": "Anında Takas Edin",
+            "DESCRIPTION": "Onayla düğmesine tıklayın ve botumuzu Roblox'ta arkadaş olarak ekleyin veya doğrudan oyun sunucusuna katılın; bot yeni eşyalarınızı size anında takas etsin!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "ARTIK\nDOLANDIRICI YOK",
+            "DESCRIPTION": "Yabancılarla takas yapmak endişe verici olabilir. Takas botlarımız her seferinde adil davranacak şekilde programlanmıştır. Burada dolandırılma konusunda endişelenmeniz gerekmez."
+          },
+          "CARD_2": {
+            "TITLE": "DEV\nENVANTER",
+            "DESCRIPTION": "Şu anda stokta binlerce eşya ve milyonlarca değer var! Ne ararsanız arayın, büyük olasılıkla tam olarak istediğiniz şey bizde bulunur."
+          },
+          "CARD_3": {
+            "TITLE": "IŞIK\nHIZINDA",
+            "DESCRIPTION": "Takas yapacak insan arayarak zaman kaybetmeyin. Sistemimiz 7/24 otomatik çalışır. Düğmeye bastığınız anda yeni eşyalarınıza kavuşursunuz."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "EN YENİLER <accent>BLOGUMUZDA</accent>",
+        "SUBTITLE": "Daha akıllı takas yapmanıza yardımcı olacak ipuçları, rehberler ve güncellemeler.",
+        "VIEW_ALL": "Tüm Makaleleri Gör"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "ENVANTERİNİZİ",
+        "HEADING_LINE_2": "GELİŞTİRMEYE BAŞLAYIN",
+        "DESCRIPTION": "Lobilerde bekleyerek zaman kaybetmeyin. Hayalinizdeki eşyaları hemen almak için botumuzu kullanın!",
+        "CTA_BUTTON": "Takasa Başla",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Karakterin arkasındaki Gingerscope",
+          "CHARACTER_ALT": "CTA Karakteri",
+          "GINGERSCOPE_BACKGROUND_ALT": "Arka plandaki Gingerscope"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "BloxSwaps nedir?",
+          "PARAGRAPH_1": "BloxSwaps, tamamen otomatik çalışan ilk MM2 takas sitesidir. Platform, 7/24 otomatik bot sistemi üzerinden binlerce doğrulanmış bıçağa, silaha ve diğer MM2 silahlarına anında erişmenizi sağlar.",
+          "PARAGRAPH_2": "BloxSwaps her gün dolandırıcılarla uğraşmadan veya tek tek takasçı bulup pazarlık etmek için saatler harcamadan hızlı ve güvenli takas yapmak isteyen binlerce MM2 oyuncusuna hizmet verir. Platform gerçek piyasa değerlerine dayalı şeffaf fiyatlandırma sunar; böylece düşük teklifler veya adil olmayan anlaşmalar olmadan tam olarak neyi takas ettiğinizi bilirsiniz."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "BloxSwaps'i nasıl kullanabilirim?",
+          "INTRO": "BloxSwaps'i kullanmak kolaydır. Siz istediğiniz eşyaları seçmeye odaklanırken platform tüm teknik işleri üstlenir. Şu şekilde kullanabilirsiniz:",
+          "STEPS": {
+            "1": "<tradePageLink>MM2 takası</tradePageLink> sayfasına gidin.",
+            "2": "\"Takasa Başla\" seçeneğine tıklayın.",
+            "3": "Roblox kullanıcı adınızı girin ve \"Devam Et\" seçeneğine tıklayın.",
+            "4": "Kullanıcı adı doğruysa \"Evet, benim\" seçeneğini belirleyin. Değilse doğru kullanıcı adıyla tekrar deneyin.",
+            "5": "Gösterilen anahtar kelimeleri Roblox hesabınızın Hakkında bölümüne kopyalayarak hesabınızı doğrulayın.",
+            "6": "\"Doğrula\" seçeneğine tıklayın.",
+            "7": "Koleksiyonumuzdan ihtiyacınız olan eşyaları (Alacakların) ve takas edeceğiniz eşyaları (Teklifin) seçin, ardından \"Takas Başlat\" seçeneğine tıklayın.",
+            "8": "Takası tamamlamak için botun lobisine katılın."
+          },
+          "OUTRO": "Takasın dengeli olduğundan emin olun. Fazla ödeme yapıyorsanız kalan değer gelecekteki takaslarda kullanabileceğiniz site coinlerine dönüştürülür. Çoğu takas, doğrulamadan eşyalarınızı almaya kadar 2 dakikadan kısa sürede tamamlanır; diğer platformlarda takasçı bulmak ve pazarlık yapmak için harcanan saatleri ortadan kaldırır."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "BloxSwaps Coinlerimi nasıl kullanabilirim?",
+          "PARAGRAPH_1": "Takas sırasında işlem bazen dengeli olmayabilir. Verdiğiniz eşyaların değeri, aldığınız eşyaların değeriyle eşleşmeyebilir. BloxSwaps aradaki farkı gelecekteki takaslarınızda kullanabileceğiniz coinlere dönüştürerek bunu otomatik olarak yönetir.",
+          "INTRO": "Coinlerinizi kullanmak kolaydır:",
+          "STEPS": {
+            "1": "Envanterimizden istediğiniz eşyaları seçin.",
+            "2": "\"Net Eşya Değeri\" değerinin pozitif veya sıfıra eşit olup olmadığını kontrol edin.",
+            "3": "\"Takas Başlat\" seçeneğine tıklayın.",
+            "4": "Takası tamamlamak için botun lobisine katılın."
+          },
+          "OUTRO": "Takas tamamlandığında coinler bakiyenizden düşülür. Kalan coinler hesabınızda kalır ve gelecekteki takaslarda kullanılabilir. Bu sistem, farklı fiyatlardaki eşyaları takas ederken değer kaybetmemenizi sağlar ve her seferinde değerleri kusursuz biçimde eşleştirme endişesi yaşamadan tam olarak istediğiniz eşyaları alma esnekliği sunar."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "BloxSwaps'i kullanmak güvenli mi?",
+          "PARAGRAPH_1": "BloxSwaps, Roblox Hizmet Şartları'na tam uyum içinde çalışır. Geleneksel oyuncudan oyuncuya takaslar sizi dolandırıcılara, çoğaltılmış eşyalara ve adil olmayan tekliflere maruz bırakır. BloxSwaps otomasyon ve doğrulama yoluyla bu riskleri tamamen ortadan kaldırır. Bot tüm takasları gerçek piyasa değerlerine dayalı şeffaf fiyatlandırmayla anında gerçekleştirir; böylece herhangi bir işlemi onaylamadan önce tam olarak ne alacağınızı bilirsiniz."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Takasım için yardıma ihtiyacım var. Ne yapmalıyım?",
+          "PARAGRAPH_1": "Yardıma ihtiyaç duyduğunuzda <discordLink>Discord üzerinden bize ulaşabilirsiniz</discordLink>. Sunucumuza katılın ve yaşadığınız sorunu açıklayan bir mesaj gönderin; en kısa sürede size dönüş yaparız."
+        },
+        "VALUE_LIST": {
+          "TITLE": "En Doğru MM2 Değerleri Listesi",
+          "PARAGRAPH_1": "BloxSwaps, güvenilir piyasa verileri ile gerçek arz ve talebe dayalı güncel bir <valuesLink>MM2 değerleri</valuesLink> sayfası sunar. Değerler, güncel olmayan tahminler yerine eşyaların gerçekten hangi değerlerden takas edildiğini yansıtmak için düzenli olarak incelenir ve ayarlanır.",
+          "PARAGRAPH_2": "Herhangi bir takas yapmadan önce koleksiyondaki Common bıçak ve silahlardan nadir Godly ve Ancient eşyalara kadar tüm eşyaların güncel değerini arayabilirsiniz. Bu, takastaki belirsizliği ortadan kaldırır ve karar vermeden önce teklifin adil olup olmadığını görmenize yardımcı olur.",
+          "PARAGRAPH_3": "MM2 takasına yeni başladıysanız değer listesi piyasayı öğrenmek için sağlam bir başlangıç noktasıdır. Deneyimliyseniz üçüncü taraf kaynaklara güvenmeden değerleri doğrulamak için hızlı bir başvuru kaynağı sunar."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Sıkça Sorulan <accent>Sorular</accent>",
+        "QUESTIONS": {
+          "Q1": "BloxSwaps'te takas yapmak için hesap oluşturmam gerekir mi?",
+          "A1": "Hesap oluşturmanız gerekmez. Kimliğinizi Roblox kullanıcı adınızı kullanarak, doğrudan Roblox profilinizin Hakkında bölümünden doğrularsınız. BloxSwaps hiçbir aşamada Roblox parolanızı istemez.",
+          "Q2": "BloxSwaps'te herhangi bir MM2 eşyasını takas edebilir miyim?",
+          "A2": "BloxSwaps bıçaklar, silahlar ve diğer silahlar dâhil binlerce MM2 eşyası sunar. Bulunabilirlik güncel stoka bağlı olduğundan eşyalar değişebilir. Şu anda mevcut olanları görmek için takas sayfasındaki tüm envantere göz atabilirsiniz.",
+          "Q3": "BloxSwaps Coinleri nedir ve süreleri dolar mı?",
+          "A3": "BloxSwaps Coinleri, teklif ettiğiniz eşyaların değeri aldığınız eşyaların değerini aştığında otomatik olarak oluşturulur. Aradaki fark hesabınızda coin olarak saklanır. Kalan coinlerin süresi dolmaz ve gelecekteki tüm takaslarda kullanılabilir.",
+          "Q4": "BloxSwaps gelecekte başka oyunları destekleyecek mi?",
+          "A4": "BloxSwaps daha fazla oyunu desteklemek ve oyunculara yeni takas fırsatları sunmak için MM2'nin ötesine genişlemeye aktif olarak çalışmaktadır. Platforma yeni oyunlar eklendikçe daha fazla ayrıntı duyurulacaktır.",
+          "Q5": "BloxSwaps'i mobil cihazda kullanabilir miyim?",
+          "A5": "Evet. BloxSwaps tamamen mobil uyumludur ve masaüstü, tablet ve mobil dâhil tüm cihazlarda çalışır. Herhangi bir sorun yaşamadan envantere göz atabilir, hesabınızı doğrulayabilir ve takasları tüm cihazlardan tamamlayabilirsiniz."
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Ücretsiz Godly",
+      "DESCRIPTION": "Aşağıya sevdiğiniz içerik üreticisinin kodunu girin ve eşyalarınızı takas etmeye başlayın.",
+      "INPUT_PLACEHOLDER": "Kodu Girin",
+      "CLAIM_BUTTON": "Kullan"
+    },
+    "SUCCESS": {
+      "TITLE": "Kod Başarıyla Kullanıldı",
+      "DESCRIPTION": "İçerik üretici kodunuz uygulandı! Artık takas yapmaya ve ödül kazanmaya başlayabilirsiniz."
+    },
+    "ERROR": {
+      "TITLE": "Kod Kullanılamadı",
+      "DESCRIPTION": "İçerik üretici kodu kullanılamadı. Lütfen kodu kontrol edip tekrar deneyin."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "İçerik Üretici Kodu İlerlemesi",
+        "DEFAULT_SUBTITLE": "Takas hedeflerinizi takip edin"
+      },
+      "TRADING_GOALS": "Takas Hedefleri",
+      "UNITS": {
+        "COINS": "coin",
+        "BONUS_COINS": "bonus coin"
+      },
+      "STATUS": {
+        "COMPLETE": "Tamamlandı",
+        "PERCENT_COMPLETE": "% Tamamlandı",
+        "TO_GO": "kaldı",
+        "MAX": "Maksimum!",
+        "REWARD": "Ödül:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Kazanılan Toplam Ödül"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "İçerik Üretici Kodu ilerlemesi",
+        "CURRENT_MILESTONE_PROGRESS": "Mevcut hedef ilerlemesi",
+        "PROGRESS_TO_AMOUNT": "{amount} coine ulaşma ilerlemesi"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profil",
+    "LOGOUT": "Çıkış Yap",
+    "START_TRADING": "Takasa Başla",
+    "BALANCE": "Bakiye"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps, güvenli işlemler ve üstün müşteri desteğiyle tüm takas ihtiyaçlarınız için güvenilir bir platformdur.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Hizmet Şartları",
+      "PRIVACY_POLICY": "Gizlilik Politikası",
+      "REFUND_POLICY": "İade Politikası"
+    },
+    "MM2": "MM2",
+    "RESOURCES": "Kaynaklar",
+    "SUPPORT": "Destek",
+    "ROUTES": {
+      "FAQ": "SSS",
+      "BLOG": "Blog",
+      "MM2_VALUES": "MM2 Değerleri",
+      "TRADE": "MM2 Takası",
+      "AFFILIATE": "Satış Ortaklığı",
+      "TRADE_CHECKER": "MM2 Takas Kontrolü",
+      "FREE_MM2_ITEMS": "Ücretsiz MM2 Eşyaları",
+      "TRADING_SERVERS": "MM2 Takas Sunucuları"
+    },
+    "SOCIALS": {
+      "TITLE": "Sosyal Medya",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "YouTube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "BloxSwaps Satış Ortaklığı Programı - MM2 Yönlendirmelerinden %10 Komisyon Kazanın",
+      "DESCRIPTION": "BloxSwaps satış ortaklığı programına katılın ve yönlendirdiğiniz kullanıcıların yaptığı her MM2 takasından %10 komisyon kazanın. Özel yönlendirme kodunuzu oluşturun ve Murder Mystery 2 takasından bugün pasif gelir elde etmeye başlayın!",
+      "KEYWORDS": "BloxSwaps satış ortaklığı, MM2 yönlendirme programı, Murder Mystery 2 komisyonu, MM2 ile para kazanma, satış ortaklığı pazarlaması, yönlendirme ödülleri, takastan pasif gelir, MM2 satış ortaklığı programı"
+    },
+    "PAGE": {
+      "TITLE": "Satış Ortaklığı Programı",
+      "SUBTITLE": "BloxSwaps'i çevrenizle paylaşarak ödül kazanın"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Toplam Takas",
+      "TOTAL_PROFIT": "Toplam Kazanç",
+      "UNCLAIMED_PROFIT": "Talep Edilmemiş Kazanç",
+      "CLAIM_BUTTON": "Talep Et"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Yönlendirme Bağlantınız",
+      "TITLE_CREATE": "Yönlendirme Bağlantısı Oluştur",
+      "GUIDELINES": {
+        "TITLE": "Yönlendirme Kodu Kuralları",
+        "MAX_LENGTH": "En fazla 25 karakter",
+        "ALPHANUMERIC_ONLY": "Yalnızca harf ve rakam",
+        "NO_SPECIAL_CHARS": "Özel karakter veya boşluk kullanılamaz",
+        "CANNOT_EDIT_WARNING": "Oluşturulduktan sonra düzenlenemez!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Yönlendirme kodu alanı",
+        "PLACEHOLDER": "OzelKodunuz123",
+        "DESCRIPTION_LOCKED": "Satış ortaklığı kodunuz kilitlidir ve değiştirilemez. Komisyon kazanmak için bu bağlantıyı paylaşın!",
+        "DESCRIPTION_EDITING": "Kodunuzu kaydetmek için onay işaretine tıklayın!",
+        "DESCRIPTION_CREATE": "Yönlendirme takaslarından %10 komisyon kazanmaya başlamak için özel satış ortaklığı kodunuzu oluşturun"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Yönlendirme kodu boş bırakılamaz",
+        "LENGTH_ERROR": "Kod 25 karakteri aşamaz",
+        "INVALID_CHARS_ERROR": "Yalnızca harf ve rakamlara izin verilir"
+      },
+      "COPY": {
+        "TOOLTIP": "Yönlendirme bağlantısını kopyala",
+        "COPIED_TOOLTIP": "Kopyalandı!",
+        "COPIED_ARIA": "Bağlantı kopyalandı",
+        "COPY_ARIA": "Yönlendirme bağlantısını kopyala"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Yönlendirme kodu oluştur",
+        "SAVE_TOOLTIP": "Değişiklikleri kaydet",
+        "CANCEL_TOOLTIP": "Düzenlemeyi iptal et",
+        "SAVE_CANCEL_ARIA": "Değişiklikleri kaydet veya iptal et",
+        "CREATE_ARIA": "Yönlendirme kodu oluştur"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Kaydedilmemiş değişiklikler"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Satış Ortaklığı Kodunu Onayla",
+      "SUBTITLE": "Kalıcı kodunuzu oluşturmaya hazır mısınız?",
+      "REFERRAL_CODE_SECTION": "Yönlendirme Kodunuz",
+      "NOTICE_SECTION": "Önemli Bildirim",
+      "NOTICE_TEXT": "Bu satış ortaklığı kodu oluşturulduktan sonra değiştirilemez veya silinemez. Takaslardan %10 komisyon kazanmak için kalıcı yönlendirme kimliğiniz olacaktır.",
+      "CANCEL_BUTTON": "İptal",
+      "CREATE_BUTTON": "Kod Oluştur"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Kod Kilitli",
+      "DESCRIPTION": "Satış ortaklığı kodunuz etkindir ve değiştirilemez. Bağlantınızı kopyalayıp başkalarıyla paylaşabilirsiniz."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Uygulanan Satış Ortaklığı Kodu",
+      "DESCRIPTION_EMPTY": "Takaslarınızdan başka bir kullanıcıya pay vermek için onun satış ortaklığı kodunu girin.",
+      "DESCRIPTION_APPLIED": "Takaslarınız bu satış ortağına yazılıyor. Değiştirmek için düzenleyip yeniden uygulayın.",
+      "PLACEHOLDER": "ArkadasKodu123",
+      "APPLY_BUTTON": "Uygula",
+      "APPLY_TOOLTIP": "Bu satış ortaklığı kodunu uygula",
+      "EMPTY_LABEL": "Uygulanan kod yok"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Kod Düzenlenemez",
+        "DESCRIPTION": "Satış ortaklığı kodları oluşturulduktan sonra düzenlenemez. Yalnızca mevcut kodunuzu kopyalayabilirsiniz."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Başarılı",
+        "DESCRIPTION": "Satış ortaklığı kodunuz başarıyla oluşturuldu!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Hata",
+        "DESCRIPTION": "Satış ortaklığı kodu oluşturulamadı"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Kod uygulandı",
+        "DESCRIPTION": "Takaslarınız artık bu satış ortağına yazılacak."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Kod uygulanamadı",
+        "DESCRIPTION": "Satış ortaklığı kodu uygulanamadı"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Başarılı",
+        "DESCRIPTION": "Satış ortaklığı kazancı başarıyla talep edildi!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Hata",
+        "DESCRIPTION": "Satış ortaklığı kazancı talep edilemedi"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Profil bölümleri",
+    "SIDEBAR": {
+      "OPEN_NAV": "Profil gezinmesini aç",
+      "NAV_ARIA": "Profil bölümleri"
+    },
+    "TABS": {
+      "OVERVIEW": "Genel Bakış",
+      "TRANSACTIONS": "İşlemler",
+      "TRADE_HISTORY": "Takas Geçmişi",
+      "AFFILIATE": "Satış Ortaklığı",
+      "SETTINGS": "Ayarlar"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Roblox profilini aç",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Roblox profilini görüntüle",
+      "APPLIED_CODE_LABEL": "Uygulanan kod:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Uygulanan Satış Ortaklığı Kodu",
+      "NO_CODE_APPLIED": "Uygulanan kod yok",
+      "TOTAL_INVENTORY_VALUE": "Toplam Envanter Değeri",
+      "NO_TRADES": "Henüz takas yok. İstatistiklerinizi burada görmek için takasa başlayın.",
+      "TOTAL_TRADES": "Toplam Takas",
+      "COMPLETION_RATE": "Tamamlanma Oranı",
+      "TOTAL_VALUE_TRADED": "Takas Edilen Toplam Değer",
+      "TRADE_STATUS_BREAKDOWN": "Takas Durumu Dağılımı",
+      "TRADES_LABEL": "takas",
+      "STATUS": {
+        "COMPLETED": "Tamamlandı",
+        "CANCELLED": "İptal Edildi",
+        "PARTIALLY_COMPLETED": "Kısmi",
+        "IN_PROGRESS": "Devam Ediyor"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Henüz işlem yok.",
+      "NO_MATCHES": "Seçili filtrelerle eşleşen işlem yok.",
+      "FOUND_COUNT": "{count, plural, =0 {İşlem bulunamadı} one {1 işlem bulundu} other {# işlem bulundu}}",
+      "TABLE_ARIA": "İşlemler tablosu",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Tarih",
+        "AMOUNT": "Tutar",
+        "REASON": "Neden",
+        "TYPE": "Tür",
+        "STARTING": "Başlangıç",
+        "ENDING": "Bitiş",
+        "RELATED": "İlgili"
+      },
+      "FILTER_BY_REASON": "Türe göre filtrele",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Takas kimliğinin tamamını veya bir bölümünü yapıştırın",
+      "SEARCH_TRADE_ID_TITLE": "Takas kimliğine göre ara",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# ilgili} other {# ilgili}}",
+      "HIDE_RELATED": "İlgili olanları gizle",
+      "OTHER_COUNT": "{count, plural, one {# diğer} other {# diğer}}",
+      "SHOW_DETAILS": "Ayrıntıları göster",
+      "HIDE_DETAILS": "Ayrıntıları gizle",
+      "MODAL_TITLE": "İşlem ayrıntıları",
+      "MODAL_TRADE_DETAILS": "Bağlantılı takas",
+      "COPY_SUCCESS_TITLE": "Kopyalandı!",
+      "COPY_SUCCESS_DESC": "Takas kimliği panoya kopyalandı.",
+      "COPY_FAILED_TITLE": "Kopyalama başarısız",
+      "COPY_FAILED_DESC": "Takas kimliği kopyalanamadı.",
+      "SHOWING_RANGE": "Toplam {total, number} kaydın {start, number} - {end, number} arası gösteriliyor",
+      "SHOWING_TOTAL": "(toplam {total, number})",
+      "ROWS_PER_PAGE_ARIA": "Sayfa başına satır",
+      "ROWS_LABEL": "{count, number} satır",
+      "PREVIOUS": "Önceki",
+      "NEXT": "Sonraki"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Takas ayrıntıları yükleniyor...",
+      "FAILED": "Takas yüklenemedi: {message}",
+      "UNKNOWN_ERROR": "Bilinmeyen hata",
+      "NOT_FOUND": "Takas bulunamadı"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Takas geçmişi tablosu",
+      "COLUMNS": {
+        "TRADE_ID": "Takas Kimliği",
+        "STATUS": "Durum",
+        "REASON": "Neden",
+        "UPDATED": "Güncellendi",
+        "USER": "Kullanıcı",
+        "USER_ITEMS_VALUE": "Kullanıcı Eşyalarının Değeri",
+        "APP_ITEMS_VALUE": "Uygulama Eşyalarının Değeri",
+        "BOT_TRADES": "Bot Takasları"
+      },
+      "FILTER_BY_STATUS": "Duruma göre filtrele",
+      "STATUSES": {
+        "COMPLETED": "Tamamlandı",
+        "CANCELLED": "İptal Edildi",
+        "PARTIALLY_COMPLETED": "Kısmen Tamamlandı",
+        "IN_PROGRESS": "Devam Ediyor"
+      },
+      "COPY_SUCCESS_TITLE": "Kopyalandı!",
+      "COPY_SUCCESS_DESC": "Takas kimliği panoya kopyalandı.",
+      "COPY_FAILED_TITLE": "Kopyalama başarısız",
+      "COPY_FAILED_DESC": "Takas kimliği kopyalanamadı.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Mevcut filtrelerle eşleşen takas yok",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Takas kimliği, eşya veya nadirliğe göre ara…",
+      "SEARCH_TRADE_ID_TITLE": "Takaslarda ara",
+      "SHOW_DETAILS": "Ayrıntıları göster",
+      "HIDE_DETAILS": "Ayrıntıları gizle",
+      "SHOWING_RANGE": "Toplam {total, number} takasın {start, number} - {end, number} arası gösteriliyor",
+      "SHOWING_TOTAL": "(toplam {total, number})",
+      "ROWS_PER_PAGE_ARIA": "Sayfa başına satır",
+      "ROWS_LABEL": "{count, number} satır",
+      "PREVIOUS": "Önceki",
+      "NEXT": "Sonraki",
+      "BOT_TRADE": {
+        "USER_GAVE": "Kullanıcının Verdikleri",
+        "USER_RECEIVED": "Kullanıcının Aldıkları",
+        "NO_ITEMS": "Eşya yok",
+        "THIS_TRANSACTION": "Bu işlem",
+        "HIDE_OTHER_TRADES": "Diğer bot takaslarını gizle",
+        "SHOW_OTHER_TRADES_ONE": "Diğer {count, number} bot takasını göster",
+        "SHOW_OTHER_TRADES_MANY": "Diğer {count, number} bot takasını göster"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Herkese Açık Profil",
+      "PUBLIC_PROFILE_DESCRIPTION": "Başkalarının profilinizi, envanterinizi ve takas istatistiklerinizi görüntülemesine izin verin.",
+      "SHARE_LINK": "Bağlantıyı Paylaş",
+      "COPY_LINK": "Bağlantıyı Kopyala",
+      "LINK_COPIED": "Bağlantı kopyalandı!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Gizli Profil",
+    "PRIVATE_DESCRIPTION": "Bu kullanıcı profilini gizli tutmayı seçti.",
+    "USER_NOT_FOUND": "Kullanıcı bulunamadı",
+    "USER_NOT_FOUND_DESCRIPTION": "Bu kullanıcı adına sahip bir kullanıcı bulamadık.",
+    "INVENTORY": "Envanter",
+    "NO_INVENTORY": "Envanterde eşya yok",
+    "BREADCRUMBS": {
+      "HOME": "Ana Sayfa"
+    },
+    "SEARCH_PLACEHOLDER": "Eşyalarda ara...",
+    "SEARCH_ARIA": "Eşyalarda ara",
+    "CLEAR_SEARCH": "Aramayı temizle",
+    "SEARCH_EMPTY": "Aramanızla eşleşen eşya yok",
+    "SORT_ARIA": "Envanteri sırala",
+    "SORT": {
+      "PRICE_HIGH": "Fiyat: Yüksek → Düşük",
+      "PRICE_LOW": "Fiyat: Düşük → Yüksek",
+      "NAME_ASC": "Ad: A → Z",
+      "NAME_DESC": "Ad: Z → A",
+      "QTY_HIGH": "Miktar: Yüksek → Düşük"
+    },
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Toplam Envanter Değeri",
+      "COMPLETED_TRADES": "Tamamlanan Takaslar",
+      "TOTAL_VALUE_TRADED": "Takas Edilen Toplam Değer"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "{name} adlı kullanıcının avatarı",
+      "OPEN_ROBLOX_PROFILE": "Roblox profilini görüntüle"
+    },
+    "SEO": {
+      "TITLE": "{username} Profili - BloxSwaps",
+      "DESCRIPTION": "{username} adlı kullanıcının MM2 envanterini, takas istatistiklerini ve BloxSwaps profilini görüntüleyin."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Ücretsiz MM2 Godly Eşyalar | BloxSwaps Çekilişleri",
+      "DESCRIPTION": "Görevleri tamamlayın, katılım hakkı kazanın ve ücretsiz Godly eşyalar kazanma şansı için günlük MM2 çekilişlerine katılın. Ne kadar çok katılım hakkınız olursa kazanma olasılığınız o kadar artar.",
+      "KEYWORDS": "MM2 çekilişi, ücretsiz Godly eşyalar, Murder Mystery 2 çekilişi, MM2 eşyaları kazanma, ücretsiz MM2 eşyaları, BloxSwaps çekilişi, Roblox çekilişi"
+    },
+    "HERO": {
+      "TITLE": "Ücretsiz MM2 Godly Eşyalar",
+      "SUBTITLE": "Ücretsiz MM2 eşyaları kazanmak için görevleri tamamlayıp katılın; herhangi bir koşul yok.",
+      "BADGE_DAILY": "Günlük çekilişler",
+      "BADGE_FREE": "Ücretsiz katılım",
+      "BADGE_INSTANT": "Ücretsiz coin kazanın"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Canlı Sıralama",
+      "WINNERS": "Kazananlar",
+      "ENTRIES_AVAILABLE": "Mevcut katılım hakları",
+      "ACTIVE": "Aktif",
+      "TOP_PRIZES": "En değerli ödüller",
+      "RANKED_BY_VALUE": "değere göre sıralandı",
+      "TITLE": "Liderlik Tablosu",
+      "COUNT": "{count, plural, one {# canlı çekiliş} other {# canlı çekiliş}}",
+      "COL_PRIZE": "Ödül",
+      "COL_VALUE": "Değer",
+      "COL_ENTRIES": "Katılım Hakkı",
+      "COL_WINNERS": "Kazananlar",
+      "COL_ENDS": "Kalan süre",
+      "ENTER": "Katıl",
+      "MAX_ENTRIES": "En fazla {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Son kazananlar",
+      "WON": "{prize} kazandı",
+      "EMPTY": "Henüz kazanan yok; ilk katılan siz olun."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Nasıl çalışır?",
+      "STEP": "{number}. Adım",
+      "STEP_1": {
+        "TITLE": "Bir çekiliş seçin",
+        "DESCRIPTION": "Aktif çekilişlere göz atın ve istediğiniz ödülü açın."
+      },
+      "STEP_2": {
+        "TITLE": "Görevleri tamamlayın",
+        "DESCRIPTION": "Her çekilişte birkaç kısa görev bulunur. Katılmak için hepsini tamamlayın."
+      },
+      "STEP_3": {
+        "TITLE": "Ücretsiz kazanın",
+        "DESCRIPTION": "Süre dolduğunda kazananlar rastgele seçilir ve coinler bakiyenize eklenir."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Şu anda aktif çekiliş yok",
+      "DESCRIPTION": "Yakında tekrar kontrol edin; düzenli olarak yeni çekilişler eklenir."
+    },
+    "ERROR": {
+      "TITLE": "Çekilişler yüklenemedi",
+      "DESCRIPTION": "Bir şeyler ters gitti. Lütfen kısa bir süre sonra tekrar deneyin."
+    },
+    "DETAIL": {
+      "BACK": "Çekilişlere dön",
+      "YOUR_ENTRIES": "Katılım Hakların",
+      "TIME_LEFT": "Kalan Süre",
+      "WINNERS": "Kazananlar",
+      "TASKS_TITLE": "Katılım hakkı kazan",
+      "ENDED": "Sona Erdi",
+      "ENDED_NOTICE": "Bu çekiliş sona erdi. Kazananlar belirlendi.",
+      "WINNERS_TITLE": "Kazananlar",
+      "WINNERS_PENDING": "Kazananlar belirleniyor…",
+      "NO_WINNERS": "Kazanan yok; bu çekilişe kimse katılmadı.",
+      "VALUE": "Değer",
+      "STARTS_IN": "Başlamasına kalan süre"
+    },
+    "COUNTDOWN": {
+      "DAYS": "g",
+      "HOURS": "sa",
+      "MINUTES": "dk",
+      "SECONDS": "sn"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# katılım hakkı} other {+# katılım hakkı}}",
+      "COMPLETE": "Tamamla",
+      "CLAIM": "Talep Et",
+      "CLAIMING": "Talep ediliyor...",
+      "COMPLETED": "Bitti",
+      "LOGIN_REQUIRED": "Kazanmak için giriş yapın",
+      "VERIFYING": "Doğrulanıyor..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Katılım hakkı kazandınız!",
+        "DESCRIPTION": "Katılım haklarınız çekilişe eklendi."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Katılım hakları eklenemedi",
+        "DESCRIPTION": "Lütfen görevi kısa bir süre sonra tekrar deneyin."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "MM2'de Ücretsiz Godly Eşyalar Nasıl Elde Edilir?",
+          "PARAGRAPH_1": "BloxSwaps her zaman aynı anda üç çekiliş düzenler: günlük, haftalık ve aylık. Her çekilişin belirli bir ödülü vardır ve katılmak için size katılım hakkı kazandıran basit görevleri tamamlarsınız. Ne kadar çok görev tamamlarsanız o kadar fazla katılım hakkı toplar ve kazanma olasılığınızı artırırsınız. Sistem bir çekiliş gibi çalışır; her çekilişte bir kazanan belirlenir ve her katılım hakkı şansınızı yükseltir."
+        },
+        "SECTION_2": {
+          "HEADING": "Neler Kazanabilirsiniz?",
+          "PARAGRAPH_1": "Çekilişler çeşitli MM2 eşyalarını kapsar ve ana ödül seviyesini Godly silahlar oluşturur. Godly eşyalar MM2'deki en nadir ve en çok aranan eşyalar arasındadır; BloxSwaps bunları ücretsiz kazanmanız için gerçek bir fırsat sunar. Mevcut ödüller çekilişler arasında dönüşümlü olarak değişir, böylece her zaman kazanılabilecek farklı eşyalar bulunur."
+        },
+        "SECTION_3": {
+          "HEADING": "Bir Çekilişe Nasıl Katılınır?",
+          "INTRO": "BloxSwaps'te bir çekilişe katılmak kolaydır. Her aktif çekilişte katılım hakkı kazanmak için tamamlayabileceğiniz görevler bulunur. Sistem şu şekilde çalışır:",
+          "LIST_ITEMS": {
+            "1": "Bu sayfadaki aktif çekilişlere göz atın.",
+            "2": "Katılmak istediğiniz bir çekilişi seçin.",
+            "3": "Katılım hakkı kazanmak için mevcut görevleri tamamlayın.",
+            "4": "Çekilişi bekleyin. Kazananlar tüm katılımlar arasından rastgele seçilir."
+          },
+          "OUTRO": "Ne kadar çok görev tamamlarsanız o kadar fazla katılım hakkı kazanır ve kazanma şansınızı artırırsınız."
+        },
+        "SECTION_4": {
+          "HEADING": "Ücretsiz MM2 Godly Eşyalar",
+          "PARAGRAPH_1": "Godly eşyalar MM2'deki en yüksek değerli silahlardır ve normal oynanışla elde edilmeleri oldukça zordur. BloxSwaps çekilişlerinde düzenli olarak Godly bıçaklar ve silahlar yer alır; böylece oyuncular Corrupt, Elderwood Scythe, Batwing ve daha fazlası gibi eşyaları ücretsiz kazanma şansı bulur. Günlük, haftalık ve aylık çekilişlere yeni ödüller eklenir; bu nedenle her zaman katılmaya değer bir seçenek bulunur."
+        }
+      },
+      "FAQ_TITLE": "SSS",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Kazananlar nasıl seçilir?",
+          "ANSWER": "Kazananlar, ilgili çekiliş için toplanan tüm katılımlar arasından rastgele seçilir. Sistem bir çekiliş gibi çalışır; ne kadar çok katılım hakkı kazanırsanız kazanma olasılığınız o kadar yükselir."
+        },
+        "ITEM_2": {
+          "QUESTION": "Aynı anda kaç çekiliş düzenlenir?",
+          "ANSWER": "Her zaman aynı anda en az üç çekiliş düzenlenir: günlük, haftalık ve aylık. Her birinin kendi ödülü ve katılım havuzu vardır; dolayısıyla üçüne de aynı anda katılabilirsiniz. Zaman zaman ek çekilişler de düzenlenebilir."
+        },
+        "ITEM_3": {
+          "QUESTION": "Kaç katılım hakkı kazanabilirim?",
+          "ANSWER": "Kazanabileceğiniz katılım hakkı sayısı, her çekilişte bulunan görev sayısına bağlıdır. Daha fazla görev tamamlamak size daha fazla katılım hakkı kazandırır."
+        },
+        "ITEM_4": {
+          "QUESTION": "Birden fazla çekilişe katılabilir miyim?",
+          "ANSWER": "Evet, her biri aktif olduğu sürece aynı anda birden fazla çekilişe katılabilirsiniz."
+        },
+        "ITEM_5": {
+          "QUESTION": "Çekilişler ne zaman sıfırlanır?",
+          "ANSWER": "Her çekiliş türü kendi döngüsünde sıfırlanır. Günlük çekiliş 24 saatte bir, haftalık çekiliş 7 günde bir, aylık çekiliş ise her ayın başında sıfırlanır."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Daha fazla çekiliş"
+    },
+    "FEATURED": {
+      "BADGE": "Öne çıkan çekiliş",
+      "WORTH": "Değeri"
+    },
+    "ENTRY": {
+      "TITLE": "Katılmak için görevleri tamamlayın",
+      "PROGRESS": "{done, number}/{total, number} tamamlandı",
+      "ENTERED": "Katıldınız, bol şans"
+    },
+    "PRIZES_MORE": "{names} ve daha fazlası!",
+    "CARD": {
+      "JOIN": "Katıl",
+      "STARTS_SOON": "Yakında başlayacak",
+      "JOINED": "Katıldı"
+    }
+  }
+}

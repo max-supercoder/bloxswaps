@@ -1,0 +1,2133 @@
+{
+  "COMMON": {
+    "MENU": "메뉴",
+    "YES": "예",
+    "NO": "아니요",
+    "CONFIRM": "확인",
+    "CLOSE": "닫기",
+    "COPIED": "복사됨!",
+    "NAVIGATION": "탐색",
+    "RETURN_TO_HOME": "홈으로 돌아가기",
+    "SIGN_IN_VIA_ROBLOX": "Roblox로 로그인",
+    "ITEM": "{count, plural, =0 {항목 없음} one {항목 1개} other {항목 #개}}",
+    "KEEP": "유지",
+    "NEXT": "다음",
+    "RESET": "초기화",
+    "REFRESH": "새로고침",
+    "CANCEL": "취소",
+    "HOW_IT_WORKS": "이용 방법",
+    "CLICK": "클릭",
+    "ENGLISH_ONLY_TOOLTIP": "이 페이지는 영어로만 제공됩니다",
+    "LANGUAGE": "언어",
+    "CHANGE": "변경",
+    "LOADING": "불러오는 중",
+    "SUCCESS": "성공",
+    "ERROR": "오류",
+    "FAILED": "실패",
+    "NO_ITEMS_SELECTED": "선택한 항목 없음",
+    "ERROR_ENCOUNTERED": "오류 발생",
+    "UNKNOWN_ERROR": "알 수 없는 오류",
+    "OOPS_SOMETHING_WENT_WRONG": "문제가 발생했습니다!",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "요청을 처리하는 중 예기치 않은 오류가 발생했습니다.",
+    "RECENT_TRADES_LOADED": "최근 거래를 불러왔습니다",
+    "FAILED_TO_FETCH_RECENT_TRADES": "최근 거래를 불러오지 못했습니다",
+    "BOT_RESTART_INITIATED": "봇 재시작을 시작했습니다",
+    "FAILED_TO_RESTART_BOT": "봇을 재시작하지 못했습니다",
+    "GIVEN_ITEMS": "제공한 아이템",
+    "RECEIVED_ITEMS": "받은 아이템",
+    "TRADE": "거래",
+    "TRADES": "거래 내역",
+    "USERS": "사용자",
+    "SYSTEM": "시스템",
+    "VIEW_TRADE": "거래 보기",
+    "JOIN_TRADE": "거래 참여",
+    "CANCEL_TRADE": "거래 취소",
+    "START_TRADE": "거래 시작",
+    "BREADCRUMBS": {
+      "HOME": "홈"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "페이지당 행 수",
+      "ROWS_LABEL": "{count, number}개 행",
+      "SHOWING_RANGE": "전체 {total, number}개 항목 중 {start, number}–{end, number} 표시",
+      "PREVIOUS": "이전 페이지",
+      "NEXT": "다음 페이지",
+      "PREV_LABEL": "이전",
+      "NEXT_LABEL": "다음",
+      "GO_TO_PAGE": "{page, number}페이지로 이동",
+      "JUMP_BACK": "{count, number}페이지 뒤로 이동",
+      "JUMP_FORWARD": "{count, number}페이지 앞으로 이동",
+      "PAGED_TITLE": "{title} - {page, number}페이지"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "코인 획득",
+    "SUBTITLE": "BloxSwaps에서 코인을 얻는 방법",
+    "DISCORD": {
+      "TITLE": "Discord 경품 이벤트",
+      "DESCRIPTION": "Discord에 참여해 정기 코인 경품 이벤트와 커뮤니티 행사에 참여하세요."
+    },
+    "CREATOR": {
+      "TITLE": "제휴 프로그램",
+      "DESCRIPTION": "크리에이터 코드를 적용하고 거래해 목표를 달성하세요.",
+      "CREATE_CODE": "또는 직접 코드를 만들고 다른 사용자의 거래로 수익을 얻으세요."
+    },
+    "DEPOSIT": {
+      "TITLE": "아이템 입금",
+      "DESCRIPTION": "MM2 아이템을 입금하고 가치에 따라 코인을 받으세요."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Roblox로 로그인",
+    "ENTER_USERNAME": "계속하려면 Roblox 사용자 이름을 입력하세요",
+    "ROBLOX_USERNAME": "Roblox 사용자 이름",
+    "USERNAME_PLACEHOLDER": "사용자 이름 입력",
+    "PRESS_ENTER_TO_CONTINUE": "계속하려면 Enter 키를 누르세요",
+    "IS_THIS_YOUR_ACCOUNT": "이 Roblox 계정이 본인 계정인가요?",
+    "IMPERSONATION_WARNING": "이 사용자 이름은 공식 BloxSwaps 계정과 유사합니다. BloxSwaps 직원이나 봇을 사칭하는 계정으로는 로그인할 수 없습니다. 다른 Roblox 계정으로 로그인하세요.",
+    "VIEW_ROBLOX_PROFILE": "Roblox 프로필 보기",
+    "CONFIRM_ACCOUNT_MESSAGE": "계속하려면 \"예, 본인입니다\"를 클릭하고, 다른 사용자 이름을 입력하려면 \"아니요, 다시 시도\"를 클릭하세요.",
+    "PRESS_ENTER_TO_CONFIRM": "확인하려면 Enter 키를 누르세요",
+    "VERIFICATION_INSTRUCTIONS": "계정을 인증하려면 다음 암호 문구를 Roblox 프로필에 추가하세요:",
+    "COPY_PASSPHRASE": "암호 문구 복사",
+    "GET_NEW_PASSPHRASE": "새 암호 문구 받기",
+    "INSTRUCTIONS": "안내:",
+    "STEP_1": "위의 암호 문구를 복사하세요",
+    "STEP_2": "Roblox 프로필로 이동하세요",
+    "STEP_3": "소개 섹션에 붙여넣으세요",
+    "STEP_4": "완료되면 아래의 인증을 클릭하세요",
+    "OPEN_ROBLOX_PROFILE": "Roblox 프로필 열기",
+    "PRESS_ENTER_TO_VERIFY": "완료 후 인증하려면 Enter 키를 누르세요",
+    "CONTINUE": "계속",
+    "YES_ITS_ME": "예, 본인입니다",
+    "NO_TRY_AGAIN": "아니요, 다시 시도",
+    "VERIFY": "인증",
+    "BACK": "뒤로",
+    "INVALID_USERNAME_ERROR": "유효하지 않은 Roblox 사용자 이름이거나 사용자를 찾을 수 없습니다. 확인한 후 다시 시도하세요.",
+    "FETCH_PROFILE_ERROR": "Roblox 프로필을 불러오는 중 오류가 발생했습니다. 다시 시도하세요.",
+    "USER_NOT_FOUND_ERROR": "Roblox 사용자를 찾을 수 없거나 API 오류가 발생했습니다.",
+    "FETCH_IDENTITY_ERROR": "Roblox ID를 불러오지 못했습니다(오류 {status}). 다시 시도하세요.",
+    "CONNECTION_ERROR": "Roblox ID를 불러오는 중 오류가 발생했습니다. 연결 상태를 확인하세요."
+  },
+  "NAV": {
+    "TRADE": "MM2 거래",
+    "FAQ": "자주 묻는 질문",
+    "CREATOR_CODE": "크리에이터 코드",
+    "VALUES": "가치",
+    "TRADE_CHECKER": "MM2 거래 검사기",
+    "FREE_MM2_ITEMS": "무료 MM2 아이템"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - 즉시 MM2 거래 봇 – Murder Mystery 2 아이템 거래",
+        "DESC": "24시간 연중무휴 자동화 봇으로 MM2 무기를 즉시 거래하세요. 빠르고 안전하며 번거로움 없는 Murder Mystery 2 거래를 제공합니다.",
+        "KEYWORDS": "MM2 거래, Murder Mystery 2, 아이템 거래, BloxSwaps, MM2 아이템, 거래 봇, MM2 무기, Godly, Chroma, Ancient, Vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "대표 이미지"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "MM2 아이템 즉시 거래 - 24시간 연중무휴",
+        "DESC": "수천 개의 MM2 아이템을 둘러보고 즉시 거래하세요. 자동화 봇 시스템이 2분 이내에 거래를 완료합니다. 안전하고 빠르며 사기 걱정 없는 거래를 이용하세요."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "내 제안",
+        "YOU_RECEIVE": "받을 아이템",
+        "YOU_PROVIDE": "제공할 아이템",
+        "SEND": "보내기",
+        "RECEIVE": "받기",
+        "MY_SKINS": "내 스킨",
+        "ALL_SKINS": "모든 스킨",
+        "RESET_FILTERS": "필터 초기화",
+        "REMOVE": "제거",
+        "CART": "장바구니",
+        "IMPORT_INVENTORY": "인벤토리<br></br> 가져오기",
+        "OVERSTOCK": "과잉 재고",
+        "OUT_OF_STOCK": "품절",
+        "CLEAR_CART": "장바구니 비우기",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {순액:} other {아이템 순가치}}",
+        "IN_CART": "장바구니에 있음",
+        "JOIN_LOBBY": "로비 참여"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "거래 로딩 오류",
+        "TRADE_LOADING_ERROR_MESSAGE": "거래 페이지를 불러오는 중 오류가 발생했습니다."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "거래 생성됨",
+          "DESCRIPTION": "거래가 생성되었습니다. 이제 거래 내역에서 확인할 수 있습니다."
+        },
+        "ERROR": {
+          "TITLE": "거래 생성 오류",
+          "GENERIC": {
+            "TITLE": "거래 생성 오류",
+            "DESCRIPTION": "거래를 생성하는 중 오류가 발생했습니다. 다시 시도하세요."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "모든 Godly 아이템을 불러오는 중"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "내 아이템 검색...",
+        "PIN_FILTERS": "새로고침 후에도 필터 고정",
+        "SORT": {
+          "PRICE_HIGH": "가격: 높은 순 → 낮은 순",
+          "PRICE_LOW": "가격: 낮은 순 → 높은 순",
+          "NAME_ASC": "이름: A → Z",
+          "NAME_DESC": "이름: Z → A",
+          "STOCK_HIGH": "재고: 많은 순 → 적은 순",
+          "STOCK_LOW": "재고: 적은 순 → 많은 순"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "거래 취소",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "취소 확인",
+          "DESCRIPTION": "거래를 취소하시겠습니까?",
+          "COOLDOWN_PREFIX": "취소 후에는",
+          "COOLDOWN_SUFFIX": "새 거래를 시작하기 전에 기다려야 합니다."
+        },
+        "SUCCESS": {
+          "TITLE": "거래 취소됨",
+          "DESCRIPTION": "거래가 취소되었습니다. 이제 거래 내역에서 확인할 수 있습니다."
+        },
+        "ERROR": {
+          "TITLE": "거래 취소 오류",
+          "GENERIC": {
+            "TITLE": "거래 취소 오류",
+            "DESCRIPTION": "거래를 취소하는 중 오류가 발생했습니다. 다시 시도하세요."
+          },
+          "JOINED": {
+            "TITLE": "거래 취소 오류",
+            "DESCRIPTION": "게임에 참여한 후에는 거래를 취소할 수 없습니다. 취소하려면 게임에서 나가세요."
+          },
+          "LEG": {
+            "DESCRIPTION": "이 거래는 더 이상 취소할 수 없습니다. 이미 완료되었거나 아직 게임에 참여 중일 수 있습니다."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "최대 아이템 수에 도달했습니다",
+          "DESCRIPTION": "인벤토리에 이 아이템이 더 이상 없습니다"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "과잉 재고 한도에 도달했습니다",
+          "DESCRIPTION": "장바구니에는 {displayName}을(를) 최대 {availableQuantity}개만 담을 수 있습니다"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "이미 추가된 아이템",
+          "DESCRIPTION": "{displayName}은(는) 이미 내 제안에 있습니다"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "이미 추가된 아이템",
+          "DESCRIPTION": "{displayName}은(는) 이미 받을 아이템 목록에 있습니다"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "장바구니에서 아이템 제거됨",
+          "DESCRIPTION": "{displayName}의 재고가 소진되었습니다"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "장바구니 수량 조정됨",
+          "DESCRIPTION": "{displayName} 수량이 {availableQuantity}개로 줄었습니다(재고 제한)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "대기 시간 적용 중",
+        "DESCRIPTION": "{seconds}초 후 새 거래를 시작할 수 있습니다"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "진행 중인 거래가 있습니다",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "새 거래를 시작하기 전에 현재 거래를 완료하세요.",
+        "NO_ITEMS_FOUND": "아이템을 찾을 수 없음",
+        "TRY_ADJUSTING_FILTERS": "필터 또는 검색 조건을 조정해 보세요.",
+        "FAILED_TO_LOAD": "아이템을 불러오지 못했습니다",
+        "TRY_AGAIN": "다시 시도"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "받을 아이템 필터",
+        "FILTER_SEND_ITEMS": "보낼 아이템 필터",
+        "TITLE": "아이템 필터",
+        "HIDE_OUT_OF_STOCK": "품절 아이템 숨기기",
+        "HIDE_OVERSTOCK": "과잉 재고 숨기기",
+        "RESET_ALL_WARNING": "양쪽의 필터가 모두 초기화됩니다.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "아이템 표시",
+          "SHOW_FAVORITES_ONLY": "즐겨찾기만 표시",
+          "FAVORITES_INFO": "아이템의 하트 아이콘을 탭해 즐겨찾기에 추가하세요. 이 옵션을 켜면 즐겨찾기한 아이템만 표시됩니다.",
+          "FAVORITES_INFO_DESKTOP": "아이템의 하트 아이콘을 클릭해 즐겨찾기에 추가하세요. 이 옵션을 켜면 즐겨찾기한 아이템만 표시됩니다."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "가격 선택",
+          "DESCRIPTION": "거래할 가격 범위를 선택하세요."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "MM2 무기를 즉시 거래하세요",
+          "SUBTITLE": "로그인하여 MM2 인벤토리를 확인하세요. 원하는 MM2 아이템과 교환할 무기를 선택하고, 봇 인벤토리의 수천 개 아이템 중 받을 아이템을 골라 즉시 거래하세요."
+        },
+        "TITLE": "내 제안",
+        "SUBTITLE": "인벤토리에서 거래할 아이템을 추가하세요.",
+        "BODY": "왼쪽에서 아이템을 둘러보고 제안을 구성하세요.",
+        "MOBILE_EMPTY_STATE": "제안에 아이템을 추가해 거래를 시작하세요!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "받을 아이템",
+        "SUBTITLE": "저희 인벤토리에서 받을 아이템을 선택하세요.",
+        "BODY": "오른쪽에서 원하는 MM2 아이템을 선택해 거래를 완료하세요.",
+        "MOBILE_EMPTY_STATE": "저희에게서 받을 아이템을 선택하세요!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "거래 후 잔액",
+        "DEPOSIT_NEEDED": "필요한 입금액",
+        "CURRENT_BALANCE": "현재 잔액",
+        "AFTER_TRADE": "거래 후",
+        "ADDITIONAL_COINS_NEEDED": "추가로 필요한 코인",
+        "YOUR_OFFER": "내 제안",
+        "YOU_RECEIVE": "받을 아이템"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "장바구니 한도에 도달했습니다",
+        "DESCRIPTION": "{sideLabel}에는 아이템을 4개까지만 유지할 수 있습니다. 기존 아이템을 교체하거나 새 선택을 취소하세요.",
+        "INCOMING_ITEM_LABEL": "새로 추가할 아이템",
+        "REPLACE_PROMPT": "기존 아이템 교체",
+        "REPLACE_BUTTON": "아이템 교체"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "제안에 아이템을 추가해 거래를 시작하세요!",
+        "CHOOSE_ITEMS_MESSAGE": "저희에게서 받을 아이템을 선택하세요!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "제공한 아이템",
+        "RECEIVED_ITEMS": "받은 아이템"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "인벤토리 요청",
+        "STEP_1": {
+          "TITLE": "1단계: 봇 찾기 및 참여",
+          "BODY": "먼저 Murder Mystery 2에서 저희 봇을 찾아 참여해야 합니다. 이 봇은 인벤토리를 스캔하고 원하는 아이템을 보내줍니다.",
+          "TRADING_BOT_NAME": "거래 봇",
+          "TRADING_BOT_DESCRIPTION": "봇 프로필에서 친구로 추가한 후 게임에 참여하세요.",
+          "TRADING_BOT_LINK": "비공개 로비 참여"
+        },
+        "STEP_2": {
+          "TITLE": "2단계: 자동 스캔 후 돌아오기",
+          "BODY": "참여하면 봇이 인벤토리를 자동으로 스캔한 뒤 연결을 종료합니다(거래 불필요). 이후 이곳으로 돌아오세요.",
+          "BODY_2": "인벤토리가 자동으로 불러와집니다. 그렇지 않으면 새로고침을 클릭하세요.",
+          "REFRESH_INVENTORY": "인벤토리 새로고침"
+        },
+        "STEP_3": {
+          "TITLE": "3단계: 아이템 받기",
+          "BODY": "봇이 인벤토리를 스캔하면 원하는 아이템을 받게 됩니다."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "추가 전 확인",
+        "DESCRIPTION": "사기꾼과 사칭 계정을 주의하세요. 올바른 봇을 추가하고 정확한 계정과 거래하는지 항상 다시 확인하세요.",
+        "VERIFY_BOT": "다음 계정을 추가하려고 합니다:",
+        "NEVER_SHOW_AGAIN": "다시 표시하지 않기"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "취소 중..."
+        },
+        "TITLE": "진행 중인 거래",
+        "DESCRIPTION": "봇을 추가하고 게임 내 거래 요청을 수락하세요.",
+        "YOU_PROVIDE": "제공할 아이템",
+        "YOU_RECEIVE": "받을 아이템",
+        "ADD_BOT": "봇 추가",
+        "JOIN_LOBBY": "로비 참여",
+        "JOIN": "참여",
+        "DEPOSIT_TAB": "입금",
+        "WITHDRAW_TAB": "출금",
+        "PLAYERS_IN_LOBBY": "로비 인원 {max, number}명 중 {count, number}명",
+        "WAIT_FOR_DEPOSIT": "먼저 입금을 완료하세요",
+        "VIEW_ITEMS": "아이템 보기",
+        "CANT_CANCEL_IN_GAME": "게임에 참여 중일 때는 취소할 수 없습니다",
+        "CANCEL_LEG": {
+          "TITLE": "이 출금을 취소하시겠습니까?",
+          "DESCRIPTION": "이 봇과의 거래만 취소됩니다. 나머지 거래는 계속 진행됩니다."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "입금을 취소하시겠습니까?",
+          "DESCRIPTION": "입금을 취소하면 전체 거래가 취소됩니다."
+        },
+        "COLUMNS": {
+          "BOT": "봇",
+          "VALUE": "가치",
+          "ITEMS": "아이템",
+          "PLAYERS": "플레이어"
+        },
+        "NO_BOT_TRADES": "봇 거래를 찾을 수 없습니다.",
+        "COMPLETED_LABEL": "완료됨",
+        "CANCELLED_LABEL": "취소됨"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "거래 개요",
+        "NO_ITEMS_SELECTED": "선택한 항목 없음",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "모든 아이템을 보려면 섹션을 클릭하세요",
+        "QTY": "수량",
+        "ITEM_ALT": "아이템",
+        "UNNAMED_ITEM": "이름 없는 아이템"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - 즉시 MM2 거래 봇 – Murder Mystery 2 아이템 거래",
+        "DESC": "24시간 연중무휴 자동화 봇으로 MM2 무기를 즉시 거래하세요. 빠르고 안전하며 번거로움 없는 Murder Mystery 2 거래를 제공합니다.",
+        "KEYWORDS": "MM2 거래, Murder Mystery 2, 아이템 거래, BloxSwaps, MM2 아이템, 거래 봇, MM2 무기, Godly, Chroma, Ancient, Vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "대표 이미지"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "거래 완료",
+          "DESCRIPTION": "아이템 교환이 완료되었습니다.",
+          "YOU_GAVE": "제공한 아이템",
+          "YOU_RECEIVED": "받은 아이템",
+          "NET_VALUE": "순가치",
+          "DONE": "완료",
+          "NO_ITEMS": "아이템 없음",
+          "REVIEW_PROMPT": "거래가 만족스러우셨나요?",
+          "REVIEW_CTA": "Trustpilot에 리뷰 남기기"
+        },
+        "CANCELLED": {
+          "TITLE": "거래 취소됨",
+          "PARTIALLY_COMPLETED_TITLE": "거래 일부 완료",
+          "DESCRIPTION": "거래를 완료하지 못했습니다.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "일부 아이템은 교환되었지만 거래 전체를 완료하지 못했습니다. 완료된 거래분에 대해서는 코인을 받았습니다.",
+          "GOT_IT": "확인",
+          "REASON_LABEL": "사유"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "문제가 발생했습니다",
+            "DESCRIPTION": "거래가 예기치 않게 취소되었습니다. 새 거래를 시작해 보세요. 문제가 계속되면 Discord로 문의하세요."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "거래를 취소했습니다",
+            "DESCRIPTION": "사이트에서 이 거래를 취소했습니다."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "게임 내에서 거래가 거절됨",
+            "DESCRIPTION": "MM2 거래 창에서 거래가 거절되었거나 완료되지 않았습니다. 봇에 거래 요청을 보내고 거래를 완료하세요."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "게임에서 나갔습니다",
+            "DESCRIPTION": "거래가 끝나기 전에 봇 서버에서 나갔습니다. 봇과의 거래가 완료될 때까지 게임에 남아 있으세요."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "이전 거래가 취소됨",
+            "DESCRIPTION": "거래의 앞선 단계가 취소되어 나머지 단계도 중단되었습니다. 새 거래를 시작해 다시 시도하세요."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "보안 시스템에 의해 감지됨",
+            "DESCRIPTION": "이 거래 중 의심스러운 잔액 변동이 감지되었습니다. 오류라고 생각되면 Discord로 문의하세요."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "아이템이 일치하지 않음",
+            "DESCRIPTION": "봇이 거래 창에 잘못된 아이템을 추가했습니다. 거래를 보호하기 위해 자동으로 감지되었습니다. 다시 시도하세요."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "보유하지 않은 아이템이 있습니다",
+            "DESCRIPTION": "제안에 포함된 일부 아이템을 MM2 인벤토리에서 찾을 수 없습니다. 인벤토리는 자동으로 동기화됩니다."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "봇에 아이템이 부족합니다",
+            "DESCRIPTION": "봇 인벤토리에서 필요한 아이템을 찾을 수 없습니다. 다른 거래가 동시에 완료된 경우 발생할 수 있습니다. 다시 시도하세요."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "봇이 인벤토리를 불러오지 못함",
+            "DESCRIPTION": "봇이 인벤토리를 불러오지 못했습니다. 일반적으로 일시적인 문제이므로 잠시 후 다시 시도하세요."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "거래 시간 초과",
+            "DESCRIPTION": "거래 창이 너무 오래 열려 있었지만 완료되지 않았습니다. 아이템을 준비한 뒤 거래를 빠르게 확인하세요."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "거래 만료",
+            "DESCRIPTION": "완료되기 전에 거래가 만료되었습니다. 준비되면 새 거래를 시작하세요."
+          },
+          "USER_BANNED": {
+            "TITLE": "계정이 차단되었습니다",
+            "DESCRIPTION": "계정이 차단되어 이 거래가 취소되었습니다. 오류라고 생각되면 Discord로 문의하세요."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "MM2 아이템 거래",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2는 Roblox에서 가장 활발한 거래 커뮤니티 중 하나를 보유하고 있습니다. 플레이어들은 일반 드롭 아이템부터 게임 내 최고 희귀 아이템까지 다양한 <knives>칼</knives>, <guns>총</guns>, <pets>펫</pets>을 거래하며, 여기에는 <godly>Godly</godly>, <chroma>Chroma</chroma>, <ancient>Ancient</ancient>도 포함됩니다.",
+            "PARAGRAPH_2": "아이템 가치는 수요, 희귀도, 게임 업데이트에 따라 변하므로 적정 거래 비율을 파악하는 일은 진지하게 MM2를 즐기는 모든 플레이어에게 중요합니다. 한쪽이 최신 가치를 알지 못해 거래가 잘못되는 경우가 많으며, 인벤토리를 늘리려는 플레이어에게는 매우 답답한 상황이 될 수 있습니다.",
+            "PARAGRAPH_3": "BloxSwaps는 거래 과정의 불확실성을 줄여 줍니다. 자동 거래, 안전한 거래 처리, 250만 건 이상의 완료된 거래를 바탕으로 사기나 불공정한 거래를 걱정하지 않고 MM2 아이템을 거래할 수 있습니다."
+          },
+          "SECTION_1": {
+            "HEADING": "MM2 아이템 희귀도란 무엇인가요?",
+            "PARAGRAPH_1": "MM2 아이템은 획득 난이도와 거래 가치를 결정하는 8개의 희귀도 등급으로 나뉩니다.",
+            "LIST_ITEMS": {
+              "1": "일반",
+              "2": "고급",
+              "3": "희귀",
+              "4": "전설",
+              "5": "신급",
+              "6": "고대",
+              "7": "빈티지",
+              "8": "유일"
+            },
+            "PARAGRAPH_2": "Common 아이템은 수량이 많고 가치가 낮습니다. Godly와 Ancient는 대표적인 상위 희귀도이며, Unique에는 개발자가 단 한 번 지급한 선물 아이템이 포함됩니다."
+          },
+          "SECTION_2": {
+            "HEADING": "MM2에서 거래하는 방법",
+            "PARAGRAPH_1": "거래 버튼을 사용하려면 먼저 레벨 10에 도달해야 합니다. 거래가 가능해지면 다음 단계를 따르세요:",
+            "STEP_ITEMS": {
+              "1": "Roblox를 실행하고 아무 MM2 서버에나 참여하세요.",
+              "2": "플레이어 목록(오른쪽 상단)을 열고 거래할 사용자를 클릭하세요.",
+              "3": "'거래'를 선택하고 상대방이 수락할 때까지 기다리세요.",
+              "4": "거래 창에 아이템을 최대 4개까지 추가하고 상대방의 제안을 확인하세요.",
+              "5": "거래 조건이 적절하다면 카운트다운 후 '수락'을 클릭하세요."
+            },
+            "PARAGRAPH_2": "MM2 거래에는 아이템을 최대 4개까지만 넣을 수 있으므로, 더 큰 규모의 교환은 여러 번 거래하거나 BloxSwaps 같은 자동화 서비스를 이용해야 합니다."
+          },
+          "SECTION_3": {
+            "HEADING": "MM2에서 가장 희귀한 아이템은 무엇인가요?",
+            "PARAGRAPH_1": "MM2에서 가장 희귀한 아이템은 Nik's Scythe입니다. 게임 제작자 Nikilis와 소수의 신뢰받는 사용자에게만 제공된 Ancient 희귀도의 칼입니다. 상자, 이벤트 또는 제작으로 획득할 수 있었던 적이 없습니다.",
+            "PARAGRAPH_2": "존재하는 수량이 극히 적기 때문에 소유자가 거래하기로 한 경우에만 BloxSwaps 같은 거래 사이트에 등장하며, 입고 여부를 예측하기 어렵습니다."
+          },
+          "SECTION_4": {
+            "HEADING": "Murder Mystery 2에서 Godly를 얻는 방법",
+            "PARAGRAPH_1": "Godly 아이템은 희귀하므로 대부분의 플레이어는 여러 방법을 함께 사용해 획득합니다:",
+            "LIST_ITEMS": {
+              "1": "특정 무기 상자를 개봉합니다. 단, 획득 확률은 1% 미만입니다.",
+              "2": "분해 가능한 재료를 소비하는 제작법을 사용합니다.",
+              "3": "독점 Godly가 등장하는 명절 또는 기간 한정 이벤트에 참여합니다.",
+              "4": "원하는 특정 아이템을 다른 플레이어와 거래합니다.",
+              "5": "BloxSwaps에서 원하지 않는 아이템을 즉시 Godly로 업그레이드합니다."
+            },
+            "PARAGRAPH_2": "원하는 Godly가 정해져 있다면 일반적으로 BloxSwaps에서 거래하는 것이 가장 빠릅니다."
+          },
+          "SECTION_5": {
+            "HEADING": "주의해야 할 MM2 거래 사기",
+            "INTRO": "MM2 거래에는 실제 위험이 있으며 커뮤니티 곳곳에서 사기꾼이 활동합니다. 다음은 가장 흔히 주의해야 할 수법입니다.",
+            "PARAGRAPH_1": "가치 속이기는 가장 흔한 수법 중 하나로, 가짜 또는 오래된 <valuesLink>MM2 가치</valuesLink>를 이용해 아이템의 실제 가치가 훨씬 낮다고 믿게 만듭니다. 거래를 수락하기 전에 반드시 신뢰할 수 있는 출처에서 아이템 가격을 확인하고, 최종 확정 전에 <checkerLink>거래 검사기</checkerLink>로 제안이 공정한지 확인하세요.",
+            "PARAGRAPH_2": "마지막 순간 아이템 바꿔치기는 수락 타이머가 끝나기 직전에 고가 아이템을 훨씬 저렴한 아이템으로 바꾸는 수법입니다. 확인 화면을 서둘러 넘기지 말고, 양쪽의 모든 아이템이 합의한 내용과 일치하는지 잠시 확인하세요.",
+            "PARAGRAPH_3": "피싱 링크와 가짜 복제 도구도 흔합니다. 이러한 도구는 Roblox 계정 쿠키를 탈취해 사기꾼이 계정 전체에 접근하도록 설계되었습니다. 정상적인 도구로는 아이템을 복제할 수 없으므로 그런 기능을 주장하는 서비스는 피하세요.",
+            "PARAGRAPH_4": "수락하기 전에 모든 제안을 다시 확인하고, 신뢰할 수 있는 플랫폼만 이용해 인벤토리를 안전하게 보호하세요."
+          }
+        },
+        "FAQ_TITLE": "자주 묻는 질문",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "BloxSwaps는 신뢰할 수 있나요?",
+            "PARAGRAPH_1": "예. BloxSwaps는 250만 건 이상의 거래를 완료한 정상적인 MM2 거래 플랫폼입니다. 모든 거래가 자동화 시스템을 통해 처리되므로 개별 플레이어와 직접 거래할 필요가 없고 그에 따른 위험도 줄어듭니다. 거래 중 문제가 발생할 경우를 대비해 24시간 연중무휴 지원도 제공합니다."
+          },
+          "ITEM_2": {
+            "QUESTION": "BloxSwaps의 자동 MM2 거래는 어떻게 작동하나요?",
+            "PARAGRAPH_1": "BloxSwaps는 봇 인벤토리 시스템으로 운영됩니다. 플랫폼에서 거래 가능한 MM2 아이템을 둘러보고 원하는 아이템을 선택한 뒤, 표시된 가격에 맞는 아이템을 자신의 인벤토리에서 추가합니다. 양쪽이 모두 채워지면 확인하고 즉시 거래를 진행할 수 있습니다."
+          },
+          "ITEM_3": {
+            "QUESTION": "BloxSwaps에서 어떤 MM2 아이템을 거래할 수 있나요?",
+            "PARAGRAPH_1": "BloxSwaps에서는 Godly, Chroma, Ancient, Vintage, Legendary를 포함한 다양한 MM2 아이템을 거래할 수 있습니다. 거래를 확정하기 전에 플랫폼의 인벤토리를 둘러보고 현재 재고를 정확히 확인할 수 있습니다."
+          },
+          "ITEM_4": {
+            "QUESTION": "제 아이템의 가치가 원하는 아이템보다 높으면 어떻게 되나요?",
+            "PARAGRAPH_1": "제공한 아이템의 가치가 BloxSwaps 인벤토리에서 가져가는 아이템의 가치를 초과하면 남은 가치는 BloxSwaps 코인으로 전환됩니다. 코인은 계정에 저장되며 향후 플랫폼 거래에 사용할 수 있습니다."
+          },
+          "ITEM_5": {
+            "QUESTION": "BloxSwaps에서 MM2 거래는 얼마나 걸리나요?",
+            "PARAGRAPH_1": "대부분의 거래는 자동화 시스템을 통해 몇 초 안에 완료됩니다. 제안을 확인하고 봇 로비에 참여했으며 아이템 재고가 있다면 별도의 대기 시간 없이 거래가 진행됩니다."
+          },
+          "ITEM_6": {
+            "QUESTION": "BloxSwaps에서 거래하는 데 문제가 있습니다. 어떻게 해야 하나요?",
+            "PARAGRAPH_1": "문제가 발생하면 Discord 서버를 통해 BloxSwaps 지원팀에 직접 문의하세요. 지원팀은 24시간 연중무휴로 거래 문제 해결, 특정 아이템 관련 질문 및 기타 필요한 도움을 제공합니다."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "자주 묻는 질문",
+      "META_TITLE": "BloxSwaps - 자주 묻는 질문",
+      "META_DESCRIPTION": "최고의 Murder Mystery 2 거래 플랫폼 BloxSwaps에 관한 모든 질문의 답을 확인하세요",
+      "META_KEYWORDS": "MM2 거래, Murder Mystery 2 아이템, BloxSwaps FAQ, MM2 Godly, MM2 Chroma, 안전한 MM2 거래, 즉시 MM2 거래",
+      "QUESTIONS": {
+        "Q1": "BloxSwaps란 무엇인가요?",
+        "A1": "BloxSwaps는 최고의 <b>Murder Mystery 2 (MM2)</b> 거래 플랫폼입니다. MM2 아이템을 원하는 다른 아이템으로 빠르고 안전하며 번거로움 없이 교환하고 싶다면 BloxSwaps가 적합합니다. 원하지 않는 칼과 총을 간편하게 거래하고 사기를 걱정하지 않으면서 원하는 <b>Godly</b>로 업그레이드하세요. BloxSwaps가 <b>MM2</b> 커뮤니티에서 최고의 선택인 이유를 확인해 보세요. <br></br> BloxSwaps는 <b>Murder Mystery 2</b> 플레이어가 게임 내 아이템을 원하는 다른 아이템으로 즉시 교환할 수 있는 플랫폼입니다. Godly 칼을 찾고 있거나 희귀한 총을 거래하려는 경우에도 BloxSwaps는 매끄럽고 안전한 거래 환경을 제공합니다. 저희 플랫폼은 <b>MM2</b>에 최적화되어 투명하고 안전하게 빠른 거래를 지원합니다.",
+        "Q2": "Murder Mystery 2에서 거래하는 방법",
+        "A2": "Murder Mystery 2에서 거래는 희귀하고 가치 있는 아이템을 수집하는 핵심 방법 중 하나입니다. 다른 플레이어와 거래하려면 다음 단계를 따르세요: <br></br><ol><li>Roblox에서 MM2 게임을 실행합니다.</li><li>거래할 플레이어를 찾습니다.</li><li>해당 플레이어의 프로필을 클릭하고 거래 옵션을 선택합니다.</li><li>양쪽 플레이어가 아이템을 제안하고 합의하면 거래가 완료됩니다.</li></ol><br></br>MM2 거래는 흥미롭지만 신뢰할 수 있는 플레이어와 좋은 조건을 찾는 일이 항상 쉽지는 않습니다. 이럴 때 <b>BloxSwaps</b>를 이용할 수 있습니다!",
+        "Q3": "BloxSwaps 이용 방법",
+        "A3": "BloxSwaps는 간단하고 빠르며 효율적으로 이용할 수 있습니다. 다음 단계에 따라 시작하세요: <ol><li><b>로그인:</b> Roblox를 통해 로그인합니다.</li> <li><b>아이템 선택:</b> \"내 제안\" 섹션에서 거래할 인벤토리 아이템을 선택합니다.</li> <li><b>인벤토리 둘러보기:</b> BloxSwaps의 방대한 재고가 표시되는 \"받을 아이템\" 섹션을 둘러보세요. 원하는 아이템을 찾을 수 있습니다!</li> <li><b>즉시 교환:</b> 원하는 거래를 찾으면 교환을 확인하고 봇을 친구로 추가한 뒤 로비에 참여해 즉시 거래를 완료합니다.</li></ol><br></br>간단합니다! 더 이상 끝없이 기다리거나 신뢰할 수 있는 거래 상대를 찾을 필요가 없습니다.",
+        "Q4": "BloxSwaps는 신뢰할 수 있나요?",
+        "A4": "예. BloxSwaps는 완전히 정상적으로 운영되며 수천 명의 MM2 플레이어가 신뢰하는 플랫폼입니다. 안전한 시스템을 통해 모든 거래가 공정하게 진행되고 각 당사자가 아이템을 즉시 받을 수 있도록 합니다. 아이템과 계정의 안전을 최우선으로 하며 모든 거래가 위험 없이 처리되도록 관리합니다. <br></br> 또한 BloxSwaps는 사기 방지 조치를 시행해 모든 거래 과정을 투명하게 유지합니다. 아이템이 안전하게 처리된다는 확신을 갖고 거래할 수 있습니다.",
+        "Q5": "BloxSwaps에서 어떤 아이템을 거래할 수 있나요?",
+        "A5": "BloxSwaps는 Murder Mystery 2 (MM2) 아이템 거래에 특화되어 있습니다. Godly, Chroma, Ancient, Vintage 등 다양한 MM2 아이템을 거래할 수 있습니다. 희귀하고 수요가 높은 아이템을 폭넓게 보유하고 있어 원하는 아이템을 쉽게 찾을 수 있습니다.",
+        "Q6": "BloxSwaps는 거래 안전을 어떻게 보장하나요?",
+        "A6": "BloxSwaps는 안전한 거래를 위해 여러 단계의 보안 조치를 적용합니다. 안전한 인증 방식, 투명한 거래 절차, 실시간 검증을 사용합니다. 모든 거래를 모니터링해 사기를 방지하며 양쪽 당사자가 합의한 의무를 이행한 경우에만 거래가 실행되도록 설계되어 있습니다.",
+        "Q7": "거래에 실패하면 어떻게 되나요?",
+        "A7": "기술적인 문제로 거래가 실패하는 드문 경우에도 BloxSwaps는 아이템을 잃지 않도록 보호합니다. 거래를 완료할 수 없으면 시스템이 아이템을 원래 소유자에게 자동으로 반환합니다. 고객 지원팀도 거래 관련 문제를 지원하며 신속하게 해결하기 위해 노력합니다.",
+        "Q8": "BloxSwaps에서는 MM2 아이템 가치를 어떻게 산정하나요?",
+        "A8": "BloxSwaps는 희귀도, 수요, 시장 동향을 기준으로 MM2 아이템 가치를 산정합니다. 가격 시스템은 현재 시장 가치를 반영하도록 정기적으로 업데이트되어 항상 공정한 거래 제안을 받을 수 있습니다. Godly와 Chroma 같은 특별 아이템은 출시 시기, 제한된 공급량, 수집가 수요 등의 추가 요인도 고려합니다.",
+        "Q9": "BloxSwaps에서 한정판 MM2 아이템을 찾을 수 있나요?",
+        "A9": "예! BloxSwaps에는 한정판 및 이벤트 전용 MM2 아이템이 자주 거래 목록에 올라옵니다. 여기에는 할로윈과 크리스마스 이벤트의 시즌 Godly를 비롯한 희귀 프로모션 아이템이 포함됩니다. 새 아이템이 등장하거나 사용자가 희귀 아이템을 거래 풀에 추가할 때마다 인벤토리가 계속 업데이트됩니다.",
+        "Q10": "BloxSwaps는 어떻게 작동하나요?",
+        "A10": "BloxSwaps에서는 보유 중인 MM2 아이템을 사이트의 방대한 인벤토리에 있는 원하는 아이템과 즉시 교환할 수 있습니다. Murder Mystery 2 아이템을 선택하고 거래 가능한 인벤토리를 둘러본 뒤 거래를 시작하세요. 쉽고 안전하며 즉시 완료됩니다!",
+        "Q11": "거래 수수료가 있나요?",
+        "A11": "BloxSwaps는 일반적인 MM2 거래자처럼 아이템을 사고팝니다. 수수료는 수요와 공급을 반영해 아이템마다 다릅니다. BloxSwaps에 표시된 가격은 최종 가격이며 즉시 거래가 가능해 시간을 절약하고 공정한 거래 경험을 제공합니다. 소액의 수수료는 플랫폼의 보안과 효율적인 운영을 유지하는 비용에 사용됩니다.",
+        "Q12": "BloxSwaps에서 어떤 아이템을 거래할 수 있나요?",
+        "A12": "BloxSwaps에서는 일반 아이템부터 가장 좋아하는 Godly까지 모든 Murder Mystery 2 아이템을 거래할 수 있습니다. 수천 개의 아이템을 보유하고 있어 누구나 원하는 아이템을 찾을 수 있습니다!",
+        "Q13": "왜 제 아이템이 과잉 재고로 표시되나요?",
+        "A13": "BloxSwaps가 모든 MM2 아이템을 구매한다고 해도 무제한으로 매입한다는 뜻은 아닙니다. 과잉 재고 한도는 사이트 성장과 수요·공급에 따라 달라집니다. 특정 아이템을 정해진 수량만큼 보유하면 인벤토리에서 판매될 때까지 추가로 매입하지 않습니다. 이를 통해 다양한 아이템의 재고를 유지하면서 수요가 없는 아이템으로 인벤토리가 가득 차는 것을 방지합니다.",
+        "Q14": "거래를 완료하는 데 얼마나 걸리나요?",
+        "A14": "거래는 즉시 완료됩니다. BloxSwaps에서 MM2 아이템을 직접 선택하거나 인벤토리를 가져오세요. 인벤토리를 가져오면 사이트에서 아이템을 바로 확인할 수 있어 하나씩 검색할 필요가 없습니다. 그런 다음 거래할 아이템과 사이트 인벤토리에서 원하는 아이템을 선택하세요. 거래를 확인하고 로비에 참여하면 아이템을 받을 수 있습니다!",
+        "Q15": "BloxSwaps에서 인벤토리는 안전한가요?",
+        "A15": "예. BloxSwaps는 아이템을 보관하지 않으므로 인벤토리가 안전합니다. 또한 Roblox 계정 정보도 절대 요구하지 않습니다. 누군가 Roblox 프로필 설명을 변경하라고 요청하면 절대 따르지 마세요!",
+        "Q16": "왜 로비에 참여할 수 없나요?",
+        "A16": "거래를 시작하면 두 가지 옵션이 표시됩니다. 로비 참여 링크를 이용하거나 봇을 친구로 추가할 수 있습니다. 첫 번째 옵션은 버튼 한 번만 클릭하면 로비에 들어갈 수 있어 가장 간단합니다. 다만 \"참여 권한이 없습니다\"라는 오류가 표시될 수 있습니다. 이 오류가 나타나면 계정 연령이 13세 미만이라는 뜻입니다. 해결하려면 두 번째 옵션을 선택해 봇에 친구 요청을 보내세요. 봇이 친구 요청을 수락하면 프로필에서 로비에 참여해 거래를 완료할 수 있습니다!",
+        "Q17": "BloxSwaps는 사기인가요?",
+        "A17": "아닙니다! BloxSwaps는 사기가 아니며 많은 콘텐츠 크리에이터가 MM2 아이템을 안전하게 거래하는 방법으로 소개했습니다. 저희는 Roblox 계정 접근 권한을 요구하지 않으며 단순히 거래 플랫폼을 제공합니다. 또한 모든 가격이 웹사이트에 명확히 표시되고 숨겨진 수수료도 없습니다!",
+        "Q18": "거래를 환불할 수 있나요?",
+        "A18": "안타깝게도 완료된 거래는 되돌릴 수 없습니다. 아이템을 전달하는 즉시 사이트에 판매 목록으로 등록되어 다른 사용자가 거래할 수 있기 때문입니다. 따라서 거래를 취소하거나 원상 복구할 수 없습니다. 거래를 완료하기 전에 받을 아이템에 만족하는지 반드시 확인하세요!",
+        "Q19": "봇이 왜 저와 거래하지 않나요?",
+        "A19": "봇이 거래를 시작하지 않는 데에는 몇 가지 이유가 있을 수 있습니다. 먼저 봇이 채팅에서 말하고 있는지 확인하세요. 다른 플레이어와 대화하고 있다면 봇은 정상적으로 작동 중입니다. 거래하지 않는 이유는 다음과 같을 수 있습니다. 다른 플레이어가 거래 대기열에서 앞서 있으므로 기다려야 합니다. 로비에서 나갔다가 다시 참여해 보세요. 사이트에서 거래를 취소한 뒤 다시 시도하세요. 봇이 로비에 가만히 서 있고 채팅도 하지 않는다면 봇에 문제가 있는 상태입니다. Discord 서버에서 \"Support\"에 알려 최대한 빨리 해결할 수 있도록 해 주세요.",
+        "Q20": "봇이 왜 로비에 없나요?",
+        "A20": "봇이 로비에 없다면 재시작 중일 수 있습니다. 몇 분이 지나도 참여하지 않으면 Discord의 \"Support\"에 문의해 최대한 빨리 해결할 수 있도록 해 주세요!",
+        "Q21": "왜 아이템 재고가 없나요?",
+        "A21": "BloxSwaps는 모든 아이템의 재고를 유지하기 위해 노력합니다. 다만 특정 아이템이 계속 품절된다면 가격 조정이 필요하기 때문일 수 있습니다. 좋아하는 아이템을 다시 입고하기 위해 최선을 다하겠습니다!",
+        "Q22": "봇이 왜 저를 추가하지 않나요?",
+        "A22": "봇이 친구 요청을 수락한 것을 확인하려면 페이지를 새로고침해야 할 수 있습니다. 수락은 즉시 이루어져야 하므로 그렇지 않다면 저희 측 문제일 수 있으며 나중에 다시 시도해야 합니다. 사용자 수가 늘어남에 따라 증가하는 수요를 지원하도록 서비스를 업그레이드하면 이러한 문제가 해결될 수 있습니다.",
+        "Q23": "봇이 왜 저를 차단하나요?",
+        "A23": "거래가 완료되거나 만료되면 계정이 차단됩니다. 차단을 통해 서버에서 내보내 다른 사용자를 위한 공간을 확보할 수 있습니다. 걱정하지 마세요. 즉시 차단이 해제되어 사이트를 계속 이용할 수 있습니다.",
+        "Q24": "사이트 잔액을 받지 못했습니다",
+        "A24": "사이트 잔액을 받지 못했다면 사이트를 새로고침하고 몇 분간 기다리세요. 시간이 지나도 표시되지 않으면 Discord의 \"Support\"에 문의하세요.",
+        "Q25": "특정 아이템의 재고 한도는 어떻게 확인하나요?",
+        "A25": "저희에게 판매할 수 있는 아이템 수량을 확인하려면 \"모든 스킨\"으로 이동해 궁금한 아이템을 입력하세요. 해당 아이템의 과잉 재고 한도가 표시되며 한도에 도달하면 같은 아이템을 더 이상 추가할 수 없습니다."
+      },
+      "HERO_SUBTITLE": "최고의 Murder Mystery 2 거래 플랫폼 BloxSwaps에 관한 모든 질문의 답을 확인하세요",
+      "SEARCH_PLACEHOLDER": "질문 검색...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "검색 지우기",
+      "CHIP_TEXT": "자주 묻는 질문",
+      "CATEGORY_GENERAL": "일반",
+      "CATEGORY_TRADING": "거래",
+      "CATEGORY_SECURITY": "보안",
+      "CATEGORY_ITEMS": "MM2 아이템",
+      "CATEGORY_BOT": "봇",
+      "ALL_QUESTIONS_TITLE": "모든 질문",
+      "BROWSE_BY_CATEGORY": "카테고리별로 모든 자주 묻는 질문을 둘러보세요",
+      "SEARCH_RESULTS_TITLE": "검색 결과",
+      "SEARCH_RESULTS_COUNT": "\"{searchTerm}\"에 대한 결과 {count, plural, one {#개} other {#개}}를 찾았습니다.",
+      "NO_RESULTS_FOUND": "검색과 일치하는 질문을 찾을 수 없습니다.",
+      "DISCORD_SUPPORT_TITLE": "아직 궁금한 점이 있나요? 커뮤니티에 참여하세요!",
+      "DISCORD_SUPPORT_PROMPT": "Discord에서 친절한 커뮤니티와 지원팀의 도움을 받으세요.",
+      "DISCORD_SUPPORT_BUTTON": "Discord 참여",
+      "POPULAR_QUESTIONS_TITLE": "인기 질문",
+      "POPULAR_QUESTIONS_SUBTITLE": "BloxSwaps에 관한 가장 일반적인 질문의 답을 빠르게 확인하세요"
+    },
+    "NOT_FOUND": {
+      "TITLE": "페이지를 찾을 수 없음",
+      "ERROR_CODE": "404 오류",
+      "MESSAGE": "찾으시는 페이지를 발견하지 못했습니다. 페이지가 이동되었거나 삭제되었을 수 있습니다.",
+      "RETURN_TO_HOME": "홈으로 돌아가기",
+      "MASCOT_ALT": "404 마스코트"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "예기치 않은 오류가 발생했습니다. 담당 팀에 알림이 전송되었습니다.",
+      "TRY_AGAIN": "다시 시도",
+      "SOMETHING_WENT_WRONG": "문제가 발생했습니다"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "BloxSwaps - 개인정보 처리방침",
+      "META_DESCRIPTION": "MM2 거래 봇 이용 시 데이터를 보호하고 사용하는 방법을 확인하세요. 개인정보 보호와 보안을 최우선으로 합니다. 전체 방침을 여기에서 확인하세요.",
+      "TITLE": "개인정보 처리방침",
+      "EFFECTIVE_DATE": "시행일: 2025년 5월 1일",
+      "INTRO": "BloxSwaps는 사용자의 개인정보를 중요하게 생각합니다. 본 개인정보 처리방침에서는 정보의 수집, 이용 및 보호 방법을 설명합니다.",
+      "SECTION_COLLECT_TITLE": "1. 수집하는 정보",
+      "SECTION_COLLECT_BODY_1": "다음 정보를 수집할 수 있습니다:",
+      "SECTION_COLLECT_ITEM_1": "Roblox 사용자 이름",
+      "SECTION_COLLECT_ITEM_2": "IP 주소",
+      "SECTION_COLLECT_ITEM_3": "이용 데이터(방문한 페이지, 수행한 작업 등)",
+      "SECTION_COLLECT_ITEM_4": "이용 환경 개선을 위한 쿠키",
+      "SECTION_COLLECT_BODY_2": "다음 정보는 수집하지 않습니다:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Roblox 비밀번호",
+      "SECTION_COLLECT_NOT_ITEM_2": "민감한 개인정보 또는 금융 정보",
+      "SECTION_USE_TITLE": "2. 정보 이용 방법",
+      "SECTION_USE_BODY_1": "수집한 데이터는 다음 목적으로 사용합니다:",
+      "SECTION_USE_ITEM_1": "플랫폼 운영 및 개선",
+      "SECTION_USE_ITEM_2": "악용 방지 및 보안 유지",
+      "SECTION_USE_ITEM_3": "거래 추적 및 검증",
+      "SECTION_USE_BODY_2": "개인 데이터를 제3자에게 판매하거나 공유하지 않습니다.",
+      "SECTION_COOKIES_TITLE": "3. 쿠키",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps는 다음 목적으로 쿠키를 사용할 수 있습니다:",
+      "SECTION_COOKIES_ITEM_1": "세션 정보 저장",
+      "SECTION_COOKIES_ITEM_2": "서비스 개선을 위한 사이트 이용 현황 추적",
+      "SECTION_COOKIES_BODY_2": "브라우저에서 쿠키를 비활성화할 수 있지만 일부 기능이 정상적으로 작동하지 않을 수 있습니다.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. 데이터 보호",
+      "SECTION_DATA_PROTECTION_BODY": "업계 표준 보안 방식을 사용해 데이터를 보호하기 위한 합리적인 조치를 취합니다. 다만 인터넷을 통한 어떠한 전송 방식도 100% 안전하다고 보장할 수 없습니다.",
+      "SECTION_THIRD_PARTY_TITLE": "5. 제3자 링크",
+      "SECTION_THIRD_PARTY_BODY": "서비스에는 외부 사이트 링크가 포함될 수 있습니다. 해당 사이트의 콘텐츠 또는 개인정보 보호 관행에 대해서는 책임지지 않습니다.",
+      "SECTION_CHILDREN_TITLE": "6. 아동의 개인정보 보호",
+      "SECTION_CHILDREN_BODY": "13세 미만 아동의 정보를 고의로 수집하지 않습니다. 그러한 정보 수집 사실을 알게 되면 삭제합니다.",
+      "SECTION_CHANGES_TITLE": "7. 방침 변경",
+      "SECTION_CHANGES_BODY": "본 방침은 주기적으로 업데이트될 수 있습니다. 서비스를 계속 이용하면 업데이트된 방침에 동의한 것으로 간주됩니다.",
+      "SECTION_CONTACT_TITLE": "8. 문의",
+      "SECTION_CONTACT_BODY": "본 방침에 관한 질문은 다음 이메일로 문의하세요:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "BloxSwaps - 환불 정책",
+      "META_DESCRIPTION": "MM2 봇 거래 환불 정책을 확인하세요. 환불 대상, 조건 및 대상 사례의 환불 요청 방법을 알아보세요.",
+      "TITLE": "환불 정책",
+      "HEADLINE": "환불 또는 거래 취소는 제공되지 않습니다.",
+      "PARAGRAPH_1": "BloxSwaps는 사용자가 좋아하는 MM2 아이템을 즉시 사고팔 수 있는 거래 플랫폼입니다. 거래가 완료되는 즉시 해당 아이템은 사이트에 등록되어 다른 사용자가 거래할 수 있게 됩니다.",
+      "PARAGRAPH_2": "아이템이 이미 판매되었을 수 있으므로 거래를 되돌릴 수 없습니다.",
+      "NOTICE": "거래를 완료하기 전에 충분히 확인하고 결과에 만족하는지 확인하세요!",
+      "CONTACT_TITLE": "문의",
+      "CONTACT_TEXT": "환불 정책에 관한 질문은 다음으로 문의하세요:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "BloxSwaps - 서비스 이용약관",
+      "META_DESCRIPTION": "MM2 봇을 이용하기 전에 서비스 이용약관을 확인하세요. 사용자의 권리와 책임, 분쟁 또는 오용 처리 방식을 알아보세요.",
+      "TITLE": "서비스 이용약관",
+      "EFFECTIVE_DATE": "시행일: 2025년 5월 1일",
+      "INTRO": "BloxSwaps에 오신 것을 환영합니다. 웹사이트에 접근하거나 이용하면 다음 서비스 이용약관을 준수하고 이에 구속되는 데 동의하는 것으로 간주됩니다. 동의하지 않는 경우 사이트를 이용하지 마세요.",
+      "SECTION_OVERVIEW_TITLE": "1. 개요",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps는 Roblox 게임 Murder Mystery 2 (MM2) 플레이어를 위해 설계된 독립적인 자동 거래 플랫폼입니다. 체계적이고 사용하기 쉬운 환경에서 아이템 거래를 지원합니다.",
+      "SECTION_OVERVIEW_BODY_2": "중요: BloxSwaps는 Roblox Corporation, Murder Mystery 2 또는 관련 개발사와 제휴 관계가 없으며, 이들로부터 보증받거나 운영되지 않습니다.",
+      "SECTION_ELIGIBILITY_TITLE": "2. 이용 자격",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2는 부모의 허가가 없는 경우 만 13세 이상만 이용할 수 있습니다. BloxSwaps에도 동일한 기준이 적용됩니다. 만 18세 미만인 경우 부모 또는 보호자의 허가를 받아야 합니다.",
+      "SECTION_ACCOUNT_TITLE": "3. 계정 및 이용",
+      "SECTION_ACCOUNT_BODY_1": "Roblox 계정과 BloxSwaps를 통해 이루어진 모든 활동에 대한 책임은 사용자에게 있습니다. BloxSwaps는 Roblox 계정에 접근하지 않으며, 계정의 안전은 사용자 본인의 책임임을 인정합니다.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "다음 행위를 하지 않는 데 동의합니다:",
+      "SECTION_ACCOUNT_ITEM_1": "플랫폼을 악용하거나 해킹 또는 리버스 엔지니어링하려는 시도",
+      "SECTION_ACCOUNT_ITEM_2": "서비스를 방해하는 자동화 도구(봇/스크립트) 사용",
+      "SECTION_ACCOUNT_ITEM_3": "사기, 기만 행위 또는 다른 사용자에 대한 악용",
+      "SECTION_TRADING_TITLE": "4. 거래 면책 조항",
+      "SECTION_TRADING_BODY": "BloxSwaps는 게임 내 기능을 이용한 거래를 지원하지만 게임 아이템의 이용 가능 여부, 가치 또는 영구성을 보장할 수 없습니다.",
+      "SECTION_TRADING_ITEM_1": "처리된 모든 거래는 최종 확정됩니다.",
+      "SECTION_TRADING_ITEM_2": "Roblox 또는 MM2 정책과 관련된 게임 내 변경이나 계정 차단에 대해서는 책임지지 않습니다.",
+      "SECTION_AFFILIATION_TITLE": "5. 제휴 관계 없음",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps는 독립적인 서비스이며 다음과 관련이 없습니다:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "해당 회사 또는 서비스와 관련된 개발자나 스튜디오",
+      "SECTION_MODIFICATIONS_TITLE": "6. 변경",
+      "SECTION_MODIFICATIONS_BODY": "언제든지 본 약관을 업데이트하거나 수정할 권리를 보유합니다. 서비스를 계속 이용하면 개정된 약관에 동의한 것으로 간주됩니다.",
+      "SECTION_LIABILITY_TITLE": "7. 책임 제한",
+      "SECTION_LIABILITY_BODY": "법률이 허용하는 최대 범위에서 BloxSwaps는 다음에 대해 책임지지 않습니다:",
+      "SECTION_LIABILITY_ITEM_1": "가상 아이템 분실",
+      "SECTION_LIABILITY_ITEM_2": "계정 차단/정지",
+      "SECTION_LIABILITY_ITEM_3": "플랫폼 중단 또는 서비스 오류",
+      "SECTION_CONTACT_TITLE": "8. 연락처",
+      "SECTION_CONTACT_BODY": "질문이나 우려 사항은 다음으로 문의하세요:"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "게시물을 찾을 수 없음",
+        "POST_NOT_FOUND_DESCRIPTION": "찾으시는 블로그 게시물을 발견하지 못했습니다.",
+        "DEFAULT_POST_TITLE": "블로그 게시물",
+        "DEFAULT_POST_DESCRIPTION": "흥미로운 블로그 게시물을 읽어보세요."
+      },
+      "BREADCRUMBS": {
+        "HOME": "홈",
+        "BLOG": "블로그",
+        "UNTITLED_CATEGORY": "제목 없는 카테고리",
+        "UNTITLED_POST": "제목 없는 게시물"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "목차"
+      },
+      "ALSO_READ": {
+        "TITLE": "함께 읽기",
+        "VIEW_MORE": "더 보기"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "블로그로 돌아가기",
+        "SUMMARY_LABEL": "핵심 요약",
+        "DEFAULT_COVER_IMAGE_ALT": "블로그 게시물 표지 이미지",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "작성자",
+        "BY_AUTHOR_PREFIX": "작성자: ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "함께 ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "즐겨보세요",
+        "LATEST_ARTICLES_TITLE_PREFIX": "최신 ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "게시물",
+        "ARTICLE_BADGE": "게시물",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "관련 게시물 이미지",
+        "FAQ_TITLE": "자주 묻는 <accent>질문</accent>"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "미리보기 모드 사용 중",
+        "DESCRIPTION": "초안 콘텐츠를 보고 있습니다."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "BloxSwaps 블로그 – Roblox 가이드, 뉴스 및 팁",
+        "DESCRIPTION": "BloxSwaps 팀의 최신 인사이트, 업데이트, 이야기를 살펴보세요. 거래 팁, 플랫폼 업데이트, 커뮤니티 주요 소식을 확인할 수 있습니다.",
+        "DESCRIPTION_PREFIX": "최신 인사이트, 업데이트, 이야기를 살펴보세요. 다음 주제의 게시물을 확인하세요:",
+        "DESCRIPTION_SUFFIX": "등 다양한 내용을 만나보세요.",
+        "OG_IMAGE_ALT": "블로그 대표 이미지"
+      },
+      "BREADCRUMBS": {
+        "HOME": "홈",
+        "BLOG": "블로그"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "가이드 및 뉴스",
+        "MAIN_SUBTITLE": "팀의 최신 인사이트, 업데이트, 이야기를 확인하세요",
+        "FEATURED_TITLE_PART_1": "추천",
+        "FEATURED_TITLE_PART_2": "게시물",
+        "BROWSE_TITLE_PART_1": "게임별",
+        "BROWSE_TITLE_PART_2": "둘러보기",
+        "LATEST_TITLE_PART_1": "최신",
+        "LATEST_TITLE_PART_2": "블로그"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "이전 게시물",
+        "NEXT": "다음 게시물"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {게시물 #개} other {게시물 #개}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "가이드, 가치, 코드 검색...",
+        "CLEAR": "검색 지우기",
+        "POPULAR_GAMES": "인기 게임",
+        "SEE_ALL_RESULTS": "\"{query}\"의 모든 결과 보기",
+        "NO_SUGGESTIONS": "일치하는 게시물 없음",
+        "RESULTS_TITLE_PART_1": "검색",
+        "RESULTS_TITLE_PART_2": "결과",
+        "NO_RESULTS": "\"{query}\"에 대한 게시물을 찾을 수 없습니다."
+      },
+      "NO_POSTS": {
+        "MESSAGE": "현재 블로그 게시물이 없습니다.",
+        "CHECK_BACK": "새 콘텐츠가 곧 추가될 예정입니다!"
+      },
+      "POST_CARD": {
+        "BY_AUTHOR_PREFIX": "작성자: "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "카테고리를 찾을 수 없음",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "찾으시는 카테고리를 발견하지 못했습니다.",
+        "TITLE_SUFFIX": "블로그 카테고리",
+        "DESCRIPTION_PREFIX": "다음 카테고리의 모든 게시물 보기:"
+      },
+      "BREADCRUMBS": {
+        "HOME": "홈",
+        "BLOG": "블로그",
+        "DEFAULT_CATEGORY_TITLE": "카테고리"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "카테고리 이미지",
+        "DEFAULT_DESCRIPTION": "이 카테고리에는 모든 수준의 플레이어가 게임을 더 잘 이해할 수 있도록 작성된 {game} 가이드, 거래 팁, 자료가 모여 있습니다. 업데이트와 변경 사항을 반영해 새로운 콘텐츠가 정기적으로 추가됩니다."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "다음 카테고리의 게시물:",
+        "DEFAULT_POST_IMAGE_ALT": "게시물 이미지",
+        "UNKNOWN_DATE": "날짜 알 수 없음"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "이 카테고리에 게시물이 없습니다.",
+        "BACK_TO_BLOG_LINK": "블로그로 돌아가기"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "이전",
+        "NEXT": "다음"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "작성자를 찾을 수 없음",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "찾으시는 작성자를 발견하지 못했습니다.",
+        "TITLE": "{name}의 최신 Roblox 뉴스 및 가이드 읽기",
+        "TITLE_PREFIX": "작성자별 게시물:",
+        "DESCRIPTION_PREFIX": "다음 작성자의 모든 게시물 읽기:",
+        "DESCRIPTION": "{name}이(가) 작성한 모든 BloxSwaps 게시물을 둘러보세요. Roblox 뉴스, MM2 가이드, 거래 팁, MM2 아이템 가치 분석을 확인할 수 있습니다."
+      },
+      "BREADCRUMBS": {
+        "HOME": "홈",
+        "BLOG": "블로그"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "작성자 프로필 이미지",
+        "ARTICLE_SINGULAR": "게시물",
+        "ARTICLE_PLURAL": "게시물"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "작성자별 게시물:",
+        "DEFAULT_POST_IMAGE_ALT": "게시물 이미지"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "이 작성자의 게시물을 찾을 수 없습니다.",
+        "BACK_TO_BLOG_LINK": "블로그로 돌아가기"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "이전",
+        "NEXT": "다음"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "MM2 가치",
+      "SUBTITLE": "실제 수요와 공급을 반영한 정확한 MM2 거래 가치입니다.",
+      "SEO": {
+        "TITLE": "MM2 가치 - 최신 아이템 거래 가치",
+        "DESC": "모든 MM2 아이템의 현재 가치를 확인하세요. 칼, 총, 펫의 최신 가격을 제공합니다. 정확한 가치를 활용해 공정하게 거래하고 컬렉션을 늘리세요."
+      },
+      "FILTERS": {
+        "TRIGGER": "필터",
+        "EXPAND": "필터 표시",
+        "COLLAPSE": "필터 숨기기",
+        "TRENDING": "인기 급상승",
+        "SEARCH_PLACEHOLDER": "이름으로 검색...",
+        "RARITY": "희귀도",
+        "TYPE": "유형",
+        "PRICE": "가격",
+        "SORT": "정렬",
+        "RESET": "필터 지우기",
+        "BROWSE_ALL": "전체",
+        "SCROLL_PREV": "이전으로 스크롤",
+        "SCROLL_NEXT": "다음으로 스크롤"
+      },
+      "SORT": {
+        "MARKET_DESC": "시장 가치: 높은 순 → 낮은 순",
+        "MARKET_ASC": "시장 가치: 낮은 순 → 높은 순",
+        "DEMAND_DESC": "수요: 높은 순 → 낮은 순",
+        "DEMAND_ASC": "수요: 낮은 순 → 높은 순",
+        "NAME_ASC": "이름: A → Z",
+        "NAME_DESC": "이름: Z → A"
+      },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "추적 중인 고유 아이템",
+        "TOTAL_COPIES": "추적 중인 총 보유 수량"
+      },
+      "TABLE": {
+        "COL_ITEM": "아이템",
+        "COL_NAME": "이름",
+        "COL_TYPE": "유형",
+        "COL_RARITY": "희귀도",
+        "COL_DEMAND": "수요",
+        "COL_MARKET": "가치",
+        "COL_CHANGE": "24시간 변동",
+        "COL_CHANGE_SHORT": "24시간",
+        "CHANGE_NEW": "신규",
+        "COL_SUPPLY": "공급량",
+        "COL_HOLDERS": "소유자",
+        "EMPTY": "표시할 아이템이 없습니다.",
+        "EMPTY_FILTERED": "이 필터와 일치하는 아이템이 없습니다.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "아이템 정보",
+        "ALL": "전체",
+        "DEMAND": "수요",
+        "EMPTY": "아직 가격 내역이 없습니다.",
+        "EMPTY_VOLUME": "아직 거래 내역이 없습니다.",
+        "LOWEST_VALUE": "최저 가치",
+        "HIGHEST_VALUE": "최고 가치",
+        "CURRENT_VALUE": "현재 가치",
+        "PRICE": "가격",
+        "VALUE": "가치",
+        "VOLUME": "거래량",
+        "BUY_VOLUME": "매수 거래량",
+        "SELL_VALUE": "판매 가치",
+        "SELL_VOLUME": "매도 거래량",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "더 보기",
+        "DELTA_FLAT": "변동 없음",
+        "DELTA_UNAVAILABLE": "신규 등록",
+        "CUSTOM_RANGE": "사용자 지정 범위",
+        "CHOOSE_DATES": "날짜 선택",
+        "CLEAR_RANGE": "범위 지우기",
+        "FORECAST": "전망",
+        "FORECAST_RISING": "상승",
+        "FORECAST_STABLE": "보합",
+        "FORECAST_DROPPING": "하락",
+        "FORECAST_RISING_REASON": "구매자가 판매자보다 많습니다",
+        "FORECAST_STABLE_REASON": "매수와 매도가 균형을 이루고 있습니다",
+        "FORECAST_DROPPING_REASON": "판매자가 구매자보다 많습니다"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "실시간 MM2 가치, 수요, 내역이 포함된 모든 {rarity} 희귀도 아이템입니다.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "MM2 Unique 가치",
+            "SEO_TITLE": "MM2 Unique 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 Unique 가치 목록을 확인하세요. 각 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Unique 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Unique는 MM2에서 Ancient보다 높은 최고 희귀도 등급입니다. 대부분의 Unique 아이템은 이벤트 순위표에 올라야 획득할 수 있어 매우 희귀합니다. 대다수 Unique 아이템은 거래할 수 없기 때문에 가치 목록에 표시되는 수가 매우 적습니다. Corrupt는 거래 가능한 유일한 Unique 무기로, 원래 2014년 데이터 손실 오류의 영향을 받은 플레이어에게 지급되었습니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Unique MM2 가치",
+                "PARAGRAPH": "거의 모든 Unique 아이템은 거래할 수 없으므로 이 페이지의 가치는 실제로 소유권을 이전할 수 있는 아이템만 반영합니다. 가격은 소유자가 얼마나 드물게 거래에 내놓는지에 따라 결정되며 일반적인 시장 변동은 크지 않습니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Unique 아이템을 거래하는 방법",
+                "PARAGRAPH": "Unique 아이템 거래는 흔하지 않으며 일반적으로 높은 등급의 아이템으로 강력한 제안을 해야 합니다. 거래를 확정하기 전에 MM2 거래 검사기로 제안이 아이템 가치에 맞는지 확인하세요. BloxSwaps에서 거래 가능한 Unique 아이템을 둘러보고 현재 재고를 확인할 수 있습니다."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2 Chroma 가치",
+            "SEO_TITLE": "MM2 Chroma 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 Chroma 가치 목록을 확인하세요. 각 Chroma 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Chroma 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Chroma 아이템은 MM2에서 가장 선호되는 무기 중 하나입니다. 색상이 움직이며 변화하는 효과가 있어 다른 모든 희귀도 등급과 시각적으로 구별됩니다. 특정 상자를 개봉해 Chroma 무기를 얻을 수 있지만 확률이 매우 낮아 대부분의 플레이어에게는 거래가 가장 현실적인 획득 방법입니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Chroma MM2 가치",
+                "PARAGRAPH": "Chroma 아이템은 MM2 거래 시장의 최상위권에 속합니다. 높은 수요와 제한된 공급이 가치를 결정하며 특정 아이템의 거래 활성도에 따라 가격이 자주 변합니다. 이 페이지의 목록은 실제 거래 활동을 기반으로 업데이트된 현재 시장 가치를 반영합니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Chroma 아이템을 거래하는 방법",
+                "PARAGRAPH": "Chroma 아이템은 꾸준한 수요 덕분에 가치가 잘 유지되어 거래에서 신뢰할 수 있는 자산으로 여겨집니다. Chroma 무기가 포함된 대부분의 거래에서는 여러 개의 고가 Godly 아이템이나 다른 Chroma 무기를 제안해야 합니다. 제안을 확정하기 전에 MM2 거래 검사기로 가치를 비교하고, BloxSwaps에서 거래 가능한 Chroma 아이템을 둘러본 뒤 즉시 거래하세요."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2 Vintage 가치",
+            "SEO_TITLE": "MM2 Vintage 가치 목록",
+            "SEO_DESC": "정기적으로 갱신되는 실시간 가격, 수요, 공급과 함께 MM2 Vintage 가치 목록을 확인하세요. 각 Vintage 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Vintage 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Vintage 아이템은 MM2 초창기에 등장했으며 이제 일반적인 게임 플레이로는 얻을 수 없는 무기입니다. 상자에서 나오거나 제작할 수 없으므로 거래만이 유일한 획득 방법입니다. 고정된 공급량과 역사적 의미가 현재 시장에서의 가치를 결정합니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Vintage MM2 가치",
+                "PARAGRAPH": "Vintage 아이템은 현재 이용 가능한 어떤 방식으로도 새로 얻을 수 없으므로 가치가 전적으로 거래 수요와 소유자가 얼마나 자주 판매하려 하는지에 따라 결정됩니다. 이 페이지의 가치는 현재 시장 활동을 반영하도록 정기적으로 업데이트됩니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Vintage 아이템을 거래하는 방법",
+                "PARAGRAPH": "Vintage 아이템은 Godly나 Chroma 무기보다 거래 빈도가 낮으므로 적절한 거래를 찾을 때 인내가 필요합니다. 제안하기 전에 MM2 거래 검사기로 현재 가치를 확인하고, BloxSwaps에서 Vintage 재고를 둘러보면 다른 플레이어와 직접 협상하지 않고도 선택지를 찾을 수 있습니다."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2 Ancient 가치",
+            "SEO_TITLE": "MM2 Ancient 가치 목록",
+            "SEO_DESC": "정기적으로 갱신되는 실시간 가격, 수요, 공급과 함께 MM2 Ancient 가치 목록을 확인하세요. 각 Ancient 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Ancient 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Ancient 아이템은 일반적인 게임 플레이로는 더 이상 얻을 수 없는 상위 등급 무기입니다. 명성과 가치 면에서 Chroma 아래에 있으며, 상자 개봉이나 제작으로 획득할 수 없어 거래만이 유일한 방법입니다. 제한된 공급량 때문에 가격이 높게 유지되지만 수요와 신규 아이템 출시에 따라 가치가 달라질 수 있습니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Ancient MM2 가치",
+                "PARAGRAPH": "Ancient 아이템은 MM2에서 가장 가치가 높은 무기 중 하나입니다. 공급량이 완전히 고정되어 있고 수요 변화의 영향이 더 크기 때문에 Godly보다 가격 변동성이 높은 편입니다. 이 페이지의 가치는 실제 거래 기록을 기반으로 한 현재 시장 데이터를 반영합니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Ancient 아이템을 거래하는 방법",
+                "PARAGRAPH": "Ancient 아이템을 거래하려면 일반적으로 Godly 또는 Chroma 무기를 강력하게 조합해 제안해야 합니다. 제안을 수락하기 전에 항상 MM2 거래 검사기로 거래가 공정한지 확인하세요. BloxSwaps에서 거래 가능한 Ancient 아이템을 둘러보고 반복적인 협상 없이 즉시 거래를 완료할 수도 있습니다."
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2 Godly 가치",
+            "SEO_TITLE": "MM2 Godly 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 현재 MM2 Godly 가치 목록을 확인하세요. 각 Godly의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Godly 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Godly 아이템은 MM2 거래의 중심입니다. 게임에서 가장 활발하게 거래되는 고가 무기이며 상자 개봉, 제작, 기간 한정 이벤트, 플레이어 거래로 획득할 수 있습니다. 대부분의 상위 등급 교환은 Godly 무기를 중심으로 이루어져 진지한 거래자에게 표준 화폐처럼 사용됩니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Godly MM2 가치",
+                "PARAGRAPH": "Godly 가치는 개별 아이템, 수요, 획득 방식에 따라 크게 다릅니다. 이벤트 전용 Godly는 공급이 제한되어 있어 제작 가능한 아이템보다 더 높은 가치를 유지하는 경우가 많습니다. 이 페이지에는 모든 현재 Godly 아이템이 포함되며 실제 거래 활동을 바탕으로 가치가 정기적으로 업데이트됩니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Godly 아이템을 거래하는 방법",
+                "PARAGRAPH": "Godly 아이템은 MM2 거래에서 유동성이 가장 높은 자산으로, 더 희귀한 등급보다 거래하기 쉽습니다. Chroma나 Ancient 아이템으로 상향 거래하거나 여러 개의 낮은 등급 아이템으로 나누어 거래할 때 자주 사용됩니다. 제안을 수락하기 전에 MM2 거래 검사기로 평가하고 BloxSwaps에서 Godly 아이템을 즉시 거래하세요."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2 Legendary 가치",
+            "SEO_TITLE": "MM2 Legendary 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 Legendary 가치 목록을 확인하세요. 각 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Legendary 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Legendary 아이템은 MM2에서 Godly보다 한 단계 낮습니다. 상자에서 나올 확률은 5%이며 희귀 조각 12개로 제작하거나 이벤트를 통해 얻을 수도 있습니다. 현재 칼과 총을 합쳐 50개가 넘는 Legendary 무기가 있어 아이템 수가 비교적 많은 희귀도 등급입니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Legendary MM2 가치",
+                "PARAGRAPH": "Legendary는 공급이 더 안정적이므로 상위 등급보다 가치 변동이 적습니다. 수요도 영향을 미치며 외형과 원래 획득 방식에 따라 일부 Legendary 아이템은 다른 아이템보다 눈에 띄게 높은 가치를 유지합니다. 이 페이지의 가치는 현재 시장 데이터를 반영합니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Legendary 아이템을 거래하는 방법",
+                "PARAGRAPH": "Legendary 아이템은 하나의 상위 등급 무기 가치에 맞추기 위해 여러 아이템을 묶는 거래에 자주 사용됩니다. 거래 전에 MM2 거래 검사기로 양쪽 총가치가 공정하게 맞는지 확인하세요. BloxSwaps에서 Legendary 아이템을 직접 찾아 거래할 수도 있습니다."
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2 Rare 가치",
+            "SEO_TITLE": "MM2 Rare 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 Rare 가치 목록을 확인하세요. 각 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Rare 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Rare 아이템은 MM2의 중간 등급 무기로 Uncommon과 Common보다는 높지만 Legendary와 Godly보다는 훨씬 낮습니다. 상자와 거래를 통해 획득할 수 있고 비교적 흔해 찾기 어렵지 않습니다. 대부분의 Rare 아이템은 가치가 보통 수준이며 주로 거래 가치를 맞추는 추가 아이템이나 인벤토리를 처음 구성하는 플레이어가 사용합니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Rare MM2 가치",
+                "PARAGRAPH": "Rare 아이템의 가치는 대체로 낮으며 의미 있는 거래 가치를 보유한 일부 예외적인 아이템만 있습니다. 이 페이지의 가치는 현재 시장 활동을 바탕으로 최신 상태로 유지되지만 이 등급에서는 큰 가격 변동이 드뭅니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Rare 아이템을 거래하는 방법",
+                "PARAGRAPH": "Rare 아이템은 여러 개를 묶어 하나의 상위 등급 아이템 가치에 맞출 때 주로 유용합니다. 거래를 확정하기 전에 MM2 거래 검사기로 제안이 공정한지 확인하세요. 빠르게 상향 거래하려면 BloxSwaps에서 Rare 아이템을 더 높은 가치의 무기로 즉시 교환할 수 있습니다."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2 Uncommon 가치",
+            "SEO_TITLE": "MM2 Uncommon 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 Uncommon 가치 목록을 확인하세요. 각 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Uncommon 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Uncommon 아이템은 MM2의 하위 등급 무기로 상자와 일반 플레이를 통해 쉽게 얻을 수 있습니다. 단독 거래 가치는 매우 낮으며 중요한 거래의 중심이 되는 경우가 드뭅니다. 대부분의 플레이어는 상자를 열 때 Uncommon 아이템을 자주 얻고 더 큰 거래 제안에 소량 추가합니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Uncommon MM2 가치",
+                "PARAGRAPH": "Uncommon 아이템은 MM2에서 가치가 가장 낮은 편이며 변동도 크지 않습니다. 이 페이지의 가치는 현재 시장 데이터를 기반으로 하지만 이 등급의 가격은 대체로 시간이 지나도 일정하게 유지됩니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Uncommon 아이템을 거래하는 방법",
+                "PARAGRAPH": "Uncommon 아이템은 개별적으로 거래할 가치가 거의 없습니다. 중간 등급 아이템의 가치에 맞추기 위해 더 큰 제안에 묶어 넣을 때 가장 유용합니다. 제안에 추가하기 전에 MM2 거래 검사기로 확인하고, 더 나은 아이템으로 교환하려면 BloxSwaps를 둘러보세요."
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2 Common 가치",
+            "SEO_TITLE": "MM2 Common 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 Common 가치 목록을 확인하세요. 각 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 Common 희귀도란 무엇인가요?",
+                "PARAGRAPH": "Common 아이템은 MM2에서 가장 자주 획득하는 무기입니다. 상자에서 흔히 나오고 거의 모든 플레이어가 얻을 수 있어 거래 가치가 매우 낮습니다. 중요한 거래에는 거의 사용되지 않지만 제안 가치를 조금 보완하는 용도로 추가할 수 있습니다."
+              },
+              "SECTION_2": {
+                "HEADING": "Common MM2 가치",
+                "PARAGRAPH": "Common 아이템은 게임에서 가치가 가장 낮습니다. 공급은 많고 수요는 적어 가격이 거의 변하지 않습니다. 이 페이지의 가치는 정기적으로 업데이트되지만 이 등급에서는 변경이 드뭅니다."
+              },
+              "SECTION_3": {
+                "HEADING": "MM2에서 Common 아이템을 거래하는 방법",
+                "PARAGRAPH": "Common 아이템은 단독 거래에서 활용도가 제한적입니다. 더 큰 제안의 총가치를 공정한 수준에 가깝게 맞추기 위해 간혹 추가됩니다. MM2 거래 검사기로 제안에서 차지하는 가치를 확인하고, 더 높은 가치의 아이템으로 교환하려면 BloxSwaps를 확인하세요."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2 크리스마스 상자 및 열쇠 가치",
+            "SEO_TITLE": "MM2 크리스마스 상자 및 열쇠 가치 목록",
+            "SEO_DESC": "포장지 상자와 시즌 열쇠를 포함한 현재 MM2 크리스마스 상자 및 열쇠 가치를 확인하세요. BloxSwaps에서 실시간 가격, 수요, 공급을 제공합니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 크리스마스 기타 아이템이란 무엇인가요?",
+                "PARAGRAPH": "크리스마스 기타 아이템은 열쇠와 선물 아이템을 포함해 MM2 크리스마스 이벤트에서 제공된 시즌 수집품입니다. 이벤트 기간에만 획득할 수 있었으며 모두 기타 카테고리로 분류됩니다. 이벤트가 끝난 지금은 거래만이 유일한 획득 방법입니다."
+              },
+              "SECTION_2": {
+                "HEADING": "크리스마스 MM2 가치",
+                "PARAGRAPH": "대부분의 크리스마스 기타 아이템은 개별 가치가 낮지만 Snowflake Key 2018 같은 오래된 이벤트 아이템은 공급량이 적어 가치가 조금 더 높습니다. 이 페이지의 가치는 현재 거래 활동을 바탕으로 정기적으로 업데이트됩니다."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2 할로윈 상자 및 열쇠 가치",
+            "SEO_TITLE": "MM2 할로윈 상자 및 열쇠 가치 목록",
+            "SEO_DESC": "해골 열쇠와 사탕을 포함한 현재 MM2 할로윈 상자 및 열쇠 가치를 확인하세요. BloxSwaps에서 가격, 수요, 공급을 매시간 업데이트합니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2의 할로윈 기타 아이템이란 무엇인가요?",
+                "PARAGRAPH": "할로윈 기타 아이템은 열쇠와 사탕 아이템을 포함해 MM2 할로윈 이벤트에서 제공된 시즌 수집품입니다. 모두 기타 카테고리로 분류되며 이벤트 기간에만 획득할 수 있었습니다. 현재는 거래만이 유일한 획득 방법입니다."
+              },
+              "SECTION_2": {
+                "HEADING": "할로윈 MM2 가치",
+                "PARAGRAPH": "할로윈 기타 아이템은 일반적으로 가치가 낮지만 Skeleton Key 2018 같은 이벤트 열쇠는 같은 카테고리의 다른 아이템보다 수요가 조금 더 높습니다. 이 페이지의 가치는 정기적으로 업데이트되는 현재 시장 데이터를 반영합니다."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "실시간 가치, 수요, 가격 내역이 포함된 모든 MM2 {type} 아이템입니다.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2 총 가치",
+            "SEO_TITLE": "MM2 총 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 총 가치 목록을 확인하세요. 각 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 총 가치",
+                "PARAGRAPH": "총은 MM2의 원거리 무기이며 칼, 펫과 함께 세 가지 주요 아이템 카테고리 중 하나입니다. Common 드롭부터 게임에서 가장 가치가 높은 Chroma 및 Ancient 아이템까지 모든 희귀도 등급에 존재합니다. 이 페이지에는 MM2의 모든 총 가치가 포함되며 현재 시장 활동을 바탕으로 정기적으로 업데이트됩니다."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2 총을 얻는 방법",
+                "PARAGRAPH": "MM2 총은 상자 개봉, 제작, 기간 한정 이벤트, 거래로 획득할 수 있습니다. Chroma 같은 높은 희귀도의 총은 상자에서 나올 확률이 매우 낮으므로 특정 무기를 노릴 때 거래가 가장 확실한 방법입니다. BloxSwaps에서 거래 가능한 총을 둘러보고 즉시 교환할 수 있습니다."
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2 칼 가치",
+            "SEO_TITLE": "MM2 칼 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 칼 가치 목록을 확인하세요. 각 아이템의 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 칼 가치",
+                "PARAGRAPH": "칼은 MM2의 주 무기이며 게임에서 가장 많이 거래되는 아이템 카테고리입니다. 모든 희귀도 등급에 걸쳐 있으며 MM2 거래 시장의 대부분을 차지합니다. 이 페이지에는 MM2의 모든 칼 가치가 포함되며 현재 시장 가격을 반영하도록 정기적으로 업데이트됩니다."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2 칼을 얻는 방법",
+                "PARAGRAPH": "칼은 상자, 제작, 이벤트, 거래를 통해 획득할 수 있습니다. 희귀하고 수요가 높은 칼은 거래 외의 방법으로 얻기 어려워 강력한 컬렉션을 구성할 때 거래가 가장 현실적인 선택입니다. BloxSwaps에서 거래 가능한 칼을 둘러보고 직접 교환할 수 있습니다."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2 펫 가치",
+            "SEO_TITLE": "MM2 펫 가치 목록",
+            "SEO_DESC": "정기적으로 업데이트되는 실시간 가격, 수요, 공급과 함께 전체 MM2 펫 가치 목록을 확인하세요. 각 아이템의 현재 가치를 알아보고 BloxSwaps에서 거래할 수 있습니다.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2 펫 가치",
+                "PARAGRAPH": "펫은 게임 중 캐릭터를 따라다니는 MM2의 장식용 동료입니다. 게임 플레이에는 영향을 주지 않지만 활발하게 수집되고 거래되며, 희귀한 펫은 상당한 가치를 지닙니다. 무기와 마찬가지로 여러 희귀도 등급이 있으며 이 페이지의 가치는 시장 활동을 바탕으로 정기적으로 업데이트됩니다."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2 펫을 얻는 방법",
+                "PARAGRAPH": "펫은 특정 상자 개봉과 거래로 획득할 수 있습니다. 높은 희귀도의 펫은 확률이 낮아 상자 개봉만으로 얻기 어렵기 때문에 특정 펫을 노릴 때는 거래가 가장 효과적입니다. BloxSwaps에서 거래 가능한 펫을 둘러보고 즉시 거래를 완료할 수 있습니다."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "홈",
+          "VALUES": "MM2 가치"
+        },
+        "BACK": "가치 목록으로 돌아가기",
+        "SEARCH_PLACEHOLDER": "아이템 검색...",
+        "SEARCH_EMPTY": "검색과 일치하는 아이템이 없습니다",
+        "MARKET_VALUE": "시장 가치",
+        "TRADE_FOR": "{name} 거래하기",
+        "COPY_LINK": "링크 복사",
+        "LINK_COPIED": "링크가 복사되었습니다!",
+        "CATEGORY": "카테고리",
+        "RARITY": "희귀도",
+        "DEMAND": "수요",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "낮음",
+          "MEDIUM": "보통",
+          "HIGH": "높음",
+          "VERY_HIGH": "매우 높음"
+        },
+        "VALUE_HISTORY": "가치 내역",
+        "SIMILAR_ITEMS": "유사한 아이템",
+        "SIMILAR_ITEMS_EMPTY": "유사한 아이템 없음",
+        "NOT_FOUND_TITLE": "아이템을 찾을 수 없음",
+        "SEO_TITLE": "Murder Mystery 2의 {name} 가치",
+        "SEO_DESC": "MM2에서 {name}의 현재 가치를 확인하고, 안전한 자동 거래와 빠른 전달을 제공하는 BloxSwaps에서 거래할 만한지 판단하세요.",
+        "FAQ_TITLE": "자주 묻는 질문",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2에서 {name}의 가치는 얼마인가요?",
+            "ANSWER": "현재 MM2에서 {name}의 가치는 {value}입니다. 이 가치는 실제 거래 활동을 기반으로 하며 현재 시장을 반영하도록 정기적으로 업데이트됩니다."
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2에서 {name}의 희귀도는 무엇인가요?",
+            "ANSWER": "{name}은(는) MM2의 {rarity} 희귀도 아이템입니다."
+          },
+          "ITEM_3": {
+            "QUESTION": "{name}은(는) MM2에서 거래하기 좋은 아이템인가요?",
+            "ANSWER_VERY_HIGH": "{name}은(는) 수요가 매우 높아 고가 아이템 중에서도 비교적 쉽게 거래할 수 있습니다.",
+            "ANSWER_HIGH": "{name}은(는) 수요가 높아 거래 상대를 찾기 어렵지 않습니다.",
+            "ANSWER_MEDIUM": "{name}은(는) 수요가 보통입니다. 거래할 수 있지만 적절한 제안을 찾는 데 시간이 더 걸릴 수 있습니다.",
+            "ANSWER_LOW": "{name}은(는) 수요가 낮아 거래를 완료하기 어렵고 가치가 변동될 수 있습니다.",
+            "ANSWER_NONE": "{name}은(는) 아직 추적 중인 수요 수준이 없으므로 현재 플레이어 관심도에 따라 거래 활동이 달라집니다."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2 아이템 가치는 얼마나 자주 바뀌나요?",
+            "ANSWER": "MM2 아이템 가치는 수요, 공급, 게임 업데이트에 따라 변합니다. BloxSwaps는 실제 거래 활동을 반영하도록 가치를 정기적으로 업데이트하므로 표시되는 가격은 현재 시장에 맞게 유지됩니다."
+          },
+          "ITEM_5": {
+            "QUESTION": "MM2에서 {name}은(는) 어디에서 거래할 수 있나요?",
+            "ANSWER": "BloxSwaps에서 {name}을(를) 직접 거래할 수 있습니다. 거래 가능한 인벤토리를 둘러보고 표시된 가격에 맞는 계정 아이템을 추가하면 자동화 시스템을 통해 즉시 거래가 완료됩니다."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "MM2 거래 가치",
+            "PARAGRAPH_1": "MM2 가치는 칼, 총, 펫을 포함해 게임에서 거래 가능한 모든 아이템에 부여되는 수치입니다. 각 수치는 플레이어 시장에서 아이템의 현재 가치를 나타내며 거래 양쪽이 조건이 공정한지, 한쪽에 치우쳤는지, 또는 거래할 가치가 없는지를 판단하는 데 사용됩니다.",
+            "PARAGRAPH_2": "각 아이템에는 고유한 점수가 있으며 이 점수는 시간이 지나면서 변합니다. 지난달 특정 가치였던 Godly가 오늘은 수요와 시장 활동에 따라 더 높거나 낮은 가치를 가질 수 있습니다."
+          },
+          "SECTION_2": {
+            "HEADING": "MM2 아이템 희귀도",
+            "INTRO": "MM2 아이템은 희귀도 등급으로 나뉩니다. 등급은 가치에 큰 영향을 주지만 수요와 이용 가능 여부도 그만큼 중요합니다.",
+            "LIST_ITEMS": {
+              "1": "<unique>Unique</unique>(예: Corrupt): 가장 높은 희귀도이지만 대부분 보상으로 지급되고 거래할 수 없어 거래에 거의 등장하지 않습니다.",
+              "2": "<ancient>Ancient</ancient>(예: Elderwood Scythe): 등급 내 아이템 수가 매우 적어 극도로 희귀하며 게임에서 가장 높은 가치에 속합니다.",
+              "3": "<chroma>Chroma</chroma>(예: Chroma Luger): Godly 아이템의 색상 변환 버전으로 일반 Godly보다 희귀하고 가치가 훨씬 높습니다.",
+              "4": "<godly>Godly</godly>(예: Luger): 가장 활발하게 거래되는 상위 등급 아이템입니다. 숙련된 거래자 대부분이 여러 개를 보유하며 고가 거래의 대부분을 차지합니다.",
+              "5": "<vintage>Vintage</vintage>(예: Ghost): 원작 Murder Mystery 게임에서 이전된 무기로 다른 방법으로는 더 이상 획득할 수 없습니다. 희소성이 가치의 원천입니다.",
+              "6": "<legendary>Legendary</legendary>(예: Cotton Candy): Godly 아래 등급이며 주로 상향 거래의 중간 단계로 사용됩니다. 플레이어는 여러 개를 모아 하나의 Godly와 거래합니다.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon>, <common>Common</common>: 가치가 낮은 하위 등급으로 주로 초반 거래에 사용하거나 상위 등급 아이템과 거래하기 위해 묶어서 제안합니다.",
+              "8": "<pet>펫</pet>(예: Mr. Reindeer): 별도의 희귀도 등급을 따릅니다. 순수 장식용이며 게임 플레이에 영향을 주지 않지만 거래할 수 있고 희귀도와 수요가 가치를 결정합니다."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "MM2 가치 목록 이용 방법",
+            "PARAGRAPH_1": "BloxSwaps MM2 가치 목록에는 게임에서 거래 가능한 모든 아이템이 포함되며 실제 거래 동향에 따라 자동으로 업데이트됩니다. 아이템을 확인하려면 목록을 열고 이름으로 검색하세요. 각 항목에는 현재 가치와 희귀도, 수요 점수가 표시됩니다.",
+            "PARAGRAPH_2": "거래를 시작하기 전에 양쪽의 모든 아이템 가치를 확인하고 합계를 비교하세요. 내 쪽이 더 높으면 가치상 손해입니다. 양쪽이 비슷하면 공정한 거래입니다. 상대방이 더 많이 제안하면 나에게 유리한 거래입니다. 더 빠르게 확인하려면 <link>MM2 거래 검사기</link>에 양쪽 아이템을 입력해 즉시 이득, 공정, 손해 결과를 확인하세요."
+          },
+          "SECTION_4": {
+            "HEADING": "가치는 어떻게 결정되나요?",
+            "PARAGRAPH_1": "MM2에는 공식적인 게임 내 가격 체계가 없습니다. 모든 가치는 개발자가 정한 것이 아니라 실제 거래 활동을 바탕으로 커뮤니티에서 형성됩니다.",
+            "PARAGRAPH_2": "아이템 가치에는 여러 요인이 영향을 줍니다. 자연스럽게 얻기 어려운 아이템일수록 점수가 높기 때문에 희귀도가 가장 큰 역할을 합니다. 수요도 똑같이 중요합니다. 아이템이 희귀해도 원하는 플레이어가 적으면 가치가 낮을 수 있습니다. 획득 방식도 영향을 주며, 아직 상자에서 얻을 수 있는 아이템보다 거래로만 획득할 수 있는 아이템이 일반적으로 더 높은 점수를 받습니다. 시즌 및 한정 아이템은 이벤트나 한정 기간이 끝나는 순간 공급이 중단되므로 일반 아이템보다 변동성이 큰 편입니다.",
+            "PARAGRAPH_3": "시장은 계속 움직이며 어떤 가치도 고정되어 있지 않습니다. 아이템은 신규 출시, 커뮤니티 관심의 변화, 플레이어의 실제 거래 방식에 따라 상승하거나 하락합니다."
+          }
+        },
+        "FAQ_TITLE": "자주 묻는 질문",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2 가치란 무엇인가요?",
+            "ANSWER": "MM2 가치는 Murder Mystery 2 거래에서 아이템의 가치를 나타내는 커뮤니티 기반 가격입니다. 게임 개발자가 정하는 것이 아니므로 거래 활성도, 희귀도, 원하는 플레이어 수에 따라 변합니다."
+          },
+          "ITEM_2": {
+            "QUESTION": "MM2에서 가장 가치가 높은 아이템은 무엇인가요?",
+            "ANSWER": "Nik's Scythe는 현재 1,100,000으로 표시된 MM2 최고 가치 아이템입니다. 상자, 이벤트, 제작으로 제공된 적이 없는 Ancient 희귀도의 칼이며 게임 제작자 Nikilis와 소수의 신뢰받는 플레이어에게만 지급되었습니다."
+          },
+          "ITEM_3": {
+            "QUESTION": "BloxSwaps의 MM2 가치는 얼마나 자주 업데이트되나요?",
+            "ANSWER": "BloxSwaps의 가치는 현재 거래 활동을 바탕으로 정기적으로 업데이트됩니다. 가격은 각 시점에 아이템이 실제로 거래되는 수준을 반영하므로 오래된 추정치가 아닌 정확한 시장 데이터를 확인할 수 있습니다."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2에서 수요와 가치의 차이는 무엇인가요?",
+            "ANSWER": "가치는 거래에서 아이템이 지닌 가격입니다. 수요는 플레이어가 해당 아이템을 얼마나 적극적으로 찾는지를 나타냅니다. 고가 아이템도 적극적으로 거래하려는 플레이어가 적으면 수요가 낮을 수 있고, 저가 아이템도 널리 선호되면 수요가 높을 수 있습니다. 거래할 가치가 있는지 판단할 때 두 요소를 모두 고려해야 합니다."
+          }
+        }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "유통량",
+        "HOLDERS": "소유자",
+        "AVG_PER_OWNER": "소유자당 평균",
+        "TOP_HOLDERS": "최다 보유자",
+        "PUBLIC_ONLY_NOTE": "공급량은 확인된 모든 아이템 수량을 집계합니다. 공개 프로필을 사용하는 소유자만 표시됩니다.",
+        "NO_HOLDERS": "아직 이 아이템을 보유한 공개 사용자가 없습니다.",
+        "HOLDER_COLUMN": "보유자",
+        "SHARE_COLUMN": "점유율",
+        "OWNED_COLUMN": "보유 수량"
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2 거래 검사기 | WFL 계산기",
+        "DESC": "거래 전에 MM2 거래가 이득, 공정 또는 손해인지 확인하세요. BloxSwaps MM2 거래 검사기는 정확한 데이터로 아이템 가치를 즉시 분석합니다."
+      },
+      "TITLE": "MM2 거래 검사기",
+      "SUBTITLE": "MM2 거래가 이득, 공정 또는 손해인지 확인하세요",
+      "YOUR_OFFER": "내 제안",
+      "THEIR_OFFER": "상대방의 제안",
+      "ADD_ITEM": "아이템 추가",
+      "CLEAR_ALL": "지우기",
+      "TOTAL_VALUE": "가치",
+      "RESULT": {
+        "WIN": "이득",
+        "FAIR": "공정",
+        "LOSS": "손해",
+        "EMPTY": "확인하려면 양쪽에 아이템을 추가하세요"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "아이템 검색",
+        "PLACEHOLDER": "이름으로 검색...",
+        "NO_RESULTS": "아이템을 찾을 수 없음",
+        "ALREADY_ADDED": "이미 추가됨"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "아이템 편집",
+        "QUANTITY": "수량",
+        "REMOVE": "아이템 제거"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "MM2 거래 계산기",
+        "PARAGRAPH_1": "거래 검사기를 사용하면 거래를 수락하기 전에 가치가 있는지 확인할 수 있습니다. 내가 제안하는 아이템의 총가치와 상대방이 제안하는 아이템의 총가치를 비교해 거래가 이득인지, 공정한지, 손해인지 보여줍니다.",
+        "PARAGRAPH_1B": "BloxSwaps 거래 검사기는 현재 시장 활동을 기반으로 한 가장 정확한 가치를 사용하므로 실제 거래에서 아이템이 지닌 가치를 반영한 실시간 데이터로 판단할 수 있습니다. 나에게 유리한 조건을 찾을 때까지 여러 거래 조합을 시험해 볼 수 있어 현명하게 협상하고 잘못된 판단으로 가치 있는 아이템을 잃는 일을 방지하기 쉽습니다.",
+        "HEADING_2": "MM2 거래 검사기 이용 방법",
+        "PARAGRAPH_2_INTRO": "BloxSwaps 거래 검사기는 간단하게 사용할 수 있습니다. 다음 단계를 따르세요:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "MM2 거래 검사기로 이동합니다",
+          "2": "\"내 제안\" 섹션에 내가 제안하는 아이템을 입력합니다",
+          "3": "\"상대방의 제안\" 섹션에 상대 거래자가 제안하는 아이템을 입력합니다",
+          "4": "각 섹션 상단에 총가치가 표시됩니다"
+        },
+        "PARAGRAPH_2_OUTRO": "양쪽 가치를 확인한 뒤 비교해 거래할 만한지 판단하세요. 내 쪽 가치가 상대방보다 낮으면 이득인 거래입니다. 양쪽 가치가 같거나 매우 비슷하면 공정한 거래입니다. 내 쪽 가치가 더 높으면 손해이므로 다시 생각하거나 더 나은 아이템을 요청하세요. 아이템의 실제 가치보다 낮게 넘기지 않도록 모든 거래를 수락하기 전에 이 정보를 확인하세요.",
+        "HEADING_3": "MM2에서 WFL이란 무엇인가요?",
+        "PARAGRAPH_3": "WFL은 Win, Fair, Loss의 약자로 이득, 공정, 손해를 뜻합니다. Murder Mystery 2 거래자가 거래 전에 예상 결과를 설명할 때 사용하는 용어입니다. 내 아이템을 다른 사람의 아이템과 교환할 때 WFL 결과는 가치를 더 얻는지, 비슷하게 교환하는지, 받는 것보다 더 많이 내주는지를 알려줍니다.",
+        "PARAGRAPH_3B": "이득은 받는 아이템의 가치가 제공하는 아이템보다 높다는 뜻입니다. 공정한 거래는 양쪽 가치가 거의 같다는 뜻입니다. 손해는 받는 가치보다 더 많은 가치를 제공한다는 뜻입니다.",
+        "PARAGRAPH_3C": "대부분의 MM2 거래자는 사기를 당하거나 아이템 가치를 낮게 평가하지 않도록 거래에 동의하기 전에 WFL 상태를 확인합니다. 아이템 가치는 수요와 희귀도에 따라 변하므로 지난주에는 공정했던 거래가 오늘은 손해일 수 있습니다. 게임 초보자일 때뿐 아니라 거래할 때마다 현재 가치를 확인해야 하는 이유입니다.",
+        "PARAGRAPH_3D": "MM2 거래 검사기는 최신 <valuesLink>MM2 가치</valuesLink>를 불러와 WFL 결과를 즉시 계산하므로 거래를 확정하기 전에 현재 조건을 정확히 알 수 있습니다.",
+        "FAQ_TITLE": "자주 묻는 질문",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "공정한 MM2 거래란 무엇인가요?",
+            "PARAGRAPH_1": "공정한 MM2 거래는 양쪽 아이템의 총가치가 같거나 매우 비슷한 거래입니다. 수락하기 전에 BloxSwaps 거래 검사기로 양쪽을 비교하세요."
+          },
+          "ITEM_2": {
+            "QUESTION": "BloxSwaps 거래 검사기의 가치는 얼마나 정확한가요?",
+            "PARAGRAPH_1": "BloxSwaps 거래 검사기는 현재 시장 활동을 기반으로 한 가치를 사용하므로 각 시점에 아이템이 실제로 거래되는 수준을 반영합니다. 수요 변화와 신규 아이템 출시를 따라가도록 가치가 정기적으로 업데이트됩니다."
+          },
+          "ITEM_3": {
+            "QUESTION": "계정 없이 거래 검사기를 사용할 수 있나요?",
+            "PARAGRAPH_1": "예. BloxSwaps 거래 검사기는 무료이며 계정이 필요하지 않습니다. 양쪽에 아이템을 추가하면 계산기가 나머지를 처리합니다."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2 아이템 가치는 왜 변하나요?",
+            "PARAGRAPH_1": "가치는 공급, 수요, 게임 업데이트에 따라 변합니다. 새 이벤트가 특정 아이템의 수요를 높일 수 있고, 아이템을 더 쉽게 얻을 수 있게 되면 일반적으로 가치가 하락합니다. 거래할 때마다 가치를 확인하면 최신 상태를 유지할 수 있습니다."
+          },
+          "ITEM_5": {
+            "QUESTION": "거래 검사기와 가치 목록의 차이는 무엇인가요?",
+            "PARAGRAPH_1": "가치 목록은 개별 아이템의 가치를 보여줍니다. 거래 검사기는 해당 가치를 사용해 거래 양쪽의 총합을 비교하고 조건이 공정한지, 이득인지, 손해인지 명확하게 보여줍니다."
+          }
+        }
+      }
+    },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "활성 MM2 거래 서버 전체",
+        "DESC": "활성 MM2 거래 서버를 한곳에서 확인하세요. 적합한 거래 커뮤니티와 연결하고 BloxSwaps에서 안전한 자동 거래를 진행할 수 있습니다."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2 서버",
+        "TITLE": "MM2 <accent>거래 서버</accent>",
+        "SUBTITLE": "실제로 거래하려는 플레이어를 찾기는 쉽지 않습니다. 활성 MM2 거래 서버를 모두 모아 두었으므로 거래자로 가득한 서버에 바로 참여할 수 있습니다.",
+        "TAG_DEVICES": "모바일, 태블릿 및 PC 지원",
+        "TAG_ACTIVE": "활성 거래자",
+        "TAG_FREE": "무료 참여"
+      },
+      "FEATURED": {
+        "BADGE": "BloxSwaps 공식 서버",
+        "NAME": "BloxSwaps 거래 서버",
+        "DESCRIPTION": "BloxSwaps 커뮤니티와 안전하게 거래할 수 있도록 직접 관리하는 MM2 서버입니다. 빠르고 공정한 교환을 위해 만들어졌습니다.",
+        "STAT_MODERATED": "관리됨"
+      },
+      "SERVERS_HEADING": "커뮤니티 MM2 거래 서버",
+      "SERVERS_SUBHEADING": "아래에서 원하는 서버를 선택해 참여하세요. 서버가 가득 찼다면 다른 서버를 시도하세요.",
+      "SERVER_NAME": "거래 서버 {number}",
+      "JOIN": "서버 참여",
+      "COPY": "복사",
+      "COPIED": "복사됨",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "MM2 거래 서버",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2에는 게임 내 거래 시스템이 있지만 일반 서버가 항상 활성 거래자를 찾기에 가장 좋은 곳은 아닙니다. 일반 서버의 대부분 플레이어는 인벤토리를 둘러보는 대신 경기를 하러 오기 때문에 멈춰서 거래를 협상할 사람을 찾기 어렵습니다.",
+        "INTRO_PARAGRAPH_2": "거래 서버는 이러한 문제를 해결하기 위해 마련되었습니다. 서버에 있는 모든 사람이 거래를 목적으로 모인 전용 공간으로, 칼, 총, 기타 아이템 거래 조건을 찾는 플레이어로 가득한 로비입니다.",
+        "INTRO_PARAGRAPH_3": "직접 링크로 접속하며 이용 가능한 서버가 수십 개 있지만 품질 차이가 큽니다. 비활성 서버도 있고 오래된 링크도 있으며 낯선 사람과 공정한 거래를 찾는 과정도 항상 간단하지 않습니다. 서버 수는 많지만 링크가 끊기거나 서버가 비활성화되는 경우가 자주 발생합니다. 이 페이지에 표시된 모든 서버는 검증되고 최신 상태로 유지되므로 언제나 작동하는 링크를 이용할 수 있습니다.",
+        "HEADING_1": "MM2 거래 서버란 무엇인가요?",
+        "PARAGRAPH_1": "MM2 거래 서버는 아이템 거래 전용 비공개 서버입니다. 일반 MM2 서버와 똑같아 보이지만 표준 서버 브라우저가 아닌 직접 링크를 통해서만 접속할 수 있습니다.",
+        "PARAGRAPH_1B": "환경은 익숙해 보이지만 일반 서버와 다르게 작동합니다. 코인이 생성되지 않고 XP를 얻을 수 없으며 하드코어와 어쌔신 같은 모드도 이용할 수 없습니다. 거래에만 집중하므로 진행 방식이 간단하고 플레이어가 일반 게임 서버처럼 이용하는 것을 방지합니다.",
+        "PARAGRAPH_1C": "로비의 모든 플레이어가 적극적으로 거래를 찾고 있으므로 일반 서버보다 훨씬 많은 제안을 접할 수 있습니다. 특정 Godly 칼이나 희귀 아이템, 또는 공정한 업그레이드를 원하는 플레이어가 모이기 때문에 MM2에서 가장 활발한 거래 환경을 제공합니다.",
+        "HEADING_2": "MM2 거래 서버 참여 방법",
+        "PARAGRAPH_2_INTRO": "거래 서버 참여에는 몇 초밖에 걸리지 않습니다. 다음 단계를 따르세요:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Roblox 설정을 열고 \"누가 나를 비공개 서버에 초대할 수 있나요?\"를 \"모든 사람\"으로 설정하세요. 이 설정이 없으면 서버 링크가 작동하지 않습니다.",
+          "2": "MM2 계정이 레벨 10 이상인지 확인하세요. 해당 레벨에 도달할 때까지 거래가 잠겨 있습니다. 계정이 13세 미만으로 등록되어 있다면 Roblox 개인정보 보호 제한으로 인해 거래 서버 링크에 참여할 수 없습니다.",
+          "3": "위 목록에서 원하는 서버를 선택하고 링크를 클릭해 Roblox를 통해 바로 참여하세요.",
+          "4": "로비에 들어가면 플레이어 이름을 클릭하고 \"거래\"를 선택해 거래 요청을 보내세요.",
+          "5": "서버가 가득 찼다면 목록으로 돌아가 다른 서버를 시도하세요."
+        },
+        "HEADING_3": "MM2 거래 서버 이용 팁",
+        "TIPS_INTRO": "거래 서버에서는 활성 거래자로 가득한 로비에 들어갈 수 있지만 나쁜 거래는 거래하지 않는 것보다 더 좋지 않습니다. 참여하기 전에 주의할 점을 알고 있으면 큰 도움이 됩니다.",
+        "TIPS_VALUES": "신규 플레이어가 가장 자주 하는 실수는 거래 전에 아이템 가치를 확인하지 않는 것입니다. 인상적으로 보이는 아이템의 가치가 낮을 수 있고 평범해 보이는 아이템이 훨씬 더 가치 있을 수도 있습니다. 제안을 수락하기 전에 항상 최신 <valuesLink>MM2 가치</valuesLink> 페이지를 확인하세요.",
+        "TIPS_DEMAND": "표시된 가치만큼 수요도 중요합니다. 서류상 가치가 높아도 수요가 낮으면 다시 거래하기 어려울 수 있습니다. 수요가 높은 아이템은 거래가 쉽고 가치를 더 안정적으로 유지하는 경향이 있습니다.",
+        "TIPS_CHECKER": "양쪽에 여러 아이템이 포함된 거래는 머릿속으로 가치를 계산하기 어렵습니다. 거래를 확정하기 전에 반드시 <checkerLink>MM2 거래 검사기</checkerLink>를 사용해 공정한 조건인지 빠르게 확인하세요.",
+        "TIPS_SCAMS": "사기도 주의해야 합니다. 흔한 수법 중 하나는 마지막 순간 바꿔치기로, 거래자가 확인 직전에 고가 아이템을 제거합니다. 수락을 누르기 전에 항상 양쪽을 다시 확인하고 아무리 설득력 있어 보여도 신뢰 거래는 하지 마세요. 전반적으로 더 안전한 거래 경험을 원한다면 자동화 시스템을 통해 <tradeLink>MM2 아이템을 거래</tradeLink>할 수 있습니다.",
+        "FAQ_TITLE": "자주 묻는 질문",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "MM2에서 거래하려면 특정 레벨이 필요한가요?",
+            "PARAGRAPH_1": "예. MM2에서 거래하려면 최소 레벨 10이어야 합니다. 해당 레벨에 도달하면 추가 절차 없이 거래 기능이 자동으로 잠금 해제됩니다."
+          },
+          "ITEM_2": {
+            "QUESTION": "왜 MM2 거래 서버에 참여할 수 없나요?",
+            "PARAGRAPH_1": "가장 흔한 원인은 Roblox 개인정보 보호 설정입니다. Roblox 계정 설정에서 \"누가 나를 비공개 서버에 초대할 수 있나요?\"가 \"모든 사람\"으로 설정되어 있는지 확인하세요. 계정이 13세 미만으로 등록되어 있다면 Roblox 개인정보 보호 제한으로 인해 거래 서버 링크에 참여할 수 없습니다."
+          },
+          "ITEM_3": {
+            "QUESTION": "MM2 거래가 공정한지 어떻게 알 수 있나요?",
+            "PARAGRAPH_1": "수락하기 전에 관련된 모든 아이템의 가치를 확인하세요. BloxSwaps MM2 가치 목록에서 개별 아이템 가치를 조회하거나 양쪽에 여러 아이템이 포함된 경우 MM2 거래 검사기를 사용할 수 있습니다."
+          },
+          "ITEM_4": {
+            "QUESTION": "MM2 거래 서버에서 사기를 당할 수 있나요?",
+            "PARAGRAPH_1": "사기는 실제로 발생합니다. 가장 흔한 유형은 거래자가 확인 직전에 고가 아이템을 제거하는 마지막 순간 바꿔치기와, 숙련된 거래자가 아이템 가치를 모르는 신규 플레이어에게 의도적으로 터무니없이 낮은 제안을 하는 가치 속이기입니다. 수락하기 전에 항상 가치를 확인하고 양쪽을 꼼꼼히 검토하며 신뢰 거래는 절대 하지 마세요."
+          },
+          "ITEM_5": {
+            "QUESTION": "MM2에서 어떤 아이템을 거래할 수 있나요?",
+            "PARAGRAPH_1": "칼, 총, 펫을 포함한 대부분의 아이템을 거래할 수 있습니다. 일부 이벤트 보상과 기본 아이템 등은 거래할 수 없습니다. 거래 창에 표시되지 않는 아이템은 거래할 수 없습니다."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - 즉시 MM2 거래 웹사이트",
+        "DESC": "BloxSwaps에서 MM2 아이템을 즉시 거래하세요. 24시간 연중무휴 자동 봇 시스템, 수천 개의 아이템, 2분 이내에 완료되는 안전한 거래를 제공합니다."
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>안전하고 즉시 완료되는</accent> MM2 아이템 거래!",
+        "SUBTITLE": "<accent>사기 걱정 없이 빠르고 간편하게</accent> 원하는 MM2 아이템을 받으세요.",
+        "DESCRIPTION": "가장 발전된 MM2 거래 웹사이트에서 수천 명의 거래자와 함께하세요. 24시간 연중무휴 봇 시스템으로 즉시 거래하고 희귀 무기를 이용하며 2분 이내에 안전한 거래를 완료할 수 있습니다.",
+        "CTA_BUTTON": "거래 시작",
+        "STATS": {
+          "TRADES_COMPLETED": "완료된 거래",
+          "REGISTERED_USERS": "등록 사용자",
+          "MM2_ITEMS_AVAILABLE": "거래 가능한 MM2 아이템",
+          "LIVE_SUPPORT": "실시간 지원"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "좋아하는 <accent>크리에이터가 신뢰하는 서비스</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "<accent>가장 많이 거래된 MM2</accent> 아이템"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "<accent>간단한 3단계</accent>로 거래를 시작하세요!",
+        "VIDEO_PROGRESS_ARIA": "동영상 진행률",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "계정 연결",
+            "DESCRIPTION": "Roblox 사용자 이름으로 로그인해 시작하세요. 100% 안전하며 비밀번호를 절대 요구하지 않습니다. 인벤토리도 즉시 스캔됩니다."
+          },
+          "STEP_2": {
+            "HEADING": "거래 선택",
+            "DESCRIPTION": "교환할 기존 아이템을 선택한 다음, 방대한 상점에서 새롭게 받을 원하는 아이템을 고르세요."
+          },
+          "STEP_3": {
+            "HEADING": "즉시 교환",
+            "DESCRIPTION": "확인을 클릭한 뒤 Roblox에서 봇을 친구로 추가하거나 게임 서버에 직접 참여하면 봇이 새 아이템을 즉시 거래해 줍니다!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "더 이상\n사기 걱정 없이",
+            "DESCRIPTION": "낯선 사람과의 거래는 불안할 수 있습니다. 저희 거래 봇은 매번 공정하게 처리하도록 프로그래밍되어 있어 사기를 걱정할 필요가 없습니다."
+          },
+          "CARD_2": {
+            "TITLE": "방대한\n인벤토리",
+            "DESCRIPTION": "현재 수천 개의 아이템과 수백만에 달하는 가치를 재고로 보유하고 있습니다. 원하는 아이템이 무엇이든 높은 확률로 찾을 수 있습니다."
+          },
+          "CARD_3": {
+            "TITLE": "놀라울 만큼\n빠르게",
+            "DESCRIPTION": "거래 상대를 찾느라 시간을 낭비하지 마세요. 시스템은 24시간 연중무휴 자동으로 작동하며 버튼을 누르는 즉시 새 아이템을 받을 수 있습니다."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "<accent>블로그</accent> 최신 소식",
+        "SUBTITLE": "더 현명하게 거래하는 데 도움이 되는 팁, 가이드, 업데이트입니다.",
+        "VIEW_ALL": "모든 게시물 보기"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "지금 인벤토리를",
+        "HEADING_LINE_2": "업그레이드하세요",
+        "DESCRIPTION": "로비에서 기다리며 시간을 낭비하지 마세요. 지금 바로 봇을 사용해 원하는 아이템을 즉시 받으세요!",
+        "CTA_BUTTON": "거래 시작",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "캐릭터 뒤의 Gingerscope",
+          "CHARACTER_ALT": "CTA 캐릭터",
+          "GINGERSCOPE_BACKGROUND_ALT": "배경의 Gingerscope"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "BloxSwaps란 무엇인가요?",
+          "PARAGRAPH_1": "BloxSwaps는 최초의 완전 자동화 MM2 거래 웹사이트입니다. 24시간 연중무휴 자동 봇 시스템을 통해 검증된 수천 개의 칼, 총, 기타 MM2 무기를 즉시 이용할 수 있습니다.",
+          "PARAGRAPH_2": "BloxSwaps는 사기꾼을 상대하거나 개별 거래자를 찾고 협상하느라 몇 시간씩 낭비하지 않고 빠르고 안전하게 거래하려는 수천 명의 MM2 플레이어가 매일 이용합니다. 실제 시장 가치를 기반으로 투명한 가격을 제공하므로 터무니없이 낮은 제안이나 불공정한 조건 없이 무엇을 거래하는지 정확히 알 수 있습니다."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "BloxSwaps는 어떻게 이용하나요?",
+          "INTRO": "BloxSwaps 이용 방법은 간단합니다. 플랫폼이 모든 기술적인 작업을 처리하므로 사용자는 원하는 아이템을 선택하기만 하면 됩니다. 다음과 같이 이용하세요:",
+          "STEPS": {
+            "1": "<tradePageLink>MM2 거래</tradePageLink> 페이지로 이동합니다.",
+            "2": "\"거래 시작\"을 클릭합니다.",
+            "3": "Roblox 사용자 이름을 입력하고 \"계속\"을 클릭합니다.",
+            "4": "사용자 이름이 맞으면 \"예, 본인입니다\"를 선택하세요. 그렇지 않으면 올바른 사용자 이름으로 다시 시도하세요.",
+            "5": "표시된 키워드를 Roblox 계정의 소개 섹션에 복사해 계정을 인증합니다.",
+            "6": "\"인증\"을 클릭합니다.",
+            "7": "저희 컬렉션에서 필요한 아이템(받을 아이템)과 거래할 아이템(내 제안)을 선택한 다음 \"거래 시작\"을 클릭합니다.",
+            "8": "봇 로비에 참여해 거래를 완료합니다."
+          },
+          "OUTRO": "거래 가치가 맞는지 확인하세요. 초과 지불한 경우 남은 가치는 향후 거래에 사용할 수 있는 사이트 코인으로 전환됩니다. 대부분의 거래는 인증부터 아이템 수령까지 2분 이내에 완료되므로 다른 플랫폼에서 거래자를 찾고 협상하는 데 드는 시간을 줄일 수 있습니다."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "BloxSwaps 코인은 어떻게 사용하나요?",
+          "PARAGRAPH_1": "거래할 때 양쪽 가치가 정확히 일치하지 않을 수 있습니다. 제공하는 아이템의 가치와 받는 아이템의 가치가 다를 경우 BloxSwaps가 차액을 자동으로 코인으로 전환하며, 이 코인은 향후 어떤 거래에도 사용할 수 있습니다.",
+          "INTRO": "코인 사용 방법은 간단합니다:",
+          "STEPS": {
+            "1": "인벤토리에서 원하는 아이템을 선택합니다.",
+            "2": "\"아이템 순가치\"가 양수이거나 0인지 확인합니다.",
+            "3": "\"거래 시작\"을 클릭합니다.",
+            "4": "봇 로비에 참여해 거래를 완료합니다."
+          },
+          "OUTRO": "거래가 완료되면 코인이 잔액에서 차감됩니다. 남은 코인은 계정에 유지되어 향후 거래에 사용할 수 있습니다. 이 시스템을 통해 가격이 다른 아이템을 거래할 때도 가치를 잃지 않으며, 매번 가치를 완벽하게 맞출 걱정 없이 원하는 아이템을 정확히 받을 수 있습니다."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "BloxSwaps는 안전하게 이용할 수 있나요?",
+          "PARAGRAPH_1": "BloxSwaps는 Roblox 서비스 이용약관을 완전히 준수하여 운영됩니다. 기존의 플레이어 간 직접 거래는 사기꾼, 복제 아이템, 불공정한 거래에 노출될 수 있습니다. BloxSwaps는 자동화와 검증으로 이러한 위험을 제거합니다. 봇이 실제 시장 가치에 기반한 투명한 가격으로 모든 거래를 즉시 처리하므로 거래를 확인하기 전에 무엇을 받는지 정확히 알 수 있습니다."
+        },
+        "TRADE_HELP": {
+          "TITLE": "거래와 관련해 도움이 필요합니다. 어떻게 해야 하나요?",
+          "PARAGRAPH_1": "도움이 필요할 때는 언제든지 <discordLink>Discord로 문의</discordLink>할 수 있습니다. 서버에 참여해 겪고 있는 문제를 설명하는 메시지를 보내면 최대한 빠르게 답변해 드립니다."
+        },
+        "VALUE_LIST": {
+          "TITLE": "가장 정확한 MM2 가치 목록",
+          "PARAGRAPH_1": "BloxSwaps는 신뢰할 수 있는 시장 데이터와 실제 수요·공급을 기반으로 최신 <valuesLink>MM2 가치</valuesLink> 페이지를 유지합니다. 오래된 추정치가 아니라 아이템이 실제로 거래되는 수준을 반영하도록 가치를 정기적으로 검토하고 조정합니다.",
+          "PARAGRAPH_2": "거래하기 전에 일반 칼과 총부터 희귀한 Godly와 Ancient까지 컬렉션에 있는 모든 아이템의 현재 가치를 조회할 수 있습니다. 추측 없이 거래할 수 있고 확정하기 전에 조건이 공정한지 판단하는 데 도움이 됩니다.",
+          "PARAGRAPH_3": "MM2 거래를 처음 시작한다면 가치 목록은 시장을 배우기 좋은 출발점입니다. 숙련된 사용자라면 제3자 출처에 의존하지 않고 가치를 빠르게 확인할 수 있는 참고 자료로 활용할 수 있습니다."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "자주 묻는 <accent>질문</accent>",
+        "QUESTIONS": {
+          "Q1": "BloxSwaps에서 거래하려면 계정을 만들어야 하나요?",
+          "A1": "별도의 계정 생성은 필요하지 않습니다. Roblox 프로필의 소개 섹션을 통해 Roblox 사용자 이름으로 본인임을 인증합니다. BloxSwaps는 어떤 단계에서도 Roblox 비밀번호를 요구하지 않습니다.",
+          "Q2": "BloxSwaps에서 모든 MM2 아이템을 거래할 수 있나요?",
+          "A2": "BloxSwaps는 칼, 총, 기타 무기를 포함한 수천 개의 MM2 아이템을 보유하고 있습니다. 거래 가능 여부는 현재 재고에 따라 달라지므로 아이템 구성이 바뀔 수 있습니다. 거래 페이지에서 전체 인벤토리를 둘러보고 현재 이용 가능한 아이템을 확인하세요.",
+          "Q3": "BloxSwaps 코인이란 무엇이며 만료되나요?",
+          "A3": "BloxSwaps 코인은 제공한 아이템의 가치가 받는 아이템의 가치를 초과할 때 자동으로 생성됩니다. 차액은 계정에 코인으로 저장됩니다. 남은 코인은 만료되지 않으며 향후 어떤 거래에도 사용할 수 있습니다.",
+          "Q4": "향후 BloxSwaps에서 다른 게임도 지원하나요?",
+          "A4": "BloxSwaps는 MM2 외의 더 많은 게임을 지원하고 플레이어에게 새로운 거래 기회를 제공하기 위해 적극적으로 확장하고 있습니다. 플랫폼에 새 게임이 추가되면 자세한 내용을 안내할 예정입니다.",
+          "Q5": "모바일에서 BloxSwaps를 사용할 수 있나요?",
+          "A5": "예. BloxSwaps는 모바일에 완전히 최적화되어 있으며 데스크톱, 태블릿, 모바일을 포함한 모든 기기에서 작동합니다. 어떤 기기에서든 인벤토리를 둘러보고 계정을 인증하며 문제없이 거래를 완료할 수 있습니다."
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "무료 Godly",
+      "DESCRIPTION": "아래에 좋아하는 크리에이터의 코드를 입력하고 아이템 거래를 시작하세요.",
+      "INPUT_PLACEHOLDER": "코드 입력",
+      "CLAIM_BUTTON": "받기"
+    },
+    "SUCCESS": {
+      "TITLE": "코드 사용 완료",
+      "DESCRIPTION": "크리에이터 코드가 적용되었습니다! 이제 거래를 시작하고 보상을 받을 수 있습니다."
+    },
+    "ERROR": {
+      "TITLE": "코드 사용 실패",
+      "DESCRIPTION": "크리에이터 코드를 사용할 수 없습니다. 코드를 확인한 후 다시 시도하세요."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "크리에이터 코드 진행 상황",
+        "DEFAULT_SUBTITLE": "거래 목표 달성 현황을 확인하세요"
+      },
+      "TRADING_GOALS": "거래 목표",
+      "UNITS": {
+        "COINS": "코인",
+        "BONUS_COINS": "보너스 코인"
+      },
+      "STATUS": {
+        "COMPLETE": "완료",
+        "PERCENT_COMPLETE": "% 완료",
+        "TO_GO": "남음",
+        "MAX": "최대!",
+        "REWARD": "보상:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "획득한 총보상"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "크리에이터 코드 진행률",
+        "CURRENT_MILESTONE_PROGRESS": "현재 목표 진행률",
+        "PROGRESS_TO_AMOUNT": "{amount}코인까지 진행률"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "프로필",
+    "LOGOUT": "로그아웃",
+    "START_TRADING": "거래 시작",
+    "BALANCE": "잔액"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps는 안전한 거래와 뛰어난 고객 지원을 제공하는 신뢰할 수 있는 거래 플랫폼입니다.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "서비스 이용약관",
+      "PRIVACY_POLICY": "개인정보 처리방침",
+      "REFUND_POLICY": "환불 정책"
+    },
+    "MM2": "MM2",
+    "RESOURCES": "자료",
+    "SUPPORT": "지원",
+    "ROUTES": {
+      "FAQ": "자주 묻는 질문",
+      "BLOG": "블로그",
+      "MM2_VALUES": "MM2 가치",
+      "TRADE": "MM2 거래",
+      "AFFILIATE": "제휴",
+      "TRADE_CHECKER": "MM2 거래 검사기",
+      "FREE_MM2_ITEMS": "무료 MM2 아이템",
+      "TRADING_SERVERS": "MM2 거래 서버"
+    },
+    "SOCIALS": {
+      "TITLE": "소셜 미디어",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "BloxSwaps 제휴 프로그램 - MM2 추천으로 10% 커미션 받기",
+      "DESCRIPTION": "BloxSwaps 제휴 프로그램에 참여하고 추천 사용자가 진행하는 모든 MM2 거래에서 10% 커미션을 받으세요. 맞춤 추천 코드를 만들고 오늘부터 Murder Mystery 2 거래로 수동 소득을 얻을 수 있습니다!",
+      "KEYWORDS": "BloxSwaps 제휴, MM2 추천 프로그램, Murder Mystery 2 커미션, MM2 수익 창출, 제휴 마케팅, 추천 보상, 거래 수동 소득, MM2 제휴 프로그램"
+    },
+    "PAGE": {
+      "TITLE": "제휴 프로그램",
+      "SUBTITLE": "네트워크에 BloxSwaps를 공유하고 보상을 받으세요"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "총 거래 수",
+      "TOTAL_PROFIT": "총수익",
+      "UNCLAIMED_PROFIT": "미수령 수익",
+      "CLAIM_BUTTON": "받기"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "내 추천 링크",
+      "TITLE_CREATE": "추천 링크 만들기",
+      "GUIDELINES": {
+        "TITLE": "추천 코드 지침",
+        "MAX_LENGTH": "최대 25자",
+        "ALPHANUMERIC_ONLY": "영문자와 숫자만 사용",
+        "NO_SPECIAL_CHARS": "특수문자 및 공백 사용 불가",
+        "CANNOT_EDIT_WARNING": "생성 후에는 수정할 수 없습니다!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "추천 코드 입력",
+        "PLACEHOLDER": "YourCustomCode123",
+        "DESCRIPTION_LOCKED": "제휴 코드가 잠겨 있어 변경할 수 없습니다. 이 링크를 공유하고 커미션을 받으세요!",
+        "DESCRIPTION_EDITING": "체크 표시를 클릭해 코드를 저장하세요!",
+        "DESCRIPTION_CREATE": "맞춤 제휴 코드를 만들고 추천 거래에서 10% 커미션을 받으세요"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "추천 코드는 비워 둘 수 없습니다",
+        "LENGTH_ERROR": "코드는 25자를 초과할 수 없습니다",
+        "INVALID_CHARS_ERROR": "영문자와 숫자만 사용할 수 있습니다"
+      },
+      "COPY": {
+        "TOOLTIP": "추천 링크 복사",
+        "COPIED_TOOLTIP": "복사됨!",
+        "COPIED_ARIA": "링크가 복사되었습니다",
+        "COPY_ARIA": "추천 링크 복사"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "추천 코드 만들기",
+        "SAVE_TOOLTIP": "변경 사항 저장",
+        "CANCEL_TOOLTIP": "편집 취소",
+        "SAVE_CANCEL_ARIA": "변경 사항을 저장하거나 취소하세요",
+        "CREATE_ARIA": "추천 코드 만들기"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "저장되지 않은 변경 사항"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "제휴 코드 확인",
+      "SUBTITLE": "영구 코드를 생성하시겠습니까?",
+      "REFERRAL_CODE_SECTION": "내 추천 코드",
+      "NOTICE_SECTION": "중요 안내",
+      "NOTICE_TEXT": "이 제휴 코드는 생성 후 변경하거나 삭제할 수 없습니다. 거래에서 10% 커미션을 받기 위한 영구 추천 식별자로 사용됩니다.",
+      "CANCEL_BUTTON": "취소",
+      "CREATE_BUTTON": "코드 만들기"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "코드 잠김",
+      "DESCRIPTION": "제휴 코드가 활성화되어 수정할 수 없습니다. 링크를 복사해 다른 사람과 공유할 수 있습니다."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "적용된 제휴 코드",
+      "DESCRIPTION_EMPTY": "다른 사용자의 제휴 코드를 입력해 내 거래에 대한 실적을 해당 사용자에게 적립하세요.",
+      "DESCRIPTION_APPLIED": "현재 이 제휴 사용자에게 거래 실적을 적립하고 있습니다. 변경하려면 편집한 뒤 다시 적용하세요.",
+      "PLACEHOLDER": "FriendsCode123",
+      "APPLY_BUTTON": "적용",
+      "APPLY_TOOLTIP": "이 제휴 코드 적용",
+      "EMPTY_LABEL": "적용된 코드 없음"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "코드를 편집할 수 없음",
+        "DESCRIPTION": "제휴 코드는 생성 후 편집할 수 없습니다. 기존 코드만 복사할 수 있습니다."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "성공",
+        "DESCRIPTION": "제휴 코드가 생성되었습니다!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "오류",
+        "DESCRIPTION": "제휴 코드를 생성하지 못했습니다"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "코드 적용됨",
+        "DESCRIPTION": "이제 내 거래 실적이 해당 제휴 사용자에게 적립됩니다."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "코드를 적용하지 못했습니다",
+        "DESCRIPTION": "제휴 코드를 적용하지 못했습니다"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "성공",
+        "DESCRIPTION": "제휴 수익을 수령했습니다!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "오류",
+        "DESCRIPTION": "제휴 수익을 수령하지 못했습니다"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "프로필 섹션",
+    "SIDEBAR": {
+      "OPEN_NAV": "프로필 탐색 열기",
+      "NAV_ARIA": "프로필 섹션"
+    },
+    "TABS": {
+      "OVERVIEW": "개요",
+      "TRANSACTIONS": "거래 내역",
+      "TRADE_HISTORY": "거래 기록",
+      "AFFILIATE": "제휴",
+      "SETTINGS": "설정"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "아바타",
+      "TITLE_FALLBACK": "프로필",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Roblox 프로필 열기",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Roblox 프로필 보기",
+      "APPLIED_CODE_LABEL": "적용된 코드:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "적용된 제휴 코드",
+      "NO_CODE_APPLIED": "적용된 코드 없음",
+      "TOTAL_INVENTORY_VALUE": "총 인벤토리 가치",
+      "NO_TRADES": "아직 거래가 없습니다. 거래를 시작하면 통계가 여기에 표시됩니다.",
+      "TOTAL_TRADES": "총 거래 수",
+      "COMPLETION_RATE": "완료율",
+      "TOTAL_VALUE_TRADED": "총 거래 가치",
+      "TRADE_STATUS_BREAKDOWN": "거래 상태 분석",
+      "TRADES_LABEL": "건의 거래",
+      "STATUS": {
+        "COMPLETED": "완료됨",
+        "CANCELLED": "취소됨",
+        "PARTIALLY_COMPLETED": "일부 완료",
+        "IN_PROGRESS": "진행 중"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "아직 거래 내역이 없습니다.",
+      "NO_MATCHES": "선택한 필터와 일치하는 거래 내역이 없습니다.",
+      "FOUND_COUNT": "{count, plural, =0 {거래 내역 없음} one {거래 내역 1건} other {거래 내역 #건}}",
+      "TABLE_ARIA": "거래 내역 표",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "날짜",
+        "AMOUNT": "금액",
+        "REASON": "사유",
+        "TYPE": "유형",
+        "STARTING": "시작 잔액",
+        "ENDING": "종료 잔액",
+        "RELATED": "관련 항목"
+      },
+      "FILTER_BY_REASON": "유형별 필터",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "전체 또는 일부 거래 ID 붙여넣기",
+      "SEARCH_TRADE_ID_TITLE": "거래 ID로 검색",
+      "RELATED_BOT": "봇 #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {관련 항목 #개} other {관련 항목 #개}}",
+      "HIDE_RELATED": "관련 항목 숨기기",
+      "OTHER_COUNT": "{count, plural, one {기타 #개} other {기타 #개}}",
+      "SHOW_DETAILS": "세부 정보 표시",
+      "HIDE_DETAILS": "세부 정보 숨기기",
+      "MODAL_TITLE": "거래 내역 세부 정보",
+      "MODAL_TRADE_DETAILS": "연결된 거래",
+      "COPY_SUCCESS_TITLE": "복사됨!",
+      "COPY_SUCCESS_DESC": "거래 ID가 클립보드에 복사되었습니다.",
+      "COPY_FAILED_TITLE": "복사 실패",
+      "COPY_FAILED_DESC": "거래 ID를 복사할 수 없습니다.",
+      "SHOWING_RANGE": "전체 {total, number}개 중 {start, number} - {end, number} 표시",
+      "SHOWING_TOTAL": "(총 {total, number}개)",
+      "ROWS_PER_PAGE_ARIA": "페이지당 행 수",
+      "ROWS_LABEL": "{count, number}개 행",
+      "PREVIOUS": "이전",
+      "NEXT": "다음"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "거래 세부 정보를 불러오는 중...",
+      "FAILED": "거래를 불러오지 못했습니다: {message}",
+      "UNKNOWN_ERROR": "알 수 없는 오류",
+      "NOT_FOUND": "거래를 찾을 수 없음"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "거래 기록 표",
+      "COLUMNS": {
+        "TRADE_ID": "거래 ID",
+        "STATUS": "상태",
+        "REASON": "사유",
+        "UPDATED": "업데이트됨",
+        "USER": "사용자",
+        "USER_ITEMS_VALUE": "사용자 아이템 가치",
+        "APP_ITEMS_VALUE": "앱 아이템 가치",
+        "BOT_TRADES": "봇 거래"
+      },
+      "FILTER_BY_STATUS": "상태별 필터",
+      "STATUSES": {
+        "COMPLETED": "완료됨",
+        "CANCELLED": "취소됨",
+        "PARTIALLY_COMPLETED": "일부 완료됨",
+        "IN_PROGRESS": "진행 중"
+      },
+      "COPY_SUCCESS_TITLE": "복사됨!",
+      "COPY_SUCCESS_DESC": "거래 ID가 클립보드에 복사되었습니다.",
+      "COPY_FAILED_TITLE": "복사 실패",
+      "COPY_FAILED_DESC": "거래 ID를 복사할 수 없습니다.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "현재 필터와 일치하는 거래가 없습니다",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "거래 ID, 아이템, 희귀도 검색…",
+      "SEARCH_TRADE_ID_TITLE": "거래 검색",
+      "SHOW_DETAILS": "세부 정보 표시",
+      "HIDE_DETAILS": "세부 정보 숨기기",
+      "SHOWING_RANGE": "전체 {total, number}개 중 {start, number} - {end, number} 표시",
+      "SHOWING_TOTAL": "(총 {total, number}개)",
+      "ROWS_PER_PAGE_ARIA": "페이지당 행 수",
+      "ROWS_LABEL": "{count, number}개 행",
+      "PREVIOUS": "이전",
+      "NEXT": "다음",
+      "BOT_TRADE": {
+        "USER_GAVE": "사용자가 제공한 아이템",
+        "USER_RECEIVED": "사용자가 받은 아이템",
+        "NO_ITEMS": "아이템 없음",
+        "THIS_TRANSACTION": "이 거래 내역",
+        "HIDE_OTHER_TRADES": "다른 봇 거래 숨기기",
+        "SHOW_OTHER_TRADES_ONE": "다른 봇 거래 {count, number}건 표시",
+        "SHOW_OTHER_TRADES_MANY": "다른 봇 거래 {count, number}건 표시"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "공개 프로필",
+      "PUBLIC_PROFILE_DESCRIPTION": "다른 사용자가 내 프로필, 인벤토리, 거래 통계를 볼 수 있도록 허용합니다.",
+      "SHARE_LINK": "링크 공유",
+      "COPY_LINK": "링크 복사",
+      "LINK_COPIED": "링크가 복사되었습니다!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "비공개 프로필",
+    "PRIVATE_DESCRIPTION": "이 사용자는 프로필을 비공개로 설정했습니다.",
+    "USER_NOT_FOUND": "사용자를 찾을 수 없음",
+    "USER_NOT_FOUND_DESCRIPTION": "해당 사용자 이름의 사용자를 찾을 수 없습니다.",
+    "INVENTORY": "인벤토리",
+    "NO_INVENTORY": "인벤토리에 아이템 없음",
+    "BREADCRUMBS": {
+      "HOME": "홈"
+    },
+    "SEARCH_PLACEHOLDER": "아이템 검색...",
+    "SEARCH_ARIA": "아이템 검색",
+    "CLEAR_SEARCH": "검색 지우기",
+    "SEARCH_EMPTY": "검색과 일치하는 아이템이 없습니다",
+    "SORT_ARIA": "인벤토리 정렬",
+    "SORT": {
+      "PRICE_HIGH": "가격: 높은 순 → 낮은 순",
+      "PRICE_LOW": "가격: 낮은 순 → 높은 순",
+      "NAME_ASC": "이름: A → Z",
+      "NAME_DESC": "이름: Z → A",
+      "QTY_HIGH": "수량: 많은 순 → 적은 순"
+    },
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "총 인벤토리 가치",
+      "COMPLETED_TRADES": "완료된 거래",
+      "TOTAL_VALUE_TRADED": "총 거래 가치"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "{name}의 아바타",
+      "OPEN_ROBLOX_PROFILE": "Roblox 프로필 보기"
+    },
+    "SEO": {
+      "TITLE": "{username}의 프로필 - BloxSwaps",
+      "DESCRIPTION": "BloxSwaps에서 {username}의 MM2 인벤토리, 거래 통계, 프로필을 확인하세요."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "무료 MM2 Godly | BloxSwaps 경품 이벤트",
+      "DESCRIPTION": "과제를 완료하고 응모권을 모아 매일 열리는 MM2 경품 이벤트에 참여하면 무료 Godly 아이템을 받을 기회가 생깁니다. 응모권이 많을수록 당첨 확률이 높아집니다.",
+      "KEYWORDS": "MM2 경품 이벤트, 무료 Godly, Murder Mystery 2 경품 이벤트, MM2 아이템 당첨, 무료 MM2 아이템, BloxSwaps 경품 이벤트, Roblox 경품 이벤트"
+    },
+    "HERO": {
+      "TITLE": "무료 MM2 Godly",
+      "SUBTITLE": "과제를 완료하고 무료 MM2 아이템 경품 이벤트에 참여하세요. 별도 조건은 없습니다.",
+      "BADGE_DAILY": "매일 경품 이벤트",
+      "BADGE_FREE": "무료 참여",
+      "BADGE_INSTANT": "무료 코인 당첨"
+    },
+    "LEADERBOARD": {
+      "BADGE": "실시간 순위",
+      "WINNERS": "당첨자",
+      "ENTRIES_AVAILABLE": "사용 가능한 응모권",
+      "ACTIVE": "진행 중",
+      "TOP_PRIZES": "최고 가치 경품",
+      "RANKED_BY_VALUE": "가치순",
+      "TITLE": "순위표",
+      "COUNT": "{count, plural, one {진행 중인 경품 이벤트 #개} other {진행 중인 경품 이벤트 #개}}",
+      "COL_PRIZE": "경품",
+      "COL_VALUE": "가치",
+      "COL_ENTRIES": "응모권",
+      "COL_WINNERS": "당첨자",
+      "COL_ENDS": "종료까지",
+      "ENTER": "응모",
+      "MAX_ENTRIES": "최대 {count}개"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "최근 당첨자",
+      "WON": "{prize} 당첨",
+      "EMPTY": "아직 당첨자가 없습니다. 가장 먼저 응모해 보세요."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "이용 방법",
+      "STEP": "{number}단계",
+      "STEP_1": {
+        "TITLE": "경품 이벤트 선택",
+        "DESCRIPTION": "진행 중인 경품 이벤트를 둘러보고 원하는 경품을 여세요."
+      },
+      "STEP_2": {
+        "TITLE": "과제 완료",
+        "DESCRIPTION": "각 경품 이벤트에는 간단한 과제가 몇 개 있습니다. 모두 완료해 응모하세요."
+      },
+      "STEP_3": {
+        "TITLE": "무료로 당첨",
+        "DESCRIPTION": "타이머가 끝나면 당첨자를 무작위로 추첨하고 코인이 잔액에 지급됩니다."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "현재 진행 중인 경품 이벤트가 없습니다",
+      "DESCRIPTION": "새로운 경품 이벤트가 정기적으로 열리니 곧 다시 확인하세요."
+    },
+    "ERROR": {
+      "TITLE": "경품 이벤트를 불러오지 못했습니다",
+      "DESCRIPTION": "문제가 발생했습니다. 잠시 후 다시 시도하세요."
+    },
+    "DETAIL": {
+      "BACK": "경품 이벤트로 돌아가기",
+      "YOUR_ENTRIES": "내 응모권",
+      "TIME_LEFT": "남은 시간",
+      "WINNERS": "당첨자",
+      "TASKS_TITLE": "응모권 획득",
+      "ENDED": "종료됨",
+      "ENDED_NOTICE": "이 경품 이벤트는 종료되었으며 당첨자 추첨이 완료되었습니다.",
+      "WINNERS_TITLE": "당첨자",
+      "WINNERS_PENDING": "당첨자를 추첨하는 중…",
+      "NO_WINNERS": "이 경품 이벤트에는 응모자가 없어 당첨자가 없습니다.",
+      "VALUE": "가치",
+      "STARTS_IN": "시작까지"
+    },
+    "COUNTDOWN": {
+      "DAYS": "일",
+      "HOURS": "시간",
+      "MINUTES": "분",
+      "SECONDS": "초"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {응모권 +#개} other {응모권 +#개}}",
+      "COMPLETE": "완료",
+      "CLAIM": "받기",
+      "CLAIMING": "받는 중...",
+      "COMPLETED": "완료",
+      "LOGIN_REQUIRED": "로그인하고 획득",
+      "VERIFYING": "확인 중..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "응모권을 획득했습니다!",
+        "DESCRIPTION": "응모권이 경품 이벤트에 추가되었습니다."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "응모권을 추가하지 못했습니다",
+        "DESCRIPTION": "잠시 후 과제를 다시 시도하세요."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "MM2에서 무료 Godly를 얻는 방법",
+          "PARAGRAPH_1": "BloxSwaps는 매일, 매주, 매월 경품 이벤트를 항상 동시에 세 개씩 운영합니다. 각 이벤트에는 정해진 경품이 있으며 간단한 과제를 완료해 응모권을 얻으면 참여할 수 있습니다. 과제를 많이 완료할수록 응모권이 늘고 당첨 확률도 높아집니다. 추첨 방식으로 진행되며 각 이벤트에서 한 명의 당첨자를 선정하고 응모권 하나마다 당첨 확률이 높아집니다."
+        },
+        "SECTION_2": {
+          "HEADING": "받을 수 있는 경품",
+          "PARAGRAPH_1": "경품 이벤트에서는 다양한 MM2 아이템을 제공하며 Godly 무기가 주요 경품 등급입니다. Godly는 MM2에서 가장 희귀하고 수요가 높은 아이템 중 하나이며, BloxSwaps를 통해 무료로 받을 수 있는 실제 기회를 제공합니다. 이벤트마다 경품이 순환되므로 항상 다양한 아이템에 응모할 수 있습니다."
+        },
+        "SECTION_3": {
+          "HEADING": "경품 이벤트 참여 방법",
+          "INTRO": "BloxSwaps 경품 이벤트 참여 방법은 간단합니다. 진행 중인 각 이벤트에는 응모권을 얻기 위해 완료할 수 있는 과제가 있습니다. 진행 방식은 다음과 같습니다:",
+          "LIST_ITEMS": {
+            "1": "이 페이지에서 진행 중인 경품 이벤트를 둘러봅니다.",
+            "2": "참여할 경품 이벤트를 선택합니다.",
+            "3": "이용 가능한 과제를 완료해 응모권을 얻습니다.",
+            "4": "추첨을 기다립니다. 모든 응모권 중에서 당첨자를 무작위로 선정합니다."
+          },
+          "OUTRO": "과제를 많이 완료할수록 더 많은 응모권을 얻고 당첨 확률도 높아집니다."
+        },
+        "SECTION_4": {
+          "HEADING": "무료 MM2 Godly",
+          "PARAGRAPH_1": "Godly 아이템은 MM2에서 가장 가치가 높은 무기이며 일반적인 게임 플레이로 얻기가 매우 어렵기로 유명합니다. BloxSwaps 경품 이벤트에는 Godly 칼과 총이 정기적으로 등장해 Corrupt, Elderwood Scythe, Batwing 등 다양한 아이템을 무료로 받을 기회를 제공합니다. 매일, 매주, 매월 이벤트에 새로운 경품이 추가되므로 언제나 참여할 만한 경품을 찾을 수 있습니다."
+        }
+      },
+      "FAQ_TITLE": "자주 묻는 질문",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "당첨자는 어떻게 선정되나요?",
+          "ANSWER": "해당 경품 이벤트에 모인 모든 응모권 중에서 당첨자를 무작위로 선정합니다. 추첨 방식이므로 응모권을 많이 얻을수록 당첨 확률이 높아집니다."
+        },
+        "ITEM_2": {
+          "QUESTION": "동시에 몇 개의 경품 이벤트가 진행되나요?",
+          "ANSWER": "매일, 매주, 매월 이벤트를 포함해 항상 최소 3개의 경품 이벤트가 동시에 진행됩니다. 각 이벤트에는 별도의 경품과 응모권 풀이 있으므로 세 개 모두 동시에 참여할 수 있습니다. 추가 이벤트가 수시로 열릴 수도 있습니다."
+        },
+        "ITEM_3": {
+          "QUESTION": "응모권은 몇 개까지 얻을 수 있나요?",
+          "ANSWER": "얻을 수 있는 응모권 수는 각 경품 이벤트에서 제공되는 과제 수에 따라 달라집니다. 더 많은 과제를 완료하면 더 많은 응모권을 받습니다."
+        },
+        "ITEM_4": {
+          "QUESTION": "여러 경품 이벤트에 참여할 수 있나요?",
+          "ANSWER": "예. 각 이벤트가 진행 중이라면 여러 경품 이벤트에 동시에 참여할 수 있습니다."
+        },
+        "ITEM_5": {
+          "QUESTION": "경품 이벤트는 언제 초기화되나요?",
+          "ANSWER": "각 경품 이벤트 유형은 자체 주기에 따라 초기화됩니다. 매일 이벤트는 24시간마다, 매주 이벤트는 7일마다, 매월 이벤트는 매월 초에 초기화됩니다."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "더 많은 경품 이벤트"
+    },
+    "FEATURED": {
+      "BADGE": "추천 경품 이벤트",
+      "WORTH": "가치"
+    },
+    "ENTRY": {
+      "TITLE": "과제를 완료해 응모",
+      "PROGRESS": "{done, number}/{total, number} 완료",
+      "ENTERED": "응모 완료, 행운을 빕니다"
+    },
+    "PRIZES_MORE": "{names} 외 다수!",
+    "CARD": {
+      "JOIN": "참여",
+      "STARTS_SOON": "곧 시작",
+      "JOINED": "참여함"
+    }
+  }
+}
