@@ -119,3 +119,14 @@ export type FriendRequestEvents = {
   error: (err: Error) => void;
   closed: () => void;
 };
+
+/**
+ * What a join attempt proved about a cookie. `captcha` is the only state a solver can clear —
+ * `failed` is the account being refused for some other reason and solving will not help.
+ */
+export interface JoinProbe {
+  state: "clean" | "captcha" | "failed";
+  status: number;
+  // Roblox's own words where it gave any, so an operator is not left reading a bare status code
+  message: string | null;
+}

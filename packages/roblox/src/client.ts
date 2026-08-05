@@ -3,6 +3,7 @@ import {
   ASSET_THUMBNAIL_SIZE,
   BLOCKED_USERS_PAGE_SIZE,
   FRIENDS_HOST,
+  GAMEJOIN_HOST,
   GAMES_HOST,
   HEADSHOT_SIZE,
   PRESENCE_BATCH_SIZE,
@@ -11,12 +12,14 @@ import {
   THUMBNAILS_HOST,
   USERS_HOST,
 } from "./constants";
+import { RobloxApiError } from "./errors";
 import type { RequestContext } from "./http";
 import { request } from "./http";
 import { FriendRequestListener } from "./notifications";
 import type {
   AuthenticatedUser,
   Friend,
+  JoinProbe,
   PrivateServer,
   RobloxClientConfig,
   UserInfo,
@@ -77,6 +80,52 @@ export class RobloxClient {
       maxRedirects: 0,
     });
     return data;
+  }
+
+  /**
+   * Ask Roblox to join a place. The only thing that separates a cookie which merely authenticates
+   * from one that can actually play — a challenged account answers /users/authenticated perfectly
+   * well and still cannot enter a game.
+   */
+  async probeJoin(cookie: string, placeId: number): Promise<JoinProbe> {
+    const read = (
+      status: number,
+      body: unknown,
+      headers: Record<string, unknown>,
+    ): JoinProbe => {
+      const raw = typeof body === "string" ? body : JSON.stringify(body ?? "");
+      const message =
+        body && typeof body === "object" && "message" in body
+          ? String((body as { message: unknown }).message)
+          : null;
+
+      if (status === 200) return { state: "clean", status, message };
+
+      // Matches the captcha poller's own rule, which is the one proven against live traffic
+      const challenged =
+        headers["rblx-challenge-type"] !== undefined ||
+        headers["rblx-challenge-id"] !== undefined ||
+        raw.includes("unifiedCaptchaId");
+      return { state: challenged ? "captcha" : "failed", status, message };
+    };
+
+    try {
+      const { status, headers, data } = await request<unknown>(this.ctx, {
+        host: GAMEJOIN_HOST,
+        path: "/v1/join-game",
+        method: "POST",
+        cookie,
+        needsCsrf: true,
+        body: { placeId: Number(placeId), isTeleport: false },
+        maxRedirects: 0,
+      });
+      return read(status, data, headers);
+    } catch (error) {
+      if (error instanceof RobloxApiError) {
+        return read(error.status, error.body, error.headers);
+      }
+      throw error;
+    }
   }
 
   async getUserInfo(userId: number): Promise<UserInfo> {

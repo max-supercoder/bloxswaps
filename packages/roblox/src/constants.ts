@@ -4,6 +4,7 @@ export const FRIENDS_HOST = "friends.roblox.com";
 export const APIS_HOST = "apis.roblox.com";
 export const AUTH_HOST = "auth.roblox.com";
 export const GAMES_HOST = "games.roblox.com";
+export const GAMEJOIN_HOST = "gamejoin.roblox.com";
 export const THUMBNAILS_HOST = "thumbnails.roblox.com";
 export const PRESENCE_HOST = "presence.roblox.com";
 export const SIGNALR_HOST = "realtime-signalr.roblox.com";
