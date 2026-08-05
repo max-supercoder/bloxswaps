@@ -23,7 +23,6 @@ import {
 import { ROUTES } from "@botops/src/constants/nav";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import {
-  ATTENTION_STATUSES,
   SEVERITY_TEXT_CLASS,
   STATUS_TRIAGE_RANK,
 } from "@botops/src/constants/status";
@@ -44,6 +43,7 @@ import {
   deriveBotStatus,
   heartbeatSeverity,
   lobbyCountSeverity,
+  needsAttention,
   recoverySeverity,
   tradeElapsedSeverity,
 } from "@botops/src/lib/bot-status";
@@ -160,7 +160,7 @@ const matchesFilter = (
 ) => {
   if (filter === "all") return true;
   if (filter === "disabled") return !bot.enabled;
-  if (filter === "attention") return ATTENTION_STATUSES.has(status);
+  if (filter === "attention") return needsAttention(bot, status);
   return filter === status;
 };
 
@@ -716,20 +716,29 @@ export function FleetScreen() {
           </TextField>
         </div>
 
-        {FILTERS.map((item) => (
-          <FilterChip
-            key={item.key}
-            active={filter === item.key}
-            count={
-              rows.filter((row) => matchesFilter(item.key, row.bot, row.status))
-                .length
-            }
-            label={item.label}
-            onSelect={() => setFilter(item.key)}
-            status={chipStatus(item.key)}
-            unmeasurable={chipNote(item, bots)}
-          />
-        ))}
+        {FILTERS.map((item) => ({
+          item,
+          count: rows.filter((row) =>
+            matchesFilter(item.key, row.bot, row.status),
+          ).length,
+        }))
+          // An empty filter is noise. "All" and the current selection stay, or the row of chips
+          // would shuffle under the cursor and there would be no way back from an empty result.
+          .filter(
+            ({ item, count }) =>
+              count > 0 || item.key === "all" || item.key === filter,
+          )
+          .map(({ item, count }) => (
+            <FilterChip
+              key={item.key}
+              active={filter === item.key}
+              count={count}
+              label={item.label}
+              onSelect={() => setFilter(item.key)}
+              status={chipStatus(item.key)}
+              unmeasurable={chipNote(item, bots)}
+            />
+          ))}
 
         <div className="ml-auto flex items-center gap-2">
           <span className="text-[11px] text-muted tabular-nums">

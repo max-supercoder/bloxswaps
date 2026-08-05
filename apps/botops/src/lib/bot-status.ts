@@ -85,3 +85,8 @@ export const botsNeedingAttention = (bots: BotState[]): BotState[] =>
         STATUS_TRIAGE_RANK[deriveBotStatus(a)] -
         STATUS_TRIAGE_RANK[deriveBotStatus(b)],
     );
+
+// A disabled bot is parked on purpose, so it is never "needs attention" — the fleet filter, the
+// sidebar count and the KPI band all read this so they cannot drift apart.
+export const needsAttention = (bot: BotState, status: BotStatus): boolean =>
+  bot.enabled && ATTENTION_STATUSES.has(status);

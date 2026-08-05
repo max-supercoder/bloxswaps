@@ -6,12 +6,8 @@ import {
 import type { AvailabilityCell } from "@botops/src/components/ui/availability-strip";
 import { AvailabilityStrip } from "@botops/src/components/ui/availability-strip";
 import { KpiCard } from "@botops/src/components/ui/kpi-card";
-import {
-  ATTENTION_STATUSES,
-  STATUS_LABELS,
-  STATUS_SEVERITY,
-} from "@botops/src/constants/status";
-import { deriveBotStatus } from "@botops/src/lib/bot-status";
+import { STATUS_LABELS, STATUS_SEVERITY } from "@botops/src/constants/status";
+import { deriveBotStatus, needsAttention } from "@botops/src/lib/bot-status";
 import { pluralize, secondsSince } from "@botops/src/lib/format";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { BotStatus } from "@botops/src/types/bot-status";
@@ -47,7 +43,7 @@ export function KpiBand({ bots, now }: { bots: BotState[]; now: number }) {
   const blind = count("unknown");
   const noneReadable = bots.length > 0 && blind === bots.length;
   const needsAHuman = fleet.filter((entry) =>
-    ATTENTION_STATUSES.has(entry.status),
+    needsAttention(entry.bot, entry.status),
   ).length;
 
   const inFlight = bots.filter((bot) => bot.snapshot?.trade).length;

@@ -492,7 +492,7 @@ function BotHeader({
               <GameControllerIcon size={13} />
               Join lobby
             </a>
-            <span aria-hidden className="h-[15px] w-px shrink-0 bg-separator" />
+            <span aria-hidden className="h-[15px] w-px shrink-0 bg-white/25" />
             <a
               aria-label="Open the lobby on roblox.com"
               className={cn(

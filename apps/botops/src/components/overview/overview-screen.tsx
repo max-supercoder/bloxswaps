@@ -57,7 +57,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 
-const [, FLEET_NAV, , _EVENTS_NAV] = NAV_ITEMS;
+const [, FLEET_NAV] = NAV_ITEMS;
 
 const PANEL_BUTTON =
   "flex h-[25px] items-center rounded-[6px] border border-border bg-surface px-[9px] text-[11px] text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]";
