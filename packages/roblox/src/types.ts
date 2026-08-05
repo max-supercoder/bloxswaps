@@ -126,7 +126,8 @@ export type FriendRequestEvents = {
  */
 export interface JoinProbe {
   state: "clean" | "captcha" | "failed";
-  status: number;
+  // Null when the call never got an answer — a transport failure has no HTTP status to report
+  status: number | null;
   // Roblox's own words where it gave any, so an operator is not left reading a bare status code
   message: string | null;
 }

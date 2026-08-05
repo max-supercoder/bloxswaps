@@ -456,8 +456,9 @@ function BotHeader({
         </div>
       </div>
 
+      {/* Not aria-hidden: the ring beside it is colour-only, so this is the only status a screen
+          reader can reach */}
       <span
-        aria-hidden
         className={cn(
           "rounded-[5px] bg-surface px-[7px] py-[3px] font-bold text-[10px] uppercase tracking-[0.05em]",
           STATUS_TEXT_CLASS[status],

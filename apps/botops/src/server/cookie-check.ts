@@ -78,7 +78,7 @@ export const checkCookie = async (
         .probeJoin(cookie, Number(bot.placeId))
         .catch((error: unknown) => ({
           state: "failed" as const,
-          status: 0,
+          status: null,
           message: error instanceof Error ? error.message : "probe failed",
         }))
     : null;

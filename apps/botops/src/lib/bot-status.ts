@@ -79,7 +79,7 @@ export function deriveHostStatus(
 // ATTENTION_STATUSES excludes `unknown`, so a partial read model cannot manufacture incidents
 export const botsNeedingAttention = (bots: BotState[]): BotState[] =>
   bots
-    .filter((bot) => ATTENTION_STATUSES.has(deriveBotStatus(bot)))
+    .filter((bot) => needsAttention(bot, deriveBotStatus(bot)))
     .sort(
       (a, b) =>
         STATUS_TRIAGE_RANK[deriveBotStatus(a)] -

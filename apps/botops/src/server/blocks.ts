@@ -54,12 +54,11 @@ const attempt = async (run: () => Promise<void>): Promise<BlockResult> => {
     await run();
     return { ok: true, status: 200, message: null };
   } catch (error) {
-    // Returned, not thrown: a refusal from Roblox is the answer the operator asked for
-    return {
-      ok: false,
-      status: error instanceof RobloxApiError ? error.status : 0,
-      message: readMessage(error),
-    };
+    // Only Roblox gets to refuse. A missing proxy key or a dead socket is our failure, and
+    // reporting it as "Roblox refused the block" sends the operator after the wrong thing.
+    if (!(error instanceof RobloxApiError)) throw error;
+
+    return { ok: false, status: error.status, message: readMessage(error) };
   }
 };
 

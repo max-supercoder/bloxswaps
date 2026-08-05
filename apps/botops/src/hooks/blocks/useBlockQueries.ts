@@ -25,23 +25,30 @@ export const useBlocklist = (botId: Bot["id"]) => {
 
 export const useBlockUser = (botId: Bot["id"]) => {
   const queryClient = useQueryClient();
+  const paused = useFeedStore((state) => state.paused);
 
   return useMutation({
     mutationFn: (userId: Blocklist["userIds"][number]) =>
       blocks.block(botId, userId),
-    // Roblox is the source of truth, so re-read rather than assume the block took
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: blockKeys.bot(botId) }),
+    // Roblox is the source of truth, so re-read rather than assume the block took.
+    // invalidateQueries ignores refetchInterval, so the pause gate is repeated here.
+    onSettled: () => {
+      if (!paused)
+        queryClient.invalidateQueries({ queryKey: blockKeys.bot(botId) });
+    },
   });
 };
 
 export const useUnblockUser = (botId: Bot["id"]) => {
   const queryClient = useQueryClient();
+  const paused = useFeedStore((state) => state.paused);
 
   return useMutation({
     mutationFn: (userId: Blocklist["userIds"][number]) =>
       blocks.unblock(botId, userId),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: blockKeys.bot(botId) }),
+    onSettled: () => {
+      if (!paused)
+        queryClient.invalidateQueries({ queryKey: blockKeys.bot(botId) });
+    },
   });
 };

@@ -253,7 +253,8 @@ function PlayerRow({
   // The bot's live in-game swap, so exactly one row can read as trading right now
   currentTrade: LobbyPlayersAck["currentTrade"];
   player: LobbyPlayer;
-  blockedUserIds: ReadonlySet<LobbyPlayer["userId"]>;
+  // Undefined when Roblox could not be read — not the same as nobody being blocked
+  blockedUserIds: ReadonlySet<LobbyPlayer["userId"]> | undefined;
 }) {
   const { mutate: runCommand } = useRunCommand();
   const pushToast = useOverlaysStore((state) => state.pushToast);
@@ -295,21 +296,31 @@ function PlayerRow({
         { text: "Auto-unblocked after 30s by the scheduler", severity: "ok" },
       ],
       onRun: async () => {
-        const result = await blockUser(player.userId);
-        pushToast(
-          result.ok
-            ? {
-                tone: "success",
-                title: `Roblox blocked ${player.username}`,
-                body: `HTTP ${result.status}`,
-              }
-            : {
-                tone: "warning",
-                title: `Roblox refused the block (HTTP ${result.status})`,
-                body: result.message ?? "no reason given",
-                selectable: true,
-              },
-        );
+        // runConfirm does not await this, so a rejection here would be silent — catch it and say so
+        try {
+          const result = await blockUser(player.userId);
+          pushToast(
+            result.ok
+              ? {
+                  tone: "success",
+                  title: `Roblox blocked ${player.username}`,
+                  body: `HTTP ${result.status}`,
+                }
+              : {
+                  tone: "warning",
+                  title: `Roblox refused the block (HTTP ${result.status})`,
+                  body: result.message ?? "no reason given",
+                  selectable: true,
+                },
+          );
+        } catch (error) {
+          pushToast({
+            tone: "danger",
+            title: "The block was never sent",
+            body: error instanceof Error ? error.message : "Unknown error",
+            selectable: true,
+          });
+        }
       },
     });
   };
@@ -496,11 +507,13 @@ function CannedMessages({
 
 function LobbyBody({ bot }: { bot: BotState }) {
   const { data: lobby, isError } = useLobbyPlayers(bot.botId);
-  const { data: blocklist } = useBlocklist(bot.botId);
+  const { data: blocklist, isError: blocklistFailed } = useBlocklist(bot.botId);
   const now = useFeedStore((state) => state.lastGoodAt);
 
-  // Empty until Roblox answers, so a row never claims "blocked" on an unread list
-  const blockedUserIds = new Set(blocklist?.userIds ?? []);
+  // Undefined, not empty, when Roblox could not be read — an unread list must not render every
+  // player as idle, which is a wrong answer rather than a missing one
+  const blockedUserIds =
+    blocklist && !blocklistFailed ? new Set(blocklist.userIds) : undefined;
 
   if (isError) {
     return (
