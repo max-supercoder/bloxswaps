@@ -111,7 +111,7 @@
   },
   "NAV": {
     "TRADE": "MM2 ट्रेड",
-    "FAQ": "सामान्य प्रश्न",
+    "FAQ": "अक्सर पूछे जाने वाले प्रश्न",
     "CREATOR_CODE": "क्रिएटर कोड",
     "VALUES": "वैल्यूज़",
     "TRADE_CHECKER": "MM2 ट्रेड चेकर",
@@ -607,7 +607,7 @@
       "HERO_SUBTITLE": "BloxSwaps - अल्टीमेट Murder Mystery 2 ट्रेडिंग प्लेटफ़ॉर्म के बारे में अपने सभी सवालों के जवाब पाएं",
       "SEARCH_PLACEHOLDER": "प्रश्न खोजें...",
       "CLEAR_SEARCH_BUTTON_TEXT": "खोज साफ़ करें",
-      "CHIP_TEXT": "FAQ",
+      "CHIP_TEXT": "अक्सर पूछे जाने वाले प्रश्न",
       "CATEGORY_GENERAL": "सामान्य",
       "CATEGORY_TRADING": "ट्रेडिंग",
       "CATEGORY_SECURITY": "सुरक्षा",
@@ -1667,7 +1667,7 @@
     "RESOURCES": "संसाधन",
     "SUPPORT": "सहायता",
     "ROUTES": {
-      "FAQ": "FAQ",
+      "FAQ": "अक्सर पूछे जाने वाले प्रश्न",
       "BLOG": "ब्लॉग",
       "MM2_VALUES": "MM2 वैल्यूज़",
       "TRADE": "MM2 ट्रेड",
