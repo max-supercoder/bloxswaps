@@ -108,6 +108,11 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+// Entry-list display name for a translation — "Adopt Me (NL)". The suffix is
+// the uppercased locale code, not the locale's `abbr` (Arabic reads "(AR)").
+export const internalNameFor = (base: string, locale: Locale) =>
+  `${base} (${locale.toUpperCase()})`;
+
 // ── Per-content-type translation config ─────────────────────────────────
 //
 // Each content type differs in which fields carry translatable text, which are
@@ -134,6 +139,12 @@ interface TypeConfig {
   translate: FieldSpec[];
   /** Fields copied unchanged from the source (images, name, jobTitle, …). */
   copy: string[];
+  /**
+   * Source field that, suffixed with the locale code, becomes `internalName` —
+   * the entry-list display field for category/author. Without it those entries
+   * show as untitled in Contentful.
+   */
+  internalNameFrom?: string;
   /** Entry-link fields re-pointed at the locale-matching entry. */
   localizedLinks: string[];
   slug: "fromTitle" | "copy" | "none";
@@ -203,6 +214,7 @@ const CONFIGS: Record<string, TypeConfig> = {
       },
     ],
     copy: ["title", "slug", "featuredImage"],
+    internalNameFrom: "title",
     localizedLinks: [],
     slug: "copy",
     findExistingBySlug: false,
@@ -227,6 +239,7 @@ const CONFIGS: Record<string, TypeConfig> = {
       },
     ],
     copy: ["name", "jobTitle", "profileImage", "socialLinks"],
+    internalNameFrom: "name",
     localizedLinks: [],
     slug: "none",
     findExistingBySlug: false,
@@ -348,6 +361,14 @@ export async function translateEntry(
     for (const id of config.copy) {
       const value = fields[id]?.["en-US"];
       if (value !== undefined) entryFields[id] = { "en-US": value };
+    }
+
+    if (config.internalNameFrom) {
+      const base = fields[config.internalNameFrom]?.["en-US"];
+      if (typeof base === "string")
+        entryFields.internalName = {
+          "en-US": internalNameFor(base, targetLocale),
+        };
     }
 
     let slug: string | null = null;
