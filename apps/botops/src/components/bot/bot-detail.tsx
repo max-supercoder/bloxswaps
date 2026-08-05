@@ -427,7 +427,7 @@ function BotHeader({
       <div className="flex items-center gap-2.5">
         <span
           className={cn(
-            "size-9 shrink-0 overflow-hidden rounded-full border-2 bg-surface",
+            "size-[46px] shrink-0 overflow-hidden rounded-lg border-2 bg-surface",
             STATUS_RING_CLASS[status],
           )}
         >
