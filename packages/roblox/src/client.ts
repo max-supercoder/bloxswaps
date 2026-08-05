@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   APIS_HOST,
   ASSET_THUMBNAIL_SIZE,
@@ -83,11 +84,15 @@ export class RobloxClient {
   }
 
   /**
-   * Ask Roblox to join a place. The only thing that separates a cookie which merely authenticates
-   * from one that can actually play — a challenged account answers /users/authenticated perfectly
-   * well and still cannot enter a game.
+   * Try to enter a bot's own VIP server. A challenged account authenticates perfectly well and
+   * still cannot get in, so this is the only probe that answers the question that matters: is a
+   * captcha the thing keeping this bot out of its lobby.
    */
-  async probeJoin(cookie: string, placeId: number): Promise<JoinProbe> {
+  async probeJoinPrivateServer(
+    cookie: string,
+    placeId: number,
+    linkCode: string,
+  ): Promise<JoinProbe> {
     const read = (
       status: number,
       body: unknown,
@@ -99,24 +104,29 @@ export class RobloxClient {
           ? String((body as { message: unknown }).message)
           : null;
 
-      if (status === 200) return { state: "clean", status, message };
-
-      // Matches the captcha poller's own rule, which is the one proven against live traffic
+      // Matches the captcha poller's rule, which is the one proven against live traffic
       const challenged =
         headers["rblx-challenge-type"] !== undefined ||
         headers["rblx-challenge-id"] !== undefined ||
         raw.includes("unifiedCaptchaId");
-      return { state: challenged ? "captcha" : "failed", status, message };
+      if (challenged) return { state: "captcha", status, message };
+
+      return { state: status === 200 ? "clean" : "failed", status, message };
     };
 
     try {
       const { status, headers, data } = await request<unknown>(this.ctx, {
         host: GAMEJOIN_HOST,
-        path: "/v1/join-game",
+        path: "/v2/join-private-game",
         method: "POST",
         cookie,
         needsCsrf: true,
-        body: { placeId: Number(placeId), isTeleport: false },
+        body: {
+          placeId: Number(placeId),
+          linkCode,
+          isTeleport: false,
+          gameJoinAttemptId: randomUUID(),
+        },
         maxRedirects: 0,
       });
       return read(status, data, headers);

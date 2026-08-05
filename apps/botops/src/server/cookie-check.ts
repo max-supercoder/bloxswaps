@@ -68,21 +68,23 @@ export const checkCookie = async (
 
   const state = String(user.id) === botId ? "valid" : "wrong-account";
 
-  // A challenged account authenticates perfectly well, so only a join attempt can tell us whether
-  // this cookie can actually play. Its failure is reported, never allowed to fail the whole check.
+  // A challenged account authenticates perfectly well and still cannot enter its own lobby, so the
+  // join attempt is the only thing that answers whether a captcha is what is keeping it out. Its
+  // own failure is reported rather than allowed to fail the whole check.
   const bot = await getPrisma().bot.findUnique({
     where: { id: botId },
-    select: { placeId: true },
+    select: { placeId: true, linkCode: true },
   });
-  const join = bot?.placeId
-    ? await getClient()
-        .probeJoin(cookie, Number(bot.placeId))
-        .catch((error: unknown) => ({
-          state: "failed" as const,
-          status: 0,
-          message: error instanceof Error ? error.message : "probe failed",
-        }))
-    : null;
+  const join =
+    bot?.placeId && bot.linkCode
+      ? await getClient()
+          .probeJoinPrivateServer(cookie, Number(bot.placeId), bot.linkCode)
+          .catch((error: unknown) => ({
+            state: "failed" as const,
+            status: 0,
+            message: error instanceof Error ? error.message : "probe failed",
+          }))
+      : null;
 
   return {
     state,
