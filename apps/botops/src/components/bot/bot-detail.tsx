@@ -178,8 +178,12 @@ const sessionNote = (bot: BotState) => {
   if (session === null) {
     return "the presence check alerts on its result, then discards it";
   }
-  if (session.inGame) return `place ${bot.placeId ?? "id not on record"}`;
-  return "app at the menu, or crash-looped after launch";
+  if (!session.inGame) return "app at the menu, or crash-looped after launch";
+
+  const place = `place ${bot.placeId ?? "id not on record"}`;
+  // The job id is what makes "its own server" an identity rather than a guess, so it is worth the
+  // room — it is also the one value that can be pasted straight into a server lookup.
+  return session.jobId ? `${place} · job ${session.jobId}` : place;
 };
 
 // The bot counts itself, so a live lobby can never read 0 — an absent key is a lobby gone

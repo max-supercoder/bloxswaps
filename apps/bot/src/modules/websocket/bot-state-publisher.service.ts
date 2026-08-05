@@ -100,6 +100,7 @@ export class BotStatePublisherService
           ? {
               inGame,
               inOwnServer: this.socialService.isInOwnServer(botId),
+              jobId: this.botService.reportedJobId(botId),
               lastActivity: session.lastActivity,
             }
           : null,

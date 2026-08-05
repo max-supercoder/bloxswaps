@@ -47,6 +47,7 @@ const botStateSnapshotSchema = z.object({
     .object({
       inGame: z.boolean(),
       inOwnServer: z.boolean().nullable(),
+      jobId: z.string().nullable(),
       lastActivity: z.number(),
     })
     .nullable(),
