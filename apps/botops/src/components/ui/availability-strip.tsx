@@ -1,8 +1,9 @@
+import type { Bot } from "@bloxswaps/database";
 import type { Severity } from "@botops/src/types/severity";
 import { cn } from "@heroui/react";
 
 export interface AvailabilityCell {
-  id: string;
+  id: Bot["id"];
   severity: Severity;
   title: string;
 }

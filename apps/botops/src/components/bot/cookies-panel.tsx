@@ -14,7 +14,7 @@ import { ADMIN_ONLY_TOOLTIP, isAdmin } from "@botops/src/lib/access";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { CookieCheck } from "@botops/src/types/cookie-check";
 import { Button, cn, Input, TextField } from "@heroui/react";
-import { EyeIcon, EyeSlashIcon, TrashIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 const FIELD_CLASS = "flex-1 font-mono text-[11px]";
@@ -37,22 +37,63 @@ const CHECK_CLASS: Record<CookieCheck["state"], string> = {
   unknown: "text-muted",
 };
 
+const JOIN_LABEL: Record<NonNullable<CookieCheck["join"]>["state"], string> = {
+  clean: "can join",
+  captcha: "captcha",
+  failed: "cannot join",
+};
+
+const JOIN_CLASS: Record<NonNullable<CookieCheck["join"]>["state"], string> = {
+  clean: "text-success",
+  captcha: "text-warning",
+  failed: "text-danger",
+};
+
 function CheckResult({ check }: { check: CookieCheck }) {
   const who =
     check.robloxUsername === null
-      ? (check.detail ?? "")
+      ? null
       : `${check.robloxUsername} · ${check.robloxUserId}`;
 
   return (
-    <span
-      className={cn(
-        "whitespace-nowrap text-[10.5px]",
-        CHECK_CLASS[check.state],
+    <div className="flex flex-col items-end gap-0.5 text-right">
+      <span
+        className={cn(
+          "whitespace-nowrap text-[10.5px]",
+          CHECK_CLASS[check.state],
+        )}
+      >
+        {CHECK_LABEL[check.state]}
+        {check.status !== null && (
+          <span className="text-muted"> · HTTP {check.status}</span>
+        )}
+        {who && <span className="text-muted"> · {who}</span>}
+      </span>
+
+      {check.join && (
+        <span
+          className={cn(
+            "whitespace-nowrap text-[10.5px]",
+            JOIN_CLASS[check.join.state],
+          )}
+        >
+          {JOIN_LABEL[check.join.state]}
+          {check.join.status !== null && (
+            <span className="text-muted"> · HTTP {check.join.status}</span>
+          )}
+          {check.join.message && (
+            <span className="text-muted"> · {check.join.message}</span>
+          )}
+        </span>
       )}
-    >
-      {CHECK_LABEL[check.state]}
-      {who && <span className="text-muted"> · {who}</span>}
-    </span>
+
+      {/* Roblox's own wording, kept verbatim — it says more than any state name we could pick */}
+      {check.message && (
+        <span className="max-w-[280px] text-[10px] text-muted">
+          {check.message}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -95,12 +136,12 @@ function CookieRow({ botId, cookie }: { botId: Bot["id"]; cookie: BotCookie }) {
       {check.data && <CheckResult check={check.data} />}
 
       <Button
-        aria-label={revealed ? "Hide the cookie" : "Show the cookie"}
+        aria-label={revealed ? "Stop editing" : "Edit the cookie"}
         onPress={() => setRevealed(!revealed)}
         size="sm"
         variant="ghost"
       >
-        {revealed ? <EyeSlashIcon size={14} /> : <EyeIcon size={14} />}
+        {revealed ? <XIcon size={14} /> : <PencilSimpleIcon size={14} />}
       </Button>
 
       {/* Disabled while dirty — the check reads the stored value, not the edit in the box */}
@@ -137,7 +178,7 @@ function CookieRow({ botId, cookie }: { botId: Bot["id"]; cookie: BotCookie }) {
 }
 
 function AddCookie({ botId }: { botId: Bot["id"] }) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState<BotCookie["cookie"]>("");
   const add = useAddCookie(botId);
 
   return (

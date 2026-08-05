@@ -8,6 +8,7 @@ import {
   LOBBY_COUNT_TTL_SECONDS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
   MAX_TRADE_TIMEOUT,
+  MM2_PLACE_ID,
   ROBLOX_UNBLOCK_RATE_LIMIT,
   WS_HEARTBEAT_INTERVAL,
   WS_MAX_MISSED_PONGS,
@@ -20,12 +21,12 @@ import { FIX_ICONS } from "@botops/src/components/fix-icons";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
 import { Panel } from "@botops/src/components/ui/panel";
-import { StatusGlyph } from "@botops/src/components/ui/status-marker";
 import { MIN_COOKIE_ROTATION } from "@botops/src/constants/cookies";
 import { ROUTES } from "@botops/src/constants/nav";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import {
   STATUS_LABELS,
+  STATUS_RING_CLASS,
   STATUS_SEVERITY,
   STATUS_TEXT_CLASS,
 } from "@botops/src/constants/status";
@@ -67,6 +68,7 @@ import { Button, cn, Switch, Tabs, Tooltip } from "@heroui/react";
 import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowLeftIcon,
+  ArrowSquareOutIcon,
   ArrowsClockwiseIcon,
   BroomIcon,
   CookieIcon,
@@ -83,7 +85,10 @@ import {
 } from "@phosphor-icons/react";
 import { notFound, useRouter } from "next/navigation";
 
-const HEADER_BUTTON_CLASS = "h-7 px-2.5 text-[11.5px]";
+const HEADER_BUTTON_CLASS = "h-7 p-2.5 text-[11.5px]";
+// HeroUI styles buttons by class, so an anchor wearing them gets the same hover and focus ring
+const JOIN_LINK_CLASS =
+  "button button--sm button--ghost h-7 gap-1.5 text-[11.5px]";
 const PANEL_BUTTON_CLASS = "h-[30px] px-[11px] text-[12px]";
 
 const LISTS_UNREPORTED =
@@ -178,8 +183,11 @@ const sessionNote = (bot: BotState) => {
   if (session === null) {
     return "the presence check alerts on its result, then discards it";
   }
-  if (session.inGame) return `place ${bot.placeId ?? "id not on record"}`;
-  return "app at the menu, or crash-looped after launch";
+  if (!session.inGame) return "app at the menu, or crash-looped after launch";
+
+  const place = `place ${bot.placeId ?? "id not on record"}`;
+  // The job id is the one value that pastes straight into a server lookup
+  return session.jobId ? `${place} · job ${session.jobId}` : place;
 };
 
 // The bot counts itself, so a live lobby can never read 0 — an absent key is a lobby gone
@@ -391,6 +399,15 @@ function BotHeader({
     });
   };
 
+  // Two routes in: the client deeplink, and the web page for when the OS handler does not fire
+  const placeId = bot.placeId ?? MM2_PLACE_ID;
+  const joinDeepLink = bot.linkCode
+    ? `roblox://experiences/start?placeId=${placeId}&linkCode=${bot.linkCode}`
+    : null;
+  const joinWebUrl = bot.linkCode
+    ? `https://www.roblox.com/games/${placeId}?privateServerLinkCode=${bot.linkCode}`
+    : null;
+
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <Button
@@ -403,10 +420,45 @@ function BotHeader({
         Fleet
       </Button>
 
-      <StatusGlyph status={status} />
-      <h2 className="font-bold text-[17px] tracking-[-0.015em]">{bot.name}</h2>
+      {/* The ring is the status read before any label — the chip beside it only names it */}
+      <div className="flex items-center gap-2.5">
+        <span
+          className={cn(
+            "size-[46px] shrink-0 overflow-hidden rounded-lg border-2 bg-surface",
+            STATUS_RING_CLASS[status],
+          )}
+        >
+          {bot.image && (
+            // biome-ignore lint/performance/noImgElement: a roblox cdn url, not a bundled asset
+            <img alt="" className="size-full object-cover" src={bot.image} />
+          )}
+        </span>
+
+        <div className="flex flex-col gap-1">
+          <h2 className="font-bold text-[17px] leading-none tracking-[-0.015em]">
+            {bot.name}
+          </h2>
+          {/* Label dropped: the thumb position already says it, and the confirm still guards it */}
+          <Switch
+            aria-label={
+              bot.enabled ? `Disable ${bot.name}` : `Enable ${bot.name}`
+            }
+            isDisabled={setEnabled.isPending}
+            isSelected={bot.enabled}
+            onChange={confirmSetEnabled}
+          >
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
+        </div>
+      </div>
+
+      {/* Not aria-hidden: the ring beside it is colour-only, so this is the only status a screen
+          reader can reach */}
       <span
-        aria-hidden
         className={cn(
           "rounded-[5px] bg-surface px-[7px] py-[3px] font-bold text-[10px] uppercase tracking-[0.05em]",
           STATUS_TEXT_CLASS[status],
@@ -422,33 +474,46 @@ function BotHeader({
       </span>
 
       <div className="ml-auto flex gap-1.5">
-        <GatedButton
-          className={HEADER_BUTTON_CLASS}
-          gate={adminGate(isAdmin(role), "Opening a host session")}
-          icon={MonitorArrowUpIcon}
-          label="Open host"
-          onRun={() => openRdp(host, bot)}
-          variant="secondary"
-        />
-        {/* The switch reads as state at a glance; the confirm keeps it from being a one-click park */}
-        <Switch
-          aria-label={
-            bot.enabled ? `Disable ${bot.name}` : `Enable ${bot.name}`
-          }
-          className="ms-1"
-          isDisabled={setEnabled.isPending}
-          isSelected={bot.enabled}
-          onChange={confirmSetEnabled}
-        >
-          <Switch.Content>
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-            <span className="text-[11.5px] text-muted">
-              {bot.enabled ? "Enabled" : "Disabled"}
-            </span>
-          </Switch.Content>
-        </Switch>
+        {/* Absent rather than disabled without a link code — there is nothing to join */}
+        {joinDeepLink && joinWebUrl && (
+          <div className="flex items-center p-1 rounded-[7px] bg-surface">
+            {/* Anchors, not buttons: only a real link hands a custom scheme to the OS */}
+            <a
+              className={cn(
+                JOIN_LINK_CLASS,
+                "rounded-none rounded-l-[7px] ps-2.5 pe-2",
+              )}
+              href={joinDeepLink}
+            >
+              <GameControllerIcon size={13} />
+              Join lobby
+            </a>
+            <span aria-hidden className="h-[15px] w-px shrink-0 bg-white/25" />
+            <a
+              aria-label="Open the lobby on roblox.com"
+              className={cn(
+                JOIN_LINK_CLASS,
+                "rounded-none rounded-r-[7px] px-2",
+              )}
+              href={joinWebUrl}
+              rel="noopener"
+              target="_blank"
+            >
+              <ArrowSquareOutIcon size={13} />
+            </a>
+          </div>
+        )}
+
+        <div className="flex items-center rounded-[7px] bg-surface p-1">
+          <GatedButton
+            className={cn(JOIN_LINK_CLASS, "rounded-[5px] px-2.5")}
+            gate={adminGate(isAdmin(role), "Opening a host session")}
+            icon={MonitorArrowUpIcon}
+            label="Open host"
+            onRun={() => openRdp(host, bot)}
+            variant="secondary"
+          />
+        </div>
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import {
 import { env } from "@botops/env.mts";
 import type { CookieCheck } from "@botops/src/types/cookie-check";
 import { RouteError } from "./errors";
+import { getPrisma } from "./prisma";
 
 let client: RobloxClient | undefined;
 
@@ -27,31 +28,67 @@ const getClient = () => {
   return client;
 };
 
+// Roblox phrases its own refusals better than we can, so its message is passed through untouched
+const readMessage = (error: unknown): CookieCheck["message"] => {
+  if (!(error instanceof RobloxApiError)) {
+    return error instanceof Error ? error.message : null;
+  }
+  const { body } = error;
+  if (typeof body === "string" && body.trim()) return body;
+  if (body && typeof body === "object") {
+    if ("message" in body)
+      return String((body as { message: unknown }).message);
+    const errors = (body as { errors?: { message?: unknown }[] }).errors;
+    if (errors?.[0]?.message) return String(errors[0].message);
+  }
+  return null;
+};
+
 export const checkCookie = async (
   botId: Bot["id"],
   cookie: BotCookie["cookie"],
 ): Promise<CookieCheck> => {
+  let user: Awaited<ReturnType<RobloxClient["getAuthenticatedUser"]>>;
+
   try {
-    const user = await getClient().getAuthenticatedUser(cookie);
-    return {
-      state: String(user.id) === botId ? "valid" : "wrong-account",
-      robloxUserId: user.id,
-      robloxUsername: user.name,
-    };
+    user = await getClient().getAuthenticatedUser(cookie);
   } catch (error) {
     const failure = classifyRobloxFailure(error);
-    if (failure === "rejected") {
-      return { state: "rejected", robloxUserId: null, robloxUsername: null };
-    }
-    // Anything else says nothing about the cookie — a 429 or a proxy blip is not a dead identity
+    const status = error instanceof RobloxApiError ? error.status : null;
     return {
-      state: "unknown",
+      // Anything other than a refusal says nothing about the cookie — a 429 is not a dead identity
+      state: failure === "rejected" ? "rejected" : "unknown",
       robloxUserId: null,
       robloxUsername: null,
-      detail:
-        error instanceof RobloxApiError
-          ? `${failure} (HTTP ${error.status})`
-          : failure,
+      status,
+      message: readMessage(error) ?? failure,
+      join: null,
     };
   }
+
+  const state = String(user.id) === botId ? "valid" : "wrong-account";
+
+  // A challenged account authenticates fine yet cannot enter its own lobby — only a join says so
+  const bot = await getPrisma().bot.findUnique({
+    where: { id: botId },
+    select: { placeId: true },
+  });
+  const join = bot?.placeId
+    ? await getClient()
+        .probeJoin(cookie, Number(bot.placeId))
+        .catch((error: unknown) => ({
+          state: "failed" as const,
+          status: null,
+          message: error instanceof Error ? error.message : "probe failed",
+        }))
+    : null;
+
+  return {
+    state,
+    robloxUserId: user.id,
+    robloxUsername: user.name,
+    status: 200,
+    message: null,
+    join,
+  };
 };

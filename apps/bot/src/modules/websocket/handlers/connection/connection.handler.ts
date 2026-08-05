@@ -348,7 +348,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
   async handle(message: OnConnectMessage, ws: BotWebSocket): Promise<void> {
     try {
-      const { id: botId, authToken } = message;
+      const { id: botId, authToken, jobId } = message;
 
       this.log("info", "Bot connection attempt", {
         botId,
@@ -376,6 +376,10 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       // Set up WebSocket properties
       ws.id = botId;
       ws.isAuthenticated = true;
+
+      // Set even when absent: a bot on the older lua would otherwise keep the job id of
+      // whichever session reported one last, and read as sitting in a server it has left.
+      this.ctx.botService.setReportedJobId(botId, jobId ?? null);
 
       // Register with WebSocket manager
       this.wsManager.addBot(botId, ws);

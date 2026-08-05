@@ -14,6 +14,7 @@ const ROSTER_SELECT = {
   lobbyOwner: true,
   ip: true,
   adbPort: true,
+  image: true,
   placeId: true,
   linkCode: true,
 } satisfies Prisma.BotSelect;
@@ -31,6 +32,7 @@ const composeBotState = (
 ): BotState => ({
   botId: bot.id,
   name: bot.name,
+  image: bot.image,
   enabled: bot.enabled,
   lobbyOwner: bot.lobbyOwner,
   host: hostLabel(bot.ip),

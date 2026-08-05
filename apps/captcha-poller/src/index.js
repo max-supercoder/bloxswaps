@@ -176,7 +176,6 @@ const NEGTVN_BASE_URL = process.env.NEGTVN_BASE_URL || "https://negtvn.xyz";
 const NEGTVN_RETRIES = Number(process.env.NEGTVN_RETRIES) || 3;
 const NEGTVN_POLL_INTERVAL = Number(process.env.NEGTVN_POLL_INTERVAL) || 3_000;
 // A job typically settles in ~90s; give it double before abandoning it
-const NEGTVN_TIMEOUT = Number(process.env.NEGTVN_TIMEOUT) || 180_000;
 // Alert below this balance, in centipoints (a solve costs ~6cp; 2000cp ≈ 330 solves)
 const NEGTVN_LOW_BALANCE_CP =
   Number(process.env.NEGTVN_LOW_BALANCE_CP) || 2_000;
@@ -658,8 +657,11 @@ async function solveViaNegtvn({ slotId, acc, dispatcher }) {
     `[S${slotId}] NegTVN job ${jobId}${queued ? "" : " (not queued — refunded)"}`,
   );
 
-  const deadline = Date.now() + NEGTVN_TIMEOUT;
-  while (Date.now() < deadline) {
+  // No deadline of our own: NegTVN ends every job itself — failed, dead, cancelled and error are
+  // all in NEGTVN_TERMINAL — so a timer here only turns their eventual verdict into our error and
+  // abandons a solve we already paid for. negtvnFetch throws on a bad response, so an API that
+  // stops answering still breaks this loop.
+  while (true) {
     await sleep(NEGTVN_POLL_INTERVAL);
     const job = await negtvnFetch(`/v1/jobs/${jobId}`);
     const status = String(job.status || "").toLowerCase();
@@ -673,10 +675,6 @@ async function solveViaNegtvn({ slotId, acc, dispatcher }) {
     OK(`[S${slotId}] NegTVN job ${jobId}: ${status} — confirming clear...`);
     return confirmClear(slotId, acc, dispatcher);
   }
-
-  throw new Error(
-    `NegTVN job ${jobId} still pending after ${NEGTVN_TIMEOUT / 1000}s`,
-  );
 }
 
 // ─── browser solve (NOVA-style) ────────────────────────────────────────────

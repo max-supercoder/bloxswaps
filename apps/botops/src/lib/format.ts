@@ -20,9 +20,12 @@ export const formatDuration = (seconds: number) => {
 // "42s ago" — age columns, timelines and cell titles
 export const formatAge = (seconds: number) => `${formatDuration(seconds)} ago`;
 
+export const pluralize = (count: number, noun: string) =>
+  `${count} ${noun}${count === 1 ? "" : "s"}`;
+
 // "24 seconds ago" — the connection chip and banner spell the staleness counter out in full
 export const formatSecondsAgo = (seconds: number) =>
-  `${seconds} second${seconds === 1 ? "" : "s"} ago`;
+  `${pluralize(seconds, "second")} ago`;
 
 // "HOST-C:7404" or "10.20.4.13:7404" — adbPort is nullable, so a bot without one renders bare
 export const formatHostPort = (
@@ -32,6 +35,3 @@ export const formatHostPort = (
 
 // Availability and cpu arrive as 0-100, so this only pins the decimals
 export const formatPercent = (percent: number) => `${percent.toFixed(1)}%`;
-
-export const pluralize = (count: number, noun: string) =>
-  `${count} ${noun}${count === 1 ? "" : "s"}`;

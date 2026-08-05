@@ -11,6 +11,7 @@ export const LOBBY_PLAYER_STATE_LABELS: Record<LobbyPlayerState, string> = {
   blockSending: "Block sending now",
   blockDelayed: "Delayed block — 15s warning sent",
   blocked: "Blocked",
+  blockUnknown: "Blocklist unreadable — block state unknown",
   idle: "Idle — eligible for a block",
 };
 
@@ -24,6 +25,7 @@ export const LOBBY_PLAYER_STATE_MARKER: Record<LobbyPlayerState, BotStatus> = {
   blockSending: "drift",
   blockDelayed: "drift",
   blocked: "down",
+  blockUnknown: "unknown",
   idle: "idle",
 };
 

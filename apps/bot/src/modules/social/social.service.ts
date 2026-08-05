@@ -519,9 +519,15 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             Number(placeId),
             cookie.cookie,
           );
-          const isBotInLobby = servers.some((s) =>
-            s.players.some((p) => p.id === Number(owner.id)),
-          );
+          // PrivateServer.id is the running instance's JobId, so when the lua has told us which
+          // server it is in this is an identity check rather than a search of a roster Roblox may
+          // have truncated. Falls back to the roster for a bot that has not reported one yet.
+          const reportedJobId = this.botService.reportedJobId(owner.id);
+          const isBotInLobby = reportedJobId
+            ? servers.some((s) => s.id === reportedJobId)
+            : servers.some((s) =>
+                s.players.some((p) => p.id === Number(owner.id)),
+              );
           this.inOwnServer.set(owner.id, isBotInLobby);
 
           if (!isBotInLobby) {

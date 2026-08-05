@@ -29,4 +29,5 @@ export type LobbyPlayerState =
   | "blockSending"
   | "blockDelayed"
   | "blocked"
+  | "blockUnknown"
   | "idle";

@@ -6,6 +6,7 @@ import type { HostState } from "./host-state";
 export interface BotState {
   botId: Bot["id"];
   name: Bot["name"];
+  image: Bot["image"];
   enabled: Bot["enabled"];
   lobbyOwner: Bot["lobbyOwner"];
   host: HostState["label"];

@@ -13,6 +13,9 @@ export interface BotSessionState {
   inGame: boolean;
   // Null where the producer knows the bot is in a game but not which one — undetectable, not drift
   inOwnServer: boolean | null;
+  // The server instance the lua reported. Null until it says, so an older bot reads as unreported
+  // rather than as a mismatch.
+  jobId: string | null;
   lastActivity: number;
 }
 

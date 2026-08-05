@@ -95,8 +95,10 @@ const ackSchema = z
   .object({ success: z.boolean(), message: z.string().optional() })
   .passthrough();
 
-const ackMessage = (name: BotCommandName, message: string | undefined) =>
-  message ?? `${name} completed`;
+const ackMessage = (
+  name: BotCommandName,
+  message: BotCommandAck["message"] | undefined,
+) => message ?? `${name} completed`;
 
 export const parseCommand = (body: unknown): BotCommand => {
   const result = commandSchema.safeParse(body);

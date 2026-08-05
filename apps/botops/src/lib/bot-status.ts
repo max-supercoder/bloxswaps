@@ -79,9 +79,14 @@ export function deriveHostStatus(
 // ATTENTION_STATUSES excludes `unknown`, so a partial read model cannot manufacture incidents
 export const botsNeedingAttention = (bots: BotState[]): BotState[] =>
   bots
-    .filter((bot) => ATTENTION_STATUSES.has(deriveBotStatus(bot)))
+    .filter((bot) => needsAttention(bot, deriveBotStatus(bot)))
     .sort(
       (a, b) =>
         STATUS_TRIAGE_RANK[deriveBotStatus(a)] -
         STATUS_TRIAGE_RANK[deriveBotStatus(b)],
     );
+
+// A disabled bot is parked on purpose, so it is never "needs attention" — the fleet filter, the
+// sidebar count and the KPI band all read this so they cannot drift apart.
+export const needsAttention = (bot: BotState, status: BotStatus): boolean =>
+  bot.enabled && ATTENTION_STATUSES.has(status);

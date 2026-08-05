@@ -9,9 +9,7 @@ import {
 } from "@botops/src/constants/connection";
 import { EASE_BRAND } from "@botops/src/constants/motion";
 import { NAV_ITEMS } from "@botops/src/constants/nav";
-import { ATTENTION_STATUSES } from "@botops/src/constants/status";
 import { useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
-import { deriveBotStatus } from "@botops/src/lib/bot-status";
 import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { Operator } from "@botops/src/types/operator";
@@ -52,13 +50,7 @@ function NavCounter({
   if (value === 0) return null;
 
   return (
-    <span
-      className={cn(
-        "ml-auto rounded-full px-[5px] py-px text-[10px] font-bold tabular-nums",
-        counter === "incidents" &&
-          "bg-[color-mix(in_oklab,var(--danger)_22%,transparent)] text-danger",
-      )}
-    >
+    <span className="ml-auto rounded-full px-[5px] py-px text-[10px] font-bold tabular-nums">
       {value}
     </span>
   );
@@ -70,12 +62,7 @@ export function Sidebar({ operator }: { operator: Operator }) {
   const connection = useFeedStore((state) => state.connection);
   const togglePalette = useOverlaysStore((state) => state.togglePalette);
 
-  const statuses = (data?.bots ?? []).map(deriveBotStatus);
-  const counts: NavCounts = {
-    bots: statuses.length,
-    incidents: statuses.filter((status) => ATTENTION_STATUSES.has(status))
-      .length,
-  };
+  const counts: NavCounts = { bots: (data?.bots ?? []).length };
 
   return (
     <aside className="sticky top-0 flex h-screen w-[214px] flex-none flex-col border-border border-r bg-overlay">

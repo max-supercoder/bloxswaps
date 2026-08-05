@@ -12,7 +12,7 @@ import {
   FLEET_ERROR_MESSAGE,
   FLEET_LOADING_MESSAGE,
 } from "@botops/src/constants/empty-states";
-import { NAV_ITEMS, ROUTES } from "@botops/src/constants/nav";
+import { ROUTES } from "@botops/src/constants/nav";
 import {
   HOST_ROTATION_WARNING_PERCENT,
   MAX_TRIAGE_CARDS,
@@ -38,6 +38,7 @@ import { diagnose } from "@botops/src/lib/diagnosis";
 import {
   formatAge,
   formatDuration,
+  pluralize,
   secondsSince,
 } from "@botops/src/lib/format";
 import { describeImpact } from "@botops/src/lib/impact";
@@ -56,8 +57,6 @@ import {
   MonitorArrowUpIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-
-const [, FLEET_NAV, , _EVENTS_NAV] = NAV_ITEMS;
 
 const PANEL_BUTTON =
   "flex h-[25px] items-center rounded-[6px] border border-border bg-surface px-[9px] text-[11px] text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]";
@@ -88,7 +87,7 @@ const heartbeatLabel = (snapshot: BotState["snapshot"], now: number) => {
 };
 
 const confirmCopy = (
-  kind: "restart" | "vipRestart" | "emulator",
+  kind: Exclude<DiagnosisFixKind, "rdp">,
   name: Bot["name"],
   host: HostState["label"],
 ): Pick<ConfirmRequest, "title" | "sub" | "cta"> => {
@@ -261,7 +260,7 @@ function TriagePanel({
   return (
     <Panel
       action={
-        <Link className={PANEL_BUTTON} data-btn href={FLEET_NAV.href}>
+        <Link className={PANEL_BUTTON} data-btn href={ROUTES.fleet}>
           Open fleet
         </Link>
       }
@@ -393,12 +392,10 @@ function HostRow({ host, bots }: { host: HostState; bots: BotState[] }) {
 }
 
 function HostsPanel({ bots, hosts }: { bots: BotState[]; hosts: HostState[] }) {
-  const meta = `${hosts.length} ${hosts.length === 1 ? "host" : "hosts"}`;
-
   return (
     <Panel
       icon={<HardDrivesIcon className="flex-none text-muted" size={16} />}
-      meta={meta}
+      meta={pluralize(hosts.length, "host")}
       title="Hosts"
     >
       <div className="px-pane pt-1.5 pb-pane">
