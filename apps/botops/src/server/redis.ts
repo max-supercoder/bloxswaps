@@ -25,6 +25,16 @@ const decodeFields = (key: string, fields: Record<string, string>) => {
   return decoded;
 };
 
+// A snapshot written before a field existed omits it entirely, and a strict schema would reject the
+// whole record — blanking every bot until the bot service republishes. Fill the gap, then parse.
+const fillNewFields = (record: Record<string, unknown>) => {
+  const session = record.session;
+  if (session && typeof session === "object" && !("jobId" in session)) {
+    return { ...record, session: { ...session, jobId: null } };
+  }
+  return record;
+};
+
 const parseRecord = <T>(key: string, schema: z.ZodType<T>, record: unknown) => {
   const result = schema.safeParse(record);
   if (!result.success) {
@@ -47,6 +57,8 @@ const botStateSnapshotSchema = z.object({
     .object({
       inGame: z.boolean(),
       inOwnServer: z.boolean().nullable(),
+      // Snapshots written before this field existed have no key at all, and rejecting one would
+      // drop that bot from the fleet until the bot service republishes it
       jobId: z.string().nullable(),
       lastActivity: z.number(),
     })
@@ -72,7 +84,8 @@ const botStateSnapshotSchema = z.object({
     .object({ blocklist: z.number().int(), friends: z.number().int() })
     .nullable(),
   inventorySyncedAt: z.number().nullable(),
-}) satisfies z.ZodType<BotStateSnapshot>;
+  // Input is untrusted JSON off a redis hash, not a BotStateSnapshot — only the parsed output is
+}) satisfies z.ZodType<BotStateSnapshot, z.ZodTypeDef, unknown>;
 
 // The pending connect is cached, not the client — parallel readers would each build and orphan one
 let clientPromise: Promise<ReturnType<typeof createClient>> | undefined;
@@ -122,7 +135,11 @@ export const readBotSnapshots = async (
     try {
       snapshots.set(
         botId,
-        parseRecord(key, botStateSnapshotSchema, decodeFields(key, fields)),
+        parseRecord(
+          key,
+          botStateSnapshotSchema,
+          fillNewFields(decodeFields(key, fields)),
+        ),
       );
     } catch (error) {
       // One unreadable hash degrades that bot; blanking the fleet would hide the 48 that are fine

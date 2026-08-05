@@ -21,6 +21,9 @@ export function deriveLobbyPlayerState(
   if (player.hasRecentInventoryRequest) return "inventoryRequest";
   if (player.hasPendingBlock) return "blockSending";
   if (player.hasDelayedBlock) return "blockDelayed";
-  if (blockedUserIds?.has(player.userId)) return "blocked";
+  // Undefined means Roblox could not be read. Falling through to "idle" would claim this player
+  // is not blocked, which is a wrong answer rather than a missing one.
+  if (blockedUserIds === undefined) return "blockUnknown";
+  if (blockedUserIds.has(player.userId)) return "blocked";
   return "idle";
 }

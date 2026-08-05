@@ -304,7 +304,7 @@ function PlayerRow({
               ? {
                   tone: "success",
                   title: `Roblox blocked ${player.username}`,
-                  body: `HTTP ${result.status}`,
+                  body: "Roblox accepted the block",
                 }
               : {
                   tone: "warning",

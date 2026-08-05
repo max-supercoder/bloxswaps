@@ -78,7 +78,9 @@ function CheckResult({ check }: { check: CookieCheck }) {
           )}
         >
           {JOIN_LABEL[check.join.state]}
-          <span className="text-muted"> · HTTP {check.join.status}</span>
+          {check.join.status !== null && (
+            <span className="text-muted"> · HTTP {check.join.status}</span>
+          )}
           {check.join.message && (
             <span className="text-muted"> · {check.join.message}</span>
           )}

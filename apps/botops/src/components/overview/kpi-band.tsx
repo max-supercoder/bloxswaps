@@ -42,9 +42,12 @@ export function KpiBand({ bots, now }: { bots: BotState[]; now: number }) {
   // A bot with no session is counted as neither — a whole fleet like that has no ratio at all
   const blind = count("unknown");
   const noneReadable = bots.length > 0 && blind === bots.length;
-  const needsAHuman = fleet.filter((entry) =>
+  const attention = fleet.filter((entry) =>
     needsAttention(entry.bot, entry.status),
-  ).length;
+  );
+  // Counted off the same filtered set as the headline, or the note contradicts the number above it
+  const attentionCount = (status: BotStatus) =>
+    attention.filter((entry) => entry.status === status).length;
 
   const inFlight = bots.filter((bot) => bot.snapshot?.trade).length;
   // flatMap so a leg with no start time drops out instead of aging from zero
@@ -100,10 +103,10 @@ export function KpiBand({ bots, now }: { bots: BotState[]; now: number }) {
 
       <KpiCard
         label="Needs a human"
-        note={`${count("down")} offline · ${count("drift") + count("idle")} drifted · ${blind} not reported`}
+        note={`${attentionCount("down")} offline · ${attentionCount("drift") + attentionCount("idle")} drifted · ${blind} not reported`}
         tone="danger"
         unit="bots"
-        value={String(needsAHuman)}
+        value={String(attention.length)}
       />
     </div>
   );

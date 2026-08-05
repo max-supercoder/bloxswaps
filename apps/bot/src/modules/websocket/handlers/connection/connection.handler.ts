@@ -377,7 +377,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       ws.id = botId;
       ws.isAuthenticated = true;
 
-      if (jobId) this.ctx.botService.setReportedJobId(botId, jobId);
+      // Set even when absent: a bot on the older lua would otherwise keep the job id of
+      // whichever session reported one last, and read as sitting in a server it has left.
+      this.ctx.botService.setReportedJobId(botId, jobId ?? null);
 
       // Register with WebSocket manager
       this.wsManager.addBot(botId, ws);

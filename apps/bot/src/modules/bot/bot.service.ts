@@ -197,7 +197,11 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     return this.jobIdByBot.get(botId) ?? null;
   }
 
-  setReportedJobId(botId: Bot["id"], jobId: string): void {
+  setReportedJobId(botId: Bot["id"], jobId: string | null): void {
+    if (jobId === null) {
+      this.jobIdByBot.delete(botId);
+      return;
+    }
     this.jobIdByBot.set(botId, jobId);
   }
 

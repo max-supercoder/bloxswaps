@@ -52,7 +52,7 @@ const readMessage = (error: unknown): BlockResult["message"] => {
 const attempt = async (run: () => Promise<void>): Promise<BlockResult> => {
   try {
     await run();
-    return { ok: true, status: 200, message: null };
+    return { ok: true, status: null, message: null };
   } catch (error) {
     // Only Roblox gets to refuse. A missing proxy key or a dead socket is our failure, and
     // reporting it as "Roblox refused the block" sends the operator after the wrong thing.
