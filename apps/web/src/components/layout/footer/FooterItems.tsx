@@ -6,9 +6,14 @@ import {
   TwitterIcon,
   YoutubeIcon,
 } from "@web/src/components/ui/icons/SocialIcons";
+import preferredSourceBadges, {
+  DEFAULT_PREFERRED_SOURCE_BADGE,
+  GOOGLE_PREFERRED_SOURCE_URL,
+} from "@web/src/constants/google-preferred-source";
 import { Link } from "@web/src/i18n/navigation";
 import env from "env.mts";
-import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 
 type InternalFooterItem = {
@@ -40,6 +45,9 @@ interface SocialMedia {
 
 export default function FooterItems() {
   const t = useTranslations("FOOTER");
+  const locale = useLocale();
+  const preferredSourceBadge =
+    preferredSourceBadges[locale] ?? DEFAULT_PREFERRED_SOURCE_BADGE;
 
   const menuItems: FooterColumn[] = [
     {
@@ -207,6 +215,20 @@ export default function FooterItems() {
               </a>
             ))}
           </div>
+
+          <a
+            className="mt-5 inline-block transition-transform duration-300 hover:-translate-y-1"
+            href={GOOGLE_PREFERRED_SOURCE_URL}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Image
+              alt={preferredSourceBadge.label}
+              className="h-11 w-auto"
+              loading="lazy"
+              src={preferredSourceBadge.image}
+            />
+          </a>
         </div>
       </div>
     </>
