@@ -456,7 +456,7 @@ function BotHeader({
               <GameControllerIcon size={13} />
               Join lobby
             </Button>
-            <span aria-hidden className="h-[15px] w-px bg-separator" />
+            <span aria-hidden className="h-[15px] w-px shrink-0 bg-separator" />
             <Button
               aria-label="Open the lobby on roblox.com"
               className={cn(HEADER_BUTTON_CLASS, "rounded-none bg-transparent")}
@@ -468,14 +468,16 @@ function BotHeader({
             </Button>
           </div>
         )}
-        <GatedButton
-          className={HEADER_BUTTON_CLASS}
-          gate={adminGate(isAdmin(role), "Opening a host session")}
-          icon={MonitorArrowUpIcon}
-          label="Open host"
-          onRun={() => openRdp(host, bot)}
-          variant="secondary"
-        />
+        <div className="flex items-center overflow-hidden rounded-[7px] bg-surface">
+          <GatedButton
+            className={cn(HEADER_BUTTON_CLASS, "rounded-none bg-transparent")}
+            gate={adminGate(isAdmin(role), "Opening a host session")}
+            icon={MonitorArrowUpIcon}
+            label="Open host"
+            onRun={() => openRdp(host, bot)}
+            variant="secondary"
+          />
+        </div>
         {/* The switch reads as state at a glance; the confirm keeps it from being a one-click park */}
         <Switch
           aria-label={
