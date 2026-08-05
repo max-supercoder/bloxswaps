@@ -4,7 +4,6 @@ import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
-import GooglePreferredSourceButton from "@web/src/components/GooglePreferredSourceButton";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
@@ -22,6 +21,7 @@ import { getTranslations } from "next-intl/server";
 import AlsoRead from "../_components/AlsoRead";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
 import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
+import GooglePreferredSource from "../_components/GooglePreferredSource";
 import {
   authorNameToSlug,
   getAllBlogPosts,
@@ -175,6 +175,11 @@ export default async function BlogPostPage({
   const { title, sys, image, body, author, category, description, summary } =
     post;
   const categorySlug = category && "slug" in category ? category.slug : null;
+  // Cover art has text baked in — the box follows the asset's ratio so object-cover never crops it
+  const coverAspectRatio =
+    image?.width && image?.height
+      ? `${image.width} / ${image.height}`
+      : "16 / 9";
 
   const relatedPosts = categorySlug
     ? await getRelatedPosts(categorySlug, slug, locale, false)
@@ -416,7 +421,10 @@ export default async function BlogPostPage({
           </Link>
 
           {image?.url && (
-            <div className="relative w-full h-64 md:h-[400px] lg:h-[500px] mb-8 rounded-xl overflow-hidden">
+            <div
+              className="relative w-full mb-8 rounded-xl overflow-hidden"
+              style={{ aspectRatio: coverAspectRatio }}
+            >
               <Image
                 fill
                 alt={
@@ -507,6 +515,8 @@ export default async function BlogPostPage({
                       </time>
                     </p>
                   )}
+
+                  <GooglePreferredSource />
                 </div>
 
                 {summary && (
@@ -524,10 +534,6 @@ export default async function BlogPostPage({
                 )}
 
                 <div className="prose-lg max-w-none">{blogArticleBody}</div>
-
-                <div className="pt-4 border-t border-blueGrey/20 text-center">
-                  <GooglePreferredSourceButton />
-                </div>
               </div>
             </div>
           </article>

@@ -58,7 +58,8 @@
       "JUMP_BACK": "{count, number} पेज पीछे जाएं",
       "JUMP_FORWARD": "{count, number} पेज आगे जाएं",
       "PAGED_TITLE": "{title} - पेज {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Google स्रोत के रूप में सेट करें"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "कॉइन कमाएं",
