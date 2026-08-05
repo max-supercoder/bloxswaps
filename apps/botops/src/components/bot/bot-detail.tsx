@@ -68,6 +68,7 @@ import { Button, cn, Switch, Tabs, Tooltip } from "@heroui/react";
 import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowLeftIcon,
+  ArrowSquareOutIcon,
   ArrowsClockwiseIcon,
   BroomIcon,
   CookieIcon,
@@ -396,9 +397,14 @@ function BotHeader({
     });
   };
 
-  // Same private-server link the site hands a trader, so this lands in the bot's own lobby
-  const joinUrl = bot.linkCode
-    ? `https://www.roblox.com/games/${bot.placeId ?? MM2_PLACE_ID}?privateServerLinkCode=${bot.linkCode}`
+  // Both routes into the bot's own lobby. The deeplink hands the running client straight to the
+  // server; the web page is what works when the protocol handler does not fire or is not installed.
+  const placeId = bot.placeId ?? MM2_PLACE_ID;
+  const joinDeepLink = bot.linkCode
+    ? `roblox://experiences/start?placeId=${placeId}&linkCode=${bot.linkCode}`
+    : null;
+  const joinWebUrl = bot.linkCode
+    ? `https://www.roblox.com/games/${placeId}?privateServerLinkCode=${bot.linkCode}`
     : null;
 
   return (
@@ -434,16 +440,31 @@ function BotHeader({
       <div className="ml-auto flex gap-1.5">
         {/* Opens the bot's own VIP server, so an operator can stand in the lobby and watch it work.
             Absent rather than disabled when there is no link code — there is nothing to join. */}
-        {joinUrl && (
-          <Button
-            className={HEADER_BUTTON_CLASS}
-            onPress={() => window.open(joinUrl, "_blank", "noopener")}
-            size="sm"
-            variant="secondary"
-          >
-            <GameControllerIcon size={13} />
-            Join lobby
-          </Button>
+        {joinDeepLink && joinWebUrl && (
+          <>
+            {/* Protocol handlers do not survive a new tab, so this navigates in place — the browser
+                hands off to the client and the page stays where it was. */}
+            <Button
+              className={HEADER_BUTTON_CLASS}
+              onPress={() => {
+                window.location.href = joinDeepLink;
+              }}
+              size="sm"
+              variant="secondary"
+            >
+              <GameControllerIcon size={13} />
+              Join lobby
+            </Button>
+            <Button
+              aria-label="Open the lobby on roblox.com"
+              className={HEADER_BUTTON_CLASS}
+              onPress={() => window.open(joinWebUrl, "_blank", "noopener")}
+              size="sm"
+              variant="ghost"
+            >
+              <ArrowSquareOutIcon size={13} />
+            </Button>
+          </>
         )}
         <GatedButton
           className={HEADER_BUTTON_CLASS}
