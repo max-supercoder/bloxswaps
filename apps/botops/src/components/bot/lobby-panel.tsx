@@ -26,6 +26,10 @@ import {
   SEVERITY_TEXT_CLASS,
   STATUS_TEXT_CLASS,
 } from "@botops/src/constants/status";
+import {
+  useBlocklist,
+  useBlockUser,
+} from "@botops/src/hooks/blocks/useBlockQueries";
 import { useRunCommand } from "@botops/src/hooks/commands/useCommandMutations";
 import { useLobbyPlayers } from "@botops/src/hooks/lobby/useLobbyQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
@@ -243,17 +247,24 @@ function PlayerRow({
   bot,
   currentTrade,
   player,
+  blockedUserIds,
 }: {
   bot: BotState;
   // The bot's live in-game swap, so exactly one row can read as trading right now
   currentTrade: LobbyPlayersAck["currentTrade"];
   player: LobbyPlayer;
+  blockedUserIds: ReadonlySet<number>;
 }) {
   const { mutate: runCommand } = useRunCommand();
   const pushToast = useOverlaysStore((state) => state.pushToast);
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
+  const { mutateAsync: blockUser } = useBlockUser(bot.botId);
 
-  const playerState = deriveLobbyPlayerState(player, currentTrade);
+  const playerState = deriveLobbyPlayerState(
+    player,
+    currentTrade,
+    blockedUserIds,
+  );
   const marker = LOBBY_PLAYER_STATE_MARKER[playerState];
   const profileUrl = robloxProfileUrl(player.userId);
 
@@ -271,7 +282,8 @@ function PlayerRow({
     }
   };
 
-  // describeImpact speaks for the whole bot; blocking one player touches the budget, not the lobby
+  // Sent straight to Roblox rather than through the gateway, so the operator sees what Roblox
+  // actually answered instead of the bot service's report that it tried.
   const blockNow = () => {
     openConfirm({
       title: `Block ${player.username} now?`,
@@ -282,12 +294,23 @@ function PlayerRow({
         BLOCK_BUDGET_IMPACT,
         { text: "Auto-unblocked after 30s by the scheduler", severity: "ok" },
       ],
-      onRun: () =>
-        runCommand({
-          name: "blockUserImmediately",
-          botId: bot.botId,
-          userId: player.userId,
-        }),
+      onRun: async () => {
+        const result = await blockUser(player.userId);
+        pushToast(
+          result.ok
+            ? {
+                tone: "success",
+                title: `Roblox blocked ${player.username}`,
+                body: `HTTP ${result.status}`,
+              }
+            : {
+                tone: "warning",
+                title: `Roblox refused the block (HTTP ${result.status})`,
+                body: result.message ?? "no reason given",
+                selectable: true,
+              },
+        );
+      },
     });
   };
 
@@ -473,7 +496,11 @@ function CannedMessages({
 
 function LobbyBody({ bot }: { bot: BotState }) {
   const { data: lobby, isError } = useLobbyPlayers(bot.botId);
+  const { data: blocklist } = useBlocklist(bot.botId);
   const now = useFeedStore((state) => state.lastGoodAt);
+
+  // Empty until Roblox answers, so a row never claims "blocked" on an unread list
+  const blockedUserIds = new Set(blocklist?.userIds ?? []);
 
   if (isError) {
     return (
@@ -564,6 +591,7 @@ function LobbyBody({ bot }: { bot: BotState }) {
           <DataTableBody>
             {lobby.players.map((player) => (
               <PlayerRow
+                blockedUserIds={blockedUserIds}
                 bot={bot}
                 currentTrade={lobby.currentTrade}
                 key={player.userId}

@@ -8,6 +8,9 @@ import type {
 export function deriveLobbyPlayerState(
   player: LobbyPlayer,
   currentTrade: LobbyPlayersAck["currentTrade"],
+  // Roblox's own blocklist. The bot service's `isBlocked` is an in-memory set cleared on every
+  // restart that only holds blocks it made itself, so it cannot answer this.
+  blockedUserIds?: ReadonlySet<number>,
 ): LobbyPlayerState {
   if (player.isBot) return "ourBot";
   if (currentTrade && currentTrade.robloxUsername === player.username) {
@@ -18,6 +21,6 @@ export function deriveLobbyPlayerState(
   if (player.hasRecentInventoryRequest) return "inventoryRequest";
   if (player.hasPendingBlock) return "blockSending";
   if (player.hasDelayedBlock) return "blockDelayed";
-  if (player.isBlocked) return "blocked";
+  if (blockedUserIds?.has(player.userId)) return "blocked";
   return "idle";
 }
