@@ -440,31 +440,33 @@ function BotHeader({
       <div className="ml-auto flex gap-1.5">
         {/* Opens the bot's own VIP server, so an operator can stand in the lobby and watch it work.
             Absent rather than disabled when there is no link code — there is nothing to join. */}
+        {/* One control with two ways in, so they read as a pair rather than competing buttons */}
         {joinDeepLink && joinWebUrl && (
-          <>
+          <div className="flex items-center overflow-hidden rounded-[7px] bg-surface">
             {/* Protocol handlers do not survive a new tab, so this navigates in place — the browser
                 hands off to the client and the page stays where it was. */}
             <Button
-              className={HEADER_BUTTON_CLASS}
+              className={cn(HEADER_BUTTON_CLASS, "rounded-none bg-transparent")}
               onPress={() => {
                 window.location.href = joinDeepLink;
               }}
               size="sm"
-              variant="secondary"
+              variant="ghost"
             >
               <GameControllerIcon size={13} />
               Join lobby
             </Button>
+            <span aria-hidden className="h-[15px] w-px bg-separator" />
             <Button
               aria-label="Open the lobby on roblox.com"
-              className={HEADER_BUTTON_CLASS}
+              className={cn(HEADER_BUTTON_CLASS, "rounded-none bg-transparent")}
               onPress={() => window.open(joinWebUrl, "_blank", "noopener")}
               size="sm"
               variant="ghost"
             >
               <ArrowSquareOutIcon size={13} />
             </Button>
-          </>
+          </div>
         )}
         <GatedButton
           className={HEADER_BUTTON_CLASS}
