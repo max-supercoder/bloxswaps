@@ -4,6 +4,7 @@ import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
+import GooglePreferredSourceButton from "@web/src/components/GooglePreferredSourceButton";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
@@ -523,6 +524,10 @@ export default async function BlogPostPage({
                 )}
 
                 <div className="prose-lg max-w-none">{blogArticleBody}</div>
+
+                <div className="pt-4 border-t border-blueGrey/20 text-center">
+                  <GooglePreferredSourceButton />
+                </div>
               </div>
             </div>
           </article>
