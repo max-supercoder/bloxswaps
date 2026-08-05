@@ -213,7 +213,7 @@ const CONFIGS: Record<string, TypeConfig> = {
         label: "category SEO meta description",
       },
     ],
-    copy: ["title", "slug", "featuredImage"],
+    copy: ["title", "slug", "featuredImage", "featureIcon"],
     internalNameFrom: "title",
     localizedLinks: [],
     slug: "copy",
