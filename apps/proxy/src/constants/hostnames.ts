@@ -17,6 +17,7 @@ export function isValidHostname(hostname: string): boolean {
     "presence.roblox.com",
     "groups.roblox.com",
     "games.roblox.com",
+    "gamejoin.roblox.com",
     "catalog.roblox.com",
     "inventory.roblox.com",
     "friends.roblox.com",
