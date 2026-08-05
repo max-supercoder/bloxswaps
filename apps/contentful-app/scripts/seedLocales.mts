@@ -113,6 +113,55 @@ const SEED_LOCALES: SeedLocale[] = [
     abbr: "NL",
     deeplCode: "NL",
   },
+  {
+    code: "hi",
+    englishName: "Hindi",
+    name: "हिन्दी",
+    abbr: "HI",
+    deeplCode: "HI",
+  },
+  {
+    code: "tr",
+    englishName: "Turkish",
+    name: "Türkçe",
+    abbr: "TR",
+    deeplCode: "TR",
+  },
+  {
+    code: "ko",
+    englishName: "Korean",
+    name: "한국어",
+    abbr: "KO",
+    deeplCode: "KO",
+  },
+  {
+    code: "ja",
+    englishName: "Japanese",
+    name: "日本語",
+    abbr: "JA",
+    deeplCode: "JA",
+  },
+  {
+    code: "sv",
+    englishName: "Swedish",
+    name: "Svenska",
+    abbr: "SV",
+    deeplCode: "SV",
+  },
+  {
+    code: "el",
+    englishName: "Greek",
+    name: "Ελληνικά",
+    abbr: "EL",
+    deeplCode: "EL",
+  },
+  {
+    code: "cs",
+    englishName: "Czech",
+    name: "Čeština",
+    abbr: "CS",
+    deeplCode: "CS",
+  },
 ];
 
 const CMA_BASE = "https://api.contentful.com";
@@ -143,22 +192,27 @@ async function cma(path: string, init: RequestInit) {
   return res.json();
 }
 
+interface LocaleEntry {
+  sys: { version: number; publishedVersion?: number };
+  fields: Record<string, unknown>;
+}
+
 // Contentful rejects a PUT without the current version, so look first.
-async function currentVersion(entryId: string) {
+async function currentEntry(entryId: string): Promise<LocaleEntry | null> {
   const res = await fetch(cmaUrl(`/entries/${entryId}`), {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (res.status === 404) return null;
   if (!res.ok)
     throw new Error(`CMA GET /entries/${entryId} failed: ${res.status}`);
-  return (await res.json()).sys.version as number;
+  return res.json();
 }
 
 const localized = (value: unknown) => ({ "en-US": value });
 
 for (const locale of SEED_LOCALES) {
   const entryId = `locale-${locale.code}`;
-  const version = await currentVersion(entryId);
+  const existing = await currentEntry(entryId);
 
   const fields = {
     code: localized(locale.code),
@@ -168,11 +222,27 @@ for (const locale of SEED_LOCALES) {
     ...(locale.deeplCode ? { deeplCode: localized(locale.deeplCode) } : {}),
   };
 
+  // Re-publishing an identical entry fires publish webhooks for nothing.
+  const unchanged =
+    existing?.sys.publishedVersion !== undefined &&
+    Object.keys(existing.fields).length === Object.keys(fields).length &&
+    Object.entries(fields).every(
+      ([key, value]) =>
+        JSON.stringify(existing.fields[key]) === JSON.stringify(value),
+    );
+
+  if (unchanged) {
+    console.log(`unchanged ${locale.code.padEnd(3)} ${locale.englishName}`);
+    continue;
+  }
+
   const entry = await cma(`/entries/${entryId}`, {
     method: "PUT",
     headers: {
       "X-Contentful-Content-Type": "locale",
-      ...(version === null ? {} : { "X-Contentful-Version": String(version) }),
+      ...(existing === null
+        ? {}
+        : { "X-Contentful-Version": String(existing.sys.version) }),
     },
     body: JSON.stringify({ fields }),
   });
@@ -183,7 +253,7 @@ for (const locale of SEED_LOCALES) {
   });
 
   console.log(
-    `${version === null ? "created" : "updated"}  ${locale.code.padEnd(3)} ${locale.englishName}`,
+    `${existing === null ? "created" : "updated"}  ${locale.code.padEnd(3)} ${locale.englishName}`,
   );
 }
 

@@ -1,8 +1,13 @@
 import ArabicFlag from "@web/public/svg/countries/arabic.svg";
+import CzechiaFlag from "@web/public/svg/countries/czechia.svg";
 import FranceFlag from "@web/public/svg/countries/france.svg";
 import GermanyFlag from "@web/public/svg/countries/germany.svg";
+import GreeceFlag from "@web/public/svg/countries/greece.svg";
+import IndiaFlag from "@web/public/svg/countries/india.svg";
 import IndonesiaFlag from "@web/public/svg/countries/indonesia.svg";
 import ItalyFlag from "@web/public/svg/countries/italy.svg";
+import JapanFlag from "@web/public/svg/countries/japan.svg";
+import KoreaFlag from "@web/public/svg/countries/korea.svg";
 import MalaysiaFlag from "@web/public/svg/countries/malaysia.svg";
 import NetherlandsFlag from "@web/public/svg/countries/netherlands.svg";
 import PhilippinesFlag from "@web/public/svg/countries/philippines.svg";
@@ -11,6 +16,8 @@ import PortugalFlag from "@web/public/svg/countries/portugal.svg";
 import RomaniaFlag from "@web/public/svg/countries/romania.svg";
 import RussiaFlag from "@web/public/svg/countries/russia.svg";
 import SpainFlag from "@web/public/svg/countries/spain.svg";
+import SwedenFlag from "@web/public/svg/countries/sweden.svg";
+import TurkeyFlag from "@web/public/svg/countries/turkey.svg";
 import USFlag from "@web/public/svg/countries/usa.svg";
 import type { StaticImport } from "next/dist/shared/lib/get-img-props";
 import type { Locale } from "../i18n/utils";
@@ -44,6 +51,13 @@ const flags: Flag[] = [
   { locale: "it", flag: ItalyFlag, name: "Italiano", abbr: "IT" },
   { locale: "id", flag: IndonesiaFlag, name: "Indonesia", abbr: "ID" },
   { locale: "nl", flag: NetherlandsFlag, name: "Nederlands", abbr: "NL" },
+  { locale: "hi", flag: IndiaFlag, name: "हिन्दी", abbr: "HI" },
+  { locale: "tr", flag: TurkeyFlag, name: "Türkçe", abbr: "TR" },
+  { locale: "ko", flag: KoreaFlag, name: "한국어", abbr: "KO" },
+  { locale: "ja", flag: JapanFlag, name: "日本語", abbr: "JA" },
+  { locale: "sv", flag: SwedenFlag, name: "Svenska", abbr: "SV" },
+  { locale: "el", flag: GreeceFlag, name: "Ελληνικά", abbr: "EL" },
+  { locale: "cs", flag: CzechiaFlag, name: "Čeština", abbr: "CS" },
 ];
 
 export default flags;

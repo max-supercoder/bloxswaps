@@ -14,7 +14,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 
 // Define Rubik font at the module scope for optimal loading
 const rubik = Rubik({
-  subsets: ["latin", "arabic"],
+  subsets: ["latin", "latin-ext", "arabic", "cyrillic"],
   variable: "--font-rubik",
   display: "swap",
   preload: true,

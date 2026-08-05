@@ -30,6 +30,13 @@ const TARGET_LANG_MAP: Partial<Record<Exclude<Locale, "en">, string>> = {
   nl: "NL",
   ph: "TL",
   my: "MS",
+  hi: "HI",
+  tr: "TR",
+  ko: "KO",
+  ja: "JA",
+  sv: "SV",
+  el: "EL",
+  cs: "CS",
 };
 
 export const isTranslatableLocale = (locale: Locale): locale is TargetLocale =>

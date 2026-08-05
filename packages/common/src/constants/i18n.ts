@@ -14,6 +14,13 @@ export const locales = [
   "it",
   "id",
   "nl",
+  "hi",
+  "tr",
+  "ko",
+  "ja",
+  "sv",
+  "el",
+  "cs",
 ] as const;
 
 export const defaultLocale = "en";
