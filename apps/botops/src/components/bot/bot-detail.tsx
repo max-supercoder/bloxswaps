@@ -21,12 +21,12 @@ import { FIX_ICONS } from "@botops/src/components/fix-icons";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
 import { Panel } from "@botops/src/components/ui/panel";
-import { StatusGlyph } from "@botops/src/components/ui/status-marker";
 import { MIN_COOKIE_ROTATION } from "@botops/src/constants/cookies";
 import { ROUTES } from "@botops/src/constants/nav";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import {
   STATUS_LABELS,
+  STATUS_RING_CLASS,
   STATUS_SEVERITY,
   STATUS_TEXT_CLASS,
 } from "@botops/src/constants/status";
@@ -423,25 +423,41 @@ function BotHeader({
         Fleet
       </Button>
 
-      <StatusGlyph status={status} />
-      <h2 className="font-bold text-[17px] tracking-[-0.015em]">{bot.name}</h2>
-      {/* The switch reads as state at a glance; the confirm keeps it from being a one-click park */}
-      <Switch
-        aria-label={bot.enabled ? `Disable ${bot.name}` : `Enable ${bot.name}`}
-        className="ms-1"
-        isDisabled={setEnabled.isPending}
-        isSelected={bot.enabled}
-        onChange={confirmSetEnabled}
-      >
-        <Switch.Content>
-          <Switch.Control>
-            <Switch.Thumb />
-          </Switch.Control>
-          <span className="text-[11.5px] text-muted">
-            {bot.enabled ? "Enabled" : "Disabled"}
-          </span>
-        </Switch.Content>
-      </Switch>
+      {/* The ring is the status read before any label — the chip beside it only names it */}
+      <div className="flex items-center gap-2.5">
+        <span
+          className={cn(
+            "size-9 shrink-0 overflow-hidden rounded-full border-2 bg-surface",
+            STATUS_RING_CLASS[status],
+          )}
+        >
+          {bot.image && (
+            // biome-ignore lint/performance/noImgElement: a roblox cdn url, not a bundled asset
+            <img alt="" className="size-full object-cover" src={bot.image} />
+          )}
+        </span>
+
+        <div className="flex flex-col gap-1">
+          <h2 className="font-bold text-[17px] leading-none tracking-[-0.015em]">
+            {bot.name}
+          </h2>
+          {/* Label dropped: the thumb position already says it, and the confirm still guards it */}
+          <Switch
+            aria-label={
+              bot.enabled ? `Disable ${bot.name}` : `Enable ${bot.name}`
+            }
+            isDisabled={setEnabled.isPending}
+            isSelected={bot.enabled}
+            onChange={confirmSetEnabled}
+          >
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
+        </div>
+      </div>
 
       <span
         aria-hidden

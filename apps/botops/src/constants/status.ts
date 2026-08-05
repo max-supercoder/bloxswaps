@@ -50,3 +50,12 @@ export const SEVERITY_TEXT_CLASS: Record<Severity, string> = {
   danger: "text-danger",
   unknown: "text-muted",
 };
+
+// Same reason again — the avatar ring is the status read at a glance, before any label
+export const STATUS_RING_CLASS: Record<BotStatus, string> = {
+  live: "border-success",
+  drift: "border-warning",
+  idle: "border-info",
+  down: "border-danger",
+  unknown: "border-border",
+};

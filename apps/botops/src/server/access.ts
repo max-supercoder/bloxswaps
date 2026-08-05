@@ -3,7 +3,7 @@ import { ROLE_BY_IDENTITY_CENTER_GROUP } from "@botops/src/constants/access";
 import { canRun } from "@botops/src/lib/access";
 import type { BotCommandName } from "@botops/src/types/bot-command";
 import type { Operator } from "@botops/src/types/operator";
-import { importSPKI, type JWTPayload, jwtVerify, type KeyLike } from "jose";
+import { importSPKI, jwtVerify, type KeyLike } from "jose";
 import { RouteError } from "./errors";
 import { readOperatorGroups } from "./identity-center";
 
