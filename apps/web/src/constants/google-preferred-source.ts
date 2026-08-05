@@ -27,13 +27,8 @@ export const DEFAULT_PREFERRED_SOURCE_BADGE: PreferredSourceBadge = {
   label: "Add as a preferred source on Google",
 };
 
-// Locales we're about to ship — drop this once they're part of Locale.
-type UpcomingLocale = "hi" | "ja" | "ko" | "sv" | "tr";
-
 // Google only ships official button assets for these languages — every other locale gets the English one.
-const preferredSourceBadges: Partial<
-  Record<Locale | UpcomingLocale, PreferredSourceBadge>
-> = {
+const preferredSourceBadges: Partial<Record<Locale, PreferredSourceBadge>> = {
   en: DEFAULT_PREFERRED_SOURCE_BADGE,
   de: { image: DeBadge, label: "Als bevorzugte Quelle auf Google hinzufügen" },
   es: { image: EsBadge, label: "Añadir como fuente preferida en Google" },
