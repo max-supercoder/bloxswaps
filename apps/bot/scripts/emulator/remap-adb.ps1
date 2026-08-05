@@ -4,6 +4,8 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'mumu-common.ps1')
 
+Start-IpHelper
+
 $instances = @(Get-RunningInstances)
 $live = @{}
 foreach ($vm in $instances) { $live[(Get-StableAdbPort $vm.Index)] = $true }
@@ -26,16 +28,19 @@ $results = foreach ($vm in $instances) {
     continue
   }
 
-  # Already reachable from outside on the stable port - a proxy would only shadow it.
-  if ($listener.LocalAddress -eq '0.0.0.0' -and $listener.LocalPort -eq $stable) {
+  # The instance holds its own stable port, so there is nothing to bridge. On 0.0.0.0 it is already
+  # reachable; on loopback no proxy can ever help, because 0.0.0.0:P collides with 127.0.0.1:P - that
+  # instance needs switching to remote_connect, which only takes effect while it is shut down.
+  if ($listener.LocalPort -eq $stable) {
     Remove-AdbProxy $stable
-    [pscustomobject]@{ index = $vm.Index; stablePort = $stable; livePort = $stable; state = 'direct' }
+    $state = if ($listener.LocalAddress -eq '0.0.0.0') { 'direct' } else { 'loopback-only' }
+    [pscustomobject]@{ index = $vm.Index; stablePort = $stable; livePort = $stable; state = $state }
     continue
   }
 
   Remove-AdbProxy $stable
   netsh interface portproxy add v4tov4 listenport=$stable listenaddress=0.0.0.0 connectport=$($listener.LocalPort) connectaddress=127.0.0.1 | Out-Null
-  $state = if ($LASTEXITCODE -eq 0) { 'bridged' } else { 'bridge-failed' }
+  $state = if (Test-AdbProxyBound $stable) { 'bridged' } else { 'bridge-failed' }
   [pscustomobject]@{ index = $vm.Index; stablePort = $stable; livePort = $listener.LocalPort; state = $state }
 }
 

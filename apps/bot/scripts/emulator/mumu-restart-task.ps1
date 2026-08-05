@@ -14,6 +14,7 @@ function Write-Result($nonce, $status, $message) {
 }
 
 $nonce = $null
+$answered = $false
 
 try {
   $request = Get-Content $req -Raw | ConvertFrom-Json
@@ -27,14 +28,15 @@ try {
   $settings = $settingsRaw | ConvertFrom-Json
 
   # ADB remote lives in the instance's customer_config.json, not in `setting`, and device_thumbnail is
-  # the only path into the instance dir. An empty `choose` is the factory default and means remote is on.
+  # the only path into the instance dir. A restart cannot fix a local_connect instance - it comes back
+  # bound to loopback and just as unreachable - so report it instead of reporting a restart that worked.
   $thumb = $settings.device_thumbnail
   if ($thumb) {
     $cfg = Join-Path (Split-Path (Split-Path $thumb)) 'configs\customer_config.json'
     if (Test-Path $cfg) {
-      $choose = (Get-Content $cfg -Raw | ConvertFrom-Json).adb_debug_setting.choose
+      $choose = (Get-Content $cfg -Raw | ConvertFrom-Json).setting.other_setting.adb_debug_setting.mode.choose
       if ($choose -and $choose -notmatch 'remote_connect') {
-        Write-Result $nonce 'ADB_REMOTE_DISABLED' "adb_debug_setting.choose=$choose"
+        Write-Result $nonce 'ADB_REMOTE_DISABLED' "adb debug mode is $(($choose -split '\.')[-1]) - switch the instance to remote_connect while it is shut down"
         return
       }
     }
@@ -51,6 +53,12 @@ try {
   & $mgr control -v $index launch 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) { Write-Result $nonce 'ERROR' "launch failed for index $index ($LASTEXITCODE)"; return }
 
+  # Answer as soon as the launch is accepted. The SSH wrapper gives up after 100s and the bot's own
+  # adb poll has the full EMULATOR_RESTART_TIMEOUT_MS, so blocking the reply on the boot below turned
+  # a slow cold boot - the exact case the wait exists for - into TIMEOUT_WAITING_FOR_TASK.
+  Write-Result $nonce 'OK' "restart triggered for index $index"
+  $answered = $true
+
   # Re-bridge the moment the instance binds. Remapping once after a fixed wait is what left a slow
   # cold boot unbridged until the 5-minute timer, with the bot reconnecting against a dead port the
   # whole time. The deadline matches EMULATOR_RESTART_TIMEOUT_MS so we never give up before it does.
@@ -62,10 +70,9 @@ try {
     if ($vm) { $listener = Get-LiveAdbListener -Index $index -ProcessId $vm.ProcessId }
   }
   if ($listener) { & (Join-Path $PSScriptRoot 'remap-adb.ps1') | Out-Null }
-
-  $reached = if ($listener) { "adb on $($listener.LocalPort)" } else { 'adb not up yet' }
-  Write-Result $nonce 'OK' "restarted index $index ($reached)"
 }
 catch {
-  Write-Result $nonce 'ERROR' $_.Exception.Message
+  # Never overwrite a reply the wrapper may already have read - a failure after that point is the
+  # bridge's problem, and the remap timer picks it up.
+  if (-not $answered) { Write-Result $nonce 'ERROR' $_.Exception.Message }
 }

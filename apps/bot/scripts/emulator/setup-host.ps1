@@ -54,5 +54,5 @@ foreach ($legacy in 'C:\remap-adb.ps1', 'C:\ProgramData\remap-adb.ps1', 'C:\make
 
 & (Join-Path $dir 'remap-adb.ps1')
 
-Write-Host "Installed to $dir. Tasks: MuMuRestartInstance (interactive, $env:USERNAME), MuMuAdbRemap (SYSTEM, 5 min)."
+Write-Host "Installed to $dir. Tasks: MuMuRestartInstance (interactive, $env:USERNAME), MuMuAdbRemap (SYSTEM, 1 min)."
 Write-Host "Firewall: TCP $ADB_PORT_BASE-$ceiling inbound from $BotEgressIp (indexes 0-$MAX_INSTANCE_INDEX)."
