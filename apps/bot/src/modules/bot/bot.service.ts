@@ -89,6 +89,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // Bots already alerted as not-in-game, so the presence check doesn't re-alert them every tick.
   private readonly presenceDownAlerted = new Set<Bot["id"]>();
 
+  // Reported by the lua on connect — the one identity of the bot's server that needs no cookie
+  private readonly jobIdByBot = new Map<Bot["id"], string>();
+
   // Each bot's last presence reading, which checkBotPresence otherwise only alerts on. Absent until
   // a check has actually run for that bot — the read model reports that as not measured, not false.
   private readonly inGameByBot = new Map<
@@ -187,6 +190,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   /** Roblox presence as of the last check — null where no check has read this bot yet. */
   isInGame(botId: Bot["id"]): BotSessionState["inGame"] | null {
     return this.inGameByBot.get(botId) ?? null;
+  }
+
+  /** The server instance the bot reported sitting in, straight from the lua. Null until it says. */
+  reportedJobId(botId: Bot["id"]): string | null {
+    return this.jobIdByBot.get(botId) ?? null;
+  }
+
+  setReportedJobId(botId: Bot["id"], jobId: string): void {
+    this.jobIdByBot.set(botId, jobId);
   }
 
   /** Reconnect progress for the ops read model — null until this bot has had an attempt. */
