@@ -85,7 +85,10 @@ import {
 } from "@phosphor-icons/react";
 import { notFound, useRouter } from "next/navigation";
 
-const HEADER_BUTTON_CLASS = "h-7 px-2.5 text-[11.5px]";
+const HEADER_BUTTON_CLASS = "h-7 p-2.5 text-[11.5px]";
+// HeroUI styles buttons by class, so an anchor wearing them gets the same hover and focus ring
+const JOIN_LINK_CLASS =
+  "button button--sm button--ghost h-7 gap-1.5 text-[11.5px]";
 const PANEL_BUTTON_CLASS = "h-[30px] px-[11px] text-[12px]";
 
 const LISTS_UNREPORTED =
@@ -397,8 +400,9 @@ function BotHeader({
     });
   };
 
-  // Both routes into the bot's own lobby. The deeplink hands the running client straight to the
-  // server; the web page is what works when the protocol handler does not fire or is not installed.
+  // Two routes into the bot's own lobby: the client deeplink, and the private-server page for when
+  // the handler does not fire. The deeplink is an anchor, not a scripted navigation — browsers only
+  // hand a custom scheme to the OS reliably from a real link.
   const placeId = bot.placeId ?? MM2_PLACE_ID;
   const joinDeepLink = bot.linkCode
     ? `roblox://experiences/start?placeId=${placeId}&linkCode=${bot.linkCode}`
@@ -421,6 +425,24 @@ function BotHeader({
 
       <StatusGlyph status={status} />
       <h2 className="font-bold text-[17px] tracking-[-0.015em]">{bot.name}</h2>
+      {/* The switch reads as state at a glance; the confirm keeps it from being a one-click park */}
+      <Switch
+        aria-label={bot.enabled ? `Disable ${bot.name}` : `Enable ${bot.name}`}
+        className="ms-1"
+        isDisabled={setEnabled.isPending}
+        isSelected={bot.enabled}
+        onChange={confirmSetEnabled}
+      >
+        <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+          <span className="text-[11.5px] text-muted">
+            {bot.enabled ? "Enabled" : "Disabled"}
+          </span>
+        </Switch.Content>
+      </Switch>
+
       <span
         aria-hidden
         className={cn(
@@ -440,37 +462,39 @@ function BotHeader({
       <div className="ml-auto flex gap-1.5">
         {/* Opens the bot's own VIP server, so an operator can stand in the lobby and watch it work.
             Absent rather than disabled when there is no link code — there is nothing to join. */}
-        {/* One control with two ways in, so they read as a pair rather than competing buttons */}
         {joinDeepLink && joinWebUrl && (
-          <div className="flex items-center overflow-hidden rounded-[7px] bg-surface">
-            {/* Protocol handlers do not survive a new tab, so this navigates in place — the browser
-                hands off to the client and the page stays where it was. */}
-            <Button
-              className={cn(HEADER_BUTTON_CLASS, "rounded-none bg-transparent")}
-              onPress={() => {
-                window.location.href = joinDeepLink;
-              }}
-              size="sm"
-              variant="ghost"
+          <div className="flex items-center p-1 rounded-[7px] bg-surface">
+            {/* Anchors, not buttons: a browser only hands a custom scheme to the OS from a real
+                link. HeroUI styles by class, so the ghost look and its hover come along. */}
+            <a
+              className={cn(
+                JOIN_LINK_CLASS,
+                "rounded-none rounded-l-[7px] ps-2.5 pe-2",
+              )}
+              href={joinDeepLink}
             >
               <GameControllerIcon size={13} />
               Join lobby
-            </Button>
+            </a>
             <span aria-hidden className="h-[15px] w-px shrink-0 bg-separator" />
-            <Button
+            <a
               aria-label="Open the lobby on roblox.com"
-              className={cn(HEADER_BUTTON_CLASS, "rounded-none bg-transparent")}
-              onPress={() => window.open(joinWebUrl, "_blank", "noopener")}
-              size="sm"
-              variant="ghost"
+              className={cn(
+                JOIN_LINK_CLASS,
+                "rounded-none rounded-r-[7px] px-2",
+              )}
+              href={joinWebUrl}
+              rel="noopener"
+              target="_blank"
             >
               <ArrowSquareOutIcon size={13} />
-            </Button>
+            </a>
           </div>
         )}
-        <div className="flex items-center overflow-hidden rounded-[7px] bg-surface">
+
+        <div className="flex items-center rounded-[7px] bg-surface p-1">
           <GatedButton
-            className={cn(HEADER_BUTTON_CLASS, "rounded-none bg-transparent")}
+            className={cn(JOIN_LINK_CLASS, "rounded-[5px] px-2.5")}
             gate={adminGate(isAdmin(role), "Opening a host session")}
             icon={MonitorArrowUpIcon}
             label="Open host"
@@ -478,25 +502,6 @@ function BotHeader({
             variant="secondary"
           />
         </div>
-        {/* The switch reads as state at a glance; the confirm keeps it from being a one-click park */}
-        <Switch
-          aria-label={
-            bot.enabled ? `Disable ${bot.name}` : `Enable ${bot.name}`
-          }
-          className="ms-1"
-          isDisabled={setEnabled.isPending}
-          isSelected={bot.enabled}
-          onChange={confirmSetEnabled}
-        >
-          <Switch.Content>
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-            <span className="text-[11.5px] text-muted">
-              {bot.enabled ? "Enabled" : "Disabled"}
-            </span>
-          </Switch.Content>
-        </Switch>
       </div>
     </div>
   );
