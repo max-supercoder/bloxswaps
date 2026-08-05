@@ -8,6 +8,7 @@ import {
   LOBBY_COUNT_TTL_SECONDS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
   MAX_TRADE_TIMEOUT,
+  MM2_PLACE_ID,
   ROBLOX_UNBLOCK_RATE_LIMIT,
   WS_HEARTBEAT_INTERVAL,
   WS_MAX_MISSED_PONGS,
@@ -395,6 +396,11 @@ function BotHeader({
     });
   };
 
+  // Same private-server link the site hands a trader, so this lands in the bot's own lobby
+  const joinUrl = bot.linkCode
+    ? `https://www.roblox.com/games/${bot.placeId ?? MM2_PLACE_ID}?privateServerLinkCode=${bot.linkCode}`
+    : null;
+
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <Button
@@ -426,6 +432,19 @@ function BotHeader({
       </span>
 
       <div className="ml-auto flex gap-1.5">
+        {/* Opens the bot's own VIP server, so an operator can stand in the lobby and watch it work.
+            Absent rather than disabled when there is no link code — there is nothing to join. */}
+        {joinUrl && (
+          <Button
+            className={HEADER_BUTTON_CLASS}
+            onPress={() => window.open(joinUrl, "_blank", "noopener")}
+            size="sm"
+            variant="secondary"
+          >
+            <GameControllerIcon size={13} />
+            Join lobby
+          </Button>
+        )}
         <GatedButton
           className={HEADER_BUTTON_CLASS}
           gate={adminGate(isAdmin(role), "Opening a host session")}
