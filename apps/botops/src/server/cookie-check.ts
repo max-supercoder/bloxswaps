@@ -73,18 +73,17 @@ export const checkCookie = async (
   // own failure is reported rather than allowed to fail the whole check.
   const bot = await getPrisma().bot.findUnique({
     where: { id: botId },
-    select: { placeId: true, linkCode: true },
+    select: { placeId: true },
   });
-  const join =
-    bot?.placeId && bot.linkCode
-      ? await getClient()
-          .probeJoinPrivateServer(cookie, Number(bot.placeId), bot.linkCode)
-          .catch((error: unknown) => ({
-            state: "failed" as const,
-            status: 0,
-            message: error instanceof Error ? error.message : "probe failed",
-          }))
-      : null;
+  const join = bot?.placeId
+    ? await getClient()
+        .probeJoin(cookie, Number(bot.placeId))
+        .catch((error: unknown) => ({
+          state: "failed" as const,
+          status: 0,
+          message: error instanceof Error ? error.message : "probe failed",
+        }))
+    : null;
 
   return {
     state,

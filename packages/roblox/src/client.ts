@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   APIS_HOST,
   ASSET_THUMBNAIL_SIZE,
@@ -84,15 +83,11 @@ export class RobloxClient {
   }
 
   /**
-   * Try to enter a bot's own VIP server. A challenged account authenticates perfectly well and
-   * still cannot get in, so this is the only probe that answers the question that matters: is a
-   * captcha the thing keeping this bot out of its lobby.
+   * Ask Roblox to join the bot's place. The challenge is account-level, so this answers whether a
+   * captcha is blocking the bot without needing a private server's accessCode, which we never store
+   * — the bots enter their own servers through the client deeplink, not this API.
    */
-  async probeJoinPrivateServer(
-    cookie: string,
-    placeId: number,
-    linkCode: string,
-  ): Promise<JoinProbe> {
+  async probeJoin(cookie: string, placeId: number): Promise<JoinProbe> {
     const read = (
       status: number,
       body: unknown,
@@ -117,16 +112,11 @@ export class RobloxClient {
     try {
       const { status, headers, data } = await request<unknown>(this.ctx, {
         host: GAMEJOIN_HOST,
-        path: "/v2/join-private-game",
+        path: "/v1/join-game",
         method: "POST",
         cookie,
         needsCsrf: true,
-        body: {
-          placeId: Number(placeId),
-          linkCode,
-          isTeleport: false,
-          gameJoinAttemptId: randomUUID(),
-        },
+        body: { placeId: Number(placeId), isTeleport: false },
         maxRedirects: 0,
       });
       return read(status, data, headers);

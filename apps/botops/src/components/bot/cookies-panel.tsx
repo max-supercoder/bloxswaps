@@ -14,7 +14,7 @@ import { ADMIN_ONLY_TOOLTIP, isAdmin } from "@botops/src/lib/access";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { CookieCheck } from "@botops/src/types/cookie-check";
 import { Button, cn, Input, TextField } from "@heroui/react";
-import { EyeIcon, EyeSlashIcon, TrashIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 const FIELD_CLASS = "flex-1 font-mono text-[11px]";
@@ -134,12 +134,12 @@ function CookieRow({ botId, cookie }: { botId: Bot["id"]; cookie: BotCookie }) {
       {check.data && <CheckResult check={check.data} />}
 
       <Button
-        aria-label={revealed ? "Hide the cookie" : "Show the cookie"}
+        aria-label={revealed ? "Stop editing" : "Edit the cookie"}
         onPress={() => setRevealed(!revealed)}
         size="sm"
         variant="ghost"
       >
-        {revealed ? <EyeSlashIcon size={14} /> : <EyeIcon size={14} />}
+        {revealed ? <XIcon size={14} /> : <PencilSimpleIcon size={14} />}
       </Button>
 
       {/* Disabled while dirty — the check reads the stored value, not the edit in the box */}
