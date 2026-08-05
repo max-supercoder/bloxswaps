@@ -29,7 +29,7 @@ const getClient = () => {
 };
 
 // Roblox phrases its own refusals better than we can, so its message is passed through untouched
-const readMessage = (error: unknown): string | null => {
+const readMessage = (error: unknown): CookieCheck["message"] => {
   if (!(error instanceof RobloxApiError)) {
     return error instanceof Error ? error.message : null;
   }
@@ -68,9 +68,7 @@ export const checkCookie = async (
 
   const state = String(user.id) === botId ? "valid" : "wrong-account";
 
-  // A challenged account authenticates perfectly well and still cannot enter its own lobby, so the
-  // join attempt is the only thing that answers whether a captcha is what is keeping it out. Its
-  // own failure is reported rather than allowed to fail the whole check.
+  // A challenged account authenticates fine yet cannot enter its own lobby — only a join says so
   const bot = await getPrisma().bot.findUnique({
     where: { id: botId },
     select: { placeId: true },

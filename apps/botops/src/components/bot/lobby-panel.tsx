@@ -253,7 +253,7 @@ function PlayerRow({
   // The bot's live in-game swap, so exactly one row can read as trading right now
   currentTrade: LobbyPlayersAck["currentTrade"];
   player: LobbyPlayer;
-  blockedUserIds: ReadonlySet<number>;
+  blockedUserIds: ReadonlySet<LobbyPlayer["userId"]>;
 }) {
   const { mutate: runCommand } = useRunCommand();
   const pushToast = useOverlaysStore((state) => state.pushToast);
@@ -407,8 +407,8 @@ function PlayerRow({
           command="getUserInventory"
           onRun={() =>
             runCommand({
-              // User.robloxUserId is a String column; the Lua reports the id as a number
               name: "getUserInventory",
+              // User.robloxUserId is a String column; the Lua reports the id as a number
               userId: String(player.userId),
             })
           }

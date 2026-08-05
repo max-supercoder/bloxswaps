@@ -548,14 +548,12 @@ function SelectionBar({
   now: number;
   role: OperatorRole;
 }) {
-  const _router = useRouter();
   const runCommand = useRunCommand();
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
   const clear = useSelectionStore((state) => state.clear);
 
   const bots = selected.map((row) => row.bot);
   const count = bots.length;
-  const _trading = bots.filter((bot) => bot.snapshot?.trade).length;
 
   // One bot publishing nothing makes the whole summed impact a guess
   const unreported = bots.filter((bot) => bot.snapshot === null).length;
@@ -645,7 +643,6 @@ function SelectionBar({
 }
 
 export function FleetScreen() {
-  const _router = useRouter();
   const { data, error, isPending } = useFleet();
   const { data: operator } = useOperator();
   const now = useFeedStore((state) => state.lastGoodAt);
@@ -722,8 +719,7 @@ export function FleetScreen() {
             matchesFilter(item.key, row.bot, row.status),
           ).length,
         }))
-          // An empty filter is noise. "All" and the current selection stay, or the row of chips
-          // would shuffle under the cursor and there would be no way back from an empty result.
+          // "All" and the current filter always stay, or the chips shuffle under the cursor
           .filter(
             ({ item, count }) =>
               count > 0 || item.key === "all" || item.key === filter,

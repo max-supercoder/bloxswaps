@@ -30,11 +30,10 @@ export const updateBotCookie = async (
   cookieId: BotCookie["id"],
   cookie: BotCookie["cookie"],
 ): Promise<BotCookie> => {
-  const updated = await getPrisma().botCookie.updateManyAndReturn({
+  const [row] = await getPrisma().botCookie.updateManyAndReturn({
     where: { id: cookieId },
     data: { cookie },
   });
-  const [row] = updated;
   if (!row) throw new RouteError(`No cookie ${cookieId}`, 404);
   return row;
 };

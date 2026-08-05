@@ -1,7 +1,8 @@
-import type { Bot } from "@bloxswaps/database";
+import type { Bot, BotCookie } from "@bloxswaps/database";
 import { RobloxApiError, RobloxClient } from "@bloxswaps/roblox";
 import { env } from "@botops/env.mts";
 import type { Blocklist, BlockResult } from "@botops/src/types/block";
+import type { LobbyPlayer } from "@botops/src/types/lobby-player";
 import { RouteError } from "./errors";
 import { getPrisma } from "./prisma";
 
@@ -22,7 +23,7 @@ const getClient = () => {
 };
 
 // Same order the bot service takes them in, so the console acts as the same identity it would
-const getCookie = async (botId: Bot["id"]) => {
+const getCookie = async (botId: Bot["id"]): Promise<BotCookie["cookie"]> => {
   const [row] = await getPrisma().botCookie.findMany({
     where: { botId },
     select: { cookie: true },
@@ -33,7 +34,7 @@ const getCookie = async (botId: Bot["id"]) => {
   return row.cookie;
 };
 
-const readMessage = (error: unknown): string | null => {
+const readMessage = (error: unknown): BlockResult["message"] => {
   if (!(error instanceof RobloxApiError)) {
     return error instanceof Error ? error.message : null;
   }
@@ -53,8 +54,7 @@ const attempt = async (run: () => Promise<void>): Promise<BlockResult> => {
     await run();
     return { ok: true, status: 200, message: null };
   } catch (error) {
-    // Returned rather than thrown: "Roblox refused this" is an answer the operator asked for,
-    // not a failure of the console. The status and wording are the whole point of the call.
+    // Returned, not thrown: a refusal from Roblox is the answer the operator asked for
     return {
       ok: false,
       status: error instanceof RobloxApiError ? error.status : 0,
@@ -65,7 +65,7 @@ const attempt = async (run: () => Promise<void>): Promise<BlockResult> => {
 
 export const blockUser = async (
   botId: Bot["id"],
-  userId: number,
+  userId: LobbyPlayer["userId"],
 ): Promise<BlockResult> => {
   const cookie = await getCookie(botId);
   return attempt(() => getClient().block(userId, cookie));
@@ -73,7 +73,7 @@ export const blockUser = async (
 
 export const unblockUser = async (
   botId: Bot["id"],
-  userId: number,
+  userId: LobbyPlayer["userId"],
 ): Promise<BlockResult> => {
   const cookie = await getCookie(botId);
   return attempt(() => getClient().unblock(userId, cookie));

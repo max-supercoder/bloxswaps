@@ -83,7 +83,7 @@ export function RdpDialog({ session }: { session: RdpSession }) {
       pushToast({
         tone: "info",
         title: "Remote Desktop did not open?",
-        body: `We have downloaded the .rdp file — open it to connect. Windows only claims rdp: links once a Remote Desktop client app is installed.`,
+        body: "We have downloaded the .rdp file — open it to connect. Windows only claims rdp: links once a Remote Desktop client app is installed.",
       });
     });
     pushToast({

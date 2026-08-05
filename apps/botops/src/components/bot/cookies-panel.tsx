@@ -176,7 +176,7 @@ function CookieRow({ botId, cookie }: { botId: Bot["id"]; cookie: BotCookie }) {
 }
 
 function AddCookie({ botId }: { botId: Bot["id"] }) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState<BotCookie["cookie"]>("");
   const add = useAddCookie(botId);
 
   return (

@@ -11,6 +11,7 @@ import type { Blocklist, BlockResult } from "@botops/src/types/block";
 
 type Params = { params: Promise<{ botId: Bot["id"] }> };
 
+// Roblox's own numeric id, not User["robloxUserId"] — a blocked player has no Bloxswaps row
 const readUserId = async (request: Request): Promise<number> => {
   const { userId } = (await request.json()) as { userId?: unknown };
   if (typeof userId !== "number" || !Number.isInteger(userId)) {

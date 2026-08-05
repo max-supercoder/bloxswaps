@@ -186,8 +186,7 @@ const sessionNote = (bot: BotState) => {
   if (!session.inGame) return "app at the menu, or crash-looped after launch";
 
   const place = `place ${bot.placeId ?? "id not on record"}`;
-  // The job id is what makes "its own server" an identity rather than a guess, so it is worth the
-  // room — it is also the one value that can be pasted straight into a server lookup.
+  // The job id is the one value that pastes straight into a server lookup
   return session.jobId ? `${place} · job ${session.jobId}` : place;
 };
 
@@ -400,9 +399,7 @@ function BotHeader({
     });
   };
 
-  // Two routes into the bot's own lobby: the client deeplink, and the private-server page for when
-  // the handler does not fire. The deeplink is an anchor, not a scripted navigation — browsers only
-  // hand a custom scheme to the OS reliably from a real link.
+  // Two routes in: the client deeplink, and the web page for when the OS handler does not fire
   const placeId = bot.placeId ?? MM2_PLACE_ID;
   const joinDeepLink = bot.linkCode
     ? `roblox://experiences/start?placeId=${placeId}&linkCode=${bot.linkCode}`
@@ -476,12 +473,10 @@ function BotHeader({
       </span>
 
       <div className="ml-auto flex gap-1.5">
-        {/* Opens the bot's own VIP server, so an operator can stand in the lobby and watch it work.
-            Absent rather than disabled when there is no link code — there is nothing to join. */}
+        {/* Absent rather than disabled without a link code — there is nothing to join */}
         {joinDeepLink && joinWebUrl && (
           <div className="flex items-center p-1 rounded-[7px] bg-surface">
-            {/* Anchors, not buttons: a browser only hands a custom scheme to the OS from a real
-                link. HeroUI styles by class, so the ghost look and its hover come along. */}
+            {/* Anchors, not buttons: only a real link hands a custom scheme to the OS */}
             <a
               className={cn(
                 JOIN_LINK_CLASS,

@@ -1,5 +1,6 @@
 import type { Bot } from "@bloxswaps/database";
 import type { Blocklist, BlockResult } from "@botops/src/types/block";
+import type { LobbyPlayer } from "@botops/src/types/lobby-player";
 import { api, handleError } from "./instance";
 
 const path = (botId: Bot["id"]) => `/bots/${encodeURIComponent(botId)}/blocks`;
@@ -14,7 +15,7 @@ export const blocks = {
     }
   },
 
-  block: async (botId: Bot["id"], userId: number) => {
+  block: async (botId: Bot["id"], userId: LobbyPlayer["userId"]) => {
     try {
       const { data } = await api.post<ApiResponse<BlockResult>>(path(botId), {
         userId,
@@ -25,7 +26,7 @@ export const blocks = {
     }
   },
 
-  unblock: async (botId: Bot["id"], userId: number) => {
+  unblock: async (botId: Bot["id"], userId: LobbyPlayer["userId"]) => {
     try {
       const { data } = await api.delete<ApiResponse<BlockResult>>(path(botId), {
         data: { userId },

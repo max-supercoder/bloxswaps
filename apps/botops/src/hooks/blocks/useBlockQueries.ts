@@ -1,10 +1,10 @@
 import type { Bot } from "@bloxswaps/database";
 import { blocks } from "@botops/src/lib/api/blocks";
 import { useFeedStore } from "@botops/src/stores/feed";
+import type { Blocklist } from "@botops/src/types/block";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-// Roblox's blocklist changes only when someone acts on it, so this is polled far slower than the
-// lobby itself — a fresh read costs a paginated round trip per bot.
+// Changes only when someone acts on it, and a fresh read is a paginated round trip per bot
 const BLOCKLIST_POLL_INTERVAL_MS = 60_000;
 
 export const blockKeys = {
@@ -27,7 +27,8 @@ export const useBlockUser = (botId: Bot["id"]) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId: number) => blocks.block(botId, userId),
+    mutationFn: (userId: Blocklist["userIds"][number]) =>
+      blocks.block(botId, userId),
     // Roblox is the source of truth, so re-read rather than assume the block took
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: blockKeys.bot(botId) }),
@@ -38,7 +39,8 @@ export const useUnblockUser = (botId: Bot["id"]) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId: number) => blocks.unblock(botId, userId),
+    mutationFn: (userId: Blocklist["userIds"][number]) =>
+      blocks.unblock(botId, userId),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: blockKeys.bot(botId) }),
   });

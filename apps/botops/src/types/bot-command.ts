@@ -2,30 +2,6 @@ import type { Bot, BotTrade, User } from "@bloxswaps/database";
 import type { OperatorMessageType } from "../constants/lobby";
 import type { LobbyPlayer } from "./lobby-player";
 
-export type BotCommandName =
-  | "restartBot"
-  | "resetVipServer"
-  | "getLobbyPlayerStatuses"
-  | "clearLobby"
-  | "clearBlocklist"
-  | "clearAllBlocklists"
-  | "cleanupBot"
-  | "cleanupAllBots"
-  | "getBotInventory"
-  | "syncBotInventory"
-  | "syncAllBotInventories"
-  | "triggerItemDetailsSync"
-  | "updateItemImages"
-  | "getUserInventory"
-  // Not registered on the gateway yet — see ARCHITECTURE.md
-  | "restartEmulator"
-  | "blockUserImmediately"
-  | "clearDelayedBlock"
-  | "sendUserMessage"
-  | "sendTradeRequest"
-  | "declineTrade"
-  | "staggeredRestart";
-
 // An omitted botId means "whichever bot is available" — the gateway resolves it via getAvailableBot
 export type BotCommand =
   | { name: "restartBot"; botId: Bot["id"] }
@@ -72,6 +48,8 @@ export type BotCommand =
       targetUserId?: LobbyPlayer["userId"];
     }
   | { name: "staggeredRestart"; botIds: Bot["id"][] };
+
+export type BotCommandName = BotCommand["name"];
 
 // Verbatim BotResponse — the client throws on `success: false`, so readers below never see one
 export interface BotCommandAck {
