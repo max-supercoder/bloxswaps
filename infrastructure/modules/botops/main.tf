@@ -327,6 +327,30 @@ module "ecs" {
         {
           name      = "SITE_AUTH_KEY"
           valueFrom = "${var.bot_api_secret_arn}:siteAuthKey::"
+        },
+        # The VAPID keypair the console signs push notifications with. All three are optional in the
+        # app: absent, notifications are inert rather than fatal. They live together because a
+        # mismatched public/private pair silently fails, so they can only be rotated as a set.
+        {
+          name      = "WEB_PUSH_SUBJECT"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:webPushSubject::"
+        },
+        {
+          name      = "WEB_PUSH_PUBLIC_KEY"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:webPushPublicKey::"
+        },
+        {
+          name      = "WEB_PUSH_PRIVATE_KEY"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:webPushPrivateKey::"
+        },
+        # NegTVN solves a bot's game-join captcha from its cookie, on an operator's say-so. Optional
+        # in the app: absent, the solve action reports itself unconfigured rather than failing.
+        # ECS resolves every key listed here when the task starts, so negtvnKey must EXIST in the
+        # secret even when NegTVN is unconfigured - a missing key stops the console booting at all
+        # rather than degrading. It is seeded with an empty string, which the app reads as unset.
+        {
+          name      = "NEGTVN_KEY"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:negtvnKey::"
         }
       ]
 

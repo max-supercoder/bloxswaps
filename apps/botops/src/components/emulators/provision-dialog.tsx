@@ -104,7 +104,7 @@ export function ProvisionDialog({
             <CubeIcon className="flex-none text-accent" size={17} />
             <div className="min-w-0">
               <Modal.Heading className="font-bold text-[13.5px]">
-                Provision emulators on {host.label}
+                Create emulators on {host.label}
               </Modal.Heading>
               <p className="mt-0.5 font-mono text-[11px] text-muted">
                 {host.ip} ·{" "}
@@ -230,7 +230,7 @@ export function ProvisionDialog({
               size="sm"
               variant="primary"
             >
-              {provision.isPending ? "Starting…" : "Provision"}
+              {provision.isPending ? "Starting…" : "Create"}
             </Button>
           </Modal.Footer>
         </Modal.Dialog>

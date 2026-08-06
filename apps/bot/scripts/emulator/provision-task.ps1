@@ -50,17 +50,47 @@ function Save-Status {
   $status | ConvertTo-Json -Depth 8 | Set-Content $statusPath -Encoding utf8
 }
 
+# adb and MuMuManager write ordinary chatter to stderr - "daemon not running; starting now" on adb's
+# first call, "already connected" on later ones - and under $ErrorActionPreference = 'Stop' any of it
+# is a terminating error. That failed a real provision job the moment it started, so every external
+# call goes through here and only the exit code decides success.
+#
+# Output holds stdout ALONE. Merging the two streams was the first attempt, and it corrupted every
+# value the caller reads: "daemon not running" landed in front of an android_id, a getprop brand and
+# the boot_completed flag. 2>&1 wraps each stderr line in an ErrorRecord, so the type separates them.
+function Invoke-Native {
+  param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string[]]$Arguments)
+  $ErrorActionPreference = 'Continue'
+  $stdout = [Collections.Generic.List[string]]::new()
+  $stderr = [Collections.Generic.List[string]]::new()
+  & $Path @Arguments 2>&1 | ForEach-Object {
+    if ($_ -is [Management.Automation.ErrorRecord]) { $stderr.Add("$_") } else { $stdout.Add("$_") }
+  }
+  [pscustomobject]@{
+    ExitCode    = $LASTEXITCODE
+    Output      = ($stdout -join "`n").Trim()
+    Diagnostics = ($stderr -join "`n").Trim()
+  }
+}
+
+# A failing tool reports why on stderr, so that is what a throw has to quote - Output is the
+# fallback for the ones that report on stdout instead.
+function Get-NativeError {
+  param([Parameter(Mandatory)][psobject]$Result)
+  if ($Result.Diagnostics) { $Result.Diagnostics } else { $Result.Output }
+}
+
 function Connect-Instance {
   param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][int]$Port)
   $target = "127.0.0.1:$Port"
-  & $AdbPath connect $target 2>&1 | Out-Null
+  Invoke-Native -Path $AdbPath -Arguments @('connect', $target) | Out-Null
   Start-Sleep -Milliseconds 500
   $target
 }
 
 function Get-AndroidId {
   param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target)
-  ((& $AdbPath -s $Target shell settings get secure android_id 2>&1) -join '').Trim()
+  (Invoke-Native -Path $AdbPath -Arguments @('-s', $Target, 'shell', 'settings', 'get', 'secure', 'android_id')).Output
 }
 
 # The executor keys on this and it differs per host, so an omitted -AndroidId is resolved from an
@@ -81,15 +111,15 @@ function Start-Instance {
   # Free the stable port first. A proxy left holding it makes MuMu take the next port in the block,
   # and that drift is permanent.
   Remove-AdbProxy (Get-StableAdbPort $Index)
-  & $ManagerPath control -v $Index launch 2>$null | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw "launch failed for index $Index ($LASTEXITCODE)" }
+  $launch = Invoke-Native -Path $ManagerPath -Arguments @('control', '-v', "$Index", 'launch')
+  if ($launch.ExitCode -ne 0) { throw "launch failed for index $Index ($($launch.ExitCode)): $(Get-NativeError $launch)" }
   Wait-AdbListener -Index $Index -TimeoutSeconds $BOOT_TIMEOUT_SECONDS
 }
 
 function Stop-Instance {
   param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index)
-  & $ManagerPath control -v $Index shutdown 2>$null | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw "shutdown failed for index $Index ($LASTEXITCODE)" }
+  $stop = Invoke-Native -Path $ManagerPath -Arguments @('control', '-v', "$Index", 'shutdown')
+  if ($stop.ExitCode -ne 0) { throw "shutdown failed for index $Index ($($stop.ExitCode)): $(Get-NativeError $stop)" }
   $deadline = (Get-Date).AddSeconds($SHUTDOWN_TIMEOUT_SECONDS)
   while ((Get-Date) -lt $deadline) {
     if (-not (Get-RunningInstances | Where-Object { $_.Index -eq $Index })) {
@@ -105,7 +135,7 @@ function Wait-BootCompleted {
   param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target)
   $deadline = (Get-Date).AddSeconds($BOOT_TIMEOUT_SECONDS)
   while ((Get-Date) -lt $deadline) {
-    if (((& $AdbPath -s $Target shell getprop sys.boot_completed 2>&1) -join '').Trim() -eq '1') { return }
+    if ((Invoke-Native -Path $AdbPath -Arguments @('-s', $Target, 'shell', 'getprop', 'sys.boot_completed')).Output -eq '1') { return }
     Start-Sleep -Seconds 5
   }
   throw "Timed out after ${BOOT_TIMEOUT_SECONDS}s waiting for Android to finish booting on $Target"
@@ -114,7 +144,7 @@ function Wait-BootCompleted {
 function Set-AndroidId {
   param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target, [Parameter(Mandatory)][string]$AndroidId)
   foreach ($attempt in 1..$ANDROID_ID_ATTEMPTS) {
-    & $AdbPath -s $Target shell settings put secure android_id $AndroidId 2>&1 | Out-Null
+    Invoke-Native -Path $AdbPath -Arguments @('-s', $Target, 'shell', 'settings', 'put', 'secure', 'android_id', $AndroidId) | Out-Null
     Start-Sleep -Seconds $ANDROID_ID_RETRY_SECONDS
     if ((Get-AndroidId -AdbPath $AdbPath -Target $Target) -eq $AndroidId) { return }
   }
@@ -127,8 +157,8 @@ function Set-AndroidId {
 function Get-RuntimeFingerprint {
   param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target)
   [pscustomobject]@{
-    brand = ((& $AdbPath -s $Target shell getprop ro.product.brand 2>&1) -join '').Trim()
-    miit  = ((& $AdbPath -s $Target shell getprop ro.product.model 2>&1) -join '').Trim()
+    brand = (Invoke-Native -Path $AdbPath -Arguments @('-s', $Target, 'shell', 'getprop', 'ro.product.brand')).Output
+    miit  = (Invoke-Native -Path $AdbPath -Arguments @('-s', $Target, 'shell', 'getprop', 'ro.product.model')).Output
   }
 }
 
@@ -140,7 +170,7 @@ function Test-RuntimeFingerprint {
 function Invoke-Rename {
   param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index, [Parameter(Mandatory)][string]$Name)
   Save-Status -Step 'configuring' -Message "Renaming index $Index to $Name"
-  & $ManagerPath rename -v $Index -n $Name 2>&1 | Out-Null
+  Invoke-Native -Path $ManagerPath -Arguments @('rename', '-v', "$Index", '-n', $Name) | Out-Null
 
   $renamed = (Get-MuMuInstances -ManagerPath $ManagerPath | Where-Object { $_.Index -eq $Index }).Name
   if ($renamed -ne $Name) { throw "Rename of index $Index did not take (name is '$renamed')" }
@@ -180,7 +210,7 @@ function Invoke-Provision {
 
   Save-Status -Step 'cloning' -Message "Cloning template $Template into $($Names.Count) instance(s)"
   $before = [int[]]@((Get-MuMuInstances -ManagerPath $ManagerPath).Index)
-  & $ManagerPath clone -v $Template -n $Names.Count 2>&1 | Out-Null
+  Invoke-Native -Path $ManagerPath -Arguments @('clone', '-v', "$Template", '-n', "$($Names.Count)") | Out-Null
   Start-Sleep -Seconds 2
   $new = @((Get-MuMuInstances -ManagerPath $ManagerPath).Index | Where-Object { $_ -notin $before } | Sort-Object)
   if ($new.Count -ne $Names.Count) { throw "Expected $($Names.Count) clones from template $Template, found $($new.Count)" }
@@ -193,7 +223,7 @@ function Invoke-Provision {
   Save-Status -Step 'fingerprinting' -Message "Applying the template fingerprint to index $($new -join ', ')"
   for ($i = 0; $i -lt $new.Count; $i++) {
     Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $new[$i] -Fingerprint $templateFingerprint
-    & $ManagerPath rename -v $new[$i] -n $Names[$i] 2>&1 | Out-Null
+    Invoke-Native -Path $ManagerPath -Arguments @('rename', '-v', "$($new[$i])", '-n', $Names[$i]) | Out-Null
   }
 
   # One at a time: a host boots several emulators far more reliably staggered than in parallel.

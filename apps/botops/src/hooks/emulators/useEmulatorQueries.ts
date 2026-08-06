@@ -1,19 +1,21 @@
 import type { Bot } from "@bloxswaps/database";
 import {
   EMULATOR_JOB_POLL_INTERVAL_MS,
+  HOST_METRICS_HISTORY_LENGTH,
   HOST_METRICS_POLL_INTERVAL_MS,
 } from "@botops/src/constants/emulators";
 import { emulators } from "@botops/src/lib/api/emulators";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type {
   BotWiring,
+  HostSample,
   ProvisionJob,
   ProvisionJobHandle,
   ProvisionRequest,
   RenameRequest,
 } from "@botops/src/types/emulator";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { fleetKeys } from "../fleet/useFleetQuery";
 
 const emulatorKeys = {
@@ -38,6 +40,47 @@ export const useHostMetrics = (ip: Bot["ip"]) =>
     queryFn: () => emulators.metrics(ip),
     refetchInterval: HOST_METRICS_POLL_INTERVAL_MS,
   });
+
+const share = (used: number, total: number) =>
+  total > 0 ? (used / total) * 100 : 0;
+
+/**
+ * The live reading plus a rolling window of the ones before it. Nothing stores a host's past, so the
+ * window is accumulated here: it starts empty and fills as samples land. Kept per host rather than
+ * reset on switch, so going back to a host still shows the window it had built up.
+ */
+export const useHostMetricsHistory = (ip: Bot["ip"]) => {
+  const query = useHostMetrics(ip);
+  const [byHost, setByHost] = useState<Record<Bot["ip"], HostSample[]>>({});
+  const metrics = query.data;
+
+  // Keyed on readAt so a re-render, or a refetch that returned the same reading, appends nothing
+  const readAt = metrics?.readAt;
+  useEffect(() => {
+    if (!metrics || readAt === undefined) return;
+    setByHost((previous) => {
+      const window = previous[ip] ?? [];
+      if (window.at(-1)?.readAt === readAt) return previous;
+      const sample: HostSample = {
+        readAt,
+        cpu: metrics.cpuPercent,
+        memory: share(
+          metrics.memoryTotalMb - metrics.memoryFreeMb,
+          metrics.memoryTotalMb,
+        ),
+        vram: metrics.gpu
+          ? share(metrics.gpu.vramUsedMb, metrics.gpu.vramTotalMb)
+          : null,
+      };
+      return {
+        ...previous,
+        [ip]: [...window, sample].slice(-HOST_METRICS_HISTORY_LENGTH),
+      };
+    });
+  }, [metrics, readAt, ip]);
+
+  return { ...query, history: byHost[ip] ?? [] };
+};
 
 export const useProvisionJob = (
   ip: Bot["ip"],

@@ -20,8 +20,11 @@ $swept = @($proxies.Keys | Where-Object {
 })
 foreach ($port in $swept) { Remove-AdbProxy $port; $proxies.Remove($port) }
 
+# One TCP query for the host rather than one per instance - see Get-AdbListenerTable
+$listeners = Get-AdbListenerTable
+
 $results = foreach ($vm in $instances) {
-  $listener = Get-LiveAdbListener -Index $vm.Index -ProcessId $vm.ProcessId
+  $listener = Select-AdbListener -Index $vm.Index -ProcessId $vm.ProcessId -Table $listeners
 
   if (-not $listener) {
     [pscustomobject]@{ index = $vm.Index; stablePort = (Get-StableAdbPort $vm.Index); livePort = $null; state = 'no-listener' }

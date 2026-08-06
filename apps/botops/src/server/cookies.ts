@@ -20,6 +20,18 @@ export const readBotCookies = async (
   });
 };
 
+// Routes name a cookie by id and read its value here — the browser never has to send it back
+export const readBotCookie = async (
+  botId: Bot["id"],
+  cookieId: BotCookie["id"],
+): Promise<BotCookie> => {
+  const row = (await readBotCookies(botId)).find(
+    (entry) => entry.id === cookieId,
+  );
+  if (!row) throw new RouteError(`No cookie ${cookieId} on bot ${botId}`, 404);
+  return row;
+};
+
 export const addBotCookie = (
   botId: Bot["id"],
   cookie: BotCookie["cookie"],

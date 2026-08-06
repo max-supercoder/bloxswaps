@@ -12,7 +12,13 @@ $ErrorActionPreference = 'Stop'
 $dir = 'C:\bloxswaps'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-task.ps1', 'remap-adb.ps1', 'host-metrics.ps1', 'make-emulators.ps1', 'emulator-inventory.ps1', 'provision-emulator.ps1', 'provision-task.ps1') {
-  Copy-Item (Join-Path $PSScriptRoot $script) (Join-Path $dir $script) -Force
+  $source = Join-Path $PSScriptRoot $script
+  $target = Join-Path $dir $script
+  # Re-running this from the install directory is the normal way to re-register the tasks after the
+  # scripts have been copied up, and Copy-Item refuses to overwrite a file with itself.
+  if ([IO.Path]::GetFullPath($source) -ne [IO.Path]::GetFullPath($target)) {
+    Copy-Item $source $target -Force
+  }
 }
 
 # MuMuManager 'launch' no-ops in session 0, where the SSH-triggered wrapper runs, so the restart

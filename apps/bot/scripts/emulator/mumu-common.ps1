@@ -88,6 +88,21 @@ function Get-InstanceSettings {
   $raw | ConvertFrom-Json
 }
 
+# One call for every instance's settings, keyed by index. `-v all` costs about as much as two single
+# reads, so on a 23-instance host this replaces ~16s of per-instance calls with one.
+function Get-AllInstanceSettings {
+  param([Parameter(Mandatory)][string]$ManagerPath)
+  $raw = (& $ManagerPath setting -v all -a 2>$null | Out-String)
+  if (-not $raw.Trim()) { throw 'MuMuManager returned no settings' }
+  $parsed = $raw | ConvertFrom-Json
+  $byIndex = @{}
+  foreach ($property in $parsed.PSObject.Properties) {
+    $index = 0
+    if ([int]::TryParse($property.Name, [ref]$index)) { $byIndex[$index] = $property.Value }
+  }
+  $byIndex
+}
+
 function Get-InstanceFingerprint {
   param([Parameter(Mandatory)]$Settings)
   [pscustomobject]@{
@@ -223,6 +238,35 @@ function Get-LiveAdbListener {
   $stable = Get-StableAdbPort $Index
   Get-NetTCPConnection -State Listen -OwningProcess $ProcessId -ErrorAction SilentlyContinue |
     Where-Object { $_.LocalPort -ge $stable -and $_.LocalPort -lt ($stable + $ADB_PORT_STRIDE) } |
+    Sort-Object LocalPort | Select-Object -First 1
+}
+
+# One query for the whole host, bucketed by owning process. Get-NetTCPConnection costs ~1s per call,
+# so asking it once per instance was most of a 23-instance inventory's 47 seconds.
+function Get-AdbListenerTable {
+  $ceiling = $ADB_PORT_BASE + $ADB_PORT_STRIDE * ($MAX_INSTANCE_INDEX + 1)
+  $byProcess = @{}
+  foreach ($listener in (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue)) {
+    if ($listener.LocalPort -lt $ADB_PORT_BASE -or $listener.LocalPort -ge $ceiling) { continue }
+    # Cast the key: OwningProcess is a UInt32 and a hashtable keyed by one never matches an [int]
+    # lookup, which silently reported every instance as having no listener at all.
+    $owner = [int]$listener.OwningProcess
+    if (-not $byProcess.ContainsKey($owner)) { $byProcess[$owner] = @() }
+    $byProcess[$owner] += $listener
+  }
+  $byProcess
+}
+
+# The table's equivalent of Get-LiveAdbListener: same block-scoped pick, no query.
+function Select-AdbListener {
+  param(
+    [Parameter(Mandatory)][int]$Index,
+    [Parameter(Mandatory)][int]$ProcessId,
+    [Parameter(Mandatory)][hashtable]$Table
+  )
+  $stable = Get-StableAdbPort $Index
+  @($Table[$ProcessId]) |
+    Where-Object { $_ -and $_.LocalPort -ge $stable -and $_.LocalPort -lt ($stable + $ADB_PORT_STRIDE) } |
     Sort-Object LocalPort | Select-Object -First 1
 }
 
