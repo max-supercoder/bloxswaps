@@ -132,6 +132,20 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+async function translateSlug(
+  englishSlug: NonNullable<CmaEntryFields["slug"]>["en-US"],
+  targetLang: string,
+  deeplKey: string,
+): Promise<string> {
+  const [translated] = await translateBatch(
+    [englishSlug.replace(/-/g, " ")],
+    targetLang,
+    deeplKey,
+    "URL slug for a blog post on the BloxSwaps MM2 trading platform. Keep it short. Keep brand terms unchanged: BloxSwaps, MM2, Roblox.",
+  );
+  return slugify(translated ?? "") || englishSlug;
+}
+
 // Entry-list display name for a translation — "Adopt Me (NL)". The suffix is
 // the uppercased locale code, not the locale's `abbr` (Arabic reads "(AR)").
 export const internalNameFor = (base: string, locale: Locale) =>
@@ -171,9 +185,11 @@ interface TypeConfig {
   internalNameFrom?: string;
   /** Entry-link fields re-pointed at the locale-matching entry. */
   localizedLinks: string[];
-  slug: "fromTitle" | "copy" | "none";
-  /** Which translated field drives the slug when slug === "fromTitle". */
-  slugFromField?: string;
+  /**
+   * How a translation gets its slug: translate the English slug, copy it
+   * verbatim across locales, or the type has no slug at all.
+   */
+  slug: "translateSlug" | "copy" | "none";
   /** Dedupe orphaned translations by slug — only safe when slugs are unique. */
   findExistingBySlug: boolean;
   /** Unprefixed path of the entry's public page, for types that have one. */
@@ -209,8 +225,7 @@ const CONFIGS: Record<string, TypeConfig> = {
     ],
     copy: ["image"],
     localizedLinks: ["author", "category"],
-    slug: "fromTitle",
-    slugFromField: "title",
+    slug: "translateSlug",
     findExistingBySlug: true,
     livePath: (slug) => `/blog/${slug}`,
   },
@@ -404,7 +419,7 @@ async function updateTranslation(
   slug: NonNullable<CmaEntryFields["slug"]>["en-US"] | null;
 }> {
   const publishedSlug = existing.fields.slug?.["en-US"];
-  if (config.slug === "fromTitle" && publishedSlug)
+  if (config.slug === "translateSlug" && publishedSlug)
     entryFields.slug = { "en-US": publishedSlug };
 
   // The CMA replaces the whole entry on a PUT, so everything this run didn't
@@ -540,19 +555,17 @@ export async function translateEntry(
         };
     }
 
-    // Candidate slug for a translation that doesn't exist yet — an existing one
-    // keeps the slug it was published with (see updateTranslation). A partial
-    // run that skipped the title has nothing to mint from, and doesn't need to.
+    // Only a translation that doesn't exist yet needs a slug minted — an
+    // existing one keeps what it published (see updateTranslation), so skip the
+    // DeepL call for it entirely.
     let slug: string | null = null;
-    if (config.slug === "fromTitle") {
-      const title = entryFields[config.slugFromField ?? "title"]?.["en-US"];
-      if (typeof title === "string" && title) {
-        slug = slugify(title);
-        entryFields.slug = { "en-US": slug };
-      }
-    } else if (config.slug === "copy") {
-      slug = (fields.slug?.["en-US"] as string) ?? null;
-      if (slug != null) entryFields.slug = { "en-US": slug };
+    const englishSlug = fields.slug?.["en-US"];
+    if (config.slug === "translateSlug" && !existingId && englishSlug) {
+      slug = await translateSlug(englishSlug, targetLang, deeplKey);
+      entryFields.slug = { "en-US": slug };
+    } else if (config.slug === "copy" && englishSlug) {
+      slug = englishSlug;
+      entryFields.slug = { "en-US": slug };
     }
 
     for (const id of config.localizedLinks) {

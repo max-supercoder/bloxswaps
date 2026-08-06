@@ -57,10 +57,15 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
   carried over from the existing entry, as are fields no config manages (`faq`)
   — the CMA replaces the whole entry on a `PUT`. A locale with no translation
   yet is always done in full; a partial new entry would fail validation.
-- **Slugs are frozen once published** — a translation created from a title keeps
-  the slug it first published with. DeepL doesn't return identical wording twice,
-  so re-minting it on a retranslation would move a live URL and 404 its inbound
-  links. Only a brand-new translation mints a slug.
+- **Slugs come from the English slug, not the title** — editors shorten slugs by
+  hand, so a post titled "The 10 Best MM2 Knives in 2026 (Ranked by Value)" at
+  `best-mm2-knives` gives every locale a translation of `best mm2 knives`. The
+  three modes are `translateSlug` (blog), `copy` (category — one slug for every
+  locale) and `none` (author).
+- **Slugs are frozen once published** — a translated slug is minted once, on the
+  translation's first run, and kept from then on. DeepL doesn't return identical
+  wording twice, so re-minting it on a retranslation would move a live URL and
+  404 its inbound links. Existing translations skip the slug call entirely.
 - **Staleness** — a translation is out of date when the English entry's
   `sys.updatedAt` is newer than its own. Every translate run rewrites the whole
   alternates mesh last, so translations always end up newer than the source
