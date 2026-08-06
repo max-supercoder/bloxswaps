@@ -82,8 +82,8 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
         </Button>
 
         <span className="ms-auto text-[11px] text-muted">
-          Every read here is an SSH call, so nothing on this screen polls the
-          host
+          Every read is an SSH call — only the host graph polls; the instance
+          list is read on demand
         </span>
       </div>
 
