@@ -26,6 +26,9 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title || FALLBACK_TITLE, {
       body: payload.body || "",
+      // Without this the OS shows the browser's own glyph, so an alert does not read as the console's
+      icon: "/apple-icon",
+      badge: "/apple-icon",
       // One incident, one notification: a repeat under the same tag replaces what is on screen
       tag: payload.tag,
       // A fleet alert that fades out while nobody is at the desk is the problem being fixed here
