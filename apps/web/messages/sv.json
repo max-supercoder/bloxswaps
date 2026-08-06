@@ -58,7 +58,8 @@
       "JUMP_BACK": "Hoppa tillbaka {count, number} sidor",
       "JUMP_FORWARD": "Hoppa framåt {count, number} sidor",
       "PAGED_TITLE": "{title} – sida {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Ange som Google-källa"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Tjäna mynt",

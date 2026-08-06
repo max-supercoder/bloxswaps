@@ -58,7 +58,8 @@
       "JUMP_BACK": "Retroceder {count, number} páginas",
       "JUMP_FORWARD": "Avanzar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Establecer como fuente de Google"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Gana monedas",

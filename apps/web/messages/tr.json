@@ -58,7 +58,8 @@
       "JUMP_BACK": "{count, number} sayfa geri git",
       "JUMP_FORWARD": "{count, number} sayfa ileri git",
       "PAGED_TITLE": "{title} - Sayfa {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Google kaynağı olarak ayarla"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Coin Kazan",

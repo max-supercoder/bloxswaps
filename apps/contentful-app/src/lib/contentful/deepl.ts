@@ -178,6 +178,19 @@ export async function translateBatch(
   });
 }
 
+// Cut to the last word boundary that fits so a hard clip never lands mid-word.
+function truncateAt(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  const clipped = text.slice(0, maxLength);
+  const lastSpace = clipped.lastIndexOf(" ");
+  const cut =
+    lastSpace > maxLength * 0.6 ? clipped.slice(0, lastSpace) : clipped;
+  return cut.replace(/[\s,;:.\-–—]+$/, "");
+}
+
+// The returned string is always at most `maxLength` — the caller writes it into
+// a Contentful field with a hard size validation, and an overshoot fails the
+// publish with a 422.
 export async function translateConstrained(
   text: string,
   targetLang: string,
@@ -187,6 +200,10 @@ export async function translateConstrained(
 ): Promise<string> {
   const langBase = targetLang.split("-")[0] ?? "";
   const supportsInstructions = CUSTOM_INSTRUCTIONS_LANGS.has(langBase);
+  // How much the target language inflated the source, measured rather than
+  // assumed — Greek and Russian run far past the 1.3 a fixed guess would use.
+  let expansion = 1.3;
+  let closest = "";
 
   for (let attempt = 0; attempt < MAX_CONSTRAINED_RETRIES; attempt++) {
     const { text: protectedText, tokens } = protectText(text);
@@ -222,16 +239,23 @@ export async function translateConstrained(
     );
 
     if (translated.length <= maxLength) return translated;
+    expansion = translated.length / text.length;
+    closest = translated;
     if (!supportsInstructions) break;
   }
 
-  const shrinkRatio = maxLength / (text.length * 1.3);
-  const shortened = text.slice(
-    0,
-    Math.max(Math.floor(text.length * shrinkRatio), 20),
+  // Shrink the source by the expansion this language actually produced, with a
+  // little headroom, then translate the shorter source.
+  const sourceBudget = Math.max(Math.floor((maxLength / expansion) * 0.95), 20);
+  const [fallback] = await translateBatch(
+    [truncateAt(text, sourceBudget)],
+    targetLang,
+    apiKey,
   );
-  const [fallback] = await translateBatch([shortened], targetLang, apiKey);
-  return fallback ?? "";
+
+  // Even the shrunk source can overshoot, so the limit is enforced here rather
+  // than hoped for.
+  return truncateAt(fallback || closest, maxLength);
 }
 
 // ── Rich text translation ──────────────────────────────────────────────

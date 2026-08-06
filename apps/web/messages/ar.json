@@ -58,7 +58,8 @@
       "JUMP_BACK": "الرجوع {count, number} صفحات",
       "JUMP_FORWARD": "التقدم {count, number} صفحات",
       "PAGED_TITLE": "{title} - صفحة {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "تعيينها كمصدر في Google"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "اكسب عملات",

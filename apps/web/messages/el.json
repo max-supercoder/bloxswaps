@@ -58,7 +58,8 @@
       "JUMP_BACK": "Μετάβαση πίσω {count, number} σελίδες",
       "JUMP_FORWARD": "Μετάβαση μπροστά {count, number} σελίδες",
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Ορίστε ως πηγή Google"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Κέρδισε Νομίσματα",
