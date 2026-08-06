@@ -25,10 +25,12 @@ $remapState = @{}
 foreach ($i in @($remap.instances)) { if ($i) { $remapState[[int]$i.index] = $i.state } }
 
 $proxies = Get-AdbProxyMap
+# One TCP query for the host rather than one per instance - see Get-AdbListenerTable
+$listeners = Get-AdbListenerTable
 
 $emulators = foreach ($vm in (Get-RunningInstances | Sort-Object Index)) {
   $stable = Get-StableAdbPort $vm.Index
-  $listener = Get-LiveAdbListener -Index $vm.Index -ProcessId $vm.ProcessId
+  $listener = Select-AdbListener -Index $vm.Index -ProcessId $vm.ProcessId -Table $listeners
   $servedBy = Get-ServedBy -Listener $listener -StablePort $stable -ProxyTarget $proxies[$stable]
   [pscustomobject]@{
     index      = $vm.Index

@@ -1,6 +1,6 @@
 "use client";
 
-import { HostCapacityPanel } from "@botops/src/components/emulators/host-capacity";
+import { HostStats } from "@botops/src/components/emulators/host-stats";
 import { HostSummary } from "@botops/src/components/emulators/host-summary";
 import { InstanceTable } from "@botops/src/components/emulators/instance-table";
 import { JobPanel } from "@botops/src/components/emulators/job-panel";
@@ -10,7 +10,7 @@ import { WiringDialog } from "@botops/src/components/emulators/wiring-dialog";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import {
   useEmulatorInventory,
-  useHostMetrics,
+  useHostMetricsHistory,
 } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import { ApiError } from "@botops/src/lib/api/instance";
 import type { BotState } from "@botops/src/types/bot-state";
@@ -44,8 +44,8 @@ interface HostBoardProps {
 
 export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
   const { data, error, isFetching, refetch } = useEmulatorInventory(host.ip);
-  // Its own read: capacity moves on its own, and a failure here must not hide the inventory
-  const { data: metrics } = useHostMetrics(host.ip);
+  // Its own read: the host moves on its own, so neither read may hide the other's result
+  const { data: metrics, history } = useHostMetricsHistory(host.ip);
   const [provisioning, setProvisioning] = useState(false);
   const [renaming, setRenaming] = useState<EmulatorInstance | null>(null);
   const [wiring, setWiring] = useState<EmulatorInstance | null>(null);
@@ -78,12 +78,12 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
           variant="primary"
         >
           <CubeIcon size={13} />
-          Provision emulators
+          Create emulators
         </Button>
 
         <span className="ms-auto text-[11px] text-muted">
-          Every read here is an SSH call, so nothing on this screen polls the
-          host
+          Every read is an SSH call — only the host graph polls; the instance
+          list is read on demand
         </span>
       </div>
 
@@ -103,24 +103,23 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
         />
       )}
 
-      {data && (
-        <>
-          <HostSummary host={host} inventory={data} />
-          {metrics && <HostCapacityPanel inventory={data} metrics={metrics} />}
-          {data.instances.length === 0 ? (
-            <EmptyState
-              message={`MuMu on ${host.label} reports no instance at all — not even a Template.`}
-            />
-          ) : (
-            <InstanceTable
-              bots={onHost}
-              inventory={data}
-              onRename={setRenaming}
-              onWire={setWiring}
-            />
-          )}
-        </>
-      )}
+      {data && <HostSummary host={host} inventory={data} />}
+
+      {metrics && <HostStats history={history} metrics={metrics} />}
+
+      {data &&
+        (data.instances.length === 0 ? (
+          <EmptyState
+            message={`MuMu on ${host.label} reports no instance at all — not even a Template.`}
+          />
+        ) : (
+          <InstanceTable
+            bots={onHost}
+            inventory={data}
+            onRename={setRenaming}
+            onWire={setWiring}
+          />
+        ))}
 
       {provisioning && data && (
         <ProvisionDialog

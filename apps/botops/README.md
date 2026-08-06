@@ -46,6 +46,9 @@ All server-side; there are no `NEXT_PUBLIC_` vars. Validated in `env.mts`
 | `PROXY_URL` | to check cookies | Our proxy, so cookie checks never hit `*.roblox.com` from a datacenter IP. |
 | `PROXY_KEY` | to check cookies | Key the proxy checks. |
 | `AWS_REGION` | no | Where the load balancer publishes its signing keys. Defaults to `us-east-2`. |
+| `WEB_PUSH_PUBLIC_KEY` | to send notifications | VAPID public half from `npx web-push generate-vapid-keys`. Served to a browser so it can subscribe. |
+| `WEB_PUSH_PRIVATE_KEY` | to send notifications | VAPID private half. Never leaves the task. Without both halves no sweep starts and the bell says push is not set up. |
+| `WEB_PUSH_SUBJECT` | no | `mailto:` or `https:` contact a push service complains to. Defaults to `mailto:contact@bloxswaps.com`. |
 
 Roles come from Identity Center groups, not from anything in this repo: `Administrators` grants
 admin and `Engineers` grants moderator, mapped in `src/constants/access.ts`. Add or remove people

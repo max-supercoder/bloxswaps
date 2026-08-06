@@ -20,6 +20,12 @@ export const env = createEnv({
     // Identity Center holds operator group membership; it cannot send it in the SAML assertion
     IDENTITY_STORE_ID: z.string().optional(),
     IDENTITY_CENTER_REGION: z.string().default("eu-west-2"),
+    // VAPID keypair from `npx web-push generate-vapid-keys`. Optional on purpose: with neither half
+    // set the console still runs, no sweep starts, and the toggle says push is not configured.
+    WEB_PUSH_PUBLIC_KEY: z.string().optional(),
+    WEB_PUSH_PRIVATE_KEY: z.string().optional(),
+    // Who a push service contacts about us — VAPID requires a mailto: or https: URL, not a name
+    WEB_PUSH_SUBJECT: z.string().optional(),
   },
   runtimeEnv: {
     REDIS_URL: process.env.REDIS_URL,
@@ -32,6 +38,9 @@ export const env = createEnv({
     BOTOPS_ALB_ARN: process.env.BOTOPS_ALB_ARN,
     IDENTITY_STORE_ID: process.env.IDENTITY_STORE_ID,
     IDENTITY_CENTER_REGION: process.env.IDENTITY_CENTER_REGION,
+    WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY,
+    WEB_PUSH_PRIVATE_KEY: process.env.WEB_PUSH_PRIVATE_KEY,
+    WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,
   },
 });
 

@@ -90,7 +90,8 @@ const botStateSnapshotSchema = z.object({
 // The pending connect is cached, not the client — parallel readers would each build and orphan one
 let clientPromise: Promise<ReturnType<typeof createClient>> | undefined;
 
-const getClient = () => {
+// Annotated because node-redis' client type is too large for tsc to serialise into a declaration
+export const getRedis = (): Promise<ReturnType<typeof createClient>> => {
   const url = env.REDIS_URL;
   if (!url) {
     throw new RouteError(
@@ -121,7 +122,7 @@ export const readBotSnapshots = async (
 ): Promise<Map<Bot["id"], BotStateSnapshot>> => {
   if (botIds.length === 0) return new Map();
 
-  const redis = await getClient();
+  const redis = await getRedis();
   const records = await Promise.all(
     botIds.map(async (botId) => {
       const key = `${BOT_STATE_KEY_PREFIX}${botId}`;

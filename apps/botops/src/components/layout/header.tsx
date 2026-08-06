@@ -1,5 +1,6 @@
 "use client";
 
+import { NotificationToggle } from "@botops/src/components/notifications/notification-toggle";
 import {
   CONNECTION_LABELS,
   CONNECTION_MARKER,
@@ -178,6 +179,8 @@ export function Header() {
           </ToggleButton>
           <Tooltip.Content>High-contrast mode</Tooltip.Content>
         </Tooltip>
+
+        <NotificationToggle />
 
         <button
           aria-label="Keyboard shortcuts"

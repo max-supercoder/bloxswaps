@@ -327,6 +327,21 @@ module "ecs" {
         {
           name      = "SITE_AUTH_KEY"
           valueFrom = "${var.bot_api_secret_arn}:siteAuthKey::"
+        },
+        # The VAPID keypair the console signs push notifications with. All three are optional in the
+        # app: absent, notifications are inert rather than fatal. They live together because a
+        # mismatched public/private pair silently fails, so they can only be rotated as a set.
+        {
+          name      = "WEB_PUSH_SUBJECT"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:webPushSubject::"
+        },
+        {
+          name      = "WEB_PUSH_PUBLIC_KEY"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:webPushPublicKey::"
+        },
+        {
+          name      = "WEB_PUSH_PRIVATE_KEY"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:webPushPrivateKey::"
         }
       ]
 
