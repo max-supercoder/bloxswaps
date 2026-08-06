@@ -161,15 +161,17 @@ const isBlogPost = <T extends object | null>(
   item: T,
 ): item is Extract<T, { __typename?: "Blog" }> => !!item && "language" in item;
 
-// linkedFrom can't filter linked entries by locale, so fetch all posts at the
-// default locale once and let callers scope/dedupe by the page locale.
-async function fetchCategoryPostItems(categorySlug: string, preview: boolean) {
+async function fetchCategoryPostItems(
+  categorySlug: string,
+  locale: string,
+  preview: boolean,
+) {
   const client = getContentfulClient({ preview });
   try {
     const result = await client.GetBlogPostsByCategory({
       categorySlug,
       preview,
-      locale: routing.defaultLocale,
+      locale,
       limit: 1000,
     });
     return (
@@ -238,7 +240,8 @@ const cachedGetCategory = unstable_cache(
 );
 
 const cachedGetCategoryPostItems = unstable_cache(
-  (categorySlug: string) => fetchCategoryPostItems(categorySlug, false),
+  (categorySlug: string, locale: string) =>
+    fetchCategoryPostItems(categorySlug, locale, false),
   ["contentful-category-post-items"],
   {
     tags: ["contentful-blog-list", "contentful-categories"],
@@ -334,17 +337,21 @@ const getCategory = async (
   return getCategoryForLocale(categorySlug, routing.defaultLocale, preview);
 };
 
-const getCategoryPostItems = (categorySlug: string, preview: boolean) =>
+const getCategoryPostItems = (
+  categorySlug: string,
+  locale: string,
+  preview: boolean,
+) =>
   preview
-    ? fetchCategoryPostItems(categorySlug, true)
-    : cachedGetCategoryPostItems(categorySlug);
+    ? fetchCategoryPostItems(categorySlug, locale, true)
+    : cachedGetCategoryPostItems(categorySlug, locale);
 
 const getCategoryPosts = async (
   categorySlug: string,
   locale: string,
   preview = false,
 ) => {
-  const items = await getCategoryPostItems(categorySlug, preview);
+  const items = await getCategoryPostItems(categorySlug, locale, preview);
   return items.filter((item) => item.language?.code === locale);
 };
 
@@ -364,17 +371,6 @@ const getRelatedPosts = async (
         !!post.slug && post.slug !== currentPostSlug,
     ),
   ).slice(0, RELATED_POSTS_LIMIT);
-};
-
-const getCategoryPostLocales = async (categorySlug: string) => {
-  const items = await getCategoryPostItems(categorySlug, false);
-  return [
-    ...new Set(
-      items.flatMap((item) =>
-        item.language?.code ? [item.language.code] : [],
-      ),
-    ),
-  ];
 };
 
 export function getFaqItems(post: BlogPageItem): ResolvedFaqItem[] {
@@ -411,7 +407,6 @@ export {
   getAuthors,
   getBlogPost,
   getCategory,
-  getCategoryPostLocales,
   getCategoryPosts,
   getFeaturedPosts,
   getLatestPosts,
