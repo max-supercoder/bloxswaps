@@ -25,8 +25,8 @@ export async function POST(request: Request) {
     // Translation always runs from the English source, even when the sidebar
     // was opened on one of the translations.
     const entry = await cma.getEntry(entryId, cmaToken);
-    const { source } = await resolveSourceMesh(entry, cmaToken);
-    const result = await translateEntry(source.sys.id, targets);
+    const { source, alternates } = await resolveSourceMesh(entry, cmaToken);
+    const result = await translateEntry(source, alternates, targets);
 
     // Only blog pages have the slug-based revalidation endpoint. Category and
     // author caches are busted by the Contentful publish webhook instead, so

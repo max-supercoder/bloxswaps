@@ -6,6 +6,7 @@ import {
   checkSource,
   configFor,
   countTranslatableChars,
+  fetchAlternates,
   findConfig,
   isEntryLink,
   isTranslatableLocale,
@@ -31,20 +32,6 @@ const publishStateOf = (entry: CmaEntry): PublishState => {
     ? "changed"
     : "published";
 };
-
-/** Fetches an entry's alternates in one request; deleted links just don't come back. */
-async function fetchAlternates(entry: CmaEntry, cmaToken: string) {
-  const ids = (entry.fields.alternates?.["en-US"] || [])
-    .map((link) => link?.sys?.id)
-    .filter((id): id is CmaEntry["sys"]["id"] => !!id);
-  if (!ids.length) return [];
-
-  const { items } = await cma.searchEntries(
-    { "sys.id[in]": ids.join(","), limit: String(ids.length) },
-    cmaToken,
-  );
-  return items;
-}
 
 /**
  * Walks to the English source entry and returns it with its alternates. The

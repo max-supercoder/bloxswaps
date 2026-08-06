@@ -11,18 +11,63 @@ const cmaHeaders = (token: string) => ({
 const cmaUrl = (path: string) =>
   `${CMA_BASE}/spaces/${env.contentfulSpaceId}/environments/${env.contentfulEnvironment}${path}`;
 
-async function cmaFetch<T = CmaEntry>(
+// The CMA allows ~7 requests/second per organization — a budget shared with the
+// Contentful web app and every other integration. A translation run makes
+// hundreds of calls, so they go out one at a time with a floor between them
+// rather than as a burst.
+const MIN_INTERVAL_MS = 150;
+const MAX_RATE_LIMIT_RETRIES = 5;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let queue: Promise<unknown> = Promise.resolve();
+let lastSentAt = 0;
+
+function enqueue<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(async () => {
+    const wait = lastSentAt + MIN_INTERVAL_MS - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastSentAt = Date.now();
+    return task();
+  });
+  // The queue must survive a failed call, so it tracks the settled run.
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+// Contentful says how long to back off for; fall back to exponential backoff
+// when the header is missing.
+const rateLimitDelay = (res: Response, attempt: number) => {
+  const reset = Number(res.headers.get("x-contentful-ratelimit-reset"));
+  return Number.isFinite(reset) && reset > 0
+    ? reset * 1000
+    : 2 ** attempt * 1000;
+};
+
+function cmaFetch<T = CmaEntry>(
   url: string,
   token: string,
   init?: RequestInit,
 ): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { ...cmaHeaders(token), ...(init?.headers || {}) },
+  // Retrying inside the queued task keeps the whole queue paused while we wait
+  // out a 429 — the limit is global, so letting the next call through would
+  // just earn another one.
+  return enqueue(async () => {
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(url, {
+        ...init,
+        headers: { ...cmaHeaders(token), ...(init?.headers || {}) },
+      });
+      if (res.ok) return res.json() as Promise<T>;
+
+      const detail = await res.text();
+      if (res.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
+        await sleep(rateLimitDelay(res, attempt));
+        continue;
+      }
+      throw new Error(`CMA request failed: ${res.status} ${detail}`);
+    }
   });
-  if (!res.ok)
-    throw new Error(`CMA request failed: ${res.status} ${await res.text()}`);
-  return res.json();
 }
 
 export const getEntry = (entryId: CmaEntry["sys"]["id"], token: string) =>
