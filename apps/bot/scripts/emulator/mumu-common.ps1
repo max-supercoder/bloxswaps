@@ -12,11 +12,13 @@ function Get-StableAdbPort {
   $ADB_PORT_BASE + $ADB_PORT_STRIDE * $Index
 }
 
+# Any port inside an instance's block identifies that instance, so an adb_port that drifted off the
+# block boundary still resolves instead of failing the restart outright.
 function Get-InstanceIndex {
-  param([Parameter(Mandatory)][int]$StableAdbPort)
-  $offset = $StableAdbPort - $ADB_PORT_BASE
-  if ($offset -lt 0 -or ($offset % $ADB_PORT_STRIDE) -ne 0) { throw "Not a MuMu stable adb port: $StableAdbPort" }
-  [int]($offset / $ADB_PORT_STRIDE)
+  param([Parameter(Mandatory)][int]$AdbPort)
+  $offset = $AdbPort - $ADB_PORT_BASE
+  if ($offset -lt 0 -or $offset -ge ($ADB_PORT_STRIDE * ($MAX_INSTANCE_INDEX + 1))) { throw "Not a MuMu adb port: $AdbPort" }
+  [int][Math]::Floor($offset / $ADB_PORT_STRIDE)
 }
 
 # The three hosts have three different install layouts, so this tries the known paths, then the
@@ -83,4 +85,24 @@ function Get-AdbProxyMap {
 function Remove-AdbProxy {
   param([Parameter(Mandatory)][int]$StableAdbPort)
   netsh interface portproxy delete v4tov4 listenport=$StableAdbPort listenaddress=0.0.0.0 2>$null | Out-Null
+}
+
+# netsh exits 0 for an entry IP Helper never binds, so the socket is the only honest check. The wait
+# covers the gap between the entry being written and the service binding it.
+function Test-AdbProxyBound {
+  param([Parameter(Mandatory)][int]$StableAdbPort)
+  $deadline = (Get-Date).AddSeconds(1)
+  do {
+    if (Get-NetTCPConnection -State Listen -LocalAddress '0.0.0.0' -LocalPort $StableAdbPort -ErrorAction SilentlyContinue) { return $true }
+    Start-Sleep -Milliseconds 200
+  } while ((Get-Date) -lt $deadline)
+  $false
+}
+
+# Every portproxy entry is inert while IP Helper is stopped. It is set to Automatic, so a host running
+# without it bridges nothing, silently, until something starts it. A host with no proxies to bind does
+# not need it at all, so failing to start it must not take the rest of the remap down with it.
+function Start-IpHelper {
+  $service = Get-Service iphlpsvc -ErrorAction SilentlyContinue
+  if ($service -and $service.Status -ne 'Running') { Start-Service iphlpsvc -ErrorAction SilentlyContinue }
 }
