@@ -4,15 +4,18 @@ import {
   EMULATOR_ADB_PROBE_TIMEOUT_MS,
   EMULATOR_INVENTORY_SCRIPT_PATH,
   EMULATOR_PROVISION_SCRIPT_PATH,
+  HOST_METRICS_SCRIPT_PATH,
   MAX_EMULATOR_INDEX,
 } from "../../constants/bot.constants";
 import {
   type EmulatorInstance,
   type EmulatorInventory,
+  type HostMetrics,
   type ProvisionJob,
   type ProvisionResult,
   type ProvisionStatus,
   validateEmulatorInventory,
+  validateHostMetrics,
   validateProvisionJob,
   validateProvisionStatus,
 } from "../../schemas/bot/emulator.schema";
@@ -93,6 +96,14 @@ export class EmulatorService {
 
     return validateEmulatorInventory(
       await this.runHostScript(ip, [EMULATOR_INVENTORY_SCRIPT_PATH]),
+    );
+  }
+
+  async getHostMetrics(ip: Bot["ip"]): Promise<HostMetrics> {
+    this.assertHost(ip);
+
+    return validateHostMetrics(
+      await this.runHostScript(ip, [HOST_METRICS_SCRIPT_PATH]),
     );
   }
 

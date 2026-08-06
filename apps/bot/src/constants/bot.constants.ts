@@ -53,6 +53,7 @@ export const EMULATOR_INVENTORY_SCRIPT_PATH =
   "C:\\bloxswaps\\emulator-inventory.ps1";
 export const EMULATOR_PROVISION_SCRIPT_PATH =
   "C:\\bloxswaps\\provision-emulator.ps1";
+export const HOST_METRICS_SCRIPT_PATH = "C:\\bloxswaps\\host-metrics.ps1";
 
 // MuMu's instance index ceiling (0-31), so an index past it is a typo rather than a host we can reach.
 export const MAX_EMULATOR_INDEX = 31;

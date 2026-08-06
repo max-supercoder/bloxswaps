@@ -119,6 +119,7 @@ const commandSchema = z.discriminatedUnion("name", [
     botIds: z.array(botIdSchema).min(1),
   }),
   z.object({ name: z.literal("getEmulatorInventory"), ip: hostIpSchema }),
+  z.object({ name: z.literal("getHostMetrics"), ip: hostIpSchema }),
   z.object({
     name: z.literal("provisionEmulator"),
     ip: hostIpSchema,

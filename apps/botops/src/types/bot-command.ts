@@ -55,6 +55,7 @@ export type BotCommand =
   | { name: "staggeredRestart"; botIds: Bot["id"][] }
   // Emulator work is addressed by host ip: the emulator being provisioned has no bot row yet
   | { name: "getEmulatorInventory"; ip: Bot["ip"] }
+  | { name: "getHostMetrics"; ip: Bot["ip"] }
   | {
       name: "provisionEmulator";
       ip: Bot["ip"];

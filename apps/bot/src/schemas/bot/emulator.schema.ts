@@ -82,6 +82,49 @@ const ProvisionStatusSchema = z.object({
   results: jsonArray(ProvisionResultSchema),
 });
 
+const HostDiskSchema = z.object({
+  drive: z.string(),
+  freeGb: z.number(),
+  totalGb: z.number(),
+});
+
+// Absent on a host with no nvidia-smi, so headroom has to survive having no GPU reading at all
+const HostGpuSchema = z.object({
+  name: z.string(),
+  vramUsedMb: z.number().int(),
+  vramTotalMb: z.number().int(),
+  utilisation: z.number().int(),
+});
+
+const HostEmulatorSchema = z.object({
+  index: z.number().int(),
+  stablePort: z.number().int(),
+  livePort: z.number().int().nullish(),
+  remapState: z.string().nullish(),
+  // instance | proxy | proxy-dangling | none — who actually serves the stable port
+  servedBy: z.string(),
+  adbOk: z.boolean(),
+  bootedAt: z.string(),
+});
+
+const HostMetricsSchema = z.object({
+  readAt: z.string(),
+  hostname: z.string(),
+  // Win32_Processor reports LoadPercentage per socket and can return nothing at all for a sample
+  cpuPercent: z.number().nullish(),
+  memoryTotalMb: z.number().int(),
+  memoryFreeMb: z.number().int(),
+  bootedAt: z.string(),
+  disks: jsonArray(HostDiskSchema),
+  gpu: HostGpuSchema.nullish(),
+  adbRemapRanAt: z.string().nullish(),
+  emulators: jsonArray(HostEmulatorSchema),
+});
+
+export type HostDisk = z.infer<typeof HostDiskSchema>;
+export type HostGpu = z.infer<typeof HostGpuSchema>;
+export type HostEmulator = z.infer<typeof HostEmulatorSchema>;
+export type HostMetrics = z.infer<typeof HostMetricsSchema>;
 export type EmulatorFingerprint = z.infer<typeof EmulatorFingerprintSchema>;
 export type EmulatorRuntimeFingerprint = z.infer<
   typeof EmulatorRuntimeFingerprintSchema
@@ -115,3 +158,4 @@ export const validateProvisionStatus = validator(
   ProvisionStatusSchema,
   "Provision status",
 );
+export const validateHostMetrics = validator(HostMetricsSchema, "Host metrics");

@@ -15,6 +15,7 @@ import type {
   EmulatorAdbProbe,
   EmulatorFingerprint,
   EmulatorInventory,
+  HostMetrics,
   ProvisionJob,
   ProvisionJobHandle,
   ProvisionRequest,
@@ -126,6 +127,33 @@ const inventoryWireSchema = z.object({
   nextFreeIndex: z.number().int().nullish(),
   template: fingerprintWireSchema.extend({ index: z.number().int() }),
   instances: z.array(instanceWireSchema),
+});
+
+const hostDiskWireSchema = z.object({
+  drive: z.string(),
+  freeGb: z.number(),
+  totalGb: z.number(),
+});
+
+const hostGpuWireSchema = z.object({
+  name: z.string(),
+  vramUsedMb: z.number().int(),
+  vramTotalMb: z.number().int(),
+  utilisation: z.number().int(),
+});
+
+const hostMetricsWireSchema = z.object({
+  readAt: timestampSchema,
+  hostname: z.string(),
+  cpuPercent: z.number().nullish(),
+  memoryTotalMb: z.number().int(),
+  memoryFreeMb: z.number().int(),
+  bootedAt: timestampSchema,
+  disks: z.array(hostDiskWireSchema).nullish(),
+  gpu: hostGpuWireSchema.nullish(),
+  adbRemapRanAt: timestampSchema.nullish(),
+  // Only the count is used here; the per-emulator detail is the inventory's job, not this one's
+  emulators: z.array(z.unknown()).nullish(),
 });
 
 const runtimeFingerprintWireSchema = z.object({
@@ -267,6 +295,26 @@ const readData = <T>(
     );
   }
   return result.data;
+};
+
+export const readHostMetrics = async (ip: Bot["ip"]): Promise<HostMetrics> => {
+  const ack = await sendCommand({ name: "getHostMetrics", ip });
+  const wire = readData("getHostMetrics", hostMetricsWireSchema, ack);
+  return {
+    readAt: readTimestamp(wire.readAt),
+    hostname: wire.hostname,
+    cpuPercent: wire.cpuPercent ?? null,
+    memoryTotalMb: wire.memoryTotalMb,
+    memoryFreeMb: wire.memoryFreeMb,
+    bootedAt: readTimestamp(wire.bootedAt),
+    disks: wire.disks ?? [],
+    gpu: wire.gpu ?? null,
+    adbRemapRanAt: wire.adbRemapRanAt
+      ? readTimestamp(wire.adbRemapRanAt)
+      : null,
+    // host-metrics only enumerates instances that are running, so this is the running count
+    runningEmulators: (wire.emulators ?? []).length,
+  };
 };
 
 export const readEmulatorInventory = async (

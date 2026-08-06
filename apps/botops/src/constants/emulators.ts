@@ -38,6 +38,9 @@ export const MAX_PROVISION_NAMES = 8;
 // Every poll is an SSH round trip to the emulator host, so it is paced like the lobby read
 export const EMULATOR_JOB_POLL_INTERVAL_MS = 10_000;
 
+// Slower than the job poll: this answers "can the host take another bot", which moves over minutes
+export const HOST_METRICS_POLL_INTERVAL_MS = 30_000;
+
 // The name reaches PowerShell down an ssh command line, so nothing a shell would read is allowed
 export const EMULATOR_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 // android_id is 16 hex digits, shared by every emulator on a host

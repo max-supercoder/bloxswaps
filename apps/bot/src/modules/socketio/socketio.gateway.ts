@@ -164,6 +164,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       "getEmulatorInventory",
       this.botSocketIoHandler.getEmulatorInventory,
     );
+    socket.on("getHostMetrics", this.botSocketIoHandler.getHostMetrics);
     socket.on("provisionEmulator", this.botSocketIoHandler.provisionEmulator);
     socket.on("getProvisionStatus", this.botSocketIoHandler.getProvisionStatus);
     socket.on("renameEmulator", this.botSocketIoHandler.renameEmulator);

@@ -1,5 +1,8 @@
 import type { Bot } from "@bloxswaps/database";
-import { EMULATOR_JOB_POLL_INTERVAL_MS } from "@botops/src/constants/emulators";
+import {
+  EMULATOR_JOB_POLL_INTERVAL_MS,
+  HOST_METRICS_POLL_INTERVAL_MS,
+} from "@botops/src/constants/emulators";
 import { emulators } from "@botops/src/lib/api/emulators";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type {
@@ -16,6 +19,7 @@ import { fleetKeys } from "../fleet/useFleetQuery";
 export const emulatorKeys = {
   all: ["emulators"] as const,
   inventory: (ip: Bot["ip"]) => [...emulatorKeys.all, "inventory", ip] as const,
+  metrics: (ip: Bot["ip"]) => [...emulatorKeys.all, "metrics", ip] as const,
   job: (ip: Bot["ip"], jobId: ProvisionJob["jobId"]) =>
     [...emulatorKeys.all, "job", ip, jobId] as const,
 };
@@ -25,6 +29,14 @@ export const useEmulatorInventory = (ip: Bot["ip"]) =>
   useQuery({
     queryKey: emulatorKeys.inventory(ip),
     queryFn: () => emulators.inventory(ip),
+  });
+
+// Same round trip, but this one goes stale on its own: CPU and VRAM move without anyone acting
+export const useHostMetrics = (ip: Bot["ip"]) =>
+  useQuery({
+    queryKey: emulatorKeys.metrics(ip),
+    queryFn: () => emulators.metrics(ip),
+    refetchInterval: HOST_METRICS_POLL_INTERVAL_MS,
   });
 
 export const useProvisionJob = (

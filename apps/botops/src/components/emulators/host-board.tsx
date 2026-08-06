@@ -1,5 +1,6 @@
 "use client";
 
+import { HostCapacityPanel } from "@botops/src/components/emulators/host-capacity";
 import { HostSummary } from "@botops/src/components/emulators/host-summary";
 import { InstanceTable } from "@botops/src/components/emulators/instance-table";
 import { JobPanel } from "@botops/src/components/emulators/job-panel";
@@ -7,7 +8,10 @@ import { ProvisionDialog } from "@botops/src/components/emulators/provision-dial
 import { RenameDialog } from "@botops/src/components/emulators/rename-dialog";
 import { WiringDialog } from "@botops/src/components/emulators/wiring-dialog";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
-import { useEmulatorInventory } from "@botops/src/hooks/emulators/useEmulatorQueries";
+import {
+  useEmulatorInventory,
+  useHostMetrics,
+} from "@botops/src/hooks/emulators/useEmulatorQueries";
 import { ApiError } from "@botops/src/lib/api/instance";
 import type { BotState } from "@botops/src/types/bot-state";
 import type {
@@ -40,6 +44,8 @@ interface HostBoardProps {
 
 export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
   const { data, error, isFetching, refetch } = useEmulatorInventory(host.ip);
+  // Its own read: capacity moves on its own, and a failure here must not hide the inventory
+  const { data: metrics } = useHostMetrics(host.ip);
   const [provisioning, setProvisioning] = useState(false);
   const [renaming, setRenaming] = useState<EmulatorInstance | null>(null);
   const [wiring, setWiring] = useState<EmulatorInstance | null>(null);
@@ -100,6 +106,7 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
       {data && (
         <>
           <HostSummary host={host} inventory={data} />
+          {metrics && <HostCapacityPanel inventory={data} metrics={metrics} />}
           {data.instances.length === 0 ? (
             <EmptyState
               message={`MuMu on ${host.label} reports no instance at all — not even a Template.`}

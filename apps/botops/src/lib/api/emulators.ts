@@ -2,6 +2,7 @@ import type { Bot } from "@bloxswaps/database";
 import type {
   BotWiring,
   EmulatorInventory,
+  HostMetrics,
   ProvisionJob,
   ProvisionJobHandle,
   ProvisionRequest,
@@ -23,6 +24,18 @@ const inventory = async (ip: Bot["ip"]) => {
     return data.data;
   } catch (error) {
     throw handleError(error, `Failed to read the emulators on ${ip}`);
+  }
+};
+
+const metrics = async (ip: Bot["ip"]) => {
+  try {
+    const { data } = await api.get<ApiResponse<HostMetrics>>(
+      "/emulators/metrics",
+      { params: { ip }, timeout: HOST_REQUEST_TIMEOUT_MS },
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, `Failed to read host metrics for ${ip}`);
   }
 };
 
@@ -83,4 +96,4 @@ const wire = async (
   }
 };
 
-export const emulators = { inventory, job, provision, rename, wire };
+export const emulators = { inventory, job, metrics, provision, rename, wire };

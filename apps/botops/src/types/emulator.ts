@@ -61,6 +61,57 @@ export interface EmulatorInventory {
   instances: EmulatorInstance[];
 }
 
+export interface HostDisk {
+  drive: string;
+  freeGb: number;
+  totalGb: number;
+}
+
+// Null on a host with no nvidia-smi, so headroom has to survive having no VRAM reading at all
+export interface HostGpu {
+  name: string;
+  vramUsedMb: number;
+  vramTotalMb: number;
+  utilisation: number;
+}
+
+export interface HostMetrics {
+  // Epoch millis, like every other reading in the console
+  readAt: number;
+  hostname: string;
+  // Null when Windows returned no sample for the interval
+  cpuPercent: number | null;
+  memoryTotalMb: number;
+  memoryFreeMb: number;
+  bootedAt: number;
+  disks: HostDisk[];
+  gpu: HostGpu | null;
+  adbRemapRanAt: number | null;
+  runningEmulators: number;
+}
+
+/**
+ * Which resource runs out first. This is per host and never fleet-wide: 205 has VRAM for ~35 more
+ * emulators and CPU for none, while 209 sits at 20% CPU with VRAM for ~4 — so a single gauge gives
+ * the wrong answer on two of the three hosts.
+ */
+export type CapacityAxis = "cpu" | "memory" | "vram" | "slots";
+
+export interface CapacityReading {
+  axis: CapacityAxis;
+  // Null where the host reports nothing for this axis, or runs no emulator to derive a unit cost from
+  headroom: number | null;
+  usedPercent: number | null;
+  detail: string;
+}
+
+export interface HostCapacity {
+  readings: CapacityReading[];
+  // Null when no axis could be measured — an unknown headroom must never render as zero or as room
+  bindingAxis: CapacityAxis | null;
+  headroom: number | null;
+}
+
 export type ProvisionAction = (typeof PROVISION_ACTIONS)[number];
 export type ProvisionJobState = (typeof PROVISION_JOB_STATES)[number];
 export type ProvisionStep = (typeof PROVISION_STEPS)[number];

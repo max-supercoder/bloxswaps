@@ -5,6 +5,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import type {
   EmulatorInstance,
   EmulatorInventory,
+  HostMetrics,
   ProvisionJob,
   ProvisionResult,
   ProvisionStatus,
@@ -605,6 +606,26 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error starting staggered restart: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  getHostMetrics = async (
+    data: EmulatorHostData | undefined,
+    callback: (data: EmulatorResponse<HostMetrics>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+
+      const metrics = await this.emulatorService.getHostMetrics(data.ip);
+
+      if (callback) callback({ success: true, data: metrics });
+    } catch (error) {
+      this.logger.error(`Error reading host metrics on ${data?.ip}:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error reading host metrics: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
     }
   };
