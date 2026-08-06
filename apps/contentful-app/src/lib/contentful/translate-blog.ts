@@ -384,6 +384,41 @@ async function translateField(
   return translated ?? "";
 }
 
+/**
+ * Writes the translated fields onto a translation that already exists.
+ *
+ * A slug minted from a title is frozen at its published value: DeepL doesn't
+ * return the same wording twice, so re-minting it on a retranslation would move
+ * a live URL and 404 every link and search result pointing at the old one.
+ */
+async function updateTranslation(
+  config: TypeConfig,
+  existing: CmaEntry,
+  entryFields: Record<string, Record<string, unknown>>,
+  cmaToken: string,
+): Promise<{
+  entryId: CmaEntry["sys"]["id"];
+  slug: NonNullable<CmaEntryFields["slug"]>["en-US"] | null;
+}> {
+  const publishedSlug = existing.fields.slug?.["en-US"];
+  if (config.slug === "fromTitle" && publishedSlug)
+    entryFields.slug = { "en-US": publishedSlug };
+
+  entryFields.alternates = existing.fields.alternates || { "en-US": [] };
+  const updated = await cma.updateEntry(
+    existing.sys.id,
+    existing.sys.version,
+    entryFields,
+    cmaToken,
+  );
+  await cma.publishEntry(existing.sys.id, updated.sys.version, cmaToken);
+
+  return {
+    entryId: existing.sys.id,
+    slug: (entryFields.slug?.["en-US"] as string) ?? null,
+  };
+}
+
 export async function translateEntry(
   sourceEntry: CmaEntry,
   alternates: CmaEntry[],
@@ -483,6 +518,8 @@ export async function translateEntry(
         };
     }
 
+    // Candidate slug for a translation that doesn't exist yet — an existing one
+    // keeps the slug it was published with (see updateTranslation).
     let slug: string | null = null;
     if (config.slug === "fromTitle") {
       slug = slugify(
@@ -509,15 +546,12 @@ export async function translateEntry(
 
     if (existingId) {
       const existing = await cma.getEntry(existingId, cmaToken);
-      entryFields.alternates = existing.fields.alternates || { "en-US": [] };
-      const updated = await cma.updateEntry(
-        existingId,
-        existing.sys.version,
+      ({ entryId, slug } = await updateTranslation(
+        config,
+        existing,
         entryFields,
         cmaToken,
-      );
-      await cma.publishEntry(existingId, updated.sys.version, cmaToken);
-      entryId = existingId;
+      ));
     } else {
       // Dedupe an orphaned translation by slug — only for types whose slugs are
       // unique per locale (blog). Category/author share a slug across locales.
@@ -545,15 +579,12 @@ export async function translateEntry(
           : undefined;
 
       if (existing) {
-        entryFields.alternates = existing.fields.alternates || { "en-US": [] };
-        const updated = await cma.updateEntry(
-          existing.sys.id,
-          existing.sys.version,
+        ({ entryId, slug } = await updateTranslation(
+          config,
+          existing,
           entryFields,
           cmaToken,
-        );
-        await cma.publishEntry(existing.sys.id, updated.sys.version, cmaToken);
-        entryId = existing.sys.id;
+        ));
       } else {
         entryFields.alternates = { "en-US": [] };
         const newEntry = await cma.createEntry(
