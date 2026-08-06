@@ -342,6 +342,12 @@ module "ecs" {
         {
           name      = "WEB_PUSH_PRIVATE_KEY"
           valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:webPushPrivateKey::"
+        },
+        # NegTVN solves a bot's game-join captcha from its cookie, on an operator's say-so. Optional
+        # in the app: absent, the solve action reports itself unconfigured rather than failing.
+        {
+          name      = "NEGTVN_KEY"
+          valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:negtvnKey::"
         }
       ]
 

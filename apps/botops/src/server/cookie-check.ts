@@ -2,31 +2,11 @@ import type { Bot, BotCookie } from "@bloxswaps/database";
 import {
   classifyRobloxFailure,
   RobloxApiError,
-  RobloxClient,
+  type RobloxClient,
 } from "@bloxswaps/roblox";
-import { env } from "@botops/env.mts";
 import type { CookieCheck } from "@botops/src/types/cookie-check";
-import { RouteError } from "./errors";
 import { getPrisma } from "./prisma";
-
-let client: RobloxClient | undefined;
-
-// Always through our proxy — a datacenter IP hitting roblox.com directly gets the cookie flagged
-const getClient = () => {
-  const { PROXY_URL, PROXY_KEY } = env;
-  if (!PROXY_URL || !PROXY_KEY) {
-    throw new RouteError(
-      "PROXY_URL and PROXY_KEY must be set before a cookie can be checked",
-      500,
-    );
-  }
-
-  client ??= new RobloxClient({
-    proxyUrl: PROXY_URL,
-    proxyKey: PROXY_KEY,
-  });
-  return client;
-};
+import { getRobloxClient } from "./roblox";
 
 // Roblox phrases its own refusals better than we can, so its message is passed through untouched
 const readMessage = (error: unknown): CookieCheck["message"] => {
@@ -51,7 +31,7 @@ export const checkCookie = async (
   let user: Awaited<ReturnType<RobloxClient["getAuthenticatedUser"]>>;
 
   try {
-    user = await getClient().getAuthenticatedUser(cookie);
+    user = await getRobloxClient().getAuthenticatedUser(cookie);
   } catch (error) {
     const failure = classifyRobloxFailure(error);
     const status = error instanceof RobloxApiError ? error.status : null;
@@ -74,7 +54,7 @@ export const checkCookie = async (
     select: { placeId: true },
   });
   const join = bot?.placeId
-    ? await getClient()
+    ? await getRobloxClient()
         .probeJoin(cookie, Number(bot.placeId))
         .catch((error: unknown) => ({
           state: "failed" as const,
