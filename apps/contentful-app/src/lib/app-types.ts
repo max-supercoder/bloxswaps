@@ -4,7 +4,11 @@ import type { TranslateResult } from "./contentful/translate-blog.types";
 
 export type {
   BlogTranslationStatus,
+  DeeplUsage,
   LocaleStatus,
+  PublishState,
+  RelatedCoverage,
+  SourceIssue,
 } from "./contentful/translate-blog.types";
 
 export interface TranslateResponse extends TranslateResult {
@@ -14,3 +18,5 @@ export interface TranslateResponse extends TranslateResult {
 export interface RevalidateResponse {
   revalidated: string[];
 }
+
+export type PublishResponse = RevalidateResponse;

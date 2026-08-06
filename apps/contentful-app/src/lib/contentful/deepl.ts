@@ -5,13 +5,15 @@ import type {
   Text,
 } from "@contentful/rich-text-types";
 import axios from "axios";
+import type { DeeplUsage } from "./translate-blog.types";
 
 // Free-tier keys end in ":fx" and use api-free; Pro keys use api.deepl.com.
 // Hitting the wrong host returns 403 "Wrong endpoint", so pick it from the key.
-const deeplEndpoint = (apiKey: string) =>
+const deeplHost = (apiKey: string) =>
   apiKey.endsWith(":fx")
-    ? "https://api-free.deepl.com/v2/translate"
-    : "https://api.deepl.com/v2/translate";
+    ? "https://api-free.deepl.com"
+    : "https://api.deepl.com";
+const deeplEndpoint = (apiKey: string) => `${deeplHost(apiKey)}/v2/translate`;
 const BATCH_SIZE = 40;
 const RETRY_CONFIG = {
   maxRetries: 3,
@@ -141,6 +143,27 @@ async function requestDeepL(payload: Record<string, unknown>, apiKey: string) {
     }
   }
   throw new Error("DeepL request failed unexpectedly");
+}
+
+const charCount = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? value : 0;
+
+// Usage is a side note on the status panel, which waits for it — so it gets a
+// much shorter leash than a translation call.
+const USAGE_TIMEOUT_MS = 4000;
+
+export async function getUsage(apiKey: string): Promise<DeeplUsage> {
+  const { data } = await axios.get<{
+    character_count?: unknown;
+    character_limit?: unknown;
+  }>(`${deeplHost(apiKey)}/v2/usage`, {
+    headers: { Authorization: `DeepL-Auth-Key ${apiKey}` },
+    timeout: USAGE_TIMEOUT_MS,
+  });
+  return {
+    characterCount: charCount(data?.character_count),
+    characterLimit: charCount(data?.character_limit),
+  };
 }
 
 export async function translateBatch(
@@ -301,6 +324,14 @@ function collectParagraphTextNodes(node: Document | RichTextChild): Text[][] {
 
   return paragraphs;
 }
+
+/** Characters DeepL is billed for on this document — the same nodes it sends. */
+export const richTextCharCount = (richText: Document) =>
+  collectParagraphTextNodes(richText).reduce(
+    (total, nodes) =>
+      total + nodes.reduce((sum, node) => sum + node.value.length, 0),
+    0,
+  );
 
 export async function translateRichText(
   richText: Document,

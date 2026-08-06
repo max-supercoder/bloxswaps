@@ -1,13 +1,7 @@
-import { defaultLocale, locales } from "@bloxswaps/common";
+import { blogIndexPath, blogPath, locales } from "@bloxswaps/common";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 export type BlogTarget = { locale: string; slug: string };
-
-export const blogPath = (locale: string, slug: string) =>
-  locale === defaultLocale ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
-
-export const blogIndexPath = (locale: string) =>
-  locale === defaultLocale ? "/blog" : `/${locale}/blog`;
 
 // Sitemap data is cached under the same tags as the blog queries, so busting
 // the tags is what actually refreshes it; the path calls are belt-and-braces.
