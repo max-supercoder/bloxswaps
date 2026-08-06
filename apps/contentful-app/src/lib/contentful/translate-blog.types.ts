@@ -41,19 +41,61 @@ export interface CmaEntry {
   sys: {
     id: string;
     version: number;
+    updatedAt: string;
+    // Absent while the entry has never been published.
+    publishedVersion?: number;
     contentType?: { sys: { id: string } };
   };
   fields: CmaEntryFields;
+}
+
+/** Contentful's three entry states, derived from version vs publishedVersion. */
+export type PublishState = "draft" | "changed" | "published";
+
+export interface SourceIssue {
+  field: string;
+  label: string;
+  message: string;
+  /** Blocking issues abort the run; warnings only drop a field from translations. */
+  blocking: boolean;
+}
+
+/** Locale coverage of an entry the source links to (author, category). */
+export interface RelatedCoverage {
+  /** The link field on the source entry — "author" | "category". */
+  field: string;
+  entryId: CmaEntry["sys"]["id"];
+  title: string;
+  translatedCount: number;
+  missingLocales: TargetLocale[];
+}
+
+export interface DeeplUsage {
+  characterCount: number;
+  characterLimit: number;
+}
+
+/** A field the run can translate, with the DeepL characters it costs per locale. */
+export interface TranslatableField {
+  id: string;
+  kind: "text" | "richtext";
+  chars: number;
 }
 
 export interface LocaleStatus {
   locale: Locale;
   entryId: CmaEntry["sys"]["id"] | null;
   slug: NonNullable<CmaEntryFields["slug"]>["en-US"] | null;
+  /** Live page URL — null when the locale has no entry, or has no public page. */
+  url: string | null;
   /** True when this is the English entry everything else is translated from. */
   isSource: boolean;
   /** False when DeepL has no target language for this locale. */
   translatable: boolean;
+  publishState: PublishState | null;
+  updatedAt: CmaEntry["sys"]["updatedAt"] | null;
+  /** True when the English source was edited after this translation was written. */
+  stale: boolean;
 }
 
 export interface BlogTranslationStatus {
@@ -62,6 +104,13 @@ export interface BlogTranslationStatus {
   /** The entry the sidebar was opened on. */
   currentEntryId: CmaEntry["sys"]["id"];
   currentLocale: string;
+  contentType: string;
   statuses: LocaleStatus[];
+  /** Problems with the English source, checked before a run is worth starting. */
+  issues: SourceIssue[];
+  /** What a run can cover, per field, so the panel can scope and price it. */
+  translatableFields: TranslatableField[];
+  usage: DeeplUsage | null;
+  related: RelatedCoverage[];
   notReady?: string;
 }

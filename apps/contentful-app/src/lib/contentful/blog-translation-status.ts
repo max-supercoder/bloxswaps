@@ -1,89 +1,212 @@
-import { defaultLocale, locales } from "@bloxswaps/common";
+import { env } from "@app/env";
+import { defaultLocale, localePath, locales } from "@bloxswaps/common";
 import * as cma from "./cma";
-import { isTranslatableLocale, localeCodeOf } from "./translate-blog";
+import { getUsage } from "./deepl";
+import {
+  checkSource,
+  configFor,
+  countCharsByField,
+  fetchAlternates,
+  findConfig,
+  isEntryLink,
+  isTranslatableLocale,
+  localeCodeOf,
+} from "./translate-blog";
 import type {
   BlogTranslationStatus,
   CmaEntry,
+  DeeplUsage,
   LocaleStatus,
+  PublishState,
+  RelatedCoverage,
 } from "./translate-blog.types";
 
 const localeOf = (entry: CmaEntry) => localeCodeOf(entry);
 const slugOf = (entry: CmaEntry) => entry.fields.slug?.["en-US"] ?? null;
 
+// Contentful bumps version once on publish, so a published entry sits exactly
+// one version above its published one; anything higher is an unpublished edit.
+const publishStateOf = (entry: CmaEntry): PublishState => {
+  if (entry.sys.publishedVersion == null) return "draft";
+  return entry.sys.version > entry.sys.publishedVersion + 1
+    ? "changed"
+    : "published";
+};
+
 /**
- * Resolves the English source entry and the per-locale translation state for a
- * blog entry, given any entry in the alternates mesh.
+ * Walks to the English source entry and returns it with its alternates. The
+ * sidebar may be open on a translation, and everything downstream — translating,
+ * revalidating, the status panel — works off the English source.
+ */
+export async function resolveSourceMesh(
+  current: CmaEntry,
+  cmaToken: string,
+): Promise<{ source: CmaEntry; alternates: CmaEntry[] }> {
+  const currentLocale = localeOf(current);
+  if (!currentLocale)
+    throw new Error(`Entry ${current.sys.id} has no Language set`);
+
+  const alternates = await fetchAlternates(current, cmaToken);
+  if (currentLocale === defaultLocale) return { source: current, alternates };
+
+  const source = alternates.find((alt) => localeOf(alt) === defaultLocale);
+  if (!source)
+    throw new Error(
+      `Entry ${current.sys.id} (${currentLocale}) has no English source in its alternates`,
+    );
+  return { source, alternates: await fetchAlternates(source, cmaToken) };
+}
+
+/**
+ * The per-locale translation state, source health and cost estimates the
+ * sidebar renders, for any entry in the alternates mesh.
  */
 export async function getBlogTranslationStatus(
   entryId: CmaEntry["sys"]["id"],
-  cmaToken: string,
 ): Promise<BlogTranslationStatus> {
+  const cmaToken = env.managementToken;
   const current = await cma.getEntry(entryId, cmaToken);
+
   const currentLocale = localeOf(current);
   if (!currentLocale)
-    return {
-      sourceEntryId: entryId,
-      currentEntryId: entryId,
-      currentLocale: "",
-      statuses: [],
-      notReady: "Set a Language for this entry to enable translation.",
-    };
+    return notReady(
+      entryId,
+      "Set a Language for this entry to enable translation.",
+    );
+  if (!findConfig(current))
+    return notReady(
+      entryId,
+      "Translation isn't supported for this content type.",
+    );
 
-  // The sidebar may be open on a translation; walk to the English source first.
-  let source = current;
-  if (currentLocale !== defaultLocale) {
-    const englishLink = await findAlternate(current, defaultLocale, cmaToken);
-    if (!englishLink)
-      throw new Error(
-        `Entry ${entryId} (${currentLocale}) has no English source in its alternates`,
-      );
-    source = englishLink;
-  }
+  const { source, alternates } = await resolveSourceMesh(current, cmaToken);
 
+  const config = configFor(source);
   const byLocale = new Map<string, CmaEntry>([[defaultLocale, source]]);
-  for (const link of source.fields.alternates?.["en-US"] || []) {
-    if (!link?.sys?.id) continue;
-    try {
-      const alt = await cma.getEntry(link.sys.id, cmaToken);
-      const altLocale = localeOf(alt);
-      if (altLocale) byLocale.set(altLocale, alt);
-    } catch {
-      /* alternate may have been deleted */
-    }
+  for (const alt of alternates) {
+    const altLocale = localeOf(alt);
+    if (altLocale) byLocale.set(altLocale, alt);
   }
 
+  const sourceUpdatedAt = Date.parse(source.sys.updatedAt);
   const statuses = locales.map<LocaleStatus>((locale) => {
     const entry = byLocale.get(locale);
+    const slug = entry ? slugOf(entry) : null;
+    const livePath = config.livePath;
+
     return {
       locale,
       entryId: entry?.sys.id ?? null,
-      slug: entry ? slugOf(entry) : null,
+      slug,
+      url:
+        slug && livePath
+          ? `${env.siteUrl}${localePath(locale, livePath(slug))}`
+          : null,
       isSource: locale === defaultLocale,
       translatable: locale === defaultLocale || isTranslatableLocale(locale),
+      publishState: entry ? publishStateOf(entry) : null,
+      updatedAt: entry?.sys.updatedAt ?? null,
+      stale:
+        !!entry &&
+        locale !== defaultLocale &&
+        sourceUpdatedAt > Date.parse(entry.sys.updatedAt),
     };
   });
+
+  const [related, usage] = await Promise.all([
+    relatedCoverage(source, cmaToken),
+    deeplUsage(),
+  ]);
 
   return {
     sourceEntryId: source.sys.id,
     currentEntryId: entryId,
     currentLocale,
+    contentType: config.contentType,
     statuses,
+    issues: checkSource(source),
+    translatableFields: countCharsByField(source),
+    usage,
+    related,
   };
 }
 
-async function findAlternate(
-  entry: CmaEntry,
-  locale: string,
+/**
+ * Locale coverage of the entries the source links to. A translated post whose
+ * author has no entry for that locale falls back to the English author, so a
+ * gap here shows as an English byline on a translated page.
+ */
+async function relatedCoverage(
+  source: CmaEntry,
   cmaToken: string,
-): Promise<CmaEntry | null> {
-  for (const link of entry.fields.alternates?.["en-US"] || []) {
-    if (!link?.sys?.id) continue;
-    try {
-      const alt = await cma.getEntry(link.sys.id, cmaToken);
-      if (localeOf(alt) === locale) return alt;
-    } catch {
-      /* alternate may have been deleted */
-    }
-  }
-  return null;
+): Promise<RelatedCoverage[]> {
+  const coverage = await Promise.all(
+    configFor(source).localizedLinks.map((field) =>
+      linkCoverage(field, source.fields[field]?.["en-US"], cmaToken),
+    ),
+  );
+  return coverage.filter((entry): entry is RelatedCoverage => entry !== null);
 }
+
+async function linkCoverage(
+  field: string,
+  link: unknown,
+  cmaToken: string,
+): Promise<RelatedCoverage | null> {
+  if (!isEntryLink(link)) return null;
+
+  // A link to a deleted entry stays in the field — there's no coverage to
+  // report for it, but every other failure is real and worth surfacing.
+  const entry = await cma.getEntry(link.sys.id, cmaToken).catch((error) => {
+    if (error instanceof cma.CmaError && error.status === 404) return null;
+    throw error;
+  });
+  if (!entry) return null;
+
+  const config = findConfig(entry);
+  if (!config) return null;
+
+  const covered = new Set<string>([defaultLocale]);
+  for (const alt of await fetchAlternates(entry, cmaToken)) {
+    const altLocale = localeOf(alt);
+    if (altLocale) covered.add(altLocale);
+  }
+
+  const titleField = config.internalNameFrom;
+  const title = titleField ? entry.fields[titleField]?.["en-US"] : null;
+  const translatable = locales.filter(isTranslatableLocale);
+
+  return {
+    field,
+    entryId: entry.sys.id,
+    title: typeof title === "string" ? title : config.contentType,
+    translatedCount: translatable.filter((locale) => covered.has(locale))
+      .length,
+    missingLocales: translatable.filter((locale) => !covered.has(locale)),
+  };
+}
+
+// Usage is informational — a DeepL outage shouldn't take the panel down with it.
+async function deeplUsage(): Promise<DeeplUsage | null> {
+  try {
+    return await getUsage(env.deeplApiKey);
+  } catch {
+    return null;
+  }
+}
+
+const notReady = (
+  entryId: CmaEntry["sys"]["id"],
+  message: string,
+): BlogTranslationStatus => ({
+  sourceEntryId: entryId,
+  currentEntryId: entryId,
+  currentLocale: "",
+  contentType: "",
+  statuses: [],
+  issues: [],
+  translatableFields: [],
+  usage: null,
+  related: [],
+  notReady: message,
+});

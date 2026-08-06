@@ -6,6 +6,8 @@
   --f36-gray-900: #192532;
   --f36-green: #0eb87f;
   --f36-red: #bd002a;
+  --f36-orange: #d9700a;
+  --f36-orange-text: #b84d00;
 
   box-sizing: border-box;
   padding: 0 0 12px;
@@ -49,15 +51,26 @@
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 6px 0;
   border-bottom: 1px solid var(--f36-gray-200);
 }
 
 .row:last-child {
   border-bottom: none;
+}
+
+.rowMain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 3px 0 1px 16px;
 }
 
 .dot {
@@ -74,6 +87,10 @@
 
 .dotError {
   background: var(--f36-red);
+}
+
+.dotWarn {
+  background: var(--f36-orange);
 }
 
 .label {
@@ -141,7 +158,9 @@
 }
 
 .buttonSecondary + .buttonSecondary,
-.buttonPrimary + .buttonSecondary {
+.buttonSecondary + .buttonPrimary,
+.buttonPrimary + .buttonSecondary,
+.buttonPrimary + .buttonPrimary {
   margin-top: 8px;
 }
 
@@ -162,4 +181,155 @@
   margin: 2px 0 6px;
   color: var(--f36-red);
   font-size: 12px;
+}
+
+.textButton {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--f36-blue);
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.textButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.textButton:disabled {
+  color: var(--f36-gray-600);
+  cursor: not-allowed;
+}
+
+.pillWarn {
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #fff2e5;
+  color: var(--f36-orange-text);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue {
+  margin-bottom: 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--f36-orange);
+  color: var(--f36-gray-600);
+  font-size: 12px;
+}
+
+.issue:last-child {
+  margin-bottom: 0;
+}
+
+.issueBlocking {
+  border-left-color: var(--f36-red);
+  color: var(--f36-red);
+}
+
+.issueLabel {
+  color: var(--f36-gray-900);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.issueBlocking .issueLabel {
+  color: inherit;
+}
+
+.scope {
+  margin-bottom: 12px;
+}
+
+.scopeRow {
+  display: flex;
+  gap: 0;
+  margin-bottom: 6px;
+}
+
+.scopeButton {
+  flex: 1 1 0;
+  padding: 5px 8px;
+  border: 1px solid var(--f36-gray-200);
+  background: #fff;
+  color: var(--f36-gray-600);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.scopeButton:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.scopeButton:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.scopeButton + .scopeButton {
+  border-left: none;
+}
+
+.scopeButton:hover:not(:disabled) {
+  background: #f7f9fa;
+}
+
+.scopeButtonActive {
+  background: #e8f0fc;
+  border-color: var(--f36-blue);
+  color: var(--f36-blue);
+  font-weight: 500;
+}
+
+.scopeButtonActive + .scopeButton {
+  border-left: 1px solid var(--f36-blue);
+}
+
+.scopeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.scope .note {
+  margin: 0;
+}
+
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.bar {
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: var(--f36-gray-200);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--f36-blue);
+  transition: width 200ms ease;
+}
+
+.barFillWarn {
+  background: var(--f36-orange);
+}
+
+.usage {
+  margin-top: 12px;
+  color: var(--f36-gray-600);
 }
