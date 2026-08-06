@@ -5,7 +5,7 @@ import { getUsage } from "./deepl";
 import {
   checkSource,
   configFor,
-  countTranslatableChars,
+  countCharsByField,
   fetchAlternates,
   findConfig,
   isEntryLink,
@@ -125,7 +125,7 @@ export async function getBlogTranslationStatus(
     contentType: config.contentType,
     statuses,
     issues: checkSource(source),
-    charsPerLocale: countTranslatableChars(source),
+    translatableFields: countCharsByField(source),
     usage,
     related,
   };
@@ -205,7 +205,7 @@ const notReady = (
   contentType: "",
   statuses: [],
   issues: [],
-  charsPerLocale: 0,
+  translatableFields: [],
   usage: null,
   related: [],
   notReady: message,

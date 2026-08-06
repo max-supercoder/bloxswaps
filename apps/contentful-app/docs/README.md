@@ -41,7 +41,8 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
 - `/api/translate` translates **one locale per call** (the sidebar fans out) so
   a long post stays within the serverless timeout. Translation always runs from
   the English source — opening the sidebar on a translation walks `alternates`
-  back to English first.
+  back to English first. An optional `fields` array limits the run to those
+  field ids; omit it for every field.
 - `/api/revalidate` busts the caches for the entry and all its translations.
 - `/api/publish` publishes one translation and busts that locale's cache.
 - All 20 non-English locales are translatable; `ph`/`my` map to DeepL `TL`/`MS`
@@ -49,6 +50,13 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
 
 ## What the panel shows
 
+- **Scoped retranslation** — a picker chooses which fields a rerun rewrites:
+  everything, body only, or metadata only (built from each field's `kind`, so a
+  type with no rich-text field just doesn't offer the split). The caption spells
+  out the fields and the buttons price the selection. Untouched fields are
+  carried over from the existing entry, as are fields no config manages (`faq`)
+  — the CMA replaces the whole entry on a `PUT`. A locale with no translation
+  yet is always done in full; a partial new entry would fail validation.
 - **Slugs are frozen once published** — a translation created from a title keeps
   the slug it first published with. DeepL doesn't return identical wording twice,
   so re-minting it on a retranslation would move a live URL and 404 its inbound

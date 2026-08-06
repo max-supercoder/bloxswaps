@@ -75,6 +75,13 @@ export interface DeeplUsage {
   characterLimit: number;
 }
 
+/** A field the run can translate, with the DeepL characters it costs per locale. */
+export interface TranslatableField {
+  id: string;
+  kind: "text" | "richtext";
+  chars: number;
+}
+
 export interface LocaleStatus {
   locale: Locale;
   entryId: CmaEntry["sys"]["id"] | null;
@@ -101,8 +108,8 @@ export interface BlogTranslationStatus {
   statuses: LocaleStatus[];
   /** Problems with the English source, checked before a run is worth starting. */
   issues: SourceIssue[];
-  /** DeepL characters one locale costs — a run of N locales costs N times this. */
-  charsPerLocale: number;
+  /** What a run can cover, per field, so the panel can scope and price it. */
+  translatableFields: TranslatableField[];
   usage: DeeplUsage | null;
   related: RelatedCoverage[];
   notReady?: string;

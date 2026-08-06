@@ -9,6 +9,7 @@ export type {
   PublishState,
   RelatedCoverage,
   SourceIssue,
+  TranslatableField,
 } from "./contentful/translate-blog.types";
 
 export interface TranslateResponse extends TranslateResult {

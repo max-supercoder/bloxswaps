@@ -245,6 +245,63 @@
   color: inherit;
 }
 
+.scope {
+  margin-bottom: 12px;
+}
+
+.scopeRow {
+  display: flex;
+  gap: 0;
+  margin-bottom: 6px;
+}
+
+.scopeButton {
+  flex: 1 1 0;
+  padding: 5px 8px;
+  border: 1px solid var(--f36-gray-200);
+  background: #fff;
+  color: var(--f36-gray-600);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.scopeButton:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.scopeButton:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.scopeButton + .scopeButton {
+  border-left: none;
+}
+
+.scopeButton:hover:not(:disabled) {
+  background: #f7f9fa;
+}
+
+.scopeButtonActive {
+  background: #e8f0fc;
+  border-color: var(--f36-blue);
+  color: var(--f36-blue);
+  font-weight: 500;
+}
+
+.scopeButtonActive + .scopeButton {
+  border-left: 1px solid var(--f36-blue);
+}
+
+.scopeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.scope .note {
+  margin: 0;
+}
+
 .progressText {
   display: flex;
   justify-content: space-between;
