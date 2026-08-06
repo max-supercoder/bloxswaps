@@ -38,6 +38,17 @@ export function proxy(request: NextRequest) {
       ? `/${pathParts.slice(1).join("/") || ""}`
       : `/${pathParts.join("/") || ""}`;
 
+  // /admin is a landing path with no page of its own. Redirecting here rather than from a server
+  // component keeps React from rendering a component whose only act is to throw — Next's dev RSC
+  // timing instrumentation reports that throw with an unclamped negative end time and crashes.
+  if (pathWithoutLocale === "/admin") {
+    const adminUrl = new URL(
+      `${locale === "en" ? "" : `/${locale}`}/admin/users`,
+      request.url,
+    );
+    return NextResponse.redirect(adminUrl, { status: 307 });
+  }
+
   if (hasSessionCookie && pathWithoutLocale === "/") {
     const tradeUrl = new URL(
       `${locale === "en" ? "" : `/${locale}`}/trade-mm2`,

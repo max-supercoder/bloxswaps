@@ -1,0 +1,14 @@
+{
+  // One-off scripts run through tsx and are never emitted, so they sit outside the build's
+  // src rootDir. This keeps editors type-checking them against the API's settings anyway.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    // tsx resolves through package `exports`, which node10 resolution cannot read — without this
+    // the `@bloxswaps/database/client` subpath fails to type-check even though it runs.
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": ["."]
+}

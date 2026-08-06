@@ -1,0 +1,476 @@
+import { slugifyName } from "@bloxswaps/common";
+import {
+  type Author,
+  type Category,
+  ContentStatus,
+  type PostTranslation,
+  type Prisma,
+  TranslationStatus,
+} from "@bloxswaps/database";
+import { prisma } from "@bloxswaps/database/client";
+import {
+  type ContentfulAsset,
+  type ContentfulEmbeddedEntry,
+  type ContentfulNode,
+  contentfulToTiptap,
+  createConversionReport,
+} from "./contentful-to-tiptap";
+
+// The Contentful environment holding the full catalogue. apps/web/.env.local points at
+// `development`, which is short ~170 entries, so the migration pins master rather than reading it.
+const CONTENTFUL_ENVIRONMENT = "master";
+
+// Pulling each entry's body, asset links and alternates costs ~1,040 complexity against Contentful's
+// 11,000 ceiling, so pages are 10 wide — far below the 100-item collection limit.
+const PAGE_SIZE = 10;
+
+// Alternates fan out across every locale, so the limit tracks the locale count, not a round number.
+const ALTERNATES_LIMIT = 30;
+
+// Locale treated as the source of truth — its entry supplies the post's author, category and image.
+const SOURCE_LOCALE = "en";
+
+// Slug for the category assigned to articles Contentful left uncategorised. Post.categoryId is not
+// nullable, and inventing a category from the title would be a guess, so they land here visibly.
+const FALLBACK_CATEGORY_SLUG = "uncategorised";
+const FALLBACK_CATEGORY_GAME = "Uncategorised";
+
+interface BlogEntry {
+  sys: {
+    id: string;
+    firstPublishedAt: string | null;
+    publishedAt: string | null;
+  };
+  title: string | null;
+  description: string | null;
+  summary: string | null;
+  slug: string | null;
+  language: { code: string } | null;
+  category: { slug: string | null; title: string | null } | null;
+  author: {
+    name: string | null;
+    bio: string | null;
+    jobTitle: string | null;
+    profileImage: { url: string | null } | null;
+  } | null;
+  image: {
+    url: string | null;
+    title: string | null;
+    description: string | null;
+  } | null;
+  body: {
+    json: ContentfulNode;
+    links: {
+      assets: { block: (ContentfulAsset | null)[] };
+      entries: {
+        block: (ContentfulEmbeddedEntry | null)[];
+        inline: (ContentfulEmbeddedEntry | null)[];
+      };
+    };
+  } | null;
+  alternatesCollection: { items: ({ sys: { id: string } } | null)[] } | null;
+}
+
+const ENTRY_QUERY = `
+  query MigrateBlog($limit: Int!, $skip: Int!, $alternatesLimit: Int!) {
+    blogCollection(limit: $limit, skip: $skip, order: sys_firstPublishedAt_DESC) {
+      items {
+        sys { id firstPublishedAt publishedAt }
+        title
+        description
+        summary
+        slug
+        language { code }
+        category { ... on Category { slug title } }
+        author { name bio jobTitle profileImage { url } }
+        image { url title description }
+        body {
+          json
+          links {
+            assets { block { sys { id } url title description width height } }
+            entries {
+              block { __typename sys { id } ... on Cta { url content { json } } }
+              inline { __typename sys { id } ... on Cta { url content { json } } }
+            }
+          }
+        }
+        alternatesCollection(limit: $alternatesLimit) {
+          items { ... on Blog { sys { id } } }
+        }
+      }
+    }
+  }
+`;
+
+function requireEnv(key: string): string {
+  const value = process.env[key];
+  if (!value) throw new Error(`${key} is not set — add it to apps/api/.env`);
+  return value;
+}
+
+async function fetchEntries(): Promise<BlogEntry[]> {
+  const spaceId = requireEnv("CONTENTFUL_SPACE_ID");
+  const accessToken = requireEnv("CONTENTFUL_ACCESS_TOKEN");
+  const endpoint = `https://graphql.contentful.com/content/v1/spaces/${spaceId}/environments/${CONTENTFUL_ENVIRONMENT}`;
+
+  const entries: BlogEntry[] = [];
+
+  for (let skip = 0; ; skip += PAGE_SIZE) {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        query: ENTRY_QUERY,
+        variables: {
+          limit: PAGE_SIZE,
+          skip,
+          alternatesLimit: ALTERNATES_LIMIT,
+        },
+      }),
+    });
+
+    if (!response.ok)
+      throw new Error(
+        `Contentful returned ${response.status} fetching entries at skip=${skip}`,
+      );
+
+    const payload = await response.json();
+    if (payload.errors)
+      throw new Error(
+        `Contentful GraphQL errors: ${JSON.stringify(payload.errors)}`,
+      );
+
+    const page: BlogEntry[] = (
+      payload.data?.blogCollection?.items ?? []
+    ).filter(Boolean);
+    entries.push(...page);
+
+    if (page.length < PAGE_SIZE) break;
+  }
+
+  return entries;
+}
+
+/**
+ * Groups entries into one cluster per article. Contentful stores a separate entry per language and
+ * links them through `alternates`, but 88 of those links are one-directional — reading alternates
+ * off a single entry misses translations, so the clusters are closed transitively instead.
+ */
+function clusterByAlternates(entries: BlogEntry[]): BlogEntry[][] {
+  const parent = new Map<string, string>();
+
+  const find = (id: string): string => {
+    if (!parent.has(id)) parent.set(id, id);
+    let root = id;
+    while (parent.get(root) !== root) root = parent.get(root) as string;
+    while (parent.get(id) !== root) {
+      const next = parent.get(id) as string;
+      parent.set(id, root);
+      id = next;
+    }
+    return root;
+  };
+
+  const union = (a: string, b: string) => {
+    const rootA = find(a);
+    const rootB = find(b);
+    if (rootA !== rootB) parent.set(rootA, rootB);
+  };
+
+  const byId = new Map(entries.map((entry) => [entry.sys.id, entry]));
+
+  for (const entry of entries) {
+    find(entry.sys.id);
+    for (const alternate of entry.alternatesCollection?.items ?? []) {
+      if (alternate?.sys.id && byId.has(alternate.sys.id))
+        union(entry.sys.id, alternate.sys.id);
+    }
+  }
+
+  const clusters = new Map<string, BlogEntry[]>();
+  for (const entry of entries) {
+    const root = find(entry.sys.id);
+    const cluster = clusters.get(root);
+    if (cluster) cluster.push(entry);
+    else clusters.set(root, [entry]);
+  }
+
+  return [...clusters.values()];
+}
+
+const publishedTime = (entry: BlogEntry) =>
+  new Date(entry.sys.firstPublishedAt ?? 0).getTime();
+
+/**
+ * Picks the entry that defines the post. English wins because it is the editorial source; without
+ * it the earliest-published entry stands in, so a translation-only article still migrates.
+ */
+const pickCanonical = (cluster: BlogEntry[]): BlogEntry =>
+  cluster.find((entry) => entry.language?.code === SOURCE_LOCALE) ??
+  [...cluster].sort((a, b) => publishedTime(a) - publishedTime(b))[0];
+
+interface MigrationReport {
+  clusters: number;
+  postsWritten: number;
+  translationsWritten: number;
+  skippedNoLocale: string[];
+  skippedNoSlugOrTitle: string[];
+  droppedDuplicateLocale: string[];
+  clustersWithoutSource: string[];
+  clustersUncategorised: string[];
+}
+
+async function resolveAuthor(entry: BlogEntry): Promise<Author["id"]> {
+  const name = entry.author?.name;
+  if (!name) throw new Error(`Entry ${entry.sys.id} has no author`);
+
+  const slug = slugifyName(name);
+  const author = await prisma.author.upsert({
+    where: { slug },
+    create: {
+      slug,
+      name,
+      title: entry.author?.jobTitle ?? null,
+      bio: entry.author?.bio ?? null,
+      avatarUrl: entry.author?.profileImage?.url ?? null,
+    },
+    update: {
+      name,
+      title: entry.author?.jobTitle ?? null,
+      bio: entry.author?.bio ?? null,
+      avatarUrl: entry.author?.profileImage?.url ?? null,
+    },
+  });
+
+  return author.id;
+}
+
+async function resolveCategory(entry: BlogEntry): Promise<Category["id"]> {
+  const slug = entry.category?.slug ?? FALLBACK_CATEGORY_SLUG;
+  const game = entry.category?.title ?? FALLBACK_CATEGORY_GAME;
+
+  const category = await prisma.category.upsert({
+    where: { slug },
+    create: { slug, game },
+    update: { game },
+  });
+
+  return category.id;
+}
+
+async function migrateCluster(
+  cluster: BlogEntry[],
+  report: MigrationReport,
+  conversion: ReturnType<typeof createConversionReport>,
+) {
+  const canonical = pickCanonical(cluster);
+
+  if (!cluster.some((entry) => entry.language?.code === SOURCE_LOCALE))
+    report.clustersWithoutSource.push(
+      `${canonical.slug ?? canonical.sys.id} (${canonical.language?.code})`,
+    );
+
+  if (!canonical.category?.slug)
+    report.clustersUncategorised.push(canonical.slug ?? canonical.sys.id);
+
+  const [authorId, categoryId] = await Promise.all([
+    resolveAuthor(canonical),
+    resolveCategory(canonical),
+  ]);
+
+  const post = await prisma.post.upsert({
+    where: { contentfulEntryId: canonical.sys.id },
+    create: {
+      status: ContentStatus.PUBLISHED,
+      publishedAt: canonical.sys.firstPublishedAt
+        ? new Date(canonical.sys.firstPublishedAt)
+        : new Date(),
+      featuredImageUrl: canonical.image?.url ?? null,
+      featuredImageAlt:
+        canonical.image?.description ?? canonical.image?.title ?? null,
+      authorId,
+      categoryId,
+      contentfulEntryId: canonical.sys.id,
+    },
+    update: {
+      featuredImageUrl: canonical.image?.url ?? null,
+      featuredImageAlt:
+        canonical.image?.description ?? canonical.image?.title ?? null,
+      authorId,
+      categoryId,
+    },
+  });
+
+  report.postsWritten++;
+
+  // One entry per locale. Where Contentful holds two, the most recently published wins — the pairs
+  // are a June draft superseded by an August rewrite, and the unique index allows only one.
+  const byLocale = new Map<PostTranslation["locale"], BlogEntry>();
+
+  for (const entry of cluster) {
+    const locale = entry.language?.code;
+
+    if (!locale) {
+      report.skippedNoLocale.push(entry.sys.id);
+      continue;
+    }
+
+    if (!entry.slug || !entry.title) {
+      report.skippedNoSlugOrTitle.push(`${entry.sys.id} (${locale})`);
+      continue;
+    }
+
+    const existing = byLocale.get(locale);
+    if (!existing) {
+      byLocale.set(locale, entry);
+      continue;
+    }
+
+    const loser =
+      publishedTime(entry) > publishedTime(existing) ? existing : entry;
+    const winner = loser === existing ? entry : existing;
+    byLocale.set(locale, winner);
+    report.droppedDuplicateLocale.push(
+      `${loser.sys.id} (${locale}, ${loser.slug}) superseded by ${winner.sys.id}`,
+    );
+  }
+
+  for (const [locale, entry] of byLocale) {
+    const links = {
+      assets: new Map(
+        (entry.body?.links.assets.block ?? [])
+          .filter((asset): asset is ContentfulAsset => Boolean(asset))
+          .map((asset) => [asset.sys.id, asset]),
+      ),
+      entries: new Map(
+        [
+          ...(entry.body?.links.entries.block ?? []),
+          ...(entry.body?.links.entries.inline ?? []),
+        ]
+          .filter((item): item is ContentfulEmbeddedEntry => Boolean(item))
+          .map((item) => [item.sys.id, item]),
+      ),
+    };
+
+    const body = entry.body?.json
+      ? contentfulToTiptap(entry.body.json, links, conversion)
+      : { type: "doc", content: [{ type: "paragraph" }] };
+
+    // Every one of these was written or reviewed by a human and is already live on the public site,
+    // so they migrate as APPROVED — treating them as machine output would hide them after cutover.
+    const translation = {
+      slug: entry.slug as NonNullable<PostTranslation["slug"]>,
+      title: entry.title as NonNullable<PostTranslation["title"]>,
+      excerpt: entry.summary ?? entry.description ?? null,
+      body: body as Prisma.InputJsonValue,
+      metaTitle: entry.title,
+      metaDescription: entry.description,
+      status: TranslationStatus.APPROVED,
+      isMachineTranslated: false,
+    };
+
+    await prisma.postTranslation.upsert({
+      where: { postId_locale: { postId: post.id, locale } },
+      create: { postId: post.id, locale, ...translation },
+      update: translation,
+    });
+
+    report.translationsWritten++;
+  }
+}
+
+async function main() {
+  const isDryRun = process.argv.includes("--dry-run");
+
+  console.log(
+    `Fetching from Contentful environment "${CONTENTFUL_ENVIRONMENT}"...`,
+  );
+  const entries = await fetchEntries();
+  console.log(`Fetched ${entries.length} blog entries`);
+
+  const clusters = clusterByAlternates(entries);
+  console.log(`Grouped into ${clusters.length} articles`);
+
+  const report: MigrationReport = {
+    clusters: clusters.length,
+    postsWritten: 0,
+    translationsWritten: 0,
+    skippedNoLocale: [],
+    skippedNoSlugOrTitle: [],
+    droppedDuplicateLocale: [],
+    clustersWithoutSource: [],
+    clustersUncategorised: [],
+  };
+  const conversion = createConversionReport();
+
+  if (isDryRun) {
+    console.log("\n--dry-run: nothing will be written\n");
+    for (const cluster of clusters) {
+      const canonical = pickCanonical(cluster);
+      const locales = cluster
+        .map((entry) => entry.language?.code)
+        .filter(Boolean)
+        .sort()
+        .join(",");
+      console.log(
+        `${canonical.slug ?? canonical.sys.id}\n  category: ${canonical.category?.slug ?? "(none)"}  author: ${canonical.author?.name ?? "(none)"}\n  ${cluster.length} entries: ${locales}`,
+      );
+    }
+    return;
+  }
+
+  for (const cluster of clusters)
+    await migrateCluster(cluster, report, conversion);
+
+  console.log("\n=== migration report ===");
+  console.log(`articles:            ${report.clusters}`);
+  console.log(`posts written:       ${report.postsWritten}`);
+  console.log(`translations written:${report.translationsWritten}`);
+
+  const list = (label: string, items: string[]) => {
+    if (!items.length) return;
+    console.log(`\n${label} (${items.length}):`);
+    for (const item of items) console.log(`  ${item}`);
+  };
+
+  list("articles with no English source", report.clustersWithoutSource);
+  list(
+    `articles assigned "${FALLBACK_CATEGORY_SLUG}"`,
+    report.clustersUncategorised,
+  );
+  list("entries dropped as duplicate locales", report.droppedDuplicateLocale);
+  list("entries skipped — no locale", report.skippedNoLocale);
+  list("entries skipped — no slug or title", report.skippedNoSlugOrTitle);
+
+  if (conversion.unhandledNodeTypes.size) {
+    console.log("\nunhandled rich-text node types:");
+    for (const [type, count] of conversion.unhandledNodeTypes)
+      console.log(`  ${type} x${count}`);
+  }
+  if (conversion.missingAssets)
+    console.log(
+      `\nembedded assets not found in links: ${conversion.missingAssets}`,
+    );
+  if (conversion.missingEntries)
+    console.log(
+      `embedded entries not found in links: ${conversion.missingEntries}`,
+    );
+  if (conversion.embeddedEntries)
+    console.log(
+      `embedded entries converted to link paragraphs: ${conversion.embeddedEntries}`,
+    );
+
+  console.log(
+    "\nImages still point at the Contentful CDN — re-hosting to S3/CloudFront is separate work.",
+  );
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());
