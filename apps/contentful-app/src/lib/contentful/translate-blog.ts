@@ -3,6 +3,7 @@ import { defaultLocale, type Locale, locales } from "@bloxswaps/common";
 import type { Document } from "@contentful/rich-text-types";
 import * as cma from "./cma";
 import {
+  richTextCharCount,
   translateBatch,
   translateConstrained,
   translateRichText,
@@ -10,6 +11,7 @@ import {
 import type {
   CmaEntry,
   CmaEntryFields,
+  SourceIssue,
   TargetLocale,
   TranslateResult,
 } from "./translate-blog.types";
@@ -49,7 +51,7 @@ const resolveTargetLang = (locale: TargetLocale) =>
 
 type EntryLink = { sys: { id: CmaEntry["sys"]["id"] } };
 
-const isEntryLink = (value: unknown): value is EntryLink =>
+export const isEntryLink = (value: unknown): value is EntryLink =>
   typeof (value as EntryLink)?.sys?.id === "string";
 
 // Blog/author/category link their locale via a `language` reference to a
@@ -152,6 +154,8 @@ interface TypeConfig {
   slugFromField?: string;
   /** Dedupe orphaned translations by slug — only safe when slugs are unique. */
   findExistingBySlug: boolean;
+  /** Unprefixed path of the entry's public page, for types that have one. */
+  livePath?: (slug: string) => string;
 }
 
 const CONFIGS: Record<string, TypeConfig> = {
@@ -186,6 +190,7 @@ const CONFIGS: Record<string, TypeConfig> = {
     slug: "fromTitle",
     slugFromField: "title",
     findExistingBySlug: true,
+    livePath: (slug) => `/blog/${slug}`,
   },
   category: {
     contentType: "category",
@@ -218,6 +223,7 @@ const CONFIGS: Record<string, TypeConfig> = {
     localizedLinks: [],
     slug: "copy",
     findExistingBySlug: false,
+    livePath: (slug) => `/blog/category/${slug}`,
   },
   author: {
     contentType: "author",
@@ -245,6 +251,90 @@ const CONFIGS: Record<string, TypeConfig> = {
     findExistingBySlug: false,
   },
 };
+
+export type TranslationConfig = TypeConfig;
+
+export const findConfig = (entry: CmaEntry): TypeConfig | undefined =>
+  CONFIGS[entry.sys.contentType?.sys.id ?? ""];
+
+export function configFor(entry: CmaEntry): TypeConfig {
+  const config = findConfig(entry);
+  if (!config)
+    throw new Error(
+      `Translation is not supported for content type "${entry.sys.contentType?.sys.id ?? "unknown"}"`,
+    );
+  return config;
+}
+
+const textOf = (fields: CmaEntryFields, id: string) => {
+  const value = fields[id]?.["en-US"];
+  return typeof value === "string" ? value : "";
+};
+
+/**
+ * Checks the English source against the constraints the translation run will
+ * apply, so an editor sees what will break or be dropped before spending
+ * DeepL characters on it.
+ */
+export function checkSource(entry: CmaEntry): SourceIssue[] {
+  const config = configFor(entry);
+  const { fields } = entry;
+  const issues: SourceIssue[] = [];
+
+  for (const id of config.requiredSource)
+    if (!fields[id]?.["en-US"])
+      issues.push({
+        field: id,
+        label: id,
+        message: "Required — the translation run will fail without it.",
+        blocking: true,
+      });
+
+  for (const spec of config.translate) {
+    const value = textOf(fields, spec.id);
+    if (!value) {
+      // Missing required fields are already reported above.
+      if (!config.requiredSource.includes(spec.id))
+        issues.push({
+          field: spec.id,
+          label: spec.label,
+          message: "Empty — every translation ships without it.",
+          blocking: false,
+        });
+      continue;
+    }
+
+    if (spec.window) {
+      const [min, max] = spec.window;
+      if (value.length < min || value.length > max)
+        issues.push({
+          field: spec.id,
+          label: spec.label,
+          message: `${value.length} characters — outside ${min}–${max}. Translations landing outside that range are dropped.`,
+          blocking: false,
+        });
+    } else if (spec.maxLength && value.length > spec.maxLength)
+      issues.push({
+        field: spec.id,
+        label: spec.label,
+        message: `${value.length} characters — over the ${spec.maxLength} limit. Translations get shortened to fit.`,
+        blocking: false,
+      });
+  }
+
+  return issues;
+}
+
+/** DeepL characters one target locale costs for this entry. */
+export function countTranslatableChars(entry: CmaEntry): number {
+  const config = configFor(entry);
+  return config.translate.reduce((total, spec) => {
+    const value = entry.fields[spec.id]?.["en-US"];
+    if (spec.kind === "richtext")
+      return total + (value ? richTextCharCount(value as Document) : 0);
+    return total + (typeof value === "string" ? value.length : 0);
+  }, 0);
+}
 
 async function translateField(
   spec: FieldSpec,
@@ -284,12 +374,7 @@ export async function translateEntry(
   const sourceEntry = await cma.getEntry(sourceEntryId, cmaToken);
   const { fields } = sourceEntry;
 
-  const contentTypeId = sourceEntry.sys.contentType?.sys.id;
-  const config = contentTypeId ? CONFIGS[contentTypeId] : undefined;
-  if (!config)
-    throw new Error(
-      `Translation is not supported for content type "${contentTypeId ?? "unknown"}"`,
-    );
+  const config = configFor(sourceEntry);
 
   const sourceLocale = localeCodeOf(sourceEntry);
   if (sourceLocale !== defaultLocale)

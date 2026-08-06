@@ -20,7 +20,9 @@ export const env = {
   get deeplApiKey() {
     return required("DEEPL_API_KEY");
   },
-  // Web endpoint that performs the actual Next.js cache revalidation.
+  get siteUrl() {
+    return required("SITE_URL").replace(/\/$/, "");
+  },
   get webRevalidateUrl() {
     return required("WEB_REVALIDATE_URL");
   },

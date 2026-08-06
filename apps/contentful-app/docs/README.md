@@ -4,8 +4,8 @@ A standalone Next.js app that renders the BloxSwaps blog editor sidebar inside
 Contentful. It is deployed separately from the marketing site so the sidebar
 page never lives on the public web domain.
 
-It adds a panel to the blog entry sidebar with per-language translation buttons
-and a manual "refresh live pages" button.
+It adds a panel to the blog entry sidebar with per-language translation state,
+translation buttons and a manual "refresh live pages" button.
 
 ## Architecture
 
@@ -13,17 +13,16 @@ and a manual "refresh live pages" button.
 Contentful editor (iframe)
         │  loads
         ▼
-apps/contentful-app  ──POST /api/status|translate|revalidate──▶ (its own routes)
-        │  translation via @bloxswaps/contentful (CMA + DeepL)
+apps/contentful-app  ──POST /api/status|translate|revalidate|publish──▶ (its own routes)
+        │  translation via src/lib/contentful (CMA + DeepL)
         │
         └──POST {targets} + secret──▶  apps/web /api/contentful-revalidate
                                         (busts the Next.js cache — must run in
                                          the web process, so it stays in web)
 ```
 
-- Shared translation logic (CMA access + DeepL) lives in `@bloxswaps/contentful`
-  and is reused by the web app's auto-translate webhook and admin dashboard.
-- Locale config is shared via `@bloxswaps/common`.
+- Translation logic (CMA access + DeepL) lives in `src/lib/contentful`.
+- Locale config and URL paths are shared via `@bloxswaps/common`.
 - **Cache revalidation cannot move here** — `revalidateTag`/`revalidatePath`
   only affect the process they run in, so this app calls the web app's
   `/api/contentful-revalidate` endpoint server-to-server.
@@ -44,8 +43,29 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
   the English source — opening the sidebar on a translation walks `alternates`
   back to English first.
 - `/api/revalidate` busts the caches for the entry and all its translations.
+- `/api/publish` publishes one translation and busts that locale's cache.
 - All 14 locales are translatable; `ph`/`my` map to DeepL `TL`/`MS` (see
-  `TARGET_LANG_MAP` in `packages/contentful/src/translate-blog.ts`).
+  `TARGET_LANG_MAP` in `src/lib/contentful/translate-blog.ts`).
+
+## What the panel shows
+
+- **Staleness** — a translation is out of date when the English entry's
+  `sys.updatedAt` is newer than its own. Every translate run rewrites the whole
+  alternates mesh last, so translations always end up newer than the source
+  after a run; the flag only fires once English is edited afterwards.
+- **Publish state** — derived from `sys.publishedVersion`: absent is a draft,
+  more than one version ahead means unpublished edits. Each carries a Publish
+  action, since a hand-edited translation is otherwise invisible from here.
+- **Source checks** — the English entry measured against the same length
+  constraints the run applies (`FieldSpec.maxLength` / `window` in
+  `translate-blog.ts`). Optional fields whose translation lands outside their
+  window are dropped silently, so they're flagged before a run starts.
+- **DeepL usage + run estimates** — `/v2/usage` for the month, and the source's
+  translatable character count per locale so a 20-language run is priced up
+  front. Usage failures are swallowed; they never block the panel.
+- **Linked entries** — locale coverage of the post's author and category. A
+  translation whose author has no entry for that locale falls back to the
+  English one, which shows as an English byline on a translated page.
 
 ## One-time setup
 
@@ -78,8 +98,8 @@ Store the printed value as `CONTENTFUL_APP_SIGNING_SECRET` (shown only once).
 
 See `.env.example`. In short: `CONTENTFUL_SPACE_ID`, `CONTENTFUL_ENVIRONMENT`,
 `CONTENTFUL_MANAGEMENT_TOKEN`, `DEEPL_API_KEY`, `CONTENTFUL_APP_SIGNING_SECRET`,
-plus `WEB_REVALIDATE_URL` + `REVALIDATE_SECRET` to reach the web app's
-revalidation endpoint.
+`SITE_URL` for the per-locale "View" links, plus `WEB_REVALIDATE_URL` +
+`REVALIDATE_SECRET` to reach the web app's revalidation endpoint.
 
 ## Local development
 
