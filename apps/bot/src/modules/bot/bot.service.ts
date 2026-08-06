@@ -31,7 +31,11 @@ import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { NotificationService } from "../notification/notification.service";
 import type { BotStateNotifier } from "../websocket/bot-state-publisher.service";
 import type { SettlementCorruptMessage } from "../websocket/schemas";
-import { AdbRemoteDisabledError, AdbService } from "./adb.service";
+import {
+  AdbRemoteDisabledError,
+  AdbService,
+  EmulatorRestartBusyError,
+} from "./adb.service";
 import { MessagingService } from "./messaging.service";
 import { VipServerService } from "./vip-server.service";
 
@@ -683,6 +687,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       // launch-slot wait isn't this bot failing to recover — don't burn a reconnect attempt.
       if (
         error instanceof EmulatorRestartDeferredError ||
+        error instanceof EmulatorRestartBusyError ||
         error instanceof AdbRemoteDisabledError ||
         error instanceof LaunchSlotAbandonedError
       )
@@ -744,11 +749,14 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(
         `[RESTART] Power-cycling emulator for bot ${bot.id} (${key})`,
       );
+      await this.adbService.restartEmulator(ip, adbPort);
+      // Charge the escalation only once the host has accepted the power-cycle. Counting it first
+      // spent a credit even when the trigger was refused outright, and three of those retired the bot
+      // to app-relaunch-only without it ever having been cold-booted.
       this.emulatorEscalations.set(
         bot.id,
         (this.emulatorEscalations.get(bot.id) ?? 0) + 1,
       );
-      await this.adbService.restartEmulator(ip, adbPort);
       await this.adbService.waitForDeviceOnline(
         ip,
         adbPort,

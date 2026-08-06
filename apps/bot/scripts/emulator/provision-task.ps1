@@ -1,0 +1,295 @@
+# Interactive provisioning worker, registered as the MuMuProvisionInstance task. Every MuMu mutation
+# - clone, rename, fingerprint write, launch, shutdown - no-ops in session 0 where SSH lands, so all
+# of it runs here. provision-emulator.ps1 queues the request and returns immediately; this rewrites
+# provision-status.json after every step so the console can follow a job that runs for minutes.
+#
+# It creates the EMULATOR ONLY. No bot row, no cookie, nothing enabled - it reports the index, stable
+# adb port and fingerprint, and the operator wires the bot up.
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+. (Join-Path $PSScriptRoot 'mumu-common.ps1')
+
+# A cold boot on a GPU-contended host is the dominant wait, and this is also the ceiling for a clone
+# that never comes up at all - 5 minutes.
+$BOOT_TIMEOUT_SECONDS = 300
+# The fingerprint only persists while the VM is off, so a repair pass has to wait out the shutdown.
+$SHUTDOWN_TIMEOUT_SECONDS = 120
+# MuMu writes the instance's device state back over its config as it stops; rewriting the fingerprint
+# into that flush is how a repair pass silently loses again.
+$SHUTDOWN_SETTLE_SECONDS = 5
+# android_id reverts while Android is still settling, so it is written this long after boot_completed.
+$ANDROID_ID_SETTLE_SECONDS = 60
+$ANDROID_ID_ATTEMPTS = 3
+$ANDROID_ID_RETRY_SECONDS = 20
+# Android's well-known placeholder id - never inherit it as the host's shared executor id.
+$ANDROID_ID_PLACEHOLDER = '9774d56d682e549c'
+
+$requestPath = Join-Path $PSScriptRoot 'provision-request.json'
+$statusPath = Join-Path $PSScriptRoot 'provision-status.json'
+
+$status = [pscustomobject]@{
+  jobId      = $null
+  action     = $null
+  state      = 'running'
+  step       = $null
+  message    = ''
+  startedAt  = (Get-Date).ToUniversalTime().ToString('o')
+  finishedAt = $null
+  template   = $null
+  results    = @()
+}
+
+function Save-Status {
+  param([string]$Step, [string]$Message, [string]$State)
+  if ($Step) { $status.step = $Step }
+  if ($Message) { $status.message = $Message }
+  if ($State) {
+    $status.state = $State
+    if ($State -ne 'running') { $status.finishedAt = (Get-Date).ToUniversalTime().ToString('o') }
+  }
+  $status | ConvertTo-Json -Depth 8 | Set-Content $statusPath -Encoding utf8
+}
+
+function Connect-Instance {
+  param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][int]$Port)
+  $target = "127.0.0.1:$Port"
+  & $AdbPath connect $target 2>&1 | Out-Null
+  Start-Sleep -Milliseconds 500
+  $target
+}
+
+function Get-AndroidId {
+  param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target)
+  ((& $AdbPath -s $Target shell settings get secure android_id 2>&1) -join '').Trim()
+}
+
+# The executor keys on this and it differs per host, so an omitted -AndroidId is resolved from an
+# instance that already works rather than guessed - getting it wrong breaks Delta on every new bot.
+function Get-HostAndroidId {
+  param([Parameter(Mandatory)][string]$AdbPath)
+  foreach ($vm in (Get-RunningInstances | Sort-Object Index)) {
+    $listener = Get-LiveAdbListener -Index $vm.Index -ProcessId $vm.ProcessId
+    if (-not $listener) { continue }
+    $value = Get-AndroidId -AdbPath $AdbPath -Target (Connect-Instance -AdbPath $AdbPath -Port $listener.LocalPort)
+    if ($value -and $value -ne 'null' -and $value -ne $ANDROID_ID_PLACEHOLDER) { return $value }
+  }
+  throw 'No booted instance on this host to read android_id from - pass -AndroidId'
+}
+
+function Start-Instance {
+  param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index)
+  # Free the stable port first. A proxy left holding it makes MuMu take the next port in the block,
+  # and that drift is permanent.
+  Remove-AdbProxy (Get-StableAdbPort $Index)
+  & $ManagerPath control -v $Index launch 2>$null | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "launch failed for index $Index ($LASTEXITCODE)" }
+  Wait-AdbListener -Index $Index -TimeoutSeconds $BOOT_TIMEOUT_SECONDS
+}
+
+function Stop-Instance {
+  param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index)
+  & $ManagerPath control -v $Index shutdown 2>$null | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "shutdown failed for index $Index ($LASTEXITCODE)" }
+  $deadline = (Get-Date).AddSeconds($SHUTDOWN_TIMEOUT_SECONDS)
+  while ((Get-Date) -lt $deadline) {
+    if (-not (Get-RunningInstances | Where-Object { $_.Index -eq $Index })) {
+      Start-Sleep -Seconds $SHUTDOWN_SETTLE_SECONDS
+      return
+    }
+    Start-Sleep -Seconds 2
+  }
+  throw "Index $Index did not shut down within ${SHUTDOWN_TIMEOUT_SECONDS}s"
+}
+
+function Wait-BootCompleted {
+  param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target)
+  $deadline = (Get-Date).AddSeconds($BOOT_TIMEOUT_SECONDS)
+  while ((Get-Date) -lt $deadline) {
+    if (((& $AdbPath -s $Target shell getprop sys.boot_completed 2>&1) -join '').Trim() -eq '1') { return }
+    Start-Sleep -Seconds 5
+  }
+  throw "Timed out after ${BOOT_TIMEOUT_SECONDS}s waiting for Android to finish booting on $Target"
+}
+
+function Set-AndroidId {
+  param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target, [Parameter(Mandatory)][string]$AndroidId)
+  foreach ($attempt in 1..$ANDROID_ID_ATTEMPTS) {
+    & $AdbPath -s $Target shell settings put secure android_id $AndroidId 2>&1 | Out-Null
+    Start-Sleep -Seconds $ANDROID_ID_RETRY_SECONDS
+    if ((Get-AndroidId -AdbPath $AdbPath -Target $Target) -eq $AndroidId) { return }
+  }
+  throw "android_id did not stick on $Target after $ANDROID_ID_ATTEMPTS attempts"
+}
+
+# Android exposes only two of the four fingerprint fields as properties - phone_brand as
+# ro.product.brand and phone_miit as ro.product.model. There is no property for phone_model or
+# phone_imei, and MuMu writes all four in one pass, so these two prove the write took.
+function Get-RuntimeFingerprint {
+  param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string]$Target)
+  [pscustomobject]@{
+    brand = ((& $AdbPath -s $Target shell getprop ro.product.brand 2>&1) -join '').Trim()
+    miit  = ((& $AdbPath -s $Target shell getprop ro.product.model 2>&1) -join '').Trim()
+  }
+}
+
+function Test-RuntimeFingerprint {
+  param([Parameter(Mandatory)]$Runtime, [Parameter(Mandatory)]$Template)
+  $Runtime.brand -eq $Template.brand -and $Runtime.miit -eq $Template.miit
+}
+
+function Invoke-Rename {
+  param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index, [Parameter(Mandatory)][string]$Name)
+  Save-Status -Step 'configuring' -Message "Renaming index $Index to $Name"
+  & $ManagerPath rename -v $Index -n $Name 2>&1 | Out-Null
+
+  $renamed = (Get-MuMuInstances -ManagerPath $ManagerPath | Where-Object { $_.Index -eq $Index }).Name
+  if ($renamed -ne $Name) { throw "Rename of index $Index did not take (name is '$renamed')" }
+
+  $status.results = @([pscustomobject]@{
+      index                      = $Index
+      name                       = $renamed
+      stablePort                 = Get-StableAdbPort $Index
+      fingerprint                = $null
+      runtimeFingerprint         = $null
+      fingerprintMatchesTemplate = $null
+      androidId                  = $null
+      adbOk                      = $null
+      error                      = $null
+    })
+  Save-Status -State 'ready' -Message "Index $Index renamed to $Name"
+}
+
+function Invoke-Provision {
+  param(
+    [Parameter(Mandatory)][string]$ManagerPath,
+    [Parameter(Mandatory)][string]$AdbPath,
+    [Parameter(Mandatory)][string[]]$Names,
+    [Parameter(Mandatory)][int]$Template,
+    [string]$AndroidId
+  )
+  $templateFingerprint = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $Template)
+  if (-not $templateFingerprint.brand) { throw "Template index $Template has no fingerprint to copy" }
+  $status.template = $templateFingerprint
+
+  # Resolved before the clone so a host with nothing to read it from fails in seconds, not after a
+  # five-minute boot that then cannot be finished.
+  if (-not $AndroidId) {
+    Save-Status -Step 'cloning' -Message "Reading this host's android_id from a booted instance"
+    $AndroidId = Get-HostAndroidId -AdbPath $AdbPath
+  }
+
+  Save-Status -Step 'cloning' -Message "Cloning template $Template into $($Names.Count) instance(s)"
+  $before = [int[]]@((Get-MuMuInstances -ManagerPath $ManagerPath).Index)
+  & $ManagerPath clone -v $Template -n $Names.Count 2>&1 | Out-Null
+  Start-Sleep -Seconds 2
+  $new = @((Get-MuMuInstances -ManagerPath $ManagerPath).Index | Where-Object { $_ -notin $before } | Sort-Object)
+  if ($new.Count -ne $Names.Count) { throw "Expected $($Names.Count) clones from template $Template, found $($new.Count)" }
+  if ($new | Where-Object { $_ -gt $MAX_INSTANCE_INDEX }) {
+    throw "Clone landed above index $MAX_INSTANCE_INDEX - the instance exists but its adb port stays firewalled until MAX_INSTANCE_INDEX is raised in mumu-common.ps1 and setup-host.ps1 is re-run"
+  }
+
+  # Both writes have to happen while the clones are still off: the fingerprint reverts otherwise, and
+  # MuMu randomises it per clone rather than copying the template's.
+  Save-Status -Step 'fingerprinting' -Message "Applying the template fingerprint to index $($new -join ', ')"
+  for ($i = 0; $i -lt $new.Count; $i++) {
+    Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $new[$i] -Fingerprint $templateFingerprint
+    & $ManagerPath rename -v $new[$i] -n $Names[$i] 2>&1 | Out-Null
+  }
+
+  # One at a time: a host boots several emulators far more reliably staggered than in parallel.
+  $results = @()
+  for ($i = 0; $i -lt $new.Count; $i++) {
+    $index = $new[$i]
+    $name = $Names[$i]
+    $runtime = $null
+    $failure = $null
+
+    try {
+      # Two passes at most. A fingerprint that did not take gets one repair - shut down, rewrite,
+      # reboot - and a clone that fails it twice is left shut down rather than reported as ready.
+      foreach ($attempt in 1..2) {
+        if ($attempt -eq 2) {
+          Save-Status -Step 'fingerprinting' -Message "Fingerprint did not take on index $index ($name) - re-applying it with the instance shut down"
+          Stop-Instance -ManagerPath $ManagerPath -Index $index
+          Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $index -Fingerprint $templateFingerprint
+        }
+
+        Save-Status -Step 'booting' -Message "Launching index $index ($name)"
+        $listener = Start-Instance -ManagerPath $ManagerPath -Index $index
+        $target = Connect-Instance -AdbPath $AdbPath -Port $listener.LocalPort
+        Wait-BootCompleted -AdbPath $AdbPath -Target $target
+
+        Save-Status -Step 'configuring' -Message "Writing android_id to index $index ($name)"
+        Start-Sleep -Seconds $ANDROID_ID_SETTLE_SECONDS
+        Set-AndroidId -AdbPath $AdbPath -Target $target -AndroidId $AndroidId
+
+        Save-Status -Step 'verifying' -Message "Checking the runtime fingerprint of index $index ($name)"
+        $runtime = Get-RuntimeFingerprint -AdbPath $AdbPath -Target $target
+        if (Test-RuntimeFingerprint -Runtime $runtime -Template $templateFingerprint) { break }
+      }
+
+      if (-not (Test-RuntimeFingerprint -Runtime $runtime -Template $templateFingerprint)) {
+        Stop-Instance -ManagerPath $ManagerPath -Index $index
+      }
+    }
+    catch {
+      $failure = $_.Exception.Message
+    }
+
+    $results += [pscustomobject]@{
+      index                      = $index
+      name                       = $name
+      stablePort                 = Get-StableAdbPort $index
+      fingerprint                = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $index)
+      runtimeFingerprint         = $runtime
+      fingerprintMatchesTemplate = ($null -ne $runtime -and (Test-RuntimeFingerprint -Runtime $runtime -Template $templateFingerprint))
+      androidId                  = if ($failure) { $null } else { $AndroidId }
+      adbOk                      = ($null -eq $failure)
+      error                      = $failure
+    }
+    $status.results = @($results)
+  }
+
+  # Bridge the new instances' stable ports now instead of waiting out the 1-minute timer. That timer
+  # is the safety net, so a remap failure must not fail a job whose emulators are already up.
+  try { & (Join-Path $PSScriptRoot 'remap-adb.ps1') | Out-Null } catch { }
+
+  $failed = @($results | Where-Object { -not $_.adbOk })
+  $mismatched = @($results | Where-Object { $_.adbOk -and -not $_.fingerprintMatchesTemplate })
+  if ($failed.Count) {
+    Save-Status -State 'error' -Message ('Failed: ' + (($failed | ForEach-Object { "index $($_.index) ($($_.name)): $($_.error)" }) -join '; '))
+    return
+  }
+  if ($mismatched.Count) {
+    Save-Status -State 'fingerprint-mismatch' -Message ('Left shut down: ' + (($mismatched | ForEach-Object {
+            "index $($_.index) ($($_.name)) expected $($templateFingerprint.brand)/$($templateFingerprint.miit), got $($_.runtimeFingerprint.brand)/$($_.runtimeFingerprint.miit)"
+          }) -join '; '))
+    return
+  }
+  Save-Status -State 'ready' -Message ('Provisioned ' + (($results | ForEach-Object { "index $($_.index) ($($_.name)) on adb port $($_.stablePort)" }) -join '; '))
+}
+
+try {
+  # No request means schtasks fired without one queued - the request is deleted on completion so a
+  # stray run can never redo the last job.
+  if (-not (Test-Path $requestPath)) { return }
+  $request = Get-Content $requestPath -Raw | ConvertFrom-Json
+  $status.jobId = $request.jobId
+  $status.action = $request.action
+
+  $dir = Resolve-MuMuDir
+  $manager = Join-Path $dir 'MuMuManager.exe'
+  $adb = Join-Path $dir 'adb.exe'
+
+  if ($request.action -eq 'rename') {
+    Invoke-Rename -ManagerPath $manager -Index ([int]$request.index) -Name $request.name
+    return
+  }
+  Invoke-Provision -ManagerPath $manager -AdbPath $adb -Names ([string[]]@($request.names)) -Template ([int]$request.template) -AndroidId $request.androidId
+}
+catch {
+  Save-Status -State 'error' -Message $_.Exception.Message
+}
+finally {
+  Remove-Item $requestPath -Force -ErrorAction SilentlyContinue
+}

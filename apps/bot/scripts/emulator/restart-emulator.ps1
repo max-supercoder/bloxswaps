@@ -3,13 +3,21 @@
 # work to the interactive MuMuRestartInstance task and relays that task's result to the caller.
 #
 # The bot service invokes this over SSH: powershell -File C:\bloxswaps\restart-emulator.ps1 -AdbPort <port>
-# stdout is one of: OK | ADB_REMOTE_DISABLED | ERROR:<msg> | TIMEOUT_WAITING_FOR_TASK
+# stdout is one of: OK | ADB_REMOTE_DISABLED | RESTART_TASK_BUSY | ERROR:<msg> | TIMEOUT_WAITING_FOR_TASK
 param([Parameter(Mandatory = $true)][int]$AdbPort)
 
 $ErrorActionPreference = 'Stop'
 $req = Join-Path $PSScriptRoot 'restart-request.json'
 $res = Join-Path $PSScriptRoot 'restart-result.json'
 $nonce = [guid]::NewGuid().ToString()
+
+# The task is a singleton (MultipleInstances=IgnoreNew), so triggering it while it is mid-flight is
+# silently dropped and nobody ever writes our nonce - the caller would wait out the full 100s and read
+# a timeout as a failed power-cycle. Say so up front, and leave the in-flight request untouched.
+if ((Get-ScheduledTask -TaskName 'MuMuRestartInstance').State -eq 'Running') {
+  Write-Output 'RESTART_TASK_BUSY'
+  exit 0
+}
 
 # Drop the request for the interactive task and clear any stale result before triggering it.
 Remove-Item $res -ErrorAction SilentlyContinue

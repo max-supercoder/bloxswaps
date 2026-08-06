@@ -14,34 +14,21 @@ foreach ($vm in $instances) { $live[(Get-StableAdbPort $vm.Index)] = $true }
 # the next boot and the drift becomes permanent. Sweeping them first lets an instance reclaim its own
 # port; anything outside the provisioned range belongs to something else and is left alone.
 $ceiling = Get-StableAdbPort ($MAX_INSTANCE_INDEX + 1)
-$swept = @((Get-AdbProxyMap).Keys | Where-Object {
+$proxies = Get-AdbProxyMap
+$swept = @($proxies.Keys | Where-Object {
   $_ -ge $ADB_PORT_BASE -and $_ -lt $ceiling -and -not $live.ContainsKey($_)
 })
-foreach ($port in $swept) { Remove-AdbProxy $port }
+foreach ($port in $swept) { Remove-AdbProxy $port; $proxies.Remove($port) }
 
 $results = foreach ($vm in $instances) {
-  $stable = Get-StableAdbPort $vm.Index
   $listener = Get-LiveAdbListener -Index $vm.Index -ProcessId $vm.ProcessId
 
   if (-not $listener) {
-    [pscustomobject]@{ index = $vm.Index; stablePort = $stable; livePort = $null; state = 'no-listener' }
+    [pscustomobject]@{ index = $vm.Index; stablePort = (Get-StableAdbPort $vm.Index); livePort = $null; state = 'no-listener' }
     continue
   }
 
-  # The instance holds its own stable port, so there is nothing to bridge. On 0.0.0.0 it is already
-  # reachable; on loopback no proxy can ever help, because 0.0.0.0:P collides with 127.0.0.1:P - that
-  # instance needs switching to remote_connect, which only takes effect while it is shut down.
-  if ($listener.LocalPort -eq $stable) {
-    Remove-AdbProxy $stable
-    $state = if ($listener.LocalAddress -eq '0.0.0.0') { 'direct' } else { 'loopback-only' }
-    [pscustomobject]@{ index = $vm.Index; stablePort = $stable; livePort = $stable; state = $state }
-    continue
-  }
-
-  Remove-AdbProxy $stable
-  netsh interface portproxy add v4tov4 listenport=$stable listenaddress=0.0.0.0 connectport=$($listener.LocalPort) connectaddress=127.0.0.1 | Out-Null
-  $state = if (Test-AdbProxyBound $stable) { 'bridged' } else { 'bridge-failed' }
-  [pscustomobject]@{ index = $vm.Index; stablePort = $stable; livePort = $listener.LocalPort; state = $state }
+  Set-AdbBridge -Index $vm.Index -Listener $listener -ProxyMap $proxies
 }
 
 $results = @($results)
