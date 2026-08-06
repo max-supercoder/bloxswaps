@@ -1,6 +1,6 @@
 "use client";
 
-import { HostCapacityPanel } from "@botops/src/components/emulators/host-capacity";
+import { HostStats } from "@botops/src/components/emulators/host-stats";
 import { HostSummary } from "@botops/src/components/emulators/host-summary";
 import { InstanceTable } from "@botops/src/components/emulators/instance-table";
 import { JobPanel } from "@botops/src/components/emulators/job-panel";
@@ -106,7 +106,7 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
       {data && (
         <>
           <HostSummary host={host} inventory={data} />
-          {metrics && <HostCapacityPanel inventory={data} metrics={metrics} />}
+          {metrics && <HostStats metrics={metrics} />}
           {data.instances.length === 0 ? (
             <EmptyState
               message={`MuMu on ${host.label} reports no instance at all — not even a Template.`}
