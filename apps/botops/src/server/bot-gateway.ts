@@ -3,6 +3,13 @@ import {
   commandTimeoutMs,
   IMPLEMENTED_COMMANDS,
 } from "@botops/src/constants/commands";
+import {
+  ANDROID_ID_PATTERN,
+  EMULATOR_NAME_PATTERN,
+  JOB_ID_PATTERN,
+  MAX_INSTANCE_INDEX,
+  MAX_PROVISION_NAMES,
+} from "@botops/src/constants/emulators";
 import { OPERATOR_MESSAGE_TYPES } from "@botops/src/constants/lobby";
 import type {
   BotCommand,
@@ -23,6 +30,29 @@ const CALLBACK_FIRST_COMMANDS: BotCommandName[] = [
 ];
 
 const botIdSchema = z.string().min(1);
+
+// The emulator fields, exported because the emulator routes take the same values in their own
+// bodies and neither surface may be the looser of the two — every one of them ends up in an ssh
+// argument on the bot service.
+export const hostIpSchema = z.string().ip({ version: "v4" });
+export const instanceIndexSchema = z
+  .number()
+  .int()
+  .min(0)
+  .max(MAX_INSTANCE_INDEX);
+export const emulatorNameSchema = z
+  .string()
+  .regex(
+    EMULATOR_NAME_PATTERN,
+    "must be 1-32 letters, digits, dashes or underscores",
+  );
+export const androidIdSchema = z
+  .string()
+  .regex(ANDROID_ID_PATTERN, "must be 16 hex digits");
+export const jobIdSchema = z
+  .string()
+  .regex(JOB_ID_PATTERN, "must be letters, digits or dashes");
+export const adbPortSchema = z.number().int().min(1024).max(65535);
 
 const withBotId = <T extends BotCommandName>(name: T) =>
   z.object({ name: z.literal(name), botId: botIdSchema });
@@ -88,7 +118,43 @@ const commandSchema = z.discriminatedUnion("name", [
     name: z.literal("staggeredRestart"),
     botIds: z.array(botIdSchema).min(1),
   }),
+  z.object({ name: z.literal("getEmulatorInventory"), ip: hostIpSchema }),
+  z.object({ name: z.literal("getHostMetrics"), ip: hostIpSchema }),
+  z.object({
+    name: z.literal("provisionEmulator"),
+    ip: hostIpSchema,
+    names: z.array(emulatorNameSchema).min(1).max(MAX_PROVISION_NAMES),
+    androidId: androidIdSchema.optional(),
+    template: instanceIndexSchema.optional(),
+  }),
+  z.object({
+    name: z.literal("getProvisionStatus"),
+    ip: hostIpSchema,
+    jobId: jobIdSchema,
+  }),
+  z.object({
+    name: z.literal("renameEmulator"),
+    ip: hostIpSchema,
+    index: instanceIndexSchema,
+    emulatorName: emulatorNameSchema,
+  }),
+  z.object({
+    name: z.literal("probeEmulatorAdb"),
+    ip: hostIpSchema,
+    adbPort: adbPortSchema,
+  }),
 ]);
+
+// The gateway takes the emulator's name as `name`, which is already this union's discriminant, so
+// it travels as emulatorName and is put back here — the one place a command becomes a payload.
+const wirePayload = (command: BotCommand): Record<string, unknown> => {
+  if (command.name === "renameEmulator") {
+    const { ip, index, emulatorName } = command;
+    return { ip, index, name: emulatorName };
+  }
+  const { name, ...payload } = command;
+  return payload;
+};
 
 // `message` is optional: five handlers ack with `data`/`results` instead, and requiring it 502s them
 const ackSchema = z
@@ -122,7 +188,7 @@ export const sendCommand = async (
     );
   }
 
-  const { name, ...payload } = command;
+  const { name } = command;
 
   if (!IMPLEMENTED_COMMANDS.has(name)) {
     throw new RouteError(
@@ -156,7 +222,9 @@ export const sendCommand = async (
       );
     });
 
-    const args = CALLBACK_FIRST_COMMANDS.includes(name) ? [] : [payload];
+    const args = CALLBACK_FIRST_COMMANDS.includes(name)
+      ? []
+      : [wirePayload(command)];
     const ack = await socket
       .timeout(commandTimeoutMs(name))
       .emitWithAck(name, ...args)

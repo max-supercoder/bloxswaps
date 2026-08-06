@@ -14,6 +14,11 @@ export const SCREENS = {
     title: "Hosts",
     description: "Emulator hosts, adb reachability and the restart queue",
   },
+  emulators: {
+    title: "Emulators",
+    description:
+      "Provision, rename and rewire the MuMu instances on one host — read live over SSH",
+  },
   bot: { title: "Bot detail", description: "Health, timeline and actions" },
 } as const;
 
@@ -25,4 +30,5 @@ export const SCREEN_BY_SEGMENT: Record<
   fleet: "fleet",
   bots: "bot",
   hosts: "hosts",
+  emulators: "emulators",
 };

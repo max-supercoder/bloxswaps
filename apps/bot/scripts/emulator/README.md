@@ -27,11 +27,15 @@ So: the bot SSHes and runs `restart-emulator.ps1` (session 0) → it triggers `M
 | `remap-adb.ps1` | 0 (`MuMuAdbRemap`, SYSTEM) | Keeps every emulator reachable on its stable adb port. |
 | `host-metrics.ps1` | 0 (SSH) | One JSON object: host CPU/RAM/disk/GPU + per-emulator adb state. |
 | `make-emulators.ps1` | interactive | Clones new emulators from the template. |
-| `setup-host.ps1` | interactive, elevated | Installs all of the above to `C:\bloxswaps`, registers both tasks, opens the firewall. |
+| `emulator-inventory.ps1` | 0 (SSH) | One JSON object: every instance's name, stable port, adb mode and fingerprint, plus the host's Template and next free index. |
+| `provision-emulator.ps1` | 0 (SSH) | Queues a Provision/Rename job, triggers the task, prints its id; `-Action Status` reads the job back. |
+| `provision-task.ps1` | interactive (`MuMuProvisionInstance`) | Clones, fingerprints, boots and verifies. Rewrites `provision-status.json` after every step. |
+| `setup-host.ps1` | interactive, elevated | Installs all of the above to `C:\bloxswaps`, registers the three tasks, opens the firewall. |
 
-`restart-emulator.ps1` prints one of: `OK`, `ADB_REMOTE_DISABLED`, `ERROR:<msg>`, `TIMEOUT_WAITING_FOR_TASK`.
-The bot treats `ADB_REMOTE_DISABLED` as an alert-only case (v1) — a restart can't restore adb, so it
-Discord-alerts a human instead of looping.
+`restart-emulator.ps1` prints one of: `OK`, `ADB_REMOTE_DISABLED`, `RESTART_TASK_BUSY`, `ERROR:<msg>`,
+`TIMEOUT_WAITING_FOR_TASK`. The bot treats `ADB_REMOTE_DISABLED` as an alert-only case (v1) — a restart
+can't restore adb, so it Discord-alerts a human instead of looping. `RESTART_TASK_BUSY` means the
+singleton task was already power-cycling another instance and this one was never touched.
 
 ## Per-host setup (once)
 
@@ -74,7 +78,7 @@ recoverable as `(adbPort - 16384) / 32`.
 
 MuMu does not guarantee it binds that port. If the stable port is busy at boot it takes the next free one
 in the block, so the host has to bridge `0.0.0.0:<stable> → 127.0.0.1:<live>` with a `netsh` portproxy.
-`remap-adb.ps1` rebuilds those bridges every 5 minutes, at startup, and immediately after a restart.
+`remap-adb.ps1` rebuilds those bridges every minute, at startup, and immediately after a restart.
 
 Three things had to change for that to be reliable:
 

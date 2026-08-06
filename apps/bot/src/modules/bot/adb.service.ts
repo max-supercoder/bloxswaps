@@ -19,6 +19,9 @@ import { LuaConfigService } from "./lua-config.service";
 // the caller alerts a human instead of looping restarts that can never confirm over adb.
 export class AdbRemoteDisabledError extends Error {}
 
+// The host's restart task is a singleton, so it refuses while another instance is mid power-cycle
+export class EmulatorRestartBusyError extends Error {}
+
 /**
  * Service for handling ADB operations to reconnect bots
  */
@@ -132,10 +135,13 @@ export class AdbService {
    * Connect to a device using ADB, or verify connection if already connected.
    * @param ip The IP address of the device
    * @param adbPort The adb port to connect to
+   * @param timeout Optional per-command cap — only the operator-facing probe sets it, so bot
+   * lifecycle calls keep waiting out a slow cross-internet round trip (see ADB_COMMAND_TIMEOUT_MS)
    */
   async connectToDevice(
     ip: Bot["ip"],
     adbPort: NonNullable<Bot["adbPort"]>,
+    timeout?: number,
   ): Promise<void> {
     return this.withDeviceLock(ip, adbPort, async () => {
       // Only the "device" state counts as reachable — an offline/unauthorized entry still lists
@@ -146,16 +152,18 @@ export class AdbService {
           return endpoint === `${ip}:${adbPort}` && state === "device";
         });
 
-      if (isOnline(await this.executeAdbCommand("devices"))) return;
+      if (isOnline(await this.executeAdbCommand("devices", timeout))) return;
 
-      await this.executeAdbCommand(`connect ${ip}:${adbPort}`);
+      await this.executeAdbCommand(`connect ${ip}:${adbPort}`, timeout);
 
-      if (!isOnline(await this.executeAdbCommand("devices")))
+      if (!isOnline(await this.executeAdbCommand("devices", timeout)))
         throw new Error(`Failed to connect to ADB device ${ip}:${adbPort}`);
     });
   }
 
-  private async executeSshCommand(
+  /** Run a command on the emulator host over SSH. Shared with EmulatorService, which drives the
+   * host-side MuMu scripts the same way restartEmulator drives the restart wrapper. */
+  async executeSshCommand(
     ip: Bot["ip"],
     remoteArgs: string[],
   ): Promise<string> {
@@ -214,6 +222,11 @@ export class AdbService {
     if (output.includes("ADB_REMOTE_DISABLED"))
       throw new AdbRemoteDisabledError(
         `ADB remote is disabled on emulator ${ip}:${adbPort}`,
+      );
+    // Nothing was restarted, so the caller must not charge this bot for a cold boot that never ran
+    if (output.includes("RESTART_TASK_BUSY"))
+      throw new EmulatorRestartBusyError(
+        `${ip} is already power-cycling another emulator, so ${adbPort} was not restarted`,
       );
     this.logger.warn(`Emulator power-cycle triggered for ${ip}:${adbPort}`);
   }

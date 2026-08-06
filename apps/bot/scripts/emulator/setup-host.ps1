@@ -1,5 +1,5 @@
 # Run ONCE per emulator host, in the logged-on Administrator session, elevated. Installs every host
-# script to C:\bloxswaps and registers the two scheduled tasks the bot service depends on.
+# script to C:\bloxswaps and registers the three scheduled tasks the bot service depends on.
 #
 #   powershell -ExecutionPolicy Bypass -File .\setup-host.ps1
 param(
@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 
 $dir = 'C:\bloxswaps'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-task.ps1', 'remap-adb.ps1', 'host-metrics.ps1', 'make-emulators.ps1') {
+foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-task.ps1', 'remap-adb.ps1', 'host-metrics.ps1', 'make-emulators.ps1', 'emulator-inventory.ps1', 'provision-emulator.ps1', 'provision-task.ps1') {
   Copy-Item (Join-Path $PSScriptRoot $script) (Join-Path $dir $script) -Force
 }
 
@@ -23,6 +23,16 @@ Register-ScheduledTask -TaskName 'MuMuRestartInstance' -Force `
   -Action $restartAction `
   -Principal (New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest) `
   -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)) | Out-Null
+
+# Same reason as the restart task, and the same interactive principal - cloning, renaming, writing a
+# fingerprint and launching all no-op in session 0. The time limit covers a multi-clone job: each
+# clone is booted one at a time and waits out a cold boot.
+$provisionAction = New-ScheduledTaskAction -Execute 'powershell.exe' `
+  -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f (Join-Path $dir 'provision-task.ps1'))
+Register-ScheduledTask -TaskName 'MuMuProvisionInstance' -Force `
+  -Action $provisionAction `
+  -Principal (New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest) `
+  -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)) | Out-Null
 
 # The remap only touches netsh and the TCP table, so it runs as SYSTEM and survives a logged-out host.
 $remapAction = New-ScheduledTaskAction -Execute 'powershell.exe' `
@@ -54,5 +64,5 @@ foreach ($legacy in 'C:\remap-adb.ps1', 'C:\ProgramData\remap-adb.ps1', 'C:\make
 
 & (Join-Path $dir 'remap-adb.ps1')
 
-Write-Host "Installed to $dir. Tasks: MuMuRestartInstance (interactive, $env:USERNAME), MuMuAdbRemap (SYSTEM, 1 min)."
+Write-Host "Installed to $dir. Tasks: MuMuRestartInstance + MuMuProvisionInstance (interactive, $env:USERNAME), MuMuAdbRemap (SYSTEM, 1 min)."
 Write-Host "Firewall: TCP $ADB_PORT_BASE-$ceiling inbound from $BotEgressIp (indexes 0-$MAX_INSTANCE_INDEX)."

@@ -1,0 +1,228 @@
+"use client";
+
+import { FingerprintLine } from "@botops/src/components/emulators/fingerprint";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableHeader,
+  DataTableRow,
+} from "@botops/src/components/ui/data-table";
+import { NOT_REPORTED } from "@botops/src/constants/read-model";
+import type { BotState } from "@botops/src/types/bot-state";
+import type {
+  EmulatorAdbMode,
+  EmulatorInstance,
+  EmulatorInventory,
+} from "@botops/src/types/emulator";
+import { cn } from "@heroui/react";
+import { LinkSimpleIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+
+const COLUMNS =
+  "46px minmax(74px,0.7fr) minmax(132px,1.1fr) 74px 74px 76px 104px minmax(230px,2fr) 68px";
+
+const EMULATOR_TABLE_MIN_WIDTH_PX = 1160;
+
+// The bot service dials adb across the network, so only remote_connect can ever answer it
+const ADB_MODE_LABELS: Record<EmulatorAdbMode, string> = {
+  remote_connect: "remote",
+  local_connect: "local",
+  close_connect: "off",
+  unknown: NOT_REPORTED,
+};
+
+const ADB_MODE_CLASS: Record<EmulatorAdbMode, string> = {
+  remote_connect: "text-muted",
+  local_connect: "text-warning",
+  close_connect: "text-danger",
+  unknown: "text-muted",
+};
+
+const ADB_MODE_NOTE: Record<EmulatorAdbMode, string> = {
+  remote_connect: "adb is reachable from the bot host",
+  local_connect:
+    "adb only listens on the emulator host itself — the bot service cannot reach it",
+  close_connect: "adb is switched off on this instance",
+  unknown: "This instance's config carries no adb setting at all",
+};
+
+// A bot may sit on the live port instead of the stable one, and that is worth seeing, not hiding
+const wiredBot = (instance: EmulatorInstance, bots: BotState[]) =>
+  bots.find(
+    (bot) =>
+      bot.adbPort !== null &&
+      (bot.adbPort === instance.stablePort ||
+        bot.adbPort === instance.livePort),
+  ) ?? null;
+
+// Same hand-rolled control as the fleet table's row actions — a HeroUI button breaks the row height
+function RowAction({
+  label,
+  icon,
+  onRun,
+}: {
+  label: string;
+  icon: ReactNode;
+  onRun: () => void;
+}) {
+  return (
+    <button
+      aria-label={label}
+      className="grid size-6 place-items-center rounded-[6px] border border-border bg-surface text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]"
+      data-btn
+      onClick={onRun}
+      title={label}
+      type="button"
+    >
+      {icon}
+    </button>
+  );
+}
+
+function WiredCell({
+  instance,
+  bots,
+}: {
+  instance: EmulatorInstance;
+  bots: BotState[];
+}) {
+  const bot = wiredBot(instance, bots);
+
+  if (!bot) {
+    return (
+      <span className="truncate text-[11px] text-muted">Nothing wired</span>
+    );
+  }
+
+  const onStablePort = bot.adbPort === instance.stablePort;
+
+  return (
+    <span className="flex min-w-0 items-baseline gap-1.5">
+      <span className="truncate font-semibold">{bot.name}</span>
+      {!onStablePort && (
+        <span
+          className="flex-none text-[10px] text-warning"
+          title="Wired to the port MuMu happens to be using this boot. The remap task bridges the stable port instead, so this breaks on the next restart."
+        >
+          live port
+        </span>
+      )}
+    </span>
+  );
+}
+
+interface InstanceTableProps {
+  inventory: EmulatorInventory;
+  // Only the bots on this host — a port number means nothing without its ip
+  bots: BotState[];
+  onRename: (instance: EmulatorInstance) => void;
+  onWire: (instance: EmulatorInstance) => void;
+}
+
+export function InstanceTable({
+  inventory,
+  bots,
+  onRename,
+  onWire,
+}: InstanceTableProps) {
+  const instances = [...inventory.instances].sort(
+    (left, right) => left.index - right.index,
+  );
+
+  return (
+    <DataTable
+      ariaLabel="Emulator instances"
+      minWidthPx={EMULATOR_TABLE_MIN_WIDTH_PX}
+      stripe
+    >
+      <DataTableHeader columns={COLUMNS}>
+        <span>Idx</span>
+        <span>Name</span>
+        <span>Bot</span>
+        <span>Stable</span>
+        <span>Live</span>
+        <span>State</span>
+        <span>adb</span>
+        <span>Fingerprint</span>
+        <span className="justify-self-end">Actions</span>
+      </DataTableHeader>
+
+      <DataTableBody>
+        {instances.map((instance) => (
+          <DataTableRow columns={COLUMNS} key={instance.index}>
+            <span className="font-mono text-[11px] text-muted tabular-nums">
+              {instance.index}
+            </span>
+
+            <span className="truncate font-semibold">
+              {instance.name}
+              {instance.index === inventory.template.index && (
+                <span className="ms-1.5 text-[10px] text-muted">template</span>
+              )}
+            </span>
+
+            <WiredCell bots={bots} instance={instance} />
+
+            <span className="font-mono text-[11px] text-muted tabular-nums">
+              {instance.stablePort}
+            </span>
+            <span className="font-mono text-[11px] text-muted tabular-nums">
+              {instance.livePort ?? "—"}
+            </span>
+
+            <span
+              className={cn(
+                "truncate text-[11px]",
+                instance.running ? "text-success" : "text-muted",
+              )}
+            >
+              {instance.running ? "Running" : "Stopped"}
+            </span>
+
+            <span
+              className={cn(
+                "truncate text-[11px]",
+                ADB_MODE_CLASS[instance.adbMode],
+              )}
+              title={ADB_MODE_NOTE[instance.adbMode]}
+            >
+              {ADB_MODE_LABELS[instance.adbMode]}
+            </span>
+
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span
+                className={cn(
+                  "font-semibold text-[10px] uppercase tracking-[0.06em]",
+                  instance.fingerprintMatchesTemplate
+                    ? "text-success"
+                    : "text-danger",
+                )}
+              >
+                {instance.fingerprintMatchesTemplate
+                  ? "Matches template"
+                  : "Does not match template"}
+              </span>
+              <FingerprintLine
+                expected={inventory.template}
+                fingerprint={instance.fingerprint}
+              />
+            </span>
+
+            <div className="flex justify-self-end gap-1">
+              <RowAction
+                icon={<PencilSimpleIcon size={13} />}
+                label={`Rename instance ${instance.index}`}
+                onRun={() => onRename(instance)}
+              />
+              <RowAction
+                icon={<LinkSimpleIcon size={13} />}
+                label={`Wire a bot to instance ${instance.index}`}
+                onRun={() => onWire(instance)}
+              />
+            </div>
+          </DataTableRow>
+        ))}
+      </DataTableBody>
+    </DataTable>
+  );
+}

@@ -2,7 +2,19 @@ import type { MessageType } from "@bloxswaps/common";
 import { type Bot, BotTradeStatus, type User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
+import type {
+  EmulatorInstance,
+  EmulatorInventory,
+  HostMetrics,
+  ProvisionJob,
+  ProvisionResult,
+  ProvisionStatus,
+} from "../../../schemas/bot/emulator.schema";
 import { BotService } from "../../bot/bot.service";
+import {
+  type EmulatorAdbProbe,
+  EmulatorService,
+} from "../../bot/emulator.service";
 import { InventoryService } from "../../inventory/inventory.service";
 import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
 import { SocialService } from "../../social/social.service";
@@ -43,9 +55,40 @@ interface StaggeredRestartData {
   botIds?: Bot["id"][];
 }
 
+interface EmulatorHostData {
+  ip?: Bot["ip"];
+}
+
+interface ProvisionEmulatorData extends EmulatorHostData {
+  names?: EmulatorInstance["name"][];
+  androidId?: NonNullable<ProvisionResult["androidId"]>;
+  template?: EmulatorInstance["index"];
+}
+
+interface RenameEmulatorData extends EmulatorHostData {
+  index?: EmulatorInstance["index"];
+  name?: EmulatorInstance["name"];
+}
+
+interface ProvisionStatusData extends EmulatorHostData {
+  jobId?: ProvisionStatus["jobId"];
+}
+
+interface ProbeEmulatorAdbData extends EmulatorHostData {
+  adbPort?: NonNullable<Bot["adbPort"]>;
+}
+
 interface BotResponse {
   success: boolean;
   message: string;
+}
+
+// The emulator handlers answer with the host's payload on success and its own sentence on failure,
+// so the console never has to invent a reason for a false.
+interface EmulatorResponse<TData> {
+  success: boolean;
+  data?: TData;
+  message?: string;
 }
 
 interface LobbyPlayerStatus {
@@ -97,6 +140,7 @@ export class BotSocketIoHandler {
 
   constructor(
     private readonly botService: BotService,
+    private readonly emulatorService: EmulatorService,
     private readonly tradeService: TradeService,
     private readonly inventoryService: InventoryService,
     private readonly gameSessionManager: GameSessionManagerService,
@@ -562,6 +606,164 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error starting staggered restart: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  getHostMetrics = async (
+    data: EmulatorHostData | undefined,
+    callback: (data: EmulatorResponse<HostMetrics>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+
+      const metrics = await this.emulatorService.getHostMetrics(data.ip);
+
+      if (callback) callback({ success: true, data: metrics });
+    } catch (error) {
+      this.logger.error(`Error reading host metrics on ${data?.ip}:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error reading host metrics: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  getEmulatorInventory = async (
+    data: EmulatorHostData | undefined,
+    callback: (data: EmulatorResponse<EmulatorInventory>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      this.logger.log(`Emulator inventory requested for host ${data.ip}`);
+
+      const inventory = await this.emulatorService.getInventory(data.ip);
+
+      if (callback) callback({ success: true, data: inventory });
+    } catch (error) {
+      this.logger.error(
+        `Error reading emulator inventory on ${data?.ip}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error reading emulator inventory: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  // Acks with the job id, not the outcome: cloning and booting a guest takes minutes, so the console
+  // polls getProvisionStatus rather than holding the command open.
+  provisionEmulator = async (
+    data: ProvisionEmulatorData | undefined,
+    callback: (data: EmulatorResponse<ProvisionJob>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (!data.names?.length) throw new Error("names is required");
+      this.logger.log(
+        `Emulator provisioning requested on ${data.ip} for ${data.names.join(", ")}`,
+      );
+
+      const job = await this.emulatorService.provision(
+        data.ip,
+        data.names,
+        data.androidId,
+        data.template,
+      );
+
+      if (callback) callback({ success: true, data: job });
+    } catch (error) {
+      this.logger.error(`Error provisioning emulators on ${data?.ip}:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error provisioning emulators: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  getProvisionStatus = async (
+    data: ProvisionStatusData | undefined,
+    callback: (data: EmulatorResponse<ProvisionStatus>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (!data.jobId) throw new Error("jobId is required");
+
+      const status = await this.emulatorService.getJobStatus(
+        data.ip,
+        data.jobId,
+      );
+
+      if (callback) callback({ success: true, data: status });
+    } catch (error) {
+      this.logger.error(
+        `Error reading provision job ${data?.jobId} on ${data?.ip}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error reading provision job: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  renameEmulator = async (
+    data: RenameEmulatorData | undefined,
+    callback: (data: EmulatorResponse<ProvisionJob>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (data.index === undefined) throw new Error("index is required");
+      if (!data.name) throw new Error("name is required");
+      this.logger.log(
+        `Emulator ${data.index} on ${data.ip} requested to be renamed to ${data.name}`,
+      );
+
+      const job = await this.emulatorService.rename(
+        data.ip,
+        data.index,
+        data.name,
+      );
+
+      if (callback) callback({ success: true, data: job });
+    } catch (error) {
+      this.logger.error(
+        `Error renaming emulator ${data?.index} on ${data?.ip}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error renaming emulator: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  probeEmulatorAdb = async (
+    data: ProbeEmulatorAdbData | undefined,
+    callback: (data: EmulatorResponse<EmulatorAdbProbe>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (data.adbPort === undefined) throw new Error("adbPort is required");
+
+      const probe = await this.emulatorService.probeAdb(data.ip, data.adbPort);
+
+      if (callback) callback({ success: true, data: probe });
+    } catch (error) {
+      this.logger.error(
+        `Error probing adb on ${data?.ip}:${data?.adbPort}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error probing adb: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
     }
   };

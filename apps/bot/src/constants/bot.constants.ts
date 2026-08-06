@@ -48,6 +48,20 @@ export const EMULATOR_SSH_TIMEOUT_MS = 120 * 1000;
 export const EMULATOR_RESTART_WRAPPER_PATH =
   "C:\\bloxswaps\\restart-emulator.ps1";
 
+// The other two host-side scripts setup-host.ps1 installs, at the same fixed location.
+export const EMULATOR_INVENTORY_SCRIPT_PATH =
+  "C:\\bloxswaps\\emulator-inventory.ps1";
+export const EMULATOR_PROVISION_SCRIPT_PATH =
+  "C:\\bloxswaps\\provision-emulator.ps1";
+export const HOST_METRICS_SCRIPT_PATH = "C:\\bloxswaps\\host-metrics.ps1";
+
+// MuMu's instance index ceiling (0-31), so an index past it is a typo rather than a host we can reach.
+export const MAX_EMULATOR_INDEX = 31;
+
+// Per-adb-call budget when an operator probes a rewired bot - the rewire has already been written and
+// the operator is waiting on the verdict, so an unreachable host has to answer "no" rather than hang.
+export const EMULATOR_ADB_PROBE_TIMEOUT_MS = 4 * 1000;
+
 // Base trade timeout is randomized per trade in this range so the cutoff isn't a fixed, fingerprintable value
 const BASE_TRADE_TIMEOUT_MIN = 30;
 const BASE_TRADE_TIMEOUT_MAX = 40;
