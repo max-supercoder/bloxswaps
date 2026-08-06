@@ -345,6 +345,9 @@ module "ecs" {
         },
         # NegTVN solves a bot's game-join captcha from its cookie, on an operator's say-so. Optional
         # in the app: absent, the solve action reports itself unconfigured rather than failing.
+        # ECS resolves every key listed here when the task starts, so negtvnKey must EXIST in the
+        # secret even when NegTVN is unconfigured - a missing key stops the console booting at all
+        # rather than degrading. It is seeded with an empty string, which the app reads as unset.
         {
           name      = "NEGTVN_KEY"
           valueFrom = "${aws_secretsmanager_secret.botops_secret.arn}:negtvnKey::"

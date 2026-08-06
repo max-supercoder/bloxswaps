@@ -225,6 +225,10 @@ const confirmClear = async (
   };
 };
 
+// Deliberately not locked per cookie. A lock would stop two concurrent starts spending twice, but it
+// would equally block the retry an operator wants after a not-solved outcome until the lock expired -
+// and a paid retry is the point of the button. The panel hides it while a job is unsettled and puts a
+// confirm in front of it, so double-spending needs someone calling the route directly.
 export const startCaptchaSolve = async (
   botId: Bot["id"],
   cookieId: BotCookie["id"],

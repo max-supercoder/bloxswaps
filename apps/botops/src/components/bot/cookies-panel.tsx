@@ -235,6 +235,10 @@ function SolveCaptcha({
                     · HTTP {solve.join.status}
                   </span>
                 )}
+                {/* On not-solved this is the only field carrying why the confirmation failed */}
+                {solve.join.message && (
+                  <span className="text-muted"> · {solve.join.message}</span>
+                )}
               </span>
             )}
 
