@@ -10,23 +10,25 @@ import { defaultLocale } from "@bloxswaps/common";
 // A single locale can take minutes on a long post; the sidebar sends one per call.
 export const maxDuration = 300;
 
-function parseTargets(value: unknown): TargetLocale[] | undefined {
+function parseStrings(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const targets = value.filter((v): v is TargetLocale => typeof v === "string");
-  return targets.length ? targets : undefined;
+  const items = value.filter((v): v is string => typeof v === "string");
+  return items.length ? items : undefined;
 }
 
 export async function POST(request: Request) {
   return handleAppRequest(request, async ({ body }) => {
     const entryId = requireEntryId(body);
-    const targets = parseTargets(body.targets);
+    const targets = parseStrings(body.targets) as TargetLocale[] | undefined;
+    // Absent means every field; a subset only applies to existing translations.
+    const fields = parseStrings(body.fields);
     const cmaToken = env.managementToken;
 
     // Translation always runs from the English source, even when the sidebar
     // was opened on one of the translations.
     const entry = await cma.getEntry(entryId, cmaToken);
     const { source, alternates } = await resolveSourceMesh(entry, cmaToken);
-    const result = await translateEntry(source, alternates, targets);
+    const result = await translateEntry(source, alternates, targets, fields);
 
     // Only blog pages have the slug-based revalidation endpoint. Category and
     // author caches are busted by the Contentful publish webhook instead, so

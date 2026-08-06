@@ -8,6 +8,7 @@ import type {
   RelatedCoverage,
   RevalidateResponse,
   SourceIssue,
+  TranslatableField,
   TranslateResponse,
 } from "@app/lib/app-types";
 import { defaultLocale, toHreflang } from "@bloxswaps/common";
@@ -49,6 +50,29 @@ const formatChars = (count: number) =>
 
 const plural = (count: number, noun: string) =>
   `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+// Field ids read as content-model camelCase — "seoMetaTitle" → "seo meta title".
+const fieldName = (id: string) => id.replace(/([A-Z])/g, " $1").toLowerCase();
+
+const fieldList = (fields: TranslatableField[]) =>
+  fields.map((field) => fieldName(field.id)).join(", ");
+
+const charsIn = (fields: TranslatableField[]) =>
+  fields.reduce((total, field) => total + field.chars, 0);
+
+type ScopeId = "all" | "body" | "meta";
+
+const SCOPES: Array<{ id: ScopeId; label: string }> = [
+  { id: "all", label: "Everything" },
+  { id: "body", label: "Body" },
+  { id: "meta", label: "Metadata" },
+];
+
+const scopeFields = (fields: TranslatableField[], scope: ScopeId) => {
+  if (scope === "all") return fields;
+  const kind = scope === "body" ? "richtext" : "text";
+  return fields.filter((field) => field.kind === kind);
+};
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "Something went wrong.";
@@ -107,6 +131,7 @@ export default function Sidebar() {
   } | null>(null);
   const [revalidating, setRevalidating] = useState(false);
   const [publishing, setPublishing] = useState<string | null>(null);
+  const [scope, setScope] = useState<ScopeId>("all");
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -137,8 +162,9 @@ export default function Sidebar() {
     async (
       instance: SidebarAppSDK,
       targetLocales: string[],
-      entryId: string = instance.ids.entry,
+      options: { entryId?: string; fields?: string[] } = {},
     ) => {
+      const { entryId = instance.ids.entry, fields } = options;
       const controller = new AbortController();
       abortRef.current = controller;
       setFeedback(null);
@@ -154,7 +180,7 @@ export default function Sidebar() {
           await signedFetch<TranslateResponse>(
             instance,
             TRANSLATE_PATH,
-            { entryId, targets: [locale] },
+            { entryId, targets: [locale], fields },
             controller.signal,
           );
           succeeded += 1;
@@ -265,10 +291,23 @@ export default function Sidebar() {
   const busy = run !== null || revalidating || publishing !== null;
   const entryRun = run?.entryId === sdk.ids.entry ? run : null;
 
-  const estimate = (count: number) =>
-    status.charsPerLocale
-      ? ` · ≈ ${formatChars(status.charsPerLocale * count)} chars`
-      : "";
+  // A scope is only offered when it's a real subset of what this type has.
+  const availableScopes = SCOPES.filter(({ id }) => {
+    const fields = scopeFields(status.translatableFields, id);
+    return id === "all"
+      ? true
+      : fields.length > 0 && fields.length < status.translatableFields.length;
+  });
+  const selected = availableScopes.some((s) => s.id === scope) ? scope : "all";
+  const selectedFields = scopeFields(status.translatableFields, selected);
+  // Undefined means "every field" — what a brand-new translation always gets.
+  const scopedIds =
+    selected === "all" ? undefined : selectedFields.map((field) => field.id);
+
+  const estimate = (count: number, fields = selectedFields) => {
+    const chars = charsIn(fields) * count;
+    return chars ? ` · ≈ ${formatChars(chars)} chars` : "";
+  };
 
   return (
     <div className={styles.root}>
@@ -308,7 +347,12 @@ export default function Sidebar() {
               publishing={publishing === row.entryId}
               isCurrent={row.entryId === sdk.ids.entry}
               error={rowErrors[row.locale]}
-              onTranslate={() => translate(sdk, [row.locale])}
+              updates={row.entryId ? fieldList(selectedFields) : null}
+              onTranslate={() =>
+                translate(sdk, [row.locale], {
+                  fields: row.entryId ? scopedIds : undefined,
+                })
+              }
               onPublish={() => row.entryId && publish(sdk, row.entryId)}
               onOpen={() => row.entryId && openEntry(sdk, row.entryId)}
             />
@@ -321,6 +365,15 @@ export default function Sidebar() {
           <Progress run={run} onCancel={() => abortRef.current?.abort()} />
         ) : (
           <>
+            {availableScopes.length > 1 && (
+              <ScopePicker
+                scopes={availableScopes}
+                selected={selected}
+                updates={fieldList(selectedFields)}
+                disabled={busy}
+                onSelect={setScope}
+              />
+            )}
             <button
               type="button"
               className={`${styles.button} ${styles.buttonPrimary}`}
@@ -333,7 +386,7 @@ export default function Sidebar() {
               }
             >
               {missing.length
-                ? `Translate ${plural(missing.length, "missing language")}${estimate(missing.length)}`
+                ? `Translate ${plural(missing.length, "missing language")}${estimate(missing.length, status.translatableFields)}`
                 : "All languages translated"}
             </button>
             {outdated.length > 0 && (
@@ -345,6 +398,9 @@ export default function Sidebar() {
                   translate(
                     sdk,
                     outdated.map((s) => s.locale),
+                    {
+                      fields: scopedIds,
+                    },
                   )
                 }
               >
@@ -359,11 +415,20 @@ export default function Sidebar() {
                 translate(
                   sdk,
                   targets.map((s) => s.locale),
+                  {
+                    fields: scopedIds,
+                  },
                 )
               }
             >
               {`Retranslate all ${targets.length} languages${estimate(targets.length)}`}
             </button>
+            {selected !== "all" && missing.length > 0 && (
+              <p className={styles.note}>
+                New languages are always translated in full — a partial one
+                couldn't be published.
+              </p>
+            )}
           </>
         )}
         {blocking.length > 0 && (
@@ -389,7 +454,9 @@ export default function Sidebar() {
                 busy={busy}
                 pending={run?.entryId === related.entryId}
                 onTranslate={() =>
-                  translate(sdk, related.missingLocales, related.entryId)
+                  translate(sdk, related.missingLocales, {
+                    entryId: related.entryId,
+                  })
                 }
                 onOpen={() => openEntry(sdk, related.entryId)}
               />
@@ -421,6 +488,40 @@ export default function Sidebar() {
           {feedback.text}
         </p>
       )}
+    </div>
+  );
+}
+
+function ScopePicker({
+  scopes,
+  selected,
+  updates,
+  disabled,
+  onSelect,
+}: {
+  scopes: Array<{ id: ScopeId; label: string }>;
+  selected: ScopeId;
+  /** The fields this scope rewrites, spelled out under the picker. */
+  updates: string;
+  disabled: boolean;
+  onSelect: (scope: ScopeId) => void;
+}) {
+  return (
+    <div className={styles.scope}>
+      <div className={styles.scopeRow}>
+        {scopes.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            className={`${styles.scopeButton} ${id === selected ? styles.scopeButtonActive : ""}`}
+            disabled={disabled}
+            onClick={() => onSelect(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className={styles.note}>Rewrites {updates}. Everything else stays.</p>
     </div>
   );
 }
@@ -503,6 +604,7 @@ function LocaleRow({
   pending,
   publishing,
   isCurrent,
+  updates,
   error,
   onTranslate,
   onPublish,
@@ -514,6 +616,8 @@ function LocaleRow({
   publishing: boolean;
   /** The entry the sidebar is already open on — no point offering to open it. */
   isCurrent: boolean;
+  /** Fields this row's button rewrites; null when the locale is translated in full. */
+  updates: string | null;
   error?: string;
   onTranslate: () => void;
   onPublish: () => void;
@@ -547,6 +651,7 @@ function LocaleRow({
             type="button"
             className={styles.button}
             disabled={busy}
+            title={updates ? `Rewrites ${updates}` : undefined}
             onClick={onTranslate}
           >
             {pending

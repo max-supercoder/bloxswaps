@@ -13,6 +13,7 @@ import type {
   CmaEntryFields,
   SourceIssue,
   TargetLocale,
+  TranslatableField,
   TranslateResult,
 } from "./translate-blog.types";
 
@@ -349,12 +350,13 @@ export function checkSource(entry: CmaEntry): SourceIssue[] {
   return issues;
 }
 
-/** DeepL characters one target locale costs for this entry. */
-export function countTranslatableChars(entry: CmaEntry): number {
-  return configFor(entry).translate.reduce(
-    (total, spec) => total + charsOf(entry.fields, spec),
-    0,
-  );
+/** What a run can translate here, and what each field costs per locale. */
+export function countCharsByField(entry: CmaEntry): TranslatableField[] {
+  return configFor(entry).translate.map((spec) => ({
+    id: spec.id,
+    kind: spec.kind,
+    chars: charsOf(entry.fields, spec),
+  }));
 }
 
 async function translateField(
@@ -395,6 +397,7 @@ async function updateTranslation(
   config: TypeConfig,
   existing: CmaEntry,
   entryFields: Record<string, Record<string, unknown>>,
+  managedFieldIds: string[],
   cmaToken: string,
 ): Promise<{
   entryId: CmaEntry["sys"]["id"];
@@ -404,18 +407,27 @@ async function updateTranslation(
   if (config.slug === "fromTitle" && publishedSlug)
     entryFields.slug = { "en-US": publishedSlug };
 
-  entryFields.alternates = existing.fields.alternates || { "en-US": [] };
+  // The CMA replaces the whole entry on a PUT, so everything this run didn't
+  // produce is carried over: fields a partial run left alone, and fields no
+  // config manages (faq). The managed ones are dropped first, so a field the
+  // source no longer has clears its translation instead of lingering.
+  const merged: Record<string, unknown> = { ...existing.fields };
+  for (const id of managedFieldIds) delete merged[id];
+  Object.assign(merged, entryFields, {
+    alternates: existing.fields.alternates || { "en-US": [] },
+  });
+
   const updated = await cma.updateEntry(
     existing.sys.id,
     existing.sys.version,
-    entryFields,
+    merged,
     cmaToken,
   );
   await cma.publishEntry(existing.sys.id, updated.sys.version, cmaToken);
 
   return {
     entryId: existing.sys.id,
-    slug: (entryFields.slug?.["en-US"] as string) ?? null,
+    slug: (merged.slug as CmaEntryFields["slug"])?.["en-US"] ?? null,
   };
 }
 
@@ -423,6 +435,7 @@ export async function translateEntry(
   sourceEntry: CmaEntry,
   alternates: CmaEntry[],
   targetLocales?: readonly TargetLocale[],
+  fieldIds?: readonly string[],
 ): Promise<TranslateResult> {
   const deeplKey = env.deeplApiKey;
   const cmaToken = env.managementToken;
@@ -462,6 +475,15 @@ export async function translateEntry(
   if (!selectedTargets.length)
     throw new Error("No translatable target locales were selected");
 
+  // A partial run redoes only these fields and leaves the rest of the existing
+  // translation alone. A locale with no translation yet is always done in full —
+  // a new entry built from a subset would be missing its required fields.
+  const scopedSpecs = fieldIds?.length
+    ? config.translate.filter((spec) => fieldIds.includes(spec.id))
+    : config.translate;
+  if (!scopedSpecs.length)
+    throw new Error("No translatable fields were selected");
+
   const linkedByField = new Map<string, Map<string, EntryLink>>();
   for (const id of config.localizedLinks)
     linkedByField.set(
@@ -476,18 +498,18 @@ export async function translateEntry(
 
   for (const targetLocale of selectedTargets) {
     const targetLang = resolveTargetLang(targetLocale);
+    const existingId = existingMap.get(targetLocale);
+    const specs = existingId ? scopedSpecs : config.translate;
 
     const translated = await Promise.all(
-      config.translate.map((spec) =>
-        translateField(spec, fields, targetLang, deeplKey),
-      ),
+      specs.map((spec) => translateField(spec, fields, targetLang, deeplKey)),
     );
 
     const entryFields: Record<string, Record<string, unknown>> = {
       language: languageLink(targetLocale),
     };
 
-    config.translate.forEach((spec, i) => {
+    specs.forEach((spec, i) => {
       const value = translated[i];
       if (value === undefined) {
         if (spec.required)
@@ -519,14 +541,15 @@ export async function translateEntry(
     }
 
     // Candidate slug for a translation that doesn't exist yet — an existing one
-    // keeps the slug it was published with (see updateTranslation).
+    // keeps the slug it was published with (see updateTranslation). A partial
+    // run that skipped the title has nothing to mint from, and doesn't need to.
     let slug: string | null = null;
     if (config.slug === "fromTitle") {
-      slug = slugify(
-        (entryFields[config.slugFromField ?? "title"]?.["en-US"] as string) ??
-          "",
-      );
-      entryFields.slug = { "en-US": slug };
+      const title = entryFields[config.slugFromField ?? "title"]?.["en-US"];
+      if (typeof title === "string" && title) {
+        slug = slugify(title);
+        entryFields.slug = { "en-US": slug };
+      }
     } else if (config.slug === "copy") {
       slug = (fields.slug?.["en-US"] as string) ?? null;
       if (slug != null) entryFields.slug = { "en-US": slug };
@@ -542,7 +565,7 @@ export async function translateEntry(
 
     let entryId: CmaEntry["sys"]["id"];
     let created = false;
-    const existingId = existingMap.get(targetLocale);
+    const managedFieldIds = specs.map((spec) => spec.id);
 
     if (existingId) {
       const existing = await cma.getEntry(existingId, cmaToken);
@@ -550,6 +573,7 @@ export async function translateEntry(
         config,
         existing,
         entryFields,
+        managedFieldIds,
         cmaToken,
       ));
     } else {
@@ -583,6 +607,7 @@ export async function translateEntry(
           config,
           existing,
           entryFields,
+          managedFieldIds,
           cmaToken,
         ));
       } else {
