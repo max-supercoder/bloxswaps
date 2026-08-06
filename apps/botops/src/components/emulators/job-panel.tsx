@@ -73,7 +73,7 @@ const stepTone = (
 };
 
 function StepRail({ job }: { job: ProvisionJob }) {
-  // -1 before the first step, and for a rename, which walks none of them
+  // -1 before the job enters its first step
   const reached = job.step === null ? -1 : PROVISION_STEPS.indexOf(job.step);
 
   return (
@@ -283,7 +283,8 @@ export function JobPanel({ ip, jobId, onClose }: JobPanelProps) {
       )}
 
       <div className="flex flex-col gap-2.5 px-pane py-[11px]">
-        <StepRail job={job} />
+        {/* Only a provision walks the steps; the host still stamps a rename 'configuring' */}
+        {job.action === "provision" && <StepRail job={job} />}
         {job.message && (
           <p className="text-[11.5px] text-muted leading-[1.5]">
             {job.message}

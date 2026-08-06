@@ -1,7 +1,7 @@
 "use client";
 
 import { CAPACITY_AXIS_LABEL } from "@botops/src/lib/host-capacity";
-import type { CapacityAxis, HostCapacity } from "@botops/src/types/emulator";
+import type { HostCapacity } from "@botops/src/types/emulator";
 import {
   Bar,
   BarChart,
@@ -80,6 +80,3 @@ export function CapacityChart({ capacity }: { capacity: HostCapacity }) {
     </div>
   );
 }
-
-export const isBinding = (axis: CapacityAxis, capacity: HostCapacity) =>
-  capacity.bindingAxis === axis;

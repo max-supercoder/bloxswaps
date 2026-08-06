@@ -23,17 +23,20 @@ try {
   $index = Get-InstanceIndex $adbPort
   $mgr = Join-Path (Resolve-MuMuDir) 'MuMuManager.exe'
 
-  # A restart cannot fix a local_connect instance - it comes back bound to loopback and just as
-  # unreachable - so report it instead of reporting a restart that worked.
-  $adbMode = Get-InstanceAdbMode -Settings (Get-InstanceSettings -ManagerPath $mgr -Index $index)
-  if ($adbMode -and $adbMode -ne 'remote_connect') {
-    Write-Result $nonce 'ADB_REMOTE_DISABLED' "adb debug mode is $adbMode - switch the instance to remote_connect while it is shut down"
-    return
-  }
-
   & $mgr control -v $index shutdown 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) { Write-Result $nonce 'ERROR' "shutdown failed for index $index ($LASTEXITCODE)"; return }
   Start-Sleep -Seconds 5
+
+  # The instance is off, which is the only window where adb-remote, root and the fingerprint persist -
+  # so enforce all three here rather than detecting drift and refusing. Silent when it works: an
+  # emulator that quietly drifted is fixed on its next restart instead of waiting on a human.
+  $unenforced = @(Set-InstanceBaseline -ManagerPath $mgr -Index $index)
+  if ($unenforced) {
+    # Only adb-remote leaves the guest unreachable, and that is the one the bot service alerts on
+    $status = if ($unenforced -contains 'adb remote') { 'ADB_REMOTE_DISABLED' } else { 'ERROR' }
+    Write-Result $nonce $status "could not enforce $($unenforced -join ', ') on index $index - fix it in the MuMu window"
+    return
+  }
 
   # Free the stable port before booting. A proxy left holding it is what makes MuMu pick the next port
   # up and keeps the instance permanently drifted.

@@ -121,9 +121,6 @@ const HostMetricsSchema = z.object({
   emulators: jsonArray(HostEmulatorSchema),
 });
 
-export type HostDisk = z.infer<typeof HostDiskSchema>;
-export type HostGpu = z.infer<typeof HostGpuSchema>;
-export type HostEmulator = z.infer<typeof HostEmulatorSchema>;
 export type HostMetrics = z.infer<typeof HostMetricsSchema>;
 export type EmulatorFingerprint = z.infer<typeof EmulatorFingerprintSchema>;
 export type EmulatorRuntimeFingerprint = z.infer<

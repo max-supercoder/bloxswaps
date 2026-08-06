@@ -7,6 +7,14 @@ $ADB_PORT_STRIDE = 32
 # stale-proxy sweep is allowed to touch.
 $MAX_INSTANCE_INDEX = 31
 
+# The instance every clone is cut from, and the fingerprint every instance on the host must wear.
+# It differs per host, so it is always read - never a fleet-wide constant.
+$TEMPLATE_INSTANCE_INDEX = 1
+
+# shell_config.json mirrors the adb mode as a number. Only these two have been observed on any host;
+# close_connect exists in MuMu's binary but no instance has ever been in it, so it is not offered.
+$ADB_MODE_NUMERIC = @{ local_connect = '0'; remote_connect = '2' }
+
 function Get-StableAdbPort {
   param([Parameter(Mandatory)][int]$Index)
   $ADB_PORT_BASE + $ADB_PORT_STRIDE * $Index
@@ -111,17 +119,88 @@ function Test-FingerprintMatch {
   $Fingerprint.miit -eq $Template.miit -and $Fingerprint.imei -eq $Template.imei
 }
 
-# ADB remote is not a MuMuManager setting - it lives in the instance's customer_config.json, and
-# device_thumbnail is the only path into the instance directory. Reported as the last dotted segment
-# of e.g. "other_setting.adb_debug_setting.mode.remote_connect".
+# device_thumbnail is the cheapest path into an instance's directory, but some MuMu 12.0 builds omit
+# the key entirely, so fall back to the vms folder whose name ends in this index. Matching on "*-$Index"
+# cannot catch a longer index: "...-12" does not end in "-2".
+function Resolve-InstanceDir {
+  param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][int]$Index)
+  if ($Settings.device_thumbnail) { return (Split-Path (Split-Path $Settings.device_thumbnail)) }
+  $vms = Join-Path (Split-Path (Resolve-MuMuDir)) 'vms'
+  $dir = Get-ChildItem $vms -Directory -Filter "*-$Index" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $dir) { throw "No instance directory for index $Index under $vms" }
+  $dir.FullName
+}
+
+# ADB remote is not a MuMuManager setting - it lives in the instance's customer_config.json. Reported
+# as the last dotted segment of e.g. "other_setting.adb_debug_setting.mode.remote_connect".
 function Get-InstanceAdbMode {
-  param([Parameter(Mandatory)]$Settings)
-  if (-not $Settings.device_thumbnail) { return $null }
-  $config = Join-Path (Split-Path (Split-Path $Settings.device_thumbnail)) 'configs\customer_config.json'
+  param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][int]$Index)
+  $config = Join-Path (Resolve-InstanceDir -Settings $Settings -Index $Index) 'configs\customer_config.json'
   if (-not (Test-Path $config)) { return $null }
   $choose = (Get-Content $config -Raw | ConvertFrom-Json).setting.other_setting.adb_debug_setting.mode.choose
   if (-not $choose) { return $null }
   ($choose -split '\.')[-1]
+}
+
+# Not a MuMuManager setting, so this edits the two files MuMu reads at launch. They are UTF-8 with no
+# BOM and PowerShell 5.1's Set-Content adds one, hence the byte-wise write. The .nemu that actually
+# carries the bind address is regenerated from these on every launch, so it is never edited directly.
+function Set-InstanceAdbMode {
+  param(
+    [Parameter(Mandatory)]$Settings,
+    [Parameter(Mandatory)][int]$Index,
+    [Parameter(Mandatory)][ValidateSet('local_connect', 'remote_connect')][string]$Mode
+  )
+  $configs = Join-Path (Resolve-InstanceDir -Settings $Settings -Index $Index) 'configs'
+  $utf8 = New-Object System.Text.UTF8Encoding($false)
+
+  # The value carries its own key path, so matching on it cannot hit the sibling quit_setting.choose
+  $customer = Join-Path $configs 'customer_config.json'
+  [IO.File]::WriteAllText(
+    $customer,
+    [regex]::Replace([IO.File]::ReadAllText($customer), 'other_setting\.adb_debug_setting\.mode\.\w+', "other_setting.adb_debug_setting.mode.$Mode"),
+    $utf8)
+
+  $shell = Join-Path $configs 'shell_config.json'
+  [IO.File]::WriteAllText(
+    $shell,
+    [regex]::Replace([IO.File]::ReadAllText($shell), '("adb_debug"\s*:\s*\{\s*"mode"\s*:\s*")\d+(")', '${1}' + $ADB_MODE_NUMERIC[$Mode] + '${2}'),
+    $utf8)
+}
+
+function Set-InstanceRoot {
+  param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index, [Parameter(Mandatory)][bool]$Enabled)
+  & $ManagerPath setting -v $Index -k root_permission -val $Enabled.ToString().ToLower() 2>&1 | Out-Null
+}
+
+# The three settings an emulator needs to be usable, enforced together because they share one window:
+# all of them only persist while the instance is OFF. Each write is read back, and the names of the
+# ones that did not take are returned - an empty result means the instance is now correct.
+function Set-InstanceBaseline {
+  param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index)
+  $failures = @()
+  $settings = Get-InstanceSettings -ManagerPath $ManagerPath -Index $Index
+
+  if ((Get-InstanceAdbMode -Settings $settings -Index $Index) -ne 'remote_connect') {
+    Set-InstanceAdbMode -Settings $settings -Index $Index -Mode 'remote_connect'
+    if ((Get-InstanceAdbMode -Settings $settings -Index $Index) -ne 'remote_connect') { $failures += 'adb remote' }
+  }
+
+  if ($settings.root_permission -ne 'true') {
+    Set-InstanceRoot -ManagerPath $ManagerPath -Index $Index -Enabled $true
+    if ((Get-InstanceSettings -ManagerPath $ManagerPath -Index $Index).root_permission -ne 'true') { $failures += 'root' }
+  }
+
+  # Reading the template every time is deliberate: each host has its own, and a clone that drifted
+  # wears a device identity the executor does not recognise.
+  $template = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $TEMPLATE_INSTANCE_INDEX)
+  if (-not (Test-FingerprintMatch -Fingerprint (Get-InstanceFingerprint -Settings $settings) -Template $template)) {
+    Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $Index -Fingerprint $template
+    $after = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $Index)
+    if (-not (Test-FingerprintMatch -Fingerprint $after -Template $template)) { $failures += 'fingerprint' }
+  }
+
+  $failures
 }
 
 function Get-RunningInstances {

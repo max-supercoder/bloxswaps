@@ -16,7 +16,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { fleetKeys } from "../fleet/useFleetQuery";
 
-export const emulatorKeys = {
+const emulatorKeys = {
   all: ["emulators"] as const,
   inventory: (ip: Bot["ip"]) => [...emulatorKeys.all, "inventory", ip] as const,
   metrics: (ip: Bot["ip"]) => [...emulatorKeys.all, "metrics", ip] as const,
