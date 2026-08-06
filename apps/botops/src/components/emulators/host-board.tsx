@@ -44,7 +44,7 @@ interface HostBoardProps {
 
 export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
   const { data, error, isFetching, refetch } = useEmulatorInventory(host.ip);
-  // Its own read: the host moves on its own, and a failure here must not hide the inventory
+  // Its own read: the host moves on its own, so neither read may hide the other's result
   const { data: metrics, history } = useHostMetricsHistory(host.ip);
   const [provisioning, setProvisioning] = useState(false);
   const [renaming, setRenaming] = useState<EmulatorInstance | null>(null);
@@ -103,24 +103,23 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
         />
       )}
 
-      {data && (
-        <>
-          <HostSummary host={host} inventory={data} />
-          {metrics && <HostStats history={history} metrics={metrics} />}
-          {data.instances.length === 0 ? (
-            <EmptyState
-              message={`MuMu on ${host.label} reports no instance at all — not even a Template.`}
-            />
-          ) : (
-            <InstanceTable
-              bots={onHost}
-              inventory={data}
-              onRename={setRenaming}
-              onWire={setWiring}
-            />
-          )}
-        </>
-      )}
+      {data && <HostSummary host={host} inventory={data} />}
+
+      {metrics && <HostStats history={history} metrics={metrics} />}
+
+      {data &&
+        (data.instances.length === 0 ? (
+          <EmptyState
+            message={`MuMu on ${host.label} reports no instance at all — not even a Template.`}
+          />
+        ) : (
+          <InstanceTable
+            bots={onHost}
+            inventory={data}
+            onRename={setRenaming}
+            onWire={setWiring}
+          />
+        ))}
 
       {provisioning && data && (
         <ProvisionDialog

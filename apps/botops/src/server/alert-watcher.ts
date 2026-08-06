@@ -77,17 +77,17 @@ const readCookieTrouble = async (
 
   const checks: CookieCheck[] = [];
   for (const { cookie } of cookies) {
-    const check = await checkCookie(botId, cookie);
-    // `state` already separates a challenge 403 from a refusal, so the status only tells them apart
-    if (check.state === "rejected" && check.status === 403) {
-      return { state: "banned", message: check.message };
-    }
-    checks.push(check);
+    checks.push(await checkCookie(botId, cookie));
   }
 
   // One rejected cookie is what rotation is for; every one rejected is a bot that cannot log in
   if (!checks.every((check) => check.state === "rejected")) return null;
-  return { state: "invalid", message: checks[0]?.message ?? null };
+
+  // `state` already separated a challenge 403 from a refusal, so the status only tells them apart
+  const banned = checks.find((check) => check.status === 403);
+  return banned
+    ? { state: "banned", message: banned.message }
+    : { state: "invalid", message: checks[0]?.message ?? null };
 };
 
 const botAlert = (bot: BotState): PushPayload => ({

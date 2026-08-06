@@ -53,12 +53,31 @@ function Save-Status {
 # adb and MuMuManager write ordinary chatter to stderr - "daemon not running; starting now" on adb's
 # first call, "already connected" on later ones - and under $ErrorActionPreference = 'Stop' any of it
 # is a terminating error. That failed a real provision job the moment it started, so every external
-# call goes through here: stderr is captured as text, and only the exit code decides success.
+# call goes through here and only the exit code decides success.
+#
+# Output holds stdout ALONE. Merging the two streams was the first attempt, and it corrupted every
+# value the caller reads: "daemon not running" landed in front of an android_id, a getprop brand and
+# the boot_completed flag. 2>&1 wraps each stderr line in an ErrorRecord, so the type separates them.
 function Invoke-Native {
   param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string[]]$Arguments)
   $ErrorActionPreference = 'Continue'
-  $output = & $Path @Arguments 2>&1 | ForEach-Object { "$_" }
-  [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = ($output -join "`n").Trim() }
+  $stdout = [Collections.Generic.List[string]]::new()
+  $stderr = [Collections.Generic.List[string]]::new()
+  & $Path @Arguments 2>&1 | ForEach-Object {
+    if ($_ -is [Management.Automation.ErrorRecord]) { $stderr.Add("$_") } else { $stdout.Add("$_") }
+  }
+  [pscustomobject]@{
+    ExitCode    = $LASTEXITCODE
+    Output      = ($stdout -join "`n").Trim()
+    Diagnostics = ($stderr -join "`n").Trim()
+  }
+}
+
+# A failing tool reports why on stderr, so that is what a throw has to quote - Output is the
+# fallback for the ones that report on stdout instead.
+function Get-NativeError {
+  param([Parameter(Mandatory)][psobject]$Result)
+  if ($Result.Diagnostics) { $Result.Diagnostics } else { $Result.Output }
 }
 
 function Connect-Instance {
@@ -93,14 +112,14 @@ function Start-Instance {
   # and that drift is permanent.
   Remove-AdbProxy (Get-StableAdbPort $Index)
   $launch = Invoke-Native -Path $ManagerPath -Arguments @('control', '-v', "$Index", 'launch')
-  if ($launch.ExitCode -ne 0) { throw "launch failed for index $Index ($($launch.ExitCode)): $($launch.Output)" }
+  if ($launch.ExitCode -ne 0) { throw "launch failed for index $Index ($($launch.ExitCode)): $(Get-NativeError $launch)" }
   Wait-AdbListener -Index $Index -TimeoutSeconds $BOOT_TIMEOUT_SECONDS
 }
 
 function Stop-Instance {
   param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index)
   $stop = Invoke-Native -Path $ManagerPath -Arguments @('control', '-v', "$Index", 'shutdown')
-  if ($stop.ExitCode -ne 0) { throw "shutdown failed for index $Index ($($stop.ExitCode)): $($stop.Output)" }
+  if ($stop.ExitCode -ne 0) { throw "shutdown failed for index $Index ($($stop.ExitCode)): $(Get-NativeError $stop)" }
   $deadline = (Get-Date).AddSeconds($SHUTDOWN_TIMEOUT_SECONDS)
   while ((Get-Date) -lt $deadline) {
     if (-not (Get-RunningInstances | Where-Object { $_.Index -eq $Index })) {

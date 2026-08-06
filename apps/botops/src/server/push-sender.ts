@@ -2,6 +2,7 @@ import { env } from "@botops/env.mts";
 import {
   DEFAULT_PUSH_SUBJECT,
   PUSH_NOTIFICATION_TTL_SECONDS,
+  PUSH_REQUEST_TIMEOUT_MS,
 } from "@botops/src/constants/notifications";
 import type {
   PushPayload,
@@ -32,6 +33,7 @@ const requestOptions = (): RequestOptions => {
       privateKey: WEB_PUSH_PRIVATE_KEY,
     },
     TTL: PUSH_NOTIFICATION_TTL_SECONDS,
+    timeout: PUSH_REQUEST_TIMEOUT_MS,
   };
 };
 

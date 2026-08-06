@@ -12,6 +12,10 @@ export const PUSH_NOTIFICATION_TTL_SECONDS = 30 * 60;
 // VAPID needs a contact the push service can complain to; WEB_PUSH_SUBJECT overrides it
 export const DEFAULT_PUSH_SUBJECT = "mailto:contact@bloxswaps.com";
 
+// Socket timeout per delivery. Node leaves it unbounded, and the sweep skips itself while one is
+// still running, so a push service that accepts the connection and goes quiet stops every alert.
+export const PUSH_REQUEST_TIMEOUT_MS = 10_000;
+
 // The sweep exists because a bot that dies without publishing leaves no snapshot and no event —
 // see deriveBotStatus. It is one Redis read plus one roster read, so it can be this frequent.
 export const ALERT_SWEEP_INTERVAL_MS = 60_000;
