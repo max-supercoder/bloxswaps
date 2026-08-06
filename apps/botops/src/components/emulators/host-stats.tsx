@@ -1,3 +1,4 @@
+import { ResourceGraph } from "@botops/src/components/emulators/resource-graph";
 import { Meter } from "@botops/src/components/ui/meter";
 import { Panel } from "@botops/src/components/ui/panel";
 import {
@@ -5,16 +6,16 @@ import {
   HOST_CPU_WARNING_PERCENT,
 } from "@botops/src/constants/hosts";
 import { pluralize } from "@botops/src/lib/format";
-import type { HostMetrics } from "@botops/src/types/emulator";
+import type { HostMetrics, HostSample } from "@botops/src/types/emulator";
 import type { Severity } from "@botops/src/types/severity";
 import { GaugeIcon } from "@phosphor-icons/react";
 
 const percent = (used: number, total: number) =>
   total > 0 ? Math.round((used / total) * 100) : 0;
 
-// The same thresholds for every resource: nothing here claims to know what a given host can take
-const tone = (used: number, total: number): Severity => {
-  const share = percent(used, total);
+// One set of thresholds for every resource: nothing here claims to know what a given host can take
+const tone = (share: number | null): Severity => {
+  if (share === null) return "unknown";
   if (share >= HOST_CPU_DANGER_PERCENT) return "danger";
   if (share >= HOST_CPU_WARNING_PERCENT) return "warn";
   return "ok";
@@ -22,8 +23,18 @@ const tone = (used: number, total: number): Severity => {
 
 const gb = (mb: number) => Math.round(mb / 1024);
 
-export function HostStats({ metrics }: { metrics: HostMetrics }) {
+export function HostStats({
+  metrics,
+  history,
+}: {
+  metrics: HostMetrics;
+  history: HostSample[];
+}) {
   const memoryUsedMb = metrics.memoryTotalMb - metrics.memoryFreeMb;
+  const memoryShare = percent(memoryUsedMb, metrics.memoryTotalMb);
+  const vramShare = metrics.gpu
+    ? percent(metrics.gpu.vramUsedMb, metrics.gpu.vramTotalMb)
+    : null;
 
   return (
     <Panel
@@ -31,55 +42,48 @@ export function HostStats({ metrics }: { metrics: HostMetrics }) {
       meta={`${pluralize(metrics.runningEmulators, "emulator")} running · read at ${new Date(metrics.readAt).toLocaleTimeString("en-GB")}`}
       title="Host"
     >
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-grid p-pane">
-        {metrics.cpuPercent === null ? (
-          <p className="text-[11px] text-muted">
-            Windows reported no CPU sample
-          </p>
-        ) : (
-          <Meter
-            label="CPU"
-            maxValue={100}
-            severity={tone(metrics.cpuPercent, 100)}
-            value={metrics.cpuPercent}
-            valueLabel={`${Math.round(metrics.cpuPercent)}%`}
-            valueTone="severity"
-          />
-        )}
-
-        <Meter
-          label="Memory"
-          maxValue={metrics.memoryTotalMb}
-          severity={tone(memoryUsedMb, metrics.memoryTotalMb)}
-          value={memoryUsedMb}
-          valueLabel={`${gb(memoryUsedMb)} / ${gb(metrics.memoryTotalMb)} GB`}
-          valueTone="severity"
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-grid p-pane">
+        <ResourceGraph
+          detail={`${metrics.runningEmulators} emulators`}
+          field="cpu"
+          history={history}
+          label="CPU"
+          severity={tone(metrics.cpuPercent)}
         />
-
+        <ResourceGraph
+          detail={`${gb(memoryUsedMb)} / ${gb(metrics.memoryTotalMb)} GB`}
+          field="memory"
+          history={history}
+          label="Memory"
+          severity={tone(memoryShare)}
+        />
         {metrics.gpu && (
-          <Meter
+          <ResourceGraph
+            detail={`${metrics.gpu.vramUsedMb} / ${metrics.gpu.vramTotalMb} MiB`}
+            field="vram"
+            history={history}
             label="VRAM"
-            maxValue={metrics.gpu.vramTotalMb}
-            note={`${metrics.gpu.name} · ${metrics.gpu.utilisation}% utilisation`}
-            severity={tone(metrics.gpu.vramUsedMb, metrics.gpu.vramTotalMb)}
-            value={metrics.gpu.vramUsedMb}
-            valueLabel={`${metrics.gpu.vramUsedMb} / ${metrics.gpu.vramTotalMb} MiB`}
-            valueTone="severity"
+            note={`${metrics.gpu.utilisation}% GPU`}
+            severity={tone(vramShare)}
           />
         )}
-
-        {metrics.disks.map((disk) => (
-          <Meter
-            key={disk.drive}
-            label={`Disk ${disk.drive}`}
-            maxValue={disk.totalGb}
-            severity={tone(disk.totalGb - disk.freeGb, disk.totalGb)}
-            value={disk.totalGb - disk.freeGb}
-            valueLabel={`${disk.freeGb} GB free of ${disk.totalGb}`}
-            valueTone="severity"
-          />
-        ))}
       </div>
+
+      {metrics.disks.length > 0 && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-grid border-separator border-t px-pane py-[11px]">
+          {metrics.disks.map((disk) => (
+            <Meter
+              key={disk.drive}
+              label={`Disk ${disk.drive}`}
+              maxValue={disk.totalGb}
+              severity={tone(percent(disk.totalGb - disk.freeGb, disk.totalGb))}
+              value={disk.totalGb - disk.freeGb}
+              valueLabel={`${disk.freeGb} GB free of ${disk.totalGb}`}
+              valueTone="severity"
+            />
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 border-separator border-t px-pane py-2 text-[10.5px] text-muted">
         <span>{metrics.hostname}</span>
@@ -92,6 +96,7 @@ export function HostStats({ metrics }: { metrics: HostMetrics }) {
             {new Date(metrics.adbRemapRanAt).toLocaleTimeString("en-GB")}
           </span>
         )}
+        {history.length < 2 && <span>graph fills as readings arrive</span>}
       </div>
     </Panel>
   );

@@ -38,8 +38,12 @@ export const MAX_PROVISION_NAMES = 8;
 // Every poll is an SSH round trip to the emulator host, so it is paced like the lobby read
 export const EMULATOR_JOB_POLL_INTERVAL_MS = 10_000;
 
-// Slower than the job poll: this answers "can the host take another bot", which moves over minutes
-export const HOST_METRICS_POLL_INTERVAL_MS = 30_000;
+// Every sample is an SSH round trip, so this is the floor a rolling graph can be fed at
+export const HOST_METRICS_POLL_INTERVAL_MS = 15_000;
+
+// Roughly 15 minutes of history at the poll interval above. The graph starts empty and fills as
+// samples land - there is nowhere to read a host's past from, so it can only be accumulated live.
+export const HOST_METRICS_HISTORY_LENGTH = 60;
 
 // The name reaches PowerShell down an ssh command line, so nothing a shell would read is allowed
 export const EMULATOR_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;

@@ -90,6 +90,15 @@ export interface HostMetrics {
   runningEmulators: number;
 }
 
+// One reading of the three resources, as a percentage, for the rolling graphs. Null where the host
+// reports nothing for that resource - a gap in the line, never a zero.
+export interface HostSample {
+  readAt: HostMetrics["readAt"];
+  cpu: number | null;
+  memory: number;
+  vram: number | null;
+}
+
 export type ProvisionAction = (typeof PROVISION_ACTIONS)[number];
 export type ProvisionJobState = (typeof PROVISION_JOB_STATES)[number];
 export type ProvisionStep = (typeof PROVISION_STEPS)[number];
