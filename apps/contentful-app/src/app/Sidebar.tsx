@@ -463,11 +463,15 @@ function Usage({ usage }: { usage: DeeplUsage }) {
 
   return (
     <div className={styles.usage}>
-      <div className={styles.progressText}>
+      <div
+        className={styles.progressText}
+        title={`${usage.characterCount.toLocaleString()} characters translated this billing period`}
+      >
         <span>DeepL usage</span>
         <span className={styles.code}>
-          {formatChars(usage.characterCount)}
-          {unlimited ? "" : ` / ${formatChars(usage.characterLimit)}`}
+          {unlimited
+            ? `${formatChars(usage.characterCount)} chars this period`
+            : `${formatChars(usage.characterCount)} / ${formatChars(usage.characterLimit)} chars`}
         </span>
       </div>
       {!unlimited && (
