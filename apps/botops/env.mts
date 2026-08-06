@@ -26,6 +26,11 @@ export const env = createEnv({
     WEB_PUSH_PRIVATE_KEY: z.string().optional(),
     // Who a push service contacts about us — VAPID requires a mailto: or https: URL, not a name
     WEB_PUSH_SUBJECT: z.string().optional(),
+    // NegTVN solves a bot's game-join captcha from its cookie, and charges for it. Optional on
+    // purpose: with no key the console still runs and the solve action says it is unconfigured.
+    NEGTVN_KEY: z.string().optional(),
+    // Only ever set to point a deployment at something other than NEGTVN_DEFAULT_BASE_URL
+    NEGTVN_BASE_URL: z.string().url().optional(),
   },
   runtimeEnv: {
     REDIS_URL: process.env.REDIS_URL,
@@ -41,6 +46,8 @@ export const env = createEnv({
     WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY,
     WEB_PUSH_PRIVATE_KEY: process.env.WEB_PUSH_PRIVATE_KEY,
     WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,
+    NEGTVN_KEY: process.env.NEGTVN_KEY,
+    NEGTVN_BASE_URL: process.env.NEGTVN_BASE_URL,
   },
 });
 
