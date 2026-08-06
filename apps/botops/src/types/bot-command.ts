@@ -1,5 +1,10 @@
 import type { Bot, BotTrade, User } from "@bloxswaps/database";
 import type { OperatorMessageType } from "../constants/lobby";
+import type {
+  EmulatorInstance,
+  ProvisionJob,
+  ProvisionRequest,
+} from "./emulator";
 import type { LobbyPlayer } from "./lobby-player";
 
 // An omitted botId means "whichever bot is available" — the gateway resolves it via getAvailableBot
@@ -47,7 +52,30 @@ export type BotCommand =
       botId: Bot["id"];
       targetUserId?: LobbyPlayer["userId"];
     }
-  | { name: "staggeredRestart"; botIds: Bot["id"][] };
+  | { name: "staggeredRestart"; botIds: Bot["id"][] }
+  // Emulator work is addressed by host ip: the emulator being provisioned has no bot row yet
+  | { name: "getEmulatorInventory"; ip: Bot["ip"] }
+  | {
+      name: "provisionEmulator";
+      ip: Bot["ip"];
+      names: ProvisionRequest["names"];
+      androidId?: ProvisionRequest["androidId"];
+      template?: ProvisionRequest["template"];
+    }
+  | { name: "getProvisionStatus"; ip: Bot["ip"]; jobId: ProvisionJob["jobId"] }
+  | {
+      name: "renameEmulator";
+      ip: Bot["ip"];
+      index: EmulatorInstance["index"];
+      // The gateway takes this as `name`, which is already this union's discriminant — see
+      // wirePayload in server/bot-gateway.ts, the one place a command is turned into a payload
+      emulatorName: EmulatorInstance["name"];
+    }
+  | {
+      name: "probeEmulatorAdb";
+      ip: Bot["ip"];
+      adbPort: NonNullable<Bot["adbPort"]>;
+    };
 
 export type BotCommandName = BotCommand["name"];
 
@@ -55,6 +83,8 @@ export type BotCommandName = BotCommand["name"];
 export interface BotCommandAck {
   success: boolean;
   message: string;
+  // The emulator handlers answer with a payload; every other command answers with the message alone
+  data?: unknown;
 }
 
 export interface LobbyTrade {

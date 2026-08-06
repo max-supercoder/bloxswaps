@@ -127,7 +127,9 @@ the hash. This never goes through `apps/api`.
 - **The audit log's backing store.** No Prisma table records operator commands and `apps/api`
   exposes no endpoint, so `GET /api/audit` returns `501` and the screen shows its error state.
   Every command is logged to stdout with its actor in the meantime.
-- **The eight new Socket.IO events.** The bot gateway does not emit or accept them yet.
+- **The remaining new Socket.IO events.** The bot gateway accepts the five emulator events
+  (`getEmulatorInventory`, `provisionEmulator`, `getProvisionStatus`, `renameEmulator`,
+  `probeEmulatorAdb`); the rest it does not emit or accept yet.
 - **The host-metrics agent.** CPU, RAM, uptime, adb health and the restart queue per emulator host
   have no source; the host screen renders "Not reported" rather than a zero an operator might act on.
 - **Mobile layout.** Desktop-first, single breakpoint. The console assumes a wide screen.

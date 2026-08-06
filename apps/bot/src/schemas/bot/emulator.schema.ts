@@ -1,0 +1,117 @@
+import { z } from "zod";
+
+// PowerShell's ConvertTo-Json collapses a one-element array to a bare object, so accept both forms.
+const jsonArray = <TItem extends z.ZodTypeAny>(item: TItem) =>
+  z.preprocess(
+    (value) =>
+      value === null || value === undefined
+        ? []
+        : Array.isArray(value)
+          ? value
+          : [value],
+    z.array(item),
+  );
+
+// A phone_* key MuMu has never held is absent from the host's JSON, so no field is guaranteed.
+const EmulatorFingerprintSchema = z.object({
+  brand: z.string().nullish(),
+  model: z.string().nullish(),
+  miit: z.string().nullish(),
+  imei: z.string().nullish(),
+});
+
+// Android exposes only two of the four as properties — ro.product.brand and ro.product.model. MuMu
+// writes all four in one pass, so these two are what proves the write took.
+const EmulatorRuntimeFingerprintSchema = z.object({
+  brand: z.string().nullish(),
+  miit: z.string().nullish(),
+});
+
+const EmulatorInstanceSchema = z.object({
+  index: z.number().int(),
+  name: z.string(),
+  stablePort: z.number().int(),
+  running: z.boolean(),
+  // Last dotted segment of MuMu's adb_debug_setting: local_connect | remote_connect | close_connect.
+  // Null on a build that omits device_thumbnail, or a clone with no customer_config.json yet.
+  adbMode: z.string().nullish(),
+  livePort: z.number().int().nullish(),
+  fingerprint: EmulatorFingerprintSchema,
+  fingerprintMatchesTemplate: z.boolean(),
+});
+
+const EmulatorInventorySchema = z.object({
+  readAt: z.string(),
+  hostname: z.string(),
+  mumuDir: z.string(),
+  maxIndex: z.number().int(),
+  // null once every index up to maxIndex is taken
+  nextFreeIndex: z.number().int().nullish(),
+  template: EmulatorFingerprintSchema.extend({ index: z.number().int() }),
+  instances: jsonArray(EmulatorInstanceSchema),
+});
+
+const ProvisionResultSchema = z.object({
+  index: z.number().int(),
+  name: z.string(),
+  stablePort: z.number().int(),
+  // A rename never boots the guest, so only a provision job fills these in.
+  fingerprint: EmulatorFingerprintSchema.nullish(),
+  // What Android actually reported. `fingerprint` is the persisted config, which on a mismatch
+  // still holds the template values that were written, so only this can show the "actual" half.
+  runtimeFingerprint: EmulatorRuntimeFingerprintSchema.nullish(),
+  fingerprintMatchesTemplate: z.boolean().nullish(),
+  androidId: z.string().nullish(),
+  adbOk: z.boolean().nullish(),
+  error: z.string().nullish(),
+});
+
+const ProvisionJobSchema = z.object({ jobId: z.string().uuid() });
+
+const ProvisionStatusSchema = z.object({
+  jobId: z.string().uuid(),
+  // Null for a job this host has never heard of, which answers with a state and nothing else.
+  action: z.string().nullish(),
+  state: z.enum(["running", "ready", "fingerprint-mismatch", "error"]),
+  step: z.string().nullish(),
+  message: z.string().nullish(),
+  startedAt: z.string().nullish(),
+  finishedAt: z.string().nullish(),
+  // The expected half of expected-vs-actual: the Template fingerprint this job cloned from.
+  template: EmulatorFingerprintSchema.nullish(),
+  results: jsonArray(ProvisionResultSchema),
+});
+
+export type EmulatorFingerprint = z.infer<typeof EmulatorFingerprintSchema>;
+export type EmulatorRuntimeFingerprint = z.infer<
+  typeof EmulatorRuntimeFingerprintSchema
+>;
+export type EmulatorInstance = z.infer<typeof EmulatorInstanceSchema>;
+export type EmulatorInventory = z.infer<typeof EmulatorInventorySchema>;
+export type ProvisionJob = z.infer<typeof ProvisionJobSchema>;
+export type ProvisionResult = z.infer<typeof ProvisionResultSchema>;
+export type ProvisionStatus = z.infer<typeof ProvisionStatusSchema>;
+
+const validator =
+  <TSchema extends z.ZodTypeAny>(schema: TSchema, label: string) =>
+  (raw: unknown): z.infer<TSchema> => {
+    const result = schema.safeParse(raw);
+    if (!result.success)
+      throw new Error(
+        `${label} from the emulator host is malformed: ${JSON.stringify(result.error.format())}`,
+      );
+    return result.data;
+  };
+
+export const validateEmulatorInventory = validator(
+  EmulatorInventorySchema,
+  "Emulator inventory",
+);
+export const validateProvisionJob = validator(
+  ProvisionJobSchema,
+  "Provision job id",
+);
+export const validateProvisionStatus = validator(
+  ProvisionStatusSchema,
+  "Provision status",
+);
