@@ -1,6 +1,7 @@
 "use client";
 
 import type { Bot } from "@bloxswaps/database";
+import { BotPicker } from "@botops/src/components/emulators/bot-picker";
 import { useRenameEmulator } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import type { BotState } from "@botops/src/types/bot-state";
 import type {
@@ -8,15 +9,7 @@ import type {
   ProvisionJob,
 } from "@botops/src/types/emulator";
 import type { HostState } from "@botops/src/types/host-state";
-import {
-  Button,
-  Input,
-  Label,
-  ListBox,
-  Modal,
-  Select,
-  TextField,
-} from "@heroui/react";
+import { Button, Input, Label, Modal, TextField } from "@heroui/react";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -44,10 +37,6 @@ export function RenameDialog({
   const [botId, setBotId] = useState<Bot["id"] | null>(null);
   const [name, setName] = useState(instance.name);
   const rename = useRenameEmulator();
-
-  const ordered = [...bots].sort((left, right) =>
-    left.name.localeCompare(right.name),
-  );
 
   const pickBot = (nextBotId: Bot["id"]) => {
     setBotId(nextBotId);
@@ -90,36 +79,12 @@ export function RenameDialog({
           <Modal.Body className="flex flex-col gap-[13px]">
             <div className="flex flex-col gap-1">
               <span className={FIELD_LABEL}>Take the number from</span>
-              <Select
-                aria-label="Bot whose number the emulator takes"
-                className="w-full"
-                onChange={(key) => {
-                  const selected = Array.isArray(key) ? key[0] : key;
-                  if (selected !== null && selected !== undefined) {
-                    pickBot(String(selected));
-                  }
-                }}
-                placeholder="Pick a bot"
-                value={botId ?? ""}
-              >
-                <Select.Trigger className="h-9">
-                  <Select.Value className="text-[11.5px]" />
-                  <Select.Indicator className="text-muted" />
-                </Select.Trigger>
-                <Select.Popover className="rounded-md border border-border bg-overlay">
-                  <ListBox>
-                    {ordered.map((bot) => (
-                      <ListBox.Item
-                        id={bot.botId}
-                        key={bot.botId}
-                        textValue={bot.name}
-                      >
-                        {bot.name}
-                      </ListBox.Item>
-                    ))}
-                  </ListBox>
-                </Select.Popover>
-              </Select>
+              <BotPicker
+                botId={botId}
+                bots={bots}
+                label="Bot whose number the emulator takes"
+                onPick={pickBot}
+              />
             </div>
 
             <TextField className="w-full" onChange={setName} value={name}>

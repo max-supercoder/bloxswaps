@@ -1,12 +1,13 @@
 "use client";
 
 import type { Bot } from "@bloxswaps/database";
+import { BotPicker } from "@botops/src/components/emulators/bot-picker";
 import { useWireBot } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import { formatHostPort } from "@botops/src/lib/format";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { EmulatorInstance } from "@botops/src/types/emulator";
 import type { HostState } from "@botops/src/types/host-state";
-import { Button, cn, ListBox, Modal, Select } from "@heroui/react";
+import { Button, cn, Modal } from "@heroui/react";
 import { LinkSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -30,9 +31,6 @@ export function WiringDialog({
   const [botId, setBotId] = useState<Bot["id"] | null>(null);
   const wire = useWireBot();
 
-  const ordered = [...bots].sort((left, right) =>
-    left.name.localeCompare(right.name),
-  );
   const bot = bots.find((candidate) => candidate.botId === botId) ?? null;
   const target = formatHostPort(host.ip, instance.stablePort);
 
@@ -60,39 +58,12 @@ export function WiringDialog({
           <Modal.Body className="flex flex-col gap-[13px]">
             <div className="flex flex-col gap-1">
               <span className={FIELD_LABEL}>Bot</span>
-              <Select
-                aria-label="Bot to rewire"
-                className="w-full"
-                onChange={(key) => {
-                  const selected = Array.isArray(key) ? key[0] : key;
-                  if (selected !== null && selected !== undefined) {
-                    setBotId(String(selected));
-                  }
-                }}
-                placeholder="Pick a bot"
-                value={botId ?? ""}
-              >
-                <Select.Trigger className="h-9">
-                  <Select.Value className="text-[11.5px]" />
-                  <Select.Indicator className="text-muted" />
-                </Select.Trigger>
-                <Select.Popover className="rounded-md border border-border bg-overlay">
-                  <ListBox>
-                    {ordered.map((candidate) => (
-                      <ListBox.Item
-                        id={candidate.botId}
-                        key={candidate.botId}
-                        textValue={`${candidate.name} — ${formatHostPort(candidate.ip, candidate.adbPort)}`}
-                      >
-                        {candidate.name}
-                        <span className="ms-1.5 font-mono text-[10.5px] text-muted">
-                          {formatHostPort(candidate.ip, candidate.adbPort)}
-                        </span>
-                      </ListBox.Item>
-                    ))}
-                  </ListBox>
-                </Select.Popover>
-              </Select>
+              <BotPicker
+                botId={botId}
+                bots={bots}
+                label="Bot to rewire"
+                onPick={setBotId}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
