@@ -52,7 +52,7 @@ try {
   $answered = $true
 
   # Re-bridge the moment the instance binds. Remapping once after a fixed wait is what left a slow
-  # cold boot unbridged until the 5-minute timer, with the bot reconnecting against a dead port the
+  # cold boot unbridged until the remap timer, with the bot reconnecting against a dead port the
   # whole time. The deadline matches EMULATOR_RESTART_TIMEOUT_MS so we never give up before it does;
   # a timeout throws into the catch below, which the answered guard turns into a no-op.
   # Bridge only the instance we booted. Shelling to the full remap swept every instance on the host,
