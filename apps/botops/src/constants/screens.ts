@@ -17,7 +17,7 @@ export const SCREENS = {
   emulators: {
     title: "Emulators",
     description:
-      "Provision, rename and rewire the MuMu instances on one host — read live over SSH",
+      "Create, rename and rewire the MuMu instances on one host — read live over SSH",
   },
   bot: { title: "Bot detail", description: "Health, timeline and actions" },
 } as const;

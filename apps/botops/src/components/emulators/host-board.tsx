@@ -78,7 +78,7 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
           variant="primary"
         >
           <CubeIcon size={13} />
-          Provision emulators
+          Create emulators
         </Button>
 
         <span className="ms-auto text-[11px] text-muted">

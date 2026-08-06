@@ -33,7 +33,7 @@ const STEP_LABELS: Record<ProvisionStep, string> = {
 };
 
 const ACTION_LABELS: Record<ProvisionAction, string> = {
-  provision: "Provision",
+  provision: "Create",
   rename: "Rename",
 };
 
