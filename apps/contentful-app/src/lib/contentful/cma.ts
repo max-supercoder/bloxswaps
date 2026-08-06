@@ -17,6 +17,17 @@ const cmaUrl = (path: string) =>
 // rather than as a burst.
 const MIN_INTERVAL_MS = 150;
 const MAX_RATE_LIMIT_RETRIES = 5;
+// Calls are serialised, so a stalled request holds up every one behind it.
+const REQUEST_TIMEOUT_MS = 30_000;
+
+export class CmaError extends Error {
+  constructor(
+    readonly status: number,
+    detail: string,
+  ) {
+    super(`CMA request failed: ${status} ${detail}`);
+  }
+}
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -56,6 +67,7 @@ function cmaFetch<T = CmaEntry>(
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(url, {
         ...init,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         headers: { ...cmaHeaders(token), ...(init?.headers || {}) },
       });
       if (res.ok) return res.json() as Promise<T>;
@@ -65,7 +77,7 @@ function cmaFetch<T = CmaEntry>(
         await sleep(rateLimitDelay(res, attempt));
         continue;
       }
-      throw new Error(`CMA request failed: ${res.status} ${detail}`);
+      throw new CmaError(res.status, detail);
     }
   });
 }

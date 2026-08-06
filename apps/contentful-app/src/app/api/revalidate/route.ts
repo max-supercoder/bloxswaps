@@ -10,6 +10,11 @@ export async function POST(request: Request) {
   return handleAppRequest(request, async ({ body }) => {
     const cmaToken = env.managementToken;
     const entry = await cma.getEntry(requireEntryId(body), cmaToken);
+
+    // Only blog pages have the slug-based revalidation endpoint. Category and
+    // author caches are busted by the Contentful publish webhook instead.
+    if (entry.sys.contentType?.sys.id !== "blog") return { revalidated: [] };
+
     const { source, alternates } = await resolveSourceMesh(entry, cmaToken);
 
     const targets = [source, ...alternates].flatMap<BlogTarget>((item) => {

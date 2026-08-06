@@ -50,6 +50,9 @@ const formatChars = (count: number) =>
 const plural = (count: number, noun: string) =>
   `${count} ${noun}${count === 1 ? "" : "s"}`;
 
+const errorText = (error: unknown) =>
+  error instanceof Error ? error.message : "Something went wrong.";
+
 /**
  * Calls one of our app routes with a Contentful-signed request. The signature
  * covers method, path and body, so all three must match what we send.
@@ -122,7 +125,7 @@ export default function Sidebar() {
       );
       setLoadError(null);
     } catch (error) {
-      setLoadError((error as Error).message);
+      setLoadError(errorText(error));
     }
   }, []);
 
@@ -157,10 +160,7 @@ export default function Sidebar() {
           succeeded += 1;
         } catch (error) {
           if (controller.signal.aborted) break;
-          setRowErrors((prev) => ({
-            ...prev,
-            [locale]: (error as Error).message,
-          }));
+          setRowErrors((prev) => ({ ...prev, [locale]: errorText(error) }));
         }
         setRun((prev) =>
           prev
@@ -201,7 +201,7 @@ export default function Sidebar() {
         isError: false,
       });
     } catch (error) {
-      setFeedback({ text: (error as Error).message, isError: true });
+      setFeedback({ text: errorText(error), isError: true });
     } finally {
       setRevalidating(false);
     }
@@ -216,7 +216,7 @@ export default function Sidebar() {
         setFeedback({ text: "Published and refreshed.", isError: false });
         await refresh(instance);
       } catch (error) {
-        setFeedback({ text: (error as Error).message, isError: true });
+        setFeedback({ text: errorText(error), isError: true });
       } finally {
         setPublishing(null);
       }
@@ -318,13 +318,7 @@ export default function Sidebar() {
 
       <section className={styles.section}>
         {run ? (
-          <Progress
-            run={run}
-            onCancel={() => {
-              abortRef.current?.abort();
-              setRun(null);
-            }}
-          />
+          <Progress run={run} onCancel={() => abortRef.current?.abort()} />
         ) : (
           <>
             <button
@@ -360,7 +354,7 @@ export default function Sidebar() {
             <button
               type="button"
               className={`${styles.button} ${styles.buttonSecondary}`}
-              disabled={busy || blocking.length > 0}
+              disabled={busy || targets.length === 0 || blocking.length > 0}
               onClick={() =>
                 translate(
                   sdk,

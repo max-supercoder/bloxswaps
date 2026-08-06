@@ -44,8 +44,8 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
   back to English first.
 - `/api/revalidate` busts the caches for the entry and all its translations.
 - `/api/publish` publishes one translation and busts that locale's cache.
-- All 14 locales are translatable; `ph`/`my` map to DeepL `TL`/`MS` (see
-  `TARGET_LANG_MAP` in `src/lib/contentful/translate-blog.ts`).
+- All 20 non-English locales are translatable; `ph`/`my` map to DeepL `TL`/`MS`
+  (see `TARGET_LANG_MAP` in `src/lib/contentful/translate-blog.ts`).
 
 ## What the panel shows
 

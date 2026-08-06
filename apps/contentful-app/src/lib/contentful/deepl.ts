@@ -145,14 +145,24 @@ async function requestDeepL(payload: Record<string, unknown>, apiKey: string) {
   throw new Error("DeepL request failed unexpectedly");
 }
 
+const charCount = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? value : 0;
+
+// Usage is a side note on the status panel, which waits for it — so it gets a
+// much shorter leash than a translation call.
+const USAGE_TIMEOUT_MS = 4000;
+
 export async function getUsage(apiKey: string): Promise<DeeplUsage> {
-  const { data } = await axios.get(`${deeplHost(apiKey)}/v2/usage`, {
+  const { data } = await axios.get<{
+    character_count?: unknown;
+    character_limit?: unknown;
+  }>(`${deeplHost(apiKey)}/v2/usage`, {
     headers: { Authorization: `DeepL-Auth-Key ${apiKey}` },
-    timeout: 10000,
+    timeout: USAGE_TIMEOUT_MS,
   });
   return {
-    characterCount: Number(data?.character_count ?? 0),
-    characterLimit: Number(data?.character_limit ?? 0),
+    characterCount: charCount(data?.character_count),
+    characterLimit: charCount(data?.character_limit),
   };
 }
 

@@ -100,19 +100,16 @@ async function localizedLinksByLocale(
   const byLocale = new Map<string, EntryLink>();
   if (!isEntryLink(link)) return byLocale;
 
-  try {
-    const entry = await cma.getEntry(link.sys.id, cmaToken);
-    for (const alt of await fetchAlternates(entry, cmaToken)) {
-      const locale = localeCodeOf(alt);
-      if (locale) byLocale.set(locale, entryLink(alt.sys.id));
-    }
-    // Set last so the linked entry itself wins over an alternate claiming the
-    // same locale.
-    const sourceLocale = localeCodeOf(entry);
-    if (sourceLocale) byLocale.set(sourceLocale, entryLink(entry.sys.id));
-  } catch {
-    /* fall through to the source link */
+  const entry = await cma.getEntry(link.sys.id, cmaToken);
+  for (const alt of await fetchAlternates(entry, cmaToken)) {
+    const locale = localeCodeOf(alt);
+    if (locale) byLocale.set(locale, entryLink(alt.sys.id));
   }
+  // Set last so the linked entry itself wins over an alternate claiming the
+  // same locale.
+  const sourceLocale = localeCodeOf(entry);
+  if (sourceLocale) byLocale.set(sourceLocale, entryLink(entry.sys.id));
+
   return byLocale;
 }
 
@@ -290,9 +287,12 @@ export function configFor(entry: CmaEntry): TypeConfig {
   return config;
 }
 
-const textOf = (fields: CmaEntryFields, id: string) => {
-  const value = fields[id]?.["en-US"];
-  return typeof value === "string" ? value : "";
+/** DeepL characters this field costs — rich text counts only its text nodes. */
+const charsOf = (fields: CmaEntryFields, spec: FieldSpec) => {
+  const value = fields[spec.id]?.["en-US"];
+  if (spec.kind === "richtext")
+    return value ? richTextCharCount(value as Document) : 0;
+  return typeof value === "string" ? value.length : 0;
 };
 
 /**
@@ -315,8 +315,8 @@ export function checkSource(entry: CmaEntry): SourceIssue[] {
       });
 
   for (const spec of config.translate) {
-    const value = textOf(fields, spec.id);
-    if (!value) {
+    const length = charsOf(fields, spec);
+    if (!length) {
       // Missing required fields are already reported above.
       if (!config.requiredSource.includes(spec.id))
         issues.push({
@@ -330,18 +330,18 @@ export function checkSource(entry: CmaEntry): SourceIssue[] {
 
     if (spec.window) {
       const [min, max] = spec.window;
-      if (value.length < min || value.length > max)
+      if (length < min || length > max)
         issues.push({
           field: spec.id,
           label: spec.label,
-          message: `${value.length} characters — outside ${min}–${max}. Translations landing outside that range are dropped.`,
+          message: `${length} characters — outside ${min}–${max}. Translations landing outside that range are dropped.`,
           blocking: false,
         });
-    } else if (spec.maxLength && value.length > spec.maxLength)
+    } else if (spec.maxLength && length > spec.maxLength)
       issues.push({
         field: spec.id,
         label: spec.label,
-        message: `${value.length} characters — over the ${spec.maxLength} limit. Translations get shortened to fit.`,
+        message: `${length} characters — over the ${spec.maxLength} limit. Translations get shortened to fit.`,
         blocking: false,
       });
   }
@@ -351,13 +351,10 @@ export function checkSource(entry: CmaEntry): SourceIssue[] {
 
 /** DeepL characters one target locale costs for this entry. */
 export function countTranslatableChars(entry: CmaEntry): number {
-  const config = configFor(entry);
-  return config.translate.reduce((total, spec) => {
-    const value = entry.fields[spec.id]?.["en-US"];
-    if (spec.kind === "richtext")
-      return total + (value ? richTextCharCount(value as Document) : 0);
-    return total + (typeof value === "string" ? value.length : 0);
-  }, 0);
+  return configFor(entry).translate.reduce(
+    (total, spec) => total + charsOf(entry.fields, spec),
+    0,
+  );
 }
 
 async function translateField(

@@ -155,7 +155,14 @@ async function linkCoverage(
 ): Promise<RelatedCoverage | null> {
   if (!isEntryLink(link)) return null;
 
-  const entry = await cma.getEntry(link.sys.id, cmaToken);
+  // A link to a deleted entry stays in the field — there's no coverage to
+  // report for it, but every other failure is real and worth surfacing.
+  const entry = await cma.getEntry(link.sys.id, cmaToken).catch((error) => {
+    if (error instanceof cma.CmaError && error.status === 404) return null;
+    throw error;
+  });
+  if (!entry) return null;
+
   const config = findConfig(entry);
   if (!config) return null;
 
