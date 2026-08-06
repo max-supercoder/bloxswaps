@@ -49,6 +49,10 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
 
 ## What the panel shows
 
+- **Slugs are frozen once published** — a translation created from a title keeps
+  the slug it first published with. DeepL doesn't return identical wording twice,
+  so re-minting it on a retranslation would move a live URL and 404 its inbound
+  links. Only a brand-new translation mints a slug.
 - **Staleness** — a translation is out of date when the English entry's
   `sys.updatedAt` is newer than its own. Every translate run rewrites the whole
   alternates mesh last, so translations always end up newer than the source
