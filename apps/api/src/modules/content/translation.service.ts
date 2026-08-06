@@ -1,0 +1,218 @@
+import { defaultLocale, locales, slugifyName } from "@bloxswaps/common";
+import type { Post, PostTranslation, Prisma } from "@bloxswaps/database";
+import { TranslationStatus } from "@bloxswaps/database";
+import {
+  META_DESCRIPTION_MAX_LENGTH,
+  META_TITLE_MAX_LENGTH,
+  type TranslatePostRequestDto,
+} from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { DEEPL_TARGET_LANG, isTranslatableLocale } from "./content.constants";
+import { DEEPL_BATCH_SIZE, SEGMENT_SEPARATOR } from "./deepl.constants";
+import { DeeplService } from "./deepl.service";
+import {
+  chunk,
+  collectImageNodes,
+  collectTextGroups,
+  type TiptapNode,
+} from "./tiptap";
+
+@Injectable()
+export class TranslationService {
+  private readonly logger = new Logger(TranslationService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly deeplService: DeeplService,
+  ) {}
+
+  /**
+   * Machine-translates a post's English source into the requested locales.
+   * Output always lands as MACHINE_TRANSLATED — never APPROVED — so nothing
+   * reaches the public site until a human signs it off.
+   */
+  async translatePost(
+    postId: Post["id"],
+    { targetLocales, overwriteApproved = false }: TranslatePostRequestDto,
+  ) {
+    const source = await this.prisma.postTranslation.findUnique({
+      where: { postId_locale: { postId, locale: defaultLocale } },
+    });
+    if (!source)
+      throw new BadRequestException(
+        `Post ${postId} has no ${defaultLocale} source to translate from`,
+      );
+
+    const requested = targetLocales?.length
+      ? targetLocales
+      : locales.filter((locale) => locale !== defaultLocale);
+
+    const existing = await this.prisma.postTranslation.findMany({
+      where: { postId, locale: { in: [...requested] } },
+      select: { locale: true, status: true },
+    });
+    const statusByLocale = new Map(
+      existing.map((row) => [row.locale, row.status]),
+    );
+
+    const translated: PostTranslation["locale"][] = [];
+    const skipped: PostTranslation["locale"][] = [];
+    const failed: { locale: PostTranslation["locale"]; reason: string }[] = [];
+
+    for (const locale of requested) {
+      const targetLang =
+        DEEPL_TARGET_LANG[locale as keyof typeof DEEPL_TARGET_LANG];
+
+      if (!isTranslatableLocale(locale) || !targetLang) {
+        skipped.push(locale);
+        continue;
+      }
+
+      if (
+        !overwriteApproved &&
+        statusByLocale.get(locale) === TranslationStatus.APPROVED
+      ) {
+        skipped.push(locale);
+        continue;
+      }
+
+      try {
+        await this.translateInto(postId, source, locale, targetLang);
+        translated.push(locale);
+      } catch (error) {
+        this.logger.error(
+          `Failed to translate post ${postId} into ${locale}: ${(error as Error).message}`,
+        );
+        failed.push({ locale, reason: (error as Error).message });
+      }
+    }
+
+    return { translated, skipped, failed };
+  }
+
+  private async translateInto(
+    postId: Post["id"],
+    source: PostTranslation,
+    locale: PostTranslation["locale"],
+    targetLang: string,
+  ) {
+    const [title, body] = await Promise.all([
+      this.deeplService
+        .translateBatch([source.title], targetLang)
+        .then(([value]) => value ?? source.title),
+      this.translateDocument(source.body, targetLang),
+    ]);
+
+    const excerpt = source.excerpt
+      ? await this.deeplService.translateConstrained(
+          source.excerpt,
+          targetLang,
+          source.excerpt.length * 2,
+          "blog excerpt",
+        )
+      : null;
+
+    const metaTitle = source.metaTitle
+      ? await this.deeplService.translateConstrained(
+          source.metaTitle,
+          targetLang,
+          META_TITLE_MAX_LENGTH,
+          "meta title",
+        )
+      : null;
+
+    const metaDescription = source.metaDescription
+      ? await this.deeplService.translateConstrained(
+          source.metaDescription,
+          targetLang,
+          META_DESCRIPTION_MAX_LENGTH,
+          "meta description",
+        )
+      : null;
+
+    const slug = await this.uniqueSlug(locale, title, postId);
+
+    const data = {
+      title,
+      slug,
+      excerpt,
+      body: body as Prisma.InputJsonValue,
+      metaTitle,
+      metaDescription,
+      status: TranslationStatus.MACHINE_TRANSLATED,
+      isMachineTranslated: true,
+      reviewedById: null,
+      reviewedAt: null,
+    };
+
+    return this.prisma.postTranslation.upsert({
+      where: { postId_locale: { postId, locale } },
+      create: { postId, locale, ...data },
+      update: data,
+    });
+  }
+
+  /** Walks a Tiptap document translating text nodes and image alt text in place. */
+  private async translateDocument(
+    document: PostTranslation["body"],
+    targetLang: string,
+  ) {
+    const cloned = JSON.parse(JSON.stringify(document)) as TiptapNode;
+
+    const groups = collectTextGroups(cloned);
+    const joined = groups.map((nodes) =>
+      nodes.map((node) => node.text ?? "").join(SEGMENT_SEPARATOR),
+    );
+
+    let offset = 0;
+    for (const batch of chunk(joined, DEEPL_BATCH_SIZE)) {
+      const results = await this.deeplService.translateBatch(batch, targetLang);
+
+      results.forEach((result, i) => {
+        const nodes = groups[offset + i];
+        if (!nodes) return;
+        const parts = result.split(SEGMENT_SEPARATOR);
+        nodes.forEach((node, j) => {
+          node.text = parts[j] ?? node.text;
+        });
+      });
+
+      offset += batch.length;
+    }
+
+    const images = collectImageNodes(cloned);
+    if (images.length) {
+      const alts = await this.deeplService.translateBatch(
+        images.map((image) => String(image.attrs?.alt ?? "")),
+        targetLang,
+        "Image alt text for a blog post. Keep it concise and descriptive.",
+      );
+      images.forEach((image, i) => {
+        if (image.attrs && alts[i]) image.attrs.alt = alts[i];
+      });
+    }
+
+    return cloned;
+  }
+
+  /** Slugs are unique per locale, so a collision gets a numeric suffix. */
+  private async uniqueSlug(
+    locale: PostTranslation["locale"],
+    title: PostTranslation["title"],
+    postId: Post["id"],
+  ) {
+    const base = slugifyName(title) || slugifyName(postId);
+
+    for (let suffix = 0; suffix < 50; suffix++) {
+      const candidate = suffix === 0 ? base : `${base}-${suffix}`;
+      const clash = await this.prisma.postTranslation.findUnique({
+        where: { locale_slug: { locale, slug: candidate } },
+        select: { postId: true },
+      });
+      if (!clash || clash.postId === postId) return candidate;
+    }
+
+    return `${base}-${Date.now()}`;
+  }
+}

@@ -1,0 +1,41 @@
+import type {
+  Faq,
+  FaqTranslation,
+  Page,
+  PageTranslation,
+} from "@bloxswaps/database";
+import { Expose, Type } from "class-transformer";
+
+/** One page's FAQ flattened to the requested locale. */
+export class PublicFaqResponseDto {
+  @Expose()
+  id: Faq["id"];
+
+  @Expose()
+  question: FaqTranslation["question"];
+
+  @Expose()
+  answer: FaqTranslation["answer"];
+}
+
+/** Page content flattened to one locale, with editorial state stripped. */
+export class PublicPageResponseDto {
+  @Expose()
+  path: Page["path"];
+
+  @Expose()
+  locale: PageTranslation["locale"];
+
+  @Expose()
+  body: PageTranslation["body"];
+
+  @Expose()
+  metaTitle: PageTranslation["metaTitle"];
+
+  @Expose()
+  metaDescription: PageTranslation["metaDescription"];
+
+  @Expose()
+  @Type(() => PublicFaqResponseDto)
+  faqs: PublicFaqResponseDto[];
+}

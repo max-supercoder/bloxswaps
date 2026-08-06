@@ -1,0 +1,413 @@
+import type {
+  Author,
+  Category,
+  Faq,
+  Page,
+  Post,
+  PostTranslation,
+} from "@bloxswaps/database";
+import type {
+  AuthorResponseDto,
+  CategoryResponseDto,
+  CategoryTranslationResponseDto,
+  CreateAuthorRequestDto,
+  CreateCategoryRequestDto,
+  CreatePageRequestDto,
+  CreatePostRequestDto,
+  FaqResponseDto,
+  LocaleTranslationStatusResponseDto,
+  OffsetPaginatedPostsResponseDto,
+  PageResponseDto,
+  PageTranslationResponseDto,
+  PostListQueryDto,
+  PostResponseDto,
+  PostRevisionResponseDto,
+  PostTranslationResponseDto,
+  ReorderFaqsRequestDto,
+  TranslatePostRequestDto,
+  TranslatePostResultResponseDto,
+  UpdateAuthorRequestDto,
+  UpdateCategoryRequestDto,
+  UpdatePostRequestDto,
+  UpdatePostStatusRequestDto,
+  UpsertCategoryTranslationRequestDto,
+  UpsertFaqRequestDto,
+  UpsertPageTranslationRequestDto,
+  UpsertPostTranslationRequestDto,
+} from "@bloxswaps/dto";
+import { api, handleError } from "./instance";
+
+// ── Posts ──────────────────────────────────────────────────────────────
+
+const listPosts = async (query: Partial<PostListQueryDto>) => {
+  try {
+    const { data } = await api.get<
+      ApiResponse<OffsetPaginatedPostsResponseDto>
+    >("/admin/posts", { params: query });
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch posts");
+  }
+};
+
+const getPost = async (postId: Post["id"]) => {
+  try {
+    const { data } = await api.get<ApiResponse<PostResponseDto>>(
+      `/admin/posts/${postId}`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch post");
+  }
+};
+
+const createPost = async (args: CreatePostRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<PostResponseDto>>(
+      "/admin/posts",
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create post");
+  }
+};
+
+const updatePost = async (postId: Post["id"], args: UpdatePostRequestDto) => {
+  try {
+    const { data } = await api.patch<ApiResponse<PostResponseDto>>(
+      `/admin/posts/${postId}`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update post");
+  }
+};
+
+const updatePostStatus = async (
+  postId: Post["id"],
+  args: UpdatePostStatusRequestDto,
+) => {
+  try {
+    const { data } = await api.patch<ApiResponse<PostResponseDto>>(
+      `/admin/posts/${postId}/status`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update post status");
+  }
+};
+
+const deletePost = async (postId: Post["id"]) => {
+  try {
+    await api.delete(`/admin/posts/${postId}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete post");
+  }
+};
+
+const getTranslationStatuses = async (postId: Post["id"]) => {
+  try {
+    const { data } = await api.get<
+      ApiResponse<LocaleTranslationStatusResponseDto[]>
+    >(`/admin/posts/${postId}/translations`);
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch translation statuses");
+  }
+};
+
+const upsertPostTranslation = async (
+  postId: Post["id"],
+  args: UpsertPostTranslationRequestDto,
+) => {
+  try {
+    const { data } = await api.put<ApiResponse<PostTranslationResponseDto>>(
+      `/admin/posts/${postId}/translations`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to save translation");
+  }
+};
+
+const translatePost = async (
+  postId: Post["id"],
+  args: TranslatePostRequestDto,
+) => {
+  try {
+    const { data } = await api.post<
+      ApiResponse<TranslatePostResultResponseDto>
+    >(`/admin/posts/${postId}/translations/translate`, args);
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to translate post");
+  }
+};
+
+const approveTranslation = async (
+  postId: Post["id"],
+  locale: PostTranslation["locale"],
+) => {
+  try {
+    const { data } = await api.post<ApiResponse<PostTranslationResponseDto>>(
+      `/admin/posts/${postId}/translations/${locale}/approve`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to approve translation");
+  }
+};
+
+const deleteTranslation = async (
+  postId: Post["id"],
+  locale: PostTranslation["locale"],
+) => {
+  try {
+    await api.delete(`/admin/posts/${postId}/translations/${locale}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete translation");
+  }
+};
+
+const listRevisions = async (postId: Post["id"]) => {
+  try {
+    const { data } = await api.get<ApiResponse<PostRevisionResponseDto[]>>(
+      `/admin/posts/${postId}/revisions`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch revisions");
+  }
+};
+
+// ── Categories ─────────────────────────────────────────────────────────
+
+const listCategories = async () => {
+  try {
+    const { data } =
+      await api.get<ApiResponse<CategoryResponseDto[]>>("/admin/categories");
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch categories");
+  }
+};
+
+const createCategory = async (args: CreateCategoryRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<CategoryResponseDto>>(
+      "/admin/categories",
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create category");
+  }
+};
+
+const updateCategory = async (
+  categoryId: Category["id"],
+  args: UpdateCategoryRequestDto,
+) => {
+  try {
+    const { data } = await api.patch<ApiResponse<CategoryResponseDto>>(
+      `/admin/categories/${categoryId}`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update category");
+  }
+};
+
+const upsertCategoryTranslation = async (
+  categoryId: Category["id"],
+  args: UpsertCategoryTranslationRequestDto,
+) => {
+  try {
+    const { data } = await api.put<ApiResponse<CategoryTranslationResponseDto>>(
+      `/admin/categories/${categoryId}/translations`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to save category translation");
+  }
+};
+
+const deleteCategory = async (categoryId: Category["id"]) => {
+  try {
+    await api.delete(`/admin/categories/${categoryId}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete category");
+  }
+};
+
+// ── Authors ────────────────────────────────────────────────────────────
+
+const listAuthors = async () => {
+  try {
+    const { data } =
+      await api.get<ApiResponse<AuthorResponseDto[]>>("/admin/authors");
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch authors");
+  }
+};
+
+const createAuthor = async (args: CreateAuthorRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<AuthorResponseDto>>(
+      "/admin/authors",
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create author");
+  }
+};
+
+const updateAuthor = async (
+  authorId: Author["id"],
+  args: UpdateAuthorRequestDto,
+) => {
+  try {
+    const { data } = await api.patch<ApiResponse<AuthorResponseDto>>(
+      `/admin/authors/${authorId}`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update author");
+  }
+};
+
+const deleteAuthor = async (authorId: Author["id"]) => {
+  try {
+    await api.delete(`/admin/authors/${authorId}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete author");
+  }
+};
+
+// ── Pages & FAQs ───────────────────────────────────────────────────────
+
+const lookupPage = async (path: Page["path"]) => {
+  try {
+    const { data } = await api.get<ApiResponse<PageResponseDto>>(
+      "/admin/pages/lookup",
+      { params: { path } },
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to load page");
+  }
+};
+
+const createPage = async (args: CreatePageRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<PageResponseDto>>(
+      "/admin/pages",
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create page");
+  }
+};
+
+const upsertPageTranslation = async (
+  pageId: Page["id"],
+  args: UpsertPageTranslationRequestDto,
+) => {
+  try {
+    const { data } = await api.put<ApiResponse<PageTranslationResponseDto>>(
+      `/admin/pages/${pageId}/translations`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to save page content");
+  }
+};
+
+const createFaq = async (pageId: Page["id"], args: UpsertFaqRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<FaqResponseDto>>(
+      `/admin/pages/${pageId}/faqs`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create FAQ");
+  }
+};
+
+const upsertFaqTranslation = async (
+  faqId: Faq["id"],
+  args: UpsertFaqRequestDto,
+) => {
+  try {
+    const { data } = await api.put<ApiResponse<FaqResponseDto>>(
+      `/admin/pages/faqs/${faqId}/translations`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to save FAQ");
+  }
+};
+
+const reorderFaqs = async (pageId: Page["id"], args: ReorderFaqsRequestDto) => {
+  try {
+    const { data } = await api.put<ApiResponse<FaqResponseDto[]>>(
+      `/admin/pages/${pageId}/faqs/order`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to reorder FAQs");
+  }
+};
+
+const deleteFaq = async (faqId: Faq["id"]) => {
+  try {
+    await api.delete(`/admin/pages/faqs/${faqId}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete FAQ");
+  }
+};
+
+export const content = {
+  listPosts,
+  getPost,
+  createPost,
+  updatePost,
+  updatePostStatus,
+  deletePost,
+  getTranslationStatuses,
+  upsertPostTranslation,
+  translatePost,
+  approveTranslation,
+  deleteTranslation,
+  listRevisions,
+  listCategories,
+  createCategory,
+  updateCategory,
+  upsertCategoryTranslation,
+  deleteCategory,
+  listAuthors,
+  createAuthor,
+  updateAuthor,
+  deleteAuthor,
+  lookupPage,
+  createPage,
+  upsertPageTranslation,
+  createFaq,
+  upsertFaqTranslation,
+  reorderFaqs,
+  deleteFaq,
+};

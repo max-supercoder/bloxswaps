@@ -7,6 +7,7 @@ export * from "./lobby";
 export * from "./messaging";
 export * from "./price";
 export * from "./realtime";
+export * from "./seo";
 export * from "./sse";
 export * from "./time";
 export * from "./trade";

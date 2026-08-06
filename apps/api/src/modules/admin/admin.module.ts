@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { ContentModule } from "../content/content.module";
 import { GiveawayModule } from "../giveaway/giveaway.module";
 import { ItemModule } from "../item/item.module";
 import { PriceModule } from "../price/price.module";
@@ -6,10 +7,15 @@ import { SettingModule } from "../setting/setting.module";
 import { TradeModule } from "../trade/trade.module";
 import { TransactionModule } from "../transaction/transaction.module";
 import { UserModule } from "../user/user.module";
+import { AuthorAdminController } from "./author.admin.controller";
+import { CategoryAdminController } from "./category.admin.controller";
 import { GiveawayAdminController } from "./giveaway.admin.controller";
 import { ItemAdminController } from "./item.admin.controller";
 import { ItemGroupAdminController } from "./item-group.admin.controller";
+import { PageAdminController } from "./page.admin.controller";
+import { PostAdminController } from "./post.admin.controller";
 import { PriceAdminController } from "./price.admin.controller";
+import { RedirectAdminController } from "./redirect.admin.controller";
 import { SettingAdminController } from "./setting.admin.controller";
 import { TradeAdminController } from "./trade.admin.controller";
 import { TransactionAdminController } from "./transaction.admin.controller";
@@ -24,6 +30,7 @@ import { UserAdminController } from "./user.admin.controller";
     TransactionModule,
     ItemModule,
     GiveawayModule,
+    ContentModule,
   ],
   controllers: [
     UserAdminController,
@@ -34,6 +41,11 @@ import { UserAdminController } from "./user.admin.controller";
     ItemAdminController,
     ItemGroupAdminController,
     GiveawayAdminController,
+    PostAdminController,
+    PageAdminController,
+    CategoryAdminController,
+    AuthorAdminController,
+    RedirectAdminController,
   ],
 })
 export class AdminModule {}

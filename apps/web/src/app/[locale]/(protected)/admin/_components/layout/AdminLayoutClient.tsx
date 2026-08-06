@@ -71,9 +71,12 @@ export default function AdminLayoutClient({
     return () => window.removeEventListener("resize", handleResize);
   }, [mobileMenuOpen, setMobileMenuOpen]);
 
-  // Extract active tab from pathname (e.g., /admin/users -> users)
-  const pathSegments = pathname.split("/");
-  const requestedTab = pathSegments[pathSegments.length - 1] || "users";
+  // Active tab is the segment directly after /admin, so nested routes such as
+  // /admin/blog/<postId> still resolve to "blog" instead of treating the id as
+  // an unknown tab and redirecting away.
+  const pathSegments = pathname.split("/").filter(Boolean);
+  const adminIndex = pathSegments.indexOf("admin");
+  const requestedTab = pathSegments[adminIndex + 1] || "users";
   const activeTab =
     navigationItems.find((item) => item.key === requestedTab)?.key ||
     navigationItems[0]?.key ||

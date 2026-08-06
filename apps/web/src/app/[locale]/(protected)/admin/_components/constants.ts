@@ -1,8 +1,12 @@
 ﻿import { Role } from "@bloxswaps/database";
 import {
+  ArticleIcon,
   ChartBarIcon,
+  FileTextIcon,
   GearIcon,
   GiftIcon,
+  PenNibIcon,
+  TagIcon,
   UserIcon,
 } from "@phosphor-icons/react";
 import { createElement } from "react";
@@ -41,6 +45,30 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     label: "Giveaways",
     icon: createElement(GiftIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN],
+  },
+  {
+    key: MainTab.BLOG,
+    label: "Blog",
+    icon: createElement(ArticleIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
+  },
+  {
+    key: MainTab.PAGES,
+    label: "Page Content",
+    icon: createElement(FileTextIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
+  },
+  {
+    key: MainTab.CATEGORIES,
+    label: "Categories",
+    icon: createElement(TagIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
+  },
+  {
+    key: MainTab.AUTHORS,
+    label: "Authors",
+    icon: createElement(PenNibIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
   },
 ];
 
@@ -119,6 +147,10 @@ export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
   [MainTab.USERS]: "Find users and manage their account details",
   [MainTab.SYSTEM]: "Control bot settings and system operations",
   [MainTab.GIVEAWAYS]: "Create and schedule giveaways with entry tasks",
+  [MainTab.BLOG]: "Write, translate and publish blog posts",
+  [MainTab.PAGES]: "Edit page metadata, content and FAQs",
+  [MainTab.CATEGORIES]: "Game categories and their page-level SEO",
+  [MainTab.AUTHORS]: "Writer profiles shown on published articles",
 };
 
 // Default values

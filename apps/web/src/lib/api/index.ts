@@ -1,6 +1,7 @@
 import { admin } from "./admin";
 import { affiliate } from "./affiliate";
 import { auth } from "./auth";
+import { content } from "./content";
 import { giveaway } from "./giveaway";
 import { inventory } from "./inventory";
 import { stats } from "./stats";
@@ -11,6 +12,7 @@ export const apiService = {
   admin,
   affiliate,
   auth,
+  content,
   giveaway,
   inventory,
   stats,
