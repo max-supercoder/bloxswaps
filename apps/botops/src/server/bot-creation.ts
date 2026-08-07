@@ -163,13 +163,19 @@ export const createBot = async (
       adbPort: created.adbPort ?? adbPort,
     };
   } catch (error) {
-    // Raced with another create â€” the unique-pkey guard found the roster first this time
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
+      // Raced with another create (id pkey), or the username already belongs to a different bot (name)
+      const target = error.meta?.target;
+      const collidedOnId = Array.isArray(target)
+        ? target.includes("id")
+        : target === "id";
       throw new RouteError(
-        `Bot ${account.name} (${botId}) is already on the roster`,
+        collidedOnId
+          ? `Bot ${account.name} (${botId}) is already on the roster`
+          : `Another bot already carries the name ${account.name}`,
         409,
       );
     }

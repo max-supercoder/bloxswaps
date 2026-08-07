@@ -59,7 +59,7 @@ const collectCreateProblems = ({
 
   if (rawAdbPort.length === 0) {
     problems.push("An adb port is required — read it off the instance table.");
-  } else if (!Number.isInteger(adbPort)) {
+  } else if (!/^\d+$/.test(rawAdbPort.trim())) {
     problems.push("The adb port must be a whole number.");
   } else if (adbPort < 1024 || adbPort > 65535) {
     problems.push("The adb port must be between 1024 and 65535.");
