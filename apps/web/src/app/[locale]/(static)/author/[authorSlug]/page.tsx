@@ -37,6 +37,8 @@ import {
 
 const POSTS_PER_PAGE = 15;
 
+const OG_IMAGE_SIZE = 512;
+
 export const revalidate = 86400;
 export const dynamicParams = true;
 
@@ -93,6 +95,10 @@ export async function generateMetadata({
     currentPage,
   );
 
+  const ogImageUrl = author.profileImage?.url
+    ? `${author.profileImage.url}?w=${OG_IMAGE_SIZE}&h=${OG_IMAGE_SIZE}&fit=fill&f=face`
+    : null;
+
   return {
     title,
     description,
@@ -104,13 +110,13 @@ export async function generateMetadata({
       url: canonicalUrl,
       siteName: env.NEXT_PUBLIC_SITE_NAME,
       type: "profile",
-      images: author.profileImage?.url
+      images: ogImageUrl
         ? [
             {
-              url: author.profileImage.url,
-              alt: author.profileImage.title || author.name,
-              width: 1200,
-              height: 630,
+              url: ogImageUrl,
+              alt: author.profileImage?.title || author.name,
+              width: OG_IMAGE_SIZE,
+              height: OG_IMAGE_SIZE,
             },
           ]
         : [],
@@ -119,7 +125,7 @@ export async function generateMetadata({
       card: "summary",
       title,
       description,
-      images: author.profileImage?.url ? [author.profileImage.url] : [],
+      images: ogImageUrl ? [ogImageUrl] : [],
       creator: env.NEXT_PUBLIC_SITE_X,
     },
   };
