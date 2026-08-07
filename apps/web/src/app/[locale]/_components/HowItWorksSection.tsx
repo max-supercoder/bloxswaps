@@ -109,6 +109,13 @@ const VideoPlayer = memo(() => {
 
 const PROGRESS_CHECKPOINTS = [10, 45, 75];
 
+// How often to re-check whether lite-youtube has finished building its YouTube player
+const PLAYER_POLL_MS = 50;
+
+// Progress-bar refresh rate. Fast enough to look continuous, slow enough not to re-render the
+// section 100 times a second.
+const PROGRESS_POLL_MS = 250;
+
 const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
   const isRTL = useIsRTL();
 
@@ -263,27 +270,46 @@ const Body = () => {
   const [videoProgress, setVideoProgress] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout>;
+    let progressTimer: ReturnType<typeof setInterval>;
+
     const initPlayer = async () => {
-      const player: YouTubePlayerElement | null =
-        document.querySelector("lite-youtube");
+      if (cancelled) return;
 
-      if (!player) return setTimeout(initPlayer, 50);
-      if (!("getYTPlayer" in player)) return setTimeout(initPlayer, 50);
+      const player =
+        document.querySelector<YouTubePlayerElement>("lite-youtube");
+      // lite-youtube upgrades as a custom element — gaining getYTPlayer — before it builds the
+      // underlying iframe, and until then getYTPlayer() resolves to undefined. Testing for the
+      // resolved player rather than the method is what makes this safe.
+      const ytPlayer = await player?.getYTPlayer?.();
 
-      const ytPlayer = await player.getYTPlayer();
+      if (cancelled) return;
+
+      if (!ytPlayer) {
+        retryTimer = setTimeout(initPlayer, PLAYER_POLL_MS);
+        return;
+      }
+
       ytPlayer.mute();
       ytPlayer.playVideo();
 
-      setInterval(() => {
+      progressTimer = setInterval(() => {
+        const duration = ytPlayer.getDuration();
+        if (!duration) return;
         setVideoProgress(
-          Math.round(
-            (ytPlayer.getCurrentTime() / ytPlayer.getDuration()) * 100,
-          ),
+          Math.round((ytPlayer.getCurrentTime() / duration) * 100),
         );
-      }, 10);
+      }, PROGRESS_POLL_MS);
     };
 
     initPlayer();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(retryTimer);
+      clearInterval(progressTimer);
+    };
   }, []);
 
   return (

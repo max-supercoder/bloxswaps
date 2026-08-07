@@ -41,9 +41,11 @@ export function proxy(request: NextRequest) {
   // /admin is a landing path with no page of its own. Redirecting here rather than from a server
   // component keeps React from rendering a component whose only act is to throw — Next's dev RSC
   // timing instrumentation reports that throw with an unclamped negative end time and crashes.
+  // The role isn't known here, so this always aims at the dashboard; AdminLayoutClient bounces
+  // anyone without access on to their own first section.
   if (pathWithoutLocale === "/admin") {
     const adminUrl = new URL(
-      `${locale === "en" ? "" : `/${locale}`}/admin/users`,
+      `${locale === "en" ? "" : `/${locale}`}/admin/dashboard`,
       request.url,
     );
     return NextResponse.redirect(adminUrl, { status: 307 });

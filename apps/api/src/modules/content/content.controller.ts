@@ -17,6 +17,7 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { Public } from "../auth/public.decorator";
+import { SettingService } from "../setting/setting.service";
 import { AuthorService } from "./author.service";
 import { CategoryService } from "./category.service";
 import { FEATURED_POSTS_LIMIT } from "./content.constants";
@@ -39,6 +40,7 @@ export class ContentController {
     private readonly categoryService: CategoryService,
     private readonly authorService: AuthorService,
     private readonly redirectService: RedirectService,
+    private readonly settingService: SettingService,
   ) {}
 
   @Get("posts/:locale")
@@ -92,17 +94,28 @@ export class ContentController {
     @Query("path") path: Page["path"],
     @Query("locale") locale?: PostTranslation["locale"],
   ) {
-    const page = await this.pageService.getPublicPage(
-      path,
-      locale ?? defaultLocale,
-    );
+    const [page, faqSchema] = await Promise.all([
+      this.pageService.getPublicPage(path, locale ?? defaultLocale),
+      this.settingService.getSetting("content.faqSchema"),
+    ]);
 
-    return toPublicPage(page, locale ?? defaultLocale);
+    return toPublicPage(page, locale ?? defaultLocale, faqSchema);
+  }
+
+  // Listed before categories/:slug so "list" can never be read as a slug.
+  @Get("categories")
+  async listCategories() {
+    return await this.categoryService.listCategories();
   }
 
   @Get("categories/:slug")
   async getCategory(@Param("slug") slug: Category["slug"]) {
     return await this.categoryService.getCategoryBySlug(slug);
+  }
+
+  @Get("authors")
+  async listAuthors() {
+    return await this.authorService.listAuthors();
   }
 
   @Get("authors/:slug")

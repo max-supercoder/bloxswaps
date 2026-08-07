@@ -1,101 +1,20 @@
 import { env } from "@web/env.mts";
 import type { MetadataRoute } from "next";
-import { unstable_cache } from "next/cache";
 import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
 import { itemHrefSlug } from "../components/value-sheet/utils";
 import { routing } from "../i18n/routing";
 import { getSiteItemsCached } from "../lib/api/inventory";
-import type { Blog, Category } from "../lib/contentful/__generated/sdk";
-import { getContentfulClient } from "../lib/contentful/contentfulClient";
 import { ItemRarity } from "../utils/constants";
-import { authorNameToSlug } from "./[locale]/(static)/blog/_utils";
+import {
+  getAllBlogPosts,
+  getAllCategories,
+} from "./[locale]/(static)/blog/_utils";
 
 export const revalidate = 86400;
 
 export async function generateSitemaps() {
   return routing.locales.map((locale) => ({ id: locale }));
 }
-
-async function fetchCategories(locale: string) {
-  try {
-    const client = getContentfulClient({ preview: false });
-    let skip = 0;
-    const categories: Category[] = [];
-    const limit = 1000;
-    let hasMore = true;
-    while (hasMore) {
-      const result = await client.GetCategoryCollection({
-        limit,
-        preview: false,
-        locale,
-        skip,
-      });
-      categories.push(
-        ...(result.categoryCollection?.items?.filter(
-          (item) => !!item,
-        ) as unknown as Category[]),
-      );
-      const fetchedItems = result.categoryCollection?.items;
-      if (!fetchedItems || fetchedItems.length < limit) {
-        hasMore = false;
-      }
-      skip += limit;
-    }
-    return categories;
-  } catch (error) {
-    console.error(
-      `Error fetching categories for sitemap (locale: ${locale}):`,
-      error,
-    );
-    return [];
-  }
-}
-
-async function fetchBlogs(locale: string) {
-  try {
-    const client = getContentfulClient({ preview: false });
-    let skip = 0;
-    const blogs: Blog[] = [];
-    const limit = 1000;
-    let hasMore = true;
-    while (hasMore) {
-      const result = await client.GetBlogPostCollection({
-        limit,
-        preview: false,
-        locale,
-        skip,
-      });
-      blogs.push(
-        ...(result.blogCollection?.items?.filter(
-          (item) => !!item,
-        ) as unknown as Blog[]),
-      );
-      const fetchedBlogItems = result.blogCollection?.items;
-      if (!fetchedBlogItems || fetchedBlogItems.length < limit) {
-        hasMore = false;
-      }
-      skip += limit;
-    }
-    return blogs;
-  } catch (error) {
-    console.error(
-      `Error fetching blogs for sitemap (locale: ${locale}):`,
-      error,
-    );
-    return [];
-  }
-}
-
-const cachedGetCategories = unstable_cache(
-  fetchCategories,
-  ["sitemap-categories"],
-  { tags: ["contentful-categories"], revalidate: 86400 },
-);
-
-const cachedGetBlogs = unstable_cache(fetchBlogs, ["sitemap-blogs"], {
-  tags: ["contentful-blog-list"],
-  revalidate: 86400,
-});
 
 export default async function sitemap(props: {
   id: Promise<string>;
@@ -205,33 +124,29 @@ export default async function sitemap(props: {
     }
   }
 
-  const blogs = await cachedGetBlogs(locale);
+  // The static routes above are the sitemap's real job; blog entries are an addition. A content
+  // API that is down must not fail the build and take the whole sitemap with it.
+  const blogs = await getAllBlogPosts(locale).catch((error) => {
+    console.error(`Sitemap: blog posts unavailable for ${locale}`, error);
+    return [];
+  });
   for (const blog of blogs) {
-    if (!blog.slug) continue;
     sitemapEntries.push({
       url: `${baseUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}/blog/${encodeURIComponent(blog.slug)}`,
-      lastModified: new Date(blog.sys.firstPublishedAt),
+      lastModified: blog.publishedAt ? new Date(blog.publishedAt) : new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     });
   }
 
-  const allCategorySlugs = new Set<string>();
-  for (const loc of routing.locales) {
-    const categoriesInLocale = await cachedGetCategories(loc);
-    for (const category of categoriesInLocale) {
-      if (category.slug) {
-        allCategorySlugs.add(category.slug);
-      }
-    }
-  }
-
-  for (const categorySlug of allCategorySlugs) {
-    const categoryBasePath = "/blog/category";
-    const categoryRoutePath = `${categoryBasePath}/${categorySlug}`;
-
+  // A category's slug is locale-independent, so one fetch covers every locale's sitemap.
+  const categories = await getAllCategories(locale).catch((error) => {
+    console.error(`Sitemap: categories unavailable for ${locale}`, error);
+    return [];
+  });
+  for (const category of categories) {
     sitemapEntries.push({
-      url: buildUrl(locale, categoryRoutePath),
+      url: buildUrl(locale, `/blog/category/${category.slug}`),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.1,
@@ -240,8 +155,7 @@ export default async function sitemap(props: {
 
   const allAuthorSlugs = new Set<string>();
   for (const blog of blogs) {
-    if (blog.author?.name)
-      allAuthorSlugs.add(authorNameToSlug(blog.author.name));
+    allAuthorSlugs.add(blog.author.slug);
   }
 
   for (const authorSlug of allAuthorSlugs) {

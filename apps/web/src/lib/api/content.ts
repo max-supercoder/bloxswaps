@@ -10,6 +10,7 @@ import type {
   AuthorResponseDto,
   CategoryResponseDto,
   CategoryTranslationResponseDto,
+  ContentOverviewResponseDto,
   CreateAuthorRequestDto,
   CreateCategoryRequestDto,
   CreatePageRequestDto,
@@ -36,6 +37,19 @@ import type {
   UpsertPostTranslationRequestDto,
 } from "@bloxswaps/dto";
 import { api, handleError } from "./instance";
+
+// ── Dashboard ──────────────────────────────────────────────────────────
+
+const getContentOverview = async () => {
+  try {
+    const { data } = await api.get<ApiResponse<ContentOverviewResponseDto>>(
+      "/admin/content/overview",
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch the content overview");
+  }
+};
 
 // ── Posts ──────────────────────────────────────────────────────────────
 
@@ -382,6 +396,7 @@ const deleteFaq = async (faqId: Faq["id"]) => {
 };
 
 export const content = {
+  getContentOverview,
   listPosts,
   getPost,
   createPost,

@@ -4,8 +4,6 @@ import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
-import type { Blog } from "@web/src/lib/contentful/__generated/sdk";
-import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import {
   generateBreadcrumbListSchema,
@@ -20,7 +18,13 @@ import { getTranslations } from "next-intl/server";
 import BlogPagination from "../../_components/BlogPagination";
 import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
-import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
+import {
+  getAllCategories,
+  getCategory,
+  getCategoryPosts,
+  isoDate,
+  sortPostsByDate,
+} from "../../_utils";
 
 const POSTS_PER_PAGE = 15;
 
@@ -48,7 +52,7 @@ export async function generateMetadata({
     getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
   ]);
 
-  const category = await getCategory(categorySlug, locale, false);
+  const category = await getCategory(categorySlug, locale);
 
   if (!category) {
     return {
@@ -62,15 +66,15 @@ export async function generateMetadata({
   }
 
   const baseTitle =
-    category.seoMetaTitle || `${category.title} - ${t("TITLE_SUFFIX")}`;
+    category.metaTitle || `${category.name} - ${t("TITLE_SUFFIX")}`;
   const title =
     currentPage > 1
       ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
       : baseTitle;
   const description =
-    category.seoMetaDescription ||
-    category.description ||
-    `${t("DESCRIPTION_PREFIX")} ${category.title}`;
+    category.metaDescription ||
+    category.pageDescription ||
+    `${t("DESCRIPTION_PREFIX")} ${category.name}`;
   const url = generateCanonicalUrl(
     `/blog/category/${categorySlug}`,
     locale,
@@ -98,14 +102,11 @@ export async function generateMetadata({
       url,
       siteName: env.NEXT_PUBLIC_SITE_NAME,
       type: "website",
-      images: category.featuredImage?.url
+      images: category.featuredImageUrl
         ? [
             {
-              url: category.featuredImage.url,
-              alt:
-                category.featuredImage.title ||
-                category.title ||
-                "Category image",
+              url: category.featuredImageUrl,
+              alt: category.name,
               width: 1200,
               height: 630,
             },
@@ -132,16 +133,16 @@ export default async function CategoryPage({
     namespace: "PAGES.BLOG_CATEGORY",
   });
 
-  const category = await getCategory(categorySlug, locale, false);
+  const category = await getCategory(categorySlug, locale);
 
   if (!category) {
     return redirect({ href: "/blog", locale });
   }
 
-  const posts = await getCategoryPosts(categorySlug, locale, false);
+  const posts = await getCategoryPosts(categorySlug, locale);
 
   // Sort posts by publication date (newest first)
-  const sortedPosts = sortPostsByDate(posts as Blog[]);
+  const sortedPosts = sortPostsByDate(posts);
 
   const totalPosts = sortedPosts.length;
   const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
@@ -155,7 +156,7 @@ export default async function CategoryPage({
     { label: t("BREADCRUMBS.HOME"), href: "/" },
     { label: t("BREADCRUMBS.BLOG"), href: "/blog" },
     {
-      label: category.title || t("BREADCRUMBS.DEFAULT_CATEGORY_TITLE"),
+      label: category.name,
       href: `/blog/category/${categorySlug}` as Href,
     },
   ];
@@ -170,8 +171,8 @@ export default async function CategoryPage({
   const collectionPageSchema = {
     "@type": "CollectionPage",
     "@id": categoryUrl,
-    name: category.title,
-    description: category.description || undefined,
+    name: category.name,
+    description: category.pageDescription || undefined,
     url: categoryUrl,
     inLanguage: locale,
     isPartOf: {
@@ -179,19 +180,17 @@ export default async function CategoryPage({
       name: env.NEXT_PUBLIC_SITE_NAME,
       url: env.NEXT_PUBLIC_SITE_DOMAIN,
     },
-    ...(category.featuredImage?.url && {
+    ...(category.featuredImageUrl && {
       image: {
         "@type": "ImageObject",
-        url: category.featuredImage.url,
+        url: category.featuredImageUrl,
       },
     }),
-    hasPart: sortedPosts.filter(Boolean).map((post) => ({
+    hasPart: sortedPosts.map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
-      url: localizedUrl(post.language?.code ?? locale, `blog/${post.slug}`),
-      ...(post.sys.firstPublishedAt && {
-        datePublished: post.sys.firstPublishedAt,
-      }),
+      url: localizedUrl(post.locale, `blog/${post.slug}`),
+      ...(post.publishedAt && { datePublished: isoDate(post.publishedAt) }),
     })),
   };
 
@@ -206,28 +205,24 @@ export default async function CategoryPage({
       <div className="relative">
         {/* Hero Section */}
         <div className="relative h-[40vh] min-h-[400px]">
-          {category.featuredImage?.url && (
+          {category.featuredImageUrl && (
             <Image
               fill
               priority
-              alt={
-                category.featuredImage.title ||
-                category.title ||
-                t("HERO.DEFAULT_CATEGORY_IMAGE_ALT")
-              }
+              alt={category.name}
               className="object-cover"
-              src={category.featuredImage.url}
+              src={category.featuredImageUrl}
             />
           )}
           <div className="absolute inset-0 bg-linear-to-b from-dark/80 via-dark/60 to-dark" />
           <div className="absolute inset-0 flex items-center">
             <div className="container mx-auto px-4 sm:px-6 mt-10">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-                {category.title}
+                {category.name}
               </h1>
               <p className="text-xl text-white/80 max-w-3xl">
-                {category.description ||
-                  t("HERO.DEFAULT_DESCRIPTION", { game: category.title ?? "" })}
+                {category.pageDescription ||
+                  t("HERO.DEFAULT_DESCRIPTION", { game: category.name })}
               </p>
             </div>
           </div>
@@ -243,33 +238,23 @@ export default async function CategoryPage({
           <div className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20 mt-8">
             <span>
               {t("POSTS_SECTION.TITLE_PREFIX")}{" "}
-              <span className="text-accent">{category.title}</span>
+              <span className="text-accent">{category.name}</span>
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {pagePosts.map((post) => {
-              if (!post?.slug) return null;
-              const postLocale = post.language?.code ?? locale;
-              const postPrefix =
-                postLocale === routing.defaultLocale ? "" : `${postLocale}/`;
-              return (
-                <BlogPostCard
-                  key={post.sys.id}
-                  href={`/${postPrefix}blog/${post.slug}`}
-                  title={post.title}
-                  description={post.description}
-                  imageUrl={post.image?.url}
-                  imageAlt={
-                    post.image?.title ||
-                    post.title ||
-                    t("POSTS_SECTION.DEFAULT_POST_IMAGE_ALT")
-                  }
-                  date={post.sys.firstPublishedAt}
-                  locale={postLocale}
-                />
-              );
-            })}
+            {pagePosts.map((post) => (
+              <BlogPostCard
+                key={post.id}
+                href={`/${localePrefix}blog/${post.slug}`}
+                title={post.title}
+                description={post.excerpt}
+                imageUrl={post.featuredImageUrl}
+                imageAlt={post.featuredImageAlt || post.title}
+                date={isoDate(post.publishedAt)}
+                locale={locale}
+              />
+            ))}
           </div>
 
           <BlogPagination
@@ -293,17 +278,9 @@ export default async function CategoryPage({
 
 export async function generateStaticParams() {
   try {
-    const client = getContentfulClient({ preview: false });
-    const result = await client.GetCategoryCollection({
-      limit: 100,
-      preview: false,
-      locale: routing.defaultLocale,
-    });
-    const slugs = (result.categoryCollection?.items ?? []).flatMap((c) =>
-      c?.slug ? [c.slug] : [],
-    );
+    const categories = await getAllCategories(routing.defaultLocale);
     return routing.locales.flatMap((locale) =>
-      slugs.map((categorySlug) => ({ locale, categorySlug })),
+      categories.map(({ slug }) => ({ locale, categorySlug: slug })),
     );
   } catch {
     return [];

@@ -6,6 +6,8 @@ import {
   GearIcon,
   GiftIcon,
   PenNibIcon,
+  SlidersIcon,
+  SquaresFourIcon,
   TagIcon,
   UserIcon,
 } from "@phosphor-icons/react";
@@ -22,6 +24,14 @@ import {
 
 // Navigation configuration
 export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
+  // First entry doubles as the landing section — AdminLayoutClient redirects an unpermitted
+  // path to navigationItems[0], so a MODERATOR skips this and lands on Trades instead.
+  {
+    key: MainTab.DASHBOARD,
+    label: "Dashboard",
+    icon: createElement(SquaresFourIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
+  },
   {
     key: MainTab.TRADES,
     label: "Trades",
@@ -68,6 +78,12 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     key: MainTab.AUTHORS,
     label: "Authors",
     icon: createElement(PenNibIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
+  },
+  {
+    key: MainTab.SETTINGS,
+    label: "Settings",
+    icon: createElement(SlidersIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN, Role.EDITOR],
   },
 ];
@@ -143,6 +159,7 @@ export const GIVEAWAY_TAB_ITEMS: TabItem[] = [
 
 // Tab descriptions
 export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
+  [MainTab.DASHBOARD]: "Content overview for bloxswaps.com",
   [MainTab.TRADES]: "Manage and view trade activity on the platform",
   [MainTab.USERS]: "Find users and manage their account details",
   [MainTab.SYSTEM]: "Control bot settings and system operations",
@@ -151,6 +168,7 @@ export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
   [MainTab.PAGES]: "Edit page metadata, content and FAQs",
   [MainTab.CATEGORIES]: "Game categories and their page-level SEO",
   [MainTab.AUTHORS]: "Writer profiles shown on published articles",
+  [MainTab.SETTINGS]: "Site-wide CMS configuration",
 };
 
 // Default values

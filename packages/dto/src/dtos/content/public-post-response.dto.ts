@@ -3,6 +3,15 @@ import { Expose, Type } from "class-transformer";
 import { PostAuthorResponseDto } from "./post-author-response.dto";
 import { PostCategoryResponseDto } from "./post-category-response.dto";
 
+/** One other locale this post is published in. Slugs differ per locale, so hreflang needs both. */
+export class PublicPostAlternateResponseDto {
+  @Expose()
+  locale: PostTranslation["locale"];
+
+  @Expose()
+  slug: PostTranslation["slug"];
+}
+
 /**
  * A published post flattened to one locale for the public site. Carries no
  * status, revision, reviewer or machine-translation fields — those are
@@ -50,7 +59,8 @@ export class PublicPostResponseDto {
   @Type(() => PostCategoryResponseDto)
   category: PostCategoryResponseDto;
 
-  /** Locales this post is also published in — drives hreflang tags. */
+  /** Every locale this post is published in, including this one — drives hreflang tags. */
   @Expose()
-  availableLocales: PostTranslation["locale"][];
+  @Type(() => PublicPostAlternateResponseDto)
+  alternates: PublicPostAlternateResponseDto[];
 }

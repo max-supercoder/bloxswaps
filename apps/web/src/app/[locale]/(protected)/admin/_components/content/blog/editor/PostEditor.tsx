@@ -6,9 +6,19 @@ import {
   META_TITLE_MAX_LENGTH,
   slugifyName,
 } from "@bloxswaps/common";
+import type { Author, Category, Post } from "@bloxswaps/database";
 import { ContentStatus, TranslationStatus } from "@bloxswaps/database";
 import type { LocaleTranslationStatusResponseDto } from "@bloxswaps/dto";
-import { Button, Card, cn, Spinner, toast } from "@heroui/react";
+import {
+  Button,
+  Card,
+  cn,
+  ListBox,
+  Select,
+  Spinner,
+  Switch,
+  toast,
+} from "@heroui/react";
 import { CaretLeftIcon, TranslateIcon } from "@phosphor-icons/react";
 import {
   useAuthorsQuery,
@@ -16,10 +26,13 @@ import {
   usePostQuery,
   usePostTranslationMutations,
   usePostTranslationsQuery,
+  useUpdatePost,
   useUpdatePostStatus,
 } from "@web/src/hooks/admin/useContentQueries";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { DateTimeField } from "../../fields";
 import {
   TRANSLATION_STATUS_LABELS,
   TRANSLATION_STATUS_STYLES,
@@ -43,6 +56,40 @@ function CharacterCount({ length, max }: { length: number; max: number }) {
     >
       {length} / {max}
     </span>
+  );
+}
+
+const SELECT_TRIGGER =
+  "w-full rounded-md border border-border/50 bg-background px-3 py-2 text-xs text-white outline-none transition-colors focus:border-accent/70";
+const SELECT_POPOVER =
+  "rounded-md border border-border/50 bg-overlay text-white";
+
+/** A cover image the editor can see before saving, so a bad URL is obvious immediately. */
+function CoverPreview({
+  url,
+  alt,
+}: {
+  url: Post["featuredImageUrl"];
+  alt: Post["featuredImageAlt"];
+}) {
+  if (!url)
+    return (
+      <div className="mb-3 flex aspect-video items-center justify-center rounded-md border border-dashed border-border/50 text-[11px] text-white/30">
+        No cover image
+      </div>
+    );
+
+  return (
+    <div className="relative mb-3 aspect-video overflow-hidden rounded-md border border-border/50">
+      <Image
+        fill
+        alt={alt ?? ""}
+        className="object-cover"
+        sizes="330px"
+        src={url}
+        unoptimized
+      />
+    </div>
   );
 }
 
@@ -116,6 +163,7 @@ export default function PostEditor({ postId }: { postId: string }) {
   const { saveTranslation, translate, approve } =
     usePostTranslationMutations(postId);
   const updateStatus = useUpdatePostStatus(postId);
+  const updatePost = useUpdatePost(postId);
 
   const [activeLocale, setActiveLocale] = useState(defaultLocale);
   const [title, setTitle] = useState("");
@@ -124,10 +172,20 @@ export default function PostEditor({ postId }: { postId: string }) {
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [body, setBody] = useState<object>(EMPTY_DOC);
+  const [coverUrl, setCoverUrl] = useState("");
+  const [coverAlt, setCoverAlt] = useState("");
+  const [scheduledFor, setScheduledFor] = useState<Date | null>(null);
 
   const translation = post?.translations.find(
     (row) => row.locale === activeLocale,
   );
+
+  // Locale-independent fields, so they reload with the post rather than the translation.
+  useEffect(() => {
+    setCoverUrl(post?.featuredImageUrl ?? "");
+    setCoverAlt(post?.featuredImageAlt ?? "");
+    setScheduledFor(post?.scheduledFor ? new Date(post.scheduledFor) : null);
+  }, [post]);
 
   // Load the selected locale's translation into the form.
   useEffect(() => {
@@ -170,10 +228,24 @@ export default function PostEditor({ postId }: { postId: string }) {
     }
   };
 
-  const onStatusChange = async (status: ContentStatus) => {
+  const onStatusChange = async (
+    status: ContentStatus,
+    scheduledAt?: Post["scheduledFor"],
+  ) => {
     try {
-      await updateStatus.mutateAsync({ status });
+      await updateStatus.mutateAsync({ status, scheduledFor: scheduledAt });
       toast.success(`Post moved to ${status}`);
+    } catch (error) {
+      toast.danger((error as Error).message);
+    }
+  };
+
+  const onSettingsChange = async (
+    settings: Parameters<typeof updatePost.mutateAsync>[0],
+  ) => {
+    try {
+      await updatePost.mutateAsync(settings);
+      toast.success("Post settings saved");
     } catch (error) {
       toast.danger((error as Error).message);
     }
@@ -191,6 +263,9 @@ export default function PostEditor({ postId }: { postId: string }) {
   };
 
   const isMachine = translation?.isMachineTranslated;
+
+  // PUBLISHED only moves back to DRAFT, so scheduling is offered on everything else.
+  const canSchedule = post.status !== ContentStatus.PUBLISHED;
 
   return (
     <div className="flex flex-col gap-4">
@@ -371,10 +446,153 @@ export default function PostEditor({ postId }: { postId: string }) {
             />
           </Card>
 
-          <Card className="border border-border/30 bg-overlay p-4 text-[11px] text-white/40">
-            {authors?.length ?? 0} authors · {categories?.length ?? 0}{" "}
-            categories
+          <Card className="border border-border/30 bg-overlay p-4">
+            <div className="mb-3 text-sm font-semibold text-white">
+              Post settings
+            </div>
+            <div className="mb-3 text-[11px] text-white/40">
+              These apply to every locale — only the article text is translated.
+            </div>
+
+            <span className={LABEL}>Author</span>
+            <Select
+              aria-label="Author"
+              className="mb-3 w-full"
+              value={post.author.id}
+              onChange={(next) =>
+                onSettingsChange({ authorId: next as Author["id"] })
+              }
+            >
+              <Select.Trigger className={SELECT_TRIGGER}>
+                <Select.Value />
+                <Select.Indicator className="text-gray-500" />
+              </Select.Trigger>
+              <Select.Popover className={SELECT_POPOVER}>
+                <ListBox>
+                  {(authors ?? []).map((author) => (
+                    <ListBox.Item
+                      key={author.id}
+                      id={author.id}
+                      textValue={author.name}
+                    >
+                      {author.name}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
+
+            <span className={LABEL}>Category</span>
+            <Select
+              aria-label="Category"
+              className="mb-4 w-full"
+              value={post.category.id}
+              onChange={(next) =>
+                onSettingsChange({ categoryId: next as Category["id"] })
+              }
+            >
+              <Select.Trigger className={SELECT_TRIGGER}>
+                <Select.Value />
+                <Select.Indicator className="text-gray-500" />
+              </Select.Trigger>
+              <Select.Popover className={SELECT_POPOVER}>
+                <ListBox>
+                  {(categories ?? []).map((category) => (
+                    <ListBox.Item
+                      key={category.id}
+                      id={category.id}
+                      textValue={category.game}
+                    >
+                      {category.game}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
+
+            <span className={LABEL}>Cover image</span>
+            <CoverPreview
+              alt={post.featuredImageAlt}
+              url={post.featuredImageUrl}
+            />
+            <input
+              aria-label="Cover image URL"
+              className={cn(INPUT, "mb-2 font-mono")}
+              placeholder="https://…"
+              value={coverUrl}
+              onChange={(event) => setCoverUrl(event.target.value)}
+            />
+            <input
+              aria-label="Cover image alt text"
+              className={cn(INPUT, "mb-2")}
+              placeholder="Alt text"
+              value={coverAlt}
+              onChange={(event) => setCoverAlt(event.target.value)}
+            />
+            <Button
+              className="mb-4 w-full"
+              isPending={updatePost.isPending}
+              size="sm"
+              variant="ghost"
+              onPress={() =>
+                onSettingsChange({
+                  // Cleared fields are sent as null so an editor can actually remove a cover,
+                  // which an empty string would fail @IsUrl on instead.
+                  featuredImageUrl: coverUrl.trim() || null,
+                  featuredImageAlt: coverAlt.trim() || null,
+                })
+              }
+            >
+              Save cover image
+            </Button>
+
+            <Switch
+              isSelected={post.isFeatured}
+              onChange={(isFeatured) => onSettingsChange({ isFeatured })}
+            >
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              <Switch.Content className="text-xs text-white/70">
+                Feature in the blog carousel
+              </Switch.Content>
+            </Switch>
           </Card>
+
+          {canSchedule && (
+            <Card className="border border-border/30 bg-overlay p-4">
+              <div className="mb-3 text-sm font-semibold text-white">
+                Schedule
+              </div>
+              <DateTimeField
+                label="Publish at"
+                value={scheduledFor}
+                onChange={setScheduledFor}
+              />
+              <Button
+                className="mt-3 w-full"
+                isDisabled={!scheduledFor}
+                isPending={updateStatus.isPending}
+                size="sm"
+                variant="ghost"
+                onPress={() =>
+                  onStatusChange(ContentStatus.SCHEDULED, scheduledFor)
+                }
+              >
+                {post.status === ContentStatus.SCHEDULED
+                  ? "Reschedule"
+                  : "Schedule"}
+              </Button>
+              {post.status === ContentStatus.SCHEDULED && post.scheduledFor && (
+                <div className="mt-2 text-[11px] text-white/40">
+                  Goes live {new Date(post.scheduledFor).toLocaleString()} — the
+                  cron publishes it within five minutes of that time.
+                </div>
+              )}
+            </Card>
+          )}
         </div>
       </div>
     </div>

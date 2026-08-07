@@ -10,10 +10,14 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { ContentRevalidateService } from "./content-revalidate.service";
 
 @Injectable()
 export class CategoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly revalidateService: ContentRevalidateService,
+  ) {}
 
   async getCategoryBySlug(slug: Category["slug"]) {
     const category = await this.prisma.category.findUnique({
@@ -24,15 +28,20 @@ export class CategoryService {
     return category;
   }
 
+  // A category's name, hero image and icon render on the blog index, its own page and every post
+  // card, so any edit invalidates more pages than it is worth enumerating.
   async updateCategory(
     categoryId: Category["id"],
     data: UpdateCategoryRequestDto,
   ) {
-    return this.prisma.category.update({
+    const category = await this.prisma.category.update({
       where: { id: categoryId },
       data,
       include: { translations: true },
     });
+
+    await this.revalidateService.revalidateAll();
+    return category;
   }
 
   async upsertTranslation(
@@ -45,11 +54,14 @@ export class CategoryService {
     if (!exists)
       throw new NotFoundException(`Category ${categoryId} not found`);
 
-    return this.prisma.categoryTranslation.upsert({
+    const translation = await this.prisma.categoryTranslation.upsert({
       where: { categoryId_locale: { categoryId, locale } },
       create: { categoryId, locale, ...data },
       update: data,
     });
+
+    await this.revalidateService.revalidateAll();
+    return translation;
   }
 
   async deleteCategory(categoryId: Category["id"]) {

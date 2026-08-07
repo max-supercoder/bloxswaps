@@ -532,27 +532,32 @@ model BotInventorySnapshot {
 // JSON so it can be translated node-by-node and rendered without a parser.
 
 model Author {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
-  slug      String   @unique @db.Citext
-  name      String
-  title     String? // Byline job title, e.g. "Senior Content Writer"
-  bio       String?
-  avatarUrl String?  @map("avatar_url")
-  posts     Post[]
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  slug        String   @unique @db.Citext
+  name        String
+  title       String? // Byline job title, e.g. "Senior Content Writer"
+  bio         String?
+  avatarUrl   String?  @map("avatar_url")
+  // Profile URLs shown on the author page — X, YouTube, Discord and the like. A list rather than
+  // named columns because which networks a writer uses changes more often than the schema should.
+  socialLinks String[] @map("social_links")
+  posts       Post[]
 
   @@map("author")
 }
 
 model Category {
-  id           String                @id @default(cuid())
-  createdAt    DateTime              @default(now()) @map("created_at")
-  updatedAt    DateTime              @default(now()) @updatedAt @map("updated_at")
-  slug         String                @unique @db.Citext // Path segment, e.g. "mm2" in /blog/category/mm2
-  game         String // Full game name, e.g. "Murder Mystery 2"
-  translations CategoryTranslation[]
-  posts        Post[]
+  id               String                @id @default(cuid())
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
+  slug             String                @unique @db.Citext // Path segment, e.g. "mm2" in /blog/category/mm2
+  game             String // Full game name, e.g. "Murder Mystery 2"
+  featuredImageUrl String?               @map("featured_image_url") // Hero image on the category page
+  iconUrl          String?               @map("icon_url") // Small game icon used in category listings
+  translations     CategoryTranslation[]
+  posts            Post[]
 
   @@map("category")
 }

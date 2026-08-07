@@ -5,10 +5,14 @@ import type {
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { ContentRevalidateService } from "./content-revalidate.service";
 
 @Injectable()
 export class AuthorService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly revalidateService: ContentRevalidateService,
+  ) {}
 
   async getAuthorBySlug(slug: Author["slug"]) {
     const author = await this.prisma.author.findUnique({ where: { slug } });
@@ -16,12 +20,15 @@ export class AuthorService {
     return author;
   }
 
+  // The byline and avatar are on every post card and post page, so an author edit reaches far
+  // more pages than the author's own profile.
   async updateAuthor(authorId: Author["id"], data: UpdateAuthorRequestDto) {
     const author = await this.prisma.author.update({
       where: { id: authorId },
       data,
     });
-    if (!author) throw new NotFoundException(`Author ${authorId} not found`);
+
+    await this.revalidateService.revalidateAll();
     return author;
   }
 

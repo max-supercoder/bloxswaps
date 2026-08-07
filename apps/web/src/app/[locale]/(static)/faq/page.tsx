@@ -1,12 +1,17 @@
 import type { Messages } from "@web/src/@types/i18n";
+import CmsPageContent from "@web/src/components/cms/CmsPageContent";
 import { routing } from "@web/src/i18n/routing";
 import type { Locale } from "@web/src/i18n/utils";
+import { getPageContent } from "@web/src/lib/api/public-content";
 import generateSEO, {
   generateCanonicalUrl,
   generateHreflangAlternates,
 } from "@web/src/utils/seo";
 import { getMessages, getTranslations } from "next-intl/server";
 import FAQPageClient from "./client"; // Renamed import for clarity
+
+// The CMS page whose copy and meta override what this route ships with.
+const FAQ_PAGE_PATH = "/faq";
 
 // Helper function to strip HTML tags for plain text answers in schema
 const stripHtml = (html: string) => {
@@ -98,9 +103,12 @@ export const generateMetadata = async ({
     routing.defaultLocale,
   );
 
+  // A page registered in the CMS owns its search snippet; the shipped i18n copy is the fallback.
+  const cmsPage = await getPageContent(FAQ_PAGE_PATH, locale);
+
   return generateSEO({
-    title: t("META_TITLE"),
-    description: t("META_DESCRIPTION"),
+    title: cmsPage?.metaTitle || t("META_TITLE"),
+    description: cmsPage?.metaDescription || t("META_DESCRIPTION"),
     alternates: {
       canonical,
       languages,
@@ -115,5 +123,14 @@ export default async function FAQPageWrapper({
 }) {
   const { locale } = await params;
   const faqSchema = await generateFaqSchema(locale);
-  return <FAQPageClient faqSchema={faqSchema} />;
+
+  return (
+    <>
+      <FAQPageClient faqSchema={faqSchema} />
+      {/* Copy only. This page's questions come from a categorised, searchable i18n set that the
+          flat Faq model can't express, so CMS_PAGES marks it `supportsFaqs: false` and the admin
+          hides the FAQ editor — two question lists and two FAQPage schemas would be worse. */}
+      <CmsPageContent locale={locale} path={FAQ_PAGE_PATH} />
+    </>
+  );
 }

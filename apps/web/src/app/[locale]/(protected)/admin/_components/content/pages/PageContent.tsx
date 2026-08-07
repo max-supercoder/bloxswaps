@@ -4,6 +4,7 @@
 // pulls class-validator decorators into the client bundle and crashes on
 // Reflect.getMetadata. Type-only dto imports are fine; they are erased.
 import {
+  CMS_PAGES,
   defaultLocale,
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
@@ -23,6 +24,8 @@ import {
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
+import { EMPTY_DOC } from "../blog/editor/constants";
+import RichTextEditor from "../blog/editor/RichTextEditor";
 
 const INPUT_CLASSNAME =
   "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
@@ -147,7 +150,8 @@ function FaqRow({
 }
 
 export default function PageContent() {
-  const [pathInput, setPathInput] = useState("/mm2/value-list");
+  // A picker rather than free text: a typo used to create an orphan page whose copy no route
+  // renders. CMS_PAGES lists only the routes that actually read this content.
   const [lookupPath, setLookupPath] = useState<string | null>(null);
 
   const { data: page, isPending, isError, error } = usePageQuery(lookupPath);
@@ -159,12 +163,37 @@ export default function PageContent() {
   );
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
+  const [body, setBody] = useState<object>(EMPTY_DOC);
+
+  const supportsFaqs = CMS_PAGES.find(
+    (cmsPage) => cmsPage.path === lookupPath,
+  )?.supportsFaqs;
 
   // Reload the form whenever a different page is looked up.
   useEffect(() => {
     setMetaTitle(translation?.metaTitle ?? "");
     setMetaDescription(translation?.metaDescription ?? "");
-  }, [translation?.metaTitle, translation?.metaDescription]);
+    setBody((translation?.body as object) ?? EMPTY_DOC);
+  }, [translation]);
+
+  // Meta and copy share one endpoint, so both buttons send the whole translation — saving one
+  // must not blank the other.
+  const onSaveTranslation = async (message: string) => {
+    if (!page) return;
+
+    try {
+      await savePageTranslation.mutateAsync({
+        pageId: page.id,
+        locale: defaultLocale,
+        metaTitle,
+        metaDescription,
+        body: body as never,
+      });
+      toast.success(message);
+    } catch (mutationError) {
+      toast.danger((mutationError as Error).message);
+    }
+  };
 
   const onMoveFaq = async (from: number, to: number) => {
     if (!page) return;
@@ -192,24 +221,25 @@ export default function PageContent() {
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
         <Card className="border border-border/30 bg-overlay p-5">
-          <div className={cn(LABEL_CLASSNAME, "mb-2")}>Enter page path</div>
-          <div className="flex gap-2.5">
-            <input
-              aria-label="Page path"
-              className={INPUT_CLASSNAME}
-              placeholder="/mm2/value-list"
-              value={pathInput}
-              onChange={(event) => setPathInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") setLookupPath(pathInput.trim());
-              }}
-            />
-            <Button
-              className="bg-btn-grad border border-accent shrink-0 text-white"
-              onPress={() => setLookupPath(pathInput.trim())}
-            >
-              Look up
-            </Button>
+          <div className={cn(LABEL_CLASSNAME, "mb-2")}>Choose a page</div>
+          <div className="flex flex-wrap gap-2.5">
+            {CMS_PAGES.map((cmsPage) => (
+              <Button
+                key={cmsPage.path}
+                className={cn(
+                  "border",
+                  lookupPath === cmsPage.path
+                    ? "bg-btn-grad border-accent text-white"
+                    : "border-border/50 text-white/70",
+                )}
+                onPress={() => setLookupPath(cmsPage.path)}
+              >
+                {cmsPage.label}
+                <span className="ml-1.5 font-mono text-[11px] text-white/40">
+                  {cmsPage.path}
+                </span>
+              </Button>
+            ))}
           </div>
         </Card>
       </motion.div>
@@ -269,19 +299,7 @@ export default function PageContent() {
                 <Button
                   className="bg-btn-grad border border-accent text-white"
                   isPending={savePageTranslation.isPending}
-                  onPress={async () => {
-                    try {
-                      await savePageTranslation.mutateAsync({
-                        pageId: page.id,
-                        locale: defaultLocale,
-                        metaTitle,
-                        metaDescription,
-                      });
-                      toast.success("Meta saved");
-                    } catch (mutationError) {
-                      toast.danger((mutationError as Error).message);
-                    }
-                  }}
+                  onPress={() => onSaveTranslation("Meta saved")}
                 >
                   Save meta
                 </Button>
@@ -291,47 +309,84 @@ export default function PageContent() {
 
           <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
             <Card className="border border-border/30 bg-overlay p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="font-semibold text-white">FAQs</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onPress={async () => {
-                    try {
-                      await createFaq.mutateAsync({
-                        pageId: page.id,
-                        locale: defaultLocale,
-                        question: "New question",
-                        answer: "Answer…",
-                      });
-                    } catch (mutationError) {
-                      toast.danger((mutationError as Error).message);
-                    }
-                  }}
-                >
-                  <PlusIcon size={14} weight="bold" />
-                  Add FAQ
-                </Button>
+              <div className="mb-1 font-semibold text-white">Page copy</div>
+              <div className="mb-4 text-[11px] text-white/30">
+                Replaces the section this page ships with. Leave it empty to
+                keep the built-in copy.
               </div>
-
-              <div className="flex flex-col gap-2.5">
-                {page.faqs.map((faq, index) => (
-                  <FaqRow
-                    key={faq.id}
-                    faq={faq}
-                    index={index}
-                    onMove={onMoveFaq}
-                    total={page.faqs.length}
-                  />
-                ))}
-                {page.faqs.length === 0 && (
-                  <div className="py-6 text-center text-sm text-white/40">
-                    No FAQs on this page yet.
-                  </div>
-                )}
+              {/* Derived from the query, not `body` state — see PostEditor: useEditor reads
+                  `content` once per docKey and the state is only filled by an effect. */}
+              <RichTextEditor
+                docKey={page.id}
+                value={(translation?.body as object) ?? EMPTY_DOC}
+                onChange={setBody}
+              />
+              <div className="mt-4 flex justify-end">
+                <Button
+                  className="bg-btn-grad border border-accent text-white"
+                  isPending={savePageTranslation.isPending}
+                  onPress={() => onSaveTranslation("Page copy saved")}
+                >
+                  Save copy
+                </Button>
               </div>
             </Card>
           </motion.div>
+
+          {supportsFaqs && (
+            <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
+              <Card className="border border-border/30 bg-overlay p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-semibold text-white">FAQs</span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onPress={async () => {
+                      try {
+                        await createFaq.mutateAsync({
+                          pageId: page.id,
+                          locale: defaultLocale,
+                          question: "New question",
+                          answer: "Answer…",
+                        });
+                      } catch (mutationError) {
+                        toast.danger((mutationError as Error).message);
+                      }
+                    }}
+                  >
+                    <PlusIcon size={14} weight="bold" />
+                    Add FAQ
+                  </Button>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  {page.faqs.map((faq, index) => (
+                    <FaqRow
+                      key={faq.id}
+                      faq={faq}
+                      index={index}
+                      onMove={onMoveFaq}
+                      total={page.faqs.length}
+                    />
+                  ))}
+                  {page.faqs.length === 0 && (
+                    <div className="py-6 text-center text-sm text-white/40">
+                      No FAQs on this page yet.
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </motion.div>
+          )}
+
+          {!supportsFaqs && (
+            <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
+              <Card className="border border-border/30 bg-overlay p-5 text-xs text-white/50">
+                This page renders its own categorised, searchable FAQ list, so
+                FAQs are not editable here — only its copy and metadata.
+              </Card>
+            </motion.div>
+          )}
         </>
       )}
     </motion.div>

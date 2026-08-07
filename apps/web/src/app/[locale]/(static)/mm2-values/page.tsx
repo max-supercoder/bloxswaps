@@ -2,10 +2,12 @@ import type { ValueSheetItemResponseDto } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
 import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
 import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
+import CmsPageContent from "@web/src/components/cms/CmsPageContent";
 import JsonLd from "@web/src/components/JsonLd";
 import { itemSeoName } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getValueSheetItemsCached } from "@web/src/lib/api/itemDatabase";
+import { getPageContent } from "@web/src/lib/api/public-content";
 import { getTrendingItemsCached } from "@web/src/lib/api/stats";
 import generateSEO, {
   generateCanonicalUrl,
@@ -15,6 +17,9 @@ import Decimal from "decimal.js";
 import { getTranslations } from "next-intl/server";
 
 export const revalidate = 3600;
+
+// The CMS page whose copy, meta and FAQs override what this route ships with.
+const VALUE_SHEET_PAGE_PATH = "/mm2-values";
 
 export const generateMetadata = async ({
   params,
@@ -27,16 +32,23 @@ export const generateMetadata = async ({
     getTranslations({ locale, namespace: "PAGES.VALUE_SHEET" }),
     getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
   ]);
-  const baseTitle = tValueSheet.has("SEO.TITLE")
-    ? tValueSheet("SEO.TITLE")
-    : tValueSheet("TITLE");
+  // A page registered in the CMS owns its search snippet; the shipped i18n copy is the fallback.
+  const cmsPage = await getPageContent(VALUE_SHEET_PAGE_PATH, locale);
+
+  const baseTitle =
+    cmsPage?.metaTitle ||
+    (tValueSheet.has("SEO.TITLE")
+      ? tValueSheet("SEO.TITLE")
+      : tValueSheet("TITLE"));
   const title =
     currentPage > 1
       ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
       : baseTitle;
-  const description = tValueSheet.has("SEO.DESC")
-    ? tValueSheet("SEO.DESC")
-    : tValueSheet("SUBTITLE");
+  const description =
+    cmsPage?.metaDescription ||
+    (tValueSheet.has("SEO.DESC")
+      ? tValueSheet("SEO.DESC")
+      : tValueSheet("SUBTITLE"));
 
   const canonical = generateCanonicalUrl(
     "/mm2-values",
@@ -154,7 +166,15 @@ export default async function ValueSheetPage({
       />
       {/* Page copy + FAQ (and its FAQPage schema) belong to page 1 only —
           paginated variants are just the item list and its pagination. */}
-      {initialPage === 1 && <ValueSheetSEOContent />}
+      {initialPage === 1 && (
+        <CmsPageContent
+          faqHeading={tValueSheet("SEO_CONTENT.FAQ_TITLE")}
+          locale={locale}
+          path={VALUE_SHEET_PAGE_PATH}
+        >
+          <ValueSheetSEOContent />
+        </CmsPageContent>
+      )}
     </>
   );
 }

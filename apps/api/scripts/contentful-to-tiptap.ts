@@ -126,6 +126,9 @@ const convertAsset = (
       src: asset.url,
       alt: asset.description || asset.title || "",
       title: asset.title || null,
+      // Carried through so next/image can reserve layout space without a second fetch.
+      width: asset.width ?? null,
+      height: asset.height ?? null,
     },
   };
 };

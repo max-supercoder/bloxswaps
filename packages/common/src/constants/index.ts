@@ -5,6 +5,7 @@ export * from "./i18n";
 export * from "./impersonation";
 export * from "./lobby";
 export * from "./messaging";
+export * from "./pages";
 export * from "./price";
 export * from "./realtime";
 export * from "./seo";

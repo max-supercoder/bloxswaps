@@ -1,6 +1,6 @@
 "use client";
 
-import { Role } from "@bloxswaps/database";
+import type { Role } from "@bloxswaps/database";
 import { cn } from "@heroui/react";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { useAdminStore } from "@web/src/stores/admin";
@@ -41,9 +41,9 @@ export default function AdminLayoutClient({
     [userRoles],
   );
 
-  const hasPanelAccess = userRoles.some(
-    (role) => role === Role.ADMIN || role === Role.MODERATOR,
-  );
+  // Access follows the navigation config rather than a second hardcoded role list. An EDITOR
+  // has no Trades or Users but does own the CMS sections, and the old check locked them out.
+  const hasPanelAccess = navigationItems.length > 0;
 
   // Client-side auth guard
   useEffect(() => {
@@ -98,7 +98,7 @@ export default function AdminLayoutClient({
     router.replace,
   ]);
 
-  if (!isAuthenticated || !hasPanelAccess || navigationItems.length === 0) {
+  if (!isAuthenticated || !hasPanelAccess) {
     return null;
   }
 

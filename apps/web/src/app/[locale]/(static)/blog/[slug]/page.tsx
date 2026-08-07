@@ -1,47 +1,44 @@
-// Assuming your seo utils are here
-import { toHreflang } from "@bloxswaps/common";
+import { blogPath, toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
-import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
+import { getRedirect } from "@web/src/lib/api/public-content";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
-import {
-  generateBreadcrumbListSchema,
-  generateFaqPageSchema,
-} from "@web/src/utils/seo";
-import type { Metadata } from "next";
+import { generateBreadcrumbListSchema } from "@web/src/utils/seo";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import AlsoRead from "../_components/AlsoRead";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
-import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
 import GooglePreferredSource from "../_components/GooglePreferredSource";
+import { TableOfContents } from "../_components/TableOfContents";
 import {
-  authorNameToSlug,
+  extractTiptapHeadings,
+  TiptapRenderer,
+} from "../_components/TiptapRenderer";
+import {
+  type BlogPost,
   getAllBlogPosts,
   getBlogPost,
-  getFaqItems,
+  getCategory,
   getRelatedPosts,
+  isoDate,
 } from "../_utils";
-import {
-  documentToPlainText,
-  extractHeadings,
-  isRTL,
-  richTextOptions,
-  TableOfContents,
-} from "../_utils/BlogRenderer";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
 
 // Anchor for the summary heading
 const SUMMARY_HEADING_ID = "quick-summary";
+
+const postUrl = (locale: BlogPost["locale"], slug: BlogPost["slug"]) =>
+  `${env.NEXT_PUBLIC_SITE_DOMAIN}${blogPath(locale, encodeURIComponent(slug))}`;
 
 // Non-ASCII slugs (Cyrillic, Arabic) reach us percent-encoded; a malformed raw
 // path would throw in decodeURIComponent and surface as a 500, so fall back to
@@ -65,7 +62,7 @@ export async function generateMetadata({
     locale,
     namespace: "PAGES.BLOG_POST.METADATA",
   });
-  const post = await getBlogPost(slug, locale, false);
+  const post = await getBlogPost(slug, locale);
 
   if (!post) {
     return {
@@ -78,23 +75,21 @@ export async function generateMetadata({
     };
   }
 
-  const title = post.title || t("DEFAULT_POST_TITLE");
-  const description = post.description || t("DEFAULT_POST_DESCRIPTION");
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}blog/${encodeURIComponent(slug)}`;
-  const imageUrl = post.image?.url;
-  const publishedTime = post.sys.firstPublishedAt;
+  const title = post.metaTitle || post.title || t("DEFAULT_POST_TITLE");
+  const description =
+    post.metaDescription || post.excerpt || t("DEFAULT_POST_DESCRIPTION");
+  const url = postUrl(locale, slug);
+  const imageUrl = post.featuredImageUrl;
+  const publishedTime = isoDate(post.publishedAt);
   const authorName = post.author?.name;
 
-  // Build hreflang alternates from Contentful alternates field
-  const languages: Record<string, string> = { [toHreflang(locale)]: url };
-  const alternates = post.alternatesCollection?.items;
-  if (alternates) {
-    for (const alt of alternates) {
-      const altLocale = alt?.language?.code;
-      if (!alt?.slug || !altLocale) continue;
-      const altUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${altLocale === "en" ? "" : `${altLocale}/`}blog/${encodeURIComponent(alt.slug)}`;
-      languages[toHreflang(altLocale)] = altUrl;
-    }
+  // hreflang from the post's other published locales — slugs differ per locale
+  const languages: Record<string, string> = {};
+  for (const alternate of post.alternates) {
+    languages[toHreflang(alternate.locale)] = postUrl(
+      alternate.locale,
+      alternate.slug,
+    );
   }
 
   // x-default points at the English version when available, else the current URL
@@ -144,12 +139,14 @@ export async function generateMetadata({
 
 export async function generateStaticParams() {
   try {
-    const staticParams: Array<{ slug: string; locale: string }> = [];
+    const staticParams: {
+      slug: BlogPost["slug"];
+      locale: BlogPost["locale"];
+    }[] = [];
     for (const locale of routing.locales) {
-      const allPosts = await getAllBlogPosts(locale, false);
-      for (const item of allPosts) {
-        if (item?.slug) staticParams.push({ slug: item.slug, locale });
-      }
+      const allPosts = await getAllBlogPosts(locale);
+      for (const post of allPosts)
+        staticParams.push({ slug: post.slug, locale });
     }
     return staticParams;
   } catch {
@@ -165,25 +162,28 @@ export default async function BlogPostPage({
 
   if (!hasLocale(routing.locales, locale)) return notFound();
 
-  const post = await getBlogPost(slug, locale, false);
+  const post = await getBlogPost(slug, locale);
 
+  // A renamed slug leaves a Redirect row behind, so a miss is checked against those before
+  // giving up — otherwise every link published under the old slug would drop to the index.
+  // toPath already carries its locale prefix, so this uses Next's redirect rather than the
+  // locale-aware one, which would prefix it a second time.
   if (!post) {
+    const moved = await getRedirect(blogPath(locale, slug));
+    // toPath is authored in the CMS and read at request time, so it cannot be one of Next's
+    // build-time known routes — this is the one place the typed-route guarantee can't hold.
+    if (moved) permanentRedirect(moved.toPath as Route);
+
     return redirect({ href: "/blog", locale });
   }
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-  const { title, sys, image, body, author, category, description, summary } =
-    post;
-  const categorySlug = category && "slug" in category ? category.slug : null;
-  // Cover art has text baked in — the box follows the asset's ratio so object-cover never crops it
-  const coverAspectRatio =
-    image?.width && image?.height
-      ? `${image.width} / ${image.height}`
-      : "16 / 9";
+  const { title, body, author, category, excerpt, publishedAt } = post;
 
-  const relatedPosts = categorySlug
-    ? await getRelatedPosts(categorySlug, slug, locale, false)
-    : [];
+  const [localisedCategory, relatedPosts] = await Promise.all([
+    getCategory(category.slug, locale),
+    getRelatedPosts(category.slug, slug, locale),
+  ]);
 
   const tContent = await getTranslations({
     locale,
@@ -202,44 +202,25 @@ export default async function BlogPostPage({
     namespace: "PAGES.BLOG_POST.ALSO_READ",
   });
 
-  const faqItems = getFaqItems(post);
-
   const headings = [
-    ...(summary
+    ...(excerpt
       ? [{ id: SUMMARY_HEADING_ID, text: tContent("SUMMARY_LABEL"), level: 2 }]
       : []),
-    ...(body?.json ? extractHeadings(body.json) : []),
-    ...(faqItems.length
-      ? [
-          {
-            id: FAQ_HEADING_ID,
-            // The heading accents its last words; the contents list wants them plain
-            text: tContent.markup("FAQ_TITLE", { accent: (chunks) => chunks }),
-            level: 2,
-          },
-        ]
-      : []),
+    ...extractTiptapHeadings(body),
   ];
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tBreadcrumbs("HOME"), href: "/" as Href },
     { label: tBreadcrumbs("BLOG"), href: "/blog" as Href },
-    ...(category && "title" in category && "slug" in category && category.slug
-      ? [
-          {
-            label: category.title || tBreadcrumbs("UNTITLED_CATEGORY"),
-            href: `/blog/category/${category.slug}` as Href,
-          },
-        ]
-      : []),
     {
-      label: title || tBreadcrumbs("UNTITLED_POST"),
+      label: localisedCategory?.name ?? tBreadcrumbs("UNTITLED_CATEGORY"),
+      href: `/blog/category/${category.slug}` as Href,
+    },
+    {
+      label: title,
       href: `/blog/${slug}` as Href,
     },
-  ].map((item) => ({
-    ...item,
-    label: item.label || tBreadcrumbs("UNTITLED_POST"),
-  }));
+  ];
 
   const breadcrumbSchema = generateBreadcrumbListSchema(
     breadcrumbItems,
@@ -250,17 +231,13 @@ export default async function BlogPostPage({
     "@context": "https://schema.org", // Context might be redundant if part of a graph, but good for standalone
     "@type": "BlogPosting",
     headline: title,
-    image: image?.url ? [image.url] : [],
-    datePublished: sys.firstPublishedAt,
-    ...(sys.publishedAt &&
-      sys.publishedAt !== sys.firstPublishedAt && {
-        dateModified: sys.publishedAt,
-      }),
+    image: post.featuredImageUrl ? [post.featuredImageUrl] : [],
+    datePublished: isoDate(publishedAt),
     author: author
       ? {
           "@type": "Person",
           name: author.name,
-          image: author.profileImage?.url,
+          image: author.avatarUrl,
         }
       : undefined,
     publisher: {
@@ -271,91 +248,17 @@ export default async function BlogPostPage({
         url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/logo.png`,
       },
     },
-    description: description,
+    description: excerpt,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}blog/${encodeURIComponent(slug)}`,
+      "@id": postUrl(locale, slug),
     },
   };
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [
-      blogPostingSchema,
-      breadcrumbSchema,
-      ...(faqItems.length
-        ? [
-            generateFaqPageSchema(
-              faqItems.map(({ question, answer }) => ({
-                question,
-                answer: documentToPlainText(answer.json),
-              })),
-            ),
-          ]
-        : []),
-    ],
+    "@graph": [blogPostingSchema, breadcrumbSchema],
   };
-
-  const blogArticleBody = body?.json && (
-    <ContentfulRichText
-      json={body.json}
-      links={{
-        assets: {
-          block:
-            body.links?.assets?.block
-              ?.filter(
-                (b): b is NonNullable<typeof b> =>
-                  !!b && !!b.url && typeof b.url === "string",
-              )
-              .map((b) => ({
-                __typename: b.__typename,
-                // biome-ignore lint/style/noNonNullAssertion: <we know it's not null here>
-                url: b.url!,
-                title: b.title ?? undefined,
-                description: b.description ?? undefined,
-                width: b.width ?? undefined,
-                height: b.height ?? undefined,
-                sys: b.sys,
-              })) || [],
-        },
-        entries: {
-          block:
-            body.links?.entries?.block
-              ?.filter(
-                (e): e is NonNullable<typeof e> =>
-                  !!e && !!e.sys && !!e.__typename,
-              )
-              .map((e) => ({
-                __typename: e.__typename,
-                sys: e.sys,
-                ...(e.__typename === "Cta" && "url" in e && "content" in e
-                  ? {
-                      url: e.url ?? undefined,
-                      content: e.content ?? undefined,
-                    }
-                  : {}),
-              })) || [],
-          inline:
-            body.links?.entries?.inline
-              ?.filter(
-                (e): e is NonNullable<typeof e> =>
-                  !!e && !!e.sys && !!e.__typename,
-              )
-              .map((e) => ({
-                __typename: e.__typename,
-                sys: e.sys,
-                ...(e.__typename === "Cta" && "url" in e && "content" in e
-                  ? {
-                      url: e.url ?? undefined,
-                      content: e.content ?? undefined,
-                    }
-                  : {}),
-              })) || [],
-        },
-      }}
-      options={richTextOptions}
-    />
-  );
 
   const blogTocBlock = headings.length > 0 && (
     <TableOfContents headings={headings} translations={tToc} />
@@ -363,7 +266,7 @@ export default async function BlogPostPage({
 
   const blogAlsoReadBlock = relatedPosts.length > 0 && (
     <AlsoRead
-      categorySlug={categorySlug}
+      categorySlug={category.slug}
       locale={locale}
       localePrefix={localePrefix}
       posts={relatedPosts}
@@ -380,15 +283,9 @@ export default async function BlogPostPage({
         {/* Structured Data */}
         <JsonLd data={jsonLd} />
         <BlogAlternatesSetter
-          alternates={Object.fromEntries([
-            [locale, slug],
-            ...(post.alternatesCollection?.items ?? [])
-              .filter(
-                (a): a is NonNullable<typeof a> =>
-                  !!a?.slug && !!a.language?.code,
-              )
-              .map((a) => [a.language?.code, a.slug]),
-          ])}
+          alternates={Object.fromEntries(
+            post.alternates.map(({ locale, slug }) => [locale, slug]),
+          )}
         />
 
         <div className="relative z-10 xl:ps-88 xl:pe-88">
@@ -420,19 +317,14 @@ export default async function BlogPostPage({
             {tContent("BACK_TO_BLOG")}
           </Link>
 
-          {image?.url && (
-            <div
-              className="relative w-full mb-8 rounded-xl overflow-hidden"
-              style={{ aspectRatio: coverAspectRatio }}
-            >
+          {post.featuredImageUrl && (
+            <div className="relative aspect-video w-full mb-8 rounded-xl overflow-hidden">
               <Image
                 fill
-                alt={
-                  image.title || title || tContent("DEFAULT_COVER_IMAGE_ALT")
-                }
+                alt={post.featuredImageAlt || title}
                 className="object-cover"
                 loading="eager"
-                src={image.url}
+                src={post.featuredImageUrl}
               />
               <div className="absolute inset-0 bg-linear-to-t from-dark to-transparent opacity-70" />
             </div>
@@ -453,37 +345,32 @@ export default async function BlogPostPage({
                 </h1>
 
                 <div className="flex flex-wrap items-center text-sm text-white/60 mb-8 pb-8 border-b border-blueGrey/20">
-                  {author?.profileImage && (
+                  {author.avatarUrl && (
                     <div className="flex items-center mr-6 mb-2">
                       <Link
                         className="flex items-center group/author"
-                        href={`/${locale === "en" ? "" : `${locale}/`}author/${authorNameToSlug(author.name ?? "")}`}
+                        href={`/${localePrefix}author/${author.slug}`}
                       >
                         <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
                           <Image
-                            alt={
-                              author.name ||
-                              tContent("DEFAULT_AUTHOR_IMAGE_ALT")
-                            }
+                            alt={author.name}
                             className="object-cover w-full h-full"
                             height={40}
-                            src={author.profileImage.url || ""}
+                            src={author.avatarUrl}
                             width={40}
                           />
                         </div>
-                        {author?.name && (
-                          <div>
-                            <p className="font-medium text-white/80 group-hover/author:text-accent-hover transition-colors duration-200">
-                              {tContent("BY_AUTHOR_PREFIX")}
-                              {author.name}
-                            </p>
-                          </div>
-                        )}
+                        <div>
+                          <p className="font-medium text-white/80 group-hover/author:text-accent-hover transition-colors duration-200">
+                            {tContent("BY_AUTHOR_PREFIX")}
+                            {author.name}
+                          </p>
+                        </div>
                       </Link>
                     </div>
                   )}
 
-                  {sys.firstPublishedAt && (
+                  {publishedAt && (
                     <p className="flex items-center mb-2">
                       <svg
                         className="w-4 h-4 mr-2 text-accent"
@@ -502,16 +389,13 @@ export default async function BlogPostPage({
                       </svg>
                       <time
                         className="text-white/80"
-                        dateTime={sys.firstPublishedAt}
+                        dateTime={isoDate(publishedAt) ?? undefined}
                       >
-                        {new Date(sys.firstPublishedAt).toLocaleDateString(
-                          locale,
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
+                        {new Date(publishedAt).toLocaleDateString(locale, {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
                       </time>
                     </p>
                   )}
@@ -519,7 +403,7 @@ export default async function BlogPostPage({
                   <GooglePreferredSource />
                 </div>
 
-                {summary && (
+                {excerpt && (
                   <div className="mb-8 rounded-e-lg border-s-4 border-accent bg-blueGrey/10 p-5">
                     <h2
                       className="mb-2 scroll-mt-24 text-xs font-semibold uppercase tracking-wider text-accent"
@@ -528,12 +412,14 @@ export default async function BlogPostPage({
                       {tContent("SUMMARY_LABEL")}
                     </h2>
                     <p className="text-base leading-relaxed text-white/85 md:text-lg">
-                      {summary}
+                      {excerpt}
                     </p>
                   </div>
                 )}
 
-                <div className="prose-lg max-w-none">{blogArticleBody}</div>
+                <div className="prose-lg max-w-none">
+                  <TiptapRenderer doc={body} />
+                </div>
               </div>
             </div>
           </article>
@@ -543,16 +429,6 @@ export default async function BlogPostPage({
             {blogAlsoReadBlock}
           </aside>
         </div>
-
-        {faqItems.length > 0 && (
-          <BlogFAQ
-            items={faqItems}
-            rtl={isRTL(locale)}
-            title={tContent.rich("FAQ_TITLE", {
-              accent: (chunks) => <span className="text-accent">{chunks}</span>,
-            })}
-          />
-        )}
       </div>
     </div>
   );

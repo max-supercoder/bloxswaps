@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 // Tab types for main categories
 export enum MainTab {
+  DASHBOARD = "dashboard",
   TRADES = "trades",
   USERS = "users",
   SYSTEM = "system",
@@ -11,6 +12,7 @@ export enum MainTab {
   PAGES = "pages",
   CATEGORIES = "categories",
   AUTHORS = "authors",
+  SETTINGS = "settings",
 }
 
 // Subtab types for each main tab

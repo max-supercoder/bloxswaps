@@ -16,11 +16,10 @@ import { useCreateGiveaway } from "@web/src/hooks/admin/useAdminMutations";
 import { motion } from "motion/react";
 import { type ReactNode, useMemo, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
+import { DateTimeField, Field } from "../fields";
 import { isValidTaskUrl } from "./giveaway-form.shared";
 import {
-  DateTimeField,
   EMPTY_TASK,
-  Field,
   LanguageField,
   NUMBER_FIELD_GROUP_CLASS,
   type PrizeDraft,

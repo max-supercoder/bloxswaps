@@ -46,11 +46,17 @@ interface BlogEntry {
   summary: string | null;
   slug: string | null;
   language: { code: string } | null;
-  category: { slug: string | null; title: string | null } | null;
+  category: {
+    slug: string | null;
+    title: string | null;
+    featuredImage: { url: string | null } | null;
+    featureIcon: { url: string | null } | null;
+  } | null;
   author: {
     name: string | null;
     bio: string | null;
     jobTitle: string | null;
+    socialLinks: (string | null)[] | null;
     profileImage: { url: string | null } | null;
   } | null;
   image: {
@@ -68,6 +74,12 @@ interface BlogEntry {
       };
     };
   } | null;
+  faqCollection: {
+    items: ({
+      question: string | null;
+      answer: { json: ContentfulNode } | null;
+    } | null)[];
+  } | null;
   alternatesCollection: { items: ({ sys: { id: string } } | null)[] } | null;
 }
 
@@ -81,8 +93,8 @@ const ENTRY_QUERY = `
         summary
         slug
         language { code }
-        category { ... on Category { slug title } }
-        author { name bio jobTitle profileImage { url } }
+        category { ... on Category { slug title featuredImage { url } featureIcon { url } } }
+        author { name bio jobTitle socialLinks profileImage { url } }
         image { url title description }
         body {
           json
@@ -93,6 +105,9 @@ const ENTRY_QUERY = `
               inline { __typename sys { id } ... on Cta { url content { json } } }
             }
           }
+        }
+        faqCollection(limit: 20) {
+          items { ... on FaqItem { question answer { json } } }
         }
         alternatesCollection(limit: $alternatesLimit) {
           items { ... on Blog { sys { id } } }
@@ -219,8 +234,10 @@ interface MigrationReport {
   skippedNoLocale: string[];
   skippedNoSlugOrTitle: string[];
   droppedDuplicateLocale: string[];
+  droppedDuplicateSlug: string[];
   clustersWithoutSource: string[];
   clustersUncategorised: string[];
+  faqsFolded: number;
 }
 
 async function resolveAuthor(entry: BlogEntry): Promise<Author["id"]> {
@@ -228,21 +245,20 @@ async function resolveAuthor(entry: BlogEntry): Promise<Author["id"]> {
   if (!name) throw new Error(`Entry ${entry.sys.id} has no author`);
 
   const slug = slugifyName(name);
+  const fields = {
+    name,
+    title: entry.author?.jobTitle ?? null,
+    bio: entry.author?.bio ?? null,
+    avatarUrl: entry.author?.profileImage?.url ?? null,
+    socialLinks: (entry.author?.socialLinks ?? []).filter(
+      (link): link is string => Boolean(link),
+    ),
+  };
+
   const author = await prisma.author.upsert({
     where: { slug },
-    create: {
-      slug,
-      name,
-      title: entry.author?.jobTitle ?? null,
-      bio: entry.author?.bio ?? null,
-      avatarUrl: entry.author?.profileImage?.url ?? null,
-    },
-    update: {
-      name,
-      title: entry.author?.jobTitle ?? null,
-      bio: entry.author?.bio ?? null,
-      avatarUrl: entry.author?.profileImage?.url ?? null,
-    },
+    create: { slug, ...fields },
+    update: fields,
   });
 
   return author.id;
@@ -252,19 +268,47 @@ async function resolveCategory(entry: BlogEntry): Promise<Category["id"]> {
   const slug = entry.category?.slug ?? FALLBACK_CATEGORY_SLUG;
   const game = entry.category?.title ?? FALLBACK_CATEGORY_GAME;
 
+  const fields = {
+    game,
+    featuredImageUrl: entry.category?.featuredImage?.url ?? null,
+    iconUrl: entry.category?.featureIcon?.url ?? null,
+  };
+
   const category = await prisma.category.upsert({
     where: { slug },
-    create: { slug, game },
-    update: { game },
+    create: { slug, ...fields },
+    update: fields,
   });
 
   return category.id;
+}
+
+/**
+ * Contentful allows two unrelated articles to share a slug in the same language; PostTranslation
+ * does not, because the slug is the public URL. Ownership is resolved once, globally, so the
+ * winner is the newest entry regardless of the order clusters happen to be processed in.
+ */
+function resolveSlugOwners(entries: BlogEntry[]): Map<string, string> {
+  const owners = new Map<string, string>();
+
+  for (const entry of entries) {
+    if (!entry.language?.code || !entry.slug) continue;
+
+    const key = `${entry.language.code}::${entry.slug}`;
+    const incumbent = entries.find((item) => item.sys.id === owners.get(key));
+
+    if (!incumbent || publishedTime(entry) > publishedTime(incumbent))
+      owners.set(key, entry.sys.id);
+  }
+
+  return owners;
 }
 
 async function migrateCluster(
   cluster: BlogEntry[],
   report: MigrationReport,
   conversion: ReturnType<typeof createConversionReport>,
+  slugOwners: Map<string, string>,
 ) {
   const canonical = pickCanonical(cluster);
 
@@ -339,6 +383,14 @@ async function migrateCluster(
   }
 
   for (const [locale, entry] of byLocale) {
+    const slugKey = `${locale}::${entry.slug}`;
+    if (slugOwners.get(slugKey) !== entry.sys.id) {
+      report.droppedDuplicateSlug.push(
+        `${entry.sys.id} (${slugKey}) — slug already owned by ${slugOwners.get(slugKey)}`,
+      );
+      continue;
+    }
+
     const links = {
       assets: new Map(
         (entry.body?.links.assets.block ?? [])
@@ -358,6 +410,27 @@ async function migrateCluster(
     const body = entry.body?.json
       ? contentfulToTiptap(entry.body.json, links, conversion)
       : { type: "doc", content: [{ type: "paragraph" }] };
+
+    // Contentful let a Blog carry FAQs, but Faq hangs off Page in this schema. Rather than drop
+    // them, each question becomes a heading and its answer the following block — so the content
+    // survives in the locale it was written in, with no invented English section title.
+    for (const faq of entry.faqCollection?.items ?? []) {
+      if (!faq?.question) continue;
+
+      body.content?.push({
+        type: "heading",
+        attrs: { level: 3 },
+        content: [{ type: "text", text: faq.question }],
+      });
+
+      if (faq.answer?.json)
+        body.content?.push(
+          ...(contentfulToTiptap(faq.answer.json, links, conversion).content ??
+            []),
+        );
+
+      report.faqsFolded++;
+    }
 
     // Every one of these was written or reviewed by a human and is already live on the public site,
     // so they migrate as APPROVED — treating them as machine output would hide them after cutover.
@@ -394,6 +467,19 @@ async function main() {
   const clusters = clusterByAlternates(entries);
   console.log(`Grouped into ${clusters.length} articles`);
 
+  const slugOwners = resolveSlugOwners(entries);
+
+  // Re-importing after Contentful has changed can regroup entries into different articles, and a
+  // slug that used to belong to one post may now belong to another. Because slugs are unique per
+  // locale, the old rows would collide with the new grouping — so a reset clears everything this
+  // script previously created (contentfulEntryId is set) and leaves CMS-authored posts untouched.
+  if (process.argv.includes("--reset")) {
+    const { count } = await prisma.post.deleteMany({
+      where: { contentfulEntryId: { not: null } },
+    });
+    console.log(`--reset: removed ${count} previously migrated posts`);
+  }
+
   const report: MigrationReport = {
     clusters: clusters.length,
     postsWritten: 0,
@@ -401,8 +487,10 @@ async function main() {
     skippedNoLocale: [],
     skippedNoSlugOrTitle: [],
     droppedDuplicateLocale: [],
+    droppedDuplicateSlug: [],
     clustersWithoutSource: [],
     clustersUncategorised: [],
+    faqsFolded: 0,
   };
   const conversion = createConversionReport();
 
@@ -423,12 +511,13 @@ async function main() {
   }
 
   for (const cluster of clusters)
-    await migrateCluster(cluster, report, conversion);
+    await migrateCluster(cluster, report, conversion, slugOwners);
 
   console.log("\n=== migration report ===");
   console.log(`articles:            ${report.clusters}`);
   console.log(`posts written:       ${report.postsWritten}`);
   console.log(`translations written:${report.translationsWritten}`);
+  console.log(`FAQs folded into bodies: ${report.faqsFolded}`);
 
   const list = (label: string, items: string[]) => {
     if (!items.length) return;
@@ -442,6 +531,10 @@ async function main() {
     report.clustersUncategorised,
   );
   list("entries dropped as duplicate locales", report.droppedDuplicateLocale);
+  list(
+    "entries dropped — slug already used in that locale",
+    report.droppedDuplicateSlug,
+  );
   list("entries skipped — no locale", report.skippedNoLocale);
   list("entries skipped — no slug or title", report.skippedNoSlugOrTitle);
 

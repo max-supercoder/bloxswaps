@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import type { BlogCollectionItem } from "@web/src/app/[locale]/(static)/blog/_utils/types";
+import type { BlogPostCard } from "@web/src/app/[locale]/(static)/blog/_utils";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 
 interface Props {
-  posts: (BlogCollectionItem & { slug: string; title: string })[];
+  posts: BlogPostCard[];
   locale: string;
   viewAllLabel: string;
 }
@@ -101,18 +101,18 @@ export default function LatestBlogsSectionCarousel({
           <div className="flex gap-5 py-2">
             {posts.map((post) => (
               <article
-                key={post.sys.id}
+                key={post.id}
                 className="group relative w-full sm:w-72 lg:w-95 shrink-0 snap-start transition-transform duration-300 hover:-translate-y-1"
               >
                 {/* Image */}
                 <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-white/10 group-hover:border-accent/30 transition-colors duration-300 mb-4 bg-white/5">
-                  {post.image?.url ? (
+                  {post.featuredImageUrl ? (
                     <Image
                       fill
-                      alt={post.image.title || post.title}
+                      alt={post.featuredImageAlt || post.title}
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(min-width: 1024px) 380px, (min-width: 640px) 288px, 100vw"
-                      src={post.image.url}
+                      src={post.featuredImageUrl}
                     />
                   ) : (
                     <div className="absolute inset-0 bg-white/5" />
@@ -121,19 +121,16 @@ export default function LatestBlogsSectionCarousel({
 
                 {/* Meta */}
                 <div className="flex items-center gap-1.5 text-xs text-white/40 mb-2">
-                  {post.sys.firstPublishedAt && (
-                    <time dateTime={String(post.sys.firstPublishedAt)}>
-                      {new Date(post.sys.firstPublishedAt).toLocaleDateString(
-                        locale,
-                        {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        },
-                      )}
+                  {post.publishedAt && (
+                    <time dateTime={String(post.publishedAt)}>
+                      {new Date(post.publishedAt).toLocaleDateString(locale, {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
                     </time>
                   )}
-                  {post.sys.firstPublishedAt && post.author?.name && (
+                  {post.publishedAt && post.author?.name && (
                     <span className="text-white/20">•</span>
                   )}
                   {post.author?.name && <span>{post.author.name}</span>}
@@ -154,9 +151,9 @@ export default function LatestBlogsSectionCarousel({
                 </h3>
 
                 {/* Description */}
-                {post.description && (
+                {post.excerpt && (
                   <p className="text-white/40 text-sm leading-relaxed line-clamp-2">
-                    {post.description}
+                    {post.excerpt}
                   </p>
                 )}
               </article>

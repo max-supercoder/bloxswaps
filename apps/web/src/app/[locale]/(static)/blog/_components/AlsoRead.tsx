@@ -1,15 +1,16 @@
+import type { Category } from "@bloxswaps/database";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { RelatedPostItem } from "../_utils/types";
+import type { BlogPostCard } from "../_utils";
 
 interface AlsoReadProps {
-  posts: RelatedPostItem[];
-  locale: string;
+  posts: BlogPostCard[];
+  locale: BlogPostCard["locale"];
   localePrefix: string;
   title: string;
-  categorySlug?: string | null;
+  categorySlug?: Category["slug"] | null;
   viewMoreLabel: string;
 }
 
@@ -43,17 +44,17 @@ export default function AlsoRead({
 
       <ul className="space-y-4">
         {posts.map((post) => (
-          <li key={post.sys.id}>
+          <li key={post.id}>
             <article className="group relative flex items-start gap-3">
-              {post.image?.url && (
+              {post.featuredImageUrl && (
                 <div className="relative w-20 h-16 shrink-0 overflow-hidden rounded-lg">
                   <Image
                     fill
-                    alt={post.image.title || post.title || ""}
+                    alt={post.featuredImageAlt || post.title}
                     className="object-contain transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                     sizes="80px"
-                    src={post.image.url}
+                    src={post.featuredImageUrl}
                   />
                 </div>
               )}
@@ -66,13 +67,14 @@ export default function AlsoRead({
                     {post.title}
                   </Link>
                 </h3>
-                {post.sys.firstPublishedAt && (
+                {post.publishedAt && (
                   <p className="text-xs text-white/50 mt-1">
-                    <time dateTime={post.sys.firstPublishedAt}>
-                      {new Date(post.sys.firstPublishedAt).toLocaleDateString(
-                        locale,
-                        { year: "numeric", month: "short", day: "numeric" },
-                      )}
+                    <time dateTime={String(post.publishedAt)}>
+                      {new Date(post.publishedAt).toLocaleDateString(locale, {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
                     </time>
                   </p>
                 )}

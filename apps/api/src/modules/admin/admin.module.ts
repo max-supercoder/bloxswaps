@@ -9,6 +9,7 @@ import { TransactionModule } from "../transaction/transaction.module";
 import { UserModule } from "../user/user.module";
 import { AuthorAdminController } from "./author.admin.controller";
 import { CategoryAdminController } from "./category.admin.controller";
+import { ContentOverviewAdminController } from "./content-overview.admin.controller";
 import { GiveawayAdminController } from "./giveaway.admin.controller";
 import { ItemAdminController } from "./item.admin.controller";
 import { ItemGroupAdminController } from "./item-group.admin.controller";
@@ -46,6 +47,7 @@ import { UserAdminController } from "./user.admin.controller";
     CategoryAdminController,
     AuthorAdminController,
     RedirectAdminController,
+    ContentOverviewAdminController,
   ],
 })
 export class AdminModule {}

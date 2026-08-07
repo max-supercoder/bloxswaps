@@ -24,13 +24,15 @@ import FeaturedCarousel, {
 } from "./_components/FeaturedCarousel";
 import PopularGames, { type PopularGame } from "./_components/PopularGames";
 import {
+  type BlogPostCard as BlogPostCardDto,
   getAllBlogPosts,
   getAllCategories,
   getFeaturedPosts,
+  isoDate,
+  type LocalisedCategory,
   sortPostsByDate,
 } from "./_utils";
 import { buildSearchHaystack, matchesSearch } from "./_utils/search";
-import type { BlogCollectionItem, FeaturedBlogItem } from "./_utils/types";
 
 const POSTS_PER_PAGE = 12;
 const FEATURED_LIMIT = 10;
@@ -42,15 +44,6 @@ const POPULAR_GAMES_LIMIT = 6;
 function parsePage(pageParam: string | string[] | undefined) {
   const parsed = Number.parseInt(String(pageParam ?? "1"), 10);
   return Number.isFinite(parsed) ? Math.max(1, parsed) : 1;
-}
-
-// The category field is a union; narrow to the entries that carry a usable slug.
-function postCategory(post: BlogCollectionItem) {
-  const category = post.category;
-  if (category && "slug" in category && category.slug) {
-    return { slug: category.slug, title: category.title ?? category.slug };
-  }
-  return null;
 }
 
 export async function generateMetadata({
@@ -69,7 +62,7 @@ export async function generateMetadata({
     getTranslations({ locale, namespace: "PAGES.BLOG_INDEX.METADATA" }),
     getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
   ]);
-  const posts = await getAllBlogPosts(locale, false);
+  const posts = await getAllBlogPosts(locale);
   const latestPost = posts[0];
 
   const baseTitle = t("DEFAULT_TITLE");
@@ -87,7 +80,8 @@ export async function generateMetadata({
 
   // Get the OG image from the latest post or fallback
   const ogImage =
-    latestPost?.image?.url || `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/og.jpg`;
+    latestPost?.featuredImageUrl ||
+    `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/og.jpg`;
 
   const languages = generateHreflangAlternates(
     "/blog",
@@ -154,25 +148,26 @@ export default async function BlogIndexPage({
 
   const tBlog = await getTranslations("PAGES.BLOG_INDEX");
 
-  // Get all posts + categories + the curated featured list (static, no preview mode)
+  // Get all posts + categories + the curated featured list
   const [allPosts, categories, featuredPosts] = await Promise.all([
-    getAllBlogPosts(locale, false),
+    getAllBlogPosts(locale),
     getAllCategories(locale),
     getFeaturedPosts(locale, FEATURED_LIMIT),
   ]);
 
-  const sortedPosts = sortPostsByDate(allPosts as BlogCollectionItem[]).filter(
-    (post) => post?.sys?.id && post.title && post.slug,
-  );
+  const sortedPosts = sortPostsByDate(allPosts);
 
-  // Search matches title, description and category name. The same haystack is
+  // A post carries only its category's slug; the localised name lives on the category list.
+  const categoryBySlug = new Map<LocalisedCategory["slug"], LocalisedCategory>(
+    categories.map((category) => [category.slug, category]),
+  );
+  const postCategory = (post: BlogPostCardDto) =>
+    categoryBySlug.get(post.category.slug) ?? null;
+
+  // Search matches title, excerpt and category name. The same haystack is
   // shipped to the typeahead so suggestions and results never disagree.
-  const postHaystack = (post: BlogCollectionItem) =>
-    buildSearchHaystack([
-      post.title,
-      post.description,
-      postCategory(post)?.title,
-    ]);
+  const postHaystack = (post: BlogPostCardDto) =>
+    buildSearchHaystack([post.title, post.excerpt, postCategory(post)?.name]);
 
   const gridSource = isSearching
     ? sortedPosts.filter((post) => matchesSearch(postHaystack(post), query))
@@ -184,36 +179,32 @@ export default async function BlogIndexPage({
   const isFirstPage = safePage === 1;
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-  const postHref = (post: Pick<BlogCollectionItem, "slug">) =>
+  const postHref = (post: Pick<BlogPostCardDto, "slug">) =>
     `/${localePrefix}blog/${post.slug}`;
 
-  // Featured carousel (page 1, non-search only) — the Featured Articles entry for
-  // this locale, in the order the editor arranged it. Locales without an entry
-  // fall back to the newest posts.
-  const featuredSource: FeaturedBlogItem[] = featuredPosts.length
+  // Featured carousel (page 1, non-search only) — the posts an editor flagged as
+  // featured, newest first. Locales with none fall back to the newest posts.
+  const featuredSource = featuredPosts.length
     ? featuredPosts
     : sortedPosts.slice(0, FEATURED_LIMIT);
 
   const featuredItems: FeaturedCarouselItem[] =
     !isSearching && isFirstPage
       ? featuredSource.map((post) => ({
-          id: post.sys.id,
+          id: post.id,
           href: postHref(post),
-          title: post.title ?? "",
-          description: post.description,
-          imageUrl: post.image?.url,
-          imageAlt: post.image?.title || post.title || "",
-          date: post.sys.firstPublishedAt,
+          title: post.title,
+          description: post.excerpt,
+          imageUrl: post.featuredImageUrl,
+          imageAlt: post.featuredImageAlt || post.title,
+          date: isoDate(post.publishedAt),
         }))
       : [];
 
   // Browse by game — group posts by category, keep the icon + 3 most recent
-  const iconBySlug = new Map(
-    categories.map((c) => [c.slug, c.featureIcon?.url ?? null]),
-  );
   const groupMap = new Map<
-    string,
-    { slug: string; title: string; posts: BlogCollectionItem[] }
+    LocalisedCategory["slug"],
+    { category: LocalisedCategory; posts: BlogPostCardDto[] }
   >();
   for (const post of sortedPosts) {
     const category = postCategory(post);
@@ -222,14 +213,10 @@ export default async function BlogIndexPage({
     if (group) {
       group.posts.push(post);
     } else {
-      groupMap.set(category.slug, {
-        slug: category.slug,
-        title: category.title,
-        posts: [post],
-      });
+      groupMap.set(category.slug, { category, posts: [post] });
     }
   }
-  const categoryHref = (slug: string) =>
+  const categoryHref = (slug: LocalisedCategory["slug"]) =>
     `/${localePrefix}blog/category/${slug}`;
   const groupsByPostCount = [...groupMap.values()].sort(
     (a, b) => b.posts.length - a.posts.length,
@@ -237,21 +224,21 @@ export default async function BlogIndexPage({
 
   const gameGroups: BrowseByGameGroup[] =
     !isSearching && isFirstPage
-      ? groupsByPostCount.map((group) => ({
-          slug: group.slug,
-          title: group.title,
-          href: categoryHref(group.slug),
-          iconUrl: iconBySlug.get(group.slug) ?? null,
-          count: group.posts.length,
-          posts: group.posts.slice(0, POSTS_PER_GAME).map(
+      ? groupsByPostCount.map(({ category, posts }) => ({
+          slug: category.slug,
+          title: category.name,
+          href: categoryHref(category.slug),
+          iconUrl: category.iconUrl,
+          count: posts.length,
+          posts: posts.slice(0, POSTS_PER_GAME).map(
             (post): BrowseByGamePost => ({
-              id: post.sys.id,
+              id: post.id,
               href: postHref(post),
-              title: post.title ?? "",
-              description: post.description,
-              imageUrl: post.image?.url,
-              imageAlt: post.image?.title || post.title || "",
-              date: post.sys.firstPublishedAt,
+              title: post.title,
+              description: post.excerpt,
+              imageUrl: post.featuredImageUrl,
+              imageAlt: post.featuredImageAlt || post.title,
+              date: isoDate(post.publishedAt),
             }),
           ),
         }))
@@ -260,21 +247,21 @@ export default async function BlogIndexPage({
   // Popular games — top categories by post count, shown in the search band
   const popularGames: PopularGame[] = groupsByPostCount
     .slice(0, POPULAR_GAMES_LIMIT)
-    .map((group) => ({
-      slug: group.slug,
-      title: group.title,
-      href: categoryHref(group.slug),
-      iconUrl: iconBySlug.get(group.slug) ?? null,
+    .map(({ category }) => ({
+      slug: category.slug,
+      title: category.name,
+      href: categoryHref(category.slug),
+      iconUrl: category.iconUrl,
     }));
 
   // Lightweight list powering the search suggestions (all posts, not paginated)
   const searchablePosts: SearchablePost[] = sortedPosts.map((post) => ({
-    id: post.sys.id,
-    title: post.title ?? "",
+    id: post.id,
+    title: post.title,
     href: postHref(post),
-    category: postCategory(post)?.title ?? null,
-    imageUrl: post.image?.url ?? null,
-    imageAlt: post.image?.title || post.title || "",
+    category: postCategory(post)?.name ?? null,
+    imageUrl: post.featuredImageUrl,
+    imageAlt: post.featuredImageAlt || post.title,
     search: postHaystack(post),
   }));
 
@@ -309,9 +296,8 @@ export default async function BlogIndexPage({
         blogPost: sortedPosts.map((post) => ({
           "@type": "BlogPosting",
           headline: post.title,
-          datePublished: post.sys.firstPublishedAt,
-          dateModified: post.sys.publishedAt ?? post.sys.firstPublishedAt,
-          image: post.image?.url,
+          datePublished: isoDate(post.publishedAt),
+          image: post.featuredImageUrl,
           url: generateCanonicalUrl(
             `/blog/${post.slug}`,
             locale,
@@ -322,7 +308,7 @@ export default async function BlogIndexPage({
             author: {
               "@type": "Person",
               name: post.author.name,
-              image: post.author.profileImage?.url,
+              image: post.author.avatarUrl,
             },
           }),
         })),
@@ -439,13 +425,13 @@ export default async function BlogIndexPage({
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {gridPosts.map((post) => (
                           <BlogPostCard
-                            key={post.sys.id}
+                            key={post.id}
                             href={postHref(post)}
                             title={post.title}
-                            description={post.description}
-                            imageUrl={post.image?.url}
-                            imageAlt={post.image?.title || post.title || ""}
-                            date={post.sys.firstPublishedAt}
+                            description={post.excerpt}
+                            imageUrl={post.featuredImageUrl}
+                            imageAlt={post.featuredImageAlt || post.title}
+                            date={isoDate(post.publishedAt)}
                             locale={locale}
                           />
                         ))}

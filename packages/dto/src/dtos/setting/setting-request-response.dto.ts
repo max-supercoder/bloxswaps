@@ -18,4 +18,19 @@ export class SettingRequestResponseDto {
   @Max(1)
   @Expose()
   "price.spread": number;
+
+  @IsOptional()
+  @IsBoolean()
+  @Expose()
+  "content.autoPublishScheduled": boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Expose()
+  "content.requireMetaDescription": boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Expose()
+  "content.faqSchema": boolean;
 }

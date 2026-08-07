@@ -259,6 +259,21 @@ export function useToggleTradingStatus() {
   });
 }
 
+/** CMS publishing rules from the Settings screen. Keyed so one hook serves every toggle. */
+export function useUpdateContentSetting() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (settings: Partial<SettingRequestResponseDto>) =>
+      admin.updateSettings(settings),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_QUERY_KEY });
+      toast.success("Setting saved");
+    },
+    onError,
+  });
+}
+
 export function useCreateItemGroup() {
   const queryClient = useQueryClient();
   return useMutation({

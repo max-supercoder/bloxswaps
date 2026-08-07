@@ -38,4 +38,11 @@ export class PublicPageResponseDto {
   @Expose()
   @Type(() => PublicFaqResponseDto)
   faqs: PublicFaqResponseDto[];
+
+  /**
+   * Whether the renderer should emit FAQPage structured data for `faqs`. Carried on the response
+   * rather than read separately by the web app so the page and its schema can't disagree.
+   */
+  @Expose()
+  faqSchema: boolean;
 }

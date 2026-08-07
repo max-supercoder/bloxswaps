@@ -7,6 +7,8 @@ export const toHreflang = (locale: string) =>
 export const localePath = (locale: string, path: string) =>
   locale === defaultLocale ? path : `/${locale}${path}`;
 
+// Public URL of a blog post. The API's redirect writer and the web app's cache revalidation must
+// agree on this shape or a slug change silently 404s.
 export const blogPath = (locale: string, slug: string) =>
   localePath(locale, `/blog/${slug}`);
 

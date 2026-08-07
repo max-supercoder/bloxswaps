@@ -50,16 +50,24 @@ export function toPublicPost(post: PostWithRelations, locale: string) {
     publishedAt: post.publishedAt,
     author: post.author,
     category: post.category,
-    availableLocales: post.translations.map((row) => row.locale),
+    alternates: post.translations.map((row) => ({
+      locale: row.locale,
+      slug: row.slug,
+    })),
   };
 }
 
-export function toPublicPage(page: PageWithRelations, locale: string) {
+export function toPublicPage(
+  page: PageWithRelations,
+  locale: string,
+  faqSchema: boolean,
+) {
   const translation = pick(page.translations, locale);
 
   return {
     path: page.path,
     locale,
+    faqSchema,
     body: translation?.body ?? null,
     metaTitle: translation?.metaTitle ?? null,
     metaDescription: translation?.metaDescription ?? null,

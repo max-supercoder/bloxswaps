@@ -1,0 +1,319 @@
+import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
+import env from "@web/env.mts";
+import type { Route } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+export interface TiptapMark {
+  type: string;
+  attrs?: Record<string, unknown> | null;
+}
+
+export interface TiptapNode {
+  type?: string;
+  text?: string;
+  attrs?: Record<string, unknown> | null;
+  content?: TiptapNode[];
+  marks?: TiptapMark[];
+}
+
+// Fallback layout box for images migrated before dimensions were recorded. The real image is
+// still served at its natural size — this only reserves space, and `h-auto` corrects the ratio.
+const FALLBACK_IMAGE_WIDTH = 1200;
+const FALLBACK_IMAGE_HEIGHT = 675;
+
+const HEADING_CLASSES: Record<number, string> = {
+  1: "text-4xl font-bold my-6 text-white/95 leading-tight",
+  2: "text-3xl font-bold my-5 text-white/95 leading-tight",
+  3: "text-2xl font-bold my-4 text-white/90 leading-tight",
+  4: "text-xl font-bold my-3 text-white/90 leading-tight",
+  5: "text-lg font-bold my-2 text-white/85 leading-tight",
+  6: "text-base font-bold my-2 text-white/85 leading-tight",
+};
+
+const ORDERED_LIST_CLASSES: Record<string, string> = {
+  a: "list-[lower-alpha]",
+  A: "list-[upper-alpha]",
+  i: "list-[lower-roman]",
+  I: "list-[upper-roman]",
+};
+
+const str = (value: unknown) => (typeof value === "string" ? value : undefined);
+const num = (value: unknown) => (typeof value === "number" ? value : undefined);
+
+/** Concatenates every text node beneath a node — used for headings, anchors and meta text. */
+export function tiptapToPlainText(node: TiptapNode): string {
+  if (node.type === "text") return node.text ?? "";
+  return (node.content ?? []).map(tiptapToPlainText).join("");
+}
+
+// The table of contents links to these, so the renderer must stamp the identical id onto the
+// heading it emits. Both sides call this, which is what keeps the anchors from silently breaking.
+export const headingId = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, "")
+    .replace(/\s+/g, "-");
+
+export function extractTiptapHeadings(doc: unknown) {
+  const headings: { id: string; text: string; level: number }[] = [];
+
+  const visit = (node: TiptapNode) => {
+    if (node.type === "heading") {
+      const text = tiptapToPlainText(node);
+      if (text)
+        headings.push({
+          id: headingId(text),
+          text,
+          level: num(node.attrs?.level) ?? 2,
+        });
+    }
+    for (const child of node.content ?? []) visit(child);
+  };
+
+  const root = doc as TiptapNode | null;
+  if (root) visit(root);
+  return headings;
+}
+
+function LinkMark({
+  href,
+  rel,
+  target,
+  children,
+}: {
+  href: string;
+  rel?: string;
+  target?: string;
+  children: ReactNode;
+}) {
+  const isInternal =
+    href.startsWith("/") || href.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
+  const className =
+    "text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline";
+
+  // An editor types these into the article body, so they can't be one of Next's build-time
+  // known routes — a broken internal link here is a content error, not a compile error.
+  if (isInternal)
+    return (
+      <Link className={className} href={href as Route}>
+        {children}
+      </Link>
+    );
+
+  return (
+    <a
+      className={className}
+      href={href}
+      rel={rel ?? "noopener noreferrer"}
+      target={target ?? "_blank"}
+    >
+      {children} <LinkSimpleIcon className="w-4 h-4 inline-block" />
+    </a>
+  );
+}
+
+/**
+ * Applies a text node's marks from the innermost outwards, so `bold` + `link` nests the
+ * <strong> inside the <a> exactly as the editor previews it.
+ */
+function renderText(node: TiptapNode, key: string) {
+  let element: ReactNode = node.text;
+
+  for (const mark of node.marks ?? []) {
+    const attrs = mark.attrs ?? {};
+
+    if (mark.type === "bold")
+      element = <strong className="font-bold text-white">{element}</strong>;
+    else if (mark.type === "italic")
+      element = <em className="italic text-white/90">{element}</em>;
+    else if (mark.type === "underline")
+      element = (
+        <u className="underline text-white/90 decoration-accent/50">
+          {element}
+        </u>
+      );
+    else if (mark.type === "code")
+      element = (
+        <code className="bg-blueGrey/30 text-accent-hover p-1.5 rounded text-sm font-mono">
+          {element}
+        </code>
+      );
+    else if (mark.type === "textStyle" && str(attrs.color))
+      element = <span style={{ color: str(attrs.color) }}>{element}</span>;
+    else if (mark.type === "link" && str(attrs.href))
+      element = (
+        <LinkMark
+          href={str(attrs.href) as string}
+          rel={str(attrs.rel)}
+          target={str(attrs.target)}
+        >
+          {element}
+        </LinkMark>
+      );
+  }
+
+  return <span key={key}>{element}</span>;
+}
+
+function renderChildren(node: TiptapNode, keyPrefix: string) {
+  return (node.content ?? []).map((child, index) =>
+    renderNode(child, `${keyPrefix}-${index}`),
+  );
+}
+
+function renderNode(node: TiptapNode, key: string): ReactNode {
+  if (node.type === "text") return renderText(node, key);
+
+  const attrs = node.attrs ?? {};
+  const children = renderChildren(node, key);
+
+  switch (node.type) {
+    case "paragraph":
+      return (
+        <p key={key} className="my-4 leading-relaxed text-white/80">
+          {children}
+        </p>
+      );
+
+    case "heading": {
+      const level = num(attrs.level) ?? 2;
+      const Tag = `h${level}` as "h1";
+      return (
+        <Tag
+          key={key}
+          className={HEADING_CLASSES[level] ?? HEADING_CLASSES[2]}
+          id={headingId(tiptapToPlainText(node))}
+        >
+          {children}
+        </Tag>
+      );
+    }
+
+    case "bulletList":
+      return (
+        <ul key={key} className="list-disc list-inside my-4 pl-4 text-white/80">
+          {children}
+        </ul>
+      );
+
+    case "orderedList": {
+      const type = str(attrs.type);
+      const start = num(attrs.start);
+      const styleClass = (type && ORDERED_LIST_CLASSES[type]) ?? "list-decimal";
+      return (
+        <ol
+          key={key}
+          className={`${styleClass} list-inside my-4 pl-4 text-white/80`}
+          {...(start != null ? { start } : {})}
+        >
+          {children}
+        </ol>
+      );
+    }
+
+    case "listItem":
+      return (
+        <li key={key} className="list-item my-2 [&>p]:inline [&>p]:m-0">
+          {children}
+        </li>
+      );
+
+    case "blockquote":
+      return (
+        <blockquote
+          key={key}
+          className="border-l-4 border-accent/70 pl-4 my-6 py-2 bg-blueGrey/10 italic text-white/75 rounded-r"
+        >
+          {children}
+        </blockquote>
+      );
+
+    case "horizontalRule":
+      return <hr key={key} className="my-8 border-blueGrey/40" />;
+
+    case "hardBreak":
+      return <br key={key} />;
+
+    case "image": {
+      const src = str(attrs.src);
+      if (!src) return null;
+
+      return (
+        <div
+          key={key}
+          className="my-6 overflow-hidden rounded-lg shadow-lg bg-dark-blue-two p-1"
+        >
+          <div className="relative overflow-hidden rounded-lg">
+            <Image
+              alt={str(attrs.alt) ?? ""}
+              className="max-w-full h-auto hover:scale-105 transition-transform duration-500"
+              height={num(attrs.height) ?? FALLBACK_IMAGE_HEIGHT}
+              sizes="(max-width: 768px) 100vw, 768px"
+              src={src}
+              title={str(attrs.title)}
+              width={num(attrs.width) ?? FALLBACK_IMAGE_WIDTH}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    case "table":
+      return (
+        <div key={key} className="my-6 w-full overflow-x-auto">
+          <table className="w-full border-collapse bg-dark-blue-two/50 rounded-lg overflow-hidden">
+            <tbody>{children}</tbody>
+          </table>
+        </div>
+      );
+
+    case "tableRow":
+      return (
+        <tr key={key} className="border-b border-blueGrey/30">
+          {children}
+        </tr>
+      );
+
+    case "tableCell":
+      return (
+        <td
+          key={key}
+          className="p-3 border-r border-blueGrey/30 text-white/80"
+          colSpan={num(attrs.colspan)}
+          rowSpan={num(attrs.rowspan)}
+        >
+          {children}
+        </td>
+      );
+
+    case "tableHeader":
+      return (
+        <th
+          key={key}
+          className="p-3 border-r border-blueGrey/30 font-bold text-white bg-blueGrey/20"
+          colSpan={num(attrs.colspan)}
+          rowSpan={num(attrs.rowspan)}
+        >
+          {children}
+        </th>
+      );
+
+    // `doc` and any node type the editor gains later fall through to their children, so new
+    // wrapper nodes degrade to plain content instead of vanishing from the page.
+    default:
+      return <span key={key}>{children}</span>;
+  }
+}
+
+/**
+ * Renders the Tiptap document stored on PostTranslation.body. Mirrors the class names the
+ * Contentful renderer used, so migrated posts keep their exact appearance after the cutover.
+ */
+export function TiptapRenderer({ doc }: { doc: unknown }) {
+  const root = doc as TiptapNode | null;
+  if (!root?.content?.length) return null;
+
+  return <>{renderChildren(root, "n")}</>;
+}

@@ -34,6 +34,14 @@ const config = new Config({
         port: "",
         pathname: "/**",
       },
+      // Blog images re-hosted off Contentful. Kept alongside ctfassets.net until the re-host is
+      // verified in every environment — dropping it early would blank any not-yet-migrated image.
+      {
+        protocol: "https",
+        hostname: "bloxswaps-blog-assets.s3.us-east-2.amazonaws.com",
+        port: "",
+        pathname: "/**",
+      },
       { protocol: "https", hostname: "*.rbxcdn.com" },
       { protocol: "http", hostname: "www.roblox.com" },
       { protocol: "https", hostname: "www.roblox.com" },

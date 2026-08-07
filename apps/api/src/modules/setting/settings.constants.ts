@@ -22,4 +22,12 @@ export const settingsSchema = z.object({
   "price.spread": z
     .preprocess((val) => Number(val), z.number().finite().min(0).max(1))
     .default(DEFAULT_PRICE_SPREAD),
+  // When off, SCHEDULED posts stay scheduled and an editor has to publish them by hand.
+  "content.autoPublishScheduled": transformers.boolean.default(true),
+  // When on, a post cannot reach PUBLISHED unless the locale being published has a meta
+  // description — the search snippet is otherwise left to Google to invent.
+  "content.requireMetaDescription": transformers.boolean.default(true),
+  // Emit FAQPage structured data on CMS pages that have FAQs. Off is for when the same questions
+  // are already marked up elsewhere and Google would see them twice.
+  "content.faqSchema": transformers.boolean.default(true),
 });

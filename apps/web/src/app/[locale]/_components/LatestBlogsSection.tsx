@@ -9,13 +9,17 @@ export default async function LatestBlogsSection() {
   const locale = await getLocale();
   const t = await getTranslations("PAGES.HOME_PAGE.LATEST_BLOGS_SECTION");
 
-  const allPosts = await getAllBlogPosts(locale, false);
+  // This carousel is one section of the home page, and it already renders nothing when there are
+  // no posts — so an unreachable content API degrades the same way rather than failing the whole
+  // page. Blog routes still throw, because there a missing API means there is no page at all.
+  let allPosts: Awaited<ReturnType<typeof getAllBlogPosts>> = [];
+  try {
+    allPosts = await getAllBlogPosts(locale);
+  } catch (error) {
+    console.error("Latest blogs unavailable, hiding the section", error);
+  }
 
-  const latestPosts = sortPostsByDate(allPosts)
-    .slice(0, 9)
-    .filter((post): post is typeof post & { slug: string; title: string } =>
-      Boolean(post?.sys?.id && post.title && post.slug),
-    );
+  const latestPosts = sortPostsByDate(allPosts).slice(0, 9);
 
   if (latestPosts.length === 0) return null;
 

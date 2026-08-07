@@ -20,10 +20,12 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { SettingService } from "../setting/setting.service";
 import {
   ALLOWED_STATUS_TRANSITIONS,
   isTranslatableLocale,
 } from "./content.constants";
+import { ContentRevalidateService } from "./content-revalidate.service";
 import { RedirectService } from "./redirect.service";
 
 // Translations safe to serve publicly — machine output must be approved first.
@@ -34,7 +36,47 @@ export class PostService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redirectService: RedirectService,
+    private readonly revalidateService: ContentRevalidateService,
+    private readonly settingService: SettingService,
   ) {}
+
+  /**
+   * Blocks a publish when an approved translation has no meta description, so nothing goes live
+   * leaving its search snippet for Google to invent. Switched off in admin settings.
+   */
+  private async assertMetaDescriptions(
+    translations: Pick<
+      PostTranslation,
+      "locale" | "metaDescription" | "status"
+    >[],
+  ) {
+    if (
+      !(await this.settingService.getSetting("content.requireMetaDescription"))
+    )
+      return;
+
+    const missing = translations
+      .filter(
+        (translation) =>
+          translation.status === PUBLIC_TRANSLATION_STATUS &&
+          !translation.metaDescription?.trim(),
+      )
+      .map((translation) => translation.locale);
+
+    if (missing.length)
+      throw new BadRequestException(
+        `Add a meta description before publishing — missing for ${missing.join(", ")}`,
+      );
+  }
+
+  /** Refreshes the public pages for every locale a post has a translation in. */
+  private revalidatePost(post: {
+    translations: Pick<PostTranslation, "locale" | "slug">[];
+  }) {
+    return this.revalidateService.revalidatePosts(
+      post.translations.map(({ locale, slug }) => ({ locale, slug })),
+    );
+  }
 
   async listPosts({
     page,
@@ -123,11 +165,18 @@ export class PostService {
   }
 
   async updatePost(postId: Post["id"], data: UpdatePostRequestDto) {
-    return this.prisma.post.update({
+    const post = await this.prisma.post.update({
       where: { id: postId },
       data,
       include: { author: true, category: true, translations: true },
     });
+
+    // isFeatured moves a post in and out of the index carousel, and the byline and cover image
+    // are rendered on every card, so a live post's pages have to be refreshed.
+    if (post.status === ContentStatus.PUBLISHED)
+      await this.revalidatePost(post);
+
+    return post;
   }
 
   /**
@@ -171,7 +220,7 @@ export class PostService {
     }
 
     // A human editing a machine translation makes it theirs.
-    return this.prisma.postTranslation.upsert({
+    const translation = await this.prisma.postTranslation.upsert({
       where: { postId_locale: { postId, locale } },
       create: {
         postId,
@@ -190,6 +239,20 @@ export class PostService {
         reviewedAt: new Date(),
       },
     });
+
+    // The old slug is refreshed too, so the page it used to serve starts honouring the redirect
+    // rather than continuing to render the post from cache under its previous URL.
+    if (post.status === ContentStatus.PUBLISHED)
+      await this.revalidateService.revalidatePosts(
+        existing && existing.slug !== translation.slug
+          ? [
+              { locale, slug: translation.slug },
+              { locale, slug: existing.slug },
+            ]
+          : [{ locale, slug: translation.slug }],
+      );
+
+    return translation;
   }
 
   async approveTranslation(
@@ -205,7 +268,7 @@ export class PostService {
         `Post ${postId} has no ${locale} translation`,
       );
 
-    return this.prisma.postTranslation.update({
+    const approved = await this.prisma.postTranslation.update({
       where: { postId_locale: { postId, locale } },
       data: {
         status: TranslationStatus.APPROVED,
@@ -213,6 +276,14 @@ export class PostService {
         reviewedAt: new Date(),
       },
     });
+
+    // Approval is what makes a machine translation publicly readable, so this locale's pages
+    // go from 404 to live and must be refreshed.
+    await this.revalidateService.revalidatePosts([
+      { locale, slug: approved.slug },
+    ]);
+
+    return approved;
   }
 
   async updateStatus(
@@ -245,7 +316,10 @@ export class PostService {
         `Post ${postId} has no ${defaultLocale} translation to publish`,
       );
 
-    return this.prisma.post.update({
+    if (status === ContentStatus.PUBLISHED)
+      await this.assertMetaDescriptions(post.translations);
+
+    const updated = await this.prisma.post.update({
       where: { id: postId },
       data: {
         status,
@@ -257,6 +331,16 @@ export class PostService {
       },
       include: { author: true, category: true, translations: true },
     });
+
+    // Both directions matter: publishing has to make the pages appear, and unpublishing has to
+    // make them stop being served from cache.
+    if (
+      status === ContentStatus.PUBLISHED ||
+      post.status === ContentStatus.PUBLISHED
+    )
+      await this.revalidatePost(updated);
+
+    return updated;
   }
 
   /** Per-locale coverage for the editor's locale switcher. */
@@ -298,19 +382,36 @@ export class PostService {
     });
   }
 
-  deletePost(postId: Post["id"]) {
-    return this.prisma.post.delete({ where: { id: postId } });
+  async deletePost(postId: Post["id"]) {
+    const deleted = await this.prisma.post.delete({
+      where: { id: postId },
+      include: { translations: true },
+    });
+
+    if (deleted.status === ContentStatus.PUBLISHED)
+      await this.revalidatePost(deleted);
+
+    return deleted;
   }
 
-  deleteTranslation(postId: Post["id"], locale: PostTranslation["locale"]) {
+  async deleteTranslation(
+    postId: Post["id"],
+    locale: PostTranslation["locale"],
+  ) {
     if (locale === defaultLocale)
       throw new BadRequestException(
         `The ${defaultLocale} source translation cannot be deleted`,
       );
 
-    return this.prisma.postTranslation.delete({
+    const deleted = await this.prisma.postTranslation.delete({
       where: { postId_locale: { postId, locale } },
     });
+
+    await this.revalidateService.revalidatePosts([
+      { locale, slug: deleted.slug },
+    ]);
+
+    return deleted;
   }
 
   // =========================================
@@ -398,19 +499,32 @@ export class PostService {
   /** Publishes SCHEDULED posts whose time has passed. Driven by the cron. */
   async publishDuePosts() {
     const now = new Date();
+    const where: Prisma.PostWhereInput = {
+      status: ContentStatus.SCHEDULED,
+      scheduledFor: { lte: now },
+    };
 
-    const { count } = await this.prisma.post.updateMany({
-      where: {
-        status: ContentStatus.SCHEDULED,
-        scheduledFor: { lte: now },
-      },
-      data: {
-        status: ContentStatus.PUBLISHED,
-        publishedAt: now,
-        scheduledFor: null,
-      },
-    });
+    // The rows are read in the same transaction as the update because updateMany returns only a
+    // count, and the revalidation needs the exact slugs that just went live.
+    const [due] = await this.prisma.$transaction([
+      this.prisma.post.findMany({
+        where,
+        select: { translations: { select: { locale: true, slug: true } } },
+      }),
+      this.prisma.post.updateMany({
+        where,
+        data: {
+          status: ContentStatus.PUBLISHED,
+          publishedAt: now,
+          scheduledFor: null,
+        },
+      }),
+    ]);
 
-    return count;
+    await this.revalidateService.revalidatePosts(
+      due.flatMap((post) => post.translations),
+    );
+
+    return due.length;
   }
 }

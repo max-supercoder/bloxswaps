@@ -5,6 +5,7 @@ import { content } from "@web/src/lib/api/content";
 
 export const contentKeys = {
   all: ["content"] as const,
+  overview: () => [...contentKeys.all, "overview"] as const,
   posts: () => [...contentKeys.all, "posts"] as const,
   postList: (filters: Partial<PostListQueryDto>) =>
     [...contentKeys.posts(), "list", filters] as const,
@@ -18,6 +19,13 @@ export const contentKeys = {
   authors: () => [...contentKeys.all, "authors"] as const,
   page: (path: Page["path"]) => [...contentKeys.all, "page", path] as const,
 };
+
+export const useContentOverviewQuery = () =>
+  useQuery({
+    queryKey: contentKeys.overview(),
+    queryFn: content.getContentOverview,
+    staleTime: 60 * 1000,
+  });
 
 // ── Posts ──────────────────────────────────────────────────────────────
 
@@ -41,6 +49,20 @@ export const usePostTranslationsQuery = (postId: Post["id"] | null) =>
     queryFn: () => content.getTranslationStatuses(postId ?? ""),
     enabled: Boolean(postId),
   });
+
+/** Locale-independent post fields — author, category, cover image, featured flag. */
+export const useUpdatePost = (postId: Post["id"]) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (args: Parameters<typeof content.updatePost>[1]) =>
+      content.updatePost(postId, args),
+    onSuccess: (post) => {
+      queryClient.setQueryData(contentKeys.post(postId), post);
+      queryClient.invalidateQueries({ queryKey: contentKeys.posts() });
+    },
+  });
+};
 
 export const useUpdatePostStatus = (postId: Post["id"]) => {
   const queryClient = useQueryClient();

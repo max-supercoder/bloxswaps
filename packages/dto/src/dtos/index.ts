@@ -8,6 +8,7 @@ export * from "./content/author-response.dto";
 export * from "./content/category-response.dto";
 export * from "./content/category-translation-response.dto";
 export * from "./content/constants";
+export * from "./content/content-overview-response.dto";
 export * from "./content/create-author-request.dto";
 export * from "./content/create-category-request.dto";
 export * from "./content/create-page-request.dto";

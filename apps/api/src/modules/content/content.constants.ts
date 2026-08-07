@@ -56,3 +56,13 @@ export const SCHEDULED_PUBLISH_CRON = "*/5 * * * *";
 
 // Featured carousel on the blog index
 export const FEATURED_POSTS_LIMIT = 5;
+
+// Cache purge on the web app. Short because a publish must not sit waiting on it, and the ISR
+// window is the fallback if it times out.
+export const REVALIDATE_TIMEOUT_MS = 10_000;
+
+// Dashboard: how many recent edits the activity feed lists
+export const ACTIVITY_FEED_LIMIT = 8;
+
+// Dashboard: the window behind the "+N this week" line on the total-articles tile
+export const POSTS_THIS_WEEK_DAYS = 7;

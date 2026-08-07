@@ -1,11 +1,5 @@
 import { GiveawayTaskType } from "@bloxswaps/database";
 import type { GiveawayTaskRequestDto } from "@bloxswaps/dto";
-import {
-  type DateValue,
-  getLocalTimeZone,
-  parseAbsoluteToLocal,
-  type ZonedDateTime,
-} from "@internationalized/date";
 
 export const TASK_TYPE_LABELS: Record<GiveawayTaskType, string> = {
   [GiveawayTaskType.YOUTUBE_LIKE]: "YouTube — Like video",
@@ -30,10 +24,3 @@ export const TASK_TYPE_LABELS: Record<GiveawayTaskType, string> = {
 
 export const isValidTaskUrl = (url: GiveawayTaskRequestDto["url"]) =>
   /^https?:\/\/.+/.test(url.trim());
-
-// Bridge the giveaway DTO's `Date` to/from the DatePicker's @internationalized/date value
-export const toDateValue = (value: string | Date): ZonedDateTime =>
-  parseAbsoluteToLocal(new Date(value).toISOString());
-
-export const fromDateValue = (value: DateValue): Date =>
-  "timeZone" in value ? value.toDate() : value.toDate(getLocalTimeZone());

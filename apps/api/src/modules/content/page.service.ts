@@ -13,10 +13,26 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { ContentRevalidateService } from "./content-revalidate.service";
 
 @Injectable()
 export class PageService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly revalidateService: ContentRevalidateService,
+  ) {}
+
+  /**
+   * Page copy, meta and FAQs all render on the page's own route, so every write here refreshes
+   * it. Looked up by id because only `deleteFaq` and the FAQ routes know the id, not the path.
+   */
+  private async revalidatePageById(pageId: Page["id"]) {
+    const page = await this.prisma.page.findUnique({
+      where: { id: pageId },
+      select: { path: true },
+    });
+    if (page) await this.revalidateService.revalidatePages([page.path]);
+  }
 
   async getPageByPath(path: Page["path"]) {
     const page = await this.prisma.page.findUnique({
@@ -37,7 +53,7 @@ export class PageService {
     const exists = await this.prisma.page.count({ where: { id: pageId } });
     if (!exists) throw new NotFoundException(`Page ${pageId} not found`);
 
-    return this.prisma.pageTranslation.upsert({
+    const translation = await this.prisma.pageTranslation.upsert({
       where: { pageId_locale: { pageId, locale } },
       create: {
         pageId,
@@ -51,6 +67,9 @@ export class PageService {
         isMachineTranslated: false,
       },
     });
+
+    await this.revalidatePageById(pageId);
+    return translation;
   }
 
   async createFaq(
@@ -66,7 +85,7 @@ export class PageService {
       select: { order: true },
     });
 
-    return this.prisma.faq.create({
+    const faq = await this.prisma.faq.create({
       data: {
         pageId,
         order: (last?.order ?? -1) + 1,
@@ -76,16 +95,22 @@ export class PageService {
       },
       include: { translations: true },
     });
+
+    await this.revalidatePageById(pageId);
+    return faq;
   }
 
   async upsertFaqTranslation(
     faqId: Faq["id"],
     { locale, ...data }: UpsertFaqRequestDto,
   ) {
-    const exists = await this.prisma.faq.count({ where: { id: faqId } });
-    if (!exists) throw new NotFoundException(`FAQ ${faqId} not found`);
+    const faq = await this.prisma.faq.findUnique({
+      where: { id: faqId },
+      select: { pageId: true },
+    });
+    if (!faq) throw new NotFoundException(`FAQ ${faqId} not found`);
 
-    return this.prisma.faqTranslation.upsert({
+    const translation = await this.prisma.faqTranslation.upsert({
       where: { faqId_locale: { faqId, locale } },
       create: { faqId, locale, ...data, status: TranslationStatus.APPROVED },
       update: {
@@ -94,6 +119,9 @@ export class PageService {
         isMachineTranslated: false,
       },
     });
+
+    await this.revalidatePageById(faq.pageId);
+    return translation;
   }
 
   /** Rewrites Faq.order from the given id sequence. */
@@ -120,6 +148,8 @@ export class PageService {
         this.prisma.faq.update({ where: { id: faqId }, data: { order } }),
       ),
     );
+
+    await this.revalidatePageById(pageId);
 
     return this.prisma.faq.findMany({
       where: { pageId },
@@ -167,7 +197,10 @@ export class PageService {
     return this.prisma.page.delete({ where: { id: pageId } });
   }
 
-  deleteFaq(faqId: Faq["id"]) {
-    return this.prisma.faq.delete({ where: { id: faqId } });
+  async deleteFaq(faqId: Faq["id"]) {
+    const deleted = await this.prisma.faq.delete({ where: { id: faqId } });
+
+    await this.revalidatePageById(deleted.pageId);
+    return deleted;
   }
 }

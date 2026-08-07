@@ -4,13 +4,8 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
-    CONTENTFUL_SPACE_ID: z.string(),
-    CONTENTFUL_ACCESS_TOKEN: z.string(),
-    CONTENTFUL_ENVIRONMENT: z.string(),
-    CONTENTFUL_PREVIEW_ACCESS_TOKEN: z.string(),
-    CONTENTFUL_PREVIEW_SECRET: z.string(),
+    // Shared with the API, which calls /api/revalidate/content when published content changes.
     REVALIDATE_SECRET: z.string(),
-    DEEPL_API_KEY: z.string().optional(),
     ROBLOX_PROXY_URL: z.string(),
     ROBLOX_PROXY_KEY: z.string(),
   },
@@ -42,16 +37,9 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_TIKTOK: process.env.NEXT_PUBLIC_SITE_TIKTOK,
     NEXT_PUBLIC_API_BASE_URI: process.env.NEXT_PUBLIC_API_BASE_URI,
     NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
-    CONTENTFUL_SPACE_ID: process.env.CONTENTFUL_SPACE_ID,
-    CONTENTFUL_ACCESS_TOKEN: process.env.CONTENTFUL_ACCESS_TOKEN,
-    CONTENTFUL_ENVIRONMENT: process.env.CONTENTFUL_ENVIRONMENT,
-    CONTENTFUL_PREVIEW_ACCESS_TOKEN:
-      process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN,
-    CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
-    DEEPL_API_KEY: process.env.DEEPL_API_KEY,
+    REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     ROBLOX_PROXY_URL: process.env.ROBLOX_PROXY_URL,
     ROBLOX_PROXY_KEY: process.env.ROBLOX_PROXY_KEY,
-    REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
     NEXT_PUBLIC_CRISP_WEBSITE_ID: process.env.NEXT_PUBLIC_CRISP_WEBSITE_ID,
     NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID:

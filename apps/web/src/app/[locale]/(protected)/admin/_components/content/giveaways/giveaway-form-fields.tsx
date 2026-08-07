@@ -8,10 +8,7 @@ import type {
 } from "@bloxswaps/dto";
 import {
   Button,
-  Calendar,
   cn,
-  DateField,
-  DatePicker,
   Input,
   ListBox,
   NumberField,
@@ -20,7 +17,6 @@ import {
   Spinner,
   TextField,
 } from "@heroui/react";
-import { getLocalTimeZone, now } from "@internationalized/date";
 import {
   PlusIcon,
   TicketIcon,
@@ -31,12 +27,8 @@ import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import flags from "@web/src/constants/flags";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import {
-  fromDateValue,
-  isValidTaskUrl,
-  TASK_TYPE_LABELS,
-  toDateValue,
-} from "./giveaway-form.shared";
+import { FIELD_INPUT_CLASS, Field } from "../fields";
+import { isValidTaskUrl, TASK_TYPE_LABELS } from "./giveaway-form.shared";
 
 export interface PrizeDraft {
   itemDetailsId: GiveawayItemRequestDto["itemDetailsId"];
@@ -58,90 +50,10 @@ export const EMPTY_TASK: TaskDraft = {
   url: "",
 };
 
-export const FIELD_INPUT_CLASS =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
-
 // HeroUI's NumberField.Group is already the styled field box (border + bg + shadow). Align it
 // with the other inputs and drop the default shadow; the inner NumberField.Input stays transparent.
 export const NUMBER_FIELD_GROUP_CLASS =
   "flex items-center rounded-md border border-border/50 bg-background shadow-none focus-within:border-accent/70";
-
-export function Field({
-  label,
-  icon,
-  children,
-}: {
-  label: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the control is passed in as children
-    <label className="block space-y-1.5">
-      <span className="flex items-center gap-1.5 text-xs font-bold text-white">
-        {icon}
-        {label}
-      </span>
-      {children}
-    </label>
-  );
-}
-
-export function DateTimeField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: Date | null;
-  onChange: (value: Date | null) => void;
-}) {
-  return (
-    <Field label={label}>
-      <DatePicker
-        aria-label={label}
-        granularity="minute"
-        hourCycle={12}
-        placeholderValue={now(getLocalTimeZone())}
-        value={value ? toDateValue(value) : null}
-        onChange={(next) => onChange(next ? fromDateValue(next) : null)}
-      >
-        <DateField.Group
-          className={cn(FIELD_INPUT_CLASS, "flex items-center gap-1")}
-        >
-          <DateField.Input className="flex flex-1">
-            {(segment) => <DateField.Segment segment={segment} />}
-          </DateField.Input>
-          <DateField.Suffix>
-            <DatePicker.Trigger className="text-gray-400 transition-colors hover:text-white">
-              <DatePicker.TriggerIndicator />
-            </DatePicker.Trigger>
-          </DateField.Suffix>
-        </DateField.Group>
-        <DatePicker.Popover className="rounded-md border border-border/50 bg-overlay p-3 text-white">
-          <Calendar aria-label={label}>
-            <Calendar.Header>
-              <Calendar.YearPickerTrigger>
-                <Calendar.YearPickerTriggerHeading />
-                <Calendar.YearPickerTriggerIndicator />
-              </Calendar.YearPickerTrigger>
-              <Calendar.NavButton slot="previous" />
-              <Calendar.NavButton slot="next" />
-            </Calendar.Header>
-            <Calendar.Grid>
-              <Calendar.GridHeader>
-                {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
-              </Calendar.GridHeader>
-              <Calendar.GridBody>
-                {(date) => <Calendar.Cell date={date} />}
-              </Calendar.GridBody>
-            </Calendar.Grid>
-          </Calendar>
-        </DatePicker.Popover>
-      </DatePicker>
-    </Field>
-  );
-}
 
 export function LanguageField({
   value,
