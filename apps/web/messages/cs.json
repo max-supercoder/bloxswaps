@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Přejít vpřed o {count, number} stránek",
       "PAGED_TITLE": "{title} – stránka {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Nastavit jako zdroj Google"
+    "GOOGLE_PREFERRED_SOURCE": "Nastavte BloxSwaps jako preferovaný zdroj"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Získejte mince",
