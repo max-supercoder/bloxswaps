@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Sari înainte {count, number} pagini",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Setați ca sursă Google"
+    "GOOGLE_PREFERRED_SOURCE": "Setați BloxSwaps ca sursă preferată"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Câștigă monede",

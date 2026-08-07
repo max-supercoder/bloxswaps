@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Μετάβαση μπροστά {count, number} σελίδες",
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Ορίστε ως πηγή Google"
+    "GOOGLE_PREFERRED_SOURCE": "Ορίστε το BloxSwaps ως προτιμώμενη πηγή"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Κέρδισε Νομίσματα",

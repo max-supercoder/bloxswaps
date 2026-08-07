@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Avancer de {count, number} pages",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Définir comme source Google"
+    "GOOGLE_PREFERRED_SOURCE": "Définir BloxSwaps comme source privilégiée"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Gagnez des pièces",

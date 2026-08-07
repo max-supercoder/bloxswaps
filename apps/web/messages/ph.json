@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Sumulong ng {count, number} page",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Itakda bilang Google na pinagkukunan"
+    "GOOGLE_PREFERRED_SOURCE": "Itakda ang BloxSwaps bilang Paboritong Pinagkukunan"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Kumita ng Coins",
