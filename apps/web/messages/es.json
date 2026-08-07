@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}",
-    "GOOGLE_PREFERRED_SOURCE": "Establecer como fuente de Google"
+    "GOOGLE_PREFERRED_SOURCE": "Establecer BloxSwaps como fuente preferida"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Gana monedas",

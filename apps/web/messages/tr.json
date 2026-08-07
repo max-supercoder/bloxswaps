@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - Sayfa {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# makale}}",
-    "GOOGLE_PREFERRED_SOURCE": "Google kaynağı olarak ayarla"
+    "GOOGLE_PREFERRED_SOURCE": "BloxSwaps'ı Tercih Edilen Kaynak olarak ayarlayın"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Coin Kazan",

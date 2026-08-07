@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - {page, number}ページ"
     },
     "ARTICLE_COUNT": "{count, plural, other {#件の記事}}",
-    "GOOGLE_PREFERRED_SOURCE": "Googleソースとして設定"
+    "GOOGLE_PREFERRED_SOURCE": "BloxSwapsを「優先ソース」に設定する"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "コインを獲得",

@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# artikulo}}",
-    "GOOGLE_PREFERRED_SOURCE": "Itakda bilang Google na pinagkukunan"
+    "GOOGLE_PREFERRED_SOURCE": "Itakda ang BloxSwaps bilang Paboritong Pinagkukunan"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Kumita ng Coins",

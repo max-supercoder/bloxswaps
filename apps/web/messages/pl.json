@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} – Strona {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}",
-    "GOOGLE_PREFERRED_SOURCE": "Ustaw jako źródło Google"
+    "GOOGLE_PREFERRED_SOURCE": "Ustaw BloxSwaps jako preferowane źródło"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Zarabianie monet",

@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}",
-    "GOOGLE_PREFERRED_SOURCE": "Ορίστε ως πηγή Google"
+    "GOOGLE_PREFERRED_SOURCE": "Ορίστε το BloxSwaps ως προτιμώμενη πηγή"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Κέρδισε Νομίσματα",

@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# artikel}}",
-    "GOOGLE_PREFERRED_SOURCE": "Tetapkan sebagai sumber Google"
+    "GOOGLE_PREFERRED_SOURCE": "Tetapkan BloxSwaps sebagai Sumber Pilihan"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Dapatkan Koin",

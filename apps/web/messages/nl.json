@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artikelen}}",
-    "GOOGLE_PREFERRED_SOURCE": "Instellen als Google-bron"
+    "GOOGLE_PREFERRED_SOURCE": "Stel BloxSwaps in als voorkeursbron"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Coins verdienen",

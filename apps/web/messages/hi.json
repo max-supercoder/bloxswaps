@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - पेज {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# लेख}}",
-    "GOOGLE_PREFERRED_SOURCE": "Google स्रोत के रूप में सेट करें"
+    "GOOGLE_PREFERRED_SOURCE": "BloxSwaps को पसंदीदा स्रोत के रूप में सेट करें"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "कॉइन कमाएं",

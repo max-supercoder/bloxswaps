@@ -60,7 +60,7 @@
       "PAGED_TITLE": "{title} - صفحة {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}}",
-    "GOOGLE_PREFERRED_SOURCE": "تعيينها كمصدر في Google"
+    "GOOGLE_PREFERRED_SOURCE": "تعيين BloxSwaps كمصدر مفضل"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "اكسب عملات",
