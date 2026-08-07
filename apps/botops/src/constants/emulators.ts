@@ -52,3 +52,8 @@ export const ANDROID_ID_PATTERN = /^[0-9a-f]{16}$/;
 // The host mints it with [guid]::NewGuid(), but it is only ever echoed back down an ssh argument,
 // so what has to hold is that it carries nothing a shell would read — not that it is a guid
 export const JOB_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
+
+// Loose pre-check for the create-bot dialog — the route is authoritative
+// (z.string().ip({ version: "v4" })); this only stops a misspelled ip leaving the dialog
+export const HOST_IP_PATTERN =
+  /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
