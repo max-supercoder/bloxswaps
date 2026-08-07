@@ -3,9 +3,11 @@
 $ADB_PORT_BASE = 16384
 $ADB_PORT_STRIDE = 32
 
-# Highest instance index a host is provisioned for. Only sets the firewall ceiling and the range the
-# stale-proxy sweep is allowed to touch.
-$MAX_INSTANCE_INDEX = 31
+# Highest instance index a host is provisioned for. Nothing in MuMu enforces this - it exists only so
+# the firewall rule and the stale-proxy sweep have a bound. Deliberately far past what a host can
+# physically run: CPU, RAM and VRAM run out long before this, so the ceiling should never be the thing
+# that refuses a clone. Raising it needs setup-host.ps1 re-run, which is what widens the firewall rule.
+$MAX_INSTANCE_INDEX = 127
 
 # The instance every clone is cut from, and the fingerprint every instance on the host must wear.
 # It differs per host, so it is always read - never a fleet-wide constant.
