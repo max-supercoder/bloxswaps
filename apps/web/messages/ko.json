@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "{count, number}페이지 앞으로 이동",
       "PAGED_TITLE": "{title} - {page, number}페이지"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, other {게시글 #개}}",
     "GOOGLE_PREFERRED_SOURCE": "Google 소스로 설정"
   },
   "EARN_COINS_MODAL": {

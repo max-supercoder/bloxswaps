@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Avançar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# artigo} other {# artigos}}",
     "GOOGLE_PREFERRED_SOURCE": "Definir como fonte do Google"
   },
   "EARN_COINS_MODAL": {
@@ -825,7 +825,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Mensagens em",
-        "DEFAULT_POST_IMAGE_ALT": "Publicar imagem",
+        "DEFAULT_POST_IMAGE_ALT": "Imagem do artigo",
         "UNKNOWN_DATE": "Data desconhecida"
       },
       "NO_POSTS": {
@@ -845,8 +845,8 @@
         "DESCRIPTION": "Explore todos os artigos da BloxSwaps marcados com {tag}. Encontre guias, dicas e atualizações relacionadas com {tag}."
       },
       "BREADCRUMBS": {
-        "HOME": "Página inicial",
-        "BLOG": "Blog"
+        "HOME": "Início",
+        "BLOG": "Blogue"
       },
       "HERO": {
         "DEFAULT_TAG_IMAGE_ALT": "Banner de etiqueta",
@@ -854,11 +854,11 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Publicações com a etiqueta",
-        "DEFAULT_POST_IMAGE_ALT": "Imagem da publicação"
+        "DEFAULT_POST_IMAGE_ALT": "Imagem do artigo"
       },
       "NO_POSTS": {
         "MESSAGE": "Não foram encontradas publicações com esta etiqueta.",
-        "BACK_TO_BLOG_LINK": "Voltar ao blogue"
+        "BACK_TO_BLOG_LINK": "Voltar ao Blogue"
       }
     },
     "BLOG_AUTHOR": {
@@ -872,7 +872,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Início",
-        "BLOG": "Blog"
+        "BLOG": "Blogue"
       },
       "HERO": {
         "DEFAULT_AUTHOR_IMAGE_ALT": "Imagem de perfil do autor",

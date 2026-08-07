@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Μετάβαση μπροστά {count, number} σελίδες",
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}",
     "GOOGLE_PREFERRED_SOURCE": "Ορίστε ως πηγή Google"
   },
   "EARN_COINS_MODAL": {

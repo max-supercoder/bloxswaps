@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Vai avanti di {count, number} pagine",
       "PAGED_TITLE": "{title} - Pagina {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# articolo} other {# articoli}}",
     "GOOGLE_PREFERRED_SOURCE": "Imposta come fonte Google"
   },
   "EARN_COINS_MODAL": {
@@ -854,7 +854,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post contrassegnati con",
-        "DEFAULT_POST_IMAGE_ALT": "Immagine del post"
+        "DEFAULT_POST_IMAGE_ALT": "Immagine post"
       },
       "NO_POSTS": {
         "MESSAGE": "Nessun post trovato con questo tag.",

@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Hoppa framåt {count, number} sidor",
       "PAGED_TITLE": "{title} – sida {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artiklar}}",
     "GOOGLE_PREFERRED_SOURCE": "Ange som Google-källa"
   },
   "EARN_COINS_MODAL": {
@@ -845,7 +845,7 @@
         "DESCRIPTION": "Bläddra bland alla BloxSwaps-artiklar taggade med {tag}. Hitta guider, tips och uppdateringar relaterade till {tag}."
       },
       "BREADCRUMBS": {
-        "HOME": "Hem",
+        "HOME": "Start",
         "BLOG": "Blogg"
       },
       "HERO": {

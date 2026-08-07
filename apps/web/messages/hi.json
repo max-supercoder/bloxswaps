@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "{count, number} पेज आगे जाएं",
       "PAGED_TITLE": "{title} - पेज {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, other {# लेख}}",
     "GOOGLE_PREFERRED_SOURCE": "Google स्रोत के रूप में सेट करें"
   },
   "EARN_COINS_MODAL": {
@@ -854,11 +854,11 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "टैग किए गए पोस्ट",
-        "DEFAULT_POST_IMAGE_ALT": "छवि पोस्ट करें"
+        "DEFAULT_POST_IMAGE_ALT": "पोस्ट इमेज"
       },
       "NO_POSTS": {
         "MESSAGE": "इस टैग के साथ कोई पोस्ट नहीं मिली।",
-        "BACK_TO_BLOG_LINK": "ब्लॉग पर वापस"
+        "BACK_TO_BLOG_LINK": "ब्लॉग पर वापस जाएं"
       }
     },
     "BLOG_AUTHOR": {

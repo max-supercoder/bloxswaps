@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Avanzar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}",
     "GOOGLE_PREFERRED_SOURCE": "Establecer como fuente de Google"
   },
   "EARN_COINS_MODAL": {
@@ -825,7 +825,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
-        "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo",
         "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
@@ -854,7 +854,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Publicaciones etiquetadas",
-        "DEFAULT_POST_IMAGE_ALT": "Imagen de la publicación"
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo"
       },
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas con esta etiqueta.",

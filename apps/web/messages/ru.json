@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Вперёд на {count, number} страниц",
       "PAGED_TITLE": "{title} — Страница {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
     "GOOGLE_PREFERRED_SOURCE": "Установить в качестве источника Google"
   },
   "EARN_COINS_MODAL": {
@@ -825,7 +825,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
-        "DEFAULT_POST_IMAGE_ALT": "Разместить изображение",
+        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи",
         "UNKNOWN_DATE": "Неизвестная дата"
       },
       "NO_POSTS": {
@@ -854,11 +854,11 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты с тегом",
-        "DEFAULT_POST_IMAGE_ALT": "Изображение публикации"
+        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи"
       },
       "NO_POSTS": {
         "MESSAGE": "По этому тегу не найдено ни одного сообщения.",
-        "BACK_TO_BLOG_LINK": "Вернуться в блог"
+        "BACK_TO_BLOG_LINK": "Назад к блогу"
       }
     },
     "BLOG_AUTHOR": {

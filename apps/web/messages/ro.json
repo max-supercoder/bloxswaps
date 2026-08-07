@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Sari înainte {count, number} pagini",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}",
     "GOOGLE_PREFERRED_SOURCE": "Setați ca sursă Google"
   },
   "EARN_COINS_MODAL": {

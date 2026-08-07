@@ -825,7 +825,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postes en",
-        "DEFAULT_POST_IMAGE_ALT": "Image de publication",
+        "DEFAULT_POST_IMAGE_ALT": "Image de l'article",
         "UNKNOWN_DATE": "Date inconnue"
       },
       "NO_POSTS": {

@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "{count, number} sayfa ileri git",
       "PAGED_TITLE": "{title} - Sayfa {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, other {# makale}}",
     "GOOGLE_PREFERRED_SOURCE": "Google kaynağı olarak ayarla"
   },
   "EARN_COINS_MODAL": {
@@ -854,11 +854,11 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Etiketli gönderiler",
-        "DEFAULT_POST_IMAGE_ALT": "Görsel ekle"
+        "DEFAULT_POST_IMAGE_ALT": "Gönderi görseli"
       },
       "NO_POSTS": {
         "MESSAGE": "Bu etiketle ilgili hiçbir gönderi bulunamadı.",
-        "BACK_TO_BLOG_LINK": "Blog'a geri dön"
+        "BACK_TO_BLOG_LINK": "Bloga Dön"
       }
     },
     "BLOG_AUTHOR": {

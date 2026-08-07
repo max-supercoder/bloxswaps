@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Přejít vpřed o {count, number} stránek",
       "PAGED_TITLE": "{title} – stránka {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# článek} few {# články} other {# článků}}",
     "GOOGLE_PREFERRED_SOURCE": "Nastavit jako zdroj Google"
   },
   "EARN_COINS_MODAL": {
@@ -845,7 +845,7 @@
         "DESCRIPTION": "Prohlédněte si všechny články o BloxSwaps označené štítkem {tag}. Najděte návody, tipy a novinky týkající se {tag}."
       },
       "BREADCRUMBS": {
-        "HOME": "Domovská stránka",
+        "HOME": "Domů",
         "BLOG": "Blog"
       },
       "HERO": {

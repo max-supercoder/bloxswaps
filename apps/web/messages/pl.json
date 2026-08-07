@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Przejdź o {count, number} stron dalej",
       "PAGED_TITLE": "{title} – Strona {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}",
     "GOOGLE_PREFERRED_SOURCE": "Ustaw jako źródło Google"
   },
   "EARN_COINS_MODAL": {
@@ -825,7 +825,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty w",
-        "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu",
         "UNKNOWN_DATE": "Nieznana data"
       },
       "NO_POSTS": {
@@ -854,7 +854,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty oznaczone tagiem",
-        "DEFAULT_POST_IMAGE_ALT": "Zdjęcie w poście"
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu"
       },
       "NO_POSTS": {
         "MESSAGE": "Nie znaleziono wpisów z tym tagiem.",
@@ -871,7 +871,7 @@
         "DESCRIPTION": "Przeczytaj wszystkie artykuły BloxSwaps napisane przez {name}. Aktualności Roblox, poradniki MM2, porady dotyczące handlu i analizy wartości przedmiotów MM2."
       },
       "BREADCRUMBS": {
-        "HOME": "Główna",
+        "HOME": "Strona główna",
         "BLOG": "Blog"
       },
       "HERO": {

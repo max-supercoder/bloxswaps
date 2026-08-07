@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, other {# artikel}}",
     "GOOGLE_PREFERRED_SOURCE": "Tetapkan sebagai sumber Google"
   },
   "EARN_COINS_MODAL": {
@@ -845,7 +845,7 @@
         "DESCRIPTION": "Layari semua artikel BloxSwaps yang ditandakan dengan {tag}. Dapatkan panduan, petua, dan kemas kini berkaitan {tag}."
       },
       "BREADCRUMBS": {
-        "HOME": "Home",
+        "HOME": "Laman Utama",
         "BLOG": "Blog"
       },
       "HERO": {
@@ -854,7 +854,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Pos yang ditandakan",
-        "DEFAULT_POST_IMAGE_ALT": "Pos imej"
+        "DEFAULT_POST_IMAGE_ALT": "Imej pos"
       },
       "NO_POSTS": {
         "MESSAGE": "Tiada pos ditemui dengan tag ini.",

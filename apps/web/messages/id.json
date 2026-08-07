@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, other {# artikel}}",
     "GOOGLE_PREFERRED_SOURCE": "Tetapkan sebagai sumber Google"
   },
   "EARN_COINS_MODAL": {
@@ -854,7 +854,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postingan yang diberi tag",
-        "DEFAULT_POST_IMAGE_ALT": "Gambar postingan"
+        "DEFAULT_POST_IMAGE_ALT": "Gambar post"
       },
       "NO_POSTS": {
         "MESSAGE": "Tidak ditemukan posting dengan tag ini.",

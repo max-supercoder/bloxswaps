@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "{count, number}ページ進む",
       "PAGED_TITLE": "{title} - {page, number}ページ"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, other {#件の記事}}",
     "GOOGLE_PREFERRED_SOURCE": "Googleソースとして設定"
   },
   "EARN_COINS_MODAL": {
@@ -854,7 +854,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "タグ付き投稿",
-        "DEFAULT_POST_IMAGE_ALT": "投稿画像"
+        "DEFAULT_POST_IMAGE_ALT": "記事画像"
       },
       "NO_POSTS": {
         "MESSAGE": "このタグが付いた投稿は見つかりませんでした。",

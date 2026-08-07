@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "{count, number} Seiten vor",
       "PAGED_TITLE": "{title} – Seite {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# Beitrag} other {# Beiträge}}",
     "GOOGLE_PREFERRED_SOURCE": "Als Google-Quelle festlegen"
   },
   "EARN_COINS_MODAL": {
@@ -825,12 +825,12 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",
-        "DEFAULT_POST_IMAGE_ALT": "Bild posten",
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild",
         "UNKNOWN_DATE": "Unbekanntes Datum"
       },
       "NO_POSTS": {
         "MESSAGE": "Es wurden keine Beiträge in dieser Kategorie gefunden.",
-        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
       },
       "PAGINATION": {
         "PREVIOUS": "Vorherige",
@@ -881,11 +881,11 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel von",
-        "DEFAULT_POST_IMAGE_ALT": "Artikelbild"
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild"
       },
       "NO_POSTS": {
         "MESSAGE": "Keine Artikel für diesen Autor gefunden.",
-        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
       },
       "PAGINATION": {
         "PREVIOUS": "Vorherige",

@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
-    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
+    "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artikelen}}",
     "GOOGLE_PREFERRED_SOURCE": "Instellen als Google-bron"
   },
   "EARN_COINS_MODAL": {
@@ -854,11 +854,11 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Berichten met de tag",
-        "DEFAULT_POST_IMAGE_ALT": "Afbeelding plaatsen"
+        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding"
       },
       "NO_POSTS": {
         "MESSAGE": "Er zijn geen berichten gevonden met deze tag.",
-        "BACK_TO_BLOG_LINK": "Terug naar de blog"
+        "BACK_TO_BLOG_LINK": "Terug naar blog"
       }
     },
     "BLOG_AUTHOR": {
