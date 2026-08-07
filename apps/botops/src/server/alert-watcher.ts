@@ -211,7 +211,7 @@ const sweep = async () => {
   await alertCookies(bots, rolledUp);
 };
 
-let timer: NodeJS.Timeout | undefined;
+let started = false;
 let sweeping = false;
 
 const runSweep = async () => {
@@ -227,8 +227,11 @@ const runSweep = async () => {
   }
 };
 
+// Guarded on `started` rather than `timer`: the unconfigured path sets no timer, so guarding on one
+// would let every extra call log again instead of once.
 export const startAlertWatcher = () => {
-  if (timer) return;
+  if (started) return;
+  started = true;
   if (!pushConfigured()) {
     console.info(
       "botops push alerts are off — WEB_PUSH_PUBLIC_KEY and WEB_PUSH_PRIVATE_KEY are not set",
@@ -236,7 +239,8 @@ export const startAlertWatcher = () => {
     return;
   }
 
-  timer = setInterval(() => void runSweep(), ALERT_SWEEP_INTERVAL_MS);
+  // The handle is dropped: the sweep lives as long as the server, so nothing ever clears it
+  setInterval(() => void runSweep(), ALERT_SWEEP_INTERVAL_MS);
   console.info(
     `botops push alerts armed — sweeping the fleet every ${ALERT_SWEEP_INTERVAL_MS / 1000}s`,
   );
