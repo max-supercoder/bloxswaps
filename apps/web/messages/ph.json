@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Sumulong ng {count, number} page",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Itakda bilang Google na pinagkukunan"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
         "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image",
-        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>"
+        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>",
+        "TAGS_LABEL": "May tag na"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Mga nakaraang artikulo",
         "NEXT": "Susunod na mga artikulo"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artikulo} other {# na artikulo}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Nakaraan",
         "NEXT": "Susunod"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Hindi Natagpuang Tag",
+        "TAG_NOT_FOUND_DESCRIPTION": "Hindi matagpuan ang tag na hinahanap mo.",
+        "TITLE": "{tag} - Mga Gabay at Balita sa Roblox",
+        "DESCRIPTION": "Mag-browse ng lahat ng artikulo ng BloxSwaps na may tag na {tag}. Maghanap ng mga gabay, tip, at mga update na may kaugnayan sa {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Punuan",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Tag ng banner",
+        "DEFAULT_DESCRIPTION": "Bawat artikulong may tag na {tag}, pinakabago muna. Pinagsasama ng mga tag ang mga post ayon sa paksa sa iba't ibang laro at kategorya, kaya nananatiling magkakasama ang mga kaugnay na gabay kahit saan man ito nailathala."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Mga post na may label",
+        "DEFAULT_POST_IMAGE_ALT": "I-post ang imahe"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Walang natagpuang post na may tag na ito.",
+        "BACK_TO_BLOG_LINK": "Bumalik sa Blog"
       }
     },
     "BLOG_AUTHOR": {

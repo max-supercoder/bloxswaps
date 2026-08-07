@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Вперёд на {count, number} страниц",
       "PAGED_TITLE": "{title} — Страница {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Установить в качестве источника Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "статьи",
         "ARTICLE_BADGE": "Статья",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста",
-        "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>"
+        "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>",
+        "TAGS_LABEL": "Теги:"
       },
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Предыдущие статьи",
         "NEXT": "Следующие статьи"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Руководства по поиску, значения, коды...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Предыдущий",
         "NEXT": "Следующий"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Тег не найден",
+        "TAG_NOT_FOUND_DESCRIPTION": "Не удалось найти тег, который вы ищете.",
+        "TITLE": "{tag} — Руководства и новости Roblox",
+        "DESCRIPTION": "Просмотрите все статьи BloxSwaps с тегом {tag}. Найдите руководства, советы и обновления, связанные с {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Главная",
+        "BLOG": "Блог"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Баннер с тегами",
+        "DEFAULT_DESCRIPTION": "Все статьи с тегом {tag}, сначала самые новые. Теги группируют публикации по темам, независимо от игр и категорий, поэтому связанные руководства остаются вместе, независимо от того, где они были опубликованы."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Посты с тегом",
+        "DEFAULT_POST_IMAGE_ALT": "Изображение публикации"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "По этому тегу не найдено ни одного сообщения.",
+        "BACK_TO_BLOG_LINK": "Вернуться в блог"
       }
     },
     "BLOG_AUTHOR": {

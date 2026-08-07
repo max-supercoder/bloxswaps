@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Avanzar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Establecer como fuente de Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
         "ARTICLE_BADGE": "Artículo",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada",
-        "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes"
+        "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes",
+        "TAGS_LABEL": "Etiquetado con"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo Vista Previa Activo",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Artículos anteriores",
         "NEXT": "Próximos artículos"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Guías de búsqueda, valores, códigos...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Siguiente"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etiqueta no encontrada",
+        "TAG_NOT_FOUND_DESCRIPTION": "No se ha encontrado la etiqueta que buscas.",
+        "TITLE": "{tag} - Guías y noticias de Roblox",
+        "DESCRIPTION": "Explora todos los artículos de BloxSwaps etiquetados con {tag}. Encuentra guías, consejos y novedades relacionadas con {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Banner de etiquetas",
+        "DEFAULT_DESCRIPTION": "Todos los artículos etiquetados con {tag}, ordenados de más reciente a más antiguo. Las etiquetas agrupan las publicaciones por tema, independientemente del juego o la categoría, de modo que las guías relacionadas permanecen juntas independientemente de dónde se hayan publicado."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Publicaciones etiquetadas",
+        "DEFAULT_POST_IMAGE_ALT": "Imagen de la publicación"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No se han encontrado entradas con esta etiqueta.",
+        "BACK_TO_BLOG_LINK": "Volver al blog"
       }
     },
     "BLOG_AUTHOR": {

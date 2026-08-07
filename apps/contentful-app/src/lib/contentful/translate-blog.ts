@@ -52,6 +52,8 @@ const resolveTargetLang = (locale: TargetLocale) =>
 
 type EntryLink = { sys: { id: CmaEntry["sys"]["id"] } };
 
+type ContentTypeId = NonNullable<CmaEntry["sys"]["contentType"]>["sys"]["id"];
+
 export const isEntryLink = (value: unknown): value is EntryLink =>
   typeof (value as EntryLink)?.sys?.id === "string";
 
@@ -72,7 +74,7 @@ const entryLink = (id: CmaEntry["sys"]["id"]) => ({
   sys: { type: "Link", linkType: "Entry", id },
 });
 
-const languageLink = (code: string) => ({
+const languageLink = (code: Locale) => ({
   "en-US": entryLink(`${LOCALE_ENTRY_PREFIX}${code}`),
 });
 
@@ -136,7 +138,7 @@ async function translateSlug(
   englishSlug: NonNullable<CmaEntryFields["slug"]>["en-US"],
   targetLang: string,
   deeplKey: string,
-): Promise<string> {
+): Promise<NonNullable<CmaEntryFields["slug"]>["en-US"]> {
   const [translated] = await translateBatch(
     [englishSlug.replace(/-/g, " ")],
     targetLang,
@@ -171,7 +173,7 @@ interface FieldSpec {
 }
 
 interface TypeConfig {
-  contentType: string;
+  contentType: ContentTypeId;
   /** Source fields that must exist for the entry to be translatable. */
   requiredSource: string[];
   translate: FieldSpec[];
@@ -193,10 +195,10 @@ interface TypeConfig {
   /** Dedupe orphaned translations by slug — only safe when slugs are unique. */
   findExistingBySlug: boolean;
   /** Unprefixed path of the entry's public page, for types that have one. */
-  livePath?: (slug: string) => string;
+  livePath?: (slug: NonNullable<CmaEntryFields["slug"]>["en-US"]) => string;
 }
 
-const CONFIGS: Record<string, TypeConfig> = {
+const CONFIGS: Record<ContentTypeId, TypeConfig> = {
   blog: {
     contentType: "blog",
     requiredSource: ["title", "body", "slug"],
@@ -261,6 +263,33 @@ const CONFIGS: Record<string, TypeConfig> = {
     slug: "copy",
     findExistingBySlug: false,
     livePath: (slug) => `/blog/category/${slug}`,
+  },
+  tag: {
+    contentType: "tag",
+    // Slug stays the same across locales; only the prose is translated.
+    requiredSource: ["title", "slug", "description"],
+    translate: [
+      {
+        id: "title",
+        kind: "text",
+        maxLength: 50,
+        label: "blog tag label",
+        required: true,
+      },
+      {
+        id: "description",
+        kind: "text",
+        maxLength: 300,
+        label: "blog tag description",
+        required: true,
+      },
+    ],
+    copy: ["slug", "featuredImage"],
+    internalNameFrom: "title",
+    localizedLinks: [],
+    slug: "copy",
+    findExistingBySlug: false,
+    livePath: (slug) => `/blog/tag/${slug}`,
   },
   author: {
     contentType: "author",
@@ -558,7 +587,7 @@ export async function translateEntry(
     // Only a translation that doesn't exist yet needs a slug minted — an
     // existing one keeps what it published (see updateTranslation), so skip the
     // DeepL call for it entirely.
-    let slug: string | null = null;
+    let slug: NonNullable<CmaEntryFields["slug"]>["en-US"] | null = null;
     const englishSlug = fields.slug?.["en-US"];
     if (config.slug === "translateSlug" && !existingId && englishSlug) {
       slug = await translateSlug(englishSlug, targetLang, deeplKey);

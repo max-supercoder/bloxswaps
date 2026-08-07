@@ -4,6 +4,7 @@ import type {
   GetBlogPostsByCategoryQuery,
   GetCategoryCollectionQuery,
   GetFeaturedBlogPostsQuery,
+  GetTagCollectionQuery,
 } from "@web/src/lib/contentful/__generated/sdk";
 
 export type BlogPageItem = NonNullable<
@@ -30,6 +31,20 @@ export type CategoryPostItem = Extract<
 >;
 
 export type RelatedPostItem = CategoryPostItem & { slug: string };
+
+export type TagCollectionItem = NonNullable<
+  NonNullable<GetTagCollectionQuery["tagCollection"]>["items"][number]
+>;
+
+type BlogPostTag = NonNullable<
+  NonNullable<NonNullable<BlogPageItem>["tagsCollection"]>["items"][number]
+>;
+
+// A tag renders as a chip only once it can produce a label and a link.
+export type ResolvedPostTag = BlogPostTag & {
+  title: NonNullable<BlogPostTag["title"]>;
+  slug: NonNullable<BlogPostTag["slug"]>;
+};
 
 type BlogFaqItem = NonNullable<
   NonNullable<NonNullable<BlogPageItem>["faqCollection"]>["items"][number]

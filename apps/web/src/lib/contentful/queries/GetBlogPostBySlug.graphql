@@ -100,6 +100,22 @@ query GetBlogPostBySlug(
             seoMetaDescription
           }
         }
+        # Optional — an article with no tags renders no tag row. The limit
+        # matches the field's max validation.
+        tagsCollection(limit: 10) {
+          items {
+            ... on Tag {
+              sys {
+                id
+              }
+              title
+              slug
+              language {
+                code
+              }
+            }
+          }
+        }
         # Optional — an article with no questions renders no FAQ section and no
         # FAQPage schema. The limit matches the field's max validation.
         faqCollection(limit: 20) {

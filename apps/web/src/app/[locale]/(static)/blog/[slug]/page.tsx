@@ -1,4 +1,3 @@
-// Assuming your seo utils are here
 import { toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
@@ -27,6 +26,7 @@ import {
   getAllBlogPosts,
   getBlogPost,
   getFaqItems,
+  getPostTags,
   getRelatedPosts,
 } from "../_utils";
 import {
@@ -36,12 +36,44 @@ import {
   richTextOptions,
   TableOfContents,
 } from "../_utils/BlogRenderer";
+import type { ResolvedPostTag } from "../_utils/types";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
 
 // Anchor for the summary heading
 const SUMMARY_HEADING_ID = "quick-summary";
+
+function ArticleTags({
+  tags,
+  localePrefix,
+  label,
+}: {
+  tags: ResolvedPostTag[];
+  localePrefix: string;
+  label: string;
+}) {
+  return (
+    <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border pt-6">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-white/40">
+        {label}
+      </h2>
+      <ul className="flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <li key={tag.sys.id}>
+            <Link
+              className="inline-flex items-center gap-0.5 rounded-md bg-surface-secondary px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-surface-tertiary hover:text-white"
+              href={`/${localePrefix}blog/tag/${tag.slug}`}
+            >
+              <span className="text-white/30">#</span>
+              {tag.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 // Non-ASCII slugs (Cyrillic, Arabic) reach us percent-encoded; a malformed raw
 // path would throw in decodeURIComponent and surface as a 500, so fall back to
@@ -203,6 +235,7 @@ export default async function BlogPostPage({
   });
 
   const faqItems = getFaqItems(post);
+  const postTags = getPostTags(post);
 
   const headings = [
     ...(summary
@@ -534,6 +567,14 @@ export default async function BlogPostPage({
                 )}
 
                 <div className="prose-lg max-w-none">{blogArticleBody}</div>
+
+                {postTags.length > 0 && (
+                  <ArticleTags
+                    label={tContent("TAGS_LABEL")}
+                    localePrefix={localePrefix}
+                    tags={postTags}
+                  />
+                )}
               </div>
             </div>
           </article>

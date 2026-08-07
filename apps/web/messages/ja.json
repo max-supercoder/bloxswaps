@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "{count, number}ページ進む",
       "PAGED_TITLE": "{title} - {page, number}ページ"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Googleソースとして設定"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "記事",
         "ARTICLE_BADGE": "記事",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像",
-        "FAQ_TITLE": "よくある<accent>質問</accent>"
+        "FAQ_TITLE": "よくある<accent>質問</accent>",
+        "TAGS_LABEL": "タグ："
       },
       "PREVIEW_MODE": {
         "TITLE": "プレビューモードが有効です",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "前の記事",
         "NEXT": "次の記事"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {#件の記事} other {#件の記事}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "ガイド、相場、コードを検索...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "前へ",
         "NEXT": "次へ"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "タグが見つかりません",
+        "TAG_NOT_FOUND_DESCRIPTION": "お探しのタグが見つかりませんでした。",
+        "TITLE": "{tag} - Roblox ガイド＆ニュース",
+        "DESCRIPTION": "{tag}のタグが付いたBloxSwapsの記事をすべて閲覧する。{tag}に関連するガイド、ヒント、最新情報を見つける。"
+      },
+      "BREADCRUMBS": {
+        "HOME": "ホーム",
+        "BLOG": "ブログ"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "タグバナー",
+        "DEFAULT_DESCRIPTION": "{tag}のタグが付いたすべての記事。新しい順に表示。タグはゲームやカテゴリを横断してトピックごとに投稿をグループ化するため、関連するガイドは公開場所に関わらずまとめて表示されます。"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "タグ付き投稿",
+        "DEFAULT_POST_IMAGE_ALT": "投稿画像"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "このタグが付いた投稿は見つかりませんでした。",
+        "BACK_TO_BLOG_LINK": "ブログに戻る"
       }
     },
     "BLOG_AUTHOR": {

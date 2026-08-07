@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Přejít vpřed o {count, number} stránek",
       "PAGED_TITLE": "{title} – stránka {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Nastavit jako zdroj Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "články",
         "ARTICLE_BADGE": "Článek",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Obrázek souvisejícího příspěvku",
-        "FAQ_TITLE": "Časté <accent>dotazy</accent>"
+        "FAQ_TITLE": "Časté <accent>dotazy</accent>",
+        "TAGS_LABEL": "Štítky:"
       },
       "PREVIEW_MODE": {
         "TITLE": "Režim náhledu je aktivní",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Předchozí články",
         "NEXT": "Další články"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# článek} few {# články} other {# článků}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Hledat návody, hodnoty, kódy...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Předchozí",
         "NEXT": "Další"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Štítek nenalezen",
+        "TAG_NOT_FOUND_DESCRIPTION": "Štítku, který hledáte, se nepodařilo najít.",
+        "TITLE": "{tag} – Návody a novinky k Robloxu",
+        "DESCRIPTION": "Prohlédněte si všechny články o BloxSwaps označené štítkem {tag}. Najděte návody, tipy a novinky týkající se {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Domovská stránka",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Banner s tagem",
+        "DEFAULT_DESCRIPTION": "Všechny články označené {tag}, nejnovější jako první. Štítky seskupují příspěvky podle témat napříč hrami a kategoriemi, takže související návody zůstávají pohromadě bez ohledu na to, kde byly publikovány."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Příspěvky s tagem",
+        "DEFAULT_POST_IMAGE_ALT": "Obrázek příspěvku"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nebyly nalezeny žádné příspěvky s touto značkou.",
+        "BACK_TO_BLOG_LINK": "Zpět na blog"
       }
     },
     "BLOG_AUTHOR": {

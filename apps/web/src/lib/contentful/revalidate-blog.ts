@@ -53,6 +53,7 @@ export function revalidateAllBlogs(): string[] {
   for (const tag of [
     "contentful-blog-list",
     "contentful-categories",
+    "contentful-tags",
     "contentful-authors",
   ]) {
     revalidateTag(tag, { expire: 0 });

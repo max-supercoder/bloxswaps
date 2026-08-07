@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Tetapkan sebagai sumber Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terbaru",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait",
-        "FAQ_TITLE": "<accent>Pertanyaan</accent> yang Sering Diajukan"
+        "FAQ_TITLE": "<accent>Pertanyaan</accent> yang Sering Diajukan",
+        "TAGS_LABEL": "Ditandai dengan"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode Pratinjau Aktif",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Artikel sebelumnya",
         "NEXT": "Artikel berikutnya"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, other {# artikel}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Cari panduan, nilai, kode...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Sebelumnya",
         "NEXT": "Berikutnya"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag Tidak Ditemukan",
+        "TAG_NOT_FOUND_DESCRIPTION": "Tag yang Anda cari tidak ditemukan.",
+        "TITLE": "{tag} - Panduan & Berita Roblox",
+        "DESCRIPTION": "Telusuri semua artikel BloxSwaps yang diberi tag {tag}. Temukan panduan, tips, dan pembaruan terkait {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Beranda",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Banner tag",
+        "DEFAULT_DESCRIPTION": "Setiap artikel yang diberi tag {tag}, ditampilkan dari yang terbaru terlebih dahulu. Tag mengelompokkan posting berdasarkan topik di seluruh game dan kategori, sehingga panduan yang terkait tetap berada dalam satu kelompok terlepas dari di mana mereka diterbitkan."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Postingan yang diberi tag",
+        "DEFAULT_POST_IMAGE_ALT": "Gambar postingan"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Tidak ditemukan posting dengan tag ini.",
+        "BACK_TO_BLOG_LINK": "Kembali ke Blog"
       }
     },
     "BLOG_AUTHOR": {

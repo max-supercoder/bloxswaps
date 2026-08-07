@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Sari înainte {count, number} pagini",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Setați ca sursă Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
         "ARTICLE_BADGE": "Articol",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată",
-        "FAQ_TITLE": "<accent>Întrebări</accent> frecvente"
+        "FAQ_TITLE": "<accent>Întrebări</accent> frecvente",
+        "TAGS_LABEL": "Etichetat cu"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod previzualizare activ",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Articole anterioare",
         "NEXT": "Articole următoare"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Căutați ghiduri, valori, coduri...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Următorul"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etichetă neidentificată",
+        "TAG_NOT_FOUND_DESCRIPTION": "Eticheta pe care o căutați nu a fost găsită.",
+        "TITLE": "{tag} - Ghiduri și știri Roblox",
+        "DESCRIPTION": "Răsfoiți toate articolele BloxSwaps etichetate cu {tag}. Găsiți ghiduri, sfaturi și noutăți legate de {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Banner cu etichetă",
+        "DEFAULT_DESCRIPTION": "Toate articolele etichetate cu {tag}, începând cu cele mai recente. Etichetele grupează postările pe teme, indiferent de jocuri și categorii, astfel încât ghidurile conexe să rămână împreună, indiferent de locul în care au fost publicate."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Postări etichetate",
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nu s-au găsit postări cu această etichetă.",
+        "BACK_TO_BLOG_LINK": "Înapoi la blog"
       }
     },
     "BLOG_AUTHOR": {

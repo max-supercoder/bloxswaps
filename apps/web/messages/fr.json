@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Avancer de {count, number} pages",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Définir comme source Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articles",
         "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Image du poste connexe",
-        "FAQ_TITLE": "Foire aux <accent>questions</accent>"
+        "FAQ_TITLE": "Foire aux <accent>questions</accent>",
+        "TAGS_LABEL": "Mots-clés :"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode de prévisualisation actif",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Articles précédents",
         "NEXT": "Articles suivants"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Rechercher les guides, les valeurs, les codes…",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Précédent",
         "NEXT": "Suivant"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Balise introuvable",
+        "TAG_NOT_FOUND_DESCRIPTION": "La balise que vous recherchez est introuvable.",
+        "TITLE": "{tag} - Guides et actualités Roblox",
+        "DESCRIPTION": "Parcourez tous les articles BloxSwaps associés au tag {tag}. Découvrez des guides, des conseils et des mises à jour concernant {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Accueil",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Bannière de balise",
+        "DEFAULT_DESCRIPTION": "Tous les articles marqués {tag}, classés par ordre chronologique décroissant. Les balises regroupent les publications par thème, tous jeux et toutes catégories confondus, afin que les guides connexes restent regroupés, quel que soit leur lieu de publication."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Articles tagués",
+        "DEFAULT_POST_IMAGE_ALT": "Image de l'article"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Aucun article n'a été trouvé avec ce tag.",
+        "BACK_TO_BLOG_LINK": "Retour au blog"
       }
     },
     "BLOG_AUTHOR": {

@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Instellen als Google-bron"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
         "ARTICLE_BADGE": "Artikel",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post",
-        "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>"
+        "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>",
+        "TAGS_LABEL": "Getagd met"
       },
       "PREVIEW_MODE": {
         "TITLE": "Voorbeeldmodus actief",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Eerdere artikelen",
         "NEXT": "Volgende artikelen"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artikelen}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Zoekgidsen, waarden, codes...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Vorige",
         "NEXT": "Volgende"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag niet gevonden",
+        "TAG_NOT_FOUND_DESCRIPTION": "De tag die u zoekt, is niet gevonden.",
+        "TITLE": "{tag} - Roblox-handleidingen en nieuws",
+        "DESCRIPTION": "Bekijk alle BloxSwaps-artikelen met de tag {tag}. Vind handleidingen, tips en updates met betrekking tot {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Tag-banner",
+        "DEFAULT_DESCRIPTION": "Alle artikelen met de tag {tag}, met de nieuwste bovenaan. Tags groeperen berichten per onderwerp over verschillende games en categorieën heen, zodat gerelateerde handleidingen bij elkaar blijven, ongeacht waar ze zijn gepubliceerd."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Berichten met de tag",
+        "DEFAULT_POST_IMAGE_ALT": "Afbeelding plaatsen"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Er zijn geen berichten gevonden met deze tag.",
+        "BACK_TO_BLOG_LINK": "Terug naar de blog"
       }
     },
     "BLOG_AUTHOR": {

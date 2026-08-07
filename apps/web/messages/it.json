@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Vai avanti di {count, number} pagine",
       "PAGED_TITLE": "{title} - Pagina {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Imposta come fonte Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articoli",
         "ARTICLE_BADGE": "Articolo",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Immagine post correlato",
-        "FAQ_TITLE": "<accent>Domande</accent> frequenti"
+        "FAQ_TITLE": "<accent>Domande</accent> frequenti",
+        "TAGS_LABEL": "Etichettato con"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modalità anteprima attiva",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Articoli precedenti",
         "NEXT": "Articoli successivi"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# articolo} other {# articoli}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Cercare guide, valori, codici...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Precedente",
         "NEXT": "Successivo"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag non trovato",
+        "TAG_NOT_FOUND_DESCRIPTION": "Impossibile trovare il tag che stai cercando.",
+        "TITLE": "{tag} - Guide e notizie su Roblox",
+        "DESCRIPTION": "Sfoglia tutti gli articoli di BloxSwaps contrassegnati con {tag}. Trova guide, consigli e aggiornamenti relativi a {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Banner dei tag",
+        "DEFAULT_DESCRIPTION": "Tutti gli articoli contrassegnati con {tag}, in ordine cronologico dal più recente al più vecchio. I tag raggruppano i post per argomento tra i vari giochi e le diverse categorie, in modo che le guide correlate rimangano insieme indipendentemente da dove siano state pubblicate."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Post contrassegnati con",
+        "DEFAULT_POST_IMAGE_ALT": "Immagine del post"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nessun post trovato con questo tag.",
+        "BACK_TO_BLOG_LINK": "Torna al blog"
       }
     },
     "BLOG_AUTHOR": {

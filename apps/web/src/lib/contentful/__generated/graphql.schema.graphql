@@ -184,6 +184,21 @@ type AssetLinkingCollections {
     preview: Boolean
     useFallbackLocale: Boolean
   ): EntryCursorCollection
+  tagCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): TagCollection
+  tagCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): TagCursorCollection
 }
 
 enum AssetOrder {
@@ -585,6 +600,25 @@ type Blog implements Entry & _Node {
   slug(locale: String, useFallbackLocale: Boolean): String
   summary(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
+  tagsCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogTagsCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: TagFilter
+  ): BlogTagsCollection
+  tagsCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogTagsCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: TagFilter
+  ): BlogTagsCursorCollection
   title(locale: String, useFallbackLocale: Boolean): String
 }
 
@@ -911,6 +945,8 @@ input BlogFilter {
   summary_not_contains: String
   summary_not_in: [String]
   sys: SysFilter
+  tags: cfTagNestedFilter
+  tagsCollection_exists: Boolean
   title: String
   title_contains: String
   title_exists: Boolean
@@ -1035,6 +1071,53 @@ enum BlogLinkingCollectionsBlogFeaturedCursorCollectionOrder {
 enum BlogOrder {
   description_ASC
   description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type BlogTagsCollection {
+  items: [Tag]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum BlogTagsCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type BlogTagsCursorCollection {
+  items: [Tag]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum BlogTagsCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -2019,6 +2102,23 @@ type LocaleLinkingCollections {
     preview: Boolean
     useFallbackLocale: Boolean
   ): EntryCursorCollection
+  tagCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsTagCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): TagCollection
+  tagCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [LocaleLinkingCollectionsTagCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): TagCursorCollection
 }
 
 enum LocaleLinkingCollectionsAuthorCollectionOrder {
@@ -2143,6 +2243,40 @@ enum LocaleLinkingCollectionsCategoryCursorCollectionOrder {
   internalName_DESC
   seoMetaTitle_ASC
   seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum LocaleLinkingCollectionsTagCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum LocaleLinkingCollectionsTagCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -2415,6 +2549,31 @@ type Query {
     useFallbackLocale: Boolean
     where: LocaleFilter
   ): LocaleCursorCollection
+  tag(
+    id: String!
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): Tag
+  tagCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: TagFilter
+  ): TagCollection
+  tagCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: TagFilter
+  ): TagCursorCollection
 }
 
 interface ResourceLink {
@@ -2475,6 +2634,287 @@ input SysFilter {
   publishedVersion_lte: Float
   publishedVersion_not: Float
   publishedVersion_not_in: [Float]
+}
+
+"""
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/tag)
+"""
+type Tag implements Entry & _Node {
+  _id: ID!
+  alternatesCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagAlternatesCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: TagFilter
+  ): TagAlternatesCollection
+  alternatesCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagAlternatesCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: TagFilter
+  ): TagAlternatesCursorCollection
+  contentfulMetadata: ContentfulMetadata!
+  description(locale: String, useFallbackLocale: Boolean): String
+  featuredImage(
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): Asset
+  internalName(locale: String, useFallbackLocale: Boolean): String
+  language(
+    locale: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: LocaleFilter
+  ): Locale
+  linkedFrom(allowedLocales: [String]): TagLinkingCollections
+  slug(locale: String, useFallbackLocale: Boolean): String
+  sys: Sys!
+  title(locale: String, useFallbackLocale: Boolean): String
+}
+
+type TagAlternatesCollection {
+  items: [Tag]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum TagAlternatesCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type TagAlternatesCursorCollection {
+  items: [Tag]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum TagAlternatesCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type TagCollection {
+  items: [Tag]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+type TagCursorCollection {
+  items: [Tag]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+input TagFilter {
+  AND: [TagFilter]
+  OR: [TagFilter]
+  alternates: cfTagNestedFilter
+  alternatesCollection_exists: Boolean
+  contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  featuredImage_exists: Boolean
+  internalName: String
+  internalName_contains: String
+  internalName_exists: Boolean
+  internalName_in: [String]
+  internalName_not: String
+  internalName_not_contains: String
+  internalName_not_in: [String]
+  language: cfLocaleNestedFilter
+  language_exists: Boolean
+  slug: String
+  slug_contains: String
+  slug_exists: Boolean
+  slug_in: [String]
+  slug_not: String
+  slug_not_contains: String
+  slug_not_in: [String]
+  sys: SysFilter
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
+}
+
+type TagLinkingCollections {
+  blogCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagLinkingCollectionsBlogCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): BlogCollection
+  blogCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagLinkingCollectionsBlogCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogCursorCollection
+  entryCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
+  tagCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagLinkingCollectionsTagCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): TagCollection
+  tagCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [TagLinkingCollectionsTagCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): TagCursorCollection
+}
+
+enum TagLinkingCollectionsBlogCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum TagLinkingCollectionsBlogCursorCollectionOrder {
+  description_ASC
+  description_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum TagLinkingCollectionsTagCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum TagLinkingCollectionsTagCursorCollectionOrder {
+  internalName_ASC
+  internalName_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum TagOrder {
+  internalName_ASC
+  internalName_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 """
@@ -2592,6 +3032,7 @@ input cfBlogNestedFilter {
   summary_not_contains: String
   summary_not_in: [String]
   sys: SysFilter
+  tagsCollection_exists: Boolean
   title: String
   title_contains: String
   title_exists: Boolean
@@ -2711,4 +3152,42 @@ input cfLocaleNestedFilter {
   name_not_contains: String
   name_not_in: [String]
   sys: SysFilter
+}
+
+input cfTagNestedFilter {
+  AND: [cfTagNestedFilter]
+  OR: [cfTagNestedFilter]
+  alternatesCollection_exists: Boolean
+  contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  featuredImage_exists: Boolean
+  internalName: String
+  internalName_contains: String
+  internalName_exists: Boolean
+  internalName_in: [String]
+  internalName_not: String
+  internalName_not_contains: String
+  internalName_not_in: [String]
+  language_exists: Boolean
+  slug: String
+  slug_contains: String
+  slug_exists: Boolean
+  slug_in: [String]
+  slug_not: String
+  slug_not_contains: String
+  slug_not_in: [String]
+  sys: SysFilter
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
 }

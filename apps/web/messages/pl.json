@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Przejdź o {count, number} stron dalej",
       "PAGED_TITLE": "{title} – Strona {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Ustaw jako źródło Google"
   },
   "EARN_COINS_MODAL": {
@@ -753,7 +754,8 @@
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artykuły",
         "ARTICLE_BADGE": "Artykuł",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Powiązany obraz postu",
-        "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>"
+        "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>",
+        "TAGS_LABEL": "Oznaczone tagiem"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktywny tryb podglądu",
@@ -786,9 +788,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Poprzednie artykuły",
         "NEXT": "Kolejne artykuły"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Przeszukaj przewodniki, wartości, kody...",
@@ -836,6 +835,30 @@
       "PAGINATION": {
         "PREVIOUS": "Poprzedni",
         "NEXT": "Następny"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Nie znaleziono tagu",
+        "TAG_NOT_FOUND_DESCRIPTION": "Nie znaleziono szukanego tagu.",
+        "TITLE": "{tag} – Poradniki i aktualności dotyczące Roblox",
+        "DESCRIPTION": "Przejrzyj wszystkie artykuły BloxSwaps oznaczone tagiem {tag}. Znajdź poradniki, wskazówki i aktualizacje związane z {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_TAG_IMAGE_ALT": "Baner z tagami",
+        "DEFAULT_DESCRIPTION": "Wszystkie artykuły oznaczone tagiem {tag}, najnowsze na początku. Tagi grupują posty według tematu w różnych grach i kategoriach, dzięki czemu powiązane poradniki pozostają razem niezależnie od miejsca publikacji."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posty oznaczone tagiem",
+        "DEFAULT_POST_IMAGE_ALT": "Zdjęcie w poście"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nie znaleziono wpisów z tym tagiem.",
+        "BACK_TO_BLOG_LINK": "Powrót do bloga"
       }
     },
     "BLOG_AUTHOR": {
