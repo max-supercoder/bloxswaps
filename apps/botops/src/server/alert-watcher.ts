@@ -239,7 +239,10 @@ export const startAlertWatcher = () => {
     return;
   }
 
-  // The handle is dropped: the sweep lives as long as the server, so nothing ever clears it
+  // The handle is dropped on purpose. Next installs its own SIGTERM/SIGINT handler and ends cleanup
+  // with process.exit(0), which does not wait on pending timers - so keeping the handle to clear it,
+  // or unref-ing it, would change nothing about shutdown. A sweep that starts inside that cleanup
+  // window fails against a closing Redis and is caught and logged by runSweep.
   setInterval(() => void runSweep(), ALERT_SWEEP_INTERVAL_MS);
   console.info(
     `botops push alerts armed — sweeping the fleet every ${ALERT_SWEEP_INTERVAL_MS / 1000}s`,
