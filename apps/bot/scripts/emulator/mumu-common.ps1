@@ -3,10 +3,10 @@
 $ADB_PORT_BASE = 16384
 $ADB_PORT_STRIDE = 32
 
-# Highest instance index a host is provisioned for. Nothing in MuMu enforces this - it exists only so
-# the firewall rule and the stale-proxy sweep have a bound. Deliberately far past what a host can
-# physically run: CPU, RAM and VRAM run out long before this, so the ceiling should never be the thing
-# that refuses a clone. Raising it needs setup-host.ps1 re-run, which is what widens the firewall rule.
+# Must match MAX_EMULATOR_INDEX in @bloxswaps/common - PowerShell cannot import it, so this is the one
+# copy the monorepo cannot avoid. Nothing in MuMu enforces the ceiling; it exists only so the firewall
+# rule and the stale-proxy sweep have a bound, and sits far past what a host can physically run.
+# Raising it means raising both AND re-running setup-host.ps1, which is what widens the firewall rule.
 $MAX_INSTANCE_INDEX = 127
 
 # The instance every clone is cut from, and the fingerprint every instance on the host must wear.

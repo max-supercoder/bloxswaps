@@ -55,10 +55,6 @@ export const EMULATOR_PROVISION_SCRIPT_PATH =
   "C:\\bloxswaps\\provision-emulator.ps1";
 export const HOST_METRICS_SCRIPT_PATH = "C:\\bloxswaps\\host-metrics.ps1";
 
-// Matches MAX_INSTANCE_INDEX in mumu-common.ps1, which is what the host's firewall rule is sized
-// from. MuMu itself has no such ceiling; this only rejects an index no host could have.
-export const MAX_EMULATOR_INDEX = 127;
-
 // Per-adb-call budget when an operator probes a rewired bot - the rewire has already been written and
 // the operator is waiting on the verdict, so an unreachable host has to answer "no" rather than hang.
 export const EMULATOR_ADB_PROBE_TIMEOUT_MS = 4 * 1000;

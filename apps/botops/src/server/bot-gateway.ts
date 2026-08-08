@@ -1,3 +1,4 @@
+import { MAX_EMULATOR_INDEX } from "@bloxswaps/common";
 import { env } from "@botops/env.mts";
 import {
   commandTimeoutMs,
@@ -7,7 +8,6 @@ import {
   ANDROID_ID_PATTERN,
   EMULATOR_NAME_PATTERN,
   JOB_ID_PATTERN,
-  MAX_INSTANCE_INDEX,
   MAX_PROVISION_NAMES,
 } from "@botops/src/constants/emulators";
 import { OPERATOR_MESSAGE_TYPES } from "@botops/src/constants/lobby";
@@ -39,7 +39,7 @@ export const instanceIndexSchema = z
   .number()
   .int()
   .min(0)
-  .max(MAX_INSTANCE_INDEX);
+  .max(MAX_EMULATOR_INDEX);
 export const emulatorNameSchema = z
   .string()
   .regex(
