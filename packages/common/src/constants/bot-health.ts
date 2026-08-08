@@ -28,11 +28,7 @@ export const EMULATOR_RESTART_TIMEOUT_MS = 180 * 1000;
 // Cap concurrent emulator power-cycles per host - 1. Cold-booting several Android guests at once hammers the host GPU/disk, and a restart is a last-ditch recovery, not a hot path.
 export const MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST = 1;
 
-// Highest MuMu instance index a host is provisioned for. MuMu has no ceiling of its own - this only
-// sizes the host's adb firewall rule (ports are 16384 + 32*index) and rejects an index no host could
-// have. What actually limits a host is its CPU, RAM and VRAM. `$MAX_INSTANCE_INDEX` in
-// apps/bot/scripts/emulator/mumu-common.ps1 must match, and PowerShell cannot import this - raising
-// one means raising both and re-running setup-host.ps1, which is what widens the firewall rule.
+// Highest MuMu instance index a host is provisioned for - 127. MuMu enforces no ceiling; this sizes the adb firewall rule (ports are 16384 + 32*index) and is mirrored in mumu-common.ps1, which cannot import it.
 export const MAX_EMULATOR_INDEX = 127;
 
 // block-user reports `3;w=60` in x-ratelimit-limit — 3 per 60s per account
