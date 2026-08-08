@@ -1,6 +1,7 @@
 export * from "./affiliate";
 export * from "./auth";
 export * from "./bot-health";
+export * from "./editor";
 export * from "./i18n";
 export * from "./impersonation";
 export * from "./lobby";

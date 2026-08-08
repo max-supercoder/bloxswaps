@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  IMAGE_ALIGNMENTS,
+  IMAGE_SIZES,
+  type ImageAlignment,
+  type ImageSize,
+} from "@bloxswaps/common";
 import { Button, cn } from "@heroui/react";
 import {
   ImageIcon,
@@ -7,18 +13,26 @@ import {
   ListBulletsIcon,
   ListNumbersIcon,
   TableIcon,
+  TextAlignCenterIcon,
+  TextAlignLeftIcon,
+  TextAlignRightIcon,
   TextAUnderlineIcon,
   TextBIcon,
   TextItalicIcon,
 } from "@phosphor-icons/react";
-import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import { TextStyleKit } from "@tiptap/extension-text-style";
-import { EditorContent, useEditor } from "@tiptap/react";
+import {
+  type Editor,
+  EditorContent,
+  useEditor,
+  useEditorState,
+} from "@tiptap/react";
 // Tiptap v3 moved the menu components to their own subpath export.
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
+import { CmsImage } from "./cms-image";
 import { EDITOR_TEXT_COLORS, LINK_REL_OPTIONS } from "./constants";
 
 // StarterKit v3 already bundles bold, italic, underline, link, lists and
@@ -30,8 +44,20 @@ const EXTENSIONS = [
   }),
   TableKit.configure({ table: { resizable: true } }),
   TextStyleKit,
-  Image.configure({ inline: false, allowBase64: false }),
+  CmsImage.configure({ inline: false, allowBase64: false }),
 ];
+
+const SIZE_LABELS: Record<ImageSize, string> = {
+  small: "S",
+  medium: "M",
+  full: "Full",
+};
+
+const ALIGN_ICONS: Record<ImageAlignment, typeof TextAlignLeftIcon> = {
+  left: TextAlignLeftIcon,
+  center: TextAlignCenterIcon,
+  right: TextAlignRightIcon,
+};
 
 const BTN =
   "flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-bold text-white/70 transition-colors hover:bg-surface hover:text-white";
@@ -58,6 +84,87 @@ function ToolbarButton({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * Layout controls for the selected image. Rendered from `useEditorState` rather than a plain
+ * `editor.isActive` read, because moving the caret is a selection change, not a document change —
+ * nothing else would re-render this bar as the editor clicks between images.
+ */
+function ImageToolbar({ editor }: { editor: Editor }) {
+  const image = useEditorState({
+    editor,
+    selector: ({ editor: instance }) =>
+      instance.isActive("image")
+        ? {
+            size: instance.getAttributes("image").size as ImageSize,
+            align: instance.getAttributes("image").align as ImageAlignment,
+            caption: (instance.getAttributes("image").caption ?? "") as string,
+            alt: (instance.getAttributes("image").alt ?? "") as string,
+          }
+        : null,
+  });
+
+  if (!image) return null;
+
+  const update = (attrs: Record<string, unknown>) =>
+    editor.chain().focus().updateAttributes("image", attrs).run();
+
+  return (
+    <div className="flex flex-wrap items-center gap-1 border-t border-border/40 bg-background/60 px-2 py-1.5">
+      <span className="me-1 text-[11px] font-bold uppercase tracking-wide text-white/40">
+        Image
+      </span>
+
+      {IMAGE_SIZES.map((size) => (
+        <ToolbarButton
+          key={size}
+          isActive={image.size === size}
+          label={`Size ${size}`}
+          onPress={() => update({ size })}
+        >
+          {SIZE_LABELS[size]}
+        </ToolbarButton>
+      ))}
+
+      <span className="mx-1 h-5 w-px bg-border/50" />
+
+      {IMAGE_ALIGNMENTS.map((align) => {
+        const Icon = ALIGN_ICONS[align];
+        return (
+          <ToolbarButton
+            key={align}
+            isActive={image.align === align}
+            label={`Align ${align}`}
+            onPress={() => update({ align })}
+          >
+            <Icon size={15} />
+          </ToolbarButton>
+        );
+      })}
+
+      <span className="mx-1 h-5 w-px bg-border/50" />
+
+      <input
+        aria-label="Image caption"
+        className="h-8 min-w-48 flex-1 rounded-md border border-border/50 bg-background px-2 text-xs text-white placeholder:text-gray-500/70 outline-none focus:border-accent/70"
+        placeholder="Caption (optional)"
+        value={image.caption}
+        onChange={(event) => update({ caption: event.target.value || null })}
+      />
+
+      {/* Alt text is what screen readers and image search actually use, so a missing one is
+          called out here rather than left for a reviewer to notice. */}
+      <span
+        className={cn(
+          "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
+          image.alt ? "bg-success/15 text-success" : "bg-danger/15 text-danger",
+        )}
+      >
+        {image.alt ? "Alt set" : "Missing alt"}
+      </span>
+    </div>
   );
 }
 
@@ -243,6 +350,8 @@ export default function RichTextEditor({
           ))}
         </div>
       </div>
+
+      <ImageToolbar editor={editor} />
 
       <BubbleMenu editor={editor}>
         <div className="flex flex-col rounded-lg border border-border/60 bg-overlay shadow-xl shadow-black/50">

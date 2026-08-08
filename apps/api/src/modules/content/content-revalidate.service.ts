@@ -1,5 +1,5 @@
 import type { Page, PostTranslation } from "@bloxswaps/database";
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { REVALIDATE_TIMEOUT_MS } from "./content.constants";
 
@@ -9,14 +9,35 @@ interface PostTarget {
 }
 
 /**
- * Purges the web app's cache when published content changes. The blog pages are ISR with a 24h
- * window, so without this call an editor's publish would not reach readers until that expires.
+ * Purges the web app's cache when published content changes. The blog pages are ISR, so without
+ * this call an editor's publish would not reach readers until that window expires.
  */
 @Injectable()
-export class ContentRevalidateService {
+export class ContentRevalidateService implements OnModuleInit {
   private readonly logger = new Logger(ContentRevalidateService.name);
 
   constructor(private readonly configService: ConfigService) {}
+
+  /**
+   * Missing config makes every publish quietly fail to reach readers, and the symptom an editor
+   * reports is "the CMS is slow" rather than "the deployment is misconfigured". Say it once at
+   * boot, where a deploy log will show it, instead of burying a warning in request logs.
+   */
+  onModuleInit() {
+    if (this.config) return;
+
+    this.logger.error(
+      "WEB_APP_URL and REVALIDATE_SECRET are not both set — publishing will not refresh the public site, which keeps serving cached pages until their ISR window expires",
+    );
+  }
+
+  /** Both are needed to reach the web app, so they are read as one value rather than two. */
+  private get config() {
+    const webUrl = this.configService.get<string>("WEB_APP_URL");
+    const secret = this.configService.get<string>("REVALIDATE_SECRET");
+
+    return webUrl && secret ? { webUrl, secret } : null;
+  }
 
   /** Refreshes the given post pages and their locales' blog indexes. */
   revalidatePosts(targets: PostTarget[]) {
@@ -45,20 +66,17 @@ export class ContentRevalidateService {
     targets?: PostTarget[];
     paths?: Page["path"][];
   }) {
-    const webUrl = this.configService.get<string>("WEB_APP_URL");
-    const secret = this.configService.get<string>("REVALIDATE_SECRET");
-
-    if (!webUrl || !secret) {
-      this.logger.warn(
-        "WEB_APP_URL or REVALIDATE_SECRET is not set — the public site will serve stale content until its ISR window expires",
-      );
-      return;
-    }
+    // Already reported at boot — logging it per publish would only bury that one message.
+    const config = this.config;
+    if (!config) return;
 
     try {
-      const response = await fetch(`${webUrl}/api/revalidate/content`, {
+      const response = await fetch(`${config.webUrl}/api/revalidate/content`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", secret },
+        headers: {
+          "Content-Type": "application/json",
+          secret: config.secret,
+        },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(REVALIDATE_TIMEOUT_MS),
       });

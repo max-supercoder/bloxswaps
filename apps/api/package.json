@@ -8,6 +8,8 @@
     "dev": "nest start --watch",
     "start": "node .",
     "migrate:contentful": "tsx --env-file=.env scripts/migrate-contentful.ts",
+    "rehost:images": "tsx --env-file=.env scripts/rehost-images.ts",
+    "rehost:cdn": "tsx --env-file=.env scripts/rehost-to-cdn.ts",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
   },

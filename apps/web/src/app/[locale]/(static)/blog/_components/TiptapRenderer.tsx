@@ -1,3 +1,9 @@
+import {
+  DEFAULT_IMAGE_ALIGNMENT,
+  DEFAULT_IMAGE_SIZE,
+  type ImageAlignment,
+  type ImageSize,
+} from "@bloxswaps/common";
 import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
 import env from "@web/env.mts";
 import type { Route } from "next";
@@ -30,6 +36,25 @@ const HEADING_CLASSES: Record<number, string> = {
   4: "text-xl font-bold my-3 text-white/90 leading-tight",
   5: "text-lg font-bold my-2 text-white/85 leading-tight",
   6: "text-base font-bold my-2 text-white/85 leading-tight",
+};
+
+// Written out rather than interpolated — Tailwind only ships classes it can see in the source.
+const IMAGE_WIDTH_CLASSES: Record<string, string> = {
+  small: "w-[42%]",
+  medium: "w-[68%]",
+  full: "w-full",
+};
+
+const IMAGE_ALIGN_CLASSES: Record<string, string> = {
+  left: "items-start",
+  center: "items-center",
+  right: "items-end",
+};
+
+const IMAGE_CAPTION_CLASSES: Record<string, string> = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
 };
 
 const ORDERED_LIST_CLASSES: Record<string, string> = {
@@ -240,23 +265,39 @@ function renderNode(node: TiptapNode, key: string): ReactNode {
       const src = str(attrs.src);
       if (!src) return null;
 
+      const size = (str(attrs.size) ?? DEFAULT_IMAGE_SIZE) as ImageSize;
+      const align = (str(attrs.align) ??
+        DEFAULT_IMAGE_ALIGNMENT) as ImageAlignment;
+      const caption = str(attrs.caption);
+
       return (
-        <div
+        <figure
           key={key}
-          className="my-6 overflow-hidden rounded-lg shadow-lg bg-dark-blue-two p-1"
+          className={`my-6 flex flex-col ${IMAGE_ALIGN_CLASSES[align] ?? IMAGE_ALIGN_CLASSES.center}`}
         >
-          <div className="relative overflow-hidden rounded-lg">
-            <Image
-              alt={str(attrs.alt) ?? ""}
-              className="max-w-full h-auto hover:scale-105 transition-transform duration-500"
-              height={num(attrs.height) ?? FALLBACK_IMAGE_HEIGHT}
-              sizes="(max-width: 768px) 100vw, 768px"
-              src={src}
-              title={str(attrs.title)}
-              width={num(attrs.width) ?? FALLBACK_IMAGE_WIDTH}
-            />
+          <div
+            className={`overflow-hidden rounded-lg shadow-lg bg-dark-blue-two p-1 ${IMAGE_WIDTH_CLASSES[size] ?? IMAGE_WIDTH_CLASSES.full}`}
+          >
+            <div className="relative overflow-hidden rounded-lg">
+              <Image
+                alt={str(attrs.alt) ?? ""}
+                className="max-w-full h-auto hover:scale-105 transition-transform duration-500"
+                height={num(attrs.height) ?? FALLBACK_IMAGE_HEIGHT}
+                sizes="(max-width: 768px) 100vw, 768px"
+                src={src}
+                title={str(attrs.title)}
+                width={num(attrs.width) ?? FALLBACK_IMAGE_WIDTH}
+              />
+            </div>
           </div>
-        </div>
+          {caption && (
+            <figcaption
+              className={`mt-2 text-sm text-white/50 ${IMAGE_CAPTION_CLASSES[align] ?? IMAGE_CAPTION_CLASSES.center} ${IMAGE_WIDTH_CLASSES[size] ?? IMAGE_WIDTH_CLASSES.full}`}
+            >
+              {caption}
+            </figcaption>
+          )}
+        </figure>
       );
     }
 

@@ -42,6 +42,18 @@ const config = new Config({
         port: "",
         pathname: "/**",
       },
+      // CloudFront in front of the blog bucket. Read from env so standing up a distribution needs
+      // no code change. Only enforced when `unoptimized` is off — kept correct for when it is.
+      ...(process.env.NEXT_PUBLIC_IMAGE_CDN_HOST
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: process.env.NEXT_PUBLIC_IMAGE_CDN_HOST,
+              port: "",
+              pathname: "/**",
+            },
+          ]
+        : []),
       { protocol: "https", hostname: "*.rbxcdn.com" },
       { protocol: "http", hostname: "www.roblox.com" },
       { protocol: "https", hostname: "www.roblox.com" },

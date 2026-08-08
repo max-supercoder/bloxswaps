@@ -35,19 +35,19 @@ importers:
         version: 3.1105.0
       '@bloxswaps/common':
         specifier: workspace:^
-        version: link:../../packages/common
+        version: file:packages/common(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@bloxswaps/database':
         specifier: workspace:^
-        version: link:../../packages/database
+        version: file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@bloxswaps/dto':
         specifier: workspace:^
-        version: link:../../packages/dto
+        version: file:packages/dto(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@bloxswaps/nest':
         specifier: workspace:^
-        version: link:../../packages/nest
+        version: file:packages/nest(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@bloxswaps/pubsub':
         specifier: workspace:^
-        version: link:../../packages/pubsub
+        version: file:packages/pubsub
       '@nestjs/bullmq':
         specifier: ^11.0.4
         version: 11.0.4(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.0.12)(bullmq@5.73.0)
@@ -539,7 +539,7 @@ importers:
         version: 4.3.0
       tsconfig:
         specifier: workspace:*
-        version: file:packages/tsconfig
+        version: link:../../packages/tsconfig
       typescript:
         specifier: 'catalog:'
         version: 5.8.3
@@ -999,6 +999,17 @@ packages:
 
   '@bloxswaps/dto@file:packages/dto':
     resolution: {directory: packages/dto, type: directory}
+
+  '@bloxswaps/nest@file:packages/nest':
+    resolution: {directory: packages/nest, type: directory}
+    peerDependencies:
+      '@nestjs/common': ^11.0.0
+
+  '@bloxswaps/pubsub@file:packages/pubsub':
+    resolution: {directory: packages/pubsub, type: directory}
+
+  '@bloxswaps/redis@file:packages/redis':
+    resolution: {directory: packages/redis, type: directory}
 
   '@bloxswaps/roblox@file:packages/roblox':
     resolution: {directory: packages/roblox, type: directory}
@@ -6041,9 +6052,6 @@ packages:
     resolution: {integrity: sha512-NoZ4roiN7LnbKn9QqE1amc9DJfzvZXxF4xDavcOWt1BPkdx+m+0gJuPM+S0vCe7zTJMYUP0R8pO2XMr+Y8oLIg==}
     engines: {node: '>=6'}
 
-  tsconfig@file:packages/tsconfig:
-    resolution: {directory: packages/tsconfig, type: directory}
-
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
@@ -6988,6 +6996,36 @@ snapshots:
       decimal.js: 10.5.0
       reflect-metadata: 0.2.2
     transitivePeerDependencies:
+      - prisma
+      - typescript
+
+  '@bloxswaps/nest@file:packages/nest(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
+    dependencies:
+      '@bloxswaps/common': file:packages/common(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+      '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+      '@bloxswaps/pubsub': file:packages/pubsub
+      '@bloxswaps/redis': file:packages/redis(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+      '@nestjs/common': 11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+    transitivePeerDependencies:
+      - '@node-rs/xxhash'
+      - prisma
+      - typescript
+
+  '@bloxswaps/pubsub@file:packages/pubsub':
+    dependencies:
+      redis: 5.11.0
+      zod: 4.3.6
+    transitivePeerDependencies:
+      - '@node-rs/xxhash'
+
+  '@bloxswaps/redis@file:packages/redis(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
+    dependencies:
+      '@bloxswaps/common': file:packages/common(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+      '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+      redis: 5.11.0
+      zod: 4.3.6
+    transitivePeerDependencies:
+      - '@node-rs/xxhash'
       - prisma
       - typescript
 
@@ -12160,8 +12198,6 @@ snapshots:
       json5: 2.2.3
       minimist: 1.2.8
       strip-bom: 3.0.0
-
-  tsconfig@file:packages/tsconfig: {}
 
   tslib@2.8.1: {}
 
