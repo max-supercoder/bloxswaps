@@ -3,9 +3,9 @@
 $ADB_PORT_BASE = 16384
 $ADB_PORT_STRIDE = 32
 
-# Highest instance index a host is provisioned for. Only sets the firewall ceiling and the range the
-# stale-proxy sweep is allowed to touch.
-$MAX_INSTANCE_INDEX = 31
+# Mirrors MAX_EMULATOR_INDEX in @bloxswaps/common, which PowerShell cannot import. setup-host.ps1
+# sizes the adb firewall rule from it, so raising this means re-running that too.
+$MAX_INSTANCE_INDEX = 127
 
 # The instance every clone is cut from, and the fingerprint every instance on the host must wear.
 # It differs per host, so it is always read - never a fleet-wide constant.

@@ -29,9 +29,6 @@ export const PROVISION_STEPS = [
 // There is no property behind model or imei, so a runtime check can only ever compare these.
 export const RUNTIME_FINGERPRINT_FIELDS = ["brand", "miit"] as const;
 
-// MuMu will not run an instance above this index, so it caps both the clone target and the template
-export const MAX_INSTANCE_INDEX = 31;
-
 // A clone takes minutes and the whole batch runs under one scheduled task
 export const MAX_PROVISION_NAMES = 8;
 

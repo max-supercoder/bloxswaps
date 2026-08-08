@@ -28,6 +28,9 @@ export const EMULATOR_RESTART_TIMEOUT_MS = 180 * 1000;
 // Cap concurrent emulator power-cycles per host - 1. Cold-booting several Android guests at once hammers the host GPU/disk, and a restart is a last-ditch recovery, not a hot path.
 export const MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST = 1;
 
+// Highest MuMu instance index a host is provisioned for - 127. MuMu enforces no ceiling; this sizes the adb firewall rule (ports are 16384 + 32*index) and is mirrored in mumu-common.ps1, which cannot import it.
+export const MAX_EMULATOR_INDEX = 127;
+
 // block-user reports `3;w=60` in x-ratelimit-limit — 3 per 60s per account
 export const ROBLOX_BLOCK_RATE_LIMIT = 3;
 // unblock-user reports `50;w=60` in x-ratelimit-limit — 50 per 60s per account

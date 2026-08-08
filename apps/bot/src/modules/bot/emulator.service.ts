@@ -1,3 +1,4 @@
+import { MAX_EMULATOR_INDEX } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
 import {
@@ -5,7 +6,6 @@ import {
   EMULATOR_INVENTORY_SCRIPT_PATH,
   EMULATOR_PROVISION_SCRIPT_PATH,
   HOST_METRICS_SCRIPT_PATH,
-  MAX_EMULATOR_INDEX,
 } from "../../constants/bot.constants";
 import {
   type EmulatorInstance,
