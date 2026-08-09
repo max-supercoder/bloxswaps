@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Başlıksız Gönderi"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "İçindekiler"
+        "TITLE": "İçindekiler",
+        "ON_THIS_PAGE": "Bu sayfada",
+        "SECTION_NUMBER": "{number} bölümü",
+        "PERCENT_READ": "{percent, number}% okundu",
+        "PROGRESS_LABEL": "Okuma ilerlemesi"
       },
       "ALSO_READ": {
         "TITLE": "Bunları da Okuyun",
         "VIEW_MORE": "Daha Fazla Gör"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Bloga Dön",
-        "SUMMARY_LABEL": "Kısa Özet",
+        "SUMMARY_LABEL": "Makale Özeti",
         "DEFAULT_COVER_IMAGE_ALT": "Blog gönderisi kapak görseli",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Yazar",
-        "BY_AUTHOR_PREFIX": "Yazan: ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Şunlar da İlginizi ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Çekebilir",
         "LATEST_ARTICLES_TITLE_PREFIX": "En Son ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Önizleme Modu Etkin",
         "DESCRIPTION": "Taslak içeriği görüntülüyorsunuz."
+      },
+      "CTA": {
+        "TITLE": "MM2 öğelerini anında takas edin",
+        "DESCRIPTION": "Aracı yok, dolandırıcılık yok. Bot saniyeler içinde işlem yapar.",
+        "BUTTON": "MM2 öğelerini takas et"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Bu makale yardımcı oldu mu?",
+        "YES": "Evet",
+        "NO": "Hayır",
+        "THANKS_POSITIVE": "Teşekkürler, yardımcı olabildiysem ne mutlu bana.",
+        "THANKS_NEGATIVE": "Teşekkürler, bunun üzerinde çalışacağız."
       }
     },
     "BLOG_INDEX": {

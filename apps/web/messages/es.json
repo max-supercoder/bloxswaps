@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Puesto sin título"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Contenido"
+        "TITLE": "Contenido",
+        "ON_THIS_PAGE": "En esta página",
+        "SECTION_NUMBER": "Sección {number}",
+        "PERCENT_READ": "{percent, number} % leído",
+        "PROGRESS_LABEL": "Progreso de la lectura"
       },
       "ALSO_READ": {
         "TITLE": "Lee también",
         "VIEW_MORE": "Ver más"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Volver al blog",
-        "SUMMARY_LABEL": "Resumen rápido",
+        "SUMMARY_LABEL": "Resumen del artículo",
         "DEFAULT_COVER_IMAGE_ALT": "Imagen de portada",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Por ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "También le puede ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
         "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Modo Vista Previa Activo",
         "DESCRIPTION": "Está viendo el borrador del contenido."
+      },
+      "CTA": {
+        "TITLE": "Intercambia artículos MM2 al instante",
+        "DESCRIPTION": "Sin intermediarios, sin estafas. El bot realiza operaciones en segundos.",
+        "BUTTON": "Intercambiar artículos MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "¿Te ha resultado útil este artículo?",
+        "YES": "Sí",
+        "NO": "No",
+        "THANKS_POSITIVE": "Gracias, me alegro de que te haya servido de ayuda.",
+        "THANKS_NEGATIVE": "Gracias, nos pondremos con ello."
       }
     },
     "BLOG_INDEX": {

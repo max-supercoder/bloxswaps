@@ -736,18 +736,19 @@
         "UNTITLED_POST": "제목 없는 게시물"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "목차"
+        "TITLE": "목차",
+        "ON_THIS_PAGE": "이 페이지에서",
+        "SECTION_NUMBER": "{number} 섹션",
+        "PERCENT_READ": "{percent, number}% 읽음",
+        "PROGRESS_LABEL": "읽기 진행 상황"
       },
       "ALSO_READ": {
         "TITLE": "함께 읽기",
         "VIEW_MORE": "더 보기"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "블로그로 돌아가기",
-        "SUMMARY_LABEL": "핵심 요약",
+        "SUMMARY_LABEL": "기사 요약",
         "DEFAULT_COVER_IMAGE_ALT": "블로그 게시물 표지 이미지",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "작성자",
-        "BY_AUTHOR_PREFIX": "작성자: ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "함께 ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "즐겨보세요",
         "LATEST_ARTICLES_TITLE_PREFIX": "최신 ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "미리보기 모드 사용 중",
         "DESCRIPTION": "초안 콘텐츠를 보고 있습니다."
+      },
+      "CTA": {
+        "TITLE": "MM2 아이템을 즉시 거래하세요",
+        "DESCRIPTION": "중개자 없이, 사기 없이. 봇이 단 몇 초 만에 거래를 처리합니다.",
+        "BUTTON": "MM2 아이템 거래"
+      },
+      "FEEDBACK": {
+        "QUESTION": "이 글이 도움이 되었나요?",
+        "YES": "네",
+        "NO": "아니요",
+        "THANKS_POSITIVE": "감사합니다. 도움이 되었다니 다행입니다.",
+        "THANKS_NEGATIVE": "감사합니다. 이 부분을 수정해 보겠습니다."
       }
     },
     "BLOG_INDEX": {

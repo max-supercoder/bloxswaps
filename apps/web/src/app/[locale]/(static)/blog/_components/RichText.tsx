@@ -4,86 +4,93 @@ import {
 } from "@contentful/rich-text-react-renderer";
 import {
   BLOCKS,
+  type Block,
   type Document,
   INLINES,
+  type Inline,
   MARKS,
+  type Text,
 } from "@contentful/rich-text-types";
+import { cn } from "@heroui/react";
 // Use SSR-compatible icon variant to avoid React context on the server
-import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/ssr";
 import env from "@web/env.mts";
 import Image from "next/image";
-import { default as Link, default as NextLink } from "next/link";
+import Link from "next/link";
 import type React from "react";
-import { CtaButton } from "./CtaButton";
-
-// Define a type for your asset links if you have specific fields you rely on
-interface AssetLink {
-  sys: { id: string };
-  url?: string;
-  title?: string;
-  width?: number;
-  height?: number;
-  description?: string;
-}
-
-// Define a type for your entry links if you have specific fields you rely on
-interface EntryLink {
-  sys: { id: string };
-  __typename?: string;
-  url?: string;
-  content?: {
-    json: Document;
-  };
-}
+import { headingId, nodeText } from "../_utils/blog-renderer";
+import type { BlogBodyLinks } from "../_utils/types";
 
 interface RichTextProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  json: Document; // The JSON output from Contentful Rich Text field
-  links?: {
-    assets?: {
-      block?: AssetLink[];
-      // inline?: AssetLink[]; // If you use inline assets
-    };
-    entries?: {
-      block?: EntryLink[]; // Replace unknown with your EntryLink type or a union of types
-      inline?: EntryLink[];
-    };
-  };
-  options?: Partial<Options>;
+  json: Document;
+  links?: BlogBodyLinks;
 }
 
-function getAsset(
-  id: string,
-  links?: RichTextProps["links"],
-): AssetLink | undefined {
-  return links?.assets?.block?.find((asset) => asset.sys.id === id);
+function getAsset(id: string, links?: BlogBodyLinks) {
+  return links?.assets.block.find((asset) => asset?.sys.id === id);
 }
 
-function getEntry(
-  id: string,
-  links?: RichTextProps["links"],
-): EntryLink | undefined {
-  return links?.entries?.block?.find((entry) => entry.sys.id === id);
+function getEntry(id: string, links?: BlogBodyLinks) {
+  return links?.entries.block.find((entry) => entry?.sys.id === id);
 }
 
-function getInlineEntry(
-  id: string,
-  links?: RichTextProps["links"],
-): EntryLink | undefined {
-  return links?.entries?.inline?.find((entry) => entry.sys.id === id);
+function getInlineEntry(id: string, links?: BlogBodyLinks) {
+  return links?.entries.inline.find((entry) => entry?.sys.id === id);
 }
 
-const defaultOptions = (links?: RichTextProps["links"]): Options => ({
+// CTAs are hoisted into the sidebar by getArticleCta, so a paragraph that only
+// carried one would render as an empty gap.
+function isCtaOnlyParagraph(node: Block | Inline, links?: BlogBodyLinks) {
+  const isCta = (child: Block | Inline | Text) =>
+    child.nodeType === INLINES.EMBEDDED_ENTRY &&
+    getInlineEntry(child.data.target.sys.id, links)?.__typename === "Cta";
+
+  return (
+    node.content.some(isCta) &&
+    node.content.every(
+      (child) =>
+        isCta(child) || (child.nodeType === "text" && !child.value.trim()),
+    )
+  );
+}
+
+const HEADING_CLASS = {
+  h1: "mt-14 mb-5 text-3xl sm:text-4xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground",
+  h2: "mt-12 mb-4 text-2xl sm:text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground",
+  h3: "mt-10 mb-3 text-xl font-semibold leading-snug text-foreground",
+  h4: "mt-8 mb-2 text-lg font-semibold text-foreground/95",
+  h5: "mt-7 mb-2 text-base font-semibold text-foreground/90",
+  h6: "mt-6 mb-2 text-sm font-semibold uppercase tracking-[0.06em] text-muted",
+} as const;
+
+const LINK_CLASS =
+  "font-medium text-accent-hover underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent";
+
+function anchoredHeading(Tag: keyof typeof HEADING_CLASS) {
+  return (node: Block | Inline, children: React.ReactNode) => (
+    <Tag
+      // scroll-mt clears the fixed header plus the mobile contents bar
+      className={cn("scroll-mt-28", HEADING_CLASS[Tag])}
+      id={headingId(nodeText(node))}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+const defaultOptions = (links?: BlogBodyLinks): Options => ({
   renderMark: {
     [MARKS.BOLD]: (text) => (
-      <strong className="font-bold text-white">{text}</strong>
+      <strong className="font-semibold text-foreground">{text}</strong>
     ),
-    [MARKS.ITALIC]: (text) => <em className="italic text-white/90">{text}</em>,
+    [MARKS.ITALIC]: (text) => <em className="italic">{text}</em>,
     [MARKS.UNDERLINE]: (text) => (
-      <u className="underline text-white/90 decoration-accent/50">{text}</u>
+      <u className="underline decoration-accent/50 underline-offset-4">
+        {text}
+      </u>
     ),
     [MARKS.CODE]: (text) => (
-      <code className="bg-blueGrey/30 text-accent-hover p-1.5 rounded text-sm font-mono">
+      <code className="rounded-md bg-surface-secondary px-1.5 py-0.5 font-mono text-[0.85em] text-accent-hover">
         {text}
       </code>
     ),
@@ -99,12 +106,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
         return null;
       }
 
-      // Render CTA entries inline (no block wrapper — sits inside a paragraph)
-      if (entry.__typename === "Cta") {
-        return (
-          <CtaButton url={entry.url || "#"} content={entry.content} inline />
-        );
-      }
+      if (entry.__typename === "Cta") return null;
 
       console.warn(`Unknown inline embedded entry type: ${entry.__typename}`);
       return null;
@@ -113,75 +115,54 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       const uri = node.data.uri;
       const isInternal =
         uri.startsWith("/") || uri.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
+
       if (isInternal) {
         return (
-          <Link
-            className="text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline"
-            href={uri}
-            rel="dofollow"
-          >
-            {children}{" "}
-            <LinkSimpleIcon className="w-4 h-4 inline-block" weight="duotone" />
+          <Link className={LINK_CLASS} href={uri}>
+            {children}
           </Link>
         );
       }
+
       return (
-        <NextLink
-          className="text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline"
+        <Link
+          className={LINK_CLASS}
           href={uri}
           rel="noopener noreferrer"
           target="_blank"
         >
-          {children} <LinkSimpleIcon className="w-4 h-4 inline-block" />
-        </NextLink>
+          {children}
+          <ArrowSquareOutIcon
+            className="ms-1 inline-block align-[-0.1em] opacity-70"
+            size={14}
+          />
+        </Link>
       );
     },
-    [BLOCKS.HEADING_1]: (_node, children) => (
-      <h1 className="text-4xl font-bold my-6 text-white/95 leading-tight">
-        {children}
-      </h1>
-    ),
-    [BLOCKS.HEADING_2]: (_node, children) => (
-      <h2 className="text-3xl font-bold my-5 text-white/95 leading-tight">
-        {children}
-      </h2>
-    ),
-    [BLOCKS.HEADING_3]: (_node, children) => (
-      <h3 className="text-2xl font-bold my-4 text-white/90 leading-tight">
-        {children}
-      </h3>
-    ),
-    [BLOCKS.HEADING_4]: (_node, children) => (
-      <h4 className="text-xl font-bold my-3 text-white/90 leading-tight">
-        {children}
-      </h4>
-    ),
-    [BLOCKS.HEADING_5]: (_node, children) => (
-      <h5 className="text-lg font-bold my-2 text-white/85 leading-tight">
-        {children}
-      </h5>
-    ),
-    [BLOCKS.HEADING_6]: (_node, children) => (
-      <h6 className="text-base font-bold my-2 text-white/85 leading-tight">
-        {children}
-      </h6>
-    ),
-    [BLOCKS.PARAGRAPH]: (_node, children) => (
-      <p className="my-4 leading-relaxed text-white/80">{children}</p>
-    ),
+    [BLOCKS.HEADING_1]: anchoredHeading("h1"),
+    [BLOCKS.HEADING_2]: anchoredHeading("h2"),
+    [BLOCKS.HEADING_3]: anchoredHeading("h3"),
+    [BLOCKS.HEADING_4]: anchoredHeading("h4"),
+    [BLOCKS.HEADING_5]: anchoredHeading("h5"),
+    [BLOCKS.HEADING_6]: anchoredHeading("h6"),
+    [BLOCKS.PARAGRAPH]: (node, children) =>
+      isCtaOnlyParagraph(node, links) ? null : (
+        <p className="my-6 text-lg leading-[1.7] text-foreground/75">
+          {children}
+        </p>
+      ),
     [BLOCKS.UL_LIST]: (_node, children) => (
-      <ul className="list-disc list-inside my-4 pl-4 text-white/80">
+      <ul className="my-6 list-disc space-y-2.5 ps-6 marker:text-accent/70">
         {children}
       </ul>
     ),
     [BLOCKS.OL_LIST]: (node, children) => {
-      // Contentful lets you set `start` and `type` on an ordered-list node
+      // Contentful lets an ordered-list node carry `start` and `type`
       const { start, type } = node.data as {
         start?: number;
         type?: "1" | "a" | "A" | "i" | "I";
       };
 
-      // pick the right Tailwind list-style-type class
       const listStyleClass = (() => {
         switch (type) {
           case "a":
@@ -199,66 +180,70 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
 
       return (
         <ol
-          // only add the attributes if they exist
           {...(start != null ? { start } : {})}
           {...(type != null ? { type } : {})}
-          className={`${listStyleClass} list-inside my-4 pl-4 text-white/80`}
+          className={cn(
+            listStyleClass,
+            "my-6 space-y-2.5 ps-6 marker:font-semibold marker:text-muted",
+          )}
         >
           {children}
         </ol>
       );
     },
     [BLOCKS.LIST_ITEM]: (_node, children) => (
-      <li className="list-item my-2 [&>p]:inline [&>p]:m-0">{children}</li>
+      <li className="text-lg leading-[1.7] text-foreground/75 [&>p]:my-0">
+        {children}
+      </li>
     ),
     [BLOCKS.QUOTE]: (_node, children) => (
-      <blockquote className="border-l-4 border-accent/70 pl-4 my-6 py-2 bg-blueGrey/10 italic text-white/75 rounded-r">
+      <blockquote className="my-7 rounded-xl border border-border bg-overlay px-5 py-4 text-foreground/85 [&>p]:my-2 [&>p]:text-lg">
         {children}
       </blockquote>
     ),
-    [BLOCKS.HR]: () => <hr className="my-8 border-blueGrey/40" />,
+    [BLOCKS.HR]: () => <hr className="my-10 border-separator" />,
     [BLOCKS.EMBEDDED_ASSET]: (node) => {
       const asset = getAsset(node.data.target.sys.id, links);
-      if (asset?.url && asset.width && asset.height) {
-        return (
-          <div className="my-6 overflow-hidden rounded-lg shadow-lg bg-dark-blue-two p-1">
-            <div className="relative overflow-hidden rounded-lg">
-              <Image
-                alt={asset.title || asset.description || "Embedded asset"}
-                className="max-w-full h-auto hover:scale-105 transition-transform duration-500"
-                height={asset.height}
-                src={asset.url}
-                width={asset.width}
-              />
-            </div>
-          </div>
-        );
-      }
-      return null;
-    },
-    [BLOCKS.TABLE]: (_node, children) => {
+      if (!asset?.url || !asset.width || !asset.height) return null;
+
       return (
-        <div className="my-6 w-full overflow-x-auto">
-          <table className="w-full border-collapse bg-dark-blue-two/50 rounded-lg overflow-hidden">
-            <tbody>{children}</tbody>
-          </table>
-        </div>
+        <figure className="my-8">
+          <Image
+            alt={asset.description || asset.title || ""}
+            className="h-auto w-full rounded-xl border border-border"
+            height={asset.height}
+            sizes="(min-width: 1280px) 912px, (min-width: 768px) 720px, 100vw"
+            src={asset.url}
+            width={asset.width}
+          />
+          {asset.description && (
+            <figcaption className="mt-3 text-center text-sm text-muted">
+              {asset.description}
+            </figcaption>
+          )}
+        </figure>
       );
     },
+    [BLOCKS.TABLE]: (_node, children) => (
+      <div className="my-8 w-full overflow-x-auto rounded-xl border border-border">
+        <table className="w-full border-collapse text-start text-sm">
+          <tbody>{children}</tbody>
+        </table>
+      </div>
+    ),
     [BLOCKS.TABLE_ROW]: (_node, children) => (
-      <tr className="border-b border-blueGrey/30">{children}</tr>
+      <tr className="border-b border-separator last:border-b-0">{children}</tr>
     ),
     [BLOCKS.TABLE_CELL]: (_node, children) => (
-      <td className="p-3 border-r border-blueGrey/30 text-white/80">
+      <td className="px-4 py-3 align-top text-foreground/75 [&>p]:my-0 [&>p]:text-sm">
         {children}
       </td>
     ),
     [BLOCKS.TABLE_HEADER_CELL]: (_node, children) => (
-      <th className="p-3 border-r border-blueGrey/30 font-bold text-white bg-blueGrey/20">
+      <th className="bg-surface px-4 py-3 text-start text-xs font-semibold uppercase tracking-[0.04em] text-foreground [&>p]:my-0">
         {children}
       </th>
     ),
-    // Example for embedded entries - you'll need to customize this based on your content models
     [BLOCKS.EMBEDDED_ENTRY]: (node) => {
       const entry = getEntry(node.data.target.sys.id, links);
 
@@ -267,12 +252,8 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
         return null;
       }
 
-      // Render CTA entries
-      if (entry.__typename === "Cta") {
-        return <CtaButton url={entry.url || "#"} content={entry.content} />;
-      }
+      if (entry.__typename === "Cta") return null;
 
-      // Log unknown entry types for debugging
       console.warn(`Unknown embedded entry type: ${entry.__typename}`);
       return null;
     },
@@ -282,27 +263,10 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
 export const ContentfulRichText: React.FC<RichTextProps> = ({
   json,
   links,
-  options,
 }) => {
   if (!json) {
     return null;
   }
 
-  // Merge default options with custom options
-  const mergedOptions = options
-    ? {
-        ...defaultOptions(links),
-        ...options,
-        renderNode: {
-          ...defaultOptions(links).renderNode,
-          ...(options.renderNode || {}),
-        },
-        renderMark: {
-          ...defaultOptions(links).renderMark,
-          ...(options.renderMark || {}),
-        },
-      }
-    : defaultOptions(links);
-
-  return <>{documentToReactComponents(json, mergedOptions)}</>;
+  return <>{documentToReactComponents(json, defaultOptions(links))}</>;
 };

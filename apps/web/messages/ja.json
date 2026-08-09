@@ -736,18 +736,19 @@
         "UNTITLED_POST": "タイトル未設定の記事"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "目次"
+        "TITLE": "目次",
+        "ON_THIS_PAGE": "このページでは",
+        "SECTION_NUMBER": "セクション {number}",
+        "PERCENT_READ": "{percent, number}% 閲覧数",
+        "PROGRESS_LABEL": "読み進め状況"
       },
       "ALSO_READ": {
         "TITLE": "こちらもおすすめ",
         "VIEW_MORE": "もっと見る"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "ブログに戻る",
-        "SUMMARY_LABEL": "要点",
+        "SUMMARY_LABEL": "記事の概要",
         "DEFAULT_COVER_IMAGE_ALT": "ブログ記事のカバー画像",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "著者",
-        "BY_AUTHOR_PREFIX": "著者：",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "こちらも",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "おすすめ",
         "LATEST_ARTICLES_TITLE_PREFIX": "最新",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "プレビューモードが有効です",
         "DESCRIPTION": "下書きコンテンツを表示しています。"
+      },
+      "CTA": {
+        "TITLE": "MM2アイテムを即座に取引",
+        "DESCRIPTION": "仲介業者なし、詐欺なし。ボットが数秒で取引を実行します。",
+        "BUTTON": "MM2アイテムの取引"
+      },
+      "FEEDBACK": {
+        "QUESTION": "この記事は役に立ちましたか？",
+        "YES": "はい",
+        "NO": "なし",
+        "THANKS_POSITIVE": "ありがとうございます。お役に立ててよかったです。",
+        "THANKS_NEGATIVE": "ありがとうございます。こちらについては対応させていただきます。"
       }
     },
     "BLOG_INDEX": {

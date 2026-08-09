@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Αναρτηση χωρίς τίτλο"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Περιεχόμενα"
+        "TITLE": "Περιεχόμενα",
+        "ON_THIS_PAGE": "Σε αυτή τη σελίδα",
+        "SECTION_NUMBER": "Ενότητα {number}",
+        "PERCENT_READ": "{percent, number}% ανάγνωση",
+        "PROGRESS_LABEL": "Πρόοδος ανάγνωσης"
       },
       "ALSO_READ": {
         "TITLE": "Διαβάστε επίσης",
         "VIEW_MORE": "Δείτε περισσότερα"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Επιστροφή στο Blog",
-        "SUMMARY_LABEL": "Σύντομη περίληψη",
+        "SUMMARY_LABEL": "Περίληψη άρθρου",
         "DEFAULT_COVER_IMAGE_ALT": "Εικόνα εξωφύλλου ανάρτησης ιστολογίου",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Συγγραφέας",
-        "BY_AUTHOR_PREFIX": "Από ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Μπορεί επίσης να σας ενδιαφέρει ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Καλή διασκέδαση",
         "LATEST_ARTICLES_TITLE_PREFIX": "Τελευταία ενημέρωση ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Λειτουργία προεπισκόπησης ενεργή",
         "DESCRIPTION": "Προβάλλετε πρόχειρο περιεχόμενο."
+      },
+      "CTA": {
+        "TITLE": "Ανταλλάξτε αντικείμενα MM2 αμέσως",
+        "DESCRIPTION": "Χωρίς μεσάζοντες, χωρίς απάτες. Το bot πραγματοποιεί συναλλαγές σε δευτερόλεπτα.",
+        "BUTTON": "Ανταλλαγή αντικειμένων MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Ήταν χρήσιμο αυτό το άρθρο;",
+        "YES": "Ναι",
+        "NO": "Όχι",
+        "THANKS_POSITIVE": "Ευχαριστώ, χαίρομαι που βοήθησε.",
+        "THANKS_NEGATIVE": "Ευχαριστούμε, θα το επεξεργαστούμε."
       }
     },
     "BLOG_INDEX": {

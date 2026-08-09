@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Walang Pamagat na Post"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Nilalaman"
+        "TITLE": "Nilalaman",
+        "ON_THIS_PAGE": "Sa pahinang ito",
+        "SECTION_NUMBER": "Seksyon {number}",
+        "PERCENT_READ": "{percent, number}% nabasa",
+        "PROGRESS_LABEL": "Pag-usad sa pagbabasa"
       },
       "ALSO_READ": {
         "TITLE": "Basahin din",
         "VIEW_MORE": "Tingnan Pa"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Bumalik sa Blog",
-        "SUMMARY_LABEL": "Mabilis na Buod",
+        "SUMMARY_LABEL": "Buod ng Artikulo",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
-        "BY_AUTHOR_PREFIX": "Ni ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Baka Magustuhan Mo Rin ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Magustuhan",
         "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",
         "DESCRIPTION": "Tinitingnan mo ang draft content."
+      },
+      "CTA": {
+        "TITLE": "Magpalitan ng mga item ng MM2 kaagad",
+        "DESCRIPTION": "Walang tagapamagitan, walang panlilinlang. Nagte-trade ang bot sa loob ng ilang segundo.",
+        "BUTTON": "Magpalitan ng mga item ng MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Nakatulong ba ang artikulong ito?",
+        "YES": "Oo",
+        "NO": "Hindi",
+        "THANKS_POSITIVE": "Salamat, natutuwa akong nakatulong ito.",
+        "THANKS_NEGATIVE": "Salamat, aayusin namin ito."
       }
     },
     "BLOG_INDEX": {

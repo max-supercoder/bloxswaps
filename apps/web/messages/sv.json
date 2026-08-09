@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Namnlöst inlägg"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Innehåll"
+        "TITLE": "Innehåll",
+        "ON_THIS_PAGE": "På denna sida",
+        "SECTION_NUMBER": "Avsnitt {number}",
+        "PERCENT_READ": "{percent, number}% läst",
+        "PROGRESS_LABEL": "Läsförlopp"
       },
       "ALSO_READ": {
         "TITLE": "Läs även",
         "VIEW_MORE": "Visa mer"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Tillbaka till bloggen",
-        "SUMMARY_LABEL": "Snabb sammanfattning",
+        "SUMMARY_LABEL": "Sammanfattning av artikeln",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagsbild för blogginlägg",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Författare",
-        "BY_AUTHOR_PREFIX": "Av ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Du kanske också ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "gillar",
         "LATEST_ARTICLES_TITLE_PREFIX": "Senaste ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Förhandsgranskning är aktiv",
         "DESCRIPTION": "Du visar ett utkast."
+      },
+      "CTA": {
+        "TITLE": "Handla MM2-objekt direkt",
+        "DESCRIPTION": "Inga mellanhänder, inga bedrägerier. Boten utför affärer på några sekunder.",
+        "BUTTON": "Handla med MM2-föremål"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Var den här artikeln till hjälp?",
+        "YES": "Ja",
+        "NO": "Nej",
+        "THANKS_POSITIVE": "Tack, kul att det hjälpte.",
+        "THANKS_NEGATIVE": "Tack, vi ska jobba vidare med det här."
       }
     },
     "BLOG_INDEX": {

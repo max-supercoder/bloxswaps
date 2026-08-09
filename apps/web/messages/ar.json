@@ -736,18 +736,19 @@
         "UNTITLED_POST": "مقال بدون عنوان"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "المحتويات"
+        "TITLE": "المحتويات",
+        "ON_THIS_PAGE": "في هذه الصفحة",
+        "SECTION_NUMBER": "القسم {number}",
+        "PERCENT_READ": "{percent, number}% قراءة",
+        "PROGRESS_LABEL": "تقدم القراءة"
       },
       "ALSO_READ": {
         "TITLE": "اقرأ أيضًا",
         "VIEW_MORE": "عرض المزيد"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "العودة إلى المدونة",
-        "SUMMARY_LABEL": "ملخص سريع",
+        "SUMMARY_LABEL": "ملخص المقال",
         "DEFAULT_COVER_IMAGE_ALT": "صورة غلاف المقال",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "الكاتب",
-        "BY_AUTHOR_PREFIX": "بقلم ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "قد يعجبك أيضاً ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "هذا",
         "LATEST_ARTICLES_TITLE_PREFIX": "أحدث ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "وضع المعاينة نشط",
         "DESCRIPTION": "أنت تعرض محتوى مسودة."
+      },
+      "CTA": {
+        "TITLE": "تداول عناصر MM2 على الفور",
+        "DESCRIPTION": "لا وسطاء، ولا عمليات احتيال. يقوم الروبوت بالتداول في ثوانٍ.",
+        "BUTTON": "تداول عناصر MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "هل كانت هذه المقالة مفيدة؟",
+        "YES": "نعم",
+        "NO": "لا",
+        "THANKS_POSITIVE": "شكرًا، يسعدني أن ذلك كان مفيدًا.",
+        "THANKS_NEGATIVE": "شكرًا، سنعمل على هذا الأمر."
       }
     },
     "BLOG_INDEX": {

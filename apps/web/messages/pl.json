@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Post bez tytułu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Zawartość"
+        "TITLE": "Zawartość",
+        "ON_THIS_PAGE": "Na tej stronie",
+        "SECTION_NUMBER": "Sekcja {number}",
+        "PERCENT_READ": "{percent, number}% przeczytano",
+        "PROGRESS_LABEL": "Postęp czytania"
       },
       "ALSO_READ": {
         "TITLE": "Przeczytaj również",
         "VIEW_MORE": "Zobacz więcej"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Powrót do bloga",
-        "SUMMARY_LABEL": "Krótkie podsumowanie",
+        "SUMMARY_LABEL": "Podsumowanie artykułu",
         "DEFAULT_COVER_IMAGE_ALT": "Obraz okładki posta na blogu",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Przez ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Może Ci się również ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "spodobać",
         "LATEST_ARTICLES_TITLE_PREFIX": "Najnowsze ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Aktywny tryb podglądu",
         "DESCRIPTION": "Przeglądasz wersję roboczą treści."
+      },
+      "CTA": {
+        "TITLE": "Natychmiastowy handel przedmiotami MM2",
+        "DESCRIPTION": "Bez pośredników, bez oszustw. Bot dokonuje transakcji w ciągu kilku sekund.",
+        "BUTTON": "Handluj przedmiotami MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Czy ten artykuł był pomocny?",
+        "YES": "Tak",
+        "NO": "Nie",
+        "THANKS_POSITIVE": "Dzięki, cieszę się, że to pomogło.",
+        "THANKS_NEGATIVE": "Dziękujemy, zajmiemy się tym."
       }
     },
     "BLOG_INDEX": {

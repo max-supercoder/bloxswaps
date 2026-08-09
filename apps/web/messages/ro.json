@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Postare fără titlu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Cuprins"
+        "TITLE": "Cuprins",
+        "ON_THIS_PAGE": "Pe această pagină",
+        "SECTION_NUMBER": "Secțiunea {number}",
+        "PERCENT_READ": "{percent, number}% citit",
+        "PROGRESS_LABEL": "Progresul citirii"
       },
       "ALSO_READ": {
         "TITLE": "Citește și",
         "VIEW_MORE": "Vezi mai mult"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Înapoi la blog",
-        "SUMMARY_LABEL": "Rezumat rapid",
+        "SUMMARY_LABEL": "Rezumatul articolului",
         "DEFAULT_COVER_IMAGE_ALT": "Imagine copertă postare blog",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "De ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "S-ar putea să îți ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "placă",
         "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Mod previzualizare activ",
         "DESCRIPTION": "Vizualizezi conținut draft."
+      },
+      "CTA": {
+        "TITLE": "Tranzacționați instantaneu obiecte MM2",
+        "DESCRIPTION": "Fără intermediari, fără escrocherii. Botul efectuează tranzacții în câteva secunde.",
+        "BUTTON": "Tranzacționați articole MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "V-a fost util acest articol?",
+        "YES": "Da",
+        "NO": "Nu",
+        "THANKS_POSITIVE": "Mulțumesc, mă bucur că v-a fost de ajutor.",
+        "THANKS_NEGATIVE": "Mulțumim, ne vom ocupa de asta."
       }
     },
     "BLOG_INDEX": {

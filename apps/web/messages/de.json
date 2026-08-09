@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Unbenannter Beitrag"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Inhalt"
+        "TITLE": "Inhalt",
+        "ON_THIS_PAGE": "Auf dieser Seite",
+        "SECTION_NUMBER": "Abschnitt {number}",
+        "PERCENT_READ": "{percent, number}% gelesen",
+        "PROGRESS_LABEL": "Lesefortschritt"
       },
       "ALSO_READ": {
         "TITLE": "Lesen Sie auch",
         "VIEW_MORE": "Mehr anzeigen"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Zurück zu Blog",
-        "SUMMARY_LABEL": "Kurzzusammenfassung",
+        "SUMMARY_LABEL": "Zusammenfassung des Artikels",
         "DEFAULT_COVER_IMAGE_ALT": "Blogpost-Titelbild",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Von ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Das könnte Sie auch ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interessieren",
         "LATEST_ARTICLES_TITLE_PREFIX": "Neueste ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Vorschaumodus aktiv",
         "DESCRIPTION": "Sie sehen den Entwurf des Inhalts."
+      },
+      "CTA": {
+        "TITLE": "MM2-Gegenstände sofort handeln",
+        "DESCRIPTION": "Keine Zwischenhändler, keine Betrugsversuche. Der Bot führt Trades in Sekundenschnelle aus.",
+        "BUTTON": "MM2-Gegenstände handeln"
+      },
+      "FEEDBACK": {
+        "QUESTION": "War dieser Artikel hilfreich?",
+        "YES": "Ja",
+        "NO": "Nein",
+        "THANKS_POSITIVE": "Danke, schön, dass es geholfen hat.",
+        "THANKS_NEGATIVE": "Danke, wir kümmern uns darum."
       }
     },
     "BLOG_INDEX": {

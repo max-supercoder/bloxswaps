@@ -169,6 +169,21 @@ type AssetLinkingCollections {
     preview: Boolean
     useFallbackLocale: Boolean
   ): CategoryCursorCollection
+  ctaCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): CtaCollection
+  ctaCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): CtaCursorCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -1439,10 +1454,13 @@ type ContentfulTag {
 """
 type Cta implements Entry & _Node {
   _id: ID!
-  content(locale: String, useFallbackLocale: Boolean): CtaContent
+  buttonLabel(locale: String, useFallbackLocale: Boolean): String
   contentfulMetadata: ContentfulMetadata!
+  description(locale: String, useFallbackLocale: Boolean): String
+  image(locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
   linkedFrom(allowedLocales: [String]): CtaLinkingCollections
   sys: Sys!
+  title(locale: String, useFallbackLocale: Boolean): String
   url(locale: String, useFallbackLocale: Boolean): String
 }
 
@@ -1451,46 +1469,6 @@ type CtaCollection {
   limit: Int!
   skip: Int!
   total: Int!
-}
-
-type CtaContent {
-  json: JSON!
-  links: CtaContentLinks!
-}
-
-type CtaContentAssets {
-  block: [Asset]!
-  hyperlink: [Asset]!
-}
-
-type CtaContentEntries {
-  block: [Entry]!
-  hyperlink: [Entry]!
-  inline: [Entry]!
-}
-
-type CtaContentLinks {
-  assets: CtaContentAssets!
-  entries: CtaContentEntries!
-  resources: CtaContentResources!
-}
-
-type CtaContentResources {
-  block: [CtaContentResourcesBlock!]!
-  hyperlink: [CtaContentResourcesHyperlink!]!
-  inline: [CtaContentResourcesInline!]!
-}
-
-type CtaContentResourcesBlock implements ResourceLink {
-  sys: ResourceSys!
-}
-
-type CtaContentResourcesHyperlink implements ResourceLink {
-  sys: ResourceSys!
-}
-
-type CtaContentResourcesInline implements ResourceLink {
-  sys: ResourceSys!
 }
 
 type CtaCursorCollection {
@@ -1502,11 +1480,30 @@ type CtaCursorCollection {
 input CtaFilter {
   AND: [CtaFilter]
   OR: [CtaFilter]
-  content_contains: String
-  content_exists: Boolean
-  content_not_contains: String
+  buttonLabel: String
+  buttonLabel_contains: String
+  buttonLabel_exists: Boolean
+  buttonLabel_in: [String]
+  buttonLabel_not: String
+  buttonLabel_not_contains: String
+  buttonLabel_not_in: [String]
   contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  image_exists: Boolean
   sys: SysFilter
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
   url: String
   url_contains: String
   url_exists: Boolean
@@ -1535,6 +1532,8 @@ type CtaLinkingCollections {
 }
 
 enum CtaOrder {
+  buttonLabel_ASC
+  buttonLabel_DESC
   sys_firstPublishedAt_ASC
   sys_firstPublishedAt_DESC
   sys_id_ASC
@@ -1543,6 +1542,8 @@ enum CtaOrder {
   sys_publishedAt_DESC
   sys_publishedVersion_ASC
   sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
   url_ASC
   url_DESC
 }

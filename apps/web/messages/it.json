@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Post senza titolo"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Contenuti"
+        "TITLE": "Contenuti",
+        "ON_THIS_PAGE": "In questa pagina",
+        "SECTION_NUMBER": "Sezione {number}",
+        "PERCENT_READ": "{percent, number}% letto",
+        "PROGRESS_LABEL": "Stato di lettura"
       },
       "ALSO_READ": {
         "TITLE": "Leggi anche",
         "VIEW_MORE": "Vedi altro"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Torna al blog",
-        "SUMMARY_LABEL": "Sintesi rapida",
+        "SUMMARY_LABEL": "Sintesi dell'articolo",
         "DEFAULT_COVER_IMAGE_ALT": "Immagine di copertina del post",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autore",
-        "BY_AUTHOR_PREFIX": "Di ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Potrebbero anche ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "piacerti",
         "LATEST_ARTICLES_TITLE_PREFIX": "Ultimi ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Modalità anteprima attiva",
         "DESCRIPTION": "Stai visualizzando contenuto in bozza."
+      },
+      "CTA": {
+        "TITLE": "Scambia immediatamente gli oggetti MM2",
+        "DESCRIPTION": "Nessun intermediario, nessuna truffa. Il bot esegue le operazioni in pochi secondi.",
+        "BUTTON": "Scambia oggetti MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Questo articolo ti è stato utile?",
+        "YES": "Sì",
+        "NO": "No",
+        "THANKS_POSITIVE": "Grazie, sono contento che ti sia stato d'aiuto.",
+        "THANKS_NEGATIVE": "Grazie, ci lavoreremo."
       }
     },
     "BLOG_INDEX": {

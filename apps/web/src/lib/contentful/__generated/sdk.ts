@@ -202,6 +202,8 @@ export type AssetLinkingCollections = {
   blogCursorCollection?: Maybe<BlogCursorCollection>;
   categoryCollection?: Maybe<CategoryCollection>;
   categoryCursorCollection?: Maybe<CategoryCursorCollection>;
+  ctaCollection?: Maybe<CtaCollection>;
+  ctaCursorCollection?: Maybe<CtaCursorCollection>;
   entryCollection?: Maybe<EntryCollection>;
   entryCursorCollection?: Maybe<EntryCursorCollection>;
   tagCollection?: Maybe<TagCollection>;
@@ -251,6 +253,23 @@ export type AssetLinkingCollectionsCategoryCollectionArgs = {
 };
 
 export type AssetLinkingCollectionsCategoryCursorCollectionArgs = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  pageNext?: InputMaybe<Scalars["String"]["input"]>;
+  pagePrev?: InputMaybe<Scalars["String"]["input"]>;
+  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+export type AssetLinkingCollectionsCtaCollectionArgs = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+export type AssetLinkingCollectionsCtaCursorCollectionArgs = {
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   locale?: InputMaybe<Scalars["String"]["input"]>;
   pageNext?: InputMaybe<Scalars["String"]["input"]>;
@@ -1861,22 +1880,44 @@ export type Cta = Entry &
   _Node & {
     __typename?: "Cta";
     _id: Scalars["ID"]["output"];
-    content?: Maybe<CtaContent>;
+    buttonLabel?: Maybe<Scalars["String"]["output"]>;
     contentfulMetadata: ContentfulMetadata;
+    description?: Maybe<Scalars["String"]["output"]>;
+    image?: Maybe<Asset>;
     linkedFrom?: Maybe<CtaLinkingCollections>;
     sys: Sys;
+    title?: Maybe<Scalars["String"]["output"]>;
     url?: Maybe<Scalars["String"]["output"]>;
   };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
-export type CtaContentArgs = {
+export type CtaButtonLabelArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
+export type CtaDescriptionArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
+export type CtaImageArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
 export type CtaLinkedFromArgs = {
   allowedLocales?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
+export type CtaTitleArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
@@ -1893,54 +1934,6 @@ export type CtaCollection = {
   total: Scalars["Int"]["output"];
 };
 
-export type CtaContent = {
-  __typename?: "CtaContent";
-  json: Scalars["JSON"]["output"];
-  links: CtaContentLinks;
-};
-
-export type CtaContentAssets = {
-  __typename?: "CtaContentAssets";
-  block: Array<Maybe<Asset>>;
-  hyperlink: Array<Maybe<Asset>>;
-};
-
-export type CtaContentEntries = {
-  __typename?: "CtaContentEntries";
-  block: Array<Maybe<Entry>>;
-  hyperlink: Array<Maybe<Entry>>;
-  inline: Array<Maybe<Entry>>;
-};
-
-export type CtaContentLinks = {
-  __typename?: "CtaContentLinks";
-  assets: CtaContentAssets;
-  entries: CtaContentEntries;
-  resources: CtaContentResources;
-};
-
-export type CtaContentResources = {
-  __typename?: "CtaContentResources";
-  block: Array<CtaContentResourcesBlock>;
-  hyperlink: Array<CtaContentResourcesHyperlink>;
-  inline: Array<CtaContentResourcesInline>;
-};
-
-export type CtaContentResourcesBlock = ResourceLink & {
-  __typename?: "CtaContentResourcesBlock";
-  sys: ResourceSys;
-};
-
-export type CtaContentResourcesHyperlink = ResourceLink & {
-  __typename?: "CtaContentResourcesHyperlink";
-  sys: ResourceSys;
-};
-
-export type CtaContentResourcesInline = ResourceLink & {
-  __typename?: "CtaContentResourcesInline";
-  sys: ResourceSys;
-};
-
 export type CtaCursorCollection = {
   __typename?: "CtaCursorCollection";
   items: Array<Maybe<Cta>>;
@@ -1951,11 +1944,34 @@ export type CtaCursorCollection = {
 export type CtaFilter = {
   AND?: InputMaybe<Array<InputMaybe<CtaFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<CtaFilter>>>;
-  content_contains?: InputMaybe<Scalars["String"]["input"]>;
-  content_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  content_not_contains?: InputMaybe<Scalars["String"]["input"]>;
+  buttonLabel?: InputMaybe<Scalars["String"]["input"]>;
+  buttonLabel_contains?: InputMaybe<Scalars["String"]["input"]>;
+  buttonLabel_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  buttonLabel_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  buttonLabel_not?: InputMaybe<Scalars["String"]["input"]>;
+  buttonLabel_not_contains?: InputMaybe<Scalars["String"]["input"]>;
+  buttonLabel_not_in?: InputMaybe<
+    Array<InputMaybe<Scalars["String"]["input"]>>
+  >;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  description_contains?: InputMaybe<Scalars["String"]["input"]>;
+  description_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  description_not?: InputMaybe<Scalars["String"]["input"]>;
+  description_not_contains?: InputMaybe<Scalars["String"]["input"]>;
+  description_not_in?: InputMaybe<
+    Array<InputMaybe<Scalars["String"]["input"]>>
+  >;
+  image_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
   sys?: InputMaybe<SysFilter>;
+  title?: InputMaybe<Scalars["String"]["input"]>;
+  title_contains?: InputMaybe<Scalars["String"]["input"]>;
+  title_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  title_not?: InputMaybe<Scalars["String"]["input"]>;
+  title_not_contains?: InputMaybe<Scalars["String"]["input"]>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   url?: InputMaybe<Scalars["String"]["input"]>;
   url_contains?: InputMaybe<Scalars["String"]["input"]>;
   url_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1989,6 +2005,8 @@ export type CtaLinkingCollectionsEntryCursorCollectionArgs = {
 };
 
 export enum CtaOrder {
+  ButtonLabelAsc = "buttonLabel_ASC",
+  ButtonLabelDesc = "buttonLabel_DESC",
   SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
   SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
   SysIdAsc = "sys_id_ASC",
@@ -1997,6 +2015,8 @@ export enum CtaOrder {
   SysPublishedAtDesc = "sys_publishedAt_DESC",
   SysPublishedVersionAsc = "sys_publishedVersion_ASC",
   SysPublishedVersionDesc = "sys_publishedVersion_DESC",
+  TitleAsc = "title_ASC",
+  TitleDesc = "title_DESC",
   UrlAsc = "url_ASC",
   UrlDesc = "url_DESC",
 }
@@ -3945,8 +3965,17 @@ export type GetBlogPostBySlugQuery = {
                 }
               | {
                   __typename: "Cta";
+                  title?: string | null;
+                  description?: string | null;
+                  buttonLabel?: string | null;
                   url?: string | null;
-                  content?: { __typename?: "CtaContent"; json: any } | null;
+                  image?: {
+                    __typename?: "Asset";
+                    url?: string | null;
+                    title?: string | null;
+                    width?: number | null;
+                    height?: number | null;
+                  } | null;
                   sys: { __typename?: "Sys"; id: string };
                 }
               | {
@@ -3976,8 +4005,17 @@ export type GetBlogPostBySlugQuery = {
                 }
               | {
                   __typename: "Cta";
+                  title?: string | null;
+                  description?: string | null;
+                  buttonLabel?: string | null;
                   url?: string | null;
-                  content?: { __typename?: "CtaContent"; json: any } | null;
+                  image?: {
+                    __typename?: "Asset";
+                    url?: string | null;
+                    title?: string | null;
+                    width?: number | null;
+                    height?: number | null;
+                  } | null;
                   sys: { __typename?: "Sys"; id: string };
                 }
               | {
@@ -4536,9 +4574,15 @@ export const GetBlogPostBySlugDocument = gql`
                   id
                 }
                 ... on Cta {
+                  title
+                  description
+                  buttonLabel
                   url
-                  content {
-                    json
+                  image {
+                    url
+                    title
+                    width
+                    height
                   }
                 }
               }
@@ -4548,9 +4592,15 @@ export const GetBlogPostBySlugDocument = gql`
                   id
                 }
                 ... on Cta {
+                  title
+                  description
+                  buttonLabel
                   url
-                  content {
-                    json
+                  image {
+                    url
+                    title
+                    width
+                    height
                   }
                 }
               }

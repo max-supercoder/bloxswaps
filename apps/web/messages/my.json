@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Pos Tanpa Tajuk"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Kandungan"
+        "TITLE": "Kandungan",
+        "ON_THIS_PAGE": "Pada halaman ini",
+        "SECTION_NUMBER": "Bahagian {number}",
+        "PERCENT_READ": "{percent, number}% dibaca",
+        "PROGRESS_LABEL": "Kemajuan pembacaan"
       },
       "ALSO_READ": {
         "TITLE": "Baca Juga",
         "VIEW_MORE": "Lihat Lagi"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Kembali ke Blog",
-        "SUMMARY_LABEL": "Ringkasan Pantas",
+        "SUMMARY_LABEL": "Ringkasan Artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan pos blog",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Pengarang",
-        "BY_AUTHOR_PREFIX": "Oleh ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Anda Mungkin Juga ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Mod Pratonton Aktif",
         "DESCRIPTION": "Anda sedang melihat kandungan draf."
+      },
+      "CTA": {
+        "TITLE": "Meniaga item MM2 dengan segera",
+        "DESCRIPTION": "Tiada orang tengah, tiada penipuan. Bot berdagang dalam beberapa saat.",
+        "BUTTON": "Meniaga barangan MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Adakah artikel ini membantu?",
+        "YES": "Ya",
+        "NO": "Tidak",
+        "THANKS_POSITIVE": "Terima kasih, saya gembira ia membantu.",
+        "THANKS_NEGATIVE": "Terima kasih, kami akan mengusahakannya."
       }
     },
     "BLOG_INDEX": {

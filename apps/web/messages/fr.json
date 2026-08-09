@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Poste sans titre"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Contenu"
+        "TITLE": "Contenu",
+        "ON_THIS_PAGE": "Sur cette page",
+        "SECTION_NUMBER": "Section {number}",
+        "PERCENT_READ": "{percent, number} % lu",
+        "PROGRESS_LABEL": "Progression de la lecture"
       },
       "ALSO_READ": {
         "TITLE": "À lire également",
         "VIEW_MORE": "Voir plus"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Retour au blog",
-        "SUMMARY_LABEL": "Résumé rapide",
+        "SUMMARY_LABEL": "Résumé de l'article",
         "DEFAULT_COVER_IMAGE_ALT": "Image de couverture de l'article de blog",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Auteur",
-        "BY_AUTHOR_PREFIX": "Par ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Vous pourriez aussi ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "apprécier",
         "LATEST_ARTICLES_TITLE_PREFIX": "Derniers ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Mode de prévisualisation actif",
         "DESCRIPTION": "Vous consultez le projet de contenu."
+      },
+      "CTA": {
+        "TITLE": "Échangez instantanément des objets MM2",
+        "DESCRIPTION": "Pas d'intermédiaire, pas d'arnaque. Le bot effectue les transactions en quelques secondes.",
+        "BUTTON": "Échanger des objets MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Cet article vous a-t-il été utile ?",
+        "YES": "Oui",
+        "NO": "Non",
+        "THANKS_POSITIVE": "Merci, je suis ravi que cela vous ait aidé.",
+        "THANKS_NEGATIVE": "Merci, nous allons nous en occuper."
       }
     },
     "BLOG_INDEX": {

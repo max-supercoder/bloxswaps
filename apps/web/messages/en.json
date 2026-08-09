@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Untitled Post"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Contents"
+        "TITLE": "Contents",
+        "ON_THIS_PAGE": "On this page",
+        "SECTION_NUMBER": "Section {number}",
+        "PERCENT_READ": "{percent, number}% read",
+        "PROGRESS_LABEL": "Reading progress"
       },
       "ALSO_READ": {
         "TITLE": "Also Read",
         "VIEW_MORE": "View More"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Back to Blog",
-        "SUMMARY_LABEL": "Quick Summary",
+        "SUMMARY_LABEL": "Article Summary",
         "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
-        "BY_AUTHOR_PREFIX": "By ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "You Might Also ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Enjoy",
         "LATEST_ARTICLES_TITLE_PREFIX": "Latest ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Preview Mode Active",
         "DESCRIPTION": "You are viewing draft content."
+      },
+      "CTA": {
+        "TITLE": "Trade MM2 items instantly",
+        "DESCRIPTION": "No middleman, no scams. Bot trades in seconds.",
+        "BUTTON": "Trade MM2 items"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Was this article helpful?",
+        "YES": "Yes",
+        "NO": "No",
+        "THANKS_POSITIVE": "Thanks, glad it helped.",
+        "THANKS_NEGATIVE": "Thanks, we'll work on this one."
       }
     },
     "BLOG_INDEX": {

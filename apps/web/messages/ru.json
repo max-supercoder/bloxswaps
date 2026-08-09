@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Пост без названия"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Содержание"
+        "TITLE": "Содержание",
+        "ON_THIS_PAGE": "На этой странице",
+        "SECTION_NUMBER": "Раздел {number}",
+        "PERCENT_READ": "{percent, number}% прочитано",
+        "PROGRESS_LABEL": "Прогресс чтения"
       },
       "ALSO_READ": {
         "TITLE": "Читайте также",
         "VIEW_MORE": "Показать больше"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Назад к блогу",
-        "SUMMARY_LABEL": "Краткое резюме",
+        "SUMMARY_LABEL": "Краткое содержание статьи",
         "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Автор",
-        "BY_AUTHOR_PREFIX": "По ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Вам также может ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "понравиться",
         "LATEST_ARTICLES_TITLE_PREFIX": "Последние ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",
         "DESCRIPTION": "Вы просматриваете проект содержания."
+      },
+      "CTA": {
+        "TITLE": "Мгновенная торговля предметами MM2",
+        "DESCRIPTION": "Без посредников, без мошенничества. Бот совершает сделки за секунды.",
+        "BUTTON": "Торговля предметами MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Была ли эта статья полезной?",
+        "YES": "Да",
+        "NO": "Нет",
+        "THANKS_POSITIVE": "Спасибо, рад, что это помогло.",
+        "THANKS_NEGATIVE": "Спасибо, мы над этим поработаем."
       }
     },
     "BLOG_INDEX": {

@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Post Tanpa Judul"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Isi"
+        "TITLE": "Isi",
+        "ON_THIS_PAGE": "Di halaman ini",
+        "SECTION_NUMBER": "Bagian {number}",
+        "PERCENT_READ": "{percent, number}% dibaca",
+        "PROGRESS_LABEL": "Kemajuan membaca"
       },
       "ALSO_READ": {
         "TITLE": "Baca Juga",
         "VIEW_MORE": "Lihat Lainnya"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Kembali ke Blog",
-        "SUMMARY_LABEL": "Ringkasan Singkat",
+        "SUMMARY_LABEL": "Ringkasan Artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Gambar sampul post blog",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Penulis",
-        "BY_AUTHOR_PREFIX": "Oleh ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Mungkin Anda Juga ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Mode Pratinjau Aktif",
         "DESCRIPTION": "Anda sedang melihat konten draf."
+      },
+      "CTA": {
+        "TITLE": "Tukar item MM2 secara instan",
+        "DESCRIPTION": "Tanpa perantara, tanpa penipuan. Bot melakukan perdagangan dalam hitungan detik.",
+        "BUTTON": "Perdagangkan item MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Apakah artikel ini bermanfaat?",
+        "YES": "Ya",
+        "NO": "Tidak",
+        "THANKS_POSITIVE": "Terima kasih, senang bisa membantu.",
+        "THANKS_NEGATIVE": "Terima kasih, kami akan mengerjakannya."
       }
     },
     "BLOG_INDEX": {

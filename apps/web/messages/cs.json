@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Příspěvek bez názvu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Obsah"
+        "TITLE": "Obsah",
+        "ON_THIS_PAGE": "Na této stránce",
+        "SECTION_NUMBER": "Sekce {number}",
+        "PERCENT_READ": "{percent, number}% přečteno",
+        "PROGRESS_LABEL": "Průběh čtení"
       },
       "ALSO_READ": {
         "TITLE": "Přečtěte si také",
         "VIEW_MORE": "Zobrazit více"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Zpět na blog",
-        "SUMMARY_LABEL": "Rychlé shrnutí",
+        "SUMMARY_LABEL": "Shrnutí článku",
         "DEFAULT_COVER_IMAGE_ALT": "Titulní obrázek příspěvku na blogu",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Od autora ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Mohlo by se vám také ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "líbit",
         "LATEST_ARTICLES_TITLE_PREFIX": "Nejnovější ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Režim náhledu je aktivní",
         "DESCRIPTION": "Prohlížíte koncept obsahu."
+      },
+      "CTA": {
+        "TITLE": "Okamžitě obchodujte s položkami MM2",
+        "DESCRIPTION": "Žádní zprostředkovatelé, žádné podvody. Bot provádí obchody během několika sekund.",
+        "BUTTON": "Obchodujte s položkami MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Byl tento článek užitečný?",
+        "YES": "Ano",
+        "NO": "Ne",
+        "THANKS_POSITIVE": "Díky, jsem rád, že to pomohlo.",
+        "THANKS_NEGATIVE": "Děkujeme, zapracujeme na tom."
       }
     },
     "BLOG_INDEX": {

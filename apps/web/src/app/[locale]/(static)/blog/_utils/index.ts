@@ -7,6 +7,7 @@ import type {
   BlogPageItem,
   FeaturedBlogItem,
   RelatedPostItem,
+  ResolvedArticleCta,
   ResolvedFaqItem,
   ResolvedPostTag,
 } from "./types";
@@ -472,6 +473,19 @@ const getRelatedPosts = async (
 export function getFaqItems(post: BlogPageItem): ResolvedFaqItem[] {
   return (post?.faqCollection?.items ?? []).filter(
     (item): item is ResolvedFaqItem => !!item?.question && !!item.answer,
+  );
+}
+
+export function getArticleCta(post: BlogPageItem): ResolvedArticleCta | null {
+  const entries = post?.body?.links?.entries;
+  return (
+    [...(entries?.block ?? []), ...(entries?.inline ?? [])].find(
+      (entry): entry is ResolvedArticleCta =>
+        entry?.__typename === "Cta" &&
+        !!entry.title &&
+        !!entry.buttonLabel &&
+        !!entry.url,
+    ) ?? null
   );
 }
 

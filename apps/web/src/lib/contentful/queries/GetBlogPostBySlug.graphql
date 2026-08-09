@@ -46,9 +46,15 @@ query GetBlogPostBySlug(
                   id
                 }
                 ... on Cta {
+                  title
+                  description
+                  buttonLabel
                   url
-                  content {
-                    json
+                  image {
+                    url
+                    title
+                    width
+                    height
                   }
                 }
               }
@@ -58,9 +64,15 @@ query GetBlogPostBySlug(
                   id
                 }
                 ... on Cta {
+                  title
+                  description
+                  buttonLabel
                   url
-                  content {
-                    json
+                  image {
+                    url
+                    title
+                    width
+                    height
                   }
                 }
               }

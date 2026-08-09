@@ -736,18 +736,19 @@
         "UNTITLED_POST": "बिना शीर्षक पोस्ट"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "विषय-सूची"
+        "TITLE": "विषय-सूची",
+        "ON_THIS_PAGE": "इस पृष्ठ पर",
+        "SECTION_NUMBER": "अनुभाग {number}",
+        "PERCENT_READ": "{percent, number}% पढ़ा",
+        "PROGRESS_LABEL": "पठन प्रगति"
       },
       "ALSO_READ": {
         "TITLE": "यह भी पढ़ें",
         "VIEW_MORE": "और देखें"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "ब्लॉग पर वापस जाएं",
-        "SUMMARY_LABEL": "त्वरित सारांश",
+        "SUMMARY_LABEL": "लेख सारांश",
         "DEFAULT_COVER_IMAGE_ALT": "ब्लॉग पोस्ट कवर इमेज",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "लेखक",
-        "BY_AUTHOR_PREFIX": "लेखक: ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "आपको यह भी ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "पसंद आ सकता है",
         "LATEST_ARTICLES_TITLE_PREFIX": "नवीनतम ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "प्रीव्यू मोड सक्रिय",
         "DESCRIPTION": "आप ड्राफ़्ट कंटेंट देख रहे हैं।"
+      },
+      "CTA": {
+        "TITLE": "MM2 आइटम्स का तुरंत व्यापार करें",
+        "DESCRIPTION": "कोई बिचौलिया नहीं, कोई घोटाला नहीं। बॉट सेकंडों में ट्रेड करता है।",
+        "BUTTON": "MM2 आइटम का व्यापार करें"
+      },
+      "FEEDBACK": {
+        "QUESTION": "क्या यह लेख सहायक था?",
+        "YES": "हाँ",
+        "NO": "नहीं",
+        "THANKS_POSITIVE": "धन्यवाद, प्रसन्न हूँ कि यह सहायक रहा।",
+        "THANKS_NEGATIVE": "धन्यवाद, हम इस पर काम करेंगे।"
       }
     },
     "BLOG_INDEX": {

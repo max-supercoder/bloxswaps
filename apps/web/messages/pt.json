@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Posto sem título"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Conteúdo"
+        "TITLE": "Conteúdo",
+        "ON_THIS_PAGE": "Nesta página",
+        "SECTION_NUMBER": "Secção {number}",
+        "PERCENT_READ": "{percent, number}% lido",
+        "PROGRESS_LABEL": "Progresso da leitura"
       },
       "ALSO_READ": {
         "TITLE": "Leia também",
         "VIEW_MORE": "Ver mais"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Voltar ao Blogue",
-        "SUMMARY_LABEL": "Resumo rápido",
+        "SUMMARY_LABEL": "Resumo do artigo",
         "DEFAULT_COVER_IMAGE_ALT": "Imagem de capa do post do blogue",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Por ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Também pode ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "gostar",
         "LATEST_ARTICLES_TITLE_PREFIX": "Artigos mais ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Modo de pré-visualização ativo",
         "DESCRIPTION": "Está a ver o projeto de conteúdo."
+      },
+      "CTA": {
+        "TITLE": "Negocie itens MM2 instantaneamente",
+        "DESCRIPTION": "Sem intermediários, sem fraudes. O bot realiza transações em segundos.",
+        "BUTTON": "Negociar itens MM2"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Este artigo foi útil?",
+        "YES": "Sim",
+        "NO": "Não",
+        "THANKS_POSITIVE": "Obrigado, ainda bem que ajudou.",
+        "THANKS_NEGATIVE": "Obrigado, vamos tratar disto."
       }
     },
     "BLOG_INDEX": {

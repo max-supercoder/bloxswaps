@@ -11,6 +11,22 @@ export type BlogPageItem = NonNullable<
   GetBlogPostBySlugQuery["blogCollection"]
 >["items"][number];
 
+export type BlogBodyLinks = NonNullable<
+  NonNullable<BlogPageItem>["body"]
+>["links"];
+
+type BlogCta = Extract<
+  NonNullable<NonNullable<BlogBodyLinks>["entries"]["block"][number]>,
+  { __typename: "Cta" }
+>;
+
+// A CTA renders only once it can produce a headline, a label and a destination.
+export type ResolvedArticleCta = BlogCta & {
+  title: NonNullable<BlogCta["title"]>;
+  buttonLabel: NonNullable<BlogCta["buttonLabel"]>;
+  url: NonNullable<BlogCta["url"]>;
+};
+
 export type BlogCollectionItem = NonNullable<
   NonNullable<GetBlogPostCollectionQuery["blogCollection"]>["items"][number]
 >;

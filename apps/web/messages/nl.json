@@ -736,18 +736,19 @@
         "UNTITLED_POST": "Post zonder titel"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Inhoud"
+        "TITLE": "Inhoud",
+        "ON_THIS_PAGE": "Op deze pagina",
+        "SECTION_NUMBER": "Sectie {number}",
+        "PERCENT_READ": "{percent, number}% gelezen",
+        "PROGRESS_LABEL": "Leesvoortgang"
       },
       "ALSO_READ": {
         "TITLE": "Lees ook",
         "VIEW_MORE": "Meer bekijken"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Terug naar blog",
-        "SUMMARY_LABEL": "Korte samenvatting",
+        "SUMMARY_LABEL": "Samenvatting van het artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Auteur",
-        "BY_AUTHOR_PREFIX": "Door ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Misschien vind je dit ook ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Interessant",
         "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
@@ -760,6 +761,18 @@
       "PREVIEW_MODE": {
         "TITLE": "Voorbeeldmodus actief",
         "DESCRIPTION": "Je bekijkt conceptinhoud."
+      },
+      "CTA": {
+        "TITLE": "Verhandel MM2-items direct",
+        "DESCRIPTION": "Geen tussenpersonen, geen oplichting. De bot voert transacties binnen enkele seconden uit.",
+        "BUTTON": "MM2-items verhandelen"
+      },
+      "FEEDBACK": {
+        "QUESTION": "Was dit artikel nuttig?",
+        "YES": "Ja",
+        "NO": "Nee",
+        "THANKS_POSITIVE": "Bedankt, fijn dat het heeft geholpen.",
+        "THANKS_NEGATIVE": "Bedankt, we gaan hiermee aan de slag."
       }
     },
     "BLOG_INDEX": {
