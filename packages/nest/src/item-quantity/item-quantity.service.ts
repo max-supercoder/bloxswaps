@@ -63,7 +63,8 @@ export class ItemQuantityService {
     snapshot: BotInventoriesSnapshot,
   ): ItemFullQuantity {
     let appAvailableQuantity = 0;
-    let heldQuantity = 0;
+    let inventoryQuantity = 0;
+    let inventoryQuantityOnline = 0;
     let inProgressAppQuantity = 0;
     let inProgressUserQuantity = 0;
 
@@ -75,8 +76,10 @@ export class ItemQuantityService {
       if (bot.isLive) {
         const available = inventory - inProgressApp;
         if (available > 0) appAvailableQuantity += available;
+        inventoryQuantityOnline += inventory;
       }
-      heldQuantity += inventory;
+      // Not gated on isLive — an offline bot's stock still counts against stockLimit
+      inventoryQuantity += inventory;
       inProgressAppQuantity += inProgressApp;
       inProgressUserQuantity += inProgressUser;
     }
@@ -85,9 +88,10 @@ export class ItemQuantityService {
       appAvailableQuantity,
       userAvailableQuantity: Math.max(
         0,
-        item.stockLimit - (heldQuantity + inProgressUserQuantity),
+        item.stockLimit - (inventoryQuantity + inProgressUserQuantity),
       ),
-      heldQuantity,
+      inventoryQuantity,
+      inventoryQuantityOnline,
       inProgressAppQuantity,
       inProgressUserQuantity,
     };

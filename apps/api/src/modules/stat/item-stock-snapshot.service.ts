@@ -39,7 +39,7 @@ export class ItemStockSnapshotService {
     this.isRecording = true;
     const startedAt = Date.now();
     try {
-      if (!(await this.acquireLock())) return; // Another instance owns this tick
+      if (!(await this.acquireTickLock())) return; // Another instance owns this tick
 
       const items = await this.itemService.getCachedItemDetails();
       if (!items.length) return;
@@ -66,7 +66,8 @@ export class ItemStockSnapshotService {
             appAvailableQuantity: quantities.appAvailableQuantity,
             userAvailableQuantity: quantities.userAvailableQuantity,
             stockLimit: item.stockLimit,
-            heldQuantity: quantities.heldQuantity,
+            inventoryQuantity: quantities.inventoryQuantity,
+            inventoryQuantityOnline: quantities.inventoryQuantityOnline,
             inProgressAppQuantity: quantities.inProgressAppQuantity,
             inProgressUserQuantity: quantities.inProgressUserQuantity,
           } satisfies Prisma.ItemStockSnapshotCreateManyInput,
@@ -110,7 +111,7 @@ export class ItemStockSnapshotService {
    * of them recording. Never released explicitly — releasing a lock that already expired mid-run
    * would hand a second instance a lock this one still believes it holds.
    */
-  private async acquireLock() {
+  private async acquireTickLock() {
     const acquired = await this.redis
       .getClient()
       .set(ITEM_STOCK_RECORDER_LOCK_KEY, "1", {
@@ -132,7 +133,8 @@ export class ItemStockSnapshotService {
       quantities.appAvailableQuantity,
       quantities.userAvailableQuantity,
       stockLimit,
-      quantities.heldQuantity,
+      quantities.inventoryQuantity,
+      quantities.inventoryQuantityOnline,
       quantities.inProgressAppQuantity,
       quantities.inProgressUserQuantity,
     ].join("|");

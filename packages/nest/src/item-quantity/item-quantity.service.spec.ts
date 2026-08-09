@@ -30,14 +30,15 @@ const quantitiesFor = async (snapshot: BotInventoriesSnapshot) =>
   (await withSnapshot(snapshot).getFullQuantities([ITEM]))[ITEM.id];
 
 describe("getFullQuantities", () => {
-  it("counts an offline bot's stock in held but not in sellable", async () => {
+  it("counts an offline bot's stock in inventory but not in sellable", async () => {
     const q = await quantitiesFor({
       live: bot(true, { sword: 3 }),
       offline: bot(false, { sword: 5 }),
     });
-    expect(q.heldQuantity).toBe(8); // both bots
+    expect(q.inventoryQuantity).toBe(8); // both bots
+    expect(q.inventoryQuantityOnline).toBe(3); // live bot only
     expect(q.appAvailableQuantity).toBe(3); // live bot only
-    expect(q.userAvailableQuantity).toBe(12); // 20 - (8 held + 0 inbound)
+    expect(q.userAvailableQuantity).toBe(12); // 20 - (8 in inventory + 0 inbound)
   });
 
   it("clamps per-bot sellable at zero when in-progress-app exceeds inventory", async () => {
@@ -45,7 +46,23 @@ describe("getFullQuantities", () => {
     const q = await quantitiesFor({ a: bot(true, { sword: 2 }, { sword: 5 }) });
     expect(q.appAvailableQuantity).toBe(0);
     expect(q.inProgressAppQuantity).toBe(5);
-    expect(q.heldQuantity).toBe(2);
+    expect(q.inventoryQuantity).toBe(2);
+    expect(q.inventoryQuantityOnline).toBe(2); // the clamp must not hide stock the bot holds
+  });
+
+  it("tracks online inventory when an over-committed bot goes offline", async () => {
+    // Both snapshots agree on every other number, so inventoryQuantityOnline is the only thing
+    // separating "stock is live but unsellable" from "stock is stranded on a dead bot".
+    const live = await quantitiesFor({
+      a: bot(true, { sword: 2 }, { sword: 5 }),
+    });
+    const offline = await quantitiesFor({
+      a: bot(false, { sword: 2 }, { sword: 5 }),
+    });
+
+    expect(offline.inventoryQuantityOnline).toBe(0);
+    expect(live.inventoryQuantityOnline).toBe(2);
+    expect({ ...live, inventoryQuantityOnline: 0 }).toEqual(offline);
   });
 
   it("clamps headroom at zero when holdings plus inbound exceed the stock limit", async () => {
@@ -63,7 +80,8 @@ describe("getFullQuantities", () => {
       b: bot(true, { sword: 6 }, {}, { sword: 3 }),
     });
     expect(q).toEqual({
-      heldQuantity: 10, // 4 + 6
+      inventoryQuantity: 10, // 4 + 6
+      inventoryQuantityOnline: 10, // both bots live
       inProgressAppQuantity: 1, // 1 + 0
       inProgressUserQuantity: 5, // 2 + 3
       appAvailableQuantity: 9, // (4-1) + (6-0)
@@ -74,7 +92,8 @@ describe("getFullQuantities", () => {
   it("reports an empty snapshot as full headroom and no stock", async () => {
     const q = await quantitiesFor({});
     expect(q).toEqual({
-      heldQuantity: 0,
+      inventoryQuantity: 0,
+      inventoryQuantityOnline: 0,
       inProgressAppQuantity: 0,
       inProgressUserQuantity: 0,
       appAvailableQuantity: 0,

@@ -13,10 +13,11 @@ export type ItemQuantities = Record<ItemDetails["id"], ItemQuantity>;
  * The two published availabilities plus the raw components they're derived from. Availability
  * alone can't be inverted back to these — userAvailableQuantity clamps at 0 and
  * appAvailableQuantity both filters to live bots and clamps per bot — so anything recording
- * stock state needs all five.
+ * stock state needs all six.
  */
 export interface ItemFullQuantity extends ItemQuantity {
-  heldQuantity: number;
+  inventoryQuantity: number;
+  inventoryQuantityOnline: number;
   inProgressAppQuantity: number;
   inProgressUserQuantity: number;
 }
