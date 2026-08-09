@@ -275,7 +275,7 @@ export class StatService {
         SELECT
           ${since}::timestamptz AS captured_at,
           s.app_available_quantity, s.user_available_quantity,
-          s.held_quantity, s.stock_limit,
+          s.inventory_quantity, s.inventory_quantity_online, s.stock_limit,
           s.in_progress_app_quantity, s.in_progress_user_quantity,
           p.market_price, p.buy_price, p.sell_price
         FROM item_stock_snapshot s
@@ -290,7 +290,7 @@ export class StatService {
         SELECT
           s.captured_at,
           s.app_available_quantity, s.user_available_quantity,
-          s.held_quantity, s.stock_limit,
+          s.inventory_quantity, s.inventory_quantity_online, s.stock_limit,
           s.in_progress_app_quantity, s.in_progress_user_quantity,
           p.market_price, p.buy_price, p.sell_price
         FROM item_stock_snapshot s
@@ -320,8 +320,10 @@ export class StatService {
         date_bin(${bucket}::interval, captured_at, ${since}::timestamptz) AS "capturedAt",
         MIN(app_available_quantity) AS "appAvailableQuantity",
         MIN(user_available_quantity) AS "userAvailableQuantity",
-        (array_agg(held_quantity ORDER BY captured_at DESC))[1]
-          AS "heldQuantity",
+        (array_agg(inventory_quantity ORDER BY captured_at DESC))[1]
+          AS "inventoryQuantity",
+        (array_agg(inventory_quantity_online ORDER BY captured_at DESC))[1]
+          AS "inventoryQuantityOnline",
         (array_agg(stock_limit ORDER BY captured_at DESC))[1]
           AS "stockLimit",
         (array_agg(in_progress_app_quantity ORDER BY captured_at DESC))[1]

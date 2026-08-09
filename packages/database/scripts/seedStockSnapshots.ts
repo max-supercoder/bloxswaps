@@ -58,6 +58,10 @@ const CHURN_PER_DAY = 0.25;
 // Ceiling on in-progress quantities, as a fraction of the stock limit.
 const IN_PROGRESS_SHARE = 0.1;
 
+// How often a sample lands during a bot outage, and the most of our stock one can strand.
+const OFFLINE_EPISODE_CHANCE = 0.04;
+const OFFLINE_SHARE = 0.6;
+
 // Cycles the mean-reverting item completes over the window, and how far it swings from
 // target as a fraction of the limit. Amplitude stays under 0.5 so it never touches an edge.
 const REVERSION_CYCLES = 4;
@@ -184,11 +188,27 @@ function stockState(held: number, stockLimit: ItemDetails["stockLimit"]) {
     randomInt(maxInProgress),
   );
 
+  // Occasionally strand part of the stock on a bot that has gone offline, so the data
+  // exercises the case the online split exists to expose: nothing sellable despite
+  // holding plenty, because the bots holding it are down.
+  const stranded =
+    Math.random() < OFFLINE_EPISODE_CHANCE
+      ? Math.min(held, 1 + randomInt(Math.round(held * OFFLINE_SHARE)))
+      : 0;
+  const inventoryQuantityOnline = held - stranded;
+
   return {
-    heldQuantity: held,
+    inventoryQuantity: held,
+    inventoryQuantityOnline,
     inProgressAppQuantity,
     inProgressUserQuantity,
-    appAvailableQuantity: clamp(held - inProgressAppQuantity, stockLimit),
+    // Live bots only, per the column's definition — stock on an offline bot is held
+    // but not sellable
+    appAvailableQuantity: clamp(
+      inventoryQuantityOnline - inProgressAppQuantity,
+      stockLimit,
+    ),
+    // Headroom is about everything we hold, online or not
     userAvailableQuantity: clamp(
       stockLimit - held - inProgressUserQuantity,
       stockLimit,

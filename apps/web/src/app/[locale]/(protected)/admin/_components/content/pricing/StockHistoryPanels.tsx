@@ -46,7 +46,8 @@ const RIBBON_FRACTION = 0.05;
 
 type StockDatum = {
   ts: number;
-  held: number;
+  inventory: number;
+  inventoryOnline: number;
   limit: number;
   appAvailable: number;
   userAvailable: number;
@@ -128,7 +129,8 @@ function ChartTooltip({
       {point.limit != null && (
         <>
           <div className="mt-0.5 font-semibold">
-            {point.held} / {point.limit} held · {Math.round(fill * 100)}% full
+            {point.inventory} / {point.limit} held · {Math.round(fill * 100)}%
+            full
           </div>
           <div className="text-muted">
             {point.appAvailable} sellable · {point.userAvailable} buyable
@@ -139,8 +141,17 @@ function ChartTooltip({
               {point.reservedOut} reserved out · {point.inbound} inbound
             </div>
           )}
+          {point.inventory > point.inventoryOnline && (
+            <div className="text-muted">
+              {point.inventory - point.inventoryOnline} stranded on offline bots
+            </div>
+          )}
           {point.appAvailable === 0 && (
-            <div style={{ color: COLOR_STOCKOUT }}>Stocked out</div>
+            <div style={{ color: COLOR_STOCKOUT }}>
+              {point.inventoryOnline === 0 && point.inventory > 0
+                ? "Stocked out — every holding bot is offline"
+                : "Stocked out"}
+            </div>
           )}
           {point.userAvailable === 0 && (
             <div style={{ color: COLOR_SATURATED }}>Saturated</div>
@@ -257,7 +268,8 @@ export default function StockHistoryPanels({
 }) {
   const stock: StockDatum[] = points.map((point) => ({
     ts: new Date(point.capturedAt).getTime(),
-    held: point.heldQuantity,
+    inventory: point.inventoryQuantity,
+    inventoryOnline: point.inventoryQuantityOnline,
     limit: point.stockLimit,
     appAvailable: point.appAvailableQuantity,
     userAvailable: point.userAvailableQuantity,
@@ -280,7 +292,10 @@ export default function StockHistoryPanels({
     }))
     .filter((day) => day.ts >= domain[0] && day.ts <= domain[1]);
 
-  const maxLimit = Math.max(...stock.map((d) => Math.max(d.limit, d.held)), 1);
+  const maxLimit = Math.max(
+    ...stock.map((d) => Math.max(d.limit, d.inventory)),
+    1,
+  );
   const ribbon = maxLimit * RIBBON_FRACTION;
   const stockouts = zeroRuns(stock, "appAvailable", domain[1]);
   const saturations = zeroRuns(stock, "userAvailable", domain[1]);
@@ -358,7 +373,7 @@ export default function StockHistoryPanels({
                   interpolating would invent stock levels that never existed. */}
               <Area
                 type="stepAfter"
-                dataKey="held"
+                dataKey="inventory"
                 stroke={COLOR_STOCK}
                 strokeWidth={1.5}
                 fill="url(#heldFill)"

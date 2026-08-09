@@ -143,7 +143,9 @@ export default function PricingPage() {
               <StatTile
                 label="Now"
                 value={
-                  latest ? `${latest.heldQuantity} / ${latest.stockLimit}` : "—"
+                  latest
+                    ? `${latest.inventoryQuantity} / ${latest.stockLimit}`
+                    : "—"
                 }
                 hint="held / stock limit"
               />

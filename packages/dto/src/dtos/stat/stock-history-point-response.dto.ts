@@ -9,7 +9,8 @@ export class StockHistoryPointResponseDto
       | "capturedAt"
       | "appAvailableQuantity"
       | "userAvailableQuantity"
-      | "heldQuantity"
+      | "inventoryQuantity"
+      | "inventoryQuantityOnline"
       | "stockLimit"
       | "inProgressAppQuantity"
       | "inProgressUserQuantity"
@@ -26,7 +27,12 @@ export class StockHistoryPointResponseDto
   userAvailableQuantity: ItemStockSnapshot["userAvailableQuantity"];
 
   @Expose()
-  heldQuantity: ItemStockSnapshot["heldQuantity"];
+  inventoryQuantity: ItemStockSnapshot["inventoryQuantity"];
+
+  // Stock stranded on offline bots is inventoryQuantity - this, which tells a real
+  // stockout apart from a bot being down
+  @Expose()
+  inventoryQuantityOnline: ItemStockSnapshot["inventoryQuantityOnline"];
 
   @Expose()
   stockLimit: ItemStockSnapshot["stockLimit"];
