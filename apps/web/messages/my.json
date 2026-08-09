@@ -52,11 +52,14 @@
       "SHOWING_RANGE": "Menunjukkan {start, number}–{end, number} daripada {total, number} item",
       "PREVIOUS": "Halaman sebelumnya",
       "NEXT": "Halaman seterusnya",
+      "PREV_LABEL": "Sebelum",
+      "NEXT_LABEL": "Seterusnya",
       "GO_TO_PAGE": "Pergi ke halaman {page, number}",
       "JUMP_BACK": "Undur {count, number} halaman",
       "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Tetapkan BloxSwaps sebagai Sumber Utama"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Dapatkan Syiling",
@@ -108,6 +111,7 @@
     "CONNECTION_ERROR": "Ralat berlaku semasa mendapatkan identiti Roblox. Semak sambungan anda."
   },
   "NAV": {
+    "TRADE": "Dagangan MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kod Pencipta",
     "VALUES": "Nilai",
@@ -551,7 +555,7 @@
       "META_KEYWORDS": "dagangan MM2, item Murder Mystery 2, FAQ BloxSwaps, MM2 Godlys, MM2 Chromas, dagangan MM2 selamat, dagangan MM2 segera",
       "QUESTIONS": {
         "Q1": "Apakah BloxSwaps?",
-        "A1": "BloxSwaps ialah platform dagangan <b> Murder Mystery 2 (MM2)</b> terbaik. Jika anda mencari cara pantas, selamat, dan mudah untuk menukar item MM2 anda kepada item lain yang anda mahu, BloxSwaps sedia membantu. Dagang pisau dan senjata yang tidak diingini dengan mudah, dan naik taraf kepada <b>godly</b> impian sambil kekal selamat daripada scam. Mari lihat apa yang menjadikan BloxSwaps pilihan utama komuniti <b>MM2</b>. <br></br> BloxSwaps ialah platform tempat pemain <b>Murder Mystery 2</b> boleh menukar item dalam permainan mereka serta-merta kepada item yang diingini. Sama ada anda memburu pisau Godly atau mahu menukar senjata Rare, BloxSwaps menyediakan penyelesaian lancar dan selamat untuk keperluan dagangan anda. Platform kami disesuaikan untuk <b>MM2</b>, memastikan dagangan pantas dengan ketelusan dan keselamatan penuh.",
+        "A1": "BloxSwaps ialah platform dagangan <b>Murder Mystery 2 (MM2)</b> terbaik. Jika anda mencari cara pantas, selamat, dan mudah untuk menukar item MM2 anda kepada item lain yang anda mahu, BloxSwaps sedia membantu. Dagang pisau dan senjata yang tidak diingini dengan mudah, dan naik taraf kepada <b>godly</b> impian sambil kekal selamat daripada scam. Mari lihat apa yang menjadikan BloxSwaps pilihan utama komuniti <b>MM2</b>. <br></br> BloxSwaps ialah platform tempat pemain <b>Murder Mystery 2</b> boleh menukar item dalam permainan mereka serta-merta kepada item yang diingini. Sama ada anda memburu pisau Godly atau mahu menukar senjata Rare, BloxSwaps menyediakan penyelesaian lancar dan selamat untuk keperluan dagangan anda. Platform kami disesuaikan untuk <b>MM2</b>, memastikan dagangan pantas dengan ketelusan dan keselamatan penuh.",
         "Q2": "Cara Berdagang dalam Murder Mystery 2",
         "A2": "Dagangan dalam Murder Mystery 2 ialah salah satu cara utama untuk mengumpul item rare dan bernilai. Untuk berdagang dengan pemain lain: <br></br><ol><li>Buka permainan MM2 di Roblox.</li><li>Cari pemain yang anda mahu berdagang dengannya.</li><li>Klik profil mereka dan pilih pilihan dagangan.</li><li>Kedua-dua pemain boleh menawarkan item, dan setelah dipersetujui, dagangan selesai.</li></ol><br></br>Walaupun dagangan dalam MM2 boleh menyeronokkan, mencari pemain dipercayai dan tawaran baik tidak selalu mudah. Di sinilah <b>BloxSwaps</b> membantu!",
         "Q3": "Cara Menggunakan BloxSwaps?",
@@ -634,11 +638,11 @@
       "SOMETHING_WENT_WRONG": "Sesuatu tidak kena"
     },
     "PRIVACY_POLICY": {
-      "META_TITLE": "Bloxswaps - Dasar Privasi",
+      "META_TITLE": "BloxSwaps - Dasar Privasi",
       "META_DESCRIPTION": "Lihat cara kami melindungi dan menggunakan data anda semasa menggunakan bot dagangan MM2 kami. Privasi dan keselamatan anda adalah keutamaan kami. Baca dasar penuh kami di sini.",
       "TITLE": "Dasar Privasi",
       "EFFECTIVE_DATE": "Tarikh Berkuat Kuasa: 1 Mei 2025",
-      "INTRO": "Di Bloxswaps, privasi anda penting bagi kami. Dasar Privasi ini menerangkan cara kami mengumpul, menggunakan dan melindungi maklumat anda.",
+      "INTRO": "Di BloxSwaps, privasi anda penting bagi kami. Dasar Privasi ini menerangkan cara kami mengumpul, menggunakan dan melindungi maklumat anda.",
       "SECTION_COLLECT_TITLE": "1. Apa Yang Kami Kumpul",
       "SECTION_COLLECT_BODY_1": "Kami mungkin mengumpul maklumat berikut:",
       "SECTION_COLLECT_ITEM_1": "Nama pengguna Roblox anda",
@@ -655,7 +659,7 @@
       "SECTION_USE_ITEM_3": "Menjejak dan mengesahkan dagangan",
       "SECTION_USE_BODY_2": "Kami tidak menjual atau berkongsi data peribadi anda dengan pihak ketiga.",
       "SECTION_COOKIES_TITLE": "3. Kuki",
-      "SECTION_COOKIES_BODY_1": "Bloxswaps mungkin menggunakan kuki untuk:",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps mungkin menggunakan kuki untuk:",
       "SECTION_COOKIES_ITEM_1": "Menyimpan maklumat sesi",
       "SECTION_COOKIES_ITEM_2": "Menjejak penggunaan tapak untuk penambahbaikan",
       "SECTION_COOKIES_BODY_2": "Anda boleh melumpuhkan kuki dalam pelayar anda, tetapi sesetengah ciri mungkin tidak berfungsi dengan betul.",
@@ -671,46 +675,46 @@
       "SECTION_CONTACT_BODY": "Untuk pertanyaan mengenai dasar ini, e-mel kami di:"
     },
     "REFUND_POLICY": {
-      "META_TITLE": "Bloxswaps - Dasar Bayaran Balik",
+      "META_TITLE": "BloxSwaps - Dasar Bayaran Balik",
       "META_DESCRIPTION": "Baca dasar bayaran balik kami untuk dagangan bot MM2. Fahami kelayakan, syarat dan cara memohon bayaran balik bagi kes yang layak.",
       "TITLE": "Dasar Bayaran Balik",
       "HEADLINE": "Tiada bayaran balik atau pembatalan dagangan akan diberikan.",
-      "PARAGRAPH_1": "Bloxswaps ialah platform dagangan yang membolehkan pengguna membeli dan menjual item MM2 kegemaran mereka dengan serta-merta. Sebaik sahaja anda menyelesaikan dagangan, item anda akan disenaraikan di tapak, membolehkan pengguna lain berdagang untuk mendapatkannya.",
+      "PARAGRAPH_1": "BloxSwaps ialah platform dagangan yang membolehkan pengguna membeli dan menjual item MM2 kegemaran mereka dengan serta-merta. Sebaik sahaja anda menyelesaikan dagangan, item anda akan disenaraikan di tapak, membolehkan pengguna lain berdagang untuk mendapatkannya.",
       "PARAGRAPH_2": "Ini menjadikan mustahil untuk anda membatalkan dagangan anda, kerana item anda mungkin telah pun dijual.",
       "NOTICE": "Sebelum menyelesaikan dagangan, sila buat penyelidikan anda dan pastikan anda berpuas hati!",
       "CONTACT_TITLE": "Hubungi Kami",
       "CONTACT_TEXT": "Jika anda mempunyai sebarang pertanyaan mengenai dasar bayaran balik kami, sila hubungi kami di:"
     },
     "TERMS_OF_SERVICE": {
-      "META_TITLE": "Bloxswaps - Terma Perkhidmatan",
+      "META_TITLE": "BloxSwaps - Terma Perkhidmatan",
       "META_DESCRIPTION": "Semak terma perkhidmatan kami sebelum menggunakan bot MM2. Fahami hak, tanggungjawab anda, dan cara kami mengendalikan pertikaian atau penyalahgunaan.",
       "TITLE": "Terma Perkhidmatan",
       "EFFECTIVE_DATE": "Tarikh Berkuat Kuasa: 1 Mei 2025",
-      "INTRO": "Selamat datang ke Bloxswaps. Dengan mengakses atau menggunakan laman web kami, anda bersetuju untuk mematuhi dan terikat dengan Terma Perkhidmatan berikut. Jika anda tidak bersetuju, sila jangan gunakan tapak ini.",
+      "INTRO": "Selamat datang ke BloxSwaps. Dengan mengakses atau menggunakan laman web kami, anda bersetuju untuk mematuhi dan terikat dengan Terma Perkhidmatan berikut. Jika anda tidak bersetuju, sila jangan gunakan tapak ini.",
       "SECTION_OVERVIEW_TITLE": "1. Gambaran Keseluruhan",
-      "SECTION_OVERVIEW_BODY_1": "Bloxswaps ialah platform dagangan automatik bebas yang direka untuk pemain permainan Roblox Murder Mystery 2 (MM2). Perkhidmatan kami memudahkan dagangan item dalam persekitaran yang berstruktur dan mesra pengguna.",
-      "SECTION_OVERVIEW_BODY_2": "Penting: Bloxswaps tidak bergabung dengan, disahkan oleh, atau dikendalikan oleh Roblox Corporation, Murder Mystery 2, atau mana-mana pembangun yang berkaitan.",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps ialah platform dagangan automatik bebas yang direka untuk pemain permainan Roblox Murder Mystery 2 (MM2). Perkhidmatan kami memudahkan dagangan item dalam persekitaran yang berstruktur dan mesra pengguna.",
+      "SECTION_OVERVIEW_BODY_2": "Penting: BloxSwaps tidak bergabung dengan, disahkan oleh, atau dikendalikan oleh Roblox Corporation, Murder Mystery 2, atau mana-mana pembangun yang berkaitan.",
       "SECTION_ELIGIBILITY_TITLE": "2. Kelayakan",
-      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 memerlukan anda berumur 13 tahun ke atas melainkan anda mendapat kebenaran ibu bapa. Perkara yang sama terpakai untuk Bloxswaps. Jika anda berumur di bawah 18 tahun, anda mesti mendapat kebenaran daripada ibu bapa atau penjaga.",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 memerlukan anda berumur 13 tahun ke atas melainkan anda mendapat kebenaran ibu bapa. Perkara yang sama terpakai untuk BloxSwaps. Jika anda berumur di bawah 18 tahun, anda mesti mendapat kebenaran daripada ibu bapa atau penjaga.",
       "SECTION_ACCOUNT_TITLE": "3. Akaun dan Penggunaan",
-      "SECTION_ACCOUNT_BODY_1": "Anda bertanggungjawab terhadap akaun Roblox anda dan sebarang aktiviti yang dijalankan melalui Bloxswaps. Anda mengakui bahawa Bloxswaps tidak mengakses akaun Roblox anda, dan keselamatan akaun anda adalah tanggungjawab anda.",
+      "SECTION_ACCOUNT_BODY_1": "Anda bertanggungjawab terhadap akaun Roblox anda dan sebarang aktiviti yang dijalankan melalui BloxSwaps. Anda mengakui bahawa BloxSwaps tidak mengakses akaun Roblox anda, dan keselamatan akaun anda adalah tanggungjawab anda.",
       "SECTION_ACCOUNT_AGREE_INTRO": "Anda bersetuju untuk tidak:",
       "SECTION_ACCOUNT_ITEM_1": "Cuba mengeksploitasi, menggodam, atau menyongsangkan kejuruteraan platform.",
       "SECTION_ACCOUNT_ITEM_2": "Menggunakan alat automatik (bot/skrip) yang mengganggu perkhidmatan.",
       "SECTION_ACCOUNT_ITEM_3": "Terlibat dalam penipuan, tingkah laku mengelirukan, atau penyalahgunaan terhadap pengguna lain.",
       "SECTION_TRADING_TITLE": "4. Penafian Dagangan",
-      "SECTION_TRADING_BODY": "Bloxswaps memudahkan dagangan menggunakan mekanik dalam permainan tetapi tidak dapat menjamin ketersediaan, nilai, atau kekal item dalam permainan.",
+      "SECTION_TRADING_BODY": "BloxSwaps memudahkan dagangan menggunakan mekanik dalam permainan tetapi tidak dapat menjamin ketersediaan, nilai, atau kekal item dalam permainan.",
       "SECTION_TRADING_ITEM_1": "Semua dagangan adalah muktamad setelah diproses.",
       "SECTION_TRADING_ITEM_2": "Kami tidak bertanggungjawab terhadap perubahan dalam permainan atau larangan yang berkaitan dengan dasar Roblox atau MM2.",
       "SECTION_AFFILIATION_TITLE": "5. Tiada Gabungan",
-      "SECTION_AFFILIATION_BODY": "Bloxswaps ialah perkhidmatan bebas. Kami tidak berkaitan dengan:",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps ialah perkhidmatan bebas. Kami tidak berkaitan dengan:",
       "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
       "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
       "SECTION_AFFILIATION_ITEM_3": "Mana-mana pembangun atau studio yang berkaitan dengan entiti ini",
       "SECTION_MODIFICATIONS_TITLE": "6. Pengubahsuaian",
       "SECTION_MODIFICATIONS_BODY": "Kami berhak untuk mengemas kini atau mengubah suai Terma ini pada bila-bila masa. Penggunaan perkhidmatan yang berterusan menandakan penerimaan terma yang disemak.",
       "SECTION_LIABILITY_TITLE": "7. Had Liabiliti",
-      "SECTION_LIABILITY_BODY": "Setakat maksimum yang dibenarkan oleh undang-undang, Bloxswaps tidak bertanggungjawab terhadap:",
+      "SECTION_LIABILITY_BODY": "Setakat maksimum yang dibenarkan oleh undang-undang, BloxSwaps tidak bertanggungjawab terhadap:",
       "SECTION_LIABILITY_ITEM_1": "Item maya yang hilang",
       "SECTION_LIABILITY_ITEM_2": "Larangan/penggantungan akaun",
       "SECTION_LIABILITY_ITEM_3": "Masa henti platform atau ralat perkhidmatan",
@@ -733,6 +737,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Kandungan"
       },
+      "ALSO_READ": {
+        "TITLE": "Baca Juga",
+        "VIEW_MORE": "Lihat Lagi"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Kembali ke Blog",
         "SUMMARY_LABEL": "Ringkasan Pantas",
@@ -743,9 +751,9 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terkini",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan",
+        "FAQ_TITLE": "<accent>Soalan</accent> Lazim"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod Pratonton Aktif",
@@ -765,26 +773,38 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blog",
-        "MAIN_TITLE_PART_2": "Kami",
+        "MAIN_TITLE_PART_1": "Panduan & Berita",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Temui pandangan, kemas kini, dan kisah terkini daripada pasukan kami",
-        "LATEST_POST_TITLE_PART_1": "Pos",
-        "LATEST_POST_TITLE_PART_2": "Terkini",
-        "MORE_ARTICLES_TITLE_PART_1": "Lebih Banyak",
-        "MORE_ARTICLES_TITLE_PART_2": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_1": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_2": "Halaman"
+        "FEATURED_TITLE_PART_1": "Terserlah",
+        "FEATURED_TITLE_PART_2": "Artikel",
+        "BROWSE_TITLE_PART_1": "Telusuri mengikut",
+        "BROWSE_TITLE_PART_2": "Permainan",
+        "LATEST_TITLE_PART_1": "Terbaru",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel seterusnya"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, other {# artikel}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Panduan carian, nilai, kod...",
+        "CLEAR": "Bersihkan carian",
+        "POPULAR_GAMES": "Permainan Popular",
+        "SEE_ALL_RESULTS": "Lihat semua keputusan untuk \"{query}\"",
+        "NO_SUGGESTIONS": "Tiada artikel yang sepadan",
+        "RESULTS_TITLE_PART_1": "Carian",
+        "RESULTS_TITLE_PART_2": "Keputusan",
+        "NO_RESULTS": "Tiada artikel ditemui untuk \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Tiada pos blog ditemui buat masa ini.",
         "CHECK_BACK": "Semak semula nanti untuk kandungan baharu!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Sebelumnya",
-        "NEXT": "Seterusnya"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Baca artikel",
         "BY_AUTHOR_PREFIX": "Oleh "
       }
     },
@@ -807,7 +827,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Pos dalam",
         "DEFAULT_POST_IMAGE_ALT": "Imej pos",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "UNKNOWN_DATE": "Tarikh tidak diketahui"
       },
       "NO_POSTS": {
@@ -839,8 +858,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel oleh",
-        "DEFAULT_POST_IMAGE_ALT": "Imej pos",
-        "READ_ARTICLE_LINK": "Baca artikel"
+        "DEFAULT_POST_IMAGE_ALT": "Imej pos"
       },
       "NO_POSTS": {
         "MESSAGE": "Tiada artikel ditemui untuk pengarang ini.",
@@ -1426,7 +1444,7 @@
         },
         "HEADING_3": "Petua untuk Berdagang di Pelayan Dagangan MM2",
         "TIPS_INTRO": "Pelayan dagangan menempatkan anda di lobi yang penuh dengan pedagang aktif, yang bagus, tetapi dagangan yang buruk lebih teruk daripada tiada dagangan langsung. Mengetahui perkara yang perlu diperhatikan sebelum anda terjun membuat perbezaan besar.",
-        "TIPS_VALUES": "Kesilapan paling biasa yang dilakukan oleh pemain baru ialah tidak menyemak nilai barangan mereka sebelum berdagang. Barangan yang kelihatan mengagumkan mungkin mempunyai nilai rendah, manakala barangan yang kelihatan biasa mungkin bernilai jauh lebih tinggi. Sentiasa semak halaman nilai <valuesLink>MM2 yang dikemas kini sebelum menerima sebarang tawaran.",
+        "TIPS_VALUES": "Kesilapan paling biasa yang dilakukan oleh pemain baru ialah tidak menyemak nilai barangan mereka sebelum berdagang. Barangan yang kelihatan mengagumkan mungkin mempunyai nilai rendah, manakala barangan yang kelihatan biasa mungkin bernilai jauh lebih tinggi. Sentiasa semak halaman <valuesLink>nilai MM2</valuesLink> yang dikemas kini sebelum menerima sebarang tawaran.",
         "TIPS_DEMAND": "Permintaan sama pentingnya dengan nilai yang tersenarai. Sesuatu item mungkin mempunyai nilai tinggi di atas kertas tetapi sukar untuk diperdagangkan kerana permintaan yang rendah. Item yang mendapat permintaan tinggi lebih mudah dijual dan cenderung mengekalkan nilainya dengan lebih boleh dipercayai.",
         "TIPS_CHECKER": "Apabila satu dagangan melibatkan beberapa item di setiap pihak, nilai sukar dikira dalam kepala. Sentiasa pastikan menggunakan <checkerLink>pemeriksa dagangan MM2</checkerLink> untuk melihat dengan cepat sama ada anda mendapat tawaran yang adil sebelum membuat komitmen.",
         "TIPS_SCAMS": "Penipuan juga perlu diwaspadai. Satu contoh biasa ialah pertukaran saat akhir, di mana pedagang mengeluarkan item bernilai tinggi tepat sebelum anda mengesahkan pertukaran. Sentiasa semak kedua-dua pihak sebelum menekan terima, dan jangan sekali-kali mempercayai pertukaran tanpa jaminan tidak kira betapa meyakinkannya pemain itu. Jika anda mahukan pengalaman dagangan yang lebih selamat secara keseluruhan, anda boleh <tradeLink>berdagang item MM2</tradeLink> melalui sistem automatik kami sebaliknya.",
@@ -1513,7 +1531,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "TERKINI DARIPADA <accent>BLOG</accent> KAMI",
         "SUBTITLE": "Tip, panduan, dan kemas kini untuk membantu anda berdagang lebih bijak.",
-        "READ_ARTICLE": "Baca Artikel",
         "VIEW_ALL": "Lihat Semua Artikel"
       },
       "CTA_SECTION": {
@@ -1918,6 +1935,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat mencari pengguna dengan nama pengguna itu.",
     "INVENTORY": "Inventori",
     "NO_INVENTORY": "Tiada item dalam inventori",
+    "BREADCRUMBS": {
+      "HOME": "Laman Utama"
+    },
+    "SEARCH_PLACEHOLDER": "Cari item...",
+    "SEARCH_ARIA": "Cari item",
+    "CLEAR_SEARCH": "Kosongkan carian",
+    "SEARCH_EMPTY": "Tiada item sepadan dengan carian anda",
+    "SORT_ARIA": "Susun inventori",
+    "SORT": {
+      "PRICE_HIGH": "Harga: Tinggi → Rendah",
+      "PRICE_LOW": "Harga: Rendah → Tinggi",
+      "NAME_ASC": "Nama: A → Z",
+      "NAME_DESC": "Nama: Z → A",
+      "QTY_HIGH": "Kuantiti: Tinggi → Rendah"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Jumlah Nilai Inventori",
       "COMPLETED_TRADES": "Dagangan Selesai",

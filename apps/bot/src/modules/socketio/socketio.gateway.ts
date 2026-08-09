@@ -158,6 +158,25 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     socket.on("clearAllBlocklists", this.botSocketIoHandler.clearAllBlocklists);
     socket.on("cleanupBot", this.botSocketIoHandler.cleanupBot);
     socket.on("cleanupAllBots", this.botSocketIoHandler.cleanupAllBots);
+    socket.on("restartEmulator", this.botSocketIoHandler.restartEmulator);
+    socket.on("staggeredRestart", this.botSocketIoHandler.staggeredRestart);
+    socket.on(
+      "getEmulatorInventory",
+      this.botSocketIoHandler.getEmulatorInventory,
+    );
+    socket.on("getHostMetrics", this.botSocketIoHandler.getHostMetrics);
+    socket.on("provisionEmulator", this.botSocketIoHandler.provisionEmulator);
+    socket.on("getProvisionStatus", this.botSocketIoHandler.getProvisionStatus);
+    socket.on("renameEmulator", this.botSocketIoHandler.renameEmulator);
+    socket.on("probeEmulatorAdb", this.botSocketIoHandler.probeEmulatorAdb);
+    socket.on(
+      "blockUserImmediately",
+      this.botSocketIoHandler.blockUserImmediately,
+    );
+    socket.on("clearDelayedBlock", this.botSocketIoHandler.clearDelayedBlock);
+    socket.on("sendUserMessage", this.botSocketIoHandler.sendUserMessage);
+    socket.on("sendTradeRequest", this.botSocketIoHandler.sendTradeRequest);
+    socket.on("declineTrade", this.botSocketIoHandler.declineTrade);
 
     this.logger.log(`Registered bot handlers for ${socket.id}`);
   }

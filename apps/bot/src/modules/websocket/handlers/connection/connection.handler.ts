@@ -1,17 +1,19 @@
-import { actionableLegs, checkImpersonationPair } from "@bloxswaps/common";
-import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import {
+  actionableLegs,
+  checkImpersonationPair,
+  LOBBY_COUNT_TTL_SECONDS,
+} from "@bloxswaps/common";
+import { type Bot, BotTradeStatus, Role } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { BotWebSocket } from "../../../../common/types/connection.types";
-import {
-  LOBBY_CLEANING_INTERVAL,
-  LOBBY_COUNT_TTL_SECONDS,
-} from "../../../../constants/bot.constants";
+import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { InventorySyncTask } from "../../../task/inventory-sync.task";
 import { TaskManagerService } from "../../../task/task-manager.service";
+import { BotStatePublisherService } from "../../bot-state-publisher.service";
 import type { GameSessionManagerService } from "../../game-session-manager.service";
 import type { OnConnectMessage } from "../../schemas";
 import { WebSocketManagerService } from "../../websocket-manager.service";
@@ -34,9 +36,9 @@ type PlayerWithTradeStatus = LobbyPlayer &
 export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
 
-  private readonly lobbyCheckIntervals = new Map<string, NodeJS.Timeout>();
-  private readonly lobbyChecksInFlight = new Set<string>();
-  private readonly idleSightings = new Map<string, Map<number, number>>();
+  private readonly lobbyCheckIntervals = new Map<Bot["id"], NodeJS.Timeout>();
+  private readonly lobbyChecksInFlight = new Set<Bot["id"]>();
+  private readonly idleSightings = new Map<Bot["id"], Map<number, number>>();
   // Last successfully published occupancy per bot — a failed publish stays eligible for retry next check.
   private readonly publishedLobbyCounts = new Map<Bot["id"], number>();
   private static readonly IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK = 3;
@@ -49,6 +51,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     private readonly configService: ConfigService,
     private readonly redis: RedisService,
     private readonly pubSub: PubSubService,
+    private readonly botStatePublisher: BotStatePublisherService,
   ) {
     super(ctx);
   }
@@ -57,6 +60,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   // write refreshes the dead-man TTL every check; the publish is deduped against the last success.
   // Both fire-and-forget: the next lobby check retries.
   private syncLobbyCount(botId: Bot["id"], playerCount: number): void {
+    this.botStatePublisher.recordLobbyReconcile(botId, playerCount);
     this.redis
       .setBotLobbyCount(botId, playerCount, LOBBY_COUNT_TTL_SECONDS)
       .catch((error) =>
@@ -75,6 +79,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   // lobby to subscribers — a live count is always ≥1 (the bot holds a seat), so 0 means "lobby gone".
   private clearLobbyCount(botId: Bot["id"]): void {
     this.publishedLobbyCounts.delete(botId);
+    this.botStatePublisher.clearLobby(botId);
     this.redis
       .clearBotLobbyCount(botId)
       .catch((error) =>
@@ -87,7 +92,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       );
   }
 
-  private getIdleSightings(botId: string): Map<number, number> {
+  private getIdleSightings(botId: Bot["id"]): Map<number, number> {
     const existing = this.idleSightings.get(botId);
     if (existing) return existing;
 
@@ -96,7 +101,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     return created;
   }
 
-  private clearIdleSighting(botId: string, userId: number): void {
+  private clearIdleSighting(botId: Bot["id"], userId: number): void {
     const sightings = this.idleSightings.get(botId);
     if (!sightings) return;
 
@@ -127,15 +132,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
       const statuses = await Promise.all(
         players.map(async (player) => {
-          const [{ userTrade, recentRequestId }, bot] = await Promise.all([
-            this.getPlayerTradeStatus(player.username),
-            this.ctx.prisma.bot.findUnique({
-              where: { id: player.userId.toString() },
-            }),
-          ]);
+          const [{ user, userTrade, recentRequestId }, bot] = await Promise.all(
+            [
+              this.getPlayerTradeStatus(player.userId.toString()),
+              this.ctx.prisma.bot.findUnique({
+                where: { id: player.userId.toString() },
+              }),
+            ],
+          );
 
           return {
             ...player,
+            user,
             userTrade,
             recentRequestId,
             isBot: Boolean(bot),
@@ -213,8 +221,12 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     statuses: PlayerWithTradeStatus[],
   ) {
     for (const player of statuses) {
-      if (player.recentRequestId)
-        this.fetchAndUpdateUserInventory(botId, player.username);
+      if (player.user && player.recentRequestId)
+        void this.fetchAndUpdateUserInventory(
+          botId,
+          player.user.id,
+          player.username,
+        );
     }
   }
 
@@ -305,19 +317,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     botId: Bot["id"],
     statuses: PlayerWithTradeStatus[],
   ) {
-    const uniqueUsernames = Array.from(
-      new Set(
-        statuses
-          .filter(
-            (p) =>
-              actionableLegs(p.userTrade?.botTrades ?? []).some(
-                (leg) => leg.botId === botId,
-              ) &&
-              !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
-          )
-          .map((p) => p.username),
-      ),
+    const waiting = statuses.filter(
+      (p) =>
+        actionableLegs(p.userTrade?.botTrades ?? []).some(
+          (leg) => leg.botId === botId,
+        ) && !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
     );
+
+    // Read from players already holding a leg here, so an idle admin can never hold the bot open
+    const admins = waiting.filter((p) => p.user?.roles.includes(Role.ADMIN));
+    const serving = admins.length > 0 ? admins : waiting;
+
+    const uniqueUsernames = Array.from(new Set(serving.map((p) => p.username)));
 
     for (const username of uniqueUsernames) {
       try {
@@ -337,7 +348,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
   async handle(message: OnConnectMessage, ws: BotWebSocket): Promise<void> {
     try {
-      const { id: botId, authToken } = message;
+      const { id: botId, authToken, jobId } = message;
 
       this.log("info", "Bot connection attempt", {
         botId,
@@ -366,6 +377,10 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       ws.id = botId;
       ws.isAuthenticated = true;
 
+      // Set even when absent: a bot on the older lua would otherwise keep the job id of
+      // whichever session reported one last, and read as sitting in a server it has left.
+      this.ctx.botService.setReportedJobId(botId, jobId ?? null);
+
       // Register with WebSocket manager
       this.wsManager.addBot(botId, ws);
       // Handle successful connection
@@ -383,6 +398,8 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         isConnected: true,
         isAuthenticated: true,
       });
+
+      this.botStatePublisher.publish(botId);
 
       // Trigger inventory sync immediately upon successful authentication
       this.triggerInventorySync(botId);
@@ -455,6 +472,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         .executeTask(syncTask)
         .then((result) => {
           if (result) {
+            this.botStatePublisher.recordInventorySync(botId);
             this.log("info", "Inventory sync completed successfully", {
               botId,
             });

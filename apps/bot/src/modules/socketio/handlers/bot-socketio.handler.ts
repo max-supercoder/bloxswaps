@@ -1,17 +1,81 @@
-import { BotTradeStatus } from "@bloxswaps/database";
+import type { MessageType } from "@bloxswaps/common";
+import { type Bot, BotTradeStatus, type User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
+import type {
+  EmulatorInstance,
+  EmulatorInventory,
+  HostMetrics,
+  ProvisionJob,
+  ProvisionResult,
+  ProvisionStatus,
+} from "../../../schemas/bot/emulator.schema";
 import { BotService } from "../../bot/bot.service";
+import {
+  type EmulatorAdbProbe,
+  EmulatorService,
+} from "../../bot/emulator.service";
 import { InventoryService } from "../../inventory/inventory.service";
 import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
 import { SocialService } from "../../social/social.service";
 import { TradeService } from "../../trade/trade.service";
+import { UserService } from "../../user/user.service";
 import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
 interface BotIdData {
-  botId?: string;
+  botId?: Bot["id"];
   unblockBanned?: boolean;
+}
+
+// userId stays numeric here — the lobby roster and RobloxBlockQueueService both key on that form
+interface LobbyUserData {
+  botId?: Bot["id"];
+  userId?: number;
+}
+
+interface SendUserMessageData {
+  botId?: Bot["id"];
+  playerName?: User["robloxUsername"];
+  messageType?: MessageType;
+  extraData?: string;
+}
+
+interface SendTradeRequestData {
+  botId?: Bot["id"];
+  playerName?: User["robloxUsername"];
+}
+
+interface DeclineTradeData {
+  botId?: Bot["id"];
+  targetUserId?: number;
+}
+
+interface StaggeredRestartData {
+  botIds?: Bot["id"][];
+}
+
+interface EmulatorHostData {
+  ip?: Bot["ip"];
+}
+
+interface ProvisionEmulatorData extends EmulatorHostData {
+  names?: EmulatorInstance["name"][];
+  androidId?: NonNullable<ProvisionResult["androidId"]>;
+  template?: EmulatorInstance["index"];
+}
+
+interface RenameEmulatorData extends EmulatorHostData {
+  index?: EmulatorInstance["index"];
+  name?: EmulatorInstance["name"];
+}
+
+interface ProvisionStatusData extends EmulatorHostData {
+  jobId?: ProvisionStatus["jobId"];
+}
+
+interface ProbeEmulatorAdbData extends EmulatorHostData {
+  adbPort?: NonNullable<Bot["adbPort"]>;
 }
 
 interface BotResponse {
@@ -19,10 +83,18 @@ interface BotResponse {
   message: string;
 }
 
+// The emulator handlers answer with the host's payload on success and its own sentence on failure,
+// so the console never has to invent a reason for a false.
+interface EmulatorResponse<TData> {
+  success: boolean;
+  data?: TData;
+  message?: string;
+}
+
 interface LobbyPlayerStatus {
   userId: number;
-  username: string;
-  displayName: string;
+  username: User["robloxUsername"];
+  displayName: User["robloxDisplayName"];
   isBot: boolean;
   hasTrade: boolean;
   hasRecentInventoryRequest: boolean;
@@ -35,14 +107,14 @@ interface LobbyPlayerStatus {
 
 interface CurrentTradeStatus {
   botTradeId: number;
-  robloxUserId: string;
-  robloxUsername: string;
+  robloxUserId: User["robloxUserId"];
+  robloxUsername: User["robloxUsername"];
   startedAt?: number;
   elapsedSeconds?: number;
 }
 
 interface LobbyPlayersResponse extends BotResponse {
-  botId?: string;
+  botId?: Bot["id"];
   totalPlayers?: number;
   idlePlayers?: number;
   delayedBlocks?: number;
@@ -51,7 +123,7 @@ interface LobbyPlayersResponse extends BotResponse {
 }
 
 interface ClearLobbyResponse extends BotResponse {
-  botId?: string;
+  botId?: Bot["id"];
   totalPlayers?: number;
   attemptedImmediateBlocks?: number;
   skippedBots?: number;
@@ -68,6 +140,7 @@ export class BotSocketIoHandler {
 
   constructor(
     private readonly botService: BotService,
+    private readonly emulatorService: EmulatorService,
     private readonly tradeService: TradeService,
     private readonly inventoryService: InventoryService,
     private readonly gameSessionManager: GameSessionManagerService,
@@ -75,11 +148,12 @@ export class BotSocketIoHandler {
     private readonly socialService: SocialService,
     private readonly wsManager: WebSocketManagerService,
     private readonly prisma: PrismaService,
+    private readonly userService: UserService,
   ) {}
 
   private async resolveTargetBotId(
     data: BotIdData | undefined,
-  ): Promise<string> {
+  ): Promise<Bot["id"]> {
     if (data?.botId) return data.botId;
 
     const availableBot = await this.wsManager.getAvailableBot();
@@ -89,18 +163,25 @@ export class BotSocketIoHandler {
   }
 
   private async resolvePlayerLobbyState(
-    player: { userId: number; username: string },
-    botId: string,
+    // userId stays numeric — it is the roblox id as the lobby roster reports it, and
+    // RobloxBlockQueueService keys on the numeric form throughout.
+    player: { userId: number; username: User["robloxUsername"] },
+    botId: Bot["id"],
   ) {
-    const [userTrade, recentRequest, bot] = await Promise.all([
-      this.tradeService.getUserTrade(player.username),
-      this.inventoryService.recentInventoryRequest(player.username),
-      this.prisma.bot.findUnique({ where: { id: player.userId.toString() } }),
+    const robloxUserId = player.userId.toString();
+    const user = await this.userService.getUser(robloxUserId);
+
+    // Absence spelled the same way as base.handler getPlayerTradeStatus, so an edit to one
+    // is obviously the same edit to the other.
+    const [userTrade, recentRequestId, bot] = await Promise.all([
+      user ? this.tradeService.getUserTrade(user.id) : null,
+      user ? this.inventoryService.recentInventoryRequest(user.id) : undefined,
+      this.prisma.bot.findUnique({ where: { id: robloxUserId } }),
     ]);
 
     return {
       userTrade,
-      hasRecentInventoryRequest: Boolean(recentRequest.recentRequestId),
+      hasRecentInventoryRequest: Boolean(recentRequestId),
       isBot: Boolean(bot),
       hasDelayedBlock: this.robloxBlockQueueService.hasDelayedBlock(
         player.userId,
@@ -460,6 +541,400 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error cleaning up bots: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  private async runStaggeredRestart(botIds: Bot["id"][]): Promise<void> {
+    for (const botId of botIds) {
+      await this.botService.restartBot(botId).catch((error) => {
+        this.logger.error(`Staggered restart failed for bot ${botId}:`, error);
+      });
+    }
+    this.logger.log(`Staggered restart finished for ${botIds.length} bots`);
+  }
+
+  restartEmulator = async (
+    data: BotIdData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      this.logger.log(`Emulator restart requested for bot: ${data.botId}`);
+
+      await this.botService.restartEmulator(data.botId);
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Emulator for bot ${data.botId} is back online`,
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error restarting emulator for bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error restarting emulator: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  // Acks before restarting: the whole run outlives any caller timeout, and one bad bot must not
+  // strand the rest. Serial, so the fleet never drops every socket at once.
+  staggeredRestart = async (
+    data: StaggeredRestartData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      const botIds = data?.botIds ?? [];
+      if (botIds.length === 0) throw new Error("botIds is required");
+      this.logger.log(`Staggered restart requested for ${botIds.length} bots`);
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Restarting ${botIds.length} bots one at a time — watch the fleet for progress`,
+        });
+
+      this.runStaggeredRestart(botIds);
+    } catch (error) {
+      this.logger.error(`Error starting staggered restart:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error starting staggered restart: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  getHostMetrics = async (
+    data: EmulatorHostData | undefined,
+    callback: (data: EmulatorResponse<HostMetrics>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+
+      const metrics = await this.emulatorService.getHostMetrics(data.ip);
+
+      if (callback) callback({ success: true, data: metrics });
+    } catch (error) {
+      this.logger.error(`Error reading host metrics on ${data?.ip}:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error reading host metrics: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  getEmulatorInventory = async (
+    data: EmulatorHostData | undefined,
+    callback: (data: EmulatorResponse<EmulatorInventory>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      this.logger.log(`Emulator inventory requested for host ${data.ip}`);
+
+      const inventory = await this.emulatorService.getInventory(data.ip);
+
+      if (callback) callback({ success: true, data: inventory });
+    } catch (error) {
+      this.logger.error(
+        `Error reading emulator inventory on ${data?.ip}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error reading emulator inventory: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  // Acks with the job id, not the outcome: cloning and booting a guest takes minutes, so the console
+  // polls getProvisionStatus rather than holding the command open.
+  provisionEmulator = async (
+    data: ProvisionEmulatorData | undefined,
+    callback: (data: EmulatorResponse<ProvisionJob>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (!data.names?.length) throw new Error("names is required");
+      this.logger.log(
+        `Emulator provisioning requested on ${data.ip} for ${data.names.join(", ")}`,
+      );
+
+      const job = await this.emulatorService.provision(
+        data.ip,
+        data.names,
+        data.androidId,
+        data.template,
+      );
+
+      if (callback) callback({ success: true, data: job });
+    } catch (error) {
+      this.logger.error(`Error provisioning emulators on ${data?.ip}:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error provisioning emulators: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  getProvisionStatus = async (
+    data: ProvisionStatusData | undefined,
+    callback: (data: EmulatorResponse<ProvisionStatus>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (!data.jobId) throw new Error("jobId is required");
+
+      const status = await this.emulatorService.getJobStatus(
+        data.ip,
+        data.jobId,
+      );
+
+      if (callback) callback({ success: true, data: status });
+    } catch (error) {
+      this.logger.error(
+        `Error reading provision job ${data?.jobId} on ${data?.ip}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error reading provision job: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  renameEmulator = async (
+    data: RenameEmulatorData | undefined,
+    callback: (data: EmulatorResponse<ProvisionJob>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (data.index === undefined) throw new Error("index is required");
+      if (!data.name) throw new Error("name is required");
+      this.logger.log(
+        `Emulator ${data.index} on ${data.ip} requested to be renamed to ${data.name}`,
+      );
+
+      const job = await this.emulatorService.rename(
+        data.ip,
+        data.index,
+        data.name,
+      );
+
+      if (callback) callback({ success: true, data: job });
+    } catch (error) {
+      this.logger.error(
+        `Error renaming emulator ${data?.index} on ${data?.ip}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error renaming emulator: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  probeEmulatorAdb = async (
+    data: ProbeEmulatorAdbData | undefined,
+    callback: (data: EmulatorResponse<EmulatorAdbProbe>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (data.adbPort === undefined) throw new Error("adbPort is required");
+
+      const probe = await this.emulatorService.probeAdb(data.ip, data.adbPort);
+
+      if (callback) callback({ success: true, data: probe });
+    } catch (error) {
+      this.logger.error(
+        `Error probing adb on ${data?.ip}:${data?.adbPort}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error probing adb: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  blockUserImmediately = async (
+    data: LobbyUserData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      if (data.userId === undefined) throw new Error("userId is required");
+      this.logger.log(
+        `Immediate block requested for user ${data.userId} on bot ${data.botId}`,
+      );
+
+      // Clearing first so a queued delayed block can't fire a second time after this one lands
+      this.robloxBlockQueueService.clearDelayedBlock(data.userId, data.botId);
+      await this.robloxBlockQueueService.blockUserImmediately(
+        data.userId,
+        data.botId,
+      );
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Blocked ${data.userId} on bot ${data.botId}`,
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error blocking user ${data?.userId} on bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error blocking user: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  clearDelayedBlock = async (
+    data: LobbyUserData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      if (data.userId === undefined) throw new Error("userId is required");
+      this.logger.log(
+        `Delayed block cleared for user ${data.userId} on bot ${data.botId}`,
+      );
+
+      this.robloxBlockQueueService.clearDelayedBlock(data.userId, data.botId);
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Delayed block cleared for ${data.userId} on bot ${data.botId}`,
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error clearing delayed block for user ${data?.userId} on bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error clearing delayed block: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  sendUserMessage = async (
+    data: SendUserMessageData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      if (!data.playerName) throw new Error("playerName is required");
+      if (!data.messageType) throw new Error("messageType is required");
+      this.logger.log(
+        `Operator message ${data.messageType} requested for ${data.playerName} on bot ${data.botId}`,
+      );
+
+      await this.gameSessionManager.sendUserMessage(
+        data.botId,
+        data.messageType,
+        data.playerName,
+        data.extraData,
+      );
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Sent ${data.messageType} to ${data.playerName}`,
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error sending message to ${data?.playerName} on bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error sending message: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  sendTradeRequest = async (
+    data: SendTradeRequestData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      if (!data.playerName) throw new Error("playerName is required");
+      this.logger.log(
+        `Trade request to ${data.playerName} requested on bot ${data.botId}`,
+      );
+
+      await this.gameSessionManager.sendTradeRequest(
+        data.botId,
+        data.playerName,
+      );
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Trade request sent to ${data.playerName}`,
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error sending trade request to ${data?.playerName} on bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error sending trade request: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  // Closes the trade window in game only — the user keeps their trade and its allocated leg
+  declineTrade = async (
+    data: DeclineTradeData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+      this.logger.log(
+        `Trade decline requested on bot ${data.botId}${data.targetUserId ? ` for user ${data.targetUserId}` : ""}`,
+      );
+
+      const result = await this.gameSessionManager.declineTrade(
+        data.botId,
+        data.targetUserId?.toString(),
+      );
+      if (!result.success)
+        throw new Error(result.error ?? "the bot reported no reason");
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Trade window declined on bot ${data.botId}`,
+        });
+    } catch (error) {
+      this.logger.error(`Error declining trade on bot ${data?.botId}:`, error);
+      if (callback)
+        callback({
+          success: false,
+          message: `Error declining trade: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
     }
   };

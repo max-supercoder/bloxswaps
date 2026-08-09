@@ -1,8 +1,11 @@
-import { depositCancelCascades, isDepositLeg } from "@bloxswaps/common";
+import {
+  depositCancelCascades,
+  isDepositLeg,
+  MESSAGE_TYPES,
+} from "@bloxswaps/common";
 import type { Bot, BotTrade } from "@bloxswaps/database";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
-import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
@@ -566,6 +569,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
     void this.fetchAndUpdateUserInventory(
       botId,
+      tradeState.userId,
       tradeState.robloxUsername,
     ).catch((error: unknown) =>
       this.log("error", "Failed to refresh user inventory", { botId, error }),

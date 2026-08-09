@@ -1,69 +1,61 @@
 import { env } from "@web/env.mts";
-import { routing } from "@web/src/i18n/routing";
-import { translateBlogEntry } from "@web/src/lib/contentful/translate-blog";
-import { revalidatePath, revalidateTag } from "next/cache";
+import {
+  revalidateAllBlogs,
+  revalidateBlogIndex,
+  revalidateBlogTargets,
+} from "@web/src/lib/contentful/revalidate-blog";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
-function blogPath(locale: string, slug: string) {
-  return locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
-}
+type ContentfulWebhookPayload = {
+  sys?: {
+    id?: string;
+    type?: string;
+    contentType?: { sys?: { id?: string } };
+  };
+  fields?: {
+    slug?: Record<string, string>;
+    // `language` links a `locale` entry whose id is `locale-<code>`.
+    language?: Record<string, { sys?: { id?: string } }>;
+  };
+};
 
-function blogIndexPath(locale: string) {
-  return locale === "en" ? "/blog" : `/${locale}/blog`;
-}
+// The webhook payload stores the reference as a link; the locale code is the
+// linked entry's id minus its `locale-` prefix.
+const localeFromLanguage = (
+  language: NonNullable<ContentfulWebhookPayload["fields"]>["language"],
+) => {
+  const id = language?.["en-US"]?.sys?.id ?? language?.en?.sys?.id;
+  return id ? id.replace(/^locale-/, "") : "en";
+};
 
 export async function POST(request: Request) {
   const secret = request.headers.get("secret");
   if (secret !== env.REVALIDATE_SECRET)
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
-  const body = await request.json();
+  let body: ContentfulWebhookPayload;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+  }
+
   const contentType = body.sys?.contentType?.sys?.id;
   const isDeleted = body.sys?.type === "DeletedEntry";
   const slug = body.fields?.slug?.["en-US"] ?? body.fields?.slug?.en;
-  const locale =
-    body.fields?.locale?.["en-US"] ?? body.fields?.locale?.en ?? "en";
-  const entryId = body.sys?.id;
-  const revalidated: string[] = [];
+  const locale = localeFromLanguage(body.fields?.language);
+  let revalidated: string[] = [];
 
   try {
     if (isDeleted) {
-      // Deleted entry: invalidate blog list + all index pages + sitemap
-      revalidateTag("contentful-blog-list", { expire: 0 });
-      revalidated.push("tag:contentful-blog-list");
-      for (const loc of routing.locales) {
-        revalidatePath(blogIndexPath(loc));
-        revalidated.push(`path:${blogIndexPath(loc)}`);
-      }
-      revalidatePath("/sitemap.xml");
-      revalidated.push("path:/sitemap.xml");
+      revalidated = revalidateAllBlogs();
     } else if (contentType === "blog" && slug) {
-      // Blog updated: invalidate the specific post path + the blog list for that locale
-      revalidatePath(blogPath(locale, slug));
-      revalidated.push(`path:${blogPath(locale, slug)}`);
-
-      // Blog list needs refresh (title/description may have changed in listings)
-      revalidateTag("contentful-blog-list", { expire: 0 });
-      revalidated.push("tag:contentful-blog-list");
-
-      // Blog index for this locale
-      revalidatePath(blogIndexPath(locale));
-      revalidated.push(`path:${blogIndexPath(locale)}`);
-
-      revalidatePath("/sitemap.xml");
-      revalidated.push("path:/sitemap.xml");
-
-      // Auto-translate English blogs
-      if (
-        locale === "en" &&
-        entryId &&
-        env.DEEPL_API_KEY &&
-        env.CONTENTFUL_MANAGEMENT_TOKEN
-      ) {
-        translateBlogEntry(entryId).catch((err) =>
-          console.error(`Auto-translate failed for ${entryId}:`, err),
-        );
-      }
+      // refreshes the site cache when content is published or deleted.
+      revalidated = revalidateBlogTargets([{ locale, slug }]);
+    } else if (contentType === "blogFeatured") {
+      // The featured list has no page of its own — only its locale's blog index.
+      revalidated = revalidateBlogIndex(locale);
     } else if (contentType === "category") {
       // Category updated: only invalidate category caches
       revalidateTag("contentful-categories", { expire: 0 });

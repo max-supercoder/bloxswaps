@@ -52,11 +52,14 @@
       "SHOWING_RANGE": "Showing {start, number}–{end, number} of {total, number} items",
       "PREVIOUS": "Previous page",
       "NEXT": "Next page",
+      "PREV_LABEL": "Previous",
+      "NEXT_LABEL": "Next",
       "GO_TO_PAGE": "Go to page {page, number}",
       "JUMP_BACK": "Jump back {count, number} pages",
       "JUMP_FORWARD": "Jump forward {count, number} pages",
       "PAGED_TITLE": "{title} - Page {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Set BloxSwaps as a Preferred Source"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Earn Coins",
@@ -108,6 +111,7 @@
     "CONNECTION_ERROR": "An error occurred while fetching Roblox identity. Check your connection."
   },
   "NAV": {
+    "TRADE": "MM2 Trade",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
@@ -551,11 +555,11 @@
       "META_KEYWORDS": "MM2 trading, Murder Mystery 2 items, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, secure MM2 trading, instant MM2 trades",
       "QUESTIONS": {
         "Q1": "What Is BloxSwaps?",
-        "A1": "Bloxswaps is the ultimate <b> Murder Mystery 2 (MM2)</b> trading platform. If you're looking for a fast, secure, and hassle-free way to trade your MM2 items for others you prefer, BloxSwaps has got you covered. Trade your unwanted knives, and guns, with ease and upgrade them to your dream <b>godly</b> while staying safe from scams. Let's dive into what makes BloxSwaps the top choice for the <b>MM2</b> community. <br></br> BloxSwaps is a platform where <b>Murder Mystery 2</b> players can instantly swap their in-game items for others they desire. Whether you're hunting for a Godly knife or want to trade off a rare gun, BloxSwaps provides a seamless and secure solution for your trading needs. Our platform is tailored to <b>MM2</b>, ensuring quick trades with complete transparency and security.",
+        "A1": "BloxSwaps is the ultimate <b>Murder Mystery 2 (MM2)</b> trading platform. If you're looking for a fast, secure, and hassle-free way to trade your MM2 items for others you prefer, BloxSwaps has got you covered. Trade your unwanted knives, and guns, with ease and upgrade them to your dream <b>godly</b> while staying safe from scams. Let's dive into what makes BloxSwaps the top choice for the <b>MM2</b> community. <br></br> BloxSwaps is a platform where <b>Murder Mystery 2</b> players can instantly swap their in-game items for others they desire. Whether you're hunting for a Godly knife or want to trade off a rare gun, BloxSwaps provides a seamless and secure solution for your trading needs. Our platform is tailored to <b>MM2</b>, ensuring quick trades with complete transparency and security.",
         "Q2": "How to Trade in Murder Mystery 2",
         "A2": "Trading in Murder Mystery 2 is one of the key ways to collect rare and valuable items. To trade with other players: <br></br><ol><li>Open the MM2 game on Roblox.</li><li>Find a player you want to trade with.</li><li>Click on their profile and select the trade option.</li><li>Both players can offer items, and once agreed, the trade is completed.</li></ol><br></br>While trading in MM2 can be exciting, finding trustworthy players and good deals isn't always easy. That's where <b>BloxSwaps</b> comes in!",
         "Q3": "How to Use BloxSwaps?",
-        "A3": "Using BloxSwaps is simple, fast, and efficient. Here's a step-by-step guide to get started: <ol><li><b>Log in:</b> Start by logging you can do this via Roblox.</li> <li><b>Select Your Items:</b> Choose the items from your inventory that you'd like to trade on the \"Your Offer\" Section.</li> <li><b>Browse Our Inventory:</b> Browse through the \"You Receive\" section which displays Bloxswaps vast inventory with every item available we will be certain to have the items you desire!</li> <li><b>Instant Swap:</b> Once you find the perfect trade, confirm the swap, Add the bot as a friend, join the lobby, and Instantly complete the trade.</li></ol><br></br>It's that easy! No more endless waiting or searching for trustworthy trading partners.",
+        "A3": "Using BloxSwaps is simple, fast, and efficient. Here's a step-by-step guide to get started: <ol><li><b>Log in:</b> Start by logging you can do this via Roblox.</li> <li><b>Select Your Items:</b> Choose the items from your inventory that you'd like to trade on the \"Your Offer\" Section.</li> <li><b>Browse Our Inventory:</b> Browse through the \"You Receive\" section which displays BloxSwaps vast inventory with every item available we will be certain to have the items you desire!</li> <li><b>Instant Swap:</b> Once you find the perfect trade, confirm the swap, Add the bot as a friend, join the lobby, and Instantly complete the trade.</li></ol><br></br>It's that easy! No more endless waiting or searching for trustworthy trading partners.",
         "Q4": "Is BloxSwaps Legit?",
         "A4": "Yes, BloxSwaps is 100% legitimate and trusted by thousands of MM2 players. Our secure system ensures that every trade is fair, and that all parties receive their items instantly. We prioritize the safety of your items and accounts, making sure all trades are done without risk. <br></br> At BloxSwaps, we also enforce anti-scam measures, ensuring that every transaction is transparent. With our platform, you can trade confidently knowing that your items are in safe hands.",
         "Q5": "What items can I trade on BloxSwaps?",
@@ -571,19 +575,19 @@
         "Q10": "How Does BloxSwaps Work?",
         "A10": "BloxSwaps allows you to instantly trade your existing MM2 items in exchange for your dream items held in our HUGE on-site inventory. Simply select your Murder Mystery 2 items, browse our available inventory and initiate a trade. The process is easy, secure and instant!",
         "Q11": "Is There A Fee For Trading?",
-        "A11": "BloxSwaps operates as a normal MM2 trader which means it buys and sells items. The fees vary from item to item, factoring in supply and demand. The prices on Bloxswaps are final and instant, ensuring saved time and a fair trading experience! The small fees taken cover operational costs, which help maintain the platform's security and efficiency.",
+        "A11": "BloxSwaps operates as a normal MM2 trader which means it buys and sells items. The fees vary from item to item, factoring in supply and demand. The prices on BloxSwaps are final and instant, ensuring saved time and a fair trading experience! The small fees taken cover operational costs, which help maintain the platform's security and efficiency.",
         "Q12": "What Items Can I Trade On BloxSwaps?",
         "A12": "BloxSwaps allows you to trade every Murder Mystery 2 item, ranging from commons all the way to your favourite godly! BloxSwaps has thousands of items in stock, ensuring everyone can find their dream item!",
         "Q13": "Why Are My Items In Overstock?",
-        "A13": "While Bloxswaps boasts of purchasing every single MM2 item, it doesn't mean we purchase an unlimited supply. Overstock changes based on the growth of the site and also factors in supply and demand. Overstock ensures that once we have a set amount of a specific item, we won't buy any more until we sell it from our inventory. This ensures we have every item in stock and our inventory doesn't get filled with items that nobody wants.",
+        "A13": "While BloxSwaps boasts of purchasing every single MM2 item, it doesn't mean we purchase an unlimited supply. Overstock changes based on the growth of the site and also factors in supply and demand. Overstock ensures that once we have a set amount of a specific item, we won't buy any more until we sell it from our inventory. This ensures we have every item in stock and our inventory doesn't get filled with items that nobody wants.",
         "Q14": "How Long Does It Take To Complete A Trade?",
-        "A14": "Trades are completed instantly. Simply select your MM2 items on Bloxswaps or import your inventory (this will show your items on-site, saving time from searching for them individually). Next, select the items you want to trade and choose your dream item from the site's inventory. Confirm the trade, join the lobby and receive your items!",
-        "Q15": "Is Your Inventory Safe On Bloxswaps?",
-        "A15": "Yes, your inventory is safe on Bloxswaps since we never hold your items! We also never require your Roblox account information! If someone is asking you to change your Roblox profile description, DO NOT do it!",
+        "A14": "Trades are completed instantly. Simply select your MM2 items on BloxSwaps or import your inventory (this will show your items on-site, saving time from searching for them individually). Next, select the items you want to trade and choose your dream item from the site's inventory. Confirm the trade, join the lobby and receive your items!",
+        "Q15": "Is Your Inventory Safe On BloxSwaps?",
+        "A15": "Yes, your inventory is safe on BloxSwaps since we never hold your items! We also never require your Roblox account information! If someone is asking you to change your Roblox profile description, DO NOT do it!",
         "Q16": "Why Can't I Join The Lobby?",
         "A16": "You may notice that when you initiate the trade, you have two options. Join lobby link. Add Bot as a friend. The first option is by far the easiest as one click of a button and your in the lobby! However it may give you an error saying \"You don't have permission to join\". If you get this, it means that your account is under the age of 13. To solve this, simply select the 2nd option where you send the bot a friend request. When the bot has added you back simply join the lobby from the profile and complete your trade!",
-        "Q17": "Is Bloxswaps A Scam?",
-        "A17": "No! Bloxswaps is not a scam, and many content creators have promoted it as a safe way to trade MM2 items. We never require access to your Roblox account; we are simply a trading platform. As well as this, all prices are clearly stated on the website, there are no hidden fees!",
+        "Q17": "Is BloxSwaps A Scam?",
+        "A17": "No! BloxSwaps is not a scam, and many content creators have promoted it as a safe way to trade MM2 items. We never require access to your Roblox account; we are simply a trading platform. As well as this, all prices are clearly stated on the website, there are no hidden fees!",
         "Q18": "Can I Refund My Trade?",
         "A18": "Unfortunately, you can not reverse your trade after it has been completed. This is because as soon as you give us an item, it will be put up for sale, available for someone else to trade for. This makes it impossible to reverse trades. Before completing a trade, make sure you are happy with the items you'll be receiving!",
         "Q19": "Why Is The Bot Not Trading Me?",
@@ -591,7 +595,7 @@
         "Q20": "Why Is The Bot Not In The Lobby?",
         "A20": "If the bot isn't in the lobby, it may be because it is restarting. After a few minutes, if it still has not joined, please contact \"Support\" on Discord so we can get it fixed ASAP!",
         "Q21": "Why Aren't Items In Stock?",
-        "A21": "At Bloxswaps, we try to keep every item in stock, however if an item is constantly not available it may be because we need to adjust some prices. Rest assured we will be eager to get your favourite items in stock!",
+        "A21": "At BloxSwaps, we try to keep every item in stock, however if an item is constantly not available it may be because we need to adjust some prices. Rest assured we will be eager to get your favourite items in stock!",
         "Q22": "Why Is The Bot Not Adding Me",
         "A22": "You may need to refresh your page in order to see that the bot has added you back. Getting added back should be instant so if it isn't then it will be an issue on our side and you may need to try later. As we grow we may need to upgrade our services in order to support our growing user-base which will solve these issues.",
         "Q23": "Why Does The Bot Block Me?",
@@ -634,11 +638,11 @@
       "SOMETHING_WENT_WRONG": "Something went wrong"
     },
     "PRIVACY_POLICY": {
-      "META_TITLE": "Bloxswaps - Privacy Policy",
+      "META_TITLE": "BloxSwaps - Privacy Policy",
       "META_DESCRIPTION": "See how we protect and use your data when using our MM2 trading bot. Your privacy and security are our priority. Read our full policy here.",
       "TITLE": "Privacy Policy",
       "EFFECTIVE_DATE": "Effective Date: 1st May 2025",
-      "INTRO": "At Bloxswaps, your privacy is important to us. This Privacy Policy outlines how we collect, use, and protect your information.",
+      "INTRO": "At BloxSwaps, your privacy is important to us. This Privacy Policy outlines how we collect, use, and protect your information.",
       "SECTION_COLLECT_TITLE": "1. What We Collect",
       "SECTION_COLLECT_BODY_1": "We may collect the following information:",
       "SECTION_COLLECT_ITEM_1": "Your Roblox username",
@@ -655,7 +659,7 @@
       "SECTION_USE_ITEM_3": "Track and verify trades",
       "SECTION_USE_BODY_2": "We do not sell or share your personal data with third parties.",
       "SECTION_COOKIES_TITLE": "3. Cookies",
-      "SECTION_COOKIES_BODY_1": "Bloxswaps may use cookies to:",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps may use cookies to:",
       "SECTION_COOKIES_ITEM_1": "Store session information",
       "SECTION_COOKIES_ITEM_2": "Track site usage for improvements",
       "SECTION_COOKIES_BODY_2": "You may disable cookies in your browser, but some features may not work properly.",
@@ -671,46 +675,46 @@
       "SECTION_CONTACT_BODY": "For questions about this policy, email us at:"
     },
     "REFUND_POLICY": {
-      "META_TITLE": "Bloxswaps - Refund Policy",
+      "META_TITLE": "BloxSwaps - Refund Policy",
       "META_DESCRIPTION": "Read our refund policy for MM2 bot trades. Understand eligibility, conditions, and how to request a refund for eligible cases.",
       "TITLE": "Refund Policy",
       "HEADLINE": "No refunds or trade reversals will be granted.",
-      "PARAGRAPH_1": "Bloxswaps is a trading platform which allows users to instantly buy and sell their favourite MM2 items. As soon as you complete a trade, your items are then listed on the site, making it possible for other users to trade for them.",
+      "PARAGRAPH_1": "BloxSwaps is a trading platform which allows users to instantly buy and sell their favourite MM2 items. As soon as you complete a trade, your items are then listed on the site, making it possible for other users to trade for them.",
       "PARAGRAPH_2": "This makes it impossible for you to reverse your trade, as your items might have already been sold.",
       "NOTICE": "Before completing a trade, please do your research and make sure you are satisfied!",
       "CONTACT_TITLE": "Contact Us",
       "CONTACT_TEXT": "If you have any questions about our refund policy, please contact us at:"
     },
     "TERMS_OF_SERVICE": {
-      "META_TITLE": "Bloxswaps - Terms of Service",
+      "META_TITLE": "BloxSwaps - Terms of Service",
       "META_DESCRIPTION": "Review our terms of service before using the MM2 bot. Understand your rights, responsibilities, and how we handle disputes or misuse.",
       "TITLE": "Terms of Service",
       "EFFECTIVE_DATE": "Effective Date: 1st May 2025",
-      "INTRO": "Welcome to Bloxswaps. By accessing or using our website, you agree to comply with and be bound by the following Terms of Service. If you do not agree, please do not use the site.",
+      "INTRO": "Welcome to BloxSwaps. By accessing or using our website, you agree to comply with and be bound by the following Terms of Service. If you do not agree, please do not use the site.",
       "SECTION_OVERVIEW_TITLE": "1. Overview",
-      "SECTION_OVERVIEW_BODY_1": "Bloxswaps is an independent automated trading platform designed for players of the Roblox game Murder Mystery 2 (MM2). Our service facilitates item trading in a structured, user-friendly environment.",
-      "SECTION_OVERVIEW_BODY_2": "Important: Bloxswaps is not affiliated with, endorsed by, or operated by Roblox Corporation, Murder Mystery 2, or any associated developers.",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps is an independent automated trading platform designed for players of the Roblox game Murder Mystery 2 (MM2). Our service facilitates item trading in a structured, user-friendly environment.",
+      "SECTION_OVERVIEW_BODY_2": "Important: BloxSwaps is not affiliated with, endorsed by, or operated by Roblox Corporation, Murder Mystery 2, or any associated developers.",
       "SECTION_ELIGIBILITY_TITLE": "2. Eligibility",
-      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 requires you to be 13+ unless you have a parent's permission. The same applies to Bloxswaps. If you are under 18, you must have permission from a parent or guardian.",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 requires you to be 13+ unless you have a parent's permission. The same applies to BloxSwaps. If you are under 18, you must have permission from a parent or guardian.",
       "SECTION_ACCOUNT_TITLE": "3. Account and Use",
-      "SECTION_ACCOUNT_BODY_1": "You are responsible for your Roblox account and any activity conducted via Bloxswaps. You recognise that Bloxswaps DOES not access your Roblox account, and the safety of your account is your responsibility.",
+      "SECTION_ACCOUNT_BODY_1": "You are responsible for your Roblox account and any activity conducted via BloxSwaps. You recognise that BloxSwaps DOES not access your Roblox account, and the safety of your account is your responsibility.",
       "SECTION_ACCOUNT_AGREE_INTRO": "You agree not to:",
       "SECTION_ACCOUNT_ITEM_1": "Attempt to exploit, hack, or reverse-engineer the platform.",
       "SECTION_ACCOUNT_ITEM_2": "Use automated tools (bots/scripts) that disrupt the service.",
       "SECTION_ACCOUNT_ITEM_3": "Engage in scamming, deceptive behavior, or abuse of other users.",
       "SECTION_TRADING_TITLE": "4. Trading Disclaimer",
-      "SECTION_TRADING_BODY": "Bloxswaps facilitates trades using in-game mechanics but cannot guarantee the availability, value, or permanence of in-game items.",
+      "SECTION_TRADING_BODY": "BloxSwaps facilitates trades using in-game mechanics but cannot guarantee the availability, value, or permanence of in-game items.",
       "SECTION_TRADING_ITEM_1": "All trades are final once processed.",
       "SECTION_TRADING_ITEM_2": "We are not responsible for in-game changes or bans related to Roblox or MM2's policies.",
       "SECTION_AFFILIATION_TITLE": "5. No Affiliation",
-      "SECTION_AFFILIATION_BODY": "Bloxswaps is an independent service. We are not associated with:",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps is an independent service. We are not associated with:",
       "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
       "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
       "SECTION_AFFILIATION_ITEM_3": "Any developers or studios connected to these entities",
       "SECTION_MODIFICATIONS_TITLE": "6. Modifications",
       "SECTION_MODIFICATIONS_BODY": "We reserve the right to update or modify these Terms at any time. Continued use of the service indicates acceptance of the revised terms.",
       "SECTION_LIABILITY_TITLE": "7. Limitation of Liability",
-      "SECTION_LIABILITY_BODY": "To the maximum extent permitted by law, Bloxswaps is not liable for:",
+      "SECTION_LIABILITY_BODY": "To the maximum extent permitted by law, BloxSwaps is not liable for:",
       "SECTION_LIABILITY_ITEM_1": "Lost virtual items",
       "SECTION_LIABILITY_ITEM_2": "Account bans/suspensions",
       "SECTION_LIABILITY_ITEM_3": "Platform downtime or service errors",
@@ -733,6 +737,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Contents"
       },
+      "ALSO_READ": {
+        "TITLE": "Also Read",
+        "VIEW_MORE": "View More"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Back to Blog",
         "SUMMARY_LABEL": "Quick Summary",
@@ -743,9 +751,9 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Enjoy",
         "LATEST_ARTICLES_TITLE_PREFIX": "Latest ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-        "READ_ARTICLE_LINK": "Read article",
         "ARTICLE_BADGE": "Article",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image",
+        "FAQ_TITLE": "Frequently Asked <accent>Questions</accent>"
       },
       "PREVIEW_MODE": {
         "TITLE": "Preview Mode Active",
@@ -765,26 +773,38 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Our",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "Guides & News",
         "MAIN_SUBTITLE": "Discover the latest insights, updates, and stories from our team",
-        "LATEST_POST_TITLE_PART_1": "Latest",
-        "LATEST_POST_TITLE_PART_2": "Post",
-        "MORE_ARTICLES_TITLE_PART_1": "More",
-        "MORE_ARTICLES_TITLE_PART_2": "Articles",
-        "PAGE_ARTICLES_TITLE_PART_1": "Page",
-        "PAGE_ARTICLES_TITLE_PART_2": "Articles"
+        "FEATURED_TITLE_PART_1": "Featured",
+        "FEATURED_TITLE_PART_2": "Articles",
+        "BROWSE_TITLE_PART_1": "Browse by",
+        "BROWSE_TITLE_PART_2": "Game",
+        "LATEST_TITLE_PART_1": "Latest",
+        "LATEST_TITLE_PART_2": "Blogs"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Previous articles",
+        "NEXT": "Next articles"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Search guides, values, codes...",
+        "CLEAR": "Clear search",
+        "POPULAR_GAMES": "Popular Games",
+        "SEE_ALL_RESULTS": "See all results for \"{query}\"",
+        "NO_SUGGESTIONS": "No matching articles",
+        "RESULTS_TITLE_PART_1": "Search",
+        "RESULTS_TITLE_PART_2": "Results",
+        "NO_RESULTS": "No articles found for \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "No blog posts found at the moment.",
         "CHECK_BACK": "Check back soon for new content!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Previous",
-        "NEXT": "Next"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Read article",
         "BY_AUTHOR_PREFIX": "By "
       }
     },
@@ -807,7 +827,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",
         "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Read article",
         "UNKNOWN_DATE": "Unknown date"
       },
       "NO_POSTS": {
@@ -839,8 +858,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articles by",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Read article"
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
       },
       "NO_POSTS": {
         "MESSAGE": "No articles found for this author.",
@@ -1513,7 +1531,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "LATEST FROM OUR <accent>BLOG</accent>",
         "SUBTITLE": "Tips, guides, and updates to help you trade smarter.",
-        "READ_ARTICLE": "Read Article",
         "VIEW_ALL": "View All Articles"
       },
       "CTA_SECTION": {
@@ -1677,7 +1694,7 @@
     },
     "PAGE": {
       "TITLE": "Affiliate Program",
-      "SUBTITLE": "Earn rewards by sharing Bloxswaps with your network"
+      "SUBTITLE": "Earn rewards by sharing BloxSwaps with your network"
     },
     "STATS": {
       "TOTAL_TRADES": "Total Trades",
@@ -1918,6 +1935,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "We couldn't find a user with that username.",
     "INVENTORY": "Inventory",
     "NO_INVENTORY": "No items in inventory",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "SEARCH_PLACEHOLDER": "Search items...",
+    "SEARCH_ARIA": "Search items",
+    "CLEAR_SEARCH": "Clear search",
+    "SEARCH_EMPTY": "No items match your search",
+    "SORT_ARIA": "Sort inventory",
+    "SORT": {
+      "PRICE_HIGH": "Price: High → Low",
+      "PRICE_LOW": "Price: Low → High",
+      "NAME_ASC": "Name: A → Z",
+      "NAME_DESC": "Name: Z → A",
+      "QTY_HIGH": "Quantity: High → Low"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Total Inventory Value",
       "COMPLETED_TRADES": "Completed Trades",

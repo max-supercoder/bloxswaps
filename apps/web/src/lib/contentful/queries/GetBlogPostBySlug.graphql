@@ -5,7 +5,7 @@ query GetBlogPostBySlug(
   $alternatesLimit: Int!
 ) {
   blogCollection(
-    where: { slug: $slug, locale: $locale }
+    where: { slug: $slug, language: { code: $locale } }
     preview: $preview
     limit: 1
     order: sys_firstPublishedAt_DESC
@@ -21,7 +21,9 @@ query GetBlogPostBySlug(
         description
         summary
         slug
-        locale
+        language {
+          code
+        }
         body {
           json
           links {
@@ -96,10 +98,19 @@ query GetBlogPostBySlug(
             }
             seoMetaTitle
             seoMetaDescription
-            parentCategory {
-              ... on Category {
-                title
-                slug
+          }
+        }
+        # Optional — an article with no questions renders no FAQ section and no
+        # FAQPage schema. The limit matches the field's max validation.
+        faqCollection(limit: 20) {
+          items {
+            ... on FaqItem {
+              sys {
+                id
+              }
+              question
+              answer {
+                json
               }
             }
           }
@@ -113,7 +124,9 @@ query GetBlogPostBySlug(
                 id
               }
               slug
-              locale
+              language {
+                code
+              }
             }
           }
         }

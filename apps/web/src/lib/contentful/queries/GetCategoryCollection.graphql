@@ -7,7 +7,7 @@ query GetCategoryCollection(
   categoryCollection(
     limit: $limit
     preview: $preview
-    where: { locale: $locale }
+    where: { language: { code: $locale } }
     skip: $skip
   ) {
     items {
@@ -16,12 +16,20 @@ query GetCategoryCollection(
       }
       title
       slug
-      locale
+      language {
+        code
+      }
       description
       featuredImage {
         url
         title
         description
+        width
+        height
+      }
+      featureIcon {
+        url
+        title
         width
         height
       }

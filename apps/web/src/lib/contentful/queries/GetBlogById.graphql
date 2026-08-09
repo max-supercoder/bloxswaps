@@ -5,7 +5,9 @@ query GetBlogById($id: String!) {
         title
         slug
         description
-        locale
+        language {
+          code
+        }
         image {
           url
           title

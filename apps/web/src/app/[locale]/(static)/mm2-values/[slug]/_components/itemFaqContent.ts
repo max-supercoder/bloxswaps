@@ -1,3 +1,4 @@
+import { itemDisplayName } from "@bloxswaps/common";
 import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { formatValue } from "@web/src/components/value-sheet/utils";
 
@@ -31,7 +32,7 @@ export function buildItemFaqContent(
   t: TFn,
   item: ItemDetailsQuantityResponseDto,
 ): ItemFaqItem[] {
-  const name = item.chroma ? `Chroma ${item.displayName}` : item.displayName;
+  const name = itemDisplayName(item);
   const value = formatValue(item.currentPrices?.marketPrice);
   const rarity = rarityDisplay(item);
   const demandKey = demandLabelKey(item.currentPrices?.demand ?? null);

@@ -4,3 +4,4 @@
  */
 
 export * from "./bot.schema";
+export * from "./emulator.schema";

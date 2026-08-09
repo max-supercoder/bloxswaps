@@ -3,6 +3,7 @@ import {
   ASSET_THUMBNAIL_SIZE,
   BLOCKED_USERS_PAGE_SIZE,
   FRIENDS_HOST,
+  GAMEJOIN_HOST,
   GAMES_HOST,
   HEADSHOT_SIZE,
   PRESENCE_BATCH_SIZE,
@@ -11,12 +12,14 @@ import {
   THUMBNAILS_HOST,
   USERS_HOST,
 } from "./constants";
+import { RobloxApiError } from "./errors";
 import type { RequestContext } from "./http";
 import { request } from "./http";
 import { FriendRequestListener } from "./notifications";
 import type {
   AuthenticatedUser,
   Friend,
+  JoinProbe,
   PrivateServer,
   RobloxClientConfig,
   UserInfo,
@@ -43,6 +46,20 @@ interface ThumbnailEntry {
   state: string;
 }
 
+// A private asset answers "Completed" with a placeholder, so only the URL says the art is missing
+const PLACEHOLDER_THUMBNAIL_MARKERS = [
+  "PrivateImage",
+  "8bdcd57878e4ba66da6fad1b4c3b94f3",
+];
+
+export const isPlaceholderThumbnail = (
+  imageUrl: string | null | undefined,
+): boolean =>
+  Boolean(
+    imageUrl &&
+      PLACEHOLDER_THUMBNAIL_MARKERS.some((marker) => imageUrl.includes(marker)),
+  );
+
 export class RobloxClient {
   private readonly ctx: RequestContext;
 
@@ -63,6 +80,52 @@ export class RobloxClient {
       maxRedirects: 0,
     });
     return data;
+  }
+
+  /**
+   * Ask Roblox to join the bot's place. The challenge is account-level, so this answers whether a
+   * captcha is blocking the bot without needing a private server's accessCode, which we never store
+   * — the bots enter their own servers through the client deeplink, not this API.
+   */
+  async probeJoin(cookie: string, placeId: number): Promise<JoinProbe> {
+    const read = (
+      status: number,
+      body: unknown,
+      headers: Record<string, unknown>,
+    ): JoinProbe => {
+      const raw = typeof body === "string" ? body : JSON.stringify(body ?? "");
+      const message =
+        body && typeof body === "object" && "message" in body
+          ? String((body as { message: unknown }).message)
+          : null;
+
+      // Matches the captcha poller's rule, which is the one proven against live traffic
+      const challenged =
+        headers["rblx-challenge-type"] !== undefined ||
+        headers["rblx-challenge-id"] !== undefined ||
+        raw.includes("unifiedCaptchaId");
+      if (challenged) return { state: "captcha", status, message };
+
+      return { state: status === 200 ? "clean" : "failed", status, message };
+    };
+
+    try {
+      const { status, headers, data } = await request<unknown>(this.ctx, {
+        host: GAMEJOIN_HOST,
+        path: "/v1/join-game",
+        method: "POST",
+        cookie,
+        needsCsrf: true,
+        body: { placeId: Number(placeId), isTeleport: false },
+        maxRedirects: 0,
+      });
+      return read(status, data, headers);
+    } catch (error) {
+      if (error instanceof RobloxApiError) {
+        return read(error.status, error.body, error.headers);
+      }
+      throw error;
+    }
   }
 
   async getUserInfo(userId: number): Promise<UserInfo> {
@@ -255,7 +318,10 @@ export class RobloxClient {
         method: "GET",
       });
       for (const entry of data.data ?? []) {
-        if (entry.imageUrl) result.set(entry.targetId, entry.imageUrl);
+        // No entry means the caller keeps whatever image it already stored
+        if (entry.state !== "Completed") continue;
+        if (isPlaceholderThumbnail(entry.imageUrl)) continue;
+        result.set(entry.targetId, entry.imageUrl);
       }
     }
     return result;

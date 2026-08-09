@@ -52,11 +52,14 @@
       "SHOWING_RANGE": "Mostrati {start, number}–{end, number} di {total, number} oggetti",
       "PREVIOUS": "Pagina precedente",
       "NEXT": "Pagina successiva",
+      "PREV_LABEL": "Precedente",
+      "NEXT_LABEL": "Avanti",
       "GO_TO_PAGE": "Vai alla pagina {page, number}",
       "JUMP_BACK": "Torna indietro di {count, number} pagine",
       "JUMP_FORWARD": "Vai avanti di {count, number} pagine",
       "PAGED_TITLE": "{title} - Pagina {page, number}"
-    }
+    },
+    "GOOGLE_PREFERRED_SOURCE": "Imposta BloxSwaps come fonte preferita"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Guadagna monete",
@@ -108,6 +111,7 @@
     "CONNECTION_ERROR": "Si è verificato un errore durante il recupero dell'identità Roblox. Controlla la connessione."
   },
   "NAV": {
+    "TRADE": "Scambio MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Codice creator",
     "VALUES": "Valori",
@@ -551,7 +555,7 @@
       "META_KEYWORDS": "scambi MM2, oggetti Murder Mystery 2, FAQ BloxSwaps, MM2 Godly, MM2 Chroma, scambi MM2 sicuri, scambi MM2 istantanei",
       "QUESTIONS": {
         "Q1": "Che cos'è BloxSwaps?",
-        "A1": "BloxSwaps è la piattaforma definitiva di scambio per <b> Murder Mystery 2 (MM2)</b>. Se cerchi un modo rapido, sicuro e senza problemi per scambiare i tuoi oggetti MM2 con altri che preferisci, BloxSwaps fa al caso tuo. Scambia facilmente coltelli e pistole indesiderati e migliorali nel <b>godly</b> dei tuoi sogni restando al sicuro dalle truffe. Vediamo cosa rende BloxSwaps la scelta migliore per la community <b>MM2</b>. <br></br> BloxSwaps è una piattaforma dove i giocatori di <b>Murder Mystery 2</b> possono scambiare subito i loro oggetti di gioco con altri che desiderano. Che tu stia cercando un coltello Godly o voglia scambiare una pistola rara, BloxSwaps offre una soluzione fluida e sicura per le tue esigenze di scambio. La nostra piattaforma è progettata per <b>MM2</b>, garantendo scambi rapidi con piena trasparenza e sicurezza.",
+        "A1": "BloxSwaps è la piattaforma definitiva di scambio per <b>Murder Mystery 2 (MM2)</b>. Se cerchi un modo rapido, sicuro e senza problemi per scambiare i tuoi oggetti MM2 con altri che preferisci, BloxSwaps fa al caso tuo. Scambia facilmente coltelli e pistole indesiderati e migliorali nel <b>godly</b> dei tuoi sogni restando al sicuro dalle truffe. Vediamo cosa rende BloxSwaps la scelta migliore per la community <b>MM2</b>. <br></br> BloxSwaps è una piattaforma dove i giocatori di <b>Murder Mystery 2</b> possono scambiare subito i loro oggetti di gioco con altri che desiderano. Che tu stia cercando un coltello Godly o voglia scambiare una pistola rara, BloxSwaps offre una soluzione fluida e sicura per le tue esigenze di scambio. La nostra piattaforma è progettata per <b>MM2</b>, garantendo scambi rapidi con piena trasparenza e sicurezza.",
         "Q2": "Come scambiare in Murder Mystery 2",
         "A2": "Scambiare in Murder Mystery 2 è uno dei modi principali per collezionare oggetti rari e preziosi. Per scambiare con altri giocatori: <br></br><ol><li>Apri il gioco MM2 su Roblox.</li><li>Trova un giocatore con cui vuoi scambiare.</li><li>Clicca sul suo profilo e seleziona l'opzione di scambio.</li><li>Entrambi i giocatori possono offrire oggetti e, una volta raggiunto l'accordo, lo scambio viene completato.</li></ol><br></br>Anche se scambiare in MM2 può essere emozionante, trovare giocatori affidabili e buoni accordi non è sempre facile. È qui che entra in gioco <b>BloxSwaps</b>!",
         "Q3": "Come usare BloxSwaps?",
@@ -634,11 +638,11 @@
       "SOMETHING_WENT_WRONG": "Qualcosa è andato storto"
     },
     "PRIVACY_POLICY": {
-      "META_TITLE": "Bloxswaps - Informativa sulla Privacy",
+      "META_TITLE": "BloxSwaps - Informativa sulla Privacy",
       "META_DESCRIPTION": "Scopri come proteggiamo e utilizziamo i tuoi dati quando usi il nostro bot di trading MM2. La tua privacy e sicurezza sono la nostra priorità. Leggi qui la nostra informativa completa.",
       "TITLE": "Informativa sulla Privacy",
       "EFFECTIVE_DATE": "Data di entrata in vigore: 1° maggio 2025",
-      "INTRO": "Su Bloxswaps, la tua privacy è importante per noi. Questa Informativa sulla Privacy descrive come raccogliamo, utilizziamo e proteggiamo le tue informazioni.",
+      "INTRO": "Su BloxSwaps, la tua privacy è importante per noi. Questa Informativa sulla Privacy descrive come raccogliamo, utilizziamo e proteggiamo le tue informazioni.",
       "SECTION_COLLECT_TITLE": "1. Cosa raccogliamo",
       "SECTION_COLLECT_BODY_1": "Potremmo raccogliere le seguenti informazioni:",
       "SECTION_COLLECT_ITEM_1": "Il tuo nome utente Roblox",
@@ -655,7 +659,7 @@
       "SECTION_USE_ITEM_3": "Tracciare e verificare gli scambi",
       "SECTION_USE_BODY_2": "Non vendiamo né condividiamo i tuoi dati personali con terze parti.",
       "SECTION_COOKIES_TITLE": "3. Cookie",
-      "SECTION_COOKIES_BODY_1": "Bloxswaps può utilizzare i cookie per:",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps può utilizzare i cookie per:",
       "SECTION_COOKIES_ITEM_1": "Memorizzare le informazioni di sessione",
       "SECTION_COOKIES_ITEM_2": "Tracciare l'utilizzo del sito per apportare miglioramenti",
       "SECTION_COOKIES_BODY_2": "Puoi disattivare i cookie nel tuo browser, ma alcune funzionalità potrebbero non funzionare correttamente.",
@@ -671,46 +675,46 @@
       "SECTION_CONTACT_BODY": "Per domande su questa informativa, scrivici a:"
     },
     "REFUND_POLICY": {
-      "META_TITLE": "Bloxswaps - Politica di Rimborso",
+      "META_TITLE": "BloxSwaps - Politica di Rimborso",
       "META_DESCRIPTION": "Leggi la nostra politica di rimborso per gli scambi tramite bot MM2. Comprendi i requisiti, le condizioni e come richiedere un rimborso nei casi idonei.",
       "TITLE": "Politica di Rimborso",
       "HEADLINE": "Non verranno concessi rimborsi né annullamenti degli scambi.",
-      "PARAGRAPH_1": "Bloxswaps è una piattaforma di trading che consente agli utenti di acquistare e vendere istantaneamente i loro oggetti MM2 preferiti. Non appena completi uno scambio, i tuoi oggetti vengono messi in vendita sul sito, rendendo possibile agli altri utenti scambiarli.",
+      "PARAGRAPH_1": "BloxSwaps è una piattaforma di trading che consente agli utenti di acquistare e vendere istantaneamente i loro oggetti MM2 preferiti. Non appena completi uno scambio, i tuoi oggetti vengono messi in vendita sul sito, rendendo possibile agli altri utenti scambiarli.",
       "PARAGRAPH_2": "Questo rende impossibile annullare il tuo scambio, poiché i tuoi oggetti potrebbero essere già stati venduti.",
       "NOTICE": "Prima di completare uno scambio, ti preghiamo di informarti e di assicurarti di essere soddisfatto!",
       "CONTACT_TITLE": "Contattaci",
       "CONTACT_TEXT": "Se hai domande sulla nostra politica di rimborso, contattaci a:"
     },
     "TERMS_OF_SERVICE": {
-      "META_TITLE": "Bloxswaps - Termini di Servizio",
+      "META_TITLE": "BloxSwaps - Termini di Servizio",
       "META_DESCRIPTION": "Consulta i nostri termini di servizio prima di utilizzare il bot MM2. Comprendi i tuoi diritti, le tue responsabilità e come gestiamo controversie o abusi.",
       "TITLE": "Termini di Servizio",
       "EFFECTIVE_DATE": "Data di entrata in vigore: 1° maggio 2025",
-      "INTRO": "Benvenuto su Bloxswaps. Accedendo o utilizzando il nostro sito web, accetti di rispettare ed essere vincolato dai seguenti Termini di Servizio. Se non sei d'accordo, ti preghiamo di non utilizzare il sito.",
+      "INTRO": "Benvenuto su BloxSwaps. Accedendo o utilizzando il nostro sito web, accetti di rispettare ed essere vincolato dai seguenti Termini di Servizio. Se non sei d'accordo, ti preghiamo di non utilizzare il sito.",
       "SECTION_OVERVIEW_TITLE": "1. Panoramica",
-      "SECTION_OVERVIEW_BODY_1": "Bloxswaps è una piattaforma di trading automatizzata indipendente progettata per i giocatori del gioco Roblox Murder Mystery 2 (MM2). Il nostro servizio facilita lo scambio di oggetti in un ambiente strutturato e intuitivo.",
-      "SECTION_OVERVIEW_BODY_2": "Importante: Bloxswaps non è affiliato, approvato o gestito da Roblox Corporation, Murder Mystery 2 o da qualsiasi sviluppatore associato.",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps è una piattaforma di trading automatizzata indipendente progettata per i giocatori del gioco Roblox Murder Mystery 2 (MM2). Il nostro servizio facilita lo scambio di oggetti in un ambiente strutturato e intuitivo.",
+      "SECTION_OVERVIEW_BODY_2": "Importante: BloxSwaps non è affiliato, approvato o gestito da Roblox Corporation, Murder Mystery 2 o da qualsiasi sviluppatore associato.",
       "SECTION_ELIGIBILITY_TITLE": "2. Requisiti di idoneità",
-      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 richiede che tu abbia almeno 13 anni, a meno che tu non abbia il permesso di un genitore. Lo stesso vale per Bloxswaps. Se hai meno di 18 anni, devi avere il permesso di un genitore o tutore.",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 richiede che tu abbia almeno 13 anni, a meno che tu non abbia il permesso di un genitore. Lo stesso vale per BloxSwaps. Se hai meno di 18 anni, devi avere il permesso di un genitore o tutore.",
       "SECTION_ACCOUNT_TITLE": "3. Account e utilizzo",
-      "SECTION_ACCOUNT_BODY_1": "Sei responsabile del tuo account Roblox e di qualsiasi attività svolta tramite Bloxswaps. Riconosci che Bloxswaps non accede al tuo account Roblox e che la sicurezza del tuo account è una tua responsabilità.",
+      "SECTION_ACCOUNT_BODY_1": "Sei responsabile del tuo account Roblox e di qualsiasi attività svolta tramite BloxSwaps. Riconosci che BloxSwaps non accede al tuo account Roblox e che la sicurezza del tuo account è una tua responsabilità.",
       "SECTION_ACCOUNT_AGREE_INTRO": "Accetti di non:",
       "SECTION_ACCOUNT_ITEM_1": "Tentare di sfruttare, violare o decodificare la piattaforma.",
       "SECTION_ACCOUNT_ITEM_2": "Utilizzare strumenti automatizzati (bot/script) che interrompono il servizio.",
       "SECTION_ACCOUNT_ITEM_3": "Praticare truffe, comportamenti ingannevoli o abusi nei confronti di altri utenti.",
       "SECTION_TRADING_TITLE": "4. Esclusione di responsabilità sugli scambi",
-      "SECTION_TRADING_BODY": "Bloxswaps facilita gli scambi utilizzando le meccaniche di gioco, ma non può garantire la disponibilità, il valore o la permanenza degli oggetti di gioco.",
+      "SECTION_TRADING_BODY": "BloxSwaps facilita gli scambi utilizzando le meccaniche di gioco, ma non può garantire la disponibilità, il valore o la permanenza degli oggetti di gioco.",
       "SECTION_TRADING_ITEM_1": "Tutti gli scambi sono definitivi una volta elaborati.",
       "SECTION_TRADING_ITEM_2": "Non siamo responsabili di modifiche di gioco o ban relativi alle politiche di Roblox o MM2.",
       "SECTION_AFFILIATION_TITLE": "5. Nessuna affiliazione",
-      "SECTION_AFFILIATION_BODY": "Bloxswaps è un servizio indipendente. Non siamo associati a:",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps è un servizio indipendente. Non siamo associati a:",
       "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
       "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
       "SECTION_AFFILIATION_ITEM_3": "Qualsiasi sviluppatore o studio collegato a queste entità",
       "SECTION_MODIFICATIONS_TITLE": "6. Modifiche",
       "SECTION_MODIFICATIONS_BODY": "Ci riserviamo il diritto di aggiornare o modificare questi Termini in qualsiasi momento. L'uso continuato del servizio indica l'accettazione dei termini revisionati.",
       "SECTION_LIABILITY_TITLE": "7. Limitazione di responsabilità",
-      "SECTION_LIABILITY_BODY": "Nella misura massima consentita dalla legge, Bloxswaps non è responsabile per:",
+      "SECTION_LIABILITY_BODY": "Nella misura massima consentita dalla legge, BloxSwaps non è responsabile per:",
       "SECTION_LIABILITY_ITEM_1": "Oggetti virtuali persi",
       "SECTION_LIABILITY_ITEM_2": "Ban/sospensioni dell'account",
       "SECTION_LIABILITY_ITEM_3": "Inattività della piattaforma o errori del servizio",
@@ -733,6 +737,10 @@
       "TABLE_OF_CONTENTS": {
         "TITLE": "Contenuti"
       },
+      "ALSO_READ": {
+        "TITLE": "Leggi anche",
+        "VIEW_MORE": "Vedi altro"
+      },
       "CONTENT": {
         "BACK_TO_BLOG": "Torna al blog",
         "SUMMARY_LABEL": "Sintesi rapida",
@@ -743,9 +751,9 @@
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "piacerti",
         "LATEST_ARTICLES_TITLE_PREFIX": "Ultimi ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articoli",
-        "READ_ARTICLE_LINK": "Leggi articolo",
         "ARTICLE_BADGE": "Articolo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Immagine post correlato"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Immagine post correlato",
+        "FAQ_TITLE": "<accent>Domande</accent> frequenti"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modalità anteprima attiva",
@@ -765,26 +773,38 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Il nostro",
-        "MAIN_TITLE_PART_2": "blog",
+        "MAIN_TITLE_PART_1": "Guide e notizie su",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Scopri gli ultimi approfondimenti, aggiornamenti e storie dal nostro team",
-        "LATEST_POST_TITLE_PART_1": "Ultimo",
-        "LATEST_POST_TITLE_PART_2": "post",
-        "MORE_ARTICLES_TITLE_PART_1": "Altri",
-        "MORE_ARTICLES_TITLE_PART_2": "articoli",
-        "PAGE_ARTICLES_TITLE_PART_1": "Articoli",
-        "PAGE_ARTICLES_TITLE_PART_2": "della pagina"
+        "FEATURED_TITLE_PART_1": "In primo piano",
+        "FEATURED_TITLE_PART_2": "Articoli",
+        "BROWSE_TITLE_PART_1": "Sfoglia per",
+        "BROWSE_TITLE_PART_2": "Gioco",
+        "LATEST_TITLE_PART_1": "Ultime notizie",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Articoli precedenti",
+        "NEXT": "Articoli successivi"
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# articolo} other {# articoli}}"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Cercare guide, valori, codici...",
+        "CLEAR": "Cerca",
+        "POPULAR_GAMES": "Giochi popolari",
+        "SEE_ALL_RESULTS": "Visualizza tutti i risultati per \"{query}\"",
+        "NO_SUGGESTIONS": "Nessun articolo corrispondente",
+        "RESULTS_TITLE_PART_1": "Cerca",
+        "RESULTS_TITLE_PART_2": "Risultati",
+        "NO_RESULTS": "Nessun articolo trovato per \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Nessun post del blog trovato al momento.",
         "CHECK_BACK": "Torna presto per nuovi contenuti!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Precedente",
-        "NEXT": "Successivo"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Leggi articolo",
         "BY_AUTHOR_PREFIX": "Di "
       }
     },
@@ -807,7 +827,6 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post in",
         "DEFAULT_POST_IMAGE_ALT": "Immagine post",
-        "READ_ARTICLE_LINK": "Leggi articolo",
         "UNKNOWN_DATE": "Data sconosciuta"
       },
       "NO_POSTS": {
@@ -839,8 +858,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articoli di",
-        "DEFAULT_POST_IMAGE_ALT": "Immagine post",
-        "READ_ARTICLE_LINK": "Leggi articolo"
+        "DEFAULT_POST_IMAGE_ALT": "Immagine post"
       },
       "NO_POSTS": {
         "MESSAGE": "Nessun articolo trovato per questo autore.",
@@ -1513,7 +1531,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "ULTIME DAL NOSTRO <accent>BLOG</accent>",
         "SUBTITLE": "Consigli, guide e aggiornamenti per aiutarti a scambiare meglio.",
-        "READ_ARTICLE": "Leggi articolo",
         "VIEW_ALL": "Vedi tutti gli articoli"
       },
       "CTA_SECTION": {
@@ -1918,6 +1935,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Non abbiamo trovato un utente con quel nome utente.",
     "INVENTORY": "Inventario",
     "NO_INVENTORY": "Nessun oggetto nell'inventario",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "SEARCH_PLACEHOLDER": "Cerca oggetti...",
+    "SEARCH_ARIA": "Cerca oggetti",
+    "CLEAR_SEARCH": "Cancella ricerca",
+    "SEARCH_EMPTY": "Nessun oggetto corrisponde alla ricerca",
+    "SORT_ARIA": "Ordina inventario",
+    "SORT": {
+      "PRICE_HIGH": "Prezzo: alto → basso",
+      "PRICE_LOW": "Prezzo: basso → alto",
+      "NAME_ASC": "Nome: A → Z",
+      "NAME_DESC": "Nome: Z → A",
+      "QTY_HIGH": "Quantità: Alta → Bassa"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valore totale inventario",
       "COMPLETED_TRADES": "Scambi completati",

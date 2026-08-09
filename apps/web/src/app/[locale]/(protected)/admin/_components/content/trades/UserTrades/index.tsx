@@ -25,7 +25,7 @@ export default function UserTrades() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: trigger-only — reset when the admin picks a different user
   useEffect(() => {
     setHasFetched(false);
-  }, [selectedUser?.username]);
+  }, [selectedUser?.robloxUserId]);
 
   const { data, isFetching, isFetched } = useUserTradesQuery({
     enabled: hasFetched,

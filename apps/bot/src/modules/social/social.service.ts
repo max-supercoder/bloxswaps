@@ -1,3 +1,10 @@
+import {
+  type BotLists,
+  type BotSessionState,
+  LIST_CLEANUP_THRESHOLD,
+  ROBLOX_UNBLOCK_RATE_LIMIT,
+  ROBLOX_UNFRIEND_RATE_LIMIT,
+} from "@bloxswaps/common";
 import type { Bot, BotCookie } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
@@ -12,17 +19,10 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
-import {
-  ROBLOX_UNBLOCK_RATE_LIMIT,
-  ROBLOX_UNFRIEND_RATE_LIMIT,
-} from "../../constants/bot.constants";
 import { BotService } from "../bot/bot.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
-import {
-  LIST_CLEANUP_THRESHOLD,
-  SOCIALS_CONFIG,
-} from "./constants/social.constants";
+import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";
 import { FriendRequestService } from "./friend-request.service";
 import { CacheInstance } from "./social-cache.service";
@@ -56,6 +56,18 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   private readonly lobbyOwnersCache = new CacheInstance<Bot[]>(
     SOCIALS_CONFIG.cache.lobbyOwners,
   );
+
+  // Readings the sweeps below already take and then discard — the ops read model reports them.
+  // Only ever written from a check that actually returned, so a missing entry is "not measured".
+  private readonly inOwnServer = new Map<
+    Bot["id"],
+    NonNullable<BotSessionState["inOwnServer"]>
+  >();
+  private readonly friendCounts = new Map<Bot["id"], BotLists["friends"]>();
+  private readonly blocklistCounts = new Map<
+    Bot["id"],
+    BotLists["blocklist"]
+  >();
 
   // Interval references for cleanup
   private friendCleanupIntervalRef: ReturnType<typeof setInterval> | null =
@@ -240,41 +252,42 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     options?: { unconditional?: boolean },
   ): Promise<void> {
     return this.withCleanupSlot(async () => {
-      const success = await this.cookieManager.executeWithCookieRetry(
-        botId,
-        async (cookie) => {
-          const friends = await this.roblox.getFriends(
-            Number(botId),
-            cookie.cookie,
-          );
+      try {
+        await this.cookieManager.executeWithCookieRetry(
+          botId,
+          async (cookie) => {
+            const friends = await this.roblox.getFriends(
+              Number(botId),
+              cookie.cookie,
+            );
+            this.friendCounts.set(botId, friends.length);
 
-          // Escalate to an unconditional sweep once the list crosses the threshold.
-          const unconditional =
-            options?.unconditional || friends.length > LIST_CLEANUP_THRESHOLD;
-          const activeTradeUserIds = unconditional
-            ? new Set<number>()
-            : await this.tradeService.getActiveTradeUserIds(botId);
+            // Escalate to an unconditional sweep once the list crosses the threshold.
+            const unconditional =
+              options?.unconditional || friends.length > LIST_CLEANUP_THRESHOLD;
+            const activeTradeUserIds = unconditional
+              ? new Set<number>()
+              : await this.tradeService.getActiveTradeUserIds(botId);
 
-          const friendIds = friends
-            .filter((friend) => !activeTradeUserIds.has(friend.id))
-            .map((friend) => friend.id);
-          if (friendIds.length === 0) return true;
+            const friendIds = friends
+              .filter((friend) => !activeTradeUserIds.has(friend.id))
+              .map((friend) => friend.id);
+            if (friendIds.length === 0) return true;
 
-          const results = await this.runInBatches(
-            friendIds,
-            (id) => this.removeFriendWithRetry(id, botId, cookie.cookie),
-            ROBLOX_UNFRIEND_RATE_LIMIT,
-          );
-          this.logger.log(
-            `Friends cleaned for bot ${botId}${unconditional ? " (unconditional)" : ""}: ${results.success} removed, ${results.failure} failed`,
-          );
-          return true;
-        },
-      );
-
-      if (!success) {
+            const results = await this.runInBatches(
+              friendIds,
+              (id) => this.removeFriendWithRetry(id, botId, cookie.cookie),
+              ROBLOX_UNFRIEND_RATE_LIMIT,
+            );
+            this.logger.log(
+              `Friends cleaned for bot ${botId}${unconditional ? " (unconditional)" : ""}: ${results.success} removed, ${results.failure} failed`,
+            );
+            return true;
+          },
+        );
+      } catch (error) {
         await this.socialErrorService.logError(
-          new Error("Failed to clean friends after trying multiple cookies"),
+          error,
           { operation: "Friend Cleanup", botId },
           "medium",
         );
@@ -328,6 +341,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       if (!cookie) throw new Error("No valid cookie found for bot");
 
       const blockedUserIds = await this.getBlockedUserIds(cookie.cookie);
+      this.blocklistCounts.set(botId, blockedUserIds.length);
       this.logger.log(
         `Found ${blockedUserIds.length} blocked users for bot ${botId}`,
       );
@@ -497,50 +511,73 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     }
     const placeId = owner.placeId;
 
-    const result = await this.cookieManager.executeWithCookieRetry(
-      owner.id,
-      async (cookie) => {
-        const servers = await this.roblox.getPrivateServers(
-          Number(placeId),
-          cookie.cookie,
-        );
-        const isBotInLobby = servers.some((s) =>
-          s.players.some((p) => p.id === Number(owner.id)),
-        );
-
-        if (!isBotInLobby) {
-          await this.socialErrorService.logError(
-            new Error("Bot not found in lobby"),
-            {
-              operation: "Lobby Check",
-              botId: owner.id,
-              placeId: owner.placeId,
-            },
-            "high",
+    try {
+      await this.cookieManager.executeWithCookieRetry(
+        owner.id,
+        async (cookie) => {
+          const servers = await this.roblox.getPrivateServers(
+            Number(placeId),
+            cookie.cookie,
           );
+          // PrivateServer.id is the running instance's JobId, so when the lua has told us which
+          // server it is in this is an identity check rather than a search of a roster Roblox may
+          // have truncated. Falls back to the roster for a bot that has not reported one yet.
+          const reportedJobId = this.botService.reportedJobId(owner.id);
+          const isBotInLobby = reportedJobId
+            ? servers.some((s) => s.id === reportedJobId)
+            : servers.some((s) =>
+                s.players.some((p) => p.id === Number(owner.id)),
+              );
+          this.inOwnServer.set(owner.id, isBotInLobby);
 
-          await this.socialNotificationService.sendAlertNotification(
-            `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`,
-          );
-
-          this.botService
-            .restartBot(owner.id)
-            .catch((err) =>
-              this.logger.error("Lobby-check restart failed:", err),
+          if (!isBotInLobby) {
+            await this.socialErrorService.logError(
+              new Error("Bot not found in lobby"),
+              {
+                operation: "Lobby Check",
+                botId: owner.id,
+                placeId: owner.placeId,
+              },
+              "high",
             );
-        }
 
-        return true;
-      },
-    );
+            await this.socialNotificationService.sendAlertNotification(
+              `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`,
+            );
 
-    if (!result) {
+            this.botService
+              .restartBot(owner.id)
+              .catch((err) =>
+                this.logger.error("Lobby-check restart failed:", err),
+              );
+          }
+
+          return true;
+        },
+      );
+    } catch (error) {
+      // This cycle took no reading, so drop the last one rather than keep reporting it as current
+      this.inOwnServer.delete(owner.id);
       await this.socialErrorService.logError(
-        new Error("Error fetching lobby status after trying multiple cookies"),
+        error,
         { operation: "Lobby Check", botId: owner.id },
         "high",
       );
     }
+  }
+
+  /** Whether the bot was last seen in the private server it owns — null where nothing has read it. */
+  isInOwnServer(botId: Bot["id"]): BotSessionState["inOwnServer"] {
+    return this.inOwnServer.get(botId) ?? null;
+  }
+
+  /** Friend and blocklist sizes as of this bot's last sweep — null until both have been read. */
+  listSizes(botId: Bot["id"]): BotLists | null {
+    const friends = this.friendCounts.get(botId);
+    const blocklist = this.blocklistCounts.get(botId);
+    if (friends === undefined || blocklist === undefined) return null;
+
+    return { blocklist, friends };
   }
 
   /**

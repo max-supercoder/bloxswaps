@@ -1,4 +1,4 @@
-import { toHreflang } from "@web/data/i18n-shared.config";
+import { toHreflang } from "@bloxswaps/common";
 import env from "@web/env.mts";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";

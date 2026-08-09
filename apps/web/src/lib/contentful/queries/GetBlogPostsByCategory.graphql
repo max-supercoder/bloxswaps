@@ -7,7 +7,7 @@ query GetBlogPostsByCategory(
   $locale: String
 ) {
   categoryCollection(
-    where: { slug: $categorySlug, locale: $locale }
+    where: { slug: $categorySlug, language: { code: $locale } }
     limit: 1
     preview: $preview
   ) {
@@ -17,7 +17,9 @@ query GetBlogPostsByCategory(
       }
       title
       slug
-      locale
+      language {
+        code
+      }
       linkedFrom {
         entryCollection(preview: $preview, limit: $limit, skip: $skip) {
           items {
@@ -29,7 +31,9 @@ query GetBlogPostsByCategory(
               title
               slug
               description
-              locale
+              language {
+                code
+              }
               image {
                 url
                 title
@@ -40,7 +44,9 @@ query GetBlogPostsByCategory(
                 ... on Category {
                   title
                   slug
-                  locale
+                  language {
+                    code
+                  }
                 }
               }
             }

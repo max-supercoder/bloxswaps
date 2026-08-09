@@ -1,0 +1,670 @@
+import { env } from "@app/env";
+import { defaultLocale, type Locale, locales } from "@bloxswaps/common";
+import type { Document } from "@contentful/rich-text-types";
+import * as cma from "./cma";
+import {
+  richTextCharCount,
+  translateBatch,
+  translateConstrained,
+  translateRichText,
+} from "./deepl";
+import type {
+  CmaEntry,
+  CmaEntryFields,
+  SourceIssue,
+  TargetLocale,
+  TranslatableField,
+  TranslateResult,
+} from "./translate-blog.types";
+
+// DeepL target codes per locale. `ph`/`my` are country-style codes in this app
+// but map to DeepL's language codes for Tagalog and Malay.
+const TARGET_LANG_MAP: Partial<Record<Exclude<Locale, "en">, string>> = {
+  de: "DE",
+  es: "ES",
+  fr: "FR",
+  pl: "PL",
+  pt: "PT-PT",
+  ru: "RU",
+  ar: "AR",
+  ro: "RO",
+  it: "IT",
+  id: "ID",
+  nl: "NL",
+  ph: "TL",
+  my: "MS",
+  hi: "HI",
+  tr: "TR",
+  ko: "KO",
+  ja: "JA",
+  sv: "SV",
+  el: "EL",
+  cs: "CS",
+};
+
+export const isTranslatableLocale = (locale: Locale): locale is TargetLocale =>
+  locale !== defaultLocale && locale in TARGET_LANG_MAP;
+
+const TARGET_LOCALES = locales.filter(isTranslatableLocale);
+
+const resolveTargetLang = (locale: TargetLocale) =>
+  TARGET_LANG_MAP[locale] ?? locale.toUpperCase();
+
+type EntryLink = { sys: { id: CmaEntry["sys"]["id"] } };
+
+export const isEntryLink = (value: unknown): value is EntryLink =>
+  typeof (value as EntryLink)?.sys?.id === "string";
+
+// Blog/author/category link their locale via a `language` reference to a
+// `locale` entry, whose id is `locale-<code>` (see seedLocales). Reading the
+// code off the id avoids an extra CMA fetch per entry.
+const LOCALE_ENTRY_PREFIX = "locale-";
+
+export const localeCodeOf = (entry: CmaEntry) => {
+  const id = entry.fields.language?.["en-US"]?.sys?.id;
+  if (!id) return undefined;
+  return id.startsWith(LOCALE_ENTRY_PREFIX)
+    ? id.slice(LOCALE_ENTRY_PREFIX.length)
+    : id;
+};
+
+const entryLink = (id: CmaEntry["sys"]["id"]) => ({
+  sys: { type: "Link", linkType: "Entry", id },
+});
+
+const languageLink = (code: string) => ({
+  "en-US": entryLink(`${LOCALE_ENTRY_PREFIX}${code}`),
+});
+
+/** Fetches an entry's alternates in one request; deleted links just don't come back. */
+export async function fetchAlternates(entry: CmaEntry, cmaToken: string) {
+  const ids = (entry.fields.alternates?.["en-US"] || [])
+    .map((link) => link?.sys?.id)
+    .filter((id): id is CmaEntry["sys"]["id"] => !!id);
+  if (!ids.length) return [];
+
+  const { items } = await cma.searchEntries(
+    { "sys.id[in]": ids.join(","), limit: String(ids.length) },
+    cmaToken,
+  );
+  return items;
+}
+
+// Author and category entries are per-locale and linked to each other via
+// `alternates`. A translated post should point at the entry matching its own
+// locale, falling back to the source link when that locale doesn't exist yet.
+// The source's link is the same for every target, so this resolves once a run.
+async function localizedLinksByLocale(
+  link: unknown,
+  cmaToken: string,
+): Promise<Map<string, EntryLink>> {
+  const byLocale = new Map<string, EntryLink>();
+  if (!isEntryLink(link)) return byLocale;
+
+  const entry = await cma.getEntry(link.sys.id, cmaToken);
+  for (const alt of await fetchAlternates(entry, cmaToken)) {
+    const locale = localeCodeOf(alt);
+    if (locale) byLocale.set(locale, entryLink(alt.sys.id));
+  }
+  // Set last so the linked entry itself wins over an alternate claiming the
+  // same locale.
+  const sourceLocale = localeCodeOf(entry);
+  if (sourceLocale) byLocale.set(sourceLocale, entryLink(entry.sys.id));
+
+  return byLocale;
+}
+
+const linksMatch = (entry: CmaEntry, expected: CmaEntry["sys"]["id"][]) => {
+  const linked = new Set(
+    (entry.fields.alternates?.["en-US"] || []).map((link) => link.sys.id),
+  );
+  return (
+    linked.size === expected.length && expected.every((id) => linked.has(id))
+  );
+};
+
+function slugify(text: string): string {
+  const latinDecomposed = text.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return latinDecomposed
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+async function translateSlug(
+  englishSlug: NonNullable<CmaEntryFields["slug"]>["en-US"],
+  targetLang: string,
+  deeplKey: string,
+): Promise<string> {
+  const [translated] = await translateBatch(
+    [englishSlug.replace(/-/g, " ")],
+    targetLang,
+    deeplKey,
+    "URL slug for a blog post on the BloxSwaps MM2 trading platform. Keep it short. Keep brand terms unchanged: BloxSwaps, MM2, Roblox.",
+  );
+  return slugify(translated ?? "") || englishSlug;
+}
+
+// Entry-list display name for a translation — "Adopt Me (NL)". The suffix is
+// the uppercased locale code, not the locale's `abbr` (Arabic reads "(AR)").
+export const internalNameFor = (base: string, locale: Locale) =>
+  `${base} (${locale.toUpperCase()})`;
+
+// ── Per-content-type translation config ─────────────────────────────────
+//
+// Each content type differs in which fields carry translatable text, which are
+// copied verbatim across locales (name, slug, images), how the slug is derived,
+// and which linked entries need re-pointing at the locale-matching entry.
+
+interface FieldSpec {
+  id: string;
+  kind: "text" | "richtext";
+  /** Constrain the translation to this length (DeepL is nudged to fit). */
+  maxLength?: number;
+  /** Optional field only attached when the result falls inside [min, max]. */
+  window?: [number, number];
+  /** Human label passed to DeepL for context. */
+  label: string;
+  /** Must always be present + attached (validated on the source). */
+  required?: boolean;
+}
+
+interface TypeConfig {
+  contentType: string;
+  /** Source fields that must exist for the entry to be translatable. */
+  requiredSource: string[];
+  translate: FieldSpec[];
+  /** Fields copied unchanged from the source (images, name, jobTitle, …). */
+  copy: string[];
+  /**
+   * Source field that, suffixed with the locale code, becomes `internalName` —
+   * the entry-list display field for category/author. Without it those entries
+   * show as untitled in Contentful.
+   */
+  internalNameFrom?: string;
+  /** Entry-link fields re-pointed at the locale-matching entry. */
+  localizedLinks: string[];
+  /**
+   * How a translation gets its slug: translate the English slug, copy it
+   * verbatim across locales, or the type has no slug at all.
+   */
+  slug: "translateSlug" | "copy" | "none";
+  /** Dedupe orphaned translations by slug — only safe when slugs are unique. */
+  findExistingBySlug: boolean;
+  /** Unprefixed path of the entry's public page, for types that have one. */
+  livePath?: (slug: string) => string;
+}
+
+const CONFIGS: Record<string, TypeConfig> = {
+  blog: {
+    contentType: "blog",
+    requiredSource: ["title", "body", "slug"],
+    translate: [
+      {
+        id: "title",
+        kind: "text",
+        maxLength: 60,
+        label: "blog post title",
+        required: true,
+      },
+      {
+        id: "description",
+        kind: "text",
+        maxLength: 160,
+        label: "blog post meta description",
+      },
+      {
+        id: "summary",
+        kind: "text",
+        maxLength: 500,
+        window: [300, 500],
+        label: "blog post quick-answer summary",
+      },
+      { id: "body", kind: "richtext", label: "blog post body", required: true },
+    ],
+    copy: ["image"],
+    localizedLinks: ["author", "category"],
+    slug: "translateSlug",
+    findExistingBySlug: true,
+    livePath: (slug) => `/blog/${slug}`,
+  },
+  category: {
+    contentType: "category",
+    // Title + slug stay the same across locales; only the prose is translated.
+    requiredSource: ["title", "slug", "description"],
+    translate: [
+      {
+        id: "description",
+        kind: "text",
+        maxLength: 300,
+        label: "blog category description",
+        required: true,
+      },
+      {
+        id: "seoMetaTitle",
+        kind: "text",
+        maxLength: 60,
+        label: "category SEO meta title",
+      },
+      {
+        id: "seoMetaDescription",
+        kind: "text",
+        maxLength: 160,
+        window: [120, 160],
+        label: "category SEO meta description",
+      },
+    ],
+    copy: ["title", "slug", "featuredImage", "featureIcon"],
+    internalNameFrom: "title",
+    localizedLinks: [],
+    slug: "copy",
+    findExistingBySlug: false,
+    livePath: (slug) => `/blog/category/${slug}`,
+  },
+  author: {
+    contentType: "author",
+    requiredSource: ["name"],
+    translate: [
+      { id: "bio", kind: "text", label: "author bio" },
+      {
+        id: "seoMetaTitle",
+        kind: "text",
+        maxLength: 60,
+        label: "author SEO meta title",
+      },
+      {
+        id: "seoMetaDescription",
+        kind: "text",
+        maxLength: 160,
+        window: [120, 160],
+        label: "author SEO meta description",
+      },
+    ],
+    copy: ["name", "jobTitle", "profileImage", "socialLinks"],
+    internalNameFrom: "name",
+    localizedLinks: [],
+    slug: "none",
+    findExistingBySlug: false,
+  },
+};
+
+export type TranslationConfig = TypeConfig;
+
+export const findConfig = (entry: CmaEntry): TypeConfig | undefined =>
+  CONFIGS[entry.sys.contentType?.sys.id ?? ""];
+
+export function configFor(entry: CmaEntry): TypeConfig {
+  const config = findConfig(entry);
+  if (!config)
+    throw new Error(
+      `Translation is not supported for content type "${entry.sys.contentType?.sys.id ?? "unknown"}"`,
+    );
+  return config;
+}
+
+/** DeepL characters this field costs — rich text counts only its text nodes. */
+const charsOf = (fields: CmaEntryFields, spec: FieldSpec) => {
+  const value = fields[spec.id]?.["en-US"];
+  if (spec.kind === "richtext")
+    return value ? richTextCharCount(value as Document) : 0;
+  return typeof value === "string" ? value.length : 0;
+};
+
+/**
+ * Checks the English source against the constraints the translation run will
+ * apply, so an editor sees what will break or be dropped before spending
+ * DeepL characters on it.
+ */
+export function checkSource(entry: CmaEntry): SourceIssue[] {
+  const config = configFor(entry);
+  const { fields } = entry;
+  const issues: SourceIssue[] = [];
+
+  for (const id of config.requiredSource)
+    if (!fields[id]?.["en-US"])
+      issues.push({
+        field: id,
+        label: id,
+        message: "Required — the translation run will fail without it.",
+        blocking: true,
+      });
+
+  for (const spec of config.translate) {
+    const length = charsOf(fields, spec);
+    if (!length) {
+      // Missing required fields are already reported above.
+      if (!config.requiredSource.includes(spec.id))
+        issues.push({
+          field: spec.id,
+          label: spec.label,
+          message: "Empty — every translation ships without it.",
+          blocking: false,
+        });
+      continue;
+    }
+
+    if (spec.window) {
+      const [min, max] = spec.window;
+      if (length < min || length > max)
+        issues.push({
+          field: spec.id,
+          label: spec.label,
+          message: `${length} characters — outside ${min}–${max}. Translations landing outside that range are dropped.`,
+          blocking: false,
+        });
+    } else if (spec.maxLength && length > spec.maxLength)
+      issues.push({
+        field: spec.id,
+        label: spec.label,
+        message: `${length} characters — over the ${spec.maxLength} limit. Translations get shortened to fit.`,
+        blocking: false,
+      });
+  }
+
+  return issues;
+}
+
+/** What a run can translate here, and what each field costs per locale. */
+export function countCharsByField(entry: CmaEntry): TranslatableField[] {
+  return configFor(entry).translate.map((spec) => ({
+    id: spec.id,
+    kind: spec.kind,
+    chars: charsOf(entry.fields, spec),
+  }));
+}
+
+async function translateField(
+  spec: FieldSpec,
+  fields: CmaEntryFields,
+  targetLang: string,
+  deeplKey: string,
+): Promise<string | Document | undefined> {
+  const value = fields[spec.id]?.["en-US"];
+  if (value == null || value === "") return undefined;
+
+  if (spec.kind === "richtext")
+    return translateRichText(value as Document, targetLang, deeplKey);
+  if (spec.maxLength != null)
+    return translateConstrained(
+      value as string,
+      targetLang,
+      deeplKey,
+      spec.maxLength,
+      spec.label,
+    );
+  const [translated] = await translateBatch(
+    [value as string],
+    targetLang,
+    deeplKey,
+  );
+  return translated ?? "";
+}
+
+/**
+ * Writes the translated fields onto a translation that already exists.
+ *
+ * A slug minted from a title is frozen at its published value: DeepL doesn't
+ * return the same wording twice, so re-minting it on a retranslation would move
+ * a live URL and 404 every link and search result pointing at the old one.
+ */
+async function updateTranslation(
+  config: TypeConfig,
+  existing: CmaEntry,
+  entryFields: Record<string, Record<string, unknown>>,
+  managedFieldIds: string[],
+  cmaToken: string,
+): Promise<{
+  entryId: CmaEntry["sys"]["id"];
+  slug: NonNullable<CmaEntryFields["slug"]>["en-US"] | null;
+}> {
+  const publishedSlug = existing.fields.slug?.["en-US"];
+  if (config.slug === "translateSlug" && publishedSlug)
+    entryFields.slug = { "en-US": publishedSlug };
+
+  // The CMA replaces the whole entry on a PUT, so everything this run didn't
+  // produce is carried over: fields a partial run left alone, and fields no
+  // config manages (faq). The managed ones are dropped first, so a field the
+  // source no longer has clears its translation instead of lingering.
+  const merged: Record<string, unknown> = { ...existing.fields };
+  for (const id of managedFieldIds) delete merged[id];
+  Object.assign(merged, entryFields, {
+    alternates: existing.fields.alternates || { "en-US": [] },
+  });
+
+  const updated = await cma.updateEntry(
+    existing.sys.id,
+    existing.sys.version,
+    merged,
+    cmaToken,
+  );
+  await cma.publishEntry(existing.sys.id, updated.sys.version, cmaToken);
+
+  return {
+    entryId: existing.sys.id,
+    slug: (merged.slug as CmaEntryFields["slug"])?.["en-US"] ?? null,
+  };
+}
+
+export async function translateEntry(
+  sourceEntry: CmaEntry,
+  alternates: CmaEntry[],
+  targetLocales?: readonly TargetLocale[],
+  fieldIds?: readonly string[],
+): Promise<TranslateResult> {
+  const deeplKey = env.deeplApiKey;
+  const cmaToken = env.managementToken;
+
+  // 1. Resolve the config and validate the source is an English entry
+  const sourceEntryId = sourceEntry.sys.id;
+  const { fields } = sourceEntry;
+
+  const config = configFor(sourceEntry);
+
+  const sourceLocale = localeCodeOf(sourceEntry);
+  if (sourceLocale !== defaultLocale)
+    throw new Error(
+      `Entry ${sourceEntryId} is not an English ${config.contentType} (locale: ${sourceLocale})`,
+    );
+  const missing = config.requiredSource.filter((f) => !fields[f]?.["en-US"]);
+  if (missing.length)
+    throw new Error(
+      `Source ${config.contentType} is missing required field(s): ${missing.join(", ")}`,
+    );
+
+  // 2. Index the mesh the caller already fetched (locale -> entryId)
+  const existingMap = new Map<string, CmaEntry["sys"]["id"]>();
+  const meshEntries = new Map<CmaEntry["sys"]["id"], CmaEntry>([
+    [sourceEntryId, sourceEntry],
+  ]);
+  for (const alt of alternates) {
+    meshEntries.set(alt.sys.id, alt);
+    const altLocale = localeCodeOf(alt);
+    if (altLocale) existingMap.set(altLocale, alt.sys.id);
+  }
+
+  // 3. Translate and upsert for each requested target locale
+  const selectedTargets = targetLocales?.length
+    ? TARGET_LOCALES.filter((l) => targetLocales.includes(l))
+    : TARGET_LOCALES;
+  if (!selectedTargets.length)
+    throw new Error("No translatable target locales were selected");
+
+  // A partial run redoes only these fields and leaves the rest of the existing
+  // translation alone. A locale with no translation yet is always done in full —
+  // a new entry built from a subset would be missing its required fields.
+  const scopedSpecs = fieldIds?.length
+    ? config.translate.filter((spec) => fieldIds.includes(spec.id))
+    : config.translate;
+  if (!scopedSpecs.length)
+    throw new Error("No translatable fields were selected");
+
+  const linkedByField = new Map<string, Map<string, EntryLink>>();
+  for (const id of config.localizedLinks)
+    linkedByField.set(
+      id,
+      await localizedLinksByLocale(fields[id]?.["en-US"], cmaToken),
+    );
+
+  const results: TranslateResult["translated"] = [];
+  // Seeded with the locales that already exist so a partial run re-links the
+  // full mesh instead of orphaning translations it didn't touch.
+  const entryIdByLocale = new Map(existingMap);
+
+  for (const targetLocale of selectedTargets) {
+    const targetLang = resolveTargetLang(targetLocale);
+    const existingId = existingMap.get(targetLocale);
+    const specs = existingId ? scopedSpecs : config.translate;
+
+    const translated = await Promise.all(
+      specs.map((spec) => translateField(spec, fields, targetLang, deeplKey)),
+    );
+
+    const entryFields: Record<string, Record<string, unknown>> = {
+      language: languageLink(targetLocale),
+    };
+
+    specs.forEach((spec, i) => {
+      const value = translated[i];
+      if (value === undefined) {
+        if (spec.required)
+          throw new Error(
+            `Translation for required field "${spec.id}" is empty`,
+          );
+        return;
+      }
+      // Optional fields with a size window are skipped when out of range, so a
+      // too-short/too-long translation never blocks publishing the entry.
+      if (spec.window && typeof value === "string") {
+        const [min, max] = spec.window;
+        if (value.length < min || value.length > max) return;
+      }
+      entryFields[spec.id] = { "en-US": value };
+    });
+
+    for (const id of config.copy) {
+      const value = fields[id]?.["en-US"];
+      if (value !== undefined) entryFields[id] = { "en-US": value };
+    }
+
+    if (config.internalNameFrom) {
+      const base = fields[config.internalNameFrom]?.["en-US"];
+      if (typeof base === "string")
+        entryFields.internalName = {
+          "en-US": internalNameFor(base, targetLocale),
+        };
+    }
+
+    // Only a translation that doesn't exist yet needs a slug minted — an
+    // existing one keeps what it published (see updateTranslation), so skip the
+    // DeepL call for it entirely.
+    let slug: string | null = null;
+    const englishSlug = fields.slug?.["en-US"];
+    if (config.slug === "translateSlug" && !existingId && englishSlug) {
+      slug = await translateSlug(englishSlug, targetLang, deeplKey);
+      entryFields.slug = { "en-US": slug };
+    } else if (config.slug === "copy" && englishSlug) {
+      slug = englishSlug;
+      entryFields.slug = { "en-US": slug };
+    }
+
+    for (const id of config.localizedLinks) {
+      const link = fields[id]?.["en-US"];
+      if (!isEntryLink(link)) continue;
+      entryFields[id] = {
+        "en-US": linkedByField.get(id)?.get(targetLocale) ?? link,
+      };
+    }
+
+    let entryId: CmaEntry["sys"]["id"];
+    let created = false;
+    const managedFieldIds = specs.map((spec) => spec.id);
+
+    if (existingId) {
+      const existing = await cma.getEntry(existingId, cmaToken);
+      ({ entryId, slug } = await updateTranslation(
+        config,
+        existing,
+        entryFields,
+        managedFieldIds,
+        cmaToken,
+      ));
+    } else {
+      // Dedupe an orphaned translation by slug — only for types whose slugs are
+      // unique per locale (blog). Category/author share a slug across locales.
+      const match =
+        config.findExistingBySlug && slug
+          ? (
+              await cma.searchEntries(
+                {
+                  content_type: config.contentType,
+                  "fields.slug": slug,
+                  limit: "1",
+                },
+                cmaToken,
+              )
+            ).items[0]
+          : undefined;
+
+      const existing =
+        match &&
+        localeCodeOf(match) === targetLocale &&
+        (match.fields.alternates?.["en-US"] || []).some(
+          (link) => link.sys.id === sourceEntryId,
+        )
+          ? match
+          : undefined;
+
+      if (existing) {
+        ({ entryId, slug } = await updateTranslation(
+          config,
+          existing,
+          entryFields,
+          managedFieldIds,
+          cmaToken,
+        ));
+      } else {
+        entryFields.alternates = { "en-US": [] };
+        const newEntry = await cma.createEntry(
+          config.contentType,
+          entryFields,
+          cmaToken,
+        );
+        await cma.publishEntry(newEntry.sys.id, newEntry.sys.version, cmaToken);
+        entryId = newEntry.sys.id;
+        created = true;
+      }
+    }
+
+    entryIdByLocale.set(targetLocale, entryId);
+    results.push({ locale: targetLocale, entryId, slug, created });
+  }
+
+  // 4. Link all entries together via the alternates field. This is three CMA
+  //    calls per entry in the mesh, so entries already pointing at the right
+  //    set are skipped — redoing an existing locale writes nothing here.
+  const allEntryIds = [
+    ...new Set([sourceEntryId, ...entryIdByLocale.values()]),
+  ];
+
+  for (const entryId of allEntryIds) {
+    const expected = allEntryIds.filter((id) => id !== entryId);
+    const known = meshEntries.get(entryId);
+    if (known && linksMatch(known, expected)) continue;
+
+    const entry = await cma.getEntry(entryId, cmaToken);
+    const updated = await cma.updateEntry(
+      entryId,
+      entry.sys.version,
+      { ...entry.fields, alternates: { "en-US": expected.map(entryLink) } },
+      cmaToken,
+    );
+    await cma.publishEntry(entryId, updated.sys.version, cmaToken);
+  }
+
+  return {
+    sourceEntryId,
+    contentType: config.contentType,
+    translated: results,
+  };
+}

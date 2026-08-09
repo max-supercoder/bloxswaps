@@ -13,6 +13,7 @@ import SidebarFilters, {
 } from "@web/src/components/value-sheet/SidebarFilters";
 import { useRouter as useLocalizedRouter } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/utils";
+import { VALUE_SHEET_PAGE_SIZE } from "@web/src/lib/constants";
 import Decimal from "decimal.js";
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
@@ -193,7 +194,7 @@ export default function Client({
   const pathname = usePathname();
   const localizedRouter = useLocalizedRouter();
 
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(VALUE_SHEET_PAGE_SIZE);
   const [currentPage, setCurrentPage] = useState(initialPage);
   useEffect(() => {
     setCurrentPage(initialPage);
@@ -330,14 +331,16 @@ export default function Client({
         >
           <div
             className={cn(
-              "hidden xl:block xl:overflow-hidden xl:pe-4 xl:border-e xl:border-separator xl:transition-opacity xl:duration-200 xl:ease-[cubic-bezier(0.25,1,0.5,1)] xl:[contain:layout_paint] motion-reduce:xl:transition-none",
+              "hidden xl:block xl:pe-4 xl:border-e xl:border-separator xl:transition-opacity xl:duration-200 xl:ease-[cubic-bezier(0.25,1,0.5,1)] motion-reduce:xl:transition-none",
               isSidebarCollapsed
                 ? "xl:opacity-0 xl:pointer-events-none"
                 : "xl:opacity-100",
             )}
             aria-hidden={isSidebarCollapsed}
           >
-            <SidebarFilters {...filterProps} />
+            <div className="xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-x-hidden xl:overflow-y-auto xl:contain-[layout_paint] scrollbar-none">
+              <SidebarFilters {...filterProps} />
+            </div>
           </div>
           <div className="relative flex flex-col gap-3 min-w-0 [contain:layout]">
             <button
@@ -358,26 +361,28 @@ export default function Client({
                 )}
               />
             </button>
-            <CategoryLinks
-              currentRarity={initialRarity}
-              currentType={initialType}
-            />
-            <div className={cn(filterCount === 0 && "xl:hidden")}>
-              <FilterBar
-                query={query}
-                selectedTypes={selectedTypes}
-                selectedRarities={selectedRarities}
-                priceRange={priceRange}
-                priceBounds={priceBounds}
-                showTrendingOnly={showTrendingOnly}
-                filterCount={filterCount}
-                onQueryChange={handleQueryChange}
-                onTypesChange={handleTypesChange}
-                onRarityChange={handleRarityChange}
-                onPriceChange={handlePriceChange}
-                onTrendingChange={handleTrendingChange}
-                onOpenFilters={() => setIsFiltersOpen(true)}
+            <div className="sticky top-(--header-offset,4rem) z-20 -mx-4 flex flex-col gap-3 bg-black px-4 py-2.5 transition-[top] duration-300 ease-out motion-reduce:transition-none sm:-mx-6 sm:px-6 lg:-mx-12 lg:px-12 xl:static xl:mx-0 xl:bg-transparent xl:px-0 xl:py-0">
+              <CategoryLinks
+                currentRarity={initialRarity}
+                currentType={initialType}
               />
+              <div className={cn(filterCount === 0 && "xl:hidden")}>
+                <FilterBar
+                  query={query}
+                  selectedTypes={selectedTypes}
+                  selectedRarities={selectedRarities}
+                  priceRange={priceRange}
+                  priceBounds={priceBounds}
+                  showTrendingOnly={showTrendingOnly}
+                  filterCount={filterCount}
+                  onQueryChange={handleQueryChange}
+                  onTypesChange={handleTypesChange}
+                  onRarityChange={handleRarityChange}
+                  onPriceChange={handlePriceChange}
+                  onTrendingChange={handleTrendingChange}
+                  onOpenFilters={() => setIsFiltersOpen(true)}
+                />
+              </div>
             </div>
             <ItemsTable
               items={paged}

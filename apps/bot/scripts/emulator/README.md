@@ -1,8 +1,11 @@
-# Emulator restart bridge
+# Emulator host scripts
 
-Lets the bot service power-cycle a wedged MuMu emulator over SSH when adb goes dead (which `adb reboot`
-can't fix). All MuMu/host-specific knowledge lives here, host-side, so the bot service only ever passes
-an `ip` + `adbPort`.
+Everything that runs on a MuMu emulator host: the restart bridge, the adb port mapping the whole fleet
+depends on, provisioning, and a metrics read. All MuMu/host-specific knowledge lives here, host-side, so
+the bot service only ever passes an `ip` + `adbPort`.
+
+Install with `setup-host.ps1` — it is the only supported way to put these on a host, and it replaces the
+ad-hoc copies earlier hosts kept at `C:\remap-adb.ps1` and `C:\ProgramData\remap-adb.ps1`.
 
 ## Why a host-side wrapper (and not the bot calling MuMuManager directly)
 
@@ -18,21 +21,35 @@ So: the bot SSHes and runs `restart-emulator.ps1` (session 0) → it triggers `M
 
 | File | Session | Role |
 |------|---------|------|
+| `mumu-common.ps1` | — | Dot-sourced by the rest: port math, MuMuManager discovery, instance + listener lookup. |
 | `restart-emulator.ps1` | 0 (SSH) | Drops a request, triggers the task, relays the result. |
-| `mumu-restart-task.ps1` | interactive | Resolves MuMuManager, checks adb-remote, power-cycles. |
-| `setup-host.ps1` | interactive, elevated | Installs the two scripts to `C:\bloxswaps` + registers the task. |
+| `mumu-restart-task.ps1` | interactive | Resolves MuMuManager, checks adb-remote, power-cycles, re-bridges. |
+| `remap-adb.ps1` | 0 (`MuMuAdbRemap`, SYSTEM) | Keeps every emulator reachable on its stable adb port. |
+| `host-metrics.ps1` | 0 (SSH) | One JSON object: host CPU/RAM/disk/GPU + per-emulator adb state. |
+| `make-emulators.ps1` | interactive | Clones new emulators from the template. |
+| `emulator-inventory.ps1` | 0 (SSH) | One JSON object: every instance's name, stable port, adb mode and fingerprint, plus the host's Template and next free index. |
+| `provision-emulator.ps1` | 0 (SSH) | Queues a Provision/Rename job, triggers the task, prints its id; `-Action Status` reads the job back. |
+| `provision-task.ps1` | interactive (`MuMuProvisionInstance`) | Clones, fingerprints, boots and verifies. Rewrites `provision-status.json` after every step. |
+| `setup-host.ps1` | interactive, elevated | Installs all of the above to `C:\bloxswaps`, registers the three tasks, opens the firewall. |
 
-`restart-emulator.ps1` prints one of: `OK`, `ADB_REMOTE_DISABLED`, `ERROR:<msg>`, `TIMEOUT_WAITING_FOR_TASK`.
-The bot treats `ADB_REMOTE_DISABLED` as an alert-only case (v1) — a restart can't restore adb, so it
-Discord-alerts a human instead of looping.
+`restart-emulator.ps1` prints one of: `OK`, `ADB_REMOTE_DISABLED`, `RESTART_TASK_BUSY`, `ERROR:<msg>`,
+`TIMEOUT_WAITING_FOR_TASK`. The bot treats `ADB_REMOTE_DISABLED` as an alert-only case (v1) — a restart
+can't restore adb, so it Discord-alerts a human instead of looping. `RESTART_TASK_BUSY` means the
+singleton task was already power-cycling another instance and this one was never touched.
 
 ## Per-host setup (once)
 
 1. Authorize the bot service's SSH public key for the host's Administrator user.
-2. In the logged-on Administrator session, elevated:
+2. Copy this directory to the host, then in the logged-on Administrator session, elevated:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\setup-host.ps1
    ```
+
+`-BotEgressIp` defaults to the AWS VPN egress the bot service dials from (**not** the bot host's own
+address). It scopes the inbound adb firewall rule; pass it explicitly if that egress ever moves.
+
+Re-run `setup-host.ps1` after changing anything in this directory — the host runs the installed copy in
+`C:\bloxswaps`, not the repo.
 
 ## Bot host setup (once)
 
@@ -53,11 +70,66 @@ ssh-keyscan <emulator-host-ip> | Out-File -Append "$env:USERPROFILE\.ssh\known_h
 
 The wrapper path is **not** an env var — `setup-host.ps1` installs it at a fixed `C:\bloxswaps\restart-emulator.ps1` on every host, so it lives as the `EMULATOR_RESTART_WRAPPER_PATH` constant in `bot.constants.ts`.
 
-## Index derivation
+## ADB port mapping
 
-`mumu-restart-task.ps1` maps `adbPort → index` via the `MuMuAdbRemap` stable-port scheme
-(`index = (adbPort - 16384) / 32`, rejecting any port off that grid) and reads the instance's settings
-via `MuMuManager setting -v <index>`.
+Each instance owns a 32-port block starting at its **stable port**, `16384 + 32*index`. That is the only
+value the DB stores (`bot.adb_port`) and the only one the bot service ever dials, so `index` is always
+recoverable as `(adbPort - 16384) / 32`.
+
+MuMu does not guarantee it binds that port. If the stable port is busy at boot it takes the next free one
+in the block, so the host has to bridge `0.0.0.0:<stable> → 127.0.0.1:<live>` with a `netsh` portproxy.
+`remap-adb.ps1` rebuilds those bridges every minute, at startup, and immediately after a restart.
+
+Three things had to change for that to be reliable:
+
+- **The live port is searched inside the instance's own block**, derived from its index. The previous
+  fixed `16000-17000` window silently skipped every index ≥ 20 — host `205.209.114.74` runs 22 instances,
+  so indexes 20–22 had no self-heal at all. It also risked matching MuMu's shared `7555` listener.
+- **Stale proxies are swept first.** A portproxy left behind by a stopped instance still holds the stable
+  port, so MuMu picks the next one up on the next boot — which is exactly how an instance ends up
+  permanently drifted, and why one host had a `16544 → 16546` bridge (two generations of the same drift).
+  `mumu-restart-task.ps1` also drops the instance's proxy between shutdown and launch so it can reclaim
+  its own port.
+- **The firewall range is derived** from `MAX_INSTANCE_INDEX` rather than hand-typed. The old hand-made
+  rules stopped at 17000 on one host and 16800 on another, both below what their indexes needed.
+
+Raising `MAX_INSTANCE_INDEX` in `mumu-common.ps1` requires re-running `setup-host.ps1` to widen the
+firewall rule; `make-emulators.ps1` warns when a clone lands above it.
+
+## Creating emulators
+
+`make-emulators.ps1` clones the template in two phases, because the two values MuMu randomises per clone
+are settable at opposite times — the fingerprint only persists while the VM is **off**, and `android_id`
+only exists once it has **booted**.
+
+```powershell
+.\make-emulators.ps1 -Count 3 -Names 971,972,973   # while the new instances are off
+# boot them in the MuMu GUI, then:
+.\make-emulators.ps1 -Finalize -AndroidId <host android_id>
+```
+
+It prints each clone's stable port — that is the `adb_port` to insert in the DB. CPU, RAM, root,
+resolution and GPU mode are inherited from the template; only the fingerprint is re-applied.
+
+## Host metrics
+
+`host-metrics.ps1` prints one compact JSON object and is safe to run over SSH. It never calls
+MuMuManager, which reports every instance as stopped outside the interactive session — instance state
+comes from CIM and the TCP table instead.
+
+`servedBy` says who actually answers on the stable port, and `adbOk` is just `instance` or `proxy`:
+
+| `servedBy` | meaning |
+|---|---|
+| `instance` | MuMu holds the stable port on `0.0.0.0` — no bridge needed. |
+| `proxy` | A portproxy maps the stable port to the live port MuMu really bound. |
+| `proxy-dangling` | A portproxy entry exists but nothing is listening behind it. **Bot is dark.** |
+| `none` | Nothing serves the stable port — loopback-only bind with no bridge, or still booting. |
+
+Do **not** infer reachability from a TCP connect: a portproxy completes the handshake and only then
+discovers its backend is gone, so a dangling bridge probes as healthy. `proxy-dangling` is a real state —
+a `netsh` entry can sit in the config without ever being bound, if the instance already held the port
+when IP Helper tried to claim it. The next remap pass clears it.
 
 ## ADB-remote check
 

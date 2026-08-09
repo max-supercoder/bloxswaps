@@ -45,3 +45,11 @@ variable "ssh_key_name" {
   type        = string
   default     = "bloxswaps-production-vpn-server-key-pair"
 }
+
+# Empty on the first apply: the Identity Center application needs the Cognito ACS URL, which does
+# not exist until that apply has run. Set it and apply again to switch federation on.
+variable "botops_saml_metadata_url" {
+  description = "SAML metadata URL of the IAM Identity Center application that federates operators into botops"
+  type        = string
+  default     = "https://portal.sso.eu-west-2.amazonaws.com/saml/metadata/MjI1MTM1NzUwMTU5X2lucy03NTM1YmZmZDU5ZTU0MzMw"
+}

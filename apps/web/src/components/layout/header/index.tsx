@@ -13,14 +13,11 @@ import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
 import MobileLanguageDropdown from "./mobile/MobileLanguageDropdown";
+import MobileLogo from "./mobile/MobileLogo";
 import MobileNav from "./mobile/MobileNav";
 import MobileUserSection from "./mobile/MobileUserSection";
 import Navigation from "./Navigation";
 import UserSection from "./UserSection";
-
-const MobileLogo = dynamic(() => import("./mobile/MobileLogo"), {
-  ssr: false,
-});
 
 const LanguageDropdown = dynamic(
   () => import("./LanguageDropdown").then((mod) => mod.default),
@@ -32,6 +29,8 @@ const LanguageDropdown = dynamic(
 type HeaderMode = "compact" | "expanded";
 
 const EXPANDED_SEGMENTS = ["trade-mm2", "admin", "values"];
+
+const HEADER_HEIGHT = "4rem";
 
 const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
   const [normalizedPathname = ""] = pathname.split("?");
@@ -111,6 +110,15 @@ export default function SiteHeader() {
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isAdminPanel]);
+
+  // Publish the header's occupied space so sticky elements can anchor to
+  // --header-offset instead of subscribing to this component's state.
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--header-offset",
+      isHeaderHidden ? "0px" : HEADER_HEIGHT,
+    );
+  }, [isHeaderHidden]);
 
   const handleMenuClose = () => {
     setIsMenuOpen(false);

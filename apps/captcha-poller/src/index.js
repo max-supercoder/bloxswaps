@@ -169,6 +169,17 @@ const YESCAPTCHA_KEY = process.env.YESCAPTCHA_KEY;
 const OMOCAPTCHA_KEY = process.env.OMOCAPTCHA_KEY;
 const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL;
 
+// NegTVN solves server-side from the cookie alone — no Chrome, no proxy, no GPU —
+// so it runs ahead of the extension providers. Disabled when unkeyed.
+const NEGTVN_KEY = process.env.NEGTVN_KEY;
+const NEGTVN_BASE_URL = process.env.NEGTVN_BASE_URL || "https://negtvn.xyz";
+const NEGTVN_RETRIES = Number(process.env.NEGTVN_RETRIES) || 3;
+const NEGTVN_POLL_INTERVAL = Number(process.env.NEGTVN_POLL_INTERVAL) || 3_000;
+// A job typically settles in ~90s; give it double before abandoning it
+// Alert below this balance, in centipoints (a solve costs ~6cp; 2000cp ≈ 330 solves)
+const NEGTVN_LOW_BALANCE_CP =
+  Number(process.env.NEGTVN_LOW_BALANCE_CP) || 2_000;
+
 const ZENROWS_USER = process.env.ZENROWS_USER;
 const ZENROWS_PASS = process.env.ZENROWS_PASS;
 const ZENROWS_HOST = process.env.ZENROWS_HOST || "superproxy.zenrows.com";
@@ -292,7 +303,7 @@ function copyExtension(source, fallback, prefix, extra = []) {
 
 // Non-manifest files each builder reads after copying — a snapshot missing one must
 // fall back (copyExtension's `extra`) instead of crashing the patch step, and the same
-// list re-verifies a cached copy before each launch (see makeProvider).
+// list re-verifies a cached copy before each launch (see makeBrowserProvider).
 const YES_EXTRA = ["config.js"];
 const OMO_EXTRA = ["configs.json"];
 
@@ -330,17 +341,20 @@ function buildOmoExtension(key) {
   return dir;
 }
 
-// A provider owns a built extension copy and hands out a launch-ready dir. The copy is
-// built once up front (fail-fast + reused while intact), but files can vanish from
-// %TEMP% mid-run — Storage Sense, antivirus, temp cleaners — and Chrome then refuses
+// A provider clears one account and confirms it with our own join-game probe:
+// solve(ctx) resolves true only once the account actually comes back clean.
+//
+// A browser provider owns a built extension copy and hands out a launch-ready dir. The
+// copy is built once up front (fail-fast + reused while intact), but files can vanish
+// from %TEMP% mid-run — Storage Sense, antivirus, temp cleaners — and Chrome then refuses
 // to load it ("Could not load JavaScript/CSS '…' for script"). acquire() re-verifies
 // before each launch and, if the cached copy lost files, builds a throwaway copy just
 // for that launch (never mutating the shared dir — concurrent launches still use it).
-function makeProvider({ name, retries, extra, build }) {
+function makeBrowserProvider({ name, retries, extra, build }) {
   const dir = build();
   const intact = (d) =>
     isExtensionComplete(d) && extra.every((f) => existsSync(path.join(d, f)));
-  return {
+  const provider = {
     name,
     retries,
     acquire() {
@@ -350,28 +364,34 @@ function makeProvider({ name, retries, extra, build }) {
       );
       return { dir: build(), ephemeral: true };
     },
+    solve: (ctx) => solveViaChallengePage(ctx, provider),
   };
+  return provider;
 }
 
-// Provider order via PROVIDER_ORDER (e.g. "yes,omo") — default OmoCaptcha first,
-// then fall back to YesCaptcha. Omo is skipped when unkeyed.
+// Provider order via PROVIDER_ORDER (e.g. "yes,omo") — default NegTVN first (no
+// browser, so it costs no GPU and no proxy session), then the extension providers.
+// NegTVN and Omo are skipped when unkeyed.
 const PROVIDER_DEFS = {
+  neg: NEGTVN_KEY
+    ? { name: "NegTVN", retries: NEGTVN_RETRIES, solve: solveViaNegtvn }
+    : null,
   omo: OMOCAPTCHA_KEY
-    ? makeProvider({
+    ? makeBrowserProvider({
         name: "OmoCaptcha",
         retries: OMO_RETRIES,
         extra: OMO_EXTRA,
         build: () => buildOmoExtension(OMOCAPTCHA_KEY),
       })
     : null,
-  yes: makeProvider({
+  yes: makeBrowserProvider({
     name: "YesCaptcha",
     retries: YES_RETRIES,
     extra: YES_EXTRA,
     build: () => buildYesExtension(YESCAPTCHA_KEY),
   }),
 };
-const PROVIDER_ORDER = (process.env.PROVIDER_ORDER || "omo,yes")
+const PROVIDER_ORDER = (process.env.PROVIDER_ORDER || "neg,omo,yes")
   .toLowerCase()
   .split(",")
   .map((s) => s.trim());
@@ -386,20 +406,13 @@ const DISCORD_SUCCESS = 0x22c55e;
 const DISCORD_FAILED = 0xef4444;
 
 // Best-effort webhook alert — never throws, never blocks the solve loop
-function sendDiscordAlert(title, botName, color) {
+function sendDiscordAlert(title, color, fields) {
   if (!DISCORD_WEBHOOK_URL) return;
   undiciFetch(DISCORD_WEBHOOK_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      embeds: [
-        {
-          title,
-          color,
-          fields: [{ name: "Bot", value: String(botName), inline: true }],
-          timestamp: new Date().toISOString(),
-        },
-      ],
+      embeds: [{ title, color, fields, timestamp: new Date().toISOString() }],
     }),
   }).catch(() => {});
 }
@@ -534,6 +547,134 @@ function classify(result) {
   )
     return "captcha";
   return "failed";
+}
+
+// Redemption is async — a cleared account can still answer with the challenge for
+// a moment, so re-probe a few times before calling the solve a failure.
+async function confirmClear(slotId, acc, dispatcher) {
+  for (let probe = 1; probe <= POST_SOLVE_PROBES; probe++) {
+    const after = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+    const kind = classify(after);
+    INFO(
+      `[S${slotId}] re-probe ${probe}/${POST_SOLVE_PROBES}: ${kind} (status=${after.status})`,
+    );
+    if (kind === "clean") return true;
+    if (probe < POST_SOLVE_PROBES) await sleep(POST_SOLVE_PROBE_DELAY);
+  }
+  return false;
+}
+
+// ─── negtvn solve (api) ────────────────────────────────────────────────────
+
+// Job statuses NegTVN never moves off — anything else is still in flight
+const NEGTVN_TERMINAL = new Set([
+  "success",
+  "success_no_captcha",
+  "no_captcha",
+  "failed",
+  "dead",
+  "cancelled",
+  "error",
+  "in_progress",
+  "already_queued",
+  "queue_blacklisted",
+  "captcha_failed",
+]);
+// ...of which only these mean the account should now be clear
+const NEGTVN_CLEARED = new Set(["success", "success_no_captcha", "no_captcha"]);
+
+// Read at startup so the low-balance alert can quote solves remaining — NegTVN
+// prices per account, so it isn't a constant.
+let negtvnPriceCP = 0;
+let negtvnLowBalanceAlerted = false;
+
+async function negtvnFetch(endpoint, init) {
+  const res = await undiciFetch(`${NEGTVN_BASE_URL}${endpoint}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${NEGTVN_KEY}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok)
+    throw new Error(
+      `NegTVN ${endpoint} ${res.status}: ${body.error?.message || body.error?.code || "unknown error"}`,
+    );
+  return body;
+}
+
+const formatPoints = (cp) => `${(cp / 100).toFixed(2)} points`;
+
+// Every /v1/captcha response carries the post-charge balance, so the check rides
+// along for free. Latched — alerts on the way down, re-arms once topped up.
+function trackBalance(balanceCP) {
+  if (balanceCP >= NEGTVN_LOW_BALANCE_CP) {
+    negtvnLowBalanceAlerted = false;
+    return;
+  }
+  const solves = negtvnPriceCP ? Math.floor(balanceCP / negtvnPriceCP) : null;
+  WARN(
+    `NegTVN balance low: ${formatPoints(balanceCP)}${solves === null ? "" : ` (~${solves} solves left)`}`,
+  );
+  if (negtvnLowBalanceAlerted) return;
+  negtvnLowBalanceAlerted = true;
+  sendDiscordAlert("💸 NegTVN balance low", DISCORD_FAILED, [
+    { name: "Balance", value: formatPoints(balanceCP), inline: true },
+    ...(solves === null
+      ? []
+      : [{ name: "Solves left", value: `~${solves}`, inline: true }]),
+  ]);
+}
+
+// Validate the key and arm the low-balance alert before the first captcha lands.
+async function initNegtvn() {
+  const { service_prices: prices } = await negtvnFetch("/v1/auth/me");
+  const solve = (prices || []).find((p) => p.service_key === "captcha_solve");
+  negtvnPriceCP = Number(solve?.price_cp ?? solve?.default_price_cp ?? 0);
+  const { balance_cp: balanceCP } = await negtvnFetch("/v1/balance");
+  SYS(
+    `NegTVN: ${formatPoints(balanceCP)} balance, ${formatPoints(negtvnPriceCP)}/solve`,
+  );
+  trackBalance(balanceCP);
+}
+
+// Hand the cookie to NegTVN, wait for the job to settle, then confirm with our own
+// join-game probe — the job saying "success" is their word, the probe is ours.
+async function solveViaNegtvn({ slotId, acc, dispatcher }) {
+  const {
+    job_id: jobId,
+    queued,
+    balance_cp: balanceCP,
+  } = await negtvnFetch("/v1/captcha", {
+    method: "POST",
+    body: JSON.stringify({ username: acc.id, cookie: acc.cookie }),
+  });
+  if (balanceCP != null) trackBalance(balanceCP);
+  if (!jobId)
+    throw new Error("NegTVN accepted the cookie but returned no job id");
+  INFO(
+    `[S${slotId}] NegTVN job ${jobId}${queued ? "" : " (not queued — refunded)"}`,
+  );
+
+  // No deadline of our own: NegTVN ends every job itself — failed, dead, cancelled and error are
+  // all in NEGTVN_TERMINAL — so a timer here only turns their eventual verdict into our error and
+  // abandons a solve we already paid for. negtvnFetch throws on a bad response, so an API that
+  // stops answering still breaks this loop.
+  while (true) {
+    await sleep(NEGTVN_POLL_INTERVAL);
+    const job = await negtvnFetch(`/v1/jobs/${jobId}`);
+    const status = String(job.status || "").toLowerCase();
+    if (!NEGTVN_TERMINAL.has(status)) continue;
+    if (!NEGTVN_CLEARED.has(status)) {
+      WARN(
+        `[S${slotId}] NegTVN job ${jobId}: ${status}${job.error_detail ? ` — ${job.error_detail}` : ""}`,
+      );
+      return false;
+    }
+    OK(`[S${slotId}] NegTVN job ${jobId}: ${status} — confirming clear...`);
+    return confirmClear(slotId, acc, dispatcher);
+  }
 }
 
 // ─── browser solve (NOVA-style) ────────────────────────────────────────────
@@ -768,11 +909,7 @@ function buildChallengeUrl(challengeId, challengeMetadataB64) {
 }
 
 async function solveViaChallengePage(
-  slotId,
-  acc,
-  challenge,
-  proxy,
-  dispatcher,
+  { slotId, acc, challenge, proxy, dispatcher },
   provider,
 ) {
   if (!proxy)
@@ -924,17 +1061,7 @@ async function solveViaChallengePage(
         const tookS = ((Date.now() - start) / 1000).toFixed(1);
         OK(`[S${slotId}] Captcha solved (${tookS}s) — confirming clear...`);
         await sleep(state.completed ? 2_000 : 5_000);
-        // Redemption is async — probe a few times before declaring failure
-        for (let probe = 1; probe <= POST_SOLVE_PROBES; probe++) {
-          const after = await probeJoin(acc.cookie, acc.placeId, dispatcher);
-          const kind = classify(after);
-          INFO(
-            `[S${slotId}] re-probe ${probe}/${POST_SOLVE_PROBES}: ${kind} (status=${after.status})`,
-          );
-          if (kind === "clean") return true;
-          if (probe < POST_SOLVE_PROBES) await sleep(POST_SOLVE_PROBE_DELAY);
-        }
-        return false;
+        return confirmClear(slotId, acc, dispatcher);
       }
     }
 
@@ -952,6 +1079,8 @@ async function solveViaChallengePage(
 
 // ─── solve one account ─────────────────────────────────────────────────────
 
+// Returns the label of whatever cleared the account, or null once every provider
+// exhausted its retries — the caller reports it so an alert names the responsible solver.
 async function solveAccount(acc, slotId) {
   const lastProvider = PROVIDERS[PROVIDERS.length - 1];
 
@@ -982,7 +1111,7 @@ async function solveAccount(acc, slotId) {
       const kind = classify(fresh);
       if (kind === "clean") {
         OK(`[S${slotId}] Already clean`);
-        return true;
+        return "already clean";
       }
       if (kind !== "captcha") {
         WARN(`[S${slotId}] Unexpected status=${fresh.status}`);
@@ -991,19 +1120,18 @@ async function solveAccount(acc, slotId) {
       }
 
       try {
-        const ok = await solveViaChallengePage(
+        const ok = await provider.solve({
           slotId,
           acc,
-          fresh,
+          challenge: fresh,
           proxy,
           dispatcher,
-          provider,
-        );
+        });
         if (ok) {
           OK(
             `[S${slotId}] ${acc.id}: SOLVED via ${provider.name} — Captcha cleared!`,
           );
-          return true;
+          return provider.name;
         }
         WARN(
           `[S${slotId}] ${provider.name} solve failed (attempt ${attempt}/${provider.retries})`,
@@ -1021,7 +1149,7 @@ async function solveAccount(acc, slotId) {
       );
   }
 
-  return false;
+  return null;
 }
 
 // ─── main loop ─────────────────────────────────────────────────────────────
@@ -1050,10 +1178,17 @@ async function checkAccounts(accounts) {
   );
   if (!OMOCAPTCHA_KEY)
     WARN("OMOCAPTCHA_KEY not set — OmoCaptcha disabled, using YesCaptcha only");
+  // Best-effort: a NegTVN outage at boot must not stop the browser providers from
+  // running — a keyed-but-unreachable NegTVN just fails its attempts and falls back.
+  if (NEGTVN_KEY)
+    await initNegtvn().catch((e) =>
+      WARN(`NegTVN startup check failed: ${e.message}`),
+    );
+  else WARN("NEGTVN_KEY not set — NegTVN disabled");
   SYS(
     `Proxy: ZenRows ${ZENROWS_HOST}:${ZENROWS_PORT} (${ZENROWS_COUNTRY}, fresh session/IP per try)`,
   );
-  SYS(`Concurrency: up to ${MAX_CONCURRENT} browser(s) in parallel`);
+  SYS(`Concurrency: up to ${MAX_CONCURRENT} solver(s) in parallel`);
   SYS("");
 
   const pending = new Map();
@@ -1083,7 +1218,9 @@ async function checkAccounts(accounts) {
         if (!pending.has(acc.id)) {
           WARN(`${acc.id}: CAPTCHA → waiting for slot`);
           pending.set(acc.id, { acc });
-          sendDiscordAlert("🧩 Captcha detected", acc.id, DISCORD_CAPTCHA);
+          sendDiscordAlert("🧩 Captcha detected", DISCORD_CAPTCHA, [
+            { name: "Bot", value: acc.id, inline: true },
+          ]);
         }
       } else {
         checkFailed++;
@@ -1108,15 +1245,20 @@ async function checkAccounts(accounts) {
       const runSlot = async (slotId) => {
         while (queue.length > 0) {
           const { acc } = queue.shift();
-          INFO(`[S${slotId}] Chrome -> ${acc.id}`);
-          const ok = await solveAccount(acc, slotId);
-          if (ok) {
+          INFO(`[S${slotId}] Solving -> ${acc.id}`);
+          const solver = await solveAccount(acc, slotId);
+          if (solver) {
             solved++;
             acc.status = "clean";
             pending.delete(acc.id);
-            sendDiscordAlert("✅ Captcha solved", acc.id, DISCORD_SUCCESS);
+            sendDiscordAlert("✅ Captcha cleared", DISCORD_SUCCESS, [
+              { name: "Bot", value: acc.id, inline: true },
+              { name: "Solver", value: solver, inline: true },
+            ]);
           } else {
-            sendDiscordAlert("❌ All attempts failed", acc.id, DISCORD_FAILED);
+            sendDiscordAlert("❌ All attempts failed", DISCORD_FAILED, [
+              { name: "Bot", value: acc.id, inline: true },
+            ]);
           }
         }
       };

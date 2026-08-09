@@ -1,4 +1,4 @@
-import { toHreflang } from "@web/data/i18n-shared.config";
+import { toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import { routing } from "@web/src/i18n/routing";
@@ -86,6 +86,26 @@ export function generateBreadcrumbListSchema(
         item: `${siteUrl}${path}`,
       };
     }),
+  };
+}
+
+export interface FaqQuestionSchema {
+  question: string;
+  answer: string;
+}
+
+export function generateFaqPageSchema(items: FaqQuestionSchema[]): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
   };
 }
 

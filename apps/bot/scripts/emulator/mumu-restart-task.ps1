@@ -1,13 +1,12 @@
-# Interactive MuMu restart worker. Registered as the MuMuRestartInstance scheduled task that runs in
-# the logged-on session, because MuMuManager 'launch' no-ops from session 0 (where the SSH wrapper
-# runs). It reads the request the wrapper dropped, checks whether ADB remote is even enabled, and
-# power-cycles the instance. All host-specific knowledge (MuMu path, index math, config location)
+# Interactive MuMu restart worker, registered as the MuMuRestartInstance task. It exists because
+# MuMuManager 'launch' no-ops in session 0, where the SSH wrapper runs. All host-specific knowledge
 # lives here so the bot service stays MuMu-agnostic.
 $ProgressPreference = 'SilentlyContinue'
 $ErrorActionPreference = 'Stop'
-$dir = 'C:\bloxswaps'
-$req = Join-Path $dir 'restart-request.json'
-$res = Join-Path $dir 'restart-result.json'
+. (Join-Path $PSScriptRoot 'mumu-common.ps1')
+
+$req = Join-Path $PSScriptRoot 'restart-request.json'
+$res = Join-Path $PSScriptRoot 'restart-result.json'
 
 function Write-Result($nonce, $status, $message) {
   [pscustomobject]@{ nonce = $nonce; status = $status; message = $message } |
@@ -15,75 +14,55 @@ function Write-Result($nonce, $status, $message) {
 }
 
 $nonce = $null
+$answered = $false
 
 try {
   $request = Get-Content $req -Raw | ConvertFrom-Json
   $nonce = $request.nonce
   $adbPort = [int]$request.adbPort
-  # Resolve MuMuManager: prefer the running MuMuNxMain process path (robust to wildly different
-  # install layouts across hosts), then the registry, then a bounded filesystem search.
-  $mgr = Get-Process MuMuNxMain -ErrorAction SilentlyContinue | Select-Object -First 1 -Expand Path
-  if ($mgr) { $mgr = Join-Path (Split-Path $mgr) 'MuMuManager.exe' }
-  if (-not ($mgr -and (Test-Path $mgr))) {
-    $install = Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' |
-      ForEach-Object { Get-ItemProperty $_.PSPath } |
-      Where-Object { $_.DisplayName -match 'MuMu' } |
-      Select-Object -First 1 -Expand InstallLocation
-    if ($install) {
-      $mgr = Get-ChildItem $install -Recurse -Filter MuMuManager.exe -ErrorAction SilentlyContinue |
-        Select-Object -First 1 -Expand FullName
-    }
-  }
-  if (-not ($mgr -and (Test-Path $mgr))) {
-    # Tertiary: probe the known Netease/MuMu install roots per drive - the process and registry lookups
-    # can both miss an unregistered or relocated install. Bounded to these roots so it can never turn
-    # into a full-disk crawl inside the task's time budget.
-    foreach ($root in 'C:\Program Files\Netease', 'D:\Program Files\Netease', 'D:\Mumu', 'C:\Program Files\MuMuPlayerGlobal', 'D:\Program Files\MuMuPlayerGlobal') {
-      if (-not (Test-Path $root)) { continue }
-      $mgr = Get-ChildItem $root -Recurse -Filter MuMuManager.exe -ErrorAction SilentlyContinue |
-        Select-Object -First 1 -Expand FullName
-      if ($mgr) { break }
-    }
-  }
-  if (-not ($mgr -and (Test-Path $mgr))) { Write-Result $nonce 'ERROR' 'MuMuManager.exe not found'; return }
+  $index = Get-InstanceIndex $adbPort
+  $mgr = Join-Path (Resolve-MuMuDir) 'MuMuManager.exe'
 
-  # adbPort -> MuMu instance index. The MuMuAdbRemap scheme uses the stable port 16384 + 32*index, so a
-  # port off that grid would truncate to the wrong index and restart the wrong emulator - reject it.
-  $offset = $adbPort - 16384
-  if ($offset -lt 0 -or ($offset % 32) -ne 0) { Write-Result $nonce 'ERROR' "Invalid MuMu ADB port: $adbPort"; return }
-  $index = [int]($offset / 32)
-
-  $settingsRaw = (& $mgr setting -v $index -a 2>$null | Out-String)
-  if (-not $settingsRaw.Trim()) { Write-Result $nonce 'ERROR' "No MuMu instance for index $index (port $adbPort)"; return }
-  $settings = $settingsRaw | ConvertFrom-Json
-
-  # ADB remote lives in the instance's customer_config.json, NOT in `setting`. device_thumbnail points
-  # inside the instance dir (<vmdir>\private_shared\boot_screenshot.png), so walk up two levels to it.
-  # An EMPTY/absent `choose` is the factory default and means remote adb is ON (verified on the fleet:
-  # every running production instance has an empty choose and is adb-reachable), so only a present,
-  # non-remote_connect value is treated as disabled - hence the `$choose -and` guard below.
-  $thumb = $settings.device_thumbnail
-  if ($thumb) {
-    $cfg = Join-Path (Split-Path (Split-Path $thumb)) 'configs\customer_config.json'
-    if (Test-Path $cfg) {
-      $choose = (Get-Content $cfg -Raw | ConvertFrom-Json).adb_debug_setting.choose
-      if ($choose -and $choose -notmatch 'remote_connect') {
-        Write-Result $nonce 'ADB_REMOTE_DISABLED' "adb_debug_setting.choose=$choose"
-        return
-      }
-    }
-  }
-
-  # Power-cycle: shutdown, settle, launch. Runs interactive, so the launch actually takes. Check each
-  # exit code so a MuMuManager failure surfaces as ERROR instead of a false OK.
   & $mgr control -v $index shutdown 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) { Write-Result $nonce 'ERROR' "shutdown failed for index $index ($LASTEXITCODE)"; return }
   Start-Sleep -Seconds 5
+
+  # The instance is off, which is the only window where adb-remote, root and the fingerprint persist -
+  # so enforce all three here rather than detecting drift and refusing. Silent when it works: an
+  # emulator that quietly drifted is fixed on its next restart instead of waiting on a human.
+  $unenforced = @(Set-InstanceBaseline -ManagerPath $mgr -Index $index)
+  if ($unenforced) {
+    # Only adb-remote leaves the guest unreachable, and that is the one the bot service alerts on
+    $status = if ($unenforced -contains 'adb remote') { 'ADB_REMOTE_DISABLED' } else { 'ERROR' }
+    Write-Result $nonce $status "could not enforce $($unenforced -join ', ') on index $index - fix it in the MuMu window"
+    return
+  }
+
+  # Free the stable port before booting. A proxy left holding it is what makes MuMu pick the next port
+  # up and keeps the instance permanently drifted.
+  Remove-AdbProxy $adbPort
+
   & $mgr control -v $index launch 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) { Write-Result $nonce 'ERROR' "launch failed for index $index ($LASTEXITCODE)"; return }
 
-  Write-Result $nonce 'OK' "restarted index $index"
+  # Answer as soon as the launch is accepted. The SSH wrapper gives up after 100s and the bot's own
+  # adb poll has the full EMULATOR_RESTART_TIMEOUT_MS, so blocking the reply on the boot below turned
+  # a slow cold boot - the exact case the wait exists for - into TIMEOUT_WAITING_FOR_TASK.
+  Write-Result $nonce 'OK' "restart triggered for index $index"
+  $answered = $true
+
+  # Re-bridge the moment the instance binds. Remapping once after a fixed wait is what left a slow
+  # cold boot unbridged until the remap timer, with the bot reconnecting against a dead port the
+  # whole time. The deadline matches EMULATOR_RESTART_TIMEOUT_MS so we never give up before it does;
+  # a timeout throws into the catch below, which the answered guard turns into a no-op.
+  # Bridge only the instance we booted. Shelling to the full remap swept every instance on the host,
+  # which on a 21-instance host took ~30s of Get-NetTCPConnection - and this task is a singleton, so
+  # every second it runs past its own answer is a second the next bot's trigger is silently dropped.
+  $listener = Wait-AdbListener -Index $index -TimeoutSeconds 180
+  Set-AdbBridge -Index $index -Listener $listener | Out-Null
 }
 catch {
-  Write-Result $nonce 'ERROR' $_.Exception.Message
+  # Never overwrite a reply the wrapper may already have read - a failure after that point is the
+  # bridge's problem, and the remap timer picks it up.
+  if (-not $answered) { Write-Result $nonce 'ERROR' $_.Exception.Message }
 }

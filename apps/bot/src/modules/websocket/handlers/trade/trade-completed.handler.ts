@@ -67,7 +67,11 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
       // Inventory refresh is a display-only side-effect that self-handles its
       // errors — don't hold the per-bot queue slot for its emulator round-trip.
-      void this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername);
+      void this.fetchAndUpdateUserInventory(
+        botId,
+        tradeState.userId,
+        tradeState.robloxUsername,
+      );
 
       try {
         await this.ctx.tradeService.completeBotTrade(tradeState.tradeId, botId);

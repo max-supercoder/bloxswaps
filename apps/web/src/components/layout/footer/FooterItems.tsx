@@ -1,4 +1,5 @@
 import type { Href } from "@web/data/Navigation";
+import GooglePreferredSourceButton from "@web/src/components/GooglePreferredSourceButton";
 import {
   DiscordIcon,
   InstagramIcon,
@@ -207,6 +208,8 @@ export default function FooterItems() {
               </a>
             ))}
           </div>
+
+          <GooglePreferredSourceButton className="mt-5" />
         </div>
       </div>
     </>
