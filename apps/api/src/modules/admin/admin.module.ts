@@ -3,6 +3,7 @@ import { GiveawayModule } from "../giveaway/giveaway.module";
 import { ItemModule } from "../item/item.module";
 import { PriceModule } from "../price/price.module";
 import { SettingModule } from "../setting/setting.module";
+import { StatModule } from "../stat/stat.module";
 import { TradeModule } from "../trade/trade.module";
 import { TransactionModule } from "../transaction/transaction.module";
 import { UserModule } from "../user/user.module";
@@ -24,6 +25,7 @@ import { UserAdminController } from "./user.admin.controller";
     TransactionModule,
     ItemModule,
     GiveawayModule,
+    StatModule,
   ],
   controllers: [
     UserAdminController,

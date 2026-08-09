@@ -15,5 +15,6 @@ import { StatSnapshotService } from "./stat-snapshot.service";
     ItemQuantityService,
   ],
   imports: [ItemModule],
+  exports: [StatService],
 })
 export class StatModule {}

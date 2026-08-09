@@ -1,10 +1,13 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
 import { KeyedDataCache } from "@api/src/common/utils/keyed-data-cache";
 import { roundDownTo } from "@api/src/common/utils/number-utils";
-import { ItemDetails, TradeStatus } from "@bloxswaps/database";
+import { ItemDetails, Prisma, TradeStatus } from "@bloxswaps/database";
 import {
   MAX_STAT_DAYS,
   PricePredictionBadge,
+  StockHistoryPointResponseDto,
+  StockHistoryResponseDto,
+  StockHistorySummaryResponseDto,
   TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
@@ -15,6 +18,8 @@ import {
   HOME_PAGE_STATS_CACHE_TTL_MS,
   PRICE_CHANGE_RATIO,
   PRICE_HISTORY_CACHE_TTL_MS,
+  STOCK_HISTORY_BUCKET_MINUTES,
+  STOCK_HISTORY_MAX_POINTS,
   TOP_ITEM_IDS_CACHE_TTL_MS,
   TOP_ITEMS_COUNT,
   TRADE_VOLUME_CACHE_TTL_MS,
@@ -226,6 +231,154 @@ export class StatService {
   ): Promise<TradeVolumePointResponseDto[]> {
     const all = await this.tradeVolumeCaches.get(itemDetailsId);
     return all.slice(-days);
+  }
+
+  /**
+   * Stock history for an item over the last N days: a bucketed point series
+   * plus a time-weighted summary.
+   *
+   * Uncached, unlike the price and volume history either side of it — this is
+   * a low-traffic admin view of live inventory.
+   */
+  async getStockHistory(
+    itemDetailsId: ItemDetails["id"],
+    days: number = 7,
+  ): Promise<StockHistoryResponseDto> {
+    const item = await this.prisma.itemDetails.findUnique({
+      where: { id: itemDetailsId },
+      select: { id: true },
+    });
+    if (!item) throw new NotFoundException("Item not found");
+
+    const since = subDays(new Date(), days);
+    const windowed = this.stockHistoryWindow(itemDetailsId, since);
+
+    const [points, [summary]] = await Promise.all([
+      this.fetchStockHistoryPoints(windowed, since, days),
+      this.fetchStockHistorySummary(windowed),
+    ]);
+
+    return { summary, points };
+  }
+
+  /**
+   * Window rows: everything after `since`, prefixed with the last row at or
+   * before it, restamped to `since`.
+   *
+   * Without that prefix an item pinned stocked-out for a fortnight — which
+   * writes no rows at all — renders as an empty chart.
+   */
+  private stockHistoryWindow(itemDetailsId: ItemDetails["id"], since: Date) {
+    return Prisma.sql`
+      -- 1 row prefix: the last state at or before 'since', restamped to 'since'
+      (
+        SELECT
+          ${since}::timestamptz AS captured_at,
+          s.app_available_quantity, s.user_available_quantity,
+          s.held_quantity, s.stock_limit,
+          s.in_progress_app_quantity, s.in_progress_user_quantity,
+          p.market_price, p.buy_price, p.sell_price
+        FROM item_stock_snapshot s
+        JOIN price p ON p.id = s.price_id
+        WHERE s.item_details_id = ${itemDetailsId} AND s.captured_at <= ${since}
+        ORDER BY s.captured_at DESC
+        LIMIT 1
+      )
+      UNION ALL
+      -- All rows after 'since' (order not guaranted, consumers must sort)
+      (
+        SELECT
+          s.captured_at,
+          s.app_available_quantity, s.user_available_quantity,
+          s.held_quantity, s.stock_limit,
+          s.in_progress_app_quantity, s.in_progress_user_quantity,
+          p.market_price, p.buy_price, p.sell_price
+        FROM item_stock_snapshot s
+        JOIN price p ON p.id = s.price_id
+        WHERE s.item_details_id = ${itemDetailsId} AND s.captured_at > ${since}
+      )
+    `;
+  }
+
+  /**
+   * Bucketed series, aligned to the window start.
+   *
+   * Availability aggregates with MIN, not AVG: a stockout lasting seconds
+   * inside an hour-long bucket has to survive. Everything else takes the
+   * bucket's last value, being point-in-time state.
+   */
+  private fetchStockHistoryPoints(
+    windowed: Prisma.Sql,
+    since: Date,
+    days: number,
+  ) {
+    const bucket = `${this.stockHistoryBucketMinutes(days)} minutes`;
+
+    return this.prisma.$queryRaw<StockHistoryPointResponseDto[]>`
+      WITH windowed AS (${windowed})
+      SELECT
+        date_bin(${bucket}::interval, captured_at, ${since}::timestamptz) AS "capturedAt",
+        MIN(app_available_quantity) AS "appAvailableQuantity",
+        MIN(user_available_quantity) AS "userAvailableQuantity",
+        (array_agg(held_quantity ORDER BY captured_at DESC))[1]
+          AS "heldQuantity",
+        (array_agg(stock_limit ORDER BY captured_at DESC))[1]
+          AS "stockLimit",
+        (array_agg(in_progress_app_quantity ORDER BY captured_at DESC))[1]
+          AS "inProgressAppQuantity",
+        (array_agg(in_progress_user_quantity ORDER BY captured_at DESC))[1]
+          AS "inProgressUserQuantity",
+        -- Not ::float8 like the summary's ratios: numeric(1000,2) is exact and
+        -- reaches JS as a Decimal, where float8 would round to ~16 digits
+        (array_agg(market_price ORDER BY captured_at DESC))[1]
+          AS "marketPrice",
+        (array_agg(buy_price ORDER BY captured_at DESC))[1] AS "buyPrice",
+        (array_agg(sell_price ORDER BY captured_at DESC))[1] AS "sellPrice"
+      FROM windowed
+      GROUP BY 1
+      ORDER BY 1 ASC
+    `;
+  }
+
+  /**
+   * Headline ratios, weighted by how long each state held rather than by how
+   * many rows recorded it — a row's weight is the gap to the next one, and
+   * snapshots are written on change, so row counts would measure churn.
+   */
+  private fetchStockHistorySummary(windowed: Prisma.Sql) {
+    return this.prisma.$queryRaw<[StockHistorySummaryResponseDto]>`
+      WITH windowed AS (${windowed}),
+      spans AS (
+        SELECT
+          app_available_quantity, user_available_quantity, stock_limit,
+          EXTRACT(EPOCH FROM (
+            COALESCE(LEAD(captured_at) OVER (ORDER BY captured_at), now()) - captured_at
+          )) AS duration
+        FROM windowed
+      )
+      SELECT
+        COALESCE(
+          SUM(duration) FILTER (WHERE app_available_quantity = 0) / NULLIF(SUM(duration), 0), 0
+        )::float8 AS "stockedOutRatio",
+        COALESCE(
+          SUM(duration) FILTER (WHERE user_available_quantity = 0) / NULLIF(SUM(duration), 0), 0
+        )::float8 AS "saturatedRatio",
+        COALESCE(
+          SUM(duration * (stock_limit - user_available_quantity)::float8 / NULLIF(stock_limit, 0))
+            / NULLIF(SUM(duration), 0), 0
+        )::float8 AS "avgFillRatio"
+      FROM spans
+    `;
+  }
+
+  /** Smallest bucket that keeps the window inside the point budget. */
+  private stockHistoryBucketMinutes(days: number) {
+    const minutes = days * 24 * 60;
+    return (
+      STOCK_HISTORY_BUCKET_MINUTES.find(
+        (width) => minutes / width <= STOCK_HISTORY_MAX_POINTS,
+      ) ?? STOCK_HISTORY_BUCKET_MINUTES.at(-1)
+    );
   }
 
   /**
