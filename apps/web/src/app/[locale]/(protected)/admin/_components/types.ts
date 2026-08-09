@@ -7,6 +7,7 @@ export enum MainTab {
   USERS = "users",
   SYSTEM = "system",
   GIVEAWAYS = "giveaways",
+  PRICING = "pricing",
 }
 
 // Subtab types for each main tab

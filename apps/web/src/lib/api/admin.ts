@@ -9,6 +9,7 @@ import type {
   BanUserRequestDto,
   CreateGiveawayRequestDto,
   CreateItemGroupRequestDto,
+  DaysRangeQueryDto,
   GiveawayResponseDto,
   IncrementUserBalanceRequestDto,
   ItemGroupResponseDto,
@@ -16,6 +17,7 @@ import type {
   OffsetPaginatedTradesResponseDto,
   OffsetPaginationQueryDto,
   SettingRequestResponseDto,
+  StockHistoryResponseDto,
   TradeResponseDto,
   TransactionResponseDto,
   UpdateGiveawayRequestDto,
@@ -276,7 +278,23 @@ const deleteItemGroup = async (id: ItemGroup["id"]) => {
   }
 };
 
+const getItemStockHistory = async (
+  itemDetailsId: ItemDetails["id"],
+  days: DaysRangeQueryDto["days"],
+) => {
+  try {
+    const { data } = await api.get<ApiResponse<StockHistoryResponseDto>>(
+      `/admin/items/${itemDetailsId}/stock-history`,
+      { params: { days } },
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch item stock history");
+  }
+};
+
 export const admin = {
+  getItemStockHistory,
   incrementUserBalance,
   banUser,
   unbanUser,

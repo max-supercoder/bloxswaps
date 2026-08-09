@@ -3,6 +3,7 @@ import {
   ChartBarIcon,
   GearIcon,
   GiftIcon,
+  TrendUpIcon,
   UserIcon,
 } from "@phosphor-icons/react";
 import { createElement } from "react";
@@ -40,6 +41,12 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     key: MainTab.GIVEAWAYS,
     label: "Giveaways",
     icon: createElement(GiftIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN],
+  },
+  {
+    key: MainTab.PRICING,
+    label: "Pricing",
+    icon: createElement(TrendUpIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN],
   },
 ];
@@ -119,6 +126,8 @@ export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
   [MainTab.USERS]: "Find users and manage their account details",
   [MainTab.SYSTEM]: "Control bot settings and system operations",
   [MainTab.GIVEAWAYS]: "Create and schedule giveaways with entry tasks",
+  [MainTab.PRICING]:
+    "Inventory position, price, and trade flow history per item",
 };
 
 // Default values
