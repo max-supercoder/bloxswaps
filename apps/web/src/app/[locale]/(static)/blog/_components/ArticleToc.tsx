@@ -41,23 +41,45 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
+  // Shrinking the root's top edge moves the crossing line to ACTIVE_OFFSET, so a
+  // heading only reports in at the moment it passes under the header — the rect
+  // the entry carries is measured then and needs no scroll-time re-read.
   useEffect(() => {
+    const passed = new Set<ArticleHeading["id"]>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.boundingClientRect.top < ACTIVE_OFFSET)
+            passed.add(entry.target.id);
+          else passed.delete(entry.target.id);
+        }
+
+        let current = 0;
+        headings.forEach((heading, index) => {
+          if (passed.has(heading.id)) current = index;
+        });
+        setActiveIndex(current);
+      },
+      { rootMargin: `-${ACTIVE_OFFSET}px 0px 0px 0px` },
+    );
+
+    for (const heading of headings) {
+      const element = document.getElementById(heading.id);
+      if (element) observer.observe(element);
+    }
+
+    return () => observer.disconnect();
+  }, [headings]);
+
+  useEffect(() => {
+    const article = document.getElementById(articleId);
+    if (!article) return;
+
     let frame = 0;
 
     const measure = () => {
       frame = 0;
-
-      let current = 0;
-      headings.forEach((heading, index) => {
-        const top = document
-          .getElementById(heading.id)
-          ?.getBoundingClientRect().top;
-        if (top != null && top <= ACTIVE_OFFSET) current = index;
-      });
-      setActiveIndex(current);
-
-      const article = document.getElementById(articleId);
-      if (!article) return;
 
       const { top, height } = article.getBoundingClientRect();
       const scrollable = height - window.innerHeight;
@@ -78,7 +100,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [headings, articleId]);
+  }, [articleId]);
 
   const close = () => setOpen(false);
 

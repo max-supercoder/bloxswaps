@@ -552,7 +552,7 @@ export default async function BlogPostPage({
             </footer>
           </article>
 
-          <ArticleSidebar>
+          <ArticleSidebar articleId={ARTICLE_BODY_ID}>
             <ArticleToc articleId={ARTICLE_BODY_ID} headings={headings} />
             {articleCta && (
               <ArticleCta
