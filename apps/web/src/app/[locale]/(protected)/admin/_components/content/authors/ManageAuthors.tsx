@@ -1,10 +1,12 @@
 "use client";
 
+import { SLUG_PATTERN, slugifyName } from "@bloxswaps/common";
 import type { AuthorResponseDto, AuthorSocialLinkDto } from "@bloxswaps/dto";
 import { Button, Card, cn, Spinner, toast } from "@heroui/react";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import {
   useAuthorsQuery,
+  useCreateAuthor,
   useUpdateAuthor,
 } from "@web/src/hooks/admin/useContentQueries";
 import { motion } from "motion/react";
@@ -26,6 +28,15 @@ const initials = (name: AuthorResponseDto["name"]) =>
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+/** The editable fields of an author, shared by the create form and each card's edit mode. */
+interface AuthorDraft {
+  name: AuthorResponseDto["name"];
+  title: NonNullable<AuthorResponseDto["title"]>;
+  avatarUrl: NonNullable<AuthorResponseDto["avatarUrl"]>;
+  bio: object;
+  socialLinks: AuthorSocialLinkDto[];
+}
 
 /** Platform label plus URL, added and removed a row at a time. */
 function SocialLinkRows({
@@ -88,30 +99,174 @@ function SocialLinkRows({
   );
 }
 
+function AuthorFields({
+  draft,
+  docKey,
+  initialBio,
+  onChange,
+}: {
+  draft: AuthorDraft;
+  docKey: string;
+  // RichTextEditor only reads `value` when `docKey` changes, so it takes the bio the field
+  // opened with rather than the draft's — which moves on every keystroke.
+  initialBio: object;
+  onChange: (patch: Partial<AuthorDraft>) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <input
+        aria-label="Author name"
+        className={INPUT_CLASSNAME}
+        placeholder="Name"
+        value={draft.name}
+        onChange={(event) => onChange({ name: event.target.value })}
+      />
+      <input
+        aria-label="Author title"
+        className={INPUT_CLASSNAME}
+        placeholder="Job title"
+        value={draft.title}
+        onChange={(event) => onChange({ title: event.target.value })}
+      />
+      <input
+        aria-label="Profile image URL"
+        className={cn(INPUT_CLASSNAME, "font-mono")}
+        placeholder="Profile image URL"
+        value={draft.avatarUrl}
+        onChange={(event) => onChange({ avatarUrl: event.target.value })}
+      />
+
+      <div>
+        <div className={LABEL_CLASSNAME}>Bio</div>
+        <RichTextEditor
+          docKey={docKey}
+          value={initialBio}
+          onChange={(bio) => onChange({ bio })}
+        />
+      </div>
+
+      <div>
+        <div className={cn(LABEL_CLASSNAME, "mb-1.5")}>Social links</div>
+        <SocialLinkRows
+          links={draft.socialLinks}
+          onChange={(socialLinks) => onChange({ socialLinks })}
+        />
+      </div>
+    </div>
+  );
+}
+
+// A blank bio is stored as null rather than an empty paragraph, so the author page can tell
+// "no bio yet" from "a bio that happens to be empty".
+const bioOrNull = (bio: object) =>
+  JSON.stringify(bio) === JSON.stringify(EMPTY_DOC) ? null : bio;
+
+const filledLinks = (links: AuthorSocialLinkDto[]) =>
+  links.filter((link) => link.url.trim());
+
+function NewAuthorForm({ onDone }: { onDone: () => void }) {
+  const createAuthor = useCreateAuthor();
+  const [draft, setDraft] = useState<AuthorDraft>({
+    name: "",
+    title: "",
+    avatarUrl: "",
+    bio: EMPTY_DOC,
+    socialLinks: [],
+  });
+  // Empty means "follow the name". Typing here pins it, because the slug is the author's public
+  // URL and renaming someone later must not move it.
+  const [slugOverride, setSlugOverride] = useState("");
+
+  const slug = slugOverride || slugifyName(draft.name);
+  const canCreate = !!draft.name.trim() && SLUG_PATTERN.test(slug);
+
+  const onCreate = async () => {
+    try {
+      await createAuthor.mutateAsync({
+        slug,
+        name: draft.name.trim(),
+        title: draft.title.trim(),
+        // Blank has to be omitted rather than sent as "" — @IsUrl rejects an empty string.
+        avatarUrl: draft.avatarUrl.trim() || null,
+        bio: bioOrNull(draft.bio) ?? undefined,
+        socialLinks: filledLinks(draft.socialLinks),
+      });
+      toast.success(`Created ${draft.name.trim()}`);
+      onDone();
+    } catch (error) {
+      toast.danger((error as Error).message);
+    }
+  };
+
+  return (
+    <Card className="flex flex-col gap-3 border border-accent/40 bg-overlay p-4">
+      <div className={LABEL_CLASSNAME}>New author</div>
+
+      <AuthorFields
+        docKey="new-author"
+        draft={draft}
+        initialBio={EMPTY_DOC}
+        onChange={(patch) => setDraft({ ...draft, ...patch })}
+      />
+
+      <div>
+        <div className={LABEL_CLASSNAME}>Profile URL</div>
+        <div className="mt-1.5 flex items-center gap-2">
+          <span className="shrink-0 font-mono text-xs text-white/30">
+            /author/
+          </span>
+          <input
+            aria-label="Author slug"
+            className={cn(INPUT_CLASSNAME, "font-mono")}
+            placeholder="jane-doe"
+            value={slug}
+            onChange={(event) => setSlugOverride(event.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-2">
+        <Button size="sm" variant="ghost" onPress={onDone}>
+          Cancel
+        </Button>
+        <Button
+          className="bg-btn-grad border border-accent text-white"
+          isDisabled={!canCreate}
+          isPending={createAuthor.isPending}
+          size="sm"
+          onPress={onCreate}
+        >
+          Create author
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 function AuthorCard({ author }: { author: AuthorResponseDto }) {
   const updateAuthor = useUpdateAuthor();
   const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState(author.name);
-  const [title, setTitle] = useState(author.title ?? "");
-  const [avatarUrl, setAvatarUrl] = useState(author.avatarUrl ?? "");
-  const [bio, setBio] = useState<object>(author.bio ?? EMPTY_DOC);
-  const [socialLinks, setSocialLinks] = useState<AuthorSocialLinkDto[]>(
-    author.socialLinks ?? [],
-  );
+  const [draft, setDraft] = useState<AuthorDraft>({
+    name: author.name,
+    title: author.title ?? "",
+    avatarUrl: author.avatarUrl ?? "",
+    bio: author.bio ?? EMPTY_DOC,
+    socialLinks: author.socialLinks ?? [],
+  });
 
   const onSave = async () => {
     try {
       await updateAuthor.mutateAsync({
         authorId: author.id,
-        name,
-        title,
-        bio: bio as never,
+        name: draft.name,
+        title: draft.title,
+        bio: draft.bio as never,
         // Cleared rather than blank, so removing an avatar actually removes it — an empty
         // string would fail @IsUrl.
-        avatarUrl: avatarUrl.trim() || null,
-        socialLinks: socialLinks.filter((link) => link.url.trim()),
+        avatarUrl: draft.avatarUrl.trim() || null,
+        socialLinks: filledLinks(draft.socialLinks),
       });
-      toast.success(`Saved ${name}`);
+      toast.success(`Saved ${draft.name}`);
       setIsEditing(false);
     } catch (error) {
       toast.danger((error as Error).message);
@@ -126,42 +281,12 @@ function AuthorCard({ author }: { author: AuthorResponseDto }) {
 
       <div className="min-w-0 flex-1">
         {isEditing ? (
-          <div className="flex flex-col gap-3">
-            <input
-              aria-label="Author name"
-              className={INPUT_CLASSNAME}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <input
-              aria-label="Author title"
-              className={INPUT_CLASSNAME}
-              placeholder="Job title"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-            <input
-              aria-label="Profile image URL"
-              className={cn(INPUT_CLASSNAME, "font-mono")}
-              placeholder="Profile image URL"
-              value={avatarUrl}
-              onChange={(event) => setAvatarUrl(event.target.value)}
-            />
-
-            <div>
-              <div className={LABEL_CLASSNAME}>Bio</div>
-              <RichTextEditor
-                docKey={author.id}
-                value={author.bio ?? EMPTY_DOC}
-                onChange={setBio}
-              />
-            </div>
-
-            <div>
-              <div className={cn(LABEL_CLASSNAME, "mb-1.5")}>Social links</div>
-              <SocialLinkRows links={socialLinks} onChange={setSocialLinks} />
-            </div>
-          </div>
+          <AuthorFields
+            docKey={author.id}
+            draft={draft}
+            initialBio={author.bio ?? EMPTY_DOC}
+            onChange={(patch) => setDraft({ ...draft, ...patch })}
+          />
         ) : (
           <>
             <div className="truncate text-sm font-bold text-white">
@@ -207,6 +332,7 @@ function AuthorCard({ author }: { author: AuthorResponseDto }) {
 
 export default function ManageAuthors() {
   const { data: authors, isPending } = useAuthorsQuery();
+  const [isCreating, setIsCreating] = useState(false);
 
   if (isPending)
     return (
@@ -215,28 +341,43 @@ export default function ManageAuthors() {
       </div>
     );
 
-  if (!authors?.length)
-    return (
-      <Card className="border border-border/30 bg-overlay py-10 text-center text-sm text-white/50">
-        No authors yet.
-      </Card>
-    );
-
   return (
-    <motion.div
-      animate="show"
-      className="grid grid-cols-1 gap-3 lg:grid-cols-2"
-      initial="hidden"
-      variants={ADMIN_ANIMATION_VARIANTS.container}
-    >
-      {authors.map((author) => (
-        <motion.div
-          key={author.id}
-          variants={ADMIN_ANIMATION_VARIANTS.cardLift}
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <Button
+          className="bg-btn-grad border border-accent text-white"
+          isDisabled={isCreating}
+          size="sm"
+          onPress={() => setIsCreating(true)}
         >
-          <AuthorCard author={author} />
+          <PlusIcon size={13} weight="bold" />
+          New author
+        </Button>
+      </div>
+
+      {isCreating && <NewAuthorForm onDone={() => setIsCreating(false)} />}
+
+      {authors?.length ? (
+        <motion.div
+          animate="show"
+          className="grid grid-cols-1 gap-3 lg:grid-cols-2"
+          initial="hidden"
+          variants={ADMIN_ANIMATION_VARIANTS.container}
+        >
+          {authors.map((author) => (
+            <motion.div
+              key={author.id}
+              variants={ADMIN_ANIMATION_VARIANTS.cardLift}
+            >
+              <AuthorCard author={author} />
+            </motion.div>
+          ))}
         </motion.div>
-      ))}
-    </motion.div>
+      ) : (
+        <Card className="border border-border/30 bg-overlay py-10 text-center text-sm text-white/50">
+          No authors yet.
+        </Card>
+      )}
+    </div>
   );
 }

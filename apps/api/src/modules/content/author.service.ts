@@ -1,11 +1,15 @@
-import type { Author, Prisma } from "@bloxswaps/database";
+import { type Author, Prisma } from "@bloxswaps/database";
 import type {
   AuthorSocialLinkDto,
   CreateAuthorRequestDto,
   UpdateAuthorRequestDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { ContentRevalidateService } from "./content-revalidate.service";
 
 @Injectable()
@@ -64,7 +68,22 @@ export class AuthorService {
     return this.prisma.author.findMany({ orderBy: { name: "asc" } });
   }
 
-  createAuthor(data: CreateAuthorRequestDto) {
-    return this.prisma.author.create({ data: AuthorService.toWriteData(data) });
+  async createAuthor(data: CreateAuthorRequestDto) {
+    try {
+      return await this.prisma.author.create({
+        data: AuthorService.toWriteData(data),
+      });
+    } catch (error) {
+      // Two authors sharing a slug is the ordinary mistake here, not a server fault — without
+      // this it surfaces to the editor as "Internal server error".
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      )
+        throw new ConflictException(
+          `An author with the slug "${data.slug}" already exists`,
+        );
+      throw error;
+    }
   }
 }
