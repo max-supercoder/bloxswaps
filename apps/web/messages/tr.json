@@ -739,12 +739,15 @@
         "TITLE": "İçindekiler",
         "ON_THIS_PAGE": "Bu sayfada",
         "SECTION_NUMBER": "{number} bölümü",
-        "PERCENT_READ": "{percent, number}% okundu",
-        "PROGRESS_LABEL": "Okuma ilerlemesi"
+        "PROGRESS_LABEL": "Okuma ilerlemesi",
+        "SHOW_MORE": "{count, number} daha fazlasını göster",
+        "SHOW_LESS": "Daha az göster"
       },
       "ALSO_READ": {
         "TITLE": "Bunları da Okuyun",
-        "VIEW_MORE": "Daha Fazla Gör"
+        "VIEW_MORE": "Daha Fazla Gör",
+        "PREVIOUS": "Önceki makale",
+        "NEXT": "Sonraki makale"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Makale Özeti",

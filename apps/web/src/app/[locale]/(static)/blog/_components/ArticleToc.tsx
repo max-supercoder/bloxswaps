@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@heroui/react";
+import { cn, Disclosure } from "@heroui/react";
 import {
   CaretDownIcon,
   CheckIcon,
@@ -14,7 +14,8 @@ import type { ArticleHeading } from "../_utils/blog-renderer";
 // which is roughly where the fixed site header stops covering the article.
 const ACTIVE_OFFSET = 140;
 
-const TOC_SHEET_ID = "article-toc-sheet";
+// Entries the desktop list shows before the "show more" button takes over
+const COLLAPSED_HEADING_COUNT = 8;
 
 // Written out in full because Tailwind can't see classes built by interpolation.
 const HEADING_INDENT: Record<ArticleHeading["level"], string> = {
@@ -38,6 +39,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let frame = 0;
@@ -83,6 +85,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
   if (headings.length === 0) return null;
 
   const active = headings[activeIndex];
+  const hiddenCount = headings.length - COLLAPSED_HEADING_COUNT;
 
   return (
     <>
@@ -90,13 +93,44 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
         aria-label={t("TITLE")}
         className="hidden rounded-xl border border-border bg-surface p-5 xl:block"
       >
-        <TocHeader className="mb-4" progress={progress} title={t("TITLE")} />
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+          {t("TITLE")}
+        </p>
 
         <TocList
           activeIndex={activeIndex}
-          headings={headings}
+          headings={headings.slice(0, COLLAPSED_HEADING_COUNT)}
           onNavigate={close}
         />
+
+        {hiddenCount > 0 && (
+          <Disclosure isExpanded={expanded} onExpandedChange={setExpanded}>
+            <Disclosure.Content>
+              <div className="pt-0.5">
+                <TocList
+                  activeIndex={activeIndex}
+                  headings={headings.slice(COLLAPSED_HEADING_COUNT)}
+                  onNavigate={close}
+                  startIndex={COLLAPSED_HEADING_COUNT}
+                />
+              </div>
+            </Disclosure.Content>
+
+            <Disclosure.Trigger className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-muted transition-colors duration-200 hover:bg-accent/8 hover:text-foreground">
+              {expanded
+                ? t("SHOW_LESS")
+                : t("SHOW_MORE", { count: hiddenCount })}
+              <CaretDownIcon
+                className={cn(
+                  "transition-transform duration-250",
+                  expanded && "rotate-180",
+                )}
+                size={14}
+                weight="bold"
+              />
+            </Disclosure.Trigger>
+          </Disclosure>
+        )}
       </nav>
 
       <div className="fixed inset-x-0 bottom-0 z-40 xl:hidden">
@@ -111,35 +145,27 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
           type="button"
         />
 
-        <div className="overflow-hidden border-t border-border bg-overlay pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-12px_36px_rgba(0,0,0,0.55)]">
-          <div
-            className={cn(
-              "max-h-[55vh] overflow-y-auto p-4",
-              !open && "hidden",
-            )}
-            id={TOC_SHEET_ID}
-          >
-            <TocHeader
-              className="mb-3"
-              progress={progress}
-              title={t("ON_THIS_PAGE")}
-            />
-            <TocList
-              activeIndex={activeIndex}
-              headings={headings}
-              numbered
-              onNavigate={close}
-            />
-          </div>
+        <Disclosure
+          className="overflow-hidden border-t border-border bg-overlay pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-12px_36px_rgba(0,0,0,0.55)]"
+          isExpanded={open}
+          onExpandedChange={setOpen}
+        >
+          <Disclosure.Content>
+            <div className="max-h-[55vh] overflow-y-auto p-4">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                {t("ON_THIS_PAGE")}
+              </p>
+              <TocList
+                activeIndex={activeIndex}
+                headings={headings}
+                numbered
+                onNavigate={close}
+              />
+            </div>
+          </Disclosure.Content>
 
           <div className="relative">
-            <button
-              aria-controls={TOC_SHEET_ID}
-              aria-expanded={open}
-              className="flex w-full items-center gap-3.5 p-4 text-start"
-              onClick={() => setOpen((wasOpen) => !wasOpen)}
-              type="button"
-            >
+            <Disclosure.Trigger className="flex w-full items-center gap-3.5 p-4 text-start">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/15 text-accent">
                 <ListBulletsIcon size={18} weight="bold" />
               </span>
@@ -177,7 +203,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
                   weight="bold"
                 />
               </span>
-            </button>
+            </Disclosure.Trigger>
 
             <span
               aria-label={t("PROGRESS_LABEL")}
@@ -193,32 +219,9 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
               />
             </span>
           </div>
-        </div>
+        </Disclosure>
       </div>
     </>
-  );
-}
-
-function TocHeader({
-  className,
-  progress,
-  title,
-}: {
-  className: string;
-  progress: number;
-  title: string;
-}) {
-  const t = useTranslations("PAGES.BLOG_POST.TABLE_OF_CONTENTS");
-
-  return (
-    <div className={cn("flex items-baseline justify-between gap-3", className)}>
-      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-        {title}
-      </p>
-      <span className="text-xs font-semibold tabular-nums text-muted">
-        {t("PERCENT_READ", { percent: progress })}
-      </span>
-    </div>
   );
 }
 
@@ -227,15 +230,19 @@ function TocList({
   activeIndex,
   numbered = false,
   onNavigate,
+  startIndex = 0,
 }: {
   headings: ArticleHeading[];
   activeIndex: number;
   numbered?: boolean;
   onNavigate: () => void;
+  /** offset of this slice within the full heading list */
+  startIndex?: number;
 }) {
   return (
     <ol className="space-y-0.5 text-start">
-      {headings.map((heading, index) => {
+      {headings.map((heading, sliceIndex) => {
+        const index = startIndex + sliceIndex;
         const isActive = index === activeIndex;
         const isRead = index < activeIndex;
 
@@ -246,8 +253,8 @@ function TocList({
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-200",
                 isActive
-                  ? "bg-surface-secondary font-semibold text-foreground"
-                  : "font-medium text-muted hover:bg-surface-secondary/50 hover:text-foreground",
+                  ? "bg-accent/10 font-semibold text-foreground"
+                  : "font-medium text-muted hover:bg-accent/8 hover:text-foreground",
               )}
               href={`#${heading.id}`}
               onClick={onNavigate}

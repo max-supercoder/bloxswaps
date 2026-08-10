@@ -739,12 +739,15 @@
         "TITLE": "Nilalaman",
         "ON_THIS_PAGE": "Sa pahinang ito",
         "SECTION_NUMBER": "Seksyon {number}",
-        "PERCENT_READ": "{percent, number}% nabasa",
-        "PROGRESS_LABEL": "Pag-usad sa pagbabasa"
+        "PROGRESS_LABEL": "Pag-usad sa pagbabasa",
+        "SHOW_MORE": "Ipakita {count, number} pa",
+        "SHOW_LESS": "Ipakita nang mas kaunti"
       },
       "ALSO_READ": {
         "TITLE": "Basahin din",
-        "VIEW_MORE": "Tingnan Pa"
+        "VIEW_MORE": "Tingnan Pa",
+        "PREVIOUS": "Naunang artikulo",
+        "NEXT": "Susunod na artikulo"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Buod ng Artikulo",

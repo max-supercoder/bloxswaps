@@ -739,12 +739,15 @@
         "TITLE": "विषय-सूची",
         "ON_THIS_PAGE": "इस पृष्ठ पर",
         "SECTION_NUMBER": "अनुभाग {number}",
-        "PERCENT_READ": "{percent, number}% पढ़ा गया",
-        "PROGRESS_LABEL": "पठन प्रगति"
+        "PROGRESS_LABEL": "पठन प्रगति",
+        "SHOW_MORE": "{count, number} और अधिक दिखाएँ",
+        "SHOW_LESS": "कम दिखाएँ"
       },
       "ALSO_READ": {
         "TITLE": "यह भी पढ़ें",
-        "VIEW_MORE": "और देखें"
+        "VIEW_MORE": "और देखें",
+        "PREVIOUS": "पिछला लेख",
+        "NEXT": "अगला लेख"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "लेख सारांश",

@@ -739,12 +739,15 @@
         "TITLE": "Inhoud",
         "ON_THIS_PAGE": "Op deze pagina",
         "SECTION_NUMBER": "Sectie {number}",
-        "PERCENT_READ": "{percent, number}% gelezen",
-        "PROGRESS_LABEL": "Leesvoortgang"
+        "PROGRESS_LABEL": "Leesvoortgang",
+        "SHOW_MORE": "Toon {count, number} meer",
+        "SHOW_LESS": "Minder weergeven"
       },
       "ALSO_READ": {
         "TITLE": "Lees ook",
-        "VIEW_MORE": "Meer bekijken"
+        "VIEW_MORE": "Meer bekijken",
+        "PREVIOUS": "Vorige artikel",
+        "NEXT": "Volgend artikel"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Samenvatting van het artikel",

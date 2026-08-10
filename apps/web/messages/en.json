@@ -739,12 +739,15 @@
         "TITLE": "Contents",
         "ON_THIS_PAGE": "On this page",
         "SECTION_NUMBER": "Section {number}",
-        "PERCENT_READ": "{percent, number}% read",
-        "PROGRESS_LABEL": "Reading progress"
+        "PROGRESS_LABEL": "Reading progress",
+        "SHOW_MORE": "Show {count, number} more",
+        "SHOW_LESS": "Show less"
       },
       "ALSO_READ": {
         "TITLE": "Also Read",
-        "VIEW_MORE": "View More"
+        "VIEW_MORE": "View More",
+        "PREVIOUS": "Previous article",
+        "NEXT": "Next article"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Article Summary",

@@ -21,6 +21,7 @@ import { getTranslations } from "next-intl/server";
 import AlsoRead from "../_components/AlsoRead";
 import ArticleCta from "../_components/ArticleCta";
 import { ArticleFeedback } from "../_components/ArticleFeedback";
+import { ArticleSidebar } from "../_components/ArticleSidebar";
 import { ArticleSummary } from "../_components/ArticleSummary";
 import { ArticleToc } from "../_components/ArticleToc";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
@@ -398,7 +399,9 @@ export default async function BlogPostPage({
       categorySlug={categorySlug}
       locale={locale}
       localePrefix={localePrefix}
+      nextLabel={tAlsoRead("NEXT")}
       posts={relatedPosts}
+      previousLabel={tAlsoRead("PREVIOUS")}
       title={tAlsoRead("TITLE")}
       viewMoreLabel={tAlsoRead("VIEW_MORE")}
     />
@@ -549,7 +552,7 @@ export default async function BlogPostPage({
             </footer>
           </article>
 
-          <aside className="scrollbar-slim mt-12 flex flex-col gap-5 xl:sticky xl:top-24 xl:mt-0 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto xl:pe-2.5">
+          <ArticleSidebar>
             <ArticleToc articleId={ARTICLE_BODY_ID} headings={headings} />
             {articleCta && (
               <ArticleCta
@@ -563,7 +566,7 @@ export default async function BlogPostPage({
               />
             )}
             {blogAlsoReadBlock}
-          </aside>
+          </ArticleSidebar>
         </div>
       </div>
     </div>

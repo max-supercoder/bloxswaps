@@ -739,12 +739,15 @@
         "TITLE": "المحتويات",
         "ON_THIS_PAGE": "في هذه الصفحة",
         "SECTION_NUMBER": "القسم {number}",
-        "PERCENT_READ": "{percent, number}% قراءة",
-        "PROGRESS_LABEL": "تقدم القراءة"
+        "PROGRESS_LABEL": "تقدم القراءة",
+        "SHOW_MORE": "عرض {count, number} المزيد",
+        "SHOW_LESS": "إظهار أقل"
       },
       "ALSO_READ": {
         "TITLE": "اقرأ أيضًا",
-        "VIEW_MORE": "عرض المزيد"
+        "VIEW_MORE": "عرض المزيد",
+        "PREVIOUS": "المقال السابق",
+        "NEXT": "المقال التالي"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "ملخص المقال",

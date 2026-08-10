@@ -739,12 +739,15 @@
         "TITLE": "Contenido",
         "ON_THIS_PAGE": "En esta página",
         "SECTION_NUMBER": "Sección {number}",
-        "PERCENT_READ": "{percent, number} % leído",
-        "PROGRESS_LABEL": "Progreso de la lectura"
+        "PROGRESS_LABEL": "Progreso de la lectura",
+        "SHOW_MORE": "Mostrar {count, number} más",
+        "SHOW_LESS": "Mostrar menos"
       },
       "ALSO_READ": {
         "TITLE": "Lee también",
-        "VIEW_MORE": "Ver más"
+        "VIEW_MORE": "Ver más",
+        "PREVIOUS": "Artículo anterior",
+        "NEXT": "Siguiente artículo"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Resumen del artículo",

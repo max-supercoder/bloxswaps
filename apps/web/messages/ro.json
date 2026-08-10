@@ -739,12 +739,15 @@
         "TITLE": "Cuprins",
         "ON_THIS_PAGE": "Pe această pagină",
         "SECTION_NUMBER": "Secțiunea {number}",
-        "PERCENT_READ": "{percent, number}% citit",
-        "PROGRESS_LABEL": "Progresul citirii"
+        "PROGRESS_LABEL": "Progresul citirii",
+        "SHOW_MORE": "Afișați {count, number} mai mult",
+        "SHOW_LESS": "Afișați mai puțin"
       },
       "ALSO_READ": {
         "TITLE": "Citește și",
-        "VIEW_MORE": "Vezi mai mult"
+        "VIEW_MORE": "Vezi mai mult",
+        "PREVIOUS": "Articolul anterior",
+        "NEXT": "Articolul următor"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Rezumatul articolului",

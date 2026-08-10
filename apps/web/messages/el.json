@@ -739,12 +739,15 @@
         "TITLE": "Περιεχόμενα",
         "ON_THIS_PAGE": "Σε αυτή τη σελίδα",
         "SECTION_NUMBER": "Ενότητα {number}",
-        "PERCENT_READ": "{percent, number}% ανάγνωση",
-        "PROGRESS_LABEL": "Πρόοδος ανάγνωσης"
+        "PROGRESS_LABEL": "Πρόοδος ανάγνωσης",
+        "SHOW_MORE": "Εμφάνιση {count, number} περισσότερα",
+        "SHOW_LESS": "Εμφάνιση λιγότερων"
       },
       "ALSO_READ": {
         "TITLE": "Διαβάστε επίσης",
-        "VIEW_MORE": "Δείτε περισσότερα"
+        "VIEW_MORE": "Δείτε περισσότερα",
+        "PREVIOUS": "Προηγούμενο άρθρο",
+        "NEXT": "Επόμενο άρθρο"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Περίληψη άρθρου",

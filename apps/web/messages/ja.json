@@ -739,12 +739,15 @@
         "TITLE": "目次",
         "ON_THIS_PAGE": "このページでは",
         "SECTION_NUMBER": "セクション {number}",
-        "PERCENT_READ": "{percent, number}% 既読",
-        "PROGRESS_LABEL": "読み進め状況"
+        "PROGRESS_LABEL": "読み進め状況",
+        "SHOW_MORE": "{count, number} もっと見る",
+        "SHOW_LESS": "表示を縮小"
       },
       "ALSO_READ": {
         "TITLE": "こちらもおすすめ",
-        "VIEW_MORE": "もっと見る"
+        "VIEW_MORE": "もっと見る",
+        "PREVIOUS": "前の記事",
+        "NEXT": "次の記事"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "記事の概要",

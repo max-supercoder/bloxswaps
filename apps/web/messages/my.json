@@ -739,12 +739,15 @@
         "TITLE": "Kandungan",
         "ON_THIS_PAGE": "Pada halaman ini",
         "SECTION_NUMBER": "Bahagian {number}",
-        "PERCENT_READ": "{percent, number}% dibaca",
-        "PROGRESS_LABEL": "Kemajuan pembacaan"
+        "PROGRESS_LABEL": "Kemajuan pembacaan",
+        "SHOW_MORE": "Tunjukkan {count, number} lebih banyak",
+        "SHOW_LESS": "Tunjukkan kurang"
       },
       "ALSO_READ": {
         "TITLE": "Baca Juga",
-        "VIEW_MORE": "Lihat Lagi"
+        "VIEW_MORE": "Lihat Lagi",
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel seterusnya"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Ringkasan Artikel",

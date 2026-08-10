@@ -739,12 +739,15 @@
         "TITLE": "Innehåll",
         "ON_THIS_PAGE": "På denna sida",
         "SECTION_NUMBER": "Avsnitt {number}",
-        "PERCENT_READ": "{percent, number}% läst",
-        "PROGRESS_LABEL": "Läsförlopp"
+        "PROGRESS_LABEL": "Läsförlopp",
+        "SHOW_MORE": "Visa {count, number} mer",
+        "SHOW_LESS": "Visa mindre"
       },
       "ALSO_READ": {
         "TITLE": "Läs även",
-        "VIEW_MORE": "Visa mer"
+        "VIEW_MORE": "Visa mer",
+        "PREVIOUS": "Föregående artikel",
+        "NEXT": "Nästa artikel"
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Sammanfattning av artikeln",
