@@ -1,9 +1,12 @@
-import type { CmsPagePath } from "@bloxswaps/common";
 import type {
   PublicPageResponseDto,
   PublicPostResponseDto,
 } from "@bloxswaps/dto";
-import { TiptapRenderer } from "@web/src/app/[locale]/(static)/blog/_components/TiptapRenderer";
+import {
+  type TiptapNode,
+  TiptapRenderer,
+  tiptapToPlainText,
+} from "@web/src/app/[locale]/(static)/blog/_components/TiptapRenderer";
 import JsonLd from "@web/src/components/JsonLd";
 import { getPageContent } from "@web/src/lib/api/public-content";
 import type { ReactNode } from "react";
@@ -20,7 +23,7 @@ export default async function CmsPageContent({
   faqHeading,
   children,
 }: {
-  path: CmsPagePath;
+  path: PublicPageResponseDto["path"];
   locale: PublicPostResponseDto["locale"];
   /** Omitted on pages marked `supportsFaqs: false`, which take copy from the CMS but not FAQs. */
   faqHeading?: string;
@@ -65,10 +68,14 @@ function faqPageSchema(faqs: PublicPageResponseDto["faqs"]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    // Schema.org answers carry no markup, so the rich-text answer is flattened to its text.
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: tiptapToPlainText(faq.answer as TiptapNode),
+      },
     })),
   };
 }

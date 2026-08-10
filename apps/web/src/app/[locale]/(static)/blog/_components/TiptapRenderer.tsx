@@ -70,7 +70,15 @@ const num = (value: unknown) => (typeof value === "number" ? value : undefined);
 /** Concatenates every text node beneath a node — used for headings, anchors and meta text. */
 export function tiptapToPlainText(node: TiptapNode): string {
   if (node.type === "text") return node.text ?? "";
-  return (node.content ?? []).map(tiptapToPlainText).join("");
+
+  // Inline runs join with nothing, or a bold word would split in two. Blocks join with a space,
+  // or a list item fuses onto the paragraph above it — which lands in the FAQ answer schema and
+  // meta descriptions, where Google reads it.
+  const children = node.content ?? [];
+  return children
+    .map(tiptapToPlainText)
+    .filter(Boolean)
+    .join(children.some((child) => child.type === "text") ? "" : " ");
 }
 
 // The table of contents links to these, so the renderer must stamp the identical id onto the

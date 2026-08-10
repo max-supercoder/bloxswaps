@@ -64,6 +64,22 @@ export const useUpdatePost = (postId: Post["id"]) => {
   });
 };
 
+/** Publish or Update — both re-derive every locale from the English source, on the queue. */
+export const usePublishPost = (postId: Post["id"]) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => content.publishPost(postId),
+    onSuccess: (post) => {
+      queryClient.setQueryData(contentKeys.post(postId), post);
+      queryClient.invalidateQueries({
+        queryKey: contentKeys.postTranslations(postId),
+      });
+      queryClient.invalidateQueries({ queryKey: contentKeys.posts() });
+    },
+  });
+};
+
 export const useUpdatePostStatus = (postId: Post["id"]) => {
   const queryClient = useQueryClient();
 
@@ -197,20 +213,35 @@ export const useUpdateAuthor = () => {
 // ── Pages & FAQs ───────────────────────────────────────────────────────
 
 /** Only fires once a path has been submitted from the lookup box. */
-export const usePageQuery = (path: Page["path"] | null) =>
+/** `url` is whatever the editor pasted; the API resolves it to a managed page. */
+export const usePageQuery = (url: string | null) =>
   useQuery({
-    queryKey: contentKeys.page(path ?? ""),
-    queryFn: () => content.lookupPage(path ?? ""),
-    enabled: Boolean(path),
+    queryKey: contentKeys.page(url ?? ""),
+    queryFn: () => content.lookupPage(url ?? ""),
+    enabled: Boolean(url),
     retry: false,
   });
 
-export const usePageMutations = (path: Page["path"] | null) => {
+/** `key` is the lookup URL the page was opened with, which is what its cache entry is keyed on. */
+export const usePageMutations = (key: string | null) => {
   const queryClient = useQueryClient();
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: contentKeys.page(path ?? "") });
+    queryClient.invalidateQueries({ queryKey: contentKeys.page(key ?? "") });
 
   return {
+    createPage: useMutation({
+      mutationFn: content.createPage,
+      onSuccess: invalidate,
+    }),
+    updatePageStatus: useMutation({
+      mutationFn: ({
+        pageId,
+        ...args
+      }: Parameters<typeof content.updatePageStatus>[1] & {
+        pageId: Page["id"];
+      }) => content.updatePageStatus(pageId, args),
+      onSuccess: invalidate,
+    }),
     savePageTranslation: useMutation({
       mutationFn: ({
         pageId,

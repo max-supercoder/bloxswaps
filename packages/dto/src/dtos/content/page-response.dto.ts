@@ -11,6 +11,12 @@ export class PageResponseDto implements Partial<Page> {
   path: Page["path"];
 
   @Expose()
+  status: Page["status"];
+
+  @Expose()
+  publishedAt: Page["publishedAt"];
+
+  @Expose()
   updatedAt: Page["updatedAt"];
 
   @Expose()

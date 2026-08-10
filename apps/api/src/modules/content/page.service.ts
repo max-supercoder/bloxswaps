@@ -1,6 +1,6 @@
 import { defaultLocale } from "@bloxswaps/common";
 import type { Faq, Page, PageTranslation } from "@bloxswaps/database";
-import { TranslationStatus } from "@bloxswaps/database";
+import { ContentStatus, TranslationStatus } from "@bloxswaps/database";
 import type {
   CreatePageRequestDto,
   ReorderFaqsRequestDto,
@@ -34,14 +34,19 @@ export class PageService {
     if (page) await this.revalidateService.revalidatePages([page.path]);
   }
 
-  async getPageByPath(path: Page["path"]) {
-    const page = await this.prisma.page.findUnique({
+  /** Null when the CMS has no entry yet — an ordinary state the lookup reports as "Not added". */
+  findPageByPath(path: Page["path"]) {
+    return this.prisma.page.findUnique({
       where: { path },
       include: {
         translations: true,
         faqs: { orderBy: { order: "asc" }, include: { translations: true } },
       },
     });
+  }
+
+  async getPageByPath(path: Page["path"]) {
+    const page = await this.findPageByPath(path);
     if (!page) throw new NotFoundException(`No page registered at ${path}`);
     return page;
   }
@@ -158,10 +163,16 @@ export class PageService {
     });
   }
 
-  /** Page content flattened to one locale, falling back to the source. */
+  /**
+   * Page content flattened to one locale, falling back to the source. Draft pages are invisible
+   * here — that is the whole point of the status, so it is filtered in the query rather than
+   * left to a caller to remember.
+   */
   async getPublicPage(path: Page["path"], locale: PageTranslation["locale"]) {
-    const page = await this.prisma.page.findUnique({
-      where: { path },
+    // findFirst, not findUnique: `status` is not part of a unique index, and the filter has to
+    // be in the query so a draft can never be returned by accident.
+    const page = await this.prisma.page.findFirst({
+      where: { path, status: ContentStatus.PUBLISHED },
       include: {
         translations: { where: { locale: { in: [locale, defaultLocale] } } },
         faqs: {
@@ -195,6 +206,35 @@ export class PageService {
 
   deletePage(pageId: Page["id"]) {
     return this.prisma.page.delete({ where: { id: pageId } });
+  }
+
+  /**
+   * A page has no review or scheduling flow, so this is a straight toggle. `publishedAt` is set
+   * once and kept, matching Post — it records when the page first went live, not the last edit.
+   */
+  async updateStatus(pageId: Page["id"], status: Page["status"]) {
+    const page = await this.prisma.page.findUnique({ where: { id: pageId } });
+    if (!page) throw new NotFoundException(`Page ${pageId} not found`);
+
+    const updated = await this.prisma.page.update({
+      where: { id: pageId },
+      data: {
+        status,
+        publishedAt:
+          status === ContentStatus.PUBLISHED
+            ? (page.publishedAt ?? new Date())
+            : page.publishedAt,
+      },
+      include: {
+        translations: true,
+        faqs: { orderBy: { order: "asc" }, include: { translations: true } },
+      },
+    });
+
+    // Both directions matter: publishing has to make the copy appear, unpublishing has to stop
+    // it being served from cache.
+    await this.revalidateService.revalidatePages([updated.path]);
+    return updated;
   }
 
   async deleteFaq(faqId: Faq["id"]) {

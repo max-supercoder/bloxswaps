@@ -131,11 +131,12 @@ export class TranslationService {
         )
       : null;
 
+    // Localised, matching the slugs inherited from Contentful — but written once and never
+    // again, see the upsert below.
     const slug = await this.uniqueSlug(locale, title, postId);
 
     const data = {
       title,
-      slug,
       excerpt,
       body: body as Prisma.InputJsonValue,
       metaTitle,
@@ -146,9 +147,12 @@ export class TranslationService {
       reviewedAt: null,
     };
 
+    // `slug` is only in `create`. Re-translating must leave a locale's URL exactly as it was,
+    // however much the English title has moved on — a title picks up things like "[June 2026]",
+    // and moving an indexed page loses its ranking and every backlink pointing at it.
     return this.prisma.postTranslation.upsert({
       where: { postId_locale: { postId, locale } },
-      create: { postId, locale, ...data },
+      create: { postId, locale, slug, ...data },
       update: data,
     });
   }

@@ -18,6 +18,7 @@ import type {
   FaqResponseDto,
   LocaleTranslationStatusResponseDto,
   OffsetPaginatedPostsResponseDto,
+  PageLookupResponseDto,
   PageResponseDto,
   PageTranslationResponseDto,
   PostListQueryDto,
@@ -29,6 +30,7 @@ import type {
   TranslatePostResultResponseDto,
   UpdateAuthorRequestDto,
   UpdateCategoryRequestDto,
+  UpdatePageStatusRequestDto,
   UpdatePostRequestDto,
   UpdatePostStatusRequestDto,
   UpsertCategoryTranslationRequestDto,
@@ -111,6 +113,18 @@ const updatePostStatus = async (
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to update post status");
+  }
+};
+
+/** Publish, or re-publish a live post — either way every locale is re-translated in the background. */
+const publishPost = async (postId: Post["id"]) => {
+  try {
+    const { data } = await api.post<ApiResponse<PostResponseDto>>(
+      `/admin/posts/${postId}/publish`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to publish post");
   }
 };
 
@@ -309,15 +323,31 @@ const deleteAuthor = async (authorId: Author["id"]) => {
 
 // ── Pages & FAQs ───────────────────────────────────────────────────────
 
-const lookupPage = async (path: Page["path"]) => {
+/** Takes whatever the editor pasted — full URL, locale-prefixed path, bare path. */
+const lookupPage = async (url: string) => {
   try {
-    const { data } = await api.get<ApiResponse<PageResponseDto>>(
+    const { data } = await api.get<ApiResponse<PageLookupResponseDto>>(
       "/admin/pages/lookup",
-      { params: { path } },
+      { params: { url } },
     );
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to load page");
+  }
+};
+
+const updatePageStatus = async (
+  pageId: Page["id"],
+  args: UpdatePageStatusRequestDto,
+) => {
+  try {
+    const { data } = await api.patch<ApiResponse<PageResponseDto>>(
+      `/admin/pages/${pageId}/status`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update page status");
   }
 };
 
@@ -402,6 +432,7 @@ export const content = {
   createPost,
   updatePost,
   updatePostStatus,
+  publishPost,
   deletePost,
   getTranslationStatuses,
   upsertPostTranslation,
@@ -420,6 +451,7 @@ export const content = {
   deleteAuthor,
   lookupPage,
   createPage,
+  updatePageStatus,
   upsertPageTranslation,
   createFaq,
   upsertFaqTranslation,

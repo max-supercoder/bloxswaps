@@ -538,11 +538,12 @@ model Author {
   slug        String   @unique @db.Citext
   name        String
   title       String? // Byline job title, e.g. "Senior Content Writer"
-  bio         String?
+  bio         Json? // Tiptap document, so a bio can carry links and emphasis
   avatarUrl   String?  @map("avatar_url")
-  // Profile URLs shown on the author page — X, YouTube, Discord and the like. A list rather than
-  // named columns because which networks a writer uses changes more often than the schema should.
-  socialLinks String[] @map("social_links")
+  // `[{ label, url }]` — the label names the network, so a new platform needs no code change.
+  // A JSON column rather than named columns because which networks a writer uses changes more
+  // often than the schema should.
+  socialLinks Json     @default("[]") @map("social_links")
   posts       Post[]
 
   @@map("author")
@@ -646,10 +647,15 @@ model Page {
   id           String            @id @default(cuid())
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at")
-  path         String            @unique @db.Citext // Locale-agnostic route, e.g. "/mm2/value-list"
+  path         String            @unique @db.Citext // Locale-agnostic route, e.g. "/mm2-values/treat"
+  // Only DRAFT and PUBLISHED are used: a page has no review or scheduling flow, but sharing the
+  // enum with Post keeps one vocabulary for "is this live?" across the CMS.
+  status       ContentStatus     @default(DRAFT)
+  publishedAt  DateTime?         @map("published_at")
   translations PageTranslation[]
   faqs         Faq[]
 
+  @@index([status])
   @@map("page")
 }
 
@@ -688,7 +694,9 @@ model FaqTranslation {
   faq                 Faq               @relation(fields: [faqId], references: [id], onDelete: Cascade)
   locale              String
   question            String
-  answer              String
+  // Tiptap document — the spec calls for links and lists inside an answer, and this is the same
+  // shape the post and page bodies use, so one editor and one renderer serve all three.
+  answer              Json
   status              TranslationStatus @default(PENDING)
   isMachineTranslated Boolean           @default(false) @map("is_machine_translated")
 

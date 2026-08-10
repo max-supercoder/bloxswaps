@@ -1,8 +1,10 @@
+import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { SettingModule } from "../setting/setting.module";
 import { AuthorService } from "./author.service";
 import { CategoryService } from "./category.service";
+import { ContentConsumer } from "./content.consumer";
 import { ContentController } from "./content.controller";
 import { ContentOverviewService } from "./content-overview.service";
 import { ContentRevalidateService } from "./content-revalidate.service";
@@ -14,7 +16,13 @@ import { RedirectService } from "./redirect.service";
 import { TranslationService } from "./translation.service";
 
 @Module({
-  imports: [ConfigModule, SettingModule],
+  imports: [
+    ConfigModule,
+    SettingModule,
+    // Publishing fans out to 20 DeepL translations, which runs on the queue rather than in the
+    // editor's request.
+    BullModule.registerQueue({ name: "content" }),
+  ],
   controllers: [ContentController],
   providers: [
     PostService,
@@ -25,6 +33,7 @@ import { TranslationService } from "./translation.service";
     PostScheduleService,
     ContentRevalidateService,
     ContentOverviewService,
+    ContentConsumer,
     DeeplService,
     TranslationService,
   ],

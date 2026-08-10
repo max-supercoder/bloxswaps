@@ -76,6 +76,13 @@ export class PostAdminController {
     await this.postService.deletePost(postId);
   }
 
+  /** Backs both Publish and Update — the latter is the same action on an already-live post. */
+  @HttpPost(":postId/publish")
+  @SerializeOptions({ type: PostResponseDto })
+  async publishPost(@Param("postId") postId: Post["id"]) {
+    return await this.postService.publish(postId);
+  }
+
   @Patch(":postId/status")
   @SerializeOptions({ type: PostResponseDto })
   async updateStatus(

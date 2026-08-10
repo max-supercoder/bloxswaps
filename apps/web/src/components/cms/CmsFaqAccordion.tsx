@@ -2,6 +2,7 @@
 
 import type { PublicPageResponseDto } from "@bloxswaps/dto";
 import { Accordion } from "@heroui/react";
+import { TiptapRenderer } from "@web/src/app/[locale]/(static)/blog/_components/TiptapRenderer";
 
 // Mirrors ValueSheetFAQAccordion's chrome so a page reads identically whether its FAQs come from
 // the CMS or from the i18n copy it shipped with.
@@ -32,12 +33,7 @@ export default function CmsFaqAccordion({
           <Accordion.Panel>
             <Accordion.Body className="px-4 pb-3 sm:px-6 sm:pb-4">
               <div className="space-y-3 pt-3 text-sm leading-relaxed text-zinc-300 sm:space-y-4 sm:pt-4 sm:text-base">
-                {item.answer
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
+                <TiptapRenderer doc={item.answer} />
               </div>
             </Accordion.Body>
           </Accordion.Panel>

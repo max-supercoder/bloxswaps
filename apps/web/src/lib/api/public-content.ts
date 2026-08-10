@@ -4,6 +4,7 @@ import type {
   CategoryTranslation,
 } from "@bloxswaps/database";
 import type {
+  AuthorResponseDto,
   OffsetPaginatedPublicPostsResponseDto,
   PublicPageResponseDto,
   PublicPostListItemResponseDto,
@@ -104,10 +105,10 @@ export const getCategoryBySlug = (slug: Category["slug"]) =>
   );
 
 export const getAuthors = () =>
-  getContent<Author[]>("/authors", { tags: [CONTENT_TAGS.authors] });
+  getContent<AuthorResponseDto[]>("/authors", { tags: [CONTENT_TAGS.authors] });
 
 export const getAuthorBySlug = (slug: Author["slug"]) =>
-  getContent<Author>(`/authors/${encodeURIComponent(slug)}`, {
+  getContent<AuthorResponseDto>(`/authors/${encodeURIComponent(slug)}`, {
     tags: [CONTENT_TAGS.authors],
   });
 

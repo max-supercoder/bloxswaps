@@ -1,9 +1,17 @@
 import { locales } from "@bloxswaps/common";
-import type { FaqTranslation } from "@bloxswaps/database";
+import type { FaqTranslation, Prisma } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
-import { IsIn, IsNotEmpty, IsString, MaxLength } from "class-validator";
+import {
+  IsIn,
+  IsNotEmpty,
+  IsObject,
+  IsString,
+  MaxLength,
+} from "class-validator";
 
-export class UpsertFaqRequestDto implements Partial<FaqTranslation> {
+// Not `implements Partial<FaqTranslation>`: `answer` is a write, and Prisma's input type for a
+// Json column excludes null, unlike the read type the response DTO uses.
+export class UpsertFaqRequestDto {
   @Expose()
   @IsNotEmpty()
   @IsIn([...locales])
@@ -15,9 +23,9 @@ export class UpsertFaqRequestDto implements Partial<FaqTranslation> {
   @MaxLength(300)
   question: FaqTranslation["question"];
 
+  /** Tiptap document — shape is validated by the editor, not here. */
   @Expose()
   @IsNotEmpty()
-  @IsString()
-  @MaxLength(2000)
-  answer: FaqTranslation["answer"];
+  @IsObject()
+  answer: Prisma.InputJsonValue;
 }

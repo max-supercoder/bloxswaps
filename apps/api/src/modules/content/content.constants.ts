@@ -61,6 +61,11 @@ export const FEATURED_POSTS_LIMIT = 5;
 // window is the fallback if it times out.
 export const REVALIDATE_TIMEOUT_MS = 10_000;
 
+// Translation fan-out. Few attempts with a long backoff: a DeepL failure is usually rate limiting
+// or an outage, neither of which is helped by retrying hard.
+export const TRANSLATE_JOB_ATTEMPTS = 3;
+export const TRANSLATE_JOB_BACKOFF_MS = 60_000;
+
 // Dashboard: how many recent edits the activity feed lists
 export const ACTIVITY_FEED_LIMIT = 8;
 

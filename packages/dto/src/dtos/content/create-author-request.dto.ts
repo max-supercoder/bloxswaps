@@ -1,16 +1,22 @@
 import { SLUG_PATTERN } from "@bloxswaps/common";
-import type { Author } from "@bloxswaps/database";
-import { Expose } from "class-transformer";
+import type { Author, Prisma } from "@bloxswaps/database";
+import { Expose, Type } from "class-transformer";
 import {
+  IsArray,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   IsUrl,
   Matches,
   MaxLength,
+  ValidateNested,
 } from "class-validator";
+import { AuthorSocialLinkDto } from "./author-social-link.dto";
 
-export class CreateAuthorRequestDto implements Partial<Author> {
+// Not `implements Partial<Author>`: `bio` and `socialLinks` are writes, and Prisma's input type
+// for a Json column excludes null, unlike the read type the response DTO uses.
+export class CreateAuthorRequestDto {
   @Expose()
   @IsNotEmpty()
   @IsString()
@@ -29,14 +35,21 @@ export class CreateAuthorRequestDto implements Partial<Author> {
   @MaxLength(120)
   title: Author["title"];
 
+  /** Tiptap document — the spec calls for a rich-text bio. */
   @Expose()
   @IsOptional()
-  @IsString()
-  @MaxLength(1000)
-  bio: Author["bio"];
+  @IsObject()
+  bio?: Prisma.InputJsonValue;
 
   @Expose()
   @IsOptional()
   @IsUrl()
   avatarUrl: Author["avatarUrl"];
+
+  @Expose()
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AuthorSocialLinkDto)
+  socialLinks?: AuthorSocialLinkDto[];
 }

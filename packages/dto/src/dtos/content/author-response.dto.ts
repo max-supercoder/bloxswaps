@@ -1,7 +1,11 @@
 import type { Author } from "@bloxswaps/database";
-import { Expose } from "class-transformer";
+import { Expose, Type } from "class-transformer";
+import { AuthorSocialLinkDto } from "./author-social-link.dto";
 
-export class AuthorResponseDto implements Partial<Author> {
+// Not `implements Partial<Author>`: Prisma types the Json columns as JsonValue, but the CMS is
+// the only writer, so the response states the shape it actually stores instead of making every
+// caller narrow it.
+export class AuthorResponseDto {
   @Expose()
   id: Author["id"];
 
@@ -14,9 +18,14 @@ export class AuthorResponseDto implements Partial<Author> {
   @Expose()
   title: Author["title"];
 
+  /** Tiptap document, or null when the author has no bio yet. */
   @Expose()
-  bio: Author["bio"];
+  bio: object | null;
 
   @Expose()
   avatarUrl: Author["avatarUrl"];
+
+  @Expose()
+  @Type(() => AuthorSocialLinkDto)
+  socialLinks: AuthorSocialLinkDto[];
 }

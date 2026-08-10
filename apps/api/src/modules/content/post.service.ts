@@ -15,16 +15,21 @@ import type {
   UpsertPostTranslationRequestDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
+import { InjectQueue } from "@nestjs/bullmq";
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import type { Queue } from "bullmq";
 import { SettingService } from "../setting/setting.service";
 import {
   ALLOWED_STATUS_TRANSITIONS,
   isTranslatableLocale,
+  TRANSLATE_JOB_ATTEMPTS,
+  TRANSLATE_JOB_BACKOFF_MS,
 } from "./content.constants";
+import type { TranslatePostJobData } from "./content.types";
 import { ContentRevalidateService } from "./content-revalidate.service";
 import { RedirectService } from "./redirect.service";
 
@@ -38,6 +43,7 @@ export class PostService {
     private readonly redirectService: RedirectService,
     private readonly revalidateService: ContentRevalidateService,
     private readonly settingService: SettingService,
+    @InjectQueue("content") private readonly contentQueue: Queue,
   ) {}
 
   /**
@@ -284,6 +290,35 @@ export class PostService {
     ]);
 
     return approved;
+  }
+
+  /**
+   * Backs both the Publish and Update buttons — Update is the same action on a post that is
+   * already live. Either way the English source is what goes out and every locale is re-derived
+   * from it, with each translation keeping the URL it was first published under.
+   *
+   * The fan-out is queued rather than awaited: DeepL across 20 locales takes far longer than an
+   * editor should watch a button spin, and the post is already live the moment this returns.
+   */
+  async publish(postId: Post["id"]) {
+    const post = await this.getPost(postId);
+
+    if (post.status !== ContentStatus.PUBLISHED)
+      await this.updateStatus(postId, { status: ContentStatus.PUBLISHED });
+
+    await this.contentQueue.add(
+      "translate",
+      { postId } satisfies TranslatePostJobData,
+      {
+        // One in-flight job per post: hitting Update twice queues one fan-out, not two.
+        jobId: `translate-${postId}`,
+        attempts: TRANSLATE_JOB_ATTEMPTS,
+        backoff: TRANSLATE_JOB_BACKOFF_MS,
+        removeOnComplete: true,
+      },
+    );
+
+    return this.getPost(postId);
   }
 
   async updateStatus(

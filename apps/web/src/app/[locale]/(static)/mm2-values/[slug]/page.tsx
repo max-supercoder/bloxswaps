@@ -6,6 +6,7 @@ import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
+import CmsPageContent from "@web/src/components/cms/CmsPageContent";
 import JsonLd from "@web/src/components/JsonLd";
 import {
   itemHrefSlug,
@@ -20,6 +21,7 @@ import {
   getItemHoldersCached,
   getValueSheetItemsCached,
 } from "@web/src/lib/api/itemDatabase";
+import { getPageContent } from "@web/src/lib/api/public-content";
 
 import {
   getPriceHistoryCached,
@@ -135,6 +137,10 @@ export async function generateMetadata({
 
   const messages = await getMessages({ locale });
 
+  // One lookup for all three branches below — rarity, type and item pages are the same route, so
+  // they share a CMS entry keyed on the slug. A page registered there owns its search snippet.
+  const cmsPage = await getPageContent(`/mm2-values/${slug}`, locale);
+
   // hreflang alternates for every locale + an x-default pointing at the English URL
   const buildLanguages = (pageSlug: string) =>
     generateHreflangAlternates(
@@ -153,16 +159,18 @@ export async function generateMetadata({
     const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
       locale === "en" ? "" : `${locale}/`
     }mm2-values/${pageSlug}`;
+    const title = cmsPage?.metaTitle || data.SEO_TITLE;
+    const description = cmsPage?.metaDescription || data.SEO_DESC;
     return generateSEO({
-      title: data.SEO_TITLE,
-      description: data.SEO_DESC,
+      title,
+      description,
       alternates: { canonical, languages: buildLanguages(pageSlug) },
       robots:
         currentPage > 1
           ? { index: false, follow: true }
           : { index: true, follow: true },
-      openGraph: { title: data.SEO_TITLE, description: data.SEO_DESC },
-      twitter: { title: data.SEO_TITLE, description: data.SEO_DESC },
+      openGraph: { title, description },
+      twitter: { title, description },
     });
   };
 
@@ -187,8 +195,8 @@ export async function generateMetadata({
   }
 
   const name = itemSeoName(item);
-  const title = t("SEO_TITLE", { name });
-  const description = t("SEO_DESC", { name });
+  const title = cmsPage?.metaTitle || t("SEO_TITLE", { name });
+  const description = cmsPage?.metaDescription || t("SEO_DESC", { name });
   const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
     locale === "en" ? "" : `${locale}/`
   }mm2-values/${slug}`;
@@ -238,6 +246,13 @@ export default async function ItemDetailPage({
   const { slug, locale } = await params;
   if (!hasLocale(routing.locales, locale)) return notFound();
 
+  // Rarity, type and item pages are one route, so they share one CMS entry keyed on the slug.
+  const cmsPath = `/mm2-values/${slug}`;
+  const tCms = await getTranslations({
+    locale,
+    namespace: "PAGES.VALUE_SHEET.SEO_CONTENT",
+  });
+
   const rarity = matchRaritySlug(slug);
   if (rarity) {
     const { page } = await searchParams;
@@ -256,7 +271,13 @@ export default async function ItemDetailPage({
           initialRarity={rarity}
           initialPage={initialPage}
         />
-        <CategorySEOContent category="rarity" slug={rarity} />
+        <CmsPageContent
+          faqHeading={tCms("FAQ_TITLE")}
+          locale={locale}
+          path={cmsPath}
+        >
+          <CategorySEOContent category="rarity" slug={rarity} />
+        </CmsPageContent>
       </>
     );
   }
@@ -279,7 +300,13 @@ export default async function ItemDetailPage({
           initialType={type}
           initialPage={initialPage}
         />
-        <CategorySEOContent category="type" slug={type.toLowerCase()} />
+        <CmsPageContent
+          faqHeading={tCms("FAQ_TITLE")}
+          locale={locale}
+          path={cmsPath}
+        >
+          <CategorySEOContent category="type" slug={type.toLowerCase()} />
+        </CmsPageContent>
       </>
     );
   }
@@ -347,7 +374,15 @@ export default async function ItemDetailPage({
           />
         }
       />
-      <ItemFaqSection item={item} />
+      {/* CMS copy replaces the generated item FAQ rather than sitting alongside it — two FAQ
+          lists on one page would also mean two FAQPage schemas. */}
+      <CmsPageContent
+        faqHeading={tCms("FAQ_TITLE")}
+        locale={locale}
+        path={cmsPath}
+      >
+        <ItemFaqSection item={item} />
+      </CmsPageContent>
     </>
   );
 }

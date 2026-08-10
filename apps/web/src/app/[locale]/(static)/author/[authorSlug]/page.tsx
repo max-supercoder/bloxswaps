@@ -1,6 +1,11 @@
-import type { Author } from "@bloxswaps/database";
+import type { AuthorSocialLinkDto } from "@bloxswaps/dto";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
+import {
+  type TiptapNode,
+  TiptapRenderer,
+  tiptapToPlainText,
+} from "@web/src/app/[locale]/(static)/blog/_components/TiptapRenderer";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { permanentRedirect } from "@web/src/i18n/navigation";
@@ -52,16 +57,22 @@ const PLATFORM_BY_HOSTNAME: Record<
   "roblox.com": { label: "Roblox", Icon: SiRoblox },
 };
 
-// A malformed URL an editor pasted must not take the page down, so it falls back to the
-// generic website icon rather than throwing out of the URL constructor.
-function socialPlatform(url: Author["socialLinks"][number]) {
+/**
+ * The editor's own label wins; when it is blank the network is derived from the hostname, which
+ * is how every link migrated from the old unlabelled list still shows the right icon.
+ *
+ * A malformed URL an editor pasted must not take the page down, so it falls back to the generic
+ * website icon rather than throwing out of the URL constructor.
+ */
+function socialPlatform(link: AuthorSocialLinkDto) {
+  const fallback = { label: "Website", Icon: FiGlobe };
+
   try {
-    const hostname = new URL(url).hostname.replace(/^www\./, "");
-    return (
-      PLATFORM_BY_HOSTNAME[hostname] ?? { label: "Website", Icon: FiGlobe }
-    );
+    const hostname = new URL(link.url).hostname.replace(/^www\./, "");
+    const derived = PLATFORM_BY_HOSTNAME[hostname] ?? fallback;
+    return link.label ? { ...derived, label: link.label } : derived;
   } catch {
-    return { label: "Website", Icon: FiGlobe };
+    return link.label ? { ...fallback, label: link.label } : fallback;
   }
 }
 
@@ -171,6 +182,12 @@ export default async function AuthorPage({
 
   if (!author) return permanentRedirect({ href: "/blog", locale });
 
+  // Doubles as the "is there a bio?" test: an empty Tiptap doc still has a paragraph node, so
+  // checking the document itself would render an empty block.
+  const bioText = author.bio
+    ? tiptapToPlainText(author.bio as TiptapNode).trim()
+    : "";
+
   // Posts for this locale only — when the author has none here yet, the grid
   // falls back to the empty state rather than redirecting away.
   const allPosts = await getAllBlogPosts(locale);
@@ -211,14 +228,17 @@ export default async function AuthorPage({
     name: author.name,
     url: authorUrl,
     ...(author.title && { jobTitle: author.title }),
-    ...(author.bio && { description: author.bio }),
+    // Schema.org wants plain prose, so the rich-text bio is flattened rather than serialised.
+    ...(bioText && { description: bioText }),
     ...(author.avatarUrl && {
       image: {
         "@type": "ImageObject",
         url: author.avatarUrl,
       },
     }),
-    ...(author.socialLinks.length && { sameAs: author.socialLinks }),
+    ...(author.socialLinks.length && {
+      sameAs: author.socialLinks.map((link) => link.url),
+    }),
     worksFor: {
       "@type": "Organization",
       name: env.NEXT_PUBLIC_SITE_NAME,
@@ -279,13 +299,13 @@ export default async function AuthorPage({
 
                 {author.socialLinks.length > 0 && (
                   <div className="flex gap-2">
-                    {author.socialLinks.map((url) => {
-                      const { label, Icon } = socialPlatform(url);
+                    {author.socialLinks.map((link) => {
+                      const { label, Icon } = socialPlatform(link);
 
                       return (
                         <a
-                          key={url}
-                          href={url}
+                          key={link.url}
+                          href={link.url}
                           rel="noopener noreferrer"
                           target="_blank"
                           aria-label={label}
@@ -307,10 +327,10 @@ export default async function AuthorPage({
                 {author.title && (
                   <p className="text-white/60 text-sm mb-3">{author.title}</p>
                 )}
-                {author.bio && (
-                  <p className="text-white/70 text-sm leading-relaxed">
-                    {author.bio}
-                  </p>
+                {bioText && (
+                  <div className="text-white/70 text-sm leading-relaxed [&_p]:my-2">
+                    <TiptapRenderer doc={author.bio} />
+                  </div>
                 )}
               </div>
             </div>

@@ -14,18 +14,21 @@ import {
   Card,
   cn,
   ListBox,
+  Modal,
   Select,
   Spinner,
   Switch,
   toast,
 } from "@heroui/react";
-import { CaretLeftIcon, TranslateIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, TranslateIcon, TrashIcon } from "@phosphor-icons/react";
 import {
   useAuthorsQuery,
   useCategoriesQuery,
+  useDeletePost,
   usePostQuery,
   usePostTranslationMutations,
   usePostTranslationsQuery,
+  usePublishPost,
   useUpdatePost,
   useUpdatePostStatus,
 } from "@web/src/hooks/admin/useContentQueries";
@@ -164,6 +167,8 @@ export default function PostEditor({ postId }: { postId: string }) {
     usePostTranslationMutations(postId);
   const updateStatus = useUpdatePostStatus(postId);
   const updatePost = useUpdatePost(postId);
+  const publishPost = usePublishPost(postId);
+  const deletePost = useDeletePost();
 
   const [activeLocale, setActiveLocale] = useState(defaultLocale);
   const [title, setTitle] = useState("");
@@ -223,6 +228,30 @@ export default function PostEditor({ postId }: { postId: string }) {
         metaDescription,
       });
       toast.success(`Saved ${activeLocale.toUpperCase()}`);
+    } catch (error) {
+      toast.danger((error as Error).message);
+    }
+  };
+
+  const isLive = post.status === ContentStatus.PUBLISHED;
+
+  const onDelete = async () => {
+    try {
+      await deletePost.mutateAsync(postId);
+      toast.success("Post deleted");
+      router.push("/admin/blog");
+    } catch (error) {
+      toast.danger((error as Error).message);
+    }
+  };
+
+  const onPublish = async () => {
+    try {
+      await publishPost.mutateAsync();
+      toast.success(isLive ? "Post updated" : "Post published", {
+        description:
+          "Translations are running in the background — approved locales are left as they are.",
+      });
     } catch (error) {
       toast.danger((error as Error).message);
     }
@@ -308,16 +337,59 @@ export default function PostEditor({ postId }: { postId: string }) {
               Submit for review
             </Button>
           )}
-          {post.status !== ContentStatus.PUBLISHED && (
-            <Button
-              className="bg-btn-grad border border-accent text-white"
-              isPending={updateStatus.isPending}
-              size="sm"
-              onPress={() => onStatusChange(ContentStatus.PUBLISHED)}
-            >
-              Publish
-            </Button>
-          )}
+          {/* One button, two labels: on a live post this re-runs the translations rather than
+              changing status, which is the only way an English edit reaches other locales. */}
+          <Button
+            className="bg-btn-grad border border-accent text-white"
+            isPending={publishPost.isPending}
+            size="sm"
+            onPress={onPublish}
+          >
+            {isLive ? "Update" : "Publish"}
+          </Button>
+          {/* Deleting takes every locale and the revision history with it, so it asks first. */}
+          <Modal>
+            <Modal.Trigger>
+              <Button size="sm" variant="ghost">
+                <TrashIcon size={14} />
+              </Button>
+            </Modal.Trigger>
+            <Modal.Backdrop className="bg-black/80" variant="opaque">
+              <Modal.Container className="w-full max-w-md" placement="center">
+                <Modal.Dialog>
+                  {({ close }) => (
+                    <>
+                      <Modal.CloseTrigger />
+                      <Modal.Header>
+                        <Modal.Heading className="text-lg font-bold text-white">
+                          Delete this post?
+                        </Modal.Heading>
+                      </Modal.Header>
+                      <Modal.Body className="text-sm text-white/70">
+                        “{title || "Untitled post"}” and all{" "}
+                        {post.translations.length} of its translations will be
+                        removed, along with their revision history. Published
+                        URLs will start returning 404s.
+                      </Modal.Body>
+                      <Modal.Footer className="justify-end gap-2">
+                        <Button size="sm" variant="ghost" onPress={close}>
+                          Cancel
+                        </Button>
+                        <Button
+                          className="bg-danger text-white"
+                          isPending={deletePost.isPending}
+                          size="sm"
+                          onPress={onDelete}
+                        >
+                          Delete
+                        </Button>
+                      </Modal.Footer>
+                    </>
+                  )}
+                </Modal.Dialog>
+              </Modal.Container>
+            </Modal.Backdrop>
+          </Modal>
           {post.status === ContentStatus.PUBLISHED && (
             <Button
               size="sm"

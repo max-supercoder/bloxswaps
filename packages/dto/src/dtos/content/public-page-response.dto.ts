@@ -14,8 +14,9 @@ export class PublicFaqResponseDto {
   @Expose()
   question: FaqTranslation["question"];
 
+  /** Tiptap document — rendered by TiptapRenderer, and flattened to text for FAQPage schema. */
   @Expose()
-  answer: FaqTranslation["answer"];
+  answer: object;
 }
 
 /** Page content flattened to one locale, with editorial state stripped. */
