@@ -762,11 +762,6 @@
         "TITLE": "미리보기 모드 사용 중",
         "DESCRIPTION": "초안 콘텐츠를 보고 있습니다."
       },
-      "CTA": {
-        "TITLE": "MM2 아이템을 즉시 거래하세요",
-        "DESCRIPTION": "중개자 없이, 사기 없이. 봇이 단 몇 초 만에 거래를 처리합니다.",
-        "BUTTON": "MM2 아이템 거래"
-      },
       "FEEDBACK": {
         "QUESTION": "이 글이 도움이 되었나요?",
         "YES": "네",
@@ -862,6 +857,7 @@
         "BLOG": "블로그"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent> 게시물",
         "DEFAULT_TAG_IMAGE_ALT": "태그 배너",
         "DEFAULT_DESCRIPTION": "{tag} 태그가 지정된 모든 글, 최신순으로 정렬. 태그는 게임과 카테고리를 넘나들며 주제에 따라 게시물을 그룹화하므로, 관련 가이드는 게시된 위치와 상관없이 한데 모아집니다."
       },

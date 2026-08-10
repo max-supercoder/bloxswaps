@@ -756,22 +756,17 @@
         "ARTICLE_BADGE": "Makale",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "İlgili gönderi görseli",
         "FAQ_TITLE": "Sıkça Sorulan <accent>Sorular</accent>",
-        "TAGS_LABEL": "Etiketler:"
+        "TAGS_LABEL": "Etiketler"
       },
       "PREVIEW_MODE": {
         "TITLE": "Önizleme Modu Etkin",
         "DESCRIPTION": "Taslak içeriği görüntülüyorsunuz."
       },
-      "CTA": {
-        "TITLE": "MM2 öğelerini anında takas edin",
-        "DESCRIPTION": "Aracı yok, dolandırıcılık yok. Bot saniyeler içinde işlem yapar.",
-        "BUTTON": "MM2 öğelerini takas et"
-      },
       "FEEDBACK": {
         "QUESTION": "Bu makale yardımcı oldu mu?",
         "YES": "Evet",
         "NO": "Hayır",
-        "THANKS_POSITIVE": "Teşekkürler, yardımcı olabildiysem ne mutlu bana.",
+        "THANKS_POSITIVE": "Teşekkürler, yardımcı olabildiysek ne mutlu bize.",
         "THANKS_NEGATIVE": "Teşekkürler, bunun üzerinde çalışacağız."
       }
     },
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent> Makaleleri",
         "DEFAULT_TAG_IMAGE_ALT": "Etiket başlığı",
         "DEFAULT_DESCRIPTION": "{tag} etiketli tüm makaleler, en yenisi önce. Etiketler, oyun ve kategoriler genelinde gönderileri konuya göre gruplandırır; böylece ilgili kılavuzlar, nerede yayınlanmış olursa olsun bir arada kalır."
       },

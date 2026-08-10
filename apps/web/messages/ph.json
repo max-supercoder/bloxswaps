@@ -749,7 +749,7 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Buod ng Artikulo",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Baka Magustuhan Mo Rin ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "Baka Mo Rin ",
         "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Magustuhan",
         "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
@@ -761,11 +761,6 @@
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",
         "DESCRIPTION": "Tinitingnan mo ang draft content."
-      },
-      "CTA": {
-        "TITLE": "Magpalitan ng mga item ng MM2 kaagad",
-        "DESCRIPTION": "Walang tagapamagitan, walang panlilinlang. Nagte-trade ang bot sa loob ng ilang segundo.",
-        "BUTTON": "Magpalitan ng mga item ng MM2"
       },
       "FEEDBACK": {
         "QUESTION": "Nakatulong ba ang artikulong ito?",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent> Articles",
         "DEFAULT_TAG_IMAGE_ALT": "Tag ng banner",
         "DEFAULT_DESCRIPTION": "Bawat artikulong may tag na {tag}, pinakabago muna. Pinagsasama ng mga tag ang mga post ayon sa paksa sa iba't ibang laro at kategorya, kaya nananatiling magkakasama ang mga kaugnay na gabay kahit saan man ito nailathala."
       },

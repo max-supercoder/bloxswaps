@@ -762,11 +762,6 @@
         "TITLE": "Režim náhledu je aktivní",
         "DESCRIPTION": "Prohlížíte koncept obsahu."
       },
-      "CTA": {
-        "TITLE": "Okamžitě obchodujte s položkami MM2",
-        "DESCRIPTION": "Žádní zprostředkovatelé, žádné podvody. Bot provádí obchody během několika sekund.",
-        "BUTTON": "Obchodujte s položkami MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "Byl tento článek užitečný?",
         "YES": "Ano",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Články <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Banner s tagem",
         "DEFAULT_DESCRIPTION": "Všechny články označené {tag}, nejnovější jako první. Štítky seskupují příspěvky podle témat napříč hrami a kategoriemi, takže související návody zůstávají pohromadě bez ohledu na to, kde byly publikovány."
       },

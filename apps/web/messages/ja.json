@@ -739,7 +739,7 @@
         "TITLE": "目次",
         "ON_THIS_PAGE": "このページでは",
         "SECTION_NUMBER": "セクション {number}",
-        "PERCENT_READ": "{percent, number}% 閲覧数",
+        "PERCENT_READ": "{percent, number}% 既読",
         "PROGRESS_LABEL": "読み進め状況"
       },
       "ALSO_READ": {
@@ -756,21 +756,16 @@
         "ARTICLE_BADGE": "記事",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像",
         "FAQ_TITLE": "よくある<accent>質問</accent>",
-        "TAGS_LABEL": "タグ："
+        "TAGS_LABEL": "タグ"
       },
       "PREVIEW_MODE": {
         "TITLE": "プレビューモードが有効です",
         "DESCRIPTION": "下書きコンテンツを表示しています。"
       },
-      "CTA": {
-        "TITLE": "MM2アイテムを即座に取引",
-        "DESCRIPTION": "仲介業者なし、詐欺なし。ボットが数秒で取引を実行します。",
-        "BUTTON": "MM2アイテムの取引"
-      },
       "FEEDBACK": {
         "QUESTION": "この記事は役に立ちましたか？",
         "YES": "はい",
-        "NO": "なし",
+        "NO": "いいえ",
         "THANKS_POSITIVE": "ありがとうございます。お役に立ててよかったです。",
         "THANKS_NEGATIVE": "ありがとうございます。こちらについては対応させていただきます。"
       }
@@ -862,6 +857,7 @@
         "BLOG": "ブログ"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent>の記事",
         "DEFAULT_TAG_IMAGE_ALT": "タグバナー",
         "DEFAULT_DESCRIPTION": "{tag}のタグが付いたすべての記事。新しい順に表示。タグはゲームやカテゴリを横断してトピックごとに投稿をグループ化するため、関連するガイドは公開場所に関わらずまとめて表示されます。"
       },

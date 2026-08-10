@@ -762,11 +762,6 @@
         "TITLE": "Modo Vista Previa Activo",
         "DESCRIPTION": "Está viendo el borrador del contenido."
       },
-      "CTA": {
-        "TITLE": "Intercambia artículos MM2 al instante",
-        "DESCRIPTION": "Sin intermediarios, sin estafas. El bot realiza operaciones en segundos.",
-        "BUTTON": "Intercambiar artículos MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "¿Te ha resultado útil este artículo?",
         "YES": "Sí",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Artículos de <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Banner de etiquetas",
         "DEFAULT_DESCRIPTION": "Todos los artículos etiquetados con {tag}, ordenados de más reciente a más antiguo. Las etiquetas agrupan las publicaciones por tema, independientemente del juego o la categoría, de modo que las guías relacionadas permanecen juntas independientemente de dónde se hayan publicado."
       },

@@ -762,11 +762,6 @@
         "TITLE": "Vorschaumodus aktiv",
         "DESCRIPTION": "Sie sehen den Entwurf des Inhalts."
       },
-      "CTA": {
-        "TITLE": "MM2-Gegenstände sofort handeln",
-        "DESCRIPTION": "Keine Zwischenhändler, keine Betrugsversuche. Der Bot führt Trades in Sekundenschnelle aus.",
-        "BUTTON": "MM2-Gegenstände handeln"
-      },
       "FEEDBACK": {
         "QUESTION": "War dieser Artikel hilfreich?",
         "YES": "Ja",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent> Artikel",
         "DEFAULT_TAG_IMAGE_ALT": "Tag-Banner",
         "DEFAULT_DESCRIPTION": "Alle Artikel mit dem Tag {tag}, die neuesten zuerst. Tags gruppieren Beiträge nach Themen über Spiele und Kategorien hinweg, sodass verwandte Anleitungen zusammenbleiben, unabhängig davon, wo sie veröffentlicht wurden."
       },

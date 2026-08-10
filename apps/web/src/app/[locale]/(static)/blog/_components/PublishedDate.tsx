@@ -1,3 +1,4 @@
+import { toHreflang } from "@bloxswaps/common";
 import type { Locale } from "@web/src/i18n/utils";
 
 interface PublishedDateProps {
@@ -17,7 +18,7 @@ export function PublishedDate({
 
   return (
     <time className={className} dateTime={date}>
-      {new Date(date).toLocaleDateString(locale, {
+      {new Date(date).toLocaleDateString(toHreflang(locale), {
         year: "numeric",
         month,
         day: "numeric",

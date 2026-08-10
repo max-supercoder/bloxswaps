@@ -7,7 +7,7 @@ import { ContentfulRichText } from "./RichText";
 export const FAQ_HEADING_ID = "blog:faq";
 
 interface BlogFAQProps {
-  items: ResolvedFaqItem[];
+  items: (ResolvedFaqItem & { headingId: string })[];
   title: ReactNode;
   rtl: boolean;
 }
@@ -29,6 +29,7 @@ export function BlogFAQ({ items, title, rtl }: BlogFAQProps) {
           <FAQDisclosure
             key={item.sys.id}
             answer={<ContentfulRichText json={item.answer.json} />}
+            headingId={item.headingId}
             question={item.question}
           />
         ))}

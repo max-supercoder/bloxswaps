@@ -762,11 +762,6 @@
         "TITLE": "Förhandsgranskning är aktiv",
         "DESCRIPTION": "Du visar ett utkast."
       },
-      "CTA": {
-        "TITLE": "Handla MM2-objekt direkt",
-        "DESCRIPTION": "Inga mellanhänder, inga bedrägerier. Boten utför affärer på några sekunder.",
-        "BUTTON": "Handla med MM2-föremål"
-      },
       "FEEDBACK": {
         "QUESTION": "Var den här artikeln till hjälp?",
         "YES": "Ja",
@@ -862,6 +857,7 @@
         "BLOG": "Blogg"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent>-artiklar",
         "DEFAULT_TAG_IMAGE_ALT": "Taggbanner",
         "DEFAULT_DESCRIPTION": "Alla artiklar taggade med {tag}, med de senaste först. Taggar grupperar inlägg efter ämne över olika spel och kategorier, så att relaterade guider hålls samlade oavsett var de publicerats."
       },

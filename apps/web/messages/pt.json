@@ -762,11 +762,6 @@
         "TITLE": "Modo de pré-visualização ativo",
         "DESCRIPTION": "Está a ver o projeto de conteúdo."
       },
-      "CTA": {
-        "TITLE": "Negocie itens MM2 instantaneamente",
-        "DESCRIPTION": "Sem intermediários, sem fraudes. O bot realiza transações em segundos.",
-        "BUTTON": "Negociar itens MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "Este artigo foi útil?",
         "YES": "Sim",
@@ -862,6 +857,7 @@
         "BLOG": "Blogue"
       },
       "HERO": {
+        "TITLE": "Artigos de <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Banner de etiqueta",
         "DEFAULT_DESCRIPTION": "Todos os artigos marcados com {tag}, com os mais recentes em primeiro lugar. As etiquetas agrupam publicações por tema, independentemente do jogo ou da categoria, para que os guias relacionados permaneçam juntos, independentemente do local onde foram publicados."
       },

@@ -762,11 +762,6 @@
         "TITLE": "Mod Pratonton Aktif",
         "DESCRIPTION": "Anda sedang melihat kandungan draf."
       },
-      "CTA": {
-        "TITLE": "Meniaga item MM2 dengan segera",
-        "DESCRIPTION": "Tiada orang tengah, tiada penipuan. Bot berdagang dalam beberapa saat.",
-        "BUTTON": "Meniaga barangan MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "Adakah artikel ini membantu?",
         "YES": "Ya",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Artikel <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Tag banner",
         "DEFAULT_DESCRIPTION": "Setiap artikel yang ditandakan {tag}, yang terbaru dahulu. Tag mengelompokkan pos mengikut topik merentas permainan dan kategori, supaya panduan berkaitan kekal bersama tidak kira di mana ia diterbitkan."
       },

@@ -762,11 +762,6 @@
         "TITLE": "Voorbeeldmodus actief",
         "DESCRIPTION": "Je bekijkt conceptinhoud."
       },
-      "CTA": {
-        "TITLE": "Verhandel MM2-items direct",
-        "DESCRIPTION": "Geen tussenpersonen, geen oplichting. De bot voert transacties binnen enkele seconden uit.",
-        "BUTTON": "MM2-items verhandelen"
-      },
       "FEEDBACK": {
         "QUESTION": "Was dit artikel nuttig?",
         "YES": "Ja",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent> artikelen",
         "DEFAULT_TAG_IMAGE_ALT": "Tag-banner",
         "DEFAULT_DESCRIPTION": "Alle artikelen met de tag {tag}, met de nieuwste bovenaan. Tags groeperen berichten per onderwerp over verschillende games en categorieën heen, zodat gerelateerde handleidingen bij elkaar blijven, ongeacht waar ze zijn gepubliceerd."
       },

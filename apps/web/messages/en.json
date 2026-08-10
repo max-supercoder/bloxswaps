@@ -762,11 +762,6 @@
         "TITLE": "Preview Mode Active",
         "DESCRIPTION": "You are viewing draft content."
       },
-      "CTA": {
-        "TITLE": "Trade MM2 items instantly",
-        "DESCRIPTION": "No middleman, no scams. Bot trades in seconds.",
-        "BUTTON": "Trade MM2 items"
-      },
       "FEEDBACK": {
         "QUESTION": "Was this article helpful?",
         "YES": "Yes",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "<accent>{tag}</accent> Articles",
         "DEFAULT_TAG_IMAGE_ALT": "Tag banner",
         "DEFAULT_DESCRIPTION": "Every article tagged {tag}, newest first. Tags group posts by topic across games and categories, so related guides stay together no matter where they were published."
       },

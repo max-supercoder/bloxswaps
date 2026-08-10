@@ -762,11 +762,6 @@
         "TITLE": "Mod previzualizare activ",
         "DESCRIPTION": "Vizualizezi conținut draft."
       },
-      "CTA": {
-        "TITLE": "Tranzacționați instantaneu obiecte MM2",
-        "DESCRIPTION": "Fără intermediari, fără escrocherii. Botul efectuează tranzacții în câteva secunde.",
-        "BUTTON": "Tranzacționați articole MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "V-a fost util acest articol?",
         "YES": "Da",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Articole <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Banner cu etichetă",
         "DEFAULT_DESCRIPTION": "Toate articolele etichetate cu {tag}, începând cu cele mai recente. Etichetele grupează postările pe teme, indiferent de jocuri și categorii, astfel încât ghidurile conexe să rămână împreună, indiferent de locul în care au fost publicate."
       },

@@ -762,11 +762,6 @@
         "TITLE": "Aktywny tryb podglądu",
         "DESCRIPTION": "Przeglądasz wersję roboczą treści."
       },
-      "CTA": {
-        "TITLE": "Natychmiastowy handel przedmiotami MM2",
-        "DESCRIPTION": "Bez pośredników, bez oszustw. Bot dokonuje transakcji w ciągu kilku sekund.",
-        "BUTTON": "Handluj przedmiotami MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "Czy ten artykuł był pomocny?",
         "YES": "Tak",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Artykuły <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Baner z tagami",
         "DEFAULT_DESCRIPTION": "Wszystkie artykuły oznaczone tagiem {tag}, najnowsze na początku. Tagi grupują posty według tematu w różnych grach i kategoriach, dzięki czemu powiązane poradniki pozostają razem niezależnie od miejsca publikacji."
       },

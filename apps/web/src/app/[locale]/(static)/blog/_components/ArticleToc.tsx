@@ -14,8 +14,10 @@ import type { ArticleHeading } from "../_utils/blog-renderer";
 // which is roughly where the fixed site header stops covering the article.
 const ACTIVE_OFFSET = 140;
 
+const TOC_SHEET_ID = "article-toc-sheet";
+
 // Written out in full because Tailwind can't see classes built by interpolation.
-const HEADING_INDENT: Record<number, string> = {
+const HEADING_INDENT: Record<ArticleHeading["level"], string> = {
   1: "",
   2: "",
   3: "ps-4",
@@ -32,9 +34,9 @@ interface ArticleTocProps {
 
 export function ArticleToc({ headings, articleId }: ArticleTocProps) {
   const t = useTranslations("PAGES.BLOG_POST.TABLE_OF_CONTENTS");
+  const tCommon = useTranslations("COMMON");
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [inArticle, setInArticle] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -59,7 +61,6 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
       const scrollable = height - window.innerHeight;
       const read = scrollable > 0 ? -top / scrollable : Number(top <= 0);
       setProgress(Math.round(Math.min(1, Math.max(0, read)) * 100));
-      setInArticle(top < 0);
     };
 
     const onScroll = () => {
@@ -89,14 +90,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
         aria-label={t("TITLE")}
         className="hidden rounded-xl border border-border bg-surface p-5 xl:block"
       >
-        <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-            {t("TITLE")}
-          </h2>
-          <span className="text-xs font-semibold tabular-nums text-muted">
-            {t("PERCENT_READ", { percent: progress })}
-          </span>
-        </div>
+        <TocHeader className="mb-4" progress={progress} title={t("TITLE")} />
 
         <TocList
           activeIndex={activeIndex}
@@ -105,100 +99,126 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
         />
       </nav>
 
-      <div
-        className={cn(
-          "fixed inset-x-3 bottom-3 z-40 transition-[opacity,transform] duration-300 ease-out xl:hidden",
-          inArticle
-            ? "translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-4 opacity-0",
-        )}
-      >
-        <div
+      <div className="fixed inset-x-0 bottom-0 z-40 xl:hidden">
+        <button
+          aria-label={tCommon("CLOSE")}
           className={cn(
-            "mb-2 max-h-[55vh] overflow-y-auto rounded-xl border border-border bg-overlay p-4",
-            !open && "hidden",
+            "fixed inset-0 -z-10 bg-black/70 backdrop-blur-[2px] transition-opacity duration-300 ease-out",
+            !open && "pointer-events-none opacity-0",
           )}
-          id="article-toc-sheet"
-        >
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-              {t("ON_THIS_PAGE")}
-            </h2>
-            <span className="text-xs font-semibold tabular-nums text-muted">
-              {t("PERCENT_READ", { percent: progress })}
-            </span>
-          </div>
-          <TocList
-            activeIndex={activeIndex}
-            headings={headings}
-            numbered
-            onNavigate={close}
-          />
-        </div>
+          onClick={close}
+          tabIndex={-1}
+          type="button"
+        />
 
-        <div className="relative overflow-hidden rounded-xl border border-border bg-overlay">
-          <button
-            aria-controls="article-toc-sheet"
-            aria-expanded={open}
-            className="flex w-full items-center gap-3 p-2.5 text-start"
-            onClick={() => setOpen((wasOpen) => !wasOpen)}
-            type="button"
+        <div className="overflow-hidden border-t border-border bg-overlay pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-12px_36px_rgba(0,0,0,0.55)]">
+          <div
+            className={cn(
+              "max-h-[55vh] overflow-y-auto p-4",
+              !open && "hidden",
+            )}
+            id={TOC_SHEET_ID}
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-secondary text-foreground/70">
-              <ListBulletsIcon size={18} weight="bold" />
-            </span>
+            <TocHeader
+              className="mb-3"
+              progress={progress}
+              title={t("ON_THIS_PAGE")}
+            />
+            <TocList
+              activeIndex={activeIndex}
+              headings={headings}
+              numbered
+              onNavigate={close}
+            />
+          </div>
 
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em]">
-                <span className="text-accent tabular-nums">
-                  {t("SECTION_NUMBER", {
-                    number: String(activeIndex + 1).padStart(2, "0"),
-                  })}
+          <div className="relative">
+            <button
+              aria-controls={TOC_SHEET_ID}
+              aria-expanded={open}
+              className="flex w-full items-center gap-3.5 p-4 text-start"
+              onClick={() => setOpen((wasOpen) => !wasOpen)}
+              type="button"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/15 text-accent">
+                <ListBulletsIcon size={18} weight="bold" />
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em]">
+                  <span className="text-accent tabular-nums">
+                    {t("SECTION_NUMBER", {
+                      number: String(activeIndex + 1).padStart(2, "0"),
+                    })}
+                  </span>
+                  <span className="text-muted tabular-nums">
+                    / {String(headings.length).padStart(2, "0")}
+                  </span>
                 </span>
-                <span className="text-muted tabular-nums">
-                  / {String(headings.length).padStart(2, "0")}
+                <span className="block truncate text-sm font-medium text-foreground">
+                  {active?.text}
                 </span>
               </span>
-              <span className="block truncate text-sm font-medium text-foreground">
-                {active?.text}
+
+              <span
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
+                  open
+                    ? "bg-accent text-accent-foreground"
+                    : "bg-surface-secondary text-foreground/70",
+                )}
+              >
+                <CaretDownIcon
+                  className={cn(
+                    "transition-transform duration-300",
+                    !open && "rotate-180",
+                  )}
+                  size={18}
+                  weight="bold"
+                />
               </span>
-            </span>
+            </button>
 
             <span
-              className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-200",
-                open
-                  ? "bg-accent text-accent-foreground"
-                  : "bg-surface-secondary text-foreground/70",
-              )}
+              aria-label={t("PROGRESS_LABEL")}
+              aria-valuemax={100}
+              aria-valuemin={0}
+              aria-valuenow={progress}
+              className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-separator"
+              role="progressbar"
             >
-              <CaretDownIcon
-                className={cn(
-                  "transition-transform duration-300",
-                  !open && "rotate-180",
-                )}
-                size={18}
-                weight="bold"
+              <span
+                className="block h-full bg-accent transition-[width] duration-150 ease-out"
+                style={{ width: `${progress}%` }}
               />
             </span>
-          </button>
-
-          <span
-            aria-label={t("PROGRESS_LABEL")}
-            aria-valuemax={100}
-            aria-valuemin={0}
-            aria-valuenow={progress}
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-separator"
-            role="progressbar"
-          >
-            <span
-              className="block h-full bg-accent transition-[width] duration-150 ease-out"
-              style={{ width: `${progress}%` }}
-            />
-          </span>
+          </div>
         </div>
       </div>
     </>
+  );
+}
+
+function TocHeader({
+  className,
+  progress,
+  title,
+}: {
+  className: string;
+  progress: number;
+  title: string;
+}) {
+  const t = useTranslations("PAGES.BLOG_POST.TABLE_OF_CONTENTS");
+
+  return (
+    <div className={cn("flex items-baseline justify-between gap-3", className)}>
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+        {title}
+      </p>
+      <span className="text-xs font-semibold tabular-nums text-muted">
+        {t("PERCENT_READ", { percent: progress })}
+      </span>
+    </div>
   );
 }
 

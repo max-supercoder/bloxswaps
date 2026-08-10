@@ -17,13 +17,18 @@ export function ArticleFeedback({ slug }: { slug: string }) {
   const [verdict, setVerdict] = useState<Verdict | null>(null);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(storageKey(slug, locale));
-    if (stored === "up" || stored === "down") setVerdict(stored);
+    // Storage throws outright in Safari private mode and sandboxed iframes
+    try {
+      const stored = window.localStorage.getItem(storageKey(slug, locale));
+      if (stored === "up" || stored === "down") setVerdict(stored);
+    } catch {}
   }, [slug, locale]);
 
   const answer = (next: Verdict) => {
     setVerdict(next);
-    window.localStorage.setItem(storageKey(slug, locale), next);
+    try {
+      window.localStorage.setItem(storageKey(slug, locale), next);
+    } catch {}
     // value is 1/0 so "Event value / Event count" in GA reads as the helpfulness rate
     event("article_feedback", {
       value: next === "up" ? 1 : 0,

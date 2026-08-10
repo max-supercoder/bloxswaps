@@ -762,11 +762,6 @@
         "TITLE": "Mode de prévisualisation actif",
         "DESCRIPTION": "Vous consultez le projet de contenu."
       },
-      "CTA": {
-        "TITLE": "Échangez instantanément des objets MM2",
-        "DESCRIPTION": "Pas d'intermédiaire, pas d'arnaque. Le bot effectue les transactions en quelques secondes.",
-        "BUTTON": "Échanger des objets MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "Cet article vous a-t-il été utile ?",
         "YES": "Oui",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Articles <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Bannière de balise",
         "DEFAULT_DESCRIPTION": "Tous les articles marqués {tag}, classés par ordre chronologique décroissant. Les balises regroupent les publications par thème, tous jeux et toutes catégories confondus, afin que les guides connexes restent regroupés, quel que soit leur lieu de publication."
       },

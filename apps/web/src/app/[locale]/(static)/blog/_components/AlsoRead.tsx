@@ -29,9 +29,9 @@ export default function AlsoRead({
   return (
     <section className="rounded-xl border border-border bg-surface p-5">
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
           {title}
-        </h2>
+        </p>
 
         {categorySlug && (
           <Link
@@ -61,14 +61,14 @@ export default function AlsoRead({
             />
           </div>
         )}
-        <h3 className="text-sm font-semibold leading-snug">
+        <p className="text-sm font-semibold leading-snug">
           <Link
             className="text-foreground transition-colors duration-200 after:absolute after:inset-0 group-hover:text-accent-hover"
             href={`/${localePrefix}blog/${lead.slug}` as Route}
           >
             {lead.title}
           </Link>
-        </h3>
+        </p>
         <PublishedDate
           className="mt-1 block text-xs text-muted"
           date={lead.sys.firstPublishedAt}
@@ -94,14 +94,14 @@ export default function AlsoRead({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="line-clamp-2 text-sm font-medium leading-snug">
+                  <p className="line-clamp-2 text-sm font-medium leading-snug">
                     <Link
                       className="text-foreground/85 transition-colors duration-200 after:absolute after:inset-0 group-hover:text-accent-hover"
                       href={`/${localePrefix}blog/${post.slug}` as Route}
                     >
                       {post.title}
                     </Link>
-                  </h3>
+                  </p>
                   <PublishedDate
                     className="mt-1 block text-xs text-muted"
                     date={post.sys.firstPublishedAt}

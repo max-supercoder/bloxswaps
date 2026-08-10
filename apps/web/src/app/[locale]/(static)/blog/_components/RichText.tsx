@@ -18,12 +18,13 @@ import env from "@web/env.mts";
 import Image from "next/image";
 import Link from "next/link";
 import type React from "react";
-import { headingId, nodeText } from "../_utils/blog-renderer";
+import type { ExtractedHeadings } from "../_utils/blog-renderer";
 import type { BlogBodyLinks } from "../_utils/types";
 
 interface RichTextProps {
   json: Document;
   links?: BlogBodyLinks;
+  headingIds?: ExtractedHeadings["idByNode"];
 }
 
 function getAsset(id: string, links?: BlogBodyLinks) {
@@ -66,19 +67,25 @@ const HEADING_CLASS = {
 const LINK_CLASS =
   "font-medium text-accent-hover underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent";
 
-function anchoredHeading(Tag: keyof typeof HEADING_CLASS) {
+function anchoredHeading(
+  Tag: keyof typeof HEADING_CLASS,
+  headingIds?: ExtractedHeadings["idByNode"],
+) {
   return (node: Block | Inline, children: React.ReactNode) => (
     <Tag
       // scroll-mt clears the fixed header plus the mobile contents bar
       className={cn("scroll-mt-28", HEADING_CLASS[Tag])}
-      id={headingId(nodeText(node))}
+      id={headingIds?.get(node)}
     >
       {children}
     </Tag>
   );
 }
 
-const defaultOptions = (links?: BlogBodyLinks): Options => ({
+const defaultOptions = (
+  links?: BlogBodyLinks,
+  headingIds?: ExtractedHeadings["idByNode"],
+): Options => ({
   renderMark: {
     [MARKS.BOLD]: (text) => (
       <strong className="font-semibold text-foreground">{text}</strong>
@@ -139,12 +146,12 @@ const defaultOptions = (links?: BlogBodyLinks): Options => ({
         </Link>
       );
     },
-    [BLOCKS.HEADING_1]: anchoredHeading("h1"),
-    [BLOCKS.HEADING_2]: anchoredHeading("h2"),
-    [BLOCKS.HEADING_3]: anchoredHeading("h3"),
-    [BLOCKS.HEADING_4]: anchoredHeading("h4"),
-    [BLOCKS.HEADING_5]: anchoredHeading("h5"),
-    [BLOCKS.HEADING_6]: anchoredHeading("h6"),
+    [BLOCKS.HEADING_1]: anchoredHeading("h1", headingIds),
+    [BLOCKS.HEADING_2]: anchoredHeading("h2", headingIds),
+    [BLOCKS.HEADING_3]: anchoredHeading("h3", headingIds),
+    [BLOCKS.HEADING_4]: anchoredHeading("h4", headingIds),
+    [BLOCKS.HEADING_5]: anchoredHeading("h5", headingIds),
+    [BLOCKS.HEADING_6]: anchoredHeading("h6", headingIds),
     [BLOCKS.PARAGRAPH]: (node, children) =>
       isCtaOnlyParagraph(node, links) ? null : (
         <p className="my-6 text-lg leading-[1.7] text-foreground/75">
@@ -263,10 +270,13 @@ const defaultOptions = (links?: BlogBodyLinks): Options => ({
 export const ContentfulRichText: React.FC<RichTextProps> = ({
   json,
   links,
+  headingIds,
 }) => {
   if (!json) {
     return null;
   }
 
-  return <>{documentToReactComponents(json, defaultOptions(links))}</>;
+  return (
+    <>{documentToReactComponents(json, defaultOptions(links, headingIds))}</>
+  );
 };

@@ -12,7 +12,7 @@ import {
   generateBreadcrumbListSchema,
   generateFaqPageSchema,
 } from "@web/src/utils/seo";
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,7 +35,11 @@ import {
   getPostTags,
   getRelatedPosts,
 } from "../_utils";
-import { documentToPlainText, extractHeadings } from "../_utils/blog-renderer";
+import {
+  createHeadingIdAllocator,
+  documentToPlainText,
+  extractHeadings,
+} from "../_utils/blog-renderer";
 import type { ResolvedPostTag } from "../_utils/types";
 
 export const revalidate = 86400;
@@ -60,7 +64,7 @@ function ArticleTags({
           <li key={tag.sys.id}>
             <Link
               className="inline-flex items-center gap-0.5 rounded-full bg-surface px-3.5 py-1.5 text-sm font-medium text-foreground/70 transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
-              href={`/${localePrefix}blog/tag/${tag.slug}`}
+              href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
             >
               <span className="text-foreground/30">#</span>
               {tag.title}
@@ -261,8 +265,23 @@ export default async function BlogPostPage({
     namespace: "PAGES.BLOG_POST.ALSO_READ",
   });
 
-  const faqItems = getFaqItems(post);
   const postTags = getPostTags(post);
+  // Optional — only rendered when an editor embeds a Cta entry in the body
+  const articleCta = getArticleCta(post);
+
+  // One allocator per page, consumed in render order, so no two anchors collide
+  const allocateHeadingId = createHeadingIdAllocator([
+    SUMMARY_HEADING_ID,
+    FAQ_HEADING_ID,
+  ]);
+  const bodyHeadings = body?.json
+    ? extractHeadings(body.json, allocateHeadingId)
+    : null;
+  const faqEntries = getFaqItems(post).map((item) => ({
+    ...item,
+    headingId: allocateHeadingId(item.question),
+  }));
+
   const headings = [
     ...(summary
       ? [
@@ -273,8 +292,8 @@ export default async function BlogPostPage({
           },
         ]
       : []),
-    ...(body?.json ? extractHeadings(body.json) : []),
-    ...(faqItems.length
+    ...(bodyHeadings?.headings ?? []),
+    ...(faqEntries.length
       ? [
           {
             id: FAQ_HEADING_ID,
@@ -282,6 +301,11 @@ export default async function BlogPostPage({
             text: tContent.markup("FAQ_TITLE", { accent: (chunks) => chunks }),
             level: 2,
           },
+          ...faqEntries.map((item) => ({
+            id: item.headingId,
+            text: item.question,
+            level: 3,
+          })),
         ]
       : []),
   ];
@@ -348,10 +372,10 @@ export default async function BlogPostPage({
     "@graph": [
       blogPostingSchema,
       breadcrumbSchema,
-      ...(faqItems.length
+      ...(faqEntries.length
         ? [
             generateFaqPageSchema(
-              faqItems.map(({ question, answer }) => ({
+              faqEntries.map(({ question, answer }) => ({
                 question,
                 answer: documentToPlainText(answer.json),
               })),
@@ -362,7 +386,11 @@ export default async function BlogPostPage({
   };
 
   const blogArticleBody = body?.json && (
-    <ContentfulRichText json={body.json} links={body.links} />
+    <ContentfulRichText
+      headingIds={bodyHeadings?.idByNode}
+      json={body.json}
+      links={body.links}
+    />
   );
 
   const blogAlsoReadBlock = relatedPosts.length > 0 && (
@@ -407,7 +435,9 @@ export default async function BlogPostPage({
               {category && "title" in category && category.slug && (
                 <Link
                   className="rounded-md bg-accent-soft/20 px-3 py-1.5 font-semibold text-accent-hover transition-colors duration-200 hover:bg-accent-soft/50"
-                  href={`/${localePrefix}blog/category/${category.slug}`}
+                  href={
+                    `/${localePrefix}blog/category/${category.slug}` as Route
+                  }
                 >
                   {category.title}
                 </Link>
@@ -416,7 +446,7 @@ export default async function BlogPostPage({
                 <Link
                   key={tag.sys.id}
                   className="rounded-md bg-surface px-3 py-1.5 font-medium text-muted transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
-                  href={`/${localePrefix}blog/tag/${tag.slug}`}
+                  href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
                 >
                   {tag.title}
                 </Link>
@@ -495,9 +525,9 @@ export default async function BlogPostPage({
               {blogArticleBody}
             </div>
 
-            {faqItems.length > 0 && (
+            {faqEntries.length > 0 && (
               <BlogFAQ
-                items={faqItems}
+                items={faqEntries}
                 rtl={locale === "ar"}
                 title={tContent.rich("FAQ_TITLE", {
                   accent: (chunks) => (
@@ -519,19 +549,20 @@ export default async function BlogPostPage({
             </footer>
           </article>
 
-          <aside className="mt-12 space-y-5 xl:sticky xl:top-24 xl:mt-0 xl:self-start">
+          <aside className="mt-12 flex flex-col gap-5 xl:sticky xl:top-24 xl:mt-0 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto xl:[scrollbar-width:none] xl:[&::-webkit-scrollbar]:hidden">
             <ArticleToc articleId={ARTICLE_BODY_ID} headings={headings} />
+            {articleCta && (
+              <ArticleCta
+                cta={articleCta}
+                fallbackImageUrl={
+                  category && "featuredImage" in category
+                    ? category.featuredImage?.url
+                    : null
+                }
+                localePrefix={localePrefix}
+              />
+            )}
             {blogAlsoReadBlock}
-            <ArticleCta
-              cta={getArticleCta(post)}
-              fallbackImageUrl={
-                category && "featuredImage" in category
-                  ? category.featuredImage?.url
-                  : null
-              }
-              locale={locale}
-              localePrefix={localePrefix}
-            />
           </aside>
         </div>
       </div>

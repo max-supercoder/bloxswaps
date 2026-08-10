@@ -762,11 +762,6 @@
         "TITLE": "Mode Pratinjau Aktif",
         "DESCRIPTION": "Anda sedang melihat konten draf."
       },
-      "CTA": {
-        "TITLE": "Tukar item MM2 secara instan",
-        "DESCRIPTION": "Tanpa perantara, tanpa penipuan. Bot melakukan perdagangan dalam hitungan detik.",
-        "BUTTON": "Perdagangkan item MM2"
-      },
       "FEEDBACK": {
         "QUESTION": "Apakah artikel ini bermanfaat?",
         "YES": "Ya",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Artikel <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Banner tag",
         "DEFAULT_DESCRIPTION": "Setiap artikel yang diberi tag {tag}, ditampilkan dari yang terbaru terlebih dahulu. Tag mengelompokkan posting berdasarkan topik di seluruh game dan kategori, sehingga panduan yang terkait tetap berada dalam satu kelompok terlepas dari di mana mereka diterbitkan."
       },

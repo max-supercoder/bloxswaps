@@ -749,23 +749,18 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Περίληψη άρθρου",
         "DEFAULT_COVER_IMAGE_ALT": "Εικόνα εξωφύλλου ανάρτησης ιστολογίου",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Μπορεί επίσης να σας ενδιαφέρει ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Καλή διασκέδαση",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "Μπορεί επίσης να σας ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "ενδιαφέρει",
         "LATEST_ARTICLES_TITLE_PREFIX": "Τελευταία ενημέρωση ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Άρθρα",
         "ARTICLE_BADGE": "Άρθρο",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Σχετική εικόνα ανάρτησης",
         "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>",
-        "TAGS_LABEL": "Ετικέτες:"
+        "TAGS_LABEL": "Ετικέτες"
       },
       "PREVIEW_MODE": {
         "TITLE": "Λειτουργία προεπισκόπησης ενεργή",
         "DESCRIPTION": "Προβάλλετε πρόχειρο περιεχόμενο."
-      },
-      "CTA": {
-        "TITLE": "Ανταλλάξτε αντικείμενα MM2 αμέσως",
-        "DESCRIPTION": "Χωρίς μεσάζοντες, χωρίς απάτες. Το bot πραγματοποιεί συναλλαγές σε δευτερόλεπτα.",
-        "BUTTON": "Ανταλλαγή αντικειμένων MM2"
       },
       "FEEDBACK": {
         "QUESTION": "Ήταν χρήσιμο αυτό το άρθρο;",
@@ -862,6 +857,7 @@
         "BLOG": "Blog"
       },
       "HERO": {
+        "TITLE": "Άρθρα <accent>{tag}</accent>",
         "DEFAULT_TAG_IMAGE_ALT": "Banner ετικέτας",
         "DEFAULT_DESCRIPTION": "Όλα τα άρθρα με την ετικέτα {tag}, με τα πιο πρόσφατα πρώτα. Οι ετικέτες ομαδοποιούν τις αναρτήσεις ανά θέμα σε όλα τα παιχνίδια και τις κατηγορίες, έτσι ώστε οι σχετικοί οδηγοί να παραμένουν μαζί ανεξάρτητα από το πού έχουν δημοσιευτεί."
       },

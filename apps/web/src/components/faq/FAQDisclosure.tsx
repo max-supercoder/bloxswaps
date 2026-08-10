@@ -7,12 +7,18 @@ interface FAQDisclosureProps {
   answer: ReactNode;
   question: string;
   style?: CSSProperties;
+  headingId?: string;
 }
 
-export function FAQDisclosure({ answer, question, style }: FAQDisclosureProps) {
+export function FAQDisclosure({
+  answer,
+  question,
+  style,
+  headingId,
+}: FAQDisclosureProps) {
   return (
     <Accordion.Item className="rounded-lg border border-grey/20 bg-dark-blue-two">
-      <Accordion.Heading>
+      <Accordion.Heading className="scroll-mt-28" id={headingId}>
         <Accordion.Trigger
           aria-label={question}
           className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4"

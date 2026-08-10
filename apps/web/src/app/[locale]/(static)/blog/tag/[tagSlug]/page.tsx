@@ -227,8 +227,14 @@ export default async function TagPage({
           <div className="absolute inset-0 flex items-center">
             <div className="container mx-auto px-4 sm:px-6 mt-10">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-                <span className="text-accent">#</span>
-                {tagTitle}
+                {t.rich("HERO.TITLE", {
+                  tag: tagTitle,
+                  accent: (chunks) => (
+                    <span className="before:text-accent before:content-['#']">
+                      {chunks}
+                    </span>
+                  ),
+                })}
               </h1>
               <p className="text-xl text-white/80 max-w-3xl">
                 {tag.description ||
