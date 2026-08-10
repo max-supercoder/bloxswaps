@@ -549,7 +549,7 @@ export default async function BlogPostPage({
             </footer>
           </article>
 
-          <aside className="mt-12 flex flex-col gap-5 xl:sticky xl:top-24 xl:mt-0 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto xl:[scrollbar-width:none] xl:[&::-webkit-scrollbar]:hidden">
+          <aside className="scrollbar-slim mt-12 flex flex-col gap-5 xl:sticky xl:top-24 xl:mt-0 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto xl:pe-2.5">
             <ArticleToc articleId={ARTICLE_BODY_ID} headings={headings} />
             {articleCta && (
               <ArticleCta

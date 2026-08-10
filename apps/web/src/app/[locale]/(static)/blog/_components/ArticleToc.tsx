@@ -103,7 +103,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
         <button
           aria-label={tCommon("CLOSE")}
           className={cn(
-            "fixed inset-0 -z-10 bg-black/70 backdrop-blur-[2px] transition-opacity duration-300 ease-out",
+            "fixed inset-0 -z-10 bg-black/55 transition-all duration-300 ease-out",
             !open && "pointer-events-none opacity-0",
           )}
           onClick={close}

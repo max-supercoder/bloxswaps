@@ -413,6 +413,36 @@
   animation: giveaway-sheen 900ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
+/* Slim overlay-style scrollbar for scoped scroll areas — Firefox honours
+   scrollbar-width/color, WebKit needs the pseudo-elements. */
+@utility scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--scrollbar) 20%, transparent) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: color-mix(in oklab, var(--scrollbar) 20%, transparent);
+    transition: background-color 200ms ease;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--scrollbar) 40%, transparent);
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
 @utility no-spinners {
   -moz-appearance: textfield;
 
