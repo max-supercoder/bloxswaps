@@ -41,7 +41,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
   return (
     <div
       aria-live="polite"
-      className="flex flex-col items-center justify-center gap-4 rounded-xl border border-border bg-surface px-5 py-6 sm:flex-row sm:gap-6"
+      className="flex flex-col items-center justify-center gap-4 rounded-xl border border-white/8 bg-[#131521] px-5 py-6 sm:flex-row sm:gap-6"
     >
       {verdict ? (
         <p className="text-sm font-medium text-foreground/80">

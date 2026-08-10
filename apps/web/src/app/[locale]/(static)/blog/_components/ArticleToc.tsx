@@ -113,7 +113,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
     <>
       <nav
         aria-label={t("TITLE")}
-        className="hidden rounded-xl border border-border bg-surface p-5 xl:block"
+        className="hidden rounded-xl border border-white/8 bg-[#131521] p-5 xl:block"
       >
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
           {t("TITLE")}

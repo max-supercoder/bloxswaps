@@ -30,7 +30,7 @@ export default function AlsoRead({
   if (posts.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-border bg-surface p-5">
+    <section className="rounded-xl border border-white/8 bg-[#131521] p-5">
       <AlsoReadCarousel
         nextLabel={nextLabel}
         previousLabel={previousLabel}
