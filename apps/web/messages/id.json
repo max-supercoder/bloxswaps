@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Tetapkan sebagai sumber Google"
+    "GOOGLE_PREFERRED_SOURCE": "Tetapkan BloxSwaps sebagai Sumber Pilihan"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Dapatkan Koin",

@@ -5,6 +5,7 @@ import {
   LIST_CLEANUP_THRESHOLD,
 } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
+import { CreateBotDialog } from "@botops/src/components/emulators/create-bot-dialog";
 import {
   DataTable,
   DataTableBody,
@@ -79,6 +80,7 @@ import {
   KeyIcon,
   MagnifyingGlassIcon,
   MonitorArrowUpIcon,
+  UserPlusIcon,
 } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -653,6 +655,7 @@ export function FleetScreen() {
   const [sortKey, setSortKey] = useState<SortKey>("status");
   const [sortDirection, setSortDirection] =
     useState<SortDirection>("ascending");
+  const [botCreating, setBotCreating] = useState(false);
 
   const role = operator?.role ?? "none";
   const bots = data?.bots ?? [];
@@ -740,6 +743,18 @@ export function FleetScreen() {
           <span className="text-[11px] text-muted tabular-nums">
             {visible.length} of {pluralize(bots.length, "bot")}
           </span>
+          <Tooltip delay={0}>
+            <Button
+              isDisabled={!isAdmin(role)}
+              className={cn(BULK_BUTTON_CLASS, "flex-none")}
+              variant="secondary"
+              onPress={() => setBotCreating(true)}
+            >
+              <UserPlusIcon className="size-3.5" />
+              Add bot
+            </Button>
+            <Tooltip.Content>{ADMIN_ONLY_TOOLTIP}</Tooltip.Content>
+          </Tooltip>
         </div>
       </div>
 
@@ -750,7 +765,21 @@ export function FleetScreen() {
       {visible.length === 0 ? (
         <EmptyState
           message={emptyMessage(isPending, Boolean(error), bots.length)}
-        />
+        >
+          {!isPending && !error && bots.length === 0 && (
+            <Tooltip delay={0}>
+              <Button
+                isDisabled={!isAdmin(role)}
+                size="sm"
+                variant="primary"
+                onPress={() => setBotCreating(true)}
+              >
+                Create the first bot
+              </Button>
+              <Tooltip.Content>{ADMIN_ONLY_TOOLTIP}</Tooltip.Content>
+            </Tooltip>
+          )}
+        </EmptyState>
       ) : (
         <DataTable
           ariaLabel="Fleet"
@@ -802,6 +831,13 @@ export function FleetScreen() {
             ))}
           </DataTableBody>
         </DataTable>
+      )}
+
+      {botCreating && (
+        <CreateBotDialog
+          hosts={data?.hosts ?? []}
+          onClose={() => setBotCreating(false)}
+        />
       )}
     </div>
   );

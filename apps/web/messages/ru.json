@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Вперёд на {count, number} страниц",
       "PAGED_TITLE": "{title} — Страница {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Установить в качестве источника Google"
+    "GOOGLE_PREFERRED_SOURCE": "Установите BloxSwaps в качестве предпочтительного источника"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Заработать монеты",

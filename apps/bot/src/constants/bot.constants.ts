@@ -4,7 +4,10 @@
 
 import { MAX_TRADE_TIMEOUT } from "@bloxswaps/common";
 
-export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
+// How long a relaunched bot has to load Roblox, join its server and open its websocket - 3 minutes.
+// A minute is under a cold load on a contended host, so the bot connects just after the timeout and
+// the loop scores a failure against a bot that did come back, climbing it toward a needless reboot.
+export const BOT_CONNECTION_TIMEOUT_DURATION = 3 * 60 * 1000;
 
 // Bound the settlement-journal read so a wedged emulator can not hold the device lock - 10 seconds.
 // Deliberately NOT applied to the bot lifecycle ops (connect/push/launch/cookie): those cross the
@@ -54,9 +57,6 @@ export const EMULATOR_INVENTORY_SCRIPT_PATH =
 export const EMULATOR_PROVISION_SCRIPT_PATH =
   "C:\\bloxswaps\\provision-emulator.ps1";
 export const HOST_METRICS_SCRIPT_PATH = "C:\\bloxswaps\\host-metrics.ps1";
-
-// MuMu's instance index ceiling (0-31), so an index past it is a typo rather than a host we can reach.
-export const MAX_EMULATOR_INDEX = 31;
 
 // Per-adb-call budget when an operator probes a rewired bot - the rewire has already been written and
 // the operator is waiting on the verdict, so an unreachable host has to answer "no" rather than hang.

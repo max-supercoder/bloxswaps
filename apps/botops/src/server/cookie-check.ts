@@ -6,23 +6,7 @@ import {
 } from "@bloxswaps/roblox";
 import type { CookieCheck } from "@botops/src/types/cookie-check";
 import { getPrisma } from "./prisma";
-import { getRobloxClient } from "./roblox";
-
-// Roblox phrases its own refusals better than we can, so its message is passed through untouched
-const readMessage = (error: unknown): CookieCheck["message"] => {
-  if (!(error instanceof RobloxApiError)) {
-    return error instanceof Error ? error.message : null;
-  }
-  const { body } = error;
-  if (typeof body === "string" && body.trim()) return body;
-  if (body && typeof body === "object") {
-    if ("message" in body)
-      return String((body as { message: unknown }).message);
-    const errors = (body as { errors?: { message?: unknown }[] }).errors;
-    if (errors?.[0]?.message) return String(errors[0].message);
-  }
-  return null;
-};
+import { getRobloxClient, readRobloxErrorMessage } from "./roblox";
 
 export const checkCookie = async (
   botId: Bot["id"],
@@ -41,7 +25,7 @@ export const checkCookie = async (
       robloxUserId: null,
       robloxUsername: null,
       status,
-      message: readMessage(error) ?? failure,
+      message: readRobloxErrorMessage(error) ?? failure,
       join: null,
     };
   }

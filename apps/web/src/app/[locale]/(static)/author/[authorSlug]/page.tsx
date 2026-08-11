@@ -132,14 +132,7 @@ export async function generateMetadata({
       siteName: env.NEXT_PUBLIC_SITE_NAME,
       type: "profile",
       images: author.avatarUrl
-        ? [
-            {
-              url: author.avatarUrl,
-              alt: author.name,
-              width: 1200,
-              height: 630,
-            },
-          ]
+        ? [{ url: author.avatarUrl, alt: author.name }]
         : [],
     },
     twitter: {

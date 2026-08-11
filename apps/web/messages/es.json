@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Avanzar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Establecer como fuente de Google"
+    "GOOGLE_PREFERRED_SOURCE": "Establecer BloxSwaps como fuente preferida"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Gana monedas",

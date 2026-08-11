@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "التقدم {count, number} صفحات",
       "PAGED_TITLE": "{title} - صفحة {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "تعيينها كمصدر في Google"
+    "GOOGLE_PREFERRED_SOURCE": "تعيين BloxSwaps كمصدر مفضل"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "اكسب عملات",

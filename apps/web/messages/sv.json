@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "Hoppa framåt {count, number} sidor",
       "PAGED_TITLE": "{title} – sida {page, number}"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Ange som Google-källa"
+    "GOOGLE_PREFERRED_SOURCE": "Ange BloxSwaps som förstahandskälla"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Tjäna mynt",

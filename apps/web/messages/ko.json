@@ -59,7 +59,7 @@
       "JUMP_FORWARD": "{count, number}페이지 앞으로 이동",
       "PAGED_TITLE": "{title} - {page, number}페이지"
     },
-    "GOOGLE_PREFERRED_SOURCE": "Google 소스로 설정"
+    "GOOGLE_PREFERRED_SOURCE": "BloxSwaps를 선호하는 소스로 설정"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "코인 획득",

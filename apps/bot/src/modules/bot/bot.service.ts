@@ -133,7 +133,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private readonly adbRemoteDisabledAlerted = new Set<Bot["id"]>();
 
   // Configuration
-  private readonly maxReconnectAttempts = 5;
+  // Disabling a bot needs a human to undo, so this sits well past a slow host: with the backoff below
+  // it spans roughly 40 minutes of trying before the loop gives up on one.
+  private readonly maxReconnectAttempts = 8;
   private readonly reconnectDelay = 30000; // 30 seconds between reconnect attempts
   private readonly checkIntervalMs = 10000; // 10s between periodic checks (reconnect + presence liveness)
   // Max concurrent Roblox launches per host so simultaneous reconnects don't thrash the GPU
@@ -660,10 +662,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         if (this.isReconnectSuperseded(botId, token)) return;
 
         await this.initializeBot(bot, cookie);
+        // Stamped after the launch, not before: initializeBot force-stops the app, so only a socket
+        // opened past this point belongs to the instance we just started.
+        const launchedAt = Date.now();
         this.logger.log(
           `[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`,
         );
-        await this.waitForConnection(botId);
+        await this.waitForConnection(botId, launchedAt);
 
         this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
 
@@ -706,10 +711,14 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private waitForConnection(botId: Bot["id"]): Promise<void> {
+  // `since` is the moment the relaunch finished. Without it a socket the old client reopened on its
+  // own satisfies this on the first tick, so a forced restart reports success against the instance it
+  // just killed rather than the one it started.
+  private waitForConnection(botId: Bot["id"], since: number): Promise<void> {
     return new Promise((resolve, reject) => {
       const interval = setInterval(() => {
-        if (!this.activeBots.has(botId)) return;
+        const connectedAt = this.connectedAt.get(botId);
+        if (!this.activeBots.has(botId) || (connectedAt ?? 0) < since) return;
         clearInterval(interval);
         clearTimeout(timeout);
         resolve();
