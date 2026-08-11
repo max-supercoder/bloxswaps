@@ -26,27 +26,13 @@ import {
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
-import { EMPTY_DOC } from "../blog/editor/constants";
+import { EMPTY_DOC, type TiptapDocument } from "../blog/editor/constants";
 import RichTextEditor from "../blog/editor/RichTextEditor";
-
-const INPUT_CLASSNAME =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
-
-const LABEL_CLASSNAME =
-  "text-[11px] font-bold uppercase tracking-wide text-white/50";
-
-function CharacterCount({ length, max }: { length: number; max: number }) {
-  return (
-    <span
-      className={cn(
-        "text-[11px] font-bold tabular-nums",
-        length > max ? "text-danger" : "text-white/40",
-      )}
-    >
-      {length} / {max}
-    </span>
-  );
-}
+import {
+  CharacterCount,
+  FIELD_INPUT_CLASS,
+  FIELD_LABEL_CLASS,
+} from "../fields";
 
 /** Tells an editor at a glance which parts of a page still need writing. */
 function SectionStatus({ label, filled }: { label: string; filled: boolean }) {
@@ -90,8 +76,8 @@ function FaqRow({
     faq.translations[0];
 
   const [question, setQuestion] = useState(translation?.question ?? "");
-  const [answer, setAnswer] = useState<object>(
-    (translation?.answer as object) ?? EMPTY_DOC,
+  const [answer, setAnswer] = useState<TiptapDocument>(
+    (translation?.answer as TiptapDocument) ?? EMPTY_DOC,
   );
 
   // The answer is a document, so compare serialised — an object identity check would mark the
@@ -99,7 +85,7 @@ function FaqRow({
   const isDirty =
     question !== (translation?.question ?? "") ||
     JSON.stringify(answer) !==
-      JSON.stringify((translation?.answer as object) ?? EMPTY_DOC);
+      JSON.stringify((translation?.answer as TiptapDocument) ?? EMPTY_DOC);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: drag is a mouse-only enhancement, and the up/down buttons below are its keyboard-reachable equivalent
@@ -149,7 +135,7 @@ function FaqRow({
       <div className="flex-1 space-y-2">
         <input
           aria-label="FAQ question"
-          className={cn(INPUT_CLASSNAME, "font-bold")}
+          className={cn(FIELD_INPUT_CLASS, "font-bold")}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
         />
@@ -157,7 +143,7 @@ function FaqRow({
             than state — useEditor reads `content` once per docKey. */}
         <RichTextEditor
           docKey={faq.id}
-          value={(translation?.answer as object) ?? EMPTY_DOC}
+          value={(translation?.answer as TiptapDocument) ?? EMPTY_DOC}
           onChange={setAnswer}
         />
         {isDirty && (
@@ -165,19 +151,12 @@ function FaqRow({
             className="bg-btn-grad border border-accent text-white"
             isPending={saveFaq.isPending}
             size="sm"
-            onPress={async () => {
-              try {
-                await saveFaq.mutateAsync({
-                  faqId: faq.id,
-                  locale: defaultLocale,
-                  question,
-                  answer: answer as never,
-                });
-                toast.success("FAQ saved");
-              } catch (error) {
-                toast.danger((error as Error).message);
-              }
-            }}
+            onPress={() =>
+              saveFaq.mutate(
+                { faqId: faq.id, locale: defaultLocale, question, answer },
+                { onSuccess: () => toast.success("FAQ saved") },
+              )
+            }
           >
             Save FAQ
           </Button>
@@ -188,14 +167,11 @@ function FaqRow({
         aria-label="Delete FAQ"
         className="pt-1 text-white/40 transition-colors hover:text-danger"
         type="button"
-        onClick={async () => {
-          try {
-            await deleteFaq.mutateAsync(faq.id);
-            toast.success("FAQ deleted");
-          } catch (error) {
-            toast.danger((error as Error).message);
-          }
-        }}
+        onClick={() =>
+          deleteFaq.mutate(faq.id, {
+            onSuccess: () => toast.success("FAQ deleted"),
+          })
+        }
       >
         <TrashIcon size={15} />
       </button>
@@ -224,7 +200,7 @@ export default function PageContent() {
   );
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
-  const [body, setBody] = useState<object>(EMPTY_DOC);
+  const [body, setBody] = useState<TiptapDocument>(EMPTY_DOC);
 
   // Read from the saved translation, not the form state — the badges report what is live, which
   // is the question an editor is asking when they look one up.
@@ -236,62 +212,58 @@ export default function PageContent() {
   );
   const isPublished = page?.status === ContentStatus.PUBLISHED;
 
-  const onStatusChange = async (status: Page["status"]) => {
+  // Failures are reported by the mutations' shared onError, so these only say what went right.
+  const onStatusChange = (status: Page["status"]) => {
     if (!page) return;
 
-    try {
-      await updatePageStatus.mutateAsync({ pageId: page.id, status });
-      toast.success(
-        status === ContentStatus.PUBLISHED
-          ? "Page published"
-          : "Page unpublished",
-      );
-    } catch (mutationError) {
-      toast.danger((mutationError as Error).message);
-    }
+    updatePageStatus.mutate(
+      { pageId: page.id, status },
+      {
+        onSuccess: () =>
+          toast.success(
+            status === ContentStatus.PUBLISHED
+              ? "Page published"
+              : "Page unpublished",
+          ),
+      },
+    );
   };
 
   // Reload the form whenever a different page is looked up.
   useEffect(() => {
     setMetaTitle(translation?.metaTitle ?? "");
     setMetaDescription(translation?.metaDescription ?? "");
-    setBody((translation?.body as object) ?? EMPTY_DOC);
+    setBody((translation?.body as TiptapDocument) ?? EMPTY_DOC);
   }, [translation]);
 
   // Meta and copy share one endpoint, so both buttons send the whole translation — saving one
   // must not blank the other.
-  const onSaveTranslation = async (message: string) => {
+  const onSaveTranslation = (message: string) => {
     if (!page) return;
 
-    try {
-      await savePageTranslation.mutateAsync({
+    savePageTranslation.mutate(
+      {
         pageId: page.id,
         locale: defaultLocale,
         metaTitle,
         metaDescription,
-        body: body as never,
-      });
-      toast.success(message);
-    } catch (mutationError) {
-      toast.danger((mutationError as Error).message);
-    }
+        body,
+      },
+      { onSuccess: () => toast.success(message) },
+    );
   };
 
-  const onMoveFaq = async (from: number, to: number) => {
+  const onMoveFaq = (from: number, to: number) => {
     if (!page || from === to) return;
     const ordered = [...page.faqs];
     const [moved] = ordered.splice(from, 1);
     if (!moved) return;
     ordered.splice(to, 0, moved);
 
-    try {
-      await reorderFaqs.mutateAsync({
-        pageId: page.id,
-        faqIds: ordered.map((faq) => faq.id),
-      });
-    } catch (mutationError) {
-      toast.danger((mutationError as Error).message);
-    }
+    reorderFaqs.mutate({
+      pageId: page.id,
+      faqIds: ordered.map((faq) => faq.id),
+    });
   };
 
   // Which row is being dragged. The reorder only fires on drop, so an abandoned drag costs
@@ -307,11 +279,11 @@ export default function PageContent() {
     >
       <motion.div variants={ADMIN_ANIMATION_VARIANTS.cardLift}>
         <Card className="border border-border/30 bg-overlay p-5">
-          <div className={cn(LABEL_CLASSNAME, "mb-2")}>Page URL</div>
+          <div className={cn(FIELD_LABEL_CLASS, "mb-2")}>Page URL</div>
           <div className="flex gap-2.5">
             <input
               aria-label="Page URL"
-              className={INPUT_CLASSNAME}
+              className={FIELD_INPUT_CLASS}
               placeholder="https://bloxswaps.com/mm2-values/treat"
               value={urlInput}
               onChange={(event) => setUrlInput(event.target.value)}
@@ -428,14 +400,12 @@ export default function PageContent() {
             <Button
               className="bg-btn-grad border border-accent text-white"
               isPending={createPage.isPending}
-              onPress={async () => {
-                try {
-                  await createPage.mutateAsync({ path: lookup.path });
-                  toast.success("Page created");
-                } catch (mutationError) {
-                  toast.danger((mutationError as Error).message);
-                }
-              }}
+              onPress={() =>
+                createPage.mutate(
+                  { path: lookup.path },
+                  { onSuccess: () => toast.success("Page created") },
+                )
+              }
             >
               Create entry
             </Button>
@@ -450,7 +420,7 @@ export default function PageContent() {
               <div className="mb-4 font-semibold text-white">Meta</div>
 
               <div className="mb-1.5 flex items-baseline justify-between">
-                <label className={LABEL_CLASSNAME} htmlFor="meta-title">
+                <label className={FIELD_LABEL_CLASS} htmlFor="meta-title">
                   Meta title
                 </label>
                 <CharacterCount
@@ -459,14 +429,14 @@ export default function PageContent() {
                 />
               </div>
               <input
-                className={cn(INPUT_CLASSNAME, "mb-4")}
+                className={cn(FIELD_INPUT_CLASS, "mb-4")}
                 id="meta-title"
                 value={metaTitle}
                 onChange={(event) => setMetaTitle(event.target.value)}
               />
 
               <div className="mb-1.5 flex items-baseline justify-between">
-                <label className={LABEL_CLASSNAME} htmlFor="meta-description">
+                <label className={FIELD_LABEL_CLASS} htmlFor="meta-description">
                   Meta description
                 </label>
                 <CharacterCount
@@ -475,7 +445,7 @@ export default function PageContent() {
                 />
               </div>
               <textarea
-                className={cn(INPUT_CLASSNAME, "resize-y")}
+                className={cn(FIELD_INPUT_CLASS, "resize-y")}
                 id="meta-description"
                 rows={3}
                 value={metaDescription}
@@ -505,7 +475,7 @@ export default function PageContent() {
                   `content` once per docKey and the state is only filled by an effect. */}
               <RichTextEditor
                 docKey={page.id}
-                value={(translation?.body as object) ?? EMPTY_DOC}
+                value={(translation?.body as TiptapDocument) ?? EMPTY_DOC}
                 onChange={setBody}
               />
               <div className="mt-4 flex justify-end">
@@ -528,18 +498,14 @@ export default function PageContent() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    onPress={async () => {
-                      try {
-                        await createFaq.mutateAsync({
-                          pageId: page.id,
-                          locale: defaultLocale,
-                          question: "New question",
-                          answer: EMPTY_DOC as never,
-                        });
-                      } catch (mutationError) {
-                        toast.danger((mutationError as Error).message);
-                      }
-                    }}
+                    onPress={() =>
+                      createFaq.mutate({
+                        pageId: page.id,
+                        locale: defaultLocale,
+                        question: "New question",
+                        answer: EMPTY_DOC,
+                      })
+                    }
                   >
                     <PlusIcon size={14} weight="bold" />
                     Add FAQ

@@ -23,7 +23,7 @@ grafana/        → Monitoring dashboards
 
 - **Runtime:** Node ≥22.18, pnpm 10.32
 - **API + Bot:** NestJS 11, Prisma 6.5, PostgreSQL 17, Redis 8
-- **Web:** Next.js 16 (App Router), React 19, HeroUI v3, Tailwind 4.2, Zustand, TanStack Query, next-intl 4.8, Contentful CMS (GraphQL)
+- **Web:** Next.js 16 (App Router), React 19, HeroUI v3, Tailwind 4.2, Zustand, TanStack Query, next-intl 4.8, Tiptap (in-app CMS)
 - **Proxy:** Express 4, plain TypeScript
 - **Linter:** Biome 2.4 (not ESLint) — `biome check .` / `biome check --write .`
 - **Hooks:** Lefthook — pre-commit runs `biome check --write --staged`, commit-msg runs `commitlint`
@@ -58,7 +58,6 @@ pnpm studio                   # prisma studio
 # Web-specific
 cd apps/web
 pnpm typecheck                # tsc --noEmit
-pnpm gql:codegen              # GraphQL codegen for Contentful
 pnpm sync:messages            # Merge i18n message files
 
 # Bot-specific
@@ -84,7 +83,7 @@ All use `workspace:^` protocol. Web depends on `dto`. API depends on `database`,
 - **Prisma:** Single schema in `packages/database/prisma/schema.prisma`. Generate before building web (`build:web` script handles this).
 - **i18n:** Web uses `next-intl` with messages in `apps/web/src/i18n/`. Run `pnpm sync:messages` after editing translations.
 - **State (web):** Zustand for client state, TanStack Query for server state. No Redux.
-- **CMS:** Contentful via `graphql-request`. Types auto-generated — run `pnpm gql:codegen` after schema changes.
+- **CMS:** In-app. Content is stored in Postgres (`Post`/`Page`/`Author`/`Category` + `*Translation`), authored under `apps/web/src/app/[locale]/(protected)/admin/`, served by the API `content` module, and cached in the web app by tag. Bodies are Tiptap JSON.
 - **Env validation (web):** Uses `@t3-oss/env-nextjs` + Zod for type-safe env vars.
 - **UI (web):** HeroUI v3 compound components — no `HeroUIProvider`. CSS-first theming via `@heroui/styles`. Use the HeroUI MCP server (`heroui-react`) for component docs.
 - **Animations (web):** `motion` (formerly framer-motion) for entrance animations, layout transitions, drag interactions, and spring physics. Import from `"motion/react"`. CSS keyframes and Tailwind utilities for simple animations.
@@ -92,7 +91,7 @@ All use `workspace:^` protocol. Web depends on `dto`. API depends on `database`,
 ## MCP Servers
 
 Shared (`.mcp.json` — works on all platforms):
-- **Contentful** — CMS content management (OAuth, authenticates in browser)
+- **Contentful** — read-only access for the one-off migration scripts in `apps/api/scripts/`; the live site no longer uses it
 - **HeroUI Migration** — v2 → v3 migration docs
 
 Local (registered per-machine via setup script):

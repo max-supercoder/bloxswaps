@@ -35,37 +35,20 @@ import {
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DateTimeField } from "../../fields";
+import {
+  CharacterCount,
+  DateTimeField,
+  FIELD_INPUT_CLASS,
+  FIELD_LABEL_CLASS,
+  FIELD_POPOVER_CLASS,
+} from "../../fields";
 import {
   TRANSLATION_STATUS_LABELS,
   TRANSLATION_STATUS_STYLES,
 } from "../constants";
 import StatusBadge from "../StatusBadge";
-import { EMPTY_DOC } from "./constants";
+import { EMPTY_DOC, type TiptapDocument } from "./constants";
 import RichTextEditor from "./RichTextEditor";
-
-const INPUT =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
-const LABEL =
-  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-white/50";
-
-function CharacterCount({ length, max }: { length: number; max: number }) {
-  return (
-    <span
-      className={cn(
-        "text-[11px] font-bold tabular-nums",
-        length > max ? "text-danger" : "text-white/40",
-      )}
-    >
-      {length} / {max}
-    </span>
-  );
-}
-
-const SELECT_TRIGGER =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2 text-xs text-white outline-none transition-colors focus:border-accent/70";
-const SELECT_POPOVER =
-  "rounded-md border border-border/50 bg-overlay text-white";
 
 /** A cover image the editor can see before saving, so a bad URL is obvious immediately. */
 function CoverPreview({
@@ -157,7 +140,7 @@ function LocaleRow({
   );
 }
 
-export default function PostEditor({ postId }: { postId: string }) {
+export default function PostEditor({ postId }: { postId: Post["id"] }) {
   const router = useRouter();
   const { data: post, isPending } = usePostQuery(postId);
   const { data: localeStatuses } = usePostTranslationsQuery(postId);
@@ -176,7 +159,7 @@ export default function PostEditor({ postId }: { postId: string }) {
   const [excerpt, setExcerpt] = useState("");
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
-  const [body, setBody] = useState<object>(EMPTY_DOC);
+  const [body, setBody] = useState<TiptapDocument>(EMPTY_DOC);
   const [coverUrl, setCoverUrl] = useState("");
   const [coverAlt, setCoverAlt] = useState("");
   const [scheduledFor, setScheduledFor] = useState<Date | null>(null);
@@ -199,7 +182,7 @@ export default function PostEditor({ postId }: { postId: string }) {
     setExcerpt(translation?.excerpt ?? "");
     setMetaTitle(translation?.metaTitle ?? "");
     setMetaDescription(translation?.metaDescription ?? "");
-    setBody((translation?.body as object) ?? EMPTY_DOC);
+    setBody((translation?.body as TiptapDocument) ?? EMPTY_DOC);
   }, [translation]);
 
   if (isPending)
@@ -216,80 +199,66 @@ export default function PostEditor({ postId }: { postId: string }) {
       </Card>
     );
 
-  const onSave = async () => {
-    try {
-      await saveTranslation.mutateAsync({
+  // Failures are reported by the mutations' shared onError, so these only say what went right.
+  const onSave = () =>
+    saveTranslation.mutate(
+      {
         locale: activeLocale,
         slug: slug || slugifyName(title),
         title,
         excerpt,
-        body: body as never,
+        body,
         metaTitle,
         metaDescription,
-      });
-      toast.success(`Saved ${activeLocale.toUpperCase()}`);
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+      },
+      { onSuccess: () => toast.success(`Saved ${activeLocale.toUpperCase()}`) },
+    );
 
   const isLive = post.status === ContentStatus.PUBLISHED;
 
-  const onDelete = async () => {
-    try {
-      await deletePost.mutateAsync(postId);
-      toast.success("Post deleted");
-      router.push("/admin/blog");
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+  const onDelete = () =>
+    deletePost.mutate(postId, {
+      onSuccess: () => {
+        toast.success("Post deleted");
+        router.push("/admin/blog");
+      },
+    });
 
-  const onPublish = async () => {
-    try {
-      await publishPost.mutateAsync();
-      toast.success(isLive ? "Post updated" : "Post published", {
-        description:
-          "Translations are running in the background — approved locales are left as they are.",
-      });
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+  const onPublish = () =>
+    publishPost.mutate(undefined, {
+      onSuccess: () =>
+        toast.success(isLive ? "Post updated" : "Post published", {
+          description:
+            "Translations are running in the background — approved locales are left as they are.",
+        }),
+    });
 
-  const onStatusChange = async (
+  const onStatusChange = (
     status: ContentStatus,
     scheduledAt?: Post["scheduledFor"],
-  ) => {
-    try {
-      await updateStatus.mutateAsync({ status, scheduledFor: scheduledAt });
-      toast.success(`Post moved to ${status}`);
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+  ) =>
+    updateStatus.mutate(
+      { status, scheduledFor: scheduledAt },
+      { onSuccess: () => toast.success(`Post moved to ${status}`) },
+    );
 
-  const onSettingsChange = async (
-    settings: Parameters<typeof updatePost.mutateAsync>[0],
-  ) => {
-    try {
-      await updatePost.mutateAsync(settings);
-      toast.success("Post settings saved");
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+  const onSettingsChange = (
+    settings: Parameters<typeof updatePost.mutate>[0],
+  ) =>
+    updatePost.mutate(settings, {
+      onSuccess: () => toast.success("Post settings saved"),
+    });
 
-  const onTranslateAll = async () => {
-    try {
-      const result = await translate.mutateAsync({});
-      toast.success(
-        `Translated ${result.translated.length}, skipped ${result.skipped.length}, failed ${result.failed.length}`,
-      );
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+  const onTranslateAll = () =>
+    translate.mutate(
+      {},
+      {
+        onSuccess: (result) =>
+          toast.success(
+            `Translated ${result.translated.length}, skipped ${result.skipped.length}, failed ${result.failed.length}`,
+          ),
+      },
+    );
 
   const isMachine = translation?.isMachineTranslated;
 
@@ -416,7 +385,7 @@ export default function PostEditor({ postId }: { postId: string }) {
             first render — passing it would mount the editor empty. */}
         <RichTextEditor
           docKey={`${postId}-${activeLocale}`}
-          value={(translation?.body as object) ?? EMPTY_DOC}
+          value={(translation?.body as TiptapDocument) ?? EMPTY_DOC}
           onChange={setBody}
         />
 
@@ -439,14 +408,14 @@ export default function PostEditor({ postId }: { postId: string }) {
                 <LocaleRow
                   key={status.locale}
                   isSelected={status.locale === activeLocale}
-                  onApprove={async () => {
-                    try {
-                      await approve.mutateAsync(status.locale);
-                      toast.success(`${status.locale.toUpperCase()} approved`);
-                    } catch (error) {
-                      toast.danger((error as Error).message);
-                    }
-                  }}
+                  onApprove={() =>
+                    approve.mutate(status.locale, {
+                      onSuccess: () =>
+                        toast.success(
+                          `${status.locale.toUpperCase()} approved`,
+                        ),
+                    })
+                  }
                   onSelect={() => setActiveLocale(status.locale)}
                   status={status}
                 />
@@ -456,30 +425,30 @@ export default function PostEditor({ postId }: { postId: string }) {
 
           <Card className="border border-border/30 bg-overlay p-4">
             <div className="mb-3 text-sm font-semibold text-white">Details</div>
-            <label className={LABEL} htmlFor="post-title">
+            <label className={FIELD_LABEL_CLASS} htmlFor="post-title">
               Title
             </label>
             <textarea
-              className={cn(INPUT, "mb-3 resize-y")}
+              className={cn(FIELD_INPUT_CLASS, "mb-3 resize-y")}
               id="post-title"
               rows={2}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
             />
-            <label className={LABEL} htmlFor="post-slug">
+            <label className={FIELD_LABEL_CLASS} htmlFor="post-slug">
               Slug
             </label>
             <input
-              className={cn(INPUT, "mb-3 font-mono")}
+              className={cn(FIELD_INPUT_CLASS, "mb-3 font-mono")}
               id="post-slug"
               value={slug}
               onChange={(event) => setSlug(event.target.value)}
             />
-            <label className={LABEL} htmlFor="post-excerpt">
+            <label className={FIELD_LABEL_CLASS} htmlFor="post-excerpt">
               Excerpt
             </label>
             <textarea
-              className={cn(INPUT, "resize-y")}
+              className={cn(FIELD_INPUT_CLASS, "resize-y")}
               id="post-excerpt"
               rows={3}
               value={excerpt}
@@ -490,7 +459,7 @@ export default function PostEditor({ postId }: { postId: string }) {
           <Card className="border border-border/30 bg-overlay p-4">
             <div className="mb-3 text-sm font-semibold text-white">SEO</div>
             <div className="mb-1.5 flex items-baseline justify-between">
-              <span className={cn(LABEL, "mb-0")}>Meta title</span>
+              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>Meta title</span>
               <CharacterCount
                 length={metaTitle.length}
                 max={META_TITLE_MAX_LENGTH}
@@ -498,12 +467,14 @@ export default function PostEditor({ postId }: { postId: string }) {
             </div>
             <input
               aria-label="Meta title"
-              className={cn(INPUT, "mb-3")}
+              className={cn(FIELD_INPUT_CLASS, "mb-3")}
               value={metaTitle}
               onChange={(event) => setMetaTitle(event.target.value)}
             />
             <div className="mb-1.5 flex items-baseline justify-between">
-              <span className={cn(LABEL, "mb-0")}>Meta description</span>
+              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
+                Meta description
+              </span>
               <CharacterCount
                 length={metaDescription.length}
                 max={META_DESCRIPTION_MAX_LENGTH}
@@ -511,7 +482,7 @@ export default function PostEditor({ postId }: { postId: string }) {
             </div>
             <textarea
               aria-label="Meta description"
-              className={cn(INPUT, "resize-y")}
+              className={cn(FIELD_INPUT_CLASS, "resize-y")}
               rows={4}
               value={metaDescription}
               onChange={(event) => setMetaDescription(event.target.value)}
@@ -526,7 +497,7 @@ export default function PostEditor({ postId }: { postId: string }) {
               These apply to every locale — only the article text is translated.
             </div>
 
-            <span className={LABEL}>Author</span>
+            <span className={FIELD_LABEL_CLASS}>Author</span>
             <Select
               aria-label="Author"
               className="mb-3 w-full"
@@ -535,11 +506,11 @@ export default function PostEditor({ postId }: { postId: string }) {
                 onSettingsChange({ authorId: next as Author["id"] })
               }
             >
-              <Select.Trigger className={SELECT_TRIGGER}>
+              <Select.Trigger className={FIELD_INPUT_CLASS}>
                 <Select.Value />
                 <Select.Indicator className="text-gray-500" />
               </Select.Trigger>
-              <Select.Popover className={SELECT_POPOVER}>
+              <Select.Popover className={FIELD_POPOVER_CLASS}>
                 <ListBox>
                   {(authors ?? []).map((author) => (
                     <ListBox.Item
@@ -555,7 +526,7 @@ export default function PostEditor({ postId }: { postId: string }) {
               </Select.Popover>
             </Select>
 
-            <span className={LABEL}>Category</span>
+            <span className={FIELD_LABEL_CLASS}>Category</span>
             <Select
               aria-label="Category"
               className="mb-4 w-full"
@@ -564,11 +535,11 @@ export default function PostEditor({ postId }: { postId: string }) {
                 onSettingsChange({ categoryId: next as Category["id"] })
               }
             >
-              <Select.Trigger className={SELECT_TRIGGER}>
+              <Select.Trigger className={FIELD_INPUT_CLASS}>
                 <Select.Value />
                 <Select.Indicator className="text-gray-500" />
               </Select.Trigger>
-              <Select.Popover className={SELECT_POPOVER}>
+              <Select.Popover className={FIELD_POPOVER_CLASS}>
                 <ListBox>
                   {(categories ?? []).map((category) => (
                     <ListBox.Item
@@ -584,21 +555,21 @@ export default function PostEditor({ postId }: { postId: string }) {
               </Select.Popover>
             </Select>
 
-            <span className={LABEL}>Cover image</span>
+            <span className={FIELD_LABEL_CLASS}>Cover image</span>
             <CoverPreview
               alt={post.featuredImageAlt}
               url={post.featuredImageUrl}
             />
             <input
               aria-label="Cover image URL"
-              className={cn(INPUT, "mb-2 font-mono")}
+              className={cn(FIELD_INPUT_CLASS, "mb-2 font-mono")}
               placeholder="https://…"
               value={coverUrl}
               onChange={(event) => setCoverUrl(event.target.value)}
             />
             <input
               aria-label="Cover image alt text"
-              className={cn(INPUT, "mb-2")}
+              className={cn(FIELD_INPUT_CLASS, "mb-2")}
               placeholder="Alt text"
               value={coverAlt}
               onChange={(event) => setCoverAlt(event.target.value)}

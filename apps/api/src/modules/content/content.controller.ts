@@ -1,9 +1,18 @@
 import { defaultLocale } from "@bloxswaps/common";
-import type { Category, Page, PostTranslation } from "@bloxswaps/database";
+import type {
+  Author,
+  Category,
+  Page,
+  PostTranslation,
+  Redirect,
+} from "@bloxswaps/database";
 import {
+  AuthorResponseDto,
+  CategoryResponseDto,
   OffsetPaginatedPublicPostsResponseDto,
   OffsetPaginationQueryDto,
   PublicPageResponseDto,
+  PublicPostListItemResponseDto,
   PublicPostResponseDto,
   RedirectResponseDto,
 } from "@bloxswaps/dto";
@@ -21,7 +30,11 @@ import { SettingService } from "../setting/setting.service";
 import { AuthorService } from "./author.service";
 import { CategoryService } from "./category.service";
 import { FEATURED_POSTS_LIMIT } from "./content.constants";
-import { toPublicPage, toPublicPost } from "./content.mappers";
+import {
+  toPublicPage,
+  toPublicPost,
+  toPublicPostCard,
+} from "./content.mappers";
 import { PageService } from "./page.service";
 import { PostService } from "./post.service";
 import { RedirectService } from "./redirect.service";
@@ -50,28 +63,31 @@ export class ContentController {
     @Query(new ValidationPipe({ transform: true }))
     pagination: OffsetPaginationQueryDto,
     @Query("categorySlug") categorySlug?: Category["slug"],
+    @Query("authorSlug") authorSlug?: Author["slug"],
   ) {
     const { items, meta } = await this.postService.listPublishedPosts(
       locale,
       pagination,
-      categorySlug,
+      { categorySlug, authorSlug },
     );
 
     return {
-      items: items.flatMap((post) => toPublicPost(post, locale) ?? []),
+      items: items.flatMap((post) => toPublicPostCard(post, locale) ?? []),
       meta,
     };
   }
 
+  // The item DTO, not the paginated one: this returns a bare array, and the serializer maps an
+  // array element-wise — annotating it with the paginated shape turns every post into {}.
   @Get("posts/:locale/featured")
-  @SerializeOptions({ type: OffsetPaginatedPublicPostsResponseDto })
+  @SerializeOptions({ type: PublicPostListItemResponseDto })
   async listFeaturedPosts(@Param("locale") locale: PostTranslation["locale"]) {
     const posts = await this.postService.listFeaturedPosts(
       locale,
       FEATURED_POSTS_LIMIT,
     );
 
-    return posts.flatMap((post) => toPublicPost(post, locale) ?? []);
+    return posts.flatMap((post) => toPublicPostCard(post, locale) ?? []);
   }
 
   @Get("posts/:locale/:slug")
@@ -104,28 +120,32 @@ export class ContentController {
 
   // Listed before categories/:slug so "list" can never be read as a slug.
   @Get("categories")
-  async listCategories() {
-    return await this.categoryService.listCategories();
+  @SerializeOptions({ type: CategoryResponseDto })
+  listCategories() {
+    return this.categoryService.listCategories();
   }
 
   @Get("categories/:slug")
-  async getCategory(@Param("slug") slug: Category["slug"]) {
-    return await this.categoryService.getCategoryBySlug(slug);
+  @SerializeOptions({ type: CategoryResponseDto })
+  getCategory(@Param("slug") slug: Category["slug"]) {
+    return this.categoryService.getCategoryBySlug(slug);
   }
 
   @Get("authors")
-  async listAuthors() {
-    return await this.authorService.listAuthors();
+  @SerializeOptions({ type: AuthorResponseDto })
+  listAuthors() {
+    return this.authorService.listAuthors();
   }
 
   @Get("authors/:slug")
-  async getAuthor(@Param("slug") slug: string) {
-    return await this.authorService.getAuthorBySlug(slug);
+  @SerializeOptions({ type: AuthorResponseDto })
+  getAuthor(@Param("slug") slug: Author["slug"]) {
+    return this.authorService.getAuthorBySlug(slug);
   }
 
   @Get("redirects")
   @SerializeOptions({ type: RedirectResponseDto })
-  async resolveRedirect(@Query("path") path: string) {
+  async resolveRedirect(@Query("path") path: Redirect["fromPath"]) {
     const redirect = await this.redirectService.findRedirect(path);
     if (!redirect) throw new NotFoundException(`No redirect for ${path}`);
 

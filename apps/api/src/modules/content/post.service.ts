@@ -1,5 +1,7 @@
 import { blogPath, defaultLocale, locales } from "@bloxswaps/common";
 import {
+  type Author,
+  type Category,
   ContentStatus,
   type Post,
   type PostTranslation,
@@ -35,6 +37,12 @@ import { RedirectService } from "./redirect.service";
 
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
+
+/** Narrowing the public blog index. Both filter on the relation, so neither needs a join table. */
+interface PublicPostFilters {
+  categorySlug?: Category["slug"];
+  authorSlug?: Author["slug"];
+}
 
 @Injectable()
 export class PostService {
@@ -301,10 +309,11 @@ export class PostService {
    * editor should watch a button spin, and the post is already live the moment this returns.
    */
   async publish(postId: Post["id"]) {
-    const post = await this.getPost(postId);
-
-    if (post.status !== ContentStatus.PUBLISHED)
-      await this.updateStatus(postId, { status: ContentStatus.PUBLISHED });
+    // updateStatus re-reads and returns the post, and short-circuits when the status already
+    // matches — so this is the only read either path needs.
+    const post = await this.updateStatus(postId, {
+      status: ContentStatus.PUBLISHED,
+    });
 
     await this.contentQueue.add(
       "translate",
@@ -318,7 +327,7 @@ export class PostService {
       },
     );
 
-    return this.getPost(postId);
+    return post;
   }
 
   async updateStatus(
@@ -462,12 +471,23 @@ export class PostService {
     };
   }
 
-  private publicInclude(locale: PostTranslation["locale"]) {
+  /**
+   * Cards render a title and an excerpt, never an article. Selecting the columns keeps a Tiptap
+   * document per post out of the query — the blog index reads the whole catalogue, so including
+   * bodies means megabytes off the database that the response DTO then throws away.
+   */
+  private publicCardInclude(locale: PostTranslation["locale"]) {
     return {
       author: true,
       category: true,
       translations: {
         where: { locale, status: PUBLIC_TRANSLATION_STATUS },
+        select: {
+          locale: true,
+          slug: true,
+          title: true,
+          excerpt: true,
+        },
       },
     };
   }
@@ -475,11 +495,12 @@ export class PostService {
   async listPublishedPosts(
     locale: PostTranslation["locale"],
     { page, pageSize }: { page: number; pageSize: number },
-    categorySlug?: string,
+    { categorySlug, authorSlug }: PublicPostFilters = {},
   ) {
     const where: Prisma.PostWhereInput = {
       ...this.publicWhere(locale),
       ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+      ...(authorSlug ? { author: { slug: authorSlug } } : {}),
     };
 
     const [items, total] = await this.prisma.$transaction([
@@ -488,7 +509,7 @@ export class PostService {
         orderBy: { publishedAt: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
-        include: this.publicInclude(locale),
+        include: this.publicCardInclude(locale),
       }),
       this.prisma.post.count({ where }),
     ]);
@@ -504,7 +525,7 @@ export class PostService {
       where: { ...this.publicWhere(locale), isFeatured: true },
       orderBy: { publishedAt: "desc" },
       take,
-      include: this.publicInclude(locale),
+      include: this.publicCardInclude(locale),
     });
   }
 
@@ -522,13 +543,21 @@ export class PostService {
       include: {
         author: true,
         category: true,
-        translations: { where: { status: PUBLIC_TRANSLATION_STATUS } },
+        // Only the locale being served — the others are read as slugs below.
+        translations: { where: { locale, status: PUBLIC_TRANSLATION_STATUS } },
       },
     });
     if (!post)
       throw new NotFoundException(`Post ${slug} not found in ${locale}`);
 
-    return post;
+    // hreflang needs every locale's slug and none of their bodies. Including the other
+    // translations above would load 20 Tiptap documents to print a list of URLs.
+    const alternates = await this.prisma.postTranslation.findMany({
+      where: { postId: post.id, status: PUBLIC_TRANSLATION_STATUS },
+      select: { locale: true, slug: true },
+    });
+
+    return { ...post, alternates };
   }
 
   /** Publishes SCHEDULED posts whose time has passed. Driven by the cron. */

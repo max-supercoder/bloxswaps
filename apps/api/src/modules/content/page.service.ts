@@ -58,6 +58,7 @@ export class PageService {
     const exists = await this.prisma.page.count({ where: { id: pageId } });
     if (!exists) throw new NotFoundException(`Page ${pageId} not found`);
 
+    // A human writing or editing a translation makes it theirs, on either branch.
     const translation = await this.prisma.pageTranslation.upsert({
       where: { pageId_locale: { pageId, locale } },
       create: {
@@ -65,6 +66,7 @@ export class PageService {
         locale,
         ...data,
         status: TranslationStatus.APPROVED,
+        isMachineTranslated: false,
       },
       update: {
         ...data,
@@ -117,7 +119,13 @@ export class PageService {
 
     const translation = await this.prisma.faqTranslation.upsert({
       where: { faqId_locale: { faqId, locale } },
-      create: { faqId, locale, ...data, status: TranslationStatus.APPROVED },
+      create: {
+        faqId,
+        locale,
+        ...data,
+        status: TranslationStatus.APPROVED,
+        isMachineTranslated: false,
+      },
       update: {
         ...data,
         status: TranslationStatus.APPROVED,

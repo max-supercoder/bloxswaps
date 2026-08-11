@@ -10,12 +10,7 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
-
-const INPUT_CLASSNAME =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
-
-const LABEL_CLASSNAME =
-  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-white/50";
+import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "../fields";
 
 function CategoryCard({ category }: { category: CategoryResponseDto }) {
   const updateCategory = useUpdateCategory();
@@ -24,14 +19,12 @@ function CategoryCard({ category }: { category: CategoryResponseDto }) {
 
   const isDirty = game !== category.game || slug !== category.slug;
 
-  const onSave = async () => {
-    try {
-      await updateCategory.mutateAsync({ categoryId: category.id, game, slug });
-      toast.success(`Saved ${game}`);
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+  // Failure is reported by the mutation's shared onError, so this only says what went right.
+  const onSave = () =>
+    updateCategory.mutate(
+      { categoryId: category.id, game, slug },
+      { onSuccess: () => toast.success(`Saved ${game}`) },
+    );
 
   return (
     <Card className="border border-border/30 bg-overlay p-5">
@@ -45,22 +38,22 @@ function CategoryCard({ category }: { category: CategoryResponseDto }) {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
-          <label className={LABEL_CLASSNAME} htmlFor={`game-${category.id}`}>
+          <label className={FIELD_LABEL_CLASS} htmlFor={`game-${category.id}`}>
             Full game name
           </label>
           <input
-            className={INPUT_CLASSNAME}
+            className={FIELD_INPUT_CLASS}
             id={`game-${category.id}`}
             value={game}
             onChange={(event) => setGame(event.target.value)}
           />
         </div>
         <div>
-          <label className={LABEL_CLASSNAME} htmlFor={`slug-${category.id}`}>
+          <label className={FIELD_LABEL_CLASS} htmlFor={`slug-${category.id}`}>
             Slug
           </label>
           <input
-            className={INPUT_CLASSNAME}
+            className={FIELD_INPUT_CLASS}
             id={`slug-${category.id}`}
             value={slug}
             onChange={(event) => setSlug(event.target.value)}

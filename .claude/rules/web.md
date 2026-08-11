@@ -175,11 +175,17 @@ const tradeKeys = {
 - Rich translations with component interpolation: `t.rich("key", { b: (text) => <strong>{text}</strong> })`.
 - After adding/editing translations, run `pnpm sync:messages`.
 
-## CMS (Contentful)
+## CMS (in-app)
 
-- Content fetched via `graphql-request` with auto-generated types in `src/lib/contentful/__generated/`.
-- Queries in `src/lib/contentful/queries/`.
-- After Contentful schema changes, run `pnpm gql:codegen` to regenerate types.
+- Content lives in Postgres and is authored in the admin at `src/app/[locale]/(protected)/admin/`.
+- Public content is read server-side through `src/lib/api/public-content.ts` — never from
+  `src/lib/api/index.ts`, which is bundled for the client.
+- Reads are cached by tag (`CONTENT_TAGS`); the API's `ContentRevalidateService` POSTs to
+  `/api/revalidate/content` on publish to bust them.
+- Post and page bodies are Tiptap JSON, rendered by `blog/_components/TiptapRenderer.tsx`.
+  Editor-supplied URLs go through `safeLinkUrl` / `safeImageUrl` from `@bloxswaps/common`.
+- Shared admin field chrome (input/label/popover classes, `CharacterCount`, `DateTimeField`)
+  lives in `admin/_components/content/fields.tsx` — import it rather than restating the classes.
 
 ## Environment Variables
 

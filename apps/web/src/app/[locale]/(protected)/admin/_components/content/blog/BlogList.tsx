@@ -1,8 +1,9 @@
 "use client";
 
-import { locales } from "@bloxswaps/common";
+import { defaultLocale, locales } from "@bloxswaps/common";
+import type { Post, PostTranslation } from "@bloxswaps/database";
 import { ContentStatus, TranslationStatus } from "@bloxswaps/database";
-import type { PostListItemResponseDto } from "@bloxswaps/dto";
+import type { PostListItemResponseDto, PostListQueryDto } from "@bloxswaps/dto";
 import { Button, Card, cn, SearchField, Spinner } from "@heroui/react";
 import { PlusIcon } from "@phosphor-icons/react";
 import {
@@ -12,13 +13,15 @@ import {
 } from "@web/src/hooks/admin/useContentQueries";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type Dispatch, type SetStateAction, useState } from "react";
+import { useDebounce } from "use-debounce";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
-import { POST_PAGE_SIZE } from "./constants";
+import { FIELD_INPUT_CLASS } from "../fields";
+import { POST_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from "./constants";
 import StatusBadge from "./StatusBadge";
 
-const SELECT_CLASSNAME =
-  "rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white outline-none transition-colors focus:border-accent/70";
+// Filters sit in a wrapping toolbar, so they size to their content rather than the row.
+const SELECT_CLASS = cn(FIELD_INPUT_CLASS, "w-auto");
 
 /** Approved locales out of the total that could be translated. */
 function TranslationCoverage({
@@ -54,33 +57,41 @@ function TranslationCoverage({
   );
 }
 
+// "" is the "no filter" option on every select, so each filter is its model type or unset.
+type Filter<T> = T | "";
+
 export default function BlogList() {
   const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [authorId, setAuthorId] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [locale, setLocale] = useState("");
-  const [status, setStatus] = useState("");
+  const [search, setSearch] =
+    useState<NonNullable<PostListQueryDto["search"]>>("");
+  const [authorId, setAuthorId] = useState<Filter<Post["authorId"]>>("");
+  const [categoryId, setCategoryId] = useState<Filter<Post["categoryId"]>>("");
+  const [locale, setLocale] = useState<Filter<PostTranslation["locale"]>>("");
+  const [status, setStatus] = useState<Filter<Post["status"]>>("");
   const [page, setPage] = useState(1);
+
+  const [debouncedSearch] = useDebounce(search, SEARCH_DEBOUNCE_MS);
 
   const { data: authors } = useAuthorsQuery();
   const { data: categories } = useCategoriesQuery();
   const { data, isPending } = usePostsQuery({
     page,
     pageSize: POST_PAGE_SIZE,
-    ...(search ? { search } : {}),
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
     ...(authorId ? { authorId } : {}),
     ...(categoryId ? { categoryId } : {}),
     ...(locale ? { locale } : {}),
-    ...(status ? { status: status as ContentStatus } : {}),
+    ...(status ? { status } : {}),
   });
 
   const posts = data?.items ?? [];
   const meta = data?.meta;
 
   const onFilterChange =
-    (setter: (value: string) => void) => (value: string) => {
-      setter(value);
+    <T extends string>(setter: Dispatch<SetStateAction<Filter<T>>>) =>
+    (value: string) => {
+      // The select's value is always one of the options rendered from the model's own values.
+      setter(value as Filter<T>);
       setPage(1);
     };
 
@@ -121,7 +132,7 @@ export default function BlogList() {
 
         <select
           aria-label="Filter by author"
-          className={SELECT_CLASSNAME}
+          className={SELECT_CLASS}
           value={authorId}
           onChange={(event) => onFilterChange(setAuthorId)(event.target.value)}
         >
@@ -135,7 +146,7 @@ export default function BlogList() {
 
         <select
           aria-label="Filter by category"
-          className={SELECT_CLASSNAME}
+          className={SELECT_CLASS}
           value={categoryId}
           onChange={(event) =>
             onFilterChange(setCategoryId)(event.target.value)
@@ -151,7 +162,7 @@ export default function BlogList() {
 
         <select
           aria-label="Filter by locale"
-          className={SELECT_CLASSNAME}
+          className={SELECT_CLASS}
           value={locale}
           onChange={(event) => onFilterChange(setLocale)(event.target.value)}
         >
@@ -165,7 +176,7 @@ export default function BlogList() {
 
         <select
           aria-label="Filter by status"
-          className={SELECT_CLASSNAME}
+          className={SELECT_CLASS}
           value={status}
           onChange={(event) => onFilterChange(setStatus)(event.target.value)}
         >
@@ -214,7 +225,7 @@ export default function BlogList() {
             // posts appear, not which title is displayed.
             const source =
               post.translations.find(
-                (translation) => translation.locale === "en",
+                (translation) => translation.locale === defaultLocale,
               ) ?? post.translations[0];
 
             return (

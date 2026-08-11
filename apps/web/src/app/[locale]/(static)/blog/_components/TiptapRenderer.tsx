@@ -3,6 +3,8 @@ import {
   DEFAULT_IMAGE_SIZE,
   type ImageAlignment,
   type ImageSize,
+  safeImageUrl,
+  safeLinkUrl,
 } from "@bloxswaps/common";
 import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
 import env from "@web/env.mts";
@@ -121,8 +123,14 @@ function LinkMark({
   target?: string;
   children: ReactNode;
 }) {
+  // The document is opaque JSON to the API, so this is the first place the protocol is checked.
+  // An unsafe href renders as the text it wrapped rather than an anchor nobody should click.
+  const safeHref = safeLinkUrl(href);
+  if (!safeHref) return <>{children}</>;
+
   const isInternal =
-    href.startsWith("/") || href.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
+    safeHref.startsWith("/") ||
+    safeHref.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
   const className =
     "text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline";
 
@@ -130,7 +138,7 @@ function LinkMark({
   // known routes — a broken internal link here is a content error, not a compile error.
   if (isInternal)
     return (
-      <Link className={className} href={href as Route}>
+      <Link className={className} href={safeHref as Route}>
         {children}
       </Link>
     );
@@ -138,7 +146,7 @@ function LinkMark({
   return (
     <a
       className={className}
-      href={href}
+      href={safeHref}
       rel={rel ?? "noopener noreferrer"}
       target={target ?? "_blank"}
     >
@@ -270,7 +278,7 @@ function renderNode(node: TiptapNode, key: string): ReactNode {
       return <br key={key} />;
 
     case "image": {
-      const src = str(attrs.src);
+      const src = safeImageUrl(str(attrs.src) ?? "");
       if (!src) return null;
 
       const size = (str(attrs.size) ?? DEFAULT_IMAGE_SIZE) as ImageSize;

@@ -1,7 +1,22 @@
-import type { Author, Category, Page, Post } from "@bloxswaps/database";
+import type {
+  Author,
+  Category,
+  Faq,
+  Page,
+  Post,
+  PostTranslation,
+} from "@bloxswaps/database";
 import type { PostListQueryDto } from "@bloxswaps/dto";
+import { toast } from "@heroui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { content } from "@web/src/lib/api/content";
+
+// Every content mutation reports failure the same way, matching useAdminMutations. Without it
+// each call site wraps `mutateAsync` in its own try/catch just to reach this same toast.
+const onError = (error: unknown) => {
+  console.error(error);
+  toast.danger(error instanceof Error ? error.message : "Something went wrong");
+};
 
 export const contentKeys = {
   all: ["content"] as const,
@@ -61,6 +76,7 @@ export const useUpdatePost = (postId: Post["id"]) => {
       queryClient.setQueryData(contentKeys.post(postId), post);
       queryClient.invalidateQueries({ queryKey: contentKeys.posts() });
     },
+    onError,
   });
 };
 
@@ -77,6 +93,7 @@ export const usePublishPost = (postId: Post["id"]) => {
       });
       queryClient.invalidateQueries({ queryKey: contentKeys.posts() });
     },
+    onError,
   });
 };
 
@@ -90,6 +107,7 @@ export const useUpdatePostStatus = (postId: Post["id"]) => {
       queryClient.setQueryData(contentKeys.post(postId), post);
       queryClient.invalidateQueries({ queryKey: contentKeys.posts() });
     },
+    onError,
   });
 };
 
@@ -100,6 +118,7 @@ export const useCreatePost = () => {
     mutationFn: content.createPost,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: contentKeys.posts() }),
+    onError,
   });
 };
 
@@ -118,16 +137,19 @@ export const usePostTranslationMutations = (postId: Post["id"]) => {
       mutationFn: (args: Parameters<typeof content.upsertPostTranslation>[1]) =>
         content.upsertPostTranslation(postId, args),
       onSuccess: invalidate,
+      onError,
     }),
     translate: useMutation({
       mutationFn: (args: Parameters<typeof content.translatePost>[1]) =>
         content.translatePost(postId, args),
       onSuccess: invalidate,
+      onError,
     }),
     approve: useMutation({
-      mutationFn: (locale: string) =>
+      mutationFn: (locale: PostTranslation["locale"]) =>
         content.approveTranslation(postId, locale),
       onSuccess: invalidate,
+      onError,
     }),
   };
 };
@@ -139,6 +161,7 @@ export const useDeletePost = () => {
     mutationFn: content.deletePost,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: contentKeys.posts() }),
+    onError,
   });
 };
 
@@ -163,6 +186,7 @@ export const useUpdateCategory = () => {
     }) => content.updateCategory(categoryId, args),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: contentKeys.categories() }),
+    onError,
   });
 };
 
@@ -173,6 +197,7 @@ export const useCreateCategory = () => {
     mutationFn: content.createCategory,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: contentKeys.categories() }),
+    onError,
   });
 };
 
@@ -192,6 +217,7 @@ export const useCreateAuthor = () => {
     mutationFn: content.createAuthor,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: contentKeys.authors() }),
+    onError,
   });
 };
 
@@ -207,13 +233,17 @@ export const useUpdateAuthor = () => {
     }) => content.updateAuthor(authorId, args),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: contentKeys.authors() }),
+    onError,
   });
 };
 
 // ── Pages & FAQs ───────────────────────────────────────────────────────
 
-/** Only fires once a path has been submitted from the lookup box. */
-/** `url` is whatever the editor pasted; the API resolves it to a managed page. */
+/**
+ * Only fires once a path has been submitted from the lookup box. `url` is whatever the editor
+ * pasted — a full URL, a locale-prefixed path or a bare path — which the API resolves to a
+ * managed page, so it is deliberately not a `Page["path"]`.
+ */
 export const usePageQuery = (url: string | null) =>
   useQuery({
     queryKey: contentKeys.page(url ?? ""),
@@ -232,6 +262,7 @@ export const usePageMutations = (key: string | null) => {
     createPage: useMutation({
       mutationFn: content.createPage,
       onSuccess: invalidate,
+      onError,
     }),
     updatePageStatus: useMutation({
       mutationFn: ({
@@ -241,6 +272,7 @@ export const usePageMutations = (key: string | null) => {
         pageId: Page["id"];
       }) => content.updatePageStatus(pageId, args),
       onSuccess: invalidate,
+      onError,
     }),
     savePageTranslation: useMutation({
       mutationFn: ({
@@ -250,6 +282,7 @@ export const usePageMutations = (key: string | null) => {
         pageId: Page["id"];
       }) => content.upsertPageTranslation(pageId, args),
       onSuccess: invalidate,
+      onError,
     }),
     createFaq: useMutation({
       mutationFn: ({
@@ -258,15 +291,17 @@ export const usePageMutations = (key: string | null) => {
       }: Parameters<typeof content.createFaq>[1] & { pageId: Page["id"] }) =>
         content.createFaq(pageId, args),
       onSuccess: invalidate,
+      onError,
     }),
     saveFaq: useMutation({
       mutationFn: ({
         faqId,
         ...args
       }: Parameters<typeof content.upsertFaqTranslation>[1] & {
-        faqId: string;
+        faqId: Faq["id"];
       }) => content.upsertFaqTranslation(faqId, args),
       onSuccess: invalidate,
+      onError,
     }),
     reorderFaqs: useMutation({
       mutationFn: ({
@@ -274,13 +309,15 @@ export const usePageMutations = (key: string | null) => {
         faqIds,
       }: {
         pageId: Page["id"];
-        faqIds: string[];
+        faqIds: Faq["id"][];
       }) => content.reorderFaqs(pageId, { faqIds }),
       onSuccess: invalidate,
+      onError,
     }),
     deleteFaq: useMutation({
       mutationFn: content.deleteFaq,
       onSuccess: invalidate,
+      onError,
     }),
   };
 };

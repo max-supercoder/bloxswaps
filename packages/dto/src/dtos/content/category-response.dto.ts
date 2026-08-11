@@ -13,6 +13,12 @@ export class CategoryResponseDto implements Partial<Category> {
   game: Category["game"];
 
   @Expose()
+  featuredImageUrl: Category["featuredImageUrl"];
+
+  @Expose()
+  iconUrl: Category["iconUrl"];
+
+  @Expose()
   @Type(() => CategoryTranslationResponseDto)
   translations: CategoryTranslationResponseDto[];
 }

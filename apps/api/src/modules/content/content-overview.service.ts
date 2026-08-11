@@ -1,3 +1,4 @@
+import { DAY_MS } from "@bloxswaps/common";
 import { ContentStatus, TranslationStatus } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
@@ -14,9 +15,7 @@ export class ContentOverviewService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getOverview() {
-    const since = new Date(
-      Date.now() - POSTS_THIS_WEEK_DAYS * 24 * 60 * 60 * 1000,
-    );
+    const since = new Date(Date.now() - POSTS_THIS_WEEK_DAYS * DAY_MS);
 
     const [
       totalPosts,

@@ -25,25 +25,25 @@ export class AuthorAdminController {
 
   @Get()
   @SerializeOptions({ type: AuthorResponseDto })
-  async listAuthors() {
-    return await this.authorService.listAuthors();
+  listAuthors() {
+    return this.authorService.listAuthors();
   }
 
   @Post()
   @SerializeOptions({ type: AuthorResponseDto })
-  async createAuthor(
+  createAuthor(
     @Body(new ValidationPipe({ transform: true })) args: CreateAuthorRequestDto,
   ) {
-    return await this.authorService.createAuthor(args);
+    return this.authorService.createAuthor(args);
   }
 
   @Patch(":authorId")
   @SerializeOptions({ type: AuthorResponseDto })
-  async updateAuthor(
+  updateAuthor(
     @Param("authorId") authorId: Author["id"],
     @Body(new ValidationPipe({ transform: true })) args: UpdateAuthorRequestDto,
   ) {
-    return await this.authorService.updateAuthor(authorId, args);
+    return this.authorService.updateAuthor(authorId, args);
   }
 
   @Delete(":authorId")

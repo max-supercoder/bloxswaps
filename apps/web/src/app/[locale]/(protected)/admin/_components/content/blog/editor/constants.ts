@@ -1,3 +1,5 @@
+import type { Prisma } from "@bloxswaps/database";
+
 // Text colours the editor offers. Values are CSS variables so a future light
 // theme reskins existing content — DESIGN.md forbids hardcoded hex.
 export const EDITOR_TEXT_COLORS = [
@@ -16,8 +18,13 @@ export const LINK_REL_OPTIONS = [
   "ugc",
 ] as const;
 
+// Tiptap documents are stored in Json columns, so the editor carries Prisma's write type for one
+// end to end — every DTO taking a document takes `InputJsonValue`, and matching it here is what
+// lets a document be passed to a mutation without a cast.
+export type TiptapDocument = Prisma.InputJsonObject;
+
 // An empty Tiptap document — what a brand new post starts from
-export const EMPTY_DOC = {
+export const EMPTY_DOC: TiptapDocument = {
   type: "doc",
   content: [{ type: "paragraph" }],
 };

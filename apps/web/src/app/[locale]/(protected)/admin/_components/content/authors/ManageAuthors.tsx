@@ -12,14 +12,9 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
-import { EMPTY_DOC } from "../blog/editor/constants";
+import { EMPTY_DOC, type TiptapDocument } from "../blog/editor/constants";
 import RichTextEditor from "../blog/editor/RichTextEditor";
-
-const INPUT_CLASSNAME =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2.5 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
-
-const LABEL_CLASSNAME =
-  "text-[11px] font-bold uppercase tracking-wide text-white/50";
+import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "../fields";
 
 const initials = (name: AuthorResponseDto["name"]) =>
   name
@@ -34,7 +29,7 @@ interface AuthorDraft {
   name: AuthorResponseDto["name"];
   title: NonNullable<AuthorResponseDto["title"]>;
   avatarUrl: NonNullable<AuthorResponseDto["avatarUrl"]>;
-  bio: object;
+  bio: TiptapDocument;
   socialLinks: AuthorSocialLinkDto[];
 }
 
@@ -63,14 +58,14 @@ function SocialLinkRows({
         >
           <input
             aria-label="Platform label"
-            className={cn(INPUT_CLASSNAME, "w-32 shrink-0")}
+            className={cn(FIELD_INPUT_CLASS, "w-32 shrink-0")}
             placeholder="Platform"
             value={link.label}
             onChange={(event) => update(index, { label: event.target.value })}
           />
           <input
             aria-label="Profile URL"
-            className={cn(INPUT_CLASSNAME, "font-mono")}
+            className={cn(FIELD_INPUT_CLASS, "font-mono")}
             placeholder="https://…"
             value={link.url}
             onChange={(event) => update(index, { url: event.target.value })}
@@ -109,35 +104,35 @@ function AuthorFields({
   docKey: string;
   // RichTextEditor only reads `value` when `docKey` changes, so it takes the bio the field
   // opened with rather than the draft's — which moves on every keystroke.
-  initialBio: object;
+  initialBio: TiptapDocument;
   onChange: (patch: Partial<AuthorDraft>) => void;
 }) {
   return (
     <div className="flex flex-col gap-3">
       <input
         aria-label="Author name"
-        className={INPUT_CLASSNAME}
+        className={FIELD_INPUT_CLASS}
         placeholder="Name"
         value={draft.name}
         onChange={(event) => onChange({ name: event.target.value })}
       />
       <input
         aria-label="Author title"
-        className={INPUT_CLASSNAME}
+        className={FIELD_INPUT_CLASS}
         placeholder="Job title"
         value={draft.title}
         onChange={(event) => onChange({ title: event.target.value })}
       />
       <input
         aria-label="Profile image URL"
-        className={cn(INPUT_CLASSNAME, "font-mono")}
+        className={cn(FIELD_INPUT_CLASS, "font-mono")}
         placeholder="Profile image URL"
         value={draft.avatarUrl}
         onChange={(event) => onChange({ avatarUrl: event.target.value })}
       />
 
       <div>
-        <div className={LABEL_CLASSNAME}>Bio</div>
+        <div className={FIELD_LABEL_CLASS}>Bio</div>
         <RichTextEditor
           docKey={docKey}
           value={initialBio}
@@ -146,7 +141,7 @@ function AuthorFields({
       </div>
 
       <div>
-        <div className={cn(LABEL_CLASSNAME, "mb-1.5")}>Social links</div>
+        <div className={cn(FIELD_LABEL_CLASS, "mb-1.5")}>Social links</div>
         <SocialLinkRows
           links={draft.socialLinks}
           onChange={(socialLinks) => onChange({ socialLinks })}
@@ -158,7 +153,7 @@ function AuthorFields({
 
 // A blank bio is stored as null rather than an empty paragraph, so the author page can tell
 // "no bio yet" from "a bio that happens to be empty".
-const bioOrNull = (bio: object) =>
+const bioOrNull = (bio: TiptapDocument) =>
   JSON.stringify(bio) === JSON.stringify(EMPTY_DOC) ? null : bio;
 
 const filledLinks = (links: AuthorSocialLinkDto[]) =>
@@ -180,9 +175,10 @@ function NewAuthorForm({ onDone }: { onDone: () => void }) {
   const slug = slugOverride || slugifyName(draft.name);
   const canCreate = !!draft.name.trim() && SLUG_PATTERN.test(slug);
 
-  const onCreate = async () => {
-    try {
-      await createAuthor.mutateAsync({
+  // Failures are reported by the mutation's shared onError, so this only says what went right.
+  const onCreate = () =>
+    createAuthor.mutate(
+      {
         slug,
         name: draft.name.trim(),
         title: draft.title.trim(),
@@ -190,17 +186,18 @@ function NewAuthorForm({ onDone }: { onDone: () => void }) {
         avatarUrl: draft.avatarUrl.trim() || null,
         bio: bioOrNull(draft.bio) ?? undefined,
         socialLinks: filledLinks(draft.socialLinks),
-      });
-      toast.success(`Created ${draft.name.trim()}`);
-      onDone();
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Created ${draft.name.trim()}`);
+          onDone();
+        },
+      },
+    );
 
   return (
     <Card className="flex flex-col gap-3 border border-accent/40 bg-overlay p-4">
-      <div className={LABEL_CLASSNAME}>New author</div>
+      <div className={FIELD_LABEL_CLASS}>New author</div>
 
       <AuthorFields
         docKey="new-author"
@@ -210,14 +207,14 @@ function NewAuthorForm({ onDone }: { onDone: () => void }) {
       />
 
       <div>
-        <div className={LABEL_CLASSNAME}>Profile URL</div>
+        <div className={FIELD_LABEL_CLASS}>Profile URL</div>
         <div className="mt-1.5 flex items-center gap-2">
           <span className="shrink-0 font-mono text-xs text-white/30">
             /author/
           </span>
           <input
             aria-label="Author slug"
-            className={cn(INPUT_CLASSNAME, "font-mono")}
+            className={cn(FIELD_INPUT_CLASS, "font-mono")}
             placeholder="jane-doe"
             value={slug}
             onChange={(event) => setSlugOverride(event.target.value)}
@@ -250,28 +247,29 @@ function AuthorCard({ author }: { author: AuthorResponseDto }) {
     name: author.name,
     title: author.title ?? "",
     avatarUrl: author.avatarUrl ?? "",
-    bio: author.bio ?? EMPTY_DOC,
+    bio: (author.bio as TiptapDocument) ?? EMPTY_DOC,
     socialLinks: author.socialLinks ?? [],
   });
 
-  const onSave = async () => {
-    try {
-      await updateAuthor.mutateAsync({
+  const onSave = () =>
+    updateAuthor.mutate(
+      {
         authorId: author.id,
         name: draft.name,
         title: draft.title,
-        bio: draft.bio as never,
+        bio: draft.bio,
         // Cleared rather than blank, so removing an avatar actually removes it — an empty
         // string would fail @IsUrl.
         avatarUrl: draft.avatarUrl.trim() || null,
         socialLinks: filledLinks(draft.socialLinks),
-      });
-      toast.success(`Saved ${draft.name}`);
-      setIsEditing(false);
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Saved ${draft.name}`);
+          setIsEditing(false);
+        },
+      },
+    );
 
   return (
     <Card className="flex flex-row items-center gap-4 border border-border/30 bg-overlay p-4">
@@ -284,7 +282,7 @@ function AuthorCard({ author }: { author: AuthorResponseDto }) {
           <AuthorFields
             docKey={author.id}
             draft={draft}
-            initialBio={author.bio ?? EMPTY_DOC}
+            initialBio={(author.bio as TiptapDocument) ?? EMPTY_DOC}
             onChange={(patch) => setDraft({ ...draft, ...patch })}
           />
         ) : (

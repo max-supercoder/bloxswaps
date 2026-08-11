@@ -10,10 +10,25 @@ import type {
   PostTranslation,
 } from "@bloxswaps/database";
 
+/** The translation columns a card renders — no body, matching `publicCardInclude`. */
+type PostCardTranslation = Pick<
+  PostTranslation,
+  "locale" | "slug" | "title" | "excerpt"
+>;
+
+type PostAlternate = Pick<PostTranslation, "locale" | "slug">;
+
+type PostCardWithRelations = Post & {
+  author: Author;
+  category: Category;
+  translations: PostCardTranslation[];
+};
+
 type PostWithRelations = Post & {
   author: Author;
   category: Category;
   translations: PostTranslation[];
+  alternates: PostAlternate[];
 };
 
 type PageWithRelations = Page & {
@@ -27,33 +42,46 @@ const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
   rows.find((row) => row.locale === defaultLocale);
 
 /**
- * Flattens a post onto one locale for public consumption. Editorial columns
- * (status, reviewer, machine-translation flags) are dropped here rather than
+ * The fields a card and an article have in common, given the translation already resolved.
+ * Editorial columns (status, reviewer, machine-translation flags) are dropped here rather than
  * relying on the response DTO, so they cannot leak even if a DTO drifts.
  */
+const cardFields = (
+  post: Post & { author: Author; category: Category },
+  translation: PostCardTranslation,
+) => ({
+  id: post.id,
+  locale: translation.locale,
+  slug: translation.slug,
+  title: translation.title,
+  excerpt: translation.excerpt,
+  featuredImageUrl: post.featuredImageUrl,
+  featuredImageAlt: post.featuredImageAlt,
+  isFeatured: post.isFeatured,
+  publishedAt: post.publishedAt,
+  author: post.author,
+  category: post.category,
+});
+
+/** Flattens a post onto one locale for a blog card. Null when it has no copy in that locale. */
+export function toPublicPostCard(post: PostCardWithRelations, locale: string) {
+  const translation = pick(post.translations, locale);
+  if (!translation) return null;
+
+  return cardFields(post, translation);
+}
+
+/** As `toPublicPostCard`, plus the article itself and the locales it is published in. */
 export function toPublicPost(post: PostWithRelations, locale: string) {
   const translation = pick(post.translations, locale);
   if (!translation) return null;
 
   return {
-    id: post.id,
-    locale: translation.locale,
-    slug: translation.slug,
-    title: translation.title,
-    excerpt: translation.excerpt,
+    ...cardFields(post, translation),
     body: translation.body,
     metaTitle: translation.metaTitle,
     metaDescription: translation.metaDescription,
-    featuredImageUrl: post.featuredImageUrl,
-    featuredImageAlt: post.featuredImageAlt,
-    isFeatured: post.isFeatured,
-    publishedAt: post.publishedAt,
-    author: post.author,
-    category: post.category,
-    alternates: post.translations.map((row) => ({
-      locale: row.locale,
-      slug: row.slug,
-    })),
+    alternates: post.alternates,
   };
 }
 

@@ -19,16 +19,12 @@ import {
 } from "@web/src/hooks/admin/useContentQueries";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  FIELD_INPUT_CLASS,
+  FIELD_LABEL_CLASS,
+  FIELD_POPOVER_CLASS,
+} from "../../fields";
 import { EMPTY_DOC } from "./constants";
-
-const INPUT =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2 text-xs text-white placeholder:text-gray-500/70 outline-none transition-colors focus:border-accent/70";
-const LABEL =
-  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-white/50";
-const SELECT_TRIGGER =
-  "w-full rounded-md border border-border/50 bg-background px-3 py-2 text-xs text-white outline-none transition-colors focus:border-accent/70";
-const SELECT_POPOVER =
-  "rounded-md border border-border/50 bg-overlay text-white";
 
 /**
  * Creates the post and its English source translation, then hands over to the editor. Only the
@@ -64,9 +60,10 @@ export default function CreatePost() {
     title.trim() && effectiveSlug && authorId && categoryId,
   );
 
-  const onCreate = async () => {
-    try {
-      const post = await createPost.mutateAsync({
+  // Failure is reported by the mutation's shared onError, so this only says what went right.
+  const onCreate = () =>
+    createPost.mutate(
+      {
         authorId,
         categoryId,
         translation: {
@@ -75,13 +72,14 @@ export default function CreatePost() {
           title: title.trim(),
           body: EMPTY_DOC,
         },
-      });
-      toast.success("Post created");
-      router.push(`/admin/blog/${post.id}`);
-    } catch (error) {
-      toast.danger((error as Error).message);
-    }
-  };
+      },
+      {
+        onSuccess: (post) => {
+          toast.success("Post created");
+          router.push(`/admin/blog/${post.id}`);
+        },
+      },
+    );
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,21 +103,21 @@ export default function CreatePost() {
               locales are translated from it in the editor.
             </div>
 
-            <label className={LABEL} htmlFor="new-post-title">
+            <label className={FIELD_LABEL_CLASS} htmlFor="new-post-title">
               Title
             </label>
             <input
-              className={cn(INPUT, "mb-3")}
+              className={cn(FIELD_INPUT_CLASS, "mb-3")}
               id="new-post-title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
             />
 
-            <label className={LABEL} htmlFor="new-post-slug">
+            <label className={FIELD_LABEL_CLASS} htmlFor="new-post-slug">
               Slug
             </label>
             <input
-              className={cn(INPUT, "mb-1 font-mono")}
+              className={cn(FIELD_INPUT_CLASS, "mb-1 font-mono")}
               id="new-post-slug"
               value={effectiveSlug}
               onChange={(event) => {
@@ -131,20 +129,20 @@ export default function CreatePost() {
               /blog/{effectiveSlug || "…"}
             </div>
 
-            <span className={LABEL}>Author</span>
+            <span className={FIELD_LABEL_CLASS}>Author</span>
             <Select
               aria-label="Author"
               className="mb-3 w-full"
               value={authorId}
               onChange={(next) => setAuthorId(next as Author["id"])}
             >
-              <Select.Trigger className={SELECT_TRIGGER}>
+              <Select.Trigger className={FIELD_INPUT_CLASS}>
                 <Select.Value>
                   {({ selectedText }) => selectedText ?? "Choose an author"}
                 </Select.Value>
                 <Select.Indicator className="text-gray-500" />
               </Select.Trigger>
-              <Select.Popover className={SELECT_POPOVER}>
+              <Select.Popover className={FIELD_POPOVER_CLASS}>
                 <ListBox>
                   {(authors ?? []).map((author) => (
                     <ListBox.Item
@@ -160,20 +158,20 @@ export default function CreatePost() {
               </Select.Popover>
             </Select>
 
-            <span className={LABEL}>Category</span>
+            <span className={FIELD_LABEL_CLASS}>Category</span>
             <Select
               aria-label="Category"
               className="mb-5 w-full"
               value={categoryId}
               onChange={(next) => setCategoryId(next as Category["id"])}
             >
-              <Select.Trigger className={SELECT_TRIGGER}>
+              <Select.Trigger className={FIELD_INPUT_CLASS}>
                 <Select.Value>
                   {({ selectedText }) => selectedText ?? "Choose a category"}
                 </Select.Value>
                 <Select.Indicator className="text-gray-500" />
               </Select.Trigger>
-              <Select.Popover className={SELECT_POPOVER}>
+              <Select.Popover className={FIELD_POPOVER_CLASS}>
                 <ListBox>
                   {(categories ?? []).map((category) => (
                     <ListBox.Item

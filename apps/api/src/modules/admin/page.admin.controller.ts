@@ -35,8 +35,9 @@ export class PageAdminController {
   constructor(private readonly pageService: PageService) {}
 
   @Get()
-  async listPages() {
-    return await this.pageService.listPages();
+  @SerializeOptions({ type: PageResponseDto })
+  listPages() {
+    return this.pageService.listPages();
   }
 
   /**
@@ -61,57 +62,57 @@ export class PageAdminController {
 
   @Patch(":pageId/status")
   @SerializeOptions({ type: PageResponseDto })
-  async updateStatus(
+  updateStatus(
     @Param("pageId") pageId: Page["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: UpdatePageStatusRequestDto,
   ) {
-    return await this.pageService.updateStatus(pageId, args.status);
+    return this.pageService.updateStatus(pageId, args.status);
   }
 
   @Post()
   @SerializeOptions({ type: PageResponseDto })
-  async createPage(
+  createPage(
     @Body(new ValidationPipe({ transform: true })) args: CreatePageRequestDto,
   ) {
-    return await this.pageService.createPage(args);
+    return this.pageService.createPage(args);
   }
 
   @Put(":pageId/translations")
   @SerializeOptions({ type: PageTranslationResponseDto })
-  async upsertTranslation(
+  upsertTranslation(
     @Param("pageId") pageId: Page["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: UpsertPageTranslationRequestDto,
   ) {
-    return await this.pageService.upsertTranslation(pageId, args);
+    return this.pageService.upsertTranslation(pageId, args);
   }
 
   @Post(":pageId/faqs")
   @SerializeOptions({ type: FaqResponseDto })
-  async createFaq(
+  createFaq(
     @Param("pageId") pageId: Page["id"],
     @Body(new ValidationPipe({ transform: true })) args: UpsertFaqRequestDto,
   ) {
-    return await this.pageService.createFaq(pageId, args);
+    return this.pageService.createFaq(pageId, args);
   }
 
   @Put(":pageId/faqs/order")
   @SerializeOptions({ type: FaqResponseDto })
-  async reorderFaqs(
+  reorderFaqs(
     @Param("pageId") pageId: Page["id"],
     @Body(new ValidationPipe({ transform: true })) args: ReorderFaqsRequestDto,
   ) {
-    return await this.pageService.reorderFaqs(pageId, args);
+    return this.pageService.reorderFaqs(pageId, args);
   }
 
   @Put("faqs/:faqId/translations")
   @SerializeOptions({ type: FaqTranslationResponseDto })
-  async upsertFaqTranslation(
+  upsertFaqTranslation(
     @Param("faqId") faqId: Faq["id"],
     @Body(new ValidationPipe({ transform: true })) args: UpsertFaqRequestDto,
   ) {
-    return await this.pageService.upsertFaqTranslation(faqId, args);
+    return this.pageService.upsertFaqTranslation(faqId, args);
   }
 
   @Delete("faqs/:faqId")

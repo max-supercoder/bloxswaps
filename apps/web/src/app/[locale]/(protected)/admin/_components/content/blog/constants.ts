@@ -31,3 +31,7 @@ export const TRANSLATION_STATUS_STYLES: Record<TranslationStatus, string> = {
 };
 
 export const POST_PAGE_SIZE = 20;
+
+// Search hits the API on every change of the query key, so typing a title unthrottled is one
+// request per keystroke against a `contains` scan over every translation.
+export const SEARCH_DEBOUNCE_MS = 300;

@@ -35,7 +35,7 @@ import { SiRoblox } from "react-icons/si";
 import BlogPagination from "../../blog/_components/BlogPagination";
 import BlogPostCard from "../../blog/_components/BlogPostCard";
 import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
-import { getAllBlogPosts, isoDate, sortPostsByDate } from "../../blog/_utils";
+import { getAuthorPosts, isoDate, sortPostsByDate } from "../../blog/_utils";
 
 const POSTS_PER_PAGE = 15;
 
@@ -190,10 +190,7 @@ export default async function AuthorPage({
 
   // Posts for this locale only — when the author has none here yet, the grid
   // falls back to the empty state rather than redirecting away.
-  const allPosts = await getAllBlogPosts(locale);
-  const authorPosts = allPosts.filter(
-    (post) => post.author.slug === author.slug,
-  );
+  const authorPosts = await getAuthorPosts(author.slug, locale);
 
   // Sort newest first
   const sortedPosts = sortPostsByDate(authorPosts);

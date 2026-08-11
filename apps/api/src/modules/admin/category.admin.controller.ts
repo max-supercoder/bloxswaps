@@ -28,37 +28,37 @@ export class CategoryAdminController {
 
   @Get()
   @SerializeOptions({ type: CategoryResponseDto })
-  async listCategories() {
-    return await this.categoryService.listCategories();
+  listCategories() {
+    return this.categoryService.listCategories();
   }
 
   @Post()
   @SerializeOptions({ type: CategoryResponseDto })
-  async createCategory(
+  createCategory(
     @Body(new ValidationPipe({ transform: true }))
     args: CreateCategoryRequestDto,
   ) {
-    return await this.categoryService.createCategory(args);
+    return this.categoryService.createCategory(args);
   }
 
   @Patch(":categoryId")
   @SerializeOptions({ type: CategoryResponseDto })
-  async updateCategory(
+  updateCategory(
     @Param("categoryId") categoryId: Category["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: UpdateCategoryRequestDto,
   ) {
-    return await this.categoryService.updateCategory(categoryId, args);
+    return this.categoryService.updateCategory(categoryId, args);
   }
 
   @Put(":categoryId/translations")
   @SerializeOptions({ type: CategoryTranslationResponseDto })
-  async upsertTranslation(
+  upsertTranslation(
     @Param("categoryId") categoryId: Category["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: UpsertCategoryTranslationRequestDto,
   ) {
-    return await this.categoryService.upsertTranslation(categoryId, args);
+    return this.categoryService.upsertTranslation(categoryId, args);
   }
 
   @Delete(":categoryId")

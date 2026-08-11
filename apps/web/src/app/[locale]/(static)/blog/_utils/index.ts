@@ -1,4 +1,8 @@
-import type { Category, CategoryTranslation } from "@bloxswaps/database";
+import type {
+  Author,
+  Category,
+  CategoryTranslation,
+} from "@bloxswaps/database";
 import type {
   PublicPostListItemResponseDto,
   PublicPostResponseDto,
@@ -64,13 +68,15 @@ function localiseCategory(
   };
 }
 
-async function getAllBlogPosts(
+/** Walks the paginated endpoint to the end. The API caps a page at 100. */
+async function fetchAllPages(
   locale: BlogPost["locale"],
+  filters: Parameters<typeof getPublishedPosts>[3] = {},
 ): Promise<BlogPostCard[]> {
   const posts: BlogPostCard[] = [];
 
   for (let page = 1; ; page++) {
-    const result = await getPublishedPosts(locale, page, PAGE_SIZE);
+    const result = await getPublishedPosts(locale, page, PAGE_SIZE, filters);
     if (!result?.items.length) break;
 
     posts.push(...result.items);
@@ -79,6 +85,13 @@ async function getAllBlogPosts(
 
   return posts;
 }
+
+const getAllBlogPosts = (locale: BlogPost["locale"]) => fetchAllPages(locale);
+
+const getAuthorPosts = (
+  authorSlug: Author["slug"],
+  locale: BlogPost["locale"],
+) => fetchAllPages(locale, { authorSlug });
 
 const getBlogPost = (slug: BlogPost["slug"], locale: BlogPost["locale"]) =>
   getPublishedPost(locale, slug);
@@ -99,38 +112,28 @@ const getCategory = async (
   return category ? localiseCategory(category, locale) : null;
 };
 
-const getCategoryPosts = async (
+const getCategoryPosts = (
   categorySlug: Category["slug"],
   locale: BlogPost["locale"],
-) => {
-  const posts: BlogPostCard[] = [];
+) => fetchAllPages(locale, { categorySlug });
 
-  for (let page = 1; ; page++) {
-    const result = await getPublishedPosts(
-      locale,
-      page,
-      PAGE_SIZE,
-      categorySlug,
-    );
-    if (!result?.items.length) break;
-
-    posts.push(...result.items);
-    if (result.items.length < PAGE_SIZE) break;
-  }
-
-  return posts;
-};
-
+/**
+ * The sidebar lists five, so this reads one page rather than the whole category. The endpoint
+ * orders by publishedAt desc, and one extra covers the current post being in the page.
+ */
 const getRelatedPosts = async (
   categorySlug: Category["slug"],
   currentPostSlug: BlogPost["slug"],
   locale: BlogPost["locale"],
-) =>
-  sortPostsByDate(
-    (await getCategoryPosts(categorySlug, locale)).filter(
-      (post) => post.slug !== currentPostSlug,
-    ),
-  ).slice(0, RELATED_POSTS_LIMIT);
+) => {
+  const result = await getPublishedPosts(locale, 1, RELATED_POSTS_LIMIT + 1, {
+    categorySlug,
+  });
+
+  return (result?.items ?? [])
+    .filter((post) => post.slug !== currentPostSlug)
+    .slice(0, RELATED_POSTS_LIMIT);
+};
 
 export function sortPostsByDate<
   T extends { publishedAt: Date | string | null },
@@ -144,6 +147,7 @@ export function sortPostsByDate<
 export {
   getAllBlogPosts,
   getAllCategories,
+  getAuthorPosts,
   getBlogPost,
   getCategory,
   getCategoryPosts,

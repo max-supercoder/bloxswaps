@@ -5,8 +5,10 @@ import {
   IMAGE_SIZES,
   type ImageAlignment,
   type ImageSize,
+  safeImageUrl,
+  safeLinkUrl,
 } from "@bloxswaps/common";
-import { Button, cn } from "@heroui/react";
+import { Button, cn, toast } from "@heroui/react";
 import {
   ImageIcon,
   LinkIcon,
@@ -33,13 +35,22 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
 import { CmsImage } from "./cms-image";
-import { EDITOR_TEXT_COLORS, LINK_REL_OPTIONS } from "./constants";
+import {
+  EDITOR_TEXT_COLORS,
+  LINK_REL_OPTIONS,
+  type TiptapDocument,
+} from "./constants";
+
+// The heading levels the block dropdown offers. One list drives StarterKit's config, the
+// dropdown's options and the active-block read, so they cannot disagree.
+const HEADING_LEVELS = [1, 2, 3, 4] as const;
+type HeadingLevel = (typeof HEADING_LEVELS)[number];
 
 // StarterKit v3 already bundles bold, italic, underline, link, lists and
 // headings — only tables, colour and images are added on top.
 const EXTENSIONS = [
   StarterKit.configure({
-    heading: { levels: [1, 2, 3, 4] },
+    heading: { levels: [...HEADING_LEVELS] },
     link: { openOnClick: false, HTMLAttributes: { rel: "noopener" } },
   }),
   TableKit.configure({ table: { resizable: true } }),
@@ -170,9 +181,9 @@ function ImageToolbar({ editor }: { editor: Editor }) {
 
 interface RichTextEditorProps {
   /** Tiptap document JSON. Changing `docKey` reloads the editor. */
-  value: object;
+  value: TiptapDocument;
   docKey: string;
-  onChange: (doc: object) => void;
+  onChange: (doc: TiptapDocument) => void;
 }
 
 export default function RichTextEditor({
@@ -206,38 +217,40 @@ export default function RichTextEditor({
 
   const applyLink = () => {
     if (!linkUrl) return;
+
+    // The renderer drops an unsafe href silently, which would leave the editor believing the
+    // link saved. Say so here instead.
+    const href = safeLinkUrl(linkUrl);
+    if (!href) {
+      toast.danger("That link isn't a usable URL", {
+        description: "Use https://, mailto:, tel: or a site path starting /.",
+      });
+      return;
+    }
+
     // rel is stored on the mark so the public renderer can emit it verbatim.
     const rel = linkRel === "dofollow" ? "noopener" : `noopener ${linkRel}`;
     editor
       .chain()
       .focus()
       .extendMarkRange("link")
-      .setLink({
-        href: linkUrl,
-        rel,
-        target: linkNewTab ? "_blank" : null,
-      })
+      .setLink({ href, rel, target: linkNewTab ? "_blank" : null })
       .run();
     setLinkOpen(false);
     setLinkUrl("");
   };
 
-  const blockValue = editor.isActive("heading", { level: 1 })
-    ? "h1"
-    : editor.isActive("heading", { level: 2 })
-      ? "h2"
-      : editor.isActive("heading", { level: 3 })
-        ? "h3"
-        : editor.isActive("heading", { level: 4 })
-          ? "h4"
-          : "p";
+  const activeHeading = HEADING_LEVELS.find((level) =>
+    editor.isActive("heading", { level }),
+  );
+  const blockValue = activeHeading ? `h${activeHeading}` : "p";
 
   const setBlock = (next: string) => {
     const chain = editor.chain().focus();
     if (next === "p") chain.setParagraph().run();
     else
       chain
-        .toggleHeading({ level: Number(next.slice(1)) as 1 | 2 | 3 | 4 })
+        .toggleHeading({ level: Number(next.slice(1)) as HeadingLevel })
         .run();
   };
 
@@ -291,10 +304,11 @@ export default function RichTextEditor({
           onChange={(event) => setBlock(event.target.value)}
         >
           <option value="p">Paragraph</option>
-          <option value="h1">Heading 1</option>
-          <option value="h2">Heading 2</option>
-          <option value="h3">Heading 3</option>
-          <option value="h4">Heading 4</option>
+          {HEADING_LEVELS.map((level) => (
+            <option key={level} value={`h${level}`}>
+              Heading {level}
+            </option>
+          ))}
         </select>
 
         <span className="mx-1 h-5 w-px bg-border/50" />
@@ -318,7 +332,7 @@ export default function RichTextEditor({
         <ToolbarButton
           label="Insert image"
           onPress={() => {
-            const src = window.prompt("Image URL");
+            const src = safeImageUrl(window.prompt("Image URL") ?? "");
             if (!src) return;
             const alt = window.prompt("Alt text (required for SEO)") ?? "";
             editor.chain().focus().setImage({ src, alt }).run();

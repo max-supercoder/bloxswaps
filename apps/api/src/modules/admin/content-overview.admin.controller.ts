@@ -13,7 +13,7 @@ export class ContentOverviewAdminController {
 
   @Get()
   @SerializeOptions({ type: ContentOverviewResponseDto })
-  async getOverview() {
-    return await this.contentOverviewService.getOverview();
+  getOverview() {
+    return this.contentOverviewService.getOverview();
   }
 }

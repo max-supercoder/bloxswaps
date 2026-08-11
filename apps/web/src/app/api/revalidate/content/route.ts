@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { env } from "@web/env.mts";
 import {
   type PostTarget,
@@ -13,6 +14,16 @@ import { NextResponse } from "next/server";
 const badRequest = (message: string) =>
   NextResponse.json({ message }, { status: 400 });
 
+// The route is unauthenticated apart from this header, so the comparison is length-safe and
+// constant-time — `!==` leaks the shared secret a byte at a time to anyone who can time it.
+const isAuthorised = (provided: string | null) => {
+  if (!provided) return false;
+
+  const a = Buffer.from(provided);
+  const b = Buffer.from(env.REVALIDATE_SECRET);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
 const isPostTarget = (value: unknown): value is PostTarget => {
   const target = value as PostTarget | null;
   return (
@@ -26,7 +37,7 @@ const isPostTarget = (value: unknown): value is PostTarget => {
 };
 
 export async function POST(request: Request) {
-  if (request.headers.get("secret") !== env.REVALIDATE_SECRET)
+  if (!isAuthorised(request.headers.get("secret")))
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
   let body: unknown;

@@ -42,33 +42,33 @@ export class PostAdminController {
 
   @Get()
   @SerializeOptions({ type: OffsetPaginatedPostsResponseDto })
-  async listPosts(
+  listPosts(
     @Query(new ValidationPipe({ transform: true })) query: PostListQueryDto,
   ) {
-    return await this.postService.listPosts(query);
+    return this.postService.listPosts(query);
   }
 
   @HttpPost()
   @SerializeOptions({ type: PostResponseDto })
-  async createPost(
+  createPost(
     @Body(new ValidationPipe({ transform: true })) args: CreatePostRequestDto,
   ) {
-    return await this.postService.createPost(args);
+    return this.postService.createPost(args);
   }
 
   @Get(":postId")
   @SerializeOptions({ type: PostResponseDto })
-  async getPost(@Param("postId") postId: Post["id"]) {
-    return await this.postService.getPost(postId);
+  getPost(@Param("postId") postId: Post["id"]) {
+    return this.postService.getPost(postId);
   }
 
   @Patch(":postId")
   @SerializeOptions({ type: PostResponseDto })
-  async updatePost(
+  updatePost(
     @Param("postId") postId: Post["id"],
     @Body(new ValidationPipe({ transform: true })) args: UpdatePostRequestDto,
   ) {
-    return await this.postService.updatePost(postId, args);
+    return this.postService.updatePost(postId, args);
   }
 
   @Delete(":postId")
@@ -79,63 +79,55 @@ export class PostAdminController {
   /** Backs both Publish and Update — the latter is the same action on an already-live post. */
   @HttpPost(":postId/publish")
   @SerializeOptions({ type: PostResponseDto })
-  async publishPost(@Param("postId") postId: Post["id"]) {
-    return await this.postService.publish(postId);
+  publishPost(@Param("postId") postId: Post["id"]) {
+    return this.postService.publish(postId);
   }
 
   @Patch(":postId/status")
   @SerializeOptions({ type: PostResponseDto })
-  async updateStatus(
+  updateStatus(
     @Param("postId") postId: Post["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: UpdatePostStatusRequestDto,
   ) {
-    return await this.postService.updateStatus(postId, args);
+    return this.postService.updateStatus(postId, args);
   }
 
   @Get(":postId/translations")
   @SerializeOptions({ type: LocaleTranslationStatusResponseDto })
-  async getTranslationStatuses(@Param("postId") postId: Post["id"]) {
-    return await this.postService.getTranslationStatuses(postId);
+  getTranslationStatuses(@Param("postId") postId: Post["id"]) {
+    return this.postService.getTranslationStatuses(postId);
   }
 
   @Put(":postId/translations")
   @SerializeOptions({ type: PostTranslationResponseDto })
-  async upsertTranslation(
+  upsertTranslation(
     @Param("postId") postId: Post["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: UpsertPostTranslationRequestDto,
     @Session() session: AuthenticatedSession,
   ) {
-    return await this.postService.upsertTranslation(
-      postId,
-      args,
-      session.user.id,
-    );
+    return this.postService.upsertTranslation(postId, args, session.user.id);
   }
 
   @HttpPost(":postId/translations/translate")
   @SerializeOptions({ type: TranslatePostResultResponseDto })
-  async translatePost(
+  translatePost(
     @Param("postId") postId: Post["id"],
     @Body(new ValidationPipe({ transform: true }))
     args: TranslatePostRequestDto,
   ) {
-    return await this.translationService.translatePost(postId, args);
+    return this.translationService.translatePost(postId, args);
   }
 
   @HttpPost(":postId/translations/:locale/approve")
   @SerializeOptions({ type: PostTranslationResponseDto })
-  async approveTranslation(
+  approveTranslation(
     @Param("postId") postId: Post["id"],
     @Param("locale") locale: PostTranslation["locale"],
     @Session() session: AuthenticatedSession,
   ) {
-    return await this.postService.approveTranslation(
-      postId,
-      locale,
-      session.user.id,
-    );
+    return this.postService.approveTranslation(postId, locale, session.user.id);
   }
 
   @Delete(":postId/translations/:locale")
@@ -148,7 +140,7 @@ export class PostAdminController {
 
   @Get(":postId/revisions")
   @SerializeOptions({ type: PostRevisionResponseDto })
-  async listRevisions(@Param("postId") postId: Post["id"]) {
-    return await this.postService.listRevisions(postId);
+  listRevisions(@Param("postId") postId: Post["id"]) {
+    return this.postService.listRevisions(postId);
   }
 }

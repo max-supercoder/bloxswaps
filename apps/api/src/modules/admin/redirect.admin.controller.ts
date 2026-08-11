@@ -20,17 +20,17 @@ export class RedirectAdminController {
 
   @Get()
   @SerializeOptions({ type: RedirectResponseDto })
-  async listRedirects() {
-    return await this.redirectService.listRedirects();
+  listRedirects() {
+    return this.redirectService.listRedirects();
   }
 
   @Post()
   @SerializeOptions({ type: RedirectResponseDto })
-  async createRedirect(
+  createRedirect(
     @Body(new ValidationPipe({ transform: true }))
     args: CreateRedirectRequestDto,
   ) {
-    return await this.redirectService.createRedirect(args);
+    return this.redirectService.createRedirect(args);
   }
 
   @Delete(":redirectId")

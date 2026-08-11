@@ -1,10 +1,7 @@
-import type {
-  Author,
-  Category,
-  CategoryTranslation,
-} from "@bloxswaps/database";
+import type { Author, Category } from "@bloxswaps/database";
 import type {
   AuthorResponseDto,
+  CategoryResponseDto,
   OffsetPaginatedPublicPostsResponseDto,
   PublicPageResponseDto,
   PublicPostListItemResponseDto,
@@ -17,10 +14,9 @@ import { env } from "@web/env.mts";
 // barrel is pulled into the client bundle, and these are Server Component / proxy only.
 
 // The category endpoints include every locale's translation and let the caller pick, so one
-// cached response serves all 21 locales instead of 21 near-identical ones.
-export type CategoryWithTranslations = Category & {
-  translations: CategoryTranslation[];
-};
+// cached response serves all 21 locales instead of 21 near-identical ones. Typed from the
+// response DTO, not the Prisma model — the DTO is what the route actually serialises.
+export type CategoryWithTranslations = CategoryResponseDto;
 
 interface ContentFetchOptions {
   tags?: string[];
@@ -70,14 +66,23 @@ export const getPublishedPosts = (
   locale: PublicPostResponseDto["locale"],
   page = 1,
   pageSize = 20,
-  categorySlug?: Category["slug"],
-) =>
-  getContent<OffsetPaginatedPublicPostsResponseDto>(
-    `/posts/${locale}?page=${page}&pageSize=${pageSize}${
-      categorySlug ? `&categorySlug=${encodeURIComponent(categorySlug)}` : ""
-    }`,
+  filters: {
+    categorySlug?: Category["slug"];
+    authorSlug?: Author["slug"];
+  } = {},
+) => {
+  const query = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+    ...(filters.categorySlug ? { categorySlug: filters.categorySlug } : {}),
+    ...(filters.authorSlug ? { authorSlug: filters.authorSlug } : {}),
+  });
+
+  return getContent<OffsetPaginatedPublicPostsResponseDto>(
+    `/posts/${locale}?${query}`,
     { tags: [CONTENT_TAGS.posts] },
   );
+};
 
 export const getFeaturedPosts = (locale: PublicPostResponseDto["locale"]) =>
   getContent<PublicPostListItemResponseDto[]>(`/posts/${locale}/featured`, {
