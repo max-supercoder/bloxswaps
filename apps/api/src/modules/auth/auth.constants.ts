@@ -1,3 +1,5 @@
+import type { Prisma } from "@bloxswaps/database";
+
 // Session length in ms - set to 400 days as this is the max cookie length in chrome
 export const SESSION_TTL = 400 * 24 * 60 * 60 * 1000;
 
@@ -12,6 +14,15 @@ export const FRIEND_CHALLENGE_TTL = 5 * 60 * 1000;
 
 // How many bots a user has to friend to prove they own the account they are claiming
 export const FRIEND_CHALLENGE_BOT_COUNT = 3;
+
+// What a login challenge needs of a bot: what to show the user, plus the cookie its friendship
+// calls are made with. Shared by both challenge queries so the shape is stated once.
+export const CHALLENGE_BOT_SELECT = {
+  id: true,
+  name: true,
+  image: true,
+  cookie: { take: 1, select: { cookie: true } },
+} satisfies Prisma.BotSelect;
 
 // Words to choose from to create passphrase
 export const PASSPHRASE_WORDS = [

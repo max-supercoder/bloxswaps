@@ -1,12 +1,14 @@
 import {
+  CHALLENGE_BOT_SELECT,
   FRIEND_CHALLENGE_BOT_COUNT,
   FRIEND_CHALLENGE_TTL,
   PASSPHRASE_LENGTH,
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
 } from "@api/src/modules/auth/auth.constants";
+import type { ChallengeBot } from "@api/src/modules/auth/auth.types";
 import { checkImpersonation, DAY_MS, LoginMethod } from "@bloxswaps/common";
-import { Prisma, type User } from "@bloxswaps/database";
+import type { User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
 import {
@@ -18,19 +20,6 @@ import {
 } from "@nestjs/common";
 import { addMilliseconds } from "date-fns";
 import { UserService } from "../user/user.service";
-
-// What a login challenge needs of a bot: what to show the user, plus the cookie its friendship calls
-// are made with. Shared by both queries so the shape is stated once and the cookie never leaves here.
-const CHALLENGE_BOT_SELECT = {
-  id: true,
-  name: true,
-  image: true,
-  cookie: { take: 1, select: { cookie: true } },
-} satisfies Prisma.BotSelect;
-
-type ChallengeBot = Prisma.BotGetPayload<{
-  select: typeof CHALLENGE_BOT_SELECT;
-}>;
 
 @Injectable()
 export class AuthService {
@@ -95,7 +84,7 @@ export class AuthService {
   async verifyLogin(
     robloxUsername: User["robloxUsername"],
     loginMethod: LoginMethod = LoginMethod.Passphrase,
-  ) {
+  ): Promise<User> {
     if (loginMethod === LoginMethod.FriendRequest) {
       // The partial lookup skips the profile read, which restricted accounts cannot serve
       const robloxUser =
@@ -273,7 +262,9 @@ export class AuthService {
 
   // Identify by roblox ID since usernames can change. The name refreshes every login;
   // the avatar is (re)fetched on signup and at most once a day thereafter.
-  private async findOrCreateUser(robloxUser: RobloxApi.RobloxIdentity) {
+  private async findOrCreateUser(
+    robloxUser: RobloxApi.RobloxIdentity,
+  ): Promise<User> {
     const robloxUserId = robloxUser.id.toString();
     const existing = await this.prisma.user.findUnique({
       where: { robloxUserId },
