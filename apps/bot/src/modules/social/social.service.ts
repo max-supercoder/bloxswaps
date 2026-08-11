@@ -121,6 +121,11 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       this.friendRequestService.startRefreshInterval(() =>
         this.getLobbyOwners().then((owners) => owners.map((o) => o.id)),
       );
+      // The socket can stop delivering without ever reporting an error, so the accept path does not
+      // depend on it alone
+      this.friendRequestService.startPendingSweep(() =>
+        this.getLobbyOwners().then((owners) => owners.map((o) => o.id)),
+      );
 
       this.startFriendCleanupInterval();
       this.cleanFriends().catch((err) =>

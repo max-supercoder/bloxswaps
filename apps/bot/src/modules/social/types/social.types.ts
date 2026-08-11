@@ -24,6 +24,7 @@ export interface IntervalConfig {
   listenerRefresh: number;
   lobbyStatusPoll: number;
   recoveryService: number;
+  pendingRequestSweep: number;
 }
 
 export interface CacheConfig {

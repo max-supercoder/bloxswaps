@@ -2,6 +2,7 @@ import {
   APIS_HOST,
   ASSET_THUMBNAIL_SIZE,
   BLOCKED_USERS_PAGE_SIZE,
+  FRIEND_REQUEST_PAGE_SIZE,
   FRIENDS_HOST,
   GAMEJOIN_HOST,
   GAMES_HOST,
@@ -20,6 +21,7 @@ import type {
   AuthenticatedUser,
   Friend,
   JoinProbe,
+  PendingFriendRequest,
   PrivateServer,
   RobloxClientConfig,
   UserInfo,
@@ -174,6 +176,27 @@ export class RobloxClient {
       cookie,
       needsCsrf: true,
     });
+  }
+
+  /**
+   * The account's pending received friend requests, newest first. One page only: this backs a poll
+   * that runs beside the notification socket, so it needs the recent tail rather than the archive,
+   * and `/v1/my/friends/requests` bills against a 100-per-60s per-account bucket.
+   */
+  async getFriendRequests(
+    cookie: string,
+    limit: number = FRIEND_REQUEST_PAGE_SIZE,
+  ): Promise<PendingFriendRequest[]> {
+    const { data } = await request<ListEnvelope<PendingFriendRequest>>(
+      this.ctx,
+      {
+        host: FRIENDS_HOST,
+        path: `/v1/my/friends/requests?limit=${limit}`,
+        method: "GET",
+        cookie,
+      },
+    );
+    return data.data ?? [];
   }
 
   async acceptFriendRequest(userId: number, cookie: string): Promise<void> {
