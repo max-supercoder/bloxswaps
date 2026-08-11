@@ -3,6 +3,7 @@
 import type { Bot } from "@bloxswaps/database";
 import { CreateBotDialog } from "@botops/src/components/emulators/create-bot-dialog";
 import { HostBoard } from "@botops/src/components/emulators/host-board";
+import { HostGrid } from "@botops/src/components/hosts/host-grid";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { FilterChip } from "@botops/src/components/ui/filter-chip";
 import { Panel } from "@botops/src/components/ui/panel";
@@ -60,6 +61,10 @@ export function EmulatorsScreen() {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* The hosts these emulators run on. Same useFleet snapshot as the board below, so the two
+          can never disagree mid-render. */}
+      <HostGrid />
+
       <div className="flex flex-wrap items-center gap-2">
         {data.hosts.map((entry) => (
           <FilterChip

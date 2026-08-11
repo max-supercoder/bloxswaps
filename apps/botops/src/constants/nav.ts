@@ -5,7 +5,6 @@ import type { Route } from "next";
 export const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: "Gauge", counter: null },
   { href: "/fleet", label: "Fleet", icon: "ListDashes", counter: "bots" },
-  { href: "/hosts", label: "Hosts", icon: "HardDrives", counter: null },
   {
     href: "/emulators",
     label: "Emulators",

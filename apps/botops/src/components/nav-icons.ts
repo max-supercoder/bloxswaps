@@ -3,7 +3,6 @@ import type { Icon } from "@phosphor-icons/react";
 import {
   DeviceMobileIcon,
   GaugeIcon,
-  HardDrivesIcon,
   ListDashesIcon,
 } from "@phosphor-icons/react";
 
@@ -11,6 +10,5 @@ import {
 export const NAV_ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], Icon> = {
   Gauge: GaugeIcon,
   ListDashes: ListDashesIcon,
-  HardDrives: HardDrivesIcon,
   DeviceMobile: DeviceMobileIcon,
 };
