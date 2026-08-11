@@ -7,6 +7,12 @@ export const PASSPHRASE_LENGTH = 15;
 // The TTL of a passphrase in ms. How long they have to use a passphrase to log in before it expires - set to 5 minutes
 export const PASSPHRASE_TTL = 5 * 60 * 1000;
 
+// How long a friend request challenge is valid for before it expires - set to 5 minutes
+export const FRIEND_CHALLENGE_TTL = 5 * 60 * 1000;
+
+// How many bots a user has to friend to prove they own the account they are claiming
+export const FRIEND_CHALLENGE_BOT_COUNT = 2;
+
 // Words to choose from to create passphrase
 export const PASSPHRASE_WORDS = [
   "time",

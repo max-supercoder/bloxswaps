@@ -20,6 +20,7 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
   intervals: {
     friendCleanup: 30 * 60 * 1000, // 30 minutes
+    friendRequestCleanup: 24 * 60 * 60 * 1000, // 1 day
     listenerRefresh: 60 * 60 * 1000, // 1 hour
     lobbyStatusPoll: 10 * 60 * 1000, // 10 minutes
     recoveryService: 5 * 60 * 1000, // 5 minutes
