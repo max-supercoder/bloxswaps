@@ -192,6 +192,7 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
           host={host}
           instance={wiring}
           onClose={() => setWiring(null)}
+          onStarted={onJob}
         />
       )}
     </div>

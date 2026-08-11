@@ -8,7 +8,10 @@ import {
 } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import { formatHostPort } from "@botops/src/lib/format";
 import type { BotState } from "@botops/src/types/bot-state";
-import type { EmulatorInstance } from "@botops/src/types/emulator";
+import type {
+  EmulatorInstance,
+  ProvisionJob,
+} from "@botops/src/types/emulator";
 import type { HostState } from "@botops/src/types/host-state";
 import { Button, cn, Input, Label, Modal, TextField } from "@heroui/react";
 import { LinkSimpleIcon } from "@phosphor-icons/react";
@@ -29,6 +32,8 @@ interface WiringDialogProps {
   // Every bot on the roster — the point of rewiring is to move one onto this host
   bots: BotState[];
   onClose: () => void;
+  // A rename runs as a host job, so the board follows it in JobPanel like any other
+  onStarted: (jobId: ProvisionJob["jobId"]) => void;
 }
 
 export function WiringDialog({
@@ -36,6 +41,7 @@ export function WiringDialog({
   instance,
   bots,
   onClose,
+  onStarted,
 }: WiringDialogProps) {
   const [botId, setBotId] = useState<Bot["id"] | null>(null);
   // Null until the operator edits it, so the field keeps following whichever bot is picked
@@ -163,11 +169,14 @@ export function WiringDialog({
                     // would leave the host list naming a bot that drives something else
                     onSuccess: () => {
                       if (!willRename) return;
-                      rename.mutate({
-                        index: instance.index,
-                        ip: host.ip,
-                        name: nextName,
-                      });
+                      rename.mutate(
+                        {
+                          index: instance.index,
+                          ip: host.ip,
+                          name: nextName,
+                        },
+                        { onSuccess: ({ jobId }) => onStarted(jobId) },
+                      );
                     },
                   },
                 );

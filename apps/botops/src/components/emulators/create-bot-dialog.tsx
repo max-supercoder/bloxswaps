@@ -204,7 +204,10 @@ export function CreateBotDialog({
       ? fleet?.bots.find((bot) => bot.ip === ip && bot.adbPort === adbPort)
       : undefined;
 
-  const canSubmit = problems.length === 0 && !create.isPending;
+  // A check in flight is about to answer the one question that decides this create, so submitting
+  // through it would race the verdict. A cookie never checked is fine — the route resolves it too.
+  const canSubmit =
+    problems.length === 0 && !check.isPending && !create.isPending;
 
   const runCookieCheck = () => {
     const value = rawCookie.trim();

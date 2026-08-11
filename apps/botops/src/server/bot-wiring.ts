@@ -36,8 +36,8 @@ export const setBotWiring = async (
   adbPort: NonNullable<Bot["adbPort"]>,
 ): Promise<BotWiring> => {
   // One emulator answers one bot, so this port is taken off whoever else held it — never off this
-  // bot itself, or a no-op rewire would clear the port it is being pointed at. Both writes share a
-  // transaction so a rewire that finds no such bot leaves the previous holder untouched.
+  // bot itself, or a no-op rewire would clear the port it is being pointed at. The 404 is thrown
+  // inside the transaction: after it commits, the previous holder has already lost its port.
   const { bot, displaced } = await getPrisma().$transaction(async (tx) => {
     const released = await releaseAdbPort(tx, ip, adbPort, botId);
     const [row] = await tx.bot.updateManyAndReturn({
@@ -45,9 +45,9 @@ export const setBotWiring = async (
       data: { ip, adbPort },
       select: { id: true },
     });
+    if (!row) throw new RouteError(`No bot ${botId} on the roster`, 404);
     return { bot: row, displaced: released };
   });
-  if (!bot) throw new RouteError(`No bot ${botId} on the roster`, 404);
 
   return {
     botId: bot.id,
