@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Περίληψη άρθρου",
         "DEFAULT_COVER_IMAGE_ALT": "Εικόνα εξωφύλλου ανάρτησης ιστολογίου",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Μπορεί επίσης να σας ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "ενδιαφέρει",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Τελευταία ενημέρωση ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Άρθρα",
-        "ARTICLE_BADGE": "Άρθρο",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Σχετική εικόνα ανάρτησης",
         "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>",
         "TAGS_LABEL": "Ετικέτες"
       },

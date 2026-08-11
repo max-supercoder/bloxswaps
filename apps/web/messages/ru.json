@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Краткое содержание статьи",
         "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Вам также может ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "понравиться",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Последние ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "статьи",
-        "ARTICLE_BADGE": "Статья",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста",
         "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>",
         "TAGS_LABEL": "Теги"
       },

@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Resumen del artículo",
         "DEFAULT_COVER_IMAGE_ALT": "Imagen de portada",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "También le puede ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
-        "ARTICLE_BADGE": "Artículo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada",
         "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes",
         "TAGS_LABEL": "Etiquetado con"
       },

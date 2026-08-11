@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Samenvatting van het artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Misschien vind je dit ook ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Interessant",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post",
         "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>",
         "TAGS_LABEL": "Getagd met"
       },

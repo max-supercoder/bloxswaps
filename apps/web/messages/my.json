@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Ringkasan Artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan pos blog",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Anda Mungkin Juga ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terkini",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan",
         "FAQ_TITLE": "<accent>Soalan</accent> Lazim",
         "TAGS_LABEL": "Ditandakan dengan"
       },

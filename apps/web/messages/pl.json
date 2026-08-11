@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Podsumowanie artykułu",
         "DEFAULT_COVER_IMAGE_ALT": "Obraz okładki posta na blogu",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Może Ci się również ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "spodobać",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Najnowsze ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artykuły",
-        "ARTICLE_BADGE": "Artykuł",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Powiązany obraz postu",
         "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>",
         "TAGS_LABEL": "Oznaczone tagiem"
       },

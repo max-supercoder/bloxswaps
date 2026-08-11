@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Ringkasan Artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Gambar sampul post blog",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Mungkin Anda Juga ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terbaru",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait",
         "FAQ_TITLE": "<accent>Pertanyaan</accent> yang Sering Diajukan",
         "TAGS_LABEL": "Ditandai dengan"
       },

@@ -64,8 +64,19 @@ const HEADING_CLASS = {
   h6: "mt-6 mb-2 text-sm font-semibold uppercase tracking-[0.06em] text-muted",
 } as const;
 
+const OL_MARKER_CLASS = {
+  "1": "[&>li]:before:[content:counter(list-item)]",
+  a: "[&>li]:before:[content:counter(list-item,lower-alpha)]",
+  A: "[&>li]:before:[content:counter(list-item,upper-alpha)]",
+  i: "[&>li]:before:[content:counter(list-item,lower-roman)]",
+  I: "[&>li]:before:[content:counter(list-item,upper-roman)]",
+} as const;
+
+const OL_CLASS =
+  "my-7 list-none space-y-4 ps-0 [&>li]:relative [&>li]:ps-10 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.2em] [&>li]:before:flex [&>li]:before:size-6 [&>li]:before:items-center [&>li]:before:justify-center [&>li]:before:rounded-md [&>li]:before:bg-coral/15 [&>li]:before:text-sm [&>li]:before:font-semibold [&>li]:before:leading-none [&>li]:before:text-coral";
+
 const LINK_CLASS =
-  "font-medium text-accent-hover underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent";
+  "text-coral underline decoration-coral/40 underline-offset-4 transition-colors hover:decoration-coral";
 
 function anchoredHeading(
   Tag: keyof typeof HEADING_CLASS,
@@ -92,12 +103,10 @@ const defaultOptions = (
     ),
     [MARKS.ITALIC]: (text) => <em className="italic">{text}</em>,
     [MARKS.UNDERLINE]: (text) => (
-      <u className="underline decoration-accent/50 underline-offset-4">
-        {text}
-      </u>
+      <u className="underline decoration-coral/50 underline-offset-4">{text}</u>
     ),
     [MARKS.CODE]: (text) => (
-      <code className="rounded-md bg-surface-secondary px-1.5 py-0.5 font-mono text-[0.85em] text-accent-hover">
+      <code className="rounded-md bg-surface-secondary px-1.5 py-0.5 font-mono text-[0.85em] text-coral">
         {text}
       </code>
     ),
@@ -159,7 +168,7 @@ const defaultOptions = (
         </p>
       ),
     [BLOCKS.UL_LIST]: (_node, children) => (
-      <ul className="my-7 list-none space-y-4 ps-1 [&>li]:relative [&>li]:ps-6 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.62em] [&>li]:before:size-1.5 [&>li]:before:bg-accent [&>li]:before:content-['']">
+      <ul className="my-7 list-none space-y-4 ps-1 [&>li]:relative [&>li]:ps-6 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.62em] [&>li]:before:size-1.5 [&>li]:before:bg-coral [&>li]:before:content-['']">
         {children}
       </ul>
     ),
@@ -170,29 +179,11 @@ const defaultOptions = (
         type?: "1" | "a" | "A" | "i" | "I";
       };
 
-      const listStyleClass = (() => {
-        switch (type) {
-          case "a":
-            return "list-[lower-alpha]";
-          case "A":
-            return "list-[upper-alpha]";
-          case "i":
-            return "list-[lower-roman]";
-          case "I":
-            return "list-[upper-roman]";
-          default:
-            return "list-decimal";
-        }
-      })();
-
       return (
         <ol
           {...(start != null ? { start } : {})}
           {...(type != null ? { type } : {})}
-          className={cn(
-            listStyleClass,
-            "my-6 space-y-2.5 ps-6 marker:font-semibold marker:text-muted",
-          )}
+          className={cn(OL_CLASS, OL_MARKER_CLASS[type ?? "1"])}
         >
           {children}
         </ol>

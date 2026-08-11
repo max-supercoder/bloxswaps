@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Résumé de l'article",
         "DEFAULT_COVER_IMAGE_ALT": "Image de couverture de l'article de blog",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Vous pourriez aussi ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "apprécier",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Derniers ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articles",
-        "ARTICLE_BADGE": "Article",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Image du poste connexe",
         "FAQ_TITLE": "Foire aux <accent>questions</accent>",
         "TAGS_LABEL": "Mots-clés :"
       },

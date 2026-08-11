@@ -23,7 +23,7 @@ export function ArticleSummary({
         />
 
         <Accordion.Heading className="scroll-mt-28" id={headingId} level={2}>
-          <Accordion.Trigger className="flex w-full items-center justify-between gap-3 py-4 pe-5 ps-10 text-start text-xs font-semibold uppercase tracking-[0.12em] text-accent sm:pointer-events-none sm:py-5 sm:pe-6 sm:ps-11">
+          <Accordion.Trigger className="flex w-full items-center justify-between gap-3 py-4 pe-5 ps-10 text-start text-xs font-semibold uppercase tracking-[0.12em] text-coral sm:pointer-events-none sm:py-5 sm:pe-6 sm:ps-11">
             {label}
             <Accordion.Indicator className="shrink-0 text-muted sm:hidden" />
           </Accordion.Trigger>

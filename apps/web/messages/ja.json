@@ -739,7 +739,7 @@
         "TITLE": "目次",
         "ON_THIS_PAGE": "このページでは",
         "SECTION_NUMBER": "セクション {number}",
-        "PERCENT_READ": "<value>{percent, number}%</value> 読む",
+        "PERCENT_READ": "<value>{percent, number}%</value> 読了",
         "PROGRESS_LABEL": "読み進め状況",
         "SHOW_MORE": "{count, number} もっと見る",
         "SHOW_LESS": "表示を縮小"
@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "記事の概要",
         "DEFAULT_COVER_IMAGE_ALT": "ブログ記事のカバー画像",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "こちらも",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "おすすめ",
-        "LATEST_ARTICLES_TITLE_PREFIX": "最新",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "記事",
-        "ARTICLE_BADGE": "記事",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像",
         "FAQ_TITLE": "よくある<accent>質問</accent>",
         "TAGS_LABEL": "タグ"
       },

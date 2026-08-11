@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Sammanfattning av artikeln",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagsbild för blogginlägg",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Du kanske också ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "gillar",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Senaste ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artiklarna",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild för relaterat inlägg",
         "FAQ_TITLE": "Vanliga <accent>frågor</accent>",
         "TAGS_LABEL": "Taggad med"
       },

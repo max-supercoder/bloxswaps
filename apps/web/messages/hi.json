@@ -739,7 +739,7 @@
         "TITLE": "विषय-सूची",
         "ON_THIS_PAGE": "इस पृष्ठ पर",
         "SECTION_NUMBER": "अनुभाग {number}",
-        "PERCENT_READ": "<value>{percent, number}%</value> पढ़ें",
+        "PERCENT_READ": "<value>{percent, number}%</value> पढ़ा गया",
         "PROGRESS_LABEL": "पठन प्रगति",
         "SHOW_MORE": "{count, number} और अधिक दिखाएँ",
         "SHOW_LESS": "कम दिखाएँ"
@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "लेख सारांश",
         "DEFAULT_COVER_IMAGE_ALT": "ब्लॉग पोस्ट कवर इमेज",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "आपको यह भी ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "पसंद आ सकता है",
-        "LATEST_ARTICLES_TITLE_PREFIX": "नवीनतम ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "लेख",
-        "ARTICLE_BADGE": "लेख",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "संबंधित पोस्ट इमेज",
         "FAQ_TITLE": "अक्सर पूछे जाने वाले <accent>प्रश्न</accent>",
         "TAGS_LABEL": "टैग किए गए"
       },

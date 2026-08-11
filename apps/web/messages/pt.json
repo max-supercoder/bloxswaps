@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Resumo do artigo",
         "DEFAULT_COVER_IMAGE_ALT": "Imagem de capa do post do blogue",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Também pode ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "gostar",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Artigos mais ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "recentes",
-        "ARTICLE_BADGE": "Artigo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagem de postagem relacionada",
         "FAQ_TITLE": "<accent>Perguntas</accent> frequentes",
         "TAGS_LABEL": "Etiquetado com"
       },

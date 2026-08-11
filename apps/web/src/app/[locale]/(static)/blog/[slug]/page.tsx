@@ -509,7 +509,7 @@ export default async function BlogPostPage({
                     image.title || title || tContent("DEFAULT_COVER_IMAGE_ALT")
                   }
                   className="object-cover"
-                  loading="eager"
+                  preload
                   sizes="(min-width: 1280px) 912px, (min-width: 768px) 720px, 100vw"
                   src={image.url}
                 />
@@ -524,7 +524,7 @@ export default async function BlogPostPage({
               />
             )}
 
-            <div className="mt-10 [&>*:first-child]:mt-0">
+            <div className="mt-10 font-normal [&>*:first-child]:mt-0">
               {blogArticleBody}
             </div>
 

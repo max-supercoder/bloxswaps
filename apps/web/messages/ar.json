@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "ملخص المقال",
         "DEFAULT_COVER_IMAGE_ALT": "صورة غلاف المقال",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "قد يعجبك أيضاً ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "هذا",
-        "LATEST_ARTICLES_TITLE_PREFIX": "أحدث ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "المقالات",
-        "ARTICLE_BADGE": "مقال",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "صورة المقال ذي الصلة",
         "FAQ_TITLE": "<accent>الأسئلة</accent> الشائعة",
         "TAGS_LABEL": "تم وضع العلامة التالية عليها"
       },

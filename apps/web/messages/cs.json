@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Shrnutí článku",
         "DEFAULT_COVER_IMAGE_ALT": "Titulní obrázek příspěvku na blogu",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Mohlo by se vám také ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "líbit",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Nejnovější ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "články",
-        "ARTICLE_BADGE": "Článek",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Obrázek souvisejícího příspěvku",
         "FAQ_TITLE": "Časté <accent>dotazy</accent>",
         "TAGS_LABEL": "Štítky:"
       },

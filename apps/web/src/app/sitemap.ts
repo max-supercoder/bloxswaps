@@ -5,7 +5,7 @@ import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
 import { itemHrefSlug } from "../components/value-sheet/utils";
 import { routing } from "../i18n/routing";
 import { getSiteItemsCached } from "../lib/api/inventory";
-import type { Blog, Category, Tag } from "../lib/contentful/__generated/sdk";
+import type { Blog, Category } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
 import { ItemRarity } from "../utils/constants";
 import { authorNameToSlug } from "./[locale]/(static)/blog/_utils";
@@ -245,10 +245,10 @@ export default async function sitemap(props: {
     }
   }
 
-  const [blogs, categoriesPerLocale, tagsPerLocale] = await Promise.all([
+  const [blogs, categories, tags] = await Promise.all([
     cachedGetBlogs(locale),
-    Promise.all(routing.locales.map((loc) => cachedGetCategories(loc))),
-    Promise.all(routing.locales.map((loc) => cachedGetTags(loc))),
+    cachedGetCategories(locale),
+    cachedGetTags(locale),
   ]);
 
   for (const blog of blogs) {
@@ -261,32 +261,20 @@ export default async function sitemap(props: {
     });
   }
 
-  const allCategorySlugs = new Set<NonNullable<Category["slug"]>>();
-  for (const category of categoriesPerLocale.flat()) {
-    if (category.slug) {
-      allCategorySlugs.add(category.slug);
-    }
-  }
-
-  for (const categorySlug of allCategorySlugs) {
+  for (const category of categories) {
+    if (!category.slug) continue;
     sitemapEntries.push({
-      url: buildUrl(locale, `/blog/category/${categorySlug}`),
+      url: buildUrl(locale, `/blog/category/${category.slug}`),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.1,
     });
   }
 
-  const allTagSlugs = new Set<NonNullable<Tag["slug"]>>();
-  for (const tag of tagsPerLocale.flat()) {
-    if (tag.slug) {
-      allTagSlugs.add(tag.slug);
-    }
-  }
-
-  for (const tagSlug of allTagSlugs) {
+  for (const tag of tags) {
+    if (!tag.slug) continue;
     sitemapEntries.push({
-      url: buildUrl(locale, `/blog/tag/${tagSlug}`),
+      url: buildUrl(locale, `/blog/tag/${tag.slug}`),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.4,

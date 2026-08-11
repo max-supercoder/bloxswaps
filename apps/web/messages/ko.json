@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "기사 요약",
         "DEFAULT_COVER_IMAGE_ALT": "블로그 게시물 표지 이미지",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "함께 ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "즐겨보세요",
-        "LATEST_ARTICLES_TITLE_PREFIX": "최신 ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "게시물",
-        "ARTICLE_BADGE": "게시물",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "관련 게시물 이미지",
         "FAQ_TITLE": "자주 묻는 <accent>질문</accent>",
         "TAGS_LABEL": "태그:"
       },

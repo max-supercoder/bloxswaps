@@ -24,7 +24,7 @@ export function BlogFAQ({ items, title, rtl }: BlogFAQProps) {
       >
         {title}
       </h2>
-      <Accordion className="space-y-3" hideSeparator>
+      <Accordion className="space-y-3 font-normal" hideSeparator>
         {items.map((item) => (
           <FAQDisclosure
             key={item.sys.id}

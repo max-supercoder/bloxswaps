@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Makale Özeti",
         "DEFAULT_COVER_IMAGE_ALT": "Blog gönderisi kapak görseli",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Şunlar da İlginizi ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Çekebilir",
-        "LATEST_ARTICLES_TITLE_PREFIX": "En Son ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Makaleler",
-        "ARTICLE_BADGE": "Makale",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "İlgili gönderi görseli",
         "FAQ_TITLE": "Sıkça Sorulan <accent>Sorular</accent>",
         "TAGS_LABEL": "Etiketler"
       },

@@ -753,12 +753,6 @@
       "CONTENT": {
         "SUMMARY_LABEL": "Rezumatul articolului",
         "DEFAULT_COVER_IMAGE_ALT": "Imagine copertă postare blog",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "S-ar putea să îți ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "placă",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
-        "ARTICLE_BADGE": "Articol",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată",
         "FAQ_TITLE": "<accent>Întrebări</accent> frecvente",
         "TAGS_LABEL": "Etichetat cu"
       },
