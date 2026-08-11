@@ -1,17 +1,21 @@
 import type { Bot } from "@bloxswaps/database";
-import type { EmulatorAdbProbe } from "./emulator";
+import type { DisplacedBot, EmulatorAdbProbe } from "./emulator";
 
 /**
  * The operator pastes a cookie and picks a host; everything else about the bot's identity (Bot.id,
  * Bot.name) is Roblox's own word about that cookie. A bot cannot be created without one — its id IS
  * the account's numeric Roblox user id, and there is nowhere else it can be typed from.
+ *
+ * The link code is not here on purpose: it is read off the account's own VIP server at create time,
+ * so a bot cannot be registered against a code that was mistyped or belongs to a different server.
  */
 export interface CreateBotRequest {
   cookie: string;
   ip: Bot["ip"];
-  adbPort: NonNullable<Bot["adbPort"]>;
-  placeId?: string | null;
-  linkCode?: string | null;
+  // Optional: a bot can be registered before its emulator exists, and the column is nullable
+  adbPort?: Bot["adbPort"];
+  // Optional: defaults to MM2, the place the whole fleet runs
+  placeId?: Bot["placeId"];
 }
 
 export interface CreateBotResult {
@@ -19,8 +23,15 @@ export interface CreateBotResult {
     id: Bot["id"];
     name: Bot["name"];
     ip: Bot["ip"];
-    adbPort: NonNullable<Bot["adbPort"]>;
+    // Null when the operator left the port blank — the bot lands unwired
+    adbPort: Bot["adbPort"];
+    placeId: NonNullable<Bot["placeId"]>;
+    // Read off the account's VIP server, which was proven joinable before the bot was written
+    linkCode: NonNullable<Bot["linkCode"]>;
   };
-  // The row is written first and the probe follows — the same contract as wiring
-  probe: EmulatorAdbProbe;
+  // Empty unless this create took the port off someone — the console warns on what is in here
+  displaced: DisplacedBot[];
+  // The row is written first and the probe follows — the same contract as wiring. Null when no port
+  // was given: there is no device to probe.
+  probe: EmulatorAdbProbe | null;
 }

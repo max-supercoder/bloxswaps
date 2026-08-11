@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Μετάβαση μπροστά {count, number} σελίδες",
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}",
     "GOOGLE_PREFERRED_SOURCE": "Ορίστε το BloxSwaps ως προτιμώμενη πηγή"
   },
   "EARN_COINS_MODAL": {
@@ -735,16 +736,26 @@
         "UNTITLED_POST": "Αναρτηση χωρίς τίτλο"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Περιεχόμενα"
+        "TITLE": "Περιεχόμενα",
+        "ON_THIS_PAGE": "Σε αυτή τη σελίδα",
+        "SECTION_NUMBER": "Ενότητα {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> διαβάστε",
+        "PROGRESS_LABEL": "Πρόοδος ανάγνωσης",
+        "SHOW_MORE": "Εμφάνιση {count, number} περισσότερα",
+        "SHOW_LESS": "Εμφάνιση λιγότερων"
       },
       "ALSO_READ": {
         "TITLE": "Διαβάστε επίσης",
-        "VIEW_MORE": "Δείτε περισσότερα"
+        "VIEW_MORE": "Δείτε περισσότερα",
+        "PREVIOUS": "Προηγούμενο άρθρο",
+        "NEXT": "Επόμενο άρθρο"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Επιστροφή στο Blog",
-        "SUMMARY_LABEL": "Σύντομη περίληψη",
+        "SUMMARY_LABEL": "Περίληψη άρθρου",
         "DEFAULT_COVER_IMAGE_ALT": "Εικόνα εξωφύλλου ανάρτησης ιστολογίου",
+        "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>",
+        "TAGS_LABEL": "Ετικέτες",
+        "BACK_TO_BLOG": "Επιστροφή στο Blog",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Συγγραφέας",
         "BY_AUTHOR_PREFIX": "Από ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Μπορεί επίσης να σας ενδιαφέρει ",
@@ -752,12 +763,18 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Τελευταία ενημέρωση ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Άρθρα",
         "ARTICLE_BADGE": "Άρθρο",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Σχετική εικόνα ανάρτησης",
-        "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Σχετική εικόνα ανάρτησης"
       },
       "PREVIEW_MODE": {
         "TITLE": "Λειτουργία προεπισκόπησης ενεργή",
         "DESCRIPTION": "Προβάλλετε πρόχειρο περιεχόμενο."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Ήταν χρήσιμο αυτό το άρθρο;",
+        "YES": "Ναι",
+        "NO": "Όχι",
+        "THANKS_POSITIVE": "Ευχαριστώ, χαίρομαι που βοήθησε.",
+        "THANKS_NEGATIVE": "Ευχαριστούμε, θα το επεξεργαστούμε."
       }
     },
     "BLOG_INDEX": {
@@ -787,9 +804,6 @@
         "PREVIOUS": "Προηγούμενα άρθρα",
         "NEXT": "Επόμενα άρθρα"
       },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}"
-      },
       "SEARCH": {
         "PLACEHOLDER": "Οδηγοί αναζήτησης, τιμές, κωδικοί...",
         "CLEAR": "Καθαρή αναζήτηση",
@@ -806,6 +820,9 @@
       },
       "POST_CARD": {
         "BY_AUTHOR_PREFIX": "Από "
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}"
       }
     },
     "BLOG_CATEGORY": {
@@ -836,6 +853,31 @@
       "PAGINATION": {
         "PREVIOUS": "Προηγούμενο",
         "NEXT": "Επόμενο"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Δεν βρέθηκε ετικέτα",
+        "TAG_NOT_FOUND_DESCRIPTION": "Δεν βρέθηκε η ετικέτα που αναζητάτε.",
+        "TITLE": "{tag} - Οδηγοί & Νέα του Roblox",
+        "DESCRIPTION": "Δείτε όλα τα άρθρα του BloxSwaps με την ετικέτα {tag}. Βρείτε οδηγούς, συμβουλές και ενημερώσεις σχετικά με το {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Αρχική σελίδα",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Άρθρα <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner ετικέτας",
+        "DEFAULT_DESCRIPTION": "Όλα τα άρθρα με την ετικέτα {tag}, με τα πιο πρόσφατα πρώτα. Οι ετικέτες ομαδοποιούν τις αναρτήσεις ανά θέμα σε όλα τα παιχνίδια και τις κατηγορίες, έτσι ώστε οι σχετικοί οδηγοί να παραμένουν μαζί ανεξάρτητα από το πού έχουν δημοσιευτεί."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Αναρτήσεις με ετικέτα",
+        "DEFAULT_POST_IMAGE_ALT": "Εικόνα ανάρτησης"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Δεν βρέθηκαν αναρτήσεις με αυτήν την ετικέτα.",
+        "BACK_TO_BLOG_LINK": "Επιστροφή στο Blog"
       }
     },
     "BLOG_AUTHOR": {

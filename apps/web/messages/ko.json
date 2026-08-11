@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "{count, number}페이지 앞으로 이동",
       "PAGED_TITLE": "{title} - {page, number}페이지"
     },
+    "ARTICLE_COUNT": "{count, plural, other {게시글 #개}}",
     "GOOGLE_PREFERRED_SOURCE": "BloxSwaps를 선호하는 소스로 설정"
   },
   "EARN_COINS_MODAL": {
@@ -735,16 +736,26 @@
         "UNTITLED_POST": "제목 없는 게시물"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "목차"
+        "TITLE": "목차",
+        "ON_THIS_PAGE": "이 페이지에서",
+        "SECTION_NUMBER": "{number} 섹션",
+        "PERCENT_READ": "<value>{percent, number}%</value> 읽기",
+        "PROGRESS_LABEL": "읽기 진행 상황",
+        "SHOW_MORE": "{count, number} 더 보기",
+        "SHOW_LESS": "더 적게 보기"
       },
       "ALSO_READ": {
         "TITLE": "함께 읽기",
-        "VIEW_MORE": "더 보기"
+        "VIEW_MORE": "더 보기",
+        "PREVIOUS": "이전 기사",
+        "NEXT": "다음 기사"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "블로그로 돌아가기",
-        "SUMMARY_LABEL": "핵심 요약",
+        "SUMMARY_LABEL": "기사 요약",
         "DEFAULT_COVER_IMAGE_ALT": "블로그 게시물 표지 이미지",
+        "FAQ_TITLE": "자주 묻는 <accent>질문</accent>",
+        "TAGS_LABEL": "태그:",
+        "BACK_TO_BLOG": "블로그로 돌아가기",
         "DEFAULT_AUTHOR_IMAGE_ALT": "작성자",
         "BY_AUTHOR_PREFIX": "작성자: ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "함께 ",
@@ -752,12 +763,18 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "최신 ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "게시물",
         "ARTICLE_BADGE": "게시물",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "관련 게시물 이미지",
-        "FAQ_TITLE": "자주 묻는 <accent>질문</accent>"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "관련 게시물 이미지"
       },
       "PREVIEW_MODE": {
         "TITLE": "미리보기 모드 사용 중",
         "DESCRIPTION": "초안 콘텐츠를 보고 있습니다."
+      },
+      "FEEDBACK": {
+        "QUESTION": "이 글이 도움이 되었나요?",
+        "YES": "네",
+        "NO": "아니요",
+        "THANKS_POSITIVE": "감사합니다. 도움이 되었다니 다행입니다.",
+        "THANKS_NEGATIVE": "감사합니다. 이 부분을 수정해 보겠습니다."
       }
     },
     "BLOG_INDEX": {
@@ -787,9 +804,6 @@
         "PREVIOUS": "이전 게시물",
         "NEXT": "다음 게시물"
       },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {게시물 #개} other {게시물 #개}}"
-      },
       "SEARCH": {
         "PLACEHOLDER": "가이드, 가치, 코드 검색...",
         "CLEAR": "검색 지우기",
@@ -806,6 +820,9 @@
       },
       "POST_CARD": {
         "BY_AUTHOR_PREFIX": "작성자: "
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {게시물 #개} other {게시물 #개}}"
       }
     },
     "BLOG_CATEGORY": {
@@ -836,6 +853,31 @@
       "PAGINATION": {
         "PREVIOUS": "이전",
         "NEXT": "다음"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "태그를 찾을 수 없음",
+        "TAG_NOT_FOUND_DESCRIPTION": "찾으시는 태그를 찾을 수 없습니다.",
+        "TITLE": "{tag} - Roblox 가이드 및 뉴스",
+        "DESCRIPTION": "{tag} 태그가 지정된 모든 BloxSwaps 기사를 살펴보세요. {tag}과 관련된 가이드, 팁 및 업데이트를 찾아보세요."
+      },
+      "BREADCRUMBS": {
+        "HOME": "홈",
+        "BLOG": "블로그"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> 게시물",
+        "DEFAULT_TAG_IMAGE_ALT": "태그 배너",
+        "DEFAULT_DESCRIPTION": "{tag} 태그가 지정된 모든 글, 최신순으로 정렬. 태그는 게임과 카테고리를 넘나들며 주제에 따라 게시물을 그룹화하므로, 관련 가이드는 게시된 위치와 상관없이 한데 모아집니다."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "태그된 게시물",
+        "DEFAULT_POST_IMAGE_ALT": "게시물 이미지"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "이 태그가 포함된 게시물이 없습니다.",
+        "BACK_TO_BLOG_LINK": "블로그로 돌아가기"
       }
     },
     "BLOG_AUTHOR": {

@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, other {# artikel}}",
     "GOOGLE_PREFERRED_SOURCE": "Tetapkan BloxSwaps sebagai Sumber Utama"
   },
   "EARN_COINS_MODAL": {
@@ -735,16 +736,26 @@
         "UNTITLED_POST": "Pos Tanpa Tajuk"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Kandungan"
+        "TITLE": "Kandungan",
+        "ON_THIS_PAGE": "Pada halaman ini",
+        "SECTION_NUMBER": "Bahagian {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> baca",
+        "PROGRESS_LABEL": "Kemajuan pembacaan",
+        "SHOW_MORE": "Tunjukkan {count, number} lebih banyak",
+        "SHOW_LESS": "Tunjukkan kurang"
       },
       "ALSO_READ": {
         "TITLE": "Baca Juga",
-        "VIEW_MORE": "Lihat Lagi"
+        "VIEW_MORE": "Lihat Lagi",
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel seterusnya"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Kembali ke Blog",
-        "SUMMARY_LABEL": "Ringkasan Pantas",
+        "SUMMARY_LABEL": "Ringkasan Artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan pos blog",
+        "FAQ_TITLE": "<accent>Soalan</accent> Lazim",
+        "TAGS_LABEL": "Ditandakan dengan",
+        "BACK_TO_BLOG": "Kembali ke Blog",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Pengarang",
         "BY_AUTHOR_PREFIX": "Oleh ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Anda Mungkin Juga ",
@@ -752,12 +763,18 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terkini",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan",
-        "FAQ_TITLE": "<accent>Soalan</accent> Lazim"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod Pratonton Aktif",
         "DESCRIPTION": "Anda sedang melihat kandungan draf."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Adakah artikel ini membantu?",
+        "YES": "Ya",
+        "NO": "Tidak",
+        "THANKS_POSITIVE": "Terima kasih, saya gembira ia membantu.",
+        "THANKS_NEGATIVE": "Terima kasih, kami akan mengusahakannya."
       }
     },
     "BLOG_INDEX": {
@@ -787,9 +804,6 @@
         "PREVIOUS": "Artikel sebelumnya",
         "NEXT": "Artikel seterusnya"
       },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, other {# artikel}}"
-      },
       "SEARCH": {
         "PLACEHOLDER": "Panduan carian, nilai, kod...",
         "CLEAR": "Bersihkan carian",
@@ -806,6 +820,9 @@
       },
       "POST_CARD": {
         "BY_AUTHOR_PREFIX": "Oleh "
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, other {# artikel}}"
       }
     },
     "BLOG_CATEGORY": {
@@ -836,6 +853,31 @@
       "PAGINATION": {
         "PREVIOUS": "Sebelumnya",
         "NEXT": "Seterusnya"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag Tidak Ditemui",
+        "TAG_NOT_FOUND_DESCRIPTION": "Tag yang anda cari tidak dapat ditemui.",
+        "TITLE": "{tag} - Panduan & Berita Roblox",
+        "DESCRIPTION": "Layari semua artikel BloxSwaps yang ditandakan dengan {tag}. Dapatkan panduan, petua, dan kemas kini berkaitan {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Laman Utama",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Artikel <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag banner",
+        "DEFAULT_DESCRIPTION": "Setiap artikel yang ditandakan {tag}, yang terbaru dahulu. Tag mengelompokkan pos mengikut topik merentas permainan dan kategori, supaya panduan berkaitan kekal bersama tidak kira di mana ia diterbitkan."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Pos yang ditandakan",
+        "DEFAULT_POST_IMAGE_ALT": "Imej pos"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Tiada pos ditemui dengan tag ini.",
+        "BACK_TO_BLOG_LINK": "Kembali ke Blog"
       }
     },
     "BLOG_AUTHOR": {

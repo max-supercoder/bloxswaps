@@ -13,6 +13,8 @@ export interface ConfirmRequest {
   cta: string;
   // Required, so a bare "Are you sure?" with nothing under "What this touches" cannot be opened
   impacts: Impact[];
+  // Set on an action nothing can undo: the operator has to type this back before the CTA arms
+  confirmText?: string;
   onRun: () => void;
 }
 

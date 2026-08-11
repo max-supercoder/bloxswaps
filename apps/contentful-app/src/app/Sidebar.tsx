@@ -443,13 +443,13 @@ export default function Sidebar() {
         <section className={styles.section}>
           <h2 className={styles.heading}>Linked entries</h2>
           <p className={styles.note}>
-            A translated post falls back to the English author or category when
-            that language is missing here.
+            A translated post falls back to the English author, category or tag
+            when that language is missing here.
           </p>
           <ul className={styles.list}>
             {status.related.map((related) => (
               <RelatedRow
-                key={related.field}
+                key={related.entryId}
                 related={related}
                 busy={busy}
                 pending={run?.entryId === related.entryId}

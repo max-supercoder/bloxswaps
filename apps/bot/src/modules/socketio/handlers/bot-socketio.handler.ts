@@ -65,7 +65,9 @@ interface ProvisionEmulatorData extends EmulatorHostData {
   template?: EmulatorInstance["index"];
 }
 
-interface RenameEmulatorData extends EmulatorHostData {
+// One instance and the name it carries: the new one for a rename, the operator's confirmation of
+// the current one for a delete.
+interface EmulatorInstanceData extends EmulatorHostData {
   index?: EmulatorInstance["index"];
   name?: EmulatorInstance["name"];
 }
@@ -713,7 +715,7 @@ export class BotSocketIoHandler {
   };
 
   renameEmulator = async (
-    data: RenameEmulatorData | undefined,
+    data: EmulatorInstanceData | undefined,
     callback: (data: EmulatorResponse<ProvisionJob>) => void,
   ): Promise<void> => {
     try {
@@ -740,6 +742,40 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error renaming emulator: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  // Acks with a job id like the rest of the queue. The name is the operator's confirmation: the host
+  // refuses unless the instance at that index still carries it.
+  deleteEmulator = async (
+    data: EmulatorInstanceData | undefined,
+    callback: (data: EmulatorResponse<ProvisionJob>) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.ip) throw new Error("ip is required");
+      if (data.index === undefined) throw new Error("index is required");
+      if (!data.name) throw new Error("name is required");
+      this.logger.warn(
+        `Emulator ${data.index} (${data.name}) on ${data.ip} requested to be deleted`,
+      );
+
+      const job = await this.emulatorService.delete(
+        data.ip,
+        data.index,
+        data.name,
+      );
+
+      if (callback) callback({ success: true, data: job });
+    } catch (error) {
+      this.logger.error(
+        `Error deleting emulator ${data?.index} on ${data?.ip}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error deleting emulator: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
     }
   };

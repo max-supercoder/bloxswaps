@@ -22,6 +22,15 @@ export interface Friend {
   displayName: string;
 }
 
+/** A pending received friend request. `id` is the sender, the same value as friendRequest.senderId. */
+export interface PendingFriendRequest {
+  id: number;
+  friendRequest: {
+    sentAt: string;
+    senderId: number;
+  };
+}
+
 // Roblox presence.roblox.com userPresenceType values.
 export const PRESENCE_TYPE = {
   Offline: 0,

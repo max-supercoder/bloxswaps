@@ -139,6 +139,12 @@ const commandSchema = z.discriminatedUnion("name", [
     emulatorName: emulatorNameSchema,
   }),
   z.object({
+    name: z.literal("deleteEmulator"),
+    ip: hostIpSchema,
+    index: instanceIndexSchema,
+    emulatorName: emulatorNameSchema,
+  }),
+  z.object({
     name: z.literal("probeEmulatorAdb"),
     ip: hostIpSchema,
     adbPort: adbPortSchema,
@@ -148,7 +154,7 @@ const commandSchema = z.discriminatedUnion("name", [
 // The gateway takes the emulator's name as `name`, which is already this union's discriminant, so
 // it travels as emulatorName and is put back here — the one place a command becomes a payload.
 const wirePayload = (command: BotCommand): Record<string, unknown> => {
-  if (command.name === "renameEmulator") {
+  if (command.name === "renameEmulator" || command.name === "deleteEmulator") {
     const { ip, index, emulatorName } = command;
     return { ip, index, name: emulatorName };
   }

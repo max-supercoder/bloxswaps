@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Sumulong ng {count, number} page",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, other {# artikulo}}",
     "GOOGLE_PREFERRED_SOURCE": "Itakda ang BloxSwaps bilang Paboritong Pinagkukunan"
   },
   "EARN_COINS_MODAL": {
@@ -735,16 +736,26 @@
         "UNTITLED_POST": "Walang Pamagat na Post"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Nilalaman"
+        "TITLE": "Nilalaman",
+        "ON_THIS_PAGE": "Sa pahinang ito",
+        "SECTION_NUMBER": "Seksyon {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> basahin",
+        "PROGRESS_LABEL": "Pag-usad sa pagbabasa",
+        "SHOW_MORE": "Ipakita {count, number} pa",
+        "SHOW_LESS": "Ipakita nang mas kaunti"
       },
       "ALSO_READ": {
         "TITLE": "Basahin din",
-        "VIEW_MORE": "Tingnan Pa"
+        "VIEW_MORE": "Tingnan Pa",
+        "PREVIOUS": "Naunang artikulo",
+        "NEXT": "Susunod na artikulo"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Bumalik sa Blog",
-        "SUMMARY_LABEL": "Mabilis na Buod",
+        "SUMMARY_LABEL": "Buod ng Artikulo",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
+        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>",
+        "TAGS_LABEL": "May tag na",
+        "BACK_TO_BLOG": "Bumalik sa Blog",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
         "BY_AUTHOR_PREFIX": "Ni ",
         "RECOMMENDED_POSTS_TITLE_PREFIX": "Baka Magustuhan Mo Rin ",
@@ -752,12 +763,18 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
         "ARTICLE_BADGE": "Article",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image",
-        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",
         "DESCRIPTION": "Tinitingnan mo ang draft content."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Nakatulong ba ang artikulong ito?",
+        "YES": "Oo",
+        "NO": "Hindi",
+        "THANKS_POSITIVE": "Salamat, natutuwa akong nakatulong ito.",
+        "THANKS_NEGATIVE": "Salamat, aayusin namin ito."
       }
     },
     "BLOG_INDEX": {
@@ -787,9 +804,6 @@
         "PREVIOUS": "Mga nakaraang artikulo",
         "NEXT": "Susunod na mga artikulo"
       },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artikulo} other {# na artikulo}}"
-      },
       "SEARCH": {
         "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
         "CLEAR": "I-clear ang paghahanap",
@@ -806,6 +820,9 @@
       },
       "POST_CARD": {
         "BY_AUTHOR_PREFIX": "Ni "
+      },
+      "BROWSE_BY_GAME": {
+        "ARTICLE_COUNT": "{count, plural, one {# artikulo} other {# na artikulo}}"
       }
     },
     "BLOG_CATEGORY": {
@@ -836,6 +853,31 @@
       "PAGINATION": {
         "PREVIOUS": "Nakaraan",
         "NEXT": "Susunod"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Hindi Natagpuang Tag",
+        "TAG_NOT_FOUND_DESCRIPTION": "Hindi matagpuan ang tag na hinahanap mo.",
+        "TITLE": "{tag} - Mga Gabay at Balita sa Roblox",
+        "DESCRIPTION": "Mag-browse ng lahat ng artikulo ng BloxSwaps na may tag na {tag}. Maghanap ng mga gabay, tip, at mga update na may kaugnayan sa {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> Articles",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag ng banner",
+        "DEFAULT_DESCRIPTION": "Bawat artikulong may tag na {tag}, pinakabago muna. Pinagsasama ng mga tag ang mga post ayon sa paksa sa iba't ibang laro at kategorya, kaya nananatiling magkakasama ang mga kaugnay na gabay kahit saan man ito nailathala."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Mga post na may label",
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Walang natagpuang post na may tag na ito.",
+        "BACK_TO_BLOG_LINK": "Bumalik sa Blog"
       }
     },
     "BLOG_AUTHOR": {

@@ -31,6 +31,10 @@ export const MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST = 1;
 // Highest MuMu instance index a host is provisioned for - 127. MuMu enforces no ceiling; this sizes the adb firewall rule (ports are 16384 + 32*index) and is mirrored in mumu-common.ps1, which cannot import it.
 export const MAX_EMULATOR_INDEX = 127;
 
+// Each MuMu instance owns a 32-port adb block starting at 16384 + 32*index. The DB stores the block's first port as a bot's adb_port, and MuMu falls back to a later port in the same block when that one is busy - so any port inside a block belongs to that block's instance. Mirrored in mumu-common.ps1, which cannot import these.
+export const EMULATOR_ADB_PORT_BASE = 16384;
+export const EMULATOR_ADB_PORT_STRIDE = 32;
+
 // block-user reports `3;w=60` in x-ratelimit-limit — 3 per 60s per account
 export const ROBLOX_BLOCK_RATE_LIMIT = 3;
 // unblock-user reports `50;w=60` in x-ratelimit-limit — 50 per 60s per account

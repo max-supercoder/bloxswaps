@@ -3,7 +3,7 @@
 import type { Impact } from "@botops/src/lib/impact";
 import type { ConfirmRequest } from "@botops/src/stores/overlays";
 import type { Severity } from "@botops/src/types/severity";
-import { Button, cn, Modal } from "@heroui/react";
+import { Button, cn, Input, Label, Modal, TextField } from "@heroui/react";
 import type { Icon } from "@phosphor-icons/react";
 import {
   InfoIcon,
@@ -11,6 +11,7 @@ import {
   WarningIcon,
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
+import { useState } from "react";
 
 // An unmeasured line is muted like a benign one, so the icon carries the difference
 const IMPACT_ICON: Record<Severity, Icon> = {
@@ -32,6 +33,7 @@ interface ConfirmDialogProps {
   sub: ConfirmRequest["sub"];
   cta: ConfirmRequest["cta"];
   impacts: Impact[];
+  confirmText: ConfirmRequest["confirmText"];
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -57,9 +59,14 @@ export function ConfirmDialog({
   sub,
   cta,
   impacts,
+  confirmText,
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  const [typed, setTyped] = useState("");
+  // An action that asked for a typed confirmation stays disarmed until it reads back exactly
+  const armed = confirmText === undefined || typed === confirmText;
+
   return (
     <Modal.Backdrop isOpen onOpenChange={onCancel} variant="blur">
       <Modal.Container
@@ -90,13 +97,31 @@ export function ConfirmDialog({
                 <ImpactLine impact={impact} key={impact.text} />
               ))}
             </div>
+
+            {confirmText !== undefined && (
+              <TextField
+                className="mt-3.5 w-full"
+                onChange={setTyped}
+                value={typed}
+              >
+                <Label className="font-semibold text-[10px] text-muted uppercase tracking-[0.06em]">
+                  Type {confirmText} to confirm
+                </Label>
+                <Input autoFocus placeholder={confirmText} />
+              </TextField>
+            )}
           </Modal.Body>
 
           <Modal.Footer className="flex-row justify-end gap-2">
             <Button onPress={onCancel} size="sm" variant="ghost">
               Cancel
             </Button>
-            <Button onPress={onConfirm} size="sm" variant="primary">
+            <Button
+              isDisabled={!armed}
+              onPress={onConfirm}
+              size="sm"
+              variant="primary"
+            >
               {cta}
             </Button>
           </Modal.Footer>
