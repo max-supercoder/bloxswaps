@@ -66,18 +66,15 @@ export function ArticleSidebar({ children, articleId }: ArticleSidebarProps) {
       if (!frame) frame = requestAnimationFrame(apply);
     };
 
-    const observer = new ResizeObserver(() => {
-      articleHeight = article.offsetHeight;
-      pinnedHeight = pinned.offsetHeight;
-    });
-    observer.observe(article);
-    observer.observe(pinned);
-
     const onResize = () => {
       articleHeight = article.offsetHeight;
       pinnedHeight = pinned.offsetHeight;
       schedule();
     };
+
+    const observer = new ResizeObserver(onResize);
+    observer.observe(article);
+    observer.observe(pinned);
 
     apply();
     window.addEventListener("scroll", schedule, { passive: true });

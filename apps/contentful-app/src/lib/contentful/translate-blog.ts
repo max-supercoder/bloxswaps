@@ -111,15 +111,22 @@ async function localizedLinksByLocale(
     await Promise.all(
       asEntryLinks(value).map(async (link) => {
         const byLocale = new Map<string, EntryLink>();
-        const entry = await cma.getEntry(link.sys.id, cmaToken);
-        for (const alt of await fetchAlternates(entry, cmaToken)) {
-          const locale = localeCodeOf(alt);
-          if (locale) byLocale.set(locale, entryLink(alt.sys.id));
+        try {
+          const entry = await cma.getEntry(link.sys.id, cmaToken);
+          for (const alt of await fetchAlternates(entry, cmaToken)) {
+            const locale = localeCodeOf(alt);
+            if (locale) byLocale.set(locale, entryLink(alt.sys.id));
+          }
+          // Set last so the linked entry itself wins over an alternate claiming
+          // the same locale.
+          const sourceLocale = localeCodeOf(entry);
+          if (sourceLocale) byLocale.set(sourceLocale, entryLink(entry.sys.id));
+        } catch (error) {
+          // A deleted entry stays linked in the field — an empty map leaves the
+          // caller falling back to the source link.
+          if (!(error instanceof cma.CmaError) || error.status !== 404)
+            throw error;
         }
-        // Set last so the linked entry itself wins over an alternate claiming
-        // the same locale.
-        const sourceLocale = localeCodeOf(entry);
-        if (sourceLocale) byLocale.set(sourceLocale, entryLink(entry.sys.id));
 
         return [link.sys.id, byLocale] as const;
       }),
