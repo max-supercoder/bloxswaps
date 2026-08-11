@@ -437,7 +437,7 @@ export default async function BlogPostPage({
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
               {category && "title" in category && category.slug && (
                 <Link
-                  className="rounded-md bg-accent-soft/20 px-3 py-1.5 font-semibold text-accent-hover transition-colors duration-200 hover:bg-accent-soft/50"
+                  className="rounded-md bg-accent-soft/20 px-3 py-1.5 font-semibold text-coral transition-colors duration-200 hover:bg-accent-soft/50"
                   href={
                     `/${localePrefix}blog/category/${category.slug}` as Route
                   }

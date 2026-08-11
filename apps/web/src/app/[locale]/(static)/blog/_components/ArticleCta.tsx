@@ -24,7 +24,7 @@ export default function ArticleCta({
   const internalPath = path.replace(/^\//, "");
 
   return (
-    <section className="relative isolate flex h-48 shrink-0 flex-col overflow-hidden rounded-xl border border-white/8 bg-panel">
+    <section className="relative isolate flex h-48 shrink-0 flex-col overflow-hidden rounded-xl border border-[#E33C3C]/30 bg-panel">
       {imageUrl && (
         <>
           <Image
