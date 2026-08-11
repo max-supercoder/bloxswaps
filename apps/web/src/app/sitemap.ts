@@ -9,8 +9,12 @@ import type { Blog, Category } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
 import { ItemRarity } from "../utils/constants";
 import { authorNameToSlug } from "./[locale]/(static)/blog/_utils";
+import type { TagCollectionItem } from "./[locale]/(static)/blog/_utils/types";
 
 export const revalidate = 86400;
+
+// Contentful's per-request ceiling for a collection query.
+const CONTENTFUL_PAGE_LIMIT = 1000;
 
 export async function generateSitemaps() {
   return routing.locales.map((locale) => ({ id: locale }));
@@ -21,11 +25,10 @@ async function fetchCategories(locale: string) {
     const client = getContentfulClient({ preview: false });
     let skip = 0;
     const categories: Category[] = [];
-    const limit = 1000;
     let hasMore = true;
     while (hasMore) {
       const result = await client.GetCategoryCollection({
-        limit,
+        limit: CONTENTFUL_PAGE_LIMIT,
         preview: false,
         locale,
         skip,
@@ -36,10 +39,10 @@ async function fetchCategories(locale: string) {
         ) as unknown as Category[]),
       );
       const fetchedItems = result.categoryCollection?.items;
-      if (!fetchedItems || fetchedItems.length < limit) {
+      if (!fetchedItems || fetchedItems.length < CONTENTFUL_PAGE_LIMIT) {
         hasMore = false;
       }
-      skip += limit;
+      skip += CONTENTFUL_PAGE_LIMIT;
     }
     return categories;
   } catch (error) {
@@ -51,16 +54,45 @@ async function fetchCategories(locale: string) {
   }
 }
 
+async function fetchTags(locale: string) {
+  try {
+    const client = getContentfulClient({ preview: false });
+    let skip = 0;
+    const tags: TagCollectionItem[] = [];
+    let hasMore = true;
+    while (hasMore) {
+      const result = await client.GetTagCollection({
+        limit: CONTENTFUL_PAGE_LIMIT,
+        preview: false,
+        locale,
+        skip,
+      });
+      const fetchedItems = result.tagCollection?.items;
+      tags.push(...(fetchedItems?.filter((item) => !!item) ?? []));
+      if (!fetchedItems || fetchedItems.length < CONTENTFUL_PAGE_LIMIT) {
+        hasMore = false;
+      }
+      skip += CONTENTFUL_PAGE_LIMIT;
+    }
+    return tags;
+  } catch (error) {
+    console.error(
+      `Error fetching tags for sitemap (locale: ${locale}):`,
+      error,
+    );
+    return [];
+  }
+}
+
 async function fetchBlogs(locale: string) {
   try {
     const client = getContentfulClient({ preview: false });
     let skip = 0;
     const blogs: Blog[] = [];
-    const limit = 1000;
     let hasMore = true;
     while (hasMore) {
       const result = await client.GetBlogPostCollection({
-        limit,
+        limit: CONTENTFUL_PAGE_LIMIT,
         preview: false,
         locale,
         skip,
@@ -71,10 +103,13 @@ async function fetchBlogs(locale: string) {
         ) as unknown as Blog[]),
       );
       const fetchedBlogItems = result.blogCollection?.items;
-      if (!fetchedBlogItems || fetchedBlogItems.length < limit) {
+      if (
+        !fetchedBlogItems ||
+        fetchedBlogItems.length < CONTENTFUL_PAGE_LIMIT
+      ) {
         hasMore = false;
       }
-      skip += limit;
+      skip += CONTENTFUL_PAGE_LIMIT;
     }
     return blogs;
   } catch (error) {
@@ -91,6 +126,11 @@ const cachedGetCategories = unstable_cache(
   ["sitemap-categories"],
   { tags: ["contentful-categories"], revalidate: 86400 },
 );
+
+const cachedGetTags = unstable_cache(fetchTags, ["sitemap-tags"], {
+  tags: ["contentful-tags"],
+  revalidate: 86400,
+});
 
 const cachedGetBlogs = unstable_cache(fetchBlogs, ["sitemap-blogs"], {
   tags: ["contentful-blog-list"],
@@ -205,7 +245,12 @@ export default async function sitemap(props: {
     }
   }
 
-  const blogs = await cachedGetBlogs(locale);
+  const [blogs, categories, tags] = await Promise.all([
+    cachedGetBlogs(locale),
+    cachedGetCategories(locale),
+    cachedGetTags(locale),
+  ]);
+
   for (const blog of blogs) {
     if (!blog.slug) continue;
     sitemapEntries.push({
@@ -216,25 +261,23 @@ export default async function sitemap(props: {
     });
   }
 
-  const allCategorySlugs = new Set<string>();
-  for (const loc of routing.locales) {
-    const categoriesInLocale = await cachedGetCategories(loc);
-    for (const category of categoriesInLocale) {
-      if (category.slug) {
-        allCategorySlugs.add(category.slug);
-      }
-    }
-  }
-
-  for (const categorySlug of allCategorySlugs) {
-    const categoryBasePath = "/blog/category";
-    const categoryRoutePath = `${categoryBasePath}/${categorySlug}`;
-
+  for (const category of categories) {
+    if (!category.slug) continue;
     sitemapEntries.push({
-      url: buildUrl(locale, categoryRoutePath),
+      url: buildUrl(locale, `/blog/category/${category.slug}`),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.1,
+    });
+  }
+
+  for (const tag of tags) {
+    if (!tag.slug) continue;
+    sitemapEntries.push({
+      url: buildUrl(locale, `/blog/tag/${tag.slug}`),
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.4,
     });
   }
 

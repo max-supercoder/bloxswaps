@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "{count, number}ページ進む",
       "PAGED_TITLE": "{title} - {page, number}ページ"
     },
+    "ARTICLE_COUNT": "{count, plural, other {#件の記事}}",
     "GOOGLE_PREFERRED_SOURCE": "BloxSwapsを「優先ソース」に設定する"
   },
   "EARN_COINS_MODAL": {
@@ -735,29 +736,36 @@
         "UNTITLED_POST": "タイトル未設定の記事"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "目次"
+        "TITLE": "目次",
+        "ON_THIS_PAGE": "このページでは",
+        "SECTION_NUMBER": "セクション {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> 読了",
+        "PROGRESS_LABEL": "読み進め状況",
+        "SHOW_MORE": "{count, number} もっと見る",
+        "SHOW_LESS": "表示を縮小"
       },
       "ALSO_READ": {
         "TITLE": "こちらもおすすめ",
-        "VIEW_MORE": "もっと見る"
+        "VIEW_MORE": "もっと見る",
+        "PREVIOUS": "前の記事",
+        "NEXT": "次の記事"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "ブログに戻る",
-        "SUMMARY_LABEL": "要点",
+        "SUMMARY_LABEL": "記事の概要",
         "DEFAULT_COVER_IMAGE_ALT": "ブログ記事のカバー画像",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "著者",
-        "BY_AUTHOR_PREFIX": "著者：",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "こちらも",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "おすすめ",
-        "LATEST_ARTICLES_TITLE_PREFIX": "最新",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "記事",
-        "ARTICLE_BADGE": "記事",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像",
-        "FAQ_TITLE": "よくある<accent>質問</accent>"
+        "FAQ_TITLE": "よくある<accent>質問</accent>",
+        "TAGS_LABEL": "タグ"
       },
       "PREVIEW_MODE": {
         "TITLE": "プレビューモードが有効です",
         "DESCRIPTION": "下書きコンテンツを表示しています。"
+      },
+      "FEEDBACK": {
+        "QUESTION": "この記事は役に立ちましたか？",
+        "YES": "はい",
+        "NO": "いいえ",
+        "THANKS_POSITIVE": "ありがとうございます。お役に立ててよかったです。",
+        "THANKS_NEGATIVE": "ありがとうございます。こちらについては対応させていただきます。"
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +794,6 @@
       "CAROUSEL": {
         "PREVIOUS": "前の記事",
         "NEXT": "次の記事"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {#件の記事} other {#件の記事}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "ガイド、相場、コードを検索...",
@@ -836,6 +841,31 @@
       "PAGINATION": {
         "PREVIOUS": "前へ",
         "NEXT": "次へ"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "タグが見つかりません",
+        "TAG_NOT_FOUND_DESCRIPTION": "お探しのタグが見つかりませんでした。",
+        "TITLE": "{tag} - Roblox ガイド＆ニュース",
+        "DESCRIPTION": "{tag}のタグが付いたBloxSwapsの記事をすべて閲覧する。{tag}に関連するガイド、ヒント、最新情報を見つける。"
+      },
+      "BREADCRUMBS": {
+        "HOME": "ホーム",
+        "BLOG": "ブログ"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent>の記事",
+        "DEFAULT_TAG_IMAGE_ALT": "タグバナー",
+        "DEFAULT_DESCRIPTION": "{tag}のタグが付いたすべての記事。新しい順に表示。タグはゲームやカテゴリを横断してトピックごとに投稿をグループ化するため、関連するガイドは公開場所に関わらずまとめて表示されます。"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "タグ付き投稿",
+        "DEFAULT_POST_IMAGE_ALT": "記事画像"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "このタグが付いた投稿は見つかりませんでした。",
+        "BACK_TO_BLOG_LINK": "ブログに戻る"
       }
     },
     "BLOG_AUTHOR": {

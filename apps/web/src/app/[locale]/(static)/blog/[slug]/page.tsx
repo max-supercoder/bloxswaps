@@ -1,9 +1,9 @@
-// Assuming your seo utils are here
 import { toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
+import GooglePreferredSourceButton from "@web/src/components/GooglePreferredSourceButton";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
@@ -12,36 +12,104 @@ import {
   generateBreadcrumbListSchema,
   generateFaqPageSchema,
 } from "@web/src/utils/seo";
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import AlsoRead from "../_components/AlsoRead";
+import ArticleCta from "../_components/ArticleCta";
+import { ArticleFeedback } from "../_components/ArticleFeedback";
+import { ArticleSidebar } from "../_components/ArticleSidebar";
+import { ArticleSummary } from "../_components/ArticleSummary";
+import { ArticleToc } from "../_components/ArticleToc";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
 import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
-import GooglePreferredSource from "../_components/GooglePreferredSource";
+import { PublishedDate } from "../_components/PublishedDate";
 import {
   authorNameToSlug,
   getAllBlogPosts,
+  getArticleCta,
   getBlogPost,
   getFaqItems,
+  getPostTags,
   getRelatedPosts,
 } from "../_utils";
 import {
+  createHeadingIdAllocator,
   documentToPlainText,
   extractHeadings,
-  isRTL,
-  richTextOptions,
-  TableOfContents,
-} from "../_utils/BlogRenderer";
+} from "../_utils/blog-renderer";
+import type { ResolvedPostTag } from "../_utils/types";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
 
-// Anchor for the summary heading
 const SUMMARY_HEADING_ID = "quick-summary";
+const ARTICLE_BODY_ID = "article-body";
+
+function ArticleTags({
+  tags,
+  localePrefix,
+  label,
+}: {
+  tags: ResolvedPostTag[];
+  localePrefix: string;
+  label: string;
+}) {
+  return (
+    <nav aria-label={label}>
+      <ul className="flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <li key={tag.sys.id}>
+            <Link
+              className="inline-flex items-center gap-0.5 rounded-full bg-panel px-3.5 py-1.5 text-sm font-medium text-foreground/70 transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
+              href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
+            >
+              <span className="text-foreground/30">#</span>
+              {tag.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function AuthorAvatar({
+  name,
+  imageUrl,
+}: {
+  name: string;
+  imageUrl?: string | null;
+}) {
+  if (imageUrl) {
+    return (
+      <Image
+        alt={name}
+        className="size-10 shrink-0 rounded-full object-cover"
+        height={40}
+        src={imageUrl}
+        width={40}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden
+      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-soft-foreground"
+    >
+      {name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0))
+        .join("")
+        .toUpperCase()}
+    </span>
+  );
+}
 
 // Non-ASCII slugs (Cyrillic, Arabic) reach us percent-encoded; a malformed raw
 // path would throw in decodeURIComponent and surface as a 500, so fall back to
@@ -193,23 +261,40 @@ export default async function BlogPostPage({
     locale,
     namespace: "PAGES.BLOG_POST.BREADCRUMBS",
   });
-  const tToc = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_POST.TABLE_OF_CONTENTS",
-  });
   const tAlsoRead = await getTranslations({
     locale,
     namespace: "PAGES.BLOG_POST.ALSO_READ",
   });
 
-  const faqItems = getFaqItems(post);
+  const postTags = getPostTags(post);
+  // Optional — only rendered when an editor embeds a Cta entry in the body
+  const articleCta = getArticleCta(post);
+
+  // One allocator per page, consumed in render order, so no two anchors collide
+  const allocateHeadingId = createHeadingIdAllocator([
+    SUMMARY_HEADING_ID,
+    FAQ_HEADING_ID,
+  ]);
+  const bodyHeadings = body?.json
+    ? extractHeadings(body.json, allocateHeadingId)
+    : null;
+  const faqEntries = getFaqItems(post).map((item) => ({
+    ...item,
+    headingId: allocateHeadingId(item.question),
+  }));
 
   const headings = [
     ...(summary
-      ? [{ id: SUMMARY_HEADING_ID, text: tContent("SUMMARY_LABEL"), level: 2 }]
+      ? [
+          {
+            id: SUMMARY_HEADING_ID,
+            text: tContent("SUMMARY_LABEL"),
+            level: 2,
+          },
+        ]
       : []),
-    ...(body?.json ? extractHeadings(body.json) : []),
-    ...(faqItems.length
+    ...(bodyHeadings?.headings ?? []),
+    ...(faqEntries.length
       ? [
           {
             id: FAQ_HEADING_ID,
@@ -217,6 +302,11 @@ export default async function BlogPostPage({
             text: tContent.markup("FAQ_TITLE", { accent: (chunks) => chunks }),
             level: 2,
           },
+          ...faqEntries.map((item) => ({
+            id: item.headingId,
+            text: item.question,
+            level: 3,
+          })),
         ]
       : []),
   ];
@@ -283,10 +373,10 @@ export default async function BlogPostPage({
     "@graph": [
       blogPostingSchema,
       breadcrumbSchema,
-      ...(faqItems.length
+      ...(faqEntries.length
         ? [
             generateFaqPageSchema(
-              faqItems.map(({ question, answer }) => ({
+              faqEntries.map(({ question, answer }) => ({
                 question,
                 answer: documentToPlainText(answer.json),
               })),
@@ -298,67 +388,10 @@ export default async function BlogPostPage({
 
   const blogArticleBody = body?.json && (
     <ContentfulRichText
+      headingIds={bodyHeadings?.idByNode}
       json={body.json}
-      links={{
-        assets: {
-          block:
-            body.links?.assets?.block
-              ?.filter(
-                (b): b is NonNullable<typeof b> =>
-                  !!b && !!b.url && typeof b.url === "string",
-              )
-              .map((b) => ({
-                __typename: b.__typename,
-                // biome-ignore lint/style/noNonNullAssertion: <we know it's not null here>
-                url: b.url!,
-                title: b.title ?? undefined,
-                description: b.description ?? undefined,
-                width: b.width ?? undefined,
-                height: b.height ?? undefined,
-                sys: b.sys,
-              })) || [],
-        },
-        entries: {
-          block:
-            body.links?.entries?.block
-              ?.filter(
-                (e): e is NonNullable<typeof e> =>
-                  !!e && !!e.sys && !!e.__typename,
-              )
-              .map((e) => ({
-                __typename: e.__typename,
-                sys: e.sys,
-                ...(e.__typename === "Cta" && "url" in e && "content" in e
-                  ? {
-                      url: e.url ?? undefined,
-                      content: e.content ?? undefined,
-                    }
-                  : {}),
-              })) || [],
-          inline:
-            body.links?.entries?.inline
-              ?.filter(
-                (e): e is NonNullable<typeof e> =>
-                  !!e && !!e.sys && !!e.__typename,
-              )
-              .map((e) => ({
-                __typename: e.__typename,
-                sys: e.sys,
-                ...(e.__typename === "Cta" && "url" in e && "content" in e
-                  ? {
-                      url: e.url ?? undefined,
-                      content: e.content ?? undefined,
-                    }
-                  : {}),
-              })) || [],
-        },
-      }}
-      options={richTextOptions}
+      links={body.links}
     />
-  );
-
-  const blogTocBlock = headings.length > 0 && (
-    <TableOfContents headings={headings} translations={tToc} />
   );
 
   const blogAlsoReadBlock = relatedPosts.length > 0 && (
@@ -366,15 +399,17 @@ export default async function BlogPostPage({
       categorySlug={categorySlug}
       locale={locale}
       localePrefix={localePrefix}
+      nextLabel={tAlsoRead("NEXT")}
       posts={relatedPosts}
+      previousLabel={tAlsoRead("PREVIOUS")}
       title={tAlsoRead("TITLE")}
       viewMoreLabel={tAlsoRead("VIEW_MORE")}
     />
   );
 
   return (
-    <div className="min-h-screen py-24 mt-10">
-      <div className="relative mx-auto w-full max-w-432 px-4 sm:px-6">
+    <div className="min-h-screen mt-10 pb-24">
+      <div className="relative mx-auto w-full max-w-3xl px-4 sm:px-6 xl:max-w-352">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
         {/* Structured Data */}
@@ -391,168 +426,148 @@ export default async function BlogPostPage({
           ])}
         />
 
-        <div className="relative z-10 xl:ps-88 xl:pe-88">
-          <Breadcrumbs
-            items={breadcrumbItems}
-            locale={locale}
-            renderSchema={false}
-          />
+        <div className="relative z-10 xl:grid xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-x-20">
+          <article className="min-w-0" id={ARTICLE_BODY_ID}>
+            <Breadcrumbs
+              items={breadcrumbItems}
+              locale={locale}
+              renderSchema={false}
+            />
 
-          <Link
-            className="inline-flex items-center text-accent-hover hover:text-accent-hover transition-colors mb-8 group text-sm font-medium"
-            href={`/${locale === "en" ? "" : `${locale}/`}blog`}
-          >
-            <svg
-              className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-x-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <title>Back to blogs arrow</title>
-              <path
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-              />
-            </svg>
-            {tContent("BACK_TO_BLOG")}
-          </Link>
-
-          {image?.url && (
-            <div
-              className="relative w-full mb-8 rounded-xl overflow-hidden"
-              style={{ aspectRatio: coverAspectRatio }}
-            >
-              <Image
-                fill
-                alt={
-                  image.title || title || tContent("DEFAULT_COVER_IMAGE_ALT")
-                }
-                className="object-cover"
-                loading="eager"
-                src={image.url}
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-dark to-transparent opacity-70" />
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+              {category && "title" in category && category.slug && (
+                <Link
+                  className="rounded-md bg-accent-soft/20 px-3 py-1.5 font-semibold text-coral transition-colors duration-200 hover:bg-accent-soft/50"
+                  href={
+                    `/${localePrefix}blog/category/${category.slug}` as Route
+                  }
+                >
+                  {category.title}
+                </Link>
+              )}
+              {postTags.map((tag) => (
+                <Link
+                  key={tag.sys.id}
+                  className="rounded-md bg-panel px-3 py-1.5 font-medium text-muted transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
+                  href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
+                >
+                  {tag.title}
+                </Link>
+              ))}
             </div>
-          )}
-        </div>
 
-        <div className="relative z-10 flex flex-col gap-8 xl:grid xl:grid-cols-[20rem_minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
-          {/* Table of Contents — collapsible above the article until it becomes a rail at xl */}
-          <aside className="xl:sticky xl:top-18 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
-            {blogTocBlock}
-          </aside>
+            <h1 className="mt-5 text-balance font-semibold text-[clamp(2rem,1.3rem+2.4vw,3.25rem)] leading-[1.05] tracking-[-0.02em] text-foreground">
+              {title}
+            </h1>
 
-          <article className="min-w-0">
-            <div className="bg-dark-blue-two border border-blueGrey/10 rounded-xl shadow-lg">
-              <div className="p-2 md:p-10">
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-white leading-tight">
-                  {title}
-                </h1>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+              {author?.name ? (
+                <Link
+                  className="group flex items-center gap-3"
+                  href={`/${localePrefix}author/${authorNameToSlug(author.name)}`}
+                >
+                  <AuthorAvatar
+                    imageUrl={author.profileImage?.url}
+                    name={author.name}
+                  />
+                  <span className="text-sm">
+                    <span className="block font-semibold text-foreground transition-colors duration-200 group-hover:text-accent-hover">
+                      {author.name}
+                    </span>
+                    <PublishedDate
+                      className="block text-muted"
+                      date={sys.firstPublishedAt}
+                      locale={locale}
+                      month="long"
+                    />
+                  </span>
+                </Link>
+              ) : (
+                <span className="text-sm">
+                  <PublishedDate
+                    className="block text-muted"
+                    date={sys.firstPublishedAt}
+                    locale={locale}
+                    month="long"
+                  />
+                </span>
+              )}
 
-                <div className="flex flex-wrap items-center text-sm text-white/60 mb-8 pb-8 border-b border-blueGrey/20">
-                  {author?.profileImage && (
-                    <div className="flex items-center mr-6 mb-2">
-                      <Link
-                        className="flex items-center group/author"
-                        href={`/${locale === "en" ? "" : `${locale}/`}author/${authorNameToSlug(author.name ?? "")}`}
-                      >
-                        <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
-                          <Image
-                            alt={
-                              author.name ||
-                              tContent("DEFAULT_AUTHOR_IMAGE_ALT")
-                            }
-                            className="object-cover w-full h-full"
-                            height={40}
-                            src={author.profileImage.url || ""}
-                            width={40}
-                          />
-                        </div>
-                        {author?.name && (
-                          <div>
-                            <p className="font-medium text-white/80 group-hover/author:text-accent-hover transition-colors duration-200">
-                              {tContent("BY_AUTHOR_PREFIX")}
-                              {author.name}
-                            </p>
-                          </div>
-                        )}
-                      </Link>
-                    </div>
-                  )}
-
-                  {sys.firstPublishedAt && (
-                    <p className="flex items-center mb-2">
-                      <svg
-                        className="w-4 h-4 mr-2 text-accent"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <title>Publication date</title>
-                        <path
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                        />
-                      </svg>
-                      <time
-                        className="text-white/80"
-                        dateTime={sys.firstPublishedAt}
-                      >
-                        {new Date(sys.firstPublishedAt).toLocaleDateString(
-                          locale,
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </time>
-                    </p>
-                  )}
-
-                  <GooglePreferredSource />
-                </div>
-
-                {summary && (
-                  <div className="mb-8 rounded-e-lg border-s-4 border-accent bg-blueGrey/10 p-5">
-                    <h2
-                      className="mb-2 scroll-mt-24 text-xs font-semibold uppercase tracking-wider text-accent"
-                      id={SUMMARY_HEADING_ID}
-                    >
-                      {tContent("SUMMARY_LABEL")}
-                    </h2>
-                    <p className="text-base leading-relaxed text-white/85 md:text-lg">
-                      {summary}
-                    </p>
-                  </div>
-                )}
-
-                <div className="prose-lg max-w-none">{blogArticleBody}</div>
+              <div className="sm:ms-auto">
+                <GooglePreferredSourceButton />
               </div>
             </div>
+
+            {image?.url && (
+              <div
+                className="relative mt-9 w-full overflow-hidden rounded-xl border-2 border-white/8"
+                style={{ aspectRatio: coverAspectRatio }}
+              >
+                <Image
+                  fill
+                  alt={
+                    image.title || title || tContent("DEFAULT_COVER_IMAGE_ALT")
+                  }
+                  className="object-cover"
+                  preload
+                  sizes="(min-width: 1280px) 912px, (min-width: 768px) 720px, 100vw"
+                  src={image.url}
+                />
+              </div>
+            )}
+
+            {summary && (
+              <ArticleSummary
+                headingId={SUMMARY_HEADING_ID}
+                label={tContent("SUMMARY_LABEL")}
+                text={summary}
+              />
+            )}
+
+            <div className="mt-10 font-normal [&>*:first-child]:mt-0">
+              {blogArticleBody}
+            </div>
+
+            {faqEntries.length > 0 && (
+              <BlogFAQ
+                items={faqEntries}
+                rtl={locale === "ar"}
+                title={tContent.rich("FAQ_TITLE", {
+                  accent: (chunks) => (
+                    <span className="text-accent">{chunks}</span>
+                  ),
+                })}
+              />
+            )}
+
+            <footer className="mt-14 space-y-7 border-t border-separator pt-9">
+              {postTags.length > 0 && (
+                <ArticleTags
+                  label={tContent("TAGS_LABEL")}
+                  localePrefix={localePrefix}
+                  tags={postTags}
+                />
+              )}
+              <ArticleFeedback slug={slug} />
+            </footer>
           </article>
 
-          {/* Related posts rail */}
-          <aside className="xl:sticky xl:top-18 xl:self-start xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:will-change-transform">
+          <ArticleSidebar articleId={ARTICLE_BODY_ID}>
+            <ArticleToc articleId={ARTICLE_BODY_ID} headings={headings} />
+            {articleCta && (
+              <ArticleCta
+                cta={articleCta}
+                fallbackImageUrl={
+                  category && "featuredImage" in category
+                    ? category.featuredImage?.url
+                    : null
+                }
+                localePrefix={localePrefix}
+              />
+            )}
             {blogAlsoReadBlock}
-          </aside>
+          </ArticleSidebar>
         </div>
-
-        {faqItems.length > 0 && (
-          <BlogFAQ
-            items={faqItems}
-            rtl={isRTL(locale)}
-            title={tContent.rich("FAQ_TITLE", {
-              accent: (chunks) => <span className="text-accent">{chunks}</span>,
-            })}
-          />
-        )}
       </div>
     </div>
   );

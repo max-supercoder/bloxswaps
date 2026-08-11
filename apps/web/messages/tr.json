@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "{count, number} sayfa ileri git",
       "PAGED_TITLE": "{title} - Sayfa {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, other {# makale}}",
     "GOOGLE_PREFERRED_SOURCE": "BloxSwaps'ı Tercih Edilen Kaynak olarak ayarlayın"
   },
   "EARN_COINS_MODAL": {
@@ -735,29 +736,36 @@
         "UNTITLED_POST": "Başlıksız Gönderi"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "İçindekiler"
+        "TITLE": "İçindekiler",
+        "ON_THIS_PAGE": "Bu sayfada",
+        "SECTION_NUMBER": "{number} bölümü",
+        "PERCENT_READ": "<value>{percent, number}%</value> oku",
+        "PROGRESS_LABEL": "Okuma ilerlemesi",
+        "SHOW_MORE": "{count, number} daha fazlasını göster",
+        "SHOW_LESS": "Daha az göster"
       },
       "ALSO_READ": {
         "TITLE": "Bunları da Okuyun",
-        "VIEW_MORE": "Daha Fazla Gör"
+        "VIEW_MORE": "Daha Fazla Gör",
+        "PREVIOUS": "Önceki makale",
+        "NEXT": "Sonraki makale"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Bloga Dön",
-        "SUMMARY_LABEL": "Kısa Özet",
+        "SUMMARY_LABEL": "Makale Özeti",
         "DEFAULT_COVER_IMAGE_ALT": "Blog gönderisi kapak görseli",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Yazar",
-        "BY_AUTHOR_PREFIX": "Yazan: ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Şunlar da İlginizi ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Çekebilir",
-        "LATEST_ARTICLES_TITLE_PREFIX": "En Son ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Makaleler",
-        "ARTICLE_BADGE": "Makale",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "İlgili gönderi görseli",
-        "FAQ_TITLE": "Sıkça Sorulan <accent>Sorular</accent>"
+        "FAQ_TITLE": "Sıkça Sorulan <accent>Sorular</accent>",
+        "TAGS_LABEL": "Etiketler"
       },
       "PREVIEW_MODE": {
         "TITLE": "Önizleme Modu Etkin",
         "DESCRIPTION": "Taslak içeriği görüntülüyorsunuz."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Bu makale yardımcı oldu mu?",
+        "YES": "Evet",
+        "NO": "Hayır",
+        "THANKS_POSITIVE": "Teşekkürler, yardımcı olabildiysek ne mutlu bize.",
+        "THANKS_NEGATIVE": "Teşekkürler, bunun üzerinde çalışacağız."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +794,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Önceki makaleler",
         "NEXT": "Sonraki makaleler"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# makale} other {# makale}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Rehberlerde, değerlerde ve kodlarda ara...",
@@ -836,6 +841,31 @@
       "PAGINATION": {
         "PREVIOUS": "Önceki",
         "NEXT": "Sonraki"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etiket Bulunamadı",
+        "TAG_NOT_FOUND_DESCRIPTION": "Aradığınız etiket bulunamadı.",
+        "TITLE": "{tag} - Roblox Kılavuzları ve Haberler",
+        "DESCRIPTION": "{tag} etiketli tüm BloxSwaps makalelerini inceleyin. {tag} ile ilgili kılavuzları, ipuçlarını ve güncellemeleri bulun."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Ana Sayfa",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> Makaleleri",
+        "DEFAULT_TAG_IMAGE_ALT": "Etiket başlığı",
+        "DEFAULT_DESCRIPTION": "{tag} etiketli tüm makaleler, en yenisi önce. Etiketler, oyun ve kategoriler genelinde gönderileri konuya göre gruplandırır; böylece ilgili kılavuzlar, nerede yayınlanmış olursa olsun bir arada kalır."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Etiketli gönderiler",
+        "DEFAULT_POST_IMAGE_ALT": "Gönderi görseli"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Bu etiketle ilgili hiçbir gönderi bulunamadı.",
+        "BACK_TO_BLOG_LINK": "Bloga Dön"
       }
     },
     "BLOG_AUTHOR": {

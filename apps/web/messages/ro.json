@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Sari înainte {count, number} pagini",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}",
     "GOOGLE_PREFERRED_SOURCE": "Setați BloxSwaps ca sursă preferată"
   },
   "EARN_COINS_MODAL": {
@@ -735,29 +736,36 @@
         "UNTITLED_POST": "Postare fără titlu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Cuprins"
+        "TITLE": "Cuprins",
+        "ON_THIS_PAGE": "Pe această pagină",
+        "SECTION_NUMBER": "Secțiunea {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> citește",
+        "PROGRESS_LABEL": "Progresul citirii",
+        "SHOW_MORE": "Afișați {count, number} mai mult",
+        "SHOW_LESS": "Afișați mai puțin"
       },
       "ALSO_READ": {
         "TITLE": "Citește și",
-        "VIEW_MORE": "Vezi mai mult"
+        "VIEW_MORE": "Vezi mai mult",
+        "PREVIOUS": "Articolul anterior",
+        "NEXT": "Articolul următor"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Înapoi la blog",
-        "SUMMARY_LABEL": "Rezumat rapid",
+        "SUMMARY_LABEL": "Rezumatul articolului",
         "DEFAULT_COVER_IMAGE_ALT": "Imagine copertă postare blog",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "De ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "S-ar putea să îți ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "placă",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
-        "ARTICLE_BADGE": "Articol",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată",
-        "FAQ_TITLE": "<accent>Întrebări</accent> frecvente"
+        "FAQ_TITLE": "<accent>Întrebări</accent> frecvente",
+        "TAGS_LABEL": "Etichetat cu"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod previzualizare activ",
         "DESCRIPTION": "Vizualizezi conținut draft."
+      },
+      "FEEDBACK": {
+        "QUESTION": "V-a fost util acest articol?",
+        "YES": "Da",
+        "NO": "Nu",
+        "THANKS_POSITIVE": "Mulțumesc, mă bucur că v-a fost de ajutor.",
+        "THANKS_NEGATIVE": "Mulțumim, ne vom ocupa de asta."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +794,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Articole anterioare",
         "NEXT": "Articole următoare"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Căutați ghiduri, valori, coduri...",
@@ -836,6 +841,31 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Următorul"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etichetă neidentificată",
+        "TAG_NOT_FOUND_DESCRIPTION": "Eticheta pe care o căutați nu a fost găsită.",
+        "TITLE": "{tag} - Ghiduri și știri Roblox",
+        "DESCRIPTION": "Răsfoiți toate articolele BloxSwaps etichetate cu {tag}. Găsiți ghiduri, sfaturi și noutăți legate de {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Articole <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner cu etichetă",
+        "DEFAULT_DESCRIPTION": "Toate articolele etichetate cu {tag}, începând cu cele mai recente. Etichetele grupează postările pe teme, indiferent de jocuri și categorii, astfel încât ghidurile conexe să rămână împreună, indiferent de locul în care au fost publicate."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Postări etichetate",
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nu s-au găsit postări cu această etichetă.",
+        "BACK_TO_BLOG_LINK": "Înapoi la blog"
       }
     },
     "BLOG_AUTHOR": {

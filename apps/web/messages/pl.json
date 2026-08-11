@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Przejdź o {count, number} stron dalej",
       "PAGED_TITLE": "{title} – Strona {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}",
     "GOOGLE_PREFERRED_SOURCE": "Ustaw BloxSwaps jako preferowane źródło"
   },
   "EARN_COINS_MODAL": {
@@ -735,29 +736,36 @@
         "UNTITLED_POST": "Post bez tytułu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Zawartość"
+        "TITLE": "Zawartość",
+        "ON_THIS_PAGE": "Na tej stronie",
+        "SECTION_NUMBER": "Sekcja {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> przeczytaj",
+        "PROGRESS_LABEL": "Postęp czytania",
+        "SHOW_MORE": "Pokaż {count, number} więcej",
+        "SHOW_LESS": "Pokaż mniej"
       },
       "ALSO_READ": {
         "TITLE": "Przeczytaj również",
-        "VIEW_MORE": "Zobacz więcej"
+        "VIEW_MORE": "Zobacz więcej",
+        "PREVIOUS": "Poprzedni artykuł",
+        "NEXT": "Następny artykuł"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Powrót do bloga",
-        "SUMMARY_LABEL": "Krótkie podsumowanie",
+        "SUMMARY_LABEL": "Podsumowanie artykułu",
         "DEFAULT_COVER_IMAGE_ALT": "Obraz okładki posta na blogu",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Przez ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Może Ci się również ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "spodobać",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Najnowsze ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artykuły",
-        "ARTICLE_BADGE": "Artykuł",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Powiązany obraz postu",
-        "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>"
+        "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>",
+        "TAGS_LABEL": "Oznaczone tagiem"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktywny tryb podglądu",
         "DESCRIPTION": "Przeglądasz wersję roboczą treści."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Czy ten artykuł był pomocny?",
+        "YES": "Tak",
+        "NO": "Nie",
+        "THANKS_POSITIVE": "Dzięki, cieszę się, że to pomogło.",
+        "THANKS_NEGATIVE": "Dziękujemy, zajmiemy się tym."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +794,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Poprzednie artykuły",
         "NEXT": "Kolejne artykuły"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Przeszukaj przewodniki, wartości, kody...",
@@ -826,7 +831,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty w",
-        "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu",
         "UNKNOWN_DATE": "Nieznana data"
       },
       "NO_POSTS": {
@@ -836,6 +841,31 @@
       "PAGINATION": {
         "PREVIOUS": "Poprzedni",
         "NEXT": "Następny"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Nie znaleziono tagu",
+        "TAG_NOT_FOUND_DESCRIPTION": "Nie znaleziono szukanego tagu.",
+        "TITLE": "{tag} – Poradniki i aktualności dotyczące Roblox",
+        "DESCRIPTION": "Przejrzyj wszystkie artykuły BloxSwaps oznaczone tagiem {tag}. Znajdź poradniki, wskazówki i aktualizacje związane z {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Artykuły <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Baner z tagami",
+        "DEFAULT_DESCRIPTION": "Wszystkie artykuły oznaczone tagiem {tag}, najnowsze na początku. Tagi grupują posty według tematu w różnych grach i kategoriach, dzięki czemu powiązane poradniki pozostają razem niezależnie od miejsca publikacji."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posty oznaczone tagiem",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nie znaleziono wpisów z tym tagiem.",
+        "BACK_TO_BLOG_LINK": "Powrót do bloga"
       }
     },
     "BLOG_AUTHOR": {
@@ -848,7 +878,7 @@
         "DESCRIPTION": "Przeczytaj wszystkie artykuły BloxSwaps napisane przez {name}. Aktualności Roblox, poradniki MM2, porady dotyczące handlu i analizy wartości przedmiotów MM2."
       },
       "BREADCRUMBS": {
-        "HOME": "Główna",
+        "HOME": "Strona główna",
         "BLOG": "Blog"
       },
       "HERO": {

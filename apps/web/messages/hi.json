@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "{count, number} पेज आगे जाएं",
       "PAGED_TITLE": "{title} - पेज {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, other {# लेख}}",
     "GOOGLE_PREFERRED_SOURCE": "BloxSwaps को पसंदीदा स्रोत के रूप में सेट करें"
   },
   "EARN_COINS_MODAL": {
@@ -735,29 +736,36 @@
         "UNTITLED_POST": "बिना शीर्षक पोस्ट"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "विषय-सूची"
+        "TITLE": "विषय-सूची",
+        "ON_THIS_PAGE": "इस पृष्ठ पर",
+        "SECTION_NUMBER": "अनुभाग {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> पढ़ा गया",
+        "PROGRESS_LABEL": "पठन प्रगति",
+        "SHOW_MORE": "{count, number} और अधिक दिखाएँ",
+        "SHOW_LESS": "कम दिखाएँ"
       },
       "ALSO_READ": {
         "TITLE": "यह भी पढ़ें",
-        "VIEW_MORE": "और देखें"
+        "VIEW_MORE": "और देखें",
+        "PREVIOUS": "पिछला लेख",
+        "NEXT": "अगला लेख"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "ब्लॉग पर वापस जाएं",
-        "SUMMARY_LABEL": "त्वरित सारांश",
+        "SUMMARY_LABEL": "लेख सारांश",
         "DEFAULT_COVER_IMAGE_ALT": "ब्लॉग पोस्ट कवर इमेज",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "लेखक",
-        "BY_AUTHOR_PREFIX": "लेखक: ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "आपको यह भी ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "पसंद आ सकता है",
-        "LATEST_ARTICLES_TITLE_PREFIX": "नवीनतम ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "लेख",
-        "ARTICLE_BADGE": "लेख",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "संबंधित पोस्ट इमेज",
-        "FAQ_TITLE": "अक्सर पूछे जाने वाले <accent>प्रश्न</accent>"
+        "FAQ_TITLE": "अक्सर पूछे जाने वाले <accent>प्रश्न</accent>",
+        "TAGS_LABEL": "टैग किए गए"
       },
       "PREVIEW_MODE": {
         "TITLE": "प्रीव्यू मोड सक्रिय",
         "DESCRIPTION": "आप ड्राफ़्ट कंटेंट देख रहे हैं।"
+      },
+      "FEEDBACK": {
+        "QUESTION": "क्या यह लेख सहायक था?",
+        "YES": "हाँ",
+        "NO": "नहीं",
+        "THANKS_POSITIVE": "धन्यवाद, प्रसन्न हूँ कि यह सहायक रहा।",
+        "THANKS_NEGATIVE": "धन्यवाद, हम इस पर काम करेंगे।"
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +794,6 @@
       "CAROUSEL": {
         "PREVIOUS": "पिछले लेख",
         "NEXT": "अगले लेख"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# लेख} other {# लेख}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "गाइड, वैल्यूज़, कोड खोजें...",
@@ -836,6 +841,31 @@
       "PAGINATION": {
         "PREVIOUS": "पिछला",
         "NEXT": "अगला"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "टैग नहीं मिला",
+        "TAG_NOT_FOUND_DESCRIPTION": "आप जिस टैग की तलाश कर रहे हैं, वह नहीं मिला।",
+        "TITLE": "{tag} - रॉब्लॉक्स गाइड्स और समाचार",
+        "DESCRIPTION": "{tag} टैग वाले सभी BloxSwaps लेख ब्राउज़ करें। {tag} से संबंधित गाइड, टिप्स और अपडेट्स खोजें।"
+      },
+      "BREADCRUMBS": {
+        "HOME": "होम",
+        "BLOG": "ब्लॉग"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> लेख",
+        "DEFAULT_TAG_IMAGE_ALT": "बैनर टैग",
+        "DEFAULT_DESCRIPTION": "हर {tag} टैग वाला लेख, नवीनतम पहले। टैग्स विभिन्न गेम्स और श्रेणियों में विषय के अनुसार पोस्ट्स को समूहित करते हैं, ताकि संबंधित गाइड्स चाहे वे कहीं भी प्रकाशित हुई हों, एक साथ रहें।"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "टैग किए गए पोस्ट",
+        "DEFAULT_POST_IMAGE_ALT": "पोस्ट इमेज"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "इस टैग के साथ कोई पोस्ट नहीं मिली।",
+        "BACK_TO_BLOG_LINK": "ब्लॉग पर वापस जाएं"
       }
     },
     "BLOG_AUTHOR": {

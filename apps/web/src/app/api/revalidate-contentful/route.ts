@@ -60,6 +60,9 @@ export async function POST(request: Request) {
       // Category updated: only invalidate category caches
       revalidateTag("contentful-categories", { expire: 0 });
       revalidated.push("tag:contentful-categories");
+    } else if (contentType === "tag") {
+      revalidateTag("contentful-tags", { expire: 0 });
+      revalidated.push("tag:contentful-tags");
     } else {
       // Unknown content type: conservative invalidation of blog list only
       revalidateTag("contentful-blog-list", { expire: 0 });

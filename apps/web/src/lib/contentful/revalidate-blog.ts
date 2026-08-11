@@ -3,14 +3,35 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 export type BlogTarget = { locale: string; slug: string };
 
-// Sitemap data is cached under the same tags as the blog queries, so busting
-// the tags is what actually refreshes it; the path calls are belt-and-braces.
-function revalidateSitemaps(revalidated: string[]) {
-  for (const path of ["/sitemap.xml", "/sitemap-index.xml"]) {
+function revalidateRoutes(paths: string[], revalidated: string[]) {
+  for (const path of new Set(paths)) {
     revalidatePath(path);
     revalidated.push(`path:${path}`);
   }
 }
+
+// The route cache is keyed by the path Next actually served, and next-intl
+// rewrites default-locale requests onto `/en/...` — so the public path alone
+// never purges an English page. Non-ASCII slugs are served percent-encoded.
+const blogPostRoutes = (locale: string, slug: string) =>
+  [slug, encodeURIComponent(slug)].flatMap((value) => [
+    blogPath(locale, value),
+    `/${locale}/blog/${value}`,
+  ]);
+
+const blogIndexRoutes = (locale: string) => [
+  blogIndexPath(locale),
+  `/${locale}/blog`,
+];
+
+// Sitemap data is cached under the same tags as the blog queries, but each XML
+// route holds its own 24h cache on top of it. generateSitemaps() splits them
+// per locale, and they sit outside the middleware matcher so they aren't
+// rewritten.
+const sitemapRoutes = () => [
+  "/sitemap-index.xml",
+  ...locales.map((locale) => `/sitemap/${locale}.xml`),
+];
 
 /** Invalidates the given post pages plus the blog index for each of their locales. */
 export function revalidateBlogTargets(targets: BlogTarget[]): string[] {
@@ -19,17 +40,15 @@ export function revalidateBlogTargets(targets: BlogTarget[]): string[] {
   revalidateTag("contentful-blog-list", { expire: 0 });
   revalidated.push("tag:contentful-blog-list");
 
-  for (const { locale, slug } of targets) {
-    revalidatePath(blogPath(locale, slug));
-    revalidated.push(`path:${blogPath(locale, slug)}`);
-  }
+  revalidateRoutes(
+    [
+      ...targets.flatMap(({ locale, slug }) => blogPostRoutes(locale, slug)),
+      ...[...new Set(targets.map((t) => t.locale))].flatMap(blogIndexRoutes),
+      ...sitemapRoutes(),
+    ],
+    revalidated,
+  );
 
-  for (const locale of new Set(targets.map((t) => t.locale))) {
-    revalidatePath(blogIndexPath(locale));
-    revalidated.push(`path:${blogIndexPath(locale)}`);
-  }
-
-  revalidateSitemaps(revalidated);
   return revalidated;
 }
 
@@ -40,8 +59,7 @@ export function revalidateBlogIndex(locale: string): string[] {
   revalidateTag("contentful-blog-list", { expire: 0 });
   revalidated.push("tag:contentful-blog-list");
 
-  revalidatePath(blogIndexPath(locale));
-  revalidated.push(`path:${blogIndexPath(locale)}`);
+  revalidateRoutes(blogIndexRoutes(locale), revalidated);
 
   return revalidated;
 }
@@ -53,17 +71,17 @@ export function revalidateAllBlogs(): string[] {
   for (const tag of [
     "contentful-blog-list",
     "contentful-categories",
+    "contentful-tags",
     "contentful-authors",
   ]) {
     revalidateTag(tag, { expire: 0 });
     revalidated.push(`tag:${tag}`);
   }
 
-  for (const locale of locales) {
-    revalidatePath(blogIndexPath(locale));
-    revalidated.push(`path:${blogIndexPath(locale)}`);
-  }
+  revalidateRoutes(
+    [...locales.flatMap(blogIndexRoutes), ...sitemapRoutes()],
+    revalidated,
+  );
 
-  revalidateSitemaps(revalidated);
   return revalidated;
 }

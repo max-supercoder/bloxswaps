@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Avanzar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}",
     "GOOGLE_PREFERRED_SOURCE": "Establecer BloxSwaps como fuente preferida"
   },
   "EARN_COINS_MODAL": {
@@ -735,29 +736,36 @@
         "UNTITLED_POST": "Puesto sin título"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Contenido"
+        "TITLE": "Contenido",
+        "ON_THIS_PAGE": "En esta página",
+        "SECTION_NUMBER": "Sección {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> leer",
+        "PROGRESS_LABEL": "Progreso de la lectura",
+        "SHOW_MORE": "Mostrar {count, number} más",
+        "SHOW_LESS": "Mostrar menos"
       },
       "ALSO_READ": {
         "TITLE": "Lee también",
-        "VIEW_MORE": "Ver más"
+        "VIEW_MORE": "Ver más",
+        "PREVIOUS": "Artículo anterior",
+        "NEXT": "Siguiente artículo"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Volver al blog",
-        "SUMMARY_LABEL": "Resumen rápido",
+        "SUMMARY_LABEL": "Resumen del artículo",
         "DEFAULT_COVER_IMAGE_ALT": "Imagen de portada",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Por ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "También le puede ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
-        "ARTICLE_BADGE": "Artículo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada",
-        "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes"
+        "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes",
+        "TAGS_LABEL": "Etiquetado con"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo Vista Previa Activo",
         "DESCRIPTION": "Está viendo el borrador del contenido."
+      },
+      "FEEDBACK": {
+        "QUESTION": "¿Te ha resultado útil este artículo?",
+        "YES": "Sí",
+        "NO": "No",
+        "THANKS_POSITIVE": "Gracias, me alegro de que te haya servido de ayuda.",
+        "THANKS_NEGATIVE": "Gracias, nos pondremos con ello."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +794,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Artículos anteriores",
         "NEXT": "Próximos artículos"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Guías de búsqueda, valores, códigos...",
@@ -826,7 +831,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
-        "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo",
         "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
@@ -836,6 +841,31 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Siguiente"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etiqueta no encontrada",
+        "TAG_NOT_FOUND_DESCRIPTION": "No se ha encontrado la etiqueta que buscas.",
+        "TITLE": "{tag} - Guías y noticias de Roblox",
+        "DESCRIPTION": "Explora todos los artículos de BloxSwaps etiquetados con {tag}. Encuentra guías, consejos y novedades relacionadas con {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Artículos de <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner de etiquetas",
+        "DEFAULT_DESCRIPTION": "Todos los artículos etiquetados con {tag}, ordenados de más reciente a más antiguo. Las etiquetas agrupan las publicaciones por tema, independientemente del juego o la categoría, de modo que las guías relacionadas permanecen juntas independientemente de dónde se hayan publicado."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Publicaciones etiquetadas",
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No se han encontrado entradas con esta etiqueta.",
+        "BACK_TO_BLOG_LINK": "Volver al blog"
       }
     },
     "BLOG_AUTHOR": {

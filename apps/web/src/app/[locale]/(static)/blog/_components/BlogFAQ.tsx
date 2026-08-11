@@ -7,7 +7,7 @@ import { ContentfulRichText } from "./RichText";
 export const FAQ_HEADING_ID = "blog:faq";
 
 interface BlogFAQProps {
-  items: ResolvedFaqItem[];
+  items: (ResolvedFaqItem & { headingId: string })[];
   title: ReactNode;
   rtl: boolean;
 }
@@ -15,20 +15,21 @@ interface BlogFAQProps {
 export function BlogFAQ({ items, title, rtl }: BlogFAQProps) {
   return (
     <section
-      className="relative z-10 mx-auto mt-16 max-w-full border-t border-blueGrey/20 px-4 pt-12 lg:max-w-6xl"
+      className="mt-14 border-t border-separator pt-10"
       dir={rtl ? "rtl" : "ltr"}
     >
       <h2
-        className="mb-8 scroll-mt-24 text-center text-2xl font-bold text-white lg:text-3xl"
+        className="mb-6 scroll-mt-28 font-semibold text-2xl text-foreground leading-[1.15] tracking-[-0.01em] sm:text-[1.75rem]"
         id={FAQ_HEADING_ID}
       >
         {title}
       </h2>
-      <Accordion className="space-y-3 sm:space-y-4" hideSeparator>
+      <Accordion className="space-y-3 font-normal" hideSeparator>
         {items.map((item) => (
           <FAQDisclosure
             key={item.sys.id}
             answer={<ContentfulRichText json={item.answer.json} />}
+            headingId={item.headingId}
             question={item.question}
           />
         ))}

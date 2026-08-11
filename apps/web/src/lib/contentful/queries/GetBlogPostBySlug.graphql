@@ -46,9 +46,15 @@ query GetBlogPostBySlug(
                   id
                 }
                 ... on Cta {
+                  title
+                  description
+                  buttonLabel
                   url
-                  content {
-                    json
+                  image {
+                    url
+                    title
+                    width
+                    height
                   }
                 }
               }
@@ -58,9 +64,15 @@ query GetBlogPostBySlug(
                   id
                 }
                 ... on Cta {
+                  title
+                  description
+                  buttonLabel
                   url
-                  content {
-                    json
+                  image {
+                    url
+                    title
+                    width
+                    height
                   }
                 }
               }
@@ -98,6 +110,22 @@ query GetBlogPostBySlug(
             }
             seoMetaTitle
             seoMetaDescription
+          }
+        }
+        # Optional — an article with no tags renders no tag row. The limit
+        # matches the field's max validation.
+        tagsCollection(limit: 10) {
+          items {
+            ... on Tag {
+              sys {
+                id
+              }
+              title
+              slug
+              language {
+                code
+              }
+            }
           }
         }
         # Optional — an article with no questions renders no FAQ section and no

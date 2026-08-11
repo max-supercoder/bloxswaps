@@ -29,6 +29,7 @@ import {
   getFeaturedPosts,
   sortPostsByDate,
 } from "./_utils";
+import { parsePage } from "./_utils/pagination";
 import { buildSearchHaystack, matchesSearch } from "./_utils/search";
 import type { BlogCollectionItem, FeaturedBlogItem } from "./_utils/types";
 
@@ -36,13 +37,6 @@ const POSTS_PER_PAGE = 12;
 const FEATURED_LIMIT = 10;
 const POSTS_PER_GAME = 3;
 const POPULAR_GAMES_LIMIT = 6;
-
-// `?page=abc` must fall back to 1 — a bare parseInt yields NaN, which silently
-// empties the grid and renders a false "no results" state.
-function parsePage(pageParam: string | string[] | undefined) {
-  const parsed = Number.parseInt(String(pageParam ?? "1"), 10);
-  return Number.isFinite(parsed) ? Math.max(1, parsed) : 1;
-}
 
 // The category field is a union; narrow to the entries that carry a usable slug.
 function postCategory(post: BlogCollectionItem) {
@@ -153,6 +147,7 @@ export default async function BlogIndexPage({
   setRequestLocale(locale);
 
   const tBlog = await getTranslations("PAGES.BLOG_INDEX");
+  const tCommon = await getTranslations("COMMON");
 
   // Get all posts + categories + the curated featured list (static, no preview mode)
   const [allPosts, categories, featuredPosts] = await Promise.all([
@@ -409,7 +404,7 @@ export default async function BlogIndexPage({
                     </>
                   }
                   articleCountLabel={(count) =>
-                    tBlog("BROWSE_BY_GAME.ARTICLE_COUNT", { count })
+                    tCommon("ARTICLE_COUNT", { count })
                   }
                 />
               )}

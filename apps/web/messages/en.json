@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Jump forward {count, number} pages",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
     "GOOGLE_PREFERRED_SOURCE": "Set BloxSwaps as a Preferred Source"
   },
   "EARN_COINS_MODAL": {
@@ -735,29 +736,36 @@
         "UNTITLED_POST": "Untitled Post"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Contents"
+        "TITLE": "Contents",
+        "ON_THIS_PAGE": "On this page",
+        "SECTION_NUMBER": "Section {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> read",
+        "PROGRESS_LABEL": "Reading progress",
+        "SHOW_MORE": "Show {count, number} more",
+        "SHOW_LESS": "Show less"
       },
       "ALSO_READ": {
         "TITLE": "Also Read",
-        "VIEW_MORE": "View More"
+        "VIEW_MORE": "View More",
+        "PREVIOUS": "Previous article",
+        "NEXT": "Next article"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Back to Blog",
-        "SUMMARY_LABEL": "Quick Summary",
+        "SUMMARY_LABEL": "Article Summary",
         "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
-        "BY_AUTHOR_PREFIX": "By ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "You Might Also ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Enjoy",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Latest ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-        "ARTICLE_BADGE": "Article",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image",
-        "FAQ_TITLE": "Frequently Asked <accent>Questions</accent>"
+        "FAQ_TITLE": "Frequently Asked <accent>Questions</accent>",
+        "TAGS_LABEL": "Tagged with"
       },
       "PREVIEW_MODE": {
         "TITLE": "Preview Mode Active",
         "DESCRIPTION": "You are viewing draft content."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Was this article helpful?",
+        "YES": "Yes",
+        "NO": "No",
+        "THANKS_POSITIVE": "Thanks, glad it helped.",
+        "THANKS_NEGATIVE": "Thanks, we'll work on this one."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +794,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Previous articles",
         "NEXT": "Next articles"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Search guides, values, codes...",
@@ -836,6 +841,31 @@
       "PAGINATION": {
         "PREVIOUS": "Previous",
         "NEXT": "Next"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag Not Found",
+        "TAG_NOT_FOUND_DESCRIPTION": "The tag you are looking for could not be found.",
+        "TITLE": "{tag} - Roblox Guides & News",
+        "DESCRIPTION": "Browse all BloxSwaps articles tagged with {tag}. Find guides, tips, and updates related to {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> Articles",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag banner",
+        "DEFAULT_DESCRIPTION": "Every article tagged {tag}, newest first. Tags group posts by topic across games and categories, so related guides stay together no matter where they were published."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posts tagged",
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No posts found with this tag.",
+        "BACK_TO_BLOG_LINK": "Back to Blog"
       }
     },
     "BLOG_AUTHOR": {

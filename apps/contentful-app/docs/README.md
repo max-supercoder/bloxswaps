@@ -80,9 +80,11 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
 - **DeepL usage + run estimates** — `/v2/usage` for the month, and the source's
   translatable character count per locale so a 20-language run is priced up
   front. Usage failures are swallowed; they never block the panel.
-- **Linked entries** — locale coverage of the post's author and category. A
-  translation whose author has no entry for that locale falls back to the
-  English one, which shows as an English byline on a translated page.
+- **Linked entries** — locale coverage of the post's author, category and each
+  of its tags, one row per linked entry. A translation whose author has no entry
+  for that locale falls back to the English one, which shows as an English
+  byline on a translated page. Translating a tag doesn't re-point the posts
+  already translated — rerun the post (any field scope) to relink them.
 
 ## One-time setup
 
