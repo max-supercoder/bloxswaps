@@ -1,5 +1,6 @@
 import type { Bot } from "@bloxswaps/database";
 import type { BotWiring, EmulatorAdbProbe } from "@botops/src/types/emulator";
+import { releaseAdbPort } from "./adb-port";
 import { probeEmulatorAdb } from "./emulators";
 import { RouteError } from "./errors";
 import { getPrisma } from "./prisma";
@@ -34,10 +35,17 @@ export const setBotWiring = async (
   ip: Bot["ip"],
   adbPort: NonNullable<Bot["adbPort"]>,
 ): Promise<BotWiring> => {
-  const [bot] = await getPrisma().bot.updateManyAndReturn({
-    where: { id: botId },
-    data: { ip, adbPort },
-    select: { id: true },
+  // One emulator answers one bot, so this port is taken off whoever else held it — never off this
+  // bot itself, or a no-op rewire would clear the port it is being pointed at. Both writes share a
+  // transaction so a rewire that finds no such bot leaves the previous holder untouched.
+  const { bot, displaced } = await getPrisma().$transaction(async (tx) => {
+    const released = await releaseAdbPort(tx, ip, adbPort, botId);
+    const [row] = await tx.bot.updateManyAndReturn({
+      where: { id: botId },
+      data: { ip, adbPort },
+      select: { id: true },
+    });
+    return { bot: row, displaced: released };
   });
   if (!bot) throw new RouteError(`No bot ${botId} on the roster`, 404);
 
@@ -46,5 +54,6 @@ export const setBotWiring = async (
     ip,
     adbPort,
     probe: await probeAfterWrite(ip, adbPort),
+    displaced,
   };
 };
