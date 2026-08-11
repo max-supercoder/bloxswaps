@@ -156,6 +156,14 @@ export interface RenameRequest {
   name: EmulatorInstance["name"];
 }
 
+export interface DeleteRequest {
+  ip: Bot["ip"];
+  index: EmulatorInstance["index"];
+  // The name the operator typed back, re-checked against the live instance list on the host: an
+  // index read minutes ago can name a different emulator by the time the delete lands
+  name: EmulatorInstance["name"];
+}
+
 // What adb answered from the bot host, never what the console inferred from the roster
 export interface EmulatorAdbProbe {
   reachable: boolean;
@@ -163,9 +171,17 @@ export interface EmulatorAdbProbe {
   detail: string;
 }
 
+// A bot whose adb port was cleared so another bot could take the emulator it named
+export interface DisplacedBot {
+  id: Bot["id"];
+  name: Bot["name"];
+}
+
 export interface BotWiring {
   botId: Bot["id"];
   ip: Bot["ip"];
   adbPort: NonNullable<Bot["adbPort"]>;
   probe: EmulatorAdbProbe;
+  // Empty unless this wiring took the port off someone — the console warns on what is in here
+  displaced: DisplacedBot[];
 }

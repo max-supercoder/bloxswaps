@@ -8,6 +8,7 @@ import { emulators } from "@botops/src/lib/api/emulators";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type {
   BotWiring,
+  DeleteRequest,
   HostSample,
   ProvisionJob,
   ProvisionJobHandle,
@@ -138,6 +139,9 @@ export const useProvisionEmulators = () =>
 
 export const useRenameEmulator = () =>
   useJobMutation<RenameRequest>(emulators.rename, "Rename started");
+
+export const useDeleteEmulator = () =>
+  useJobMutation<DeleteRequest>(emulators.remove, "Delete started");
 
 export const useWireBot = () => {
   const queryClient = useQueryClient();

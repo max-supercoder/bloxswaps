@@ -35,6 +35,7 @@ const STEP_LABELS: Record<ProvisionStep, string> = {
 const ACTION_LABELS: Record<ProvisionAction, string> = {
   provision: "Create",
   rename: "Rename",
+  delete: "Delete",
 };
 
 const STATE_LABELS: Record<ProvisionJobState, string> = {

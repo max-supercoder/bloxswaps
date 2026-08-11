@@ -39,3 +39,7 @@ export const FRIENDSHIP_NOTIFICATION_TYPE = "FriendshipRequested";
 
 // Cap on a 429 backoff (seconds) so a malformed x-ratelimit-reset can't stall a caller indefinitely.
 export const MAX_RATE_LIMIT_RESET_SECONDS = 300;
+
+// Requests read per poll of /v1/my/friends/requests. Roblox only accepts its own page sizes here
+// (10, 18, 25, 50, 100) - 50 covers a socket outage without a second round trip.
+export const FRIEND_REQUEST_PAGE_SIZE = 50;

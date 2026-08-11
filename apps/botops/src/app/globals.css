@@ -71,6 +71,10 @@
      (xs ×0.25 … 4xl ×4), so shifting it moves panels, fields and popovers
      together. 0.75rem lands --radius-lg on the handoff's 12px. */
   --radius: 0.75rem;
+
+  /* Fields opt out of that scale: --radius-field defaults to --radius × 1.5 = 18px, which on a
+     36px-tall input is exactly half the height, i.e. a pill. Match the 7px button radius instead. */
+  --field-radius: 7px;
 }
 
 /* ── Density. The prototype ships only the two overrides and no default block,

@@ -1,9 +1,15 @@
 "use client";
 
+import { MM2_PLACE_ID } from "@bloxswaps/common";
 import type { Bot, BotCookie } from "@bloxswaps/database";
 import { HOST_IP_PATTERN } from "@botops/src/constants/emulators";
-import { useCreateBot } from "@botops/src/hooks/bots/useBotMutations";
+import {
+  useCheckCookie,
+  useCreateBot,
+} from "@botops/src/hooks/bots/useBotMutations";
+import { useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { pluralize } from "@botops/src/lib/format";
+import type { CookiePreview } from "@botops/src/types/cookie-check";
 import type { HostState } from "@botops/src/types/host-state";
 import {
   Button,
@@ -20,6 +26,8 @@ import { useState } from "react";
 const FIELD_LABEL =
   "text-[10px] font-semibold uppercase tracking-[0.06em] text-muted";
 
+const NOTE = "-mt-1.5 text-[10.5px] text-muted leading-[1.45]";
+
 // "new" is not an ip, so it can never collide with a real host row in the Select
 const ADD_NEW_HOST = "new";
 
@@ -30,13 +38,15 @@ const collectCreateProblems = ({
   hostKey,
   isNewHost,
   newHostIp,
+  preview,
   rawAdbPort,
 }: {
-  adbPort: NonNullable<Bot["adbPort"]>;
+  adbPort: number;
   cookie: BotCookie["cookie"];
   hostKey: string;
   isNewHost: boolean;
   newHostIp: Bot["ip"];
+  preview: CookiePreview | undefined;
   rawAdbPort: string;
 }): string[] => {
   const problems: string[] = [];
@@ -44,6 +54,18 @@ const collectCreateProblems = ({
   if (cookie.length === 0) {
     problems.push(
       "A cookie is required — the account's identity comes from it.",
+    );
+  }
+
+  if (preview?.state === "rejected") {
+    problems.push(
+      "Roblox refused that cookie, so there is no account to register.",
+    );
+  }
+
+  if (preview?.existingBotId) {
+    problems.push(
+      `${preview.robloxUsername} is already on the roster as bot ${preview.existingBotId}.`,
     );
   }
 
@@ -57,16 +79,85 @@ const collectCreateProblems = ({
     }
   }
 
-  if (rawAdbPort.length === 0) {
-    problems.push("An adb port is required — read it off the instance table.");
-  } else if (!/^\d+$/.test(rawAdbPort.trim())) {
-    problems.push("The adb port must be a whole number.");
-  } else if (adbPort < 1024 || adbPort > 65535) {
-    problems.push("The adb port must be between 1024 and 65535.");
+  // Blank is allowed — a bot can be registered before its emulator exists
+  if (rawAdbPort.length > 0) {
+    if (!/^\d+$/.test(rawAdbPort.trim())) {
+      problems.push("The adb port must be a whole number.");
+    } else if (adbPort < 1024 || adbPort > 65535) {
+      problems.push("The adb port must be between 1024 and 65535.");
+    }
   }
 
   return problems;
 };
+
+function CookieVerdict({
+  error,
+  isPending,
+  preview,
+}: {
+  error: Error | null;
+  isPending: boolean;
+  preview: CookiePreview | undefined;
+}) {
+  if (isPending) {
+    return (
+      <p className={NOTE}>
+        <span className="animate-pulse">Checking the cookie with Roblox…</span>
+      </p>
+    );
+  }
+
+  if (error) {
+    return (
+      <p className="-mt-1.5 text-[10.5px] text-warning leading-[1.45]">
+        The check could not be made: {error.message}
+      </p>
+    );
+  }
+
+  if (!preview) {
+    return (
+      <p className={NOTE}>
+        The account's id becomes the bot's row id and its username becomes the
+        bot's name — nothing else about its identity is typed in.
+      </p>
+    );
+  }
+
+  if (preview.state === "valid") {
+    return (
+      <p className="-mt-1.5 text-[10.5px] leading-[1.45]">
+        <span
+          className={preview.existingBotId ? "text-danger" : "text-success"}
+        >
+          {preview.robloxUsername}
+        </span>
+        <span className="ms-1.5 font-mono text-muted">
+          {preview.robloxUserId}
+        </span>
+        {preview.existingBotId ? (
+          <span className="ms-1.5 text-danger">is already a bot</span>
+        ) : null}
+      </p>
+    );
+  }
+
+  return (
+    <p
+      className={
+        preview.state === "rejected"
+          ? "-mt-1.5 text-[10.5px] text-danger leading-[1.45]"
+          : "-mt-1.5 text-[10.5px] text-warning leading-[1.45]"
+      }
+    >
+      {preview.state === "rejected"
+        ? "Roblox refused this cookie"
+        : "Roblox did not answer clearly, so this says nothing about the cookie"}
+      {preview.message ? ` — ${preview.message}` : ""}
+    </p>
+  );
+}
 
 interface CreateBotDialogProps {
   // Every host on the roster — the dropdown is how a new bot lands on an existing one
@@ -86,15 +177,15 @@ export function CreateBotDialog({
   const [rawCookie, setRawCookie] = useState("");
   const [rawAdbPort, setRawAdbPort] = useState("");
   const [rawPlaceId, setRawPlaceId] = useState("");
-  const [rawLinkCode, setRawLinkCode] = useState("");
   const create = useCreateBot();
+  const check = useCheckCookie();
+  const { data: fleet } = useFleet();
 
   const isNewHost = hostKey === ADD_NEW_HOST;
   const ip = isNewHost ? rawNewIp.trim() : hostKey.trim();
   const adbPort = Number.parseInt(rawAdbPort, 10);
   const cookie = rawCookie.trim();
   const placeId = rawPlaceId.trim();
-  const linkCode = rawLinkCode.trim();
   const chosenHost = hosts.find((host) => host.ip === hostKey);
 
   const problems = collectCreateProblems({
@@ -103,10 +194,28 @@ export function CreateBotDialog({
     hostKey,
     isNewHost,
     newHostIp: rawNewIp.trim(),
+    preview: check.data,
     rawAdbPort,
   });
 
-  const canSubmit = problems.length === 0 && !create.isPending;
+  // The create takes the port off whoever holds it, so name them before the operator commits
+  const collision =
+    ip.length > 0 && Number.isFinite(adbPort)
+      ? fleet?.bots.find((bot) => bot.ip === ip && bot.adbPort === adbPort)
+      : undefined;
+
+  // A check in flight is about to answer the one question that decides this create, so submitting
+  // through it would race the verdict. A cookie never checked is fine — the route resolves it too.
+  const canSubmit =
+    problems.length === 0 && !check.isPending && !create.isPending;
+
+  const runCookieCheck = () => {
+    const value = rawCookie.trim();
+    if (value.length === 0) return;
+    // Re-checking the same string would only replay the same answer
+    if (check.data && check.variables === value) return;
+    check.mutate(value);
+  };
 
   const submit = () => {
     if (!canSubmit || !ip) return;
@@ -114,9 +223,8 @@ export function CreateBotDialog({
       {
         cookie,
         ip,
-        adbPort,
-        placeId: placeId.length > 0 ? placeId : null,
-        linkCode: linkCode.length > 0 ? linkCode : null,
+        adbPort: rawAdbPort.trim().length > 0 ? adbPort : null,
+        placeId: placeId.length > 0 ? placeId : undefined,
       },
       { onSuccess: onClose },
     );
@@ -152,16 +260,25 @@ export function CreateBotDialog({
           <Modal.Body className="flex flex-col gap-[13px]">
             <TextField
               className="w-full"
-              onChange={setRawCookie}
+              onChange={(value) => {
+                setRawCookie(value);
+                // Drop the old verdict the moment the credential it described changes
+                if (check.data || check.error) check.reset();
+              }}
               value={rawCookie}
             >
               <Label className={FIELD_LABEL}>Cookie</Label>
-              <Input type="password" placeholder=".ROBLOSECURITY" />
+              <Input
+                onBlur={runCookieCheck}
+                placeholder=".ROBLOSECURITY"
+                type="password"
+              />
             </TextField>
-            <p className="-mt-1.5 text-[10.5px] text-muted leading-[1.45]">
-              The account's id becomes the bot's row id and its username becomes
-              the bot's name — nothing else about its identity is typed in.
-            </p>
+            <CookieVerdict
+              error={check.error}
+              isPending={check.isPending}
+              preview={check.data}
+            />
 
             <div className="flex flex-col gap-1">
               <span className={FIELD_LABEL}>Host</span>
@@ -211,56 +328,53 @@ export function CreateBotDialog({
                 <Input placeholder="203.0.113.10" />
               </TextField>
             )}
-            <p className="-mt-1.5 text-[10.5px] text-muted leading-[1.45]">
-              {hostSentence}
-            </p>
+            <p className={NOTE}>{hostSentence}</p>
 
             <TextField
               className="w-full"
               onChange={setRawAdbPort}
               value={rawAdbPort}
             >
-              <Label className={FIELD_LABEL}>Adb port</Label>
+              <Label className={FIELD_LABEL}>Adb port (optional)</Label>
               <Input inputMode="numeric" placeholder="16384 + 32 × index" />
             </TextField>
-            <p className="-mt-1.5 text-[10.5px] text-muted leading-[1.45]">
-              The stable port of the instance this bot drives — the instance
-              table shows it per index.
-            </p>
+            {collision ? (
+              <p className="-mt-1.5 text-[10.5px] text-warning leading-[1.45]">
+                {collision.name} already drives this port. Creating this bot
+                takes it, and {collision.name} is left without an emulator.
+              </p>
+            ) : (
+              <p className={NOTE}>
+                The stable port of the instance this bot drives — the instance
+                table shows it per index. Leave it blank to register the bot
+                before its emulator exists.
+              </p>
+            )}
 
-            <div className="flex flex-col gap-1.5 rounded-md border border-border bg-surface px-[11px] py-2.5">
-              <span className={FIELD_LABEL}>More (optional)</span>
-              <div className="grid grid-cols-[1fr_1fr] gap-2.5">
-                <TextField
-                  className="w-full"
-                  onChange={setRawPlaceId}
-                  value={rawPlaceId}
-                >
-                  <Label className={FIELD_LABEL}>Place id</Label>
-                  <Input placeholder="e.g. 123456" />
-                </TextField>
-                <TextField
-                  className="w-full"
-                  onChange={setRawLinkCode}
-                  value={rawLinkCode}
-                >
-                  <Label className={FIELD_LABEL}>Link code</Label>
-                  <Input placeholder="e.g. ABC123" />
-                </TextField>
-              </div>
-            </div>
+            <TextField
+              className="w-full"
+              onChange={setRawPlaceId}
+              value={rawPlaceId}
+            >
+              <Label className={FIELD_LABEL}>Place id (optional)</Label>
+              <Input inputMode="numeric" placeholder={MM2_PLACE_ID} />
+            </TextField>
+            <p className={NOTE}>
+              Defaults to MM2 ({MM2_PLACE_ID}), the place the whole fleet runs.
+            </p>
 
             <div className="flex flex-col gap-1.5 rounded-md border border-border bg-surface px-[11px] py-2.5">
               <span className={FIELD_LABEL}>What this does</span>
               <p className="text-[11px] text-muted leading-[1.5]">
-                The cookie is checked against Roblox through our proxy, then the
-                bot lands disabled on this host and port with the cookie as its
-                first row. adb is probed after the write, so a host still coming
-                up reports "did not answer" without undoing the create.
+                The cookie is checked against Roblox through our proxy and the
+                link code is read off the account's own VIP server — if that
+                server is not joinable it is reset first, so no bot is created
+                around a code that cannot be entered.
               </p>
               <p className="text-[11px] text-muted leading-[1.5]">
-                Flip it on in the fleet once the emulator is actually ready — a
-                bot enabled before then just burns the reconnect loop.
+                The bot then lands disabled on this host with the cookie as its
+                first row. Flip it on in the fleet once the emulator is actually
+                ready — a bot enabled before then just burns the reconnect loop.
               </p>
             </div>
 

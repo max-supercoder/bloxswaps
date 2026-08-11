@@ -28,6 +28,7 @@ export const IMPLEMENTED_COMMANDS: ReadonlySet<BotCommandName> = new Set([
   "provisionEmulator",
   "getProvisionStatus",
   "renameEmulator",
+  "deleteEmulator",
   "probeEmulatorAdb",
 ]);
 
@@ -49,6 +50,7 @@ const COMMAND_TIMEOUTS: Partial<Record<BotCommandName, number>> = {
   provisionEmulator: EMULATOR_SSH_TIMEOUT_MS,
   getProvisionStatus: EMULATOR_SSH_TIMEOUT_MS,
   renameEmulator: EMULATOR_SSH_TIMEOUT_MS,
+  deleteEmulator: EMULATOR_SSH_TIMEOUT_MS,
   probeEmulatorAdb: EMULATOR_SSH_TIMEOUT_MS,
   // Its own wsManager.sendMessage budget is 15s — allow less and the caller cannot tell who gave up
   triggerItemDetailsSync: 30_000,

@@ -55,6 +55,7 @@ export function OverlayHost() {
     <>
       {confirm.open && (
         <ConfirmDialog
+          confirmText={confirm.confirmText}
           cta={confirm.cta}
           impacts={confirm.impacts}
           onCancel={closeConfirm}

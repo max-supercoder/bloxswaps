@@ -6,7 +6,7 @@ export const EMULATOR_ADB_MODES = [
   "close_connect",
 ] as const;
 
-export const PROVISION_ACTIONS = ["provision", "rename"] as const;
+export const PROVISION_ACTIONS = ["provision", "rename", "delete"] as const;
 
 // `fingerprint-mismatch` leaves the instance shut down on purpose — it is never a ready emulator
 export const PROVISION_JOB_STATES = [
