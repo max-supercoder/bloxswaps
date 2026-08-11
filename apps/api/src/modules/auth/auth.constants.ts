@@ -11,7 +11,7 @@ export const PASSPHRASE_TTL = 5 * 60 * 1000;
 export const FRIEND_CHALLENGE_TTL = 5 * 60 * 1000;
 
 // How many bots a user has to friend to prove they own the account they are claiming
-export const FRIEND_CHALLENGE_BOT_COUNT = 2;
+export const FRIEND_CHALLENGE_BOT_COUNT = 3;
 
 // Words to choose from to create passphrase
 export const PASSPHRASE_WORDS = [
