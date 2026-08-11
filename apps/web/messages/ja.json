@@ -739,6 +739,7 @@
         "TITLE": "目次",
         "ON_THIS_PAGE": "このページでは",
         "SECTION_NUMBER": "セクション {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> 読む",
         "PROGRESS_LABEL": "読み進め状況",
         "SHOW_MORE": "{count, number} もっと見る",
         "SHOW_LESS": "表示を縮小"

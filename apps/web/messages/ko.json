@@ -739,6 +739,7 @@
         "TITLE": "목차",
         "ON_THIS_PAGE": "이 페이지에서",
         "SECTION_NUMBER": "{number} 섹션",
+        "PERCENT_READ": "<value>{percent, number}%</value> 읽기",
         "PROGRESS_LABEL": "읽기 진행 상황",
         "SHOW_MORE": "{count, number} 더 보기",
         "SHOW_LESS": "더 적게 보기"

@@ -739,6 +739,7 @@
         "TITLE": "Obsah",
         "ON_THIS_PAGE": "Na této stránce",
         "SECTION_NUMBER": "Sekce {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> číst",
         "PROGRESS_LABEL": "Průběh čtení",
         "SHOW_MORE": "Zobrazit {count, number} více",
         "SHOW_LESS": "Zobrazit méně"

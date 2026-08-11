@@ -15,7 +15,7 @@ import type { ArticleHeading } from "../_utils/blog-renderer";
 const ACTIVE_OFFSET = 140;
 
 // Entries the desktop list shows before the "show more" button takes over
-const COLLAPSED_HEADING_COUNT = 8;
+const COLLAPSED_HEADING_COUNT = 4;
 
 // Written out in full because Tailwind can't see classes built by interpolation.
 const HEADING_INDENT: Record<ArticleHeading["level"], string> = {
@@ -113,7 +113,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
     <>
       <nav
         aria-label={t("TITLE")}
-        className="hidden rounded-xl border border-white/8 bg-[#131521] p-5 xl:block"
+        className="hidden rounded-xl border border-white/8 bg-panel p-5 xl:block"
       >
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
           {t("TITLE")}
@@ -168,25 +168,44 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
         />
 
         <Disclosure
-          className="overflow-hidden border-t border-border bg-overlay pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-12px_36px_rgba(0,0,0,0.55)]"
+          className="pb-[env(safe-area-inset-bottom,0px)]"
           isExpanded={open}
           onExpandedChange={setOpen}
         >
           <Disclosure.Content>
-            <div className="max-h-[55vh] overflow-y-auto p-4">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                {t("ON_THIS_PAGE")}
-              </p>
-              <TocList
-                activeIndex={activeIndex}
-                headings={headings}
-                numbered
-                onNavigate={close}
-              />
+            <div className="px-3 pb-3">
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-overlay shadow-[0_18px_48px_rgba(0,0,0,0.55)]">
+                <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                    {t("ON_THIS_PAGE")}
+                  </p>
+                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted">
+                    {t.rich("PERCENT_READ", {
+                      percent: progress,
+                      value: (chunks) => (
+                        <span className="text-accent tabular-nums">
+                          {chunks}
+                        </span>
+                      ),
+                    })}
+                  </p>
+                </div>
+
+                <div className="h-px bg-white/8" />
+
+                <div className="max-h-[50vh] overflow-y-auto p-2">
+                  <TocList
+                    activeIndex={activeIndex}
+                    headings={headings}
+                    numbered
+                    onNavigate={close}
+                  />
+                </div>
+              </div>
             </div>
           </Disclosure.Content>
 
-          <div className="relative">
+          <div className="relative border-t border-border bg-overlay shadow-[0_-12px_36px_rgba(0,0,0,0.55)]">
             <Disclosure.Trigger className="flex w-full items-center gap-3.5 p-4 text-start">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/15 text-accent">
                 <ListBulletsIcon size={18} weight="bold" />
@@ -210,10 +229,10 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
 
               <span
                 className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
+                  "flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors duration-200",
                   open
-                    ? "bg-accent text-accent-foreground"
-                    : "bg-surface-secondary text-foreground/70",
+                    ? "border-accent/45 bg-accent/10 text-accent"
+                    : "border-transparent bg-surface-secondary text-foreground/70",
                 )}
               >
                 <CaretDownIcon
@@ -236,7 +255,7 @@ export function ArticleToc({ headings, articleId }: ArticleTocProps) {
               role="progressbar"
             >
               <span
-                className="block h-full bg-accent transition-[width] duration-150 ease-out"
+                className="block h-full bg-accent shadow-[0_0_10px_rgba(227,60,60,0.8)] transition-[width] duration-150 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </span>
@@ -262,7 +281,7 @@ function TocList({
   startIndex?: number;
 }) {
   return (
-    <ol className="space-y-0.5 text-start">
+    <ol className={cn("text-start", numbered ? "space-y-1" : "space-y-0.5")}>
       {headings.map((heading, sliceIndex) => {
         const index = startIndex + sliceIndex;
         const isActive = index === activeIndex;
@@ -273,21 +292,28 @@ function TocList({
             <a
               aria-current={isActive ? "location" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-200",
+                "flex items-center transition-colors duration-200",
+                numbered
+                  ? "gap-3.5 rounded-xl border-s-[3px] px-3.5 py-3 text-[0.9375rem]"
+                  : "gap-2.5 rounded-lg px-2.5 py-2 text-sm",
                 isActive
                   ? "bg-accent/10 font-semibold text-foreground"
                   : "font-medium text-muted hover:bg-accent/8 hover:text-foreground",
+                numbered && (isActive ? "border-accent" : "border-transparent"),
               )}
               href={`#${heading.id}`}
               onClick={onNavigate}
             >
-              <Marker
-                index={index}
-                isActive={isActive}
-                isRead={isRead}
-                numbered={numbered}
-              />
+              <Marker index={index} isActive={isActive} numbered={numbered} />
               <span className="min-w-0 flex-1">{heading.text}</span>
+
+              {numbered && isRead && (
+                <CheckIcon
+                  className="shrink-0 text-success"
+                  size={16}
+                  weight="bold"
+                />
+              )}
             </a>
           </li>
         );
@@ -299,12 +325,10 @@ function TocList({
 function Marker({
   index,
   isActive,
-  isRead,
   numbered,
 }: {
   index: number;
   isActive: boolean;
-  isRead: boolean;
   numbered: boolean;
 }) {
   if (!numbered) {
@@ -318,18 +342,10 @@ function Marker({
     );
   }
 
-  if (isRead) {
-    return (
-      <span className="flex size-5 shrink-0 items-center justify-center text-success">
-        <CheckIcon size={14} weight="bold" />
-      </span>
-    );
-  }
-
   return (
     <span
       className={cn(
-        "w-5 shrink-0 text-center text-[0.6875rem] font-semibold tabular-nums",
+        "shrink-0 text-start text-xs font-semibold tabular-nums",
         isActive ? "text-accent" : "text-muted/60",
       )}
     >

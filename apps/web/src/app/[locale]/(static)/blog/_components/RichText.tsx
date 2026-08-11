@@ -247,7 +247,7 @@ const defaultOptions = (
       </td>
     ),
     [BLOCKS.TABLE_HEADER_CELL]: (_node, children) => (
-      <th className="bg-[#131521] px-4 py-3 text-start text-xs font-semibold uppercase tracking-[0.04em] text-foreground [&>p]:my-0">
+      <th className="bg-panel px-4 py-3 text-start text-xs font-semibold uppercase tracking-[0.04em] text-foreground [&>p]:my-0">
         {children}
       </th>
     ),

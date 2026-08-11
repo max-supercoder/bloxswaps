@@ -739,6 +739,7 @@
         "TITLE": "Contents",
         "ON_THIS_PAGE": "On this page",
         "SECTION_NUMBER": "Section {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> read",
         "PROGRESS_LABEL": "Reading progress",
         "SHOW_MORE": "Show {count, number} more",
         "SHOW_LESS": "Show less"

@@ -739,6 +739,7 @@
         "TITLE": "Cuprins",
         "ON_THIS_PAGE": "Pe această pagină",
         "SECTION_NUMBER": "Secțiunea {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> citește",
         "PROGRESS_LABEL": "Progresul citirii",
         "SHOW_MORE": "Afișați {count, number} mai mult",
         "SHOW_LESS": "Afișați mai puțin"

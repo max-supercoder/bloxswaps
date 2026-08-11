@@ -739,6 +739,7 @@
         "TITLE": "Isi",
         "ON_THIS_PAGE": "Di halaman ini",
         "SECTION_NUMBER": "Bagian {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> baca",
         "PROGRESS_LABEL": "Kemajuan membaca",
         "SHOW_MORE": "Tampilkan {count, number} lebih banyak",
         "SHOW_LESS": "Tampilkan lebih sedikit"

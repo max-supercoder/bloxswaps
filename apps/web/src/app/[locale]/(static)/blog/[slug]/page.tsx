@@ -64,7 +64,7 @@ function ArticleTags({
         {tags.map((tag) => (
           <li key={tag.sys.id}>
             <Link
-              className="inline-flex items-center gap-0.5 rounded-full bg-[#131521] px-3.5 py-1.5 text-sm font-medium text-foreground/70 transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
+              className="inline-flex items-center gap-0.5 rounded-full bg-panel px-3.5 py-1.5 text-sm font-medium text-foreground/70 transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
               href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
             >
               <span className="text-foreground/30">#</span>
@@ -448,7 +448,7 @@ export default async function BlogPostPage({
               {postTags.map((tag) => (
                 <Link
                   key={tag.sys.id}
-                  className="rounded-md bg-[#131521] px-3 py-1.5 font-medium text-muted transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
+                  className="rounded-md bg-panel px-3 py-1.5 font-medium text-muted transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
                   href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
                 >
                   {tag.title}

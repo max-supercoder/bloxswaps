@@ -739,6 +739,7 @@
         "TITLE": "Innehåll",
         "ON_THIS_PAGE": "På denna sida",
         "SECTION_NUMBER": "Avsnitt {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> läs",
         "PROGRESS_LABEL": "Läsförlopp",
         "SHOW_MORE": "Visa {count, number} mer",
         "SHOW_LESS": "Visa mindre"

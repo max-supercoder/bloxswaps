@@ -739,6 +739,7 @@
         "TITLE": "Содержание",
         "ON_THIS_PAGE": "На этой странице",
         "SECTION_NUMBER": "Раздел {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> читать",
         "PROGRESS_LABEL": "Прогресс чтения",
         "SHOW_MORE": "Показать {count, number} больше",
         "SHOW_LESS": "Показать меньше"

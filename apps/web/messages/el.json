@@ -739,6 +739,7 @@
         "TITLE": "Περιεχόμενα",
         "ON_THIS_PAGE": "Σε αυτή τη σελίδα",
         "SECTION_NUMBER": "Ενότητα {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> διαβάστε",
         "PROGRESS_LABEL": "Πρόοδος ανάγνωσης",
         "SHOW_MORE": "Εμφάνιση {count, number} περισσότερα",
         "SHOW_LESS": "Εμφάνιση λιγότερων"

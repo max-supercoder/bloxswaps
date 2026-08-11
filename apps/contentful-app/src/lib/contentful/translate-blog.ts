@@ -50,12 +50,18 @@ const TARGET_LOCALES = locales.filter(isTranslatableLocale);
 const resolveTargetLang = (locale: TargetLocale) =>
   TARGET_LANG_MAP[locale] ?? locale.toUpperCase();
 
-type EntryLink = { sys: { id: CmaEntry["sys"]["id"] } };
+export type EntryLink = { sys: { id: CmaEntry["sys"]["id"] } };
 
 type ContentTypeId = NonNullable<CmaEntry["sys"]["contentType"]>["sys"]["id"];
 
 export const isEntryLink = (value: unknown): value is EntryLink =>
   typeof (value as EntryLink)?.sys?.id === "string";
+
+/** A link field's entries — single-link (author) and array (tags) fields alike. */
+export const asEntryLinks = (value: unknown): EntryLink[] => {
+  if (Array.isArray(value)) return value.filter(isEntryLink);
+  return isEntryLink(value) ? [value] : [];
+};
 
 // Blog/author/category link their locale via a `language` reference to a
 // `locale` entry, whose id is `locale-<code>` (see seedLocales). Reading the
@@ -92,28 +98,33 @@ export async function fetchAlternates(entry: CmaEntry, cmaToken: string) {
   return items;
 }
 
-// Author and category entries are per-locale and linked to each other via
-// `alternates`. A translated post should point at the entry matching its own
+// Author, category and tag entries are per-locale and linked to each other via
+// `alternates`. A translated post should point at the entries matching its own
 // locale, falling back to the source link when that locale doesn't exist yet.
-// The source's link is the same for every target, so this resolves once a run.
+// The source's links are the same for every target, so this resolves once a run,
+// keyed by the id of the entry the source links to.
 async function localizedLinksByLocale(
-  link: unknown,
+  value: unknown,
   cmaToken: string,
-): Promise<Map<string, EntryLink>> {
-  const byLocale = new Map<string, EntryLink>();
-  if (!isEntryLink(link)) return byLocale;
+): Promise<Map<CmaEntry["sys"]["id"], Map<string, EntryLink>>> {
+  return new Map(
+    await Promise.all(
+      asEntryLinks(value).map(async (link) => {
+        const byLocale = new Map<string, EntryLink>();
+        const entry = await cma.getEntry(link.sys.id, cmaToken);
+        for (const alt of await fetchAlternates(entry, cmaToken)) {
+          const locale = localeCodeOf(alt);
+          if (locale) byLocale.set(locale, entryLink(alt.sys.id));
+        }
+        // Set last so the linked entry itself wins over an alternate claiming
+        // the same locale.
+        const sourceLocale = localeCodeOf(entry);
+        if (sourceLocale) byLocale.set(sourceLocale, entryLink(entry.sys.id));
 
-  const entry = await cma.getEntry(link.sys.id, cmaToken);
-  for (const alt of await fetchAlternates(entry, cmaToken)) {
-    const locale = localeCodeOf(alt);
-    if (locale) byLocale.set(locale, entryLink(alt.sys.id));
-  }
-  // Set last so the linked entry itself wins over an alternate claiming the
-  // same locale.
-  const sourceLocale = localeCodeOf(entry);
-  if (sourceLocale) byLocale.set(sourceLocale, entryLink(entry.sys.id));
-
-  return byLocale;
+        return [link.sys.id, byLocale] as const;
+      }),
+    ),
+  );
 }
 
 const linksMatch = (entry: CmaEntry, expected: CmaEntry["sys"]["id"][]) => {
@@ -226,7 +237,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
       { id: "body", kind: "richtext", label: "blog post body", required: true },
     ],
     copy: ["image"],
-    localizedLinks: ["author", "category"],
+    localizedLinks: ["author", "category", "tags"],
     slug: "translateSlug",
     findExistingBySlug: true,
     livePath: (slug) => `/blog/${slug}`,
@@ -528,7 +539,10 @@ export async function translateEntry(
   if (!scopedSpecs.length)
     throw new Error("No translatable fields were selected");
 
-  const linkedByField = new Map<string, Map<string, EntryLink>>();
+  const linkedByField = new Map<
+    string,
+    Map<CmaEntry["sys"]["id"], Map<string, EntryLink>>
+  >();
   for (const id of config.localizedLinks)
     linkedByField.set(
       id,
@@ -598,11 +612,17 @@ export async function translateEntry(
     }
 
     for (const id of config.localizedLinks) {
-      const link = fields[id]?.["en-US"];
-      if (!isEntryLink(link)) continue;
-      entryFields[id] = {
-        "en-US": linkedByField.get(id)?.get(targetLocale) ?? link,
-      };
+      const value = fields[id]?.["en-US"];
+      const localized = (link: EntryLink) =>
+        linkedByField.get(id)?.get(link.sys.id)?.get(targetLocale) ?? link;
+
+      // An array field is always written, so clearing every tag on the source
+      // clears it on the translations too.
+      if (Array.isArray(value)) {
+        entryFields[id] = { "en-US": asEntryLinks(value).map(localized) };
+        continue;
+      }
+      if (isEntryLink(value)) entryFields[id] = { "en-US": localized(value) };
     }
 
     let entryId: CmaEntry["sys"]["id"];

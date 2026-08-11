@@ -739,6 +739,7 @@
         "TITLE": "Nilalaman",
         "ON_THIS_PAGE": "Sa pahinang ito",
         "SECTION_NUMBER": "Seksyon {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> basahin",
         "PROGRESS_LABEL": "Pag-usad sa pagbabasa",
         "SHOW_MORE": "Ipakita {count, number} pa",
         "SHOW_LESS": "Ipakita nang mas kaunti"

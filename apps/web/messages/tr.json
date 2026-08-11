@@ -739,6 +739,7 @@
         "TITLE": "İçindekiler",
         "ON_THIS_PAGE": "Bu sayfada",
         "SECTION_NUMBER": "{number} bölümü",
+        "PERCENT_READ": "<value>{percent, number}%</value> oku",
         "PROGRESS_LABEL": "Okuma ilerlemesi",
         "SHOW_MORE": "{count, number} daha fazlasını göster",
         "SHOW_LESS": "Daha az göster"

@@ -739,6 +739,7 @@
         "TITLE": "المحتويات",
         "ON_THIS_PAGE": "في هذه الصفحة",
         "SECTION_NUMBER": "القسم {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> اقرأ",
         "PROGRESS_LABEL": "تقدم القراءة",
         "SHOW_MORE": "عرض {count, number} المزيد",
         "SHOW_LESS": "إظهار أقل"

@@ -739,6 +739,7 @@
         "TITLE": "Conteúdo",
         "ON_THIS_PAGE": "Nesta página",
         "SECTION_NUMBER": "Secção {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> ler",
         "PROGRESS_LABEL": "Progresso da leitura",
         "SHOW_MORE": "Mostrar {count, number} mais",
         "SHOW_LESS": "Mostrar menos"

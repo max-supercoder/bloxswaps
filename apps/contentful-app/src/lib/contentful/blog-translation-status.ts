@@ -3,12 +3,13 @@ import { defaultLocale, localePath, locales } from "@bloxswaps/common";
 import * as cma from "./cma";
 import { getUsage } from "./deepl";
 import {
+  asEntryLinks,
   checkSource,
   configFor,
   countCharsByField,
+  type EntryLink,
   fetchAlternates,
   findConfig,
-  isEntryLink,
   isTranslatableLocale,
   localeCodeOf,
 } from "./translate-blog";
@@ -132,17 +133,20 @@ export async function getBlogTranslationStatus(
 }
 
 /**
- * Locale coverage of the entries the source links to. A translated post whose
- * author has no entry for that locale falls back to the English author, so a
- * gap here shows as an English byline on a translated page.
+ * Locale coverage of the entries the source links to — one row per linked
+ * entry, so every tag is reported separately. A translated post whose author
+ * has no entry for that locale falls back to the English author, so a gap here
+ * shows as an English byline (or English tag) on a translated page.
  */
 async function relatedCoverage(
   source: CmaEntry,
   cmaToken: string,
 ): Promise<RelatedCoverage[]> {
   const coverage = await Promise.all(
-    configFor(source).localizedLinks.map((field) =>
-      linkCoverage(field, source.fields[field]?.["en-US"], cmaToken),
+    configFor(source).localizedLinks.flatMap((field) =>
+      asEntryLinks(source.fields[field]?.["en-US"]).map((link) =>
+        linkCoverage(field, link, cmaToken),
+      ),
     ),
   );
   return coverage.filter((entry): entry is RelatedCoverage => entry !== null);
@@ -150,11 +154,9 @@ async function relatedCoverage(
 
 async function linkCoverage(
   field: string,
-  link: unknown,
+  link: EntryLink,
   cmaToken: string,
 ): Promise<RelatedCoverage | null> {
-  if (!isEntryLink(link)) return null;
-
   // A link to a deleted entry stays in the field — there's no coverage to
   // report for it, but every other failure is real and worth surfacing.
   const entry = await cma.getEntry(link.sys.id, cmaToken).catch((error) => {

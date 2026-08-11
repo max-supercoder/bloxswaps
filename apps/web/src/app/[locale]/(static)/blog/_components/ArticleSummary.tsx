@@ -14,7 +14,7 @@ export function ArticleSummary({
   return (
     <Accordion className="mt-9" defaultExpandedKeys={["summary"]} hideSeparator>
       <Accordion.Item
-        className="relative rounded-xl border border-white/8 bg-[#131521]"
+        className="relative rounded-xl border border-white/8 bg-panel"
         id="summary"
       >
         <span

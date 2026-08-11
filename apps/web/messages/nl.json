@@ -739,6 +739,7 @@
         "TITLE": "Inhoud",
         "ON_THIS_PAGE": "Op deze pagina",
         "SECTION_NUMBER": "Sectie {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> lezen",
         "PROGRESS_LABEL": "Leesvoortgang",
         "SHOW_MORE": "Toon {count, number} meer",
         "SHOW_LESS": "Minder weergeven"
