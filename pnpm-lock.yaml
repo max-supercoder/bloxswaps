@@ -588,6 +588,9 @@ importers:
 
   packages/dto:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../common
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../database
@@ -7917,6 +7920,7 @@ snapshots:
 
   '@bloxswaps/dto@file:packages/dto(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
     dependencies:
+      '@bloxswaps/common': file:packages/common(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@types/node': 22.13.11
       class-transformer: 0.5.1

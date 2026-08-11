@@ -1,5 +1,6 @@
 import { Expose, Type } from "class-transformer";
-import { FriendChallengeBotResponseDto } from "../";
+// Imported from the sibling rather than the barrel, which would close an import cycle
+import { FriendChallengeBotResponseDto } from "./friend-challenge-bot-response.dto";
 
 export class FriendChallengeResponseDto {
   @Expose()

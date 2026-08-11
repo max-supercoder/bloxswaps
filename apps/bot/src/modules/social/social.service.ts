@@ -1,6 +1,7 @@
 import {
   type BotLists,
   type BotSessionState,
+  FRIEND_REQUEST_SWEEP_MAX_PAGES,
   LIST_CLEANUP_THRESHOLD,
   ROBLOX_DECLINE_FRIEND_REQUEST_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
@@ -83,6 +84,12 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
   private friendCleanupInFlight = false;
   private friendRequestCleanupInFlight = false;
+  private isShuttingDown = false;
+  // Timer -> the waiter it releases, so shutdown can both cancel it and let its sweep fall through
+  private readonly staggerTimers = new Map<
+    ReturnType<typeof setTimeout>,
+    () => void
+  >();
 
   private cleanupInFlight = 0;
   private readonly cleanupWaiters: Array<() => void> = [];
@@ -201,11 +208,17 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       this.friendCleanupIntervalRef = null;
     }
 
-    // Clear friend request cleanup interval
+    // Clear friend request cleanup interval and any sweep still waiting out its stagger
+    this.isShuttingDown = true;
     if (this.friendRequestCleanupIntervalRef) {
       clearInterval(this.friendRequestCleanupIntervalRef);
       this.friendRequestCleanupIntervalRef = null;
     }
+    for (const [timer, release] of this.staggerTimers) {
+      clearTimeout(timer);
+      release();
+    }
+    this.staggerTimers.clear();
 
     // Clear lobby status polling interval
     if (this.lobbyStatusPollingIntervalRef) {
@@ -330,17 +343,22 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             const cutoff = Date.now() - STALE_FRIEND_REQUEST_AGE_MS;
             const senderIds: number[] = [];
 
-            // The list is not ordered by sentAt, so a stale request can sit on any page
-            let cursor: string | null = "";
-            while (cursor !== null) {
-              const page = await this.roblox.getFriendRequests(
+            // The list is not ordered by sentAt, so a stale request can sit on any page. Capped
+            // because the read shares a 100-per-60s bucket and a run only declines 10 a minute
+            // anyway — whatever a pass leaves behind, the next one picks up.
+            let cursor = "";
+            for (let page = 0; page < FRIEND_REQUEST_SWEEP_MAX_PAGES; page++) {
+              const read = await this.roblox.getFriendRequests(
                 cookie.cookie,
                 cursor,
               );
-              for (const { friendRequest } of page.requests)
+              for (const { friendRequest } of read.requests)
                 if (new Date(friendRequest.sentAt).getTime() < cutoff)
                   senderIds.push(friendRequest.senderId);
-              cursor = page.nextCursor;
+              // Roblox reports the last page as a null cursor; treat an empty one the same rather
+              // than feeding it back as the start cursor and reading page one forever.
+              if (!read.nextCursor) break;
+              cursor = read.nextCursor;
             }
             if (senderIds.length === 0) return true;
 
@@ -379,13 +397,26 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         where: { enabled: true },
         select: { id: true },
       });
-      const window = SOCIALS_CONFIG.intervals.friendRequestCleanup;
+      // Spread across minutes, not the whole day: the delay restarts with the process, so a window
+      // as long as the interval would mean a bot that keeps drawing a late slot is never swept.
+      const window = SOCIALS_CONFIG.intervals.friendRequestCleanupStagger;
 
       await Promise.all(
         bots.map(async ({ id }) => {
-          await new Promise((resolve) =>
-            setTimeout(resolve, Math.floor(Math.random() * window)),
-          );
+          // Tracked so shutdown can drop them: an outstanding timer holds the event loop open,
+          // which would stall exit for as long as the stagger window.
+          await new Promise<void>((resolve) => {
+            const timer = setTimeout(
+              () => {
+                this.staggerTimers.delete(timer);
+                resolve();
+              },
+              Math.floor(Math.random() * window),
+            );
+            this.staggerTimers.set(timer, resolve);
+          });
+          if (this.isShuttingDown) return;
+
           await this.declineStaleRequestsForBot(id).catch((err) =>
             this.logger.error(
               `Friend request cleanup failed for bot ${id}`,

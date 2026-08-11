@@ -47,6 +47,10 @@ export const ROBLOX_DECLINE_FRIEND_REQUEST_RATE_LIMIT = 10;
 // Only decline requests older than this, so a login challenge still in flight is never swept away.
 export const STALE_FRIEND_REQUEST_AGE_MS = 60 * 60 * 1000;
 
+// Pages of pending requests a single cleanup pass reads per bot. The read shares a 100-per-60s
+// bucket and a pass can only decline 10 a minute, so there is nothing to gain by reading deeper.
+export const FRIEND_REQUEST_SWEEP_MAX_PAGES = 10;
+
 // --- from apps/bot/src/modules/social/constants/social.constants.ts ---
 
 // Roblox caps friends and blocks at 1000 per account.

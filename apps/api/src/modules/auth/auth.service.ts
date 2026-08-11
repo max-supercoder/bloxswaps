@@ -5,9 +5,8 @@ import {
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
 } from "@api/src/modules/auth/auth.constants";
-import { checkImpersonation, DAY_MS } from "@bloxswaps/common";
-import type { Bot, BotCookie, User } from "@bloxswaps/database";
-import { LOGIN_METHOD, type LoginMethod } from "@bloxswaps/dto";
+import { checkImpersonation, DAY_MS, LoginMethod } from "@bloxswaps/common";
+import { Prisma, type User } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
 import {
@@ -20,10 +19,18 @@ import {
 import { addMilliseconds } from "date-fns";
 import { UserService } from "../user/user.service";
 
-// A challenge bot carries the cookie the friendship calls are made with, so it never leaves the service.
-type ChallengeBot = Pick<Bot, "id" | "name"> & {
-  cookie: Pick<BotCookie, "cookie">[];
-};
+// What a login challenge needs of a bot: what to show the user, plus the cookie its friendship calls
+// are made with. Shared by both queries so the shape is stated once and the cookie never leaves here.
+const CHALLENGE_BOT_SELECT = {
+  id: true,
+  name: true,
+  image: true,
+  cookie: { take: 1, select: { cookie: true } },
+} satisfies Prisma.BotSelect;
+
+type ChallengeBot = Prisma.BotGetPayload<{
+  select: typeof CHALLENGE_BOT_SELECT;
+}>;
 
 @Injectable()
 export class AuthService {
@@ -65,8 +72,8 @@ export class AuthService {
   }
 
   /**
-   * Pick the bots a user has to friend and clear whatever already stands between them, so that a
-   * pending request at verify time can only be one they sent for this challenge.
+   * Pick the bots a user has to friend. They are chosen from those with no standing relationship
+   * with the account, so a friendship found at verify time can only be one made for this challenge.
    */
   async createFriendChallenge(robloxUsername: User["robloxUsername"]) {
     const robloxUser =
@@ -81,15 +88,15 @@ export class AuthService {
       create: { robloxUserId, bots: bot },
     });
 
-    // Cookies are only joined in to clear the slate above — they must never reach the response.
+    // Cookies are joined in to read each bot's friendship state — they must never reach the response.
     return { bots: bots.map(({ id, name, image }) => ({ id, name, image })) };
   }
 
   async verifyLogin(
     robloxUsername: User["robloxUsername"],
-    loginMethod: LoginMethod = LOGIN_METHOD.Passphrase,
+    loginMethod: LoginMethod = LoginMethod.Passphrase,
   ) {
-    if (loginMethod === LOGIN_METHOD.FriendRequest) {
+    if (loginMethod === LoginMethod.FriendRequest) {
       // The partial lookup skips the profile read, which restricted accounts cannot serve
       const robloxUser =
         await this.userService.getPartialRobloxUserByUsername(robloxUsername);
@@ -131,19 +138,7 @@ export class AuthService {
   private async verifyFriendChallenge(robloxUserId: User["robloxUserId"]) {
     const challenge = await this.prisma.friendRequestChallenge.findUnique({
       where: { robloxUserId },
-      include: {
-        bots: {
-          include: {
-            bot: {
-              select: {
-                id: true,
-                name: true,
-                cookie: { take: 1, select: { cookie: true } },
-              },
-            },
-          },
-        },
-      },
+      include: { bots: { include: { bot: { select: CHALLENGE_BOT_SELECT } } } },
     });
 
     if (
@@ -156,45 +151,59 @@ export class AuthService {
 
     const bots = challenge.bots.map(({ bot }) => bot);
     const statuses = await Promise.all(
-      bots.map((bot) => this.getFriendshipStatus(bot, Number(robloxUserId))),
+      bots.map((bot) =>
+        this.getFriendshipStatus(bot, Number(robloxUserId)).catch((error) => {
+          this.logger.warn(`Bot ${bot.name} could not be checked: ${error}`);
+          return undefined;
+        }),
+      ),
     );
 
-    const missing = bots.filter(
-      (_, index) => statuses[index] !== "RequestReceived",
-    );
-    if (missing.length > 0)
-      throw new UnauthorizedException(
-        `Login failed. Send a friend request to ${missing.map(({ name }) => name).join(", ")}`,
-      );
+    // Every bot was NotFriends when the challenge was issued, so either state can only have come
+    // from a request the user sent for it — the lobby bots accept requests from users mid-trade.
+    // Reported per bot so the modal can tick the ones that landed rather than restate the list.
+    const received = bots.map(({ id }, index) => ({
+      id,
+      received:
+        statuses[index] === "RequestReceived" || statuses[index] === "Friends",
+    }));
+    if (received.some((bot) => !bot.received))
+      throw new UnauthorizedException({
+        message: "Send a friend request to every bot, then try again",
+        bots: received,
+      });
 
-    // Spend the challenge and drop the requests it asked for so neither can be reused
     await this.prisma.friendRequestChallenge.delete({
       where: { robloxUserId },
     });
+
+    // Tidying up the requests must not fail a login that already passed — the bot's daily sweep
+    // declines whatever is left behind anyway.
     await Promise.all(
-      bots.map((bot) =>
-        this.roblox.declineFriendRequest(
-          Number(robloxUserId),
-          bot.cookie[0].cookie,
-        ),
-      ),
+      bots.map(async (bot) => {
+        try {
+          await this.roblox.declineFriendRequest(
+            Number(robloxUserId),
+            this.cookieOf(bot),
+          );
+        } catch (error) {
+          this.logger.warn(
+            `Failed to decline the login request on ${bot.name}: ${error}`,
+          );
+        }
+      }),
     );
   }
 
   /**
-   * Random bots whose slate we managed to clear. A bot's cookie can be dead, and the same cookie has
-   * to answer again at verify time, so a candidate that fails here is dropped for a working one
-   * rather than handed to the user as a bot they can never satisfy.
+   * Random bots with no standing relationship with the user. Starting from "not friends" is what
+   * makes a friendship found at verify time necessarily new, and it keeps this path read-only —
+   * the endpoint is public and takes any username, so it must never be able to unfriend anyone.
    */
   private async pickChallengeBots(robloxUserId: number) {
     const pool = await this.prisma.bot.findMany({
       where: { enabled: true, cookie: { some: {} } },
-      select: {
-        id: true,
-        name: true,
-        image: true,
-        cookie: { take: 1, select: { cookie: true } },
-      },
+      select: CHALLENGE_BOT_SELECT,
     });
 
     for (let i = pool.length - 1; i > 0; i--) {
@@ -202,25 +211,28 @@ export class AuthService {
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
 
-    const chosen: typeof pool = [];
+    const chosen: ChallengeBot[] = [];
     for (
       let i = 0;
       i < pool.length && chosen.length < FRIEND_CHALLENGE_BOT_COUNT;
       i += FRIEND_CHALLENGE_BOT_COUNT
     ) {
-      const cleared = await Promise.all(
-        pool.slice(i, i + FRIEND_CHALLENGE_BOT_COUNT).map((bot) =>
-          this.clearFriendship(bot, robloxUserId)
-            .then(() => bot)
-            .catch((error) => {
-              this.logger.warn(
-                `Skipping bot ${bot.name} for a login challenge: ${error}`,
-              );
-              return null;
-            }),
+      // A dead cookie answers nothing, and the same cookie has to answer again at verify time,
+      // so a candidate we cannot read is dropped rather than handed to the user.
+      const batch = pool.slice(i, i + FRIEND_CHALLENGE_BOT_COUNT);
+      const statuses = await Promise.all(
+        batch.map((bot) =>
+          this.getFriendshipStatus(bot, robloxUserId).catch((error) => {
+            this.logger.warn(
+              `Skipping bot ${bot.name} for a login challenge: ${error}`,
+            );
+            return undefined;
+          }),
         ),
       );
-      chosen.push(...cleared.filter((bot) => bot !== null));
+      chosen.push(
+        ...batch.filter((_, index) => statuses[index] === "NotFriends"),
+      );
     }
 
     if (chosen.length < FRIEND_CHALLENGE_BOT_COUNT)
@@ -231,24 +243,20 @@ export class AuthService {
     return chosen.slice(0, FRIEND_CHALLENGE_BOT_COUNT);
   }
 
-  private async clearFriendship(bot: ChallengeBot, robloxUserId: number) {
-    const status = await this.getFriendshipStatus(bot, robloxUserId);
-    const cookie = bot.cookie[0].cookie;
-
-    // Either would satisfy the challenge without the user lifting a finger
-    if (status === "RequestReceived")
-      await this.roblox.declineFriendRequest(robloxUserId, cookie);
-    if (status === "Friends")
-      await this.roblox.removeFriend(robloxUserId, cookie);
-  }
-
   private async getFriendshipStatus(bot: ChallengeBot, robloxUserId: number) {
     const [status] = await this.roblox.getFriendStatuses(
       Number(bot.id),
       [robloxUserId],
-      bot.cookie[0].cookie,
+      this.cookieOf(bot),
     );
     return status?.status;
+  }
+
+  // The challenge stores a bot, not a cookie, so the one it had when picked can be rotated away.
+  private cookieOf(bot: ChallengeBot) {
+    const cookie = bot.cookie[0]?.cookie;
+    if (!cookie) throw new Error(`Bot ${bot.name} has no cookie`);
+    return cookie;
   }
 
   // Block login only on a tight impersonation match (near-zero false positives) so a real user is
