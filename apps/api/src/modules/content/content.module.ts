@@ -9,6 +9,7 @@ import { ContentController } from "./content.controller";
 import { ContentOverviewService } from "./content-overview.service";
 import { ContentRevalidateService } from "./content-revalidate.service";
 import { DeeplService } from "./deepl.service";
+import { MediaService } from "./media.service";
 import { PageService } from "./page.service";
 import { PostService } from "./post.service";
 import { PostScheduleService } from "./post-schedule.service";
@@ -36,6 +37,7 @@ import { TranslationService } from "./translation.service";
     ContentConsumer,
     DeeplService,
     TranslationService,
+    MediaService,
   ],
   exports: [
     PostService,
@@ -45,6 +47,7 @@ import { TranslationService } from "./translation.service";
     RedirectService,
     TranslationService,
     ContentOverviewService,
+    MediaService,
   ],
 })
 export class ContentModule {}

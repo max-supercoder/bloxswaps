@@ -14,7 +14,11 @@ import { useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 import { EMPTY_DOC, type TiptapDocument } from "../blog/editor/constants";
 import RichTextEditor from "../blog/editor/RichTextEditor";
-import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "../fields";
+import {
+  FIELD_INPUT_CLASS,
+  FIELD_LABEL_CLASS,
+  ImageUploadField,
+} from "../fields";
 
 const initials = (name: AuthorResponseDto["name"]) =>
   name
@@ -123,12 +127,10 @@ function AuthorFields({
         value={draft.title}
         onChange={(event) => onChange({ title: event.target.value })}
       />
-      <input
-        aria-label="Profile image URL"
-        className={cn(FIELD_INPUT_CLASS, "font-mono")}
-        placeholder="Profile image URL"
+      <ImageUploadField
+        label="Profile image"
         value={draft.avatarUrl}
-        onChange={(event) => onChange({ avatarUrl: event.target.value })}
+        onChange={(avatarUrl) => onChange({ avatarUrl })}
       />
 
       <div>

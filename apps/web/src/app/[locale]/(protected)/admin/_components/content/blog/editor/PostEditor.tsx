@@ -32,7 +32,6 @@ import {
   useUpdatePost,
   useUpdatePostStatus,
 } from "@web/src/hooks/admin/useContentQueries";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -41,6 +40,7 @@ import {
   FIELD_INPUT_CLASS,
   FIELD_LABEL_CLASS,
   FIELD_POPOVER_CLASS,
+  ImageUploadField,
 } from "../../fields";
 import {
   TRANSLATION_STATUS_LABELS,
@@ -49,35 +49,6 @@ import {
 import StatusBadge from "../StatusBadge";
 import { EMPTY_DOC, type TiptapDocument } from "./constants";
 import RichTextEditor from "./RichTextEditor";
-
-/** A cover image the editor can see before saving, so a bad URL is obvious immediately. */
-function CoverPreview({
-  url,
-  alt,
-}: {
-  url: Post["featuredImageUrl"];
-  alt: Post["featuredImageAlt"];
-}) {
-  if (!url)
-    return (
-      <div className="mb-3 flex aspect-video items-center justify-center rounded-md border border-dashed border-border/50 text-[11px] text-white/30">
-        No cover image
-      </div>
-    );
-
-  return (
-    <div className="relative mb-3 aspect-video overflow-hidden rounded-md border border-border/50">
-      <Image
-        fill
-        alt={alt ?? ""}
-        className="object-cover"
-        sizes="330px"
-        src={url}
-        unoptimized
-      />
-    </div>
-  );
-}
 
 /** One row of the locale switcher. */
 function LocaleRow({
@@ -555,18 +526,13 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
               </Select.Popover>
             </Select>
 
-            <span className={FIELD_LABEL_CLASS}>Cover image</span>
-            <CoverPreview
-              alt={post.featuredImageAlt}
-              url={post.featuredImageUrl}
-            />
-            <input
-              aria-label="Cover image URL"
-              className={cn(FIELD_INPUT_CLASS, "mb-2 font-mono")}
-              placeholder="https://…"
-              value={coverUrl}
-              onChange={(event) => setCoverUrl(event.target.value)}
-            />
+            <div className="mb-2">
+              <ImageUploadField
+                label="Cover image"
+                value={coverUrl}
+                onChange={setCoverUrl}
+              />
+            </div>
             <input
               aria-label="Cover image alt text"
               className={cn(FIELD_INPUT_CLASS, "mb-2")}

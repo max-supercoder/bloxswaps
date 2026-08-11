@@ -17,6 +17,7 @@ import type {
   CreatePostRequestDto,
   FaqResponseDto,
   LocaleTranslationStatusResponseDto,
+  MediaUploadResponseDto,
   OffsetPaginatedPostsResponseDto,
   PageLookupResponseDto,
   PageResponseDto,
@@ -27,6 +28,7 @@ import type {
   PostTranslationResponseDto,
   ReorderFaqsRequestDto,
   TranslateCategoryRequestDto,
+  TranslatePageRequestDto,
   TranslatePostRequestDto,
   TranslatePostResultResponseDto,
   UpdateAuthorRequestDto,
@@ -347,6 +349,28 @@ const deleteAuthor = async (authorId: Author["id"]) => {
   }
 };
 
+// ── Media ──────────────────────────────────────────────────────────────
+
+/**
+ * Uploads one image and returns its public URL. The browser posts the file itself rather than a
+ * presigned PUT, so the bucket needs no CORS rule and no public write policy.
+ */
+const uploadImage = async (file: File) => {
+  const body = new FormData();
+  body.append("file", file);
+
+  try {
+    // The boundary has to come from FormData; setting Content-Type by hand omits it.
+    const { data } = await api.post<ApiResponse<MediaUploadResponseDto>>(
+      "/admin/media/images",
+      body,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to upload image");
+  }
+};
+
 // ── Pages & FAQs ───────────────────────────────────────────────────────
 
 /** Takes whatever the editor pasted — full URL, locale-prefixed path, bare path. */
@@ -401,6 +425,22 @@ const upsertPageTranslation = async (
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to save page content");
+  }
+};
+
+const translatePage = async (
+  pageId: Page["id"],
+  args: TranslatePageRequestDto,
+) => {
+  try {
+    const { data } = await api.post<
+      ApiResponse<TranslatePostResultResponseDto>
+    >(`/admin/pages/${pageId}/translations/translate`, args, {
+      timeout: TRANSLATION_TIMEOUT_MS,
+    });
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to translate page");
   }
 };
 
@@ -476,10 +516,12 @@ export const content = {
   createAuthor,
   updateAuthor,
   deleteAuthor,
+  uploadImage,
   lookupPage,
   createPage,
   updatePageStatus,
   upsertPageTranslation,
+  translatePage,
   createFaq,
   upsertFaqTranslation,
   reorderFaqs,

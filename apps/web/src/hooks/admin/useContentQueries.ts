@@ -1,3 +1,7 @@
+import {
+  isMediaImageMimeType,
+  MEDIA_MAX_UPLOAD_BYTES,
+} from "@bloxswaps/common";
 import type {
   Author,
   Category,
@@ -40,6 +44,25 @@ export const useContentOverviewQuery = () =>
     queryKey: contentKeys.overview(),
     queryFn: content.getContentOverview,
     staleTime: 60 * 1000,
+  });
+
+/**
+ * Uploads one image and hands back its public URL. Nothing is cached — the result is a URL the
+ * caller writes into whatever it is editing, not server state of its own.
+ */
+export const useUploadImage = () =>
+  useMutation({
+    mutationFn: (file: File) => {
+      if (file.size > MEDIA_MAX_UPLOAD_BYTES)
+        throw new Error(
+          `Image is larger than ${Math.round(MEDIA_MAX_UPLOAD_BYTES / 1024 / 1024)}MB`,
+        );
+      if (!isMediaImageMimeType(file.type))
+        throw new Error("Only PNG, JPEG, WebP, GIF, AVIF and SVG are accepted");
+
+      return content.uploadImage(file);
+    },
+    onError,
   });
 
 // ── Posts ──────────────────────────────────────────────────────────────
@@ -331,6 +354,16 @@ export const usePageMutations = (key: string | null) => {
       }: Parameters<typeof content.upsertPageTranslation>[1] & {
         pageId: Page["id"];
       }) => content.upsertPageTranslation(pageId, args),
+      onSuccess: invalidate,
+      onError,
+    }),
+    translatePage: useMutation({
+      mutationFn: ({
+        pageId,
+        ...args
+      }: Parameters<typeof content.translatePage>[1] & {
+        pageId: Page["id"];
+      }) => content.translatePage(pageId, args),
       onSuccess: invalidate,
       onError,
     }),

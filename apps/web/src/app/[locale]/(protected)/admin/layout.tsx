@@ -19,13 +19,26 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  try {
-    const session = await getSession();
+  // `notFound()` throws, so it must sit outside the try — inside, its own control-flow error is
+  // caught by the catch below and reported as a session failure, which is exactly the wrong
+  // trail to follow when debugging.
+  let session: Awaited<ReturnType<typeof getSession>> | null = null;
 
-    if (!session.user || !session.user.roles.length) {
-      notFound();
-    }
-  } catch (_error) {
+  try {
+    session = await getSession();
+  } catch (error) {
+    // Every admin page re-runs this (`force-dynamic`), so an API blip, a restart or a dropped
+    // cookie all render as a bare "Page Not Found" with nothing in the log to say which.
+    console.error(
+      "[admin] session lookup failed, rendering 404:",
+      error instanceof Error ? error.message : error,
+    );
+  }
+
+  if (!session?.user?.roles.length) {
+    console.error(
+      `[admin] 404 — ${session ? `session for ${session.user?.id ?? "no user"} has no roles` : "no session"}`,
+    );
     notFound();
   }
 

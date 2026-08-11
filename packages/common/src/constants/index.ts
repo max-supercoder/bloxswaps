@@ -5,6 +5,7 @@ export * from "./editor";
 export * from "./i18n";
 export * from "./impersonation";
 export * from "./lobby";
+export * from "./media";
 export * from "./messaging";
 export * from "./pages";
 export * from "./price";

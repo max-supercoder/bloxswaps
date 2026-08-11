@@ -6,11 +6,16 @@
 import {
   CMS_PAGE_SHORTCUTS,
   defaultLocale,
+  locales,
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@bloxswaps/common";
-import { ContentStatus, type Page } from "@bloxswaps/database";
-import type { FaqResponseDto } from "@bloxswaps/dto";
+import {
+  ContentStatus,
+  type Page,
+  type PageTranslation,
+} from "@bloxswaps/database";
+import type { FaqResponseDto, FaqTranslationResponseDto } from "@bloxswaps/dto";
 import { Button, Card, cn, Spinner, toast } from "@heroui/react";
 import {
   CaretDownIcon,
@@ -52,6 +57,7 @@ function FaqRow({
   faq,
   index,
   total,
+  locale,
   lookupKey,
   isDragging,
   onMove,
@@ -62,6 +68,7 @@ function FaqRow({
   faq: FaqResponseDto;
   index: number;
   total: number;
+  locale: FaqTranslationResponseDto["locale"];
   /** The page's cache key — without it a delete never refreshed the list it was deleted from. */
   lookupKey: string | null;
   isDragging: boolean;
@@ -71,9 +78,9 @@ function FaqRow({
   onDragEnd: () => void;
 }) {
   const { saveFaq, deleteFaq } = usePageMutations(lookupKey);
-  const translation =
-    faq.translations.find((row) => row.locale === defaultLocale) ??
-    faq.translations[0];
+  // No fallback to another locale: this row edits `locale`, and pre-filling it with English copy
+  // would save that English text as the translation the moment anything else on the row changed.
+  const translation = faq.translations.find((row) => row.locale === locale);
 
   const [question, setQuestion] = useState(translation?.question ?? "");
   const [answer, setAnswer] = useState<TiptapDocument>(
@@ -142,7 +149,7 @@ function FaqRow({
         {/* Rich text, so an answer can carry links and lists. Value comes from the query rather
             than state — useEditor reads `content` once per docKey. */}
         <RichTextEditor
-          docKey={faq.id}
+          docKey={`${faq.id}-${locale}`}
           value={(translation?.answer as TiptapDocument) ?? EMPTY_DOC}
           onChange={setAnswer}
         />
@@ -153,7 +160,7 @@ function FaqRow({
             size="sm"
             onPress={() =>
               saveFaq.mutate(
-                { faqId: faq.id, locale: defaultLocale, question, answer },
+                { faqId: faq.id, locale, question, answer },
                 { onSuccess: () => toast.success("FAQ saved") },
               )
             }
@@ -191,24 +198,39 @@ export default function PageContent() {
     createPage,
     updatePageStatus,
     savePageTranslation,
+    translatePage,
     createFaq,
     reorderFaqs,
   } = usePageMutations(lookupUrl);
 
+  // Seeded from the pasted URL — /pt/mm2-values opens the Portuguese copy — and switchable
+  // afterwards so an editor can move between locales without retyping the address.
+  const [activeLocale, setActiveLocale] =
+    useState<PageTranslation["locale"]>(defaultLocale);
+
+  useEffect(() => {
+    if (lookup) setActiveLocale(lookup.locale);
+  }, [lookup]);
+
   const translation = page?.translations.find(
-    (row) => row.locale === defaultLocale,
+    (row) => row.locale === activeLocale,
   );
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [body, setBody] = useState<TiptapDocument>(EMPTY_DOC);
 
-  // Read from the saved translation, not the form state — the badges report what is live, which
-  // is the question an editor is asking when they look one up.
+  // Read from the saved translation, not the form state — the badges report what is live in the
+  // selected locale, which is the question an editor is asking when they look one up.
   const hasBody = Boolean(
     (translation?.body as { content?: unknown[] } | undefined)?.content?.length,
   );
   const hasMeta = Boolean(
     translation?.metaTitle || translation?.metaDescription,
+  );
+  const hasFaqs = Boolean(
+    page?.faqs.some((faq) =>
+      faq.translations.some((row) => row.locale === activeLocale),
+    ),
   );
   const isPublished = page?.status === ContentStatus.PUBLISHED;
 
@@ -229,7 +251,7 @@ export default function PageContent() {
     );
   };
 
-  // Reload the form whenever a different page is looked up.
+  // Reload the form whenever a different page or locale is looked up.
   useEffect(() => {
     setMetaTitle(translation?.metaTitle ?? "");
     setMetaDescription(translation?.metaDescription ?? "");
@@ -244,7 +266,7 @@ export default function PageContent() {
     savePageTranslation.mutate(
       {
         pageId: page.id,
-        locale: defaultLocale,
+        locale: activeLocale,
         metaTitle,
         metaDescription,
         body,
@@ -321,18 +343,26 @@ export default function PageContent() {
               <span className="font-mono text-xs text-white/70">
                 {lookup.path}
               </span>
-              <span className="text-[11px] text-white/30">
-                {lookup.label} · {lookup.locale.toUpperCase()}
-              </span>
+              <span className="text-[11px] text-white/30">{lookup.label}</span>
+              {/* Every locale is offered, not only the ones already written — creating a
+                  translation is the point of switching to an empty one. */}
+              <select
+                aria-label="Locale"
+                className="rounded-md border border-border/50 bg-background px-2 py-1 text-[11px] font-bold text-white outline-none focus:border-accent/70"
+                value={activeLocale}
+                onChange={(event) => setActiveLocale(event.target.value)}
+              >
+                {locales.map((code) => (
+                  <option key={code} value={code}>
+                    {code.toUpperCase()}
+                    {code === defaultLocale ? " (source)" : ""}
+                  </option>
+                ))}
+              </select>
               <span className="grow" />
               <SectionStatus label="Content" filled={hasBody} />
               <SectionStatus label="Metadata" filled={hasMeta} />
-              {supportsFaqs && (
-                <SectionStatus
-                  label="FAQs"
-                  filled={(page?.faqs.length ?? 0) > 0}
-                />
-              )}
+              {supportsFaqs && <SectionStatus label="FAQs" filled={hasFaqs} />}
             </div>
           )}
 
@@ -354,6 +384,31 @@ export default function PageContent() {
                   : "Saved, but the page still shows the copy it ships with"}
               </span>
               <span className="grow" />
+              {/* Publishing already fans out on the queue; this re-runs it after an edit to the
+                  English copy that did not change the page's status. */}
+              <Button
+                isPending={translatePage.isPending}
+                size="sm"
+                variant="ghost"
+                onPress={() =>
+                  translatePage.mutate(
+                    { pageId: page.id },
+                    {
+                      onSuccess: (result) =>
+                        toast.success(
+                          `Translated into ${result.translated.length} locales`,
+                          {
+                            description: result.skipped.length
+                              ? `${result.skipped.length} left alone — already written by hand or unsupported by DeepL.`
+                              : undefined,
+                          },
+                        ),
+                    },
+                  )
+                }
+              >
+                Translate
+              </Button>
               <Button
                 className={cn(
                   !isPublished && "bg-btn-grad border border-accent text-white",
@@ -470,11 +525,13 @@ export default function PageContent() {
               <div className="mb-4 text-[11px] text-white/30">
                 Replaces the section this page ships with. Leave it empty to
                 keep the built-in copy.
+                {activeLocale !== defaultLocale &&
+                  " Saving here marks this locale as hand-written, so a later translation run will leave it alone."}
               </div>
               {/* Derived from the query, not `body` state — see PostEditor: useEditor reads
                   `content` once per docKey and the state is only filled by an effect. */}
               <RichTextEditor
-                docKey={page.id}
+                docKey={`${page.id}-${activeLocale}`}
                 value={(translation?.body as TiptapDocument) ?? EMPTY_DOC}
                 onChange={setBody}
               />
@@ -501,7 +558,7 @@ export default function PageContent() {
                     onPress={() =>
                       createFaq.mutate({
                         pageId: page.id,
-                        locale: defaultLocale,
+                        locale: activeLocale,
                         question: "New question",
                         answer: EMPTY_DOC,
                       })
@@ -515,10 +572,12 @@ export default function PageContent() {
                 <div className="flex flex-col gap-2.5">
                   {page.faqs.map((faq, index) => (
                     <FaqRow
-                      key={faq.id}
+                      // Locale in the key so switching one reloads every row's draft state.
+                      key={`${faq.id}-${activeLocale}`}
                       faq={faq}
                       index={index}
                       isDragging={dragFrom === index}
+                      locale={activeLocale}
                       lookupKey={lookupUrl}
                       onDragEnd={() => {
                         setDragFrom(null);

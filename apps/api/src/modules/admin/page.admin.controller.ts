@@ -8,6 +8,8 @@ import {
   PageResponseDto,
   PageTranslationResponseDto,
   ReorderFaqsRequestDto,
+  TranslatePageRequestDto,
+  TranslatePostResultResponseDto,
   UpdatePageStatusRequestDto,
   UpsertFaqRequestDto,
   UpsertPageTranslationRequestDto,
@@ -28,11 +30,15 @@ import {
 } from "@nestjs/common";
 import { Roles } from "../auth/role.decorator";
 import { PageService } from "../content/page.service";
+import { TranslationService } from "../content/translation.service";
 
 @Controller("admin/pages")
 @Roles(Role.ADMIN, Role.EDITOR)
 export class PageAdminController {
-  constructor(private readonly pageService: PageService) {}
+  constructor(
+    private readonly pageService: PageService,
+    private readonly translationService: TranslationService,
+  ) {}
 
   @Get()
   @SerializeOptions({ type: PageResponseDto })
@@ -86,6 +92,17 @@ export class PageAdminController {
     args: UpsertPageTranslationRequestDto,
   ) {
     return this.pageService.upsertTranslation(pageId, args);
+  }
+
+  /** Publishing runs this on the queue; this is the same fan-out on demand. */
+  @Post(":pageId/translations/translate")
+  @SerializeOptions({ type: TranslatePostResultResponseDto })
+  translatePage(
+    @Param("pageId") pageId: Page["id"],
+    @Body(new ValidationPipe({ transform: true }))
+    args: TranslatePageRequestDto,
+  ) {
+    return this.translationService.translatePage(pageId, args);
   }
 
   @Post(":pageId/faqs")

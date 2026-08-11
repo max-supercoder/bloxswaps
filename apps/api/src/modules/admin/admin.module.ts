@@ -13,6 +13,7 @@ import { ContentOverviewAdminController } from "./content-overview.admin.control
 import { GiveawayAdminController } from "./giveaway.admin.controller";
 import { ItemAdminController } from "./item.admin.controller";
 import { ItemGroupAdminController } from "./item-group.admin.controller";
+import { MediaAdminController } from "./media.admin.controller";
 import { PageAdminController } from "./page.admin.controller";
 import { PostAdminController } from "./post.admin.controller";
 import { PriceAdminController } from "./price.admin.controller";
@@ -42,6 +43,7 @@ import { UserAdminController } from "./user.admin.controller";
     ItemAdminController,
     ItemGroupAdminController,
     GiveawayAdminController,
+    MediaAdminController,
     PostAdminController,
     PageAdminController,
     CategoryAdminController,

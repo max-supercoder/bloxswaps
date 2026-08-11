@@ -1,6 +1,10 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
-import type { ContentJob, TranslatePostJob } from "./content.types";
+import type {
+  ContentJob,
+  TranslatePageJob,
+  TranslatePostJob,
+} from "./content.types";
 import { TranslationService } from "./translation.service";
 
 /**
@@ -20,6 +24,8 @@ export class ContentConsumer extends WorkerHost {
     switch (job.name) {
       case "translate":
         return this.processTranslateJob(job);
+      case "translate-page":
+        return this.processTranslatePageJob(job);
     }
   }
 
@@ -37,6 +43,22 @@ export class ContentConsumer extends WorkerHost {
 
     // Throwing hands the job back to BullMQ to retry — a DeepL blip should not leave a published
     // post permanently missing languages.
+    if (failed.length)
+      throw new Error(
+        `Failed locales: ${failed.map((entry) => entry.locale).join(", ")}`,
+      );
+  }
+
+  private async processTranslatePageJob(job: TranslatePageJob): Promise<void> {
+    const { pageId } = job.data;
+
+    const { translated, skipped, failed } =
+      await this.translationService.translatePage(pageId);
+
+    this.logger.log(
+      `Page ${pageId}: translated ${translated.length}, skipped ${skipped.length}, failed ${failed.length}`,
+    );
+
     if (failed.length)
       throw new Error(
         `Failed locales: ${failed.map((entry) => entry.locale).join(", ")}`,

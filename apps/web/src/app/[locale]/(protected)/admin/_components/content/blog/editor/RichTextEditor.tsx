@@ -5,6 +5,7 @@ import {
   IMAGE_SIZES,
   type ImageAlignment,
   type ImageSize,
+  MEDIA_ACCEPT_ATTRIBUTE,
   safeImageUrl,
   safeLinkUrl,
 } from "@bloxswaps/common";
@@ -21,6 +22,7 @@ import {
   TextAUnderlineIcon,
   TextBIcon,
   TextItalicIcon,
+  UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { TableKit } from "@tiptap/extension-table";
 import { TextStyleKit } from "@tiptap/extension-text-style";
@@ -33,7 +35,8 @@ import {
 // Tiptap v3 moved the menu components to their own subpath export.
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
-import { useState } from "react";
+import { useUploadImage } from "@web/src/hooks/admin/useContentQueries";
+import { useRef, useState } from "react";
 import { CmsImage } from "./cms-image";
 import {
   EDITOR_TEXT_COLORS,
@@ -44,7 +47,12 @@ import {
 // The heading levels the block dropdown offers. One list drives StarterKit's config, the
 // dropdown's options and the active-block read, so they cannot disagree.
 const HEADING_LEVELS = [1, 2, 3, 4] as const;
-type HeadingLevel = (typeof HEADING_LEVELS)[number];
+
+// A subheading is an h5 — a real heading so it keeps its outline position and anchor, just named
+// for what an editor is actually reaching for rather than by depth.
+const SUBHEADING_LEVEL = 5;
+
+type HeadingLevel = (typeof HEADING_LEVELS)[number] | typeof SUBHEADING_LEVEL;
 
 // Upper bound for the insert-table picker — a blog table wider or longer than this is a data
 // dump, and ProseMirror builds every cell synchronously.
@@ -54,7 +62,7 @@ const MAX_TABLE_SIZE = 20;
 // headings — only tables, colour and images are added on top.
 const EXTENSIONS = [
   StarterKit.configure({
-    heading: { levels: [...HEADING_LEVELS] },
+    heading: { levels: [...HEADING_LEVELS, SUBHEADING_LEVEL] },
     link: { openOnClick: false, HTMLAttributes: { rel: "noopener" } },
   }),
   // Tiptap renders raw ProseMirror DOM, so table styling has to be stamped on as attributes.
@@ -186,22 +194,24 @@ function ImageToolbar({ editor }: { editor: Editor }) {
 
       <input
         aria-label="Image caption"
-        className="h-8 min-w-48 flex-1 rounded-md border border-border/50 bg-background px-2 text-xs text-white placeholder:text-gray-500/70 outline-none focus:border-accent/70"
+        className="h-8 min-w-40 flex-1 rounded-md border border-border/50 bg-background px-2 text-xs text-white placeholder:text-gray-500/70 outline-none focus:border-accent/70"
         placeholder="Caption (optional)"
         value={image.caption}
         onChange={(event) => update({ caption: event.target.value || null })}
       />
 
-      {/* Alt text is what screen readers and image search actually use, so a missing one is
-          called out here rather than left for a reviewer to notice. */}
-      <span
+      {/* Alt text is what screen readers and image search actually use, so it is editable here
+          rather than only at insert time, and a missing one is called out. */}
+      <input
+        aria-label="Image alt text"
         className={cn(
-          "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
-          image.alt ? "bg-success/15 text-success" : "bg-danger/15 text-danger",
+          "h-8 min-w-40 flex-1 rounded-md border bg-background px-2 text-xs text-white placeholder:text-gray-500/70 outline-none focus:border-accent/70",
+          image.alt ? "border-border/50" : "border-danger/50",
         )}
-      >
-        {image.alt ? "Alt set" : "Missing alt"}
-      </span>
+        placeholder="Alt text (required for SEO)"
+        value={image.alt}
+        onChange={(event) => update({ alt: event.target.value })}
+      />
     </div>
   );
 }
@@ -328,6 +338,10 @@ export default function RichTextEditor({
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
   const [withHeaderRow, setWithHeaderRow] = useState(true);
+  const [imageOpen, setImageOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const upload = useUploadImage();
 
   const editor = useEditor(
     {
@@ -352,6 +366,24 @@ export default function RichTextEditor({
   );
 
   if (!editor) return null;
+
+  /**
+   * Alt text is left empty and filled from the image toolbar below — a prompt at insert time is
+   * skipped past, and the toolbar keeps flagging it red until it is written.
+   */
+  const insertImage = (url: string) => {
+    const src = safeImageUrl(url);
+    if (!src) {
+      toast.danger("That image isn't a usable URL", {
+        description: "Use an https:// address or a site path starting /.",
+      });
+      return;
+    }
+
+    editor.chain().focus().setImage({ src, alt: "" }).run();
+    setImageOpen(false);
+    setImageUrl("");
+  };
 
   const applyLink = () => {
     if (!linkUrl) return;
@@ -381,11 +413,17 @@ export default function RichTextEditor({
   const activeHeading = HEADING_LEVELS.find((level) =>
     editor.isActive("heading", { level }),
   );
-  const blockValue = activeHeading ? `h${activeHeading}` : "p";
+  const blockValue = editor.isActive("heading", { level: SUBHEADING_LEVEL })
+    ? "subheading"
+    : activeHeading
+      ? `h${activeHeading}`
+      : "p";
 
   const setBlock = (next: string) => {
     const chain = editor.chain().focus();
     if (next === "p") chain.setParagraph().run();
+    else if (next === "subheading")
+      chain.toggleHeading({ level: SUBHEADING_LEVEL }).run();
     else
       chain
         .toggleHeading({ level: Number(next.slice(1)) as HeadingLevel })
@@ -449,6 +487,7 @@ export default function RichTextEditor({
               Heading {level}
             </option>
           ))}
+          <option value="subheading">Subheading</option>
         </select>
 
         <span className="mx-1 h-5 w-px bg-border/50" />
@@ -511,18 +550,70 @@ export default function RichTextEditor({
           )}
         </div>
 
-        <ToolbarButton
-          label="Insert image"
-          onPress={() => {
-            const src = safeImageUrl(window.prompt("Image URL") ?? "");
-            if (!src) return;
-            const alt = window.prompt("Alt text (required for SEO)") ?? "";
-            editor.chain().focus().setImage({ src, alt }).run();
-          }}
-        >
-          <ImageIcon size={15} />
-          Image
-        </ToolbarButton>
+        <div className="relative">
+          <ToolbarButton
+            isActive={imageOpen}
+            label="Insert image"
+            onPress={() => setImageOpen((open) => !open)}
+          >
+            <ImageIcon size={15} />
+            Image
+          </ToolbarButton>
+
+          {imageOpen && (
+            <div className="absolute start-0 top-full z-30 mt-1 flex w-72 flex-col gap-2 rounded-lg border border-border/60 bg-overlay p-2.5 shadow-xl shadow-black/50">
+              <input
+                ref={fileInputRef}
+                accept={MEDIA_ACCEPT_ATTRIBUTE}
+                className="hidden"
+                type="file"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  // Reset first, or picking the same file twice fires no change event.
+                  event.target.value = "";
+                  if (file)
+                    upload.mutate(file, {
+                      onSuccess: (result) => insertImage(result.url),
+                    });
+                }}
+              />
+              <Button
+                className="bg-btn-grad border border-accent w-full text-white"
+                isPending={upload.isPending}
+                size="sm"
+                onPress={() => fileInputRef.current?.click()}
+              >
+                <UploadSimpleIcon size={14} weight="bold" />
+                Upload image
+              </Button>
+
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wide text-white/25">
+                <span className="h-px flex-1 bg-border/50" />
+                or paste a URL
+                <span className="h-px flex-1 bg-border/50" />
+              </div>
+
+              <input
+                aria-label="Image URL"
+                className="rounded-md border border-border/50 bg-background px-2.5 py-1.5 text-xs text-white placeholder:text-gray-500/70 outline-none focus:border-accent/70"
+                placeholder="https://…"
+                value={imageUrl}
+                onChange={(event) => setImageUrl(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") insertImage(imageUrl);
+                }}
+              />
+              <Button
+                isDisabled={!imageUrl}
+                size="sm"
+                variant="ghost"
+                onPress={() => insertImage(imageUrl)}
+              >
+                Insert
+              </Button>
+            </div>
+          )}
+        </div>
 
         <span className="mx-1 h-5 w-px bg-border/50" />
 

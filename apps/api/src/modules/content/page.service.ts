@@ -8,11 +8,18 @@ import type {
   UpsertPageTranslationRequestDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
+import { InjectQueue } from "@nestjs/bullmq";
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import type { Queue } from "bullmq";
+import {
+  TRANSLATE_JOB_ATTEMPTS,
+  TRANSLATE_JOB_BACKOFF_MS,
+} from "./content.constants";
+import type { TranslatePageJobData } from "./content.types";
 import { ContentRevalidateService } from "./content-revalidate.service";
 
 @Injectable()
@@ -20,6 +27,7 @@ export class PageService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly revalidateService: ContentRevalidateService,
+    @InjectQueue("content") private readonly contentQueue: Queue,
   ) {}
 
   /**
@@ -242,6 +250,22 @@ export class PageService {
     // Both directions matter: publishing has to make the copy appear, unpublishing has to stop
     // it being served from cache.
     await this.revalidateService.revalidatePages([updated.path]);
+
+    // Publishing fans the English copy out to every other locale, off the request — the same
+    // contract as publishing a post. Locales a human has written are left alone.
+    if (status === ContentStatus.PUBLISHED)
+      await this.contentQueue.add(
+        "translate-page",
+        { pageId } satisfies TranslatePageJobData,
+        {
+          // One in-flight job per page: publishing twice queues one fan-out, not two.
+          jobId: `translate-page-${pageId}`,
+          attempts: TRANSLATE_JOB_ATTEMPTS,
+          backoff: TRANSLATE_JOB_BACKOFF_MS,
+          removeOnComplete: true,
+        },
+      );
+
     return updated;
   }
 
