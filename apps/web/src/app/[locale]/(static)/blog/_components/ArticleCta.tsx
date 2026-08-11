@@ -1,4 +1,3 @@
-import { cn } from "@heroui/react";
 import env from "@web/env.mts";
 import type { Route } from "next";
 import Image from "next/image";
@@ -25,7 +24,7 @@ export default function ArticleCta({
   const internalPath = path.replace(/^\//, "");
 
   return (
-    <section className="relative isolate shrink-0 overflow-hidden rounded-xl border border-white/8 bg-panel">
+    <section className="relative isolate flex h-48 shrink-0 flex-col overflow-hidden rounded-xl border border-white/8 bg-panel">
       {imageUrl && (
         <>
           <Image
@@ -39,18 +38,18 @@ export default function ArticleCta({
         </>
       )}
 
-      <div className={cn("p-5", imageUrl && "pt-16")}>
+      <div className="mt-auto p-5">
         <p className="text-balance text-base font-semibold leading-snug text-foreground">
           {title}
         </p>
         {description && (
-          <p className="mt-1.5 text-sm leading-relaxed text-foreground/70">
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-foreground/70">
             {description}
           </p>
         )}
 
         <Link
-          className="mt-4 inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98]"
+          className="mt-3.5 inline-flex items-center justify-center rounded-lg bg-[#E33C3C] px-4 py-2.5 text-sm font-semibold text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98]"
           href={
             (isExternal ? path : `/${localePrefix}${internalPath}`) as Route
           }

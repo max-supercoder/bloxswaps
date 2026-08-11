@@ -73,7 +73,7 @@ const OL_MARKER_CLASS = {
 } as const;
 
 const OL_CLASS =
-  "my-7 list-none space-y-4 ps-0 [&>li]:relative [&>li]:ps-10 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.2em] [&>li]:before:flex [&>li]:before:size-6 [&>li]:before:items-center [&>li]:before:justify-center [&>li]:before:rounded-md [&>li]:before:bg-coral/15 [&>li]:before:text-sm [&>li]:before:font-semibold [&>li]:before:leading-none [&>li]:before:text-coral";
+  "my-7 list-none space-y-4 ps-0 [&>li]:relative [&>li]:ps-10 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.2em] [&>li]:before:flex [&>li]:before:size-[26px] [&>li]:before:items-center [&>li]:before:justify-center [&>li]:before:rounded-lg [&>li]:before:bg-coral/15 [&>li]:before:text-sm [&>li]:before:font-semibold [&>li]:before:leading-none [&>li]:before:text-coral";
 
 const LINK_CLASS =
   "text-coral underline decoration-coral/40 underline-offset-4 transition-colors hover:decoration-coral";
@@ -168,7 +168,7 @@ const defaultOptions = (
         </p>
       ),
     [BLOCKS.UL_LIST]: (_node, children) => (
-      <ul className="my-7 list-none space-y-4 ps-1 [&>li]:relative [&>li]:ps-6 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.62em] [&>li]:before:size-1.5 [&>li]:before:bg-coral [&>li]:before:content-['']">
+      <ul className="my-7 list-none space-y-4 ps-1 [&>li]:relative [&>li]:ps-6 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.62em] [&>li]:before:size-1.5 [&>li]:before:bg-[#E33C3C] [&>li]:before:content-['']">
         {children}
       </ul>
     ),

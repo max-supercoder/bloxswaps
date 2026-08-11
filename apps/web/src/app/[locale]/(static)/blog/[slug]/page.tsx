@@ -500,7 +500,7 @@ export default async function BlogPostPage({
 
             {image?.url && (
               <div
-                className="relative mt-9 w-full overflow-hidden rounded-xl border border-border"
+                className="relative mt-9 w-full overflow-hidden rounded-xl border-2 border-white/8"
                 style={{ aspectRatio: coverAspectRatio }}
               >
                 <Image
