@@ -7,6 +7,8 @@
     "build": "nest build",
     "dev": "nest start --watch",
     "start": "node .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
   },
@@ -46,6 +48,7 @@
     "@types/express-session": "^1.18.1",
     "@types/node": "^22.13.0",
     "prisma": "6.5.0",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "^4.1.0"
   }
 }

@@ -18,5 +18,7 @@
     "paths": {
       "@api/*": ["*"]
     }
-  }
+  },
+  // Without this, the default `**/*` pattern pulls vitest.config.ts in and trips rootDir
+  "include": ["src/**/*"]
 }
