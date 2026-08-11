@@ -346,7 +346,9 @@ const getBlogPost = async (
     const post = result?.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
   }
-  return cachedGetBlogPost(slug, locale);
+  // A cached miss would keep a post published after that key was written 404ing
+  // for a full day, so a miss is confirmed against Contentful before it counts.
+  return (await cachedGetBlogPost(slug, locale)) ?? fetchBlogPost(slug, locale);
 };
 
 const getLatestPosts = async (
