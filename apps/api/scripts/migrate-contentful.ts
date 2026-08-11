@@ -280,6 +280,17 @@ async function resolveCategory(entry: BlogEntry): Promise<Category["id"]> {
     update: fields,
   });
 
+  // Contentful had no per-locale category copy to carry over, but a category with no source
+  // translation renders as a blank name in the admin and falls back to the game name on the
+  // public page — so the game name is written once, as copy an editor can then improve.
+  await prisma.categoryTranslation.upsert({
+    where: {
+      categoryId_locale: { categoryId: category.id, locale: SOURCE_LOCALE },
+    },
+    create: { categoryId: category.id, locale: SOURCE_LOCALE, name: game },
+    update: {},
+  });
+
   return category.id;
 }
 

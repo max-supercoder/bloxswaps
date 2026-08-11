@@ -26,6 +26,7 @@ import type {
   PostRevisionResponseDto,
   PostTranslationResponseDto,
   ReorderFaqsRequestDto,
+  TranslateCategoryRequestDto,
   TranslatePostRequestDto,
   TranslatePostResultResponseDto,
   UpdateAuthorRequestDto,
@@ -38,6 +39,7 @@ import type {
   UpsertPageTranslationRequestDto,
   UpsertPostTranslationRequestDto,
 } from "@bloxswaps/dto";
+import { TRANSLATION_TIMEOUT_MS } from "../constants";
 import { api, handleError } from "./instance";
 
 // ── Dashboard ──────────────────────────────────────────────────────────
@@ -169,7 +171,9 @@ const translatePost = async (
   try {
     const { data } = await api.post<
       ApiResponse<TranslatePostResultResponseDto>
-    >(`/admin/posts/${postId}/translations/translate`, args);
+    >(`/admin/posts/${postId}/translations/translate`, args, {
+      timeout: TRANSLATION_TIMEOUT_MS,
+    });
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to translate post");
@@ -266,9 +270,31 @@ const upsertCategoryTranslation = async (
   }
 };
 
-const deleteCategory = async (categoryId: Category["id"]) => {
+const translateCategory = async (
+  categoryId: Category["id"],
+  args: TranslateCategoryRequestDto,
+) => {
   try {
-    await api.delete(`/admin/categories/${categoryId}`);
+    const { data } = await api.post<ApiResponse<CategoryResponseDto>>(
+      `/admin/categories/${categoryId}/translations/translate`,
+      args,
+      { timeout: TRANSLATION_TIMEOUT_MS },
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to translate category");
+  }
+};
+
+// Posts have to land somewhere: reassignTo is required whenever the category still holds any.
+const deleteCategory = async (
+  categoryId: Category["id"],
+  reassignTo?: Category["id"],
+) => {
+  try {
+    await api.delete(`/admin/categories/${categoryId}`, {
+      params: reassignTo ? { reassignTo } : undefined,
+    });
   } catch (error) {
     throw handleError(error, "Failed to delete category");
   }
@@ -444,6 +470,7 @@ export const content = {
   createCategory,
   updateCategory,
   upsertCategoryTranslation,
+  translateCategory,
   deleteCategory,
   listAuthors,
   createAuthor,

@@ -3,6 +3,7 @@ import {
   CategoryResponseDto,
   CategoryTranslationResponseDto,
   CreateCategoryRequestDto,
+  TranslateCategoryRequestDto,
   UpdateCategoryRequestDto,
   UpsertCategoryTranslationRequestDto,
 } from "@bloxswaps/dto";
@@ -15,6 +16,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   SerializeOptions,
   ValidationPipe,
 } from "@nestjs/common";
@@ -61,8 +63,21 @@ export class CategoryAdminController {
     return this.categoryService.upsertTranslation(categoryId, args);
   }
 
+  @Post(":categoryId/translations/translate")
+  @SerializeOptions({ type: CategoryResponseDto })
+  translateCategory(
+    @Param("categoryId") categoryId: Category["id"],
+    @Body(new ValidationPipe({ transform: true }))
+    args: TranslateCategoryRequestDto,
+  ) {
+    return this.categoryService.translateCategory(categoryId, args);
+  }
+
   @Delete(":categoryId")
-  async deleteCategory(@Param("categoryId") categoryId: Category["id"]) {
-    await this.categoryService.deleteCategory(categoryId);
+  async deleteCategory(
+    @Param("categoryId") categoryId: Category["id"],
+    @Query("reassignTo") reassignTo?: Category["id"],
+  ) {
+    await this.categoryService.deleteCategory(categoryId, reassignTo);
   }
 }

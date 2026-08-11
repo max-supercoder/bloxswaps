@@ -563,3 +563,41 @@
     transition: none !important;
   }
 }
+
+/* Tiptap injects the table resize handle and swaps `resize-cursor` onto the editor mid-drag, so
+   both are plain DOM that only exists visually if styled here — without this the column edge is
+   draggable but invisible and the cursor never changes. `table-layout: fixed` is what makes the
+   stored column widths apply at all. */
+.cms-editor table {
+  table-layout: fixed;
+  overflow: hidden;
+}
+
+.cms-editor th,
+.cms-editor td {
+  min-width: 4rem;
+}
+
+.cms-editor .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--accent);
+  pointer-events: none;
+}
+
+.cms-editor.resize-cursor,
+.cms-editor .column-resize-handle {
+  cursor: col-resize;
+}
+
+/* The cell(s) a table selection covers. */
+.cms-editor .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--accent) 18%, transparent);
+  pointer-events: none;
+}

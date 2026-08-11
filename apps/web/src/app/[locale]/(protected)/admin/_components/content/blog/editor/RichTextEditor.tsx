@@ -46,6 +46,10 @@ import {
 const HEADING_LEVELS = [1, 2, 3, 4] as const;
 type HeadingLevel = (typeof HEADING_LEVELS)[number];
 
+// Upper bound for the insert-table picker — a blog table wider or longer than this is a data
+// dump, and ProseMirror builds every cell synchronously.
+const MAX_TABLE_SIZE = 20;
+
 // StarterKit v3 already bundles bold, italic, underline, link, lists and
 // headings — only tables, colour and images are added on top.
 const EXTENSIONS = [
@@ -53,7 +57,30 @@ const EXTENSIONS = [
     heading: { levels: [...HEADING_LEVELS] },
     link: { openOnClick: false, HTMLAttributes: { rel: "noopener" } },
   }),
-  TableKit.configure({ table: { resizable: true } }),
+  // Tiptap renders raw ProseMirror DOM, so table styling has to be stamped on as attributes.
+  // These mirror TiptapRenderer's classes — without them a table is bordered in the browser
+  // default black, invisible against the dark editor, and the editor stops matching the site.
+  TableKit.configure({
+    table: {
+      resizable: true,
+      HTMLAttributes: {
+        class:
+          "w-full my-6 border-collapse bg-dark-blue-two/50 rounded-lg overflow-hidden",
+      },
+    },
+    tableRow: { HTMLAttributes: { class: "border-b border-blueGrey/30" } },
+    tableHeader: {
+      HTMLAttributes: {
+        class:
+          "p-3 border border-blueGrey/30 font-bold text-white bg-blueGrey/20 relative",
+      },
+    },
+    tableCell: {
+      HTMLAttributes: {
+        class: "p-3 border border-blueGrey/30 text-white/80 relative",
+      },
+    },
+  }),
   TextStyleKit,
   CmsImage.configure({ inline: false, allowBase64: false }),
 ];
@@ -179,6 +206,108 @@ function ImageToolbar({ editor }: { editor: Editor }) {
   );
 }
 
+/** Clamped so a typo cannot ask ProseMirror for a 900-column table. */
+function TableSizeField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <label className="flex-1 text-[11px] font-bold uppercase tracking-wide text-white/40">
+      {label}
+      <input
+        className="mt-1 w-full rounded-md border border-border/50 bg-background px-2 py-1.5 text-xs text-white outline-none focus:border-accent/70"
+        max={MAX_TABLE_SIZE}
+        min={1}
+        type="number"
+        value={value}
+        onChange={(event) =>
+          onChange(
+            Math.min(MAX_TABLE_SIZE, Math.max(1, Number(event.target.value))),
+          )
+        }
+      />
+    </label>
+  );
+}
+
+/**
+ * Row and column controls for the table the caret sits in. Same `useEditorState` reasoning as
+ * ImageToolbar: moving the caret into a table is a selection change, not a document change.
+ */
+function TableToolbar({ editor }: { editor: Editor }) {
+  const inTable = useEditorState({
+    editor,
+    selector: ({ editor: instance }) => instance.isActive("table"),
+  });
+
+  if (!inTable) return null;
+
+  const chain = () => editor.chain().focus();
+
+  return (
+    <div className="flex flex-wrap items-center gap-1 border-t border-border/40 bg-background/60 px-2 py-1.5">
+      <span className="me-1 text-[11px] font-bold uppercase tracking-wide text-white/40">
+        Table
+      </span>
+
+      <ToolbarButton
+        label="Add row"
+        onPress={() => chain().addRowAfter().run()}
+      >
+        + Row
+      </ToolbarButton>
+      <ToolbarButton
+        label="Add column"
+        onPress={() => chain().addColumnAfter().run()}
+      >
+        + Column
+      </ToolbarButton>
+
+      <span className="mx-1 h-5 w-px bg-border/50" />
+
+      <ToolbarButton
+        label="Delete row"
+        onPress={() => chain().deleteRow().run()}
+      >
+        − Row
+      </ToolbarButton>
+      <ToolbarButton
+        label="Delete column"
+        onPress={() => chain().deleteColumn().run()}
+      >
+        − Column
+      </ToolbarButton>
+
+      <span className="mx-1 h-5 w-px bg-border/50" />
+
+      <ToolbarButton
+        label="Toggle header row"
+        onPress={() => chain().toggleHeaderRow().run()}
+      >
+        Header
+      </ToolbarButton>
+      <ToolbarButton
+        label="Merge or split cells"
+        onPress={() => chain().mergeOrSplit().run()}
+      >
+        Merge / split
+      </ToolbarButton>
+
+      <ToolbarButton
+        label="Delete table"
+        onPress={() => chain().deleteTable().run()}
+      >
+        <span className="text-danger">Delete table</span>
+      </ToolbarButton>
+    </div>
+  );
+}
+
 interface RichTextEditorProps {
   /** Tiptap document JSON. Changing `docKey` reloads the editor. */
   value: TiptapDocument;
@@ -195,6 +324,10 @@ export default function RichTextEditor({
   const [linkUrl, setLinkUrl] = useState("");
   const [linkRel, setLinkRel] = useState("dofollow");
   const [linkNewTab, setLinkNewTab] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
+  const [tableRows, setTableRows] = useState(3);
+  const [tableCols, setTableCols] = useState(3);
+  const [withHeaderRow, setWithHeaderRow] = useState(true);
 
   const editor = useEditor(
     {
@@ -203,8 +336,13 @@ export default function RichTextEditor({
       immediatelyRender: false,
       editorProps: {
         attributes: {
+          // `prose` is what styles headings, lists and blockquotes — `prose-invert` alone is only
+          // the dark-mode modifier, so without it an H1 and a bullet list rendered as plain text
+          // and the editor silently lied about what had been applied.
+          // cms-editor is the hook for the table-resize CSS in globals.css — ProseMirror draws
+          // the drag handle itself, so it cannot be styled with utilities from here.
           class:
-            "prose-invert min-h-[520px] max-w-none px-8 py-7 text-[15px] leading-relaxed text-white/85 outline-none",
+            "cms-editor prose prose-invert min-h-[520px] max-w-none px-8 py-7 text-[15px] leading-relaxed text-white/85 outline-none",
         },
       },
       onUpdate: ({ editor: instance }) => onChange(instance.getJSON()),
@@ -295,8 +433,10 @@ export default function RichTextEditor({
   );
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border/30 bg-overlay">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-border/30 bg-overlay/95 px-3 py-2 backdrop-blur">
+    // Deliberately not `overflow-hidden`: it clipped the bubble menu, which floats outside the
+    // editor's bounds. The toolbar rounds its own top corners instead.
+    <div className="rounded-xl border border-border/30 bg-overlay">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 rounded-t-xl border-b border-border/30 bg-overlay/95 px-3 py-2 backdrop-blur">
         <select
           aria-label="Block type"
           className="rounded-md border border-border/50 bg-background px-2 py-1.5 text-xs font-semibold text-white outline-none focus:border-accent/70"
@@ -315,19 +455,61 @@ export default function RichTextEditor({
         {marks}
         <span className="mx-1 h-5 w-px bg-border/50" />
 
-        <ToolbarButton
-          label="Insert table"
-          onPress={() =>
-            editor
-              .chain()
-              .focus()
-              .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-              .run()
-          }
-        >
-          <TableIcon size={15} />
-          Table
-        </ToolbarButton>
+        <div className="relative">
+          <ToolbarButton
+            isActive={tableOpen}
+            label="Insert table"
+            onPress={() => setTableOpen((open) => !open)}
+          >
+            <TableIcon size={15} />
+            Table
+          </ToolbarButton>
+
+          {tableOpen && (
+            <div className="absolute start-0 top-full z-30 mt-1 flex w-56 flex-col gap-2 rounded-lg border border-border/60 bg-overlay p-2.5 shadow-xl shadow-black/50">
+              <div className="flex items-center gap-2">
+                <TableSizeField
+                  label="Rows"
+                  value={tableRows}
+                  onChange={setTableRows}
+                />
+                <TableSizeField
+                  label="Columns"
+                  value={tableCols}
+                  onChange={setTableCols}
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-[11px] font-bold text-white/60">
+                <input
+                  checked={withHeaderRow}
+                  type="checkbox"
+                  onChange={(event) => setWithHeaderRow(event.target.checked)}
+                />
+                Header row
+              </label>
+
+              <Button
+                className="bg-btn-grad border border-accent text-white"
+                size="sm"
+                onPress={() => {
+                  editor
+                    .chain()
+                    .focus()
+                    .insertTable({
+                      rows: tableRows,
+                      cols: tableCols,
+                      withHeaderRow,
+                    })
+                    .run();
+                  setTableOpen(false);
+                }}
+              >
+                Insert {tableRows} × {tableCols}
+              </Button>
+            </div>
+          )}
+        </div>
 
         <ToolbarButton
           label="Insert image"
@@ -366,9 +548,12 @@ export default function RichTextEditor({
       </div>
 
       <ImageToolbar editor={editor} />
+      <TableToolbar editor={editor} />
 
       <BubbleMenu editor={editor}>
-        <div className="flex flex-col rounded-lg border border-border/60 bg-overlay shadow-xl shadow-black/50">
+        {/* Above the sticky toolbar's z-10, or a selection near the top of the document opens
+            the menu behind it. */}
+        <div className="relative z-20 flex flex-col rounded-lg border border-border/60 bg-overlay shadow-xl shadow-black/50">
           <div className="flex items-center gap-1 p-1.5">
             {marks}
             <span className="mx-1 h-5 w-px bg-border/50" />

@@ -37,6 +37,7 @@ export * from "./content/public-post-list-item-response.dto";
 export * from "./content/public-post-response.dto";
 export * from "./content/redirect-response.dto";
 export * from "./content/reorder-faqs-request.dto";
+export * from "./content/translate-category-request.dto";
 export * from "./content/translate-post-request.dto";
 export * from "./content/translate-post-result-response.dto";
 export * from "./content/update-author-request.dto";

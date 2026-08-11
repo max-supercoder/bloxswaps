@@ -201,6 +201,56 @@ export const useCreateCategory = () => {
   });
 };
 
+export const useTranslateCategory = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      categoryId,
+      ...args
+    }: Parameters<typeof content.translateCategory>[1] & {
+      categoryId: Category["id"];
+    }) => content.translateCategory(categoryId, args),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: contentKeys.categories() }),
+    onError,
+  });
+};
+
+export const useDeleteCategory = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      categoryId,
+      reassignTo,
+    }: {
+      categoryId: Category["id"];
+      reassignTo?: Category["id"];
+    }) => content.deleteCategory(categoryId, reassignTo),
+    // Posts may have moved to another category, so its count is stale too.
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: contentKeys.categories() }),
+    onError,
+  });
+};
+
+export const useUpsertCategoryTranslation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      categoryId,
+      ...args
+    }: Parameters<typeof content.upsertCategoryTranslation>[1] & {
+      categoryId: Category["id"];
+    }) => content.upsertCategoryTranslation(categoryId, args),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: contentKeys.categories() }),
+    onError,
+  });
+};
+
 // ── Authors ────────────────────────────────────────────────────────────
 
 export const useAuthorsQuery = () =>

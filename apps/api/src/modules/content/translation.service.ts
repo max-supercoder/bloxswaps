@@ -1,13 +1,25 @@
 import { defaultLocale, locales, slugifyName } from "@bloxswaps/common";
-import type { Post, PostTranslation, Prisma } from "@bloxswaps/database";
+import type {
+  Category,
+  CategoryTranslation,
+  Post,
+  PostTranslation,
+  Prisma,
+} from "@bloxswaps/database";
 import { TranslationStatus } from "@bloxswaps/database";
 import {
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
+  type TranslateCategoryRequestDto,
   type TranslatePostRequestDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
-import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from "@nestjs/common";
 import { DEEPL_TARGET_LANG, isTranslatableLocale } from "./content.constants";
 import { DEEPL_BATCH_SIZE, SEGMENT_SEPARATOR } from "./deepl.constants";
 import { DeeplService } from "./deepl.service";
@@ -89,6 +101,137 @@ export class TranslationService {
     }
 
     return { translated, skipped, failed };
+  }
+
+  /**
+   * Machine-translates a category's English copy. A category has no body and no per-locale slug,
+   * so this is the four short fields the category page renders and nothing else.
+   *
+   * Returns the category with every translation, because the admin edits one card in place and
+   * needs the new copy back. A locale that fails is logged and left behind; only a run where
+   * nothing at all landed throws, since that means DeepL is down rather than one language being
+   * awkward.
+   */
+  async translateCategory(
+    categoryId: Category["id"],
+    { targetLocales, overwriteApproved = false }: TranslateCategoryRequestDto,
+  ) {
+    const source = await this.prisma.categoryTranslation.findUnique({
+      where: { categoryId_locale: { categoryId, locale: defaultLocale } },
+    });
+    if (!source)
+      throw new BadRequestException(
+        `Category ${categoryId} has no ${defaultLocale} source to translate from`,
+      );
+
+    const requested = targetLocales?.length
+      ? targetLocales
+      : locales.filter((locale) => locale !== defaultLocale);
+
+    const existing = await this.prisma.categoryTranslation.findMany({
+      where: { categoryId, locale: { in: [...requested] } },
+      select: { locale: true, isMachineTranslated: true },
+    });
+    // Anything a person wrote or the Contentful migration imported is protected, not just what
+    // was formally approved — categories have no review queue, so `status` alone would leave
+    // every hand-written locale open to being overwritten by DeepL.
+    const humanWritten = new Set(
+      existing
+        .filter((row) => !row.isMachineTranslated)
+        .map((row) => row.locale),
+    );
+
+    let translated = 0;
+    let attempted = 0;
+
+    for (const locale of requested) {
+      const targetLang =
+        DEEPL_TARGET_LANG[locale as keyof typeof DEEPL_TARGET_LANG];
+
+      if (!isTranslatableLocale(locale) || !targetLang) continue;
+
+      if (!overwriteApproved && humanWritten.has(locale)) continue;
+
+      attempted++;
+
+      try {
+        await this.translateCategoryInto(
+          categoryId,
+          source,
+          locale,
+          targetLang,
+        );
+        translated++;
+      } catch (error) {
+        this.logger.error(
+          `Failed to translate category ${categoryId} into ${locale}: ${(error as Error).message}`,
+        );
+      }
+    }
+
+    if (attempted && !translated)
+      throw new InternalServerErrorException(
+        `Could not translate category ${categoryId} into any of the ${attempted} requested locales`,
+      );
+
+    return this.prisma.category.findUniqueOrThrow({
+      where: { id: categoryId },
+      include: { translations: true, _count: { select: { posts: true } } },
+    });
+  }
+
+  private async translateCategoryInto(
+    categoryId: Category["id"],
+    source: CategoryTranslation,
+    locale: CategoryTranslation["locale"],
+    targetLang: string,
+  ) {
+    const [name] = await this.deeplService.translateBatch(
+      [source.name],
+      targetLang,
+    );
+
+    const pageDescription = source.pageDescription
+      ? await this.deeplService.translateConstrained(
+          source.pageDescription,
+          targetLang,
+          source.pageDescription.length * 2,
+          "blog category description",
+        )
+      : null;
+
+    const metaTitle = source.metaTitle
+      ? await this.deeplService.translateConstrained(
+          source.metaTitle,
+          targetLang,
+          META_TITLE_MAX_LENGTH,
+          "meta title",
+        )
+      : null;
+
+    const metaDescription = source.metaDescription
+      ? await this.deeplService.translateConstrained(
+          source.metaDescription,
+          targetLang,
+          META_DESCRIPTION_MAX_LENGTH,
+          "meta description",
+        )
+      : null;
+
+    const data = {
+      name: name ?? source.name,
+      pageDescription,
+      metaTitle,
+      metaDescription,
+      status: TranslationStatus.MACHINE_TRANSLATED,
+      isMachineTranslated: true,
+    };
+
+    return this.prisma.categoryTranslation.upsert({
+      where: { categoryId_locale: { categoryId, locale } },
+      create: { categoryId, locale, ...data },
+      update: data,
+    });
   }
 
   private async translateInto(
