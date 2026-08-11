@@ -662,12 +662,16 @@ export async function translateEntry(
             ).items[0]
           : undefined;
 
+      // Adopt a match that already belongs to this mesh, or one linked to
+      // nothing at all — a run that died before step 4 leaves the translation
+      // orphaned, and creating a second copy would strand it permanently.
+      // A match linked to some other source belongs to that mesh, so leave it.
+      const matchLinks = match?.fields.alternates?.["en-US"] || [];
       const existing =
         match &&
         localeCodeOf(match) === targetLocale &&
-        (match.fields.alternates?.["en-US"] || []).some(
-          (link) => link.sys.id === sourceEntryId,
-        )
+        (!matchLinks.length ||
+          matchLinks.some((link) => link.sys.id === sourceEntryId))
           ? match
           : undefined;
 
