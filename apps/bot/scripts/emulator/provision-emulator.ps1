@@ -5,13 +5,18 @@
 #
 #   -Action Provision -Names 971,972 [-Template 1] [-AndroidId <id>]  -> {"jobId":"<guid>"}
 #   -Action Rename -Index 17 -Name 959                                -> {"jobId":"<guid>"}
+#   -Action Delete -Index 17 -Name 959                                -> {"jobId":"<guid>"}
 #   -Action Status -JobId <guid>                                      -> the job status JSON
+#
+# Delete goes through the same queue as the rest rather than a script of its own, so a delete can
+# never run beside a clone: MuMu fills the lowest free index, and an index freed mid-provision is
+# one the running job already believes it owns.
 #
 # Every path that can say something useful prints JSON and exits 0, including {"error":"..."} - a
 # non-zero exit makes the bot's execFile reject and discard stdout, which is how a readable failure
 # turns into an unreadable one.
 param(
-  [Parameter(Mandatory = $true)][ValidateSet('Provision', 'Rename', 'Status')][string]$Action,
+  [Parameter(Mandatory = $true)][ValidateSet('Provision', 'Rename', 'Delete', 'Status')][string]$Action,
   [string]$Names = '',
   [int]$Index = -1,
   [string]$Name = '',
@@ -22,6 +27,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# Only for $TEMPLATE_INSTANCE_INDEX - nothing here reads MuMu, the interactive task does that.
+. (Join-Path $PSScriptRoot 'mumu-common.ps1')
 
 # A job whose task died leaves its status 'running' forever, so the queue guard only blocks for as
 # long as a real job could plausibly take (a 15-clone run, each with a cold boot).
@@ -84,6 +91,17 @@ if ($Action -eq 'Provision') {
     androidId = $AndroidId
   }
   $step = 'cloning'
+}
+elseif ($Action -eq 'Delete') {
+  if ($Index -lt 0) { throw '-Action Delete requires -Index' }
+  # The name is the operator's confirmation and the task re-checks it against the live instance list
+  if (-not $Name) { throw '-Action Delete requires -Name' }
+  if ($Index -eq $TEMPLATE_INSTANCE_INDEX) {
+    Write-Json ([pscustomobject]@{ error = "Index $Index is the Template every emulator on this host is cloned from, so it cannot be deleted" })
+    exit 0
+  }
+  $request = [pscustomobject]@{ jobId = $jobId; action = 'delete'; index = $Index; name = $Name }
+  $step = 'configuring'
 }
 else {
   if ($Index -lt 0) { throw '-Action Rename requires -Index' }

@@ -1,10 +1,12 @@
 # Interactive provisioning worker, registered as the MuMuProvisionInstance task. Every MuMu mutation
-# - clone, rename, fingerprint write, launch, shutdown - no-ops in session 0 where SSH lands, so all
-# of it runs here. provision-emulator.ps1 queues the request and returns immediately; this rewrites
-# provision-status.json after every step so the console can follow a job that runs for minutes.
+# - clone, rename, delete, fingerprint write, launch, shutdown - no-ops in session 0 where SSH lands,
+# so all of it runs here. provision-emulator.ps1 queues the request and returns immediately; this
+# rewrites provision-status.json after every step so the console can follow a job that runs for
+# minutes.
 #
-# It creates the EMULATOR ONLY. No bot row, no cookie, nothing enabled - it reports the index, stable
-# adb port and fingerprint, and the operator wires the bot up.
+# It touches the EMULATOR ONLY. No bot row, no cookie, nothing enabled - a provision reports the
+# index, stable adb port and fingerprint for the operator to wire a bot up to, and a delete leaves
+# any bot row that pointed at it exactly where it was.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 . (Join-Path $PSScriptRoot 'mumu-common.ps1')
@@ -189,6 +191,59 @@ function Invoke-Rename {
   Save-Status -State 'ready' -Message "Index $Index renamed to $Name"
 }
 
+# The name is the operator's confirmation, re-checked here against what MuMu holds right now: an
+# inventory read minutes ago can name an index that has since become a different instance, and this
+# is the one action where acting on a stale index destroys something.
+function Invoke-Delete {
+  param(
+    [Parameter(Mandatory)][string]$ManagerPath,
+    [Parameter(Mandatory)][int]$Index,
+    [Parameter(Mandatory)][string]$Name
+  )
+  if ($Index -eq $TEMPLATE_INSTANCE_INDEX) {
+    throw "Index $Index is the Template every emulator on this host is cloned from, so it cannot be deleted"
+  }
+
+  $instance = Get-MuMuInstances -ManagerPath $ManagerPath | Where-Object { $_.Index -eq $Index } | Select-Object -First 1
+  if (-not $instance) { throw "No MuMu instance at index $Index" }
+  if ($instance.Name -ne $Name) { throw "Index $Index is '$($instance.Name)', not '$Name' - nothing was deleted" }
+
+  $stablePort = Get-StableAdbPort $Index
+
+  # MuMu deletes a running guest's disk out from under it rather than stopping it first.
+  if (Get-RunningInstances | Where-Object { $_.Index -eq $Index }) {
+    Save-Status -Step 'configuring' -Message "Shutting index $Index ($Name) down before deleting it"
+    Stop-Instance -ManagerPath $ManagerPath -Index $Index
+  }
+
+  Save-Status -Step 'configuring' -Message "Deleting index $Index ($Name)"
+  $deleted = Invoke-Native -Path $ManagerPath -Arguments @('delete', '-v', "$Index")
+  if ($deleted.ExitCode -ne 0) { throw "delete failed for index $Index ($($deleted.ExitCode)): $(Get-NativeError $deleted)" }
+
+  # MuMuManager answers errcode 0 for an index it never had, so the instance list is the only proof.
+  Save-Status -Step 'verifying' -Message "Checking index $Index is gone"
+  if (Get-MuMuInstances -ManagerPath $ManagerPath | Where-Object { $_.Index -eq $Index }) {
+    throw "MuMu still reports an instance at index $Index after deleting it"
+  }
+
+  # Its bridge outlives it until the next remap pass, and MuMu fills the lowest free index - so the
+  # next clone to land here would be pushed off its own stable port on its very first boot.
+  Remove-AdbProxy $stablePort
+
+  $status.results = @([pscustomobject]@{
+      index                      = $Index
+      name                       = $Name
+      stablePort                 = $stablePort
+      fingerprint                = $null
+      runtimeFingerprint         = $null
+      fingerprintMatchesTemplate = $null
+      androidId                  = $null
+      adbOk                      = $null
+      error                      = $null
+    })
+  Save-Status -State 'ready' -Message "Index $Index ($Name) is deleted and adb port $stablePort is free"
+}
+
 function Invoke-Provision {
   param(
     [Parameter(Mandatory)][string]$ManagerPath,
@@ -313,6 +368,10 @@ try {
 
   if ($request.action -eq 'rename') {
     Invoke-Rename -ManagerPath $manager -Index ([int]$request.index) -Name $request.name
+    return
+  }
+  if ($request.action -eq 'delete') {
+    Invoke-Delete -ManagerPath $manager -Index ([int]$request.index) -Name $request.name
     return
   }
   Invoke-Provision -ManagerPath $manager -AdbPath $adb -Names ([string[]]@($request.names)) -Template ([int]$request.template) -AndroidId $request.androidId

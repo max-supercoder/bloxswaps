@@ -1,6 +1,7 @@
 import type { Bot } from "@bloxswaps/database";
 import type {
   BotWiring,
+  DeleteRequest,
   EmulatorInventory,
   HostMetrics,
   ProvisionJob,
@@ -66,6 +67,20 @@ const rename = async (request: RenameRequest) => {
   }
 };
 
+// Named remove because `delete` is a reserved word — the object below is built from these bindings
+const remove = async (request: DeleteRequest) => {
+  try {
+    const { data } = await api.post<ApiResponse<ProvisionJobHandle>>(
+      "/emulators/delete",
+      request,
+      { timeout: HOST_REQUEST_TIMEOUT_MS },
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to start the delete");
+  }
+};
+
 const job = async (ip: Bot["ip"], jobId: ProvisionJob["jobId"]) => {
   try {
     const { data } = await api.get<ApiResponse<ProvisionJob>>(
@@ -96,4 +111,12 @@ const wire = async (
   }
 };
 
-export const emulators = { inventory, job, metrics, provision, rename, wire };
+export const emulators = {
+  inventory,
+  job,
+  metrics,
+  provision,
+  remove,
+  rename,
+  wire,
+};

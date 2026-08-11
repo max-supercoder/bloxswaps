@@ -8,6 +8,7 @@ import {
   DataTableRow,
 } from "@botops/src/components/ui/data-table";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
+import { wiredBot } from "@botops/src/lib/emulator-wiring";
 import type { BotState } from "@botops/src/types/bot-state";
 import type {
   EmulatorAdbMode,
@@ -15,13 +16,17 @@ import type {
   EmulatorInventory,
 } from "@botops/src/types/emulator";
 import { cn } from "@heroui/react";
-import { LinkSimpleIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import {
+  LinkSimpleIcon,
+  PencilSimpleIcon,
+  TrashSimpleIcon,
+} from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 const COLUMNS =
-  "46px minmax(74px,0.7fr) minmax(132px,1.1fr) 74px 74px 76px 104px minmax(230px,2fr) 68px";
+  "46px minmax(74px,0.7fr) minmax(132px,1.1fr) 74px 74px 76px 104px minmax(230px,2fr) 96px";
 
-const EMULATOR_TABLE_MIN_WIDTH_PX = 1160;
+const EMULATOR_TABLE_MIN_WIDTH_PX = 1190;
 
 // The bot service dials adb across the network, so only remote_connect can ever answer it
 const ADB_MODE_LABELS: Record<EmulatorAdbMode, string> = {
@@ -46,29 +51,25 @@ const ADB_MODE_NOTE: Record<EmulatorAdbMode, string> = {
   unknown: "This instance's config carries no adb setting at all",
 };
 
-// A bot may sit on the live port instead of the stable one, and that is worth seeing, not hiding
-const wiredBot = (instance: EmulatorInstance, bots: BotState[]) =>
-  bots.find(
-    (bot) =>
-      bot.adbPort !== null &&
-      (bot.adbPort === instance.stablePort ||
-        bot.adbPort === instance.livePort),
-  ) ?? null;
-
 // Same hand-rolled control as the fleet table's row actions — a HeroUI button breaks the row height
 function RowAction({
   label,
   icon,
+  danger,
   onRun,
 }: {
   label: string;
   icon: ReactNode;
+  danger?: boolean;
   onRun: () => void;
 }) {
   return (
     <button
       aria-label={label}
-      className="grid size-6 place-items-center rounded-[6px] border border-border bg-surface text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]"
+      className={cn(
+        "grid size-6 place-items-center rounded-[6px] border border-border bg-surface text-foreground transition-[filter,transform] duration-fast ease-brand hover:brightness-[1.18] active:scale-[0.97]",
+        danger && "border-danger/45 text-danger",
+      )}
       data-btn
       onClick={onRun}
       title={label}
@@ -117,6 +118,7 @@ interface InstanceTableProps {
   bots: BotState[];
   onRename: (instance: EmulatorInstance) => void;
   onWire: (instance: EmulatorInstance) => void;
+  onDelete: (instance: EmulatorInstance) => void;
 }
 
 export function InstanceTable({
@@ -124,6 +126,7 @@ export function InstanceTable({
   bots,
   onRename,
   onWire,
+  onDelete,
 }: InstanceTableProps) {
   const instances = [...inventory.instances].sort(
     (left, right) => left.index - right.index,
@@ -219,6 +222,15 @@ export function InstanceTable({
                 label={`Wire a bot to instance ${instance.index}`}
                 onRun={() => onWire(instance)}
               />
+              {/* The Template is what every clone is cut from, and the host refuses to delete it */}
+              {instance.index !== inventory.template.index && (
+                <RowAction
+                  danger
+                  icon={<TrashSimpleIcon size={13} />}
+                  label={`Delete instance ${instance.index}`}
+                  onRun={() => onDelete(instance)}
+                />
+              )}
             </div>
           </DataTableRow>
         ))}
