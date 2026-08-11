@@ -38,22 +38,26 @@ const SEED_USER = {
 const SEED_BOT = { id: "seed-stock-bot-0", name: "seed-stock-bot-0" };
 
 const DAYS = 30;
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
-const STEPS_PER_DAY = DAY_MS / HOUR_MS;
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+// Fine enough that a busy item moves several times inside every chart bucket (60min on the
+// 30d view, 15min on 7d), which is what makes the line look like prod rather than a staircase
+const STEP_MS = 2 * MINUTE_MS;
+const STEPS_PER_DAY = DAY_MS / STEP_MS;
+// Postgres chokes on a single insert of ~20k rows, so the snapshots go in batches
+const INSERT_CHUNK = 5_000;
+// Trades per item per day. The flow chart buckets by day, so this only decides how granular
+// the underlying trade records look, not the bar heights.
+const TRADES_PER_DAY = 12;
 
 // Mirrors PRICE_SPREAD in @bloxswaps/common, which can't be imported here — that package
 // depends on @bloxswaps/database, so the reverse edge would be a dependency cycle.
 const SPREAD = 0.05;
 
-// Stock limit range the patterns are tuned for. Trajectories are fractions of the limit, so
-// they scale, but a very large limit would need more than hourly steps to move smoothly.
-const MIN_STOCK_LIMIT = 10;
-const MAX_STOCK_LIMIT = 60;
-
-// Balanced two-way churn, as a fraction of the stock limit per day. Pure volume: it adds
-// an equal buy and sell so it inflates the flow bars without touching the trend.
-const CHURN_PER_DAY = 0.25;
+// Each pattern sets the item's stockLimit rather than searching for one that fits. Local
+// items are all seeded at 10, which is far coarser than production — a 10-unit item only has
+// 10 distinct heights to draw, so the chart reads as a staircase. The values below are the
+// three commonest limits in the prod snapshot (745 items at 30, 143 at 250, 86 at 189).
 
 // Ceiling on in-progress quantities, as a fraction of the stock limit.
 const IN_PROGRESS_SHARE = 0.1;
@@ -80,19 +84,26 @@ const REVERSION_AMPLITUDE = 0.28;
 const PATTERNS = [
   {
     name: "falling",
-    // Drains a full item over the window and stocks out at the end
+    // Prod's commonest limit. Drains a full item over the window, stocking out at the end
+    stockLimit: 30,
+    volumePerDay: 900,
     fillAt: (progress: number) => 0.95 - 0.95 * progress,
     priceStart: 95,
     priceEnd: 138,
   },
   {
     name: "rising",
+    stockLimit: 189,
+    volumePerDay: 1000,
     fillAt: (progress: number) => 0.05 + 0.9 * progress,
     priceStart: 134,
     priceEnd: 96,
   },
   {
     name: "mean-reverting",
+    // The deep book we hold on a popular item, and the finest granularity to draw
+    stockLimit: 250,
+    volumePerDay: 1200,
     fillAt: (progress: number) =>
       0.5 +
       REVERSION_AMPLITUDE * Math.sin(2 * Math.PI * REVERSION_CYCLES * progress),
@@ -162,8 +173,9 @@ function stepFlow(
   const inflow = Math.max(0, delta);
   const outflow = Math.max(0, -delta);
 
+  // Gross volume is split evenly across both sides, so it cancels out of the net
   const churn = Math.min(
-    drawUnits((CHURN_PER_DAY * stockLimit) / STEPS_PER_DAY),
+    drawUnits(pattern.volumePerDay / 2 / STEPS_PER_DAY),
     held - outflow + inflow,
     stockLimit - (held + inflow - outflow),
   );
@@ -220,6 +232,27 @@ function packState(state: ReturnType<typeof stockState>) {
   return Object.values(state).join("|");
 }
 
+/**
+ * Chop a day's flow into TRADES_PER_DAY roughly equal parts, giving the remainder to the
+ * earliest ones so the totals still add up exactly — the stock line is derived from these
+ * same numbers, so a rounding leak would desync the two panels.
+ */
+function splitAcrossTrades({
+  inflow,
+  outflow,
+}: {
+  inflow: number;
+  outflow: number;
+}) {
+  const share = (total: number, i: number) =>
+    Math.floor(total / TRADES_PER_DAY) + (i < total % TRADES_PER_DAY ? 1 : 0);
+
+  return Array.from({ length: TRADES_PER_DAY }, (_, i) => ({
+    inflow: share(inflow, i),
+    outflow: share(outflow, i),
+  })).filter(({ inflow, outflow }) => inflow > 0 || outflow > 0);
+}
+
 async function main() {
   console.log(DRY_RUN ? "=== DRY RUN ===" : "=== SEEDING ===");
   console.log(
@@ -228,7 +261,6 @@ async function main() {
 
   // 1. Pick one item per pattern
   const items = await prisma.itemDetails.findMany({
-    where: { stockLimit: { gte: MIN_STOCK_LIMIT, lte: MAX_STOCK_LIMIT } },
     orderBy: { id: "asc" }, // Stable across runs, so cleanup finds the previous run's rows
     take: PATTERNS.length,
     select: { id: true, displayName: true, stockLimit: true },
@@ -236,7 +268,7 @@ async function main() {
 
   if (items.length < PATTERNS.length) {
     console.error(
-      `Need at least ${PATTERNS.length} items with a stockLimit of ${MIN_STOCK_LIMIT}-${MAX_STOCK_LIMIT}, found ${items.length}`,
+      `Need at least ${PATTERNS.length} items to seed, found ${items.length}`,
     );
     process.exit(1);
   }
@@ -246,13 +278,13 @@ async function main() {
   console.log("\nAssignments:");
   for (const { item, pattern } of assignments) {
     console.log(
-      `  ${item.displayName} (${item.id}, limit ${item.stockLimit}) → ${pattern.name}`,
+      `  ${item.displayName} (${item.id}) → ${pattern.name}, limit ${item.stockLimit} → ${pattern.stockLimit}, ~${pattern.volumePerDay}/day`,
     );
   }
 
   if (DRY_RUN) {
     console.log(
-      `\nWould clear ALL item_stock_snapshot rows, then create ${assignments.length * DAYS} price rows, ${assignments.length * DAYS} trades and up to ${assignments.length * DAYS * STEPS_PER_DAY} snapshots.`,
+      `\nWould clear ALL item_stock_snapshot rows, raise the stock limits above, then create ${assignments.length * DAYS} price rows, ${assignments.length * DAYS * TRADES_PER_DAY} trades and up to ${assignments.length * DAYS * STEPS_PER_DAY} snapshots.`,
     );
     console.log("Re-run without --dry-run to execute.");
     await prisma.$disconnect();
@@ -322,6 +354,15 @@ async function main() {
   for (const { item, pattern } of assignments) {
     console.log(`\nSeeding ${pattern.name} for "${item.displayName}"...`);
 
+    // Raise the item to a production-shaped limit. Every local item ships at 10, which is
+    // too coarse to draw: the snapshot column is denormalised, so this has to land before
+    // the rows referencing it are written.
+    const { stockLimit } = pattern;
+    await prisma.itemDetails.update({
+      where: { id: item.id },
+      data: { stockLimit },
+    });
+
     const prices: Pick<Price, "id" | "createdAt">[] = [];
     for (let day = DAYS - 1; day >= 0; day--) {
       const progress = (DAYS - 1 - day) / Math.max(DAYS - 1, 1);
@@ -344,21 +385,18 @@ async function main() {
     // Start at the first price so every snapshot has one live at its capturedAt
     const start = prices[0].createdAt.getTime();
     const end = Date.now();
-    let held = clamp(
-      Math.round(pattern.fillAt(0) * item.stockLimit),
-      item.stockLimit,
-    );
+    let held = clamp(Math.round(pattern.fillAt(0) * stockLimit), stockLimit);
     let lastState = "";
     let priceIndex = 0;
     const rows: Prisma.ItemStockSnapshotCreateManyInput[] = [];
     // Daily flow totals, keyed by days-ago, so each day becomes one trade
     const dailyFlow = new Map<number, { inflow: number; outflow: number }>();
 
-    for (let at = start; at <= end; at += HOUR_MS) {
+    for (let at = start; at <= end; at += STEP_MS) {
       const { inflow, outflow } = stepFlow(
         pattern,
         held,
-        item.stockLimit,
+        stockLimit,
         (at - start) / Math.max(end - start, 1),
       );
 
@@ -370,9 +408,9 @@ async function main() {
         dailyFlow.set(daysAgo, day);
       }
 
-      held = clamp(held + inflow - outflow, item.stockLimit);
+      held = clamp(held + inflow - outflow, stockLimit);
 
-      const state = stockState(held, item.stockLimit);
+      const state = stockState(held, stockLimit);
       const packed = packState(state);
       if (packed === lastState) continue; // The recorder only writes on change
       lastState = packed;
@@ -387,63 +425,84 @@ async function main() {
       rows.push({
         itemDetailsId: item.id,
         priceId: prices[priceIndex].id,
-        stockLimit: item.stockLimit,
+        stockLimit,
         capturedAt: new Date(at),
         ...state,
       });
     }
 
-    await prisma.itemStockSnapshot.createMany({ data: rows });
+    for (let i = 0; i < rows.length; i += INSERT_CHUNK) {
+      await prisma.itemStockSnapshot.createMany({
+        data: rows.slice(i, i + INSERT_CHUNK),
+      });
+    }
     totalSnapshots += rows.length;
 
-    // One trade per day carrying that day's net flow, split by role. The volume endpoint
-    // sums quantity per day, so this renders identically to hundreds of single-unit rows.
-    for (const [daysAgo, { inflow, outflow }] of dailyFlow) {
-      const tradeDate = new Date(end - daysAgo * DAY_MS);
-      const priceId =
-        prices[Math.max(0, prices.length - 1 - daysAgo)]?.id ?? prices[0].id;
+    // Each day's flow is spread across several trades rather than one bulk row, so the
+    // trade records look like real activity. The volume endpoint sums quantity per day, so
+    // the bars come out identical either way.
+    //
+    // Written with createManyAndReturn rather than a create() per trade: at this volume
+    // that is thousands of round trips, and each layer needs the previous layer's ids.
+    const slices = [...dailyFlow].flatMap(([daysAgo, flow]) =>
+      splitAcrossTrades(flow).map((quantities, i) => ({
+        // Spread through the day so the trades don't all share a timestamp
+        at: new Date(
+          end - daysAgo * DAY_MS + ((i + 1) * DAY_MS) / (TRADES_PER_DAY + 1),
+        ),
+        priceId:
+          prices[Math.max(0, prices.length - 1 - daysAgo)]?.id ?? prices[0].id,
+        ...quantities,
+      })),
+    );
 
-      const trade = await prisma.trade.create({
-        data: {
-          userId: user.id,
-          status: TradeStatus.COMPLETED,
-          createdAt: tradeDate,
-          userItemsValue: 0,
-          appItemsValue: 0,
-          netValue: 0,
-        },
-        select: { id: true },
-      });
-      const botTrade = await prisma.botTrade.create({
-        data: {
-          status: BotTradeStatus.COMPLETED,
-          executionOrder: 1,
-          tradeId: trade.id,
-          botId: SEED_BOT.id,
-        },
-        select: { id: true },
-      });
+    const trades = await prisma.trade.createManyAndReturn({
+      data: slices.map(({ at }) => ({
+        userId: user.id,
+        status: TradeStatus.COMPLETED,
+        createdAt: at,
+        userItemsValue: 0,
+        appItemsValue: 0,
+        netValue: 0,
+      })),
+      select: { id: true },
+    });
 
-      // USER role = items the user gives us (stock in); APP role = items the user
-      // receives (stock out). completed=true or the volume query filters them out.
-      const tradeItems = [
-        { role: TradeRole.USER, quantity: inflow },
-        { role: TradeRole.APP, quantity: outflow },
+    const botTrades = await prisma.botTrade.createManyAndReturn({
+      data: trades.map((trade) => ({
+        status: BotTradeStatus.COMPLETED,
+        executionOrder: 1,
+        tradeId: trade.id,
+        botId: SEED_BOT.id,
+      })),
+      select: { id: true },
+    });
+
+    // USER role = items the user gives us (stock in); APP role = items the user receives
+    // (stock out). completed=true or the volume query filters them out.
+    const tradeItems = slices.flatMap((slice, i) =>
+      [
+        { tradeRole: TradeRole.USER, quantity: slice.inflow },
+        { tradeRole: TradeRole.APP, quantity: slice.outflow },
       ]
         .filter(({ quantity }) => quantity > 0)
-        .map(({ role, quantity }) => ({
+        .map(({ tradeRole, quantity }) => ({
           quantity,
-          tradeRole: role,
+          tradeRole,
           itemDetailsId: item.id,
-          priceId,
-          botTradeId: botTrade.id,
-          createdAt: tradeDate,
+          priceId: slice.priceId,
+          botTradeId: botTrades[i].id,
+          createdAt: slice.at,
           completed: true,
-        }));
+        })),
+    );
 
-      await prisma.tradeItem.createMany({ data: tradeItems });
-      totalTradeItems += tradeItems.length;
+    for (let i = 0; i < tradeItems.length; i += INSERT_CHUNK) {
+      await prisma.tradeItem.createMany({
+        data: tradeItems.slice(i, i + INSERT_CHUNK),
+      });
     }
+    totalTradeItems += tradeItems.length;
 
     const flowTotals = [...dailyFlow.values()].reduce(
       (sum, day) => ({
@@ -453,7 +512,10 @@ async function main() {
       { inflow: 0, outflow: 0 },
     );
     console.log(
-      `  ${DAYS} prices, ${rows.length} snapshots, ${dailyFlow.size} trades (${flowTotals.inflow} in / ${flowTotals.outflow} out), ended at ${held}/${item.stockLimit}`,
+      `  ${DAYS} prices, ${rows.length} snapshots, ${trades.length} trades ` +
+        `(${flowTotals.inflow} in / ${flowTotals.outflow} out, ` +
+        `~${Math.round((flowTotals.inflow + flowTotals.outflow) / DAYS)}/day), ` +
+        `ended at ${held}/${stockLimit}`,
     );
   }
 
