@@ -159,7 +159,7 @@ const defaultOptions = (
         </p>
       ),
     [BLOCKS.UL_LIST]: (_node, children) => (
-      <ul className="my-6 list-disc space-y-2.5 ps-6 marker:text-accent/70">
+      <ul className="my-7 list-none space-y-4 ps-1 [&>li]:relative [&>li]:ps-6 [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-[0.62em] [&>li]:before:size-1.5 [&>li]:before:bg-accent [&>li]:before:content-['']">
         {children}
       </ul>
     ),
