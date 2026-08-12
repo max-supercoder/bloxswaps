@@ -162,8 +162,8 @@ export class AuthService {
       where: { robloxUserId },
     });
 
-    // Best effort - a login that already passed must not fail on cleanup, and the bot's daily sweep declines whatever is left
-    await Promise.all(
+    // Fire and forget - the roblox client sets no timeout, so awaiting this could hold a login that already passed open indefinitely, and the bot's daily sweep declines whatever is left
+    void Promise.all(
       bots.map(async (bot) => {
         try {
           await this.roblox.declineFriendRequest(

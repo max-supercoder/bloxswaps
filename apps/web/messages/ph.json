@@ -121,7 +121,6 @@
     "BACK": "Bumalik",
     "INVALID_USERNAME_ERROR": "Invalid ang Roblox username o hindi nahanap ang user. Pakisuri at subukan muli.",
     "FETCH_PROFILE_ERROR": "May error habang kinukuha ang Roblox profile mo. Subukan muli.",
-    "USER_NOT_FOUND_ERROR": "Hindi nahanap ang Roblox user o may API error.",
     "FETCH_IDENTITY_ERROR": "Hindi nakuha ang Roblox identity (Error {status}). Subukan muli.",
     "CONNECTION_ERROR": "May error habang kinukuha ang Roblox identity. Suriin ang connection mo."
   },

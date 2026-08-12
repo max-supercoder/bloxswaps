@@ -121,7 +121,6 @@
     "BACK": "वापस",
     "INVALID_USERNAME_ERROR": "अमान्य Roblox यूज़रनेम या यूज़र नहीं मिला। कृपया जाँच कर फिर से कोशिश करें।",
     "FETCH_PROFILE_ERROR": "आपकी Roblox प्रोफ़ाइल लाते समय एक त्रुटि हुई। कृपया फिर से कोशिश करें।",
-    "USER_NOT_FOUND_ERROR": "Roblox यूज़र नहीं मिला या API त्रुटि।",
     "FETCH_IDENTITY_ERROR": "Roblox पहचान लाने में असफल (त्रुटि {status})। कृपया फिर से कोशिश करें।",
     "CONNECTION_ERROR": "Roblox पहचान लाते समय एक त्रुटि हुई। अपना कनेक्शन जांचें।"
   },

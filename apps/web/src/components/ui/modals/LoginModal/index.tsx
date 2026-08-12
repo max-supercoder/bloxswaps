@@ -9,7 +9,7 @@ import { useAuthStore } from "@web/src/stores/auth";
 import { isAxiosError } from "axios";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SiRoblox } from "react-icons/si";
 import ConfirmIdentityStep from "./ConfirmIdentityStep";
 import FriendRequestsStep from "./FriendRequestsStep";
@@ -46,6 +46,7 @@ export default function LoginModal() {
   const [refreshingPassphrase, setRefreshingPassphrase] = useState(false);
   const [refreshingBots, setRefreshingBots] = useState(false);
   const [displayedError, setDisplayedError] = useState<string | null>(null);
+  const latestIdentityRequest = useRef(0);
   const router = useRouter();
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -71,6 +72,7 @@ export default function LoginModal() {
   );
 
   const resetAndClose = useCallback(() => {
+    latestIdentityRequest.current++;
     setStep("username");
     setUsername("");
     setUserIdentity(null);
@@ -96,7 +98,7 @@ export default function LoginModal() {
 
         const data = await response.json();
         if (!data.userId || data.userId.length === 0) {
-          setDisplayedError(t("USER_NOT_FOUND_ERROR"));
+          setDisplayedError(t("INVALID_USERNAME_ERROR"));
           return null;
         }
 
@@ -121,23 +123,21 @@ export default function LoginModal() {
     setDisplayedError(null);
     setFetchingIdentity(true);
 
+    // The modal stays mounted, so a lookup can still land after it was closed and reopened - only the newest one may move the step
+    const request = ++latestIdentityRequest.current;
     try {
       const identity = await fetchRobloxIdentity(username);
+      if (request !== latestIdentityRequest.current) return;
 
-      if (!identity?.userId) {
-        setDisplayedError(t("INVALID_USERNAME_ERROR"));
-        return;
-      }
+      // fetchRobloxIdentity already said why, and overwriting it here would report every failure as a bad username
+      if (!identity) return;
 
       setUserIdentity(identity);
       setStep("confirm-identity");
-    } catch (error) {
-      console.error("Error fetching identity:", error);
-      setDisplayedError(t("FETCH_PROFILE_ERROR"));
     } finally {
       setFetchingIdentity(false);
     }
-  }, [fetchRobloxIdentity, t, username]);
+  }, [fetchRobloxIdentity, username]);
 
   const chooseBio = useCallback(async () => {
     if (!userIdentity) return;
@@ -230,14 +230,17 @@ export default function LoginModal() {
     }
   };
 
+  // Both refreshes clear what they are replacing before asking for it, so a silent failure would leave an empty panel with nothing to explain it
   const refreshPassphrase = async () => {
     if (!userIdentity || refreshingPassphrase) return;
+    setDisplayedError(null);
 
     try {
       setRefreshingPassphrase(true);
       await getPassphrase(userIdentity.username);
     } catch (error) {
       console.error("Error refreshing passphrase:", error);
+      setDisplayedError(t("FETCH_PROFILE_ERROR"));
     } finally {
       setRefreshingPassphrase(false);
     }
@@ -245,12 +248,14 @@ export default function LoginModal() {
 
   const refreshBots = async () => {
     if (!userIdentity || refreshingBots) return;
+    setDisplayedError(null);
 
     try {
       setRefreshingBots(true);
       await getFriendChallenge(userIdentity.username);
     } catch (error) {
       console.error("Error refreshing challenge bots:", error);
+      setDisplayedError(t("FRIEND_CHALLENGE_ERROR"));
     } finally {
       setRefreshingBots(false);
     }

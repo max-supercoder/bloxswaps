@@ -121,7 +121,6 @@
     "BACK": "Powrót",
     "INVALID_USERNAME_ERROR": "Nieprawidłowa nazwa użytkownika Roblox lub nie znaleziono użytkownika. Sprawdź i spróbuj ponownie.",
     "FETCH_PROFILE_ERROR": "Wystąpił błąd podczas pobierania profilu Roblox. Spróbuj ponownie.",
-    "USER_NOT_FOUND_ERROR": "Nie znaleziono użytkownika Roblox lub błąd API.",
     "FETCH_IDENTITY_ERROR": "Nie udało się pobrać tożsamości Roblox (błąd {status}). Spróbuj ponownie.",
     "CONNECTION_ERROR": "Wystąpił błąd podczas pobierania tożsamości Roblox. Sprawdź połączenie."
   },

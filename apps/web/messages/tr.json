@@ -121,7 +121,6 @@
     "BACK": "Geri",
     "INVALID_USERNAME_ERROR": "Geçersiz Roblox kullanıcı adı veya kullanıcı bulunamadı. Lütfen kontrol edip tekrar deneyin.",
     "FETCH_PROFILE_ERROR": "Roblox profiliniz alınırken bir hata oluştu. Lütfen tekrar deneyin.",
-    "USER_NOT_FOUND_ERROR": "Roblox kullanıcısı bulunamadı veya API hatası oluştu.",
     "FETCH_IDENTITY_ERROR": "Roblox kimliği alınamadı (Hata {status}). Lütfen tekrar deneyin.",
     "CONNECTION_ERROR": "Roblox kimliği alınırken bir hata oluştu. Bağlantınızı kontrol edin."
   },

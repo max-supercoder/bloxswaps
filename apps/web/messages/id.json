@@ -121,7 +121,6 @@
     "BACK": "Kembali",
     "INVALID_USERNAME_ERROR": "Username Roblox tidak valid atau pengguna tidak ditemukan. Periksa dan coba lagi.",
     "FETCH_PROFILE_ERROR": "Terjadi error saat mengambil profil Roblox Anda. Coba lagi.",
-    "USER_NOT_FOUND_ERROR": "Pengguna Roblox tidak ditemukan atau terjadi error API.",
     "FETCH_IDENTITY_ERROR": "Gagal mengambil identitas Roblox (Error {status}). Coba lagi.",
     "CONNECTION_ERROR": "Terjadi error saat mengambil identitas Roblox. Periksa koneksi Anda."
   },

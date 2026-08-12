@@ -121,7 +121,6 @@
     "BACK": "Terug",
     "INVALID_USERNAME_ERROR": "Ongeldige Roblox-gebruikersnaam of gebruiker niet gevonden. Controleer dit en probeer opnieuw.",
     "FETCH_PROFILE_ERROR": "Er is een fout opgetreden bij het ophalen van je Roblox-profiel. Probeer opnieuw.",
-    "USER_NOT_FOUND_ERROR": "Roblox-gebruiker niet gevonden of API-fout.",
     "FETCH_IDENTITY_ERROR": "Kon Roblox-identiteit niet ophalen (fout {status}). Probeer opnieuw.",
     "CONNECTION_ERROR": "Er is een fout opgetreden bij het ophalen van de Roblox-identiteit. Controleer je verbinding."
   },

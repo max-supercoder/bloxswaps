@@ -121,7 +121,6 @@
     "BACK": "Zpět",
     "INVALID_USERNAME_ERROR": "Neplatné uživatelské jméno Roblox nebo uživatel nebyl nalezen. Zkontrolujte údaje a zkuste to znovu.",
     "FETCH_PROFILE_ERROR": "Při načítání vašeho profilu Roblox došlo k chybě. Zkuste to znovu.",
-    "USER_NOT_FOUND_ERROR": "Uživatel Roblox nebyl nalezen nebo došlo k chybě API.",
     "FETCH_IDENTITY_ERROR": "Nepodařilo se načíst identitu Roblox (chyba {status}). Zkuste to znovu.",
     "CONNECTION_ERROR": "Při načítání identity Roblox došlo k chybě. Zkontrolujte připojení."
   },

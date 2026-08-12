@@ -121,7 +121,6 @@
     "BACK": "Voltar",
     "INVALID_USERNAME_ERROR": "Nome de utilizador Roblox inválido ou utilizador não encontrado. Por favor, verifica e tenta novamente.",
     "FETCH_PROFILE_ERROR": "Ocorreu um erro ao procurar o teu perfil Roblox. Por favor, tente novamente.",
-    "USER_NOT_FOUND_ERROR": "Utilizador Roblox não encontrado ou erro de API.",
     "FETCH_IDENTITY_ERROR": "Não foi possível obter a identidade Roblox (Erro {status}). Por favor, tente novamente.",
     "CONNECTION_ERROR": "Ocorreu um erro ao obter a identidade do Roblox. Verifica a tua ligação."
   },

@@ -121,7 +121,6 @@
     "BACK": "Înapoi",
     "INVALID_USERNAME_ERROR": "Nume de utilizator Roblox invalid sau utilizator negăsit. Verifică și încearcă din nou.",
     "FETCH_PROFILE_ERROR": "A apărut o eroare la preluarea profilului tău Roblox. Încearcă din nou.",
-    "USER_NOT_FOUND_ERROR": "Utilizator Roblox negăsit sau eroare API.",
     "FETCH_IDENTITY_ERROR": "Nu s-a putut prelua identitatea Roblox (Eroare {status}). Încearcă din nou.",
     "CONNECTION_ERROR": "A apărut o eroare la preluarea identității Roblox. Verifică-ți conexiunea."
   },

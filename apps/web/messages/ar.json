@@ -121,7 +121,6 @@
     "BACK": "رجوع",
     "INVALID_USERNAME_ERROR": "اسم مستخدم Roblox غير صالح أو المستخدم غير موجود. يرجى التحقق والمحاولة مجدداً.",
     "FETCH_PROFILE_ERROR": "حدث خطأ أثناء جلب ملفك الشخصي على Roblox. يرجى المحاولة مجدداً.",
-    "USER_NOT_FOUND_ERROR": "مستخدم Roblox غير موجود أو خطأ في API.",
     "FETCH_IDENTITY_ERROR": "فشل في جلب هوية Roblox (خطأ {status}). يرجى المحاولة مجدداً.",
     "CONNECTION_ERROR": "حدث خطأ أثناء جلب هوية Roblox. تحقق من اتصالك."
   },

@@ -121,7 +121,6 @@
     "BACK": "Kembali",
     "INVALID_USERNAME_ERROR": "Nama pengguna Roblox tidak sah atau pengguna tidak ditemui. Sila semak dan cuba lagi.",
     "FETCH_PROFILE_ERROR": "Ralat berlaku semasa mendapatkan profil Roblox anda. Sila cuba lagi.",
-    "USER_NOT_FOUND_ERROR": "Pengguna Roblox tidak ditemui atau ralat API.",
     "FETCH_IDENTITY_ERROR": "Gagal mendapatkan identiti Roblox (Ralat {status}). Sila cuba lagi.",
     "CONNECTION_ERROR": "Ralat berlaku semasa mendapatkan identiti Roblox. Semak sambungan anda."
   },
