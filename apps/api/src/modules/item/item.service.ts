@@ -97,6 +97,9 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     this.itemQuantityUpdates.complete();
   }
 
+  /**
+   * The cached catalogue with live available quantities merged in.
+   */
   async getItemsWithPrices() {
     // Get cached itemDetails (slugs already attached) and quantities
     const items = await this.itemDetailsCache.get();
@@ -113,6 +116,13 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
         ...quantities,
       };
     });
+  }
+
+  /**
+   * The cached item catalogue only: priced items with their latest price and slug.
+   */
+  async getCachedItemDetails() {
+    return this.itemDetailsCache.get();
   }
 
   private async fetchItemsWithPrices() {
