@@ -6,17 +6,24 @@ Token/asset swap platform. pnpm monorepo with Turborepo.
 
 ```
 apps/
-  api/          → NestJS REST API (sessions, auth, swap logic)
-  bot/          → NestJS bot service (@bloxswaps/roblox, WebSocket, ADB)
-  proxy/        → Express reverse proxy (plain TS, no framework)
-  web/          → Next.js 16 frontend (App Router, Turbopack)
+  api/             → NestJS REST API (sessions, auth, swap logic)
+  bot/             → NestJS bot service (@bloxswaps/roblox, WebSocket, ADB)
+  botops/          → Next.js operations console for the bot fleet
+  captcha-poller/  → Puppeteer captcha solver
+  contentful-app/  → Contentful UI extension (Next.js)
+  proxy/           → Express reverse proxy (plain TS, no framework)
+  web/             → Next.js 16 frontend (App Router, Turbopack)
 packages/
-  database/     → Prisma schema + client (@bloxswaps/database)
-  dto/          → Shared DTOs with class-validator (@bloxswaps/dto)
-  pubsub/       → Redis pub/sub wrapper with Zod (@bloxswaps/pubsub)
-  tsconfig/     → Shared tsconfig base
-infrastructure/ → IaC (currently empty)
-grafana/        → Monitoring dashboards
+  common/          → Cross-cutting constants and helpers (@bloxswaps/common)
+  database/        → Prisma schema + client (@bloxswaps/database)
+  dto/             → Shared DTOs with class-validator (@bloxswaps/dto)
+  nest/            → Shared NestJS modules and services (@bloxswaps/nest)
+  pubsub/          → Redis pub/sub wrapper with Zod (@bloxswaps/pubsub)
+  redis/           → Redis client, schemas, Lua scripts (@bloxswaps/redis)
+  roblox/          → Roblox API client (@bloxswaps/roblox)
+  tsconfig/        → Shared tsconfig base
+infrastructure/    → Terraform — 13 modules, 3 environments (global/staging/production)
+grafana/           → Monitoring dashboards
 ```
 
 ## Stack
@@ -71,11 +78,27 @@ pnpm test:watch               # vitest
 
 | Import path             | Resolves to              |
 |-------------------------|--------------------------|
+| `@bloxswaps/common`     | `packages/common`        |
 | `@bloxswaps/database`   | `packages/database`      |
 | `@bloxswaps/dto`        | `packages/dto`           |
+| `@bloxswaps/nest`       | `packages/nest`          |
 | `@bloxswaps/pubsub`     | `packages/pubsub`        |
+| `@bloxswaps/redis`      | `packages/redis`         |
+| `@bloxswaps/roblox`     | `packages/roblox`        |
 
-All use `workspace:^` protocol. Web depends on `dto`. API depends on `database`, `dto`, `pubsub`. Bot depends on `database`, `pubsub`.
+All use the `workspace:^` protocol. Each app's full closure, direct *and* transitive:
+
+| App              | Workspace packages                                 |
+|------------------|----------------------------------------------------|
+| `api`            | common, database, dto, nest, pubsub, redis, roblox |
+| `bot`            | common, database, nest, pubsub, redis, roblox      |
+| `botops`         | common, database, pubsub, roblox, tsconfig         |
+| `captcha-poller` | database                                           |
+| `contentful-app` | common, database                                   |
+| `proxy`          | —                                                  |
+| `web`            | common, database, dto, tsconfig                    |
+
+Both tables are derived from the `package.json` manifests.
 
 ## Key Patterns
 
