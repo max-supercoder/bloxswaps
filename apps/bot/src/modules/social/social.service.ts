@@ -331,8 +331,8 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Decline every friend request a bot has been sitting on. Requests we never accept (the sender has
-   * no active trade, or they were only proving account ownership to log in) otherwise pile up forever.
+   * Decline the requests a bot has been sitting on. The ones we never accept - no active trade, or
+   * only proving account ownership to log in - otherwise pile up forever.
    */
   private async declineStaleRequestsForBot(botId: Bot["id"]): Promise<void> {
     return this.withCleanupSlot(async () => {
@@ -343,9 +343,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             const cutoff = Date.now() - STALE_FRIEND_REQUEST_AGE_MS;
             const senderIds: number[] = [];
 
-            // The list is not ordered by sentAt, so a stale request can sit on any page. Capped
-            // because the read shares a 100-per-60s bucket and a run only declines 10 a minute
-            // anyway — whatever a pass leaves behind, the next one picks up.
+            // The list is not ordered by sentAt, so a stale request can sit on any page - capped because a pass only declines 10 a minute anyway, and the next one picks up the rest
             let cursor = "";
             for (let page = 0; page < FRIEND_REQUEST_SWEEP_MAX_PAGES; page++) {
               const read = await this.roblox.getFriendRequests(
@@ -355,8 +353,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
               for (const { friendRequest } of read.requests)
                 if (new Date(friendRequest.sentAt).getTime() < cutoff)
                   senderIds.push(friendRequest.senderId);
-              // Roblox reports the last page as a null cursor; treat an empty one the same rather
-              // than feeding it back as the start cursor and reading page one forever.
+              // Roblox ends the list with a null cursor; an empty one would feed back as the start cursor and read page one forever
               if (!read.nextCursor) break;
               cursor = read.nextCursor;
             }
@@ -397,14 +394,12 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         where: { enabled: true },
         select: { id: true },
       });
-      // Spread across minutes, not the whole day: the delay restarts with the process, so a window
-      // as long as the interval would mean a bot that keeps drawing a late slot is never swept.
+      // Spread across minutes, not the whole day - the delay restarts with the process, so a day-long window would leave a bot that keeps drawing a late slot never swept
       const window = SOCIALS_CONFIG.intervals.friendRequestCleanupStagger;
 
       await Promise.all(
         bots.map(async ({ id }) => {
-          // Tracked so shutdown can drop them: an outstanding timer holds the event loop open,
-          // which would stall exit for as long as the stagger window.
+          // Tracked so shutdown can drop them - a pending timer holds the event loop open for the whole stagger window
           await new Promise<void>((resolve) => {
             const timer = setTimeout(
               () => {

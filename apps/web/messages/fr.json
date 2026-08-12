@@ -100,7 +100,7 @@
     "FRIEND_STATUS_IDLE": "Dans l'attente de votre demande",
     "FRIEND_STATUS_RECEIVED": "Demande reçue",
     "FRIEND_STATUS_MISSING": "Aucune demande pour l'instant",
-    "FRIEND_PROGRESS": "{received} sur {total} reçu",
+    "FRIEND_PROGRESS": "{received} sur {total} reçus",
     "GET_NEW_BOTS": "Choisissez différents comptes",
     "FRIEND_CHALLENGE_ERROR": "Nous n'avons pas pu sélectionner de comptes à ajouter. Veuillez réessayer dans quelques instants.",
     "VERIFY_FAILED": "Nous n'avons pas pu vérifier votre compte. Veuillez réessayer.",

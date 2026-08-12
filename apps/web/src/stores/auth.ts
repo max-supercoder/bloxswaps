@@ -69,11 +69,7 @@ interface AuthActions {
   }) => Promise<boolean>;
 }
 
-/**
- * Which challenge bots answered, off a rejected friend-request login. The body is whatever the wire
- * handed back, so each entry is checked rather than trusted — a malformed one just leaves the ticks
- * unset instead of throwing inside the catch and burying the login error.
- */
+// Which challenge bots answered, off a rejected friend-request login - entries are checked rather than trusted so a malformed body leaves the ticks unset instead of throwing inside the catch
 function readBotAnswers(
   error: unknown,
 ): Record<FriendChallengeBotResponseDto["id"], boolean> | null {

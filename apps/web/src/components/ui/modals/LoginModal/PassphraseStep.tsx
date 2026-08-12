@@ -54,8 +54,7 @@ export default function PassphraseStep({
             onKeyUp={() => false}
           >
             {words.length > 0 ? (
-              // Keyed by the word alone: a passphrase is drawn without replacement from a 640-word
-              // list, so it cannot repeat one, and the index is not allowed as a key here.
+              // Keyed by the word alone - a passphrase is drawn without replacement, so it cannot repeat one, and an index key is not allowed here
               words.map((word, index) => (
                 <motion.span
                   key={`${word}-passphrase-word`}
@@ -80,7 +79,7 @@ export default function PassphraseStep({
           </button>
 
           <Button
-            aria-label="Copy passphrase"
+            aria-label={t("COPY_PASSPHRASE")}
             className="absolute -right-2 -top-2 h-10 w-10 rounded-[12px] bg-roblox p-1.5 text-white shadow-md hover:bg-roblox/90"
             isIconOnly
             onPress={onCopy}

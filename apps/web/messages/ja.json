@@ -101,7 +101,7 @@
     "FRIEND_STATUS_RECEIVED": "依頼を受領しました",
     "FRIEND_STATUS_MISSING": "まだリクエストはありません",
     "FRIEND_PROGRESS": "{total}件中{received}件を受信しました",
-    "GET_NEW_BOTS": "別の口座を選択する",
+    "GET_NEW_BOTS": "別のアカウントを選択",
     "FRIEND_CHALLENGE_ERROR": "追加するアカウントが見つかりませんでした。しばらくしてからもう一度お試しください。",
     "VERIFY_FAILED": "アカウントの確認ができませんでした。もう一度お試しください。",
     "VERIFICATION_INSTRUCTIONS": "アカウントを認証するには、次のパスフレーズをRobloxプロフィールに追加してください：",

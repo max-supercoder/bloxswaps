@@ -53,8 +53,7 @@ export default function LoginModal() {
 
   const openProfile = useCallback(
     (userId?: string) => {
-      // noopener: window.open does not imply it the way a target=_blank anchor does, so without it
-      // the page we open keeps a handle on this one.
+      // noopener because window.open, unlike a target=_blank anchor, does not imply it
       if (!userId) {
         window.open("https://www.roblox.com/my/profile", "_blank", "noopener");
         return;
@@ -198,9 +197,7 @@ export default function LoginModal() {
         );
       } catch (error) {
         console.error("Error verifying login:", error);
-        // Without this a failed verify looks like a dead button — an expired challenge reports no
-        // bots at all, so the per-bot ticks fall back to idle and say nothing on their own.
-        // Only a plain string is shown: a validation error answers with an array of them.
+        // An expired challenge reports no bots, so without this the ticks fall back to idle and the button just looks dead. String only - a validation error answers with an array
         const message = isAxiosError(error)
           ? error.response?.data?.message
           : null;
@@ -221,12 +218,16 @@ export default function LoginModal() {
     ],
   );
 
-  const copyPassphraseToClipboard = () => {
+  const copyPassphraseToClipboard = async () => {
     if (!passphrase) return;
 
-    navigator.clipboard.writeText(passphrase);
-    setCopiedToClipboard(true);
-    setTimeout(() => setCopiedToClipboard(false), 2000);
+    try {
+      await navigator.clipboard.writeText(passphrase);
+      setCopiedToClipboard(true);
+      setTimeout(() => setCopiedToClipboard(false), 2000);
+    } catch {
+      // Clipboard blocked/unavailable — don't claim success, or they paste a stale bio and verify fails
+    }
   };
 
   const refreshPassphrase = async () => {
