@@ -1881,6 +1881,7 @@ export type Cta = Entry &
     __typename?: "Cta";
     _id: Scalars["ID"]["output"];
     buttonLabel?: Maybe<Scalars["String"]["output"]>;
+    cmpid?: Maybe<Scalars["String"]["output"]>;
     contentfulMetadata: ContentfulMetadata;
     description?: Maybe<Scalars["String"]["output"]>;
     image?: Maybe<Asset>;
@@ -1892,6 +1893,12 @@ export type Cta = Entry &
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
 export type CtaButtonLabelArgs = {
+  locale?: InputMaybe<Scalars["String"]["input"]>;
+  useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta) */
+export type CtaCmpidArgs = {
   locale?: InputMaybe<Scalars["String"]["input"]>;
   useFallbackLocale?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
@@ -1953,6 +1960,13 @@ export type CtaFilter = {
   buttonLabel_not_in?: InputMaybe<
     Array<InputMaybe<Scalars["String"]["input"]>>
   >;
+  cmpid?: InputMaybe<Scalars["String"]["input"]>;
+  cmpid_contains?: InputMaybe<Scalars["String"]["input"]>;
+  cmpid_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  cmpid_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  cmpid_not?: InputMaybe<Scalars["String"]["input"]>;
+  cmpid_not_contains?: InputMaybe<Scalars["String"]["input"]>;
+  cmpid_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   description_contains?: InputMaybe<Scalars["String"]["input"]>;
@@ -2007,6 +2021,8 @@ export type CtaLinkingCollectionsEntryCursorCollectionArgs = {
 export enum CtaOrder {
   ButtonLabelAsc = "buttonLabel_ASC",
   ButtonLabelDesc = "buttonLabel_DESC",
+  CmpidAsc = "cmpid_ASC",
+  CmpidDesc = "cmpid_DESC",
   SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
   SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
   SysIdAsc = "sys_id_ASC",
@@ -3969,6 +3985,7 @@ export type GetBlogPostBySlugQuery = {
                   description?: string | null;
                   buttonLabel?: string | null;
                   url?: string | null;
+                  cmpid?: string | null;
                   image?: {
                     __typename?: "Asset";
                     url?: string | null;
@@ -4009,6 +4026,7 @@ export type GetBlogPostBySlugQuery = {
                   description?: string | null;
                   buttonLabel?: string | null;
                   url?: string | null;
+                  cmpid?: string | null;
                   image?: {
                     __typename?: "Asset";
                     url?: string | null;
@@ -4578,6 +4596,7 @@ export const GetBlogPostBySlugDocument = gql`
                   description
                   buttonLabel
                   url
+                  cmpid
                   image {
                     url
                     title
@@ -4596,6 +4615,7 @@ export const GetBlogPostBySlugDocument = gql`
                   description
                   buttonLabel
                   url
+                  cmpid
                   image {
                     url
                     title
