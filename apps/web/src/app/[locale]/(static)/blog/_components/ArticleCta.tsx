@@ -1,14 +1,21 @@
 import env from "@web/env.mts";
-import type { Route } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import type { ResolvedArticleCta } from "../_utils/types";
+import ArticleCtaButton from "./ArticleCtaButton";
 
 interface ArticleCtaProps {
   cta: ResolvedArticleCta;
   fallbackImageUrl?: string | null;
   localePrefix: string;
 }
+
+const slugCmpid = (path: string) =>
+  `${
+    path
+      .replace(/^[a-z]+:\/\//i, "")
+      .replace(/[^a-z\d]+/gi, "-")
+      .replace(/^-+|-+$/g, "") || "home"
+  }-banner`;
 
 export default function ArticleCta({
   cta,
@@ -21,7 +28,7 @@ export default function ArticleCta({
   const path = url.replace(env.NEXT_PUBLIC_SITE_DOMAIN, "");
   // Editors type bare slugs too, so only a scheme or a protocol-relative host leaves the site
   const isExternal = /^[a-z][a-z\d+.-]*:|^\/\//i.test(path);
-  const internalPath = path.replace(/^\//, "");
+  const href = isExternal ? path : `/${localePrefix}${path.replace(/^\//, "")}`;
 
   return (
     <section className="relative isolate flex h-48 shrink-0 flex-col overflow-hidden rounded-xl border border-[#E33C3C]/30 bg-panel">
@@ -48,17 +55,13 @@ export default function ArticleCta({
           </p>
         )}
 
-        <Link
-          className="mt-3.5 inline-flex items-center justify-center rounded-lg bg-[#E33C3C] px-4 py-2.5 text-sm font-semibold text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98]"
-          href={
-            (isExternal ? path : `/${localePrefix}${internalPath}`) as Route
-          }
-          {...(isExternal
-            ? { target: "_blank", rel: "noopener noreferrer" }
-            : {})}
+        <ArticleCtaButton
+          cmpid={cta.cmpid || slugCmpid(path)}
+          href={href}
+          isExternal={isExternal}
         >
           {buttonLabel}
-        </Link>
+        </ArticleCtaButton>
       </div>
     </section>
   );

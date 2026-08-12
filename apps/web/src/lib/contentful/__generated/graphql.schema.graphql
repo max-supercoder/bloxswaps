@@ -1455,6 +1455,7 @@ type ContentfulTag {
 type Cta implements Entry & _Node {
   _id: ID!
   buttonLabel(locale: String, useFallbackLocale: Boolean): String
+  cmpid(locale: String, useFallbackLocale: Boolean): String
   contentfulMetadata: ContentfulMetadata!
   description(locale: String, useFallbackLocale: Boolean): String
   image(locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
@@ -1487,6 +1488,13 @@ input CtaFilter {
   buttonLabel_not: String
   buttonLabel_not_contains: String
   buttonLabel_not_in: [String]
+  cmpid: String
+  cmpid_contains: String
+  cmpid_exists: Boolean
+  cmpid_in: [String]
+  cmpid_not: String
+  cmpid_not_contains: String
+  cmpid_not_in: [String]
   contentfulMetadata: ContentfulMetadataFilter
   description: String
   description_contains: String
@@ -1534,6 +1542,8 @@ type CtaLinkingCollections {
 enum CtaOrder {
   buttonLabel_ASC
   buttonLabel_DESC
+  cmpid_ASC
+  cmpid_DESC
   sys_firstPublishedAt_ASC
   sys_firstPublishedAt_DESC
   sys_id_ASC

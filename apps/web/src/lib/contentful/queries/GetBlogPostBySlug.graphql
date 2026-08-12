@@ -50,6 +50,7 @@ query GetBlogPostBySlug(
                   description
                   buttonLabel
                   url
+                  cmpid
                   image {
                     url
                     title
@@ -68,6 +69,7 @@ query GetBlogPostBySlug(
                   description
                   buttonLabel
                   url
+                  cmpid
                   image {
                     url
                     title
