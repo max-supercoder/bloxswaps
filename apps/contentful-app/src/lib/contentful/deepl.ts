@@ -333,6 +333,16 @@ export const richTextCharCount = (richText: Document) =>
     0,
   );
 
+/**
+ * Just the prose DeepL would translate. Comparing two versions of a document
+ * through this ignores edits that change no words — restyling a paragraph, or
+ * moving a block — which aren't worth spending a retranslation on.
+ */
+export const richTextText = (richText: Document) =>
+  collectParagraphTextNodes(richText)
+    .map((nodes) => nodes.map((node) => node.value).join(""))
+    .join("\n");
+
 export async function translateRichText(
   richText: Document,
   targetLang: string,

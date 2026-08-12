@@ -75,12 +75,14 @@ export interface DeeplUsage {
   characterLimit: number;
 }
 
-/** A field the run can translate, with the DeepL characters it costs per locale. */
+/** A field the run can translate, with how much text it holds. */
 export interface TranslatableField {
   id: string;
   /** `children` is a link field whose entries are translated as owned copies (faq). */
   kind: "text" | "richtext" | "children";
   chars: number;
+  /** `children` only: when the linked entries were last edited. */
+  updatedAt?: CmaEntry["sys"]["updatedAt"] | null;
 }
 
 export interface LocaleStatus {
@@ -97,6 +99,13 @@ export interface LocaleStatus {
   updatedAt: CmaEntry["sys"]["updatedAt"] | null;
   /** True when the English source was edited after this translation was written. */
   stale: boolean;
+  /**
+   * Translatable fields whose English wording changed since this translation
+   * was written, read from the source's published versions. Empty means the
+   * edit touched nothing worth retranslating; `null` means no published version
+   * reaches back far enough to tell.
+   */
+  drift: string[] | null;
 }
 
 export interface BlogTranslationStatus {

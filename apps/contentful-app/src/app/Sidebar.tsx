@@ -8,7 +8,6 @@ import type {
   RelatedCoverage,
   RevalidateResponse,
   SourceIssue,
-  TranslatableField,
   TranslateResponse,
 } from "@app/lib/app-types";
 import { defaultLocale, toHreflang } from "@bloxswaps/common";
@@ -51,10 +50,10 @@ const formatChars = (count: number) =>
 const plural = (count: number, noun: string) =>
   `${count} ${noun}${count === 1 ? "" : "s"}`;
 
-// Field ids read as content-model camelCase — "seoMetaTitle" → "seo meta title".
+// Field ids read as content-model camelCase: "seoMetaTitle" is "seo meta title".
 const fieldName = (id: string) => id.replace(/([A-Z])/g, " $1").toLowerCase();
 
-// Row headings for the per-field buttons — sentence case, except the acronyms.
+// Row headings for the per-field controls, sentence case except the acronyms.
 const ACRONYM_LABELS: Record<string, string> = {
   faq: "FAQ",
   seoMetaTitle: "SEO meta title",
@@ -65,25 +64,22 @@ const fieldLabel = (id: string) =>
   ACRONYM_LABELS[id] ??
   fieldName(id).replace(/^./, (first) => first.toUpperCase());
 
-const fieldList = (fields: TranslatableField[]) =>
-  fields.map((field) => fieldName(field.id)).join(", ");
-
-const charsIn = (fields: TranslatableField[]) =>
-  fields.reduce((total, field) => total + field.chars, 0);
-
-type ScopeId = "all" | "body" | "meta";
-
-const SCOPES: Array<{ id: ScopeId; label: string }> = [
-  { id: "all", label: "Everything" },
-  { id: "body", label: "Body" },
-  { id: "meta", label: "Metadata" },
-];
-
-const scopeFields = (fields: TranslatableField[], scope: ScopeId) => {
-  if (scope === "all") return fields;
-  const kind = scope === "body" ? "richtext" : "text";
-  return fields.filter((field) => field.kind === kind);
+const listNames = (ids: string[]) => {
+  const names = ids.map(fieldName);
+  if (names.length < 2) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 };
+
+/**
+ * A translation is worth redoing when English moved *and* the move touched
+ * prose. An edit that only swapped the hero image leaves `drift` empty, and a
+ * post whose history doesn't reach back far enough leaves it null.
+ */
+const isBehind = (row: LocaleStatus) =>
+  row.stale && (row.drift === null || row.drift.length > 0);
+
+const isUnpublished = (row: LocaleStatus) =>
+  row.publishState === "draft" || row.publishState === "changed";
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "Something went wrong.";
@@ -122,9 +118,17 @@ async function signedFetch<T>(
   return json as T;
 }
 
+/** One entry to translate, and how much of it. */
+interface Job {
+  entryId: string;
+  /** Absent means every field. */
+  fields?: string[];
+  /** Absent means the run's own locale list. */
+  locales?: string[];
+}
+
 interface Run {
-  /** Which entries the run covers — the post itself, or linked author/category/tags. */
-  entryIds: string[];
+  jobs: Job[];
   /** The entry in flight. */
   entryId: string;
   total: number;
@@ -145,7 +149,7 @@ export default function Sidebar() {
   } | null>(null);
   const [revalidating, setRevalidating] = useState(false);
   const [publishing, setPublishing] = useState<string | null>(null);
-  const [scope, setScope] = useState<ScopeId>("all");
+  const [showSettled, setShowSettled] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -176,25 +180,27 @@ export default function Sidebar() {
     async (
       instance: SidebarAppSDK,
       targetLocales: string[],
-      options: { entryIds?: string[]; fields?: string[] } = {},
+      jobs: Job[] = [{ entryId: instance.ids.entry }],
     ) => {
-      const { entryIds = [instance.ids.entry], fields } = options;
       const controller = new AbortController();
       abortRef.current = controller;
       setFeedback(null);
       setRowErrors({});
 
-      const total = entryIds.length * targetLocales.length;
+      const localesFor = (job: Job) => job.locales ?? targetLocales;
+      const total = jobs.reduce((sum, job) => sum + localesFor(job).length, 0);
       let succeeded = 0;
       let done = 0;
 
       // One request per entry and locale: a single long post can take minutes,
       // and this way each row resolves as it finishes instead of all-or-nothing.
-      for (const entryId of entryIds) {
+      for (const job of jobs) {
         if (controller.signal.aborted) break;
-        setRun({ entryIds, entryId, total, done, pending: targetLocales });
+        const { entryId, fields } = job;
+        const jobLocales = localesFor(job);
+        setRun({ jobs, entryId, total, done, pending: jobLocales });
 
-        for (const locale of targetLocales) {
+        for (const locale of jobLocales) {
           if (controller.signal.aborted) break;
           try {
             await signedFetch<TranslateResponse>(
@@ -230,7 +236,7 @@ export default function Sidebar() {
         text: cancelled
           ? `Stopped after ${succeeded} of ${total}. The rest were left untouched.`
           : failed
-            ? `Finished ${succeeded} of ${total} — ${failed} failed.`
+            ? `Finished ${succeeded} of ${total}, ${failed} failed.`
             : `Translated ${plural(targetLocales.length, "language")} and refreshed the live pages.`,
         isError: failed > 0,
       });
@@ -298,7 +304,11 @@ export default function Sidebar() {
   if (!sdk || !status)
     return (
       <div className={styles.root}>
-        <p className={styles.note}>Loading translations…</p>
+        <output className={styles.skeleton} aria-label="Loading translations">
+          <span className={styles.skeletonLine} />
+          <span className={styles.skeletonLine} />
+          <span className={styles.skeletonLine} />
+        </output>
       </div>
     );
 
@@ -312,31 +322,33 @@ export default function Sidebar() {
   const source = status.statuses.find((s) => s.isSource);
   const targets = status.statuses.filter((s) => !s.isSource && s.translatable);
   const missing = targets.filter((s) => !s.entryId);
-  const existing = targets.filter((s) => s.entryId);
-  const outdated = targets.filter((s) => s.stale);
+  const translated = targets.filter((s) => s.entryId);
+  const behind = translated.filter(isBehind);
+  const unpublished = translated.filter(isUnpublished);
+  // English moved, but over fields no translation carries.
+  const unaffected = translated.filter((s) => s.stale && !isBehind(s));
+
+  const needsWork = targets.filter(
+    (row) => !row.entryId || isBehind(row) || isUnpublished(row),
+  );
+  const settled = targets.filter((row) => !needsWork.includes(row));
+
   const blocking = status.issues.filter((issue) => issue.blocking);
   const busy = run !== null || revalidating || publishing !== null;
   const entryRun = run?.entryId === sdk.ids.entry ? run : null;
 
-  // A scope is only offered when it's a real subset of what this type has.
-  const availableScopes = SCOPES.filter(({ id }) => {
-    const fields = scopeFields(status.translatableFields, id);
-    return id === "all"
-      ? true
-      : fields.length > 0 && fields.length < status.translatableFields.length;
-  });
-  const selected = availableScopes.some((s) => s.id === scope) ? scope : "all";
-  const selectedFields = scopeFields(status.translatableFields, selected);
-  // Undefined means "every field" — what a brand-new translation always gets.
-  const scopedIds =
-    selected === "all" ? undefined : selectedFields.map((field) => field.id);
+  // The union of what English changed across every translation that's behind.
+  const driftFields = [...new Set(behind.flatMap((row) => row.drift ?? []))];
+  const driftUnknown = behind.some((row) => row.drift === null);
+  // A run scoped to the changed fields, unless the history couldn't say.
+  const driftScope =
+    driftUnknown || !driftFields.length ? undefined : driftFields;
 
-  const estimate = (count: number, fields = selectedFields) => {
-    const chars = charsIn(fields) * count;
-    return chars ? ` · ≈ ${formatChars(chars)} chars` : "";
-  };
+  // A row that's behind redoes only what moved; anything else is a full run.
+  const scopeFor = (row: LocaleStatus) =>
+    row.drift?.length ? row.drift : undefined;
 
-  // One row per link field — a single Tags button covers every linked tag.
+  // One row per link field, so a single Tags control covers every linked tag.
   const linkFields = [...new Set(status.related.map((r) => r.field))].map(
     (field) => ({
       field,
@@ -346,75 +358,45 @@ export default function Sidebar() {
     }),
   );
 
+  const headline = missing.length
+    ? behind.length
+      ? `${missing.length} missing, ${behind.length} behind English`
+      : `${plural(missing.length, "language")} not translated yet`
+    : behind.length
+      ? `${plural(behind.length, "translation")} behind English`
+      : unpublished.length
+        ? `${plural(unpublished.length, "translation")} not published`
+        : `All ${targets.length} languages up to date`;
+
   return (
     <div className={styles.root}>
-      {status.issues.length > 0 && (
-        <section className={styles.section}>
-          <h2 className={styles.heading}>Before translating</h2>
-          <ul className={styles.issues}>
-            {status.issues.map((issue) => (
-              <IssueRow key={issue.field} issue={issue} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>Translations</h2>
+      <header className={styles.summary}>
+        <p
+          className={`${styles.headline} ${needsWork.length ? "" : styles.headlineCalm}`}
+        >
+          {headline}
+        </p>
         {status.currentLocale !== defaultLocale && (
           <p className={styles.note}>
-            You're viewing the {localeName(status.currentLocale)} version.
-            Translations are generated from the English source.
+            You are on the {localeName(status.currentLocale)} version. Every
+            translation is generated from the English source.
           </p>
         )}
-        {outdated.length > 0 && source?.updatedAt && (
+        {unaffected.length > 0 && (
           <p className={styles.note}>
-            English was edited {timeAgo(source.updatedAt)} —{" "}
-            {plural(outdated.length, "translation")} predate that change.
+            {plural(unaffected.length, "translation")} predate the last English
+            edit, but it changed nothing they carry.
           </p>
         )}
 
-        <ul className={styles.list}>
-          {status.statuses.map((row) => (
-            <LocaleRow
-              key={row.locale}
-              row={row}
-              busy={busy}
-              pending={!!entryRun?.pending.includes(row.locale)}
-              publishing={publishing === row.entryId}
-              isCurrent={row.entryId === sdk.ids.entry}
-              error={rowErrors[row.locale]}
-              updates={row.entryId ? fieldList(selectedFields) : null}
-              onTranslate={() =>
-                translate(sdk, [row.locale], {
-                  fields: row.entryId ? scopedIds : undefined,
-                })
-              }
-              onPublish={() => row.entryId && publish(sdk, row.entryId)}
-              onOpen={() => row.entryId && openEntry(sdk, row.entryId)}
-            />
-          ))}
-        </ul>
-      </section>
-
-      <section className={styles.section}>
         {run ? (
           <Progress run={run} onCancel={() => abortRef.current?.abort()} />
         ) : (
-          <>
-            {availableScopes.length > 1 && (
-              <ScopePicker
-                scopes={availableScopes}
-                selected={selected}
-                updates={fieldList(selectedFields)}
-                disabled={busy}
-                onSelect={setScope}
-              />
-            )}
+          missing.length > 0 && (
             <button
               type="button"
               className={`${styles.button} ${styles.buttonPrimary}`}
-              disabled={busy || missing.length === 0 || blocking.length > 0}
+              disabled={busy || blocking.length > 0}
               onClick={() =>
                 translate(
                   sdk,
@@ -422,85 +404,155 @@ export default function Sidebar() {
                 )
               }
             >
-              {missing.length
-                ? `Translate ${plural(missing.length, "missing language")}${estimate(missing.length, status.translatableFields)}`
-                : "All languages translated"}
+              Translate {plural(missing.length, "missing language")}
             </button>
-            {outdated.length > 0 && (
-              <button
-                type="button"
-                className={`${styles.button} ${missing.length ? styles.buttonSecondary : styles.buttonPrimary}`}
-                disabled={busy || blocking.length > 0}
-                onClick={() =>
+          )
+        )}
+      </header>
+
+      {status.issues.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.heading}>Source problems</h2>
+          <ul className={styles.plain}>
+            {status.issues.map((issue) => (
+              <IssueRow key={issue.field} issue={issue} />
+            ))}
+          </ul>
+          {blocking.length > 0 && (
+            <p className={styles.note}>
+              Translation is blocked until these are fixed.
+            </p>
+          )}
+        </section>
+      )}
+
+      {behind.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.heading}>Changed in English</h2>
+          <p className={styles.note}>
+            {source?.updatedAt ? `Edited ${timeAgo(source.updatedAt)}. ` : ""}
+            {driftUnknown
+              ? "The version history does not reach back to when these translations were made, so every field gets redone."
+              : `Compared against the version each translation was made from, ${listNames(driftFields)} moved.`}
+          </p>
+          {!driftUnknown && (
+            <ul className={styles.plain}>
+              {status.translatableFields.map((field) => (
+                <DiffRow
+                  key={field.id}
+                  label={fieldLabel(field.id)}
+                  changed={driftFields.includes(field.id)}
+                />
+              ))}
+            </ul>
+          )}
+          <button
+            type="button"
+            className={`${styles.button} ${styles.buttonPrimary}`}
+            disabled={busy || blocking.length > 0}
+            onClick={() =>
+              translate(
+                sdk,
+                behind.map((s) => s.locale),
+                [{ entryId: sdk.ids.entry, fields: driftScope }],
+              )
+            }
+          >
+            {driftScope
+              ? `Redo ${listNames(driftScope)} in ${plural(behind.length, "language")}`
+              : `Retranslate ${plural(behind.length, "language")}`}
+          </button>
+        </section>
+      )}
+
+      {needsWork.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.heading}>
+            Needs work <span className={styles.count}>{needsWork.length}</span>
+          </h2>
+          <ul className={styles.list}>
+            {needsWork.map((row) => (
+              <LocaleRow
+                key={row.locale}
+                row={row}
+                busy={busy}
+                pending={!!entryRun?.pending.includes(row.locale)}
+                publishing={publishing === row.entryId}
+                isCurrent={row.entryId === sdk.ids.entry}
+                error={rowErrors[row.locale]}
+                onTranslate={() =>
                   translate(
                     sdk,
-                    outdated.map((s) => s.locale),
-                    {
-                      fields: scopedIds,
-                    },
+                    [row.locale],
+                    [{ entryId: sdk.ids.entry, fields: scopeFor(row) }],
                   )
                 }
-              >
-                {`Update ${plural(outdated.length, "out-of-date language")}${estimate(outdated.length)}`}
-              </button>
-            )}
-            <button
-              type="button"
-              className={`${styles.button} ${styles.buttonSecondary}`}
-              disabled={busy || targets.length === 0 || blocking.length > 0}
-              onClick={() =>
-                translate(
-                  sdk,
-                  targets.map((s) => s.locale),
-                  {
-                    fields: scopedIds,
-                  },
-                )
-              }
-            >
-              {`Retranslate all ${targets.length} languages${estimate(targets.length)}`}
-            </button>
-            {selected !== "all" && missing.length > 0 && (
-              <p className={styles.note}>
-                New languages are always translated in full — a partial one
-                couldn't be published.
-              </p>
-            )}
-          </>
-        )}
-        {blocking.length > 0 && (
-          <p className={styles.note}>
-            Fix the blocking problems above to enable translation.
-          </p>
-        )}
-        {status.usage && <Usage usage={status.usage} />}
-      </section>
+                onPublish={() => row.entryId && publish(sdk, row.entryId)}
+                onOpen={() => row.entryId && openEntry(sdk, row.entryId)}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
 
-      {existing.length > 0 && (
+      {settled.length > 0 && (
+        <section className={styles.section}>
+          <button
+            type="button"
+            className={styles.disclosure}
+            aria-expanded={showSettled}
+            onClick={() => setShowSettled((open) => !open)}
+          >
+            <span className={styles.chevron} data-open={showSettled} />
+            {plural(settled.length, "language")} up to date
+          </button>
+          {showSettled && (
+            <ul className={styles.list}>
+              {settled.map((row) => (
+                <LocaleRow
+                  key={row.locale}
+                  row={row}
+                  busy={busy}
+                  pending={!!entryRun?.pending.includes(row.locale)}
+                  publishing={publishing === row.entryId}
+                  isCurrent={row.entryId === sdk.ids.entry}
+                  error={rowErrors[row.locale]}
+                  onTranslate={() =>
+                    translate(
+                      sdk,
+                      [row.locale],
+                      [{ entryId: sdk.ids.entry, fields: scopeFor(row) }],
+                    )
+                  }
+                  onPublish={() => row.entryId && publish(sdk, row.entryId)}
+                  onOpen={() => row.entryId && openEntry(sdk, row.entryId)}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {translated.length > 0 && (
         <section className={styles.section}>
           <h2 className={styles.heading}>Redo one field</h2>
           <p className={styles.note}>
-            Rewrites one field in every language that already has a translation
-            — {plural(existing.length, "language")} right now. Everything else
-            stays.
+            Rewrites a single field in the{" "}
+            {plural(translated.length, "language")} already translated, and
+            leaves everything else as it is.
           </p>
           <ul className={styles.list}>
             {status.translatableFields.map((field) => (
               <FieldRow
                 key={field.id}
                 label={fieldLabel(field.id)}
-                detail={
-                  field.chars
-                    ? `≈ ${formatChars(field.chars * existing.length)} chars`
-                    : "Empty in English"
-                }
-                count={existing.length}
+                detail={field.chars ? null : "Not set in English"}
                 disabled={busy || !field.chars || blocking.length > 0}
                 onTranslate={() =>
                   translate(
                     sdk,
-                    existing.map((s) => s.locale),
-                    { fields: [field.id] },
+                    translated.map((s) => s.locale),
+                    [{ entryId: sdk.ids.entry, fields: [field.id] }],
                   )
                 }
               />
@@ -511,16 +563,21 @@ export default function Sidebar() {
                 label={fieldLabel(field)}
                 detail={
                   entryIds.length === 1
-                    ? "1 entry"
-                    : `${entryIds.length} entries`
+                    ? "shared entry"
+                    : `${entryIds.length} shared entries`
                 }
-                count={targets.length}
                 disabled={busy}
+                // Redo the shared entries first, then re-point this post's
+                // translations at them. Without the second pass the languages
+                // get the entry but never the link.
                 onTranslate={() =>
                   translate(
                     sdk,
-                    targets.map((s) => s.locale),
-                    { entryIds },
+                    translated.map((s) => s.locale),
+                    [
+                      ...entryIds.map((entryId) => ({ entryId })),
+                      { entryId: sdk.ids.entry, fields: [field] },
+                    ],
                   )
                 }
               />
@@ -528,50 +585,76 @@ export default function Sidebar() {
           </ul>
           {linkFields.length > 0 && (
             <p className={styles.note}>
-              Author, category and tags are separate entries shared across posts
-              — redoing one changes how it reads everywhere it's linked, in
-              every language.
+              Author, category and tags live in their own entries. Redoing one
+              rewrites them, then points each translation of this post at the
+              one for its language. Languages with no article yet are skipped,
+              and get linked when one is translated. The rewrite also changes
+              how they read on every other post linking them.
             </p>
           )}
+          <button
+            type="button"
+            className={styles.disclosure}
+            disabled={busy || blocking.length > 0}
+            onClick={() =>
+              translate(
+                sdk,
+                translated.map((s) => s.locale),
+              )
+            }
+          >
+            Or retranslate every field in all{" "}
+            {plural(translated.length, "language")}
+          </button>
         </section>
       )}
 
       {status.related.length > 0 && (
         <section className={styles.section}>
           <h2 className={styles.heading}>Linked entries</h2>
-          <p className={styles.note}>
-            Translating a post creates the author, category and tag entries its
-            language is missing. Translating one here covers every language at
-            once, for every post linking it.
-          </p>
           <ul className={styles.list}>
             {status.related.map((related) => (
               <RelatedRow
                 key={related.entryId}
                 related={related}
                 busy={busy}
-                pending={!!run?.entryIds.includes(related.entryId)}
+                pending={
+                  !!run?.jobs.some((job) => job.entryId === related.entryId)
+                }
+                // Fill the linked entry's gaps, then re-point the translations
+                // this post already has. Locales the post doesn't cover are
+                // left alone; translating it later links them anyway.
                 onTranslate={() =>
-                  translate(sdk, related.missingLocales, {
-                    entryIds: [related.entryId],
-                  })
+                  translate(sdk, related.missingLocales, [
+                    { entryId: related.entryId },
+                    {
+                      entryId: sdk.ids.entry,
+                      fields: [related.field],
+                      locales: translated.map((s) => s.locale),
+                    },
+                  ])
                 }
                 onOpen={() => openEntry(sdk, related.entryId)}
               />
             ))}
           </ul>
+          <p className={styles.note}>
+            Translating a post creates the entries its language is missing.
+            Filling one here covers every language at once, and re-points this
+            post's translations at them.
+          </p>
         </section>
       )}
 
       <section className={styles.section}>
-        <h2 className={styles.heading}>Publishing</h2>
+        <h2 className={styles.heading}>Live pages</h2>
         <p className={styles.note}>
-          Pages are cached. Use this after publishing or editing to push the
-          change live immediately instead of waiting for the cache to expire.
+          Pages are cached. Use this after editing by hand to push the change
+          live instead of waiting for the cache to expire.
         </p>
         <button
           type="button"
-          className={`${styles.button} ${styles.buttonSecondary}`}
+          className={`${styles.button} ${styles.buttonWide}`}
           disabled={busy}
           onClick={() => revalidate(sdk)}
         >
@@ -586,56 +669,32 @@ export default function Sidebar() {
           {feedback.text}
         </p>
       )}
+
+      {status.usage && <Usage usage={status.usage} />}
     </div>
   );
 }
 
-function ScopePicker({
-  scopes,
-  selected,
-  updates,
-  disabled,
-  onSelect,
-}: {
-  scopes: Array<{ id: ScopeId; label: string }>;
-  selected: ScopeId;
-  /** The fields this scope rewrites, spelled out under the picker. */
-  updates: string;
-  disabled: boolean;
-  onSelect: (scope: ScopeId) => void;
-}) {
+function DiffRow({ label, changed }: { label: string; changed: boolean }) {
   return (
-    <div className={styles.scope}>
-      <div className={styles.scopeRow}>
-        {scopes.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            className={`${styles.scopeButton} ${id === selected ? styles.scopeButtonActive : ""}`}
-            disabled={disabled}
-            onClick={() => onSelect(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className={styles.note}>Rewrites {updates}. Everything else stays.</p>
-    </div>
+    <li className={`${styles.diff} ${changed ? styles.diffChanged : ""}`}>
+      <span className={styles.diffLabel}>{label}</span>
+      <span className={styles.diffState}>
+        {changed ? "changed" : "unchanged"}
+      </span>
+    </li>
   );
 }
 
 function FieldRow({
   label,
   detail,
-  count,
   disabled,
   onTranslate,
 }: {
   label: string;
-  /** What the run will cost, or why there's nothing to run. */
-  detail: string;
-  /** Languages the button covers, shown on it. */
-  count: number;
+  /** Why the row is inert, or where its content lives. Null when unremarkable. */
+  detail: string | null;
   disabled: boolean;
   onTranslate: () => void;
 }) {
@@ -643,14 +702,14 @@ function FieldRow({
     <li className={styles.row}>
       <div className={styles.rowMain}>
         <span className={styles.label}>{label}</span>
-        <span className={styles.status}>{detail}</span>
+        {detail && <span className={styles.status}>{detail}</span>}
         <button
           type="button"
           className={styles.button}
           disabled={disabled}
           onClick={onTranslate}
         >
-          Redo {count}
+          Redo
         </button>
       </div>
     </li>
@@ -678,7 +737,7 @@ function Progress({ run, onCancel }: { run: Run; onCancel: () => void }) {
       </div>
       <button
         type="button"
-        className={`${styles.button} ${styles.buttonSecondary}`}
+        className={`${styles.button} ${styles.buttonWide}`}
         onClick={onCancel}
       >
         Stop after this language
@@ -690,30 +749,19 @@ function Progress({ run, onCancel }: { run: Run; onCancel: () => void }) {
 function Usage({ usage }: { usage: DeeplUsage }) {
   const unlimited =
     !usage.characterLimit || usage.characterLimit >= UNLIMITED_CHARS;
-  const used = Math.min(usage.characterCount / usage.characterLimit, 1);
 
   return (
-    <div className={styles.usage}>
-      <div
-        className={styles.progressText}
-        title={`${usage.characterCount.toLocaleString()} characters translated this billing period`}
-      >
-        <span>DeepL usage</span>
-        <span className={styles.code}>
-          {unlimited
-            ? `${formatChars(usage.characterCount)} chars this period`
-            : `${formatChars(usage.characterCount)} / ${formatChars(usage.characterLimit)} chars`}
-        </span>
-      </div>
-      {!unlimited && (
-        <div className={styles.bar}>
-          <div
-            className={`${styles.barFill} ${used > 0.9 ? styles.barFillWarn : ""}`}
-            style={{ width: `${used * 100}%` }}
-          />
-        </div>
-      )}
-    </div>
+    <p
+      className={styles.usage}
+      title={`${usage.characterCount.toLocaleString()} characters translated this billing period`}
+    >
+      <span>DeepL this period</span>
+      <span className={styles.code}>
+        {unlimited
+          ? `${formatChars(usage.characterCount)} chars`
+          : `${formatChars(usage.characterCount)} / ${formatChars(usage.characterLimit)} chars`}
+      </span>
+    </p>
   );
 }
 
@@ -734,7 +782,6 @@ function LocaleRow({
   pending,
   publishing,
   isCurrent,
-  updates,
   error,
   onTranslate,
   onPublish,
@@ -744,29 +791,26 @@ function LocaleRow({
   busy: boolean;
   pending: boolean;
   publishing: boolean;
-  /** The entry the sidebar is already open on — no point offering to open it. */
+  /** The entry the sidebar is already open on, so there's no point offering to open it. */
   isCurrent: boolean;
-  /** Fields this row's button rewrites; null when the locale is translated in full. */
-  updates: string | null;
   error?: string;
   onTranslate: () => void;
   onPublish: () => void;
   onOpen: () => void;
 }) {
-  const unpublished =
-    row.publishState === "draft" || row.publishState === "changed";
-  const dotClass = error
-    ? `${styles.dot} ${styles.dotError}`
+  const behind = isBehind(row);
+  const state = error
+    ? "error"
     : !row.entryId
-      ? styles.dot
-      : row.stale || unpublished
-        ? `${styles.dot} ${styles.dotWarn}`
-        : `${styles.dot} ${styles.dotPresent}`;
+      ? "missing"
+      : behind || isUnpublished(row)
+        ? "warn"
+        : "ok";
 
   return (
     <li className={styles.row}>
       <div className={styles.rowMain}>
-        <span className={dotClass} />
+        <span className={styles.dot} data-state={state} />
         <span className={styles.label}>
           {localeName(row.locale)}{" "}
           <span className={styles.code}>{row.locale}</span>
@@ -781,12 +825,11 @@ function LocaleRow({
             type="button"
             className={styles.button}
             disabled={busy}
-            title={updates ? `Rewrites ${updates}` : undefined}
             onClick={onTranslate}
           >
             {pending
-              ? "Translating…"
-              : row.stale
+              ? "Working…"
+              : behind
                 ? "Update"
                 : row.entryId
                   ? "Redo"
@@ -797,14 +840,21 @@ function LocaleRow({
 
       {row.entryId && (
         <div className={styles.meta}>
-          {row.stale && <span className={styles.pillWarn}>Out of date</span>}
+          {behind &&
+            (row.drift?.length ? (
+              <span className={styles.pill}>
+                Behind on {listNames(row.drift)}
+              </span>
+            ) : (
+              <span className={styles.pill}>Behind English</span>
+            ))}
           {row.publishState === "draft" && (
-            <span className={styles.pillWarn}>Draft</span>
+            <span className={styles.pill}>Draft</span>
           )}
           {row.publishState === "changed" && (
-            <span className={styles.pillWarn}>Unpublished edits</span>
+            <span className={styles.pill}>Unpublished edits</span>
           )}
-          {unpublished && (
+          {isUnpublished(row) && (
             <button
               type="button"
               className={styles.textButton}
@@ -860,7 +910,8 @@ function RelatedRow({
     <li className={styles.row}>
       <div className={styles.rowMain}>
         <span
-          className={`${styles.dot} ${related.missingLocales.length ? styles.dotWarn : styles.dotPresent}`}
+          className={styles.dot}
+          data-state={related.missingLocales.length ? "warn" : "ok"}
         />
         <span className={styles.label}>
           {related.title}{" "}
@@ -876,14 +927,12 @@ function RelatedRow({
             disabled={busy}
             onClick={onTranslate}
           >
-            {pending
-              ? "Translating…"
-              : `Translate ${related.missingLocales.length}`}
+            {pending ? "Working…" : `Fill ${related.missingLocales.length}`}
           </button>
         )}
       </div>
       <div className={styles.meta}>
-        <span className={styles.status}>{related.field}</span>
+        <span className={styles.status}>{fieldName(related.field)}</span>
         <button type="button" className={styles.textButton} onClick={onOpen}>
           Edit
         </button>

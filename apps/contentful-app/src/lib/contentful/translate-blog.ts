@@ -4,6 +4,7 @@ import type { Document } from "@contentful/rich-text-types";
 import * as cma from "./cma";
 import {
   richTextCharCount,
+  richTextText,
   translateBatch,
   translateConstrained,
   translateRichText,
@@ -485,8 +486,14 @@ export function checkSource(entry: CmaEntry): SourceIssue[] {
 const childLinkIds = (entry: CmaEntry, child: ChildSpec) =>
   asEntryLinks(entry.fields[child.field]?.["en-US"]).map((link) => link.sys.id);
 
-/** What a run can translate here, and what each field costs per locale. */
-export async function countCharsByField(
+const latestUpdate = (entries: CmaEntry[]) =>
+  entries.reduce(
+    (max, entry) => (entry.sys.updatedAt > max ? entry.sys.updatedAt : max),
+    "",
+  );
+
+/** What a run can translate here, and how much text each field holds. */
+export async function describeFields(
   entry: CmaEntry,
   cmaToken: string,
 ): Promise<TranslatableField[]> {
@@ -512,11 +519,47 @@ export async function countCharsByField(
             ),
           0,
         ),
+        // The children live in their own entries, so a snapshot of the parent
+        // can't show their text changing — only when they were last touched.
+        updatedAt: latestUpdate(items) || null,
       };
     }),
   );
 
   return [...fields, ...children];
+}
+
+/** The prose a translation was made from, for comparing two versions of a source. */
+const fieldText = (fields: CmaEntryFields, spec: FieldSpec) => {
+  const value = fields[spec.id]?.["en-US"];
+  if (value == null) return "";
+  return spec.kind === "richtext"
+    ? richTextText(value as Document)
+    : String(value);
+};
+
+/**
+ * Translatable fields whose English wording differs between two versions of a
+ * source. Child fields compare their linked ids only — an edit inside one of
+ * those entries is caught by `TranslatableField.updatedAt` instead.
+ */
+export function changedFields(before: CmaEntry, after: CmaEntry): string[] {
+  const config = configFor(after);
+
+  const changed = config.translate
+    .filter(
+      (spec) =>
+        fieldText(before.fields, spec) !== fieldText(after.fields, spec),
+    )
+    .map((spec) => spec.id);
+
+  for (const child of config.children ?? [])
+    if (
+      childLinkIds(before, child).join() !== childLinkIds(after, child).join()
+    )
+      changed.push(child.field);
+
+  return changed;
 }
 
 async function translateField(
@@ -776,14 +819,26 @@ async function runTranslation(
   const scopedChildren = fieldIds?.length
     ? allChildren.filter((child) => fieldIds.includes(child.field))
     : allChildren;
-  if (!scopedSpecs.length && !scopedChildren.length)
+  // Naming a link field is a way to re-point it on its own, without spending a
+  // translation on the post: it's how the panel repairs a translation whose tags
+  // or category were added to English after it was written.
+  const scopedLinks = fieldIds?.length
+    ? config.localizedLinks.filter((id) => fieldIds.includes(id))
+    : config.localizedLinks;
+  if (!scopedSpecs.length && !scopedChildren.length && !scopedLinks.length)
     throw new Error("No translatable fields were selected");
+
+  // A locale being created still gets every link, so only skip the lookups when
+  // every target already exists.
+  const neededLinks = selectedTargets.every((l) => existingMap.has(l))
+    ? scopedLinks
+    : config.localizedLinks;
 
   const linkedByField = new Map<
     string,
     Map<CmaEntry["sys"]["id"], Map<string, EntryLink>>
   >();
-  for (const id of config.localizedLinks)
+  for (const id of neededLinks)
     linkedByField.set(
       id,
       await localizedLinksByLocale(fields[id]?.["en-US"], cmaToken),
@@ -799,6 +854,7 @@ async function runTranslation(
     const existingId = existingMap.get(targetLocale);
     const specs = existingId ? scopedSpecs : config.translate;
     const children = existingId ? scopedChildren : allChildren;
+    const links = existingId ? scopedLinks : config.localizedLinks;
 
     const translated = await Promise.all(
       specs.map((spec) => translateField(spec, fields, targetLang, deeplKey)),
@@ -852,7 +908,7 @@ async function runTranslation(
       entryFields.slug = { "en-US": slug };
     }
 
-    for (const id of config.localizedLinks) {
+    for (const id of links) {
       const value = fields[id]?.["en-US"];
       const localized = (link: EntryLink) =>
         localizedLink(
