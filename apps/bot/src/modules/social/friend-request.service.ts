@@ -389,8 +389,8 @@ export class FriendRequestService {
       .catch(() => null);
     if (!cookie) return;
 
-    const pending = await this.roblox.getFriendRequests(cookie.cookie);
-    for (const request of pending) {
+    const { requests } = await this.roblox.getFriendRequests(cookie.cookie);
+    for (const request of requests) {
       await this.handleFriendRequest(lobbyOwnerId, request.id);
     }
   }

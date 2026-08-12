@@ -54,14 +54,14 @@ export function ArticleFeedback({ slug }: { slug: string }) {
           </p>
           <div className="flex items-center gap-2">
             <VerdictButton
-              icon={<ThumbsUpIcon size={16} weight="bold" />}
               label={t("YES")}
               onClick={() => answer("up")}
+              verdict="up"
             />
             <VerdictButton
-              icon={<ThumbsDownIcon size={16} weight="bold" />}
               label={t("NO")}
               onClick={() => answer("down")}
+              verdict="down"
             />
           </div>
         </>
@@ -71,24 +71,39 @@ export function ArticleFeedback({ slug }: { slug: string }) {
 }
 
 function VerdictButton({
-  icon,
   label,
   onClick,
+  verdict,
 }: {
-  icon: React.ReactNode;
   label: string;
   onClick: () => void;
+  verdict: Verdict;
 }) {
+  const isUp = verdict === "up";
+  const Icon = isUp ? ThumbsUpIcon : ThumbsDownIcon;
+
   return (
     <button
       className={cn(
-        "inline-flex items-center gap-2 rounded-lg bg-surface-secondary px-4 py-2.5 text-sm font-semibold text-foreground/85 cursor-pointer",
-        "transition-colors duration-200 hover:bg-surface-tertiary hover:text-foreground",
+        "group inline-flex cursor-pointer items-center gap-2 rounded-lg border border-transparent bg-surface-secondary px-4 py-2.5 text-sm font-semibold text-foreground/85",
+        "transition-[color,background-color,border-color,transform] duration-200 active:scale-[0.97]",
+        isUp
+          ? "hover:border-success/40 hover:bg-success/10 hover:text-success"
+          : "hover:border-danger/40 hover:bg-danger/10 hover:text-danger",
       )}
       onClick={onClick}
       type="button"
     >
-      {icon}
+      <Icon
+        className={cn(
+          "transition-transform duration-200 group-hover:scale-110",
+          isUp
+            ? "group-hover:-translate-y-0.5 group-hover:-rotate-12"
+            : "group-hover:translate-y-0.5 group-hover:rotate-12",
+        )}
+        size={16}
+        weight="bold"
+      />
       {label}
     </button>
   );

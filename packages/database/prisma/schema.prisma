@@ -249,6 +249,25 @@ model Passphrase {
   @@map("passphrase")
 }
 
+// Bots a user must friend to prove they own the account, keyed by the account being claimed.
+model FriendRequestChallenge {
+  robloxUserId String                      @id @map("roblox_user_id")
+  createdAt    DateTime                    @default(now()) @map("created_at")
+  bots         FriendRequestChallengeBot[]
+
+  @@map("friend_request_challenge")
+}
+
+model FriendRequestChallengeBot {
+  challengeId String                 @map("challenge_id")
+  challenge   FriendRequestChallenge @relation(fields: [challengeId], references: [robloxUserId], onDelete: Cascade)
+  botId       String                 @map("bot_id")
+  bot         Bot                    @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@id([challengeId, botId])
+  @@map("friend_request_challenge_bot")
+}
+
 model UserInventory {
   id            String      @id @default(cuid())
   itemDetailsId String      @map("item_details_id")
@@ -338,19 +357,20 @@ model ItemGroupMember {
 // =========================================
 
 model Bot {
-  id                    String                 @id
-  name                  String                 @unique
-  image                 String?                @map("image")
-  createdAt             DateTime               @default(now()) @map("created_at")
-  placeId               String?                @map("place_id")
-  linkCode              String?                @map("link_code")
-  adbPort               Int?                   @map("adb_port")
-  ip                    String                 @default("127.0.0.1")
-  cookie                BotCookie[]
-  lobbyOwner            Boolean                @default(false) @map("lobby_owner")
-  enabled               Boolean                @default(true)
-  botTrades             BotTrade[]
-  botInventorySnapshots BotInventorySnapshot[]
+  id                      String                      @id
+  name                    String                      @unique
+  image                   String?                     @map("image")
+  createdAt               DateTime                    @default(now()) @map("created_at")
+  placeId                 String?                     @map("place_id")
+  linkCode                String?                     @map("link_code")
+  adbPort                 Int?                        @map("adb_port")
+  ip                      String                      @default("127.0.0.1")
+  cookie                  BotCookie[]
+  lobbyOwner              Boolean                     @default(false) @map("lobby_owner")
+  enabled                 Boolean                     @default(true)
+  botTrades               BotTrade[]
+  botInventorySnapshots   BotInventorySnapshot[]
+  friendRequestChallenges FriendRequestChallengeBot[]
 
   @@map("bot")
 }

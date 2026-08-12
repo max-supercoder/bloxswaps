@@ -41,6 +41,14 @@ export const ROBLOX_BLOCK_RATE_LIMIT = 3;
 export const ROBLOX_UNBLOCK_RATE_LIMIT = 50;
 // unfriend reports `10;w=60` — per-account bucket, pace per bot
 export const ROBLOX_UNFRIEND_RATE_LIMIT = 10;
+// decline-friend-request reports `10;w=60` — same per-account bucket as unfriend
+export const ROBLOX_DECLINE_FRIEND_REQUEST_RATE_LIMIT = 10;
+
+// Only decline requests older than this, so a login challenge still in flight is never swept away.
+export const STALE_FRIEND_REQUEST_AGE_MS = 60 * 60 * 1000;
+
+// Pages of pending requests one cleanup pass reads per bot - 10, past which a pass cannot decline what it finds anyway at 10 a minute
+export const FRIEND_REQUEST_SWEEP_MAX_PAGES = 10;
 
 // --- from apps/bot/src/modules/social/constants/social.constants.ts ---
 

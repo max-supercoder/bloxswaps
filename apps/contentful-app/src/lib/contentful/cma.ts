@@ -91,6 +91,20 @@ export const searchEntries = (query: Record<string, string>, token: string) =>
     token,
   );
 
+/**
+ * Published versions of an entry, newest first — the same list Contentful's
+ * Versions panel shows. Each carries the entry's full fields at publish time,
+ * so the response is large; keep the limit tight.
+ */
+export const listSnapshots = (
+  entryId: CmaEntry["sys"]["id"],
+  limit: number,
+  token: string,
+) =>
+  cmaFetch<{
+    items: Array<{ sys: { createdAt: string }; snapshot: CmaEntry }>;
+  }>(cmaUrl(`/entries/${entryId}/snapshots?limit=${limit}`), token);
+
 export const createEntry = (
   contentTypeId: string,
   fields: Record<string, unknown>,

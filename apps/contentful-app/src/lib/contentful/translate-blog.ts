@@ -4,6 +4,7 @@ import type { Document } from "@contentful/rich-text-types";
 import * as cma from "./cma";
 import {
   richTextCharCount,
+  richTextText,
   translateBatch,
   translateConstrained,
   translateRichText,
@@ -84,11 +85,8 @@ const languageLink = (code: Locale) => ({
   "en-US": entryLink(`${LOCALE_ENTRY_PREFIX}${code}`),
 });
 
-/** Fetches an entry's alternates in one request; deleted links just don't come back. */
-export async function fetchAlternates(entry: CmaEntry, cmaToken: string) {
-  const ids = (entry.fields.alternates?.["en-US"] || [])
-    .map((link) => link?.sys?.id)
-    .filter((id): id is CmaEntry["sys"]["id"] => !!id);
+/** Fetches entries by id in one request; deleted links just don't come back. */
+async function fetchEntries(ids: CmaEntry["sys"]["id"][], cmaToken: string) {
   if (!ids.length) return [];
 
   const { items } = await cma.searchEntries(
@@ -98,9 +96,15 @@ export async function fetchAlternates(entry: CmaEntry, cmaToken: string) {
   return items;
 }
 
+export function fetchAlternates(entry: CmaEntry, cmaToken: string) {
+  const ids = (entry.fields.alternates?.["en-US"] || [])
+    .map((link) => link?.sys?.id)
+    .filter((id): id is CmaEntry["sys"]["id"] => !!id);
+  return fetchEntries(ids, cmaToken);
+}
+
 // Author, category and tag entries are per-locale and linked to each other via
-// `alternates`. A translated post should point at the entries matching its own
-// locale, falling back to the source link when that locale doesn't exist yet.
+// `alternates`. A translated post points at the entries matching its own locale.
 // The source's links are the same for every target, so this resolves once a run,
 // keyed by the id of the entry the source links to.
 async function localizedLinksByLocale(
@@ -132,6 +136,35 @@ async function localizedLinksByLocale(
       }),
     ),
   );
+}
+
+/**
+ * The entry a translation should link for this locale, translating the linked
+ * entry into it when it doesn't exist yet — a post whose author, category or
+ * tag has no entry for its locale would otherwise carry an English byline,
+ * category name and tag labels on a translated page.
+ */
+async function localizedLink(
+  byLocale: Map<string, EntryLink> | undefined,
+  link: EntryLink,
+  targetLocale: TargetLocale,
+): Promise<EntryLink> {
+  const existing = byLocale?.get(targetLocale);
+  if (existing) return existing;
+  // A live entry always maps at least its own locale, so an empty map is the
+  // deleted-link case — there's nothing to translate, so the source link stays.
+  if (!byLocale?.size) return link;
+
+  const { translated } = await translateEntry(link.sys.id, [targetLocale]);
+  const created = translated.find((entry) => entry.locale === targetLocale);
+  if (!created)
+    throw new Error(
+      `Translating linked entry ${link.sys.id} produced no ${targetLocale} entry`,
+    );
+
+  const localized = entryLink(created.entryId);
+  byLocale.set(targetLocale, localized);
+  return localized;
 }
 
 const linksMatch = (entry: CmaEntry, expected: CmaEntry["sys"]["id"][]) => {
@@ -190,11 +223,25 @@ interface FieldSpec {
   required?: boolean;
 }
 
+/**
+ * A link field whose entries belong to this entry alone (a post's FAQ items),
+ * rather than being shared across posts like author/category/tag. Each one is
+ * translated into a per-locale copy owned by the translation.
+ */
+interface ChildSpec {
+  /** Link-array field on the parent holding the owned entries. */
+  field: string;
+  contentType: ContentTypeId;
+  translate: FieldSpec[];
+}
+
 interface TypeConfig {
   contentType: ContentTypeId;
   /** Source fields that must exist for the entry to be translatable. */
   requiredSource: string[];
   translate: FieldSpec[];
+  /** Link fields whose entries are translated as owned copies alongside this one. */
+  children?: ChildSpec[];
   /** Fields copied unchanged from the source (images, name, jobTitle, …). */
   copy: string[];
   /**
@@ -210,8 +257,11 @@ interface TypeConfig {
    * verbatim across locales, or the type has no slug at all.
    */
   slug: "translateSlug" | "copy" | "none";
-  /** Dedupe orphaned translations by slug — only safe when slugs are unique. */
-  findExistingBySlug: boolean;
+  /**
+   * Field that identifies a translation within its locale, used to adopt one a
+   * dead run left unlinked instead of creating a second copy.
+   */
+  matchOn: "slug" | "internalName";
   /** Unprefixed path of the entry's public page, for types that have one. */
   livePath?: (slug: NonNullable<CmaEntryFields["slug"]>["en-US"]) => string;
 }
@@ -243,10 +293,31 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
       },
       { id: "body", kind: "richtext", label: "blog post body", required: true },
     ],
+    children: [
+      {
+        field: "faq",
+        contentType: "faqItem",
+        translate: [
+          {
+            id: "question",
+            kind: "text",
+            maxLength: 150,
+            label: "blog post FAQ question",
+            required: true,
+          },
+          {
+            id: "answer",
+            kind: "richtext",
+            label: "blog post FAQ answer",
+            required: true,
+          },
+        ],
+      },
+    ],
     copy: ["image"],
     localizedLinks: ["author", "category", "tags"],
     slug: "translateSlug",
-    findExistingBySlug: true,
+    matchOn: "slug",
     livePath: (slug) => `/blog/${slug}`,
   },
   category: {
@@ -279,7 +350,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
     internalNameFrom: "title",
     localizedLinks: [],
     slug: "copy",
-    findExistingBySlug: false,
+    matchOn: "slug",
     livePath: (slug) => `/blog/category/${slug}`,
   },
   tag: {
@@ -306,7 +377,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
     internalNameFrom: "title",
     localizedLinks: [],
     slug: "copy",
-    findExistingBySlug: false,
+    matchOn: "slug",
     livePath: (slug) => `/blog/tag/${slug}`,
   },
   author: {
@@ -332,7 +403,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
     internalNameFrom: "name",
     localizedLinks: [],
     slug: "none",
-    findExistingBySlug: false,
+    matchOn: "internalName",
   },
 };
 
@@ -412,13 +483,83 @@ export function checkSource(entry: CmaEntry): SourceIssue[] {
   return issues;
 }
 
-/** What a run can translate here, and what each field costs per locale. */
-export function countCharsByField(entry: CmaEntry): TranslatableField[] {
-  return configFor(entry).translate.map((spec) => ({
+const childLinkIds = (entry: CmaEntry, child: ChildSpec) =>
+  asEntryLinks(entry.fields[child.field]?.["en-US"]).map((link) => link.sys.id);
+
+const latestUpdate = (entries: CmaEntry[]) =>
+  entries.reduce(
+    (max, entry) => (entry.sys.updatedAt > max ? entry.sys.updatedAt : max),
+    "",
+  );
+
+/** What a run can translate here, and how much text each field holds. */
+export async function describeFields(
+  entry: CmaEntry,
+  cmaToken: string,
+): Promise<TranslatableField[]> {
+  const config = configFor(entry);
+  const fields = config.translate.map<TranslatableField>((spec) => ({
     id: spec.id,
     kind: spec.kind,
     chars: charsOf(entry.fields, spec),
   }));
+
+  const children = await Promise.all(
+    (config.children ?? []).map<Promise<TranslatableField>>(async (child) => {
+      const items = await fetchEntries(childLinkIds(entry, child), cmaToken);
+      return {
+        id: child.field,
+        kind: "children",
+        chars: items.reduce(
+          (total, item) =>
+            total +
+            child.translate.reduce(
+              (sum, spec) => sum + charsOf(item.fields, spec),
+              0,
+            ),
+          0,
+        ),
+        // The children live in their own entries, so a snapshot of the parent
+        // can't show their text changing — only when they were last touched.
+        updatedAt: latestUpdate(items) || null,
+      };
+    }),
+  );
+
+  return [...fields, ...children];
+}
+
+/** The prose a translation was made from, for comparing two versions of a source. */
+const fieldText = (fields: CmaEntryFields, spec: FieldSpec) => {
+  const value = fields[spec.id]?.["en-US"];
+  if (value == null) return "";
+  return spec.kind === "richtext"
+    ? richTextText(value as Document)
+    : String(value);
+};
+
+/**
+ * Translatable fields whose English wording differs between two versions of a
+ * source. Child fields compare their linked ids only — an edit inside one of
+ * those entries is caught by `TranslatableField.updatedAt` instead.
+ */
+export function changedFields(before: CmaEntry, after: CmaEntry): string[] {
+  const config = configFor(after);
+
+  const changed = config.translate
+    .filter(
+      (spec) =>
+        fieldText(before.fields, spec) !== fieldText(after.fields, spec),
+    )
+    .map((spec) => spec.id);
+
+  for (const child of config.children ?? [])
+    if (
+      childLinkIds(before, child).join() !== childLinkIds(after, child).join()
+    )
+      changed.push(child.field);
+
+  return changed;
 }
 
 async function translateField(
@@ -446,6 +587,71 @@ async function translateField(
     deeplKey,
   );
   return translated ?? "";
+}
+
+/**
+ * Translated copies of the entries a source owns, matched to the ones the
+ * translation already links by position — so redoing a post's FAQ rewrites the
+ * same entries instead of minting a second set. A shorter source list leaves the
+ * surplus copies unlinked.
+ */
+async function translateChildren(
+  child: ChildSpec,
+  source: CmaEntry,
+  existing: CmaEntry | undefined,
+  targetLang: string,
+  deeplKey: string,
+  cmaToken: string,
+): Promise<EntryLink[]> {
+  const sourceIds = childLinkIds(source, child);
+  // A translation linking the English copies — an editor pasted them in, or a
+  // run predating this config left them there — must not have them overwritten.
+  const reusable = existing
+    ? childLinkIds(existing, child).filter((id) => !sourceIds.includes(id))
+    : [];
+
+  const links: EntryLink[] = [];
+  for (const [index, sourceId] of sourceIds.entries()) {
+    const item = await cma.getEntry(sourceId, cmaToken);
+    const translated = await Promise.all(
+      child.translate.map((spec) =>
+        translateField(spec, item.fields, targetLang, deeplKey),
+      ),
+    );
+
+    const fields: Record<string, Record<string, unknown>> = {};
+    child.translate.forEach((spec, i) => {
+      const value = translated[i];
+      if (value === undefined) {
+        if (spec.required)
+          throw new Error(
+            `Translation for required field "${child.field}.${spec.id}" is empty`,
+          );
+        return;
+      }
+      fields[spec.id] = { "en-US": value };
+    });
+
+    const reusableId = reusable[index];
+    if (reusableId) {
+      const twin = await cma.getEntry(reusableId, cmaToken);
+      const updated = await cma.updateEntry(
+        reusableId,
+        twin.sys.version,
+        { ...twin.fields, ...fields },
+        cmaToken,
+      );
+      await cma.publishEntry(reusableId, updated.sys.version, cmaToken);
+      links.push(entryLink(reusableId));
+      continue;
+    }
+
+    const created = await cma.createEntry(child.contentType, fields, cmaToken);
+    await cma.publishEntry(created.sys.id, created.sys.version, cmaToken);
+    links.push(entryLink(created.sys.id));
+  }
+
+  return links;
 }
 
 /**
@@ -493,17 +699,83 @@ async function updateTranslation(
   };
 }
 
-export async function translateEntry(
-  sourceEntry: CmaEntry,
-  alternates: CmaEntry[],
+/**
+ * A translation of this source the mesh doesn't know about — a run that died
+ * before linking leaves one behind, and creating a second copy would strand it
+ * permanently. The match is scoped to the target locale, so types whose slug is
+ * copied across locales (tag, category) still resolve to a single entry.
+ */
+async function findUnlinkedTranslation(
+  config: TypeConfig,
+  sourceEntryId: CmaEntry["sys"]["id"],
+  targetLocale: TargetLocale,
+  entryFields: Record<string, Record<string, unknown>>,
+  cmaToken: string,
+): Promise<CmaEntry | undefined> {
+  const value = entryFields[config.matchOn]?.["en-US"];
+  if (typeof value !== "string") return undefined;
+
+  const { items } = await cma.searchEntries(
+    {
+      content_type: config.contentType,
+      "fields.language.sys.id": `${LOCALE_ENTRY_PREFIX}${targetLocale}`,
+      [`fields.${config.matchOn}`]: value,
+      limit: "2",
+    },
+    cmaToken,
+  );
+
+  // A match linked to some other source belongs to that mesh, so leave it.
+  return items.find((item) => {
+    const links = item.fields.alternates?.["en-US"] || [];
+    return !links.length || links.some((link) => link.sys.id === sourceEntryId);
+  });
+}
+
+// Runs against the same source are queued. Two in flight at once each miss what
+// the other wrote — both mint a translation for the locale, and both rewrite the
+// same alternates — which ends in duplicate entries and version conflicts. The
+// sidebar sends one request per locale and starts the next while one it gave up
+// on is still finishing server-side.
+const runsBySource = new Map<CmaEntry["sys"]["id"], Promise<void>>();
+
+export function translateEntry(
+  sourceEntryId: CmaEntry["sys"]["id"],
+  targetLocales?: readonly TargetLocale[],
+  fieldIds?: readonly string[],
+): Promise<TranslateResult> {
+  const previous = runsBySource.get(sourceEntryId) ?? Promise.resolve();
+  const run = previous.then(() =>
+    runTranslation(sourceEntryId, targetLocales, fieldIds),
+  );
+
+  // The queue must survive a failed run, and drop the source once it's the tail.
+  const chain: Promise<void> = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  runsBySource.set(sourceEntryId, chain);
+  void chain.then(() => {
+    if (runsBySource.get(sourceEntryId) === chain)
+      runsBySource.delete(sourceEntryId);
+  });
+
+  return run;
+}
+
+async function runTranslation(
+  sourceEntryId: CmaEntry["sys"]["id"],
   targetLocales?: readonly TargetLocale[],
   fieldIds?: readonly string[],
 ): Promise<TranslateResult> {
   const deeplKey = env.deeplApiKey;
   const cmaToken = env.managementToken;
 
-  // 1. Resolve the config and validate the source is an English entry
-  const sourceEntryId = sourceEntry.sys.id;
+  // 1. Read the mesh inside the queue — a run that just finished may have added
+  //    the very locales this one is about to translate — and validate the
+  //    source is an English entry
+  const sourceEntry = await cma.getEntry(sourceEntryId, cmaToken);
+  const alternates = await fetchAlternates(sourceEntry, cmaToken);
   const { fields } = sourceEntry;
 
   const config = configFor(sourceEntry);
@@ -519,7 +791,7 @@ export async function translateEntry(
       `Source ${config.contentType} is missing required field(s): ${missing.join(", ")}`,
     );
 
-  // 2. Index the mesh the caller already fetched (locale -> entryId)
+  // 2. Index the mesh (locale -> entryId)
   const existingMap = new Map<string, CmaEntry["sys"]["id"]>();
   const meshEntries = new Map<CmaEntry["sys"]["id"], CmaEntry>([
     [sourceEntryId, sourceEntry],
@@ -540,17 +812,33 @@ export async function translateEntry(
   // A partial run redoes only these fields and leaves the rest of the existing
   // translation alone. A locale with no translation yet is always done in full —
   // a new entry built from a subset would be missing its required fields.
+  const allChildren = config.children ?? [];
   const scopedSpecs = fieldIds?.length
     ? config.translate.filter((spec) => fieldIds.includes(spec.id))
     : config.translate;
-  if (!scopedSpecs.length)
+  const scopedChildren = fieldIds?.length
+    ? allChildren.filter((child) => fieldIds.includes(child.field))
+    : allChildren;
+  // Naming a link field is a way to re-point it on its own, without spending a
+  // translation on the post: it's how the panel repairs a translation whose tags
+  // or category were added to English after it was written.
+  const scopedLinks = fieldIds?.length
+    ? config.localizedLinks.filter((id) => fieldIds.includes(id))
+    : config.localizedLinks;
+  if (!scopedSpecs.length && !scopedChildren.length && !scopedLinks.length)
     throw new Error("No translatable fields were selected");
+
+  // A locale being created still gets every link, so only skip the lookups when
+  // every target already exists.
+  const neededLinks = selectedTargets.every((l) => existingMap.has(l))
+    ? scopedLinks
+    : config.localizedLinks;
 
   const linkedByField = new Map<
     string,
     Map<CmaEntry["sys"]["id"], Map<string, EntryLink>>
   >();
-  for (const id of config.localizedLinks)
+  for (const id of neededLinks)
     linkedByField.set(
       id,
       await localizedLinksByLocale(fields[id]?.["en-US"], cmaToken),
@@ -565,6 +853,8 @@ export async function translateEntry(
     const targetLang = resolveTargetLang(targetLocale);
     const existingId = existingMap.get(targetLocale);
     const specs = existingId ? scopedSpecs : config.translate;
+    const children = existingId ? scopedChildren : allChildren;
+    const links = existingId ? scopedLinks : config.localizedLinks;
 
     const translated = await Promise.all(
       specs.map((spec) => translateField(spec, fields, targetLang, deeplKey)),
@@ -618,26 +908,57 @@ export async function translateEntry(
       entryFields.slug = { "en-US": slug };
     }
 
-    for (const id of config.localizedLinks) {
+    for (const id of links) {
       const value = fields[id]?.["en-US"];
       const localized = (link: EntryLink) =>
-        linkedByField.get(id)?.get(link.sys.id)?.get(targetLocale) ?? link;
+        localizedLink(
+          linkedByField.get(id)?.get(link.sys.id),
+          link,
+          targetLocale,
+        );
 
       // An array field is always written, so clearing every tag on the source
       // clears it on the translations too.
       if (Array.isArray(value)) {
-        entryFields[id] = { "en-US": asEntryLinks(value).map(localized) };
+        entryFields[id] = {
+          "en-US": await Promise.all(asEntryLinks(value).map(localized)),
+        };
         continue;
       }
-      if (isEntryLink(value)) entryFields[id] = { "en-US": localized(value) };
+      if (isEntryLink(value))
+        entryFields[id] = { "en-US": await localized(value) };
     }
+
+    // Resolved before the children run so they can be matched against the copies
+    // this translation already owns. `findUnlinkedTranslation` reads the slug
+    // minted above, so it can't move any earlier.
+    const existing = existingId
+      ? await cma.getEntry(existingId, cmaToken)
+      : await findUnlinkedTranslation(
+          config,
+          sourceEntryId,
+          targetLocale,
+          entryFields,
+          cmaToken,
+        );
+
+    for (const child of children)
+      entryFields[child.field] = {
+        "en-US": await translateChildren(
+          child,
+          sourceEntry,
+          existing,
+          targetLang,
+          deeplKey,
+          cmaToken,
+        ),
+      };
 
     let entryId: CmaEntry["sys"]["id"];
     let created = false;
     const managedFieldIds = specs.map((spec) => spec.id);
 
-    if (existingId) {
-      const existing = await cma.getEntry(existingId, cmaToken);
+    if (existing) {
       ({ entryId, slug } = await updateTranslation(
         config,
         existing,
@@ -646,54 +967,15 @@ export async function translateEntry(
         cmaToken,
       ));
     } else {
-      // Dedupe an orphaned translation by slug — only for types whose slugs are
-      // unique per locale (blog). Category/author share a slug across locales.
-      const match =
-        config.findExistingBySlug && slug
-          ? (
-              await cma.searchEntries(
-                {
-                  content_type: config.contentType,
-                  "fields.slug": slug,
-                  limit: "1",
-                },
-                cmaToken,
-              )
-            ).items[0]
-          : undefined;
-
-      // Adopt a match that already belongs to this mesh, or one linked to
-      // nothing at all — a run that died before step 4 leaves the translation
-      // orphaned, and creating a second copy would strand it permanently.
-      // A match linked to some other source belongs to that mesh, so leave it.
-      const matchLinks = match?.fields.alternates?.["en-US"] || [];
-      const existing =
-        match &&
-        localeCodeOf(match) === targetLocale &&
-        (!matchLinks.length ||
-          matchLinks.some((link) => link.sys.id === sourceEntryId))
-          ? match
-          : undefined;
-
-      if (existing) {
-        ({ entryId, slug } = await updateTranslation(
-          config,
-          existing,
-          entryFields,
-          managedFieldIds,
-          cmaToken,
-        ));
-      } else {
-        entryFields.alternates = { "en-US": [] };
-        const newEntry = await cma.createEntry(
-          config.contentType,
-          entryFields,
-          cmaToken,
-        );
-        await cma.publishEntry(newEntry.sys.id, newEntry.sys.version, cmaToken);
-        entryId = newEntry.sys.id;
-        created = true;
-      }
+      entryFields.alternates = { "en-US": [] };
+      const newEntry = await cma.createEntry(
+        config.contentType,
+        entryFields,
+        cmaToken,
+      );
+      await cma.publishEntry(newEntry.sys.id, newEntry.sys.version, cmaToken);
+      entryId = newEntry.sys.id;
+      created = true;
     }
 
     entryIdByLocale.set(targetLocale, entryId);
