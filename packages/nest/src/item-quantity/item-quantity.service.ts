@@ -1,7 +1,13 @@
+import type { BotInventoriesSnapshot } from "@bloxswaps/redis";
 import { Injectable } from "@nestjs/common";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { RedisService } from "../redis/redis.service";
-import type { ItemQuantities, ItemQuantitySource } from "./item-quantity.types";
+import type {
+  ItemFullQuantities,
+  ItemFullQuantity,
+  ItemQuantities,
+  ItemQuantitySource,
+} from "./item-quantity.types";
 
 @Injectable()
 export class ItemQuantityService {
@@ -18,35 +24,77 @@ export class ItemQuantityService {
    * inventory + in-progress-user across all registered bots (live or not).
    */
   async getQuantities(items: ItemQuantitySource[]): Promise<ItemQuantities> {
+    const full = await this.getFullQuantities(items);
+
+    return Object.fromEntries(
+      Object.entries(full).map(
+        ([itemDetailsId, { appAvailableQuantity, userAvailableQuantity }]) => [
+          itemDetailsId,
+          { appAvailableQuantity, userAvailableQuantity },
+        ],
+      ),
+    );
+  }
+
+  /**
+   * Same projection as `getQuantities`, but also returns the raw components each availability is
+   * derived from. Availability alone is lossy — `userAvailableQuantity` clamps at 0 and
+   * `appAvailableQuantity` filters to live bots — so recording stock state needs these.
+   */
+  async getFullQuantities(
+    items: ItemQuantitySource[],
+  ): Promise<ItemFullQuantities> {
     const snapshot = await this.redis.fetchBotInventories();
-    const result: ItemQuantities = {};
 
-    for (const item of items) {
-      let appAvailableQuantity = 0;
-      let totalInventoryAndInProgressUser = 0;
+    return Object.fromEntries(
+      items.map((item) => [
+        item.id,
+        this.getItemFullQuantitiesFromSnapshot(item, snapshot),
+      ]),
+    );
+  }
 
-      for (const bot of Object.values(snapshot)) {
-        const inventory = bot.inventory[item.id] ?? 0;
-        const inProgressApp = bot.inProgressApp[item.id] ?? 0;
-        const inProgressUser = bot.inProgressUser[item.id] ?? 0;
+  /**
+   * Sum one item across every bot in a single inventory snapshot, so all five numbers describe
+   * the same instant.
+   */
+  private getItemFullQuantitiesFromSnapshot(
+    item: ItemQuantitySource,
+    snapshot: BotInventoriesSnapshot,
+  ): ItemFullQuantity {
+    let appAvailableQuantity = 0;
+    let inventoryQuantity = 0;
+    let inventoryQuantityOnline = 0;
+    let inProgressAppQuantity = 0;
+    let inProgressUserQuantity = 0;
 
-        if (bot.isLive) {
-          const available = inventory - inProgressApp;
-          if (available > 0) appAvailableQuantity += available;
-        }
-        totalInventoryAndInProgressUser += inventory + inProgressUser;
+    for (const bot of Object.values(snapshot)) {
+      const inventory = bot.inventory[item.id] ?? 0;
+      const inProgressApp = bot.inProgressApp[item.id] ?? 0;
+      const inProgressUser = bot.inProgressUser[item.id] ?? 0;
+
+      if (bot.isLive) {
+        const available = inventory - inProgressApp;
+        if (available > 0) appAvailableQuantity += available;
+        inventoryQuantityOnline += inventory;
       }
-
-      result[item.id] = {
-        appAvailableQuantity,
-        userAvailableQuantity: Math.max(
-          0,
-          item.stockLimit - totalInventoryAndInProgressUser,
-        ),
-      };
+      // Not gated on isLive — an offline bot's stock still counts against stockLimit
+      inventoryQuantity += inventory;
+      inProgressAppQuantity += inProgressApp;
+      inProgressUserQuantity += inProgressUser;
     }
 
-    return result;
+    return {
+      appAvailableQuantity,
+      userAvailableQuantity: Math.max(
+        0,
+        item.stockLimit - (inventoryQuantity + inProgressUserQuantity),
+      ),
+      inventoryQuantity,
+      inventoryQuantityOnline,
+      inProgressAppQuantity,
+      inProgressUserQuantity,
+    };
   }
 
   /**

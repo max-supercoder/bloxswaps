@@ -176,16 +176,17 @@ model TradeItem {
 }
 
 model Price {
-  id            Int         @id @default(autoincrement())
-  createdAt     DateTime    @default(now()) @map("created_at")
-  marketPrice   Decimal     @map("market_price") @db.Decimal(1000, 2)
-  buyPrice      Decimal     @map("buy_price") @db.Decimal(1000, 2) // The price we buy the item from the user at. Keep buy price as separate field for manual override
-  sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // The price we sell the item to the user at. Keep sell price as separate field for manual override
-  itemDetailsId String      @map("item_details_id")
-  demand        Int?
-  source        PriceSource @default(BLOXSWAPS)
-  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
-  tradeItems    TradeItem[]
+  id                 Int                 @id @default(autoincrement())
+  createdAt          DateTime            @default(now()) @map("created_at")
+  marketPrice        Decimal             @map("market_price") @db.Decimal(1000, 2)
+  buyPrice           Decimal             @map("buy_price") @db.Decimal(1000, 2) // The price we buy the item from the user at. Keep buy price as separate field for manual override
+  sellPrice          Decimal             @map("sell_price") @db.Decimal(1000, 2) // The price we sell the item to the user at. Keep sell price as separate field for manual override
+  itemDetailsId      String              @map("item_details_id")
+  demand             Int?
+  source             PriceSource         @default(BLOXSWAPS)
+  itemDetails        ItemDetails         @relation(fields: [itemDetailsId], references: [id])
+  tradeItems         TradeItem[]
+  itemStockSnapshots ItemStockSnapshot[]
 
   @@index([itemDetailsId, createdAt(sort: Desc)])
   @@map("price")
@@ -291,22 +292,23 @@ model Ban {
 // =========================================
 
 model ItemDetails {
-  id               String            @id @default(cuid())
-  inGameName       String            @map("in_game_name")
-  displayName      String            @map("display_name")
-  rarity           ItemRarity
-  assetId          String            @map("asset_id")
-  type             String
-  image            String
-  chroma           Boolean           @default(false)
-  year             Int?
-  stockLimit       Int               @map("stock_limit")
-  manualPrice      Boolean           @default(false) @map("manual_price")
-  tradeItems       TradeItem[]
-  prices           Price[]
-  userInventories  UserInventory[]
-  giveawayItems    GiveawayItem[]
-  itemGroupMembers ItemGroupMember[]
+  id                 String              @id @default(cuid())
+  inGameName         String              @map("in_game_name")
+  displayName        String              @map("display_name")
+  rarity             ItemRarity
+  assetId            String              @map("asset_id")
+  type               String
+  image              String
+  chroma             Boolean             @default(false)
+  year               Int?
+  stockLimit         Int                 @map("stock_limit")
+  manualPrice        Boolean             @default(false) @map("manual_price")
+  tradeItems         TradeItem[]
+  prices             Price[]
+  userInventories    UserInventory[]
+  giveawayItems      GiveawayItem[]
+  itemGroupMembers   ItemGroupMember[]
+  itemStockSnapshots ItemStockSnapshot[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
@@ -525,4 +527,28 @@ model BotInventorySnapshot {
   @@unique([statSnapshotId, botId])
   @@index([botId])
   @@map("bot_inventory_snapshot")
+}
+
+// Per-item stock history — bot_inventory_snapshot only stores aggregate value per bot, so per-item
+// levels can't be reconstructed after the fact. A row is written only when an item's state changes,
+// so each row holds until the next one for that item: aggregate time-weighted, since averaging rows
+// over-weights busy items. A gap means the value held steady; stat_snapshot tells that apart from a
+// recorder outage.
+model ItemStockSnapshot {
+  id                      Int         @id @default(autoincrement())
+  itemDetailsId           String      @map("item_details_id")
+  itemDetails             ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  priceId                 Int         @map("price_id") // Price live at capture, pinned like TradeItem.priceId so analysis joins on a PK rather than a temporal lookup, immune to back-dated price backfills. Required: only priced items are ever snapshotted
+  price                   Price       @relation(fields: [priceId], references: [id])
+  appAvailableQuantity    Int         @map("app_available_quantity") // What the site showed as sellable — live bots only, minus in-progress-app. The stockout signal, and not derivable from the other columns
+  userAvailableQuantity   Int         @map("user_available_quantity") // What the site showed as remaining headroom, i.e. how many more we'd buy. Fill ratio = (stock_limit - this) / stock_limit
+  stockLimit              Int         @map("stock_limit") // Denormalized: the ItemDetails column is mutable and keeps no history of its own
+  inventoryQuantity       Int         @map("inventory_quantity") // Units physically held across registered bots, live or not; includes in-progress-app, excludes in-progress-user. Net position = inventory + in_progress_user - in_progress_app
+  inventoryQuantityOnline Int         @map("inventory_quantity_online") // The live-bot share of inventory_quantity. Recorded rather than derived: app_available_quantity clamps per bot and in_progress_app_quantity spans offline bots, so the split can't be recovered from the other columns. Stock stranded on offline bots = inventory_quantity - this, which separates "sold out" from "bot is down" when app_available_quantity hits 0
+  inProgressAppQuantity   Int         @map("in_progress_app_quantity") // Held, but already promised out to pending trades
+  inProgressUserQuantity  Int         @map("in_progress_user_quantity") // Not held yet, but committed to arrive from pending trades
+  capturedAt              DateTime    @default(now()) @map("captured_at") // Reflects each bot's last sync — what we believed at this moment, which is also what the user was shown
+
+  @@index([itemDetailsId, capturedAt(sort: Desc)])
+  @@map("item_stock_snapshot")
 }
