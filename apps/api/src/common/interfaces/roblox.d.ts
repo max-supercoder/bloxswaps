@@ -18,6 +18,13 @@ namespace RobloxApi {
     displayName: string;
   }
 
+  // The subset both user lookups return — enough to identify a user without their profile description.
+  interface RobloxIdentity {
+    id: bigint | number;
+    name: string;
+    displayName: string;
+  }
+
   interface AvatarHeadshotEntry {
     targetId: number;
     state: string;

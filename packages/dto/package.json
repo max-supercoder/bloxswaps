@@ -17,6 +17,7 @@
   "athor": "",
   "license": "ISC",
   "dependencies": {
+    "@bloxswaps/common": "workspace:^",
     "@bloxswaps/database": "workspace:^",
     "@types/node": "^22.13.0",
     "class-transformer": "^0.5.1",

@@ -1,9 +1,12 @@
 import {
   type BotLists,
   type BotSessionState,
+  FRIEND_REQUEST_SWEEP_MAX_PAGES,
   LIST_CLEANUP_THRESHOLD,
+  ROBLOX_DECLINE_FRIEND_REQUEST_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
   ROBLOX_UNFRIEND_RATE_LIMIT,
+  STALE_FRIEND_REQUEST_AGE_MS,
 } from "@bloxswaps/common";
 import type { Bot, BotCookie } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
@@ -75,7 +78,18 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   private lobbyStatusPollingIntervalRef: ReturnType<typeof setInterval> | null =
     null;
 
+  private friendRequestCleanupIntervalRef: ReturnType<
+    typeof setInterval
+  > | null = null;
+
   private friendCleanupInFlight = false;
+  private friendRequestCleanupInFlight = false;
+  private isShuttingDown = false;
+  // Timer -> the waiter it releases, so shutdown can both cancel it and let its sweep fall through
+  private readonly staggerTimers = new Map<
+    ReturnType<typeof setTimeout>,
+    () => void
+  >();
 
   private cleanupInFlight = 0;
   private readonly cleanupWaiters: Array<() => void> = [];
@@ -130,6 +144,10 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       this.startFriendCleanupInterval();
       this.cleanFriends().catch((err) =>
         this.logger.error("Error in initial friend cleanup:", err),
+      );
+      this.startFriendRequestCleanupInterval();
+      this.declineStaleRequests().catch((err) =>
+        this.logger.error("Error in initial friend request cleanup:", err),
       );
       this.startLobbyStatusPolling();
 
@@ -189,6 +207,18 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       clearInterval(this.friendCleanupIntervalRef);
       this.friendCleanupIntervalRef = null;
     }
+
+    // Clear friend request cleanup interval and any sweep still waiting out its stagger
+    this.isShuttingDown = true;
+    if (this.friendRequestCleanupIntervalRef) {
+      clearInterval(this.friendRequestCleanupIntervalRef);
+      this.friendRequestCleanupIntervalRef = null;
+    }
+    for (const [timer, release] of this.staggerTimers) {
+      clearTimeout(timer);
+      release();
+    }
+    this.staggerTimers.clear();
 
     // Clear lobby status polling interval
     if (this.lobbyStatusPollingIntervalRef) {
@@ -298,6 +328,107 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         );
       }
     });
+  }
+
+  /**
+   * Decline the requests a bot has been sitting on. The ones we never accept - no active trade, or
+   * only proving account ownership to log in - otherwise pile up forever.
+   */
+  private async declineStaleRequestsForBot(botId: Bot["id"]): Promise<void> {
+    return this.withCleanupSlot(async () => {
+      try {
+        await this.cookieManager.executeWithCookieRetry(
+          botId,
+          async (cookie) => {
+            const cutoff = Date.now() - STALE_FRIEND_REQUEST_AGE_MS;
+            const senderIds: number[] = [];
+
+            // The list is not ordered by sentAt, so a stale request can sit on any page - capped because a pass only declines 10 a minute anyway, and the next one picks up the rest
+            let cursor = "";
+            for (let page = 0; page < FRIEND_REQUEST_SWEEP_MAX_PAGES; page++) {
+              const read = await this.roblox.getFriendRequests(
+                cookie.cookie,
+                cursor,
+              );
+              for (const { friendRequest } of read.requests)
+                if (new Date(friendRequest.sentAt).getTime() < cutoff)
+                  senderIds.push(friendRequest.senderId);
+              // Roblox ends the list with a null cursor; an empty one would feed back as the start cursor and read page one forever
+              if (!read.nextCursor) break;
+              cursor = read.nextCursor;
+            }
+            if (senderIds.length === 0) return true;
+
+            const results = await this.runInBatches(
+              senderIds,
+              (id) =>
+                this.declineFriendRequestWithRetry(id, botId, cookie.cookie),
+              ROBLOX_DECLINE_FRIEND_REQUEST_RATE_LIMIT,
+            );
+            this.logger.log(
+              `Friend requests cleaned for bot ${botId}: ${results.success} declined, ${results.failure} failed`,
+            );
+            return true;
+          },
+        );
+      } catch (error) {
+        await this.socialErrorService.logError(
+          error,
+          { operation: "Friend Request Cleanup", botId },
+          "medium",
+        );
+      }
+    });
+  }
+
+  /**
+   * Decline stale friend requests across the fleet
+   */
+  private async declineStaleRequests(): Promise<void> {
+    // Skip if the previous staggered sweep is still draining
+    if (this.friendRequestCleanupInFlight) return;
+    this.friendRequestCleanupInFlight = true;
+    try {
+      // Every enabled bot, not just lobby owners — a login challenge can point at any of them
+      const bots = await this.prisma.bot.findMany({
+        where: { enabled: true },
+        select: { id: true },
+      });
+      // Spread across minutes, not the whole day - the delay restarts with the process, so a day-long window would leave a bot that keeps drawing a late slot never swept
+      const window = SOCIALS_CONFIG.intervals.friendRequestCleanupStagger;
+
+      await Promise.all(
+        bots.map(async ({ id }) => {
+          // Tracked so shutdown can drop them - a pending timer holds the event loop open for the whole stagger window
+          await new Promise<void>((resolve) => {
+            const timer = setTimeout(
+              () => {
+                this.staggerTimers.delete(timer);
+                resolve();
+              },
+              Math.floor(Math.random() * window),
+            );
+            this.staggerTimers.set(timer, resolve);
+          });
+          if (this.isShuttingDown) return;
+
+          await this.declineStaleRequestsForBot(id).catch((err) =>
+            this.logger.error(
+              `Friend request cleanup failed for bot ${id}`,
+              err,
+            ),
+          );
+        }),
+      );
+    } catch (error) {
+      await this.socialErrorService.logError(
+        error,
+        { operation: "Friend Request Cleanup Batch" },
+        "high",
+      );
+    } finally {
+      this.friendRequestCleanupInFlight = false;
+    }
   }
 
   /**
@@ -455,6 +586,32 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     return false;
   }
 
+  private async declineFriendRequestWithRetry(
+    senderId: number,
+    botId: Bot["id"],
+    cookie: BotCookie["cookie"],
+  ): Promise<boolean> {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await this.roblox.declineFriendRequest(senderId, cookie);
+        return true;
+      } catch (error) {
+        if (attempt === 3) {
+          await this.socialErrorService.logError(
+            error,
+            { operation: "Decline Friend Request", botId, senderId },
+            "low",
+          );
+          return false;
+        }
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelayMs(error, attempt)),
+        );
+      }
+    }
+    return false;
+  }
+
   // Runs a per-item Roblox op (unfriend/unblock) in small paced batches to avoid rate limits.
   private async runInBatches(
     ids: number[],
@@ -498,6 +655,23 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         );
       }
     }, SOCIALS_CONFIG.intervals.friendCleanup);
+  }
+
+  /**
+   * Start the auto-decline interval for pending friend requests
+   */
+  private startFriendRequestCleanupInterval(): void {
+    this.friendRequestCleanupIntervalRef = setInterval(async () => {
+      try {
+        await this.declineStaleRequests();
+      } catch (error) {
+        await this.socialErrorService.logError(
+          error,
+          { operation: "Friend Request Cleanup Interval" },
+          "critical",
+        );
+      }
+    }, SOCIALS_CONFIG.intervals.friendRequestCleanup);
   }
 
   /**

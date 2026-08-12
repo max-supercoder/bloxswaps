@@ -122,6 +122,18 @@ export interface VipServer {
   link: string;
 }
 
+// friends.roblox.com friendship status between the authenticated user and `id`.
+export type FriendshipStatus =
+  | "NotFriends"
+  | "Friends"
+  | "RequestSent"
+  | "RequestReceived";
+
+export interface FriendStatus {
+  id: number;
+  status: FriendshipStatus;
+}
+
 export type FriendRequestEvents = {
   friendRequest: (userId: number) => void;
   connect: () => void;
