@@ -20,9 +20,15 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
   intervals: {
     friendCleanup: 30 * 60 * 1000, // 30 minutes
+    friendRequestCleanup: 24 * 60 * 60 * 1000, // 1 day
+    friendRequestCleanupStagger: 15 * 60 * 1000, // 15 minutes
     listenerRefresh: 60 * 60 * 1000, // 1 hour
     lobbyStatusPoll: 10 * 60 * 1000, // 10 minutes
     recoveryService: 5 * 60 * 1000, // 5 minutes
+    // Fallback for a notification socket that stopped delivering - 30 seconds. One read per lobby
+    // owner per tick against a 100-per-60s per-account bucket, so this sits at 2/min with room to
+    // spare, while keeping a trader waiting on a friend accept inside half a minute.
+    pendingRequestSweep: 30 * 1000,
   },
   retry: {
     maxAttempts: 10,

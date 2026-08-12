@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Hoppa framåt {count, number} sidor",
       "PAGED_TITLE": "{title} – sida {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artiklar}}",
     "GOOGLE_PREFERRED_SOURCE": "Ange BloxSwaps som förstahandskälla"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Visa Roblox-profil",
     "CONFIRM_ACCOUNT_MESSAGE": "Klicka på \"Ja, det är jag\" för att fortsätta eller \"Nej, försök igen\" för att ange ett annat användarnamn.",
     "PRESS_ENTER_TO_CONFIRM": "Tryck på Enter för att bekräfta",
+    "METHOD_PROMPT": "Hur vill du bekräfta att detta konto tillhör dig?",
+    "METHOD_BIO_TITLE": "Lägg till en lösenfras i din biografi",
+    "METHOD_BIO_DETAIL": "Vi ger dig en fras som du ska klistra in i din Roblox-profil. Du måste ha en profil som andra kan se.",
+    "METHOD_FRIEND_TITLE": "Skicka vänförfrågningar",
+    "METHOD_FRIEND_DETAIL": "Lägg till några av våra konton som vänner. Det fungerar även om din profil är dold.",
+    "FRIEND_INSTRUCTIONS": "Skicka en vänförfrågan till vart och ett av kontona nedan och tryck sedan på ”verifiera”. Vi kommer att avbryta förfrågningarna så snart du har loggat in.",
+    "FRIEND_ADD": "Lägg till",
+    "FRIEND_STATUS_IDLE": "Väntar på din förfrågan",
+    "FRIEND_STATUS_RECEIVED": "Förfrågan mottagen",
+    "FRIEND_STATUS_MISSING": "Inga önskemål ännu",
+    "FRIEND_PROGRESS": "{received} av {total} mottaget",
+    "GET_NEW_BOTS": "Välj olika konton",
+    "FRIEND_CHALLENGE_ERROR": "Vi kunde inte välja några konton som du kan lägga till. Försök igen om en stund.",
+    "VERIFY_FAILED": "Vi kunde inte verifiera ditt konto. Försök igen.",
     "VERIFICATION_INSTRUCTIONS": "Verifiera ditt konto genom att lägga till följande lösenfras i din Roblox-profil:",
     "COPY_PASSPHRASE": "Kopiera lösenfras",
     "GET_NEW_PASSPHRASE": "Hämta ny lösenfras",
@@ -106,7 +121,6 @@
     "BACK": "Tillbaka",
     "INVALID_USERNAME_ERROR": "Ogiltigt Roblox-användarnamn eller så hittades inte användaren. Kontrollera uppgifterna och försök igen.",
     "FETCH_PROFILE_ERROR": "Ett fel inträffade när din Roblox-profil hämtades. Försök igen.",
-    "USER_NOT_FOUND_ERROR": "Roblox-användaren hittades inte eller ett API-fel inträffade.",
     "FETCH_IDENTITY_ERROR": "Det gick inte att hämta Roblox-identiteten (fel {status}). Försök igen.",
     "CONNECTION_ERROR": "Ett fel inträffade när Roblox-identiteten hämtades. Kontrollera anslutningen."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Namnlöst inlägg"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Innehåll"
+        "TITLE": "Innehåll",
+        "ON_THIS_PAGE": "På denna sida",
+        "SECTION_NUMBER": "Avsnitt {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> läs",
+        "PROGRESS_LABEL": "Läsförlopp",
+        "SHOW_MORE": "Visa {count, number} mer",
+        "SHOW_LESS": "Visa mindre"
       },
       "ALSO_READ": {
         "TITLE": "Läs även",
-        "VIEW_MORE": "Visa mer"
+        "VIEW_MORE": "Visa mer",
+        "PREVIOUS": "Föregående artikel",
+        "NEXT": "Nästa artikel"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Tillbaka till bloggen",
-        "SUMMARY_LABEL": "Snabb sammanfattning",
+        "SUMMARY_LABEL": "Sammanfattning av artikeln",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagsbild för blogginlägg",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Författare",
-        "BY_AUTHOR_PREFIX": "Av ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Du kanske också ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "gillar",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Senaste ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artiklarna",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild för relaterat inlägg",
-        "FAQ_TITLE": "Vanliga <accent>frågor</accent>"
+        "FAQ_TITLE": "Vanliga <accent>frågor</accent>",
+        "TAGS_LABEL": "Taggad med"
       },
       "PREVIEW_MODE": {
         "TITLE": "Förhandsgranskning är aktiv",
         "DESCRIPTION": "Du visar ett utkast."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Var den här artikeln till hjälp?",
+        "YES": "Ja",
+        "NO": "Nej",
+        "THANKS_POSITIVE": "Tack, kul att det hjälpte.",
+        "THANKS_NEGATIVE": "Tack, vi ska jobba vidare med det här."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Föregående artiklar",
         "NEXT": "Nästa artiklar"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artiklar}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Sök bland guider, värden, koder...",
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Föregående",
         "NEXT": "Nästa"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Taggen hittades inte",
+        "TAG_NOT_FOUND_DESCRIPTION": "Den tagg du söker kunde inte hittas.",
+        "TITLE": "{tag} – Roblox-guider och nyheter",
+        "DESCRIPTION": "Bläddra bland alla BloxSwaps-artiklar taggade med {tag}. Hitta guider, tips och uppdateringar relaterade till {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Start",
+        "BLOG": "Blogg"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent>-artiklar",
+        "DEFAULT_TAG_IMAGE_ALT": "Taggbanner",
+        "DEFAULT_DESCRIPTION": "Alla artiklar taggade med {tag}, med de senaste först. Taggar grupperar inlägg efter ämne över olika spel och kategorier, så att relaterade guider hålls samlade oavsett var de publicerats."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Inlägg taggade med",
+        "DEFAULT_POST_IMAGE_ALT": "Inläggsbild"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Inga inlägg hittades med denna tagg.",
+        "BACK_TO_BLOG_LINK": "Tillbaka till bloggen"
       }
     },
     "BLOG_AUTHOR": {

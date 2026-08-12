@@ -26,6 +26,11 @@ export class FriendRequestService {
   private readonly logger = new Logger(FriendRequestService.name);
   private activeListeners = new Map<string, FriendRequestListener>();
   private refreshIntervalRef: ReturnType<typeof setInterval> | null = null;
+  private sweepIntervalRef: ReturnType<typeof setInterval> | null = null;
+  // Requests being handled right now, `${lobbyOwnerId}:${userId}`. The socket and the sweep both
+  // feed handleFriendRequest, and a request stays pending until Roblox accepts it — without this
+  // the next sweep re-runs the impersonation and trade checks on one already in flight.
+  private readonly inFlight = new Set<string>();
 
   constructor(
     private readonly cookieManager: CookieManagerService,
@@ -140,6 +145,20 @@ export class FriendRequestService {
       return;
     }
 
+    const key = `${lobbyOwnerId}:${userId}`;
+    if (this.inFlight.has(key)) return;
+    this.inFlight.add(key);
+    try {
+      await this.processFriendRequest(lobbyOwnerId, userId);
+    } finally {
+      this.inFlight.delete(key);
+    }
+  }
+
+  private async processFriendRequest(
+    lobbyOwnerId: string,
+    userId: number,
+  ): Promise<void> {
     const userIdStr = userId.toString();
 
     const isRegistered = await this.userService.isUser(userIdStr);
@@ -359,6 +378,51 @@ export class FriendRequestService {
   }
 
   /**
+   * Read one bot's pending requests and run every one through the same checks the socket path uses.
+   * The socket is the fast path; this is what makes a silent SignalR failure survivable, so it runs
+   * unconditionally rather than only while the listener is known-down — a socket that is connected
+   * but no longer delivering looks healthy and is exactly the case that stranded traders.
+   */
+  private async sweepPendingRequests(lobbyOwnerId: string): Promise<void> {
+    const cookie = await this.cookieManager
+      .getValidCookie(lobbyOwnerId)
+      .catch(() => null);
+    if (!cookie) return;
+
+    const { requests } = await this.roblox.getFriendRequests(cookie.cookie);
+    for (const request of requests) {
+      await this.handleFriendRequest(lobbyOwnerId, request.id);
+    }
+  }
+
+  /**
+   * Poll every lobby owner's pending friend requests. Serial per bot inside sweepPendingRequests and
+   * batched across bots: the read is one call per bot against a per-account bucket, so the fleet
+   * shares no budget and only the per-bot pace matters.
+   */
+  async sweepAllPendingRequests(lobbyOwners: string[]): Promise<void> {
+    await this.concurrencyManager.processBatch(lobbyOwners, (ownerId) =>
+      this.sweepPendingRequests(ownerId).catch((error) => {
+        this.logger.error(
+          `[FriendRequest] Pending sweep failed for ${ownerId}:`,
+          error,
+        );
+      }),
+    );
+  }
+
+  /** The fallback loop. Independent of the listener refresh so a wedged listener cannot stop it. */
+  startPendingSweep(getLobbyOwners: () => Promise<string[]>): void {
+    this.sweepIntervalRef = setInterval(async () => {
+      try {
+        await this.sweepAllPendingRequests(await getLobbyOwners());
+      } catch (error) {
+        this.logger.error("Error in pending friend request sweep:", error);
+      }
+    }, SOCIALS_CONFIG.intervals.pendingRequestSweep);
+  }
+
+  /**
    * Start periodic refresh of all listeners
    * @param getLobbyOwners Function to get current lobby owners
    */
@@ -383,6 +447,10 @@ export class FriendRequestService {
     if (this.refreshIntervalRef) {
       clearInterval(this.refreshIntervalRef);
       this.refreshIntervalRef = null;
+    }
+    if (this.sweepIntervalRef) {
+      clearInterval(this.sweepIntervalRef);
+      this.sweepIntervalRef = null;
     }
   }
 }

@@ -1,3 +1,7 @@
+import type {
+  FriendChallengeBotResponseDto,
+  LoginRequestDto,
+} from "@bloxswaps/dto";
 import { isAxiosError } from "axios";
 import { create } from "zustand";
 import {
@@ -27,6 +31,13 @@ interface AuthState {
   error: string | null;
   passphrase: string | null;
   isPassphraseLoading: boolean;
+  friendChallengeBots: FriendChallengeBotResponseDto[] | null;
+  isFriendChallengeLoading: boolean;
+  // Which challenge bots have seen the request, keyed by bot id. Null until a verify attempt answers.
+  friendRequestsReceived: Record<
+    FriendChallengeBotResponseDto["id"],
+    boolean
+  > | null;
   isInitialized: boolean;
   _hasHydrated: boolean;
 }
@@ -35,7 +46,13 @@ interface AuthActions {
   openLoginModal: () => void;
   closeLoginModal: () => void;
   getPassphrase: (username: string) => Promise<string>;
-  verifyLogin: (username: string) => Promise<boolean>;
+  getFriendChallenge: (
+    username: LoginRequestDto["robloxUsername"],
+  ) => Promise<FriendChallengeBotResponseDto[]>;
+  verifyLogin: (
+    username: string,
+    loginMethod?: LoginRequestDto["loginMethod"],
+  ) => Promise<boolean>;
   logout: () => Promise<void>;
   setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
   setSiteBalance: (siteBalance: number) => void;
@@ -52,6 +69,24 @@ interface AuthActions {
   }) => Promise<boolean>;
 }
 
+// Which challenge bots answered, off a rejected friend-request login - entries are checked rather than trusted so a malformed body leaves the ticks unset instead of throwing inside the catch
+function readBotAnswers(
+  error: unknown,
+): Record<FriendChallengeBotResponseDto["id"], boolean> | null {
+  if (!isAxiosError(error)) return null;
+
+  const bots: unknown = error.response?.data?.bots;
+  if (!Array.isArray(bots)) return null;
+
+  const answered = bots.filter(
+    (bot): bot is { id: string; received: boolean } =>
+      typeof bot?.id === "string" && typeof bot?.received === "boolean",
+  );
+  if (answered.length === 0) return null;
+
+  return Object.fromEntries(answered.map(({ id, received }) => [id, received]));
+}
+
 export const useAuthStore = create<AuthState & AuthActions>()(
   subscribeWithSelector(
     persist(
@@ -65,6 +100,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         error: null,
         passphrase: null,
         isPassphraseLoading: false,
+        friendChallengeBots: null,
+        isFriendChallengeLoading: false,
+        friendRequestsReceived: null,
         isInitialized: false,
         _hasHydrated: false,
 
@@ -103,6 +141,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             user: null,
             isAuthenticated: false,
             passphrase: null,
+            friendChallengeBots: null,
+            friendRequestsReceived: null,
             siteBalance: 0,
           });
         },
@@ -139,10 +179,34 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           }
         },
 
-        verifyLogin: async (username: string) => {
+        getFriendChallenge: async (username) => {
+          set({
+            isFriendChallengeLoading: true,
+            error: null,
+            friendChallengeBots: null,
+            friendRequestsReceived: null,
+          });
+          try {
+            const bots = await auth.getFriendChallenge(username);
+            set({ friendChallengeBots: bots });
+            return bots;
+          } catch (error: unknown) {
+            set({
+              error:
+                error instanceof Error
+                  ? error.message
+                  : "Failed to pick verification bots",
+            });
+            throw error;
+          } finally {
+            set({ isFriendChallengeLoading: false });
+          }
+        },
+
+        verifyLogin: async (username: string, loginMethod) => {
           set({ isLoading: true, error: null });
           try {
-            const loginData = await auth.login(username);
+            const loginData = await auth.login(username, loginMethod);
 
             const [balance, appliedCode] = await Promise.all([
               apiService.user.getBalance(),
@@ -165,6 +229,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               siteBalance: balance.toNumber(),
               isAuthenticated: true,
               passphrase: null,
+              friendChallengeBots: null,
+              friendRequestsReceived: null,
               avatarUrl,
             });
 
@@ -181,6 +247,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                   ? error.message
                   : "Login verification failed",
               isAuthenticated: false,
+              friendRequestsReceived: readBotAnswers(error),
             });
             throw error;
           } finally {

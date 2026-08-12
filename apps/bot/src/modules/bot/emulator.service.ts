@@ -1,5 +1,10 @@
-import { MAX_EMULATOR_INDEX } from "@bloxswaps/common";
+import {
+  EMULATOR_ADB_PORT_BASE,
+  EMULATOR_ADB_PORT_STRIDE,
+  MAX_EMULATOR_INDEX,
+} from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
+import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import {
   EMULATOR_ADB_PROBE_TIMEOUT_MS,
@@ -44,7 +49,10 @@ export interface EmulatorAdbProbe {
 export class EmulatorService {
   private readonly logger = new Logger(EmulatorService.name);
 
-  constructor(private readonly adbService: AdbService) {}
+  constructor(
+    private readonly adbService: AdbService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   private assertHost(ip: Bot["ip"]): void {
     if (!HOST_IP_PATTERN.test(ip))
@@ -160,6 +168,61 @@ export class EmulatorService {
     );
     this.logger.warn(
       `Renaming emulator ${index} on ${ip} to ${name} as job ${job.jobId}`,
+    );
+    return job;
+  }
+
+  // An instance owns the whole 32-port block from its stable port, and MuMu falls back to a later
+  // port in that block when the first is busy — so a bot wired to any of them is on this instance.
+  private async assertNoBotWired(
+    ip: Bot["ip"],
+    index: EmulatorInstance["index"],
+  ): Promise<void> {
+    const stablePort =
+      EMULATOR_ADB_PORT_BASE + EMULATOR_ADB_PORT_STRIDE * index;
+    const wired = await this.prisma.bot.findFirst({
+      where: {
+        ip,
+        adbPort: { gte: stablePort, lt: stablePort + EMULATOR_ADB_PORT_STRIDE },
+      },
+      select: { name: true, adbPort: true },
+    });
+
+    if (wired)
+      throw new Error(
+        `Bot ${wired.name} is wired to ${ip}:${wired.adbPort}, which belongs to emulator ${index} — rewire or remove that bot before deleting it`,
+      );
+  }
+
+  /**
+   * Wipes an instance off the host. Refused while any bot row points into its adb block: the roster
+   * is the only place that knows an emulator is in use, and a bot left pointing at a deleted one has
+   * nothing to reconnect to. `name` is the operator's confirmation, re-checked host-side against the
+   * live instance list, so an index that has since become another emulator deletes nothing.
+   */
+  async delete(
+    ip: Bot["ip"],
+    index: EmulatorInstance["index"],
+    name: EmulatorInstance["name"],
+  ): Promise<ProvisionJob> {
+    this.assertHost(ip);
+    this.assertIndex(index);
+    this.assertName(name);
+    await this.assertNoBotWired(ip, index);
+
+    const job = validateProvisionJob(
+      await this.runHostScript(ip, [
+        EMULATOR_PROVISION_SCRIPT_PATH,
+        "-Action",
+        "Delete",
+        "-Index",
+        String(index),
+        "-Name",
+        name,
+      ]),
+    );
+    this.logger.warn(
+      `Deleting emulator ${index} (${name}) on ${ip} as job ${job.jobId}`,
     );
     return job;
   }

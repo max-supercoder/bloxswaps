@@ -73,6 +73,14 @@ export type BotCommand =
       emulatorName: EmulatorInstance["name"];
     }
   | {
+      name: "deleteEmulator";
+      ip: Bot["ip"];
+      index: EmulatorInstance["index"];
+      // The name the instance carries now, not a new one — the host refuses the delete unless the
+      // instance at that index still answers to it
+      emulatorName: EmulatorInstance["name"];
+    }
+  | {
       name: "probeEmulatorAdb";
       ip: Bot["ip"];
       adbPort: NonNullable<Bot["adbPort"]>;

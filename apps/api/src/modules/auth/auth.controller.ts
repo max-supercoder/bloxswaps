@@ -1,5 +1,10 @@
 import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
-import { RobloxUsernameRequestDto, SessionResponseDto } from "@bloxswaps/dto";
+import {
+  FriendChallengeResponseDto,
+  LoginRequestDto,
+  RobloxUsernameRequestDto,
+  SessionResponseDto,
+} from "@bloxswaps/dto";
 import {
   BadRequestException,
   Body,
@@ -26,18 +31,30 @@ export class AuthController {
     return this.authService.createPassphrase(args.robloxUsername);
   }
 
+  @Post("friend-challenge")
+  @Public()
+  @SerializeOptions({ type: FriendChallengeResponseDto })
+  createFriendChallenge(
+    @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
+  ) {
+    return this.authService.createFriendChallenge(args.robloxUsername);
+  }
+
   @Post("login")
   @Public()
   @SerializeOptions({ type: SessionResponseDto })
   async login(
-    @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
+    @Body(new ValidationPipe()) args: LoginRequestDto,
     @Session() session: PartialSession,
   ) {
     // If the user already has a valid session, just return that don't create another.
     if (session.user) return session;
 
     // Otherwise, create a new session and return it.
-    const user = await this.authService.verifyLogin(args.robloxUsername);
+    const user = await this.authService.verifyLogin(
+      args.robloxUsername,
+      args.loginMethod,
+    );
     session.user = user;
     session.expires = session.cookie.expires || undefined;
     return session;

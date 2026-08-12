@@ -1,3 +1,4 @@
+import { MM2_PLACE_ID } from "@bloxswaps/common";
 import { type Bot, Prisma } from "@bloxswaps/database";
 import { classifyRobloxFailure, type RobloxClient } from "@bloxswaps/roblox";
 import type {
@@ -6,19 +7,21 @@ import type {
 } from "@botops/src/types/bot-creation";
 import type { EmulatorAdbProbe } from "@botops/src/types/emulator";
 import { z } from "zod";
+import { releaseAdbPort } from "./adb-port";
 import { adbPortSchema, hostIpSchema } from "./bot-gateway";
 import { probeEmulatorAdb } from "./emulators";
 import { RouteError } from "./errors";
 import { getPrisma } from "./prisma";
 import { getRobloxClient, readRobloxErrorMessage } from "./roblox";
+import { ensureJoinableVipServer } from "./vip-server";
 
 const createBotRequestSchema = z.object({
   // The cookie is the account's credential â€” its identity (Bot.id, Bot.name) is resolved from it
   cookie: z.string().min(1, "a cookie is required"),
   ip: hostIpSchema,
-  adbPort: adbPortSchema,
+  // A bot can be registered before its emulator exists, so the port may be left off entirely
+  adbPort: adbPortSchema.nullish(),
   placeId: z.string().min(1).nullish(),
-  linkCode: z.string().min(1).nullish(),
 });
 
 // A scalar body has no path, and "  Expected string" reads as a bug â€” same wording as the emulators
@@ -115,9 +118,13 @@ const probeAfterWrite = async (
 export const createBot = async (
   request: CreateBotRequest,
 ): Promise<CreateBotResult> => {
-  const { cookie, ip, adbPort, placeId, linkCode } = request;
+  const { cookie, ip, adbPort } = request;
   const account = await resolveAccount(cookie);
   const botId = String(account.id);
+  const placeId = request.placeId ?? MM2_PLACE_ID;
+  // Before the row is written: a bot with no joinable VIP server is one no trader can be sent to,
+  // and finding that out here costs an operator a retry rather than a silent bot on the roster.
+  const linkCode = await ensureJoinableVipServer(account.id, placeId, cookie);
   const prisma = getPrisma();
 
   // The cookie names a specific account, so a duplicate here is a real existing bot
@@ -133,17 +140,22 @@ export const createBot = async (
   }
 
   let bot: CreateBotResult["bot"];
+  let displaced: CreateBotResult["displaced"] = [];
   try {
     // The bot and its first cookie land together â€” a bot with no cookie is a bot that cannot trade
     const created = await prisma.$transaction(async (tx) => {
+      // Inside the transaction: a create that fails below must not leave another bot stripped of
+      // the port it is still driving
+      displaced = adbPort ? await releaseAdbPort(tx, ip, adbPort) : [];
+
       const row = await tx.bot.create({
         data: {
           id: botId,
           name: account.name,
           ip,
-          adbPort,
-          placeId: placeId ?? null,
-          linkCode: linkCode ?? null,
+          adbPort: adbPort ?? null,
+          placeId,
+          linkCode,
           enabled: false,
           lobbyOwner: false,
         },
@@ -158,9 +170,9 @@ export const createBot = async (
       id: created.id,
       name: created.name,
       ip: created.ip,
-      // The column is nullable but this very row was just written with `adbPort`, so the ?? is
-      // for the type, not a fallback the operator can hit
-      adbPort: created.adbPort ?? adbPort,
+      adbPort: created.adbPort,
+      placeId,
+      linkCode,
     };
   } catch (error) {
     if (
@@ -183,5 +195,9 @@ export const createBot = async (
   }
 
   // Same contract as wiring: the row is written first, then the probe says what is true right now
-  return { bot, probe: await probeAfterWrite(ip, adbPort) };
+  return {
+    bot,
+    displaced,
+    probe: adbPort ? await probeAfterWrite(ip, adbPort) : null,
+  };
 };

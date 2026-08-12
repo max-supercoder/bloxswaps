@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "{count, number} पेज आगे जाएं",
       "PAGED_TITLE": "{title} - पेज {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, other {# लेख}}",
     "GOOGLE_PREFERRED_SOURCE": "BloxSwaps को पसंदीदा स्रोत के रूप में सेट करें"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Roblox प्रोफ़ाइल देखें",
     "CONFIRM_ACCOUNT_MESSAGE": "जारी रखने के लिए \"हाँ, यह मैं हूँ\" पर क्लिक करें या अलग यूज़रनेम दर्ज करने के लिए \"नहीं, फिर से कोशिश करें\" पर क्लिक करें।",
     "PRESS_ENTER_TO_CONFIRM": "पुष्टि करने के लिए Enter दबाएं",
+    "METHOD_PROMPT": "आप यह कैसे साबित करना चाहेंगे कि यह खाता आपका है?",
+    "METHOD_BIO_TITLE": "अपनी बायो में एक पासफ़्रेज़ जोड़ें",
+    "METHOD_BIO_DETAIL": "हम आपको एक वाक्यांश देते हैं जिसे आप अपनी Roblox प्रोफ़ाइल में पेस्ट कर सकते हैं। इसके लिए एक ऐसी प्रोफ़ाइल चाहिए जिसे अन्य लोग देख सकें।",
+    "METHOD_FRIEND_TITLE": "मित्र अनुरोध भेजें",
+    "METHOD_FRIEND_DETAIL": "हमारे कुछ खातों को मित्र के रूप में जोड़ें। यह तब भी काम करता है जब आपका प्रोफ़ाइल छिपा हो।",
+    "FRIEND_INSTRUCTIONS": "नीचे दिए गए प्रत्येक खाते को फ्रेंड रिक्वेस्ट भेजें, फिर वेरीफाई दबाएँ। आप साइन इन करने के बाद हम रिक्वेस्ट रद्द कर देंगे।",
+    "FRIEND_ADD": "जोड़ें",
+    "FRIEND_STATUS_IDLE": "आपके अनुरोध की प्रतीक्षा",
+    "FRIEND_STATUS_RECEIVED": "अनुरोध प्राप्त हुआ",
+    "FRIEND_STATUS_MISSING": "अभी तक कोई अनुरोध नहीं",
+    "FRIEND_PROGRESS": "{total} में से {received} प्राप्त",
+    "GET_NEW_BOTS": "विभिन्न खाते चुनें",
+    "FRIEND_CHALLENGE_ERROR": "हम आपके लिए खाते नहीं चुन सके। कृपया कुछ ही क्षणों में फिर से प्रयास करें।",
+    "VERIFY_FAILED": "हम आपका खाता सत्यापित नहीं कर सके। कृपया फिर से प्रयास करें।",
     "VERIFICATION_INSTRUCTIONS": "अपना अकाउंट सत्यापित करने के लिए, कृपया निम्नलिखित पासफ्रेज़ को अपनी Roblox प्रोफ़ाइल में जोड़ें:",
     "COPY_PASSPHRASE": "पासफ्रेज़ कॉपी करें",
     "GET_NEW_PASSPHRASE": "नया पासफ्रेज़ पाएं",
@@ -106,7 +121,6 @@
     "BACK": "वापस",
     "INVALID_USERNAME_ERROR": "अमान्य Roblox यूज़रनेम या यूज़र नहीं मिला। कृपया जाँच कर फिर से कोशिश करें।",
     "FETCH_PROFILE_ERROR": "आपकी Roblox प्रोफ़ाइल लाते समय एक त्रुटि हुई। कृपया फिर से कोशिश करें।",
-    "USER_NOT_FOUND_ERROR": "Roblox यूज़र नहीं मिला या API त्रुटि।",
     "FETCH_IDENTITY_ERROR": "Roblox पहचान लाने में असफल (त्रुटि {status})। कृपया फिर से कोशिश करें।",
     "CONNECTION_ERROR": "Roblox पहचान लाते समय एक त्रुटि हुई। अपना कनेक्शन जांचें।"
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "बिना शीर्षक पोस्ट"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "विषय-सूची"
+        "TITLE": "विषय-सूची",
+        "ON_THIS_PAGE": "इस पृष्ठ पर",
+        "SECTION_NUMBER": "अनुभाग {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> पढ़ा गया",
+        "PROGRESS_LABEL": "पठन प्रगति",
+        "SHOW_MORE": "{count, number} और अधिक दिखाएँ",
+        "SHOW_LESS": "कम दिखाएँ"
       },
       "ALSO_READ": {
         "TITLE": "यह भी पढ़ें",
-        "VIEW_MORE": "और देखें"
+        "VIEW_MORE": "और देखें",
+        "PREVIOUS": "पिछला लेख",
+        "NEXT": "अगला लेख"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "ब्लॉग पर वापस जाएं",
-        "SUMMARY_LABEL": "त्वरित सारांश",
+        "SUMMARY_LABEL": "लेख सारांश",
         "DEFAULT_COVER_IMAGE_ALT": "ब्लॉग पोस्ट कवर इमेज",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "लेखक",
-        "BY_AUTHOR_PREFIX": "लेखक: ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "आपको यह भी ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "पसंद आ सकता है",
-        "LATEST_ARTICLES_TITLE_PREFIX": "नवीनतम ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "लेख",
-        "ARTICLE_BADGE": "लेख",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "संबंधित पोस्ट इमेज",
-        "FAQ_TITLE": "अक्सर पूछे जाने वाले <accent>प्रश्न</accent>"
+        "FAQ_TITLE": "अक्सर पूछे जाने वाले <accent>प्रश्न</accent>",
+        "TAGS_LABEL": "टैग किए गए"
       },
       "PREVIEW_MODE": {
         "TITLE": "प्रीव्यू मोड सक्रिय",
         "DESCRIPTION": "आप ड्राफ़्ट कंटेंट देख रहे हैं।"
+      },
+      "FEEDBACK": {
+        "QUESTION": "क्या यह लेख सहायक था?",
+        "YES": "हाँ",
+        "NO": "नहीं",
+        "THANKS_POSITIVE": "धन्यवाद, प्रसन्न हूँ कि यह सहायक रहा।",
+        "THANKS_NEGATIVE": "धन्यवाद, हम इस पर काम करेंगे।"
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "पिछले लेख",
         "NEXT": "अगले लेख"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# लेख} other {# लेख}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "गाइड, वैल्यूज़, कोड खोजें...",
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "पिछला",
         "NEXT": "अगला"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "टैग नहीं मिला",
+        "TAG_NOT_FOUND_DESCRIPTION": "आप जिस टैग की तलाश कर रहे हैं, वह नहीं मिला।",
+        "TITLE": "{tag} - रॉब्लॉक्स गाइड्स और समाचार",
+        "DESCRIPTION": "{tag} टैग वाले सभी BloxSwaps लेख ब्राउज़ करें। {tag} से संबंधित गाइड, टिप्स और अपडेट्स खोजें।"
+      },
+      "BREADCRUMBS": {
+        "HOME": "होम",
+        "BLOG": "ब्लॉग"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> लेख",
+        "DEFAULT_TAG_IMAGE_ALT": "बैनर टैग",
+        "DEFAULT_DESCRIPTION": "हर {tag} टैग वाला लेख, नवीनतम पहले। टैग्स विभिन्न गेम्स और श्रेणियों में विषय के अनुसार पोस्ट्स को समूहित करते हैं, ताकि संबंधित गाइड्स चाहे वे कहीं भी प्रकाशित हुई हों, एक साथ रहें।"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "टैग किए गए पोस्ट",
+        "DEFAULT_POST_IMAGE_ALT": "पोस्ट इमेज"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "इस टैग के साथ कोई पोस्ट नहीं मिली।",
+        "BACK_TO_BLOG_LINK": "ब्लॉग पर वापस जाएं"
       }
     },
     "BLOG_AUTHOR": {

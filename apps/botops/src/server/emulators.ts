@@ -12,6 +12,7 @@ import type {
 } from "@botops/src/types/bot-command";
 import type {
   BotWiring,
+  DeleteRequest,
   EmulatorAdbProbe,
   EmulatorFingerprint,
   EmulatorInventory,
@@ -66,7 +67,8 @@ const provisionRequestSchema = z.object({
   template: instanceIndexSchema.optional(),
 });
 
-const renameRequestSchema = z.object({
+// One instance and a name: the new one for a rename, the operator's confirmation for a delete
+const instanceRequestSchema = z.object({
   ip: hostIpSchema,
   index: instanceIndexSchema,
   name: emulatorNameSchema,
@@ -87,7 +89,10 @@ export const parseProvisionRequest = (body: unknown): ProvisionRequest =>
   parseRequest(provisionRequestSchema, body, "a provisioning request");
 
 export const parseRenameRequest = (body: unknown): RenameRequest =>
-  parseRequest(renameRequestSchema, body, "a rename request");
+  parseRequest(instanceRequestSchema, body, "a rename request");
+
+export const parseDeleteRequest = (body: unknown): DeleteRequest =>
+  parseRequest(instanceRequestSchema, body, "a delete request");
 
 export const parseWiringRequest = (
   body: unknown,
@@ -362,6 +367,23 @@ export const renameEmulator = async ({
     emulatorName: name,
   });
   return readData("renameEmulator", jobHandleSchema, ack);
+};
+
+// The bot service is the one that refuses a delete — it holds the roster, so it is the only side
+// that can see a bot still wired into this instance's adb block. Its refusal arrives as a failed
+// ack and comes back to the operator verbatim.
+export const deleteEmulator = async ({
+  ip,
+  index,
+  name,
+}: DeleteRequest): Promise<ProvisionJobHandle> => {
+  const ack = await sendCommand({
+    name: "deleteEmulator",
+    ip,
+    index,
+    emulatorName: name,
+  });
+  return readData("deleteEmulator", jobHandleSchema, ack);
 };
 
 export const probeEmulatorAdb = async (

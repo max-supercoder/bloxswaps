@@ -9,10 +9,13 @@ import { RenameDialog } from "@botops/src/components/emulators/rename-dialog";
 import { WiringDialog } from "@botops/src/components/emulators/wiring-dialog";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import {
+  useDeleteEmulator,
   useEmulatorInventory,
   useHostMetricsHistory,
 } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import { ApiError } from "@botops/src/lib/api/instance";
+import { wiredBot } from "@botops/src/lib/emulator-wiring";
+import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { BotState } from "@botops/src/types/bot-state";
 import type {
   EmulatorInstance,
@@ -49,8 +52,50 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
   const [provisioning, setProvisioning] = useState(false);
   const [renaming, setRenaming] = useState<EmulatorInstance | null>(null);
   const [wiring, setWiring] = useState<EmulatorInstance | null>(null);
+  const openConfirm = useOverlaysStore((state) => state.openConfirm);
+  const remove = useDeleteEmulator();
 
   const onHost = bots.filter((bot) => bot.ip === host.ip);
+
+  // The bot service is what actually refuses a delete — it holds the roster. This says what the
+  // operator is about to lose, and makes them type the instance's name back before it will fire.
+  const confirmDelete = (instance: EmulatorInstance) => {
+    const bot = wiredBot(instance, onHost);
+
+    openConfirm({
+      title: `Delete instance ${instance.index}?`,
+      sub: `MuMu wipes ${instance.name} off ${host.label}. Nothing brings it back — a replacement is a fresh clone of the Template.`,
+      cta: "Delete emulator",
+      confirmText: instance.name,
+      impacts: [
+        {
+          text: "The instance's disk goes with it — its Roblox session, its cookie and everything installed on it",
+          severity: "danger",
+        },
+        bot
+          ? {
+              text: `${bot.name} is wired to this emulator, so the bot service will refuse this until it is rewired`,
+              severity: "danger",
+            }
+          : { text: "No bot on the roster points at it", severity: "ok" },
+        instance.running
+          ? {
+              text: "It is running, so the host shuts it down before deleting it",
+              severity: "warn",
+            }
+          : { text: "It is already shut down", severity: "ok" },
+        {
+          text: `adb port ${instance.stablePort} is freed, and the next emulator created here takes index ${instance.index}`,
+          severity: "warn",
+        },
+      ],
+      onRun: () =>
+        remove.mutate(
+          { index: instance.index, ip: host.ip, name: instance.name },
+          { onSuccess: ({ jobId }) => onJob(jobId) },
+        ),
+    });
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -116,6 +161,7 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
           <InstanceTable
             bots={onHost}
             inventory={data}
+            onDelete={confirmDelete}
             onRename={setRenaming}
             onWire={setWiring}
           />
@@ -146,6 +192,7 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
           host={host}
           instance={wiring}
           onClose={() => setWiring(null)}
+          onStarted={onJob}
         />
       )}
     </div>

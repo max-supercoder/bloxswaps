@@ -28,8 +28,8 @@ So: the bot SSHes and runs `restart-emulator.ps1` (session 0) → it triggers `M
 | `host-metrics.ps1` | 0 (SSH) | One JSON object: host CPU/RAM/disk/GPU + per-emulator adb state. |
 | `make-emulators.ps1` | interactive | Clones new emulators from the template. |
 | `emulator-inventory.ps1` | 0 (SSH) | One JSON object: every instance's name, stable port, adb mode and fingerprint, plus the host's Template and next free index. |
-| `provision-emulator.ps1` | 0 (SSH) | Queues a Provision/Rename job, triggers the task, prints its id; `-Action Status` reads the job back. |
-| `provision-task.ps1` | interactive (`MuMuProvisionInstance`) | Clones, fingerprints, boots and verifies. Rewrites `provision-status.json` after every step. |
+| `provision-emulator.ps1` | 0 (SSH) | Queues a Provision/Rename/Delete job, triggers the task, prints its id; `-Action Status` reads the job back. |
+| `provision-task.ps1` | interactive (`MuMuProvisionInstance`) | Clones, fingerprints, boots and verifies; also renames and deletes. Rewrites `provision-status.json` after every step. |
 | `setup-host.ps1` | interactive, elevated | Installs all of the above to `C:\bloxswaps`, registers the three tasks, opens the firewall. |
 
 `restart-emulator.ps1` prints one of: `OK`, `ADB_REMOTE_DISABLED`, `RESTART_TASK_BUSY`, `ERROR:<msg>`,
@@ -110,6 +110,24 @@ only exists once it has **booted**.
 
 It prints each clone's stable port — that is the `adb_port` to insert in the DB. CPU, RAM, root,
 resolution and GPU mode are inherited from the template; only the fingerprint is re-applied.
+
+## Deleting an emulator
+
+`-Action Delete` rides the same queue as a provision on purpose: MuMu fills the lowest free index, so
+an index freed mid-clone is one the running job already believes it owns. Three things stand between
+a request and a wiped instance:
+
+- **The bot service refuses** an index whose adb block (`16384 + 32*index` .. `+31`) any bot row on
+  that host points at. The DB is the only place that knows an instance is in use.
+- **The Template is refused** by `provision-emulator.ps1` before the job is even queued.
+- **The name is re-checked** by the task against the live instance list. The console sends the name
+  the operator typed, so an inventory that went stale — an index that is now a different emulator —
+  deletes nothing.
+
+It shuts a running guest down first (MuMu deletes the disk out from under it otherwise), verifies the
+index is gone by re-reading the instance list, and drops the instance's portproxy so the next clone
+to land on that index can claim its own stable port. The bot row, if one was ever wired to it, is
+left exactly as it was — deleting an emulator is not decommissioning a bot.
 
 ## Host metrics
 

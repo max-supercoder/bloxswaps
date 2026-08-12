@@ -3,12 +3,14 @@ import { defaultLocale, localePath, locales } from "@bloxswaps/common";
 import * as cma from "./cma";
 import { getUsage } from "./deepl";
 import {
+  asEntryLinks,
+  changedFields,
   checkSource,
   configFor,
-  countCharsByField,
+  describeFields,
+  type EntryLink,
   fetchAlternates,
   findConfig,
-  isEntryLink,
   isTranslatableLocale,
   localeCodeOf,
 } from "./translate-blog";
@@ -19,6 +21,7 @@ import type {
   LocaleStatus,
   PublishState,
   RelatedCoverage,
+  TranslatableField,
 } from "./translate-blog.types";
 
 const localeOf = (entry: CmaEntry) => localeCodeOf(entry);
@@ -88,7 +91,25 @@ export async function getBlogTranslationStatus(
     if (altLocale) byLocale.set(altLocale, alt);
   }
 
+  const [related, usage, translatableFields] = await Promise.all([
+    relatedCoverage(source, cmaToken),
+    deeplUsage(),
+    describeFields(source, cmaToken),
+  ]);
+
   const sourceUpdatedAt = Date.parse(source.sys.updatedAt);
+  const staleEntries = [...byLocale].filter(
+    ([locale, entry]) =>
+      locale !== defaultLocale &&
+      sourceUpdatedAt > Date.parse(entry.sys.updatedAt),
+  );
+  const driftByLocale = await driftSince(
+    source,
+    staleEntries,
+    translatableFields,
+    cmaToken,
+  );
+
   const statuses = locales.map<LocaleStatus>((locale) => {
     const entry = byLocale.get(locale);
     const slug = entry ? slugOf(entry) : null;
@@ -96,6 +117,7 @@ export async function getBlogTranslationStatus(
 
     return {
       locale,
+      drift: driftByLocale.get(locale) ?? [],
       entryId: entry?.sys.id ?? null,
       slug,
       url:
@@ -113,11 +135,6 @@ export async function getBlogTranslationStatus(
     };
   });
 
-  const [related, usage] = await Promise.all([
-    relatedCoverage(source, cmaToken),
-    deeplUsage(),
-  ]);
-
   return {
     sourceEntryId: source.sys.id,
     currentEntryId: entryId,
@@ -125,24 +142,85 @@ export async function getBlogTranslationStatus(
     contentType: config.contentType,
     statuses,
     issues: checkSource(source),
-    translatableFields: countCharsByField(source),
+    translatableFields,
     usage,
     related,
   };
 }
 
+// How far back the version history is read. Each published version carries the
+// entry's full fields, so the response is measured in hundreds of kilobytes —
+// enough history to cover any translation worth updating, not the whole life of
+// the post.
+const SNAPSHOT_DEPTH = 40;
+
 /**
- * Locale coverage of the entries the source links to. A translated post whose
- * author has no entry for that locale falls back to the English author, so a
- * gap here shows as an English byline on a translated page.
+ * What English changed since each stale translation was written, by diffing the
+ * source against the version that was published when the translation ran. This
+ * is what separates "the hero image was swapped" from "the body was rewritten",
+ * so an editor spends a retranslation only on the fields that actually moved.
+ */
+async function driftSince(
+  source: CmaEntry,
+  stale: Array<[string, CmaEntry]>,
+  fields: TranslatableField[],
+  cmaToken: string,
+): Promise<Map<string, string[] | null>> {
+  const drift = new Map<string, string[] | null>();
+  if (!stale.length) return drift;
+
+  // Version history is only written on publish, so a source that has never been
+  // published has none to read. Unreadable history means the panel can't say
+  // what moved, which is a state it already renders — it isn't worth taking the
+  // whole status call down for.
+  const items = await cma
+    .listSnapshots(source.sys.id, SNAPSHOT_DEPTH, cmaToken)
+    .then((page) => page.items)
+    .catch(() => []);
+
+  for (const [locale, entry] of stale) {
+    // The newest version published at or before the translation ran is what it
+    // was translated from.
+    const reference = items.find(
+      (item) => item.sys.createdAt <= entry.sys.updatedAt,
+    );
+    if (!reference) {
+      drift.set(locale, null);
+      continue;
+    }
+
+    const changed = changedFields(reference.snapshot, source);
+    // A child field's own entries live outside the parent's version history.
+    for (const field of fields)
+      if (
+        field.kind === "children" &&
+        field.updatedAt &&
+        field.updatedAt > entry.sys.updatedAt &&
+        !changed.includes(field.id)
+      )
+        changed.push(field.id);
+
+    drift.set(locale, changed);
+  }
+
+  return drift;
+}
+
+/**
+ * Locale coverage of the entries the source links to — one row per linked
+ * entry, so every tag is reported separately. A translated post whose author
+ * has no entry for that locale falls back to the English author, so a gap here
+ * shows as an English byline (or English tag) on a translated page.
  */
 async function relatedCoverage(
   source: CmaEntry,
   cmaToken: string,
 ): Promise<RelatedCoverage[]> {
   const coverage = await Promise.all(
-    configFor(source).localizedLinks.map((field) =>
-      linkCoverage(field, source.fields[field]?.["en-US"], cmaToken),
+    configFor(source).localizedLinks.flatMap((field) =>
+      asEntryLinks(source.fields[field]?.["en-US"]).map((link) =>
+        linkCoverage(field, link, cmaToken),
+      ),
     ),
   );
   return coverage.filter((entry): entry is RelatedCoverage => entry !== null);
@@ -150,11 +228,9 @@ async function relatedCoverage(
 
 async function linkCoverage(
   field: string,
-  link: unknown,
+  link: EntryLink,
   cmaToken: string,
 ): Promise<RelatedCoverage | null> {
-  if (!isEntryLink(link)) return null;
-
   // A link to a deleted entry stays in the field — there's no coverage to
   // report for it, but every other failure is real and worth surfacing.
   const entry = await cma.getEntry(link.sys.id, cmaToken).catch((error) => {

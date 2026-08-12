@@ -21,9 +21,12 @@ export interface TimeoutConfig {
 
 export interface IntervalConfig {
   friendCleanup: number;
+  friendRequestCleanup: number;
+  friendRequestCleanupStagger: number;
   listenerRefresh: number;
   lobbyStatusPoll: number;
   recoveryService: number;
+  pendingRequestSweep: number;
 }
 
 export interface CacheConfig {

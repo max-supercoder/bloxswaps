@@ -49,6 +49,9 @@ importers:
       '@bloxswaps/pubsub':
         specifier: workspace:^
         version: link:../../packages/pubsub
+      '@bloxswaps/roblox':
+        specifier: workspace:^
+        version: file:packages/roblox
       '@nestjs/bullmq':
         specifier: ^11.0.4
         version: 11.0.4(@nestjs/common@11.0.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.0.12)(bullmq@5.73.0)
@@ -588,6 +591,9 @@ importers:
 
   packages/dto:
     dependencies:
+      '@bloxswaps/common':
+        specifier: workspace:^
+        version: link:../common
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../database
@@ -7916,6 +7922,7 @@ snapshots:
 
   '@bloxswaps/dto@file:packages/dto(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
     dependencies:
+      '@bloxswaps/common': file:packages/common(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@types/node': 22.13.11
       class-transformer: 0.5.1
@@ -7931,7 +7938,7 @@ snapshots:
       '@microsoft/signalr': 8.0.7(encoding@0.1.13)
       axios: 1.18.1(debug@4.4.3)
       https-proxy-agent: 7.0.6
-      ws: 8.20.0
+      ws: 8.21.1
     transitivePeerDependencies:
       - bufferutil
       - debug

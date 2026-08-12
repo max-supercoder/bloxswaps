@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Avanzar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}",
     "GOOGLE_PREFERRED_SOURCE": "Establecer BloxSwaps como fuente preferida"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Ver perfil de Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Haz clic en \"Sí, soy yo\" para continuar o en \"No, inténtalo de nuevo\" para introducir un nombre de usuario diferente.",
     "PRESS_ENTER_TO_CONFIRM": "Pulse Intro para confirmar",
+    "METHOD_PROMPT": "¿Cómo te gustaría demostrar que esta cuenta es tuya?",
+    "METHOD_BIO_TITLE": "Añade una frase de contraseña a tu biografía",
+    "METHOD_BIO_DETAIL": "Te proporcionamos una frase para que la pegues en tu perfil de Roblox. Es necesario que tengas un perfil que puedan ver otras personas.",
+    "METHOD_FRIEND_TITLE": "Enviar solicitudes de amistad",
+    "METHOD_FRIEND_DETAIL": "Añade un par de nuestras cuentas como amigos. Funciona incluso si tu perfil está oculto.",
+    "FRIEND_INSTRUCTIONS": "Envía una solicitud de amistad a cada una de las cuentas que aparecen a continuación y, a continuación, pulsa «Verificar». Cancelaremos las solicitudes una vez que hayas iniciado sesión.",
+    "FRIEND_ADD": "Añadir",
+    "FRIEND_STATUS_IDLE": "A la espera de tu solicitud",
+    "FRIEND_STATUS_RECEIVED": "Solicitud recibida",
+    "FRIEND_STATUS_MISSING": "Aún no hay ninguna solicitud",
+    "FRIEND_PROGRESS": "Se han recibido {received} de {total}",
+    "GET_NEW_BOTS": "Seleccionar diferentes cuentas",
+    "FRIEND_CHALLENGE_ERROR": "No hemos podido seleccionar ninguna cuenta para que la añadas. Inténtalo de nuevo dentro de un momento.",
+    "VERIFY_FAILED": "No hemos podido verificar tu cuenta. Inténtalo de nuevo.",
     "VERIFICATION_INSTRUCTIONS": "Para verificar tu cuenta, añade la siguiente contraseña a tu perfil de Roblox:",
     "COPY_PASSPHRASE": "Copiar frase de contraseña",
     "GET_NEW_PASSPHRASE": "Obtener nueva frase de contraseña",
@@ -106,7 +121,6 @@
     "BACK": "Volver",
     "INVALID_USERNAME_ERROR": "Nombre de usuario de Roblox inválido o usuario no encontrado. Por favor, compruébalo e inténtalo de nuevo.",
     "FETCH_PROFILE_ERROR": "Se ha producido un error al recuperar tu perfil de Roblox. Por favor, inténtalo de nuevo.",
-    "USER_NOT_FOUND_ERROR": "Usuario de Roblox no encontrado o error de API.",
     "FETCH_IDENTITY_ERROR": "Error al recuperar la identidad de Roblox (Error {status}). Por favor, inténtalo de nuevo.",
     "CONNECTION_ERROR": "Se ha producido un error al recuperar la identidad de Roblox. Comprueba tu conexión."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Puesto sin título"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Contenido"
+        "TITLE": "Contenido",
+        "ON_THIS_PAGE": "En esta página",
+        "SECTION_NUMBER": "Sección {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> leer",
+        "PROGRESS_LABEL": "Progreso de la lectura",
+        "SHOW_MORE": "Mostrar {count, number} más",
+        "SHOW_LESS": "Mostrar menos"
       },
       "ALSO_READ": {
         "TITLE": "Lee también",
-        "VIEW_MORE": "Ver más"
+        "VIEW_MORE": "Ver más",
+        "PREVIOUS": "Artículo anterior",
+        "NEXT": "Siguiente artículo"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Volver al blog",
-        "SUMMARY_LABEL": "Resumen rápido",
+        "SUMMARY_LABEL": "Resumen del artículo",
         "DEFAULT_COVER_IMAGE_ALT": "Imagen de portada",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Por ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "También le puede ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
-        "ARTICLE_BADGE": "Artículo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada",
-        "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes"
+        "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes",
+        "TAGS_LABEL": "Etiquetado con"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo Vista Previa Activo",
         "DESCRIPTION": "Está viendo el borrador del contenido."
+      },
+      "FEEDBACK": {
+        "QUESTION": "¿Te ha resultado útil este artículo?",
+        "YES": "Sí",
+        "NO": "No",
+        "THANKS_POSITIVE": "Gracias, me alegro de que te haya servido de ayuda.",
+        "THANKS_NEGATIVE": "Gracias, nos pondremos con ello."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Artículos anteriores",
         "NEXT": "Próximos artículos"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Guías de búsqueda, valores, códigos...",
@@ -826,7 +844,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
-        "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo",
         "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Siguiente"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etiqueta no encontrada",
+        "TAG_NOT_FOUND_DESCRIPTION": "No se ha encontrado la etiqueta que buscas.",
+        "TITLE": "{tag} - Guías y noticias de Roblox",
+        "DESCRIPTION": "Explora todos los artículos de BloxSwaps etiquetados con {tag}. Encuentra guías, consejos y novedades relacionadas con {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Artículos de <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner de etiquetas",
+        "DEFAULT_DESCRIPTION": "Todos los artículos etiquetados con {tag}, ordenados de más reciente a más antiguo. Las etiquetas agrupan las publicaciones por tema, independientemente del juego o la categoría, de modo que las guías relacionadas permanecen juntas independientemente de dónde se hayan publicado."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Publicaciones etiquetadas",
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No se han encontrado entradas con esta etiqueta.",
+        "BACK_TO_BLOG_LINK": "Volver al blog"
       }
     },
     "BLOG_AUTHOR": {

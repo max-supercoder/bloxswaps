@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Вперёд на {count, number} страниц",
       "PAGED_TITLE": "{title} — Страница {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
     "GOOGLE_PREFERRED_SOURCE": "Установите BloxSwaps в качестве предпочтительного источника"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Просмотр профиля Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Нажмите \"Да, это я\", чтобы продолжить, или \"Нет, попробуйте еще раз\", чтобы ввести другое имя пользователя.",
     "PRESS_ENTER_TO_CONFIRM": "Нажмите Enter, чтобы подтвердить.",
+    "METHOD_PROMPT": "Как вы хотите подтвердить, что этот аккаунт принадлежит вам?",
+    "METHOD_BIO_TITLE": "Добавьте парольную фразу в свою биографию",
+    "METHOD_BIO_DETAIL": "Мы предоставляем вам фразу, которую нужно вставить в ваш профиль Roblox. Необходим профиль, доступный для просмотра другими пользователями.",
+    "METHOD_FRIEND_TITLE": "Отправлять запросы на добавление в друзья",
+    "METHOD_FRIEND_DETAIL": "Добавьте в друзья несколько наших аккаунтов. Работает даже если ваш профиль скрыт.",
+    "FRIEND_INSTRUCTIONS": "Отправьте запрос на добавление в друзья каждому из указанных ниже аккаунтов, а затем нажмите «Подтвердить». Мы отменим эти запросы, как только вы войдете в систему.",
+    "FRIEND_ADD": "Добавить",
+    "FRIEND_STATUS_IDLE": "Ждем вашего запроса",
+    "FRIEND_STATUS_RECEIVED": "Запрос получен",
+    "FRIEND_STATUS_MISSING": "Запросов пока нет",
+    "FRIEND_PROGRESS": "Получено {received} из {total}",
+    "GET_NEW_BOTS": "Выберите разные учетные записи",
+    "FRIEND_CHALLENGE_ERROR": "Нам не удалось выбрать учетные записи для добавления. Пожалуйста, повторите попытку через некоторое время.",
+    "VERIFY_FAILED": "Нам не удалось подтвердить вашу учетную запись. Пожалуйста, попробуйте ещё раз.",
     "VERIFICATION_INSTRUCTIONS": "Чтобы подтвердить свой аккаунт, добавьте в свой профиль Roblox следующую кодовую фразу:",
     "COPY_PASSPHRASE": "Копирование парольной фразы",
     "GET_NEW_PASSPHRASE": "Получите новую парольную фразу",
@@ -106,7 +121,6 @@
     "BACK": "Назад",
     "INVALID_USERNAME_ERROR": "Неверное имя пользователя Roblox или пользователь не найден. Пожалуйста, проверьте и попробуйте снова.",
     "FETCH_PROFILE_ERROR": "Произошла ошибка при получении вашего профиля Roblox. Пожалуйста, попробуйте еще раз.",
-    "USER_NOT_FOUND_ERROR": "Пользователь Roblox не найден или ошибка API.",
     "FETCH_IDENTITY_ERROR": "Не удалось получить идентификатор Roblox (ошибка {status}). Пожалуйста, попробуйте еще раз.",
     "CONNECTION_ERROR": "Произошла ошибка при получении идентификационных данных Roblox. Проверьте соединение."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Пост без названия"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Содержание"
+        "TITLE": "Содержание",
+        "ON_THIS_PAGE": "На этой странице",
+        "SECTION_NUMBER": "Раздел {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> читать",
+        "PROGRESS_LABEL": "Прогресс чтения",
+        "SHOW_MORE": "Показать {count, number} больше",
+        "SHOW_LESS": "Показать меньше"
       },
       "ALSO_READ": {
         "TITLE": "Читайте также",
-        "VIEW_MORE": "Показать больше"
+        "VIEW_MORE": "Показать больше",
+        "PREVIOUS": "Предыдущая статья",
+        "NEXT": "Следующая статья"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Назад к блогу",
-        "SUMMARY_LABEL": "Краткое резюме",
+        "SUMMARY_LABEL": "Краткое содержание статьи",
         "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Автор",
-        "BY_AUTHOR_PREFIX": "По ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Вам также может ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "понравиться",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Последние ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "статьи",
-        "ARTICLE_BADGE": "Статья",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста",
-        "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>"
+        "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>",
+        "TAGS_LABEL": "Теги"
       },
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",
         "DESCRIPTION": "Вы просматриваете проект содержания."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Была ли эта статья полезной?",
+        "YES": "Да",
+        "NO": "Нет",
+        "THANKS_POSITIVE": "Спасибо, рад, что это помогло.",
+        "THANKS_NEGATIVE": "Спасибо, мы над этим поработаем."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Предыдущие статьи",
         "NEXT": "Следующие статьи"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Руководства по поиску, значения, коды...",
@@ -826,7 +844,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
-        "DEFAULT_POST_IMAGE_ALT": "Разместить изображение",
+        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи",
         "UNKNOWN_DATE": "Неизвестная дата"
       },
       "NO_POSTS": {
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Предыдущий",
         "NEXT": "Следующий"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Тег не найден",
+        "TAG_NOT_FOUND_DESCRIPTION": "Не удалось найти тег, который вы ищете.",
+        "TITLE": "{tag} — Руководства и новости Roblox",
+        "DESCRIPTION": "Просмотрите все статьи BloxSwaps с тегом {tag}. Найдите руководства, советы и обновления, связанные с {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Главная",
+        "BLOG": "Блог"
+      },
+      "HERO": {
+        "TITLE": "Статьи <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Баннер с тегами",
+        "DEFAULT_DESCRIPTION": "Все статьи с тегом {tag}, сначала самые новые. Теги группируют публикации по темам, независимо от игр и категорий, поэтому связанные руководства остаются вместе, независимо от того, где они были опубликованы."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Посты с тегом",
+        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "По этому тегу не найдено ни одного сообщения.",
+        "BACK_TO_BLOG_LINK": "Назад к блогу"
       }
     },
     "BLOG_AUTHOR": {

@@ -2,6 +2,7 @@ import {
   APIS_HOST,
   ASSET_THUMBNAIL_SIZE,
   BLOCKED_USERS_PAGE_SIZE,
+  FRIEND_REQUEST_PAGE_SIZE,
   FRIENDS_HOST,
   GAMEJOIN_HOST,
   GAMES_HOST,
@@ -19,7 +20,9 @@ import { FriendRequestListener } from "./notifications";
 import type {
   AuthenticatedUser,
   Friend,
+  FriendStatus,
   JoinProbe,
+  PendingFriendRequest,
   PrivateServer,
   RobloxClientConfig,
   UserInfo,
@@ -29,6 +32,11 @@ import type {
 
 interface ListEnvelope<T> {
   data?: T[];
+}
+
+interface FriendRequestsPage {
+  data?: PendingFriendRequest[];
+  nextPageCursor?: string | null;
 }
 
 interface BlockedUsersPage {
@@ -176,6 +184,28 @@ export class RobloxClient {
     });
   }
 
+  /**
+   * One page of the account's pending received friend requests. The poll beside the notification
+   * socket wants only the recent tail and ignores the cursor; the cleanup sweep pages the lot.
+   * `/v1/my/friends/requests` bills against a 100-per-60s per-account bucket.
+   */
+  async getFriendRequests(
+    cookie: string,
+    cursor = "",
+    limit: number = FRIEND_REQUEST_PAGE_SIZE,
+  ): Promise<{ requests: PendingFriendRequest[]; nextCursor: string | null }> {
+    const { data } = await request<FriendRequestsPage>(this.ctx, {
+      host: FRIENDS_HOST,
+      path: `/v1/my/friends/requests?limit=${limit}&cursor=${encodeURIComponent(cursor)}`,
+      method: "GET",
+      cookie,
+    });
+    return {
+      requests: data.data ?? [],
+      nextCursor: data.nextPageCursor ?? null,
+    };
+  }
+
   async acceptFriendRequest(userId: number, cookie: string): Promise<void> {
     await request(this.ctx, {
       host: FRIENDS_HOST,
@@ -184,6 +214,35 @@ export class RobloxClient {
       cookie,
       needsCsrf: true,
     });
+  }
+
+  async declineFriendRequest(userId: number, cookie: string): Promise<void> {
+    await request(this.ctx, {
+      host: FRIENDS_HOST,
+      path: `/v1/users/${userId}/decline-friend-request`,
+      method: "POST",
+      cookie,
+      needsCsrf: true,
+      body: {},
+    });
+  }
+
+  /**
+   * Friendship state between the cookie's own account and each id. Answers "did this user send us a
+   * request" in one call, which the paginated request list cannot — its sortOrder is not by sentAt.
+   */
+  async getFriendStatuses(
+    userId: number,
+    targetUserIds: number[],
+    cookie: string,
+  ): Promise<FriendStatus[]> {
+    const { data } = await request<ListEnvelope<FriendStatus>>(this.ctx, {
+      host: FRIENDS_HOST,
+      path: `/v1/users/${userId}/friends/statuses?userIds=${targetUserIds.join(",")}`,
+      method: "GET",
+      cookie,
+    });
+    return data.data ?? [];
   }
 
   watchFriendRequests(cookie: string): FriendRequestListener {

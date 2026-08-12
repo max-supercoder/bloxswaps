@@ -7,7 +7,9 @@ import type {
   BlogPageItem,
   FeaturedBlogItem,
   RelatedPostItem,
+  ResolvedArticleCta,
   ResolvedFaqItem,
+  ResolvedPostTag,
 } from "./types";
 
 // Contentful returns UNRESOLVABLE_LINK errors (e.g. an alternate that points at an
@@ -29,6 +31,9 @@ async function queryWithPartialData<T>(
 
 const CONTENTFUL_PAGE_SIZE = 100;
 const MAX_CONTENTFUL_PAGES = 20;
+
+// Contentful's per-request ceiling — a category/tag never links more posts than this.
+const LINKED_POSTS_LIMIT = 1000;
 
 async function fetchAllBlogPosts(locale: string, preview = false) {
   const client = getContentfulClient({ preview });
@@ -172,7 +177,7 @@ async function fetchCategoryPostItems(
       categorySlug,
       preview,
       locale,
-      limit: 1000,
+      limit: LINKED_POSTS_LIMIT,
     });
     return (
       result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection?.items?.filter(
@@ -181,6 +186,48 @@ async function fetchCategoryPostItems(
     );
   } catch (error) {
     console.error(`Error fetching category posts:`, error);
+    return [];
+  }
+}
+
+async function fetchTag(tagSlug: string, locale: string) {
+  const client = getContentfulClient({ preview: false });
+  try {
+    const result = await client.GetTagBySlug({
+      slug: tagSlug,
+      preview: false,
+      locale,
+    });
+    return result.tagCollection?.items?.[0] ?? null;
+  } catch (error) {
+    console.error(`Error fetching tag ${tagSlug} (locale: ${locale}):`, error);
+    return null;
+  }
+}
+
+async function fetchTagPostItems(
+  tagSlug: string,
+  locale: string,
+  preview: boolean,
+) {
+  const client = getContentfulClient({ preview });
+  try {
+    const result = await client.GetBlogPostsByTag({
+      tagSlug,
+      preview,
+      locale,
+      limit: LINKED_POSTS_LIMIT,
+    });
+    return (
+      result.tagCollection?.items?.[0]?.linkedFrom?.entryCollection?.items?.filter(
+        isBlogPost,
+      ) || []
+    );
+  } catch (error) {
+    console.error(
+      `Error fetching tag posts for ${tagSlug} (locale: ${locale}):`,
+      error,
+    );
     return [];
   }
 }
@@ -205,7 +252,7 @@ const cachedGetAllBlogPosts = unstable_cache(
 );
 
 const cachedGetBlogPost = unstable_cache(
-  (slug: string, locale: string) => fetchBlogPost(slug, locale),
+  fetchBlogPost,
   ["contentful-blog-post", String(ALTERNATES_LIMIT)],
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
@@ -222,7 +269,7 @@ const cachedGetFeaturedPosts = unstable_cache(
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
-const cachedGetAllCategories = unstable_cache(
+const getAllCategories = unstable_cache(
   fetchAllCategories,
   ["contentful-all-categories"],
   { tags: ["contentful-categories"], revalidate: REVALIDATE_PERIOD },
@@ -249,7 +296,20 @@ const cachedGetCategoryPostItems = unstable_cache(
   },
 );
 
-const getAllCategories = (locale: string) => cachedGetAllCategories(locale);
+const cachedGetTag = unstable_cache(fetchTag, ["contentful-tag"], {
+  tags: ["contentful-tags"],
+  revalidate: REVALIDATE_PERIOD,
+});
+
+const cachedGetTagPostItems = unstable_cache(
+  (tagSlug: string, locale: string) =>
+    fetchTagPostItems(tagSlug, locale, false),
+  ["contentful-tag-post-items"],
+  {
+    tags: ["contentful-blog-list", "contentful-tags"],
+    revalidate: REVALIDATE_PERIOD,
+  },
+);
 
 const getAllBlogPosts = (locale: string, preview = false) =>
   preview ? fetchAllBlogPosts(locale, true) : cachedGetAllBlogPosts(locale);
@@ -286,7 +346,9 @@ const getBlogPost = async (
     const post = result?.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
   }
-  return cachedGetBlogPost(slug, locale);
+  // A cached miss would keep a post published after that key was written 404ing
+  // for a full day, so a miss is confirmed against Contentful before it counts.
+  return (await cachedGetBlogPost(slug, locale)) ?? fetchBlogPost(slug, locale);
 };
 
 const getLatestPosts = async (
@@ -355,6 +417,43 @@ const getCategoryPosts = async (
   return items.filter((item) => item.language?.code === locale);
 };
 
+const getTagForLocale = async (
+  tagSlug: string,
+  locale: string,
+  preview: boolean,
+) => {
+  if (preview) {
+    const client = getContentfulClient({ preview: true });
+    const result = await client.GetTagBySlug({
+      slug: tagSlug,
+      preview: true,
+      locale,
+    });
+    return result.tagCollection?.items?.[0] ?? null;
+  }
+  return cachedGetTag(tagSlug, locale);
+};
+
+const getTag = async (tagSlug: string, locale: string, preview = false) => {
+  const tag = await getTagForLocale(tagSlug, locale, preview);
+  if (tag || locale === routing.defaultLocale) return tag;
+  return getTagForLocale(tagSlug, routing.defaultLocale, preview);
+};
+
+const getTagPostItems = (tagSlug: string, locale: string, preview: boolean) =>
+  preview
+    ? fetchTagPostItems(tagSlug, locale, true)
+    : cachedGetTagPostItems(tagSlug, locale);
+
+const getTagPosts = async (
+  tagSlug: string,
+  locale: string,
+  preview = false,
+) => {
+  const items = await getTagPostItems(tagSlug, locale, preview);
+  return items.filter((item) => item.language?.code === locale);
+};
+
 // same-category posts the sidebar "Also Read" widget lists
 const RELATED_POSTS_LIMIT = 5;
 
@@ -376,6 +475,25 @@ const getRelatedPosts = async (
 export function getFaqItems(post: BlogPageItem): ResolvedFaqItem[] {
   return (post?.faqCollection?.items ?? []).filter(
     (item): item is ResolvedFaqItem => !!item?.question && !!item.answer,
+  );
+}
+
+export function getArticleCta(post: BlogPageItem): ResolvedArticleCta | null {
+  const entries = post?.body?.links?.entries;
+  return (
+    [...(entries?.block ?? []), ...(entries?.inline ?? [])].find(
+      (entry): entry is ResolvedArticleCta =>
+        entry?.__typename === "Cta" &&
+        !!entry.title &&
+        !!entry.buttonLabel &&
+        !!entry.url,
+    ) ?? null
+  );
+}
+
+export function getPostTags(post: BlogPageItem): ResolvedPostTag[] {
+  return (post?.tagsCollection?.items ?? []).filter(
+    (item): item is ResolvedPostTag => !!item?.title && !!item.slug,
   );
 }
 
@@ -411,4 +529,6 @@ export {
   getFeaturedPosts,
   getLatestPosts,
   getRelatedPosts,
+  getTag,
+  getTagPosts,
 };

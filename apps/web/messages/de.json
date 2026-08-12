@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "{count, number} Seiten vor",
       "PAGED_TITLE": "{title} – Seite {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# Beitrag} other {# Beiträge}}",
     "GOOGLE_PREFERRED_SOURCE": "BloxSwaps als bevorzugte Quelle festlegen"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Roblox-Profil ansehen",
     "CONFIRM_ACCOUNT_MESSAGE": "Klicken Sie auf \"Ja, ich bin es\", um fortzufahren, oder auf \"Nein, versuchen Sie es erneut\", um einen anderen Benutzernamen einzugeben.",
     "PRESS_ENTER_TO_CONFIRM": "Bestätigen Sie mit Enter",
+    "METHOD_PROMPT": "Wie möchten Sie nachweisen, dass dieses Konto Ihnen gehört?",
+    "METHOD_BIO_TITLE": "Fügen Sie Ihrer Biografie eine Passphrase hinzu",
+    "METHOD_BIO_DETAIL": "Wir geben dir einen Text, den du in dein Roblox-Profil einfügen kannst. Dazu benötigst du ein Profil, das andere Nutzer einsehen können.",
+    "METHOD_FRIEND_TITLE": "Freundschaftsanfragen senden",
+    "METHOD_FRIEND_DETAIL": "Füge ein paar unserer Konten als Freunde hinzu. Funktioniert auch, wenn dein Profil verborgen ist.",
+    "FRIEND_INSTRUCTIONS": "Sende an jedes der unten aufgeführten Konten eine Freundschaftsanfrage und klicke anschließend auf „Bestätigen“. Wir werden die Anfragen stornieren, sobald du dich angemeldet hast.",
+    "FRIEND_ADD": "Hinzufügen",
+    "FRIEND_STATUS_IDLE": "Ich warte auf Ihre Anfrage",
+    "FRIEND_STATUS_RECEIVED": "Anfrage erhalten",
+    "FRIEND_STATUS_MISSING": "Noch keine Anfrage",
+    "FRIEND_PROGRESS": "{received} von {total} erhalten",
+    "GET_NEW_BOTS": "Verschiedene Konten auswählen",
+    "FRIEND_CHALLENGE_ERROR": "Wir konnten keine Konten zum Hinzufügen für Sie auswählen. Bitte versuchen Sie es in Kürze erneut.",
+    "VERIFY_FAILED": "Wir konnten Ihr Konto nicht verifizieren. Bitte versuchen Sie es erneut.",
     "VERIFICATION_INSTRUCTIONS": "Um Ihr Konto zu verifizieren, fügen Sie bitte die folgende Passphrase zu Ihrem Roblox-Profil hinzu:",
     "COPY_PASSPHRASE": "Passphrase kopieren",
     "GET_NEW_PASSPHRASE": "Neue Passphrase abrufen",
@@ -106,7 +121,6 @@
     "BACK": "Zurück",
     "INVALID_USERNAME_ERROR": "Ungültiger Roblox-Benutzername oder Benutzer nicht gefunden. Bitte überprüfe das und versuche es erneut.",
     "FETCH_PROFILE_ERROR": "Beim Abrufen deines Roblox-Profils ist ein Fehler aufgetreten. Bitte versuche es erneut.",
-    "USER_NOT_FOUND_ERROR": "Roblox-Benutzer nicht gefunden oder API-Fehler.",
     "FETCH_IDENTITY_ERROR": "Roblox-Identität konnte nicht abgerufen werden (Fehler {status}). Bitte versuche es erneut.",
     "CONNECTION_ERROR": "Beim Abrufen der Roblox-Identität ist ein Fehler aufgetreten. Überprüfe deine Verbindung."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Unbenannter Beitrag"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Inhalt"
+        "TITLE": "Inhalt",
+        "ON_THIS_PAGE": "Auf dieser Seite",
+        "SECTION_NUMBER": "Abschnitt {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> lesen",
+        "PROGRESS_LABEL": "Lesefortschritt",
+        "SHOW_MORE": "Mehr anzeigen {count, number}",
+        "SHOW_LESS": "Weniger anzeigen"
       },
       "ALSO_READ": {
         "TITLE": "Lesen Sie auch",
-        "VIEW_MORE": "Mehr anzeigen"
+        "VIEW_MORE": "Mehr anzeigen",
+        "PREVIOUS": "Vorheriger Artikel",
+        "NEXT": "Nächster Artikel"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Zurück zu Blog",
-        "SUMMARY_LABEL": "Kurzzusammenfassung",
+        "SUMMARY_LABEL": "Zusammenfassung des Artikels",
         "DEFAULT_COVER_IMAGE_ALT": "Blogpost-Titelbild",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Von ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Das könnte Sie auch ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interessieren",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Neueste ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikel",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild zum Beitrag",
-        "FAQ_TITLE": "Häufig gestellte <accent>Fragen</accent>"
+        "FAQ_TITLE": "Häufig gestellte <accent>Fragen</accent>",
+        "TAGS_LABEL": "Getaggt mit"
       },
       "PREVIEW_MODE": {
         "TITLE": "Vorschaumodus aktiv",
         "DESCRIPTION": "Sie sehen den Entwurf des Inhalts."
+      },
+      "FEEDBACK": {
+        "QUESTION": "War dieser Artikel hilfreich?",
+        "YES": "Ja",
+        "NO": "Nein",
+        "THANKS_POSITIVE": "Danke, schön, dass es geholfen hat.",
+        "THANKS_NEGATIVE": "Danke, wir kümmern uns darum."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Vorherige Artikel",
         "NEXT": "Nächste Artikel"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# Artikel} other {# Artikel}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Guides, Werte, Codes suchen...",
@@ -826,16 +844,41 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",
-        "DEFAULT_POST_IMAGE_ALT": "Bild posten",
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild",
         "UNKNOWN_DATE": "Unbekanntes Datum"
       },
       "NO_POSTS": {
         "MESSAGE": "Es wurden keine Beiträge in dieser Kategorie gefunden.",
-        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
       },
       "PAGINATION": {
         "PREVIOUS": "Vorherige",
         "NEXT": "Weiter"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag nicht gefunden",
+        "TAG_NOT_FOUND_DESCRIPTION": "Das gesuchte Tag wurde nicht gefunden.",
+        "TITLE": "{tag} – Roblox-Anleitungen & Neuigkeiten",
+        "DESCRIPTION": "Alle BloxSwaps-Artikel mit dem Tag {tag} anzeigen. Hier finden Sie Anleitungen, Tipps und Neuigkeiten zu {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Startseite",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> Artikel",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag-Banner",
+        "DEFAULT_DESCRIPTION": "Alle Artikel mit dem Tag {tag}, die neuesten zuerst. Tags gruppieren Beiträge nach Themen über Spiele und Kategorien hinweg, sodass verwandte Anleitungen zusammenbleiben, unabhängig davon, wo sie veröffentlicht wurden."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Beiträge mit dem Tag",
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Es wurden keine Beiträge mit diesem Tag gefunden.",
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
       }
     },
     "BLOG_AUTHOR": {
@@ -858,11 +901,11 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel von",
-        "DEFAULT_POST_IMAGE_ALT": "Artikelbild"
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild"
       },
       "NO_POSTS": {
         "MESSAGE": "Keine Artikel für diesen Autor gefunden.",
-        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
       },
       "PAGINATION": {
         "PREVIOUS": "Vorherige",

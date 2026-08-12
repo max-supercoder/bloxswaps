@@ -354,10 +354,12 @@
   --color-darkBlue: #0e111b;
   --color-dark-blue-two: #11141e;
   --color-blueGrey: #23283a;
+  --color-panel: #131521;
   --color-inputColor: #151824;
   --color-custom-gray: rgba(25, 29, 41, 0.45);
   --color-grey: #323a51;
   --color-discord: #5865F2;
+  --color-coral: #f16a6a;
 
   --background-image-custom-radial: radial-gradient(47.97% 135.63% at 82.56% 100%,
       rgba(234, 56, 77, 0.15) 0%,

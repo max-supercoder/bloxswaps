@@ -1,16 +1,20 @@
-import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
+import type { Locale } from "@web/src/i18n/utils";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { RelatedPostItem } from "../_utils/types";
+import { AlsoReadCarousel } from "./AlsoReadCarousel";
+import { PublishedDate } from "./PublishedDate";
 
 interface AlsoReadProps {
   posts: RelatedPostItem[];
-  locale: string;
+  locale: Locale;
   localePrefix: string;
   title: string;
   categorySlug?: string | null;
   viewMoreLabel: string;
+  previousLabel: string;
+  nextLabel: string;
 }
 
 export default function AlsoRead({
@@ -20,67 +24,61 @@ export default function AlsoRead({
   title,
   categorySlug,
   viewMoreLabel,
+  previousLabel,
+  nextLabel,
 }: AlsoReadProps) {
+  if (posts.length === 0) return null;
+
   return (
-    <section className="bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6">
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="text-xl font-bold text-white">{title}</h2>
-
-        {categorySlug && (
-          <Link
-            className="group shrink-0 inline-flex items-center gap-1 rounded-lg border border-blueGrey/20 px-2.5 py-1.5 text-xs font-semibold text-white/70 transition-colors hover:border-accent/40 hover:text-accent-hover"
-            href={`/${localePrefix}blog/category/${categorySlug}` as Route}
-          >
-            {viewMoreLabel}
-            <CaretRightIcon
-              className="transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180"
-              size={14}
-              weight="bold"
-            />
-          </Link>
-        )}
-      </div>
-
-      <ul className="space-y-4">
+    <section className="rounded-xl border border-white/8 bg-panel p-5">
+      <AlsoReadCarousel
+        nextLabel={nextLabel}
+        previousLabel={previousLabel}
+        title={title}
+        viewMore={
+          categorySlug && (
+            <Link
+              className="shrink-0 text-xs font-semibold text-muted underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline"
+              href={`/${localePrefix}blog/category/${categorySlug}` as Route}
+            >
+              {viewMoreLabel}
+            </Link>
+          )
+        }
+      >
         {posts.map((post) => (
-          <li key={post.sys.id}>
-            <article className="group relative flex items-start gap-3">
+          <article
+            key={post.sys.id}
+            className="group relative flex w-full shrink-0 snap-start flex-col"
+          >
+            <div className="relative mb-3 aspect-2/1 grow overflow-hidden rounded-lg bg-overlay">
               {post.image?.url && (
-                <div className="relative w-20 h-16 shrink-0 overflow-hidden rounded-lg">
-                  <Image
-                    fill
-                    alt={post.image.title || post.title || ""}
-                    className="object-contain transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                    sizes="80px"
-                    src={post.image.url}
-                  />
-                </div>
+                <Image
+                  fill
+                  alt={post.image.title || post.title || ""}
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  sizes="(min-width: 1280px) 328px, 100vw"
+                  src={post.image.url}
+                />
               )}
-              <div className="min-w-0">
-                <h3 className="text-sm font-medium leading-snug line-clamp-2">
-                  <Link
-                    className="text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0"
-                    href={`/${localePrefix}blog/${post.slug}` as Route}
-                  >
-                    {post.title}
-                  </Link>
-                </h3>
-                {post.sys.firstPublishedAt && (
-                  <p className="text-xs text-white/50 mt-1">
-                    <time dateTime={post.sys.firstPublishedAt}>
-                      {new Date(post.sys.firstPublishedAt).toLocaleDateString(
-                        locale,
-                        { year: "numeric", month: "short", day: "numeric" },
-                      )}
-                    </time>
-                  </p>
-                )}
-              </div>
-            </article>
-          </li>
+            </div>
+            <p className="line-clamp-2 text-sm font-semibold leading-snug">
+              <Link
+                className="text-foreground transition-colors duration-200 after:absolute after:inset-0 group-hover:text-accent-hover"
+                href={`/${localePrefix}blog/${post.slug}` as Route}
+              >
+                {post.title}
+              </Link>
+            </p>
+            <PublishedDate
+              className="mt-1 block text-xs text-muted"
+              date={post.sys.firstPublishedAt}
+              locale={locale}
+            />
+          </article>
         ))}
-      </ul>
+      </AlsoReadCarousel>
     </section>
   );
 }

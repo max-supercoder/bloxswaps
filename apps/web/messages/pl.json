@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Przejdź o {count, number} stron dalej",
       "PAGED_TITLE": "{title} – Strona {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}",
     "GOOGLE_PREFERRED_SOURCE": "Ustaw BloxSwaps jako preferowane źródło"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Zobacz profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Kliknij \"Tak, to ja\", aby kontynuować lub \"Nie, spróbuj ponownie\", aby wprowadzić inną nazwę użytkownika.",
     "PRESS_ENTER_TO_CONFIRM": "Naciśnij Enter, aby potwierdzić",
+    "METHOD_PROMPT": "W jaki sposób chcesz potwierdzić, że to konto należy do Ciebie?",
+    "METHOD_BIO_TITLE": "Dodaj hasło do swojego profilu",
+    "METHOD_BIO_DETAIL": "Podajemy frazę, którą należy wkleić do profilu w serwisie Roblox. Wymagany jest profil widoczny dla innych użytkowników.",
+    "METHOD_FRIEND_TITLE": "Wysyłaj zaproszenia do znajomych",
+    "METHOD_FRIEND_DETAIL": "Dodaj kilka naszych kont do listy znajomych. Działa nawet wtedy, gdy Twój profil jest ukryty.",
+    "FRIEND_INSTRUCTIONS": "Wyślij zaproszenie do znajomych na każde z poniższych kont, a następnie naciśnij „Zweryfikuj”. Anulujemy te zaproszenia po zalogowaniu się.",
+    "FRIEND_ADD": "Dodaj",
+    "FRIEND_STATUS_IDLE": "Czekamy na Twoje zaproszenie",
+    "FRIEND_STATUS_RECEIVED": "Zaproszenie otrzymane",
+    "FRIEND_STATUS_MISSING": "Nie ma jeszcze zaproszenia",
+    "FRIEND_PROGRESS": "Otrzymano {received} z {total}",
+    "GET_NEW_BOTS": "Wybierz różne konta",
+    "FRIEND_CHALLENGE_ERROR": "Nie udało nam się wybrać kont, które można dodać. Spróbuj ponownie za chwilę.",
+    "VERIFY_FAILED": "Nie udało nam się zweryfikować Twojego konta. Spróbuj ponownie.",
     "VERIFICATION_INSTRUCTIONS": "Aby zweryfikować swoje konto, dodaj następujące hasło do swojego profilu Roblox:",
     "COPY_PASSPHRASE": "Kopiowanie hasła",
     "GET_NEW_PASSPHRASE": "Pobierz nowe hasło",
@@ -106,7 +121,6 @@
     "BACK": "Powrót",
     "INVALID_USERNAME_ERROR": "Nieprawidłowa nazwa użytkownika Roblox lub nie znaleziono użytkownika. Sprawdź i spróbuj ponownie.",
     "FETCH_PROFILE_ERROR": "Wystąpił błąd podczas pobierania profilu Roblox. Spróbuj ponownie.",
-    "USER_NOT_FOUND_ERROR": "Nie znaleziono użytkownika Roblox lub błąd API.",
     "FETCH_IDENTITY_ERROR": "Nie udało się pobrać tożsamości Roblox (błąd {status}). Spróbuj ponownie.",
     "CONNECTION_ERROR": "Wystąpił błąd podczas pobierania tożsamości Roblox. Sprawdź połączenie."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Post bez tytułu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Zawartość"
+        "TITLE": "Zawartość",
+        "ON_THIS_PAGE": "Na tej stronie",
+        "SECTION_NUMBER": "Sekcja {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> przeczytaj",
+        "PROGRESS_LABEL": "Postęp czytania",
+        "SHOW_MORE": "Pokaż {count, number} więcej",
+        "SHOW_LESS": "Pokaż mniej"
       },
       "ALSO_READ": {
         "TITLE": "Przeczytaj również",
-        "VIEW_MORE": "Zobacz więcej"
+        "VIEW_MORE": "Zobacz więcej",
+        "PREVIOUS": "Poprzedni artykuł",
+        "NEXT": "Następny artykuł"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Powrót do bloga",
-        "SUMMARY_LABEL": "Krótkie podsumowanie",
+        "SUMMARY_LABEL": "Podsumowanie artykułu",
         "DEFAULT_COVER_IMAGE_ALT": "Obraz okładki posta na blogu",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Przez ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Może Ci się również ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "spodobać",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Najnowsze ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artykuły",
-        "ARTICLE_BADGE": "Artykuł",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Powiązany obraz postu",
-        "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>"
+        "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>",
+        "TAGS_LABEL": "Oznaczone tagiem"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktywny tryb podglądu",
         "DESCRIPTION": "Przeglądasz wersję roboczą treści."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Czy ten artykuł był pomocny?",
+        "YES": "Tak",
+        "NO": "Nie",
+        "THANKS_POSITIVE": "Dzięki, cieszę się, że to pomogło.",
+        "THANKS_NEGATIVE": "Dziękujemy, zajmiemy się tym."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Poprzednie artykuły",
         "NEXT": "Kolejne artykuły"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Przeszukaj przewodniki, wartości, kody...",
@@ -826,7 +844,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty w",
-        "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu",
         "UNKNOWN_DATE": "Nieznana data"
       },
       "NO_POSTS": {
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Poprzedni",
         "NEXT": "Następny"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Nie znaleziono tagu",
+        "TAG_NOT_FOUND_DESCRIPTION": "Nie znaleziono szukanego tagu.",
+        "TITLE": "{tag} – Poradniki i aktualności dotyczące Roblox",
+        "DESCRIPTION": "Przejrzyj wszystkie artykuły BloxSwaps oznaczone tagiem {tag}. Znajdź poradniki, wskazówki i aktualizacje związane z {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Artykuły <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Baner z tagami",
+        "DEFAULT_DESCRIPTION": "Wszystkie artykuły oznaczone tagiem {tag}, najnowsze na początku. Tagi grupują posty według tematu w różnych grach i kategoriach, dzięki czemu powiązane poradniki pozostają razem niezależnie od miejsca publikacji."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posty oznaczone tagiem",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nie znaleziono wpisów z tym tagiem.",
+        "BACK_TO_BLOG_LINK": "Powrót do bloga"
       }
     },
     "BLOG_AUTHOR": {
@@ -848,7 +891,7 @@
         "DESCRIPTION": "Przeczytaj wszystkie artykuły BloxSwaps napisane przez {name}. Aktualności Roblox, poradniki MM2, porady dotyczące handlu i analizy wartości przedmiotów MM2."
       },
       "BREADCRUMBS": {
-        "HOME": "Główna",
+        "HOME": "Strona główna",
         "BLOG": "Blog"
       },
       "HERO": {

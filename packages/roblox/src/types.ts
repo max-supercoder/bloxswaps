@@ -22,6 +22,15 @@ export interface Friend {
   displayName: string;
 }
 
+/** A pending received friend request. `id` is the sender, the same value as friendRequest.senderId. */
+export interface PendingFriendRequest {
+  id: number;
+  friendRequest: {
+    sentAt: string;
+    senderId: number;
+  };
+}
+
 // Roblox presence.roblox.com userPresenceType values.
 export const PRESENCE_TYPE = {
   Offline: 0,
@@ -111,6 +120,18 @@ export interface VipServer {
   permissions: VipServerPermissions;
   voiceSettings: VipServerVoiceSettings;
   link: string;
+}
+
+// friends.roblox.com friendship status between the authenticated user and `id`.
+export type FriendshipStatus =
+  | "NotFriends"
+  | "Friends"
+  | "RequestSent"
+  | "RequestReceived";
+
+export interface FriendStatus {
+  id: number;
+  status: FriendshipStatus;
 }
 
 export type FriendRequestEvents = {

@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Přejít vpřed o {count, number} stránek",
       "PAGED_TITLE": "{title} – stránka {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# článek} few {# články} other {# článků}}",
     "GOOGLE_PREFERRED_SOURCE": "Nastavte BloxSwaps jako preferovaný zdroj"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Zobrazit profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Pokračujte kliknutím na „Ano, jsem to já“, nebo zadejte jiné uživatelské jméno kliknutím na „Ne, zkusit znovu“.",
     "PRESS_ENTER_TO_CONFIRM": "Potvrďte stisknutím klávesy Enter",
+    "METHOD_PROMPT": "Jak byste chtěli prokázat, že tento účet patří vám?",
+    "METHOD_BIO_TITLE": "Do svého profilu přidejte heslo",
+    "METHOD_BIO_DETAIL": "Poskytneme vám frázi, kterou vložíte do svého profilu na Robloxu. Je nutné mít profil, který mohou ostatní uživatelé vidět.",
+    "METHOD_FRIEND_TITLE": "Odeslat žádosti o přátelství",
+    "METHOD_FRIEND_DETAIL": "Přidejte si několik našich účtů jako přátele. Funguje to i v případě, že máte skrytý profil.",
+    "FRIEND_INSTRUCTIONS": "Pošlete žádost o přátelství každému z níže uvedených účtů a poté stiskněte tlačítko „Ověřit“. Jakmile se přihlásíte, žádosti zrušíme.",
+    "FRIEND_ADD": "Přidat",
+    "FRIEND_STATUS_IDLE": "Čekáme na vaši žádost",
+    "FRIEND_STATUS_RECEIVED": "Žádost přijata",
+    "FRIEND_STATUS_MISSING": "Zatím žádné požadavky",
+    "FRIEND_PROGRESS": "{received} z {total} přijato",
+    "GET_NEW_BOTS": "Vyberte si různé účty",
+    "FRIEND_CHALLENGE_ERROR": "Nepodařilo se nám vybrat účty, které byste mohli přidat. Zkuste to prosím za chvíli znovu.",
+    "VERIFY_FAILED": "Nepodařilo se nám ověřit váš účet. Zkuste to prosím znovu.",
     "VERIFICATION_INSTRUCTIONS": "Pro ověření účtu přidejte do svého profilu Roblox následující ověřovací frázi:",
     "COPY_PASSPHRASE": "Zkopírovat ověřovací frázi",
     "GET_NEW_PASSPHRASE": "Získat novou ověřovací frázi",
@@ -106,7 +121,6 @@
     "BACK": "Zpět",
     "INVALID_USERNAME_ERROR": "Neplatné uživatelské jméno Roblox nebo uživatel nebyl nalezen. Zkontrolujte údaje a zkuste to znovu.",
     "FETCH_PROFILE_ERROR": "Při načítání vašeho profilu Roblox došlo k chybě. Zkuste to znovu.",
-    "USER_NOT_FOUND_ERROR": "Uživatel Roblox nebyl nalezen nebo došlo k chybě API.",
     "FETCH_IDENTITY_ERROR": "Nepodařilo se načíst identitu Roblox (chyba {status}). Zkuste to znovu.",
     "CONNECTION_ERROR": "Při načítání identity Roblox došlo k chybě. Zkontrolujte připojení."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Příspěvek bez názvu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Obsah"
+        "TITLE": "Obsah",
+        "ON_THIS_PAGE": "Na této stránce",
+        "SECTION_NUMBER": "Sekce {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> číst",
+        "PROGRESS_LABEL": "Průběh čtení",
+        "SHOW_MORE": "Zobrazit {count, number} více",
+        "SHOW_LESS": "Zobrazit méně"
       },
       "ALSO_READ": {
         "TITLE": "Přečtěte si také",
-        "VIEW_MORE": "Zobrazit více"
+        "VIEW_MORE": "Zobrazit více",
+        "PREVIOUS": "Předchozí článek",
+        "NEXT": "Další článek"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Zpět na blog",
-        "SUMMARY_LABEL": "Rychlé shrnutí",
+        "SUMMARY_LABEL": "Shrnutí článku",
         "DEFAULT_COVER_IMAGE_ALT": "Titulní obrázek příspěvku na blogu",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Od autora ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Mohlo by se vám také ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "líbit",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Nejnovější ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "články",
-        "ARTICLE_BADGE": "Článek",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Obrázek souvisejícího příspěvku",
-        "FAQ_TITLE": "Časté <accent>dotazy</accent>"
+        "FAQ_TITLE": "Časté <accent>dotazy</accent>",
+        "TAGS_LABEL": "Štítky:"
       },
       "PREVIEW_MODE": {
         "TITLE": "Režim náhledu je aktivní",
         "DESCRIPTION": "Prohlížíte koncept obsahu."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Byl tento článek užitečný?",
+        "YES": "Ano",
+        "NO": "Ne",
+        "THANKS_POSITIVE": "Díky, jsem rád, že to pomohlo.",
+        "THANKS_NEGATIVE": "Děkujeme, zapracujeme na tom."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Předchozí články",
         "NEXT": "Další články"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# článek} few {# články} other {# článků}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Hledat návody, hodnoty, kódy...",
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Předchozí",
         "NEXT": "Další"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Štítek nenalezen",
+        "TAG_NOT_FOUND_DESCRIPTION": "Štítku, který hledáte, se nepodařilo najít.",
+        "TITLE": "{tag} – Návody a novinky k Robloxu",
+        "DESCRIPTION": "Prohlédněte si všechny články o BloxSwaps označené štítkem {tag}. Najděte návody, tipy a novinky týkající se {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Domů",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Články <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner s tagem",
+        "DEFAULT_DESCRIPTION": "Všechny články označené {tag}, nejnovější jako první. Štítky seskupují příspěvky podle témat napříč hrami a kategoriemi, takže související návody zůstávají pohromadě bez ohledu na to, kde byly publikovány."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Příspěvky s tagem",
+        "DEFAULT_POST_IMAGE_ALT": "Obrázek příspěvku"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nebyly nalezeny žádné příspěvky s touto značkou.",
+        "BACK_TO_BLOG_LINK": "Zpět na blog"
       }
     },
     "BLOG_AUTHOR": {

@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Avançar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# artigo} other {# artigos}}",
     "GOOGLE_PREFERRED_SOURCE": "Definir a BloxSwaps como fonte preferencial"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Ver perfil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Clique em \"Sim, sou eu\" para continuar ou em \"Não, tente novamente\" para introduzir um nome de utilizador diferente.",
     "PRESS_ENTER_TO_CONFIRM": "Prima Enter para confirmar",
+    "METHOD_PROMPT": "Como gostaria de comprovar que esta conta é sua?",
+    "METHOD_BIO_TITLE": "Adicione uma frase-passe à sua biografia",
+    "METHOD_BIO_DETAIL": "Fornecemos-lhe uma frase para colar no seu perfil do Roblox. É necessário um perfil que outras pessoas possam ver.",
+    "METHOD_FRIEND_TITLE": "Enviar pedidos de amizade",
+    "METHOD_FRIEND_DETAIL": "Adicione algumas das nossas contas como amigos. Funciona mesmo que o seu perfil esteja oculto.",
+    "FRIEND_INSTRUCTIONS": "Envie um pedido de amizade a cada uma das contas abaixo e, em seguida, clique em «Verificar». Iremos cancelar os pedidos assim que iniciar sessão.",
+    "FRIEND_ADD": "Adicionar",
+    "FRIEND_STATUS_IDLE": "A aguardar o seu pedido",
+    "FRIEND_STATUS_RECEIVED": "Pedido recebido",
+    "FRIEND_STATUS_MISSING": "Ainda não há pedidos",
+    "FRIEND_PROGRESS": "{received} de {total} recebidos",
+    "GET_NEW_BOTS": "Escolher contas diferentes",
+    "FRIEND_CHALLENGE_ERROR": "Não foi possível selecionar contas para adicionar. Por favor, tente novamente daqui a pouco.",
+    "VERIFY_FAILED": "Não foi possível verificar a sua conta. Por favor, tente novamente.",
     "VERIFICATION_INSTRUCTIONS": "Para verificar a tua conta, adiciona a seguinte frase-chave ao teu perfil Roblox:",
     "COPY_PASSPHRASE": "Copiar frase-chave",
     "GET_NEW_PASSPHRASE": "Obter nova frase-chave",
@@ -106,7 +121,6 @@
     "BACK": "Voltar",
     "INVALID_USERNAME_ERROR": "Nome de utilizador Roblox inválido ou utilizador não encontrado. Por favor, verifica e tenta novamente.",
     "FETCH_PROFILE_ERROR": "Ocorreu um erro ao procurar o teu perfil Roblox. Por favor, tente novamente.",
-    "USER_NOT_FOUND_ERROR": "Utilizador Roblox não encontrado ou erro de API.",
     "FETCH_IDENTITY_ERROR": "Não foi possível obter a identidade Roblox (Erro {status}). Por favor, tente novamente.",
     "CONNECTION_ERROR": "Ocorreu um erro ao obter a identidade do Roblox. Verifica a tua ligação."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Posto sem título"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Conteúdo"
+        "TITLE": "Conteúdo",
+        "ON_THIS_PAGE": "Nesta página",
+        "SECTION_NUMBER": "Secção {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> ler",
+        "PROGRESS_LABEL": "Progresso da leitura",
+        "SHOW_MORE": "Mostrar {count, number} mais",
+        "SHOW_LESS": "Mostrar menos"
       },
       "ALSO_READ": {
         "TITLE": "Leia também",
-        "VIEW_MORE": "Ver mais"
+        "VIEW_MORE": "Ver mais",
+        "PREVIOUS": "Artigo anterior",
+        "NEXT": "Próximo artigo"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Voltar ao Blogue",
-        "SUMMARY_LABEL": "Resumo rápido",
+        "SUMMARY_LABEL": "Resumo do artigo",
         "DEFAULT_COVER_IMAGE_ALT": "Imagem de capa do post do blogue",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Por ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Também pode ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "gostar",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Artigos mais ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "recentes",
-        "ARTICLE_BADGE": "Artigo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagem de postagem relacionada",
-        "FAQ_TITLE": "<accent>Perguntas</accent> frequentes"
+        "FAQ_TITLE": "<accent>Perguntas</accent> frequentes",
+        "TAGS_LABEL": "Etiquetado com"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo de pré-visualização ativo",
         "DESCRIPTION": "Está a ver o projeto de conteúdo."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Este artigo foi útil?",
+        "YES": "Sim",
+        "NO": "Não",
+        "THANKS_POSITIVE": "Obrigado, ainda bem que ajudou.",
+        "THANKS_NEGATIVE": "Obrigado, vamos tratar disto."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Artigos anteriores",
         "NEXT": "Próximos artigos"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artigo} other {# artigos}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Pesquisar guias, valores, códigos...",
@@ -826,7 +844,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Mensagens em",
-        "DEFAULT_POST_IMAGE_ALT": "Publicar imagem",
+        "DEFAULT_POST_IMAGE_ALT": "Imagem do artigo",
         "UNKNOWN_DATE": "Data desconhecida"
       },
       "NO_POSTS": {
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Seguinte"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etiqueta não encontrada",
+        "TAG_NOT_FOUND_DESCRIPTION": "A etiqueta que procura não foi encontrada.",
+        "TITLE": "{tag} - Guias e notícias do Roblox",
+        "DESCRIPTION": "Explore todos os artigos da BloxSwaps marcados com {tag}. Encontre guias, dicas e atualizações relacionadas com {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Início",
+        "BLOG": "Blogue"
+      },
+      "HERO": {
+        "TITLE": "Artigos de <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner de etiqueta",
+        "DEFAULT_DESCRIPTION": "Todos os artigos marcados com {tag}, com os mais recentes em primeiro lugar. As etiquetas agrupam publicações por tema, independentemente do jogo ou da categoria, para que os guias relacionados permaneçam juntos, independentemente do local onde foram publicados."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Publicações com a etiqueta",
+        "DEFAULT_POST_IMAGE_ALT": "Imagem do artigo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Não foram encontradas publicações com esta etiqueta.",
+        "BACK_TO_BLOG_LINK": "Voltar ao Blogue"
       }
     },
     "BLOG_AUTHOR": {
@@ -849,7 +892,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Início",
-        "BLOG": "Blog"
+        "BLOG": "Blogue"
       },
       "HERO": {
         "DEFAULT_AUTHOR_IMAGE_ALT": "Imagem de perfil do autor",

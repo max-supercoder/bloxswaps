@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Μετάβαση μπροστά {count, number} σελίδες",
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}",
     "GOOGLE_PREFERRED_SOURCE": "Ορίστε το BloxSwaps ως προτιμώμενη πηγή"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Προβολή Προφίλ Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Κάντε κλικ στο \"Ναι, είμαι εγώ\" για να συνεχίσετε ή στο \"Όχι, δοκιμάστε ξανά\" για να εισάγετε διαφορετικό όνομα χρήστη.",
     "PRESS_ENTER_TO_CONFIRM": "Πατήστε Enter για επιβεβαίωση",
+    "METHOD_PROMPT": "Πώς θα θέλατε να αποδείξετε ότι αυτός ο λογαριασμός είναι δικός σας;",
+    "METHOD_BIO_TITLE": "Προσθέστε μια φράση πρόσβασης στο βιογραφικό σας",
+    "METHOD_BIO_DETAIL": "Σας δίνουμε μια φράση για να την επικολλήσετε στο προφίλ σας στο Roblox. Απαιτείται προφίλ που να μπορούν να δουν και άλλοι χρήστες.",
+    "METHOD_FRIEND_TITLE": "Αποστολή αιτημάτων φιλίας",
+    "METHOD_FRIEND_DETAIL": "Προσθέστε μερικούς από τους λογαριασμούς μας ως φίλους. Λειτουργεί ακόμα και αν το προφίλ σας είναι κρυφό.",
+    "FRIEND_INSTRUCTIONS": "Στείλτε αίτημα φιλίας σε κάθε έναν από τους παρακάτω λογαριασμούς και, στη συνέχεια, πατήστε «Επαλήθευση». Θα ακυρώσουμε τα αιτήματα μόλις συνδεθείτε.",
+    "FRIEND_ADD": "Προσθήκη",
+    "FRIEND_STATUS_IDLE": "Αναμένουμε το αίτημά σας",
+    "FRIEND_STATUS_RECEIVED": "Το αίτημα ελήφθη",
+    "FRIEND_STATUS_MISSING": "Δεν υπάρχει ακόμη αίτημα",
+    "FRIEND_PROGRESS": "{received} από {total} ελήφθη",
+    "GET_NEW_BOTS": "Επιλέξτε διαφορετικούς λογαριασμούς",
+    "FRIEND_CHALLENGE_ERROR": "Δεν καταφέραμε να επιλέξουμε λογαριασμούς για να προσθέσετε. Παρακαλώ, δοκιμάστε ξανά σε λίγο.",
+    "VERIFY_FAILED": "Δεν καταφέραμε να επαληθεύσουμε τον λογαριασμό σας. Παρακαλώ δοκιμάστε ξανά.",
     "VERIFICATION_INSTRUCTIONS": "Για να επαληθεύσετε τον λογαριασμό σας, προσθέστε την παρακάτω φράση-κλειδί στο προφίλ σας στο Roblox:",
     "COPY_PASSPHRASE": "Αντιγραφή φράσης-κλειδιού",
     "GET_NEW_PASSPHRASE": "Λήψη νέας φράσης-κλειδιού",
@@ -106,7 +121,6 @@
     "BACK": "Πίσω",
     "INVALID_USERNAME_ERROR": "Μη έγκυρο όνομα χρήστη Roblox ή ο χρήστης δεν βρέθηκε. Παρακαλούμε ελέγξτε και δοκιμάστε ξανά.",
     "FETCH_PROFILE_ERROR": "Παρουσιάστηκε σφάλμα κατά τη λήψη του προφίλ σας στο Roblox. Παρακαλούμε δοκιμάστε ξανά.",
-    "USER_NOT_FOUND_ERROR": "Ο χρήστης Roblox δεν βρέθηκε ή σφάλμα API.",
     "FETCH_IDENTITY_ERROR": "Αποτυχία λήψης ταυτότητας Roblox (Σφάλμα {status}). Παρακαλούμε δοκιμάστε ξανά.",
     "CONNECTION_ERROR": "Παρουσιάστηκε σφάλμα κατά τη λήψη ταυτότητας Roblox. Ελέγξτε τη σύνδεσή σας."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Αναρτηση χωρίς τίτλο"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Περιεχόμενα"
+        "TITLE": "Περιεχόμενα",
+        "ON_THIS_PAGE": "Σε αυτή τη σελίδα",
+        "SECTION_NUMBER": "Ενότητα {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> διαβάστε",
+        "PROGRESS_LABEL": "Πρόοδος ανάγνωσης",
+        "SHOW_MORE": "Εμφάνιση {count, number} περισσότερα",
+        "SHOW_LESS": "Εμφάνιση λιγότερων"
       },
       "ALSO_READ": {
         "TITLE": "Διαβάστε επίσης",
-        "VIEW_MORE": "Δείτε περισσότερα"
+        "VIEW_MORE": "Δείτε περισσότερα",
+        "PREVIOUS": "Προηγούμενο άρθρο",
+        "NEXT": "Επόμενο άρθρο"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Επιστροφή στο Blog",
-        "SUMMARY_LABEL": "Σύντομη περίληψη",
+        "SUMMARY_LABEL": "Περίληψη άρθρου",
         "DEFAULT_COVER_IMAGE_ALT": "Εικόνα εξωφύλλου ανάρτησης ιστολογίου",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Συγγραφέας",
-        "BY_AUTHOR_PREFIX": "Από ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Μπορεί επίσης να σας ενδιαφέρει ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Καλή διασκέδαση",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Τελευταία ενημέρωση ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Άρθρα",
-        "ARTICLE_BADGE": "Άρθρο",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Σχετική εικόνα ανάρτησης",
-        "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>"
+        "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>",
+        "TAGS_LABEL": "Ετικέτες"
       },
       "PREVIEW_MODE": {
         "TITLE": "Λειτουργία προεπισκόπησης ενεργή",
         "DESCRIPTION": "Προβάλλετε πρόχειρο περιεχόμενο."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Ήταν χρήσιμο αυτό το άρθρο;",
+        "YES": "Ναι",
+        "NO": "Όχι",
+        "THANKS_POSITIVE": "Ευχαριστώ, χαίρομαι που βοήθησε.",
+        "THANKS_NEGATIVE": "Ευχαριστούμε, θα το επεξεργαστούμε."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Προηγούμενα άρθρα",
         "NEXT": "Επόμενα άρθρα"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Οδηγοί αναζήτησης, τιμές, κωδικοί...",
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Προηγούμενο",
         "NEXT": "Επόμενο"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Δεν βρέθηκε ετικέτα",
+        "TAG_NOT_FOUND_DESCRIPTION": "Δεν βρέθηκε η ετικέτα που αναζητάτε.",
+        "TITLE": "{tag} - Οδηγοί & Νέα του Roblox",
+        "DESCRIPTION": "Δείτε όλα τα άρθρα του BloxSwaps με την ετικέτα {tag}. Βρείτε οδηγούς, συμβουλές και ενημερώσεις σχετικά με το {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Αρχική σελίδα",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Άρθρα <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner ετικέτας",
+        "DEFAULT_DESCRIPTION": "Όλα τα άρθρα με την ετικέτα {tag}, με τα πιο πρόσφατα πρώτα. Οι ετικέτες ομαδοποιούν τις αναρτήσεις ανά θέμα σε όλα τα παιχνίδια και τις κατηγορίες, έτσι ώστε οι σχετικοί οδηγοί να παραμένουν μαζί ανεξάρτητα από το πού έχουν δημοσιευτεί."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Αναρτήσεις με ετικέτα",
+        "DEFAULT_POST_IMAGE_ALT": "Εικόνα ανάρτησης"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Δεν βρέθηκαν αναρτήσεις με αυτήν την ετικέτα.",
+        "BACK_TO_BLOG_LINK": "Επιστροφή στο Blog"
       }
     },
     "BLOG_AUTHOR": {

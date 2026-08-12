@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "التقدم {count, number} صفحات",
       "PAGED_TITLE": "{title} - صفحة {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}}",
     "GOOGLE_PREFERRED_SOURCE": "تعيين BloxSwaps كمصدر مفضل"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "عرض ملف Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "اضغط \"نعم، أنا هو\" للمتابعة أو \"لا، حاول مجدداً\" لإدخال اسم مستخدم مختلف.",
     "PRESS_ENTER_TO_CONFIRM": "اضغط Enter للتأكيد",
+    "METHOD_PROMPT": "كيف تود إثبات أن هذا الحساب ملكك؟",
+    "METHOD_BIO_TITLE": "أضف عبارة مرور إلى سيرتك الذاتية",
+    "METHOD_BIO_DETAIL": "نقدم لك عبارة لتلصقها في ملفك الشخصي على Roblox. يجب أن يكون لديك ملف شخصي يمكن للآخرين مشاهدته.",
+    "METHOD_FRIEND_TITLE": "إرسال طلبات الصداقة",
+    "METHOD_FRIEND_DETAIL": "أضف بعض حساباتنا كأصدقاء. تعمل هذه الميزة حتى عندما يكون ملفك الشخصي مخفيًا.",
+    "FRIEND_INSTRUCTIONS": "أرسل طلب صداقة إلى كل حساب من الحسابات أدناه، ثم اضغط على «التحقق». سنقوم بإلغاء الطلبات بمجرد تسجيل دخولك.",
+    "FRIEND_ADD": "أضف",
+    "FRIEND_STATUS_IDLE": "في انتظار طلبك",
+    "FRIEND_STATUS_RECEIVED": "تم استلام الطلب",
+    "FRIEND_STATUS_MISSING": "لم يتم تقديم أي طلب حتى الآن",
+    "FRIEND_PROGRESS": "تم استلام {received} من {total}",
+    "GET_NEW_BOTS": "اختر حسابات مختلفة",
+    "FRIEND_CHALLENGE_ERROR": "لم نتمكن من اختيار الحسابات التي تريد إضافتها. يرجى المحاولة مرة أخرى بعد قليل.",
+    "VERIFY_FAILED": "لم نتمكن من التحقق من حسابك. يرجى المحاولة مرة أخرى.",
     "VERIFICATION_INSTRUCTIONS": "للتحقق من حسابك، يرجى إضافة عبارة المرور التالية إلى ملفك الشخصي على Roblox:",
     "COPY_PASSPHRASE": "نسخ عبارة المرور",
     "GET_NEW_PASSPHRASE": "الحصول على عبارة مرور جديدة",
@@ -106,7 +121,6 @@
     "BACK": "رجوع",
     "INVALID_USERNAME_ERROR": "اسم مستخدم Roblox غير صالح أو المستخدم غير موجود. يرجى التحقق والمحاولة مجدداً.",
     "FETCH_PROFILE_ERROR": "حدث خطأ أثناء جلب ملفك الشخصي على Roblox. يرجى المحاولة مجدداً.",
-    "USER_NOT_FOUND_ERROR": "مستخدم Roblox غير موجود أو خطأ في API.",
     "FETCH_IDENTITY_ERROR": "فشل في جلب هوية Roblox (خطأ {status}). يرجى المحاولة مجدداً.",
     "CONNECTION_ERROR": "حدث خطأ أثناء جلب هوية Roblox. تحقق من اتصالك."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "مقال بدون عنوان"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "المحتويات"
+        "TITLE": "المحتويات",
+        "ON_THIS_PAGE": "في هذه الصفحة",
+        "SECTION_NUMBER": "القسم {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> اقرأ",
+        "PROGRESS_LABEL": "تقدم القراءة",
+        "SHOW_MORE": "عرض {count, number} المزيد",
+        "SHOW_LESS": "إظهار أقل"
       },
       "ALSO_READ": {
         "TITLE": "اقرأ أيضًا",
-        "VIEW_MORE": "عرض المزيد"
+        "VIEW_MORE": "عرض المزيد",
+        "PREVIOUS": "المقال السابق",
+        "NEXT": "المقال التالي"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "العودة إلى المدونة",
-        "SUMMARY_LABEL": "ملخص سريع",
+        "SUMMARY_LABEL": "ملخص المقال",
         "DEFAULT_COVER_IMAGE_ALT": "صورة غلاف المقال",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "الكاتب",
-        "BY_AUTHOR_PREFIX": "بقلم ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "قد يعجبك أيضاً ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "هذا",
-        "LATEST_ARTICLES_TITLE_PREFIX": "أحدث ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "المقالات",
-        "ARTICLE_BADGE": "مقال",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "صورة المقال ذي الصلة",
-        "FAQ_TITLE": "<accent>الأسئلة</accent> الشائعة"
+        "FAQ_TITLE": "<accent>الأسئلة</accent> الشائعة",
+        "TAGS_LABEL": "تم وضع العلامة التالية عليها"
       },
       "PREVIEW_MODE": {
         "TITLE": "وضع المعاينة نشط",
         "DESCRIPTION": "أنت تعرض محتوى مسودة."
+      },
+      "FEEDBACK": {
+        "QUESTION": "هل كانت هذه المقالة مفيدة؟",
+        "YES": "نعم",
+        "NO": "لا",
+        "THANKS_POSITIVE": "شكرًا، يسعدني أن ذلك كان مفيدًا.",
+        "THANKS_NEGATIVE": "شكرًا، سنعمل على هذا الأمر."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "المقالات السابقة",
         "NEXT": "المقالات التالية"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, =0 {لا توجد مقالات} one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "ابحث عن الأدلة والقيم والرموز...",
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "السابق",
         "NEXT": "التالي"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "لم يتم العثور على العلامة",
+        "TAG_NOT_FOUND_DESCRIPTION": "تعذر العثور على العلامة التي تبحث عنها.",
+        "TITLE": "{tag} - أدلة وأخبار Roblox",
+        "DESCRIPTION": "تصفح جميع مقالات BloxSwaps الموسومة بـ {tag}. اعثر على الأدلة والنصائح والتحديثات المتعلقة بـ {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "الرئيسية",
+        "BLOG": "المدونة"
+      },
+      "HERO": {
+        "TITLE": "مقالات <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "لافتة الوسم",
+        "DEFAULT_DESCRIPTION": "كل مقال يحمل العلامة {tag}، مع عرض الأحدث أولاً. تعمل العلامات على تجميع المنشورات حسب الموضوع عبر الألعاب والفئات، بحيث تظل الأدلة ذات الصلة معًا بغض النظر عن مكان نشرها."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "المنشورات الموسومة بـ",
+        "DEFAULT_POST_IMAGE_ALT": "صورة المقال"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "لم يتم العثور على أي منشورات تحمل هذه العلامة.",
+        "BACK_TO_BLOG_LINK": "العودة إلى المدونة"
       }
     },
     "BLOG_AUTHOR": {

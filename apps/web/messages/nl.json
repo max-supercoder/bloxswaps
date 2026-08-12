@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artikelen}}",
     "GOOGLE_PREFERRED_SOURCE": "Stel BloxSwaps in als voorkeursbron"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Roblox-profiel bekijken",
     "CONFIRM_ACCOUNT_MESSAGE": "Klik op \"Ja, dit ben ik\" om door te gaan of \"Nee, probeer opnieuw\" om een andere gebruikersnaam in te voeren.",
     "PRESS_ENTER_TO_CONFIRM": "Druk op Enter om te bevestigen",
+    "METHOD_PROMPT": "Hoe wil je aantonen dat dit account van jou is?",
+    "METHOD_BIO_TITLE": "Voeg een wachtzin toe aan je biografie",
+    "METHOD_BIO_DETAIL": "We geven je een zin die je in je Roblox-profiel kunt plakken. Je hebt een profiel nodig dat anderen kunnen bekijken.",
+    "METHOD_FRIEND_TITLE": "Vriendschapsverzoeken versturen",
+    "METHOD_FRIEND_DETAIL": "Voeg een paar van onze accounts toe als vrienden. Dit werkt zelfs als je profiel verborgen is.",
+    "FRIEND_INSTRUCTIONS": "Stuur een vriendschapsverzoek naar elk van de onderstaande accounts en druk vervolgens op 'Verifiëren'. We zullen de verzoeken annuleren zodra je bent ingelogd.",
+    "FRIEND_ADD": "Toevoegen",
+    "FRIEND_STATUS_IDLE": "Wachten op je verzoek",
+    "FRIEND_STATUS_RECEIVED": "Verzoek ontvangen",
+    "FRIEND_STATUS_MISSING": "Nog geen verzoek",
+    "FRIEND_PROGRESS": "{received} van {total} ontvangen",
+    "GET_NEW_BOTS": "Kies verschillende accounts",
+    "FRIEND_CHALLENGE_ERROR": "We konden geen accounts voor je selecteren om toe te voegen. Probeer het straks nog eens.",
+    "VERIFY_FAILED": "We konden je account niet verifiëren. Probeer het nog eens.",
     "VERIFICATION_INSTRUCTIONS": "Voeg de volgende wachtzin toe aan je Roblox-profiel om je account te verifiëren:",
     "COPY_PASSPHRASE": "Wachtzin kopiëren",
     "GET_NEW_PASSPHRASE": "Nieuwe wachtzin ophalen",
@@ -106,7 +121,6 @@
     "BACK": "Terug",
     "INVALID_USERNAME_ERROR": "Ongeldige Roblox-gebruikersnaam of gebruiker niet gevonden. Controleer dit en probeer opnieuw.",
     "FETCH_PROFILE_ERROR": "Er is een fout opgetreden bij het ophalen van je Roblox-profiel. Probeer opnieuw.",
-    "USER_NOT_FOUND_ERROR": "Roblox-gebruiker niet gevonden of API-fout.",
     "FETCH_IDENTITY_ERROR": "Kon Roblox-identiteit niet ophalen (fout {status}). Probeer opnieuw.",
     "CONNECTION_ERROR": "Er is een fout opgetreden bij het ophalen van de Roblox-identiteit. Controleer je verbinding."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Post zonder titel"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Inhoud"
+        "TITLE": "Inhoud",
+        "ON_THIS_PAGE": "Op deze pagina",
+        "SECTION_NUMBER": "Sectie {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> lezen",
+        "PROGRESS_LABEL": "Leesvoortgang",
+        "SHOW_MORE": "Toon {count, number} meer",
+        "SHOW_LESS": "Minder weergeven"
       },
       "ALSO_READ": {
         "TITLE": "Lees ook",
-        "VIEW_MORE": "Meer bekijken"
+        "VIEW_MORE": "Meer bekijken",
+        "PREVIOUS": "Vorige artikel",
+        "NEXT": "Volgend artikel"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Terug naar blog",
-        "SUMMARY_LABEL": "Korte samenvatting",
+        "SUMMARY_LABEL": "Samenvatting van het artikel",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Auteur",
-        "BY_AUTHOR_PREFIX": "Door ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Misschien vind je dit ook ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Interessant",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post",
-        "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>"
+        "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>",
+        "TAGS_LABEL": "Getagd met"
       },
       "PREVIEW_MODE": {
         "TITLE": "Voorbeeldmodus actief",
         "DESCRIPTION": "Je bekijkt conceptinhoud."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Was dit artikel nuttig?",
+        "YES": "Ja",
+        "NO": "Nee",
+        "THANKS_POSITIVE": "Bedankt, fijn dat het heeft geholpen.",
+        "THANKS_NEGATIVE": "Bedankt, we gaan hiermee aan de slag."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Eerdere artikelen",
         "NEXT": "Volgende artikelen"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artikelen}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Zoekgidsen, waarden, codes...",
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Vorige",
         "NEXT": "Volgende"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag niet gevonden",
+        "TAG_NOT_FOUND_DESCRIPTION": "De tag die u zoekt, is niet gevonden.",
+        "TITLE": "{tag} - Roblox-handleidingen en nieuws",
+        "DESCRIPTION": "Bekijk alle BloxSwaps-artikelen met de tag {tag}. Vind handleidingen, tips en updates met betrekking tot {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> artikelen",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag-banner",
+        "DEFAULT_DESCRIPTION": "Alle artikelen met de tag {tag}, met de nieuwste bovenaan. Tags groeperen berichten per onderwerp over verschillende games en categorieën heen, zodat gerelateerde handleidingen bij elkaar blijven, ongeacht waar ze zijn gepubliceerd."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Berichten met de tag",
+        "DEFAULT_POST_IMAGE_ALT": "Postafbeelding"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Er zijn geen berichten gevonden met deze tag.",
+        "BACK_TO_BLOG_LINK": "Terug naar blog"
       }
     },
     "BLOG_AUTHOR": {

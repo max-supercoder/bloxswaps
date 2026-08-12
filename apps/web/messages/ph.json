@@ -59,6 +59,7 @@
       "JUMP_FORWARD": "Sumulong ng {count, number} page",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
+    "ARTICLE_COUNT": "{count, plural, other {# artikulo}}",
     "GOOGLE_PREFERRED_SOURCE": "Itakda ang BloxSwaps bilang Paboritong Pinagkukunan"
   },
   "EARN_COINS_MODAL": {
@@ -89,6 +90,20 @@
     "VIEW_ROBLOX_PROFILE": "Tingnan ang Roblox Profile",
     "CONFIRM_ACCOUNT_MESSAGE": "I-click ang \"Oo, ako ito\" para magpatuloy o \"Hindi, subukan muli\" para maglagay ng ibang username.",
     "PRESS_ENTER_TO_CONFIRM": "Pindutin ang Enter para kumpirmahin",
+    "METHOD_PROMPT": "Paano mo gustong patunayan na sa iyo ang account na ito?",
+    "METHOD_BIO_TITLE": "Magdagdag ng passphrase sa iyong bio",
+    "METHOD_BIO_DETAIL": "Binibigyan ka namin ng isang parirala na ipapaste sa iyong Roblox profile. Kailangan ng profile na makikita ng ibang tao.",
+    "METHOD_FRIEND_TITLE": "Magpadala ng friend request",
+    "METHOD_FRIEND_DETAIL": "Idagdag ang ilan sa aming mga account bilang kaibigan. Gumagana kahit nakatago ang iyong profile.",
+    "FRIEND_INSTRUCTIONS": "Magpadala ng friend request sa bawat account sa ibaba, pagkatapos ay pindutin ang verify. Ika-cancel namin ang mga request kapag naka-sign in ka na.",
+    "FRIEND_ADD": "Magdagdag",
+    "FRIEND_STATUS_IDLE": "Nag-aantay sa iyong kahilingan",
+    "FRIEND_STATUS_RECEIVED": "Natanggap ang kahilingan",
+    "FRIEND_STATUS_MISSING": "Walang kahilingan pa",
+    "FRIEND_PROGRESS": "{received} ng {total} ay natanggap",
+    "GET_NEW_BOTS": "Pumili ng iba't ibang mga account",
+    "FRIEND_CHALLENGE_ERROR": "Hindi namin mapili ang mga account na maaari mong idagdag. Mangyaring subukan muli sandali.",
+    "VERIFY_FAILED": "Hindi namin maberipika ang iyong account. Mangyaring subukan muli.",
     "VERIFICATION_INSTRUCTIONS": "Para i-verify ang account mo, idagdag ang sumusunod na passphrase sa Roblox profile mo:",
     "COPY_PASSPHRASE": "Kopyahin ang passphrase",
     "GET_NEW_PASSPHRASE": "Kumuha ng bagong passphrase",
@@ -106,7 +121,6 @@
     "BACK": "Bumalik",
     "INVALID_USERNAME_ERROR": "Invalid ang Roblox username o hindi nahanap ang user. Pakisuri at subukan muli.",
     "FETCH_PROFILE_ERROR": "May error habang kinukuha ang Roblox profile mo. Subukan muli.",
-    "USER_NOT_FOUND_ERROR": "Hindi nahanap ang Roblox user o may API error.",
     "FETCH_IDENTITY_ERROR": "Hindi nakuha ang Roblox identity (Error {status}). Subukan muli.",
     "CONNECTION_ERROR": "May error habang kinukuha ang Roblox identity. Suriin ang connection mo."
   },
@@ -735,29 +749,36 @@
         "UNTITLED_POST": "Walang Pamagat na Post"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Nilalaman"
+        "TITLE": "Nilalaman",
+        "ON_THIS_PAGE": "Sa pahinang ito",
+        "SECTION_NUMBER": "Seksyon {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> basahin",
+        "PROGRESS_LABEL": "Pag-usad sa pagbabasa",
+        "SHOW_MORE": "Ipakita {count, number} pa",
+        "SHOW_LESS": "Ipakita nang mas kaunti"
       },
       "ALSO_READ": {
         "TITLE": "Basahin din",
-        "VIEW_MORE": "Tingnan Pa"
+        "VIEW_MORE": "Tingnan Pa",
+        "PREVIOUS": "Naunang artikulo",
+        "NEXT": "Susunod na artikulo"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Bumalik sa Blog",
-        "SUMMARY_LABEL": "Mabilis na Buod",
+        "SUMMARY_LABEL": "Buod ng Artikulo",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
-        "BY_AUTHOR_PREFIX": "Ni ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Baka Magustuhan Mo Rin ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Magustuhan",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-        "ARTICLE_BADGE": "Article",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image",
-        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>"
+        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>",
+        "TAGS_LABEL": "May tag na"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",
         "DESCRIPTION": "Tinitingnan mo ang draft content."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Nakatulong ba ang artikulong ito?",
+        "YES": "Oo",
+        "NO": "Hindi",
+        "THANKS_POSITIVE": "Salamat, natutuwa akong nakatulong ito.",
+        "THANKS_NEGATIVE": "Salamat, aayusin namin ito."
       }
     },
     "BLOG_INDEX": {
@@ -786,9 +807,6 @@
       "CAROUSEL": {
         "PREVIOUS": "Mga nakaraang artikulo",
         "NEXT": "Susunod na mga artikulo"
-      },
-      "BROWSE_BY_GAME": {
-        "ARTICLE_COUNT": "{count, plural, one {# artikulo} other {# na artikulo}}"
       },
       "SEARCH": {
         "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
@@ -836,6 +854,31 @@
       "PAGINATION": {
         "PREVIOUS": "Nakaraan",
         "NEXT": "Susunod"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Hindi Natagpuang Tag",
+        "TAG_NOT_FOUND_DESCRIPTION": "Hindi matagpuan ang tag na hinahanap mo.",
+        "TITLE": "{tag} - Mga Gabay at Balita sa Roblox",
+        "DESCRIPTION": "Mag-browse ng lahat ng artikulo ng BloxSwaps na may tag na {tag}. Maghanap ng mga gabay, tip, at mga update na may kaugnayan sa {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> Articles",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag ng banner",
+        "DEFAULT_DESCRIPTION": "Bawat artikulong may tag na {tag}, pinakabago muna. Pinagsasama ng mga tag ang mga post ayon sa paksa sa iba't ibang laro at kategorya, kaya nananatiling magkakasama ang mga kaugnay na gabay kahit saan man ito nailathala."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Mga post na may label",
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Walang natagpuang post na may tag na ito.",
+        "BACK_TO_BLOG_LINK": "Bumalik sa Blog"
       }
     },
     "BLOG_AUTHOR": {
