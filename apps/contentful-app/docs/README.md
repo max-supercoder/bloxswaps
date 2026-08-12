@@ -54,9 +54,21 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
   everything, body only, or metadata only (built from each field's `kind`, so a
   type with no rich-text field just doesn't offer the split). The caption spells
   out the fields and the buttons price the selection. Untouched fields are
-  carried over from the existing entry, as are fields no config manages (`faq`)
-  — the CMA replaces the whole entry on a `PUT`. A locale with no translation
-  yet is always done in full; a partial new entry would fail validation.
+  carried over from the existing entry — the CMA replaces the whole entry on a
+  `PUT`. A locale with no translation yet is always done in full; a partial new
+  entry would fail validation.
+- **Redo one field** — one row per field with a button that rewrites just that
+  field in every language that already has a translation, priced per row.
+  Author, category and tags are separate shared entries, so their rows run a
+  full translation of the linked entries instead — which also changes how they
+  read on every other post linking them.
+- **Owned child entries (`faq`)** — a post's FAQ items are entries it owns
+  rather than shared ones, so each gets a translated copy per locale
+  (`TypeConfig.children` in `translate-blog.ts`). Copies are matched to the
+  source list by position, so redoing the FAQ rewrites the same entries instead
+  of minting a second set; a copy whose id also appears on the source is never
+  reused, so English items an editor pasted in aren't overwritten. Shrinking the
+  source list leaves the surplus copies unlinked, not deleted.
 - **Slugs come from the English slug, not the title** — editors shorten slugs by
   hand, so a post titled "The 10 Best MM2 Knives in 2026 (Ranked by Value)" at
   `best-mm2-knives` gives every locale a translation of `best mm2 knives`. The
@@ -81,10 +93,13 @@ signature with `CONTENTFUL_APP_SIGNING_SECRET`. No secret ships to the browser.
   translatable character count per locale so a 20-language run is priced up
   front. Usage failures are swallowed; they never block the panel.
 - **Linked entries** — locale coverage of the post's author, category and each
-  of its tags, one row per linked entry. A translation whose author has no entry
-  for that locale falls back to the English one, which shows as an English
-  byline on a translated page. Translating a tag doesn't re-point the posts
-  already translated — rerun the post (any field scope) to relink them.
+  of its tags, one row per linked entry. Translating a post re-points these at
+  the entries matching its locale, translating any the locale doesn't have yet
+  (`localizedLink` in `translate-blog.ts`) — otherwise a translated page would
+  carry an English byline, category name and tag labels. Translating one from
+  this section covers every locale at once, for every post linking it, but
+  doesn't re-point posts already translated — rerun those (any field scope) to
+  relink them.
 
 ## One-time setup
 

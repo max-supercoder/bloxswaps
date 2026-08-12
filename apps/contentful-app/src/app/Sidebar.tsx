@@ -54,6 +54,17 @@ const plural = (count: number, noun: string) =>
 // Field ids read as content-model camelCase — "seoMetaTitle" → "seo meta title".
 const fieldName = (id: string) => id.replace(/([A-Z])/g, " $1").toLowerCase();
 
+// Row headings for the per-field buttons — sentence case, except the acronyms.
+const ACRONYM_LABELS: Record<string, string> = {
+  faq: "FAQ",
+  seoMetaTitle: "SEO meta title",
+  seoMetaDescription: "SEO meta description",
+};
+
+const fieldLabel = (id: string) =>
+  ACRONYM_LABELS[id] ??
+  fieldName(id).replace(/^./, (first) => first.toUpperCase());
+
 const fieldList = (fields: TranslatableField[]) =>
   fields.map((field) => fieldName(field.id)).join(", ");
 
@@ -112,10 +123,13 @@ async function signedFetch<T>(
 }
 
 interface Run {
-  /** Which entry is being translated — the post itself, or a linked author/category. */
+  /** Which entries the run covers — the post itself, or linked author/category/tags. */
+  entryIds: string[];
+  /** The entry in flight. */
   entryId: string;
   total: number;
-  /** Locales still queued; the first is the one in flight. */
+  done: number;
+  /** Locales still queued for the entry in flight; the first is the one running. */
   pending: string[];
 }
 
@@ -162,50 +176,62 @@ export default function Sidebar() {
     async (
       instance: SidebarAppSDK,
       targetLocales: string[],
-      options: { entryId?: string; fields?: string[] } = {},
+      options: { entryIds?: string[]; fields?: string[] } = {},
     ) => {
-      const { entryId = instance.ids.entry, fields } = options;
+      const { entryIds = [instance.ids.entry], fields } = options;
       const controller = new AbortController();
       abortRef.current = controller;
       setFeedback(null);
       setRowErrors({});
-      setRun({ entryId, total: targetLocales.length, pending: targetLocales });
 
+      const total = entryIds.length * targetLocales.length;
       let succeeded = 0;
-      // One request per locale: a single long post can take minutes, and this
-      // way each row resolves as it finishes instead of all-or-nothing.
-      for (const locale of targetLocales) {
+      let done = 0;
+
+      // One request per entry and locale: a single long post can take minutes,
+      // and this way each row resolves as it finishes instead of all-or-nothing.
+      for (const entryId of entryIds) {
         if (controller.signal.aborted) break;
-        try {
-          await signedFetch<TranslateResponse>(
-            instance,
-            TRANSLATE_PATH,
-            { entryId, targets: [locale], fields },
-            controller.signal,
-          );
-          succeeded += 1;
-        } catch (error) {
+        setRun({ entryIds, entryId, total, done, pending: targetLocales });
+
+        for (const locale of targetLocales) {
           if (controller.signal.aborted) break;
-          setRowErrors((prev) => ({ ...prev, [locale]: errorText(error) }));
+          try {
+            await signedFetch<TranslateResponse>(
+              instance,
+              TRANSLATE_PATH,
+              { entryId, targets: [locale], fields },
+              controller.signal,
+            );
+            succeeded += 1;
+          } catch (error) {
+            if (controller.signal.aborted) break;
+            setRowErrors((prev) => ({ ...prev, [locale]: errorText(error) }));
+          }
+          done += 1;
+          setRun((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  done,
+                  pending: prev.pending.filter((l) => l !== locale),
+                }
+              : prev,
+          );
         }
-        setRun((prev) =>
-          prev
-            ? { ...prev, pending: prev.pending.filter((l) => l !== locale) }
-            : prev,
-        );
       }
 
       const cancelled = controller.signal.aborted;
-      const failed = cancelled ? 0 : targetLocales.length - succeeded;
+      const failed = cancelled ? 0 : total - succeeded;
       setRun(null);
       abortRef.current = null;
 
       setFeedback({
         text: cancelled
-          ? `Stopped after ${plural(succeeded, "language")}. The rest were left untouched.`
+          ? `Stopped after ${succeeded} of ${total}. The rest were left untouched.`
           : failed
-            ? `Translated ${succeeded} of ${targetLocales.length} languages — ${failed} failed.`
-            : `Translated ${plural(succeeded, "language")} and refreshed the live pages.`,
+            ? `Finished ${succeeded} of ${total} — ${failed} failed.`
+            : `Translated ${plural(targetLocales.length, "language")} and refreshed the live pages.`,
         isError: failed > 0,
       });
       await refresh(instance);
@@ -286,6 +312,7 @@ export default function Sidebar() {
   const source = status.statuses.find((s) => s.isSource);
   const targets = status.statuses.filter((s) => !s.isSource && s.translatable);
   const missing = targets.filter((s) => !s.entryId);
+  const existing = targets.filter((s) => s.entryId);
   const outdated = targets.filter((s) => s.stale);
   const blocking = status.issues.filter((issue) => issue.blocking);
   const busy = run !== null || revalidating || publishing !== null;
@@ -308,6 +335,16 @@ export default function Sidebar() {
     const chars = charsIn(fields) * count;
     return chars ? ` · ≈ ${formatChars(chars)} chars` : "";
   };
+
+  // One row per link field — a single Tags button covers every linked tag.
+  const linkFields = [...new Set(status.related.map((r) => r.field))].map(
+    (field) => ({
+      field,
+      entryIds: status.related
+        .filter((r) => r.field === field)
+        .map((r) => r.entryId),
+    }),
+  );
 
   return (
     <div className={styles.root}>
@@ -439,12 +476,73 @@ export default function Sidebar() {
         {status.usage && <Usage usage={status.usage} />}
       </section>
 
+      {existing.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.heading}>Redo one field</h2>
+          <p className={styles.note}>
+            Rewrites one field in every language that already has a translation
+            — {plural(existing.length, "language")} right now. Everything else
+            stays.
+          </p>
+          <ul className={styles.list}>
+            {status.translatableFields.map((field) => (
+              <FieldRow
+                key={field.id}
+                label={fieldLabel(field.id)}
+                detail={
+                  field.chars
+                    ? `≈ ${formatChars(field.chars * existing.length)} chars`
+                    : "Empty in English"
+                }
+                count={existing.length}
+                disabled={busy || !field.chars || blocking.length > 0}
+                onTranslate={() =>
+                  translate(
+                    sdk,
+                    existing.map((s) => s.locale),
+                    { fields: [field.id] },
+                  )
+                }
+              />
+            ))}
+            {linkFields.map(({ field, entryIds }) => (
+              <FieldRow
+                key={field}
+                label={fieldLabel(field)}
+                detail={
+                  entryIds.length === 1
+                    ? "1 entry"
+                    : `${entryIds.length} entries`
+                }
+                count={targets.length}
+                disabled={busy}
+                onTranslate={() =>
+                  translate(
+                    sdk,
+                    targets.map((s) => s.locale),
+                    { entryIds },
+                  )
+                }
+              />
+            ))}
+          </ul>
+          {linkFields.length > 0 && (
+            <p className={styles.note}>
+              Author, category and tags are separate entries shared across posts
+              — redoing one changes how it reads everywhere it's linked, in
+              every language.
+            </p>
+          )}
+        </section>
+      )}
+
       {status.related.length > 0 && (
         <section className={styles.section}>
           <h2 className={styles.heading}>Linked entries</h2>
           <p className={styles.note}>
-            A translated post falls back to the English author, category or tag
-            when that language is missing here.
+            Translating a post creates the author, category and tag entries its
+            language is missing. Translating one here covers every language at
+            once, for every post linking it.
           </p>
           <ul className={styles.list}>
             {status.related.map((related) => (
@@ -452,10 +550,10 @@ export default function Sidebar() {
                 key={related.entryId}
                 related={related}
                 busy={busy}
-                pending={run?.entryId === related.entryId}
+                pending={!!run?.entryIds.includes(related.entryId)}
                 onTranslate={() =>
                   translate(sdk, related.missingLocales, {
-                    entryId: related.entryId,
+                    entryIds: [related.entryId],
                   })
                 }
                 onOpen={() => openEntry(sdk, related.entryId)}
@@ -526,8 +624,40 @@ function ScopePicker({
   );
 }
 
+function FieldRow({
+  label,
+  detail,
+  count,
+  disabled,
+  onTranslate,
+}: {
+  label: string;
+  /** What the run will cost, or why there's nothing to run. */
+  detail: string;
+  /** Languages the button covers, shown on it. */
+  count: number;
+  disabled: boolean;
+  onTranslate: () => void;
+}) {
+  return (
+    <li className={styles.row}>
+      <div className={styles.rowMain}>
+        <span className={styles.label}>{label}</span>
+        <span className={styles.status}>{detail}</span>
+        <button
+          type="button"
+          className={styles.button}
+          disabled={disabled}
+          onClick={onTranslate}
+        >
+          Redo {count}
+        </button>
+      </div>
+    </li>
+  );
+}
+
 function Progress({ run, onCancel }: { run: Run; onCancel: () => void }) {
-  const done = run.total - run.pending.length;
   const current = run.pending[0];
 
   return (
@@ -537,13 +667,13 @@ function Progress({ run, onCancel }: { run: Run; onCancel: () => void }) {
           {current ? `Translating ${localeName(current)}…` : "Finishing…"}
         </span>
         <span className={styles.code}>
-          {done}/{run.total}
+          {run.done}/{run.total}
         </span>
       </div>
       <div className={styles.bar}>
         <div
           className={styles.barFill}
-          style={{ width: `${(done / run.total) * 100}%` }}
+          style={{ width: `${(run.done / run.total) * 100}%` }}
         />
       </div>
       <button

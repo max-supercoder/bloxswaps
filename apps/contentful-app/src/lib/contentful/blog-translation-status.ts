@@ -114,9 +114,10 @@ export async function getBlogTranslationStatus(
     };
   });
 
-  const [related, usage] = await Promise.all([
+  const [related, usage, translatableFields] = await Promise.all([
     relatedCoverage(source, cmaToken),
     deeplUsage(),
+    countCharsByField(source, cmaToken),
   ]);
 
   return {
@@ -126,7 +127,7 @@ export async function getBlogTranslationStatus(
     contentType: config.contentType,
     statuses,
     issues: checkSource(source),
-    translatableFields: countCharsByField(source),
+    translatableFields,
     usage,
     related,
   };

@@ -78,7 +78,8 @@ export interface DeeplUsage {
 /** A field the run can translate, with the DeepL characters it costs per locale. */
 export interface TranslatableField {
   id: string;
-  kind: "text" | "richtext";
+  /** `children` is a link field whose entries are translated as owned copies (faq). */
+  kind: "text" | "richtext" | "children";
   chars: number;
 }
 
