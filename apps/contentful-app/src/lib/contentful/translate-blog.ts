@@ -210,8 +210,11 @@ interface TypeConfig {
    * verbatim across locales, or the type has no slug at all.
    */
   slug: "translateSlug" | "copy" | "none";
-  /** Dedupe orphaned translations by slug — only safe when slugs are unique. */
-  findExistingBySlug: boolean;
+  /**
+   * Field that identifies a translation within its locale, used to adopt one a
+   * dead run left unlinked instead of creating a second copy.
+   */
+  matchOn: "slug" | "internalName";
   /** Unprefixed path of the entry's public page, for types that have one. */
   livePath?: (slug: NonNullable<CmaEntryFields["slug"]>["en-US"]) => string;
 }
@@ -246,7 +249,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
     copy: ["image"],
     localizedLinks: ["author", "category", "tags"],
     slug: "translateSlug",
-    findExistingBySlug: true,
+    matchOn: "slug",
     livePath: (slug) => `/blog/${slug}`,
   },
   category: {
@@ -279,7 +282,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
     internalNameFrom: "title",
     localizedLinks: [],
     slug: "copy",
-    findExistingBySlug: false,
+    matchOn: "slug",
     livePath: (slug) => `/blog/category/${slug}`,
   },
   tag: {
@@ -306,7 +309,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
     internalNameFrom: "title",
     localizedLinks: [],
     slug: "copy",
-    findExistingBySlug: false,
+    matchOn: "slug",
     livePath: (slug) => `/blog/tag/${slug}`,
   },
   author: {
@@ -332,7 +335,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
     internalNameFrom: "name",
     localizedLinks: [],
     slug: "none",
-    findExistingBySlug: false,
+    matchOn: "internalName",
   },
 };
 
@@ -493,17 +496,83 @@ async function updateTranslation(
   };
 }
 
-export async function translateEntry(
-  sourceEntry: CmaEntry,
-  alternates: CmaEntry[],
+/**
+ * A translation of this source the mesh doesn't know about — a run that died
+ * before linking leaves one behind, and creating a second copy would strand it
+ * permanently. The match is scoped to the target locale, so types whose slug is
+ * copied across locales (tag, category) still resolve to a single entry.
+ */
+async function findUnlinkedTranslation(
+  config: TypeConfig,
+  sourceEntryId: CmaEntry["sys"]["id"],
+  targetLocale: TargetLocale,
+  entryFields: Record<string, Record<string, unknown>>,
+  cmaToken: string,
+): Promise<CmaEntry | undefined> {
+  const value = entryFields[config.matchOn]?.["en-US"];
+  if (typeof value !== "string") return undefined;
+
+  const { items } = await cma.searchEntries(
+    {
+      content_type: config.contentType,
+      "fields.language.sys.id": `${LOCALE_ENTRY_PREFIX}${targetLocale}`,
+      [`fields.${config.matchOn}`]: value,
+      limit: "2",
+    },
+    cmaToken,
+  );
+
+  // A match linked to some other source belongs to that mesh, so leave it.
+  return items.find((item) => {
+    const links = item.fields.alternates?.["en-US"] || [];
+    return !links.length || links.some((link) => link.sys.id === sourceEntryId);
+  });
+}
+
+// Runs against the same source are queued. Two in flight at once each miss what
+// the other wrote — both mint a translation for the locale, and both rewrite the
+// same alternates — which ends in duplicate entries and version conflicts. The
+// sidebar sends one request per locale and starts the next while one it gave up
+// on is still finishing server-side.
+const runsBySource = new Map<CmaEntry["sys"]["id"], Promise<void>>();
+
+export function translateEntry(
+  sourceEntryId: CmaEntry["sys"]["id"],
+  targetLocales?: readonly TargetLocale[],
+  fieldIds?: readonly string[],
+): Promise<TranslateResult> {
+  const previous = runsBySource.get(sourceEntryId) ?? Promise.resolve();
+  const run = previous.then(() =>
+    runTranslation(sourceEntryId, targetLocales, fieldIds),
+  );
+
+  // The queue must survive a failed run, and drop the source once it's the tail.
+  const chain: Promise<void> = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  runsBySource.set(sourceEntryId, chain);
+  void chain.then(() => {
+    if (runsBySource.get(sourceEntryId) === chain)
+      runsBySource.delete(sourceEntryId);
+  });
+
+  return run;
+}
+
+async function runTranslation(
+  sourceEntryId: CmaEntry["sys"]["id"],
   targetLocales?: readonly TargetLocale[],
   fieldIds?: readonly string[],
 ): Promise<TranslateResult> {
   const deeplKey = env.deeplApiKey;
   const cmaToken = env.managementToken;
 
-  // 1. Resolve the config and validate the source is an English entry
-  const sourceEntryId = sourceEntry.sys.id;
+  // 1. Read the mesh inside the queue — a run that just finished may have added
+  //    the very locales this one is about to translate — and validate the
+  //    source is an English entry
+  const sourceEntry = await cma.getEntry(sourceEntryId, cmaToken);
+  const alternates = await fetchAlternates(sourceEntry, cmaToken);
   const { fields } = sourceEntry;
 
   const config = configFor(sourceEntry);
@@ -519,7 +588,7 @@ export async function translateEntry(
       `Source ${config.contentType} is missing required field(s): ${missing.join(", ")}`,
     );
 
-  // 2. Index the mesh the caller already fetched (locale -> entryId)
+  // 2. Index the mesh (locale -> entryId)
   const existingMap = new Map<string, CmaEntry["sys"]["id"]>();
   const meshEntries = new Map<CmaEntry["sys"]["id"], CmaEntry>([
     [sourceEntryId, sourceEntry],
@@ -646,34 +715,13 @@ export async function translateEntry(
         cmaToken,
       ));
     } else {
-      // Dedupe an orphaned translation by slug — only for types whose slugs are
-      // unique per locale (blog). Category/author share a slug across locales.
-      const match =
-        config.findExistingBySlug && slug
-          ? (
-              await cma.searchEntries(
-                {
-                  content_type: config.contentType,
-                  "fields.slug": slug,
-                  limit: "1",
-                },
-                cmaToken,
-              )
-            ).items[0]
-          : undefined;
-
-      // Adopt a match that already belongs to this mesh, or one linked to
-      // nothing at all — a run that died before step 4 leaves the translation
-      // orphaned, and creating a second copy would strand it permanently.
-      // A match linked to some other source belongs to that mesh, so leave it.
-      const matchLinks = match?.fields.alternates?.["en-US"] || [];
-      const existing =
-        match &&
-        localeCodeOf(match) === targetLocale &&
-        (!matchLinks.length ||
-          matchLinks.some((link) => link.sys.id === sourceEntryId))
-          ? match
-          : undefined;
+      const existing = await findUnlinkedTranslation(
+        config,
+        sourceEntryId,
+        targetLocale,
+        entryFields,
+        cmaToken,
+      );
 
       if (existing) {
         ({ entryId, slug } = await updateTranslation(
