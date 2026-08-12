@@ -42,10 +42,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale: Locale) => ({ locale }));
 }
 
-// there's not gonna be any other params other than the locales we provide
-export const dynamicParams = false;
-
-// This is used to verify if the locale is supported
+// Don't set `dynamicParams` here — it applies to every route below and 404s
+// newly published articles.
+// export const dynamicParams = false;
 
 // Check if the current path is in the English-only list
 async function isEnglishOnlyRoute(
