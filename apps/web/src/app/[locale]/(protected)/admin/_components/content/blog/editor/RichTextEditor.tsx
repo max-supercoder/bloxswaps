@@ -355,8 +355,10 @@ export default function RichTextEditor({
           // and the editor silently lied about what had been applied.
           // cms-editor is the hook for the table-resize CSS in globals.css — ProseMirror draws
           // the drag handle itself, so it cannot be styled with utilities from here.
+          // The box grows with the document; the min-height is only there so an empty one still
+          // offers a click target, since clicking below the text is how you focus the editor.
           class:
-            "cms-editor prose prose-invert min-h-[520px] max-w-none px-8 py-7 text-[15px] leading-relaxed text-white/85 outline-none",
+            "cms-editor prose prose-invert min-h-32 max-w-none px-8 py-7 text-[15px] leading-relaxed text-white/85 outline-none",
         },
       },
       onUpdate: ({ editor: instance }) => onChange(instance.getJSON()),
