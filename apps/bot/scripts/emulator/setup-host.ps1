@@ -81,7 +81,18 @@ $config = if (Test-Path $configPath) { Get-Content $configPath -Raw | ConvertFro
 if ($AndroidId) {
   $config | Add-Member -NotePropertyName androidId -NotePropertyValue $AndroidId -Force
 }
+# Checked against the live instance list, not just the range: every later read dereferences this
+# index, so a template that does not exist turns every inventory and provision on the host into a
+# null-settings crash long after the typo.
 if ($TemplateIndex -ge 0) {
+  if ($TemplateIndex -gt $MAX_INSTANCE_INDEX) {
+    throw "TemplateIndex must be between 0 and $MAX_INSTANCE_INDEX, got $TemplateIndex"
+  }
+  $manager = Join-Path (Resolve-MuMuDir) 'MuMuManager.exe'
+  $existing = @(Get-MuMuInstances -ManagerPath $manager).Index
+  if ($existing -notcontains $TemplateIndex) {
+    throw "No MuMu instance at index $TemplateIndex on this host - found $($existing -join ', ')"
+  }
   $config | Add-Member -NotePropertyName templateIndex -NotePropertyValue $TemplateIndex -Force
 }
 $config | ConvertTo-Json -Depth 5 | Set-Content $configPath -Encoding utf8
