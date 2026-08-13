@@ -1,4 +1,4 @@
-import type { Bot } from "@bloxswaps/database";
+import type { Bot, BotCookie } from "@bloxswaps/database";
 import type { DisplacedBot, EmulatorAdbProbe } from "./emulator";
 
 /**
@@ -10,12 +10,14 @@ import type { DisplacedBot, EmulatorAdbProbe } from "./emulator";
  * so a bot cannot be registered against a code that was mistyped or belongs to a different server.
  */
 export interface CreateBotRequest {
-  cookie: string;
+  cookie: BotCookie["cookie"];
   ip: Bot["ip"];
   // Optional: a bot can be registered before its emulator exists, and the column is nullable
   adbPort?: Bot["adbPort"];
   // Optional: defaults to MM2, the place the whole fleet runs
   placeId?: Bot["placeId"];
+  // A lobby owner hosts the lobby traders are sent to, so only it takes their friend requests
+  lobbyOwner: Bot["lobbyOwner"];
 }
 
 export interface CreateBotResult {

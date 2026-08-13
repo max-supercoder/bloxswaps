@@ -26,6 +26,24 @@ const probeAfterWrite = async (
 };
 
 /**
+ * Point a bot at no emulator. The row is the only thing that says which instance a bot drives, so
+ * clearing the port both frees that instance and stops the reconnect loop dialling a device the
+ * operator is taking away.
+ */
+export const clearBotWiring = async (
+  botId: Bot["id"],
+): Promise<Pick<Bot, "id" | "ip">> => {
+  const [bot] = await getPrisma().bot.updateManyAndReturn({
+    where: { id: botId },
+    data: { adbPort: null },
+    select: { id: true, ip: true },
+  });
+  if (!bot) throw new RouteError(`No bot ${botId} on the roster`, 404);
+
+  return bot;
+};
+
+/**
  * Point a bot at another emulator. The row is written first and the probe follows, so a bot can be
  * wired to a host that is still being brought up; the probe says what is true right now instead of
  * standing between the operator and the change.

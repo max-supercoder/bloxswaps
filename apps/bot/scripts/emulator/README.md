@@ -114,11 +114,9 @@ resolution and GPU mode are inherited from the template; only the fingerprint is
 ## Deleting an emulator
 
 `-Action Delete` rides the same queue as a provision on purpose: MuMu fills the lowest free index, so
-an index freed mid-clone is one the running job already believes it owns. Three things stand between
+an index freed mid-clone is one the running job already believes it owns. Two things stand between
 a request and a wiped instance:
 
-- **The bot service refuses** an index whose adb block (`16384 + 32*index` .. `+31`) any bot row on
-  that host points at. The DB is the only place that knows an instance is in use.
 - **The Template is refused** by `provision-emulator.ps1` before the job is even queued.
 - **The name is re-checked** by the task against the live instance list. The console sends the name
   the operator typed, so an inventory that went stale — an index that is now a different emulator —
@@ -126,8 +124,10 @@ a request and a wiped instance:
 
 It shuts a running guest down first (MuMu deletes the disk out from under it otherwise), verifies the
 index is gone by re-reading the instance list, and drops the instance's portproxy so the next clone
-to land on that index can claim its own stable port. The bot row, if one was ever wired to it, is
-left exactly as it was — deleting an emulator is not decommissioning a bot.
+to land on that index can claim its own stable port. Once the host has queued the job, every bot row
+pointing into the instance's adb block (`16384 + 32*index` .. `+31`) is unwired — `adbPort` set to
+null, the bot itself left on the roster, because deleting an emulator is not decommissioning a bot.
+A request refused before it is queued never touches a bot row.
 
 ## Host metrics
 

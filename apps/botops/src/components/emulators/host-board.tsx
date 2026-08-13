@@ -1,5 +1,6 @@
 "use client";
 
+import { EMULATOR_ADB_PORT_STRIDE } from "@bloxswaps/common";
 import { HostStats } from "@botops/src/components/emulators/host-stats";
 import { HostSummary } from "@botops/src/components/emulators/host-summary";
 import { InstanceTable } from "@botops/src/components/emulators/instance-table";
@@ -14,7 +15,6 @@ import {
   useHostMetricsHistory,
 } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import { ApiError } from "@botops/src/lib/api/instance";
-import { wiredBot } from "@botops/src/lib/emulator-wiring";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import type { BotState } from "@botops/src/types/bot-state";
 import type {
@@ -57,10 +57,17 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
 
   const onHost = bots.filter((bot) => bot.ip === host.ip);
 
-  // The bot service is what actually refuses a delete — it holds the roster. This says what the
-  // operator is about to lose, and makes them type the instance's name back before it will fire.
+  // Says what the operator is about to lose, and makes them type the instance's name back before it
+  // will fire.
   const confirmDelete = (instance: EmulatorInstance) => {
-    const bot = wiredBot(instance, onHost);
+    // The delete unwires the instance's whole adb block, so every bot in it is named — nothing
+    // stops two bots sharing a block, and naming only the first under-reports the loss
+    const wired = onHost.filter(
+      (bot) =>
+        bot.adbPort !== null &&
+        bot.adbPort >= instance.stablePort &&
+        bot.adbPort < instance.stablePort + EMULATOR_ADB_PORT_STRIDE,
+    );
 
     openConfirm({
       title: `Delete instance ${instance.index}?`,
@@ -72,12 +79,12 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
           text: "The instance's disk goes with it — its Roblox session, its cookie and everything installed on it",
           severity: "danger",
         },
-        bot
-          ? {
-              text: `${bot.name} is wired to this emulator, so the bot service will refuse this until it is rewired`,
+        wired.length === 0
+          ? { text: "No bot on the roster points at it", severity: "ok" }
+          : {
+              text: `Every bot wired to this emulator loses its adb port — ${wired.map((bot) => bot.name).join(", ")} — and has no emulator until it is rewired`,
               severity: "danger",
-            }
-          : { text: "No bot on the roster points at it", severity: "ok" },
+            },
         instance.running
           ? {
               text: "It is running, so the host shuts it down before deleting it",

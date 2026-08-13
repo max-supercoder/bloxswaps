@@ -369,9 +369,6 @@ export const renameEmulator = async ({
   return readData("renameEmulator", jobHandleSchema, ack);
 };
 
-// The bot service is the one that refuses a delete — it holds the roster, so it is the only side
-// that can see a bot still wired into this instance's adb block. Its refusal arrives as a failed
-// ack and comes back to the operator verbatim.
 export const deleteEmulator = async ({
   ip,
   index,

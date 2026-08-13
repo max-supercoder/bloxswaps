@@ -179,3 +179,26 @@ export const useWireBot = () => {
       }),
   });
 };
+
+export const useUnwireBot = () => {
+  const queryClient = useQueryClient();
+  const pushToast = useOverlaysStore((state) => state.pushToast);
+
+  return useMutation({
+    mutationFn: (botId: Bot["id"]) => emulators.unwire(botId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: fleetKeys.all });
+      pushToast({
+        tone: "success",
+        title: "Bot unwired",
+        body: "It points at no emulator now, so the reconnect loop leaves it alone until you wire it again.",
+      });
+    },
+    onError: (error) =>
+      pushToast({
+        tone: "danger",
+        title: "Nothing changed",
+        body: error.message,
+      }),
+  });
+};

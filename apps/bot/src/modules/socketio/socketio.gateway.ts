@@ -158,6 +158,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     socket.on("clearAllBlocklists", this.botSocketIoHandler.clearAllBlocklists);
     socket.on("cleanupBot", this.botSocketIoHandler.cleanupBot);
     socket.on("cleanupAllBots", this.botSocketIoHandler.cleanupAllBots);
+    socket.on("clearBotInventory", this.botSocketIoHandler.clearBotInventory);
     socket.on("restartEmulator", this.botSocketIoHandler.restartEmulator);
     socket.on("staggeredRestart", this.botSocketIoHandler.staggeredRestart);
     socket.on(

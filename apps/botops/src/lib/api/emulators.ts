@@ -111,8 +111,21 @@ const wire = async (
   }
 };
 
+// Named unwire because the route is a DELETE on the same wiring resource, not a separate one
+const unwire = async (botId: Bot["id"]) => {
+  try {
+    const { data } = await api.delete<ApiResponse<Pick<Bot, "id" | "ip">>>(
+      `/bots/${encodeURIComponent(botId)}/wiring`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to unwire the bot");
+  }
+};
+
 export const emulators = {
   inventory,
+  unwire,
   job,
   metrics,
   provision,
