@@ -7,9 +7,13 @@ on:
       - main
     paths:
       - 'apps/api/**'
+      - 'packages/common/**'
       - 'packages/database/**'
       - 'packages/dto/**'
+      - 'packages/nest/**'
       - 'packages/pubsub/**'
+      - 'packages/redis/**'
+      - 'packages/roblox/**'
       - 'pnpm-lock.yaml'
 
 permissions:
