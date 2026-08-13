@@ -18,6 +18,8 @@ export const LINK_REL_OPTIONS = [
   "ugc",
 ] as const;
 
+export type LinkRel = (typeof LINK_REL_OPTIONS)[number];
+
 // Tiptap documents are stored in Json columns, so the editor carries Prisma's write type for one
 // end to end — every DTO taking a document takes `InputJsonValue`, and matching it here is what
 // lets a document be passed to a mutation without a cast.

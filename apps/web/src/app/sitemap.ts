@@ -8,6 +8,7 @@ import { ItemRarity } from "../utils/constants";
 import {
   getAllBlogPosts,
   getAllCategories,
+  getAllTags,
 } from "./[locale]/(static)/blog/_utils";
 
 export const revalidate = 86400;
@@ -150,6 +151,22 @@ export default async function sitemap(props: {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.1,
+    });
+  }
+
+  // Tags are created in the CMS, so the sitemap reads them rather than listing them in code — a
+  // new tag appears here as soon as the sitemap's cache is busted, with no deploy. Like a
+  // category, a tag's slug is locale-independent, so one fetch covers every locale's sitemap.
+  const tags = await getAllTags().catch((error) => {
+    console.error(`Sitemap: tags unavailable for ${locale}`, error);
+    return [];
+  });
+  for (const tag of tags) {
+    sitemapEntries.push({
+      url: buildUrl(locale, `/blog/tag/${tag.slug}`),
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
     });
   }
 

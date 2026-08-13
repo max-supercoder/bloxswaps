@@ -41,6 +41,7 @@ import { CmsImage } from "./cms-image";
 import {
   EDITOR_TEXT_COLORS,
   LINK_REL_OPTIONS,
+  type LinkRel,
   type TiptapDocument,
 } from "./constants";
 
@@ -57,6 +58,17 @@ type HeadingLevel = (typeof HEADING_LEVELS)[number] | typeof SUBHEADING_LEVEL;
 // Upper bound for the insert-table picker — a blog table wider or longer than this is a data
 // dump, and ProseMirror builds every cell synchronously.
 const MAX_TABLE_SIZE = 20;
+
+/**
+ * Inverse of the rel `applyLink` writes: "noopener nofollow" → "nofollow". Dofollow is the
+ * absence of a directive, so anything unrecognised — including a link with no rel at all — is it.
+ */
+const relFromMark = (rel: unknown): LinkRel =>
+  LINK_REL_OPTIONS.find((option) =>
+    String(rel ?? "")
+      .split(" ")
+      .includes(option),
+  ) ?? "dofollow";
 
 // StarterKit v3 already bundles bold, italic, underline, link, lists and
 // headings — only tables, colour and images are added on top.
@@ -332,7 +344,7 @@ export default function RichTextEditor({
 }: RichTextEditorProps) {
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
-  const [linkRel, setLinkRel] = useState("dofollow");
+  const [linkRel, setLinkRel] = useState<LinkRel>("dofollow");
   const [linkNewTab, setLinkNewTab] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [tableRows, setTableRows] = useState(3);
@@ -654,7 +666,13 @@ export default function RichTextEditor({
               isActive={linkOpen || editor.isActive("link")}
               label="Link"
               onPress={() => {
-                setLinkUrl(editor.getAttributes("link").href ?? "");
+                // Every field is read back, not just the href: without this the popover kept the
+                // last link's choices, so re-opening a nofollow link showed "dofollow" and
+                // applying silently downgraded it. A plain selection reads back as the defaults.
+                const { href, rel, target } = editor.getAttributes("link");
+                setLinkUrl(href ?? "");
+                setLinkRel(relFromMark(rel));
+                setLinkNewTab(target === "_blank");
                 setLinkOpen((open) => !open);
               }}
             >

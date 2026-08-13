@@ -1,6 +1,7 @@
-import type { Post } from "@bloxswaps/database";
+import type { Post, Tag } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
 import {
+  IsArray,
   IsBoolean,
   IsOptional,
   IsString,
@@ -35,4 +36,14 @@ export class UpdatePostRequestDto implements Partial<Post> {
   @IsString()
   @MaxLength(300)
   featuredImageAlt?: Post["featuredImageAlt"];
+
+  /**
+   * The post's complete tag list, not an addition — the service `set`s it, so omitting a tag
+   * removes it and sending `[]` clears them all. Omitting the field entirely leaves tags alone.
+   */
+  @Expose()
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tagIds?: Tag["id"][];
 }

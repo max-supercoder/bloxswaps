@@ -1,6 +1,7 @@
 import { defaultLocale } from "@bloxswaps/common";
 import type {
   Author,
+  Banner,
   Category,
   Faq,
   FaqTranslation,
@@ -8,6 +9,7 @@ import type {
   PageTranslation,
   Post,
   PostTranslation,
+  Tag,
 } from "@bloxswaps/database";
 
 /** The translation columns a card renders — no body, matching `publicCardInclude`. */
@@ -27,6 +29,8 @@ type PostCardWithRelations = Post & {
 type PostWithRelations = Post & {
   author: Author;
   category: Category;
+  tags: Tag[];
+  banners: Banner[];
   translations: PostTranslation[];
   alternates: PostAlternate[];
 };
@@ -81,6 +85,8 @@ export function toPublicPost(post: PostWithRelations, locale: string) {
     body: translation.body,
     metaTitle: translation.metaTitle,
     metaDescription: translation.metaDescription,
+    tags: post.tags,
+    banners: post.banners,
     alternates: post.alternates,
   };
 }

@@ -1,4 +1,4 @@
-import type { Author, Category } from "@bloxswaps/database";
+import type { Author, Category, Tag } from "@bloxswaps/database";
 import type {
   AuthorResponseDto,
   CategoryResponseDto,
@@ -7,6 +7,7 @@ import type {
   PublicPostListItemResponseDto,
   PublicPostResponseDto,
   RedirectResponseDto,
+  TagResponseDto,
 } from "@bloxswaps/dto";
 import { env } from "@web/env.mts";
 
@@ -25,11 +26,14 @@ interface ContentFetchOptions {
 
 // Cache tags the API's revalidation hook busts when an editor publishes. Without them a
 // published post would sit behind the pages' 24h ISR window until it happened to expire.
+// `tags` here is the blog's Tag model, not another kind of cache tag — the collision is only in
+// the word.
 export const CONTENT_TAGS = {
   posts: "content-posts",
   categories: "content-categories",
   authors: "content-authors",
   pages: "content-pages",
+  tags: "content-blog-tags",
 } as const;
 
 // Publishing busts the tags above, so this is only the backstop for a revalidation call that
@@ -69,6 +73,7 @@ export const getPublishedPosts = (
   filters: {
     categorySlug?: Category["slug"];
     authorSlug?: Author["slug"];
+    tagSlug?: Tag["slug"];
   } = {},
 ) => {
   const query = new URLSearchParams({
@@ -76,6 +81,7 @@ export const getPublishedPosts = (
     pageSize: String(pageSize),
     ...(filters.categorySlug ? { categorySlug: filters.categorySlug } : {}),
     ...(filters.authorSlug ? { authorSlug: filters.authorSlug } : {}),
+    ...(filters.tagSlug ? { tagSlug: filters.tagSlug } : {}),
   });
 
   return getContent<OffsetPaginatedPublicPostsResponseDto>(
@@ -108,6 +114,14 @@ export const getCategoryBySlug = (slug: Category["slug"]) =>
     `/categories/${encodeURIComponent(slug)}`,
     { tags: [CONTENT_TAGS.categories] },
   );
+
+export const getTags = () =>
+  getContent<TagResponseDto[]>("/tags", { tags: [CONTENT_TAGS.tags] });
+
+export const getTagBySlug = (slug: Tag["slug"]) =>
+  getContent<TagResponseDto>(`/tags/${encodeURIComponent(slug)}`, {
+    tags: [CONTENT_TAGS.tags],
+  });
 
 export const getAuthors = () =>
   getContent<AuthorResponseDto[]>("/authors", { tags: [CONTENT_TAGS.authors] });

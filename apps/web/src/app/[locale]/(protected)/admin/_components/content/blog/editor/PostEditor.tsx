@@ -6,9 +6,12 @@ import {
   META_TITLE_MAX_LENGTH,
   slugifyName,
 } from "@bloxswaps/common";
-import type { Author, Category, Post } from "@bloxswaps/database";
+import type { Author, Category, Post, Tag } from "@bloxswaps/database";
 import { ContentStatus, TranslationStatus } from "@bloxswaps/database";
-import type { LocaleTranslationStatusResponseDto } from "@bloxswaps/dto";
+import type {
+  LocaleTranslationStatusResponseDto,
+  PostTagResponseDto,
+} from "@bloxswaps/dto";
 import {
   Button,
   Card,
@@ -20,15 +23,23 @@ import {
   Switch,
   toast,
 } from "@heroui/react";
-import { CaretLeftIcon, TranslateIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  CaretLeftIcon,
+  PlusIcon,
+  TranslateIcon,
+  TrashIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import {
   useAuthorsQuery,
   useCategoriesQuery,
+  useCreateTag,
   useDeletePost,
   usePostQuery,
   usePostTranslationMutations,
   usePostTranslationsQuery,
   usePublishPost,
+  useTagsQuery,
   useUpdatePost,
   useUpdatePostStatus,
 } from "@web/src/hooks/admin/useContentQueries";
@@ -49,6 +60,122 @@ import {
 import StatusBadge from "../StatusBadge";
 import { EMPTY_DOC, type TiptapDocument } from "./constants";
 import RichTextEditor from "./RichTextEditor";
+
+/**
+ * Assigns tags to the post and creates missing ones without leaving the editor. The list is the
+ * post's whole tag set on every change, because `updatePost` `set`s it — sending only additions
+ * would make removing a tag impossible.
+ */
+function TagPicker({
+  tags,
+  onChange,
+}: {
+  tags: PostTagResponseDto[];
+  onChange: (tagIds: Tag["id"][]) => void;
+}) {
+  const { data: allTags } = useTagsQuery();
+  const createTag = useCreateTag();
+  const [query, setQuery] = useState("");
+
+  const assignedIds = tags.map((tag) => tag.id);
+  const search = query.trim().toLowerCase();
+
+  const matches = (allTags ?? []).filter(
+    (tag) =>
+      !assignedIds.includes(tag.id) && tag.name.toLowerCase().includes(search),
+  );
+  // An existing name must attach the existing tag rather than create a second one at a suffixed
+  // slug, so the create affordance hides as soon as the name is taken.
+  const isTaken = (allTags ?? []).some(
+    (tag) => tag.name.toLowerCase() === search,
+  );
+
+  const assign = (tagId: Tag["id"]) => {
+    onChange([...assignedIds, tagId]);
+    setQuery("");
+  };
+
+  // The slug is left to the API, which derives it from the name — the same rule the Tags screen
+  // follows, kept in one place rather than repeated here.
+  const create = () => {
+    if (!search || isTaken) return;
+    createTag.mutate(
+      { name: query.trim() },
+      { onSuccess: (tag) => assign(tag.id) },
+    );
+  };
+
+  return (
+    <>
+      <span className={FIELD_LABEL_CLASS}>Tags</span>
+
+      {tags.length > 0 && (
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <span
+              key={tag.id}
+              className="flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent"
+            >
+              {tag.name}
+              <button
+                aria-label={`Remove ${tag.name}`}
+                className="transition-colors hover:text-white"
+                type="button"
+                onClick={() =>
+                  onChange(assignedIds.filter((id) => id !== tag.id))
+                }
+              >
+                <XIcon size={11} weight="bold" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      <input
+        aria-label="Add a tag"
+        className={FIELD_INPUT_CLASS}
+        placeholder="Search or create a tag"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          // Enter takes the first match when there is one, so the common case is type-and-enter.
+          const first = matches[0];
+          if (first) assign(first.id);
+          else create();
+        }}
+      />
+
+      {search && (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {matches.slice(0, 8).map((tag) => (
+            <button
+              key={tag.id}
+              className="rounded-full border border-border/50 px-2 py-0.5 text-[11px] font-bold text-white/60 transition-colors hover:border-accent/40 hover:text-white"
+              type="button"
+              onClick={() => assign(tag.id)}
+            >
+              {tag.name}
+            </button>
+          ))}
+          {!isTaken && (
+            <button
+              className="rounded-full border border-accent/50 px-2 py-0.5 text-[11px] font-bold text-accent transition-colors hover:bg-accent/10"
+              disabled={createTag.isPending}
+              type="button"
+              onClick={create}
+            >
+              <PlusIcon className="inline" size={10} weight="bold" /> Create “
+              {query.trim()}”
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
 
 /** One row of the locale switcher. */
 function LocaleRow({
@@ -451,10 +578,11 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
                 max={META_DESCRIPTION_MAX_LENGTH}
               />
             </div>
-            <textarea
+            {/* Single line — see the same field on the page editor. The excerpt above is the
+                multi-line one. */}
+            <input
               aria-label="Meta description"
-              className={cn(FIELD_INPUT_CLASS, "resize-y")}
-              rows={4}
+              className={FIELD_INPUT_CLASS}
               value={metaDescription}
               onChange={(event) => setMetaDescription(event.target.value)}
             />
@@ -525,6 +653,13 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
                 </ListBox>
               </Select.Popover>
             </Select>
+
+            <div className="mb-4">
+              <TagPicker
+                tags={post.tags}
+                onChange={(tagIds) => onSettingsChange({ tagIds })}
+              />
+            </div>
 
             <div className="mb-2">
               <ImageUploadField

@@ -2,6 +2,7 @@ import type { Post } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import { PostAuthorResponseDto } from "./post-author-response.dto";
 import { PostCategoryResponseDto } from "./post-category-response.dto";
+import { PostTagResponseDto } from "./post-tag-response.dto";
 import { PostTranslationResponseDto } from "./post-translation-response.dto";
 
 /** Admin detail view — one requested locale's full translation plus coverage. */
@@ -37,6 +38,10 @@ export class PostResponseDto implements Partial<Post> {
   @Expose()
   @Type(() => PostCategoryResponseDto)
   category: PostCategoryResponseDto;
+
+  @Expose()
+  @Type(() => PostTagResponseDto)
+  tags: PostTagResponseDto[];
 
   @Expose()
   @Type(() => PostTranslationResponseDto)

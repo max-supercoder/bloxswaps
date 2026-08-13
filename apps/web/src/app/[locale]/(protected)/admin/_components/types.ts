@@ -11,6 +11,8 @@ export enum MainTab {
   BLOG = "blog",
   PAGES = "pages",
   CATEGORIES = "categories",
+  TAGS = "tags",
+  BANNERS = "banners",
   AUTHORS = "authors",
   SETTINGS = "settings",
 }

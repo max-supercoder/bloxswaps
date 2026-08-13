@@ -618,12 +618,50 @@ model Post {
   contentfulEntryId String?           @unique @map("contentful_entry_id") // Reconciliation key for the one-off Contentful migration only
   translations      PostTranslation[]
   revisions         PostRevision[]
+  tags              Tag[]             @relation("PostTags")
+  banners           Banner[]          @relation("PostBanners")
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([status, scheduledFor]) // Drives the scheduled-publish cron
   @@index([categoryId, status])
   @@index([authorId, status])
   @@map("post")
+}
+
+/// A CTA card rendered inside a blog post — the replacement for Contentful's embedded `Cta`
+/// entries. Assigned per post rather than placed inline, so one banner can run across a whole
+/// set of articles and be retargeted without editing any of them.
+model Banner {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  /// The button label, e.g. "Trade MM2 Items".
+  anchorText  String   @map("anchor_text")
+  linkUrl     String   @map("link_url")
+  imageUrl    String?  @map("image_url") // Background art; the card falls back to a flat panel without it
+  /// Optional copy above the button. The brief lists only anchor text and a link, but the design
+  /// it links to shows both of these, so they are here and optional rather than assumed.
+  heading     String?
+  body        String?
+  posts       Post[]   @relation("PostBanners")
+
+  @@map("banner")
+}
+
+/// A cross-cutting label on a post, unlike Category which a post has exactly one of. The name is
+/// not translated: a tag is a proper noun ("Murder Mystery 2", "Godly Knives") and its slug is the
+/// public URL in every locale, so one row serves all of them.
+model Tag {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  slug      String   @unique @db.Citext // Path segment, e.g. "murder-mystery-2" in /blog/tag/murder-mystery-2
+  name      String
+  // Implicit m2m: assigning a post's tags is a single `set`, where an explicit join model would
+  // need a delete-then-create pair. The relation name fixes the join table as `_PostTags`.
+  posts     Post[]   @relation("PostTags")
+
+  @@map("tag")
 }
 
 model PostTranslation {

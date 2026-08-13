@@ -251,6 +251,22 @@ export default function PageContent() {
     );
   };
 
+  const onTranslate = () => {
+    if (!page) return;
+
+    translatePage.mutate(
+      { pageId: page.id },
+      {
+        onSuccess: (result) =>
+          toast.success(`Translated into ${result.translated.length} locales`, {
+            description: result.skipped.length
+              ? `${result.skipped.length} left alone — already written by hand or unsupported by DeepL.`
+              : undefined,
+          }),
+      },
+    );
+  };
+
   // Reload the form whenever a different page or locale is looked up.
   useEffect(() => {
     setMetaTitle(translation?.metaTitle ?? "");
@@ -384,45 +400,43 @@ export default function PageContent() {
                   : "Saved, but the page still shows the copy it ships with"}
               </span>
               <span className="grow" />
-              {/* Publishing already fans out on the queue; this re-runs it after an edit to the
-                  English copy that did not change the page's status. */}
+              {/* Unpublishing is the secondary action once a page is live — the primary one is
+                  Update, below. A draft gets Translate here instead, so its locales can be
+                  written before it goes anywhere near the site. */}
               <Button
-                isPending={translatePage.isPending}
+                isPending={
+                  isPublished
+                    ? updatePageStatus.isPending
+                    : translatePage.isPending
+                }
                 size="sm"
                 variant="ghost"
                 onPress={() =>
-                  translatePage.mutate(
-                    { pageId: page.id },
-                    {
-                      onSuccess: (result) =>
-                        toast.success(
-                          `Translated into ${result.translated.length} locales`,
-                          {
-                            description: result.skipped.length
-                              ? `${result.skipped.length} left alone — already written by hand or unsupported by DeepL.`
-                              : undefined,
-                          },
-                        ),
-                    },
-                  )
+                  isPublished
+                    ? onStatusChange(ContentStatus.DRAFT)
+                    : onTranslate()
                 }
               >
-                Translate
+                {isPublished ? "Unpublish" : "Translate"}
               </Button>
+              {/* One button, two jobs, matching the post editor: Publish takes a draft live and
+                  fans out on the queue, Update re-runs that fan-out for an English edit that left
+                  the status alone. A page has no slug, so neither one can move the URL. */}
               <Button
-                className={cn(
-                  !isPublished && "bg-btn-grad border border-accent text-white",
-                )}
-                isPending={updatePageStatus.isPending}
+                className="bg-btn-grad border border-accent text-white"
+                isPending={
+                  isPublished
+                    ? translatePage.isPending
+                    : updatePageStatus.isPending
+                }
                 size="sm"
-                variant={isPublished ? "ghost" : "primary"}
                 onPress={() =>
-                  onStatusChange(
-                    isPublished ? ContentStatus.DRAFT : ContentStatus.PUBLISHED,
-                  )
+                  isPublished
+                    ? onTranslate()
+                    : onStatusChange(ContentStatus.PUBLISHED)
                 }
               >
-                {isPublished ? "Unpublish" : "Publish"}
+                {isPublished ? "Update" : "Publish"}
               </Button>
             </div>
           )}
@@ -499,10 +513,12 @@ export default function PageContent() {
                   max={META_DESCRIPTION_MAX_LENGTH}
                 />
               </div>
-              <textarea
-                className={cn(FIELD_INPUT_CLASS, "resize-y")}
+              {/* Single line, like the title and like the category editor: a meta description is
+                  one plain sentence, and a textarea let an editor press Enter and store a newline
+                  Google only collapses back out. */}
+              <input
+                className={FIELD_INPUT_CLASS}
                 id="meta-description"
-                rows={3}
                 value={metaDescription}
                 onChange={(event) => setMetaDescription(event.target.value)}
               />

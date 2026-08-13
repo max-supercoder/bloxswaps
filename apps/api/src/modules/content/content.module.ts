@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { SettingModule } from "../setting/setting.module";
 import { AuthorService } from "./author.service";
+import { BannerService } from "./banner.service";
 import { CategoryService } from "./category.service";
 import { ContentConsumer } from "./content.consumer";
 import { ContentController } from "./content.controller";
@@ -14,6 +15,7 @@ import { PageService } from "./page.service";
 import { PostService } from "./post.service";
 import { PostScheduleService } from "./post-schedule.service";
 import { RedirectService } from "./redirect.service";
+import { TagService } from "./tag.service";
 import { TranslationService } from "./translation.service";
 
 @Module({
@@ -34,6 +36,8 @@ import { TranslationService } from "./translation.service";
     PostScheduleService,
     ContentRevalidateService,
     ContentOverviewService,
+    TagService,
+    BannerService,
     ContentConsumer,
     DeeplService,
     TranslationService,
@@ -47,6 +51,8 @@ import { TranslationService } from "./translation.service";
     RedirectService,
     TranslationService,
     ContentOverviewService,
+    TagService,
+    BannerService,
     MediaService,
   ],
 })

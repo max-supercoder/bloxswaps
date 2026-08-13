@@ -240,6 +240,28 @@ interface MigrationReport {
   faqsFolded: number;
 }
 
+/**
+ * Contentful stores a bio as one plain-text field; `Author.bio` is a Tiptap document. Written
+ * through raw, the string sits in the Json column and renders as nothing — the author page
+ * flattens the bio with `tiptapToPlainText`, which returns "" for anything that isn't a document.
+ */
+function bioDocument(bio: string | null | undefined) {
+  const paragraphs = (bio ?? "")
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (!paragraphs.length) return null;
+
+  return {
+    type: "doc",
+    content: paragraphs.map((text) => ({
+      type: "paragraph",
+      content: [{ type: "text", text }],
+    })),
+  };
+}
+
 async function resolveAuthor(entry: BlogEntry): Promise<Author["id"]> {
   const name = entry.author?.name;
   if (!name) throw new Error(`Entry ${entry.sys.id} has no author`);
@@ -248,11 +270,14 @@ async function resolveAuthor(entry: BlogEntry): Promise<Author["id"]> {
   const fields = {
     name,
     title: entry.author?.jobTitle ?? null,
-    bio: entry.author?.bio ?? null,
+    bio: bioDocument(entry.author?.bio),
     avatarUrl: entry.author?.profileImage?.url ?? null,
-    socialLinks: (entry.author?.socialLinks ?? []).filter(
-      (link): link is string => Boolean(link),
-    ),
+    // `{ label, url }`, not the bare URLs Contentful holds: the author page reads `link.url` and
+    // derives the network from the hostname when the label is empty, which is what an unlabelled
+    // migrated link is meant to be.
+    socialLinks: (entry.author?.socialLinks ?? [])
+      .filter((link): link is string => Boolean(link))
+      .map((url) => ({ label: "", url })),
   };
 
   const author = await prisma.author.upsert({

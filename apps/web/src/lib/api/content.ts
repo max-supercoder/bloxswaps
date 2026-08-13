@@ -1,20 +1,25 @@
 import type {
   Author,
+  Banner,
   Category,
   Faq,
   Page,
   Post,
   PostTranslation,
+  Tag,
 } from "@bloxswaps/database";
 import type {
   AuthorResponseDto,
+  BannerResponseDto,
   CategoryResponseDto,
   CategoryTranslationResponseDto,
   ContentOverviewResponseDto,
   CreateAuthorRequestDto,
+  CreateBannerRequestDto,
   CreateCategoryRequestDto,
   CreatePageRequestDto,
   CreatePostRequestDto,
+  CreateTagRequestDto,
   FaqResponseDto,
   LocaleTranslationStatusResponseDto,
   MediaUploadResponseDto,
@@ -27,15 +32,18 @@ import type {
   PostRevisionResponseDto,
   PostTranslationResponseDto,
   ReorderFaqsRequestDto,
+  TagResponseDto,
   TranslateCategoryRequestDto,
   TranslatePageRequestDto,
   TranslatePostRequestDto,
   TranslatePostResultResponseDto,
   UpdateAuthorRequestDto,
+  UpdateBannerRequestDto,
   UpdateCategoryRequestDto,
   UpdatePageStatusRequestDto,
   UpdatePostRequestDto,
   UpdatePostStatusRequestDto,
+  UpdateTagRequestDto,
   UpsertCategoryTranslationRequestDto,
   UpsertFaqRequestDto,
   UpsertPageTranslationRequestDto,
@@ -302,6 +310,98 @@ const deleteCategory = async (
   }
 };
 
+// ── Tags ───────────────────────────────────────────────────────────────
+
+const listTags = async () => {
+  try {
+    const { data } =
+      await api.get<ApiResponse<TagResponseDto[]>>("/admin/tags");
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch tags");
+  }
+};
+
+const createTag = async (args: CreateTagRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<TagResponseDto>>(
+      "/admin/tags",
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create tag");
+  }
+};
+
+const updateTag = async (tagId: Tag["id"], args: UpdateTagRequestDto) => {
+  try {
+    const { data } = await api.patch<ApiResponse<TagResponseDto>>(
+      `/admin/tags/${tagId}`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update tag");
+  }
+};
+
+// No reassignment: deleting a tag only detaches it, and a post needs no tag at all.
+const deleteTag = async (tagId: Tag["id"]) => {
+  try {
+    await api.delete(`/admin/tags/${tagId}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete tag");
+  }
+};
+
+// ── Banners ────────────────────────────────────────────────────────────
+
+const listBanners = async () => {
+  try {
+    const { data } =
+      await api.get<ApiResponse<BannerResponseDto[]>>("/admin/banners");
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch banners");
+  }
+};
+
+const createBanner = async (args: CreateBannerRequestDto) => {
+  try {
+    const { data } = await api.post<ApiResponse<BannerResponseDto>>(
+      "/admin/banners",
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to create banner");
+  }
+};
+
+const updateBanner = async (
+  bannerId: Banner["id"],
+  args: UpdateBannerRequestDto,
+) => {
+  try {
+    const { data } = await api.patch<ApiResponse<BannerResponseDto>>(
+      `/admin/banners/${bannerId}`,
+      args,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to update banner");
+  }
+};
+
+const deleteBanner = async (bannerId: Banner["id"]) => {
+  try {
+    await api.delete(`/admin/banners/${bannerId}`);
+  } catch (error) {
+    throw handleError(error, "Failed to delete banner");
+  }
+};
+
 // ── Authors ────────────────────────────────────────────────────────────
 
 const listAuthors = async () => {
@@ -512,6 +612,14 @@ export const content = {
   upsertCategoryTranslation,
   translateCategory,
   deleteCategory,
+  listTags,
+  createTag,
+  updateTag,
+  deleteTag,
+  listBanners,
+  createBanner,
+  updateBanner,
+  deleteBanner,
   listAuthors,
   createAuthor,
   updateAuthor,

@@ -4,11 +4,13 @@ import {
 } from "@bloxswaps/common";
 import type {
   Author,
+  Banner,
   Category,
   Faq,
   Page,
   Post,
   PostTranslation,
+  Tag,
 } from "@bloxswaps/database";
 import type { PostListQueryDto } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
@@ -35,6 +37,8 @@ export const contentKeys = {
   postRevisions: (postId: Post["id"]) =>
     [...contentKeys.posts(), "revisions", postId] as const,
   categories: () => [...contentKeys.all, "categories"] as const,
+  tags: () => [...contentKeys.all, "tags"] as const,
+  banners: () => [...contentKeys.all, "banners"] as const,
   authors: () => [...contentKeys.all, "authors"] as const,
   page: (path: Page["path"]) => [...contentKeys.all, "page", path] as const,
 };
@@ -275,6 +279,93 @@ export const useUpsertCategoryTranslation = () => {
 };
 
 // ── Authors ────────────────────────────────────────────────────────────
+
+export const useTagsQuery = () =>
+  useQuery({
+    queryKey: contentKeys.tags(),
+    queryFn: content.listTags,
+    staleTime: 5 * 60 * 1000,
+  });
+
+export const useCreateTag = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: content.createTag,
+    // The post editor creates tags mid-edit, so the list it picks from has to include the new one
+    // straight away rather than after the 5-minute staleTime.
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: contentKeys.tags() }),
+    onError,
+  });
+};
+
+export const useUpdateTag = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      tagId,
+      ...args
+    }: Parameters<typeof content.updateTag>[1] & { tagId: Tag["id"] }) =>
+      content.updateTag(tagId, args),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: contentKeys.tags() }),
+    onError,
+  });
+};
+
+export const useDeleteTag = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: content.deleteTag,
+    // Posts carry their tags, so a deleted one has to disappear from the editor too.
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: contentKeys.tags() });
+      queryClient.invalidateQueries({ queryKey: contentKeys.posts() });
+    },
+    onError,
+  });
+};
+
+export const useBannersQuery = () =>
+  useQuery({
+    queryKey: contentKeys.banners(),
+    queryFn: content.listBanners,
+    staleTime: 5 * 60 * 1000,
+  });
+
+export const useBannerMutations = () => {
+  const queryClient = useQueryClient();
+  // Assignments live on the banner, so a post's own cache entry is untouched by these — only the
+  // banner list needs refreshing.
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: contentKeys.banners() });
+
+  return {
+    createBanner: useMutation({
+      mutationFn: content.createBanner,
+      onSuccess: invalidate,
+      onError,
+    }),
+    updateBanner: useMutation({
+      mutationFn: ({
+        bannerId,
+        ...args
+      }: Parameters<typeof content.updateBanner>[1] & {
+        bannerId: Banner["id"];
+      }) => content.updateBanner(bannerId, args),
+      onSuccess: invalidate,
+      onError,
+    }),
+    deleteBanner: useMutation({
+      mutationFn: content.deleteBanner,
+      onSuccess: invalidate,
+      onError,
+    }),
+  };
+};
 
 export const useAuthorsQuery = () =>
   useQuery({

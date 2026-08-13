@@ -5,6 +5,7 @@ import type {
   Page,
   PostTranslation,
   Redirect,
+  Tag,
 } from "@bloxswaps/database";
 import {
   AuthorResponseDto,
@@ -15,6 +16,7 @@ import {
   PublicPostListItemResponseDto,
   PublicPostResponseDto,
   RedirectResponseDto,
+  TagResponseDto,
 } from "@bloxswaps/dto";
 import {
   Controller,
@@ -38,6 +40,7 @@ import {
 import { PageService } from "./page.service";
 import { PostService } from "./post.service";
 import { RedirectService } from "./redirect.service";
+import { TagService } from "./tag.service";
 
 /**
  * Anonymous read surface for the public site. Everything here is filtered to
@@ -54,6 +57,7 @@ export class ContentController {
     private readonly authorService: AuthorService,
     private readonly redirectService: RedirectService,
     private readonly settingService: SettingService,
+    private readonly tagService: TagService,
   ) {}
 
   @Get("posts/:locale")
@@ -64,11 +68,12 @@ export class ContentController {
     pagination: OffsetPaginationQueryDto,
     @Query("categorySlug") categorySlug?: Category["slug"],
     @Query("authorSlug") authorSlug?: Author["slug"],
+    @Query("tagSlug") tagSlug?: Tag["slug"],
   ) {
     const { items, meta } = await this.postService.listPublishedPosts(
       locale,
       pagination,
-      { categorySlug, authorSlug },
+      { categorySlug, authorSlug, tagSlug },
     );
 
     return {
@@ -129,6 +134,19 @@ export class ContentController {
   @SerializeOptions({ type: CategoryResponseDto })
   getCategory(@Param("slug") slug: Category["slug"]) {
     return this.categoryService.getCategoryBySlug(slug);
+  }
+
+  // Listed before tags/:slug so "list" can never be read as a slug.
+  @Get("tags")
+  @SerializeOptions({ type: TagResponseDto })
+  listTags() {
+    return this.tagService.listTags();
+  }
+
+  @Get("tags/:slug")
+  @SerializeOptions({ type: TagResponseDto })
+  getTag(@Param("slug") slug: Tag["slug"]) {
+    return this.tagService.getTagBySlug(slug);
   }
 
   @Get("authors")

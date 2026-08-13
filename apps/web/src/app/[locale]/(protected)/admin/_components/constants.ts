@@ -5,6 +5,8 @@ import {
   FileTextIcon,
   GearIcon,
   GiftIcon,
+  HashIcon,
+  MegaphoneIcon,
   PenNibIcon,
   SlidersIcon,
   SquaresFourIcon,
@@ -72,6 +74,18 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     key: MainTab.CATEGORIES,
     label: "Categories",
     icon: createElement(TagIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
+  },
+  {
+    key: MainTab.TAGS,
+    label: "Tags",
+    icon: createElement(HashIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.EDITOR],
+  },
+  {
+    key: MainTab.BANNERS,
+    label: "Banners",
+    icon: createElement(MegaphoneIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN, Role.EDITOR],
   },
   {
@@ -167,6 +181,8 @@ export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
   [MainTab.BLOG]: "Write, translate and publish blog posts",
   [MainTab.PAGES]: "Edit page metadata, content and FAQs",
   [MainTab.CATEGORIES]: "Game categories and their page-level SEO",
+  [MainTab.TAGS]: "Tags for grouping posts across categories",
+  [MainTab.BANNERS]: "CTA banners rendered inside blog posts",
   [MainTab.AUTHORS]: "Writer profiles shown on published articles",
   [MainTab.SETTINGS]: "Site-wide CMS configuration",
 };

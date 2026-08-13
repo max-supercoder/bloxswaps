@@ -2,6 +2,7 @@ import type {
   Author,
   Category,
   CategoryTranslation,
+  Tag,
 } from "@bloxswaps/database";
 import type {
   PublicPostListItemResponseDto,
@@ -15,6 +16,7 @@ import {
   getCategoryBySlug,
   getPublishedPost,
   getPublishedPosts,
+  getTags,
 } from "@web/src/lib/api/public-content";
 
 // The API caps a page at 100. Fetching in pages keeps the whole catalogue available to the index
@@ -117,6 +119,13 @@ const getCategoryPosts = (
   locale: BlogPost["locale"],
 ) => fetchAllPages(locale, { categorySlug });
 
+// A tag's name and slug are locale-independent, so unlike a category there is nothing to localise
+// — one fetch serves every locale's page.
+const getAllTags = async () => (await getTags()) ?? [];
+
+const getTagPosts = (tagSlug: Tag["slug"], locale: BlogPost["locale"]) =>
+  fetchAllPages(locale, { tagSlug });
+
 /**
  * The sidebar lists five, so this reads one page rather than the whole category. The endpoint
  * orders by publishedAt desc, and one extra covers the current post being in the page.
@@ -151,6 +160,8 @@ export {
   getBlogPost,
   getCategory,
   getCategoryPosts,
+  getAllTags,
+  getTagPosts,
   getFeaturedPosts,
   getRelatedPosts,
 };

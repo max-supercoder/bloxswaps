@@ -8,6 +8,7 @@ import { TradeModule } from "../trade/trade.module";
 import { TransactionModule } from "../transaction/transaction.module";
 import { UserModule } from "../user/user.module";
 import { AuthorAdminController } from "./author.admin.controller";
+import { BannerAdminController } from "./banner.admin.controller";
 import { CategoryAdminController } from "./category.admin.controller";
 import { ContentOverviewAdminController } from "./content-overview.admin.controller";
 import { GiveawayAdminController } from "./giveaway.admin.controller";
@@ -19,6 +20,7 @@ import { PostAdminController } from "./post.admin.controller";
 import { PriceAdminController } from "./price.admin.controller";
 import { RedirectAdminController } from "./redirect.admin.controller";
 import { SettingAdminController } from "./setting.admin.controller";
+import { TagAdminController } from "./tag.admin.controller";
 import { TradeAdminController } from "./trade.admin.controller";
 import { TransactionAdminController } from "./transaction.admin.controller";
 import { UserAdminController } from "./user.admin.controller";
@@ -47,6 +49,8 @@ import { UserAdminController } from "./user.admin.controller";
     PostAdminController,
     PageAdminController,
     CategoryAdminController,
+    TagAdminController,
+    BannerAdminController,
     AuthorAdminController,
     RedirectAdminController,
     ContentOverviewAdminController,

@@ -136,9 +136,17 @@ function LinkMark({
 
   // An editor types these into the article body, so they can't be one of Next's build-time
   // known routes — a broken internal link here is a content error, not a compile error.
+  // rel and target are emitted verbatim, exactly as on an external link: nofollowing an internal
+  // link is a real SEO move, and dropping the attribute made the editor's choice a no-op. No
+  // fallbacks here — an internal link is same-tab and followed unless the editor said otherwise.
   if (isInternal)
     return (
-      <Link className={className} href={safeHref as Route}>
+      <Link
+        className={className}
+        href={safeHref as Route}
+        rel={rel}
+        target={target}
+      >
         {children}
       </Link>
     );

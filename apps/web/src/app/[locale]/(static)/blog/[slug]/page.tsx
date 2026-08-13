@@ -2,6 +2,7 @@ import { blogPath, toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mts";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
+import CmsBanner from "@web/src/components/cms/CmsBanner";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
@@ -420,6 +421,28 @@ export default async function BlogPostPage({
                 <div className="prose-lg max-w-none">
                   <TiptapRenderer doc={body} />
                 </div>
+
+                {/* Rendered here rather than inside the body: a banner is assigned to the post,
+                    not placed at a point in its text. */}
+                {post.banners.map((banner) => (
+                  <CmsBanner key={banner.id} banner={banner} />
+                ))}
+
+                {/* The only links into the tag pages. Without them each one is an orphan that
+                    only the sitemap knows about. */}
+                {post.tags.length > 0 && (
+                  <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-blueGrey/20 pt-6">
+                    {post.tags.map((tag) => (
+                      <Link
+                        key={tag.id}
+                        className="rounded-full border border-blueGrey/30 px-3 py-1 text-sm text-white/70 transition-colors hover:border-accent/50 hover:text-accent"
+                        href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
+                      >
+                        {tag.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </article>

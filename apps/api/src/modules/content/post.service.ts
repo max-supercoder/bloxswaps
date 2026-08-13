@@ -6,6 +6,7 @@ import {
   type Post,
   type PostTranslation,
   type Prisma,
+  type Tag,
   TranslationStatus,
   type User,
 } from "@bloxswaps/database";
@@ -38,10 +39,11 @@ import { RedirectService } from "./redirect.service";
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
 
-/** Narrowing the public blog index. Both filter on the relation, so neither needs a join table. */
+/** Narrowing the public blog index. Each filters on the relation, so none needs a join table. */
 interface PublicPostFilters {
   categorySlug?: Category["slug"];
   authorSlug?: Author["slug"];
+  tagSlug?: Tag["slug"];
 }
 
 @Injectable()
@@ -155,7 +157,7 @@ export class PostService {
   async getPost(postId: Post["id"]) {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
-      include: { author: true, category: true, translations: true },
+      include: { author: true, category: true, tags: true, translations: true },
     });
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
     return post;
@@ -174,15 +176,23 @@ export class PostService {
           create: { ...translation, status: TranslationStatus.APPROVED },
         },
       },
-      include: { author: true, category: true, translations: true },
+      include: { author: true, category: true, tags: true, translations: true },
     });
   }
 
-  async updatePost(postId: Post["id"], data: UpdatePostRequestDto) {
+  async updatePost(
+    postId: Post["id"],
+    { tagIds, ...data }: UpdatePostRequestDto,
+  ) {
     const post = await this.prisma.post.update({
       where: { id: postId },
-      data,
-      include: { author: true, category: true, translations: true },
+      data: {
+        ...data,
+        // `set`, not `connect`: the request carries the post's whole tag list, so a tag the editor
+        // removed has to be detached as well. Omitting `tagIds` leaves the existing tags alone.
+        ...(tagIds ? { tags: { set: tagIds.map((id) => ({ id })) } } : {}),
+      },
+      include: { author: true, category: true, tags: true, translations: true },
     });
 
     // isFeatured moves a post in and out of the index carousel, and the byline and cover image
@@ -373,7 +383,7 @@ export class PostService {
             ? (post.publishedAt ?? new Date())
             : post.publishedAt,
       },
-      include: { author: true, category: true, translations: true },
+      include: { author: true, category: true, tags: true, translations: true },
     });
 
     // Both directions matter: publishing has to make the pages appear, and unpublishing has to
@@ -495,12 +505,13 @@ export class PostService {
   async listPublishedPosts(
     locale: PostTranslation["locale"],
     { page, pageSize }: { page: number; pageSize: number },
-    { categorySlug, authorSlug }: PublicPostFilters = {},
+    { categorySlug, authorSlug, tagSlug }: PublicPostFilters = {},
   ) {
     const where: Prisma.PostWhereInput = {
       ...this.publicWhere(locale),
       ...(categorySlug ? { category: { slug: categorySlug } } : {}),
       ...(authorSlug ? { author: { slug: authorSlug } } : {}),
+      ...(tagSlug ? { tags: { some: { slug: tagSlug } } } : {}),
     };
 
     const [items, total] = await this.prisma.$transaction([
@@ -543,6 +554,8 @@ export class PostService {
       include: {
         author: true,
         category: true,
+        tags: true,
+        banners: true,
         // Only the locale being served — the others are read as slugs below.
         translations: { where: { locale, status: PUBLIC_TRANSLATION_STATUS } },
       },

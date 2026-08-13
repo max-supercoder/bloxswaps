@@ -1,7 +1,9 @@
 import type { Post, PostTranslation } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import { PostAuthorResponseDto } from "./post-author-response.dto";
+import { PostBannerResponseDto } from "./post-banner-response.dto";
 import { PostCategoryResponseDto } from "./post-category-response.dto";
+import { PostTagResponseDto } from "./post-tag-response.dto";
 
 /** One other locale this post is published in. Slugs differ per locale, so hreflang needs both. */
 export class PublicPostAlternateResponseDto {
@@ -58,6 +60,15 @@ export class PublicPostResponseDto {
   @Expose()
   @Type(() => PostCategoryResponseDto)
   category: PostCategoryResponseDto;
+
+  @Expose()
+  @Type(() => PostTagResponseDto)
+  tags: PostTagResponseDto[];
+
+  /** CTA cards assigned to this post. Rendered server-side, so crawlers see them. */
+  @Expose()
+  @Type(() => PostBannerResponseDto)
+  banners: PostBannerResponseDto[];
 
   /** Every locale this post is published in, including this one — drives hreflang tags. */
   @Expose()

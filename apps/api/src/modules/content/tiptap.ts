@@ -42,15 +42,22 @@ export function collectTextGroups(root: TiptapNode): TiptapNode[][] {
   return groups;
 }
 
-/** Image nodes carrying alt text — translated for accessibility and SEO. */
-export function collectImageNodes(root: TiptapNode): TiptapNode[] {
+/**
+ * Image nodes carrying translatable text. Both live in `attrs` rather than in text nodes, so
+ * `collectTextGroups` never sees them: alt matters for accessibility and image search, and a
+ * caption is body copy the reader sees. The image itself — src and layout — is left alone.
+ */
+export function collectImageNodes(
+  root: TiptapNode,
+  attr: "alt" | "caption",
+): TiptapNode[] {
   const images: TiptapNode[] = [];
 
   const visit = (node: TiptapNode) => {
     if (
       node.type === "image" &&
-      typeof node.attrs?.alt === "string" &&
-      node.attrs.alt.length > 0
+      typeof node.attrs?.[attr] === "string" &&
+      (node.attrs[attr] as string).length > 0
     )
       images.push(node);
     node.content?.forEach(visit);

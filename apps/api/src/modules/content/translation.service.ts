@@ -513,19 +513,46 @@ export class TranslationService {
       offset += batch.length;
     }
 
-    const images = collectImageNodes(cloned);
-    if (images.length) {
-      const alts = await this.deeplService.translateBatch(
-        images.map((image) => String(image.attrs?.alt ?? "")),
-        targetLang,
-        "Image alt text for a blog post. Keep it concise and descriptive.",
-      );
-      images.forEach((image, i) => {
-        if (image.attrs && alts[i]) image.attrs.alt = alts[i];
-      });
-    }
+    await this.translateImageAttr(
+      cloned,
+      "alt",
+      targetLang,
+      "Image alt text for a blog post. Keep it concise and descriptive.",
+    );
+    await this.translateImageAttr(
+      cloned,
+      "caption",
+      targetLang,
+      "Image caption shown under a picture in a blog post.",
+    );
 
     return cloned;
+  }
+
+  /**
+   * Alt text and captions sit in an image node's attributes, so the text walk above never reaches
+   * them and they would otherwise stay English in every locale. Only these two attributes are
+   * rewritten — the image itself is reused across languages untouched.
+   */
+  private async translateImageAttr(
+    document: TiptapNode,
+    attr: "alt" | "caption",
+    targetLang: string,
+    context: string,
+  ) {
+    const images = collectImageNodes(document, attr);
+    if (!images.length) return;
+
+    const translations = await this.deeplService.translateBatch(
+      images.map((image) => String(image.attrs?.[attr] ?? "")),
+      targetLang,
+      context,
+    );
+
+    images.forEach((image, i) => {
+      const value = translations[i];
+      if (image.attrs && value) image.attrs[attr] = value;
+    });
   }
 
   /**

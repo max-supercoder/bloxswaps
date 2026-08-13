@@ -37,6 +37,14 @@ interface AuthorDraft {
   socialLinks: AuthorSocialLinkDto[];
 }
 
+const toDraft = (author: AuthorResponseDto): AuthorDraft => ({
+  name: author.name,
+  title: author.title ?? "",
+  avatarUrl: author.avatarUrl ?? "",
+  bio: (author.bio as TiptapDocument) ?? EMPTY_DOC,
+  socialLinks: author.socialLinks ?? [],
+});
+
 /** Platform label plus URL, added and removed a row at a time. */
 function SocialLinkRows({
   links,
@@ -245,13 +253,14 @@ function NewAuthorForm({ onDone }: { onDone: () => void }) {
 function AuthorCard({ author }: { author: AuthorResponseDto }) {
   const updateAuthor = useUpdateAuthor();
   const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState<AuthorDraft>({
-    name: author.name,
-    title: author.title ?? "",
-    avatarUrl: author.avatarUrl ?? "",
-    bio: (author.bio as TiptapDocument) ?? EMPTY_DOC,
-    socialLinks: author.socialLinks ?? [],
-  });
+  const [draft, setDraft] = useState<AuthorDraft>(toDraft(author));
+
+  // Cancel throws the edits away. Without this the draft survived, so re-opening the card showed
+  // abandoned changes as though they were saved — and the next Save would have written them.
+  const onCancel = () => {
+    setDraft(toDraft(author));
+    setIsEditing(false);
+  };
 
   const onSave = () =>
     updateAuthor.mutate(
@@ -304,7 +313,7 @@ function AuthorCard({ author }: { author: AuthorResponseDto }) {
 
       {isEditing ? (
         <div className="flex shrink-0 gap-2">
-          <Button size="sm" variant="ghost" onPress={() => setIsEditing(false)}>
+          <Button size="sm" variant="ghost" onPress={onCancel}>
             Cancel
           </Button>
           <Button
