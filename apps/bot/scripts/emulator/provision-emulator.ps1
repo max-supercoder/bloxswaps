@@ -20,7 +20,8 @@ param(
   [string]$Names = '',
   [int]$Index = -1,
   [string]$Name = '',
-  [int]$Template = 1,
+  # -1 means "ask the host" - see Get-TemplateIndex; the template is not index 1 on every host
+  [int]$Template = -1,
   [string]$AndroidId = '',
   [string]$JobId = ''
 )
@@ -96,7 +97,7 @@ elseif ($Action -eq 'Delete') {
   if ($Index -lt 0) { throw '-Action Delete requires -Index' }
   # The name is the operator's confirmation and the task re-checks it against the live instance list
   if (-not $Name) { throw '-Action Delete requires -Name' }
-  if ($Index -eq $TEMPLATE_INSTANCE_INDEX) {
+  if ($Index -eq (Get-TemplateIndex)) {
     Write-Json ([pscustomobject]@{ error = "Index $Index is the Template every emulator on this host is cloned from, so it cannot be deleted" })
     exit 0
   }

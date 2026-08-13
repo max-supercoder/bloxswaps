@@ -35,11 +35,39 @@ $results = foreach ($vm in $instances) {
 }
 
 $results = @($results)
+
+# Delta licences against android_id, so every instance on the host has to carry the one the key was
+# registered with. MuMu has no setting for it - it is a runtime write that each boot discards - so it
+# is re-applied here rather than at provision time: this task sees every boot, however it happened
+# (console restart, host reboot, or someone launching an instance by hand in the GUI).
+$androidId = Get-ConfiguredAndroidId
+$corrected = @()
+if ($androidId) {
+  $adb = Join-Path (Resolve-MuMuDir) 'adb.exe'
+  foreach ($r in ($results | Where-Object { $_.livePort })) {
+    $target = "127.0.0.1:$($r.livePort)"
+    & $adb connect $target 2>$null | Out-Null
+    # Only while Android is up: a write before boot_completed reads back fine and is then discarded
+    if ((& $adb -s $target shell getprop sys.boot_completed 2>$null | Out-String).Trim() -ne '1') { continue }
+    $current = (& $adb -s $target shell settings get secure android_id 2>$null | Out-String).Trim()
+    if ($current -eq $androidId) { continue }
+    & $adb -s $target shell settings put secure android_id $androidId 2>$null | Out-Null
+    $now = (& $adb -s $target shell settings get secure android_id 2>$null | Out-String).Trim()
+    $corrected += [pscustomobject]@{ index = $r.index; was = $current; now = $now; ok = ($now -eq $androidId) }
+  }
+}
+
 [pscustomobject]@{
   ranAt        = (Get-Date).ToUniversalTime().ToString('o')
   sweptProxies = $swept
   instances    = $results
+  androidId    = $androidId
+  corrected    = $corrected
 } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $PSScriptRoot 'adb-remap-status.json') -Encoding utf8
+
+foreach ($c in ($corrected | Where-Object { -not $_.ok })) {
+  Write-Warning "idx $($c.index): android_id would not take (read back '$($c.now)')"
+}
 
 foreach ($r in ($results | Where-Object { $_.state -notin 'direct', 'bridged' })) {
   Write-Warning "idx $($r.index) (port $($r.stablePort)): $($r.state)"

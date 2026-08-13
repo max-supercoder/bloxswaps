@@ -5,11 +5,15 @@
 # `info`'s is_android_started is a lie outside the interactive session, so liveness comes from the
 # process table and the TCP table instead. The fingerprint reported here is the instance's persisted
 # config - the value its next boot will use; provisioning is what checks it against the live Android.
-param([int]$Template = 1)
+# -1 means "ask the host" - the template is not the same index everywhere, so it is read from
+# host-config.json rather than assumed.
+param([int]$Template = -1)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 . (Join-Path $PSScriptRoot 'mumu-common.ps1')
+
+if ($Template -lt 0) { $Template = Get-TemplateIndex }
 
 $dir = Resolve-MuMuDir
 $manager = Join-Path $dir 'MuMuManager.exe'

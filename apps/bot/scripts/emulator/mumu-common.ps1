@@ -8,8 +8,7 @@ $ADB_PORT_STRIDE = 32
 $MAX_INSTANCE_INDEX = 127
 
 # The instance every clone is cut from, and the fingerprint every instance on the host must wear.
-# It differs per host, so it is always read - never a fleet-wide constant.
-$TEMPLATE_INSTANCE_INDEX = 1
+# It differs per host - see Get-TemplateIndex, which reads it from host-config.json.
 
 # shell_config.json mirrors the adb mode as a number. Only these two have been observed on any host;
 # close_connect exists in MuMu's binary but no instance has ever been in it, so it is not offered.
@@ -100,7 +99,41 @@ function Get-AllInstanceSettings {
     $index = 0
     if ([int]::TryParse($property.Name, [ref]$index)) { $byIndex[$index] = $property.Value }
   }
+  # A host holding one instance answers with that instance's settings flat instead of a map keyed by
+  # index, so nothing above parses as an index. Every freshly provisioned host is in that state until
+  # its second clone exists, which is exactly when the console first has to read it.
+  if ($byIndex.Count -eq 0) {
+    foreach ($vm in Get-MuMuInstances -ManagerPath $ManagerPath) {
+      $byIndex[$vm.Index] = Get-InstanceSettings -ManagerPath $ManagerPath -Index $vm.Index
+    }
+  }
   $byIndex
+}
+
+# Host-level settings that outlive any one instance. android_id lives here because MuMu exposes no
+# setting for it (only phone_brand/model/miit/imei/number), so it is a runtime write that every boot
+# throws away and something has to put back.
+function Get-HostConfig {
+  $path = Join-Path $PSScriptRoot 'host-config.json'
+  if (-not (Test-Path $path)) { return $null }
+  Get-Content $path -Raw | ConvertFrom-Json
+}
+
+# The id Delta's key is registered against, shared by every instance on this host. Null when the host
+# has not been seeded - callers must treat that as "leave android_id alone", never as "pick one".
+function Get-ConfiguredAndroidId {
+  $config = Get-HostConfig
+  if ($config -and $config.androidId) { return [string]$config.androidId }
+  $null
+}
+
+# Which instance clones are cut from. It is NOT the same index on every host, and cloning the wrong
+# one produces emulators that look right and then fail on Delta, because the licence is registered on
+# the real template. Falls back to 1, which is where every host before 162.246.18.102 kept it.
+function Get-TemplateIndex {
+  $config = Get-HostConfig
+  if ($config -and $null -ne $config.templateIndex) { return [int]$config.templateIndex }
+  1
 }
 
 function Get-InstanceFingerprint {
@@ -208,7 +241,7 @@ function Set-InstanceBaseline {
 
   # Reading the template every time is deliberate: each host has its own, and a clone that drifted
   # wears a device identity the executor does not recognise.
-  $template = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $TEMPLATE_INSTANCE_INDEX)
+  $template = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index (Get-TemplateIndex))
   if (-not (Test-FingerprintMatch -Fingerprint (Get-InstanceFingerprint -Settings $settings) -Template $template)) {
     Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $Index -Fingerprint $template
     $after = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $Index)

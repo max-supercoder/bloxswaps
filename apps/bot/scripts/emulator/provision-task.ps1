@@ -95,17 +95,21 @@ function Get-AndroidId {
   (Invoke-Native -Path $AdbPath -Arguments @('-s', $Target, 'shell', 'settings', 'get', 'secure', 'android_id')).Output
 }
 
-# The executor keys on this and it differs per host, so an omitted -AndroidId is resolved from an
-# instance that already works rather than guessed - getting it wrong breaks Delta on every new bot.
+# The executor keys on this and it differs per host, so an omitted -AndroidId comes from the host's
+# own config - getting it wrong breaks Delta on every new bot.
+#
+# Deliberately NOT read off a running instance any more: android_id does not survive a reboot, so a
+# live instance is only as trustworthy as its last correction, and copying a drifted value onto every
+# new clone is how one bad reboot spreads across a host.
 function Get-HostAndroidId {
-  param([Parameter(Mandatory)][string]$AdbPath)
-  foreach ($vm in (Get-RunningInstances | Sort-Object Index)) {
-    $listener = Get-LiveAdbListener -Index $vm.Index -ProcessId $vm.ProcessId
-    if (-not $listener) { continue }
-    $value = Get-AndroidId -AdbPath $AdbPath -Target (Connect-Instance -AdbPath $AdbPath -Port $listener.LocalPort)
-    if ($value -and $value -ne 'null' -and $value -ne $ANDROID_ID_PLACEHOLDER) { return $value }
+  $value = Get-ConfiguredAndroidId
+  if (-not $value) {
+    throw 'This host has no androidId in host-config.json - pass -AndroidId, or seed the file with setup-host.ps1 -AndroidId'
   }
-  throw 'No booted instance on this host to read android_id from - pass -AndroidId'
+  if ($value -eq $ANDROID_ID_PLACEHOLDER) {
+    throw "host-config.json carries Android's placeholder id ($ANDROID_ID_PLACEHOLDER) - seed it with this host's real value"
+  }
+  $value
 }
 
 function Start-Instance {
@@ -200,7 +204,7 @@ function Invoke-Delete {
     [Parameter(Mandatory)][int]$Index,
     [Parameter(Mandatory)][string]$Name
   )
-  if ($Index -eq $TEMPLATE_INSTANCE_INDEX) {
+  if ($Index -eq (Get-TemplateIndex)) {
     throw "Index $Index is the Template every emulator on this host is cloned from, so it cannot be deleted"
   }
 
@@ -259,8 +263,8 @@ function Invoke-Provision {
   # Resolved before the clone so a host with nothing to read it from fails in seconds, not after a
   # five-minute boot that then cannot be finished.
   if (-not $AndroidId) {
-    Save-Status -Step 'cloning' -Message "Reading this host's android_id from a booted instance"
-    $AndroidId = Get-HostAndroidId -AdbPath $AdbPath
+    Save-Status -Step 'cloning' -Message "Reading this host's android_id from host-config.json"
+    $AndroidId = Get-HostAndroidId
   }
 
   Save-Status -Step 'cloning' -Message "Cloning template $Template into $($Names.Count) instance(s)"
