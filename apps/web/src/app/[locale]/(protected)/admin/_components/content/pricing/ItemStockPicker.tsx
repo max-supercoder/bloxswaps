@@ -5,7 +5,7 @@ import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
 import { cn, SearchField, Spinner } from "@heroui/react";
 import { useAdminItemsQuery } from "@web/src/hooks/admin/useAdminItemsQuery";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 
 /**
  * Fill ratio from the live quantities the item list already carries: how much of the
@@ -41,6 +41,49 @@ function StatusDot({ item }: { item: ItemDetailsQuantityResponseDto }) {
     />
   );
 }
+
+// Memoised because the list runs to ~800 rows and re-renders on every keystroke in
+// the search box. It takes `onSelect` and calls it with its own item, rather than a
+// per-row arrow from the parent, which would be a new function each render and defeat this.
+const ItemRow = memo(function ItemRow({
+  item,
+  isSelected,
+  onSelect,
+}: {
+  item: ItemDetailsQuantityResponseDto;
+  isSelected: boolean;
+  onSelect: (item: ItemDetailsQuantityResponseDto) => void;
+}) {
+  return (
+    <button
+      className={cn(
+        "flex w-full items-center gap-3 border-b border-border/20 px-3 py-2.5 text-left transition-colors last:border-b-0 hover:bg-surface/30",
+        isSelected && "border-l-2 border-l-accent bg-surface/40",
+      )}
+      type="button"
+      onClick={() => onSelect(item)}
+    >
+      {item.image ? (
+        <Image
+          alt={item.displayName}
+          className="rounded bg-overlay object-contain"
+          height={28}
+          src={item.image}
+          width={28}
+        />
+      ) : null}
+
+      <span className="min-w-0 flex-1 truncate text-sm text-white">
+        {item.displayName}
+      </span>
+
+      <StatusDot item={item} />
+      <span className="w-9 shrink-0 text-end text-[11px] tabular-nums text-gray-400">
+        {Math.round(fillRatio(item) * 100)}%
+      </span>
+    </button>
+  );
+});
 
 export default function ItemStockPicker({
   selectedId,
@@ -103,35 +146,12 @@ export default function ItemStockPicker({
           </div>
         ) : (
           filteredItems.map((item) => (
-            <button
+            <ItemRow
               key={item.id}
-              className={cn(
-                "flex w-full items-center gap-3 border-b border-border/20 px-3 py-2.5 text-left transition-colors last:border-b-0 hover:bg-surface/30",
-                selectedId === item.id &&
-                  "border-l-2 border-l-accent bg-surface/40",
-              )}
-              type="button"
-              onClick={() => onSelect(item)}
-            >
-              {item.image ? (
-                <Image
-                  alt={item.displayName}
-                  className="rounded bg-overlay object-contain"
-                  height={28}
-                  src={item.image}
-                  width={28}
-                />
-              ) : null}
-
-              <span className="min-w-0 flex-1 truncate text-sm text-white">
-                {item.displayName}
-              </span>
-
-              <StatusDot item={item} />
-              <span className="w-9 shrink-0 text-end text-[11px] tabular-nums text-gray-400">
-                {Math.round(fillRatio(item) * 100)}%
-              </span>
-            </button>
+              item={item}
+              isSelected={selectedId === item.id}
+              onSelect={onSelect}
+            />
           ))
         )}
       </div>

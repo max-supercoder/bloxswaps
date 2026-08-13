@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemStockSnapshot } from "@bloxswaps/database";
 import type {
   StockHistoryPointResponseDto,
   TradeVolumePointResponseDto,
@@ -44,20 +45,28 @@ const SYNC_ID = "item-stock-history";
 // ceiling, so each sits where the area itself lands in that state.
 const RIBBON_FRACTION = 0.05;
 
+// `ts` and the prices stay bare: recharts plots epoch milliseconds, not the Date the
+// model carries, and the Decimal price columns arrive as strings that have to be
+// coerced before they can be plotted.
 type StockDatum = {
   ts: number;
-  inventory: number;
-  inventoryOnline: number;
-  limit: number;
-  appAvailable: number;
-  userAvailable: number;
-  reservedOut: number;
-  inbound: number;
+  inventory: ItemStockSnapshot["inventoryQuantity"];
+  inventoryOnline: ItemStockSnapshot["inventoryQuantityOnline"];
+  limit: ItemStockSnapshot["stockLimit"];
+  appAvailable: ItemStockSnapshot["appAvailableQuantity"];
+  userAvailable: ItemStockSnapshot["userAvailableQuantity"];
+  reservedOut: ItemStockSnapshot["inProgressAppQuantity"];
+  inbound: ItemStockSnapshot["inProgressUserQuantity"];
   market: number;
   band: [number, number];
 };
 
-type FlowDatum = { ts: number; inflow: number; outflow: number };
+// Outflow is negated so the bar hangs below the axis, hence the bare number
+type FlowDatum = {
+  ts: number;
+  inflow: TradeVolumePointResponseDto["sells"];
+  outflow: number;
+};
 
 type Run = { from: number; to: number };
 

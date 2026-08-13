@@ -65,6 +65,11 @@ pnpm sync:messages            # Merge i18n message files
 cd apps/bot
 pnpm test                     # vitest run
 pnpm test:watch               # vitest
+
+# API-specific
+cd apps/api
+pnpm test                     # vitest run — hits the DB in DATABASE_URL, needs infra:up
+pnpm test:watch               # vitest
 ```
 
 ## Cross-Package Imports

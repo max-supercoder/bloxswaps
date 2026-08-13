@@ -1,12 +1,22 @@
 "use client";
 
-import type { ItemDetailsQuantityResponseDto } from "@bloxswaps/dto";
+import type {
+  ItemDetailsQuantityResponseDto,
+  StockHistorySummaryResponseDto,
+} from "@bloxswaps/dto";
 import { Card, cn, Spinner } from "@heroui/react";
 import { useItemStockHistory } from "@web/src/hooks/admin/useItemStockHistory";
 import { useItemTradeVolume } from "@web/src/hooks/inventory/useItemTradeVolume";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import ItemStockPicker from "../_components/content/pricing/ItemStockPicker";
-import StockHistoryPanels from "../_components/content/pricing/StockHistoryPanels";
+
+// Recharts is a heavy dependency and nothing renders until an item is picked, so keep it
+// out of the admin bundle until then
+const StockHistoryPanels = dynamic(
+  () => import("../_components/content/pricing/StockHistoryPanels"),
+  { ssr: false },
+);
 
 const WINDOW_OPTIONS = [7, 30] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -62,8 +72,9 @@ export default function PricingPage() {
   // Newest bucket is the current state; absent means we have no snapshots at all,
   // which is not the same as holding zero
   const latest = history?.points.at(-1);
-  const percent = (ratio: number | undefined) =>
-    ratio === undefined ? "—" : `${(ratio * 100).toFixed(1)}%`;
+  const percent = (
+    ratio: StockHistorySummaryResponseDto["stockedOutRatio"] | undefined,
+  ) => (ratio === undefined ? "—" : `${(ratio * 100).toFixed(1)}%`);
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">

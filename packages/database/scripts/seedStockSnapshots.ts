@@ -446,9 +446,14 @@ async function main() {
     // that is thousands of round trips, and each layer needs the previous layer's ids.
     const slices = [...dailyFlow].flatMap(([daysAgo, flow]) =>
       splitAcrossTrades(flow).map((quantities, i) => ({
-        // Spread through the day so the trades don't all share a timestamp
+        // Spread backwards through the day that *ends* at this bucket, so today's trades
+        // land before now. Dating them forward would push them past CURRENT_DATE, and
+        // fetchTradeVolume's generate_series stops there — today's stock move would have
+        // no bar underneath it, which is the one invariant this script exists to hold.
         at: new Date(
-          end - daysAgo * DAY_MS + ((i + 1) * DAY_MS) / (TRADES_PER_DAY + 1),
+          end -
+            (daysAgo + 1) * DAY_MS +
+            ((i + 1) * DAY_MS) / (TRADES_PER_DAY + 1),
         ),
         priceId:
           prices[Math.max(0, prices.length - 1 - daysAgo)]?.id ?? prices[0].id,
@@ -465,7 +470,7 @@ async function main() {
         appItemsValue: 0,
         netValue: 0,
       })),
-      select: { id: true },
+      select: { id: true, createdAt: true },
     });
 
     const botTrades = await prisma.botTrade.createManyAndReturn({
@@ -475,13 +480,27 @@ async function main() {
         tradeId: trade.id,
         botId: SEED_BOT.id,
       })),
-      select: { id: true },
+      select: { id: true, tradeId: true },
     });
+
+    // Join on ids rather than array position: createManyAndReturn happens to echo input
+    // order, but nothing guarantees it, and silently pairing a trade item with the wrong
+    // trade is the kind of thing that would never surface. Slice timestamps are unique.
+    const tradeIdByTime = new Map(
+      trades.map((trade) => [trade.createdAt.getTime(), trade.id]),
+    );
+    const botTradeIdByTrade = new Map(
+      botTrades.map((botTrade) => [botTrade.tradeId, botTrade.id]),
+    );
 
     // USER role = items the user gives us (stock in); APP role = items the user receives
     // (stock out). completed=true or the volume query filters them out.
-    const tradeItems = slices.flatMap((slice, i) =>
-      [
+    const tradeItems = slices.flatMap((slice) => {
+      const tradeId = tradeIdByTime.get(slice.at.getTime());
+      const botTradeId = tradeId && botTradeIdByTrade.get(tradeId);
+      if (!botTradeId) throw new Error(`No bot trade for slice at ${slice.at}`);
+
+      return [
         { tradeRole: TradeRole.USER, quantity: slice.inflow },
         { tradeRole: TradeRole.APP, quantity: slice.outflow },
       ]
@@ -491,11 +510,11 @@ async function main() {
           tradeRole,
           itemDetailsId: item.id,
           priceId: slice.priceId,
-          botTradeId: botTrades[i].id,
+          botTradeId,
           createdAt: slice.at,
           completed: true,
-        })),
-    );
+        }));
+    });
 
     for (let i = 0; i < tradeItems.length; i += INSERT_CHUNK) {
       await prisma.tradeItem.createMany({

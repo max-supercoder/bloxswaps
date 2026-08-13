@@ -365,9 +365,11 @@ export class StatService {
         COALESCE(
           SUM(duration) FILTER (WHERE user_available_quantity = 0) / NULLIF(SUM(duration), 0), 0
         )::float8 AS "saturatedRatio",
+        -- Denominator filtered to match the numerator: a zero-limit span nulls its own
+        -- term, and leaving its duration in the divisor drags the average toward 0
         COALESCE(
           SUM(duration * (stock_limit - user_available_quantity)::float8 / NULLIF(stock_limit, 0))
-            / NULLIF(SUM(duration), 0), 0
+            / NULLIF(SUM(duration) FILTER (WHERE stock_limit > 0), 0), 0
         )::float8 AS "avgFillRatio"
       FROM spans
     `;
