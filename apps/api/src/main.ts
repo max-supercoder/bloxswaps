@@ -1,18 +1,13 @@
 import type { Server } from "node:http";
-import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
-import { RedisService } from "@bloxswaps/nest";
 import { ClassSerializerInterceptor } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { RedisStore } from "connect-redis";
-import session from "express-session";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
 import {
   SERVER_HEADERS_TIMEOUT_MS,
   SERVER_KEEP_ALIVE_TIMEOUT_MS,
 } from "./constants/server.constants";
-import { SESSION_TTL } from "./modules/auth/auth.constants";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -37,28 +32,6 @@ async function bootstrap() {
   app.useGlobalInterceptors(
     new ClassSerializerInterceptor(app.get(Reflector), {
       excludeExtraneousValues: true,
-    }),
-  );
-
-  app.use(
-    session({
-      secret: process.env.SESSION_SECRET as string,
-      resave: false,
-      saveUninitialized: false,
-      name: SESSION_COOKIE_NAME,
-      cookie: {
-        secure: process.env.NODE_ENV === "production",
-        maxAge: SESSION_TTL,
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        httpOnly: true,
-        path: "/",
-        domain:
-          process.env.NODE_ENV === "production" ? ".bloxswaps.com" : undefined,
-      },
-      store: new RedisStore({
-        client: app.get(RedisService).getClient(),
-        prefix: "session:",
-      }),
     }),
   );
 

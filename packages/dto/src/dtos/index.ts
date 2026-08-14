@@ -6,7 +6,6 @@ export * from "./auth/access-token-response.dto";
 export * from "./auth/friend-challenge-bot-response.dto";
 export * from "./auth/friend-challenge-response.dto";
 export * from "./auth/login-request.dto";
-export * from "./auth/session-response.dto";
 export * from "./bot/bot-lobby-response.dto";
 export * from "./giveaway/create-giveaway-request.dto";
 export * from "./giveaway/giveaway-item-request.dto";
