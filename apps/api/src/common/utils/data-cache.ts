@@ -55,11 +55,14 @@ export class DataCache<T> {
     // We have data, and it is expired, if we allow stale data to be returned while we refresh
     if (this.data && isExpired && this.staleWhileRefresh) {
       // Kick off a refresh if one isn't already happening
-      if (!this.activeRequest)
-        // Catch the error here to avoid unhandled promise rejection
-        this.fetchAndRefresh(now).catch((err) =>
+      if (!this.activeRequest) {
+        this.activeRequest = this.fetchAndRefresh(now);
+        // Catch on a branch, not on activeRequest itself, so a caller awaiting it
+        // still gets the rejection — this handler only silences the unhandled one
+        this.activeRequest.catch((err) =>
           this.logger.error("Failed to refresh cache", err),
         );
+      }
       // Return the current (stale) data
       return this.data;
     }
