@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Rader per sida",
       "ROWS_LABEL": "{count, number} rader",
       "SHOWING_RANGE": "Visar {start, number}–{end, number} av {total, number} föremål",
-      "PREVIOUS": "Föregående sida",
-      "NEXT": "Nästa sida",
       "PREV_LABEL": "Föregående",
       "NEXT_LABEL": "Nästa",
       "GO_TO_PAGE": "Gå till sida {page, number}",

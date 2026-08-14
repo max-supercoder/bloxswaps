@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Baris setiap halaman",
       "ROWS_LABEL": "{count, number} baris",
       "SHOWING_RANGE": "Menunjukkan {start, number}–{end, number} daripada {total, number} item",
-      "PREVIOUS": "Halaman sebelumnya",
-      "NEXT": "Halaman seterusnya",
       "PREV_LABEL": "Sebelum",
       "NEXT_LABEL": "Seterusnya",
       "GO_TO_PAGE": "Pergi ke halaman {page, number}",

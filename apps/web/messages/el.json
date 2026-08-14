@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Γραμμές ανά σελίδα",
       "ROWS_LABEL": "{count, number} γραμμές",
       "SHOWING_RANGE": "Εμφάνιση {start, number}–{end, number} από {total, number} αντικείμενα",
-      "PREVIOUS": "Προηγούμενη σελίδα",
-      "NEXT": "Επόμενη σελίδα",
       "PREV_LABEL": "Προηγούμενο",
       "NEXT_LABEL": "Επόμενο",
       "GO_TO_PAGE": "Μετάβαση στη σελίδα {page, number}",

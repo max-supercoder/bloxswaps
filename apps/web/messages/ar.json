@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "صفوف لكل صفحة",
       "ROWS_LABEL": "{count} صفوف",
       "SHOWING_RANGE": "عرض {start}–{end} من {total} غرض",
-      "PREVIOUS": "الصفحة السابقة",
-      "NEXT": "الصفحة التالية",
       "PREV_LABEL": "السابق",
       "NEXT_LABEL": "التالي",
       "GO_TO_PAGE": "انتقل إلى صفحة {page, number}",

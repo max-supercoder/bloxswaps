@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "प्रति पेज पंक्तियाँ",
       "ROWS_LABEL": "{count, number} पंक्तियाँ",
       "SHOWING_RANGE": "{total, number} में से {start, number}–{end, number} आइटम दिखाए जा रहे हैं",
-      "PREVIOUS": "पिछला पेज",
-      "NEXT": "अगला पेज",
       "PREV_LABEL": "पिछला",
       "NEXT_LABEL": "अगला",
       "GO_TO_PAGE": "पेज {page, number} पर जाएं",

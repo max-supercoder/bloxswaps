@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "1ページあたりの行数",
       "ROWS_LABEL": "{count, number}行",
       "SHOWING_RANGE": "全{total, number}件中 {start, number}～{end, number}件を表示",
-      "PREVIOUS": "前のページ",
-      "NEXT": "次のページ",
       "PREV_LABEL": "前へ",
       "NEXT_LABEL": "次へ",
       "GO_TO_PAGE": "{page, number}ページへ移動",

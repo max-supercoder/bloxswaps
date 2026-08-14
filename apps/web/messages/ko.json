@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "페이지당 행 수",
       "ROWS_LABEL": "{count, number}개 행",
       "SHOWING_RANGE": "전체 {total, number}개 항목 중 {start, number}–{end, number} 표시",
-      "PREVIOUS": "이전 페이지",
-      "NEXT": "다음 페이지",
       "PREV_LABEL": "이전",
       "NEXT_LABEL": "다음",
       "GO_TO_PAGE": "{page, number}페이지로 이동",

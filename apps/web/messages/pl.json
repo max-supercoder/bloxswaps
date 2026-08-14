@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Wiersze na stronę",
       "ROWS_LABEL": "{count, number} wierszy",
       "SHOWING_RANGE": "Wyświetlanie {start, number}-{end, number} z {total, number} pozycji",
-      "PREVIOUS": "Poprzednia strona",
-      "NEXT": "Następna strona",
       "PREV_LABEL": "Poprzedni",
       "NEXT_LABEL": "Dalej",
       "GO_TO_PAGE": "Przejdź do strony {page, number}",

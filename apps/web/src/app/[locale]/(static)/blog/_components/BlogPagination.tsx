@@ -16,6 +16,9 @@ interface BlogPaginationProps {
 const ITEM_BASE =
   "inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center rounded-md tabular-nums transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+const STEP_BASE =
+  "inline-flex h-9 sm:h-10 w-28 items-center justify-center gap-1 rounded-md px-1.5 text-xs transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
 export default function BlogPagination({
   page,
   totalPages,
@@ -37,30 +40,38 @@ export default function BlogPagination({
   };
 
   return (
-    <Pagination className="text-white justify-center pt-12">
-      <Pagination.Content className="justify-center gap-1 sm:gap-2">
+    <Pagination className="text-white justify-center items-center pt-12">
+      <Pagination.Content className="justify-center gap-1 sm:gap-2 w-full">
         <Pagination.Item>
           {page <= 1 ? (
             <span
               aria-disabled="true"
               className={cn(
-                ITEM_BASE,
-                "text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180",
+                STEP_BASE,
+                "text-white/40 opacity-30 cursor-not-allowed",
               )}
             >
-              <Pagination.PreviousIcon />
+              <span
+                aria-hidden="true"
+                className="inline-flex shrink-0 rtl:rotate-180"
+              >
+                <Pagination.PreviousIcon />
+              </span>
+              <span className="truncate">{t("PAGINATION.PREV_LABEL")}</span>
             </span>
           ) : (
             <Link
               href={getPageHref(page - 1)}
               rel="prev"
-              aria-label={t("PAGINATION.PREVIOUS")}
-              className={cn(
-                ITEM_BASE,
-                "text-white/40 hover:text-white rtl:rotate-180",
-              )}
+              className={cn(STEP_BASE, "text-white/40 hover:text-white")}
             >
-              <Pagination.PreviousIcon />
+              <span
+                aria-hidden="true"
+                className="inline-flex shrink-0 rtl:rotate-180"
+              >
+                <Pagination.PreviousIcon />
+              </span>
+              <span className="truncate">{t("PAGINATION.PREV_LABEL")}</span>
             </Link>
           )}
         </Pagination.Item>
@@ -108,23 +119,31 @@ export default function BlogPagination({
             <span
               aria-disabled="true"
               className={cn(
-                ITEM_BASE,
-                "text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180",
+                STEP_BASE,
+                "text-white/40 opacity-30 cursor-not-allowed",
               )}
             >
-              <Pagination.NextIcon />
+              <span className="truncate">{t("PAGINATION.NEXT_LABEL")}</span>
+              <span
+                aria-hidden="true"
+                className="inline-flex shrink-0 rtl:rotate-180"
+              >
+                <Pagination.NextIcon />
+              </span>
             </span>
           ) : (
             <Link
               href={getPageHref(page + 1)}
               rel="next"
-              aria-label={t("PAGINATION.NEXT")}
-              className={cn(
-                ITEM_BASE,
-                "text-white/40 hover:text-white rtl:rotate-180",
-              )}
+              className={cn(STEP_BASE, "text-white/40 hover:text-white")}
             >
-              <Pagination.NextIcon />
+              <span className="truncate">{t("PAGINATION.NEXT_LABEL")}</span>
+              <span
+                aria-hidden="true"
+                className="inline-flex shrink-0 rtl:rotate-180"
+              >
+                <Pagination.NextIcon />
+              </span>
             </Link>
           )}
         </Pagination.Item>

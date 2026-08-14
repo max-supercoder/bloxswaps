@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Rows pro Seite",
       "ROWS_LABEL": "{count, number} Zeilen",
       "SHOWING_RANGE": "Zeigt {start, number}-{end, number} von {total, number} Artikeln",
-      "PREVIOUS": "Vorherige Seite",
-      "NEXT": "Nächste Seite",
       "PREV_LABEL": "Zurück",
       "NEXT_LABEL": "Weiter",
       "GO_TO_PAGE": "Zur Seite {page, number}",

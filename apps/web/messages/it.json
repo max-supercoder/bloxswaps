@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Righe per pagina",
       "ROWS_LABEL": "{count, number} righe",
       "SHOWING_RANGE": "Mostrati {start, number}–{end, number} di {total, number} oggetti",
-      "PREVIOUS": "Pagina precedente",
-      "NEXT": "Pagina successiva",
       "PREV_LABEL": "Precedente",
       "NEXT_LABEL": "Avanti",
       "GO_TO_PAGE": "Vai alla pagina {page, number}",

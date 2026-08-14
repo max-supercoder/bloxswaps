@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Строки на странице",
       "ROWS_LABEL": "{count, number} рядов",
       "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов",
-      "PREVIOUS": "Предыдущая страница",
-      "NEXT": "Следующая страница",
       "PREV_LABEL": "Предыдущий",
       "NEXT_LABEL": "Далее",
       "GO_TO_PAGE": "Перейти на страницу {page, number}",

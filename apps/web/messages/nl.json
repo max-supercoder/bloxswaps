@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Rijen per pagina",
       "ROWS_LABEL": "{count, number} rijen",
       "SHOWING_RANGE": "Toont {start, number}–{end, number} van {total, number} items",
-      "PREVIOUS": "Vorige pagina",
-      "NEXT": "Volgende pagina",
       "PREV_LABEL": "Vorige",
       "NEXT_LABEL": "Volgende",
       "GO_TO_PAGE": "Ga naar pagina {page, number}",

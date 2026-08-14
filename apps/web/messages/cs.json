@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Řádků na stránku",
       "ROWS_LABEL": "Počet řádků: {count, number}",
       "SHOWING_RANGE": "Zobrazeny položky {start, number}–{end, number} z {total, number}",
-      "PREVIOUS": "Předchozí stránka",
-      "NEXT": "Další stránka",
       "PREV_LABEL": "Předchozí",
       "NEXT_LABEL": "Další",
       "GO_TO_PAGE": "Přejít na stránku {page, number}",

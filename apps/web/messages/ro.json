@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Rânduri pe pagină",
       "ROWS_LABEL": "{count, number} rânduri",
       "SHOWING_RANGE": "Se afișează {start, number}–{end, number} din {total, number} obiecte",
-      "PREVIOUS": "Pagina anterioară",
-      "NEXT": "Pagina următoare",
       "PREV_LABEL": "Anterior",
       "NEXT_LABEL": "Următorul",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",

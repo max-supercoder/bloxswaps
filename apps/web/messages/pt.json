@@ -50,8 +50,6 @@
       "ROWS_PER_PAGE": "Linhas por página",
       "ROWS_LABEL": "{count, number} linhas",
       "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} itens",
-      "PREVIOUS": "Página anterior",
-      "NEXT": "Próxima página",
       "PREV_LABEL": "Anterior",
       "NEXT_LABEL": "Seguinte",
       "GO_TO_PAGE": "Ir para a página {page, number}",
