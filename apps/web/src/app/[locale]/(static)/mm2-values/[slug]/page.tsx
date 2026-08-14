@@ -30,6 +30,7 @@ import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO, {
   generateBreadcrumbListSchema,
+  generateCanonicalUrl,
   generateHreflangAlternates,
 } from "@web/src/utils/seo";
 import Decimal from "decimal.js";
@@ -128,19 +129,20 @@ export async function generateMetadata({
   const { slug, locale } = await params;
   const { page } = await searchParams;
   const currentPage = parseInitialPage(page);
-  const t = await getTranslations({
-    locale,
-    namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
-  });
+  const [t, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
 
   const messages = await getMessages({ locale });
 
   // hreflang alternates for every locale + an x-default pointing at the English URL
-  const buildLanguages = (pageSlug: string) =>
+  const buildLanguages = (pageSlug: string, page?: number) =>
     generateHreflangAlternates(
       `/mm2-values/${pageSlug}`,
       routing.locales,
       routing.defaultLocale,
+      page,
     );
 
   const buildCategorySEO = (
@@ -150,19 +152,29 @@ export async function generateMetadata({
     const data: { SEO_TITLE: string; SEO_DESC: string } | undefined =
       messages?.PAGES?.VALUE_SHEET?.[category]?.BY_SLUG?.[pageSlug];
     if (!data) return null;
-    const canonical = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
-      locale === "en" ? "" : `${locale}/`
-    }mm2-values/${pageSlug}`;
+    const title =
+      currentPage > 1
+        ? tPagination("PAGED_TITLE", {
+            title: data.SEO_TITLE,
+            page: currentPage,
+          })
+        : data.SEO_TITLE;
+    const canonical = generateCanonicalUrl(
+      `/mm2-values/${pageSlug}`,
+      locale,
+      routing.defaultLocale,
+      currentPage,
+    );
     return generateSEO({
-      title: data.SEO_TITLE,
+      title,
       description: data.SEO_DESC,
-      alternates: { canonical, languages: buildLanguages(pageSlug) },
-      robots:
-        currentPage > 1
-          ? { index: false, follow: true }
-          : { index: true, follow: true },
-      openGraph: { title: data.SEO_TITLE, description: data.SEO_DESC },
-      twitter: { title: data.SEO_TITLE, description: data.SEO_DESC },
+      alternates: {
+        canonical,
+        languages: buildLanguages(pageSlug, currentPage),
+      },
+      robots: { index: true, follow: true },
+      openGraph: { title, description: data.SEO_DESC },
+      twitter: { title, description: data.SEO_DESC },
     });
   };
 
