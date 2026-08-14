@@ -57,8 +57,7 @@ export class DataCache<T> {
       // Kick off a refresh if one isn't already happening
       if (!this.activeRequest) {
         this.activeRequest = this.fetchAndRefresh(now);
-        // Catch on a branch, not on activeRequest itself, so a caller awaiting it
-        // still gets the rejection — this handler only silences the unhandled one
+        // Catch bubbled error so that we don't have an unhandled rejection (as this is a floating promise)
         this.activeRequest.catch((err) =>
           this.logger.error("Failed to refresh cache", err),
         );
