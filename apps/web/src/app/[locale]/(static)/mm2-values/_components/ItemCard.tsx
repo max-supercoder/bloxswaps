@@ -28,12 +28,8 @@ const ItemCard = memo(function ItemCard({
   const displayPrice = useMemo(() => abbreviatePrice(price), [price]);
 
   return (
-    <Link
-      href={{
-        pathname: "/mm2-values/[slug]",
-        params: { slug: itemHrefSlug(item) },
-      }}
-      className="relative block aspect-square w-full select-none overflow-hidden transition-transform hover:scale-[1.02]"
+    <div
+      className="relative flex aspect-square w-full select-none flex-col justify-end overflow-hidden transition-transform hover:scale-[1.02]"
       style={{
         background: rarityGradient,
         borderBottom: item.chroma ? "none" : `2px solid ${rarityColor}`,
@@ -58,7 +54,7 @@ const ItemCard = memo(function ItemCard({
         />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 px-1.5 pb-1 pt-3 bg-linear-to-t from-black/75 via-black/40 to-transparent">
+      <div className="z-10 px-1.5 pb-1 pt-3 bg-linear-to-t from-black/75 via-black/40 to-transparent">
         <p
           className="text-[10px] font-semibold uppercase tracking-wide truncate"
           style={{ color: rarityColor }}
@@ -66,7 +62,15 @@ const ItemCard = memo(function ItemCard({
           {item.type}
         </p>
         <p className="text-[11px] font-semibold text-white/90 line-clamp-1">
-          {displayName}
+          <Link
+            href={{
+              pathname: "/mm2-values/[slug]",
+              params: { slug: itemHrefSlug(item) },
+            }}
+            className="after:absolute after:inset-0 after:z-20"
+          >
+            {displayName}
+          </Link>
         </p>
         <div className="flex items-center mt-0.5">
           <CoinIcon className="w-3 h-3" />
@@ -75,7 +79,7 @@ const ItemCard = memo(function ItemCard({
           </span>
         </div>
       </div>
-    </Link>
+    </div>
   );
 });
 

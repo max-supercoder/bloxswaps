@@ -275,19 +275,8 @@ export default function ItemsTable({
                   const hasDemand =
                     typeof demand === "number" && !Number.isNaN(demand);
                   return (
-                    <li key={i.id}>
-                      <Link
-                        href={{
-                          pathname: "/mm2-values/[slug]",
-                          params: { slug: itemHrefSlug(i) },
-                        }}
-                        onClick={(e) => {
-                          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                          e.preventDefault();
-                          openItem(i);
-                        }}
-                        className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left cursor-pointer transition-colors hover:bg-white/3 active:bg-white/5"
-                      >
+                    <li key={i.id} className="relative">
+                      <div className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left cursor-pointer transition-colors hover:bg-white/3 active:bg-white/5">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div
                             className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
@@ -319,11 +308,23 @@ export default function ItemsTable({
                             </div>
                           </div>
                           <div className="min-w-0 flex flex-col gap-1">
-                            <div className="text-white text-sm font-medium leading-snug line-clamp-2">
+                            <Link
+                              href={{
+                                pathname: "/mm2-values/[slug]",
+                                params: { slug: itemHrefSlug(i) },
+                              }}
+                              onClick={(e) => {
+                                if (e.metaKey || e.ctrlKey || e.shiftKey)
+                                  return;
+                                e.preventDefault();
+                                openItem(i);
+                              }}
+                              className="text-white text-sm font-medium leading-snug line-clamp-2 after:absolute after:inset-0 after:z-20"
+                            >
                               {i.chroma
                                 ? `Chroma ${i.displayName}`
                                 : i.displayName}
-                            </div>
+                            </Link>
                             <div className="flex items-center gap-2 text-[11px] leading-none tabular-nums">
                               <span className="text-white/50 truncate">
                                 {i.type || "-"}
@@ -360,7 +361,7 @@ export default function ItemsTable({
                             marketPrice={i.currentPrices?.marketPrice}
                           />
                         </div>
-                      </Link>
+                      </div>
                     </li>
                   );
                 })}
