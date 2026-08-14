@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "गाइड, वैल्यूज़, कोड खोजें...",
         "CLEAR": "खोज साफ़ करें",
-        "POPULAR_GAMES": "लोकप्रिय गेम",
+        "BROWSE_TAGS": "टैग ब्राउज़ करें",
         "SEE_ALL_RESULTS": "\"{query}\" के सभी परिणाम देखें",
         "NO_SUGGESTIONS": "कोई मेल खाता लेख नहीं",
         "RESULTS_TITLE_PART_1": "खोज",

@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Rehberlerde, değerlerde ve kodlarda ara...",
         "CLEAR": "Aramayı temizle",
-        "POPULAR_GAMES": "Popüler Oyunlar",
+        "BROWSE_TAGS": "Etiketlere göz atın",
         "SEE_ALL_RESULTS": "\"{query}\" için tüm sonuçları gör",
         "NO_SUGGESTIONS": "Eşleşen makale yok",
         "RESULTS_TITLE_PART_1": "Arama",

@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "ガイド、相場、コードを検索...",
         "CLEAR": "検索をクリア",
-        "POPULAR_GAMES": "人気のゲーム",
+        "BROWSE_TAGS": "タグを閲覧",
         "SEE_ALL_RESULTS": "「{query}」の検索結果をすべて表示",
         "NO_SUGGESTIONS": "一致する記事はありません",
         "RESULTS_TITLE_PART_1": "検索",

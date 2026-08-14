@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Panduan carian, nilai, kod...",
         "CLEAR": "Bersihkan carian",
-        "POPULAR_GAMES": "Permainan Popular",
+        "BROWSE_TAGS": "Lihat Tag",
         "SEE_ALL_RESULTS": "Lihat semua keputusan untuk \"{query}\"",
         "NO_SUGGESTIONS": "Tiada artikel yang sepadan",
         "RESULTS_TITLE_PART_1": "Carian",

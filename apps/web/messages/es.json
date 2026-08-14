@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Guías de búsqueda, valores, códigos...",
         "CLEAR": "Búsqueda clara",
-        "POPULAR_GAMES": "Juegos populares",
+        "BROWSE_TAGS": "Explorar etiquetas",
         "SEE_ALL_RESULTS": "Ver todos los resultados para «{query}»",
         "NO_SUGGESTIONS": "No hay artículos coincidentes",
         "RESULTS_TITLE_PART_1": "Buscar",

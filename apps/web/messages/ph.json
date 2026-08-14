@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
         "CLEAR": "I-clear ang paghahanap",
-        "POPULAR_GAMES": "Mga Sikat na Laro",
+        "BROWSE_TAGS": "Mag-browse ng mga Tag",
         "SEE_ALL_RESULTS": "Tingnan ang lahat ng resulta para sa \"{query}\"",
         "NO_SUGGESTIONS": "Walang tumutugmang mga artikulo",
         "RESULTS_TITLE_PART_1": "Maghanap",

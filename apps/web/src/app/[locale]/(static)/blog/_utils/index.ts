@@ -190,6 +190,21 @@ async function fetchCategoryPostItems(
   }
 }
 
+async function fetchAllTags(locale: string) {
+  const client = getContentfulClient({ preview: false });
+  try {
+    const result = await client.GetTagCollection({
+      limit: 100,
+      preview: false,
+      locale,
+    });
+    return result.tagCollection?.items?.filter((item) => !!item) || [];
+  } catch (error) {
+    console.error(`Error fetching tags (locale: ${locale}):`, error);
+    return [];
+  }
+}
+
 async function fetchTag(tagSlug: string, locale: string) {
   const client = getContentfulClient({ preview: false });
   try {
@@ -295,6 +310,11 @@ const cachedGetCategoryPostItems = unstable_cache(
     revalidate: REVALIDATE_PERIOD,
   },
 );
+
+const getAllTags = unstable_cache(fetchAllTags, ["contentful-all-tags"], {
+  tags: ["contentful-tags"],
+  revalidate: REVALIDATE_PERIOD,
+});
 
 const cachedGetTag = unstable_cache(fetchTag, ["contentful-tag"], {
   tags: ["contentful-tags"],
@@ -522,6 +542,7 @@ export function sortPostsByDate<
 export {
   getAllBlogPosts,
   getAllCategories,
+  getAllTags,
   getAuthors,
   getBlogPost,
   getCategory,

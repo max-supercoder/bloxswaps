@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Hledat návody, hodnoty, kódy...",
         "CLEAR": "Vymazat hledání",
-        "POPULAR_GAMES": "Oblíbené hry",
+        "BROWSE_TAGS": "Procházet štítky",
         "SEE_ALL_RESULTS": "Zobrazit všechny výsledky pro „{query}“",
         "NO_SUGGESTIONS": "Žádné odpovídající články",
         "RESULTS_TITLE_PART_1": "Hledání",

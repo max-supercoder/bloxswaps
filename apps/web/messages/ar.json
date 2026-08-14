@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "ابحث عن الأدلة والقيم والرموز...",
         "CLEAR": "مسح البحث",
-        "POPULAR_GAMES": "الألعاب الشهيرة",
+        "BROWSE_TAGS": "تصفح العلامات",
         "SEE_ALL_RESULTS": "عرض جميع النتائج لـ \"{query}\"",
         "NO_SUGGESTIONS": "لا توجد مقالات مطابقة",
         "RESULTS_TITLE_PART_1": "بحث",

@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "가이드, 가치, 코드 검색...",
         "CLEAR": "검색 지우기",
-        "POPULAR_GAMES": "인기 게임",
+        "BROWSE_TAGS": "태그 둘러보기",
         "SEE_ALL_RESULTS": "\"{query}\"의 모든 결과 보기",
         "NO_SUGGESTIONS": "일치하는 게시물 없음",
         "RESULTS_TITLE_PART_1": "검색",

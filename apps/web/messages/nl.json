@@ -807,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Zoekgidsen, waarden, codes...",
         "CLEAR": "Zoeken wissen",
-        "POPULAR_GAMES": "Populaire spellen",
+        "BROWSE_TAGS": "Blader door tags",
         "SEE_ALL_RESULTS": "Bekijk alle resultaten voor \"{query}\"",
         "NO_SUGGESTIONS": "Geen overeenkomende artikelen",
         "RESULTS_TITLE_PART_1": "Zoeken",
