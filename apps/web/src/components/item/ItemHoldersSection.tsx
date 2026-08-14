@@ -82,9 +82,14 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                 const medal = RANK_COLORS[index];
                 const filled = Math.max(1, Math.round((share / 100) * 10));
                 return (
-                  <div
+                  <Link
                     key={holder.user.robloxUsername}
-                    className="group relative flex animate-slide-fade-in items-center gap-3 border-t border-separator px-3 py-2 transition-colors hover:bg-white/4"
+                    href={{
+                      pathname: "/users/[username]",
+                      params: { username: holder.user.robloxUsername },
+                    }}
+                    rel="nofollow"
+                    className="group flex animate-slide-fade-in items-center gap-3 border-t border-separator px-3 py-2 transition-colors hover:bg-white/4"
                     style={{ animationDelay: `${0.03 * index}s` }}
                   >
                     <span
@@ -100,16 +105,7 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                         name={name}
                       />
                       <p className="truncate text-sm font-medium text-white">
-                        <Link
-                          href={{
-                            pathname: "/users/[username]",
-                            params: { username: holder.user.robloxUsername },
-                          }}
-                          rel="nofollow"
-                          className="after:absolute after:inset-0 after:z-20"
-                        >
-                          {name}
-                        </Link>
+                        {name}
                       </p>
                     </div>
                     <div className="hidden w-36 items-center gap-2.5 sm:flex">
@@ -132,7 +128,7 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                     <span className="w-16 text-right text-sm font-bold tabular-nums text-white">
                       {holder.quantity.toLocaleString()}
                     </span>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
