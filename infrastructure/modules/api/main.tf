@@ -206,6 +206,16 @@ module "ecs_service" {
         target_value = 75
       }
     }
+    request_count = {
+      policy_type = "TargetTrackingScaling"
+      target_tracking_scaling_policy_configuration = {
+        predefined_metric_specification = {
+          predefined_metric_type = "ALBRequestCountPerTarget"
+          resource_label         = "${module.alb.arn_suffix}/${module.alb.target_groups["api-tg"].arn_suffix}"
+        }
+        target_value = 3000
+      }
+    }
   }
 
   load_balancer = {

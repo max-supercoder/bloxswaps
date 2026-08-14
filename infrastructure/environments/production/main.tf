@@ -62,9 +62,9 @@ module "api" {
   cpu    = 2048
   memory = 4096
 
-  desired_count            = 2
-  autoscaling_min_capacity = 2
-  autoscaling_max_capacity = 10
+  desired_count            = 6
+  autoscaling_min_capacity = 6
+  autoscaling_max_capacity = 20
 }
 
 module "proxy" {
