@@ -55,8 +55,6 @@
       "PREV_LABEL": "Önceki",
       "NEXT_LABEL": "Sonraki",
       "GO_TO_PAGE": "{page, number}. sayfaya git",
-      "JUMP_BACK": "{count, number} sayfa geri git",
-      "JUMP_FORWARD": "{count, number} sayfa ileri git",
       "PAGED_TITLE": "{title} - Sayfa {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# makale}}",

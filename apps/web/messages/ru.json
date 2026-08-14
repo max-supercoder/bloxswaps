@@ -55,8 +55,6 @@
       "PREV_LABEL": "Предыдущий",
       "NEXT_LABEL": "Далее",
       "GO_TO_PAGE": "Перейти на страницу {page, number}",
-      "JUMP_BACK": "Назад на {count, number} страниц",
-      "JUMP_FORWARD": "Вперёд на {count, number} страниц",
       "PAGED_TITLE": "{title} — Страница {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",

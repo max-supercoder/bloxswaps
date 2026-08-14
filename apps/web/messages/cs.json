@@ -55,8 +55,6 @@
       "PREV_LABEL": "Předchozí",
       "NEXT_LABEL": "Další",
       "GO_TO_PAGE": "Přejít na stránku {page, number}",
-      "JUMP_BACK": "Přejít zpět o {count, number} stránek",
-      "JUMP_FORWARD": "Přejít vpřed o {count, number} stránek",
       "PAGED_TITLE": "{title} – stránka {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# článek} few {# články} other {# článků}}",

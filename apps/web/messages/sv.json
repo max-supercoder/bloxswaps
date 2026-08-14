@@ -55,8 +55,6 @@
       "PREV_LABEL": "Föregående",
       "NEXT_LABEL": "Nästa",
       "GO_TO_PAGE": "Gå till sida {page, number}",
-      "JUMP_BACK": "Hoppa tillbaka {count, number} sidor",
-      "JUMP_FORWARD": "Hoppa framåt {count, number} sidor",
       "PAGED_TITLE": "{title} – sida {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artiklar}}",

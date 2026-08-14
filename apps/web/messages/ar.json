@@ -55,8 +55,6 @@
       "PREV_LABEL": "السابق",
       "NEXT_LABEL": "التالي",
       "GO_TO_PAGE": "انتقل إلى صفحة {page, number}",
-      "JUMP_BACK": "الرجوع {count, number} صفحات",
-      "JUMP_FORWARD": "التقدم {count, number} صفحات",
       "PAGED_TITLE": "{title} - صفحة {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}}",

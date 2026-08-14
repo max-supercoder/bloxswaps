@@ -55,8 +55,6 @@
       "PREV_LABEL": "Προηγούμενο",
       "NEXT_LABEL": "Επόμενο",
       "GO_TO_PAGE": "Μετάβαση στη σελίδα {page, number}",
-      "JUMP_BACK": "Μετάβαση πίσω {count, number} σελίδες",
-      "JUMP_FORWARD": "Μετάβαση μπροστά {count, number} σελίδες",
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}",

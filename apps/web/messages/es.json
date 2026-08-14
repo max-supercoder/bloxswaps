@@ -55,8 +55,6 @@
       "PREV_LABEL": "Anterior",
       "NEXT_LABEL": "Siguiente",
       "GO_TO_PAGE": "Ir a la página {page, number}",
-      "JUMP_BACK": "Retroceder {count, number} páginas",
-      "JUMP_FORWARD": "Avanzar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artículo} other {# artículos}}",

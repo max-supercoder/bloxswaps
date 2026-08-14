@@ -55,8 +55,6 @@
       "PREV_LABEL": "이전",
       "NEXT_LABEL": "다음",
       "GO_TO_PAGE": "{page, number}페이지로 이동",
-      "JUMP_BACK": "{count, number}페이지 뒤로 이동",
-      "JUMP_FORWARD": "{count, number}페이지 앞으로 이동",
       "PAGED_TITLE": "{title} - {page, number}페이지"
     },
     "ARTICLE_COUNT": "{count, plural, other {게시글 #개}}",

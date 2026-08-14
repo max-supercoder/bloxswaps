@@ -55,8 +55,6 @@
       "PREV_LABEL": "Sebelumnya",
       "NEXT_LABEL": "Selanjutnya",
       "GO_TO_PAGE": "Ke halaman {page, number}",
-      "JUMP_BACK": "Mundur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# artikel}}",

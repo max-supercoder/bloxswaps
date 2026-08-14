@@ -55,8 +55,6 @@
       "PREV_LABEL": "前へ",
       "NEXT_LABEL": "次へ",
       "GO_TO_PAGE": "{page, number}ページへ移動",
-      "JUMP_BACK": "{count, number}ページ戻る",
-      "JUMP_FORWARD": "{count, number}ページ進む",
       "PAGED_TITLE": "{title} - {page, number}ページ"
     },
     "ARTICLE_COUNT": "{count, plural, other {#件の記事}}",

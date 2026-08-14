@@ -55,8 +55,6 @@
       "PREV_LABEL": "Anterior",
       "NEXT_LABEL": "Următorul",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",
-      "JUMP_BACK": "Sari înapoi {count, number} pagini",
-      "JUMP_FORWARD": "Sari înainte {count, number} pagini",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}",

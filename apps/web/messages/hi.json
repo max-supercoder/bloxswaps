@@ -55,8 +55,6 @@
       "PREV_LABEL": "पिछला",
       "NEXT_LABEL": "अगला",
       "GO_TO_PAGE": "पेज {page, number} पर जाएं",
-      "JUMP_BACK": "{count, number} पेज पीछे जाएं",
-      "JUMP_FORWARD": "{count, number} पेज आगे जाएं",
       "PAGED_TITLE": "{title} - पेज {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# लेख}}",

@@ -55,8 +55,6 @@
       "PREV_LABEL": "Nauna",
       "NEXT_LABEL": "Susunod",
       "GO_TO_PAGE": "Pumunta sa page {page, number}",
-      "JUMP_BACK": "Bumalik ng {count, number} page",
-      "JUMP_FORWARD": "Sumulong ng {count, number} page",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# artikulo}}",
