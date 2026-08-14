@@ -1,12 +1,8 @@
 "use client";
 
 import { cn, ListBox, Pagination, Select } from "@heroui/react";
-import {
-  CaretDoubleLeftIcon,
-  CaretDoubleRightIcon,
-} from "@phosphor-icons/react";
 import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
-import { PAGE_JUMP, PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
+import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import type { Route } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -41,9 +37,8 @@ export default function PaginationFooter(props: Props) {
     [page, pageCount],
   );
 
-  const showJumpControls = pageCount > PAGE_JUMP;
-  const jumpBackTarget = Math.max(1, page - PAGE_JUMP);
-  const jumpForwardTarget = Math.min(pageCount, page + PAGE_JUMP);
+  const stepBase =
+    "inline-flex h-9 sm:h-10 items-center justify-center gap-1 rounded-md px-2.5 text-xs";
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
@@ -90,54 +85,40 @@ export default function PaginationFooter(props: Props) {
         )}
         <Pagination className="text-white flex-1">
           <Pagination.Content className="w-full justify-between gap-1 sm:w-auto sm:justify-end sm:gap-2">
-            {showJumpControls && (
-              <Pagination.Item>
-                {page <= 1 ? (
-                  <span
-                    aria-disabled="true"
-                    className={
-                      "inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center gap-1 rounded-md text-white/40 opacity-30 cursor-not-allowed rtl:flex-row-reverse"
-                    }
-                  >
-                    <CaretDoubleLeftIcon size={14} className="rtl:rotate-180" />
-                    <span className="hidden sm:inline text-xs tabular-nums">
-                      -{PAGE_JUMP}
-                    </span>
-                  </span>
-                ) : (
-                  <Link
-                    href={getPageHref(jumpBackTarget)}
-                    scroll={false}
-                    aria-label={t("PAGINATION.JUMP_BACK", { count: PAGE_JUMP })}
-                    className={
-                      "inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center gap-1 rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rtl:flex-row-reverse"
-                    }
-                  >
-                    <CaretDoubleLeftIcon size={14} className="rtl:rotate-180" />
-                    <span className="hidden sm:inline text-xs tabular-nums">
-                      -{PAGE_JUMP}
-                    </span>
-                  </Link>
-                )}
-              </Pagination.Item>
-            )}
             <Pagination.Item>
               {page <= 1 ? (
                 <span
                   aria-disabled="true"
-                  className="inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center rounded-md text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180"
+                  className={cn(
+                    stepBase,
+                    "text-white/40 opacity-30 cursor-not-allowed",
+                  )}
                 >
-                  <Pagination.PreviousIcon />
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex rtl:rotate-180"
+                  >
+                    <Pagination.PreviousIcon />
+                  </span>
+                  {t("PAGINATION.PREV_LABEL")}
                 </span>
               ) : (
                 <Link
                   href={getPageHref(page - 1)}
                   scroll={false}
                   rel="prev"
-                  aria-label={t("PAGINATION.PREVIOUS")}
-                  className="inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rtl:rotate-180"
+                  className={cn(
+                    stepBase,
+                    "text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  )}
                 >
-                  <Pagination.PreviousIcon />
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex rtl:rotate-180"
+                  >
+                    <Pagination.PreviousIcon />
+                  </span>
+                  {t("PAGINATION.PREV_LABEL")}
                 </Link>
               )}
             </Pagination.Item>
@@ -185,61 +166,39 @@ export default function PaginationFooter(props: Props) {
               {page >= pageCount ? (
                 <span
                   aria-disabled="true"
-                  className="inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center rounded-md text-white/40 opacity-30 cursor-not-allowed rtl:rotate-180"
+                  className={cn(
+                    stepBase,
+                    "text-white/40 opacity-30 cursor-not-allowed",
+                  )}
                 >
-                  <Pagination.NextIcon />
+                  {t("PAGINATION.NEXT_LABEL")}
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex rtl:rotate-180"
+                  >
+                    <Pagination.NextIcon />
+                  </span>
                 </span>
               ) : (
                 <Link
                   href={getPageHref(page + 1)}
                   scroll={false}
                   rel="next"
-                  aria-label={t("PAGINATION.NEXT")}
-                  className="inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rtl:rotate-180"
+                  className={cn(
+                    stepBase,
+                    "text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  )}
                 >
-                  <Pagination.NextIcon />
+                  {t("PAGINATION.NEXT_LABEL")}
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex rtl:rotate-180"
+                  >
+                    <Pagination.NextIcon />
+                  </span>
                 </Link>
               )}
             </Pagination.Item>
-            {showJumpControls && (
-              <Pagination.Item>
-                {page >= pageCount ? (
-                  <span
-                    aria-disabled="true"
-                    className={
-                      "inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center gap-1 rounded-md text-white/40 opacity-30 cursor-not-allowed rtl:flex-row-reverse"
-                    }
-                  >
-                    <span className="hidden sm:inline text-xs tabular-nums">
-                      +{PAGE_JUMP}
-                    </span>
-                    <CaretDoubleRightIcon
-                      size={14}
-                      className="rtl:rotate-180"
-                    />
-                  </span>
-                ) : (
-                  <Link
-                    href={getPageHref(jumpForwardTarget)}
-                    scroll={false}
-                    aria-label={t("PAGINATION.JUMP_FORWARD", {
-                      count: PAGE_JUMP,
-                    })}
-                    className={
-                      "inline-flex h-9 min-w-9 sm:h-10 sm:min-w-10 items-center justify-center gap-1 rounded-md text-white/40 transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rtl:flex-row-reverse"
-                    }
-                  >
-                    <span className="hidden sm:inline text-xs tabular-nums">
-                      +{PAGE_JUMP}
-                    </span>
-                    <CaretDoubleRightIcon
-                      size={14}
-                      className="rtl:rotate-180"
-                    />
-                  </Link>
-                )}
-              </Pagination.Item>
-            )}
           </Pagination.Content>
         </Pagination>
       </div>

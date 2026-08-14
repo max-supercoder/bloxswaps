@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "صفوف لكل صفحة",
       "ROWS_LABEL": "{count} صفوف",
       "SHOWING_RANGE": "عرض {start}–{end} من {total} غرض",
-      "PREVIOUS": "الصفحة السابقة",
-      "NEXT": "الصفحة التالية",
       "PREV_LABEL": "السابق",
       "NEXT_LABEL": "التالي",
       "GO_TO_PAGE": "انتقل إلى صفحة {page, number}",
-      "JUMP_BACK": "الرجوع {count, number} صفحات",
-      "JUMP_FORWARD": "التقدم {count, number} صفحات",
       "PAGED_TITLE": "{title} - صفحة {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "ابحث عن الأدلة والقيم والرموز...",
         "CLEAR": "مسح البحث",
-        "POPULAR_GAMES": "الألعاب الشهيرة",
+        "BROWSE_TAGS": "تصفح العلامات",
         "SEE_ALL_RESULTS": "عرض جميع النتائج لـ \"{query}\"",
         "NO_SUGGESTIONS": "لا توجد مقالات مطابقة",
         "RESULTS_TITLE_PART_1": "بحث",

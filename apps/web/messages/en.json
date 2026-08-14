@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Rows per page",
       "ROWS_LABEL": "{count, number} rows",
       "SHOWING_RANGE": "Showing {start, number}–{end, number} of {total, number} items",
-      "PREVIOUS": "Previous page",
-      "NEXT": "Next page",
       "PREV_LABEL": "Previous",
       "NEXT_LABEL": "Next",
       "GO_TO_PAGE": "Go to page {page, number}",
-      "JUMP_BACK": "Jump back {count, number} pages",
-      "JUMP_FORWARD": "Jump forward {count, number} pages",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# article} other {# articles}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Search guides, values, codes...",
         "CLEAR": "Clear search",
-        "POPULAR_GAMES": "Popular Games",
+        "BROWSE_TAGS": "Browse Tags",
         "SEE_ALL_RESULTS": "See all results for \"{query}\"",
         "NO_SUGGESTIONS": "No matching articles",
         "RESULTS_TITLE_PART_1": "Search",

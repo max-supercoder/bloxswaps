@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Baris setiap halaman",
       "ROWS_LABEL": "{count, number} baris",
       "SHOWING_RANGE": "Menunjukkan {start, number}–{end, number} daripada {total, number} item",
-      "PREVIOUS": "Halaman sebelumnya",
-      "NEXT": "Halaman seterusnya",
       "PREV_LABEL": "Sebelum",
       "NEXT_LABEL": "Seterusnya",
       "GO_TO_PAGE": "Pergi ke halaman {page, number}",
-      "JUMP_BACK": "Undur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# artikel}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Panduan carian, nilai, kod...",
         "CLEAR": "Bersihkan carian",
-        "POPULAR_GAMES": "Permainan Popular",
+        "BROWSE_TAGS": "Lihat Tag",
         "SEE_ALL_RESULTS": "Lihat semua keputusan untuk \"{query}\"",
         "NO_SUGGESTIONS": "Tiada artikel yang sepadan",
         "RESULTS_TITLE_PART_1": "Carian",

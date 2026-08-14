@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Baris per halaman",
       "ROWS_LABEL": "{count, number} baris",
       "SHOWING_RANGE": "Menampilkan {start, number}–{end, number} dari {total, number} item",
-      "PREVIOUS": "Halaman sebelumnya",
-      "NEXT": "Halaman berikutnya",
       "PREV_LABEL": "Sebelumnya",
       "NEXT_LABEL": "Selanjutnya",
       "GO_TO_PAGE": "Ke halaman {page, number}",
-      "JUMP_BACK": "Mundur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman",
       "PAGED_TITLE": "{title} - Halaman {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# artikel}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Cari panduan, nilai, kode...",
         "CLEAR": "Pencarian yang jelas",
-        "POPULAR_GAMES": "Game Populer",
+        "BROWSE_TAGS": "Telusuri Tag",
         "SEE_ALL_RESULTS": "Lihat semua hasil untuk \"{query}\"",
         "NO_SUGGESTIONS": "Tidak ada artikel yang sesuai",
         "RESULTS_TITLE_PART_1": "Cari",

@@ -15,6 +15,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import BlogPagination from "./_components/BlogPagination";
 import BlogPostCard from "./_components/BlogPostCard";
 import BlogSearch, { type SearchablePost } from "./_components/BlogSearch";
+import BlogTags, { type BlogTagLink } from "./_components/BlogTags";
 import BrowseByGame, {
   type BrowseByGameGroup,
   type BrowseByGamePost,
@@ -22,11 +23,11 @@ import BrowseByGame, {
 import FeaturedCarousel, {
   type FeaturedCarouselItem,
 } from "./_components/FeaturedCarousel";
-import PopularGames, { type PopularGame } from "./_components/PopularGames";
 import {
   type BlogPostCard as BlogPostCardDto,
   getAllBlogPosts,
   getAllCategories,
+  getAllTags,
   getFeaturedPosts,
   isoDate,
   type LocalisedCategory,
@@ -37,7 +38,6 @@ import { buildSearchHaystack, matchesSearch } from "./_utils/search";
 const POSTS_PER_PAGE = 12;
 const FEATURED_LIMIT = 10;
 const POSTS_PER_GAME = 3;
-const POPULAR_GAMES_LIMIT = 6;
 
 // `?page=abc` must fall back to 1 — a bare parseInt yields NaN, which silently
 // empties the grid and renders a false "no results" state.
@@ -148,10 +148,11 @@ export default async function BlogIndexPage({
 
   const tBlog = await getTranslations("PAGES.BLOG_INDEX");
 
-  // Get all posts + categories + the curated featured list
-  const [allPosts, categories, featuredPosts] = await Promise.all([
+  // Get all posts + categories + tags + the curated featured list
+  const [allPosts, categories, tags, featuredPosts] = await Promise.all([
     getAllBlogPosts(locale),
     getAllCategories(locale),
+    getAllTags(),
     getFeaturedPosts(locale, FEATURED_LIMIT),
   ]);
 
@@ -244,15 +245,12 @@ export default async function BlogIndexPage({
         }))
       : [];
 
-  // Popular games — top categories by post count, shown in the search band
-  const popularGames: PopularGame[] = groupsByPostCount
-    .slice(0, POPULAR_GAMES_LIMIT)
-    .map(({ category }) => ({
-      slug: category.slug,
-      title: category.name,
-      href: categoryHref(category.slug),
-      iconUrl: category.iconUrl,
-    }));
+  // Tags — a tag's name and slug are locale-independent, so every locale lists the same set
+  const tagLinks: BlogTagLink[] = tags.map((tag) => ({
+    slug: tag.slug,
+    title: tag.name,
+    href: `/${localePrefix}blog/tag/${tag.slug}`,
+  }));
 
   // Lightweight list powering the search suggestions (all posts, not paginated)
   const searchablePosts: SearchablePost[] = sortedPosts.map((post) => ({
@@ -354,13 +352,10 @@ export default async function BlogIndexPage({
             </div>
           ) : (
             <div className="flex flex-col space-y-20 max-w-6xl mx-auto">
-              {/* Find an article + popular games */}
+              {/* Find an article + blog tags */}
               <section className="mx-auto w-full max-w-2xl">
                 <BlogSearch posts={searchablePosts} initialQuery={query} />
-                <PopularGames
-                  games={popularGames}
-                  label={tBlog("SEARCH.POPULAR_GAMES")}
-                />
+                <BlogTags tags={tagLinks} label={tBlog("SEARCH.BROWSE_TAGS")} />
               </section>
 
               {/* Featured articles carousel — page 1, non-search only */}

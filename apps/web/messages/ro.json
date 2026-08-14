@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Rânduri pe pagină",
       "ROWS_LABEL": "{count, number} rânduri",
       "SHOWING_RANGE": "Se afișează {start, number}–{end, number} din {total, number} obiecte",
-      "PREVIOUS": "Pagina anterioară",
-      "NEXT": "Pagina următoare",
       "PREV_LABEL": "Anterior",
       "NEXT_LABEL": "Următorul",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",
-      "JUMP_BACK": "Sari înapoi {count, number} pagini",
-      "JUMP_FORWARD": "Sari înainte {count, number} pagini",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Căutați ghiduri, valori, coduri...",
         "CLEAR": "Căutare clară",
-        "POPULAR_GAMES": "Jocuri populare",
+        "BROWSE_TAGS": "Răsfoiți etichetele",
         "SEE_ALL_RESULTS": "Vedeți toate rezultatele pentru „{query}”",
         "NO_SUGGESTIONS": "Nu există articole corespunzătoare",
         "RESULTS_TITLE_PART_1": "Căutare",

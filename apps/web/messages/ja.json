@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "1ページあたりの行数",
       "ROWS_LABEL": "{count, number}行",
       "SHOWING_RANGE": "全{total, number}件中 {start, number}～{end, number}件を表示",
-      "PREVIOUS": "前のページ",
-      "NEXT": "次のページ",
       "PREV_LABEL": "前へ",
       "NEXT_LABEL": "次へ",
       "GO_TO_PAGE": "{page, number}ページへ移動",
-      "JUMP_BACK": "{count, number}ページ戻る",
-      "JUMP_FORWARD": "{count, number}ページ進む",
       "PAGED_TITLE": "{title} - {page, number}ページ"
     },
     "ARTICLE_COUNT": "{count, plural, other {#件の記事}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "ガイド、相場、コードを検索...",
         "CLEAR": "検索をクリア",
-        "POPULAR_GAMES": "人気のゲーム",
+        "BROWSE_TAGS": "タグを閲覧",
         "SEE_ALL_RESULTS": "「{query}」の検索結果をすべて表示",
         "NO_SUGGESTIONS": "一致する記事はありません",
         "RESULTS_TITLE_PART_1": "検索",

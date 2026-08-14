@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "페이지당 행 수",
       "ROWS_LABEL": "{count, number}개 행",
       "SHOWING_RANGE": "전체 {total, number}개 항목 중 {start, number}–{end, number} 표시",
-      "PREVIOUS": "이전 페이지",
-      "NEXT": "다음 페이지",
       "PREV_LABEL": "이전",
       "NEXT_LABEL": "다음",
       "GO_TO_PAGE": "{page, number}페이지로 이동",
-      "JUMP_BACK": "{count, number}페이지 뒤로 이동",
-      "JUMP_FORWARD": "{count, number}페이지 앞으로 이동",
       "PAGED_TITLE": "{title} - {page, number}페이지"
     },
     "ARTICLE_COUNT": "{count, plural, other {게시글 #개}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "가이드, 가치, 코드 검색...",
         "CLEAR": "검색 지우기",
-        "POPULAR_GAMES": "인기 게임",
+        "BROWSE_TAGS": "태그 둘러보기",
         "SEE_ALL_RESULTS": "\"{query}\"의 모든 결과 보기",
         "NO_SUGGESTIONS": "일치하는 게시물 없음",
         "RESULTS_TITLE_PART_1": "검색",

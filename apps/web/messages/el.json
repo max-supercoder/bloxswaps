@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Γραμμές ανά σελίδα",
       "ROWS_LABEL": "{count, number} γραμμές",
       "SHOWING_RANGE": "Εμφάνιση {start, number}–{end, number} από {total, number} αντικείμενα",
-      "PREVIOUS": "Προηγούμενη σελίδα",
-      "NEXT": "Επόμενη σελίδα",
       "PREV_LABEL": "Προηγούμενο",
       "NEXT_LABEL": "Επόμενο",
       "GO_TO_PAGE": "Μετάβαση στη σελίδα {page, number}",
-      "JUMP_BACK": "Μετάβαση πίσω {count, number} σελίδες",
-      "JUMP_FORWARD": "Μετάβαση μπροστά {count, number} σελίδες",
       "PAGED_TITLE": "{title} - Σελίδα {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# άρθρο} other {# άρθρα}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Οδηγοί αναζήτησης, τιμές, κωδικοί...",
         "CLEAR": "Καθαρή αναζήτηση",
-        "POPULAR_GAMES": "Δημοφιλή παιχνίδια",
+        "BROWSE_TAGS": "Περιήγηση στις ετικέτες",
         "SEE_ALL_RESULTS": "Δείτε όλα τα αποτελέσματα για το \"{query}\"",
         "NO_SUGGESTIONS": "Δεν υπάρχουν σχετικά άρθρα",
         "RESULTS_TITLE_PART_1": "Αναζήτηση",

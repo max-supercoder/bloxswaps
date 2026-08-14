@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Rader per sida",
       "ROWS_LABEL": "{count, number} rader",
       "SHOWING_RANGE": "Visar {start, number}–{end, number} av {total, number} föremål",
-      "PREVIOUS": "Föregående sida",
-      "NEXT": "Nästa sida",
       "PREV_LABEL": "Föregående",
       "NEXT_LABEL": "Nästa",
       "GO_TO_PAGE": "Gå till sida {page, number}",
-      "JUMP_BACK": "Hoppa tillbaka {count, number} sidor",
-      "JUMP_FORWARD": "Hoppa framåt {count, number} sidor",
       "PAGED_TITLE": "{title} – sida {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artiklar}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Sök bland guider, värden, koder...",
         "CLEAR": "Rensa sökning",
-        "POPULAR_GAMES": "Populära spel",
+        "BROWSE_TAGS": "Bläddra bland taggar",
         "SEE_ALL_RESULTS": "Visa alla resultat för \"{query}\"",
         "NO_SUGGESTIONS": "Inga matchande artiklar",
         "RESULTS_TITLE_PART_1": "Sök",

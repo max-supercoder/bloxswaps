@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Sayfa başına satır",
       "ROWS_LABEL": "{count, number} satır",
       "SHOWING_RANGE": "Toplam {total, number} eşyanın {start, number}–{end, number} arası gösteriliyor",
-      "PREVIOUS": "Önceki sayfa",
-      "NEXT": "Sonraki sayfa",
       "PREV_LABEL": "Önceki",
       "NEXT_LABEL": "Sonraki",
       "GO_TO_PAGE": "{page, number}. sayfaya git",
-      "JUMP_BACK": "{count, number} sayfa geri git",
-      "JUMP_FORWARD": "{count, number} sayfa ileri git",
       "PAGED_TITLE": "{title} - Sayfa {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# makale}}",
@@ -820,7 +816,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Rehberlerde, değerlerde ve kodlarda ara...",
         "CLEAR": "Aramayı temizle",
-        "POPULAR_GAMES": "Popüler Oyunlar",
+        "BROWSE_TAGS": "Etiketlere göz atın",
         "SEE_ALL_RESULTS": "\"{query}\" için tüm sonuçları gör",
         "NO_SUGGESTIONS": "Eşleşen makale yok",
         "RESULTS_TITLE_PART_1": "Arama",
