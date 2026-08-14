@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Řádků na stránku",
       "ROWS_LABEL": "Počet řádků: {count, number}",
       "SHOWING_RANGE": "Zobrazeny položky {start, number}–{end, number} z {total, number}",
-      "PREVIOUS": "Předchozí stránka",
-      "NEXT": "Další stránka",
       "PREV_LABEL": "Předchozí",
       "NEXT_LABEL": "Další",
       "GO_TO_PAGE": "Přejít na stránku {page, number}",
-      "JUMP_BACK": "Přejít zpět o {count, number} stránek",
-      "JUMP_FORWARD": "Přejít vpřed o {count, number} stránek",
       "PAGED_TITLE": "{title} – stránka {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# článek} few {# články} other {# článků}}",
@@ -811,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Hledat návody, hodnoty, kódy...",
         "CLEAR": "Vymazat hledání",
-        "POPULAR_GAMES": "Oblíbené hry",
+        "BROWSE_TAGS": "Procházet štítky",
         "SEE_ALL_RESULTS": "Zobrazit všechny výsledky pro „{query}“",
         "NO_SUGGESTIONS": "Žádné odpovídající články",
         "RESULTS_TITLE_PART_1": "Hledání",

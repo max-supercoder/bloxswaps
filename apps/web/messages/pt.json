@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Linhas por página",
       "ROWS_LABEL": "{count, number} linhas",
       "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} itens",
-      "PREVIOUS": "Página anterior",
-      "NEXT": "Próxima página",
       "PREV_LABEL": "Anterior",
       "NEXT_LABEL": "Seguinte",
       "GO_TO_PAGE": "Ir para a página {page, number}",
-      "JUMP_BACK": "Recuar {count, number} páginas",
-      "JUMP_FORWARD": "Avançar {count, number} páginas",
       "PAGED_TITLE": "{title} - Página {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artigo} other {# artigos}}",
@@ -811,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Pesquisar guias, valores, códigos...",
         "CLEAR": "Pesquisa clara",
-        "POPULAR_GAMES": "Jogos populares",
+        "BROWSE_TAGS": "Explorar etiquetas",
         "SEE_ALL_RESULTS": "Ver todos os resultados para «{query}»",
         "NO_SUGGESTIONS": "Não existem artigos correspondentes",
         "RESULTS_TITLE_PART_1": "Pesquisar",

@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Rows bawat page",
       "ROWS_LABEL": "{count, number} row",
       "SHOWING_RANGE": "Ipinapakita ang {start, number}–{end, number} ng {total, number} item",
-      "PREVIOUS": "Nakaraang page",
-      "NEXT": "Susunod na page",
       "PREV_LABEL": "Nauna",
       "NEXT_LABEL": "Susunod",
       "GO_TO_PAGE": "Pumunta sa page {page, number}",
-      "JUMP_BACK": "Bumalik ng {count, number} page",
-      "JUMP_FORWARD": "Sumulong ng {count, number} page",
       "PAGED_TITLE": "{title} - Page {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# artikulo}}",
@@ -811,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
         "CLEAR": "I-clear ang paghahanap",
-        "POPULAR_GAMES": "Mga Sikat na Laro",
+        "BROWSE_TAGS": "Mag-browse ng mga Tag",
         "SEE_ALL_RESULTS": "Tingnan ang lahat ng resulta para sa \"{query}\"",
         "NO_SUGGESTIONS": "Walang tumutugmang mga artikulo",
         "RESULTS_TITLE_PART_1": "Maghanap",

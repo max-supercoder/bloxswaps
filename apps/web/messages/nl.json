@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Rijen per pagina",
       "ROWS_LABEL": "{count, number} rijen",
       "SHOWING_RANGE": "Toont {start, number}–{end, number} van {total, number} items",
-      "PREVIOUS": "Vorige pagina",
-      "NEXT": "Volgende pagina",
       "PREV_LABEL": "Vorige",
       "NEXT_LABEL": "Volgende",
       "GO_TO_PAGE": "Ga naar pagina {page, number}",
-      "JUMP_BACK": "Spring {count, number} pagina's terug",
-      "JUMP_FORWARD": "Spring {count, number} pagina's vooruit",
       "PAGED_TITLE": "{title} – Pagina {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artikelen}}",
@@ -811,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Zoekgidsen, waarden, codes...",
         "CLEAR": "Zoeken wissen",
-        "POPULAR_GAMES": "Populaire spellen",
+        "BROWSE_TAGS": "Blader door tags",
         "SEE_ALL_RESULTS": "Bekijk alle resultaten voor \"{query}\"",
         "NO_SUGGESTIONS": "Geen overeenkomende artikelen",
         "RESULTS_TITLE_PART_1": "Zoeken",

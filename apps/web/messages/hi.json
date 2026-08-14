@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "प्रति पेज पंक्तियाँ",
       "ROWS_LABEL": "{count, number} पंक्तियाँ",
       "SHOWING_RANGE": "{total, number} में से {start, number}–{end, number} आइटम दिखाए जा रहे हैं",
-      "PREVIOUS": "पिछला पेज",
-      "NEXT": "अगला पेज",
       "PREV_LABEL": "पिछला",
       "NEXT_LABEL": "अगला",
       "GO_TO_PAGE": "पेज {page, number} पर जाएं",
-      "JUMP_BACK": "{count, number} पेज पीछे जाएं",
-      "JUMP_FORWARD": "{count, number} पेज आगे जाएं",
       "PAGED_TITLE": "{title} - पेज {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, other {# लेख}}",
@@ -811,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "गाइड, वैल्यूज़, कोड खोजें...",
         "CLEAR": "खोज साफ़ करें",
-        "POPULAR_GAMES": "लोकप्रिय गेम",
+        "BROWSE_TAGS": "टैग ब्राउज़ करें",
         "SEE_ALL_RESULTS": "\"{query}\" के सभी परिणाम देखें",
         "NO_SUGGESTIONS": "कोई मेल खाता लेख नहीं",
         "RESULTS_TITLE_PART_1": "खोज",

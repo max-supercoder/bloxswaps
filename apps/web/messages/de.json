@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Rows pro Seite",
       "ROWS_LABEL": "{count, number} Zeilen",
       "SHOWING_RANGE": "Zeigt {start, number}-{end, number} von {total, number} Artikeln",
-      "PREVIOUS": "Vorherige Seite",
-      "NEXT": "Nächste Seite",
       "PREV_LABEL": "Zurück",
       "NEXT_LABEL": "Weiter",
       "GO_TO_PAGE": "Zur Seite {page, number}",
-      "JUMP_BACK": "{count, number} Seiten zurück",
-      "JUMP_FORWARD": "{count, number} Seiten vor",
       "PAGED_TITLE": "{title} – Seite {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# Beitrag} other {# Beiträge}}",
@@ -811,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Guides, Werte, Codes suchen...",
         "CLEAR": "Suche löschen",
-        "POPULAR_GAMES": "Beliebte Spiele",
+        "BROWSE_TAGS": "Tags durchsuchen",
         "SEE_ALL_RESULTS": "Alle Ergebnisse für „{query}“ anzeigen",
         "NO_SUGGESTIONS": "Keine passenden Artikel",
         "RESULTS_TITLE_PART_1": "Suche",

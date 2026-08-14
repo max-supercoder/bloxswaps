@@ -50,13 +50,9 @@
       "ROWS_PER_PAGE": "Строки на странице",
       "ROWS_LABEL": "{count, number} рядов",
       "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов",
-      "PREVIOUS": "Предыдущая страница",
-      "NEXT": "Следующая страница",
       "PREV_LABEL": "Предыдущий",
       "NEXT_LABEL": "Далее",
       "GO_TO_PAGE": "Перейти на страницу {page, number}",
-      "JUMP_BACK": "Назад на {count, number} страниц",
-      "JUMP_FORWARD": "Вперёд на {count, number} страниц",
       "PAGED_TITLE": "{title} — Страница {page, number}"
     },
     "ARTICLE_COUNT": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
@@ -811,7 +807,7 @@
       "SEARCH": {
         "PLACEHOLDER": "Руководства по поиску, значения, коды...",
         "CLEAR": "Очистить поиск",
-        "POPULAR_GAMES": "Популярные игры",
+        "BROWSE_TAGS": "Просмотр тегов",
         "SEE_ALL_RESULTS": "Посмотреть все результаты по запросу «{query}»",
         "NO_SUGGESTIONS": "Соответствующих статей нет",
         "RESULTS_TITLE_PART_1": "Поиск",
