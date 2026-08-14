@@ -235,7 +235,15 @@ export default function AnimatedNumber({
             WebkitFontSmoothing: "antialiased",
           }}
         >
-          0
+          {/* Server-rendered */}
+          {formatter
+            ? formatter(value)
+            : value
+                .toLocaleString("en-US", {
+                  minimumFractionDigits: decimals,
+                  maximumFractionDigits: decimals,
+                })
+                .replaceAll(",", separator)}
         </span>
         {suffix}
       </motion.span>

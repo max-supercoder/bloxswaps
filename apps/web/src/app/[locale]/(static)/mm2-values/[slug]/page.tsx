@@ -7,6 +7,7 @@ import { env } from "@web/env.mts";
 import ValueSheetClient from "@web/src/app/[locale]/(static)/mm2-values/client";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
+import { parseInitialPage } from "@web/src/components/ui/pagination/pagination-utils";
 import {
   itemHrefSlug,
   itemSeoName,
@@ -71,12 +72,6 @@ function matchRaritySlug(slug: string) {
 function matchTypeSlug(slug: string) {
   const decoded = decodeURIComponent(slug).toLowerCase();
   return TYPE_SLUGS.get(decoded) ?? null;
-}
-
-function parseInitialPage(raw: string | string[] | undefined) {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  const n = parseInt(value ?? "1", 10);
-  return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
 async function findBySlug(slug: string) {

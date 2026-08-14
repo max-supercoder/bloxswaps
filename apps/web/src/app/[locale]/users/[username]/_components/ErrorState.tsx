@@ -1,5 +1,4 @@
 import { cn } from "@heroui/react";
-import { motion } from "motion/react";
 import type React from "react";
 import RadialGlow from "../../../_components/common/RadialGlow";
 
@@ -14,23 +13,11 @@ export default function ErrorState({
   description: string;
   accentColor?: "accent" | "gray" | "yellow";
 }) {
-  const glowColor =
-    accentColor === "accent"
-      ? "from-accent/20 via-accent/5"
-      : accentColor === "yellow"
-        ? "from-yellow-500/20 via-yellow-500/5"
-        : "from-gray-500/20 via-gray-500/5";
-
   return (
     <div className="w-full min-h-dvh flex items-center justify-center px-4 relative overflow-hidden">
       <RadialGlow className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] opacity-10" />
 
-      <motion.div
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="relative"
-        initial={{ opacity: 0, y: 30, scale: 0.95 }}
-        transition={{ duration: 0.6, type: "spring" }}
-      >
+      <div className="relative animate-slide-fade-in">
         <div
           className={cn(
             "relative p-12 rounded-2xl text-center max-w-md mx-auto",
@@ -43,7 +30,11 @@ export default function ErrorState({
           <div
             className={cn(
               "absolute -top-px left-1/2 -translate-x-1/2 w-32 h-px",
-              `bg-linear-to-r from-transparent ${glowColor} to-transparent`,
+              "bg-linear-to-r from-transparent",
+              accentColor === "accent" && "from-accent/20 via-accent/5",
+              accentColor === "yellow" && "from-yellow-500/20 via-yellow-500/5",
+              accentColor === "gray" && "from-gray-500/20 via-gray-500/5",
+              "to-transparent",
             )}
           />
 
@@ -52,11 +43,9 @@ export default function ErrorState({
               <div
                 className={cn(
                   "absolute -inset-3 rounded-full blur-xl opacity-20",
-                  accentColor === "accent"
-                    ? "bg-accent"
-                    : accentColor === "yellow"
-                      ? "bg-yellow-500"
-                      : "bg-gray-500",
+                  accentColor === "accent" && "bg-accent",
+                  accentColor === "yellow" && "bg-yellow-500",
+                  accentColor === "gray" && "bg-gray-500",
                 )}
               />
               <div
@@ -80,7 +69,7 @@ export default function ErrorState({
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

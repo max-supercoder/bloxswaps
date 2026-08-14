@@ -1,5 +1,8 @@
-import { InventoryRequest, User } from "@bloxswaps/database";
-import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
+import { InventoryRequest, ItemDetails, User } from "@bloxswaps/database";
+import {
+  InventoryRequestBotResponseDto,
+  type ItemDetailsResponseDto,
+} from "@bloxswaps/dto";
 import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import type { InventoryRequestCompletedMessage } from "@bloxswaps/pubsub";
 import {
@@ -20,6 +23,8 @@ import {
   Subject,
 } from "rxjs";
 import { BotService } from "../bot/bot.service";
+import { ItemService } from "../item/item.service";
+import { buildBaseSlug } from "../item/item-slug.util";
 import { SettingService } from "../setting/setting.service";
 
 @Injectable()
@@ -32,10 +37,11 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
   private unsubscribeInventoryRequest?: () => Promise<void>;
 
   constructor(
-    private prisma: PrismaService,
-    private botService: BotService,
-    private pubSub: PubSubService,
-    private settingService: SettingService,
+    private readonly prisma: PrismaService,
+    private readonly botService: BotService,
+    private readonly itemService: ItemService,
+    private readonly pubSub: PubSubService,
+    private readonly settingService: SettingService,
   ) {}
 
   async onModuleInit() {
@@ -141,9 +147,18 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
       },
     });
 
+    // Unpriced items aren't in the slug cache, so fall back to their base slug
+    const cachedItems = await this.itemService.getItemsWithPricesByIds(
+      userInventories.map(({ itemDetailsId }) => itemDetailsId),
+    );
+    const slugMap = new Map<ItemDetails["id"], ItemDetailsResponseDto["slug"]>(
+      cachedItems.map((item) => [item.id, item.slug]),
+    );
+
     return userInventories.map(({ quantity: userQuantity, itemDetails }) => ({
       userQuantity,
       ...itemDetails,
+      slug: slugMap.get(itemDetails.id) ?? buildBaseSlug(itemDetails),
     }));
   }
 

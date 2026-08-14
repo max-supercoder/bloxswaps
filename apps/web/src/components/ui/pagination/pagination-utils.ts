@@ -2,6 +2,12 @@ export type PageEntry =
   | { type: "page"; value: number }
   | { type: "ellipsis"; key: string };
 
+export function parseInitialPage(raw: string | string[] | undefined) {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const n = parseInt(value ?? "1", 10);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
 export function generatePageNumbers(
   page: number,
   pageCount: number,

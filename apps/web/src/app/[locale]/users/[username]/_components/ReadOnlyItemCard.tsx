@@ -5,9 +5,14 @@ import {
   getRarityGradient,
 } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import {
+  itemHrefSlug,
+  itemSeoName,
+} from "@web/src/components/value-sheet/utils";
+import { Link } from "@web/src/i18n/navigation";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Image from "next/image";
-import { memo, useMemo } from "react";
+import { memo } from "react";
 
 const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
   item,
@@ -18,13 +23,18 @@ const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
     "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
   const rarityColor = item.chroma ? "#FE02D3" : getRarityColor(item.rarity);
   const rarityGradient = getRarityGradient(item.rarity);
-  const price = item.currentPrices?.sellPrice?.toString() || "0";
-
-  const displayPrice = useMemo(() => abbreviatePrice(price), [price]);
+  const displayName = itemSeoName(item);
+  const displayPrice = abbreviatePrice(
+    item.currentPrices?.sellPrice?.toString() || "0",
+  );
 
   return (
-    <div
-      className="relative h-full w-full select-none overflow-hidden"
+    <Link
+      href={{
+        pathname: "/mm2-values/[slug]",
+        params: { slug: itemHrefSlug(item) },
+      }}
+      className="relative block h-full w-full select-none overflow-hidden transition-transform hover:scale-[1.02]"
       style={{
         background: rarityGradient,
         borderBottom: item.chroma ? "none" : `2px solid ${rarityColor}`,
@@ -47,7 +57,7 @@ const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
         <Image
           fill
           unoptimized
-          alt={item.displayName}
+          alt={displayName}
           className="object-contain"
           quality={70}
           sizes="(max-width: 768px) 25vw, (max-width: 1280px) 16vw, 12vw"
@@ -63,7 +73,7 @@ const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
           {item.type}
         </p>
         <p className="text-[11px] font-semibold text-white/90 line-clamp-1">
-          {item.displayName}
+          {displayName}
         </p>
         <div className="flex items-center mt-0.5">
           <CoinIcon className="w-3 h-3" />
@@ -72,7 +82,7 @@ const ReadOnlyItemCard = memo(function ReadOnlyItemCard({
           </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 });
 

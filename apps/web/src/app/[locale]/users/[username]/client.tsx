@@ -1,256 +1,198 @@
 "use client";
 
-import { Spinner } from "@heroui/react";
-import {
-  ArrowSquareOutIcon,
-  ArrowsLeftRightIcon,
-  PackageIcon,
-  ShieldSlashIcon,
-  TrendUpIcon,
-  UserIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
-import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
-import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
-import { user } from "@web/src/lib/api/user";
-import { isAxiosError } from "axios";
-import { Decimal } from "decimal.js";
-import { motion } from "motion/react";
-import Image from "next/image";
+import type { InventoryItemDetailsResponseDto } from "@bloxswaps/dto";
+import { Card, ListBox, SearchField, Select } from "@heroui/react";
+import { CubeIcon } from "@phosphor-icons/react";
+import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";
+import { itemSeoName } from "@web/src/components/value-sheet/utils";
+import type { Route } from "next";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
-import RadialGlow from "../../_components/common/RadialGlow";
-import ErrorState from "./_components/ErrorState";
-import InventoryGrid from "./_components/InventoryGrid";
-import StatCard from "./_components/StatCard";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ReadOnlyItemCard from "./_components/ReadOnlyItemCard";
+import { INVENTORY_PAGE_SIZE, paginate, type SortId, sortItems } from "./utils";
 
-const pageVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.05 },
-  },
-} as const;
+const SORT_OPTIONS = [
+  { id: "price_high", labelKey: "SORT.PRICE_HIGH" },
+  { id: "price_low", labelKey: "SORT.PRICE_LOW" },
+  { id: "name_asc", labelKey: "SORT.NAME_ASC" },
+  { id: "name_desc", labelKey: "SORT.NAME_DESC" },
+  { id: "qty_high", labelKey: "SORT.QTY_HIGH" },
+] as const satisfies readonly { id: SortId; labelKey: string }[];
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", duration: 0.5 },
-  },
-} as const;
-
-const ICON_SIZE = 40;
-const ICON_CLASSNAME = "text-accent min-w-[40px]";
-
+// Plain grid rather than a virtualised one so every card on the page ships in the HTML.
 export default function PublicProfileClient({
-  username,
+  inventory,
+  initialPage,
 }: {
-  username: string;
+  inventory: InventoryItemDetailsResponseDto[];
+  initialPage: number;
 }) {
   const t = useTranslations("PUBLIC_PROFILE");
+  const router = useRouter();
+  const pathname = usePathname();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<SortId>("price_high");
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(initialPage);
+
+  useEffect(() => {
+    setCurrentPage(initialPage);
+  }, [initialPage]);
+
+  const filteredInventory = useMemo(() => {
+    if (!inventory.length) return [];
+
+    let filtered = inventory;
+    if (debouncedSearch) {
+      const query = debouncedSearch.toLowerCase();
+      filtered = filtered.filter(
+        (item) =>
+          itemSeoName(item).toLowerCase().includes(query) ||
+          item.type.toLowerCase().includes(query) ||
+          item.rarity.toLowerCase().includes(query),
+      );
+    }
+
+    return sortItems(filtered, sortBy);
+  }, [inventory, debouncedSearch, sortBy]);
 
   const {
-    data: profile,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ["public-profile", username],
-    queryFn: () => user.getPublicProfile(username),
-    retry: false,
-  });
+    page,
+    pageCount,
+    items: pagedInventory,
+  } = paginate(filteredInventory, currentPage);
 
-  const avatarUrl = useRobloxAvatar(
-    profile?.robloxUserId ?? "",
-    profile?.avatarUrl ?? null,
+  const buildHrefForPage = (next: number) =>
+    (next <= 1 ? pathname : `${pathname}?page=${next}`) as Route;
+
+  // Filtering re-flows the grid, so a stale page number would land on an empty slice.
+  const resetToFirstPage = useCallback(() => {
+    if (currentPage === 1) return;
+    setCurrentPage(1);
+    router.replace(pathname as Route, { scroll: false });
+  }, [currentPage, pathname, router]);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchQuery(value);
+      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+      searchTimeoutRef.current = setTimeout(() => {
+        setDebouncedSearch(value);
+        resetToFirstPage();
+      }, 200);
+    },
+    [resetToFirstPage],
   );
 
-  const inventory = useMemo(
-    () => profile?.inventory ?? [],
-    [profile?.inventory],
-  );
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-dvh">
-        <Spinner color="danger" size="lg" />
-      </div>
-    );
-  }
-
-  if (error) {
-    if (isAxiosError(error)) {
-      if (error.response?.status === 403) {
-        return (
-          <ErrorState
-            accentColor="accent"
-            description={t("PRIVATE_DESCRIPTION")}
-            icon={
-              <ShieldSlashIcon
-                className="h-7 w-7 text-accent"
-                weight="duotone"
-              />
-            }
-            title={t("PRIVATE_TITLE")}
-          />
-        );
-      }
-      if (error.response?.status === 404) {
-        return (
-          <ErrorState
-            accentColor="gray"
-            description={t("USER_NOT_FOUND_DESCRIPTION")}
-            icon={
-              <UserIcon className="h-7 w-7 text-gray-400" weight="duotone" />
-            }
-            title={t("USER_NOT_FOUND")}
-          />
-        );
-      }
-    }
-    return (
-      <ErrorState
-        accentColor="yellow"
-        description={t("USER_NOT_FOUND_DESCRIPTION")}
-        icon={
-          <WarningCircleIcon
-            className="h-7 w-7 text-yellow-500"
-            weight="duotone"
-          />
-        }
-        title={t("USER_NOT_FOUND")}
-      />
-    );
-  }
-
-  if (!profile) return null;
-
-  const totalInventoryValue = profile.totalInventoryValue
-    ? new Decimal(String(profile.totalInventoryValue)).toNumber()
-    : 0;
-  const totalCompletedTrades = profile.totalCompletedTrades ?? 0;
-  const totalValueTraded = profile.totalValueTraded
-    ? new Decimal(String(profile.totalValueTraded)).toNumber()
-    : 0;
-  const robloxProfileUrl = profile.robloxUserId
-    ? `https://www.roblox.com/users/${profile.robloxUserId}/profile`
-    : "https://www.roblox.com";
+  const selectTriggerClassName =
+    "flex h-8 min-h-8 items-center rounded-md border border-border/50 bg-overlay text-white transition-colors data-[hover=true]:border-accent/70 data-[focus-visible=true]:ring-0";
+  const selectValueClassName = "text-xs text-white";
+  const selectIndicatorClassName = "text-white/60";
+  const selectPopoverClassName =
+    "border border-border/50 bg-overlay text-white";
+  const listBoxClassName = "text-white";
 
   return (
-    <div className="w-full min-h-screen mx-auto px-3 sm:px-6 py-8 relative overflow-visible">
-      <RadialGlow className="absolute -top-20 -left-20 w-80 h-80 opacity-15" />
-      <RadialGlow className="absolute top-1/3 -right-32 w-96 h-96 opacity-10" />
+    <>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3">
+        <div className="flex items-center gap-2">
+          <CubeIcon className="h-5 w-5 text-accent" weight="duotone" />
+          <h2 className="text-lg font-semibold text-white">{t("INVENTORY")}</h2>
+          <span className="text-xs text-gray-500 ml-1">
+            ({filteredInventory.length}
+            {debouncedSearch && ` / ${inventory.length}`})
+          </span>
+        </div>
 
-      <motion.div
-        animate="show"
-        className="flex flex-col gap-6 w-full max-w-5xl mx-auto will-change-[opacity] relative z-10"
-        initial="hidden"
-        variants={pageVariants}
-      >
-        {/* Profile Header */}
-        <motion.div
-          className="flex items-center gap-5 will-change-transform"
-          variants={itemVariants}
-        >
-          {avatarUrl && (
-            <div className="relative">
-              <div className="absolute -inset-1 rounded-xl bg-linear-to-br from-accent/30 via-accent/10 to-transparent blur-sm" />
-              <Image
-                alt={t("HEADER.AVATAR_ALT", {
-                  name: profile.robloxDisplayName || username,
-                })}
-                className="rounded-xl border-2 border-border/60 relative"
-                height={64}
-                src={avatarUrl}
-                width={64}
-              />
-            </div>
-          )}
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-3xl font-bold text-white">
-                {profile.robloxDisplayName || username}
-              </h1>
-              <a
-                aria-label={t("HEADER.OPEN_ROBLOX_PROFILE")}
-                className="inline-flex items-center justify-center h-7 w-7 rounded-md bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20 transition-colors"
-                href={robloxProfileUrl}
-                rel="nofollow noreferrer"
-                target="_blank"
-              >
-                <ArrowSquareOutIcon size={14} />
-              </a>
-            </div>
-            {profile.robloxUsername &&
-              profile.robloxDisplayName !== profile.robloxUsername && (
-                <p className="text-sm text-gray-500 mt-0.5">
-                  @{profile.robloxUsername}
-                </p>
-              )}
+        {inventory.length > 0 && (
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <SearchField
+              aria-label={t("SEARCH_ARIA")}
+              className="w-full max-w-[200px]"
+              value={searchQuery}
+              onChange={handleSearchChange}
+            >
+              <SearchField.Group className="flex h-8 items-center rounded-md border border-border/50 bg-overlay transition-colors focus-within:border-accent/70">
+                <SearchField.SearchIcon className="ms-3 h-3.5 w-3.5 text-gray-400" />
+                <SearchField.Input
+                  className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-white outline-none placeholder:text-white/40"
+                  placeholder={t("SEARCH_PLACEHOLDER")}
+                />
+                {searchQuery ? (
+                  <SearchField.ClearButton
+                    aria-label={t("CLEAR_SEARCH")}
+                    className="me-2 h-6 w-6 rounded text-white/50 transition-colors hover:text-white"
+                    onPress={() => handleSearchChange("")}
+                  />
+                ) : null}
+              </SearchField.Group>
+            </SearchField>
+            <Select
+              aria-label={t("SORT_ARIA")}
+              className="w-full max-w-[180px]"
+              fullWidth
+              value={sortBy}
+              selectionMode="single"
+              variant="secondary"
+              onChange={(value) => {
+                const nextKey = Array.isArray(value) ? value[0] : value;
+                if (
+                  typeof nextKey === "string" &&
+                  SORT_OPTIONS.some((opt) => opt.id === nextKey)
+                ) {
+                  setSortBy(nextKey as SortId);
+                  resetToFirstPage();
+                }
+              }}
+            >
+              <Select.Trigger className={selectTriggerClassName}>
+                <Select.Value className={selectValueClassName} />
+                <Select.Indicator className={selectIndicatorClassName} />
+              </Select.Trigger>
+              <Select.Popover className={selectPopoverClassName}>
+                <ListBox className={listBoxClassName}>
+                  {SORT_OPTIONS.map((opt) => (
+                    <ListBox.Item
+                      key={opt.id}
+                      id={opt.id}
+                      textValue={t(opt.labelKey)}
+                    >
+                      {t(opt.labelKey)}
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
           </div>
-        </motion.div>
+        )}
+      </div>
 
-        {/* Stats Cards */}
-        <motion.div
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4 will-change-transform"
-          variants={itemVariants}
-        >
-          <StatCard
-            icon={<PackageIcon className={ICON_CLASSNAME} size={ICON_SIZE} />}
-            label={t("STATS.TOTAL_INVENTORY_VALUE")}
-          >
-            <AnimatedNumber
-              className="text-2xl font-bold text-white"
-              decimals={2}
-              duration={1}
-              prefix={<CoinIcon className="h-5 w-5 text-accent inline mr-1" />}
-              value={totalInventoryValue}
-            />
-          </StatCard>
-
-          <StatCard
-            icon={
-              <ArrowsLeftRightIcon
-                className={ICON_CLASSNAME}
-                size={ICON_SIZE}
-              />
-            }
-            label={t("STATS.COMPLETED_TRADES")}
-          >
-            <AnimatedNumber
-              className="text-2xl font-bold text-white"
-              decimals={0}
-              duration={1}
-              prefix=""
-              value={totalCompletedTrades}
-            />
-          </StatCard>
-
-          <StatCard
-            icon={<TrendUpIcon className={ICON_CLASSNAME} size={ICON_SIZE} />}
-            label={t("STATS.TOTAL_VALUE_TRADED")}
-          >
-            <AnimatedNumber
-              className="text-2xl font-bold text-white"
-              decimals={2}
-              duration={1}
-              prefix={<CoinIcon className="h-5 w-5 text-accent inline mr-1" />}
-              value={totalValueTraded}
-            />
-          </StatCard>
-        </motion.div>
-
-        {/* Gradient Divider */}
-        <div className="w-full h-px bg-linear-to-r from-transparent via-accent/30 to-transparent" />
-
-        {/* Inventory Section */}
-        <motion.div className="will-change-transform" variants={itemVariants}>
-          <InventoryGrid inventory={inventory} />
-        </motion.div>
-      </motion.div>
-    </div>
+      {filteredInventory.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] [&>*]:aspect-square gap-0.5">
+            {pagedInventory.map((item) => (
+              <ReadOnlyItemCard key={item.id} item={item} />
+            ))}
+          </div>
+          <PaginationFooter
+            filteredCount={filteredInventory.length}
+            page={page}
+            pageCount={pageCount}
+            pagedCount={pagedInventory.length}
+            pageSize={INVENTORY_PAGE_SIZE}
+            pageSizeOptions={[INVENTORY_PAGE_SIZE]}
+            getPageHref={buildHrefForPage}
+          />
+        </div>
+      ) : (
+        <Card className="p-8 bg-overlay border border-border/50 rounded-xl text-center">
+          <p className="text-gray-400">
+            {inventory.length > 0 ? t("SEARCH_EMPTY") : t("NO_INVENTORY")}
+          </p>
+        </Card>
+      )}
+    </>
   );
 }
