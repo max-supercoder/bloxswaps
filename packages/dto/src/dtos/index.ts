@@ -2,6 +2,7 @@ export * from "./affiliate/affiliate-code-request.dto";
 export * from "./affiliate/affiliate-code-response.dto";
 export * from "./affiliate/affiliate-progress-response.dto";
 export * from "./affiliate/affiliate-stats-response.dto";
+export * from "./auth/access-token-response.dto";
 export * from "./auth/friend-challenge-bot-response.dto";
 export * from "./auth/friend-challenge-response.dto";
 export * from "./auth/login-request.dto";
