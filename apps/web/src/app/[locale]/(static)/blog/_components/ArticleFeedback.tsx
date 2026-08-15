@@ -4,31 +4,71 @@ import { cn } from "@heroui/react";
 import { ThumbsDownIcon, ThumbsUpIcon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { event } from "nextjs-google-analytics";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Verdict = "up" | "down";
 
-const storageKey = (slug: string, locale: string) =>
+const verdictKey = (slug: string, locale: string) =>
   `blog-feedback:${locale}:${slug}`;
+
+const viewKey = (slug: string, locale: string) =>
+  `blog-feedback-view:${locale}:${slug}`;
+
+const readStorage = (key: string) => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const writeStorage = (key: string, value: string) => {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {}
+};
 
 export function ArticleFeedback({ slug }: { slug: string }) {
   const t = useTranslations("PAGES.BLOG_POST.FEEDBACK");
   const locale = useLocale();
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Storage throws outright in Safari private mode and sandboxed iframes
-    try {
-      const stored = window.localStorage.getItem(storageKey(slug, locale));
-      if (stored === "up" || stored === "down") setVerdict(stored);
-    } catch {}
+    const stored = readStorage(verdictKey(slug, locale));
+    if (stored === "up" || stored === "down") setVerdict(stored);
+  }, [slug, locale]);
+
+  useEffect(() => {
+    const element = feedbackRef.current;
+    // one view per reader per article — refreshes would otherwise skew the rate
+    if (!element || readStorage(viewKey(slug, locale))) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+
+        writeStorage(viewKey(slug, locale), "1");
+        event("article_feedback_view", {
+          article_slug: slug,
+          locale,
+        });
+
+        observer.disconnect();
+      },
+      {
+        threshold: 0.01, // 1% must be visible to count as a view
+      },
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
   }, [slug, locale]);
 
   const answer = (next: Verdict) => {
     setVerdict(next);
-    try {
-      window.localStorage.setItem(storageKey(slug, locale), next);
-    } catch {}
+    writeStorage(verdictKey(slug, locale), next);
     // value is 1/0 so "Event value / Event count" in GA reads as the helpfulness rate
     event("article_feedback", {
       value: next === "up" ? 1 : 0,
@@ -40,6 +80,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
 
   return (
     <div
+      ref={feedbackRef}
       aria-live="polite"
       className="flex flex-col items-center justify-center gap-4 rounded-xl border border-white/8 bg-panel px-5 py-6 sm:flex-row sm:gap-6"
     >
