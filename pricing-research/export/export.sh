@@ -4,6 +4,7 @@
 #   ./export.sh check      # what you are about to scan — run this first
 #   ./export.sh smalls     # reference tables only, seconds, no scans. Start here.
 #   ./export.sh stage1     # smalls + the three full-history aggregates
+#   ./export.sh legs      # retry just the long legs scan after an interruption
 #   ./export.sh stage2     # per-item panels; needs data/population.txt
 #
 # Connection comes from export/.env — see the credentials block below. Point it at a
@@ -27,7 +28,7 @@ mkdir -p "$DATA"
 
 MODE=${1:-}
 case "$MODE" in
-  check|smalls|stage1|stage2) ;;
+  check|smalls|stage1|legs|stage2) ;;
   *) sed -n '2,8p' "$0" | sed 's/^# \?//'; exit 1 ;;
 esac
 
@@ -49,9 +50,21 @@ if [[ -f .env && -z ${PRICING_DB_URL:-} && -z ${PGHOST:-} ]]; then
   set -a; . ./.env; set +a
 fi
 
+# Prisma's URLs carry pool parameters libpq has never heard of, and libpq rejects an
+# unknown URI parameter outright ("invalid URI query parameter") rather than ignoring
+# it. Every DATABASE_URL in this repo has at least ?schema=public, so a copied URL
+# fails on the first connection until these come off.
+strip_prisma_params() {
+  local url=$1 p
+  for p in schema connection_limit pool_timeout pgbouncer socket_timeout statement_cache_size; do
+    url=$(sed -E "s/([?&])${p}=[^&]*&?/\1/g" <<<"$url")
+  done
+  sed -E 's/\?&/?/; s/&&+/\&/g; s/[?&]+$//' <<<"$url"
+}
+
 CONN=()
 if [[ -n ${PRICING_DB_URL:-} ]]; then
-  CONN=("$PRICING_DB_URL")
+  CONN=("$(strip_prisma_params "$PRICING_DB_URL")")
 elif [[ -z ${PGHOST:-} ]]; then
   echo "no connection configured — put PRICING_DB_URL (or the PG* vars) in export/.env, see README" >&2
   exit 1
@@ -60,7 +73,13 @@ fi
 # Belt and braces alongside the SET lines in each .sql: a typo cannot write anything.
 # The server enforces this — an UPDATE or CREATE under it fails with "cannot execute
 # ... in a read-only transaction" rather than being quietly skipped.
-export PGOPTIONS='-c default_transaction_read_only=on'
+#
+# tcp_keepalives_* are set on the SERVER side of this connection so an abandoned
+# backend notices and exits on its own. Without them a killed client leaves the
+# backend blocked in ClientWrite on a half-open socket — pg_cancel_backend cannot
+# touch it, because a blocking socket write never reaches an interrupt check point,
+# and the OS default only gives up after two hours.
+export PGOPTIONS='-c default_transaction_read_only=on -c tcp_keepalives_idle=60 -c tcp_keepalives_interval=10 -c tcp_keepalives_count=6'
 
 # Fail fast instead of hanging forever when the VPN is down — the failure mode looks
 # identical to a wrong host, and both are indistinguishable from a slow connect.
@@ -83,12 +102,33 @@ SMALL_TABLES=(price item_details item_stock_snapshot stat_snapshot setting item_
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
+# Provenance. Without it, data/ is a pile of .gz with no record of which database each
+# file came from, and a stale file from a local test sits next to prod data looking
+# identical. The host is parsed out of the connection with credentials stripped.
+DBHOST=$(sed -E 's#^.*@##; s#[:/?].*$##' <<<"${PRICING_DB_URL:-${PGHOST:-unknown}}")
+MANIFEST=$DATA/MANIFEST.tsv
+[[ -f $MANIFEST ]] || printf 'finished_at\tdb_host\tfile\tbytes\tseconds\n' > "$MANIFEST"
+
+# An empty output is never valid here — every query returns at least a header line — so
+# treat it as the failure it is rather than letting it load as an empty table later.
+record() {
+  local out=$1 secs=$2 bytes
+  bytes=$(stat -c%s "$DATA/$out")
+  if (( bytes == 0 )); then
+    rm -f "$DATA/$out"
+    echo "  FAILED: $out came back empty, removed so it cannot be loaded as real data" >&2
+    return 1
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$DBHOST" "$out" "$bytes" "$secs" >> "$MANIFEST"
+  printf '    %ss, %s\n' "$secs" "$(du -h "$DATA/$out" | cut -f1)"
+}
+
 run_sql() {
   local file=$1 out=$2; shift 2
   log "$file -> $DATA/$out"
   local start=$SECONDS
   psql "${CONN[@]}" -X -q -v ON_ERROR_STOP=1 "$@" -f "sql/$file" | "${THROTTLE[@]}" | gzip > "$DATA/$out"
-  printf '    %ss, %s\n' "$((SECONDS - start))" "$(du -h "$DATA/$out" | cut -f1)"
+  record "$out" "$((SECONDS - start))"
 }
 
 case "$MODE" in
@@ -111,10 +151,11 @@ smalls|stage1)
   log 'Reference tables'
   for t in "${SMALL_TABLES[@]}"; do
     printf '    %-22s' "$t"
+    start=$SECONDS
     psql "${CONN[@]}" -X -q -v ON_ERROR_STOP=1 \
       -c "SET statement_timeout = '600s'; COPY public.\"$t\" TO STDOUT WITH (FORMAT csv, HEADER);" \
       | "${THROTTLE[@]}" | gzip > "$DATA/$t.csv.gz"
-    du -h "$DATA/$t.csv.gz" | cut -f1
+    record "$t.csv.gz" "$((SECONDS - start))"
   done
 
   # `smalls` stops here. price is 6.2MB and settles the go/no-go question for the whole
@@ -124,9 +165,14 @@ smalls|stage1)
 
   run_sql 03-users-daily.sql          users-daily.csv.gz
   run_sql 02-site-activity-hourly.sql site-activity-hourly.csv.gz
-  run_sql 01-legs-daily-all.sql       legs-daily-all.csv.gz   # the 19GB scan, last
+  ;&                                  # fall through to legs — the long one, last
 
-  log 'stage1 done — now pick the population (see README) into data/population.txt'
+# Resume point. The reference tables and the two small aggregates finish in a couple of
+# minutes; the legs scan takes far longer, so an interruption should not mean redoing
+# everything. Run this alone to retry just the expensive query.
+legs)
+  run_sql 01-legs-daily-all.sql legs-daily-all.csv.gz
+  log 'done — now pick the population (see README) into data/population.txt'
   ;;
 
 stage2)

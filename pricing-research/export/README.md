@@ -74,6 +74,7 @@ duckdb pricing.duckdb -f load-smalls.sql
 cd ../analysis && python 00-price-variation.py     # or open it as a notebook
 
 ./export.sh stage1     # the trade_item scan. Run off-peak.
+./export.sh legs       # if stage1 is interrupted, retries just the long query
 
 duckdb pricing.duckdb -f load.sql
 duckdb pricing.duckdb -c "COPY (SELECT item_details_id FROM population) TO 'data/population.txt' (HEADER false)"
@@ -119,6 +120,39 @@ rather than a model. Ten minutes here can save the rest.
 `inventory_request`, `passphrase` and `bot_cookie` are deliberately not exported. No
 personal data leaves prod — user counts only, no ids, no usernames. This dataset ends
 up on a laptop and in front of a third party, so keep it that way.
+
+---
+
+## Knowing what your data is
+
+`data/MANIFEST.tsv` records every file written: UTC timestamp, the database host it came
+from, byte size, and how long the query took. Without it a `data/` directory is a pile of
+`.gz` with no provenance, and a leftover file from a local test sits next to production
+data looking identical. Check the `db_host` column before trusting anything.
+
+An empty output is never valid — every query returns at least a header row — so a
+zero-byte result is deleted and the run aborts rather than leaving a file that would
+later load as an empty table and silently produce an empty panel.
+
+Long runs should be detached (`nohup ./export.sh legs &`) or given a generous timeout.
+Killing the client mid-query does **not** stop the server: the backend blocks in
+`ClientWrite` against a half-open socket, where `pg_cancel_backend` cannot reach it,
+because a blocking socket write never hits an interrupt check point. The connection now
+sets `tcp_keepalives_idle=60` so an abandoned backend gives up in about two minutes
+instead of the OS default of two hours. To clear one by hand:
+
+```sql
+-- Confirm it is YOURS first. The API connects as `postgres` too, so the username
+-- proves nothing; the client address does. The API also never issues COPY — it is
+-- Prisma, so every one of its statements is SELECT "public"."...".
+SELECT pid, client_addr, client_addr = inet_client_addr() AS is_my_machine, leader_pid
+FROM pg_stat_activity WHERE query LIKE 'COPY%' AND pid <> pg_backend_pid();
+
+SELECT pg_terminate_backend(<pid>);   -- cancel_backend cannot interrupt ClientWrite
+```
+
+Rows with a `leader_pid` are parallel workers owned by that leader, not separate
+connections — terminate the leader and they go with it.
 
 ---
 
