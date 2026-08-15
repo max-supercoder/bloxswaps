@@ -16,7 +16,12 @@ dependencies = [
     "statsmodels>=0.14",  # GLM (NegativeBinomial), fixed effects, robust/clustered SEs
     "scikit-learn>=1.5",
     "jupyter>=1.1",
+    "jupyterlab>=4.3",
     "ipykernel>=6.29",
+    # Opens the `# %%` .py files as real notebooks in JupyterLab without converting
+    # them. They stay plain Python on disk, so they diff like source and no output
+    # blobs land in git.
+    "jupytext>=1.16",
 ]
 
 # statsmodels rather than sklearn for the headline model: the deliverable is a
