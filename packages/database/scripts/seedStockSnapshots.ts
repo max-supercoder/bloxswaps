@@ -39,7 +39,8 @@ const SEED_BOT = { id: "seed-stock-bot-0", name: "seed-stock-bot-0" };
 
 const DAYS = 30;
 const MINUTE_MS = 60 * 1000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
 // Fine enough that a busy item moves several times inside every chart bucket (60min on the
 // 30d view, 15min on 7d), which is what makes the line look like prod rather than a staircase
 const STEP_MS = 2 * MINUTE_MS;
@@ -66,13 +67,13 @@ const IN_PROGRESS_SHARE = 0.1;
 const OFFLINE_EPISODE_CHANCE = 0.04;
 const OFFLINE_SHARE = 0.6;
 
-// Cycles the mean-reverting item completes over the window, and how far it swings from
-// target as a fraction of the limit. Amplitude stays under 0.5 so it never touches an edge.
-const REVERSION_CYCLES = 4;
-const REVERSION_AMPLITUDE = 0.28;
+// Fraction of the previous step's noise carried into the next. Low values give white noise
+// that just looks like jitter; this keeps the wander slow enough to read as inventory.
+const NOISE_PERSISTENCE = 0.97;
 
 /**
- * Each pattern is a target *trajectory* for held stock, as a fill fraction over the window.
+ * Each pattern is a target *trajectory* for held stock, as a fill fraction over the window,
+ * plus how far a random walk is allowed to pull it off that line.
  *
  * Held follows the trajectory and the trades are derived from the moves it implies, rather
  * than the reverse. An earlier version drew random buys and sells and let stock fall out of
@@ -88,6 +89,7 @@ const PATTERNS = [
     stockLimit: 30,
     volumePerDay: 900,
     fillAt: (progress: number) => 0.95 - 0.95 * progress,
+    noise: 0.05,
     priceStart: 95,
     priceEnd: 138,
   },
@@ -96,17 +98,19 @@ const PATTERNS = [
     stockLimit: 189,
     volumePerDay: 1000,
     fillAt: (progress: number) => 0.05 + 0.9 * progress,
+    noise: 0.06,
     priceStart: 134,
     priceEnd: 96,
   },
   {
-    name: "mean-reverting",
-    // The deep book we hold on a popular item, and the finest granularity to draw
+    name: "wandering",
+    // The deep book on a popular item: no trend at all, just a slow random walk around
+    // half full. Noise does all the work here, which is what an item nobody is
+    // systematically draining or filling actually looks like.
     stockLimit: 250,
     volumePerDay: 1200,
-    fillAt: (progress: number) =>
-      0.5 +
-      REVERSION_AMPLITUDE * Math.sin(2 * Math.PI * REVERSION_CYCLES * progress),
+    fillAt: () => 0.5,
+    noise: 0.32,
     priceStart: 104,
     priceEnd: 109,
   },
@@ -141,6 +145,35 @@ function clamp(value: number, max: number) {
 }
 
 /**
+ * A mean-reverting random walk in [-1, 1], sampled hourly and read back by interpolation.
+ *
+ * Each point carries most of the previous one forward and adds a shock, so the series wanders
+ * instead of jittering — independent draws would average out inside a chart bucket and just
+ * thicken the line. The pull toward zero stops a long walk parking at an edge and erasing the
+ * trend underneath it.
+ *
+ * Generated per hour rather than per step so its speed is a property of the walk rather than
+ * of STEP_MS: sampling it every 2 minutes instead would otherwise move stock thirty times
+ * faster and swamp the volume budget.
+ */
+function noiseWalk(hours: number) {
+  const walk: number[] = [];
+  let value = 0;
+
+  for (let i = 0; i <= hours; i++) {
+    const shock = (Math.random() - 0.5) * 2 * (1 - NOISE_PERSISTENCE) * 6;
+    value = Math.max(-1, Math.min(1, value * NOISE_PERSISTENCE + shock));
+    walk.push(value);
+  }
+
+  return (elapsedMs: number) => {
+    const at = elapsedMs / HOUR_MS;
+    const i = Math.min(Math.floor(at), walk.length - 2);
+    return walk[i] + (walk[i + 1] - walk[i]) * (at - i);
+  };
+}
+
+/**
  * Whole units for one step from a fractional per-step rate. The fractional remainder
  * becomes a coin flip, which keeps the long-run average honest while still producing
  * whole trades and genuinely quiet hours — the flat stretches are what make the chart
@@ -164,18 +197,22 @@ function stepFlow(
   held: number,
   stockLimit: number,
   progress: number,
+  noise: number,
 ) {
   const desired = clamp(
-    Math.round(pattern.fillAt(progress) * stockLimit),
+    Math.round((pattern.fillAt(progress) + pattern.noise * noise) * stockLimit),
     stockLimit,
   );
   const delta = desired - held;
   const inflow = Math.max(0, delta);
   const outflow = Math.max(0, -delta);
 
-  // Gross volume is split evenly across both sides, so it cancels out of the net
+  // volumePerDay is the *total* both sides trade, so whatever the trend already moved comes
+  // out of the budget rather than being added on top of it. Without this the noise drives
+  // the trajectory hard enough to multiply an item's daily volume several times over.
+  const budget = pattern.volumePerDay / STEPS_PER_DAY - Math.abs(delta);
   const churn = Math.min(
-    drawUnits(pattern.volumePerDay / 2 / STEPS_PER_DAY),
+    drawUnits(Math.max(0, budget) / 2),
     held - outflow + inflow,
     stockLimit - (held + inflow - outflow),
   );
@@ -385,6 +422,7 @@ async function main() {
     // Start at the first price so every snapshot has one live at its capturedAt
     const start = prices[0].createdAt.getTime();
     const end = Date.now();
+    const noiseAt = noiseWalk(Math.ceil((end - start) / HOUR_MS));
     let held = clamp(Math.round(pattern.fillAt(0) * stockLimit), stockLimit);
     let lastState = "";
     let priceIndex = 0;
@@ -398,6 +436,7 @@ async function main() {
         held,
         stockLimit,
         (at - start) / Math.max(end - start, 1),
+        noiseAt(at - start),
       );
 
       if (inflow || outflow) {

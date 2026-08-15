@@ -28,10 +28,14 @@ const COLOR_LIMIT = "color-mix(in oklab, var(--muted) 85%, transparent)";
 const COLOR_PRICE = "var(--accent)";
 const COLOR_STOCKOUT = "var(--danger)";
 const COLOR_SATURATED = "var(--warning)";
-// Flow is diverging around zero, so position already encodes direction; colour is the
-// secondary cue and matches the public value-sheet chart.
+// Gross flow keeps the value sheet's colours: green for what we bought, red for what we sold.
+// Net takes the same neutral ink as the stock area, because it is that same quantity seen as
+// a rate rather than a level — the day's net flow *is* the day's change in stock. Reusing
+// green or red for it would read as a third kind of trade.
 const COLOR_FLOW_IN = "var(--success)";
 const COLOR_FLOW_OUT = "var(--danger)";
+const COLOR_FLOW_NET =
+  "color-mix(in oklab, var(--foreground) 55%, transparent)";
 const COLOR_GRID = "color-mix(in oklab, var(--separator) 70%, transparent)";
 const COLOR_AXIS_TICK = "color-mix(in oklab, var(--muted) 90%, transparent)";
 const COLOR_CROSSHAIR = "color-mix(in oklab, var(--muted) 60%, transparent)";
@@ -61,11 +65,12 @@ type StockDatum = {
   band: [number, number];
 };
 
-// Outflow is negated so the bar hangs below the axis, hence the bare number
+// Net is a signed difference rather than a counted quantity, hence the bare number
 type FlowDatum = {
   ts: number;
   inflow: TradeVolumePointResponseDto["sells"];
-  outflow: number;
+  outflow: TradeVolumePointResponseDto["buys"];
+  net: number;
 };
 
 type Run = { from: number; to: number };
@@ -172,9 +177,14 @@ function ChartTooltip({
           {point.market.toLocaleString()} market
         </div>
       )}
-      {point.inflow != null && (
-        <div className="mt-0.5">
-          +{point.inflow} in · {point.outflow} out
+      {point.net != null && (
+        <div className="mt-0.5 flex flex-col gap-0.5">
+          <div style={{ color: COLOR_FLOW_IN }}>+{point.inflow} bought</div>
+          <div style={{ color: COLOR_FLOW_OUT }}>−{point.outflow} sold</div>
+          <div className="font-semibold">
+            {point.net > 0 ? "+" : ""}
+            {point.net} net
+          </div>
         </div>
       )}
     </div>
@@ -291,13 +301,17 @@ export default function StockHistoryPanels({
 
   // The volume DTO names its fields from the *user's* side — `buys` counts APP-role items
   // (what users bought, so stock leaving us) and `sells` counts USER-role items (what users
-  // sold us, so stock arriving). This panel is the platform's view, so they swap: inflow
-  // rises above the line, outflow hangs below it.
+  // sold us, so stock arriving). This panel is the platform's view, so they swap.
+  //
+  // Both gross bars sit above the axis so their heights can be compared directly; mirroring
+  // one below made the taller side ambiguous. Net is the only signed series, so a bar below
+  // the line means exactly one thing: stock left that day.
   const flow: FlowDatum[] = volume
     .map((day) => ({
       ts: new Date(day.date).getTime(),
       inflow: day.sells,
-      outflow: -day.buys,
+      outflow: day.buys,
+      net: day.sells - day.buys,
     }))
     .filter((day) => day.ts >= domain[0] && day.ts <= domain[1]);
 
@@ -459,6 +473,7 @@ export default function StockHistoryPanels({
             <>
               <LegendSwatch color={COLOR_FLOW_IN} label="Bought from users" />
               <LegendSwatch color={COLOR_FLOW_OUT} label="Sold to users" />
+              <LegendSwatch color={COLOR_FLOW_NET} label="Net" />
             </>
           }
         />
@@ -480,7 +495,7 @@ export default function StockHistoryPanels({
                 content={<ChartTooltip />}
                 isAnimationActive={false}
               />
-              <ReferenceLine y={0} stroke={COLOR_GRID} />
+              <ReferenceLine y={0} stroke={COLOR_AXIS_TICK} />
               <Bar
                 dataKey="inflow"
                 fill={COLOR_FLOW_IN}
@@ -492,7 +507,16 @@ export default function StockHistoryPanels({
                 dataKey="outflow"
                 fill={COLOR_FLOW_OUT}
                 barSize={barSize}
-                radius={[0, 0, 2, 2]}
+                radius={[2, 2, 0, 0]}
+                isAnimationActive={false}
+              />
+              {/* Narrower than the gross pair so it reads as derived from them rather
+                  than as a third direction of trade */}
+              <Bar
+                dataKey="net"
+                fill={COLOR_FLOW_NET}
+                barSize={Math.max(3, Math.round(barSize * 0.55))}
+                radius={2}
                 isAnimationActive={false}
               />
             </ComposedChart>
