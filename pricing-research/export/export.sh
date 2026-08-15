@@ -42,7 +42,12 @@ esac
 # the URL and use libpq's own variables instead — no percent-encoding to get wrong:
 #
 #   PGHOST=... PGPORT=5432 PGDATABASE=bloxswaps PGUSER=postgres PGPASSWORD=... PGSSLMODE=require
-[[ -f .env ]] && { set -a; . ./.env; set +a; }
+# Only when nothing is already configured, so an explicit env var on the command line
+# still wins. Sourcing unconditionally would silently redirect a deliberate
+# `PRICING_DB_URL=<somewhere else> ./export.sh` back at prod.
+if [[ -f .env && -z ${PRICING_DB_URL:-} && -z ${PGHOST:-} ]]; then
+  set -a; . ./.env; set +a
+fi
 
 CONN=()
 if [[ -n ${PRICING_DB_URL:-} ]]; then
@@ -53,7 +58,19 @@ elif [[ -z ${PGHOST:-} ]]; then
 fi
 
 # Belt and braces alongside the SET lines in each .sql: a typo cannot write anything.
+# The server enforces this — an UPDATE or CREATE under it fails with "cannot execute
+# ... in a read-only transaction" rather than being quietly skipped.
 export PGOPTIONS='-c default_transaction_read_only=on'
+
+# Fail fast instead of hanging forever when the VPN is down — the failure mode looks
+# identical to a wrong host, and both are indistinguishable from a slow connect.
+export PGCONNECT_TIMEOUT=${PGCONNECT_TIMEOUT:-10}
+
+# Optional cap on transfer rate, MB/s. Reaches the server through TCP backpressure, so
+# it paces the scan itself and not just this end. Recommended for stage1:
+#   THROTTLE_MBPS=20 ./export.sh stage1
+THROTTLE=(cat)
+[[ -n ${THROTTLE_MBPS:-} ]] && THROTTLE=(python3 ./throttle.py "$THROTTLE_MBPS")
 
 # Stage-2 lookbacks. Worth tuning here and NOT in stage 1: with an item filter,
 # created_at is the third column of the covering index and a date bound is a real
@@ -70,7 +87,7 @@ run_sql() {
   local file=$1 out=$2; shift 2
   log "$file -> $DATA/$out"
   local start=$SECONDS
-  psql "${CONN[@]}" -X -q -v ON_ERROR_STOP=1 "$@" -f "sql/$file" | gzip > "$DATA/$out"
+  psql "${CONN[@]}" -X -q -v ON_ERROR_STOP=1 "$@" -f "sql/$file" | "${THROTTLE[@]}" | gzip > "$DATA/$out"
   printf '    %ss, %s\n' "$((SECONDS - start))" "$(du -h "$DATA/$out" | cut -f1)"
 }
 
@@ -96,7 +113,7 @@ smalls|stage1)
     printf '    %-22s' "$t"
     psql "${CONN[@]}" -X -q -v ON_ERROR_STOP=1 \
       -c "SET statement_timeout = '600s'; COPY public.\"$t\" TO STDOUT WITH (FORMAT csv, HEADER);" \
-      | gzip > "$DATA/$t.csv.gz"
+      | "${THROTTLE[@]}" | gzip > "$DATA/$t.csv.gz"
     du -h "$DATA/$t.csv.gz" | cut -f1
   done
 
