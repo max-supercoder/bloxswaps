@@ -6,11 +6,9 @@
 #   ./export.sh stage1     # smalls + the three full-history aggregates
 #   ./export.sh stage2     # per-item panels; needs data/population.txt
 #
-# Connection comes from PRICING_DB_URL. Point it at a READ REPLICA if one exists —
-# stage1 seq-scans 19GB of trade_item and 3.7GB of trade, and a replica removes the
-# question entirely.
-#
-#   export PRICING_DB_URL='postgresql://user:pass@host:5432/bloxswaps?sslmode=require'
+# Connection comes from export/.env — see the credentials block below. Point it at a
+# READ REPLICA if one ever exists; stage1 seq-scans 19GB of trade_item and 3.7GB of
+# trade, and a replica removes the question entirely.
 #
 # Why COPY (...) TO STDOUT and not \copy: psql backslash commands must fit on one
 # line, and these queries do not. COPY TO STDOUT is plain SQL, streams server-side
@@ -33,7 +31,26 @@ case "$MODE" in
   *) sed -n '2,8p' "$0" | sed 's/^# \?//'; exit 1 ;;
 esac
 
-: "${PRICING_DB_URL:?set PRICING_DB_URL to the prod (ideally replica) connection string}"
+# Credentials come from export/.env, which the root .gitignore already covers. Keeping
+# them in a file rather than an inline env var keeps the master password out of shell
+# history, out of `ps`, and out of anything that records a terminal session.
+#
+#   printf "PRICING_DB_URL='%s'\n" 'postgresql://postgres:PASS@HOST:5432/bloxswaps?sslmode=require' > .env
+#   chmod 600 .env
+#
+# If the password contains URL-special characters (# ? % are the ones that bite), skip
+# the URL and use libpq's own variables instead — no percent-encoding to get wrong:
+#
+#   PGHOST=... PGPORT=5432 PGDATABASE=bloxswaps PGUSER=postgres PGPASSWORD=... PGSSLMODE=require
+[[ -f .env ]] && { set -a; . ./.env; set +a; }
+
+CONN=()
+if [[ -n ${PRICING_DB_URL:-} ]]; then
+  CONN=("$PRICING_DB_URL")
+elif [[ -z ${PGHOST:-} ]]; then
+  echo "no connection configured — put PRICING_DB_URL (or the PG* vars) in export/.env, see README" >&2
+  exit 1
+fi
 
 # Belt and braces alongside the SET lines in each .sql: a typo cannot write anything.
 export PGOPTIONS='-c default_transaction_read_only=on'
@@ -53,7 +70,7 @@ run_sql() {
   local file=$1 out=$2; shift 2
   log "$file -> $DATA/$out"
   local start=$SECONDS
-  psql "$PRICING_DB_URL" -X -q -v ON_ERROR_STOP=1 "$@" -f "sql/$file" | gzip > "$DATA/$out"
+  psql "${CONN[@]}" -X -q -v ON_ERROR_STOP=1 "$@" -f "sql/$file" | gzip > "$DATA/$out"
   printf '    %ss, %s\n' "$((SECONDS - start))" "$(du -h "$DATA/$out" | cut -f1)"
 }
 
@@ -61,7 +78,7 @@ case "$MODE" in
 
 check)
   log 'Sizes and estimated row counts'
-  psql "$PRICING_DB_URL" -X -c "
+  psql "${CONN[@]}" -X -c "
     SELECT relname AS table,
            pg_size_pretty(pg_total_relation_size(c.oid)) AS total,
            pg_size_pretty(pg_relation_size(c.oid))       AS heap,
@@ -70,14 +87,14 @@ check)
     WHERE n.nspname = 'public' AND c.relkind = 'r'
     ORDER BY pg_total_relation_size(c.oid) DESC;"
   log 'Replica check — f = primary (writable), t = replica'
-  psql "$PRICING_DB_URL" -X -tAc 'SELECT pg_is_in_recovery();'
+  psql "${CONN[@]}" -X -tAc 'SELECT pg_is_in_recovery();'
   ;;
 
 smalls|stage1)
   log 'Reference tables'
   for t in "${SMALL_TABLES[@]}"; do
     printf '    %-22s' "$t"
-    psql "$PRICING_DB_URL" -X -q -v ON_ERROR_STOP=1 \
+    psql "${CONN[@]}" -X -q -v ON_ERROR_STOP=1 \
       -c "SET statement_timeout = '600s'; COPY public.\"$t\" TO STDOUT WITH (FORMAT csv, HEADER);" \
       | gzip > "$DATA/$t.csv.gz"
     du -h "$DATA/$t.csv.gz" | cut -f1

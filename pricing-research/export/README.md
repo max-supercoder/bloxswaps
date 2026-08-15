@@ -30,7 +30,25 @@ ARN=$(terraform output -raw db_secret_arn)
 PASS=$(aws secretsmanager get-secret-value --secret-id "$ARN" \
         --query SecretString --output text | jq -r .password)
 
-export PRICING_DB_URL="postgresql://postgres:${PASS}@${HOST}:5432/bloxswaps?sslmode=require"
+printf "PRICING_DB_URL='%s'\n" \
+  "postgresql://postgres:${PASS}@${HOST}:5432/bloxswaps?sslmode=require" > export/.env
+chmod 600 export/.env
+```
+
+`export.sh` reads `export/.env` if it exists. Keep the credentials there rather than in
+an inline env var — a file keeps the master password out of shell history, out of `ps`,
+and out of anything that records a terminal session.
+
+If the password contains `#`, `?` or `%`, the URL form needs percent-encoding and is
+easy to get wrong. Use libpq's own variables in `.env` instead and omit the URL entirely:
+
+```
+PGHOST=...
+PGPORT=5432
+PGDATABASE=bloxswaps
+PGUSER=postgres
+PGPASSWORD=...
+PGSSLMODE=require
 ```
 
 If you'd rather not touch Terraform state, the host is visible in the DBeaver
@@ -40,9 +58,6 @@ straight from the console: Secrets Manager → `rds!db-…` → Retrieve secret 
 ```bash
 curl https://install.duckdb.org | sh     # duckdb isn't installed yet
 ```
-
-Keep the URL out of shell history — it contains the master password. `read -rs` into
-the variable, or prefix the export with a space if `HISTCONTROL=ignorespace` is set.
 
 ---
 
