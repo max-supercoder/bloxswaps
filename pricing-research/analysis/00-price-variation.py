@@ -37,16 +37,32 @@ print(f"{len(q):,} price rows · {q.item_details_id.nunique():,} items · "
 # variation than "daily steps" implies.
 
 # %%
-span_days = (q.created_at.max() - q.created_at.min()).days
-per_item = q.groupby("item_details_id").size()
-print(f"rows per item over {span_days}d: median {per_item.median():.0f}, "
-      f"p90 {per_item.quantile(0.9):.0f}, max {per_item.max():.0f}")
-print(f"implied median gap: {span_days / max(per_item.median(), 1):.1f} days between price changes")
+# Per item over ITS OWN active span. Dividing by the full table span would be wrong:
+# the price history reaches back to 2017 via backfilled external sources, while our
+# own quotes only start 2025-05-22, so a global span understates the real cadence.
+by_item = q.groupby("item_details_id").agg(
+    rows=("id", "size"),
+    first=("created_at", "min"),
+    last=("created_at", "max"),
+    distinct_mid=("quote_mid", "nunique"),
+)
+by_item["active_days"] = (by_item["last"] - by_item["first"]).dt.total_seconds() / 86400
+by_item["days_per_change"] = by_item.active_days / by_item.rows.clip(lower=1)
 
-# Distinct market prices per item — a row written with an unchanged value is not variation.
-distinct = q.groupby("item_details_id").market_price.nunique()
-print(f"\ndistinct market prices per item: median {distinct.median():.0f}, "
-      f"{(distinct <= 1).mean():.1%} of items never changed price at all")
+print(f"price rows per item: median {by_item.rows.median():.0f}, "
+      f"p90 {by_item.rows.quantile(0.9):.0f}, max {by_item.rows.max():.0f}")
+print(f"days between changes, over each item's own span: "
+      f"median {by_item.days_per_change.median():.1f}, "
+      f"p10 {by_item.days_per_change.quantile(0.1):.1f}")
+print(f"\ndistinct quote midpoints per item: median {by_item.distinct_mid.median():.0f}, "
+      f"{(by_item.distinct_mid <= 1).mean():.1%} of items never repriced at all")
+
+# A negative spread means sell_price < buy_price — buying higher than we sell. Not a
+# pricing choice, a leak; README 07 caught it on Candies and it is still here.
+neg = q.spread < 0
+print(f"\nnegative spreads (sell below buy): {neg.sum():,} rows "
+      f"across {q.loc[neg, 'item_details_id'].nunique()} items, "
+      f"worst {q.spread.min():.2f}")
 
 # %% [markdown]
 # ## Q2 — Is the spread really always 5%?
