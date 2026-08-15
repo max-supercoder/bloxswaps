@@ -2,7 +2,8 @@
 # Export the pricing-research dataset from prod. Read-only, streaming, gzipped.
 #
 #   ./export.sh check      # what you are about to scan — run this first
-#   ./export.sh stage1     # small tables + the three full-history aggregates
+#   ./export.sh smalls     # reference tables only, seconds, no scans. Start here.
+#   ./export.sh stage1     # smalls + the three full-history aggregates
 #   ./export.sh stage2     # per-item panels; needs data/population.txt
 #
 # Connection comes from PRICING_DB_URL. Point it at a READ REPLICA if one exists —
@@ -28,7 +29,7 @@ mkdir -p "$DATA"
 
 MODE=${1:-}
 case "$MODE" in
-  check|stage1|stage2) ;;
+  check|smalls|stage1|stage2) ;;
   *) sed -n '2,8p' "$0" | sed 's/^# \?//'; exit 1 ;;
 esac
 
@@ -72,7 +73,7 @@ check)
   psql "$PRICING_DB_URL" -X -tAc 'SELECT pg_is_in_recovery();'
   ;;
 
-stage1)
+smalls|stage1)
   log 'Reference tables'
   for t in "${SMALL_TABLES[@]}"; do
     printf '    %-22s' "$t"
@@ -81,6 +82,11 @@ stage1)
       | gzip > "$DATA/$t.csv.gz"
     du -h "$DATA/$t.csv.gz" | cut -f1
   done
+
+  # `smalls` stops here. price is 6.2MB and settles the go/no-go question for the whole
+  # modelling effort — whether our quotes ever moved independently of the anchor — so
+  # it is worth having before committing to the scans below.
+  [[ $MODE == smalls ]] && { log 'smalls done — run load-smalls.sql, then 00-price-variation.py'; exit 0; }
 
   run_sql 03-users-daily.sql          users-daily.csv.gz
   run_sql 02-site-activity-hourly.sql site-activity-hourly.csv.gz

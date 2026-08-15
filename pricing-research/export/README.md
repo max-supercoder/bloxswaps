@@ -52,7 +52,13 @@ the variable, or prefix the export with a space if `HISTCONTROL=ignorespace` is 
 cd pricing-research/export
 
 ./export.sh check      # sizes + row estimates + primary/replica. Read this first.
-./export.sh stage1     # ~40 min, mostly the trade_item scan. Run off-peak.
+
+# Start here, not at stage 1. Reference tables only, seconds, no scans.
+./export.sh smalls
+duckdb pricing.duckdb -f load-smalls.sql
+cd ../analysis && python 00-price-variation.py     # or open it as a notebook
+
+./export.sh stage1     # the trade_item scan. Run off-peak.
 
 duckdb pricing.duckdb -f load.sql
 duckdb pricing.duckdb -c "COPY (SELECT item_details_id FROM population) TO 'data/population.txt' (HEADER false)"
@@ -73,6 +79,11 @@ python -c "from panel import coverage; print(coverage())"
 
 Off-peak is roughly **20:30–01:45 US Eastern** — the window the July capture showed as
 low-activity.
+
+`smalls` first is not just caution. `price` is 6.2MB and settles whether our quotes ever
+moved independently of the anchor, which is the premise the entire modelling effort rests
+on. If they didn't, no scan changes that — and the answer becomes a live randomised test
+rather than a model. Ten minutes here can save the rest.
 
 ---
 
