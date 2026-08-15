@@ -14,6 +14,7 @@ CREATE OR REPLACE TABLE raw_legs_sample AS
 -- is flow we want. price_id is pinned at trade time (schema.prisma:164), so this is
 -- what actually executed, not a later reprice.
 CREATE OR REPLACE VIEW fills AS
-  SELECT l.*, q.market_price, q.buy_price, q.sell_price, q.effective_skew, q.source
+  SELECT l.*, q.market_price, q.buy_price, q.sell_price,
+         q.quote_mid, q.spread, q.market_price_gap, q.anchor_is_live, q.source
   FROM raw_legs_sample l
   JOIN quotes q ON q.id = l.price_id;

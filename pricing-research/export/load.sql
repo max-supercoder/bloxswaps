@@ -19,47 +19,45 @@ CREATE OR REPLACE TABLE raw_stock        AS SELECT * FROM read_csv_auto('data/it
 CREATE OR REPLACE TABLE raw_stat         AS SELECT * FROM read_csv_auto('data/stat_snapshot.csv.gz');
 
 -- ---------------------------------------------------------------------------
--- quotes — the identification audit, and where the key regressor comes from.
+-- quotes — every column measured against something that is actually true.
 --
--- effective_skew measures how far the MIDPOINT of our two quotes sits from
--- market_price. It is 0 only on rows the SCRAPER wrote, where buy and sell are
--- derived as mid*(1 -/+ spread/2) (scraper.service.ts:141).
---
--- It is NOT a treatment variable, and must not be modelled as one. The admin path
+-- market_price cannot be used as the fair-value anchor. The admin path
 -- (price.admin.controller.ts) takes market_price, buy_price and sell_price as three
 -- independent fields and inserts them unmodified — "Don't clamp, allow admins to set
--- any price manually". Nothing checks that market_price is the midpoint. And once
--- item_details.manual_price is set, the scraper skips that item forever
--- (scraper.service.ts:203), so market_price freezes at whatever it last wrote while
--- admins keep moving buy and sell by hand.
+-- any price manually" — so nothing keeps market_price at the midpoint. And once
+-- item_details.manual_price is set the scraper skips that item permanently
+-- (scraper.service.ts:203), leaving market_price frozen at its last scraped value
+-- while admins keep moving the quotes. It is abandoned, not merely stale.
 --
--- So on a manually-priced item this mostly measures HOW STALE market_price IS. It ran
--- 6.5% of rows in 2026 Q1 (scraper-dominated) to 76% in Q3 (manual-dominated), with a
--- max above 1000% — a data-quality artifact, not a lever anyone pulled. Regress flow
--- on it and you estimate "items admins price by hand behave differently".
---
--- Consequence for anything built on top: for manually-priced items the honest fair
--- value is the quote midpoint (buy+sell)/2, NOT market_price. realised_spread below
--- divides by market_price and inherits the same distortion.
---
--- realised_spread is the other half: README 07 found margin bands at ~4.55% and
--- ~5.00% against a 2.5% default and never explained them. Group this by source and
--- by month and the answer falls out — either the global price.spread setting was
--- changed at a datetime (a site-wide before/after experiment already run), or a
--- non-BLOXSWAPS PriceSource wrote quotes that bypassed clampPrices.
+-- So everything below is derived from quote_mid, which is what users actually
+-- transact against. market_price appears only in market_price_gap, where measuring
+-- its divergence IS the point, and anchor_is_live says whether it can be trusted.
 -- ---------------------------------------------------------------------------
 
 CREATE OR REPLACE TABLE quotes AS
+WITH derived AS (
+  SELECT p.*, (p.buy_price + p.sell_price) / 2 AS quote_mid FROM raw_price p
+)
 SELECT
-  p.*,
-  (p.sell_price - p.buy_price) / nullif(p.market_price, 0)              AS realised_spread,
-  (p.market_price - p.buy_price) / nullif(p.market_price, 0)            AS buy_margin,
-  (p.sell_price  - p.market_price) / nullif(p.market_price, 0)          AS sell_margin,
-  ((p.buy_price + p.sell_price) / 2 - p.market_price)
-      / nullif(p.market_price, 0)                                       AS effective_skew,
-  p.buy_price  <= 1.0                                                   AS buy_floor_clamped,
-  p.sell_price <= 2.0                                                   AS sell_floor_clamped
-FROM raw_price p;
+  d.*,
+  -- The real spread. Independent of market_price, so it is valid on every row and is
+  -- the number to model: admin-set, and it moved from 15% to 5% over the BLOXSWAPS era.
+  (d.sell_price - d.buy_price) / nullif(d.quote_mid, 0)         AS spread,
+  -- How far the quotes sit from the recorded market_price. On scraper rows this is 0
+  -- by construction; anywhere else it measures how far market_price has been left
+  -- behind. A divergence measure, never a treatment.
+  (d.quote_mid - d.market_price) / nullif(d.market_price, 0)    AS market_price_gap,
+  -- Whether market_price still describes these quotes. False means the fair-value
+  -- field is fiction for this row and only quote_mid means anything.
+  abs(d.quote_mid - d.market_price) / nullif(d.market_price, 0) < 0.001 AS anchor_is_live,
+  -- Asymmetry between the two sides relative to market_price — the floor-clamp
+  -- signature (MIN_BUY_PRICE = 1, MIN_SELL_PRICE = 2, price.constants.ts:3-4), where
+  -- the buy side pins at market while the sell side sits at 2x.
+  (d.market_price - d.buy_price) / nullif(d.market_price, 0)    AS buy_margin_vs_market,
+  (d.sell_price - d.market_price) / nullif(d.market_price, 0)   AS sell_margin_vs_market,
+  d.buy_price  <= 1.0                                           AS buy_floor_clamped,
+  d.sell_price <= 2.0                                           AS sell_floor_clamped
+FROM derived d;
 
 -- ---------------------------------------------------------------------------
 -- flow_daily — the long export pivoted wide. USER legs = platform BUYS (inflow),

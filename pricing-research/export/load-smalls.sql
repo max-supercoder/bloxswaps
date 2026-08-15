@@ -12,17 +12,21 @@ CREATE OR REPLACE TABLE raw_stock AS SELECT * FROM read_csv_auto('data/item_stoc
 CREATE OR REPLACE TABLE raw_stat  AS SELECT * FROM read_csv_auto('data/stat_snapshot.csv.gz');
 
 -- Definitions duplicated from load.sql so this file stands alone. Keep them in step.
+-- See load.sql for why nothing here is measured against market_price.
 CREATE OR REPLACE TABLE quotes AS
+WITH derived AS (
+  SELECT p.*, (p.buy_price + p.sell_price) / 2 AS quote_mid FROM raw_price p
+)
 SELECT
-  p.*,
-  (p.sell_price - p.buy_price) / nullif(p.market_price, 0)     AS realised_spread,
-  (p.market_price - p.buy_price) / nullif(p.market_price, 0)   AS buy_margin,
-  (p.sell_price  - p.market_price) / nullif(p.market_price, 0) AS sell_margin,
-  ((p.buy_price + p.sell_price) / 2 - p.market_price)
-      / nullif(p.market_price, 0)                              AS effective_skew,
-  p.buy_price  <= 1.0                                          AS buy_floor_clamped,
-  p.sell_price <= 2.0                                          AS sell_floor_clamped
-FROM raw_price p;
+  d.*,
+  (d.sell_price - d.buy_price) / nullif(d.quote_mid, 0)         AS spread,
+  (d.quote_mid - d.market_price) / nullif(d.market_price, 0)    AS market_price_gap,
+  abs(d.quote_mid - d.market_price) / nullif(d.market_price, 0) < 0.001 AS anchor_is_live,
+  (d.market_price - d.buy_price) / nullif(d.market_price, 0)    AS buy_margin_vs_market,
+  (d.sell_price - d.market_price) / nullif(d.market_price, 0)   AS sell_margin_vs_market,
+  d.buy_price  <= 1.0                                           AS buy_floor_clamped,
+  d.sell_price <= 2.0                                           AS sell_floor_clamped
+FROM derived d;
 
 CREATE OR REPLACE TABLE stock AS
 SELECT

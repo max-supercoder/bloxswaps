@@ -5,12 +5,14 @@
 # only `price` (6.2MB) and `item_stock_snapshot`, both of which `export.sh smalls`
 # pulls in seconds.
 #
-# The whole inventory-skew model rests on estimating how flow responds to *our* quote
-# moving relative to fair value. Under the documented pricing that deviation is zero
-# by construction: `buy = mid*(1-s/2)`, `sell = mid*(1+s/2)` with a single global
-# spread (`scraper.service.ts:141`). If it really is zero everywhere, no model — linear
-# or otherwise — can recover an elasticity, and the session's job becomes designing the
-# experiment that would.
+# The whole inventory-skew model rests on estimating how flow responds to our quotes
+# moving. So the first question is whether they ever moved in a way we chose, rather
+# than tracking an external site.
+#
+# Everything here is measured against `quote_mid` = (buy + sell) / 2, never against
+# `market_price`. The admin path writes all three price fields independently, and once
+# an item is manually priced the scraper skips it permanently — so `market_price` is
+# abandoned, not merely stale, and cannot serve as the fair-value anchor.
 #
 # Four questions, in order. Each one can end the analysis.
 
@@ -57,16 +59,16 @@ print(f"\ndistinct market prices per item: median {distinct.median():.0f}, "
 # already been run — the spread variation the plan assumes doesn't exist.
 
 # %%
-print("realised spread — top 15 values:")
-print(q.realised_spread.round(4).value_counts().head(15))
-print(f"\nby source:\n{q.groupby('source').realised_spread.describe()[['count', 'mean', 'std', 'min', 'max']]}")
+print("spread — top 15 values:")
+print(q.spread.round(4).value_counts().head(15))
+print(f"\nby source:\n{q.groupby('source').spread.describe()[['count', 'mean', 'std', 'min', 'max']]}")
 
 # %%
 fig, ax = plt.subplots(figsize=(13, 4))
 for source, g in q.groupby("source"):
     g = g.sort_values("created_at")
-    ax.plot(g.created_at, g.realised_spread, ".", ms=2, alpha=0.4, label=source)
-ax.set_ylabel("realised spread")
+    ax.plot(g.created_at, g.spread, ".", ms=2, alpha=0.4, label=source)
+ax.set_ylabel("spread")
 ax.set_title("Realised spread over time — look for a step, that's an experiment")
 ax.legend()
 plt.tight_layout()
@@ -77,44 +79,46 @@ monthly = (
     q.assign(month=q.created_at.dt.to_period("M"))
      .groupby("month")
      .agg(n=("id", "size"),
-          modal_spread=("realised_spread", lambda s: s.round(3).mode().iloc[0] if len(s) else None),
-          mean_spread=("realised_spread", "mean"),
-          frac_off_default=("realised_spread", lambda s: (s.round(3) != 0.05).mean()))
+          modal_spread=("spread", lambda s: s.round(3).mode().iloc[0] if len(s) else None),
+          mean_spread=("spread", "mean"),
+          frac_off_default=("spread", lambda s: (s.round(3) != 0.05).mean()))
 )
 monthly
 
 # %% [markdown]
-# ## Q3 — Where did the floors accidentally skew a quote?
+# ## Q3 — How much of the fair-value field is fiction?
 #
-# `MIN_BUY_PRICE = 1` and `MIN_SELL_PRICE = 2` (`price.constants.ts:3-4`) are
-# asymmetric. On an item with mid near 1 the buy side pins at market — zero margin —
-# while the sell side sits at 2x, dragging the quote midpoint above the anchor. That is
-# a live, one-sided skew, and these are the only skewed quotes that ever shipped.
+# `market_price` is what the admin dashboard calls fair value and what any skew would
+# be applied around. It only means anything on rows the scraper wrote. Elsewhere it is
+# whatever the scraper last set before the item went manual, and the quotes have moved
+# away from it since.
 #
-# The items that matter are the ones that **cross** the floor: their effective skew
-# changes within-item over time, which is what item fixed effects need. An item that is
-# always clamped contributes nothing once you absorb its mean.
+# `anchor_is_live` is the honest test: do the quotes still straddle `market_price`?
+# Where it is false, the skew MVP would be skewing around a number nobody maintains.
 
 # %%
-clamped = q.buy_floor_clamped | q.sell_floor_clamped
-print(f"clamped rows: {clamped.sum():,} / {len(q):,} ({clamped.mean():.1%}) "
-      f"across {q.loc[clamped, 'item_details_id'].nunique()} items")
-print(f"\neffective_skew | clamped:\n{q.loc[clamped, 'effective_skew'].describe()}")
-print(f"\neffective_skew | not clamped:\n{q.loc[~clamped, 'effective_skew'].describe()}")
+print(f"anchor still live on {q.anchor_is_live.mean():.1%} of price rows\n")
+print("by quarter — the scraper-vs-manual transition:")
+print(q.assign(quarter=q.created_at.dt.to_period("Q"))
+       .groupby("quarter")
+       .agg(rows=("id", "size"),
+            anchor_live=("anchor_is_live", "mean"),
+            median_gap=("market_price_gap", "median"),
+            max_gap=("market_price_gap", "max")))
 
 # %%
-crossers = (
-    q.assign(clamped=clamped)
-     .groupby("item_details_id")
-     .agg(n=("id", "size"), clamped_frac=("clamped", "mean"),
-          skew_sd=("effective_skew", "std"), skew_range=("effective_skew", lambda s: s.max() - s.min()))
-     .query("0.02 < clamped_frac < 0.98 and n >= 10")
-     .sort_values("skew_sd", ascending=False)
-     .join(db().sql("SELECT id, display_name, type FROM raw_items").df().set_index("id"))
+# Per item, weighted by what it earns — a dead anchor on Harvester matters, a dead
+# anchor on a filler item does not.
+stale = (
+    q.sort_values("created_at").groupby("item_details_id").last()
+     .query("not anchor_is_live")
+     .join(db().sql("SELECT item_details_id, display_name, spread_pnl FROM item_pnl").df()
+             .set_index("item_details_id"))
+     .sort_values("spread_pnl", ascending=False)
 )
-print(f"{len(crossers)} items cross the floor with usable within-item skew variation.")
-print("If this is empty, there is no natural experiment and the answer is a live test.")
-crossers.head(20)
+print(f"{len(stale)} items whose LATEST quote no longer matches market_price.")
+print("Ranked by 90d PnL — the top of this list is where the dashboard misleads most:")
+stale[["display_name", "market_price", "quote_mid", "market_price_gap", "spread_pnl"]].head(20)
 
 # %% [markdown]
 # ## Q4 — How much stock history is there really?
@@ -140,10 +144,11 @@ else:
 #
 # | Outcome | What it means |
 # |---|---|
-# | Q2 shows a dated step in spread | A site-wide spread experiment already ran. Use it — this is the best case |
-# | Q3 lists floor-crossing items | A regression-kink design exists. Small sample, real identification |
-# | Both empty, Q1 shows near-static prices | No observational identification. The deliverable is a randomised live test, not a model |
+# | Q2 shows the spread moving over time | Admin-set variation in a real lever, already executed. This is the thing to model |
+# | Q3 shows a low `anchor_is_live` rate | `market_price` cannot anchor a skew for those items. Use `quote_mid`, and treat the dashboard's fair-value column as unreliable |
+# | Q1 shows near-static prices | Little usable variation regardless. The deliverable becomes a randomised live test |
 #
-# In every branch the x³ skew MVP is unblocked — it is self-correcting by construction
-# and does not need an elasticity estimate. What changes is whether the modelling can
-# tell you *how strong* to set the skew factor, or only measure it after the fact.
+# The x³ skew MVP is unblocked either way — it is self-correcting by construction and
+# needs no elasticity estimate. What Q3 changes is *what it should skew around*: the
+# quote midpoint, not a `market_price` that for most items nobody has updated since the
+# item went manual.

@@ -32,12 +32,12 @@ def db() -> duckdb.DuckDBPyConnection:
 
 
 def quotes() -> pd.DataFrame:
-    """Every price row, with realised spread and effective skew derived.
+    """Every price row, measured against quote_mid rather than market_price.
 
-    effective_skew is the treatment variable: where the midpoint of our two quotes
-    sits relative to the anchor. Zero by construction under the documented pricing,
-    non-zero only where clampPrices bit. Expect ~0 nearly everywhere — that IS the
-    finding, and it's what an elasticity estimate has to work with.
+    `spread` is the modelling variable — admin-set, and it moved from 15% to 5% over
+    the BLOXSWAPS era. `market_price_gap` is a divergence measure, not a treatment:
+    market_price is abandoned once an item goes manual, so on those rows it says how
+    far behind the field has been left. `anchor_is_live` flags where it still holds.
     """
     return db().sql("SELECT * FROM quotes ORDER BY item_details_id, created_at").df()
 
@@ -88,8 +88,8 @@ def daily_panel() -> pd.DataFrame:
         SELECT
             f.*,
             i.display_name, i.type, i.rarity, i.chroma, i.year, i.manual_price,
-            q.market_price, q.buy_price, q.sell_price,
-            q.realised_spread, q.effective_skew, q.buy_floor_clamped, q.source,
+            q.market_price, q.buy_price, q.sell_price, q.quote_mid,
+            q.spread, q.market_price_gap, q.anchor_is_live, q.buy_floor_clamped, q.source,
             s.app_avail_min, s.user_avail_min,
             s.fill_pct_mean, s.fill_pct_min, s.fill_pct_max,
             s.stranded_max, s.snapshot_rows,
