@@ -31,6 +31,16 @@ def db() -> duckdb.DuckDBPyConnection:
     return duckdb.connect(str(DB_PATH), read_only=True)
 
 
+def reload() -> None:
+    """Reopen the database after rebuilding it. Call this, not a kernel restart.
+
+    load.sql deletes and recreates the file, so a kernel that already opened it keeps
+    reading the old unlinked inode and sees the previous schema — which surfaces as a
+    KeyError on a column that plainly exists on disk.
+    """
+    db.cache_clear()
+
+
 def quotes() -> pd.DataFrame:
     """Every price row, measured against quote_mid rather than market_price.
 
