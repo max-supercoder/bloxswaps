@@ -1,0 +1,21 @@
+[project]
+name = "bloxswaps-pricing-analysis"
+version = "0.1.0"
+description = "Feature engineering and data analysis for inventory-skew pricing"
+requires-python = ">=3.12"
+
+dependencies = [
+    "duckdb>=1.1",        # the loader — reads the .duckdb file and .csv.gz directly
+    "pandas>=2.2",
+    "pyarrow>=17",        # DataFrame <-> Arrow, and Parquet if you want to reshare
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
+    "statsmodels>=0.14",  # GLM (NegativeBinomial), fixed effects, robust/clustered SEs
+    "scikit-learn>=1.5",
+    "jupyter>=1.1",
+    "ipykernel>=6.29",
+]
+
+# statsmodels rather than sklearn for the headline model: the deliverable is a
+# coefficient on the skew term with a standard error and a clustered covariance, not a
+# prediction. sklearn gives you neither.

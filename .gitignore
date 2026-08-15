@@ -49,3 +49,13 @@ next-env.d.ts
 .claude/settings.local.json
 # impeccable skill local working state (design cache + session logs)
 .impeccable/
+
+# Prod DB pricing research. Query results are production data and never get committed;
+# the export and analysis code does. Ignore the contents rather than the directory —
+# git cannot re-include anything under an excluded parent.
+pricing-research/*
+!pricing-research/export/
+!pricing-research/analysis/
+pricing-research/export/data/
+pricing-research/**/*.duckdb
+pricing-research/**/__pycache__/

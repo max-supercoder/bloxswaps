@@ -1,0 +1,44 @@
+-- 04 — Reference tables, exported whole. Driven by export.sh, one COPY per table.
+--
+-- Everything here is small enough that filtering would cost more thought than it
+-- saves. Listed with why each one matters:
+--
+--   price                 6.2M  The exact, append-only quote history. THE table for
+--                               the identification question — realised spread per row
+--                               is (sell_price - buy_price) / market_price, and its
+--                               distribution over time and over `source` is what
+--                               resolves the unexplained 4.55% / 5.00% margin bands
+--                               from README 07. Check the row count on arrival: 6.2MB
+--                               is ~40k rows, far short of 909 items x 400 days, so
+--                               prices change much less often than daily.
+--
+--   item_details          1.1M  The catalog dimension. Note stock_limit here is the
+--                               CURRENT value with no history — use the denormalised
+--                               copy on item_stock_snapshot for anything historical.
+--
+--   item_stock_snapshot   190M  Real per-item stock, 5s cadence, written on change.
+--                               Only live in prod since the 2026-08-14 08:49 UTC API
+--                               deploy, so ~1 day of coverage. Grows ~150MB/day.
+--                               app_available_quantity / user_available_quantity are
+--                               the censoring indicators: flow is right-censored at
+--                               zero on the sell and buy side respectively.
+--
+--   stat_snapshot          70M  Distinguishes "stock held steady, so no snapshot row
+--                               was written" from "the recorder was down". The
+--                               ItemStockSnapshot schema comment relies on exactly
+--                               this. Without it every gap is ambiguous.
+--
+--   setting                80K  Holds price.spread. Only `updated_at` — no history,
+--                               so it dates the LAST change and nothing before it.
+--                               The spread history has to come from the price table.
+--
+--   item_group            104K  Chroma/set membership. 189 of 935 items share a
+--   item_group_member     328K  display_name, so grouping needs these, never the name.
+--
+--   bot                   456K  Fleet context. Stock stranded on an offline bot reads
+--                               as a stockout to users; inventory_quantity_online on
+--                               the snapshot table separates the two.
+--
+-- Deliberately NOT exported: user_inventory (12G, not needed), affiliate_trade,
+-- site_balance_transaction, inventory_request, passphrase, bot_cookie, user rows.
+-- No personal data leaves prod — 03 exports user counts only.
