@@ -1,3 +1,6 @@
+[tool.uv]
+package = false          # deps-only project, nothing here gets built or installed
+
 [project]
 name = "bloxswaps-pricing-analysis"
 version = "0.1.0"

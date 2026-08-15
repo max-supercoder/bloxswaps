@@ -6,10 +6,10 @@
 -- read_csv_auto errors on a missing file rather than yielding an empty relation.
 -- load.sql supersedes this once stage 1 has run; re-running it is harmless.
 
-CREATE OR REPLACE VIEW raw_price AS SELECT * FROM read_csv_auto('data/price.csv.gz');
-CREATE OR REPLACE VIEW raw_items AS SELECT * FROM read_csv_auto('data/item_details.csv.gz');
-CREATE OR REPLACE VIEW raw_stock AS SELECT * FROM read_csv_auto('data/item_stock_snapshot.csv.gz');
-CREATE OR REPLACE VIEW raw_stat  AS SELECT * FROM read_csv_auto('data/stat_snapshot.csv.gz');
+CREATE OR REPLACE TABLE raw_price AS SELECT * FROM read_csv_auto('data/price.csv.gz');
+CREATE OR REPLACE TABLE raw_items AS SELECT * FROM read_csv_auto('data/item_details.csv.gz');
+CREATE OR REPLACE TABLE raw_stock AS SELECT * FROM read_csv_auto('data/item_stock_snapshot.csv.gz');
+CREATE OR REPLACE TABLE raw_stat  AS SELECT * FROM read_csv_auto('data/stat_snapshot.csv.gz');
 
 -- Definitions duplicated from load.sql so this file stands alone. Keep them in step.
 CREATE OR REPLACE TABLE quotes AS

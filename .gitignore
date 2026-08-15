@@ -59,3 +59,5 @@ pricing-research/*
 pricing-research/export/data/
 pricing-research/**/*.duckdb
 pricing-research/**/__pycache__/
+pricing-research/**/.venv/
+pricing-research/**/.ipynb_checkpoints/

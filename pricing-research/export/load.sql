@@ -6,35 +6,41 @@
 -- Run it from pricing-research/export/.
 
 -- ---------------------------------------------------------------------------
--- Raw landing views. One per export, no transformation.
+-- Raw landing tables. Materialised rather than views over the CSVs, so the .duckdb
+-- file is self-contained: it works from any cwd and can be handed over as one file.
 -- ---------------------------------------------------------------------------
 
-CREATE OR REPLACE VIEW raw_legs_daily   AS SELECT * FROM read_csv_auto('data/legs-daily-all.csv.gz');
-CREATE OR REPLACE VIEW raw_site_hourly  AS SELECT * FROM read_csv_auto('data/site-activity-hourly.csv.gz');
-CREATE OR REPLACE VIEW raw_users_daily  AS SELECT * FROM read_csv_auto('data/users-daily.csv.gz');
-CREATE OR REPLACE VIEW raw_price        AS SELECT * FROM read_csv_auto('data/price.csv.gz');
-CREATE OR REPLACE VIEW raw_items        AS SELECT * FROM read_csv_auto('data/item_details.csv.gz');
-CREATE OR REPLACE VIEW raw_stock        AS SELECT * FROM read_csv_auto('data/item_stock_snapshot.csv.gz');
-CREATE OR REPLACE VIEW raw_stat         AS SELECT * FROM read_csv_auto('data/stat_snapshot.csv.gz');
+CREATE OR REPLACE TABLE raw_legs_daily   AS SELECT * FROM read_csv_auto('data/legs-daily-all.csv.gz');
+CREATE OR REPLACE TABLE raw_site_hourly  AS SELECT * FROM read_csv_auto('data/site-activity-hourly.csv.gz');
+CREATE OR REPLACE TABLE raw_users_daily  AS SELECT * FROM read_csv_auto('data/users-daily.csv.gz');
+CREATE OR REPLACE TABLE raw_price        AS SELECT * FROM read_csv_auto('data/price.csv.gz');
+CREATE OR REPLACE TABLE raw_items        AS SELECT * FROM read_csv_auto('data/item_details.csv.gz');
+CREATE OR REPLACE TABLE raw_stock        AS SELECT * FROM read_csv_auto('data/item_stock_snapshot.csv.gz');
+CREATE OR REPLACE TABLE raw_stat         AS SELECT * FROM read_csv_auto('data/stat_snapshot.csv.gz');
 
 -- ---------------------------------------------------------------------------
 -- quotes — the identification audit, and where the key regressor comes from.
 --
--- effective_skew is the model's treatment variable: how far the MIDPOINT of our two
--- quotes sits from the market price we anchor on. Under the documented pricing
--- (buy = mid*(1-s/2), sell = mid*(1+s/2), scraper.service.ts:141) it is exactly 0 by
--- construction — the quotes straddle the anchor symmetrically.
+-- effective_skew measures how far the MIDPOINT of our two quotes sits from
+-- market_price. It is 0 only on rows the SCRAPER wrote, where buy and sell are
+-- derived as mid*(1 -/+ spread/2) (scraper.service.ts:141).
 --
--- It is NOT zero wherever clampPrices bit. MIN_BUY_PRICE = 1 and MIN_SELL_PRICE = 2
--- (price.constants.ts:3-4) are asymmetric floors, so on a cheap item the buy side
--- pins at market (zero margin) while the sell side sits at 2x. That drags the
--- midpoint above the anchor — which is a permanent, one-sided, positive skew.
+-- It is NOT a treatment variable, and must not be modelled as one. The admin path
+-- (price.admin.controller.ts) takes market_price, buy_price and sell_price as three
+-- independent fields and inserts them unmodified — "Don't clamp, allow admins to set
+-- any price manually". Nothing checks that market_price is the midpoint. And once
+-- item_details.manual_price is set, the scraper skips that item forever
+-- (scraper.service.ts:203), so market_price freezes at whatever it last wrote while
+-- admins keep moving buy and sell by hand.
 --
--- Those rows are the only skewed quotes that have ever gone live. They are not
--- randomised (clamping correlates with being cheap), but as an item's market price
--- drifts across the floor the effective skew changes discontinuously WITHIN that
--- item — item fixed effects plus that kink is a real identification strategy, and
--- the closest thing to skew data in the database.
+-- So on a manually-priced item this mostly measures HOW STALE market_price IS. It ran
+-- 6.5% of rows in 2026 Q1 (scraper-dominated) to 76% in Q3 (manual-dominated), with a
+-- max above 1000% — a data-quality artifact, not a lever anyone pulled. Regress flow
+-- on it and you estimate "items admins price by hand behave differently".
+--
+-- Consequence for anything built on top: for manually-priced items the honest fair
+-- value is the quote midpoint (buy+sell)/2, NOT market_price. realised_spread below
+-- divides by market_price and inherits the same distortion.
 --
 -- realised_spread is the other half: README 07 found margin bands at ~4.55% and
 -- ~5.00% against a 2.5% default and never explained them. Group this by source and

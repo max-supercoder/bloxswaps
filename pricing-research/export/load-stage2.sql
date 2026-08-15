@@ -3,10 +3,10 @@
 --
 --   duckdb pricing.duckdb -f load-stage2.sql
 
-CREATE OR REPLACE VIEW raw_legs_hourly AS
+CREATE OR REPLACE TABLE raw_legs_hourly AS
   SELECT * FROM read_csv_auto('data/legs-hourly-population.csv.gz');
 
-CREATE OR REPLACE VIEW raw_legs_sample AS
+CREATE OR REPLACE TABLE raw_legs_sample AS
   SELECT * FROM read_csv_auto('data/legs-raw-sample.csv.gz');
 
 -- Individual fills with the quote they executed against. The basis for markout:
