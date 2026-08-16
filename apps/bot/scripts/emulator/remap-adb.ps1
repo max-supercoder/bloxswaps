@@ -48,17 +48,23 @@ if ($androidId) {
   # on its own, and one such instance would hold the run open until a human killed it.
   $deadline = (Get-Date).AddSeconds($ANDROID_ID_SWEEP_BUDGET_SECONDS)
 
+  # Checked before every call, not once per instance: an instance takes up to five of them, so a
+  # per-instance check alone lets one wedged guest overrun the budget several times over.
   foreach ($r in ($results | Where-Object { $_.livePort })) {
-    if ((Get-Date) -gt $deadline) { break }
     $target = "127.0.0.1:$($r.livePort)"
 
+    if ((Get-Date) -gt $deadline) { break }
     Invoke-Adb -AdbPath $adb -Arguments @('connect', $target) | Out-Null
+
+    if ((Get-Date) -gt $deadline) { break }
     # Only while Android is up: a write before boot_completed reads back fine and is then discarded
     if ((Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'getprop', 'sys.boot_completed')) -ne '1') { continue }
 
+    if ((Get-Date) -gt $deadline) { break }
     $current = Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'get', 'secure', 'android_id')
     if ($current -eq $androidId) { continue }
 
+    if ((Get-Date) -gt $deadline) { break }
     Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'put', 'secure', 'android_id', $androidId) | Out-Null
     $now = Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'get', 'secure', 'android_id')
     $corrected += [pscustomobject]@{ index = $r.index; was = $current; now = $now; ok = ($now -eq $androidId) }

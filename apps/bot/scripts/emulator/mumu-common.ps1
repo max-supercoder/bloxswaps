@@ -121,16 +121,20 @@ function Invoke-Adb {
   param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string[]]$Arguments)
 
   $out = [IO.Path]::GetTempFileName()
+  $err = [IO.Path]::GetTempFileName()
   try {
     $proc = Start-Process -FilePath $AdbPath -ArgumentList $Arguments -NoNewWindow -PassThru `
-      -RedirectStandardOutput $out -RedirectStandardError ([IO.Path]::GetTempFileName())
+      -RedirectStandardOutput $out -RedirectStandardError $err
     if (-not $proc.WaitForExit($ADB_CALL_TIMEOUT_SECONDS * 1000)) {
       $proc.Kill()
+      # Kill only signals - the redirect handles stay open until it is reaped, and the files below
+      # cannot be removed while they do
+      $proc.WaitForExit()
       return ''
     }
     (Get-Content $out -Raw -ErrorAction SilentlyContinue | Out-String).Trim()
   } finally {
-    Remove-Item $out -ErrorAction SilentlyContinue
+    Remove-Item $out, $err -ErrorAction SilentlyContinue
   }
 }
 

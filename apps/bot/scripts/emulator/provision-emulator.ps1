@@ -84,6 +84,9 @@ if ($Action -eq 'Provision') {
   # -Names arrives as one comma-joined token: ssh concatenates the remote args into a single command line.
   $requested = @($Names -split '\s*,\s*' | Where-Object { $_ })
   if (-not $requested.Count) { throw '-Action Provision requires -Names (comma-separated emulator names)' }
+  # Resolved here, not by the task: the request is the record of what was asked for, and -1 in it
+  # would reach Invoke-Provision as a real index and read the settings of an instance that cannot exist
+  if ($Template -lt 0) { $Template = Get-TemplateIndex }
   $request = [pscustomobject]@{
     jobId     = $jobId
     action    = 'provision'
