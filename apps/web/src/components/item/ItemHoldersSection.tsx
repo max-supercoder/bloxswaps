@@ -83,10 +83,10 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                 const filled = Math.max(1, Math.round((share / 100) * 10));
                 return (
                   <Link
-                    key={holder.user.robloxUsername}
+                    key={holder.user.robloxUserId}
                     href={{
-                      pathname: "/users/[username]",
-                      params: { username: holder.user.robloxUsername },
+                      pathname: "/users/[robloxUserId]",
+                      params: { robloxUserId: holder.user.robloxUserId },
                     }}
                     rel="nofollow"
                     className="group flex animate-slide-fade-in items-center gap-3 border-t border-separator px-3 py-2 transition-colors hover:bg-white/4"

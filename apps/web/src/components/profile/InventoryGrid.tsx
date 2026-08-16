@@ -70,8 +70,11 @@ const GridItem: React.FC<React.HTMLAttributes<HTMLDivElement>> = (props) => (
 
 export default function InventoryGrid({
   inventory,
+  scrollParent,
 }: {
   inventory: InventoryItemDetailsResponseDto[];
+  // Set when the grid sits in its own scroll container (the admin panel) rather than the page
+  scrollParent?: HTMLElement;
 }) {
   const t = useTranslations("PUBLIC_PROFILE");
   const [searchQuery, setSearchQuery] = useState("");
@@ -191,6 +194,7 @@ export default function InventoryGrid({
               List: GridList,
               Item: GridItem,
             }}
+            customScrollParent={scrollParent}
             itemContent={(index) => {
               const item = filteredInventory[index];
               if (!item) return null;
@@ -198,7 +202,7 @@ export default function InventoryGrid({
             }}
             overscan={200}
             totalCount={filteredInventory.length}
-            useWindowScroll
+            useWindowScroll={!scrollParent}
           />
         ) : (
           <Card className="p-8 bg-overlay border border-border/50 rounded-xl text-center">

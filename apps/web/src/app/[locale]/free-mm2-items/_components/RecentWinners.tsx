@@ -107,8 +107,8 @@ function WinnerCard({ winner, prize, value, image, rarity }: RecentWinner) {
   return (
     <Link
       href={{
-        pathname: "/users/[username]",
-        params: { username: winner.user.robloxUsername },
+        pathname: "/users/[robloxUserId]",
+        params: { robloxUserId: winner.user.robloxUserId },
       }}
       rel="nofollow"
       className="flex w-[240px] items-center gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3 transition-colors hover:border-accent/40 hover:bg-surface/70"
