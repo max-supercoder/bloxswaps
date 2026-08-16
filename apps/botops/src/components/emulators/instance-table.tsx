@@ -11,7 +11,7 @@ import { StatusMarker } from "@botops/src/components/ui/status-marker";
 import { ROUTES } from "@botops/src/constants/nav";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import { deriveBotStatus } from "@botops/src/lib/bot-status";
-import { wiredBot } from "@botops/src/lib/emulator-wiring";
+import { wiredBots } from "@botops/src/lib/emulator-wiring";
 import type { BotState } from "@botops/src/types/bot-state";
 import type {
   EmulatorAdbMode,
@@ -92,7 +92,7 @@ function WiredCell({
   instance: EmulatorInstance;
   bots: BotState[];
 }) {
-  const bot = wiredBot(instance, bots);
+  const [bot, ...alsoWired] = wiredBots(instance, bots);
 
   if (!bot) {
     return (
@@ -121,6 +121,14 @@ function WiredCell({
             title="Wired to the port MuMu happens to be using this boot. The remap task bridges the stable port instead, so this breaks on the next restart."
           >
             live port
+          </span>
+        )}
+        {alsoWired.length > 0 && (
+          <span
+            className="flex-none text-[10px] text-warning"
+            title={`Also wired to this instance's adb block: ${alsoWired.map((other) => other.name).join(", ")}. Deleting the instance unwires every one of them.`}
+          >
+            +{alsoWired.length} more
           </span>
         )}
       </span>

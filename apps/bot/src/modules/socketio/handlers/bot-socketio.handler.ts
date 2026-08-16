@@ -1,5 +1,10 @@
 import type { MessageType } from "@bloxswaps/common";
-import { type Bot, BotTradeStatus, type User } from "@bloxswaps/database";
+import {
+  type Bot,
+  type BotTrade,
+  BotTradeStatus,
+  type User,
+} from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
 import type {
@@ -108,7 +113,7 @@ interface LobbyPlayerStatus {
 }
 
 interface CurrentTradeStatus {
-  botTradeId: number;
+  botTradeId: BotTrade["id"];
   robloxUserId: User["robloxUserId"];
   robloxUsername: User["robloxUsername"];
   startedAt?: number;
@@ -543,6 +548,49 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error cleaning up bots: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+  };
+
+  // A disabled bot never syncs again, so the snapshot it left in redis keeps counting as live stock
+  clearBotInventory = async (
+    data: BotIdData | undefined,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.botId) throw new Error("botId is required");
+
+      const bot = await this.prisma.bot.findUnique({
+        where: { id: data.botId },
+        select: { name: true, enabled: true },
+      });
+      if (!bot) throw new Error(`Bot ${data.botId} not found`);
+      if (bot.enabled)
+        throw new Error(
+          `Bot ${bot.name} is enabled, so its inventory is still live stock — disable it first`,
+        );
+
+      this.logger.log(`Inventory clear requested for bot: ${data.botId}`);
+      await this.inventoryService.syncBotInventory({
+        id: data.botId,
+        name: bot.name,
+        items: [],
+      });
+
+      if (callback)
+        callback({
+          success: true,
+          message: `Inventory cleared for bot ${data.botId}`,
+        });
+    } catch (error) {
+      this.logger.error(
+        `Error clearing inventory for bot ${data?.botId}:`,
+        error,
+      );
+      if (callback)
+        callback({
+          success: false,
+          message: `Error clearing inventory: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
     }
   };

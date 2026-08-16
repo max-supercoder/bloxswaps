@@ -11,6 +11,12 @@ export const NAV_ITEMS = [
     icon: "DeviceMobile",
     counter: null,
   },
+  {
+    href: "/impersonators",
+    label: "Impersonators",
+    icon: "UserFocus",
+    counter: null,
+  },
 ] as const;
 
 // encodeURIComponent is what makes `as Route` honest — typedRoutes rejects a raw interpolated slug

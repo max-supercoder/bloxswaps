@@ -12,6 +12,7 @@ export const IMPLEMENTED_COMMANDS: ReadonlySet<BotCommandName> = new Set([
   "cleanupAllBots",
   "getBotInventory",
   "syncBotInventory",
+  "clearBotInventory",
   "syncAllBotInventories",
   "triggerItemDetailsSync",
   "getUserInventory",
