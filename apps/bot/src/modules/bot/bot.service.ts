@@ -293,7 +293,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       .findUnique({ where: { id: botId } })
       .then((bot) => {
         if (!bot?.enabled) return;
-        this.notificationService.sendBotNotification(
+        this.notificationService.queueBotNotification(
           bot,
           "Lost WebSocket connection, will attempt reconnect.",
           VIP_SERVER_WEBHOOK,
@@ -446,7 +446,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         if (inGame) {
           // Recovered — clear the flag, and announce it only if we'd alerted this bot as down.
           if (this.presenceDownAlerted.delete(bot.id))
-            void this.notificationService.sendDiscordNotification(
+            this.notificationService.queueDiscordNotification(
               `**✅ Bot back in-game**\n**Bot:** ${bot.name} (${bot.id})`,
               VIP_SERVER_WEBHOOK,
             );
@@ -458,6 +458,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         if (this.presenceDownAlerted.has(bot.id)) continue;
 
         this.presenceDownAlerted.add(bot.id);
+        // Awaited, not batched: presenceDownAlerted latches on this alert, so one lost message means
+        // the bot's outage is never reported again for as long as it stays down.
         void this.notificationService.sendDiscordNotification(
           `**⚠️ Bot not in-game**\n**Bot:** ${bot.name} (${bot.id})\n**Presence:** ${PRESENCE_NAME[type ?? -1] ?? "Unknown"}`,
           VIP_SERVER_WEBHOOK,
@@ -676,7 +678,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           .findUnique({ where: { id: botId } })
           .then((b) => {
             if (!b) return;
-            this.notificationService.sendBotNotification(
+            this.notificationService.queueBotNotification(
               b,
               "Successfully reconnected and back online.",
               VIP_SERVER_WEBHOOK,

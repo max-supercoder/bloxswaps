@@ -16,9 +16,12 @@ export class SocialNotificationService {
    * Send a basic notification message
    * @param message The message to send
    */
-  async sendNotification(message: string): Promise<void> {
+  async sendNotification(message: string, webhookUrl?: string): Promise<void> {
     try {
-      await this.notificationService.sendDiscordNotification(message);
+      await this.notificationService.sendDiscordNotification(
+        message,
+        webhookUrl,
+      );
     } catch (error) {
       this.logger.error("Failed to send Discord notification:", error);
     }
@@ -54,7 +57,13 @@ export class SocialNotificationService {
    * Send an alert notification for critical issues
    * @param message The alert message
    */
-  async sendAlertNotification(message: string): Promise<void> {
-    await this.sendNotification(`${NOTIFICATION_PREFIXES.alert} ${message}`);
+  async sendAlertNotification(
+    message: string,
+    webhookUrl?: string,
+  ): Promise<void> {
+    await this.sendNotification(
+      `${NOTIFICATION_PREFIXES.alert} ${message}`,
+      webhookUrl,
+    );
   }
 }

@@ -1,14 +1,16 @@
 import type { Bot } from "@bloxswaps/database";
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, type OnApplicationShutdown } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
   buildWebhookPayload,
   type DiscordAttachment,
   enqueueWebhookPost,
+  flushAllWebhookBatches,
+  queueWebhookMessage,
 } from "../../common/utils/discord-notification";
 
 @Injectable()
-export class NotificationService {
+export class NotificationService implements OnApplicationShutdown {
   private readonly logger = new Logger(NotificationService.name);
   private readonly webhookUrl: string | undefined;
 
@@ -43,6 +45,36 @@ export class NotificationService {
         error instanceof Error ? error.message : "Unknown error",
       );
     }
+  }
+
+  // A restart lands inside the batch window often enough to matter — pm2 restarts are how this
+  // fleet is operated — so drain what is queued instead of discarding it.
+  async onApplicationShutdown(): Promise<void> {
+    await flushAllWebhookBatches();
+  }
+
+  // Batched sibling of sendDiscordNotification for high-volume events. Delivery is not awaited.
+  queueDiscordNotification(message: string, webhookUrl?: string): void {
+    const url = webhookUrl || this.webhookUrl;
+    if (!url) return;
+
+    queueWebhookMessage(url, message);
+  }
+
+  // Batched sibling of sendBotNotification — the bot's author card rides its own embed.
+  queueBotNotification(
+    bot: Pick<Bot, "name" | "image">,
+    description: string,
+    webhookUrl?: string,
+    color?: number,
+  ): void {
+    const url = webhookUrl || this.webhookUrl;
+    if (!url) return;
+
+    queueWebhookMessage(url, description, {
+      color,
+      author: { name: bot.name, icon_url: bot.image ?? undefined },
+    });
   }
 
   async sendBotNotification(
