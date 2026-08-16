@@ -110,6 +110,30 @@ function Get-AllInstanceSettings {
   $byIndex
 }
 
+# adb against a wedged guest never returns, and the callers below run on a one-minute timer, so every
+# call is bounded and the whole sweep gives up rather than holding a scheduled task open.
+$ADB_CALL_TIMEOUT_SECONDS = 8
+$ANDROID_ID_SWEEP_BUDGET_SECONDS = 30
+
+# Runs adb with a hard timeout, returning its trimmed stdout - or '' if it timed out or failed. The
+# caller cannot tell those apart on purpose: every one of them treats "no answer" the same way.
+function Invoke-Adb {
+  param([Parameter(Mandatory)][string]$AdbPath, [Parameter(Mandatory)][string[]]$Arguments)
+
+  $out = [IO.Path]::GetTempFileName()
+  try {
+    $proc = Start-Process -FilePath $AdbPath -ArgumentList $Arguments -NoNewWindow -PassThru `
+      -RedirectStandardOutput $out -RedirectStandardError ([IO.Path]::GetTempFileName())
+    if (-not $proc.WaitForExit($ADB_CALL_TIMEOUT_SECONDS * 1000)) {
+      $proc.Kill()
+      return ''
+    }
+    (Get-Content $out -Raw -ErrorAction SilentlyContinue | Out-String).Trim()
+  } finally {
+    Remove-Item $out -ErrorAction SilentlyContinue
+  }
+}
+
 # Host-level settings that outlive any one instance. android_id lives here because MuMu exposes no
 # setting for it (only phone_brand/model/miit/imei/number), so it is a runtime write that every boot
 # throws away and something has to put back.

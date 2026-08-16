@@ -44,15 +44,23 @@ $androidId = Get-ConfiguredAndroidId
 $corrected = @()
 if ($androidId) {
   $adb = Join-Path (Resolve-MuMuDir) 'adb.exe'
+  # This task fires every minute, so nothing in it may block: adb against a wedged guest never returns
+  # on its own, and one such instance would hold the run open until a human killed it.
+  $deadline = (Get-Date).AddSeconds($ANDROID_ID_SWEEP_BUDGET_SECONDS)
+
   foreach ($r in ($results | Where-Object { $_.livePort })) {
+    if ((Get-Date) -gt $deadline) { break }
     $target = "127.0.0.1:$($r.livePort)"
-    & $adb connect $target 2>$null | Out-Null
+
+    Invoke-Adb -AdbPath $adb -Arguments @('connect', $target) | Out-Null
     # Only while Android is up: a write before boot_completed reads back fine and is then discarded
-    if ((& $adb -s $target shell getprop sys.boot_completed 2>$null | Out-String).Trim() -ne '1') { continue }
-    $current = (& $adb -s $target shell settings get secure android_id 2>$null | Out-String).Trim()
+    if ((Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'getprop', 'sys.boot_completed')) -ne '1') { continue }
+
+    $current = Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'get', 'secure', 'android_id')
     if ($current -eq $androidId) { continue }
-    & $adb -s $target shell settings put secure android_id $androidId 2>$null | Out-Null
-    $now = (& $adb -s $target shell settings get secure android_id 2>$null | Out-String).Trim()
+
+    Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'put', 'secure', 'android_id', $androidId) | Out-Null
+    $now = Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'get', 'secure', 'android_id')
     $corrected += [pscustomobject]@{ index = $r.index; was = $current; now = $now; ok = ($now -eq $androidId) }
   }
 }
