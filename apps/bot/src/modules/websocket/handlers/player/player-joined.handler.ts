@@ -1,7 +1,11 @@
 import { checkImpersonationPair } from "@bloxswaps/common";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
-import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
+import { isFirstInWindow } from "../../../../common/utils/discord-notification";
+import {
+  BLOCK_WARN_MESSAGE,
+  IMPERSONATION_ALERT_WINDOW_MS,
+} from "../../../../constants/bot.constants";
 import {
   IMPERSONATION_ALERTS_WEBHOOK,
   PLAYER_STATS_WEBHOOK,
@@ -36,7 +40,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     });
 
     const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
-    void this.ctx.notificationService.sendDiscordNotification(
+    this.ctx.notificationService.queueDiscordNotification(
       `**Player Joined**\n` +
         `**Player:** ${username} (${displayName})\n` +
         `**Player ID:** ${playerId}\n` +
@@ -62,17 +66,23 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       const bot = await this.ctx.prisma.bot.findUnique({
         where: { id: botId },
       });
-      void this.ctx.notificationService.sendDiscordNotification(
-        `**Impersonator Detected**\n` +
-          `**Username:** ${username}\n` +
-          `**Display Name:** ${displayName}\n` +
-          `**Player ID:** ${playerId}\n` +
-          `**Bot:** ${bot?.name ?? botId}\n` +
-          `**Detection:** ${method}\n` +
-          `**BloxSwaps User:** ${user ? "Yes" : "No"}\n` +
-          `**Source:** player_joined`,
-        IMPERSONATION_ALERTS_WEBHOOK,
-      );
+      if (
+        isFirstInWindow(
+          `impersonator:${botId}:${playerId}`,
+          IMPERSONATION_ALERT_WINDOW_MS,
+        )
+      )
+        this.ctx.notificationService.queueDiscordNotification(
+          `**Impersonator Detected**\n` +
+            `**Username:** ${username}\n` +
+            `**Display Name:** ${displayName}\n` +
+            `**Player ID:** ${playerId}\n` +
+            `**Bot:** ${bot?.name ?? botId}\n` +
+            `**Detection:** ${method}\n` +
+            `**BloxSwaps User:** ${user ? "Yes" : "No"}\n` +
+            `**Source:** player_joined`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
       if (isHighConfidence) {
         void this.ctx.userService
           .banByRobloxUserId(
@@ -85,12 +95,17 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
               error,
             }),
           );
-        return this.robloxBlockQueueService.blockUserOnAllBots(playerId, true);
+        return this.robloxBlockQueueService.blockUserOnAllBots(
+          playerId,
+          true,
+          true,
+        );
       }
       if (!user)
         return this.robloxBlockQueueService.blockUserImmediately(
           playerId,
           botId,
+          { isImpersonator: true },
         );
     }
 

@@ -16,8 +16,10 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
+import { isFirstInWindow } from "../../common/utils/discord-notification";
 import {
   BLOCK_QUEUE_PROCESS_INTERVAL,
+  IMPERSONATION_ALERT_WINDOW_MS,
   ROBLOX_BLOCK_DURATION,
   SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED,
   UNBLOCK_SCHEDULER_INTERVAL,
@@ -277,17 +279,31 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   /**
    * Immediately block a user on all lobby-owner bots.
    * Used for banned users and impersonators so they cannot enter any bot's game.
+   *
+   * Deliberately resolves rather than throwing when every owner fails: partial failure across ~69
+   * bots is the normal case (one parked emulator, one dead cookie), so an aggregate throw would make
+   * routine noise indistinguishable from an incident, and all three callers are fire-and-forget.
+   * The failure signal is the per-owner error log plus the single page below.
    */
-  async blockUserOnAllBots(userId: number, permanent = false): Promise<void> {
+  async blockUserOnAllBots(
+    userId: number,
+    permanent = false,
+    isImpersonator = false,
+  ): Promise<void> {
     const isAdmin = await this.userService.isAdmin(userId.toString());
     if (isAdmin) return;
 
     try {
+      // Disabled bots are parked, not broken — paging for them is noise, not signal.
       const lobbyOwners = await this.prisma.bot.findMany({
-        where: { lobbyOwner: true },
+        where: { lobbyOwner: true, enabled: true },
       });
+      const failed: Bot["name"][] = [];
+      let lastFailure: unknown;
+
       for (const owner of lobbyOwners) {
         let blocked = false;
+        let failure: unknown;
         try {
           const cookieInfo = await this.cookieManager.getValidCookie(owner.id);
 
@@ -309,22 +325,28 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
               blocked = true;
               break;
             } catch (error) {
-              if (attempt < 3) {
+              failure = error;
+              if (attempt < 3)
                 await new Promise((resolve) =>
                   setTimeout(resolve, 1000 * attempt),
                 );
-              } else {
-                this.logger.error(
-                  `[RobloxBlockQueue] Failed to block user ${userId} on bot ${owner.id} after 3 attempts:`,
-                  error,
-                );
-              }
             }
           }
-        } catch {
-          // No valid cookie for this bot, skip
+        } catch (error) {
+          // getValidCookie throwing here used to be swallowed as "skip". It is the exact shape of
+          // the outage that left impersonators resident in lobbies for weeks with no signal.
+          failure = error;
         }
-        if (!blocked) continue;
+
+        if (!blocked) {
+          this.logger.error(
+            `[RobloxBlockQueue] Could not block user ${userId} on bot ${owner.id}:`,
+            failure,
+          );
+          failed.push(owner.name);
+          lastFailure = failure;
+          continue;
+        }
 
         this.removeQueuedBlockRequest(userId, owner.id);
         this.removeQueuedUnblockRequest(userId, owner.id);
@@ -333,6 +355,25 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           permanent,
         });
       }
+
+      // One page for the whole operation. This loop spans the entire fleet, so alerting per owner
+      // turned a single sighting into one message per lobby-owner bot.
+      if (
+        isImpersonator &&
+        failed.length > 0 &&
+        isFirstInWindow(
+          `impersonator-block-failed:all:${userId}`,
+          IMPERSONATION_ALERT_WINDOW_MS,
+        )
+      )
+        this.notificationService.queueDiscordNotification(
+          `**Impersonator Block Failed**\n` +
+            `**Player ID:** ${userId}\n` +
+            `**Failed on:** ${failed.length}/${lobbyOwners.length} bots\n` +
+            `**Bots:** ${failed.slice(0, 10).join(", ")}${failed.length > 10 ? ", …" : ""}\n` +
+            `**Error:** ${lastFailure instanceof Error ? lastFailure.message : "Unknown"}`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
     } catch (error) {
       this.logger.error(
         `[RobloxBlockQueue] Failed to cross-bot block user ${userId}:`,
@@ -371,7 +412,6 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       if (!eligible) return;
 
       const cookieInfo = await this.cookieManager.getValidCookie(botId);
-      let blocked = false;
 
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
@@ -384,7 +424,6 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
             this.logger.log(
               `[RobloxBlockQueue] User ${userId} already blocked on bot ${botId}`,
             );
-            blocked = true;
             break;
           }
 
@@ -393,39 +432,43 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           this.logger.log(
             `[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${botId}`,
           );
-          blocked = true;
           break;
         } catch (error) {
           this.logger.error(
             `[RobloxBlockQueue] Attempt ${attempt}/${maxRetries} to block user ${userId} failed:`,
             error,
           );
-          if (attempt < maxRetries) {
-            await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-          } else if (isImpersonator) {
-            void this.notificationService.sendDiscordNotification(
-              `**Impersonator Block Failed**\n` +
-                `**Player ID:** ${userId}\n` +
-                `**Bot ID:** ${botId}\n` +
-                `**Attempts:** ${maxRetries}\n` +
-                `**Error:** ${error instanceof Error ? error.message : "Unknown"}`,
-              IMPERSONATION_ALERTS_WEBHOOK,
-            );
-          }
+          if (attempt === maxRetries) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
         }
       }
 
-      if (blocked) {
-        this.setBlockedUser(userId, botId, {
-          timestamp: Date.now(),
-          permanent,
-        });
-      }
+      // Reached only by a break — the loop throws on its last attempt rather than falling through.
+      this.setBlockedUser(userId, botId, {
+        timestamp: Date.now(),
+        permanent,
+      });
     } catch (error) {
       this.logger.error(
         `[RobloxBlockQueue] Failed to immediately block user ${userId}:`,
         error,
       );
+      // Alerts from the outer catch, not the retry loop — getValidCookie throws before the loop is
+      // ever entered, which is how a fleet-wide cookie outage produced no block-failure page at all.
+      if (
+        isImpersonator &&
+        isFirstInWindow(
+          `impersonator-block-failed:${botId}:${userId}`,
+          IMPERSONATION_ALERT_WINDOW_MS,
+        )
+      )
+        this.notificationService.queueDiscordNotification(
+          `**Impersonator Block Failed**\n` +
+            `**Player ID:** ${userId}\n` +
+            `**Bot ID:** ${botId}\n` +
+            `**Error:** ${error instanceof Error ? error.message : "Unknown"}`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
     }
   }
 

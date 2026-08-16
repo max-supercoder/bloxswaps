@@ -8,7 +8,11 @@ import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { BotWebSocket } from "../../../../common/types/connection.types";
-import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants";
+import { isFirstInWindow } from "../../../../common/utils/discord-notification";
+import {
+  IMPERSONATION_ALERT_WINDOW_MS,
+  LOBBY_CLEANING_INTERVAL,
+} from "../../../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { InventorySyncTask } from "../../../task/inventory-sync.task";
@@ -184,16 +188,22 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         const bot = await this.ctx.prisma.bot.findUnique({
           where: { id: botId },
         });
-        void this.ctx.notificationService.sendDiscordNotification(
-          `**Impersonator Detected**\n` +
-            `**Username:** ${player.username}\n` +
-            `**Display Name:** ${player.displayName}\n` +
-            `**Player ID:** ${player.userId}\n` +
-            `**Bot:** ${bot?.name ?? botId}\n` +
-            `**Detection:** ${method}\n` +
-            `**Source:** lobby_check`,
-          IMPERSONATION_ALERTS_WEBHOOK,
-        );
+        if (
+          isFirstInWindow(
+            `impersonator:${botId}:${player.userId}`,
+            IMPERSONATION_ALERT_WINDOW_MS,
+          )
+        )
+          this.ctx.notificationService.queueDiscordNotification(
+            `**Impersonator Detected**\n` +
+              `**Username:** ${player.username}\n` +
+              `**Display Name:** ${player.displayName}\n` +
+              `**Player ID:** ${player.userId}\n` +
+              `**Bot:** ${bot?.name ?? botId}\n` +
+              `**Detection:** ${method}\n` +
+              `**Source:** lobby_check`,
+            IMPERSONATION_ALERTS_WEBHOOK,
+          );
         if (impersonation.isCloseToBotName) {
           void this.ctx.userService
             .banByRobloxUserId(
