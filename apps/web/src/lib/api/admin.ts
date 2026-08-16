@@ -21,6 +21,7 @@ import type {
   UpdateGiveawayRequestDto,
   UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
+  UserProfileResponseDto,
 } from "@bloxswaps/dto";
 import { MAX_PAGE_SIZE } from "../constants";
 import { api, handleError } from "./instance";
@@ -39,6 +40,17 @@ const incrementUserBalance = async (
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to increment user balance");
+  }
+};
+
+const fetchUserProfile = async (robloxUserId: User["robloxUserId"]) => {
+  try {
+    const { data } = await api.get<ApiResponse<UserProfileResponseDto>>(
+      `/admin/users/${robloxUserId}/profile`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch user profile");
   }
 };
 
@@ -284,6 +296,7 @@ export const admin = {
   fetchUserTrades,
   fetchAllUserTrades,
   fetchUserTransactions,
+  fetchUserProfile,
   getUserBalance,
   fetchTradeById,
   getSettings,
