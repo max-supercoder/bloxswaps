@@ -3,10 +3,19 @@
 import type {
   GiveawayItemRequestDto,
   GiveawayResponseDto,
+  GiveawayTaskResponseDto,
   ItemDetailsQuantityResponseDto,
   UpdateGiveawayRequestDto,
 } from "@bloxswaps/dto";
-import { Button, Card, cn, NumberField, Spinner } from "@heroui/react";
+import {
+  Button,
+  Card,
+  cn,
+  Input,
+  NumberField,
+  Spinner,
+  TextField,
+} from "@heroui/react";
 import {
   ArrowCounterClockwiseIcon,
   GiftIcon,
@@ -25,6 +34,7 @@ import { isValidTaskUrl, TASK_TYPE_LABELS } from "./giveaway-form.shared";
 import {
   DateTimeField,
   EMPTY_TASK,
+  FIELD_INPUT_CLASS,
   Field,
   ItemThumb,
   LanguageField,
@@ -228,6 +238,15 @@ function GiveawayEditor({
     })),
   );
   const [newTasks, setNewTasks] = useState<TaskDraft[]>([]);
+  // Overlay of edited descriptions, tasks absent from it render their saved value
+  const [taskDescriptions, setTaskDescriptions] = useState<
+    Partial<
+      Record<
+        GiveawayTaskResponseDto["id"],
+        GiveawayTaskResponseDto["description"]
+      >
+    >
+  >({});
 
   const addPrize = (itemDetailsId: GiveawayItemRequestDto["itemDetailsId"]) => {
     setPrizes((prev) =>
@@ -266,6 +285,13 @@ function GiveawayEditor({
     setNewTasks((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const setTaskDescription = (
+    taskId: GiveawayTaskResponseDto["id"],
+    description: GiveawayTaskResponseDto["description"],
+  ) => {
+    setTaskDescriptions((prev) => ({ ...prev, [taskId]: description }));
+  };
+
   const validDates =
     startsAt != null && endsAt != null && endsAt.getTime() > startsAt.getTime();
   const validNewTasks = newTasks.every(
@@ -274,6 +300,9 @@ function GiveawayEditor({
       parseInt(task.entries, 10) > 0 &&
       isValidTaskUrl(task.url),
   );
+  const validTaskDescriptions = giveaway.tasks.every(
+    (task) => (taskDescriptions[task.id] ?? task.description).trim().length > 0,
+  );
 
   const isValid =
     validDates &&
@@ -281,7 +310,8 @@ function GiveawayEditor({
     languageCode.length > 0 &&
     prizes.length > 0 &&
     prizes.every((p) => p.quantity > 0) &&
-    validNewTasks;
+    validNewTasks &&
+    validTaskDescriptions;
 
   const handleSave = () => {
     if (!isValid || startsAt == null || endsAt == null) return;
@@ -305,6 +335,15 @@ function GiveawayEditor({
         url: task.url.trim(),
       }));
     }
+
+    const taskUpdates = giveaway.tasks.flatMap((task) => {
+      const description = taskDescriptions[task.id]?.trim();
+      return description && description !== task.description
+        ? [{ id: task.id, description }]
+        : [];
+    });
+
+    if (taskUpdates.length > 0) payload.taskUpdates = taskUpdates;
 
     updateGiveaway.mutate(
       { giveawayId: giveaway.id, data: payload },
@@ -388,29 +427,41 @@ function GiveawayEditor({
           {giveaway.tasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5"
+              className="space-y-2 rounded-md border border-border bg-background px-3 py-2.5"
             >
-              <span className="rounded bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
-                Locked
-              </span>
-              <div className="min-w-0 flex-1">
-                <span className="block truncate text-sm text-white/80">
-                  {task.description}
-                </span>
-                <span className="text-[11px] text-muted">
-                  {TASK_TYPE_LABELS[task.type]} · {task.url}
+              <div className="flex items-center gap-3">
+                <TextField
+                  aria-label={`${TASK_TYPE_LABELS[task.type]} description`}
+                  className="min-w-0 flex-1"
+                  value={taskDescriptions[task.id] ?? task.description}
+                  onChange={(value) => setTaskDescription(task.id, value)}
+                >
+                  <Input
+                    className={FIELD_INPUT_CLASS}
+                    placeholder="Description (e.g. Like our latest video)"
+                    type="text"
+                  />
+                </TextField>
+                <span className="shrink-0 text-xs font-semibold text-accent">
+                  +{task.entries}
                 </span>
               </div>
-              <span className="shrink-0 text-xs font-semibold text-accent">
-                +{task.entries}
+              <span className="block truncate text-[11px] text-muted">
+                {TASK_TYPE_LABELS[task.type]} · {task.url}
               </span>
             </div>
           ))}
         </div>
 
+        {!validTaskDescriptions ? (
+          <p className="mt-3 rounded border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-[11px] text-warning">
+            Task descriptions can't be empty.
+          </p>
+        ) : null}
+
         <p className="mt-3 text-[11px] text-muted">
-          Existing tasks can't be removed, users may have already completed
-          them. You can only add new tasks.
+          Only the description can be edited. Type, link and entries are locked
+          and tasks can't be removed, users may have already completed them.
         </p>
 
         {newTasks.length > 0 ? (
