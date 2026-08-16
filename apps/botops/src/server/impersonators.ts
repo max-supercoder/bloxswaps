@@ -7,6 +7,7 @@ import type {
   ImpersonatorScanFailure,
   ImpersonatorSighting,
 } from "@botops/src/types/impersonator";
+import type { LobbyPlayer } from "@botops/src/types/lobby-player";
 import { sendCommand } from "./bot-gateway";
 import { readBotStates } from "./fleet";
 
@@ -15,28 +16,21 @@ import { readBotStates } from "./fleet";
 const canReadLobby = (bot: BotState): boolean =>
   bot.enabled && bot.lobbyOwner && bot.snapshot?.ws.open === true;
 
-const readLobby = async (
-  bot: BotState,
-): Promise<
-  | { bot: BotState; ack: LobbyPlayersAck }
-  | { bot: BotState; failure: ImpersonatorScanFailure }
-> => {
-  try {
-    const ack = (await sendCommand({
-      name: "getLobbyPlayerStatuses",
-      botId: bot.botId,
-    })) as LobbyPlayersAck;
-    return { bot, ack };
-  } catch (error) {
-    return {
-      bot,
-      failure: {
-        botId: bot.botId,
-        botName: bot.name,
-        reason: error instanceof Error ? error.message : "lobby read failed",
-      },
-    };
+// getLobbyPlayerStatuses is the one command whose ack carries a payload, and sendCommand is typed to
+// the shared BotCommandAck — so the player list is checked here rather than asserted into existence.
+const readLobby = async (bot: BotState): Promise<LobbyPlayer[]> => {
+  const ack = await sendCommand({
+    name: "getLobbyPlayerStatuses",
+    botId: bot.botId,
+  });
+
+  const { players } = ack as Partial<LobbyPlayersAck>;
+  if (!Array.isArray(players)) {
+    throw new Error(
+      `${bot.name} answered the lobby read without a player list`,
+    );
   }
+  return players;
 };
 
 /**
@@ -56,43 +50,53 @@ export const scanForImpersonators = async (): Promise<ImpersonatorScan> => {
   let playersChecked = 0;
 
   // Each read is a round trip through the bot service to one emulator, so they are paced rather than
-  // fired at the whole fleet at once
+  // fired at the whole fleet at once. One lobby refusing to answer is recorded and the sweep carries
+  // on: the point of the tab is what the other lobbies hold.
   for (let i = 0; i < bots.length; i += IMPERSONATOR_SCAN_CONCURRENCY) {
     const batch = bots.slice(i, i + IMPERSONATOR_SCAN_CONCURRENCY);
-    const results = await Promise.all(batch.map(readLobby));
 
-    for (const result of results) {
-      if ("failure" in result) {
-        failures.push(result.failure);
-        continue;
-      }
+    await Promise.all(
+      batch.map(async (bot) => {
+        let players: LobbyPlayer[];
+        try {
+          players = await readLobby(bot);
+        } catch (error) {
+          failures.push({
+            botId: bot.botId,
+            botName: bot.name,
+            reason:
+              error instanceof Error ? error.message : "lobby read failed",
+          });
+          return;
+        }
 
-      lobbiesRead += 1;
-      for (const player of result.ack.players) {
-        // Our own bots share the naming the check looks for, so they always match it
-        if (player.isBot) continue;
-        playersChecked += 1;
+        lobbiesRead += 1;
+        for (const player of players) {
+          // Our own bots share the naming the check looks for, so they always match it
+          if (player.isBot) continue;
+          playersChecked += 1;
 
-        const verdict = checkImpersonationPair(
-          player.username,
-          player.displayName,
-        );
-        if (!verdict.isImpersonator) continue;
+          const verdict = checkImpersonationPair(
+            player.username,
+            player.displayName,
+          );
+          if (!verdict.isImpersonator) continue;
 
-        sightings.push({
-          botId: result.bot.botId,
-          botName: result.bot.name,
-          host: result.bot.host,
-          userId: player.userId,
-          username: player.username,
-          displayName: player.displayName,
-          isCloseToBotName: verdict.isCloseToBotName,
-          method: verdict.method,
-          isBlocked: player.isBlocked,
-          hasTrade: player.hasTrade,
-        });
-      }
-    }
+          sightings.push({
+            botId: bot.botId,
+            botName: bot.name,
+            host: bot.host,
+            userId: player.userId,
+            username: player.username,
+            displayName: player.displayName,
+            isCloseToBotName: verdict.isCloseToBotName,
+            method: verdict.method,
+            isBlocked: player.isBlocked,
+            hasTrade: player.hasTrade,
+          });
+        }
+      }),
+    );
   }
 
   // The tight tier first: those are the ones the bot service would have banned outright

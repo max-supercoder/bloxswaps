@@ -1,5 +1,10 @@
+import type { checkImpersonationPair } from "@bloxswaps/common";
 import type { Bot, User } from "@bloxswaps/database";
 import type { HostState } from "./host-state";
+
+// The verdict is whatever the shared check returns — spelling its fields out here would let this tab
+// disagree with the bot service the moment that check grows a tier
+type ImpersonationVerdict = ReturnType<typeof checkImpersonationPair>;
 
 /**
  * A player sitting in a live lobby whose name trips the same impersonation check the bot service runs
@@ -15,9 +20,9 @@ export interface ImpersonatorSighting {
   username: User["robloxUsername"];
   displayName: User["robloxDisplayName"];
   // The tight tier — the only signal the bot service auto-bans on
-  isCloseToBotName: boolean;
+  isCloseToBotName: ImpersonationVerdict["isCloseToBotName"];
   // Which signal matched: "pattern", "editdist", "fuzzy", or a "+"-joined combination
-  method: string;
+  method: ImpersonationVerdict["method"];
   // What the lobby read already knew about them, so an operator can see it was handled
   isBlocked: boolean;
   hasTrade: boolean;
