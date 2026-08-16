@@ -266,6 +266,11 @@ function Invoke-Provision {
     Save-Status -Step 'cloning' -Message "Reading this host's android_id from host-config.json"
     $AndroidId = Get-HostAndroidId
   }
+  # Checked after the branch, not inside it: a request that carries the placeholder skips the read
+  # entirely, and writing it to every clone hands them all the id Android uses when it has none
+  if ($AndroidId -eq $ANDROID_ID_PLACEHOLDER) {
+    throw "android_id cannot be Android's placeholder ($ANDROID_ID_PLACEHOLDER)"
+  }
 
   Save-Status -Step 'cloning' -Message "Cloning template $Template into $($Names.Count) instance(s)"
   $before = [int[]]@((Get-MuMuInstances -ManagerPath $ManagerPath).Index)

@@ -16,6 +16,17 @@ import { readBotStates } from "./fleet";
 const canReadLobby = (bot: BotState): boolean =>
   bot.enabled && bot.lobbyOwner && bot.snapshot?.ws.open === true;
 
+// Only the fields this scan reads — a lobby entry missing one of them is what would otherwise throw
+// deep inside the sweep
+const isLobbyPlayer = (value: unknown): value is LobbyPlayer => {
+  const player = value as Partial<LobbyPlayer> | null;
+  return (
+    typeof player?.username === "string" &&
+    typeof player.displayName === "string" &&
+    typeof player.isBot === "boolean"
+  );
+};
+
 // getLobbyPlayerStatuses is the one command whose ack carries a payload, and sendCommand is typed to
 // the shared BotCommandAck — so the player list is checked here rather than asserted into existence.
 const readLobby = async (bot: BotState): Promise<LobbyPlayer[]> => {
@@ -29,6 +40,11 @@ const readLobby = async (bot: BotState): Promise<LobbyPlayer[]> => {
     throw new Error(
       `${bot.name} answered the lobby read without a player list`,
     );
+  }
+  // Every entry is read below, so a malformed one is rejected here where the caller still treats it
+  // as one unreadable lobby rather than mid-loop, where it would abort the whole scan
+  if (!players.every(isLobbyPlayer)) {
+    throw new Error(`${bot.name} answered with a malformed player entry`);
   }
   return players;
 };
