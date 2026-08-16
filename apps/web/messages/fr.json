@@ -1831,6 +1831,33 @@
         "TITLE": "Erreur",
         "DESCRIPTION": "Omission de déclarer un revenu d'affiliation"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Revenus et inscriptions",
+      "SUBTITLE": "Évolution des revenus issus des partenariats sur la période sélectionnée",
+      "INCOME_FOR_PERIOD": "Résultat de la période",
+      "TRADES_A_DAY": "Transactions par jour",
+      "TOTAL_USERS": "Nombre total d'utilisateurs",
+      "INCOME": "Revenus",
+      "REGISTRATIONS": "Nouvelles inscriptions",
+      "RANGE": {
+        "7D": "7 jours",
+        "30D": "30 jours",
+        "3M": "3 mois",
+        "1Y": "Année"
+      }
+    },
+    "CTA": {
+      "TITLE": "Élargir l'audience",
+      "DESCRIPTION": "Vous souhaitez attirer davantage d'utilisateurs et augmenter vos revenus ? Bénéficiez de conditions personnalisées pour votre projet — nous en discuterons sur Discord.",
+      "BUTTON": "Aller sur Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Lien de parrainage",
+      "EXCHANGE_ICON": "Échanges",
+      "USERS_ICON": "Utilisateurs",
+      "COIN_ICON": "Pièces",
+      "CTA_DECORATION": "Pièces et billets"
     }
   },
   "PROFILE": {

@@ -1831,6 +1831,33 @@
         "TITLE": "Errore",
         "DESCRIPTION": "Impossibile richiedere le entrate affiliato"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Redditi e registrazioni",
+      "SUBTITLE": "L'andamento dei ricavi derivanti dalle partnership nel periodo selezionato",
+      "INCOME_FOR_PERIOD": "Utile del periodo",
+      "TRADES_A_DAY": "Operazioni al giorno",
+      "TOTAL_USERS": "Numero totale di utenti",
+      "INCOME": "Reddito",
+      "REGISTRATIONS": "Nuove registrazioni",
+      "RANGE": {
+        "7D": "7 giorni",
+        "30D": "30 giorni",
+        "3M": "3 mesi",
+        "1Y": "Anno"
+      }
+    },
+    "CTA": {
+      "TITLE": "Ampliare il pubblico",
+      "DESCRIPTION": "Vuoi attirare più utenti e guadagnare di più? Ottieni condizioni personalizzate per il tuo progetto: ne discuteremo insieme su Discord.",
+      "BUTTON": "Vai su Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Link di referral",
+      "EXCHANGE_ICON": "Scambi",
+      "USERS_ICON": "Utenti",
+      "COIN_ICON": "Monete",
+      "CTA_DECORATION": "Monete e banconote"
     }
   },
   "PROFILE": {

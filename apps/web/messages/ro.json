@@ -1831,6 +1831,33 @@
         "TITLE": "Eroare",
         "DESCRIPTION": "Nu s-a putut revendica venitul din afiliere"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Venituri și înregistrări",
+      "SUBTITLE": "Evoluția veniturilor din parteneriate în perioada selectată",
+      "INCOME_FOR_PERIOD": "Venituri pentru perioada respectivă",
+      "TRADES_A_DAY": "Tranzacții pe zi",
+      "TOTAL_USERS": "Numărul total de utilizatori",
+      "INCOME": "Venituri",
+      "REGISTRATIONS": "Înregistrări noi",
+      "RANGE": {
+        "7D": "7 zile",
+        "30D": "30 de zile",
+        "3M": "3 luni",
+        "1Y": "Anul"
+      }
+    },
+    "CTA": {
+      "TITLE": "Extindeți publicul țintă",
+      "DESCRIPTION": "Doriți să atrageți mai mulți utilizatori și să câștigați mai mult? Obțineți condiții personalizate pentru proiectul dvs. — vom discuta toate detaliile pe Discord.",
+      "BUTTON": "Accesați Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Link de recomandare",
+      "EXCHANGE_ICON": "Schimburi",
+      "USERS_ICON": "Utilizatori",
+      "COIN_ICON": "Monede",
+      "CTA_DECORATION": "Monede și bancnote"
     }
   },
   "PROFILE": {

@@ -1831,6 +1831,33 @@
         "TITLE": "Błąd",
         "DESCRIPTION": "Nie zgłosił dochodu z programu partnerskiego"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Przychody i rejestracje",
+      "SUBTITLE": "Zmiany przychodów z partnerstwa w wybranym okresie",
+      "INCOME_FOR_PERIOD": "Przychody za okres",
+      "TRADES_A_DAY": "Liczba transakcji dziennie",
+      "TOTAL_USERS": "Łączna liczba użytkowników",
+      "INCOME": "Dochód",
+      "REGISTRATIONS": "Nowe rejestracje",
+      "RANGE": {
+        "7D": "7 dni",
+        "30D": "30 dni",
+        "3M": "3 miesiące",
+        "1Y": "Rok"
+      }
+    },
+    "CTA": {
+      "TITLE": "Zwiększ zasięg odbiorców",
+      "DESCRIPTION": "Chcesz przyciągnąć więcej użytkowników i zarabiać więcej? Uzyskaj indywidualne warunki dla swojego projektu — omówimy wszystko na Discordzie.",
+      "BUTTON": "Przejdź do Discorda"
+    },
+    "A11Y": {
+      "LINK_ICON": "Link polecający",
+      "EXCHANGE_ICON": "Wymiany",
+      "USERS_ICON": "Użytkownicy",
+      "COIN_ICON": "Monety",
+      "CTA_DECORATION": "Monety i banknoty"
     }
   },
   "PROFILE": {

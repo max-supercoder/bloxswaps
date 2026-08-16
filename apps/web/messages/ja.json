@@ -1831,6 +1831,33 @@
         "TITLE": "エラー",
         "DESCRIPTION": "アフィリエイト収益を受け取れませんでした"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "収益と登録者数",
+      "SUBTITLE": "選択した期間におけるパートナーシップ収入の推移",
+      "INCOME_FOR_PERIOD": "当期の収益",
+      "TRADES_A_DAY": "1日あたりの取引回数",
+      "TOTAL_USERS": "ユーザー総数",
+      "INCOME": "収益",
+      "REGISTRATIONS": "新規登録",
+      "RANGE": {
+        "7D": "7日間",
+        "30D": "30日間",
+        "3M": "3ヶ月",
+        "1Y": "年"
+      }
+    },
+    "CTA": {
+      "TITLE": "対象ユーザー層を拡大する",
+      "DESCRIPTION": "より多くのユーザーを獲得し、収益を増やしたいですか？ プロジェクトに合わせた個別の条件をご用意します。詳細はDiscordでご相談させていただきます。",
+      "BUTTON": "Discordへ移動"
+    },
+    "A11Y": {
+      "LINK_ICON": "紹介リンク",
+      "EXCHANGE_ICON": "トレード",
+      "USERS_ICON": "ユーザー",
+      "COIN_ICON": "コイン",
+      "CTA_DECORATION": "コインと紙幣"
     }
   },
   "PROFILE": {

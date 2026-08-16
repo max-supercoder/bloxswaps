@@ -1831,6 +1831,33 @@
         "TITLE": "Error",
         "DESCRIPTION": "No declarar ingresos de afiliación"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Ingresos y registros",
+      "SUBTITLE": "Evolución de los ingresos por colaboración durante el periodo seleccionado",
+      "INCOME_FOR_PERIOD": "Ingresos del periodo",
+      "TRADES_A_DAY": "Operaciones al día",
+      "TOTAL_USERS": "Número total de usuarios",
+      "INCOME": "Ingresos",
+      "REGISTRATIONS": "Nuevos registros",
+      "RANGE": {
+        "7D": "7 días",
+        "30D": "30 días",
+        "3M": "3 meses",
+        "1Y": "Año"
+      }
+    },
+    "CTA": {
+      "TITLE": "Ampliar la audiencia",
+      "DESCRIPTION": "¿Quieres atraer a más usuarios y ganar más? Consigue condiciones personalizadas para tu proyecto: lo comentaremos todo en Discord.",
+      "BUTTON": "Ir a Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Enlace de referido",
+      "EXCHANGE_ICON": "Intercambios",
+      "USERS_ICON": "Usuarios",
+      "COIN_ICON": "Monedas",
+      "CTA_DECORATION": "Monedas y billetes"
     }
   },
   "PROFILE": {

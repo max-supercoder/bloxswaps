@@ -1831,6 +1831,33 @@
         "TITLE": "Erro",
         "DESCRIPTION": "Não declaração de rendimentos de filiais"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Rendimentos e registos",
+      "SUBTITLE": "A evolução dos rendimentos da parceria ao longo do período selecionado",
+      "INCOME_FOR_PERIOD": "Resultados do período",
+      "TRADES_A_DAY": "Operações por dia",
+      "TOTAL_USERS": "Número total de utilizadores",
+      "INCOME": "Rendimentos",
+      "REGISTRATIONS": "Novos registos",
+      "RANGE": {
+        "7D": "7 dias",
+        "30D": "30 dias",
+        "3M": "3 meses",
+        "1Y": "Ano"
+      }
+    },
+    "CTA": {
+      "TITLE": "Aumentar o público-alvo",
+      "DESCRIPTION": "Quer atrair mais utilizadores e ganhar mais? Obtenha condições personalizadas para o seu projeto — discutiremos tudo no Discord.",
+      "BUTTON": "Ir para o Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Link de indicação",
+      "EXCHANGE_ICON": "Trocas",
+      "USERS_ICON": "Usuários",
+      "COIN_ICON": "Moedas",
+      "CTA_DECORATION": "Moedas e notas"
     }
   },
   "PROFILE": {

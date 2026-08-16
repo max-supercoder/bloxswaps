@@ -1831,6 +1831,33 @@
         "TITLE": "Chyba",
         "DESCRIPTION": "Partnerský příjem se nepodařilo vyzvednout"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Příjmy a registrace",
+      "SUBTITLE": "Vývoj příjmů z partnerství za vybrané období",
+      "INCOME_FOR_PERIOD": "Výnos za dané období",
+      "TRADES_A_DAY": "Počet obchodů za den",
+      "TOTAL_USERS": "Celkový počet uživatelů",
+      "INCOME": "Příjmy",
+      "REGISTRATIONS": "Nové registrace",
+      "RANGE": {
+        "7D": "7 dní",
+        "30D": "30 dní",
+        "3M": "3 měsíce",
+        "1Y": "Rok"
+      }
+    },
+    "CTA": {
+      "TITLE": "Rozšiřte okruh cílového publika",
+      "DESCRIPTION": "Chcete přilákat více uživatelů a vydělat více? Získejte individuální podmínky pro váš projekt — vše probereme na Discord.",
+      "BUTTON": "Přejít na Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Referenční odkaz",
+      "EXCHANGE_ICON": "Obchody",
+      "USERS_ICON": "Uživatelé",
+      "COIN_ICON": "Mince",
+      "CTA_DECORATION": "Mince a bankovky"
     }
   },
   "PROFILE": {

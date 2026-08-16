@@ -1831,6 +1831,33 @@
         "TITLE": "Fout",
         "DESCRIPTION": "Kon affiliate-inkomsten niet claimen"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Inkomsten en registraties",
+      "SUBTITLE": "De ontwikkeling van de inkomsten uit partnerschappen gedurende de geselecteerde periode",
+      "INCOME_FOR_PERIOD": "Inkomsten over de periode",
+      "TRADES_A_DAY": "Aantal transacties per dag",
+      "TOTAL_USERS": "Totaal aantal gebruikers",
+      "INCOME": "Inkomsten",
+      "REGISTRATIONS": "Nieuwe registraties",
+      "RANGE": {
+        "7D": "7 dagen",
+        "30D": "30 dagen",
+        "3M": "3 maanden",
+        "1Y": "Jaar"
+      }
+    },
+    "CTA": {
+      "TITLE": "Vergroot het publiek",
+      "DESCRIPTION": "Wilt u meer gebruikers aantrekken en meer verdienen? Ontvang een offerte op maat voor uw project — we bespreken alles in Discord.",
+      "BUTTON": "Ga naar Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Referral-link",
+      "EXCHANGE_ICON": "Trades",
+      "USERS_ICON": "Gebruikers",
+      "COIN_ICON": "Munten",
+      "CTA_DECORATION": "Munten en bankbiljetten"
     }
   },
   "PROFILE": {

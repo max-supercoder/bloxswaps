@@ -1831,6 +1831,33 @@
         "TITLE": "Error",
         "DESCRIPTION": "Failed to claim affiliate income"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Income and registrations",
+      "SUBTITLE": "The dynamics of partnership income over the selected period",
+      "INCOME_FOR_PERIOD": "Income for the period",
+      "TRADES_A_DAY": "Trades a day",
+      "TOTAL_USERS": "Total number of users",
+      "INCOME": "Income",
+      "REGISTRATIONS": "New registrations",
+      "RANGE": {
+        "7D": "7 days",
+        "30D": "30 days",
+        "3M": "3 months",
+        "1Y": "Year"
+      }
+    },
+    "CTA": {
+      "TITLE": "Increase the audience",
+      "DESCRIPTION": "Do you want to attract more users and earn more? Get individual terms for your project — we'll discuss everything in Discord.",
+      "BUTTON": "Go to Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Referral link",
+      "EXCHANGE_ICON": "Trades",
+      "USERS_ICON": "Users",
+      "COIN_ICON": "Coins",
+      "CTA_DECORATION": "Coins and banknotes"
     }
   },
   "PROFILE": {

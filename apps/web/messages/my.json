@@ -1831,6 +1831,33 @@
         "TITLE": "Ralat",
         "DESCRIPTION": "Gagal menuntut pendapatan afiliasi"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Pendapatan dan pendaftaran",
+      "SUBTITLE": "Dinamik pendapatan perkongsian sepanjang tempoh terpilih",
+      "INCOME_FOR_PERIOD": "Pendapatan untuk tempoh",
+      "TRADES_A_DAY": "Jumlah dagangan sehari",
+      "TOTAL_USERS": "Jumlah keseluruhan pengguna",
+      "INCOME": "Pendapatan",
+      "REGISTRATIONS": "Pendaftaran baru",
+      "RANGE": {
+        "7D": "7 hari",
+        "30D": "30 hari",
+        "3M": "3 bulan",
+        "1Y": "Tahun"
+      }
+    },
+    "CTA": {
+      "TITLE": "Tingkatkan khalayak",
+      "DESCRIPTION": "Adakah anda ingin menarik lebih ramai pengguna dan menjana lebih banyak keuntungan? Dapatkan terma individu untuk projek anda — kami akan membincangkan semuanya di Discord.",
+      "BUTTON": "Pergi ke Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "မိတ်ဆက်လင့်ခ်",
+      "EXCHANGE_ICON": "ကုန်သွယ်မှုများ",
+      "USERS_ICON": "အသုံးပြုသူများ",
+      "COIN_ICON": "အကြွေစေ့များ",
+      "CTA_DECORATION": "အကြွေစေ့နှင့် ငွေစက္ကူများ"
     }
   },
   "PROFILE": {

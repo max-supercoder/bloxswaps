@@ -1831,6 +1831,33 @@
         "TITLE": "Hata",
         "DESCRIPTION": "Satış ortaklığı kazancı talep edilemedi"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Gelir ve kayıtlar",
+      "SUBTITLE": "Seçilen dönemdeki ortaklık gelirlerinin dinamikleri",
+      "INCOME_FOR_PERIOD": "Dönem geliri",
+      "TRADES_A_DAY": "Günlük işlem sayısı",
+      "TOTAL_USERS": "Toplam kullanıcı sayısı",
+      "INCOME": "Gelir",
+      "REGISTRATIONS": "Yeni kayıtlar",
+      "RANGE": {
+        "7D": "7 gün",
+        "30D": "30 gün",
+        "3M": "3 ay",
+        "1Y": "Yıl"
+      }
+    },
+    "CTA": {
+      "TITLE": "Hedef kitleyi genişletin",
+      "DESCRIPTION": "Daha fazla kullanıcı çekmek ve daha fazla kazanç elde etmek ister misiniz? Projenize özel şartlar alın — her şeyi Discord'da görüşelim.",
+      "BUTTON": "Discord'a git"
+    },
+    "A11Y": {
+      "LINK_ICON": "Referans bağlantısı",
+      "EXCHANGE_ICON": "Takaslar",
+      "USERS_ICON": "Kullanıcılar",
+      "COIN_ICON": "Jetonlar",
+      "CTA_DECORATION": "Jetonlar ve banknotlar"
     }
   },
   "PROFILE": {

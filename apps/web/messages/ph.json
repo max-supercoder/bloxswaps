@@ -1831,6 +1831,33 @@
         "TITLE": "Error",
         "DESCRIPTION": "Hindi na-claim ang affiliate income"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Kita at mga pagpaparehistro",
+      "SUBTITLE": "Ang dinamika ng kita sa pakikipagsosyo sa napiling panahon",
+      "INCOME_FOR_PERIOD": "Kita para sa panahon",
+      "TRADES_A_DAY": "Mga kalakalan kada araw",
+      "TOTAL_USERS": "Kabuuan ng bilang ng mga gumagamit",
+      "INCOME": "Kita",
+      "REGISTRATIONS": "Mga bagong pagpaparehistro",
+      "RANGE": {
+        "7D": "7 araw",
+        "30D": "30 araw",
+        "3M": "3 buwan",
+        "1Y": "Taon"
+      }
+    },
+    "CTA": {
+      "TITLE": "Palawakin ang audience",
+      "DESCRIPTION": "Gusto mo bang makahikayat ng mas maraming gumagamit at kumita nang mas malaki? Kumuha ng indibidwal na mga kondisyon para sa iyong proyekto — pag-uusapan natin ang lahat sa Discord.",
+      "BUTTON": "Pumunta sa Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Referral link",
+      "EXCHANGE_ICON": "Mga trade",
+      "USERS_ICON": "Mga user",
+      "COIN_ICON": "Mga barya",
+      "CTA_DECORATION": "Mga barya at pera"
     }
   },
   "PROFILE": {

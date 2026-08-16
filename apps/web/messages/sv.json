@@ -1831,6 +1831,33 @@
         "TITLE": "Fel",
         "DESCRIPTION": "Det gick inte att hämta partnerintäkterna"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Intäkter och registreringar",
+      "SUBTITLE": "Utvecklingen av intäkterna från partnerskap under den valda perioden",
+      "INCOME_FOR_PERIOD": "Resultat för perioden",
+      "TRADES_A_DAY": "Antal affärer per dag",
+      "TOTAL_USERS": "Totalt antal användare",
+      "INCOME": "Intäkter",
+      "REGISTRATIONS": "Nya registreringar",
+      "RANGE": {
+        "7D": "7 dagar",
+        "30D": "30 dagar",
+        "3M": "3 månader",
+        "1Y": "År"
+      }
+    },
+    "CTA": {
+      "TITLE": "Utöka målgruppen",
+      "DESCRIPTION": "Vill du locka fler användare och tjäna mer? Få skräddarsydda villkor för ditt projekt – vi diskuterar allt på Discord.",
+      "BUTTON": "Gå till Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Värvningslänk",
+      "EXCHANGE_ICON": "Byten",
+      "USERS_ICON": "Användare",
+      "COIN_ICON": "Mynt",
+      "CTA_DECORATION": "Mynt och sedlar"
     }
   },
   "PROFILE": {

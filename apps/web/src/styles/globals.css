@@ -367,6 +367,19 @@
   --background-image-custom-radial-top: radial-gradient(47.97% 100% at 82.56% 0%,
       rgba(234, 56, 77, 0.15) 0%,
       rgba(10, 11, 18, 0) 100%);
+  --background-image-custom-radial-start: radial-gradient(47.97% 135.63% at 0% 100%,
+      rgba(234, 56, 77, 0.25) 0%,
+      rgba(20, 22, 30, 0) 100%);
+  /* Translucent panel fill — sits over the page background, unlike the opaque grad-1 */
+  --background-image-panel-glass: linear-gradient(127deg,
+      rgba(22, 23, 32, 0.45) 0%,
+      rgba(22, 23, 32, 0.25) 50%,
+      rgba(22, 23, 32, 0.45) 100%);
+  /* Recessed well nested inside a panel-glass card */
+  --background-image-panel-inset: linear-gradient(161deg,
+      rgba(22, 23, 32, 0.85) 0%,
+      rgba(22, 23, 32, 0.47) 50%,
+      rgba(22, 23, 32, 0.85) 100%);
   --background-image-grad-1: linear-gradient(101deg,
       #161720 0.08%,
       rgba(22, 23, 32, 0.55) 50%,

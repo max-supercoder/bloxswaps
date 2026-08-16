@@ -1831,6 +1831,33 @@
         "TITLE": "Fehler",
         "DESCRIPTION": "Versäumnis, Einkommen aus verbundenen Unternehmen zu melden"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Einnahmen und Registrierungen",
+      "SUBTITLE": "Entwicklung der Partnerschaftseinnahmen im ausgewählten Zeitraum",
+      "INCOME_FOR_PERIOD": "Ergebnis der Berichtsperiode",
+      "TRADES_A_DAY": "Trades pro Tag",
+      "TOTAL_USERS": "Gesamtzahl der Nutzer",
+      "INCOME": "Einkommen",
+      "REGISTRATIONS": "Neuanmeldungen",
+      "RANGE": {
+        "7D": "7 Tage",
+        "30D": "30 Tage",
+        "3M": "3 Monate",
+        "1Y": "Jahr"
+      }
+    },
+    "CTA": {
+      "TITLE": "Erweitern Sie die Zielgruppe",
+      "DESCRIPTION": "Möchten Sie mehr Nutzer gewinnen und mehr verdienen? Erhalten Sie individuelle Konditionen für Ihr Projekt – wir besprechen alles in Discord.",
+      "BUTTON": "Zu Discord wechseln"
+    },
+    "A11Y": {
+      "LINK_ICON": "Empfehlungslink",
+      "EXCHANGE_ICON": "Trades",
+      "USERS_ICON": "Benutzer",
+      "COIN_ICON": "Münzen",
+      "CTA_DECORATION": "Münzen und Geldscheine"
     }
   },
   "PROFILE": {

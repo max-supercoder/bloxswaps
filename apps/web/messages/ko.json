@@ -1831,6 +1831,33 @@
         "TITLE": "오류",
         "DESCRIPTION": "제휴 수익을 수령하지 못했습니다"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "수익 및 가입자 수",
+      "SUBTITLE": "선택한 기간 동안의 파트너십 수익 추이",
+      "INCOME_FOR_PERIOD": "해당 기간의 수익",
+      "TRADES_A_DAY": "일일 거래 건수",
+      "TOTAL_USERS": "총 사용자 수",
+      "INCOME": "수익",
+      "REGISTRATIONS": "신규 가입",
+      "RANGE": {
+        "7D": "7일",
+        "30D": "30일",
+        "3M": "3개월",
+        "1Y": "연도"
+      }
+    },
+    "CTA": {
+      "TITLE": "대상 고객층 확대",
+      "DESCRIPTION": "더 많은 사용자를 유치하고 수익을 늘리고 싶으신가요? 프로젝트에 맞는 맞춤형 조건을 제공해 드립니다. 디스코드에서 모든 사항을 논의해 봅시다.",
+      "BUTTON": "Discord로 이동"
+    },
+    "A11Y": {
+      "LINK_ICON": "추천 링크",
+      "EXCHANGE_ICON": "거래",
+      "USERS_ICON": "사용자",
+      "COIN_ICON": "코인",
+      "CTA_DECORATION": "코인과 지폐"
     }
   },
   "PROFILE": {

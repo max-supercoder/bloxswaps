@@ -1831,6 +1831,33 @@
         "TITLE": "Error",
         "DESCRIPTION": "Gagal mengklaim penghasilan afiliasi"
       }
+    },
+    "PERFORMANCE": {
+      "TITLE": "Pendapatan dan pendaftaran",
+      "SUBTITLE": "Dinamika pendapatan kemitraan selama periode yang dipilih",
+      "INCOME_FOR_PERIOD": "Pendapatan untuk periode tersebut",
+      "TRADES_A_DAY": "Jumlah transaksi per hari",
+      "TOTAL_USERS": "Jumlah total pengguna",
+      "INCOME": "Pendapatan",
+      "REGISTRATIONS": "Pendaftaran baru",
+      "RANGE": {
+        "7D": "7 hari",
+        "30D": "30 hari",
+        "3M": "3 bulan",
+        "1Y": "Tahun"
+      }
+    },
+    "CTA": {
+      "TITLE": "Perluas jangkauan audiens",
+      "DESCRIPTION": "Ingin menarik lebih banyak pengguna dan mendapatkan penghasilan lebih? Dapatkan ketentuan khusus untuk proyek Anda — kami akan membahas semuanya di Discord.",
+      "BUTTON": "Kunjungi Discord"
+    },
+    "A11Y": {
+      "LINK_ICON": "Tautan referral",
+      "EXCHANGE_ICON": "Perdagangan",
+      "USERS_ICON": "Pengguna",
+      "COIN_ICON": "Koin",
+      "CTA_DECORATION": "Koin dan uang kertas"
     }
   },
   "PROFILE": {
