@@ -2,7 +2,7 @@
  * Bot Management Constants
  */
 
-import { MAX_TRADE_TIMEOUT } from "@bloxswaps/common";
+import { MAX_TRADE_TIMEOUT, MIN_MS } from "@bloxswaps/common";
 
 // How long a relaunched bot has to load Roblox, join its server and open its websocket - 3 minutes.
 // A minute is under a cold load on a contended host, so the bot connects just after the timeout and
@@ -90,5 +90,10 @@ export const BLOCK_QUEUE_PROCESS_INTERVAL = 500;
 export const SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED = 15;
 
 export const LOBBY_CLEANING_INTERVAL = 10000;
+
+// A resident impersonator is re-detected by every lobby sweep, so one squatter alerts 6x a minute
+// per bot until they leave - one alert per impersonator per bot per 30 minutes instead, so a block
+// that failed stays readable in the channel rather than buried under repeats of the same sighting.
+export const IMPERSONATION_ALERT_WINDOW_MS = 30 * MIN_MS;
 
 export const BLOCK_WARN_MESSAGE = `Please leave to avoid getting blocked, you have ${SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED} seconds`;
