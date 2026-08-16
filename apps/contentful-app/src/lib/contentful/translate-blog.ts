@@ -702,8 +702,8 @@ async function updateTranslation(
 /**
  * A translation of this source the mesh doesn't know about — a run that died
  * before linking leaves one behind, and creating a second copy would strand it
- * permanently. The match is scoped to the target locale, so types whose slug is
- * copied across locales (tag, category) still resolve to a single entry.
+ * permanently. Both lookups are scoped to the target locale, so types whose slug
+ * is copied across locales (tag, category) still resolve to a single entry.
  */
 async function findUnlinkedTranslation(
   config: TypeConfig,
@@ -712,16 +712,32 @@ async function findUnlinkedTranslation(
   entryFields: Record<string, Record<string, unknown>>,
   cmaToken: string,
 ): Promise<CmaEntry | undefined> {
+  const localeQuery = {
+    content_type: config.contentType,
+    "fields.language.sys.id": `${LOCALE_ENTRY_PREFIX}${targetLocale}`,
+    limit: "2",
+  };
+
+  // An entry already pointing at this source is this locale's translation no
+  // matter what it's called. Slugs are minted fresh per run, so editing the
+  // English title renames them — matching on slug alone would miss the entry
+  // and mint a duplicate that outlives the mesh, still serving the hreflang the
+  // mesh no longer returns.
+  const linked = await cma.searchEntries(
+    {
+      ...localeQuery,
+      "fields.alternates.sys.id": sourceEntryId,
+      order: "-sys.updatedAt",
+    },
+    cmaToken,
+  );
+  if (linked.items[0]) return linked.items[0];
+
   const value = entryFields[config.matchOn]?.["en-US"];
   if (typeof value !== "string") return undefined;
 
   const { items } = await cma.searchEntries(
-    {
-      content_type: config.contentType,
-      "fields.language.sys.id": `${LOCALE_ENTRY_PREFIX}${targetLocale}`,
-      [`fields.${config.matchOn}`]: value,
-      limit: "2",
-    },
+    { ...localeQuery, [`fields.${config.matchOn}`]: value },
     cmaToken,
   );
 
