@@ -1853,11 +1853,11 @@
       "BUTTON": "Pergi ke Discord"
     },
     "A11Y": {
-      "LINK_ICON": "မိတ်ဆက်လင့်ခ်",
-      "EXCHANGE_ICON": "ကုန်သွယ်မှုများ",
-      "USERS_ICON": "အသုံးပြုသူများ",
-      "COIN_ICON": "အကြွေစေ့များ",
-      "CTA_DECORATION": "အကြွေစေ့နှင့် ငွေစက္ကူများ"
+      "LINK_ICON": "Pautan rujukan",
+      "EXCHANGE_ICON": "Dagangan",
+      "USERS_ICON": "Pengguna",
+      "COIN_ICON": "Syiling",
+      "CTA_DECORATION": "Syiling dan wang kertas"
     }
   },
   "PROFILE": {

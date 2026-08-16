@@ -151,7 +151,11 @@ export default function ReferralLinkCard({
                 ? t("REFERRAL_LINK.COPY.COPIED_ARIA")
                 : t("REFERRAL_LINK.COPY.COPY_ARIA")
             }
-            className="flex size-8 items-center justify-center rounded-lg text-muted/70 transition-colors hover:bg-white/5 hover:text-foreground"
+            className={cn(
+              "flex size-8 items-center justify-center rounded-lg text-muted/70 transition-colors hover:bg-white/5 hover:text-foreground",
+              !hasExistingCode && "cursor-not-allowed opacity-50",
+            )}
+            disabled={!hasExistingCode}
             title={
               isCopied
                 ? t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")

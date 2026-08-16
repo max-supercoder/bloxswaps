@@ -110,9 +110,11 @@ export default function AffiliateTab({
     referralCode.trim().length > 0;
 
   const handleCopy = async () => {
+    if (!hasExistingCode) return;
+
     try {
       await navigator.clipboard.writeText(
-        `https://${linkPrefix}${referralCode || t("REFERRAL_LINK.INPUT.PLACEHOLDER")}`,
+        `https://${linkPrefix}${referralCode}`,
       );
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), COPY_FEEDBACK_MS);
@@ -133,6 +135,7 @@ export default function AffiliateTab({
   };
 
   const handleCancelEdit = () => {
+    setReferralCode(affiliateCode);
     setIsEditing(false);
     setHasUnsavedChanges(false);
     setValidationError(null);

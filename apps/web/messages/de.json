@@ -1835,7 +1835,7 @@
     "PERFORMANCE": {
       "TITLE": "Einnahmen und Registrierungen",
       "SUBTITLE": "Entwicklung der Partnerschaftseinnahmen im ausgewählten Zeitraum",
-      "INCOME_FOR_PERIOD": "Ergebnis der Berichtsperiode",
+      "INCOME_FOR_PERIOD": "Einnahmen im Zeitraum",
       "TRADES_A_DAY": "Trades pro Tag",
       "TOTAL_USERS": "Gesamtzahl der Nutzer",
       "INCOME": "Einkommen",
