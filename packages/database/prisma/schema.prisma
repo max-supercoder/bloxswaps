@@ -206,7 +206,7 @@ model User {
   // Last identity (username/displayName/avatar) sync — throttles the once-a-day join refresh.
   // Manual (intentionally NOT @updatedAt) so site-balance / trade writes don't reset the window.
   profileUpdatedAt        DateTime?                @map("profile_updated_at")
-  publicProfile           Boolean                  @default(true) @map("public_profile")
+  publicProfile           Boolean                  @default(false) @map("public_profile")
   siteBalance             Decimal                  @default(0) @map("site_balance") @db.Decimal(1000, 2)
   affiliateTradeTotal     Decimal                  @default(0) @map("affiliate_trade_total") @db.Decimal(1000, 2) // Running sum of the user's affiliate-trade give value; denormalized to avoid re-aggregating on every completion
   roles                   Role[]                   @default([])

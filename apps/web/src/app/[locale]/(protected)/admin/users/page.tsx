@@ -9,6 +9,7 @@ import { USER_TAB_ITEMS } from "../_components/constants";
 import BalanceManagement from "../_components/content/users/BalanceManagement";
 import NoUserSelected from "../_components/content/users/NoUserSelected";
 import UserActions from "../_components/content/users/UserActions";
+import UserInventory from "../_components/content/users/UserInventory";
 import UserSearchModal from "../_components/content/users/UserSearchModal";
 import UserSelectionBar from "../_components/content/users/UserSelectionBar";
 import UserTransactions from "../_components/content/users/UserTransactions";
@@ -63,6 +64,16 @@ export default function UsersPage() {
         ) : (
           <NoUserSelected
             message="Select a user to view their transactions"
+            onOpenSearch={() => setIsSearchOpen(true)}
+          />
+        ))}
+
+      {activeTab === UserTab.INVENTORY &&
+        (selectedUser ? (
+          <UserInventory />
+        ) : (
+          <NoUserSelected
+            message="Select a user to view their inventory"
             onOpenSearch={() => setIsSearchOpen(true)}
           />
         ))}

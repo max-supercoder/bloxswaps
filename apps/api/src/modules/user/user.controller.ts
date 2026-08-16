@@ -9,9 +9,11 @@ import { UserService } from "./user.service";
 export class UserController {
   constructor(private userService: UserService) {}
 
-  @Get(":username")
+  @Get(":robloxUserId")
   @SerializeOptions({ type: UserProfileResponseDto })
-  async getPublicProfile(@Param("username") username: User["robloxUsername"]) {
-    return await this.userService.getPublicProfile(username);
+  async getPublicProfile(
+    @Param("robloxUserId") robloxUserId: User["robloxUserId"],
+  ) {
+    return await this.userService.getPublicProfile(robloxUserId);
   }
 }
