@@ -215,8 +215,14 @@ interface FieldSpec {
   kind: "text" | "richtext";
   /** Constrain the translation to this length (DeepL is nudged to fit). */
   maxLength?: number;
-  /** Optional field only attached when the result falls inside [min, max]. */
+  /** Length the English source should hit, surfaced by `checkSource`. */
   window?: [number, number];
+  /**
+   * Contentful's accepted size for the field. An optional field is only
+   * attached when the translation lands inside it, so a result the CMS would
+   * reject never blocks publishing. Defaults to `window`.
+   */
+  attachRange?: [number, number];
   /** Human label passed to DeepL for context. */
   label: string;
   /** Must always be present + attached (validated on the source). */
@@ -287,8 +293,12 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
       {
         id: "summary",
         kind: "text",
-        maxLength: 500,
-        window: [300, 500],
+        maxLength: 600,
+        window: [300, 600],
+        // Japanese and Korean carry the same summary in ~two-thirds the
+        // characters, so the 300 target is an English rule — holding the
+        // translation to it dropped the field on nearly every ja/ko post.
+        attachRange: [120, 600],
         label: "blog post quick-answer summary",
       },
       { id: "body", kind: "richtext", label: "blog post body", required: true },
@@ -462,16 +472,25 @@ export function checkSource(entry: CmaEntry): SourceIssue[] {
       continue;
     }
 
-    if (spec.window) {
-      const [min, max] = spec.window;
-      if (length < min || length > max)
-        issues.push({
-          field: spec.id,
-          label: spec.label,
-          message: `${length} characters — outside ${min}–${max}. Translations landing outside that range are dropped.`,
-          blocking: false,
-        });
-    } else if (spec.maxLength && length > spec.maxLength)
+    const range = spec.attachRange ?? spec.window;
+    if (range && (length < range[0] || length > range[1]))
+      issues.push({
+        field: spec.id,
+        label: spec.label,
+        message: `${length} characters — outside ${range[0]}–${range[1]}. Translations landing outside that range are dropped.`,
+        blocking: false,
+      });
+    else if (
+      spec.window &&
+      (length < spec.window[0] || length > spec.window[1])
+    )
+      issues.push({
+        field: spec.id,
+        label: spec.label,
+        message: `${length} characters — outside the ${spec.window[0]}–${spec.window[1]} target.`,
+        blocking: false,
+      });
+    else if (spec.maxLength && length > spec.maxLength)
       issues.push({
         field: spec.id,
         label: spec.label,
@@ -889,10 +908,11 @@ async function runTranslation(
           );
         return;
       }
-      // Optional fields with a size window are skipped when out of range, so a
-      // too-short/too-long translation never blocks publishing the entry.
-      if (spec.window && typeof value === "string") {
-        const [min, max] = spec.window;
+      // Optional fields are skipped when the result falls outside what the CMS
+      // accepts, so a too-short/too-long translation never blocks publishing.
+      const range = spec.attachRange ?? spec.window;
+      if (range && typeof value === "string") {
+        const [min, max] = range;
         if (value.length < min || value.length > max) return;
       }
       entryFields[spec.id] = { "en-US": value };
