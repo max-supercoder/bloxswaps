@@ -1,5 +1,10 @@
 import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
-import { type Post, type PostTranslation, Role } from "@bloxswaps/database";
+import {
+  type Post,
+  type PostRevision,
+  type PostTranslation,
+  Role,
+} from "@bloxswaps/database";
 import {
   CreatePostRequestDto,
   LocaleTranslationStatusResponseDto,
@@ -142,5 +147,19 @@ export class PostAdminController {
   @SerializeOptions({ type: PostRevisionResponseDto })
   listRevisions(@Param("postId") postId: Post["id"]) {
     return this.postService.listRevisions(postId);
+  }
+
+  @HttpPost(":postId/revisions/:revisionId/restore")
+  @SerializeOptions({ type: PostTranslationResponseDto })
+  restoreRevision(
+    @Param("postId") postId: Post["id"],
+    @Param("revisionId") revisionId: PostRevision["id"],
+    @Session() session: AuthenticatedSession,
+  ) {
+    return this.postService.restoreRevision(
+      postId,
+      revisionId,
+      session.user.id,
+    );
   }
 }

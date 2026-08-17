@@ -14,7 +14,7 @@ import {
 import { UpsertPostTranslationRequestDto } from "./upsert-post-translation-request.dto";
 
 export class CreatePostRequestDto implements Partial<Post> {
-  /** The byline. A post needs at least one writer; the byline renders them ordered by name. */
+  /** The byline, in order — the first id is the lead author. At least one writer is required. */
   @Expose()
   @IsArray()
   @ArrayNotEmpty()

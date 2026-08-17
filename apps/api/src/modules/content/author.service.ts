@@ -58,7 +58,7 @@ export class AuthorService {
     // The join rows cascade on delete, so without this an author's removal would silently strip
     // them from every byline — and leave any post they were the only writer on with none at all.
     const postCount = await this.prisma.post.count({
-      where: { authors: { some: { id: authorId } } },
+      where: { authors: { some: { authorId } } },
     });
     if (postCount > 0)
       throw new NotFoundException(

@@ -565,10 +565,24 @@ model Author {
   // `[{ label, url }]` — the label names the network, so a new platform needs no code change.
   // A JSON column rather than named columns because which networks a writer uses changes more
   // often than the schema should.
-  socialLinks Json     @default("[]") @map("social_links")
-  posts       Post[]   @relation("PostAuthors")
+  socialLinks Json         @default("[]") @map("social_links")
+  posts       PostAuthor[]
 
   @@map("author")
+}
+
+/// A post's byline, ordered. `position` 0 is the lead author, and the public byline and every
+/// admin list render in that order.
+model PostAuthor {
+  postId   String @map("post_id")
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId String @map("author_id")
+  author   Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  position Int
+
+  @@id([postId, authorId])
+  @@index([postId, position])
+  @@map("post_author")
 }
 
 model Category {
@@ -618,9 +632,10 @@ model Post {
   revisions         PostRevision[]
   tags              Tag[]             @relation("PostTags")
   banners           Banner[]          @relation("PostBanners")
-  // A post carries a byline of one or more writers, so this is m2m like tags rather than a single
-  // `authorId`. Implicit, so assigning the byline is one `set`. The join table is `_PostAuthors`.
-  authors           Author[]          @relation("PostAuthors")
+  // A post carries a byline of one or more writers. Explicit rather than implicit m2m because the
+  // byline is ordered — `position` 0 is the lead author — and an implicit relation has nowhere to
+  // put that, leaving the order to whatever the database happened to return.
+  authors           PostAuthor[]
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([status, scheduledFor]) // Drives the scheduled-publish cron

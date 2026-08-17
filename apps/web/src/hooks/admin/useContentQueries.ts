@@ -12,7 +12,7 @@ import type {
   PostTranslation,
   Tag,
 } from "@bloxswaps/database";
-import type { PostListQueryDto } from "@bloxswaps/dto";
+import type { PostListQueryDto, PostRevisionResponseDto } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { content } from "@web/src/lib/api/content";
@@ -90,6 +90,20 @@ export const usePostTranslationsQuery = (postId: Post["id"] | null) =>
     queryKey: contentKeys.postTranslations(postId ?? ""),
     queryFn: () => content.getTranslationStatuses(postId ?? ""),
     enabled: Boolean(postId),
+  });
+
+/**
+ * Edit history for a post. Only fetched once the panel is opened — a revision is written on every
+ * translation save, so the list grows without bound and nothing on first paint needs it.
+ */
+export const usePostRevisionsQuery = (
+  postId: Post["id"] | null,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: contentKeys.postRevisions(postId ?? ""),
+    queryFn: () => content.listRevisions(postId ?? ""),
+    enabled: Boolean(postId) && enabled,
   });
 
 /** Locale-independent post fields — author, category, cover image, featured flag. */
@@ -176,6 +190,19 @@ export const usePostTranslationMutations = (postId: Post["id"]) => {
       mutationFn: (locale: PostTranslation["locale"]) =>
         content.approveTranslation(postId, locale),
       onSuccess: invalidate,
+      onError,
+    }),
+    // A restore writes a translation like any other edit, so it also snapshots what it replaced —
+    // the revision list itself has to be refetched, not just the post.
+    restoreRevision: useMutation({
+      mutationFn: (revisionId: PostRevisionResponseDto["id"]) =>
+        content.restoreRevision(postId, revisionId),
+      onSuccess: () => {
+        invalidate();
+        queryClient.invalidateQueries({
+          queryKey: contentKeys.postRevisions(postId),
+        });
+      },
       onError,
     }),
   };

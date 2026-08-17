@@ -226,6 +226,20 @@ const listRevisions = async (postId: Post["id"]) => {
   }
 };
 
+const restoreRevision = async (
+  postId: Post["id"],
+  revisionId: PostRevisionResponseDto["id"],
+) => {
+  try {
+    const { data } = await api.post<ApiResponse<PostTranslationResponseDto>>(
+      `/admin/posts/${postId}/revisions/${revisionId}/restore`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to restore revision");
+  }
+};
+
 // ── Categories ─────────────────────────────────────────────────────────
 
 const listCategories = async () => {
@@ -606,6 +620,7 @@ export const content = {
   approveTranslation,
   deleteTranslation,
   listRevisions,
+  restoreRevision,
   listCategories,
   createCategory,
   updateCategory,

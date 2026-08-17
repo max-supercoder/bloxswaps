@@ -204,7 +204,6 @@ export const DEFAULT_VALUES = {
   SEARCH_USERNAME: "",
   USER_ID: "",
   BALANCE_AMOUNT: "",
-  AUTH_CHECK_DELAY: 100,
 } as const;
 
 // Animation configuration

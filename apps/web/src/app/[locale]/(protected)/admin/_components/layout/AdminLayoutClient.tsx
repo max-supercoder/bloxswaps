@@ -9,7 +9,6 @@ import { motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import {
-  DEFAULT_VALUES,
   MAIN_NAVIGATION_ITEMS,
   MOBILE_BUTTON_CONFIG,
   Z_INDEX,
@@ -24,7 +23,7 @@ export default function AdminLayoutClient({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, isInitialized } = useAuthStore();
   const {
     sidebarCollapsed,
     mobileMenuOpen,
@@ -45,19 +44,14 @@ export default function AdminLayoutClient({
   // has no Trades or Users but does own the CMS sections, and the old check locked them out.
   const hasPanelAccess = navigationItems.length > 0;
 
-  // Client-side auth guard
+  // Client-side auth guard. It waits for the store to finish resolving the session rather than
+  // guessing at a delay: the store persists to sessionStorage, so a newly opened tab always starts
+  // unauthenticated and has to re-fetch /auth/session. A fixed timer raced that fetch and ejected
+  // signed-in admins who opened an admin URL in a new tab. The server layout is the real gate.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const checkAuth = () => {
-      if (!isAuthenticated || !hasPanelAccess) {
-        router.push("/trade-mm2");
-      }
-    };
-
-    const timer = setTimeout(checkAuth, DEFAULT_VALUES.AUTH_CHECK_DELAY);
-    return () => clearTimeout(timer);
-  }, [isAuthenticated, hasPanelAccess, router]);
+    if (!isInitialized) return;
+    if (!isAuthenticated || !hasPanelAccess) router.push("/trade-mm2");
+  }, [isInitialized, isAuthenticated, hasPanelAccess, router]);
 
   // Close mobile menu on resize
   useEffect(() => {
@@ -82,21 +76,17 @@ export default function AdminLayoutClient({
     navigationItems[0]?.key ||
     requestedTab;
 
-  // Redirect to first allowed section if current path is not permitted
+  // Redirect to the first allowed section when the requested one isn't permitted. `navigationItems`
+  // is memoised on the user's roles, so it is the honest dependency — the previous list named
+  // `navigationItems.some` (Array.prototype.some, a constant) and `router.replace`, neither of which
+  // changes when the thing this effect reads does.
   useEffect(() => {
-    if (
-      !navigationItems.some((item) => item.key === requestedTab) &&
-      navigationItems[0]
-    ) {
-      router.replace(`/admin/${navigationItems[0].key}`);
-    }
-  }, [
-    navigationItems.some,
-    navigationItems[0]?.key,
-    requestedTab,
-    navigationItems[0],
-    router.replace,
-  ]);
+    const fallback = navigationItems[0];
+    if (!fallback) return;
+    if (navigationItems.some((item) => item.key === requestedTab)) return;
+
+    router.replace(`/admin/${fallback.key}`);
+  }, [navigationItems, requestedTab, router]);
 
   if (!isAuthenticated || !hasPanelAccess) {
     return null;

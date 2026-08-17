@@ -12,6 +12,7 @@ import type {
   AuthorResponseDto,
   LocaleTranslationStatusResponseDto,
   PostAuthorResponseDto,
+  PostRevisionResponseDto,
   PostTagResponseDto,
 } from "@bloxswaps/dto";
 import {
@@ -26,7 +27,10 @@ import {
   toast,
 } from "@heroui/react";
 import {
+  CaretDownIcon,
   CaretLeftIcon,
+  CaretUpIcon,
+  ClockCounterClockwiseIcon,
   PlusIcon,
   TranslateIcon,
   TrashIcon,
@@ -38,6 +42,7 @@ import {
   useCreateTag,
   useDeletePost,
   usePostQuery,
+  usePostRevisionsQuery,
   usePostTranslationMutations,
   usePostTranslationsQuery,
   usePublishPost,
@@ -179,6 +184,92 @@ function TagPicker({
   );
 }
 
+/** A revision's snapshot is the whole PostTranslation row as JSON, so the title is read defensively. */
+function snapshotTitle(snapshot: PostRevisionResponseDto["snapshot"]) {
+  if (typeof snapshot !== "object" || snapshot === null) return null;
+  const { title } = snapshot as { title?: unknown };
+  return typeof title === "string" && title.trim() ? title : null;
+}
+
+/**
+ * Edit history. A revision is written on every translation save, holding the row as it was
+ * immediately *before* that write — so this is the CMS's only record of who changed what.
+ * It loads on demand: the list grows with every save and nothing on first paint needs it.
+ */
+function RevisionHistory({
+  postId,
+  onRestore,
+  isRestoring,
+}: {
+  postId: Post["id"];
+  onRestore: (revisionId: PostRevisionResponseDto["id"]) => void;
+  isRestoring: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const { data: revisions, isPending } = usePostRevisionsQuery(postId, isOpen);
+
+  return (
+    <Card className="border border-border/30 bg-overlay p-4">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-white">History</span>
+        <Button size="sm" variant="ghost" onPress={() => setIsOpen(!isOpen)}>
+          <ClockCounterClockwiseIcon size={14} />
+          {isOpen ? "Hide" : "Show"}
+        </Button>
+      </div>
+
+      {isOpen && (
+        <div className="mt-3">
+          {isPending && <Spinner size="sm" />}
+
+          {!isPending && !revisions?.length && (
+            <p className="text-[11px] text-white/40">
+              No edits recorded yet — a revision is saved the first time this
+              post's text is changed.
+            </p>
+          )}
+
+          <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+            {revisions?.map((revision) => (
+              <div
+                key={revision.id}
+                className="rounded-md border border-border/40 px-2.5 py-2"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="w-7 text-[11px] font-extrabold text-white/70">
+                    {revision.locale.toUpperCase()}
+                  </span>
+                  <span className="truncate text-[11px] text-white/80">
+                    {snapshotTitle(revision.snapshot) ?? "Untitled"}
+                  </span>
+                </div>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span className="text-[10px] text-white/40">
+                    {/* The actor is nullable: a revision written by the migration or a deleted
+                        user has no one to name. */}
+                    {revision.createdBy?.robloxUsername ?? "Unknown editor"} ·{" "}
+                    {new Date(revision.createdAt).toLocaleString()}
+                  </span>
+                  {/* Restoring is itself an ordinary edit, so it is recorded as a new revision and
+                      can be undone the same way — no confirmation needed. */}
+                  <Button
+                    isDisabled={isRestoring}
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => onRestore(revision.id)}
+                  >
+                    Restore
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 /**
  * The byline, which can credit several writers. Authors are created in their own admin section,
  * so unlike TagPicker this only assigns existing ones.
@@ -197,17 +288,55 @@ function AuthorPicker({
     (author) => !assignedIds.includes(author.id),
   );
 
+  // The order sent is the byline order, so moving a name is the whole of "who is the lead author".
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= assignedIds.length) return;
+
+    const next = [...assignedIds];
+    const [moved] = next.splice(from, 1);
+    if (!moved) return;
+
+    next.splice(to, 0, moved);
+    onChange(next);
+  };
+
   return (
     <>
       <span className={FIELD_LABEL_CLASS}>Authors</span>
+      <p className="mb-2 text-[10px] text-white/40">
+        The first name is the lead author; the byline renders in this order.
+      </p>
 
-      <div className="mb-2 flex flex-wrap gap-1.5">
-        {authors.map((author) => (
-          <span
+      <div className="mb-2 flex flex-col gap-1">
+        {authors.map((author, index) => (
+          <div
             key={author.id}
-            className="flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent"
+            className="flex items-center gap-1 rounded-md bg-accent/15 px-2 py-1 text-[11px] font-bold text-accent"
           >
-            {author.name}
+            <span className="flex-1 truncate">{author.name}</span>
+            {index === 0 && (
+              <span className="rounded-full bg-accent/20 px-1.5 text-[9px] uppercase tracking-wide">
+                Lead
+              </span>
+            )}
+            <button
+              aria-label={`Move ${author.name} up`}
+              className="transition-colors hover:text-white disabled:opacity-25"
+              disabled={index === 0}
+              type="button"
+              onClick={() => move(index, index - 1)}
+            >
+              <CaretUpIcon size={11} weight="bold" />
+            </button>
+            <button
+              aria-label={`Move ${author.name} down`}
+              className="transition-colors hover:text-white disabled:opacity-25"
+              disabled={index === authors.length - 1}
+              type="button"
+              onClick={() => move(index, index + 1)}
+            >
+              <CaretDownIcon size={11} weight="bold" />
+            </button>
             {/* A post must keep at least one writer, so the last chip has no remove button rather
                 than one that always fails validation. */}
             {authors.length > 1 && (
@@ -222,7 +351,7 @@ function AuthorPicker({
                 <XIcon size={11} weight="bold" />
               </button>
             )}
-          </span>
+          </div>
         ))}
       </div>
 
@@ -312,7 +441,7 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
   const { data: localeStatuses } = usePostTranslationsQuery(postId);
   const { data: authors } = useAuthorsQuery();
   const { data: categories } = useCategoriesQuery();
-  const { saveTranslation, translate, approve } =
+  const { saveTranslation, translate, approve, restoreRevision } =
     usePostTranslationMutations(postId);
   const updateStatus = useUpdatePostStatus(postId);
   const updatePost = useUpdatePost(postId);
@@ -590,6 +719,16 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
               ))}
             </div>
           </Card>
+
+          <RevisionHistory
+            isRestoring={restoreRevision.isPending}
+            postId={post.id}
+            onRestore={(revisionId) =>
+              restoreRevision.mutate(revisionId, {
+                onSuccess: () => toast.success("Revision restored"),
+              })
+            }
+          />
 
           <Card className="border border-border/30 bg-overlay p-4">
             <div className="mb-3 text-sm font-semibold text-white">Details</div>

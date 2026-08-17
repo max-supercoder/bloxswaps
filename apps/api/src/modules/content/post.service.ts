@@ -4,6 +4,7 @@ import {
   type Category,
   ContentStatus,
   type Post,
+  type PostRevision,
   type PostTranslation,
   type Prisma,
   type Tag,
@@ -39,9 +40,20 @@ import { RedirectService } from "./redirect.service";
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
 
-// An implicit m2m has no inherent order, so a multi-writer byline would otherwise render in a
-// different sequence from one query to the next. Name order at least keeps it stable.
-const AUTHORS_BY_NAME = { orderBy: { name: "asc" } } as const;
+// The byline is ordered by `position`, 0 being the lead author.
+const BYLINE_INCLUDE = {
+  orderBy: { position: "asc" },
+  include: { author: true },
+} as const;
+
+/**
+ * Callers and every response DTO want the authors themselves, not the join rows that carry their
+ * order. Flattening here keeps `position` an implementation detail of the byline rather than
+ * something each consumer has to know to unwrap.
+ */
+function flattenByline<T extends { authors: { author: Author }[] }>(post: T) {
+  return { ...post, authors: post.authors.map(({ author }) => author) };
+}
 
 /** Narrowing the public blog index. Each filters on the relation, so none needs a join table. */
 interface PublicPostFilters {
@@ -120,7 +132,7 @@ export class PostService {
     };
 
     const where: Prisma.PostWhereInput = {
-      ...(authorId ? { authors: { some: { id: authorId } } } : {}),
+      ...(authorId ? { authors: { some: { authorId } } } : {}),
       ...(categoryId ? { categoryId } : {}),
       ...(status ? { status } : {}),
       ...(locale || search
@@ -135,7 +147,7 @@ export class PostService {
         skip: (page - 1) * pageSize,
         take: pageSize,
         include: {
-          authors: AUTHORS_BY_NAME,
+          authors: BYLINE_INCLUDE,
           category: true,
           translations: {
             select: {
@@ -153,7 +165,7 @@ export class PostService {
     ]);
 
     return {
-      items,
+      items: items.map(flattenByline),
       meta: { total, page, pageSize, totalPages: Math.ceil(total / pageSize) },
     };
   }
@@ -162,14 +174,14 @@ export class PostService {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
       include: {
-        authors: AUTHORS_BY_NAME,
+        authors: BYLINE_INCLUDE,
         category: true,
         tags: true,
         translations: true,
       },
     });
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
-    return post;
+    return flattenByline(post);
   }
 
   async createPost({ translation, authorIds, ...data }: CreatePostRequestDto) {
@@ -178,21 +190,29 @@ export class PostService {
         `A post's first translation must be the ${defaultLocale} source`,
       );
 
-    return this.prisma.post.create({
+    const post = await this.prisma.post.create({
       data: {
         ...data,
-        authors: { connect: authorIds.map((id) => ({ id })) },
+        // The order sent is the byline order — the first id is the lead author.
+        authors: {
+          create: authorIds.map((authorId, position) => ({
+            authorId,
+            position,
+          })),
+        },
         translations: {
           create: { ...translation, status: TranslationStatus.APPROVED },
         },
       },
       include: {
-        authors: AUTHORS_BY_NAME,
+        authors: BYLINE_INCLUDE,
         category: true,
         tags: true,
         translations: true,
       },
     });
+
+    return flattenByline(post);
   }
 
   async updatePost(
@@ -206,13 +226,22 @@ export class PostService {
         // `set`, not `connect`: the request carries the post's whole tag list, so a tag the editor
         // removed has to be detached as well. Omitting `tagIds` leaves the existing tags alone.
         ...(tagIds ? { tags: { set: tagIds.map((id) => ({ id })) } } : {}),
-        // Same for the byline — the editor sends the full author list on every save.
+        // Same for the byline, except the join rows carry `position`, so it is replaced wholesale
+        // rather than `set` — that also renumbers, which is how a reorder is saved.
         ...(authorIds
-          ? { authors: { set: authorIds.map((id) => ({ id })) } }
+          ? {
+              authors: {
+                deleteMany: {},
+                create: authorIds.map((authorId, position) => ({
+                  authorId,
+                  position,
+                })),
+              },
+            }
           : {}),
       },
       include: {
-        authors: AUTHORS_BY_NAME,
+        authors: BYLINE_INCLUDE,
         category: true,
         tags: true,
         translations: true,
@@ -224,7 +253,7 @@ export class PostService {
     if (post.status === ContentStatus.PUBLISHED)
       await this.revalidatePost(post);
 
-    return post;
+    return flattenByline(post);
   }
 
   /**
@@ -408,7 +437,7 @@ export class PostService {
             : post.publishedAt,
       },
       include: {
-        authors: AUTHORS_BY_NAME,
+        authors: BYLINE_INCLUDE,
         category: true,
         tags: true,
         translations: true,
@@ -455,6 +484,46 @@ export class PostService {
         isMachineTranslated: translation?.isMachineTranslated ?? false,
       };
     });
+  }
+
+  /**
+   * Restores a revision by writing its snapshot back through the ordinary translation write. That
+   * path already snapshots whatever it replaces, so a restore is itself recorded and undoable, and
+   * a slug moving back still leaves a redirect behind — none of which a direct overwrite would do.
+   */
+  async restoreRevision(
+    postId: Post["id"],
+    revisionId: PostRevision["id"],
+    userId: User["id"],
+  ) {
+    const revision = await this.prisma.postRevision.findUnique({
+      where: { id: revisionId },
+    });
+    // Checked against the post as well, so a revision id from another post can't be replayed here.
+    if (!revision || revision.postId !== postId)
+      throw new NotFoundException(
+        `Revision ${revisionId} not found on post ${postId}`,
+      );
+
+    const snapshot = revision.snapshot as Partial<PostTranslation> | null;
+    if (!snapshot?.slug || !snapshot.title)
+      throw new BadRequestException(
+        `Revision ${revisionId} holds no restorable translation`,
+      );
+
+    return this.upsertTranslation(
+      postId,
+      {
+        locale: revision.locale,
+        slug: snapshot.slug,
+        title: snapshot.title,
+        excerpt: snapshot.excerpt ?? undefined,
+        body: (snapshot.body ?? {}) as Prisma.InputJsonValue,
+        metaTitle: snapshot.metaTitle ?? undefined,
+        metaDescription: snapshot.metaDescription ?? undefined,
+      },
+      userId,
+    );
   }
 
   listRevisions(postId: Post["id"]) {
@@ -517,7 +586,7 @@ export class PostService {
    */
   private publicCardInclude(locale: PostTranslation["locale"]) {
     return {
-      authors: AUTHORS_BY_NAME,
+      authors: BYLINE_INCLUDE,
       category: true,
       translations: {
         where: { locale, status: PUBLIC_TRANSLATION_STATUS },
@@ -539,7 +608,9 @@ export class PostService {
     const where: Prisma.PostWhereInput = {
       ...this.publicWhere(locale),
       ...(categorySlug ? { category: { slug: categorySlug } } : {}),
-      ...(authorSlug ? { authors: { some: { slug: authorSlug } } } : {}),
+      ...(authorSlug
+        ? { authors: { some: { author: { slug: authorSlug } } } }
+        : {}),
       ...(tagSlug ? { tags: { some: { slug: tagSlug } } } : {}),
     };
 
@@ -555,18 +626,20 @@ export class PostService {
     ]);
 
     return {
-      items,
+      items: items.map(flattenByline),
       meta: { total, page, pageSize, totalPages: Math.ceil(total / pageSize) },
     };
   }
 
-  listFeaturedPosts(locale: PostTranslation["locale"], take: number) {
-    return this.prisma.post.findMany({
+  async listFeaturedPosts(locale: PostTranslation["locale"], take: number) {
+    const posts = await this.prisma.post.findMany({
       where: { ...this.publicWhere(locale), isFeatured: true },
       orderBy: { publishedAt: "desc" },
       take,
       include: this.publicCardInclude(locale),
     });
+
+    return posts.map(flattenByline);
   }
 
   async getPublishedPost(
@@ -581,7 +654,7 @@ export class PostService {
         },
       },
       include: {
-        authors: AUTHORS_BY_NAME,
+        authors: BYLINE_INCLUDE,
         category: true,
         tags: true,
         banners: true,
@@ -599,7 +672,7 @@ export class PostService {
       select: { locale: true, slug: true },
     });
 
-    return { ...post, alternates };
+    return { ...flattenByline(post), alternates };
   }
 
   /** Publishes SCHEDULED posts whose time has passed. Driven by the cron. */
