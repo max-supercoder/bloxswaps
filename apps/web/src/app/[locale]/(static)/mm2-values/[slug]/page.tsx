@@ -268,7 +268,9 @@ export default async function ItemDetailPage({
           initialRarity={rarity}
           initialPage={initialPage}
         />
-        <CategorySEOContent category="rarity" slug={rarity} />
+        {initialPage === 1 && (
+          <CategorySEOContent category="rarity" slug={rarity} />
+        )}
       </>
     );
   }
@@ -291,7 +293,9 @@ export default async function ItemDetailPage({
           initialType={type}
           initialPage={initialPage}
         />
-        <CategorySEOContent category="type" slug={type.toLowerCase()} />
+        {initialPage === 1 && (
+          <CategorySEOContent category="type" slug={type.toLowerCase()} />
+        )}
       </>
     );
   }
