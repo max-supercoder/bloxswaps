@@ -5,8 +5,9 @@ export type PageEntry =
 export function generatePageNumbers(
   page: number,
   pageCount: number,
+  siblings = 1,
 ): PageEntry[] {
-  if (pageCount <= 7) {
+  if (pageCount <= 2 * siblings + 5) {
     return Array.from({ length: pageCount }, (_, index) => ({
       type: "page" as const,
       value: index + 1,
@@ -14,8 +15,8 @@ export function generatePageNumbers(
   }
 
   const pages: PageEntry[] = [{ type: "page", value: 1 }];
-  const start = Math.max(2, page - 1);
-  const end = Math.min(pageCount - 1, page + 1);
+  const start = Math.max(2, page - siblings);
+  const end = Math.min(pageCount - 1, page + siblings);
 
   if (start > 2) {
     pages.push({ type: "ellipsis", key: "start-ellipsis" });
