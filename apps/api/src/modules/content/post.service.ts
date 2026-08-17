@@ -39,6 +39,10 @@ import { RedirectService } from "./redirect.service";
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
 
+// An implicit m2m has no inherent order, so a multi-writer byline would otherwise render in a
+// different sequence from one query to the next. Name order at least keeps it stable.
+const AUTHORS_BY_NAME = { orderBy: { name: "asc" } } as const;
+
 /** Narrowing the public blog index. Each filters on the relation, so none needs a join table. */
 interface PublicPostFilters {
   categorySlug?: Category["slug"];
@@ -116,7 +120,7 @@ export class PostService {
     };
 
     const where: Prisma.PostWhereInput = {
-      ...(authorId ? { authorId } : {}),
+      ...(authorId ? { authors: { some: { id: authorId } } } : {}),
       ...(categoryId ? { categoryId } : {}),
       ...(status ? { status } : {}),
       ...(locale || search
@@ -131,7 +135,7 @@ export class PostService {
         skip: (page - 1) * pageSize,
         take: pageSize,
         include: {
-          author: true,
+          authors: AUTHORS_BY_NAME,
           category: true,
           translations: {
             select: {
@@ -157,13 +161,18 @@ export class PostService {
   async getPost(postId: Post["id"]) {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
-      include: { author: true, category: true, tags: true, translations: true },
+      include: {
+        authors: AUTHORS_BY_NAME,
+        category: true,
+        tags: true,
+        translations: true,
+      },
     });
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
     return post;
   }
 
-  async createPost({ translation, ...data }: CreatePostRequestDto) {
+  async createPost({ translation, authorIds, ...data }: CreatePostRequestDto) {
     if (translation.locale !== defaultLocale)
       throw new BadRequestException(
         `A post's first translation must be the ${defaultLocale} source`,
@@ -172,17 +181,23 @@ export class PostService {
     return this.prisma.post.create({
       data: {
         ...data,
+        authors: { connect: authorIds.map((id) => ({ id })) },
         translations: {
           create: { ...translation, status: TranslationStatus.APPROVED },
         },
       },
-      include: { author: true, category: true, tags: true, translations: true },
+      include: {
+        authors: AUTHORS_BY_NAME,
+        category: true,
+        tags: true,
+        translations: true,
+      },
     });
   }
 
   async updatePost(
     postId: Post["id"],
-    { tagIds, ...data }: UpdatePostRequestDto,
+    { tagIds, authorIds, ...data }: UpdatePostRequestDto,
   ) {
     const post = await this.prisma.post.update({
       where: { id: postId },
@@ -191,8 +206,17 @@ export class PostService {
         // `set`, not `connect`: the request carries the post's whole tag list, so a tag the editor
         // removed has to be detached as well. Omitting `tagIds` leaves the existing tags alone.
         ...(tagIds ? { tags: { set: tagIds.map((id) => ({ id })) } } : {}),
+        // Same for the byline — the editor sends the full author list on every save.
+        ...(authorIds
+          ? { authors: { set: authorIds.map((id) => ({ id })) } }
+          : {}),
       },
-      include: { author: true, category: true, tags: true, translations: true },
+      include: {
+        authors: AUTHORS_BY_NAME,
+        category: true,
+        tags: true,
+        translations: true,
+      },
     });
 
     // isFeatured moves a post in and out of the index carousel, and the byline and cover image
@@ -383,7 +407,12 @@ export class PostService {
             ? (post.publishedAt ?? new Date())
             : post.publishedAt,
       },
-      include: { author: true, category: true, tags: true, translations: true },
+      include: {
+        authors: AUTHORS_BY_NAME,
+        category: true,
+        tags: true,
+        translations: true,
+      },
     });
 
     // Both directions matter: publishing has to make the pages appear, and unpublishing has to
@@ -488,7 +517,7 @@ export class PostService {
    */
   private publicCardInclude(locale: PostTranslation["locale"]) {
     return {
-      author: true,
+      authors: AUTHORS_BY_NAME,
       category: true,
       translations: {
         where: { locale, status: PUBLIC_TRANSLATION_STATUS },
@@ -510,7 +539,7 @@ export class PostService {
     const where: Prisma.PostWhereInput = {
       ...this.publicWhere(locale),
       ...(categorySlug ? { category: { slug: categorySlug } } : {}),
-      ...(authorSlug ? { author: { slug: authorSlug } } : {}),
+      ...(authorSlug ? { authors: { some: { slug: authorSlug } } } : {}),
       ...(tagSlug ? { tags: { some: { slug: tagSlug } } } : {}),
     };
 
@@ -552,7 +581,7 @@ export class PostService {
         },
       },
       include: {
-        author: true,
+        authors: AUTHORS_BY_NAME,
         category: true,
         tags: true,
         banners: true,

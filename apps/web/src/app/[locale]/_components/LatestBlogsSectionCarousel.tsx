@@ -130,10 +130,14 @@ export default function LatestBlogsSectionCarousel({
                       })}
                     </time>
                   )}
-                  {post.publishedAt && post.author?.name && (
+                  {post.publishedAt && post.authors.length > 0 && (
                     <span className="text-white/20">•</span>
                   )}
-                  {post.author?.name && <span>{post.author.name}</span>}
+                  {post.authors.length > 0 && (
+                    <span>
+                      {post.authors.map((author) => author.name).join(", ")}
+                    </span>
+                  )}
                 </div>
 
                 {/* Title */}

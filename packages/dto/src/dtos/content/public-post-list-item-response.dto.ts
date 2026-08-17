@@ -34,7 +34,7 @@ export class PublicPostListItemResponseDto {
 
   @Expose()
   @Type(() => PostAuthorResponseDto)
-  author: PostAuthorResponseDto;
+  authors: PostAuthorResponseDto[];
 
   @Expose()
   @Type(() => PostCategoryResponseDto)

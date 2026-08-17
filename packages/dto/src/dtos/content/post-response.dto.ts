@@ -33,7 +33,7 @@ export class PostResponseDto implements Partial<Post> {
 
   @Expose()
   @Type(() => PostAuthorResponseDto)
-  author: PostAuthorResponseDto;
+  authors: PostAuthorResponseDto[];
 
   @Expose()
   @Type(() => PostCategoryResponseDto)

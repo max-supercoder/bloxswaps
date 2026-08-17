@@ -1,6 +1,7 @@
-import type { Post, Tag } from "@bloxswaps/database";
+import type { Author, Post, Tag } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
 import {
+  ArrayNotEmpty,
   IsArray,
   IsBoolean,
   IsOptional,
@@ -11,10 +12,17 @@ import {
 
 /** Locale-independent post fields. Translations are updated on their own route. */
 export class UpdatePostRequestDto implements Partial<Post> {
+  /**
+   * The post's complete byline, not an addition — the service `set`s it, so omitting an author
+   * removes them. Omitting the field entirely leaves the byline alone; `[]` is rejected, because
+   * a post with no author would render a byline-less card.
+   */
   @Expose()
   @IsOptional()
-  @IsString()
-  authorId?: Post["authorId"];
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
+  authorIds?: Author["id"][];
 
   @Expose()
   @IsOptional()

@@ -566,7 +566,7 @@ model Author {
   // A JSON column rather than named columns because which networks a writer uses changes more
   // often than the schema should.
   socialLinks Json     @default("[]") @map("social_links")
-  posts       Post[]
+  posts       Post[]   @relation("PostAuthors")
 
   @@map("author")
 }
@@ -611,8 +611,6 @@ model Post {
   isFeatured        Boolean           @default(false) @map("is_featured") // Surfaces in the blog index carousel
   featuredImageUrl  String?           @map("featured_image_url")
   featuredImageAlt  String?           @map("featured_image_alt")
-  authorId          String            @map("author_id")
-  author            Author            @relation(fields: [authorId], references: [id])
   categoryId        String            @map("category_id")
   category          Category          @relation(fields: [categoryId], references: [id])
   contentfulEntryId String?           @unique @map("contentful_entry_id") // Reconciliation key for the one-off Contentful migration only
@@ -620,11 +618,13 @@ model Post {
   revisions         PostRevision[]
   tags              Tag[]             @relation("PostTags")
   banners           Banner[]          @relation("PostBanners")
+  // A post carries a byline of one or more writers, so this is m2m like tags rather than a single
+  // `authorId`. Implicit, so assigning the byline is one `set`. The join table is `_PostAuthors`.
+  authors           Author[]          @relation("PostAuthors")
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([status, scheduledFor]) // Drives the scheduled-publish cron
   @@index([categoryId, status])
-  @@index([authorId, status])
   @@map("post")
 }
 

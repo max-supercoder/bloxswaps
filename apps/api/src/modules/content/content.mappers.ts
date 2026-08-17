@@ -21,13 +21,13 @@ type PostCardTranslation = Pick<
 type PostAlternate = Pick<PostTranslation, "locale" | "slug">;
 
 type PostCardWithRelations = Post & {
-  author: Author;
+  authors: Author[];
   category: Category;
   translations: PostCardTranslation[];
 };
 
 type PostWithRelations = Post & {
-  author: Author;
+  authors: Author[];
   category: Category;
   tags: Tag[];
   banners: Banner[];
@@ -51,7 +51,7 @@ const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
  * relying on the response DTO, so they cannot leak even if a DTO drifts.
  */
 const cardFields = (
-  post: Post & { author: Author; category: Category },
+  post: Post & { authors: Author[]; category: Category },
   translation: PostCardTranslation,
 ) => ({
   id: post.id,
@@ -63,7 +63,7 @@ const cardFields = (
   featuredImageAlt: post.featuredImageAlt,
   isFeatured: post.isFeatured,
   publishedAt: post.publishedAt,
-  author: post.author,
+  authors: post.authors,
   category: post.category,
 });
 

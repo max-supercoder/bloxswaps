@@ -1,5 +1,6 @@
 import { locales } from "@bloxswaps/common";
 import {
+  type Author,
   ContentStatus,
   type Post,
   type PostTranslation,
@@ -16,10 +17,11 @@ export class PostListQueryDto extends OffsetPaginationQueryDto {
   @MaxLength(200)
   search?: string;
 
+  /** Narrows to posts this author is credited on — a post can now carry several. */
   @Expose()
   @IsOptional()
   @IsString()
-  authorId?: Post["authorId"];
+  authorId?: Author["id"];
 
   @Expose()
   @IsOptional()

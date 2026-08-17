@@ -9,7 +9,9 @@ import {
 import type { Author, Category, Post, Tag } from "@bloxswaps/database";
 import { ContentStatus, TranslationStatus } from "@bloxswaps/database";
 import type {
+  AuthorResponseDto,
   LocaleTranslationStatusResponseDto,
+  PostAuthorResponseDto,
   PostTagResponseDto,
 } from "@bloxswaps/dto";
 import {
@@ -171,6 +173,72 @@ function TagPicker({
               {query.trim()}”
             </button>
           )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * The byline, which can credit several writers. Authors are created in their own admin section,
+ * so unlike TagPicker this only assigns existing ones.
+ */
+function AuthorPicker({
+  authors,
+  allAuthors,
+  onChange,
+}: {
+  authors: PostAuthorResponseDto[];
+  allAuthors: AuthorResponseDto[];
+  onChange: (authorIds: Author["id"][]) => void;
+}) {
+  const assignedIds = authors.map((author) => author.id);
+  const unassigned = allAuthors.filter(
+    (author) => !assignedIds.includes(author.id),
+  );
+
+  return (
+    <>
+      <span className={FIELD_LABEL_CLASS}>Authors</span>
+
+      <div className="mb-2 flex flex-wrap gap-1.5">
+        {authors.map((author) => (
+          <span
+            key={author.id}
+            className="flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent"
+          >
+            {author.name}
+            {/* A post must keep at least one writer, so the last chip has no remove button rather
+                than one that always fails validation. */}
+            {authors.length > 1 && (
+              <button
+                aria-label={`Remove ${author.name}`}
+                className="transition-colors hover:text-white"
+                type="button"
+                onClick={() =>
+                  onChange(assignedIds.filter((id) => id !== author.id))
+                }
+              >
+                <XIcon size={11} weight="bold" />
+              </button>
+            )}
+          </span>
+        ))}
+      </div>
+
+      {unassigned.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {unassigned.map((author) => (
+            <button
+              key={author.id}
+              className="rounded-full border border-border/50 px-2 py-0.5 text-[11px] font-bold text-white/60 transition-colors hover:border-accent/40 hover:text-white"
+              type="button"
+              onClick={() => onChange([...assignedIds, author.id])}
+            >
+              <PlusIcon className="inline" size={10} weight="bold" />{" "}
+              {author.name}
+            </button>
+          ))}
         </div>
       )}
     </>
@@ -380,7 +448,9 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
               {title || "Untitled post"}
             </div>
             <div className="text-[11px] text-white/40">
-              /blog/{slug || "…"} · {post.author.name} · {post.category.game}
+              /blog/{slug || "…"} ·{" "}
+              {post.authors.map((author) => author.name).join(", ")} ·{" "}
+              {post.category.game}
             </div>
           </div>
         </div>
@@ -596,34 +666,11 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
               These apply to every locale — only the article text is translated.
             </div>
 
-            <span className={FIELD_LABEL_CLASS}>Author</span>
-            <Select
-              aria-label="Author"
-              className="mb-3 w-full"
-              value={post.author.id}
-              onChange={(next) =>
-                onSettingsChange({ authorId: next as Author["id"] })
-              }
-            >
-              <Select.Trigger className={FIELD_INPUT_CLASS}>
-                <Select.Value />
-                <Select.Indicator className="text-gray-500" />
-              </Select.Trigger>
-              <Select.Popover className={FIELD_POPOVER_CLASS}>
-                <ListBox>
-                  {(authors ?? []).map((author) => (
-                    <ListBox.Item
-                      key={author.id}
-                      id={author.id}
-                      textValue={author.name}
-                    >
-                      {author.name}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
+            <AuthorPicker
+              allAuthors={authors ?? []}
+              authors={post.authors}
+              onChange={(authorIds) => onSettingsChange({ authorIds })}
+            />
 
             <span className={FIELD_LABEL_CLASS}>Category</span>
             <Select

@@ -82,7 +82,7 @@ export async function generateMetadata({
   const url = postUrl(locale, slug);
   const imageUrl = post.featuredImageUrl;
   const publishedTime = isoDate(post.publishedAt);
-  const authorName = post.author?.name;
+  const authorNames = post.authors.map(({ name }) => name);
 
   // hreflang from the post's other published locales — slugs differ per locale
   const languages: Record<string, string> = {};
@@ -114,7 +114,7 @@ export async function generateMetadata({
       siteName: env.NEXT_PUBLIC_SITE_NAME ?? undefined,
       type: "article",
       publishedTime: publishedTime ?? undefined,
-      authors: authorName ? [authorName] : undefined,
+      authors: authorNames.length ? authorNames : undefined,
       images:
         imageUrl != null
           ? [
@@ -179,7 +179,7 @@ export default async function BlogPostPage({
   }
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-  const { title, body, author, category, excerpt, publishedAt } = post;
+  const { title, body, authors, category, excerpt, publishedAt } = post;
 
   const [localisedCategory, relatedPosts] = await Promise.all([
     getCategory(category.slug, locale),
@@ -234,12 +234,13 @@ export default async function BlogPostPage({
     headline: title,
     image: post.featuredImageUrl ? [post.featuredImageUrl] : [],
     datePublished: isoDate(publishedAt),
-    author: author
-      ? {
+    // schema.org takes either a single Person or an array, so a co-written post credits everyone.
+    author: authors.length
+      ? authors.map(({ name, avatarUrl }) => ({
           "@type": "Person",
-          name: author.name,
-          image: author.avatarUrl,
-        }
+          name,
+          image: avatarUrl,
+        }))
       : undefined,
     publisher: {
       "@type": "Organization",
@@ -346,28 +347,35 @@ export default async function BlogPostPage({
                 </h1>
 
                 <div className="flex flex-wrap items-center text-sm text-white/60 mb-8 pb-8 border-b border-blueGrey/20">
-                  {author.avatarUrl && (
-                    <div className="flex items-center mr-6 mb-2">
-                      <Link
-                        className="flex items-center group/author"
-                        href={`/${localePrefix}author/${author.slug}`}
-                      >
-                        <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
-                          <Image
-                            alt={author.name}
-                            className="object-cover w-full h-full"
-                            height={40}
-                            src={author.avatarUrl}
-                            width={40}
-                          />
-                        </div>
-                        <div>
+                  {authors.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mr-6 mb-2">
+                      <span className="font-medium text-white/80">
+                        {tContent("BY_AUTHOR_PREFIX")}
+                      </span>
+                      {authors.map((author) => (
+                        <Link
+                          key={author.id}
+                          className="flex items-center group/author"
+                          href={`/${localePrefix}author/${author.slug}`}
+                        >
+                          {/* The name carries the byline, so an author without an avatar is still
+                              credited — previously the whole byline hung on the image existing. */}
+                          {author.avatarUrl && (
+                            <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
+                              <Image
+                                alt={author.name}
+                                className="object-cover w-full h-full"
+                                height={40}
+                                src={author.avatarUrl}
+                                width={40}
+                              />
+                            </div>
+                          )}
                           <p className="font-medium text-white/80 group-hover/author:text-accent-hover transition-colors duration-200">
-                            {tContent("BY_AUTHOR_PREFIX")}
                             {author.name}
                           </p>
-                        </div>
-                      </Link>
+                        </Link>
+                      ))}
                     </div>
                   )}
 

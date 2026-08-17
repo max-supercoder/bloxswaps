@@ -64,7 +64,8 @@ export default function CreatePost() {
   const onCreate = () =>
     createPost.mutate(
       {
-        authorId,
+        // A new post starts with one writer; further authors are added from the post editor.
+        authorIds: [authorId],
         categoryId,
         translation: {
           locale: defaultLocale,

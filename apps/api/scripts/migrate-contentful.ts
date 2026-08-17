@@ -371,7 +371,9 @@ async function migrateCluster(
       featuredImageUrl: canonical.image?.url ?? null,
       featuredImageAlt:
         canonical.image?.description ?? canonical.image?.title ?? null,
-      authorId,
+      // Contentful credits exactly one writer per entry; the CMS byline is a list, so the single
+      // resolved author is the whole of it.
+      authors: { connect: { id: authorId } },
       categoryId,
       contentfulEntryId: canonical.sys.id,
     },
@@ -379,7 +381,7 @@ async function migrateCluster(
       featuredImageUrl: canonical.image?.url ?? null,
       featuredImageAlt:
         canonical.image?.description ?? canonical.image?.title ?? null,
-      authorId,
+      authors: { set: [{ id: authorId }] },
       categoryId,
     },
   });

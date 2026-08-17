@@ -302,12 +302,12 @@ export default async function BlogIndexPage({
             routing.defaultLocale,
           ),
           inLanguage: locale,
-          ...(post.author && {
-            author: {
+          ...(post.authors.length && {
+            author: post.authors.map(({ name, avatarUrl }) => ({
               "@type": "Person",
-              name: post.author.name,
-              image: post.author.avatarUrl,
-            },
+              name,
+              image: avatarUrl,
+            })),
           }),
         })),
       },

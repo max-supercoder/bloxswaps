@@ -55,10 +55,14 @@ export class AuthorService {
   }
 
   async deleteAuthor(authorId: Author["id"]) {
-    const postCount = await this.prisma.post.count({ where: { authorId } });
+    // The join rows cascade on delete, so without this an author's removal would silently strip
+    // them from every byline — and leave any post they were the only writer on with none at all.
+    const postCount = await this.prisma.post.count({
+      where: { authors: { some: { id: authorId } } },
+    });
     if (postCount > 0)
       throw new NotFoundException(
-        `Author ${authorId} still has ${postCount} posts — reassign them first`,
+        `Author ${authorId} is still credited on ${postCount} posts — remove them from those bylines first`,
       );
 
     return this.prisma.author.delete({ where: { id: authorId } });

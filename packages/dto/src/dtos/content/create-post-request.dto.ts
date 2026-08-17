@@ -1,6 +1,8 @@
-import type { Post } from "@bloxswaps/database";
+import type { Author, Post } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import {
+  ArrayNotEmpty,
+  IsArray,
   IsBoolean,
   IsNotEmpty,
   IsOptional,
@@ -12,10 +14,12 @@ import {
 import { UpsertPostTranslationRequestDto } from "./upsert-post-translation-request.dto";
 
 export class CreatePostRequestDto implements Partial<Post> {
+  /** The byline. A post needs at least one writer; the byline renders them ordered by name. */
   @Expose()
-  @IsNotEmpty()
-  @IsString()
-  authorId: Post["authorId"];
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
+  authorIds: Author["id"][];
 
   @Expose()
   @IsNotEmpty()

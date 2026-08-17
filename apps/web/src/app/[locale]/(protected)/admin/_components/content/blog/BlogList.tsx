@@ -1,7 +1,7 @@
 "use client";
 
 import { defaultLocale, locales } from "@bloxswaps/common";
-import type { Post, PostTranslation } from "@bloxswaps/database";
+import type { Author, Post, PostTranslation } from "@bloxswaps/database";
 import { ContentStatus, TranslationStatus } from "@bloxswaps/database";
 import type { PostListItemResponseDto, PostListQueryDto } from "@bloxswaps/dto";
 import { Button, Card, cn, SearchField, Spinner } from "@heroui/react";
@@ -64,7 +64,7 @@ export default function BlogList() {
   const router = useRouter();
   const [search, setSearch] =
     useState<NonNullable<PostListQueryDto["search"]>>("");
-  const [authorId, setAuthorId] = useState<Filter<Post["authorId"]>>("");
+  const [authorId, setAuthorId] = useState<Filter<Author["id"]>>("");
   const [categoryId, setCategoryId] = useState<Filter<Post["categoryId"]>>("");
   const [locale, setLocale] = useState<Filter<PostTranslation["locale"]>>("");
   const [status, setStatus] = useState<Filter<Post["status"]>>("");
@@ -239,7 +239,7 @@ export default function BlogList() {
                   {source?.title ?? "Untitled"}
                 </div>
                 <div className="truncate text-sm text-white/70">
-                  {post.author.name}
+                  {post.authors.map((author) => author.name).join(", ")}
                 </div>
                 <div className="truncate text-sm text-white/70">
                   {post.category.game}
