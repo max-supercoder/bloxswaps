@@ -280,13 +280,15 @@ export default async function ItemDetailPage({
           initialRarity={rarity}
           initialPage={initialPage}
         />
-        <CmsPageContent
-          faqHeading={tCms("FAQ_TITLE")}
-          locale={locale}
-          path={cmsPath}
-        >
-          <CategorySEOContent category="rarity" slug={rarity} />
-        </CmsPageContent>
+        {initialPage === 1 && (
+          <CmsPageContent
+            faqHeading={tCms("FAQ_TITLE")}
+            locale={locale}
+            path={cmsPath}
+          >
+            <CategorySEOContent category="rarity" slug={rarity} />
+          </CmsPageContent>
+        )}
       </>
     );
   }
@@ -309,13 +311,15 @@ export default async function ItemDetailPage({
           initialType={type}
           initialPage={initialPage}
         />
-        <CmsPageContent
-          faqHeading={tCms("FAQ_TITLE")}
-          locale={locale}
-          path={cmsPath}
-        >
-          <CategorySEOContent category="type" slug={type.toLowerCase()} />
-        </CmsPageContent>
+        {initialPage === 1 && (
+          <CmsPageContent
+            faqHeading={tCms("FAQ_TITLE")}
+            locale={locale}
+            path={cmsPath}
+          >
+            <CategorySEOContent category="type" slug={type.toLowerCase()} />
+          </CmsPageContent>
+        )}
       </>
     );
   }
