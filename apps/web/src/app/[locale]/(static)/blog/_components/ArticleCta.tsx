@@ -10,12 +10,7 @@ interface ArticleCtaProps {
 }
 
 const slugCmpid = (path: string) =>
-  `${
-    path
-      .replace(/^[a-z]+:\/\//i, "")
-      .replace(/[^a-z\d]+/gi, "-")
-      .replace(/^-+|-+$/g, "") || "home"
-  }-banner`;
+  `${path.replace(/[^a-z\d]+/gi, "-").replace(/^-+|-+$/g, "") || "home"}-banner`;
 
 export default function ArticleCta({
   cta,
