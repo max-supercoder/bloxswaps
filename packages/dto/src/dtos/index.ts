@@ -18,6 +18,7 @@ export * from "./giveaway/giveaway-winner-response.dto";
 export * from "./giveaway/giveaway-winner-user-response.dto";
 export * from "./giveaway/offset-paginated-giveaways-response.dto";
 export * from "./giveaway/update-giveaway-request.dto";
+export * from "./giveaway/update-giveaway-task-request.dto";
 export * from "./inventory/inventory-item-details-response.dto";
 export * from "./inventory/inventory-request-bot-response.dto";
 export * from "./inventory/inventory-request-response.dto";

@@ -107,9 +107,10 @@ export function DateTimeField({
         onChange={(next) => onChange(next ? fromDateValue(next) : null)}
       >
         <DateField.Group
-          className={cn(FIELD_INPUT_CLASS, "flex items-center gap-1")}
+          className={cn(FIELD_INPUT_CLASS, "flex min-w-0 items-center gap-1")}
         >
-          <DateField.Input className="flex flex-1">
+          {/* Segments are flex children, without min-w-0 they refuse to shrink and overflow the row */}
+          <DateField.Input className="flex min-w-0 flex-1">
             {(segment) => <DateField.Segment segment={segment} />}
           </DateField.Input>
           <DateField.Suffix>
