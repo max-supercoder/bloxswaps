@@ -134,6 +134,11 @@ export const USER_TAB_ITEMS: TabItem[] = [
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
+    key: UserTab.INVENTORY,
+    title: "Inventory",
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
+  },
+  {
     key: UserTab.ACTIONS,
     title: "User Actions",
     allowedRoles: [Role.ADMIN, Role.MODERATOR],

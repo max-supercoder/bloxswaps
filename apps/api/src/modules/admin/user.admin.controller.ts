@@ -3,6 +3,7 @@ import {
   BanUserRequestDto,
   IncrementUserBalanceRequestDto,
   UserBalanceResponseDto,
+  UserProfileResponseDto,
 } from "@bloxswaps/dto";
 import {
   Body,
@@ -34,6 +35,16 @@ export class UserAdminController {
     @Param("robloxUserId") robloxUserId: User["robloxUserId"],
   ) {
     return await this.userService.getUserByRobloxUserId(robloxUserId);
+  }
+
+  @Get(":robloxUserId/profile")
+  @Roles(Role.ADMIN, Role.MODERATOR)
+  @SerializeOptions({ type: UserProfileResponseDto })
+  async getUserProfile(
+    @Param("robloxUserId") robloxUserId: User["robloxUserId"],
+  ) {
+    const user = await this.userService.getUserByRobloxUserId(robloxUserId);
+    return await this.userService.getProfileData(user);
   }
 
   @Patch(":robloxUserId/increment-balance")

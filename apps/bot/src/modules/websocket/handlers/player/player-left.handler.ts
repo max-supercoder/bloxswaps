@@ -40,7 +40,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
     );
 
     const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
-    void this.ctx.notificationService.sendDiscordNotification(
+    this.ctx.notificationService.queueDiscordNotification(
       `**Player Left**\n` +
         `**Player:** ${username} (${displayName})\n` +
         `**Player ID:** ${playerId}\n` +

@@ -9,7 +9,6 @@ import { routing } from "@web/src/i18n/routing";
 import { getValueSheetItemsCached } from "@web/src/lib/api/itemDatabase";
 import { getPageContent } from "@web/src/lib/api/public-content";
 import { getTrendingItemsCached } from "@web/src/lib/api/stats";
-import { VALUE_SHEET_PAGE_SIZE } from "@web/src/lib/constants";
 import generateSEO, {
   generateCanonicalUrl,
   generateHreflangAlternates,
@@ -89,6 +88,9 @@ function parseInitialPage(raw: string | string[] | undefined) {
   return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
+// Mirrors the client's default page size so the schema lists exactly the rows rendered
+const PAGE_SIZE = 10;
+
 export default async function ValueSheetPage({
   params,
   searchParams,
@@ -119,10 +121,10 @@ export default async function ValueSheetPage({
 
   const marketValue = (i: ValueSheetItemResponseDto) =>
     new Decimal(i.currentPrices?.marketPrice ?? 0);
-  const start = (initialPage - 1) * VALUE_SHEET_PAGE_SIZE;
+  const start = (initialPage - 1) * PAGE_SIZE;
   const pagedItems = [...items]
     .sort((a, b) => marketValue(b).comparedTo(marketValue(a)))
-    .slice(start, start + VALUE_SHEET_PAGE_SIZE);
+    .slice(start, start + PAGE_SIZE);
 
   const basePath = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
     locale === routing.defaultLocale ? "" : `${locale}/`

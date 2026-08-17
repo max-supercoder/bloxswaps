@@ -29,6 +29,6 @@ export const routing = defineRouting({
     "/mm2-values/[slug]": "/mm2-values/[slug]",
     "/mm2-trade-checker": "/mm2-trade-checker",
     "/mm2-trading-servers": "/mm2-trading-servers",
-    "/users/[username]": "/users/[username]",
+    "/users/[robloxUserId]": "/users/[robloxUserId]",
   },
 });

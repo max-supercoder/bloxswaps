@@ -136,22 +136,6 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     return imageUrl;
   }
 
-  async getUserByRobloxUsername(
-    robloxUsername: User["robloxUsername"],
-  ): Promise<User> {
-    const user = await this.prisma.user.findFirst({
-      where: {
-        robloxUsername: {
-          equals: robloxUsername,
-        },
-      },
-    });
-
-    if (!user) throw new NotFoundException("User not found");
-
-    return user;
-  }
-
   // Identity lookups key on the immutable roblox id — robloxUsername is rewritten whenever the bot
   // refreshes a profile, so a renamed (or reused) name can resolve to the wrong person.
   // Explicit throw rather than findUniqueOrThrow: there is no global Prisma exception filter, so
@@ -287,8 +271,8 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  async getPublicProfile(username: User["robloxUsername"]) {
-    const user = await this.getUserByRobloxUsername(username);
+  async getPublicProfile(robloxUserId: User["robloxUserId"]) {
+    const user = await this.getUserByRobloxUserId(robloxUserId);
     if (!user.publicProfile)
       throw new ForbiddenException("This profile is private");
 

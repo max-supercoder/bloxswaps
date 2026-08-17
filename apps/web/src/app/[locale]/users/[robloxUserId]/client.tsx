@@ -1,5 +1,6 @@
 "use client";
 
+import type { User } from "@bloxswaps/database";
 import { Spinner } from "@heroui/react";
 import {
   ArrowSquareOutIcon,
@@ -11,6 +12,8 @@ import {
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import InventoryGrid from "@web/src/components/profile/InventoryGrid";
+import StatCard from "@web/src/components/profile/StatCard";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
@@ -23,8 +26,6 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import RadialGlow from "../../_components/common/RadialGlow";
 import ErrorState from "./_components/ErrorState";
-import InventoryGrid from "./_components/InventoryGrid";
-import StatCard from "./_components/StatCard";
 
 const pageVariants = {
   hidden: { opacity: 0 },
@@ -47,9 +48,9 @@ const ICON_SIZE = 40;
 const ICON_CLASSNAME = "text-accent min-w-[40px]";
 
 export default function PublicProfileClient({
-  username,
+  robloxUserId,
 }: {
-  username: string;
+  robloxUserId: User["robloxUserId"];
 }) {
   const t = useTranslations("PUBLIC_PROFILE");
 
@@ -58,8 +59,8 @@ export default function PublicProfileClient({
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["public-profile", username],
-    queryFn: () => user.getPublicProfile(username),
+    queryKey: ["public-profile", robloxUserId],
+    queryFn: () => user.getPublicProfile(robloxUserId),
     retry: false,
   });
 
@@ -160,7 +161,7 @@ export default function PublicProfileClient({
               <div className="absolute -inset-1 rounded-xl bg-linear-to-br from-accent/30 via-accent/10 to-transparent blur-sm" />
               <Image
                 alt={t("HEADER.AVATAR_ALT", {
-                  name: profile.robloxDisplayName || username,
+                  name: profile.robloxDisplayName || profile.robloxUsername,
                 })}
                 className="rounded-xl border-2 border-border/60 relative"
                 height={64}
@@ -172,7 +173,7 @@ export default function PublicProfileClient({
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-3xl font-bold text-white">
-                {profile.robloxDisplayName || username}
+                {profile.robloxDisplayName || profile.robloxUsername}
               </h1>
               <a
                 aria-label={t("HEADER.OPEN_ROBLOX_PROFILE")}

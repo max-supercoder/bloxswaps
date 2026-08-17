@@ -248,6 +248,14 @@ import { cn } from "@heroui/react";
 - Don't `memo`/`useMemo`/`useCallback` by default. Profile first, optimize when measured.
 - Prefetch data on hover for likely navigations via `queryClient.prefetchQuery()`.
 
+## Admin Panel
+
+- The admin panel (`app/[locale]/(protected)/admin/**`) is English-only. Write plain English string
+  literals — no `next-intl`, no message keys, no `TODO i18n` comments. It renders `dir="ltr"` and no
+  locale file has an `ADMIN` namespace.
+- Exception: a component **reused** from outside the admin tree keeps its own translations. Don't fork
+  or strip a shared component just to remove `useTranslations` — reuse beats duplication.
+
 ## Cache Invalidation (TanStack Query)
 
 - Use `setQueryData` when the server response contains the new value (e.g. mutation returns updated object).

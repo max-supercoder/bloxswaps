@@ -5,6 +5,8 @@ import {
   type UserInfo,
 } from "@bloxswaps/roblox";
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
+import { isFirstInWindow } from "../../common/utils/discord-notification";
+import { IMPERSONATION_ALERT_WINDOW_MS } from "../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
 import { NotificationService } from "../notification/notification.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
@@ -253,22 +255,30 @@ export class FriendRequestService {
       `[FriendRequest] Impersonator detected (${method}) for ${playerInfo.name} (${userId}) — ${action}`,
     );
 
-    void this.notificationService.sendDiscordNotification(
-      `**Impersonator Detected (Friend Request)**\n` +
-        `**Username:** ${playerInfo.name}\n` +
-        `**Display Name:** ${playerInfo.displayName}\n` +
-        `**Player ID:** ${userId}\n` +
-        `**Lobby Owner:** ${lobbyOwnerId}\n` +
-        `**Detection:** ${method}\n` +
-        `**Action:** ${action}`,
-      IMPERSONATION_ALERTS_WEBHOOK,
-    );
+    if (
+      // Namespaced by source: this alert reports whether the account was banned or merely declined,
+      // which a lobby sighting of the same person does not, so the two must not silence each other.
+      isFirstInWindow(
+        `impersonator:friend-request:${lobbyOwnerId}:${userId}`,
+        IMPERSONATION_ALERT_WINDOW_MS,
+      )
+    )
+      this.notificationService.queueDiscordNotification(
+        `**Impersonator Detected (Friend Request)**\n` +
+          `**Username:** ${playerInfo.name}\n` +
+          `**Display Name:** ${playerInfo.displayName}\n` +
+          `**Player ID:** ${userId}\n` +
+          `**Lobby Owner:** ${lobbyOwnerId}\n` +
+          `**Detection:** ${method}\n` +
+          `**Action:** ${action}`,
+        IMPERSONATION_ALERTS_WEBHOOK,
+      );
 
     if (!isHighConfidence) return true;
 
     await Promise.all([
       this.robloxBlockQueueService
-        .blockUserOnAllBots(userId, true)
+        .blockUserOnAllBots(userId, true, true)
         .catch((error) =>
           this.logger.error(
             `[FriendRequest] Failed to block impersonator ${userId} on all bots:`,

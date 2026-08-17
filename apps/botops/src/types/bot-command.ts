@@ -19,6 +19,7 @@ export type BotCommand =
   | { name: "cleanupAllBots" }
   | { name: "getBotInventory"; botId: Bot["id"] }
   | { name: "syncBotInventory"; botId: Bot["id"] }
+  | { name: "clearBotInventory"; botId: Bot["id"] }
   | { name: "syncAllBotInventories" }
   | { name: "triggerItemDetailsSync"; botId?: Bot["id"] }
   | { name: "updateItemImages" }

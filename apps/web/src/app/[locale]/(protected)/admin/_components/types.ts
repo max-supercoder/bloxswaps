@@ -27,6 +27,7 @@ export enum TradeTab {
 export enum UserTab {
   BALANCE = "balance-management",
   TRANSACTIONS = "transactions",
+  INVENTORY = "inventory",
   ACTIONS = "user-actions",
 }
 

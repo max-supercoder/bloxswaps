@@ -20,7 +20,8 @@ param(
   [string]$Names = '',
   [int]$Index = -1,
   [string]$Name = '',
-  [int]$Template = 1,
+  # -1 means "ask the host" - see Get-TemplateIndex; the template is not index 1 on every host
+  [int]$Template = -1,
   [string]$AndroidId = '',
   [string]$JobId = ''
 )
@@ -83,6 +84,9 @@ if ($Action -eq 'Provision') {
   # -Names arrives as one comma-joined token: ssh concatenates the remote args into a single command line.
   $requested = @($Names -split '\s*,\s*' | Where-Object { $_ })
   if (-not $requested.Count) { throw '-Action Provision requires -Names (comma-separated emulator names)' }
+  # Resolved here, not by the task: the request is the record of what was asked for, and -1 in it
+  # would reach Invoke-Provision as a real index and read the settings of an instance that cannot exist
+  if ($Template -lt 0) { $Template = Get-TemplateIndex }
   $request = [pscustomobject]@{
     jobId     = $jobId
     action    = 'provision'
@@ -96,7 +100,7 @@ elseif ($Action -eq 'Delete') {
   if ($Index -lt 0) { throw '-Action Delete requires -Index' }
   # The name is the operator's confirmation and the task re-checks it against the live instance list
   if (-not $Name) { throw '-Action Delete requires -Name' }
-  if ($Index -eq $TEMPLATE_INSTANCE_INDEX) {
+  if ($Index -eq (Get-TemplateIndex)) {
     Write-Json ([pscustomobject]@{ error = "Index $Index is the Template every emulator on this host is cloned from, so it cannot be deleted" })
     exit 0
   }

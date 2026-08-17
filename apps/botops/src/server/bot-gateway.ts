@@ -82,6 +82,7 @@ const commandSchema = z.discriminatedUnion("name", [
   z.object({ name: z.literal("cleanupAllBots") }),
   withBotId("getBotInventory"),
   withBotId("syncBotInventory"),
+  withBotId("clearBotInventory"),
   z.object({ name: z.literal("syncAllBotInventories") }),
   withOptionalBotId("triggerItemDetailsSync"),
   z.object({ name: z.literal("updateItemImages") }),

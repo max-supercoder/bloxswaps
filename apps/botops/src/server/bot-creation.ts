@@ -1,5 +1,5 @@
 import { MM2_PLACE_ID } from "@bloxswaps/common";
-import { type Bot, Prisma } from "@bloxswaps/database";
+import { type Bot, type BotCookie, Prisma } from "@bloxswaps/database";
 import { classifyRobloxFailure, type RobloxClient } from "@bloxswaps/roblox";
 import type {
   CreateBotRequest,
@@ -22,6 +22,7 @@ const createBotRequestSchema = z.object({
   // A bot can be registered before its emulator exists, so the port may be left off entirely
   adbPort: adbPortSchema.nullish(),
   placeId: z.string().min(1).nullish(),
+  lobbyOwner: z.boolean(),
 });
 
 // A scalar body has no path, and "  Expected string" reads as a bug â€” same wording as the emulators
@@ -46,7 +47,9 @@ export const parseCreateBotRequest = (value: unknown): CreateBotRequest => {
 type Account = Awaited<ReturnType<RobloxClient["getAuthenticatedUser"]>>;
 
 /** The account behind the cookie is Roblox's word to take, so its refusal is the whole story */
-const resolveAccount = async (cookie: string): Promise<Account> => {
+const resolveAccount = async (
+  cookie: BotCookie["cookie"],
+): Promise<Account> => {
   try {
     return await getRobloxClient().getAuthenticatedUser(cookie);
   } catch (error) {
@@ -118,7 +121,7 @@ const probeAfterWrite = async (
 export const createBot = async (
   request: CreateBotRequest,
 ): Promise<CreateBotResult> => {
-  const { cookie, ip, adbPort } = request;
+  const { cookie, ip, adbPort, lobbyOwner } = request;
   const account = await resolveAccount(cookie);
   const botId = String(account.id);
   const placeId = request.placeId ?? MM2_PLACE_ID;
@@ -157,7 +160,7 @@ export const createBot = async (
           placeId,
           linkCode,
           enabled: false,
-          lobbyOwner: false,
+          lobbyOwner,
         },
         select: { id: true, name: true, ip: true, adbPort: true },
       });

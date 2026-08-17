@@ -13,6 +13,7 @@ import type { CookiePreview } from "@botops/src/types/cookie-check";
 import type { HostState } from "@botops/src/types/host-state";
 import {
   Button,
+  Checkbox,
   Input,
   Label,
   ListBox,
@@ -36,15 +37,13 @@ const collectCreateProblems = ({
   adbPort,
   cookie,
   hostKey,
-  isNewHost,
   newHostIp,
   preview,
   rawAdbPort,
 }: {
-  adbPort: number;
+  adbPort: NonNullable<Bot["adbPort"]>;
   cookie: BotCookie["cookie"];
-  hostKey: string;
-  isNewHost: boolean;
+  hostKey: Bot["ip"] | typeof ADD_NEW_HOST | null;
   newHostIp: Bot["ip"];
   preview: CookiePreview | undefined;
   rawAdbPort: string;
@@ -69,9 +68,9 @@ const collectCreateProblems = ({
     );
   }
 
-  if (hostKey.length === 0) problems.push("Pick a host, or add a new one.");
+  if (hostKey === null) problems.push("Pick a host, or add a new one.");
 
-  if (isNewHost) {
+  if (hostKey === ADD_NEW_HOST) {
     if (newHostIp.length === 0) {
       problems.push("Type the new host's ip.");
     } else if (!HOST_IP_PATTERN.test(newHostIp)) {
@@ -172,17 +171,20 @@ export function CreateBotDialog({
   initialIp,
   onClose,
 }: CreateBotDialogProps) {
-  const [hostKey, setHostKey] = useState(initialIp ?? "");
+  const [hostKey, setHostKey] = useState<
+    Bot["ip"] | typeof ADD_NEW_HOST | null
+  >(initialIp ?? null);
   const [rawNewIp, setRawNewIp] = useState("");
   const [rawCookie, setRawCookie] = useState("");
   const [rawAdbPort, setRawAdbPort] = useState("");
   const [rawPlaceId, setRawPlaceId] = useState("");
+  const [lobbyOwner, setLobbyOwner] = useState<Bot["lobbyOwner"]>(true);
   const create = useCreateBot();
   const check = useCheckCookie();
   const { data: fleet } = useFleet();
 
   const isNewHost = hostKey === ADD_NEW_HOST;
-  const ip = isNewHost ? rawNewIp.trim() : hostKey.trim();
+  const ip = (isNewHost ? rawNewIp : (hostKey ?? "")).trim();
   const adbPort = Number.parseInt(rawAdbPort, 10);
   const cookie = rawCookie.trim();
   const placeId = rawPlaceId.trim();
@@ -192,7 +194,6 @@ export function CreateBotDialog({
     adbPort,
     cookie,
     hostKey,
-    isNewHost,
     newHostIp: rawNewIp.trim(),
     preview: check.data,
     rawAdbPort,
@@ -225,6 +226,7 @@ export function CreateBotDialog({
         ip,
         adbPort: rawAdbPort.trim().length > 0 ? adbPort : null,
         placeId: placeId.length > 0 ? placeId : undefined,
+        lobbyOwner,
       },
       { onSuccess: onClose },
     );
@@ -363,6 +365,24 @@ export function CreateBotDialog({
               Defaults to MM2 ({MM2_PLACE_ID}), the place the whole fleet runs.
             </p>
 
+            <Checkbox
+              className="gap-2"
+              isSelected={lobbyOwner}
+              onChange={setLobbyOwner}
+            >
+              <Checkbox.Control className="size-[13px] rounded-[3px]">
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <Checkbox.Content>
+                <span className={FIELD_LABEL}>Lobby owner</span>
+              </Checkbox.Content>
+            </Checkbox>
+            <p className={NOTE}>
+              A lobby owner hosts the lobby traders are sent to, so it takes
+              their friend requests and its VIP server is re-checked on every
+              reconnect. Uncheck it for a bot that only trades.
+            </p>
+
             <div className="flex flex-col gap-1.5 rounded-md border border-border bg-surface px-[11px] py-2.5">
               <span className={FIELD_LABEL}>What this does</span>
               <p className="text-[11px] text-muted leading-[1.5]">
@@ -390,7 +410,7 @@ export function CreateBotDialog({
 
           <Modal.Footer className="flex-row items-center justify-end gap-2">
             <span className="me-auto text-[11px] text-muted">
-              {hostKey.length === 0
+              {hostKey === null
                 ? "No host chosen"
                 : isNewHost
                   ? `New host ${rawNewIp.trim() || "…"}${

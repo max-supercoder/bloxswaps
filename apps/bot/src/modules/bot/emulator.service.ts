@@ -174,31 +174,27 @@ export class EmulatorService {
 
   // An instance owns the whole 32-port block from its stable port, and MuMu falls back to a later
   // port in that block when the first is busy — so a bot wired to any of them is on this instance.
-  private async assertNoBotWired(
+  private async unwireBotsOn(
     ip: Bot["ip"],
     index: EmulatorInstance["index"],
-  ): Promise<void> {
+  ): Promise<Pick<Bot, "name">[]> {
     const stablePort =
       EMULATOR_ADB_PORT_BASE + EMULATOR_ADB_PORT_STRIDE * index;
-    const wired = await this.prisma.bot.findFirst({
+
+    return this.prisma.bot.updateManyAndReturn({
       where: {
         ip,
         adbPort: { gte: stablePort, lt: stablePort + EMULATOR_ADB_PORT_STRIDE },
       },
-      select: { name: true, adbPort: true },
+      data: { adbPort: null },
+      select: { name: true },
     });
-
-    if (wired)
-      throw new Error(
-        `Bot ${wired.name} is wired to ${ip}:${wired.adbPort}, which belongs to emulator ${index} — rewire or remove that bot before deleting it`,
-      );
   }
 
   /**
-   * Wipes an instance off the host. Refused while any bot row points into its adb block: the roster
-   * is the only place that knows an emulator is in use, and a bot left pointing at a deleted one has
-   * nothing to reconnect to. `name` is the operator's confirmation, re-checked host-side against the
-   * live instance list, so an index that has since become another emulator deletes nothing.
+   * Wipes an instance off the host. `name` is the operator's confirmation, re-checked host-side
+   * against the live instance list. Bots pointing into the instance's adb block are unwired once the
+   * host has queued the job, so a refused delete leaves the roster untouched.
    */
   async delete(
     ip: Bot["ip"],
@@ -208,7 +204,6 @@ export class EmulatorService {
     this.assertHost(ip);
     this.assertIndex(index);
     this.assertName(name);
-    await this.assertNoBotWired(ip, index);
 
     const job = validateProvisionJob(
       await this.runHostScript(ip, [
@@ -224,6 +219,13 @@ export class EmulatorService {
     this.logger.warn(
       `Deleting emulator ${index} (${name}) on ${ip} as job ${job.jobId}`,
     );
+
+    const unwired = await this.unwireBotsOn(ip, index);
+    if (unwired.length > 0)
+      this.logger.warn(
+        `Unwired ${unwired.map((bot) => bot.name).join(", ")} from emulator ${index} on ${ip}`,
+      );
+
     return job;
   }
 

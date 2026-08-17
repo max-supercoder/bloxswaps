@@ -17,6 +17,7 @@ import type { Bot } from "@bloxswaps/database";
 import { CookiesPanel } from "@botops/src/components/bot/cookies-panel";
 import { LobbyPanel } from "@botops/src/components/bot/lobby-panel";
 import { TradePanel } from "@botops/src/components/bot/trade-panel";
+import { BotPicker } from "@botops/src/components/emulators/bot-picker";
 import { FIX_ICONS } from "@botops/src/components/fix-icons";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
@@ -32,6 +33,7 @@ import {
 } from "@botops/src/constants/status";
 import { useSetBotEnabled } from "@botops/src/hooks/bots/useBotMutations";
 import { useRunCommand } from "@botops/src/hooks/commands/useCommandMutations";
+import { useUnwireBot } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import { useBot, useFleet } from "@botops/src/hooks/fleet/useFleetQuery";
 import { useOperator } from "@botops/src/hooks/operator/useOperatorQuery";
 import type { AccessGate } from "@botops/src/lib/access";
@@ -72,10 +74,12 @@ import {
   ArrowsClockwiseIcon,
   BroomIcon,
   CookieIcon,
+  EraserIcon,
   FileTextIcon,
   FirstAidKitIcon,
   GameControllerIcon,
   KeyIcon,
+  LinkBreakIcon,
   MonitorArrowUpIcon,
   PlugsConnectedIcon,
   ProhibitInsetIcon,
@@ -361,11 +365,13 @@ function GatedButton({
 
 function BotHeader({
   bot,
+  fleet,
   host,
   status,
   role,
 }: {
   bot: BotState;
+  fleet: BotState[];
   host: HostState;
   status: BotStatus;
   role: OperatorRole;
@@ -419,6 +425,18 @@ function BotHeader({
         <ArrowLeftIcon size={13} />
         Fleet
       </Button>
+
+      {/* Beside the way back, because it is the same move: the next bot is usually already named */}
+      <div className="w-[200px]">
+        <BotPicker
+          botId={bot.botId}
+          bots={fleet}
+          label="Open another bot"
+          onPick={(next) => {
+            if (next !== bot.botId) router.push(ROUTES.bot(next));
+          }}
+        />
+      </div>
 
       {/* The ring is the status read before any label — the chip beside it only names it */}
       <div className="flex items-center gap-2.5">
@@ -749,6 +767,7 @@ function ActionsPanel({
   role: OperatorRole;
 }) {
   const runCommand = useRunCommand();
+  const unwire = useUnwireBot();
   const openConfirm = useOverlaysStore((state) => state.openConfirm);
 
   const lists = bot.snapshot?.lists ?? null;
@@ -857,6 +876,73 @@ function ActionsPanel({
         runCommand.mutate({ name: "syncBotInventory", botId: bot.botId }),
     },
     {
+      label: "Clear inventory",
+      icon: EraserIcon,
+      // Not commandGate: a disabled bot — the only kind this runs on — usually has no snapshot
+      gate:
+        adminGate(
+          canRun(role, "clearBotInventory"),
+          "Clearing the inventory",
+        ) ??
+        (bot.enabled
+          ? {
+              title: "Bot is enabled",
+              body: `${bot.name} still syncs, so its snapshot is live stock — disable it first`,
+            }
+          : null),
+      run: () =>
+        openConfirm({
+          title: `Clear ${bot.name}'s inventory?`,
+          sub: "Empties the redis snapshot this bot still counts towards site stock, then republishes the quantity of every item it held.",
+          cta: "Clear inventory",
+          impacts: [
+            {
+              text: "Site stock drops by everything this bot was holding",
+              severity: "warn",
+            },
+            {
+              text: "Nothing on the emulator is touched — enabling it and syncing puts the snapshot back",
+              severity: "ok",
+            },
+          ],
+          onRun: () =>
+            runCommand.mutate({
+              name: "clearBotInventory",
+              botId: bot.botId,
+            }),
+        }),
+    },
+    {
+      label: "Unwire emulator",
+      icon: LinkBreakIcon,
+      // Writes the bot row, so it needs no live bot and no host — only the roster
+      gate:
+        adminGate(isAdmin(role), "Unwiring a bot") ??
+        (bot.adbPort === null
+          ? {
+              title: "Nothing wired",
+              body: `${bot.name} already points at no emulator`,
+            }
+          : null),
+      run: () =>
+        openConfirm({
+          title: `Unwire ${bot.name}?`,
+          sub: `Clears its adb port, so ${bot.name} stops driving the emulator on ${formatHostPort(host.label, bot.adbPort)} and that instance is free for another bot.`,
+          cta: "Unwire bot",
+          impacts: [
+            {
+              text: "The reconnect loop stops dialling that emulator — the bot cannot come back online until it is wired again",
+              severity: "danger",
+            },
+            {
+              text: "Nothing on the emulator is touched; it keeps running whatever it was running",
+              severity: "ok",
+            },
+          ],
+          onRun: () => unwire.mutate(bot.botId),
+        }),
+    },
+    {
       label: "Reset VIP server",
       icon: KeyIcon,
       gate: commandGate(
@@ -947,7 +1033,13 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <BotHeader bot={bot} host={host} role={role} status={status} />
+      <BotHeader
+        bot={bot}
+        fleet={fleet.bots}
+        host={host}
+        role={role}
+        status={status}
+      />
 
       {/* Never behind a tab: it is the answer the operator opened this page for */}
       <DiagnosisPanel

@@ -18,7 +18,7 @@ import {
   getSiteItemsCached,
 } from "@web/src/lib/api/inventory";
 import {
-  getItemHoldersCached,
+  // getItemHoldersCached,
   getValueSheetItemsCached,
 } from "@web/src/lib/api/itemDatabase";
 import { getPageContent } from "@web/src/lib/api/public-content";
@@ -327,15 +327,14 @@ export default async function ItemDetailPage({
     locale,
     namespace: "PAGES.VALUE_SHEET.DETAIL_PAGE",
   });
-  const [similar, priceHistory, tradeVolume, prediction, holders] =
-    await Promise.all([
-      getSimilar(items, item),
-      getPriceHistoryCached(item.id),
-      getTradeVolumeCached(item.id),
-      getPricePredictionCached(item.id),
-      // Non-critical widget — never let a holders fetch failure fail the page prerender
-      getItemHoldersCached(item.id).catch(() => null),
-    ]);
+  const [similar, priceHistory, tradeVolume, prediction] = await Promise.all([
+    getSimilar(items, item),
+    getPriceHistoryCached(item.id),
+    getTradeVolumeCached(item.id),
+    getPricePredictionCached(item.id),
+    // Non-critical widget — never let a holders fetch failure fail the page prerender
+    // getItemHoldersCached(item.id).catch(() => null),
+  ]);
   const name = itemSeoName(item);
 
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -374,7 +373,7 @@ export default async function ItemDetailPage({
         priceHistory={priceHistory}
         tradeVolume={tradeVolume}
         prediction={prediction}
-        holders={holders}
+        // holders={holders}
         breadcrumbs={
           <Breadcrumbs
             items={breadcrumbItems}
