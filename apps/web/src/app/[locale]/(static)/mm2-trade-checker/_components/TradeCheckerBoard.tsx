@@ -52,7 +52,8 @@ function SidePanel({
       <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-2 sm:gap-2">
         {slots.map((slot, index) => (
           <TradeSlot
-            key={`${side}-${slot?.item.id || "empty"}-${index}`}
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed set of slots written in place, so position is the identity
+            key={`${side}-${index}`}
             slot={slot}
             onClick={() => onSlotClick(side, index)}
           />

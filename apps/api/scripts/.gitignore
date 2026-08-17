@@ -1,0 +1,4 @@
+# Emitted by tsc when running these one-off scripts — the .ts files are the source
+*.js
+*.js.map
+*.d.ts
