@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { useDebounce } from "use-debounce";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
+import { adminRoute } from "../../routes";
 import { FIELD_INPUT_CLASS } from "../fields";
 import { POST_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from "./constants";
 import StatusBadge from "./StatusBadge";
@@ -190,7 +191,7 @@ export default function BlogList() {
 
         <Button
           className="bg-btn-grad border border-accent text-white"
-          onPress={() => router.push("/admin/blog/new")}
+          onPress={() => router.push(adminRoute("/admin/blog/new"))}
         >
           <PlusIcon size={16} weight="bold" />
           New Post
@@ -233,7 +234,9 @@ export default function BlogList() {
                 key={post.id}
                 className="grid w-full grid-cols-[2.4fr_1fr_1fr_0.8fr_0.9fr_0.9fr] items-center gap-3 border-b border-border/20 px-4 py-3 text-left transition-colors hover:bg-surface/50"
                 type="button"
-                onClick={() => router.push(`/admin/blog/${post.id}`)}
+                onClick={() =>
+                  router.push(adminRoute(`/admin/blog/${post.id}`))
+                }
               >
                 <div className="truncate text-sm font-bold text-white">
                   {source?.title ?? "Untitled"}

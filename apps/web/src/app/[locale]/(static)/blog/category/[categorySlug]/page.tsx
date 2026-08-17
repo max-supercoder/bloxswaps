@@ -10,7 +10,7 @@ import {
   generateCanonicalUrl,
   generateHreflangAlternates,
 } from "@web/src/utils/seo";
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "next-intl";
@@ -246,7 +246,7 @@ export default async function CategoryPage({
             {pagePosts.map((post) => (
               <BlogPostCard
                 key={post.id}
-                href={`/${localePrefix}blog/${post.slug}`}
+                href={`/${localePrefix}blog/${post.slug}` as Route}
                 title={post.title}
                 description={post.excerpt}
                 imageUrl={post.featuredImageUrl}

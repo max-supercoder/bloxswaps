@@ -6,6 +6,7 @@ import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { useAdminStore } from "@web/src/stores/admin";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "motion/react";
+import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -14,6 +15,7 @@ import {
   Z_INDEX,
 } from "../constants";
 import { filterByRoles } from "../permissions";
+import { adminRoute } from "../routes";
 import Sidebar from "../Sidebar";
 import type { MainTab } from "../types";
 import AdminHeader from "./AdminHeader";
@@ -50,7 +52,8 @@ export default function AdminLayoutClient({
   // signed-in admins who opened an admin URL in a new tab. The server layout is the real gate.
   useEffect(() => {
     if (!isInitialized) return;
-    if (!isAuthenticated || !hasPanelAccess) router.push("/trade-mm2");
+    // Not an admin path, and locale-less like the rest — same reason it needs the cast.
+    if (!isAuthenticated || !hasPanelAccess) router.push("/trade-mm2" as Route);
   }, [isInitialized, isAuthenticated, hasPanelAccess, router]);
 
   // Close mobile menu on resize
@@ -85,7 +88,7 @@ export default function AdminLayoutClient({
     if (!fallback) return;
     if (navigationItems.some((item) => item.key === requestedTab)) return;
 
-    router.replace(`/admin/${fallback.key}`);
+    router.replace(adminRoute(`/admin/${fallback.key}`));
   }, [navigationItems, requestedTab, router]);
 
   if (!isAuthenticated || !hasPanelAccess) {
@@ -93,7 +96,7 @@ export default function AdminLayoutClient({
   }
 
   const handleTabChange = (tab: string) => {
-    router.push(`/admin/${tab}`);
+    router.push(adminRoute(`/admin/${tab}`));
     if (mobileMenuOpen) {
       setMobileMenuOpen(false);
     }

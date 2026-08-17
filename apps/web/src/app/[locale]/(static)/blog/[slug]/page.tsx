@@ -356,7 +356,9 @@ export default async function BlogPostPage({
                         <Link
                           key={author.id}
                           className="flex items-center group/author"
-                          href={`/${localePrefix}author/${author.slug}`}
+                          href={
+                            `/${localePrefix}author/${author.slug}` as Route
+                          }
                         >
                           {/* The name carries the byline, so an author without an avatar is still
                               credited — previously the whole byline hung on the image existing. */}

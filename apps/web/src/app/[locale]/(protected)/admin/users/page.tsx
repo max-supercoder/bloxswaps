@@ -14,6 +14,7 @@ import UserSearchModal from "../_components/content/users/UserSearchModal";
 import UserSelectionBar from "../_components/content/users/UserSelectionBar";
 import UserTransactions from "../_components/content/users/UserTransactions";
 import { filterByRoles } from "../_components/permissions";
+import { adminRoute } from "../_components/routes";
 import TabNavigation from "../_components/TabNavigation";
 import { UserTab } from "../_components/types";
 
@@ -33,7 +34,7 @@ export default function UsersPage() {
     requestedTab;
 
   const handleTabChange = (tab: string) => {
-    router.push(`/admin/users?tab=${tab}`);
+    router.push(adminRoute(`/admin/users?tab=${tab}`));
   };
 
   return (

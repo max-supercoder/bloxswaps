@@ -10,6 +10,7 @@ import ItemGroupManagement from "../_components/content/system/ItemGroupManageme
 import PriceManagement from "../_components/content/system/PriceManagement";
 import TradingManagement from "../_components/content/system/TradingManagement";
 import { filterByRoles } from "../_components/permissions";
+import { adminRoute } from "../_components/routes";
 import TabNavigation from "../_components/TabNavigation";
 import { SystemTab } from "../_components/types";
 
@@ -31,7 +32,7 @@ export default function SystemPage() {
     requestedTab;
 
   const handleTabChange = (tab: string) => {
-    router.push(`/admin/system?tab=${tab}`);
+    router.push(adminRoute(`/admin/system?tab=${tab}`));
   };
 
   return (

@@ -6,6 +6,7 @@ import { useContentOverviewQuery } from "@web/src/hooks/admin/useContentQueries"
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
+import { adminRoute } from "../../routes";
 
 // Rounded to the nearest whole percent — the tile has no room for decimals and nobody reads them.
 const percentOf = (part: number, total: number) =>
@@ -144,7 +145,9 @@ export default function Dashboard() {
               <ActivityRow
                 key={entry.id}
                 entry={entry}
-                onOpen={() => router.push(`/admin/blog/${entry.postId}`)}
+                onOpen={() =>
+                  router.push(adminRoute(`/admin/blog/${entry.postId}`))
+                }
               />
             ))
           )}

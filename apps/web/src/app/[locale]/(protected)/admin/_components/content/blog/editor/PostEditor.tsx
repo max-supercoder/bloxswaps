@@ -52,6 +52,7 @@ import {
 } from "@web/src/hooks/admin/useContentQueries";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { adminRoute } from "../../../routes";
 import {
   CharacterCount,
   DateTimeField,
@@ -515,7 +516,7 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
     deletePost.mutate(postId, {
       onSuccess: () => {
         toast.success("Post deleted");
-        router.push("/admin/blog");
+        router.push(adminRoute("/admin/blog"));
       },
     });
 
@@ -567,7 +568,7 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
           <Button
             size="sm"
             variant="ghost"
-            onPress={() => router.push("/admin/blog")}
+            onPress={() => router.push(adminRoute("/admin/blog"))}
           >
             <CaretLeftIcon size={14} weight="bold" />
             Blog

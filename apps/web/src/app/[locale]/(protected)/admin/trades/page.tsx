@@ -5,7 +5,6 @@ import { useAdminStore } from "@web/src/stores/admin";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-
 import { TRADE_TAB_ITEMS } from "../_components/constants";
 import SearchTradeById from "../_components/content/trades/SearchTradeById";
 import UserTrades from "../_components/content/trades/UserTrades";
@@ -13,6 +12,7 @@ import NoUserSelected from "../_components/content/users/NoUserSelected";
 import UserSearchModal from "../_components/content/users/UserSearchModal";
 import UserSelectionBar from "../_components/content/users/UserSelectionBar";
 import { filterByRoles } from "../_components/permissions";
+import { adminRoute } from "../_components/routes";
 import TabNavigation from "../_components/TabNavigation";
 import { TradeTab } from "../_components/types";
 
@@ -32,7 +32,7 @@ export default function TradesPage() {
     requestedTab;
 
   const handleTabChange = (tab: string) => {
-    router.push(`/admin/trades?tab=${tab}`);
+    router.push(adminRoute(`/admin/trades?tab=${tab}`));
   };
 
   return (

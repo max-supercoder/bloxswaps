@@ -11,7 +11,7 @@ import {
   generateCanonicalUrl,
   generateHreflangAlternates,
 } from "@web/src/utils/seo";
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -194,7 +194,7 @@ export default async function TagPage({
           {pagePosts.map((post) => (
             <BlogPostCard
               key={post.id}
-              href={`/${localePrefix}blog/${post.slug}`}
+              href={`/${localePrefix}blog/${post.slug}` as Route}
               title={post.title}
               description={post.excerpt}
               imageUrl={post.featuredImageUrl}

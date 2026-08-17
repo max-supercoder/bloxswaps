@@ -19,6 +19,7 @@ import {
 } from "@web/src/hooks/admin/useContentQueries";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { adminRoute } from "../../../routes";
 import {
   FIELD_INPUT_CLASS,
   FIELD_LABEL_CLASS,
@@ -77,7 +78,7 @@ export default function CreatePost() {
       {
         onSuccess: (post) => {
           toast.success("Post created");
-          router.push(`/admin/blog/${post.id}`);
+          router.push(adminRoute(`/admin/blog/${post.id}`));
         },
       },
     );
@@ -88,7 +89,7 @@ export default function CreatePost() {
         <Button
           size="sm"
           variant="ghost"
-          onPress={() => router.push("/admin/blog")}
+          onPress={() => router.push(adminRoute("/admin/blog"))}
         >
           <CaretLeftIcon size={14} weight="bold" />
           Blog
@@ -206,7 +207,7 @@ export default function CreatePost() {
               <button
                 className="font-semibold text-accent hover:underline"
                 type="button"
-                onClick={() => router.push("/admin/authors")}
+                onClick={() => router.push(adminRoute("/admin/authors"))}
               >
                 author
               </button>
@@ -216,7 +217,7 @@ export default function CreatePost() {
               <button
                 className="font-semibold text-accent hover:underline"
                 type="button"
-                onClick={() => router.push("/admin/categories")}
+                onClick={() => router.push(adminRoute("/admin/categories"))}
               >
                 category
               </button>

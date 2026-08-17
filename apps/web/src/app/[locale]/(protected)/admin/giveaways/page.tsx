@@ -7,6 +7,7 @@ import { GIVEAWAY_TAB_ITEMS } from "../_components/constants";
 import CreateGiveaway from "../_components/content/giveaways/CreateGiveaway";
 import ManageGiveaways from "../_components/content/giveaways/ManageGiveaways";
 import { filterByRoles } from "../_components/permissions";
+import { adminRoute } from "../_components/routes";
 import TabNavigation from "../_components/TabNavigation";
 import { GiveawayTab } from "../_components/types";
 
@@ -25,7 +26,7 @@ export default function GiveawaysPage() {
     requestedTab;
 
   const handleTabChange = (tab: string) => {
-    router.push(`/admin/giveaways?tab=${tab}`);
+    router.push(adminRoute(`/admin/giveaways?tab=${tab}`));
   };
 
   return (
