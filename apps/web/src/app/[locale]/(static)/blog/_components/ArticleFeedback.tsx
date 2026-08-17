@@ -52,6 +52,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
         event("article_feedback_view", {
           article_slug: slug,
           locale,
+          feedback_views: 1,
         });
 
         observer.disconnect();
@@ -75,6 +76,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
       article_slug: slug,
       locale,
       verdict: next,
+      feedback_clicks: 1,
     });
   };
 
