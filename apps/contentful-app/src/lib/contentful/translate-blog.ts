@@ -272,6 +272,11 @@ interface TypeConfig {
   livePath?: (slug: NonNullable<CmaEntryFields["slug"]>["en-US"]) => string;
 }
 
+// Every Latin-script locale lands at 120–160 characters, but ja/ko carry the
+// same description in ~two-thirds of them. Holding a translation to the English
+// floor dropped the field outright, which costs more SEO than a short one.
+const SEO_META_DESCRIPTION_ATTACH: [number, number] = [60, 160];
+
 const CONFIGS: Record<ContentTypeId, TypeConfig> = {
   blog: {
     contentType: "blog",
@@ -353,6 +358,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
         kind: "text",
         maxLength: 160,
         window: [120, 160],
+        attachRange: SEO_META_DESCRIPTION_ATTACH,
         label: "category SEO meta description",
       },
     ],
@@ -406,6 +412,7 @@ const CONFIGS: Record<ContentTypeId, TypeConfig> = {
         kind: "text",
         maxLength: 160,
         window: [120, 160],
+        attachRange: SEO_META_DESCRIPTION_ATTACH,
         label: "author SEO meta description",
       },
     ],
