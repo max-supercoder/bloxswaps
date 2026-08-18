@@ -54,7 +54,3 @@ export const JOB_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
 // (z.string().ip({ version: "v4" })); this only stops a misspelled ip leaving the dialog
 export const HOST_IP_PATTERN =
   /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
-
-// What Bot.ip carries when no host owns the bot — the column is non-nullable with this as its Prisma
-// default, so unwiring resets to it rather than clearing it
-export const UNWIRED_BOT_IP = "127.0.0.1";

@@ -1,5 +1,5 @@
+import { UNWIRED_BOT_IP } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
-import { UNWIRED_BOT_IP } from "@botops/src/constants/emulators";
 import type { BotWiring, EmulatorAdbProbe } from "@botops/src/types/emulator";
 import { releaseAdbPort } from "./adb-port";
 import { probeEmulatorAdb } from "./emulators";

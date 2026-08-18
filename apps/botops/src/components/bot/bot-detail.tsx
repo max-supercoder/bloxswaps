@@ -10,6 +10,7 @@ import {
   MAX_TRADE_TIMEOUT,
   MM2_PLACE_ID,
   ROBLOX_UNBLOCK_RATE_LIMIT,
+  UNWIRED_BOT_IP,
   WS_HEARTBEAT_INTERVAL,
   WS_MAX_MISSED_PONGS,
 } from "@bloxswaps/common";
@@ -24,7 +25,6 @@ import { EmptyState } from "@botops/src/components/ui/empty-state";
 import { Meter } from "@botops/src/components/ui/meter";
 import { Panel } from "@botops/src/components/ui/panel";
 import { MIN_COOKIE_ROTATION } from "@botops/src/constants/cookies";
-import { UNWIRED_BOT_IP } from "@botops/src/constants/emulators";
 import { ROUTES } from "@botops/src/constants/nav";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import {
@@ -1079,7 +1079,7 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
               <Tabs.Indicator />
             </Tabs.Tab>
             {/* Redis + Postgres, so it reads the same whether the bot is up or not */}
-            <Tabs.Tab id="inventory">
+            <Tabs.Tab id="inventory" isDisabled={!isAdmin(role)}>
               Inventory
               <Tabs.Indicator />
             </Tabs.Tab>

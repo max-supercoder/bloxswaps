@@ -84,7 +84,8 @@ export function InventoryPanel({ botId }: { botId: Bot["id"] }) {
   }
   if (!data) return <EmptyState message="Reading the inventory snapshot…" />;
 
-  if (data.items.length === 0) {
+  // Only when redis held nothing at all - an unknown-only snapshot still has something to report
+  if (data.items.length === 0 && data.unknownItemIds.length === 0) {
     return (
       <EmptyState message="This bot holds nothing. The snapshot in redis is empty, which is also what a cleared inventory looks like." />
     );
