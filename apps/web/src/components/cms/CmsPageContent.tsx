@@ -3,7 +3,6 @@ import type {
   PublicPostResponseDto,
 } from "@bloxswaps/dto";
 import {
-  type TiptapNode,
   TiptapRenderer,
   tiptapToPlainText,
 } from "@web/src/app/[locale]/(static)/blog/_components/TiptapRenderer";
@@ -32,9 +31,7 @@ export default async function CmsPageContent({
   children?: ReactNode;
 }) {
   const page = await getPageContent(path, locale);
-  const hasBody = Boolean(
-    (page?.body as { content?: unknown[] })?.content?.length,
-  );
+  const hasBody = Boolean(page?.body?.content?.length);
   // Without a heading there is nowhere to put a FAQ list, so those pages render copy only.
   const faqs = faqHeading ? (page?.faqs ?? []) : [];
 
@@ -74,7 +71,7 @@ function faqPageSchema(faqs: PublicPageResponseDto["faqs"]) {
       name: faq.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: tiptapToPlainText(faq.answer as TiptapNode),
+        text: tiptapToPlainText(faq.answer),
       },
     })),
   };

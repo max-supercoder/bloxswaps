@@ -270,12 +270,19 @@ export default function PageContent() {
     );
   };
 
-  // Reload the form whenever a different page or locale is looked up.
+  // Reload the form whenever a different page or locale is looked up — keyed on what was asked
+  // for, not on the fetched object. `translation` is a fresh object on every refetch, and the
+  // query sets no staleTime, so a window refocus used to reset the form over unsaved edits.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the effect must reload when a different row loads, not when its fields change under a refetch
   useEffect(() => {
-    setMetaTitle(translation?.metaTitle ?? "");
-    setMetaDescription(translation?.metaDescription ?? "");
-    setBody((translation?.body as TiptapDocument) ?? EMPTY_DOC);
-  }, [translation]);
+    const current = page?.translations.find(
+      (row) => row.locale === activeLocale,
+    );
+
+    setMetaTitle(current?.metaTitle ?? "");
+    setMetaDescription(current?.metaDescription ?? "");
+    setBody((current?.body as TiptapDocument) ?? EMPTY_DOC);
+  }, [lookupUrl, activeLocale, page?.id]);
 
   // Meta and copy share one endpoint, so both buttons send the whole translation — saving one
   // must not blank the other.

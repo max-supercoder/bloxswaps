@@ -4,6 +4,7 @@ import {
   isMediaImageMimeType,
   MEDIA_EXTENSIONS,
   MEDIA_MAX_UPLOAD_BYTES,
+  type MediaImageMimeType,
   slugifyName,
 } from "@bloxswaps/common";
 import {
@@ -13,6 +14,24 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { MEDIA_CACHE_CONTROL, MEDIA_KEY_PREFIX } from "./media.constants";
+
+// Every accepted format has a fixed signature, so the buffer can be checked against the type the
+// client claimed. Without this the MIME header alone decides what gets stored, and it is trivially
+// spoofable — an HTML document announced as image/png would be written behind an image URL.
+const MAGIC_BYTES: Record<MediaImageMimeType, (buffer: Buffer) => boolean> = {
+  "image/png": (b) =>
+    b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+  "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/gif": (b) => b.subarray(0, 6).toString("ascii").startsWith("GIF8"),
+  // RIFF container with a WEBP fourCC at offset 8.
+  "image/webp": (b) =>
+    b.subarray(0, 4).toString("ascii") === "RIFF" &&
+    b.subarray(8, 12).toString("ascii") === "WEBP",
+  // ISO base media file, brand at offset 8 — "avif" for a still, "avis" for a sequence.
+  "image/avif": (b) =>
+    b.subarray(4, 8).toString("ascii") === "ftyp" &&
+    ["avif", "avis"].includes(b.subarray(8, 12).toString("ascii")),
+};
 
 /**
  * Uploads editor images to the same bucket the Contentful re-host script writes to, so blog media
@@ -74,6 +93,11 @@ export class MediaService {
 
     if (!isMediaImageMimeType(file.mimetype))
       throw new BadRequestException(`${file.mimetype} is not an image type`);
+
+    if (!MAGIC_BYTES[file.mimetype](file.buffer))
+      throw new BadRequestException(
+        `File contents are not a valid ${file.mimetype} image`,
+      );
 
     const key = this.objectKey(file.originalname, file.mimetype);
     const publicUrl = this.requireConfig("S3_PUBLIC_URL").replace(/\/+$/, "");

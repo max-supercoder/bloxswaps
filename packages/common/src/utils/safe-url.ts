@@ -7,10 +7,21 @@
 const LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 const IMAGE_PROTOCOLS = new Set(["http:", "https:"]);
 
-// Site-relative forms carry no protocol to abuse. A protocol-relative "//evil.com" is excluded
-// deliberately — it reads as a path but resolves to another origin.
-const isRelative = (url: string) =>
-  (url.startsWith("/") && !url.startsWith("//")) || url.startsWith("#");
+// Site-relative forms carry no protocol to abuse, but the shape alone cannot tell them apart from
+// the ones that escape the origin: a browser folds backslashes into slashes, so "/\evil.com" reads
+// as a path and lands on another site, exactly as protocol-relative "//evil.com" does. Resolve
+// against a base no real URL can claim and require the origin to survive.
+const RELATIVE_URL_BASE = "https://relative.invalid";
+
+const isRelative = (url: string) => {
+  if (!url.startsWith("/") && !url.startsWith("#")) return false;
+
+  try {
+    return new URL(url, RELATIVE_URL_BASE).origin === RELATIVE_URL_BASE;
+  } catch {
+    return false;
+  }
+};
 
 const hasAllowedProtocol = (url: string, allowed: Set<string>) => {
   try {

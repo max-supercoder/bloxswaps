@@ -6,6 +6,7 @@ import {
   safeImageUrl,
   safeLinkUrl,
 } from "@bloxswaps/common";
+import type { TiptapNode } from "@bloxswaps/dto";
 import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
 import env from "@web/env.mts";
 import type { Route } from "next";
@@ -13,18 +14,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export interface TiptapMark {
-  type: string;
-  attrs?: Record<string, unknown> | null;
-}
-
-export interface TiptapNode {
-  type?: string;
-  text?: string;
-  attrs?: Record<string, unknown> | null;
-  content?: TiptapNode[];
-  marks?: TiptapMark[];
-}
+// The document contract lives in the DTO package so the payload and this renderer cannot drift.
+export type { TiptapMark, TiptapNode } from "@bloxswaps/dto";
 
 // Fallback layout box for images migrated before dimensions were recorded. The real image is
 // still served at its natural size — this only reserves space, and `h-auto` corrects the ratio.
@@ -140,9 +131,13 @@ function LinkMark({
   const safeHref = safeLinkUrl(href);
   if (!safeHref) return <>{children}</>;
 
-  // Origin comparison, not a prefix match: "https://bloxswaps.com.evil.com" starts with the site
-  // domain but is somebody else entirely.
-  const isInternal = safeHref.startsWith("/") || isSiteOrigin(safeHref);
+  // A bare fragment addresses this very document, so it navigates in place like any other internal
+  // link. Origin comparison, not a prefix match: "https://bloxswaps.com.evil.com" starts with the
+  // site domain but is somebody else entirely.
+  const isInternal =
+    safeHref.startsWith("/") ||
+    safeHref.startsWith("#") ||
+    isSiteOrigin(safeHref);
   const className =
     "text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline";
 

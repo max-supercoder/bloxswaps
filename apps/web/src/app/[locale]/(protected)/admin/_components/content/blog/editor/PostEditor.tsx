@@ -467,21 +467,31 @@ export default function PostEditor({ postId }: { postId: Post["id"] }) {
   );
 
   // Locale-independent fields, so they reload with the post rather than the translation.
+  // Keyed on the loaded row's id, not the fetched object: the id is undefined until the query
+  // resolves, so the form fills once the data lands, and it stays the same across background
+  // refetches, so a window refocus cannot reset the form over unsaved edits.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the effect must reload when a different row loads, not when its fields change under a refetch
   useEffect(() => {
     setCoverUrl(post?.featuredImageUrl ?? "");
     setCoverAlt(post?.featuredImageAlt ?? "");
     setScheduledFor(post?.scheduledFor ? new Date(post.scheduledFor) : null);
-  }, [post]);
+  }, [post?.id]);
 
-  // Load the selected locale's translation into the form.
+  // Load the requested locale's translation into the form, keyed on which locale was asked for
+  // rather than on the fetched object — same reason as above.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the effect must reload when a different row loads, not when its fields change under a refetch
   useEffect(() => {
-    setTitle(translation?.title ?? "");
-    setSlug(translation?.slug ?? "");
-    setExcerpt(translation?.excerpt ?? "");
-    setMetaTitle(translation?.metaTitle ?? "");
-    setMetaDescription(translation?.metaDescription ?? "");
-    setBody((translation?.body as TiptapDocument) ?? EMPTY_DOC);
-  }, [translation]);
+    const current = post?.translations.find(
+      (row) => row.locale === activeLocale,
+    );
+
+    setTitle(current?.title ?? "");
+    setSlug(current?.slug ?? "");
+    setExcerpt(current?.excerpt ?? "");
+    setMetaTitle(current?.metaTitle ?? "");
+    setMetaDescription(current?.metaDescription ?? "");
+    setBody((current?.body as TiptapDocument) ?? EMPTY_DOC);
+  }, [post?.id, activeLocale]);
 
   if (isPending)
     return (

@@ -9,7 +9,8 @@ export const MEDIA_IMAGE_MIME_TYPES = [
   "image/webp",
   "image/gif",
   "image/avif",
-  "image/svg+xml",
+  // SVG is deliberately absent: it is XML that can carry inline script, and `file.mimetype` is
+  // client-declared, so accepting it would store an executable document behind an image URL.
 ] as const;
 
 export type MediaImageMimeType = (typeof MEDIA_IMAGE_MIME_TYPES)[number];
@@ -26,7 +27,6 @@ export const MEDIA_EXTENSIONS: Record<MediaImageMimeType, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
   "image/avif": "avif",
-  "image/svg+xml": "svg",
 };
 
 export const isMediaImageMimeType = (

@@ -152,15 +152,29 @@ async function fetchEntries(): Promise<BlogEntry[]> {
         `Contentful returned ${response.status} fetching entries at skip=${skip}`,
       );
 
-    const payload = await response.json();
-    if (payload.errors)
+    // `json()` hands back `any`, which would let a Contentful schema change surface as undefined
+    // fields deep inside the migration instead of a clear failure here at the boundary.
+    const payload: unknown = await response.json();
+    if (typeof payload !== "object" || payload === null)
+      throw new Error("Contentful returned a non-object payload");
+
+    const { errors, data } = payload as {
+      errors?: unknown;
+      data?: { blogCollection?: { items?: (BlogEntry | null)[] } };
+    };
+
+    if (errors)
+      throw new Error(`Contentful GraphQL errors: ${JSON.stringify(errors)}`);
+
+    const items = data?.blogCollection?.items;
+    if (!Array.isArray(items))
       throw new Error(
-        `Contentful GraphQL errors: ${JSON.stringify(payload.errors)}`,
+        `Contentful returned no blogCollection.items at skip=${skip}`,
       );
 
-    const page: BlogEntry[] = (
-      payload.data?.blogCollection?.items ?? []
-    ).filter(Boolean);
+    const page: BlogEntry[] = items.filter(
+      (item): item is BlogEntry => item !== null,
+    );
     entries.push(...page);
 
     if (page.length < PAGE_SIZE) break;

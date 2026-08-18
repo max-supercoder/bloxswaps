@@ -5,6 +5,7 @@ import type {
   PageTranslation,
 } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
+import type { TiptapNode } from "./tiptap-node";
 
 /** One page's FAQ flattened to the requested locale. */
 export class PublicFaqResponseDto {
@@ -16,7 +17,7 @@ export class PublicFaqResponseDto {
 
   /** Tiptap document — rendered by TiptapRenderer, and flattened to text for FAQPage schema. */
   @Expose()
-  answer: object;
+  answer: TiptapNode;
 }
 
 /** Page content flattened to one locale, with editorial state stripped. */
@@ -28,7 +29,7 @@ export class PublicPageResponseDto {
   locale: PageTranslation["locale"];
 
   @Expose()
-  body: PageTranslation["body"];
+  body: TiptapNode | null;
 
   @Expose()
   metaTitle: PageTranslation["metaTitle"];

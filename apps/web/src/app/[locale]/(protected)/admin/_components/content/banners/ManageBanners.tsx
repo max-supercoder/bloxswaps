@@ -213,13 +213,16 @@ function BannerFields({
   );
 }
 
-/** The request body every save sends — blank optional copy is cleared, not stored as "". */
+/**
+ * The request body every save sends. Cleared copy goes as `null`, which the API persists as a
+ * clear — `?? undefined` used to drop the field instead, so clearing silently kept the old value.
+ */
 const toRequest = (draft: BannerDraft) => ({
   anchorText: draft.anchorText.trim(),
   linkUrl: draft.linkUrl.trim(),
-  imageUrl: orNull(draft.imageUrl) ?? undefined,
-  heading: orNull(draft.heading) ?? undefined,
-  body: orNull(draft.body) ?? undefined,
+  imageUrl: orNull(draft.imageUrl),
+  heading: orNull(draft.heading),
+  body: orNull(draft.body),
   postIds: draft.posts.map((post) => post.id),
 });
 

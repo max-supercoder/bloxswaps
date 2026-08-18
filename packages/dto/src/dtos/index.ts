@@ -48,6 +48,7 @@ export * from "./content/public-post-response.dto";
 export * from "./content/redirect-response.dto";
 export * from "./content/reorder-faqs-request.dto";
 export * from "./content/tag-response.dto";
+export * from "./content/tiptap-node";
 export * from "./content/translate-category-request.dto";
 export * from "./content/translate-page-request.dto";
 export * from "./content/translate-post-request.dto";

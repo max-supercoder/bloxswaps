@@ -6,18 +6,21 @@ import {
   IsOptional,
   IsString,
   MaxLength,
+  ValidateIf,
 } from "class-validator";
 
 export class UpdateBannerRequestDto implements Partial<Banner> {
   @Expose()
-  @IsOptional()
+  // `@IsOptional()` also skips `null`, which would then reach Prisma where this column is
+  // required. Validate whenever the field is present, so an explicit null is rejected.
+  @ValidateIf((_, value) => value !== undefined)
   @IsNotEmpty()
   @IsString()
   @MaxLength(80)
   anchorText?: Banner["anchorText"];
 
   @Expose()
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsNotEmpty()
   @IsString()
   @MaxLength(2048)
