@@ -5,6 +5,7 @@ import {
   EMULATOR_RESTART_TIMEOUT_MS,
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
   MAX_EMULATOR_ESCALATIONS,
+  UNWIRED_BOT_IP,
 } from "@bloxswaps/common";
 import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
@@ -624,6 +625,16 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
       if (!bot) throw new Error(`Bot ${botId} not found in database`);
       if (!bot.ip) throw new Error(`Bot ${botId} has no ip configured`);
+
+      // An operator unwired it, so there is no emulator to dial. A bare return, not a throw: a
+      // throw here is scored as a failed attempt, and enough of those disable the bot outright -
+      // turning "I detached this bot for a moment" into a row a human has to switch back on.
+      if (bot.adbPort === null || bot.ip === UNWIRED_BOT_IP) {
+        this.logger.log(
+          `[RECONNECT] Bot ${botId} is not wired to an emulator, skipping`,
+        );
+        return;
+      }
 
       // Cap concurrent launches per host so reconnect storms don't thrash the GPU
       await this.acquireLaunchSlot(bot.ip, token);
