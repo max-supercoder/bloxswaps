@@ -4062,6 +4062,8 @@ export type GetBlogPostBySlugQuery = {
         __typename?: "Author";
         name?: string | null;
         jobTitle?: string | null;
+        bio?: string | null;
+        socialLinks?: Array<string | null> | null;
         profileImage?: {
           __typename?: "Asset";
           url?: string | null;
@@ -4637,6 +4639,8 @@ export const GetBlogPostBySlugDocument = gql`
         author {
           name
           jobTitle
+          bio
+          socialLinks
           profileImage {
             url
             title

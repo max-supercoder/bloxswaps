@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Resumen del artículo",
+        "PUBLISHED": "Publicado",
+        "UPDATED": "Actualizado",
         "DEFAULT_COVER_IMAGE_ALT": "Imagen de portada",
         "FAQ_TITLE": "<accent>Preguntas</accent> frecuentes",
-        "TAGS_LABEL": "Etiquetado con"
+        "TAGS_LABEL": "Etiquetado con",
+        "AUTHOR_BIO_LABEL": "Escrito por",
+        "AUTHOR_BIO_VIEW_PROFILE": "Ver todos los artículos"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo Vista Previa Activo",

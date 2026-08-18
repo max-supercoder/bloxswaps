@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "लेख सारांश",
+        "PUBLISHED": "प्रकाशित",
+        "UPDATED": "अपडेट किया गया",
         "DEFAULT_COVER_IMAGE_ALT": "ब्लॉग पोस्ट कवर इमेज",
         "FAQ_TITLE": "अक्सर पूछे जाने वाले <accent>प्रश्न</accent>",
-        "TAGS_LABEL": "टैग किए गए"
+        "TAGS_LABEL": "टैग किए गए",
+        "AUTHOR_BIO_LABEL": "द्वारा लिखित",
+        "AUTHOR_BIO_VIEW_PROFILE": "सभी लेख देखें"
       },
       "PREVIEW_MODE": {
         "TITLE": "प्रीव्यू मोड सक्रिय",

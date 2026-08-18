@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Shrnutí článku",
+        "PUBLISHED": "Zveřejněno",
+        "UPDATED": "Aktualizováno",
         "DEFAULT_COVER_IMAGE_ALT": "Titulní obrázek příspěvku na blogu",
         "FAQ_TITLE": "Časté <accent>dotazy</accent>",
-        "TAGS_LABEL": "Štítky:"
+        "TAGS_LABEL": "Štítky:",
+        "AUTHOR_BIO_LABEL": "Autor:",
+        "AUTHOR_BIO_VIEW_PROFILE": "Zobrazit všechny články"
       },
       "PREVIEW_MODE": {
         "TITLE": "Režim náhledu je aktivní",

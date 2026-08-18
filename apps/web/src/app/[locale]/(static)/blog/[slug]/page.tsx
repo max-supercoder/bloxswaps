@@ -7,6 +7,7 @@ import GooglePreferredSourceButton from "@web/src/components/GooglePreferredSour
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
+import type { Locale } from "@web/src/i18n/utils";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import {
   generateBreadcrumbListSchema,
@@ -24,15 +25,18 @@ import { ArticleFeedback } from "../_components/ArticleFeedback";
 import { ArticleSidebar } from "../_components/ArticleSidebar";
 import { ArticleSummary } from "../_components/ArticleSummary";
 import { ArticleToc } from "../_components/ArticleToc";
+import { AuthorAvatar } from "../_components/AuthorAvatar";
+import { AuthorBio } from "../_components/AuthorBio";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
 import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
-import { PublishedDate } from "../_components/PublishedDate";
+import { formatPostDate } from "../_components/PublishedDate";
 import {
   authorNameToSlug,
   getAllBlogPosts,
   getArticleCta,
   getBlogPost,
   getFaqItems,
+  getPostAuthor,
   getPostTags,
   getRelatedPosts,
 } from "../_utils";
@@ -77,36 +81,37 @@ function ArticleTags({
   );
 }
 
-function AuthorAvatar({
-  name,
-  imageUrl,
+function ArticleDates({
+  publishedAt,
+  updatedAt,
+  locale,
+  publishedLabel,
+  updatedLabel,
 }: {
-  name: string;
-  imageUrl?: string | null;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+  locale: Locale;
+  publishedLabel: string;
+  updatedLabel: string;
 }) {
-  if (imageUrl) {
-    return (
-      <Image
-        alt={name}
-        className="size-10 shrink-0 rounded-full object-cover"
-        height={40}
-        src={imageUrl}
-        width={40}
-      />
-    );
-  }
+  if (!publishedAt) return null;
+
+  const publishedOn = formatPostDate(publishedAt, locale, "long");
+  // Contentful bumps publishedAt on every republish, so compare the rendered
+  // day — a same-day fix shouldn't add a second date
+  const updatedOn = updatedAt
+    ? formatPostDate(updatedAt, locale, "long")
+    : null;
 
   return (
-    <span
-      aria-hidden
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-soft-foreground"
-    >
-      {name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0))
-        .join("")
-        .toUpperCase()}
+    <span className="block text-muted">
+      {publishedLabel} <time dateTime={publishedAt}>{publishedOn}</time>
+      {updatedAt && updatedOn && updatedOn !== publishedOn && (
+        <>
+          {`, ${updatedLabel} `}
+          <time dateTime={updatedAt}>{updatedOn}</time>
+        </>
+      )}
     </span>
   );
 }
@@ -240,14 +245,18 @@ export default async function BlogPostPage({
   }
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-  const { title, sys, image, body, author, category, description, summary } =
-    post;
+  const { title, sys, image, body, category, description, summary } = post;
+  const author = getPostAuthor(post);
   const categorySlug = category && "slug" in category ? category.slug : null;
   // Cover art has text baked in — the box follows the asset's ratio so object-cover never crops it
   const coverAspectRatio =
     image?.width && image?.height
       ? `${image.width} / ${image.height}`
       : "16 / 9";
+
+  const authorHref = author
+    ? (`/${localePrefix}author/${authorNameToSlug(author.name)}` as Route)
+    : null;
 
   const relatedPosts = categorySlug
     ? await getRelatedPosts(categorySlug, slug, locale, false)
@@ -351,6 +360,14 @@ export default async function BlogPostPage({
           "@type": "Person",
           name: author.name,
           image: author.profileImage?.url,
+          ...(authorHref && {
+            url: `${env.NEXT_PUBLIC_SITE_DOMAIN}${authorHref}`,
+          }),
+          ...(author.jobTitle && { jobTitle: author.jobTitle }),
+          ...(author.bio && { description: author.bio }),
+          ...(author.socialLinks?.length && {
+            sameAs: author.socialLinks.filter(Boolean),
+          }),
         }
       : undefined,
     publisher: {
@@ -461,34 +478,38 @@ export default async function BlogPostPage({
             </h1>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-              {author?.name ? (
+              {author && authorHref ? (
                 <Link
                   className="group flex items-center gap-3"
-                  href={`/${localePrefix}author/${authorNameToSlug(author.name)}`}
+                  href={authorHref}
                 >
                   <AuthorAvatar
+                    className="size-10 text-sm"
                     imageUrl={author.profileImage?.url}
                     name={author.name}
+                    size={40}
                   />
                   <span className="text-sm">
                     <span className="block font-semibold text-foreground transition-colors duration-200 group-hover:text-accent-hover">
                       {author.name}
                     </span>
-                    <PublishedDate
-                      className="block text-muted"
-                      date={sys.firstPublishedAt}
+                    <ArticleDates
                       locale={locale}
-                      month="long"
+                      publishedAt={sys.firstPublishedAt}
+                      publishedLabel={tContent("PUBLISHED")}
+                      updatedAt={sys.publishedAt}
+                      updatedLabel={tContent("UPDATED")}
                     />
                   </span>
                 </Link>
               ) : (
                 <span className="text-sm">
-                  <PublishedDate
-                    className="block text-muted"
-                    date={sys.firstPublishedAt}
+                  <ArticleDates
                     locale={locale}
-                    month="long"
+                    publishedAt={sys.firstPublishedAt}
+                    publishedLabel={tContent("PUBLISHED")}
+                    updatedAt={sys.publishedAt}
+                    updatedLabel={tContent("UPDATED")}
                   />
                 </span>
               )}
@@ -537,6 +558,15 @@ export default async function BlogPostPage({
                     <span className="text-accent">{chunks}</span>
                   ),
                 })}
+              />
+            )}
+
+            {author && authorHref && (
+              <AuthorBio
+                author={author}
+                href={authorHref}
+                label={tContent("AUTHOR_BIO_LABEL")}
+                viewProfileLabel={tContent("AUTHOR_BIO_VIEW_PROFILE")}
               />
             )}
 
