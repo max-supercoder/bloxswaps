@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Περίληψη άρθρου",
+        "PUBLISHED": "Δημοσιεύθηκε",
+        "UPDATED": "Ενημερώθηκε",
         "DEFAULT_COVER_IMAGE_ALT": "Εικόνα εξωφύλλου ανάρτησης ιστολογίου",
         "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>",
-        "TAGS_LABEL": "Ετικέτες"
+        "TAGS_LABEL": "Ετικέτες",
+        "AUTHOR_BIO_LABEL": "Συντάχθηκε από",
+        "AUTHOR_BIO_VIEW_PROFILE": "Δείτε όλα τα άρθρα"
       },
       "PREVIEW_MODE": {
         "TITLE": "Λειτουργία προεπισκόπησης ενεργή",

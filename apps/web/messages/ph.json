@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Buod ng Artikulo",
+        "PUBLISHED": "Nailathala",
+        "UPDATED": "Na-update",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
         "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>",
-        "TAGS_LABEL": "May tag na"
+        "TAGS_LABEL": "May tag na",
+        "AUTHOR_BIO_LABEL": "Isinulat ni",
+        "AUTHOR_BIO_VIEW_PROFILE": "Tingnan ang lahat ng mga artikulo"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",

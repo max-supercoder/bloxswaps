@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Ringkasan Artikel",
+        "PUBLISHED": "Diterbitkan",
+        "UPDATED": "Dikemas kini",
         "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan pos blog",
         "FAQ_TITLE": "<accent>Soalan</accent> Lazim",
-        "TAGS_LABEL": "Ditandakan dengan"
+        "TAGS_LABEL": "Ditandakan dengan",
+        "AUTHOR_BIO_LABEL": "Ditulis oleh",
+        "AUTHOR_BIO_VIEW_PROFILE": "Lihat semua artikel"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod Pratonton Aktif",

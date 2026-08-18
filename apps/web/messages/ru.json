@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Краткое содержание статьи",
+        "PUBLISHED": "Опубликовано",
+        "UPDATED": "Обновлено",
         "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
         "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>",
-        "TAGS_LABEL": "Теги"
+        "TAGS_LABEL": "Теги",
+        "AUTHOR_BIO_LABEL": "Автор:",
+        "AUTHOR_BIO_VIEW_PROFILE": "Просмотреть все статьи"
       },
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",

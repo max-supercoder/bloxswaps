@@ -91,6 +91,8 @@ query GetBlogPostBySlug(
         author {
           name
           jobTitle
+          bio
+          socialLinks
           profileImage {
             url
             title

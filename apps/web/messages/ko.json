@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "기사 요약",
+        "PUBLISHED": "게시됨",
+        "UPDATED": "업데이트됨",
         "DEFAULT_COVER_IMAGE_ALT": "블로그 게시물 표지 이미지",
         "FAQ_TITLE": "자주 묻는 <accent>질문</accent>",
-        "TAGS_LABEL": "태그:"
+        "TAGS_LABEL": "태그:",
+        "AUTHOR_BIO_LABEL": "작성자:",
+        "AUTHOR_BIO_VIEW_PROFILE": "모든 기사 보기"
       },
       "PREVIEW_MODE": {
         "TITLE": "미리보기 모드 사용 중",

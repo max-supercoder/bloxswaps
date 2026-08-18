@@ -761,9 +761,13 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Résumé de l'article",
+        "PUBLISHED": "Publié",
+        "UPDATED": "Mis à jour",
         "DEFAULT_COVER_IMAGE_ALT": "Image de couverture de l'article de blog",
         "FAQ_TITLE": "Foire aux <accent>questions</accent>",
-        "TAGS_LABEL": "Mots-clés :"
+        "TAGS_LABEL": "Mots-clés :",
+        "AUTHOR_BIO_LABEL": "Rédigé par",
+        "AUTHOR_BIO_VIEW_PROFILE": "Voir tous les articles"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode de prévisualisation actif",
