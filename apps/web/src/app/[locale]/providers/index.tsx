@@ -3,6 +3,7 @@
 import { Toast } from "@heroui/react";
 import { IconContext } from "@phosphor-icons/react";
 import { hydrate, QueryClientProvider } from "@tanstack/react-query";
+import AhrefsAnalytics from "@web/src/components/analytics/Ahrefs";
 import MicrosoftClarity from "@web/src/components/analytics/Clarity";
 import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
 import CrispChat from "@web/src/components/layout/Crisp";
@@ -53,6 +54,7 @@ export default function Providers({
       <CrispChat />
       <ReactScanInit />
       <MicrosoftClarity />
+      <AhrefsAnalytics />
       <GoogleAnalytics
         trackPageViews
         gaMeasurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
