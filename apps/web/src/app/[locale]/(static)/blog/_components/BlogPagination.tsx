@@ -16,6 +16,9 @@ interface BlogPaginationProps {
   query?: string;
 }
 
+const MOBILE_PAGES = 4;
+const DESKTOP_PAGES = 5;
+
 const ITEM_BASE =
   "inline-flex h-9 min-w-8 sm:h-10 sm:min-w-10 items-center justify-center rounded-md tabular-nums text-sm transition-colors duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -92,9 +95,12 @@ export default function BlogPagination({
           </Pagination.Item>
         )}
 
-        {renderEntries(generatePageNumbers(page, totalPages, 0), "sm:hidden")}
         {renderEntries(
-          generatePageNumbers(page, totalPages),
+          generatePageNumbers(page, totalPages, MOBILE_PAGES),
+          "sm:hidden",
+        )}
+        {renderEntries(
+          generatePageNumbers(page, totalPages, DESKTOP_PAGES),
           "hidden sm:inline-flex",
         )}
 
