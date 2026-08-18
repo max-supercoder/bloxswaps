@@ -177,7 +177,9 @@ async function fetchEntries(): Promise<BlogEntry[]> {
     );
     entries.push(...page);
 
-    if (page.length < PAGE_SIZE) break;
+    // Terminate on the unfiltered count — a null entry in an otherwise full page must not be
+    // mistaken for the last page.
+    if (items.length < PAGE_SIZE) break;
   }
 
   return entries;

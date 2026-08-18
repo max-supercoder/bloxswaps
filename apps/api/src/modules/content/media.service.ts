@@ -27,10 +27,21 @@ const MAGIC_BYTES: Record<MediaImageMimeType, (buffer: Buffer) => boolean> = {
   "image/webp": (b) =>
     b.subarray(0, 4).toString("ascii") === "RIFF" &&
     b.subarray(8, 12).toString("ascii") === "WEBP",
-  // ISO base media file, brand at offset 8 — "avif" for a still, "avis" for a sequence.
-  "image/avif": (b) =>
-    b.subarray(4, 8).toString("ascii") === "ftyp" &&
-    ["avif", "avis"].includes(b.subarray(8, 12).toString("ascii")),
+  // ISO base media file. "avif" (still) or "avis" (sequence) may be the major brand or appear
+  // anywhere in compatible_brands, so the whole ftyp box is read rather than just offset 8 —
+  // a file branded "isom" that lists "avif" as compatible is still a valid AVIF.
+  "image/avif": (b) => {
+    if (b.length < 12 || b.subarray(4, 8).toString("ascii") !== "ftyp")
+      return false;
+
+    // major_brand at 8, minor_version at 12, compatible_brands from 16 to the end of the box.
+    const boxEnd = Math.min(b.readUInt32BE(0), b.length);
+    const brands = [b.subarray(8, 12).toString("ascii")];
+    for (let offset = 16; offset + 4 <= boxEnd; offset += 4)
+      brands.push(b.subarray(offset, offset + 4).toString("ascii"));
+
+    return brands.some((brand) => brand === "avif" || brand === "avis");
+  },
 };
 
 /**
