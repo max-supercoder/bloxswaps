@@ -31,7 +31,11 @@ import {
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
-import { EMPTY_DOC, type TiptapDocument } from "../blog/editor/constants";
+import {
+  EMPTY_DOC,
+  sameDocument,
+  type TiptapDocument,
+} from "../blog/editor/constants";
 import RichTextEditor from "../blog/editor/RichTextEditor";
 import {
   CharacterCount,
@@ -87,12 +91,11 @@ function FaqRow({
     (translation?.answer as TiptapDocument) ?? EMPTY_DOC,
   );
 
-  // The answer is a document, so compare serialised — an object identity check would mark the
+  // The answer is a document, so compare by value — an object identity check would mark the
   // row dirty on every keystroke's re-render.
   const isDirty =
     question !== (translation?.question ?? "") ||
-    JSON.stringify(answer) !==
-      JSON.stringify((translation?.answer as TiptapDocument) ?? EMPTY_DOC);
+    !sameDocument(answer, (translation?.answer as TiptapDocument) ?? EMPTY_DOC);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: drag is a mouse-only enhancement, and the up/down buttons below are its keyboard-reachable equivalent

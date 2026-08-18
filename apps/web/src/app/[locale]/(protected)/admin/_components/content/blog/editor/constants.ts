@@ -30,3 +30,20 @@ export const EMPTY_DOC: TiptapDocument = {
   type: "doc",
   content: [{ type: "paragraph" }],
 };
+
+const canonical = (doc: TiptapDocument) =>
+  JSON.stringify(doc, (_key, value) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(
+          Object.entries(value).sort(([a], [b]) => a.localeCompare(b)),
+        )
+      : value,
+  );
+
+/**
+ * Compares two documents ignoring key order. Documents are stored in `jsonb` columns, which sort
+ * object keys on write, so a saved document never string-matches the editor's own output — a plain
+ * `JSON.stringify` comparison reports everything that has been edited as still unsaved.
+ */
+export const sameDocument = (a: TiptapDocument, b: TiptapDocument) =>
+  canonical(a) === canonical(b);
