@@ -36,6 +36,7 @@ import BlogPagination from "../../blog/_components/BlogPagination";
 import BlogPostCard from "../../blog/_components/BlogPostCard";
 import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
 import { getAuthorPosts, isoDate, sortPostsByDate } from "../../blog/_utils";
+import { parsePage } from "../../blog/_utils/pagination";
 
 const POSTS_PER_PAGE = 15;
 
@@ -82,7 +83,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/author/[authorSlug]">): Promise<Metadata> {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
-  const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
+  const currentPage = parsePage(pageParam);
 
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
@@ -162,7 +163,7 @@ export default async function AuthorPage({
 }: PageProps<"/[locale]/author/[authorSlug]">) {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
-  const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
+  const currentPage = parsePage(pageParam);
 
   if (!hasLocale(routing.locales, locale)) return notFound();
 

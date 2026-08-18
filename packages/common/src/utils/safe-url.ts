@@ -22,7 +22,10 @@ const hasAllowedProtocol = (url: string, allowed: Set<string>) => {
 };
 
 /** The href to render, or null when it is not one a reader should be able to activate. */
-export const safeLinkUrl = (url: string): string | null => {
+export const safeLinkUrl = (url: unknown): string | null => {
+  // The value comes out of editor-authored JSON, so it is not guaranteed to be a string.
+  if (typeof url !== "string") return null;
+
   const trimmed = url.trim();
   if (!trimmed) return null;
 
@@ -32,7 +35,9 @@ export const safeLinkUrl = (url: string): string | null => {
 };
 
 /** As `safeLinkUrl`, but for image sources — a `mailto:` or `tel:` image is meaningless. */
-export const safeImageUrl = (url: string): string | null => {
+export const safeImageUrl = (url: unknown): string | null => {
+  if (typeof url !== "string") return null;
+
   const trimmed = url.trim();
   if (!trimmed) return null;
 

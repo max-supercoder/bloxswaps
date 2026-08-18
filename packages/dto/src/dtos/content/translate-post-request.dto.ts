@@ -3,6 +3,7 @@ import type { PostTranslation } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
 import {
   ArrayNotEmpty,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsIn,
@@ -18,6 +19,7 @@ export class TranslatePostRequestDto {
   @IsOptional()
   @IsArray()
   @ArrayNotEmpty()
+  @ArrayUnique()
   @IsIn([...locales], { each: true })
   targetLocales?: PostTranslation["locale"][];
 

@@ -24,8 +24,10 @@ export class RedirectService {
         create: { fromPath, toPath, statusCode },
         update: { toPath, statusCode },
       }),
+      // Collapse existing chains onto the new target, but never rewrite a row into pointing at
+      // itself: an existing A->B plus a new B->A would otherwise turn A->B into A->A.
       this.prisma.redirect.updateMany({
-        where: { toPath: fromPath },
+        where: { toPath: fromPath, fromPath: { not: toPath } },
         data: { toPath },
       }),
     ]);

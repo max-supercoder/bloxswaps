@@ -33,18 +33,12 @@ import {
   type LocalisedCategory,
   sortPostsByDate,
 } from "./_utils";
+import { parsePage } from "./_utils/pagination";
 import { buildSearchHaystack, matchesSearch } from "./_utils/search";
 
 const POSTS_PER_PAGE = 12;
 const FEATURED_LIMIT = 10;
 const POSTS_PER_GAME = 3;
-
-// `?page=abc` must fall back to 1 — a bare parseInt yields NaN, which silently
-// empties the grid and renders a false "no results" state.
-function parsePage(pageParam: string | string[] | undefined) {
-  const parsed = Number.parseInt(String(pageParam ?? "1"), 10);
-  return Number.isFinite(parsed) ? Math.max(1, parsed) : 1;
-}
 
 export async function generateMetadata({
   params,

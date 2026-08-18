@@ -149,6 +149,8 @@ function TagPicker({
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
           event.preventDefault();
+          // An empty box matches every tag, so Enter would otherwise assign an arbitrary one.
+          if (!search) return;
           // Enter takes the first match when there is one, so the common case is type-and-enter.
           const first = matches[0];
           if (first) assign(first.id);

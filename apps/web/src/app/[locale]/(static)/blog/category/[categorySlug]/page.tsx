@@ -25,6 +25,7 @@ import {
   isoDate,
   sortPostsByDate,
 } from "../../_utils";
+import { parsePage } from "../../_utils/pagination";
 
 const POSTS_PER_PAGE = 15;
 
@@ -42,7 +43,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/blog/category/[categorySlug]">): Promise<Metadata> {
   const { categorySlug, locale } = await params;
   const { page: pageParam } = await searchParams;
-  const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
+  const currentPage = parsePage(pageParam);
 
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
@@ -124,7 +125,7 @@ export default async function CategoryPage({
 }) {
   const { categorySlug, locale } = await params;
   const { page: pageParam } = await searchParams;
-  const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
+  const currentPage = parsePage(pageParam);
 
   if (!hasLocale(routing.locales, locale)) return notFound();
 

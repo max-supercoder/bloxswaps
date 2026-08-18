@@ -514,7 +514,8 @@ async function main() {
   // slug that used to belong to one post may now belong to another. Because slugs are unique per
   // locale, the old rows would collide with the new grouping — so a reset clears everything this
   // script previously created (contentfulEntryId is set) and leaves CMS-authored posts untouched.
-  if (process.argv.includes("--reset")) {
+  // A dry run must not touch data — this ran before the dry-run return below.
+  if (!isDryRun && process.argv.includes("--reset")) {
     const { count } = await prisma.post.deleteMany({
       where: { contentfulEntryId: { not: null } },
     });

@@ -220,8 +220,13 @@ export class PageService {
     });
   }
 
-  deletePage(pageId: Page["id"]) {
-    return this.prisma.page.delete({ where: { id: pageId } });
+  async deletePage(pageId: Page["id"]) {
+    // The path has to come from the delete itself — looking it up afterwards finds nothing, and
+    // the public route would keep serving the removed copy until its ISR window expired.
+    const deleted = await this.prisma.page.delete({ where: { id: pageId } });
+    await this.revalidateService.revalidatePages([deleted.path]);
+
+    return deleted;
   }
 
   /**

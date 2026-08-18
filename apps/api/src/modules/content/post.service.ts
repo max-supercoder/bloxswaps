@@ -452,7 +452,7 @@ export class PostService {
     )
       await this.revalidatePost(updated);
 
-    return updated;
+    return flattenByline(updated);
   }
 
   /** Per-locale coverage for the editor's locale switcher. */

@@ -112,13 +112,25 @@ export function extractTiptapHeadings(doc: unknown) {
   return headings;
 }
 
+/**
+ * True only when the URL is on this site. Parsing beats a prefix test, which would accept
+ * "https://bloxswaps.com.evil.com" as internal.
+ */
+function isSiteOrigin(url: string) {
+  try {
+    return new URL(url).origin === new URL(env.NEXT_PUBLIC_SITE_DOMAIN).origin;
+  } catch {
+    return false;
+  }
+}
+
 function LinkMark({
   href,
   rel,
   target,
   children,
 }: {
-  href: string;
+  href: unknown;
   rel?: string;
   target?: string;
   children: ReactNode;
@@ -128,9 +140,9 @@ function LinkMark({
   const safeHref = safeLinkUrl(href);
   if (!safeHref) return <>{children}</>;
 
-  const isInternal =
-    safeHref.startsWith("/") ||
-    safeHref.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
+  // Origin comparison, not a prefix match: "https://bloxswaps.com.evil.com" starts with the site
+  // domain but is somebody else entirely.
+  const isInternal = safeHref.startsWith("/") || isSiteOrigin(safeHref);
   const className =
     "text-accent-hover hover:text-accent-hover transition-colors duration-200 font-medium hover:underline";
 
@@ -194,7 +206,7 @@ function renderText(node: TiptapNode, key: string) {
     else if (mark.type === "link" && str(attrs.href))
       element = (
         <LinkMark
-          href={str(attrs.href) as string}
+          href={attrs.href}
           rel={str(attrs.rel)}
           target={str(attrs.target)}
         >
