@@ -53,6 +53,24 @@ public class OcrGeometryTests
         Assert.Equal(0, box.H);
     }
 
+    [Fact]
+    public void WordsWithin_keeps_words_whose_center_is_inside_the_rect()
+    {
+        var sidebar = new NormalizedRect { X = 0.75, Y = 0.10, W = 0.25, H = 0.50 };
+        var inside = new OcrWordBox
+        {
+            Text = "Accept",
+            Box = new NormalizedRect { X = 0.88, Y = 0.24, W = 0.05, H = 0.03 },
+        };
+        var outside = new OcrWordBox
+        {
+            Text = "Server",
+            Box = new NormalizedRect { X = 0.05, Y = 0.95, W = 0.05, H = 0.03 },
+        };
+        var kept = OcrGeometry.WordsWithin([inside, outside], sidebar);
+        Assert.Equal("Accept", Assert.Single(kept).Text);
+    }
+
     private static OcrWordBox Word(string text, double x, double y, double w, double h) =>
         new()
         {

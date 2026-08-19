@@ -137,8 +137,10 @@ public sealed class VisionLoop
                 (skipped, retry) = MaybeAutoClick(clicks, scene, "device_select_pc", _layout.DeviceSelectPc);
                 break;
             case SceneKind.TradeRequest:
-                var requestOcr = LayoutOcr.Read(_ocr, frame, _layout.RequestSidebar);
-                var acceptAim = ButtonAim.TradeRequestAccept(requestOcr.Words, frame, _templates, _layout.TradeRequestAccept);
+                // SceneOcrRegions already OCR'd the sidebar this tick; reuse those words
+                // instead of a second crop+OCR round-trip of the same region.
+                var sidebarWords = OcrGeometry.WordsWithin(sceneOcr.Words, _layout.RequestSidebar);
+                var acceptAim = ButtonAim.TradeRequestAccept(sidebarWords, frame, _templates, _layout.TradeRequestAccept);
                 aimSource = acceptAim.Source;
                 ocrBox = acceptAim.OcrBox;
                 templateBox = acceptAim.TemplateBox;

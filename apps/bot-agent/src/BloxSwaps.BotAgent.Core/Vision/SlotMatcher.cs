@@ -124,13 +124,13 @@ public static class SlotMatcher
         {
             var typed = named.Where(c =>
                 string.Equals(c.Type, category, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (typed.Count == 1)
-                return typed[0];
-            if (typed.Count > 1)
+            if (typed.Count > 0)
                 return typed[0];
         }
 
-        return named.Count == 1 ? named[0] : named[0];
+        // Ambiguous names resolve to the first fuzzy hit; per-icon disambiguation
+        // happens upstream via perceptual hash (see MatchCrop / ImageMatches).
+        return named[0];
     }
 
     public static bool NamesAgree(string? catalogName, string? displayName, string? ocrName)

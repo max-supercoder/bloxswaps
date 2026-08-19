@@ -72,4 +72,21 @@ public static class OcrGeometry
             Words = words,
         };
     }
+
+    /// <summary>Words whose box center falls inside the frame-relative rect.</summary>
+    public static IReadOnlyList<OcrWordBox> WordsWithin(
+        IReadOnlyList<OcrWordBox> words,
+        NormalizedRect rect)
+    {
+        var kept = new List<OcrWordBox>();
+        foreach (var word in words)
+        {
+            var cx = word.Box.X + word.Box.W / 2;
+            var cy = word.Box.Y + word.Box.H / 2;
+            if (cx >= rect.X && cx <= rect.X + rect.W && cy >= rect.Y && cy <= rect.Y + rect.H)
+                kept.Add(word);
+        }
+
+        return kept;
+    }
 }
