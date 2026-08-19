@@ -269,15 +269,7 @@ public sealed class VisionLoop
         RgbImage frame)
     {
         if (LobbyModeStartup.ShouldClickServer(SceneKind.Lobby, State.LobbyModeSelected, State.LobbyServerClicked))
-        {
-            var hud = LayoutOcr.Read(_ocr, frame, _layout.LobbyHud);
-            var aim = ButtonAim.Server(hud.Words, frame, _templates, _layout.Server);
-            clicks.Add(new ClickCommand { Name = "server", Point = aim.Point });
-            State.LobbyServerClicked = true;
-            State.LastAutoClickName = "server";
-            State.LastAutoClickAt = _time.GetUtcNow();
-            return aim;
-        }
+            return ClickServer(clicks, frame);
 
         if (!LobbyModeStartup.ShouldClickLobbyMode(
                 SceneKind.Lobby,
@@ -288,12 +280,40 @@ public sealed class VisionLoop
             return null;
 
         var modes = LayoutOcr.Read(_ocr, frame, _layout.LobbyModes);
+        if (!LobbyModeStartup.ModesPanelVisible(modes.Text)
+            && State.LobbyServerAttempts < LobbyModeStartup.MaxServerAttempts)
+        {
+            // Panel not open — the Server click likely missed. Re-click instead of
+            // clicking Lobby into empty world geometry. Blind fallback after max attempts.
+            return LobbyModeStartup.ShouldRetryServer(
+                    SceneKind.Lobby,
+                    State.LobbyModeSelected,
+                    State.LobbyServerClicked,
+                    State.LobbyServerAttempts,
+                    State.LastAutoClickAt,
+                    _time.GetUtcNow())
+                ? ClickServer(clicks, frame)
+                : null;
+        }
+
         var lobby = ButtonAim.LobbyMode(modes.Words, frame, _templates, _layout.LobbyMode);
         clicks.Add(new ClickCommand { Name = "lobby_mode", Point = lobby.Point });
         State.LobbyModeSelected = true;
         State.LastAutoClickName = "lobby_mode";
         State.LastAutoClickAt = _time.GetUtcNow();
         return lobby;
+    }
+
+    private ButtonAimResult ClickServer(List<ClickCommand> clicks, RgbImage frame)
+    {
+        var hud = LayoutOcr.Read(_ocr, frame, _layout.LobbyHud);
+        var aim = ButtonAim.Server(hud.Words, frame, _templates, _layout.Server);
+        clicks.Add(new ClickCommand { Name = "server", Point = aim.Point });
+        State.LobbyServerClicked = true;
+        State.LobbyServerAttempts++;
+        State.LastAutoClickName = "server";
+        State.LastAutoClickAt = _time.GetUtcNow();
+        return aim;
     }
 
     private async Task<(SlotMatchResult Slots, bool EmittedUpdated, List<string> Json, List<string> Dumps, string? HoldReason, string? Username, string? UserId, List<ClickCommand> FillClicks, string? FillLog)> HandleTradeWindowAsync(

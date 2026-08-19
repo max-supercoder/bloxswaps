@@ -254,15 +254,10 @@ public class VisionLoopAutoClickTests
     }
 
     private static VisionLoop CreateLoop(TimeProvider? time = null) =>
-        new("1", new UiLayout(), [], Path.GetTempPath(), new EmptyOcr(), new NoUserIds(), time);
+        new("1", new UiLayout(), [], Path.GetTempPath(), new FixedOcr("Modes Lobby"), new NoUserIds(), time);
 
     private static RgbImage Stamp(SceneKind kind) =>
         SceneClassifier.StampMarker(RgbImage.Solid(320, 180, 20, 20, 20), kind);
-
-    private sealed class EmptyOcr : IOcrReader
-    {
-        public string Recognize(RgbImage image) => "";
-    }
 
     private sealed class FixedOcr : IOcrReader
     {
@@ -303,5 +298,90 @@ public class VisionLoopAutoClickTests
         public override DateTimeOffset GetUtcNow() => Utc;
 
         public void Advance(TimeSpan delta) => Utc += delta;
+    }
+}
+
+public class LobbyModeVerifyTests
+{
+    [Fact]
+    public void Modes_panel_visibility_is_fuzzy_ocr()
+    {
+        Assert.True(LobbyModeStartup.ModesPanelVisible("Server Settings Modes Lobby Casual"));
+        Assert.True(LobbyModeStartup.ModesPanelVisible("MODES\nLoby"));
+        Assert.False(LobbyModeStartup.ModesPanelVisible(""));
+        Assert.False(LobbyModeStartup.ModesPanelVisible("WAITING FOR YOUR TURN"));
+    }
+
+    [Fact]
+    public void Server_is_reclicked_when_panel_never_opens()
+    {
+        var t0 = DateTimeOffset.UtcNow;
+        Assert.False(LobbyModeStartup.ShouldRetryServer(
+            SceneKind.Lobby, alreadySelected: false, serverClicked: true,
+            attempts: 1, lastClickAt: t0, now: t0.AddMilliseconds(500)));
+        Assert.True(LobbyModeStartup.ShouldRetryServer(
+            SceneKind.Lobby, alreadySelected: false, serverClicked: true,
+            attempts: 1, lastClickAt: t0, now: t0.AddMilliseconds(2100)));
+        Assert.False(LobbyModeStartup.ShouldRetryServer(
+            SceneKind.Lobby, alreadySelected: false, serverClicked: true,
+            attempts: LobbyModeStartup.MaxServerAttempts, lastClickAt: t0, now: t0.AddSeconds(10)));
+    }
+}
+
+public class LobbyModeVerifyLoopTests
+{
+    [Fact]
+    public async Task Lobby_click_waits_for_the_modes_panel()
+    {
+        var time = new FakeTime(DateTimeOffset.UtcNow);
+        var ocr = new ScriptedOcr();
+        var loop = new VisionLoop("1", new UiLayout(), [], Path.GetTempPath(), ocr, new NoUserIds(), time);
+        var lobby = SceneClassifier.StampMarker(
+            RgbImage.Solid(PlayerClientSize.Width, PlayerClientSize.Height, 18, 18, 18),
+            SceneKind.Lobby);
+
+        var first = await loop.TickAsync(lobby);
+        Assert.Contains(first.AutoClicks, c => c.Name == "server");
+
+        // Panel never opened; before the retry window nothing fires.
+        time.Advance(TimeSpan.FromMilliseconds(500));
+        var second = await loop.TickAsync(lobby);
+        Assert.Empty(second.AutoClicks);
+
+        // Retry window elapsed, still no panel: Server again — not a blind lobby_mode.
+        time.Advance(TimeSpan.FromMilliseconds(1600));
+        var third = await loop.TickAsync(lobby);
+        Assert.Contains(third.AutoClicks, c => c.Name == "server");
+        Assert.DoesNotContain(third.AutoClicks, c => c.Name == "lobby_mode");
+
+        // Panel opens: lobby_mode fires and the sequence latches.
+        ocr.ModesText = "Server Settings Modes Lobby";
+        time.Advance(TimeSpan.FromMilliseconds(500));
+        var fourth = await loop.TickAsync(lobby);
+        Assert.Contains(fourth.AutoClicks, c => c.Name == "lobby_mode");
+        Assert.True(fourth.LobbyModeSelected);
+    }
+
+    private sealed class ScriptedOcr : IOcrReader
+    {
+        public string ModesText { get; set; } = "";
+
+        // LobbyModes region is the only mid-frame crop this test OCRs with text.
+        public string Recognize(RgbImage image) => ModesText;
+    }
+
+    private sealed class FakeTime(DateTimeOffset start) : TimeProvider
+    {
+        private DateTimeOffset _now = start;
+
+        public void Advance(TimeSpan by) => _now += by;
+
+        public override DateTimeOffset GetUtcNow() => _now;
+    }
+
+    private sealed class NoUserIds : IUserIdResolver
+    {
+        public Task<string?> ResolveUserIdAsync(string username, CancellationToken cancellationToken = default) =>
+            Task.FromResult<string?>(null);
     }
 }

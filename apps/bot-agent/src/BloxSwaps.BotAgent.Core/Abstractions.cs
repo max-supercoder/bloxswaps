@@ -69,6 +69,9 @@ public sealed class BotSessionState
     /// <summary>Server HUD was clicked; lobby-mode waits for the Settings panel, then aims on a later tick.</summary>
     public bool LobbyServerClicked { get; set; }
 
+    /// <summary>Server HUD clicks this process (lobby-mode startup re-clicks up to MaxServerAttempts).</summary>
+    public int LobbyServerAttempts { get; set; }
+
     public string? UserId { get; set; }
 
     public string? Username { get; set; }

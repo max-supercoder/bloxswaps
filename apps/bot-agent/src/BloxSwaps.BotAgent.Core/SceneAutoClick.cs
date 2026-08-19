@@ -1,4 +1,5 @@
 using BloxSwaps.BotAgent.Contracts;
+using BloxSwaps.BotAgent.Core.Vision;
 
 namespace BloxSwaps.BotAgent.Core;
 
@@ -36,6 +37,26 @@ public static class SceneAutoClick
 public static class LobbyModeStartup
 {
     public const int LobbyClickDelayMs = 450;
+
+    public const int ServerRetryAfterMs = 2000;
+
+    public const int MaxServerAttempts = 3;
+
+    /// <summary>Server Settings panel is open when its Modes copy OCRs in the LobbyModes region.</summary>
+    public static bool ModesPanelVisible(string modesOcr) =>
+        OcrFuzzy.ContainsPhrase(modesOcr, "modes") || OcrFuzzy.ContainsPhrase(modesOcr, "lobby");
+
+    public static bool ShouldRetryServer(
+        SceneKind scene,
+        bool alreadySelected,
+        bool serverClicked,
+        int attempts,
+        DateTimeOffset lastClickAt,
+        DateTimeOffset now) =>
+        ShouldSelect(scene, alreadySelected)
+        && serverClicked
+        && attempts < MaxServerAttempts
+        && now - lastClickAt >= TimeSpan.FromMilliseconds(ServerRetryAfterMs);
 
     public static bool ShouldSelect(SceneKind scene, bool alreadySelected) =>
         scene == SceneKind.Lobby && !alreadySelected;
