@@ -765,9 +765,7 @@
         "UPDATED": "Uppdaterad",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagsbild för blogginlägg",
         "FAQ_TITLE": "Vanliga <accent>frågor</accent>",
-        "TAGS_LABEL": "Taggad med",
-        "AUTHOR_BIO_LABEL": "Skrivet av",
-        "AUTHOR_BIO_VIEW_PROFILE": "Visa alla artiklar"
+        "AUTHOR_BIO_LABEL": "Skrivet av"
       },
       "PREVIEW_MODE": {
         "TITLE": "Förhandsgranskning är aktiv",

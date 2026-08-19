@@ -765,9 +765,7 @@
         "UPDATED": "Actualizat",
         "DEFAULT_COVER_IMAGE_ALT": "Imagine copertă postare blog",
         "FAQ_TITLE": "<accent>Întrebări</accent> frecvente",
-        "TAGS_LABEL": "Etichetat cu",
-        "AUTHOR_BIO_LABEL": "Scris de",
-        "AUTHOR_BIO_VIEW_PROFILE": "Vedeți toate articolele"
+        "AUTHOR_BIO_LABEL": "Scris de"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod previzualizare activ",

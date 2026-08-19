@@ -765,9 +765,7 @@
         "UPDATED": "Aktualisiert",
         "DEFAULT_COVER_IMAGE_ALT": "Blogpost-Titelbild",
         "FAQ_TITLE": "Häufig gestellte <accent>Fragen</accent>",
-        "TAGS_LABEL": "Getaggt mit",
-        "AUTHOR_BIO_LABEL": "Verfasst von",
-        "AUTHOR_BIO_VIEW_PROFILE": "Alle Artikel anzeigen"
+        "AUTHOR_BIO_LABEL": "Verfasst von"
       },
       "PREVIEW_MODE": {
         "TITLE": "Vorschaumodus aktiv",

@@ -765,9 +765,7 @@
         "UPDATED": "更新済み",
         "DEFAULT_COVER_IMAGE_ALT": "ブログ記事のカバー画像",
         "FAQ_TITLE": "よくある<accent>質問</accent>",
-        "TAGS_LABEL": "タグ",
-        "AUTHOR_BIO_LABEL": "執筆：",
-        "AUTHOR_BIO_VIEW_PROFILE": "すべての記事を表示"
+        "AUTHOR_BIO_LABEL": "執筆："
       },
       "PREVIEW_MODE": {
         "TITLE": "プレビューモードが有効です",

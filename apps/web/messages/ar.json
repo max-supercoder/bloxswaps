@@ -765,9 +765,7 @@
         "UPDATED": "تم التحديث",
         "DEFAULT_COVER_IMAGE_ALT": "صورة غلاف المقال",
         "FAQ_TITLE": "<accent>الأسئلة</accent> الشائعة",
-        "TAGS_LABEL": "تم وضع العلامة التالية عليها",
-        "AUTHOR_BIO_LABEL": "كتبه",
-        "AUTHOR_BIO_VIEW_PROFILE": "عرض جميع المقالات"
+        "AUTHOR_BIO_LABEL": "كتبه"
       },
       "PREVIEW_MODE": {
         "TITLE": "وضع المعاينة نشط",
