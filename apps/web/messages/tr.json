@@ -765,7 +765,8 @@
         "UPDATED": "Güncellendi",
         "DEFAULT_COVER_IMAGE_ALT": "Blog gönderisi kapak görseli",
         "FAQ_TITLE": "Sıkça Sorulan <accent>Sorular</accent>",
-        "AUTHOR_BIO_LABEL": "Yazan:"
+        "AUTHOR_BIO_LABEL": "Yazan:",
+        "CATEGORIES_LABEL": "Kategorilere göz atın"
       },
       "PREVIEW_MODE": {
         "TITLE": "Önizleme Modu Etkin",

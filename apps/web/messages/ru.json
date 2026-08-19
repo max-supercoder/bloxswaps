@@ -765,7 +765,8 @@
         "UPDATED": "Обновлено",
         "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
         "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>",
-        "AUTHOR_BIO_LABEL": "Автор:"
+        "AUTHOR_BIO_LABEL": "Автор:",
+        "CATEGORIES_LABEL": "Просмотреть категории"
       },
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",

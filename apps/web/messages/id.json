@@ -765,7 +765,8 @@
         "UPDATED": "Diperbarui",
         "DEFAULT_COVER_IMAGE_ALT": "Gambar sampul post blog",
         "FAQ_TITLE": "<accent>Pertanyaan</accent> yang Sering Diajukan",
-        "AUTHOR_BIO_LABEL": "Ditulis oleh"
+        "AUTHOR_BIO_LABEL": "Ditulis oleh",
+        "CATEGORIES_LABEL": "Jelajahi kategori"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode Pratinjau Aktif",

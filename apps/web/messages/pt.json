@@ -765,7 +765,8 @@
         "UPDATED": "Atualizado",
         "DEFAULT_COVER_IMAGE_ALT": "Imagem de capa do post do blogue",
         "FAQ_TITLE": "<accent>Perguntas</accent> frequentes",
-        "AUTHOR_BIO_LABEL": "Escrito por"
+        "AUTHOR_BIO_LABEL": "Escrito por",
+        "CATEGORIES_LABEL": "Explorar categorias"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modo de pré-visualização ativo",

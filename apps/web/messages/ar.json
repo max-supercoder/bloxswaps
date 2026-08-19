@@ -765,7 +765,8 @@
         "UPDATED": "تم التحديث",
         "DEFAULT_COVER_IMAGE_ALT": "صورة غلاف المقال",
         "FAQ_TITLE": "<accent>الأسئلة</accent> الشائعة",
-        "AUTHOR_BIO_LABEL": "كتبه"
+        "AUTHOR_BIO_LABEL": "كتبه",
+        "CATEGORIES_LABEL": "تصفح الفئات"
       },
       "PREVIEW_MODE": {
         "TITLE": "وضع المعاينة نشط",

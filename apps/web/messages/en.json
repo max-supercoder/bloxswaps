@@ -765,7 +765,8 @@
         "UPDATED": "Updated",
         "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
         "FAQ_TITLE": "Frequently Asked <accent>Questions</accent>",
-        "AUTHOR_BIO_LABEL": "Written by"
+        "AUTHOR_BIO_LABEL": "Written by",
+        "CATEGORIES_LABEL": "Browse categories"
       },
       "PREVIEW_MODE": {
         "TITLE": "Preview Mode Active",
