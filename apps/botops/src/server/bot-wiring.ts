@@ -1,3 +1,4 @@
+import { UNWIRED_BOT_IP } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import type { BotWiring, EmulatorAdbProbe } from "@botops/src/types/emulator";
 import { releaseAdbPort } from "./adb-port";
@@ -26,17 +27,20 @@ const probeAfterWrite = async (
 };
 
 /**
- * Point a bot at no emulator. The row is the only thing that says which instance a bot drives, so
- * clearing the port both frees that instance and stops the reconnect loop dialling a device the
- * operator is taking away.
+ * Point a bot at no emulator at all. The row is the only thing that says which host and instance a bot
+ * belongs to, so both fields go: clearing the port alone leaves the bot counted on a host it no longer
+ * has an emulator on, which is what the fleet and the host boards read.
+ *
+ * `ip` is reset rather than nulled — the column is non-nullable and UNWIRED_BOT_IP is its own default,
+ * so that value already means "no host owns this bot".
  */
 export const clearBotWiring = async (
   botId: Bot["id"],
-): Promise<Pick<Bot, "id" | "ip">> => {
+): Promise<Pick<Bot, "id" | "ip" | "adbPort">> => {
   const [bot] = await getPrisma().bot.updateManyAndReturn({
     where: { id: botId },
-    data: { adbPort: null },
-    select: { id: true, ip: true },
+    data: { adbPort: null, ip: UNWIRED_BOT_IP },
+    select: { id: true, ip: true, adbPort: true },
   });
   if (!bot) throw new RouteError(`No bot ${botId} on the roster`, 404);
 

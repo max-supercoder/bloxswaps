@@ -1,4 +1,5 @@
 import type { BotStateSnapshot } from "@bloxswaps/common";
+import { UNWIRED_BOT_IP } from "@bloxswaps/common";
 import type { Bot, Prisma } from "@bloxswaps/database";
 import type { BotState } from "@botops/src/types/bot-state";
 import type { HostState } from "@botops/src/types/host-state";
@@ -76,8 +77,11 @@ export const readBotState = async (botId: Bot["id"]): Promise<BotState> => {
 };
 
 export const readHostStates = async (): Promise<HostState[]> => {
+  // An unwired bot parks on the loopback sentinel, which is not a host: left in, the board offers it
+  // as one and every inventory and metrics read on it is an ssh to this machine.
   const hosts = await getPrisma().bot.groupBy({
     by: ["ip"],
+    where: { ip: { not: UNWIRED_BOT_IP } },
     orderBy: { ip: "asc" },
   });
 

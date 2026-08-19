@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "लेख सारांश",
+        "PUBLISHED": "प्रकाशित",
+        "UPDATED": "अपडेट किया गया",
         "DEFAULT_COVER_IMAGE_ALT": "ब्लॉग पोस्ट कवर इमेज",
         "FAQ_TITLE": "अक्सर पूछे जाने वाले <accent>प्रश्न</accent>",
         "TAGS_LABEL": "टैग किए गए",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "नवीनतम ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "लेख",
         "ARTICLE_BADGE": "लेख",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "संबंधित पोस्ट इमेज"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "संबंधित पोस्ट इमेज",
+        "AUTHOR_BIO_LABEL": "द्वारा लिखित",
+        "AUTHOR_BIO_VIEW_PROFILE": "सभी लेख देखें"
       },
       "PREVIEW_MODE": {
         "TITLE": "प्रीव्यू मोड सक्रिय",

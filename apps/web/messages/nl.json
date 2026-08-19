@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Samenvatting van het artikel",
+        "PUBLISHED": "Gepubliceerd",
+        "UPDATED": "Bijgewerkt",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
         "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>",
         "TAGS_LABEL": "Getagd met",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Nieuwste ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikelen",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Afbeelding gerelateerde post",
+        "AUTHOR_BIO_LABEL": "Geschreven door",
+        "AUTHOR_BIO_VIEW_PROFILE": "Bekijk alle artikelen"
       },
       "PREVIEW_MODE": {
         "TITLE": "Voorbeeldmodus actief",

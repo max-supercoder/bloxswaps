@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Makale Özeti",
+        "PUBLISHED": "Yayınlandı",
+        "UPDATED": "Güncellendi",
         "DEFAULT_COVER_IMAGE_ALT": "Blog gönderisi kapak görseli",
         "FAQ_TITLE": "Sıkça Sorulan <accent>Sorular</accent>",
         "TAGS_LABEL": "Etiketler",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "En Son ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Makaleler",
         "ARTICLE_BADGE": "Makale",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "İlgili gönderi görseli"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "İlgili gönderi görseli",
+        "AUTHOR_BIO_LABEL": "Yazan:",
+        "AUTHOR_BIO_VIEW_PROFILE": "Tüm makaleleri görüntüle"
       },
       "PREVIEW_MODE": {
         "TITLE": "Önizleme Modu Etkin",

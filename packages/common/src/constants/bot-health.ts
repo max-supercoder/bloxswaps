@@ -63,3 +63,8 @@ export const LIST_CLEANUP_THRESHOLD = ACCOUNT_LIST_LIMIT / 2;
 
 // Dead-man switch on a bot's whole snapshot hash, refreshed on every write - 90 seconds, the same TTL bots:live carries, so a dead bot service expires the console's read model instead of leaving a stale fleet on screen.
 export const BOT_STATE_TTL_SECONDS = 90;
+
+// What Bot.ip carries when no host owns the bot - the column is non-nullable and this is its Prisma
+// default, so unwiring resets to it. A bot wearing it has no emulator: it is not a host, and the
+// reconnect loop has nothing to dial.
+export const UNWIRED_BOT_IP = "127.0.0.1";

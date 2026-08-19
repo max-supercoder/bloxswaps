@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Ringkasan Artikel",
+        "PUBLISHED": "Diterbitkan",
+        "UPDATED": "Dikemas kini",
         "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan pos blog",
         "FAQ_TITLE": "<accent>Soalan</accent> Lazim",
         "TAGS_LABEL": "Ditandakan dengan",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terkini",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imej pos berkaitan",
+        "AUTHOR_BIO_LABEL": "Ditulis oleh",
+        "AUTHOR_BIO_VIEW_PROFILE": "Lihat semua artikel"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod Pratonton Aktif",

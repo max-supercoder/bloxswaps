@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "記事の概要",
+        "PUBLISHED": "公開済み",
+        "UPDATED": "更新済み",
         "DEFAULT_COVER_IMAGE_ALT": "ブログ記事のカバー画像",
         "FAQ_TITLE": "よくある<accent>質問</accent>",
         "TAGS_LABEL": "タグ",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "最新",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "記事",
         "ARTICLE_BADGE": "記事",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像",
+        "AUTHOR_BIO_LABEL": "執筆：",
+        "AUTHOR_BIO_VIEW_PROFILE": "すべての記事を表示"
       },
       "PREVIEW_MODE": {
         "TITLE": "プレビューモードが有効です",

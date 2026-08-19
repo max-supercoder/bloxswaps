@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Краткое содержание статьи",
+        "PUBLISHED": "Опубликовано",
+        "UPDATED": "Обновлено",
         "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
         "FAQ_TITLE": "Часто задаваемые <accent>вопросы</accent>",
         "TAGS_LABEL": "Теги",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Последние ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "статьи",
         "ARTICLE_BADGE": "Статья",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста",
+        "AUTHOR_BIO_LABEL": "Автор:",
+        "AUTHOR_BIO_VIEW_PROFILE": "Просмотреть все статьи"
       },
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",

@@ -4,6 +4,7 @@ import { useFeedStore } from "@botops/src/stores/feed";
 import { useOverlaysStore } from "@botops/src/stores/overlays";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { fleetKeys } from "../fleet/useFleetQuery";
+import { inventoryKeys } from "../inventory/useBotInventory";
 import { lobbyKeys } from "../lobby/useLobbyQuery";
 
 // The ack carries no new state, so every affected cache is refetched rather than set
@@ -19,6 +20,8 @@ export const useRunCommand = () => {
       if (!paused) {
         queryClient.invalidateQueries({ queryKey: fleetKeys.all });
         queryClient.invalidateQueries({ queryKey: lobbyKeys.all });
+        // clearBotInventory and syncBotInventory both rewrite the redis hash the tab reads
+        queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
       }
 
       pushToast({ tone: "success", title: command.name, body: message });

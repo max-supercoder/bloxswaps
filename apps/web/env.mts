@@ -22,6 +22,7 @@ export const env = createEnv({
     NEXT_PUBLIC_API_BASE_URI: z.string().url(),
     NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
     NEXT_PUBLIC_CLARITY_PROJECT_ID: z.string().optional(),
+    NEXT_PUBLIC_AHREFS_ANALYTICS_KEY: z.string().optional(),
     NEXT_PUBLIC_CRISP_WEBSITE_ID: z.string().optional(),
     NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID: z.string(),
   },
@@ -41,6 +42,8 @@ export const env = createEnv({
     ROBLOX_PROXY_URL: process.env.ROBLOX_PROXY_URL,
     ROBLOX_PROXY_KEY: process.env.ROBLOX_PROXY_KEY,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
+    NEXT_PUBLIC_AHREFS_ANALYTICS_KEY:
+      process.env.NEXT_PUBLIC_AHREFS_ANALYTICS_KEY,
     NEXT_PUBLIC_CRISP_WEBSITE_ID: process.env.NEXT_PUBLIC_CRISP_WEBSITE_ID,
     NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID:
       process.env.NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID,

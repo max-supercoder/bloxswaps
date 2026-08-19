@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Ringkasan Artikel",
+        "PUBLISHED": "Diterbitkan",
+        "UPDATED": "Diperbarui",
         "DEFAULT_COVER_IMAGE_ALT": "Gambar sampul post blog",
         "FAQ_TITLE": "<accent>Pertanyaan</accent> yang Sering Diajukan",
         "TAGS_LABEL": "Ditandai dengan",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terbaru",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait",
+        "AUTHOR_BIO_LABEL": "Ditulis oleh",
+        "AUTHOR_BIO_VIEW_PROFILE": "Lihat semua artikel"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode Pratinjau Aktif",

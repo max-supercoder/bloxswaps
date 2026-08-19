@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Περίληψη άρθρου",
+        "PUBLISHED": "Δημοσιεύθηκε",
+        "UPDATED": "Ενημερώθηκε",
         "DEFAULT_COVER_IMAGE_ALT": "Εικόνα εξωφύλλου ανάρτησης ιστολογίου",
         "FAQ_TITLE": "Συχνές <accent>Ερωτήσεις</accent>",
         "TAGS_LABEL": "Ετικέτες",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Τελευταία ενημέρωση ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Άρθρα",
         "ARTICLE_BADGE": "Άρθρο",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Σχετική εικόνα ανάρτησης"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Σχετική εικόνα ανάρτησης",
+        "AUTHOR_BIO_LABEL": "Συντάχθηκε από",
+        "AUTHOR_BIO_VIEW_PROFILE": "Δείτε όλα τα άρθρα"
       },
       "PREVIEW_MODE": {
         "TITLE": "Λειτουργία προεπισκόπησης ενεργή",

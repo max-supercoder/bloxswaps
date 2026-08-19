@@ -8,6 +8,18 @@ interface PublishedDateProps {
   className?: string;
 }
 
+export function formatPostDate(
+  date: string,
+  locale: Locale,
+  month: Intl.DateTimeFormatOptions["month"] = "short",
+) {
+  return new Date(date).toLocaleDateString(toHreflang(locale), {
+    year: "numeric",
+    month,
+    day: "numeric",
+  });
+}
+
 export function PublishedDate({
   date,
   locale,
@@ -18,11 +30,7 @@ export function PublishedDate({
 
   return (
     <time className={className} dateTime={date}>
-      {new Date(date).toLocaleDateString(toHreflang(locale), {
-        year: "numeric",
-        month,
-        day: "numeric",
-      })}
+      {formatPostDate(date, locale, month)}
     </time>
   );
 }

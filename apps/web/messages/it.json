@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Sintesi dell'articolo",
+        "PUBLISHED": "Pubblicato",
+        "UPDATED": "Aggiornato",
         "DEFAULT_COVER_IMAGE_ALT": "Immagine di copertina del post",
         "FAQ_TITLE": "<accent>Domande</accent> frequenti",
         "TAGS_LABEL": "Etichettato con",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Ultimi ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articoli",
         "ARTICLE_BADGE": "Articolo",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Immagine post correlato"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Immagine post correlato",
+        "AUTHOR_BIO_LABEL": "Scritto da",
+        "AUTHOR_BIO_VIEW_PROFILE": "Visualizza tutti gli articoli"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modalità anteprima attiva",

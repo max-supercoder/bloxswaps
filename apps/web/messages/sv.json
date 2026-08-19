@@ -761,6 +761,8 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Sammanfattning av artikeln",
+        "PUBLISHED": "Publicerad",
+        "UPDATED": "Uppdaterad",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagsbild för blogginlägg",
         "FAQ_TITLE": "Vanliga <accent>frågor</accent>",
         "TAGS_LABEL": "Taggad med",
@@ -772,7 +774,9 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Senaste ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artiklarna",
         "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild för relaterat inlägg"
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild för relaterat inlägg",
+        "AUTHOR_BIO_LABEL": "Skrivet av",
+        "AUTHOR_BIO_VIEW_PROFILE": "Visa alla artiklar"
       },
       "PREVIEW_MODE": {
         "TITLE": "Förhandsgranskning är aktiv",
