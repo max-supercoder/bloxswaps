@@ -765,7 +765,8 @@
         "UPDATED": "Na-update",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
         "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>",
-        "AUTHOR_BIO_LABEL": "Isinulat ni"
+        "AUTHOR_BIO_LABEL": "Isinulat ni",
+        "CATEGORIES_LABEL": "Mag-browse ng mga kategorya"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",

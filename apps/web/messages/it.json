@@ -765,7 +765,8 @@
         "UPDATED": "Aggiornato",
         "DEFAULT_COVER_IMAGE_ALT": "Immagine di copertina del post",
         "FAQ_TITLE": "<accent>Domande</accent> frequenti",
-        "AUTHOR_BIO_LABEL": "Scritto da"
+        "AUTHOR_BIO_LABEL": "Scritto da",
+        "CATEGORIES_LABEL": "Sfoglia le categorie"
       },
       "PREVIEW_MODE": {
         "TITLE": "Modalità anteprima attiva",

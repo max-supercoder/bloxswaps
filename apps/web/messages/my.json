@@ -765,7 +765,8 @@
         "UPDATED": "Dikemas kini",
         "DEFAULT_COVER_IMAGE_ALT": "Imej muka depan pos blog",
         "FAQ_TITLE": "<accent>Soalan</accent> Lazim",
-        "AUTHOR_BIO_LABEL": "Ditulis oleh"
+        "AUTHOR_BIO_LABEL": "Ditulis oleh",
+        "CATEGORIES_LABEL": "Lihat kategori"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod Pratonton Aktif",

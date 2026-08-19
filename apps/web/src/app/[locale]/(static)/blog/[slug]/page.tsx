@@ -29,10 +29,12 @@ import { AuthorAvatar } from "../_components/AuthorAvatar";
 import { AuthorBio } from "../_components/AuthorBio";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
 import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
+import CategoryDropdown from "../_components/CategoryDropdown";
 import { formatPostDate } from "../_components/PublishedDate";
 import {
   authorNameToSlug,
   getAllBlogPosts,
+  getAllCategories,
   getArticleCta,
   getBlogPost,
   getFaqItems,
@@ -229,9 +231,25 @@ export default async function BlogPostPage({
     ? (`/${localePrefix}author/${authorNameToSlug(author.name)}` as Route)
     : null;
 
-  const relatedPosts = categorySlug
-    ? await getRelatedPosts(categorySlug, slug, locale, false)
-    : [];
+  const [relatedPosts, allCategories] = await Promise.all([
+    categorySlug ? getRelatedPosts(categorySlug, slug, locale, false) : [],
+    getAllCategories(locale),
+  ]);
+
+  const categoryOptions = allCategories
+    .flatMap((item) =>
+      item.slug
+        ? [
+            {
+              slug: item.slug,
+              title: item.title ?? item.slug,
+              href: `/${localePrefix}blog/category/${item.slug}`,
+              iconUrl: item.featureIcon?.url,
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => a.title.localeCompare(b.title, locale));
 
   const tContent = await getTranslations({
     locale,
@@ -424,14 +442,15 @@ export default async function BlogPostPage({
 
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
               {category && "title" in category && category.slug && (
-                <Link
-                  className="rounded-md bg-accent-soft/20 px-3 py-1.5 font-semibold text-coral transition-colors duration-200 hover:bg-accent-soft/50"
-                  href={
-                    `/${localePrefix}blog/category/${category.slug}` as Route
+                <CategoryDropdown
+                  activeHref={`/${localePrefix}blog/category/${category.slug}`}
+                  activeSlug={category.slug}
+                  activeTitle={
+                    category.title || tBreadcrumbs("UNTITLED_CATEGORY")
                   }
-                >
-                  {category.title}
-                </Link>
+                  categories={categoryOptions}
+                  label={tContent("CATEGORIES_LABEL")}
+                />
               )}
               {postTags.map((tag) => (
                 <Link
