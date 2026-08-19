@@ -347,7 +347,9 @@ public sealed class VisionLoop
 
         if (match.AllAgreed)
         {
-            if (State.TradeStartedSent && !string.IsNullOrWhiteSpace(State.UserId))
+            if (State.TradeStartedSent && !string.IsNullOrWhiteSpace(State.UserId)
+                && (!ItemsEqual(match.UserItems, State.LastUserItems)
+                    || !ItemsEqual(match.BotItems, State.LastBotItems)))
             {
                 json.Add(MessageFactory.TradeUpdated(
                     _botId,
@@ -496,5 +498,15 @@ public sealed class VisionLoop
             H = Math.Min(0.10, _layout.UsernameRegion.H + 0.04),
         };
         return TradeUsername.Parse(LayoutOcr.Read(_ocr, frame, wide, lightText: true).Text);
+    }
+
+    private static bool ItemsEqual(IReadOnlyList<TradeItemDto> a, IReadOnlyList<TradeItemDto> b)
+    {
+        if (a.Count != b.Count)
+            return false;
+        static string Key(TradeItemDto item) =>
+            $"{item.Name}:{item.Category}:{item.Quantity}".ToLowerInvariant();
+        return a.Select(Key).OrderBy(k => k, StringComparer.Ordinal)
+            .SequenceEqual(b.Select(Key).OrderBy(k => k, StringComparer.Ordinal));
     }
 }
