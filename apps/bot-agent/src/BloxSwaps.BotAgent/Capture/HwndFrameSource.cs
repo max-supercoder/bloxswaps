@@ -25,31 +25,37 @@ internal sealed class HwndFrameSource : IFrameSource, IDisposable
     }
 
     private readonly WindowsGraphicsCapture _wgc;
+    private readonly object _captureGate = new();
 
     public string LastBackend { get; private set; }
 
     public RgbImage Capture()
     {
-        Exception? last = null;
-        for (var i = 0; i < 15; i++)
+        // Vision tick and Nest-action handlers capture concurrently; the shared
+        // ID3D11DeviceContext in WindowsGraphicsCapture is not thread-safe.
+        lock (_captureGate)
         {
-            try
+            Exception? last = null;
+            for (var i = 0; i < 15; i++)
             {
-                var frame = _wgc.TryCapture();
-                if (frame is not null)
-                    return frame;
-            }
-            catch (Exception ex)
-            {
-                last = ex;
+                try
+                {
+                    var frame = _wgc.TryCapture();
+                    if (frame is not null)
+                        return frame;
+                }
+                catch (Exception ex)
+                {
+                    last = ex;
+                }
+
+                Thread.Sleep(40);
             }
 
-            Thread.Sleep(40);
+            throw CaptureBackendPolicy.Halt(
+                last,
+                last is null ? "Windows.Graphics.Capture produced no frame" : null);
         }
-
-        throw CaptureBackendPolicy.Halt(
-            last,
-            last is null ? "Windows.Graphics.Capture produced no frame" : null);
     }
 
     public void Dispose() => _wgc.Dispose();
