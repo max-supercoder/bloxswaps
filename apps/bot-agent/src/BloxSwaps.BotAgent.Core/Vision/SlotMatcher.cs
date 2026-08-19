@@ -236,11 +236,32 @@ public static class SlotMatcher
         };
     }
 
+    /// <summary>
+    /// Empty MM2 slot = a flat near-black (or blown-out) panel. A dark item icon still has
+    /// edges/highlights, so extreme average luma alone is not enough — require flatness too,
+    /// otherwise a dark icon is silently dropped and a wrong trade can reach AllAgreed.
+    /// </summary>
     public static bool IsEmptySlot(RgbImage crop)
     {
-        var (r, g, b) = crop.AverageColor();
-        var luma = (r * 3 + g * 6 + b) / 10;
-        return luma < 28 || luma > 235;
+        var (mean, stdDev) = LumaStats(crop);
+        return (mean < 28 || mean > 235) && stdDev < 14;
+    }
+
+    private static (double Mean, double StdDev) LumaStats(RgbImage crop)
+    {
+        var pixels = crop.Width * crop.Height;
+        double sum = 0, sumSq = 0;
+        for (var i = 0; i < pixels; i++)
+        {
+            var o = i * 4;
+            double luma = (crop.Bgra[o + 2] * 3 + crop.Bgra[o + 1] * 6 + crop.Bgra[o]) / 10.0;
+            sum += luma;
+            sumSq += luma * luma;
+        }
+
+        var mean = sum / pixels;
+        var variance = Math.Max(0, sumSq / pixels - mean * mean);
+        return (mean, Math.Sqrt(variance));
     }
 
     public static RgbImage CropNormalized(RgbImage frame, NormalizedRect rect)

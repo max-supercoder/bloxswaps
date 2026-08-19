@@ -183,6 +183,22 @@ public class SlotMatcherTests
         Assert.NotEmpty(tick.DumpedFrames);
     }
 
+    [Fact]
+    public void Flat_dark_and_flat_bright_slots_are_empty()
+    {
+        Assert.True(SlotMatcher.IsEmptySlot(RgbImage.Solid(64, 64, 12, 12, 12)));
+        Assert.True(SlotMatcher.IsEmptySlot(RgbImage.Solid(64, 64, 240, 240, 240)));
+    }
+
+    [Fact]
+    public void Dark_icon_on_dark_slot_is_not_empty()
+    {
+        // Mean luma stays under 28 but the icon adds structure (stddev >> flat).
+        var crop = RgbImage.Solid(64, 64, 12, 12, 12);
+        crop.FillRect(8, 8, 12, 12, 130, 130, 130);
+        Assert.False(SlotMatcher.IsEmptySlot(crop));
+    }
+
     private static RgbImage UniqueIcon(byte r, byte g, byte b)
     {
         var image = RgbImage.Solid(64, 64, r, g, b);
