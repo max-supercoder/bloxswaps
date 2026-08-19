@@ -1023,14 +1023,12 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
   }
 
   const { bot } = data;
-  const host = fleet.hosts.find((entry) => entry.ip === bot.ip);
-  if (!host) {
-    return (
-      <EmptyState
-        message={`${bot.host} is not in this read of the roster, and this bot's diagnosis is written against its host. The next poll will pick it up.`}
-      />
-    );
-  }
+  // Falls back to the bot's own address rather than refusing to render: an unwired bot is on no host
+  // by design, and bailing here hides the very actions that put it back on one.
+  const host = fleet.hosts.find((entry) => entry.ip === bot.ip) ?? {
+    ip: bot.ip,
+    label: bot.host,
+  };
 
   const role = operator?.role ?? "none";
   const status = deriveBotStatus(bot);

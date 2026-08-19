@@ -23,8 +23,14 @@ const ROSTER_SELECT = {
 type RosterBot = Prisma.BotGetPayload<{ select: typeof ROSTER_SELECT }>;
 
 // No host table: the label is the ip's last octet, and a dotless ip slices to the whole string
+// An unwired bot parks on the loopback sentinel, which is no host at all - deriving HOST-1 from it
+// puts a host on screen that does not exist and cannot be read.
+const NO_HOST_LABEL = "No host";
+
 const hostLabel = (ip: Bot["ip"]): HostState["label"] =>
-  `HOST-${ip.slice(ip.lastIndexOf(".") + 1)}`;
+  ip === UNWIRED_BOT_IP
+    ? NO_HOST_LABEL
+    : `HOST-${ip.slice(ip.lastIndexOf(".") + 1)}`;
 
 const composeBotState = (
   bot: RosterBot,
