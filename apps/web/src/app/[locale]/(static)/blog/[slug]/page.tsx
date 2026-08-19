@@ -45,41 +45,12 @@ import {
   documentToPlainText,
   extractHeadings,
 } from "../_utils/blog-renderer";
-import type { ResolvedPostTag } from "../_utils/types";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
 
 const SUMMARY_HEADING_ID = "quick-summary";
 const ARTICLE_BODY_ID = "article-body";
-
-function ArticleTags({
-  tags,
-  localePrefix,
-  label,
-}: {
-  tags: ResolvedPostTag[];
-  localePrefix: string;
-  label: string;
-}) {
-  return (
-    <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <li key={tag.sys.id}>
-            <Link
-              className="inline-flex items-center gap-0.5 rounded-full bg-panel px-3.5 py-1.5 text-sm font-medium text-foreground/70 transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
-              href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
-            >
-              <span className="text-foreground/30">#</span>
-              {tag.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
 
 function ArticleDates({
   publishedAt,
@@ -566,18 +537,10 @@ export default async function BlogPostPage({
                 author={author}
                 href={authorHref}
                 label={tContent("AUTHOR_BIO_LABEL")}
-                viewProfileLabel={tContent("AUTHOR_BIO_VIEW_PROFILE")}
               />
             )}
 
-            <footer className="mt-14 space-y-7 border-t border-separator pt-9">
-              {postTags.length > 0 && (
-                <ArticleTags
-                  label={tContent("TAGS_LABEL")}
-                  localePrefix={localePrefix}
-                  tags={postTags}
-                />
-              )}
+            <footer className="mt-14 border-t border-separator pt-9">
               <ArticleFeedback slug={slug} />
             </footer>
           </article>

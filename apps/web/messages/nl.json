@@ -765,9 +765,7 @@
         "UPDATED": "Bijgewerkt",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
         "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>",
-        "TAGS_LABEL": "Getagd met",
-        "AUTHOR_BIO_LABEL": "Geschreven door",
-        "AUTHOR_BIO_VIEW_PROFILE": "Bekijk alle artikelen"
+        "AUTHOR_BIO_LABEL": "Geschreven door"
       },
       "PREVIEW_MODE": {
         "TITLE": "Voorbeeldmodus actief",

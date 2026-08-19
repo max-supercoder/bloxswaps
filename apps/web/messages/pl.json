@@ -765,9 +765,7 @@
         "UPDATED": "Zaktualizowano",
         "DEFAULT_COVER_IMAGE_ALT": "Obraz okładki posta na blogu",
         "FAQ_TITLE": "Najczęściej zadawane <accent>pytania</accent>",
-        "TAGS_LABEL": "Oznaczone tagiem",
-        "AUTHOR_BIO_LABEL": "Autor:",
-        "AUTHOR_BIO_VIEW_PROFILE": "Zobacz wszystkie artykuły"
+        "AUTHOR_BIO_LABEL": "Autor:"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktywny tryb podglądu",
