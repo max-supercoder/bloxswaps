@@ -59,7 +59,7 @@ Code names, if you later open the repo: eyes = `VisionLoop`, hands = `SendInputC
 ## Locked product decisions
 
 - **One process, one window, unattended.** One bot per PC. A human using the same PC during a trade will steal or lose focus and is **unsupported**. Many windows on one PC is later work. Roblox’s singleton mutex MAY block a second Player — close the human Player, or isolate later with Sandboxie-Plus. Overriding `LOCALAPPDATA` MUST NOT be treated as a mutex bypass and is not used on the auth-ticket launch path.
-- **Clicks use the real OS cursor only** (`SetForegroundWindow` + `SetCursorPos` + `mouse_event`). That is the only click path. `PostMessage` background clicks are out of scope (Roblox ignores them). The Player window MUST be in the foreground to receive input. Idle vision ticks MUST NOT call `SetCursorPos` (no click that tick ⇒ leave the mouse alone).
+- **Clicks use the real OS cursor** (`SetForegroundWindow` + `SendInput` MOVE|ABSOLUTE|VIRTUALDESK, then LEFTDOWN/UP). On a local lab the human and the bot share that mouse. The Player window MUST be able to receive foreground input during a trade.
 - **Capture MUST be that window only**, not a full-desktop screenshot. **Windows.Graphics.Capture is required.** If WGC fails, HALT the agent and log `Capture Failed` (include the WGC exception). Do **not** fall back to `PrintWindow`. A black PrintWindow frame is not a valid scene.
 - **Layout is 0–1 of a fixed 1280×720 (16:9) client.** On HWND attach, `MoveWindow` (or equivalent) MUST resize the Player client to **1280×720** before the vision loop. Recalibrate `fixtures/ui-layout.json` against that size. Other aspect ratios are unsupported. If resize fails, log and halt — do not run vision on a random client rect.
 - **Cookie and auth ticket MUST NOT** be logged, committed, or written to `launchSettings.json`.
@@ -160,11 +160,12 @@ Do **not** invent Disconnect from a dark/black frame (average-color → 277 was 
 
 `SendInputClicker`:
 
-1. `SetForegroundWindow` on the HWND
-2. Map a normalized point (0–1) through the client rect → screen
-3. `SetCursorPos` + `mouse_event` left down/up
+1. `SetForegroundWindow` on the HWND, sleep 40 ms, verify `GetForegroundWindow`; on mismatch log `[click] foreground retry` and try once more; if still mismatched log `[click] foreground unverified` (actual HWND) and continue
+2. Map a normalized point (0–1) through the client rect → screen pixels (`GetClientRect` + `ClientToScreen`). No extra DPI scale.
+3. Map screen pixels → virtual-desktop 0–65535 (`VirtualDesktopAbsolute` + `GetSystemMetrics(SM_*VIRTUALSCREEN)`).
+4. Three separate `SendInput` calls: MOVE|ABSOLUTE|VIRTUALDESK, dwell 60 ms, LEFTDOWN 30 ms, LEFTUP, then 50 ms before return.
 
-This is the **real OS cursor**, not a Roblox remote. It is the **only** click path (`PostMessage` is out of scope). `SetCursorPos` MUST run only when this tick actually has a click (vision auto-click or a Nest `bot_action` burst). Empty vision ticks must not call `SetCursorPos`. A human on the same PC during a trade is unsupported (focus/cursor steal).
+This is the **real OS cursor**, not a Roblox remote. `SendInput` MUST run only when this tick actually has a click (vision auto-click or a Nest `bot_action` burst). Empty vision ticks must leave the mouse alone so a human can still move it between the ~250ms ticks. Overlay writes (`live-overlay.png`) MUST NOT call the clicker. Magenta crosshair and `[click]` log lines are intent, not proof the GUI received the click.
 
 No memory write, no Lua, no executor.
 

@@ -15,7 +15,7 @@ internal sealed class SendInputClicker : IClicker
     private readonly Func<IntPtr> _hwnd;
 
     /// <summary>
-    /// Only click path: foreground the HWND, then SetCursorPos + mouse_event.
+    /// Only click path: foreground the HWND, SendInput MOVE|ABSOLUTE|VIRTUALDESK, then LEFTDOWN/UP.
     /// PostMessage background clicks are out of scope (Roblox ignores them).
     /// Idle vision ticks must not call this.
     /// </summary>
@@ -25,18 +25,28 @@ internal sealed class SendInputClicker : IClicker
         if (hwnd == IntPtr.Zero)
             throw new InvalidOperationException("No HWND to click.");
 
-        SetForegroundWindow(hwnd);
-        Thread.Sleep(40);
+        EnsureForeground(hwnd);
+
         GetClientRect(hwnd, out var client);
         var x = client.Left + (int)Math.Round(point.X * Math.Max(1, client.Right - client.Left));
         var y = client.Top + (int)Math.Round(point.Y * Math.Max(1, client.Bottom - client.Top));
         var pt = new POINT { X = x, Y = y };
         ClientToScreen(hwnd, ref pt);
-        SetCursorPos(pt.X, pt.Y);
-        mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
+
+        var abs = VirtualDesktopAbsolute.FromScreen(
+            pt.X,
+            pt.Y,
+            GetSystemMetrics(SM_XVIRTUALSCREEN),
+            GetSystemMetrics(SM_YVIRTUALSCREEN),
+            GetSystemMetrics(SM_CXVIRTUALSCREEN),
+            GetSystemMetrics(SM_CYVIRTUALSCREEN));
+
+        SendMouse(abs.Dx, abs.Dy, MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK);
+        Thread.Sleep(60);
+        SendMouse(0, 0, MOUSEEVENTF_LEFTDOWN);
         Thread.Sleep(30);
-        mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
-        Thread.Sleep(80);
+        SendMouse(0, 0, MOUSEEVENTF_LEFTUP);
+        Thread.Sleep(50);
     }
 
     public void TypeText(string text)
@@ -68,12 +78,66 @@ internal sealed class SendInputClicker : IClicker
         }
     }
 
+    private static void EnsureForeground(IntPtr hwnd)
+    {
+        if (TrySetForeground(hwnd))
+            return;
+        Console.WriteLine("[click] foreground retry");
+        if (TrySetForeground(hwnd))
+            return;
+        Console.WriteLine("[click] foreground unverified hwnd=" + GetForegroundWindow());
+    }
+
+    private static bool TrySetForeground(IntPtr hwnd)
+    {
+        SetForegroundWindow(hwnd);
+        Thread.Sleep(40);
+        return GetForegroundWindow() == hwnd;
+    }
+
+    private static void SendMouse(int dx, int dy, uint flags)
+    {
+        var input = new INPUT
+        {
+            type = INPUT_MOUSE,
+            mi = new MOUSEINPUT
+            {
+                dx = dx,
+                dy = dy,
+                mouseData = 0,
+                dwFlags = flags,
+                time = 0,
+                dwExtraInfo = UIntPtr.Zero,
+            },
+        };
+        var sent = SendInput(1, [input], Marshal.SizeOf<INPUT>());
+        if (sent == 0)
+            throw new InvalidOperationException("SendInput failed: " + Marshal.GetLastWin32Error());
+    }
+
+    private const uint INPUT_MOUSE = 0;
+    private const uint MOUSEEVENTF_MOVE = 0x0001;
     private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
     private const uint MOUSEEVENTF_LEFTUP = 0x0004;
+    private const uint MOUSEEVENTF_VIRTUALDESK = 0x4000;
+    private const uint MOUSEEVENTF_ABSOLUTE = 0x8000;
     private const uint KEYEVENTF_KEYUP = 0x0002;
+    private const int SM_XVIRTUALSCREEN = 76;
+    private const int SM_YVIRTUALSCREEN = 77;
+    private const int SM_CXVIRTUALSCREEN = 78;
+    private const int SM_CYVIRTUALSCREEN = 79;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
     private static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
@@ -82,16 +146,28 @@ internal sealed class SendInputClicker : IClicker
     private static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
 
     [DllImport("user32.dll")]
-    private static extern bool SetCursorPos(int X, int Y);
-
-    [DllImport("user32.dll")]
-    private static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
-
-    [DllImport("user32.dll")]
     private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern short VkKeyScan(char ch);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct INPUT
+    {
+        public uint type;
+        public MOUSEINPUT mi;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MOUSEINPUT
+    {
+        public int dx;
+        public int dy;
+        public uint mouseData;
+        public uint dwFlags;
+        public uint time;
+        public UIntPtr dwExtraInfo;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct RECT

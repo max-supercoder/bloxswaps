@@ -4,7 +4,7 @@ using BloxSwaps.BotAgent.Core.Vision;
 namespace BloxSwaps.BotAgent.Core;
 
 /// <summary>
-/// Scene auto-clicks use the real OS cursor (SetCursorPos). Fire once per visit so idle ticks
+/// Scene auto-clicks use the real OS cursor (SendInput). Fire once per visit so idle ticks
 /// do not steal the cursor. TradeRequest retries every 2s while the request is still up.
 /// Unattended: one bot per PC.
 /// </summary>
