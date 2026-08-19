@@ -157,7 +157,14 @@ public class VisionLoopDebugTests
     public async Task Lobby_heartbeat_fields_track_startup()
     {
         var clock = new ManualTime();
-        var loop = CreateLoop(clock);
+        var loop = new VisionLoop(
+            "1",
+            new UiLayout(),
+            [],
+            Path.GetTempPath(),
+            new FixedOcr("Modes Lobby"),
+            new NoUserIds(),
+            clock);
         var lobby = Stamp(SceneKind.Lobby);
 
         var first = await loop.TickAsync(lobby);
