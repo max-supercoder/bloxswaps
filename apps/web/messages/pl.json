@@ -1366,6 +1366,30 @@
         "OWNED_COLUMN": "Zrealizowano"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Elementy są uporządkowane według rzadkości, od „Unikalnych” do „Zwykłych”. Wybierz poziom, aby przeglądać go w odpowiedni sposób, lub przejdź bezpośrednio do strony z opisem wartości dowolnego przedmiotu.",
+      "SEO": {
+        "TITLE": "Mapa strony – wszystkie przedmioty MM2 według rzadkości",
+        "DESC": "Pełny indeks przedmiotów BloxSwaps, uporządkowany według poziomów rzadkości: Unikalne, Starożytne, Boskie, Legendarne, Rzadkie i inne, wraz z bezpośrednim linkiem do strony z aktualną wartością każdego przedmiotu MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Wyświetl wszystkie wartości {category}",
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "SITEMAP": "Mapa strony"
+      },
+      "EMPTY": "Indeks pozycji jest obecnie niedostępny. Proszę spróbować ponownie za chwilę.",
+      "TITLE_LEAD": "Każda pozycja MM2,",
+      "TITLE_TAIL": "Jedna strona.",
+      "BROWSE_BY_TIER": "Przeglądaj według poziomu",
+      "SEARCH_LABEL": "Filtruj pozycje według nazwy",
+      "SEARCH_PLACEHOLDER": "Filtruj pozycje, spróbuj „Seer”",
+      "MATCH_TOTAL": "{total, number} pozycji",
+      "MATCH_FILTERED": "{shown, number} z {total, number} pozycji pasuje",
+      "CLEAR": "Wyraźne",
+      "NO_RESULTS_TITLE": "Brak wyników spełniających te kryteria",
+      "NO_RESULTS_BODY": "Sprawdź pisownię lub wyczyść filtr, aby ponownie wyświetlić wszystkie poziomy."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | Kalkulator WFL",
@@ -1714,7 +1738,8 @@
       "AFFILIATE": "Partner",
       "TRADE_CHECKER": "MM2 Trade Checker",
       "FREE_MM2_ITEMS": "Darmowe przedmioty MM2",
-      "TRADING_SERVERS": "Serwery transakcyjne MM2"
+      "TRADING_SERVERS": "Serwery transakcyjne MM2",
+      "SITEMAP": "Mapa strony"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",

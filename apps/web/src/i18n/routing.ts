@@ -27,6 +27,7 @@ export const routing = defineRouting({
     "/profile": "/profile",
     "/mm2-values": "/mm2-values",
     "/mm2-values/[slug]": "/mm2-values/[slug]",
+    "/sitemap": "/sitemap",
     "/mm2-trade-checker": "/mm2-trade-checker",
     "/mm2-trading-servers": "/mm2-trading-servers",
     "/users/[robloxUserId]": "/users/[robloxUserId]",

@@ -27,7 +27,6 @@ import {
   getTradeVolumeCached,
 } from "@web/src/lib/api/stats";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
-import { ItemRarity } from "@web/src/utils/constants";
 import generateSEO, {
   generateBreadcrumbListSchema,
   generateCanonicalUrl,
@@ -37,6 +36,11 @@ import Decimal from "decimal.js";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import {
+  RARITY_SLUGS,
+  type RaritySlug,
+  TYPE_SLUGS,
+} from "../_utils/categories";
 import CategorySEOContent from "./_components/CategorySEOContent";
 import ItemFaqSection from "./_components/ItemFaqSection";
 import Client from "./client";
@@ -50,22 +54,8 @@ const SIMILAR_LIMIT = 6;
 // The rest render on-demand on first request and are cached via ISR (dynamicParams = true).
 const STATIC_ITEM_LIMIT = 100;
 
-// Rarity slugs that should render the category list view instead of an item.
-// Stored lowercase so detection works regardless of URL casing.
-const RARITY_SLUGS = new Set<string>(
-  Object.values(ItemRarity).map((r) => r.toLowerCase()),
-);
-
-// Type slugs map lowercase URL → canonical type name used in item.type and filter state.
-// `Misc` is intentionally excluded — it's too broad to be useful as a landing page.
-const TYPE_SLUGS = new Map<string, string>([
-  ["gun", "Gun"],
-  ["knife", "Knife"],
-  ["pet", "Pet"],
-]);
-
 function matchRaritySlug(slug: string) {
-  const decoded = decodeURIComponent(slug).toLowerCase();
+  const decoded = decodeURIComponent(slug).toLowerCase() as RaritySlug;
   return RARITY_SLUGS.has(decoded) ? decoded : null;
 }
 

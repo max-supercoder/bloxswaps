@@ -1366,6 +1366,30 @@
         "OWNED_COLUMN": "Dimiliki"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Disusun berdasarkan tingkat kelangkaan, mulai dari Unique hingga Common. Pilih tingkatan untuk menjelajahinya dengan benar, atau langsung buka halaman nilai item mana pun.",
+      "SEO": {
+        "TITLE": "Peta Situs - Semua Item MM2 berdasarkan Tingkat Kelangkaan",
+        "DESC": "Daftar lengkap item BloxSwaps, disusun berdasarkan tingkatan kelangkaan: Unique, Ancient, Godly, Legendary, Rare, dan lainnya, dengan tautan langsung ke halaman nilai real-time setiap item MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Lihat semua nilai {category}",
+      "BREADCRUMBS": {
+        "HOME": "Beranda",
+        "SITEMAP": "Peta Situs"
+      },
+      "EMPTY": "Indeks item saat ini tidak tersedia. Silakan coba lagi sebentar lagi.",
+      "TITLE_LEAD": "Setiap item MM2,",
+      "TITLE_TAIL": "satu halaman.",
+      "BROWSE_BY_TIER": "Telusuri berdasarkan tingkatan",
+      "SEARCH_LABEL": "Saring item berdasarkan nama",
+      "SEARCH_PLACEHOLDER": "Filter item, coba “Seer”",
+      "MATCH_TOTAL": "{total, number} item",
+      "MATCH_FILTERED": "{shown, number} dari {total, number} item cocok",
+      "CLEAR": "Jelas",
+      "NO_RESULTS_TITLE": "Tidak ada item yang sesuai dengan filter tersebut",
+      "NO_RESULTS_BODY": "Periksa ejaannya, atau hapus filter untuk melihat semua tingkatan lagi."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | Kalkulator WFL",
@@ -1714,7 +1738,8 @@
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Pemeriksa Trade MM2",
       "FREE_MM2_ITEMS": "Item MM2 Gratis",
-      "TRADING_SERVERS": "Server Perdagangan MM2"
+      "TRADING_SERVERS": "Server Perdagangan MM2",
+      "SITEMAP": "Peta Situs"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",

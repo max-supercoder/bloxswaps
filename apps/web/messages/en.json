@@ -1366,6 +1366,30 @@
         "OWNED_COLUMN": "Owned"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Laid out by rarity from Unique down to Common. Pick a tier to browse it properly, or jump straight to any item's value page.",
+      "SEO": {
+        "TITLE": "Sitemap | Every MM2 Item by Rarity",
+        "DESC": "The full BloxSwaps item index, organised by rarity tier: Unique, Vintage, Ancient, Godly, Legendary, Rare and more, with a direct link to every MM2 item's live value page."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "View all {category} values",
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "SITEMAP": "Sitemap"
+      },
+      "EMPTY": "The item index is unavailable right now. Please try again in a moment.",
+      "TITLE_LEAD": "Every MM2 item,",
+      "TITLE_TAIL": "one page.",
+      "BROWSE_BY_TIER": "Browse by tier",
+      "SEARCH_LABEL": "Filter items by name",
+      "SEARCH_PLACEHOLDER": "Filter items, try “Seer”",
+      "MATCH_TOTAL": "{total, number} items",
+      "MATCH_FILTERED": "{shown, number} of {total, number} items match",
+      "CLEAR": "Clear",
+      "NO_RESULTS_TITLE": "No items match that filter",
+      "NO_RESULTS_BODY": "Check the spelling, or clear the filter to see every tier again."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | WFL Calculator",
@@ -1714,7 +1738,8 @@
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2 Trade Checker",
       "FREE_MM2_ITEMS": "Free MM2 Items",
-      "TRADING_SERVERS": "MM2 Trading Servers"
+      "TRADING_SERVERS": "MM2 Trading Servers",
+      "SITEMAP": "Sitemap"
     },
     "SOCIALS": {
       "TITLE": "Social Media",

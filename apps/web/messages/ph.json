@@ -1366,6 +1366,30 @@
         "OWNED_COLUMN": "Hawak"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Inayos ayon sa rarity mula sa Unique hanggang sa Common. Pumili ng antas para maayos itong i-browse, o tumalon nang direkta sa pahina ng halaga ng anumang item.",
+      "SEO": {
+        "TITLE": "Mapa ng site - Bawat MM2 na item ayon sa rarity",
+        "DESC": "Ang buong index ng mga item ng BloxSwaps, inayos ayon sa antas ng rarity: Unique, Ancient, Godly, Legendary, Rare at iba pa, na may direktang link sa pahina ng kasalukuyang halaga ng bawat item sa MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Tingnan ang lahat ng halaga ng {category}",
+      "BREADCRUMBS": {
+        "HOME": "Punong-pahina",
+        "SITEMAP": "Mapa ng site"
+      },
+      "EMPTY": "Hindi kasalukuyang magagamit ang index ng mga item. Mangyaring subukan muli sandali.",
+      "TITLE_LEAD": "Bawat item ng MM2,",
+      "TITLE_TAIL": "isang pahina.",
+      "BROWSE_BY_TIER": "Mag-browse ayon sa antas",
+      "SEARCH_LABEL": "Salain ang mga item ayon sa pangalan",
+      "SEARCH_PLACEHOLDER": "Salain ang mga item, subukan ang \"Seer\"",
+      "MATCH_TOTAL": "{total, number} mga item",
+      "MATCH_FILTERED": "{shown, number} sa {total, number} na mga item ang tumutugma",
+      "CLEAR": "Malinaw",
+      "NO_RESULTS_TITLE": "Walang mga item na tumutugma sa filter na iyon",
+      "NO_RESULTS_BODY": "Suriin ang baybay, o i-clear ang filter para makita muli ang bawat antas."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | WFL Calculator",
@@ -1714,7 +1738,8 @@
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2 Trade Checker",
       "FREE_MM2_ITEMS": "Libreng MM2 na mga item",
-      "TRADING_SERVERS": "Mga Server ng Kalakalan ng MM2"
+      "TRADING_SERVERS": "Mga Server ng Kalakalan ng MM2",
+      "SITEMAP": "Mapa ng site"
     },
     "SOCIALS": {
       "TITLE": "Social Media",

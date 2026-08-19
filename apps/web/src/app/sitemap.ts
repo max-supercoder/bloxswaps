@@ -7,9 +7,12 @@ import { routing } from "../i18n/routing";
 import { getSiteItemsCached } from "../lib/api/inventory";
 import type { Blog, Category } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
-import { ItemRarity } from "../utils/constants";
 import { authorNameToSlug } from "./[locale]/(static)/blog/_utils";
 import type { TagCollectionItem } from "./[locale]/(static)/blog/_utils/types";
+import {
+  RARITY_SLUGS,
+  TYPE_SLUGS,
+} from "./[locale]/(static)/mm2-values/_utils/categories";
 
 export const revalidate = 86400;
 
@@ -232,6 +235,10 @@ export default async function sitemap(props: {
           changeFrequency = "weekly";
           priority = 0.7;
           break;
+        case "/sitemap":
+          changeFrequency = "daily";
+          priority = 0.5;
+          break;
         default:
           break;
       }
@@ -297,13 +304,10 @@ export default async function sitemap(props: {
     });
   }
 
-  const mm2ValueSlugs = new Set<string>();
-  for (const rarity of Object.values(ItemRarity)) {
-    mm2ValueSlugs.add(rarity.toLowerCase());
-  }
-  for (const typeSlug of ["gun", "knife", "pet"]) {
-    mm2ValueSlugs.add(typeSlug);
-  }
+  const mm2ValueSlugs = new Set<string>([
+    ...RARITY_SLUGS,
+    ...TYPE_SLUGS.keys(),
+  ]);
   try {
     const items = await getSiteItemsCached(3600);
     for (const item of items) {

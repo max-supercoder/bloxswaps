@@ -1366,6 +1366,30 @@
         "OWNED_COLUMN": "Vlastněno"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Seřazeno podle vzácnosti od „Unique“ až po „Common“. Vyberte si úroveň, abyste si ji mohli řádně prohlédnout, nebo přejděte přímo na stránku s hodnotou libovolného předmětu.",
+      "SEO": {
+        "TITLE": "Mapa stránek – Všechny položky MM2 podle vzácnosti",
+        "DESC": "Kompletní seznam předmětů BloxSwaps seřazený podle úrovně vzácnosti: Unikátní, Starodávné, Božské, Legendární, Vzácné a další, s přímým odkazem na stránku s aktuální hodnotou každého předmětu MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Zobrazit všechny hodnoty {category}",
+      "BREADCRUMBS": {
+        "HOME": "Domů",
+        "SITEMAP": "Mapa stránek"
+      },
+      "EMPTY": "Seznam položek není momentálně k dispozici. Zkuste to prosím za chvíli znovu.",
+      "TITLE_LEAD": "Každá položka MM2,",
+      "TITLE_TAIL": "jedna stránka.",
+      "BROWSE_BY_TIER": "Procházet podle úrovně",
+      "SEARCH_LABEL": "Filtrovat položky podle názvu",
+      "SEARCH_PLACEHOLDER": "Položky filtru, zkuste „Seer“",
+      "MATCH_TOTAL": "{total, number} položek",
+      "MATCH_FILTERED": "{shown, number} z {total, number} položek odpovídá",
+      "CLEAR": "Jasné",
+      "NO_RESULTS_TITLE": "Žádné položky neodpovídají tomuto filtru",
+      "NO_RESULTS_BODY": "Zkontrolujte pravopis nebo vymažte filtr, abyste znovu viděli všechny úrovně."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "Kontrola obchodu MM2 | Kalkulačka WFL",
@@ -1714,7 +1738,8 @@
       "AFFILIATE": "Partnerský program",
       "TRADE_CHECKER": "Kontrola obchodu MM2",
       "FREE_MM2_ITEMS": "Položky MM2 zdarma",
-      "TRADING_SERVERS": "Obchodní servery MM2"
+      "TRADING_SERVERS": "Obchodní servery MM2",
+      "SITEMAP": "Mapa stránek"
     },
     "SOCIALS": {
       "TITLE": "Sociální sítě",
