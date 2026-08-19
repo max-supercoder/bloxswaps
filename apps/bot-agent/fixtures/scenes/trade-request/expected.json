@@ -1,0 +1,4 @@
+{
+  "scene": "trade-request",
+  "notes": "Incoming request is a right-edge sidebar: Accept left, Decline right. This HWND frame also shows a centered Claim (1/2) popup, which is a separate post-trade state (claimPopup in ui-layout.json, not auto-clicked)."
+}

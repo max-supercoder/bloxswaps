@@ -1,0 +1,5 @@
+bin/
+obj/
+*.user
+debug/frames/*.png
+.vs/

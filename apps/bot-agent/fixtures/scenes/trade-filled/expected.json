@@ -1,0 +1,61 @@
+{
+  "scene": "trade-window",
+  "username": "canc2087",
+  "userId": null,
+  "userSlots": [
+    {
+      "index": 0,
+      "inGameName": "Frostflame",
+      "ocrName": "Frostflame",
+      "category": "Weapons",
+      "quantity": 1,
+      "empty": false
+    },
+    {
+      "index": 1,
+      "inGameName": "Overseer",
+      "ocrName": "Overseer",
+      "category": "Weapons",
+      "quantity": 1,
+      "empty": false
+    },
+    { "index": 2, "empty": true },
+    { "index": 3, "empty": true }
+  ],
+  "botSlots": [
+    {
+      "index": 0,
+      "inGameName": "Frostflame",
+      "ocrName": "Frostflame",
+      "category": "Weapons",
+      "quantity": 1,
+      "empty": false
+    },
+    {
+      "index": 1,
+      "inGameName": "Gingerblade",
+      "ocrName": "Gingerblade",
+      "category": "Weapons",
+      "quantity": 1,
+      "empty": false
+    },
+    {
+      "index": 2,
+      "inGameName": "Nova",
+      "ocrName": "Nova",
+      "category": "Weapons",
+      "quantity": 1,
+      "empty": false
+    },
+    {
+      "index": 3,
+      "inGameName": "Stockings",
+      "ocrName": "Stockings",
+      "category": "Weapons",
+      "quantity": 1,
+      "empty": false
+    }
+  ],
+  "iconOcrAgree": true,
+  "notes": "Filled HWND trade window after cooldown. Accept is green above Decline. YOUR OFFER (bot) is the top 4-slot row; THEIR OFFER (user canc2087) is below."
+}

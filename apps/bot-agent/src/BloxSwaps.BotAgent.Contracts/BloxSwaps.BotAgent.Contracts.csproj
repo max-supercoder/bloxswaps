@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>BloxSwaps.BotAgent.Contracts</RootNamespace>
+    <Description>Tiny JSON contracts for Nest /bot and the Windows agent bootstrap payload.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,7 @@
+{
+  "scene": "lobby",
+  "userSlots": [],
+  "botSlots": [],
+  "iconOcrAgree": true,
+  "notes": "HWND lobby. frame.png is after a completed trade (Claim popup). server-hud.png is the bottom-left Radio/Modes/Server/EVENT HUD. server-settings.png is Server Settings with Modes → Lobby selected."
+}

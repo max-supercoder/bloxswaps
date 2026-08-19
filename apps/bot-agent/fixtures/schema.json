@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bloxswaps.local/bot-agent/fixtures/schema.json",
+  "title": "MM2 vision fixture expectation",
+  "type": "object",
+  "required": ["scene"],
+  "properties": {
+    "scene": {
+      "type": "string",
+      "enum": [
+        "loading",
+        "lobby",
+        "device-select",
+        "trade-request",
+        "trade-window",
+        "inventory",
+        "disconnect"
+      ]
+    },
+    "username": { "type": ["string", "null"] },
+    "userId": { "type": ["string", "null"] },
+    "userSlots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
+    "botSlots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["inGameName", "type", "quantity"],
+        "properties": {
+          "inGameName": { "type": "string" },
+          "type": { "type": "string" },
+          "quantity": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "iconOcrAgree": { "type": "boolean" },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "properties": {
+        "index": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "inGameName": { "type": ["string", "null"] },
+        "ocrName": { "type": ["string", "null"] },
+        "category": { "type": "string" },
+        "quantity": { "type": "integer", "minimum": 1 },
+        "empty": { "type": "boolean" }
+      }
+    }
+  }
+}

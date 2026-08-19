@@ -1,0 +1,4 @@
+{
+  "scene": "disconnect",
+  "notes": "HWND Roblox Error 277 modal: Leave (left, outlined) and Reconnect (right, solid white), both y=0.58. Vision auto-clicks Reconnect (disconnectReconnect). disconnect_modal is emitted once per visit."
+}

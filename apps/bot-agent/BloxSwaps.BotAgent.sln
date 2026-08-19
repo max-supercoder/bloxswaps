@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{18DF32DF-7A01-47D9-A200-8592CCB6EF88}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloxSwaps.BotAgent.Contracts", "src\BloxSwaps.BotAgent.Contracts\BloxSwaps.BotAgent.Contracts.csproj", "{DD021519-2509-4571-8D0F-20084E697CB5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloxSwaps.BotAgent.Core", "src\BloxSwaps.BotAgent.Core\BloxSwaps.BotAgent.Core.csproj", "{D94DA049-8053-4166-87EE-C45B7FEED560}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloxSwaps.BotAgent", "src\BloxSwaps.BotAgent\BloxSwaps.BotAgent.csproj", "{CC008175-3C15-4687-8A2A-79B7C5F255EC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{679F849D-1ED7-43B6-B6D0-6086AFC442C0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloxSwaps.BotAgent.Tests", "tests\BloxSwaps.BotAgent.Tests\BloxSwaps.BotAgent.Tests.csproj", "{60C0AE9A-A95C-49E9-92BC-E001D6E5D811}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DD021519-2509-4571-8D0F-20084E697CB5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DD021519-2509-4571-8D0F-20084E697CB5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DD021519-2509-4571-8D0F-20084E697CB5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DD021519-2509-4571-8D0F-20084E697CB5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D94DA049-8053-4166-87EE-C45B7FEED560}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D94DA049-8053-4166-87EE-C45B7FEED560}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D94DA049-8053-4166-87EE-C45B7FEED560}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D94DA049-8053-4166-87EE-C45B7FEED560}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CC008175-3C15-4687-8A2A-79B7C5F255EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CC008175-3C15-4687-8A2A-79B7C5F255EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CC008175-3C15-4687-8A2A-79B7C5F255EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CC008175-3C15-4687-8A2A-79B7C5F255EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{60C0AE9A-A95C-49E9-92BC-E001D6E5D811}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60C0AE9A-A95C-49E9-92BC-E001D6E5D811}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60C0AE9A-A95C-49E9-92BC-E001D6E5D811}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60C0AE9A-A95C-49E9-92BC-E001D6E5D811}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{DD021519-2509-4571-8D0F-20084E697CB5} = {18DF32DF-7A01-47D9-A200-8592CCB6EF88}
+		{D94DA049-8053-4166-87EE-C45B7FEED560} = {18DF32DF-7A01-47D9-A200-8592CCB6EF88}
+		{CC008175-3C15-4687-8A2A-79B7C5F255EC} = {18DF32DF-7A01-47D9-A200-8592CCB6EF88}
+		{60C0AE9A-A95C-49E9-92BC-E001D6E5D811} = {679F849D-1ED7-43B6-B6D0-6086AFC442C0}
+	EndGlobalSection
+EndGlobal

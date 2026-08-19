@@ -1,0 +1,7 @@
+{
+  "scene": "inventory",
+  "inventory": [
+    { "inGameName": "Shadow", "type": "Weapons", "quantity": 1 }
+  ],
+  "notes": "Bot inventory UI snapshot used instead of a Lua settlement journal."
+}

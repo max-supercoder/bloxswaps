@@ -1,0 +1,14 @@
+{
+  "scene": "trade-window",
+  "userSlots": [
+    {
+      "index": 0,
+      "inGameName": "Shadow",
+      "ocrName": "Luger",
+      "category": "Weapons",
+      "empty": false
+    }
+  ],
+  "iconOcrAgree": false,
+  "notes": "Icon hash and OCR disagree — agent must dump PNGs and must not emit named trade_updated."
+}

@@ -1,0 +1,19 @@
+{
+  "scene": "trade-window",
+  "username": "canc2087",
+  "userId": null,
+  "userSlots": [
+    { "index": 0, "empty": true },
+    { "index": 1, "empty": true },
+    { "index": 2, "empty": true },
+    { "index": 3, "empty": true }
+  ],
+  "botSlots": [
+    { "index": 0, "empty": true },
+    { "index": 1, "empty": true },
+    { "index": 2, "empty": true },
+    { "index": 3, "empty": true }
+  ],
+  "iconOcrAgree": true,
+  "notes": "Empty HWND trade window. YOUR OFFER and THEIR OFFER are 4-slot rows. Accept is greyed; Decline is red below it. Search is on the left panel."
+}
