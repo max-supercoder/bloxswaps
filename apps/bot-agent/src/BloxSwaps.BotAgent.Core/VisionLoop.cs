@@ -101,9 +101,9 @@ public sealed class VisionLoop
         };
     }
 
-    public string ReadFullOcr(RgbImage frame) => _ocr.Recognize(frame);
+    public string ReadFullOcr(RgbImage frame) => _ocr.Recognize(OcrPreprocess.ForOcr(frame));
 
-    public OcrFrameResult ReadOcrFrame(RgbImage frame) => _ocr.RecognizeFrame(frame);
+    public OcrFrameResult ReadOcrFrame(RgbImage frame) => _ocr.RecognizeFrame(OcrPreprocess.ForOcr(frame));
 
     public OcrFrameResult ReadRegion(RgbImage frame, NormalizedRect region) =>
         LayoutOcr.Read(_ocr, frame, region);

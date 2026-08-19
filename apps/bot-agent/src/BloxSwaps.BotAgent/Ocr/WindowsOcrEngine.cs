@@ -1,16 +1,20 @@
-using BloxSwaps.BotAgent.Contracts;
+using System.Runtime.InteropServices.WindowsRuntime;
 using BloxSwaps.BotAgent.Core;
 using BloxSwaps.BotAgent.Core.Vision;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
-using Windows.Storage;
 
 namespace BloxSwaps.BotAgent.Ocr;
 
+/// <summary>
+/// Windows.Media.Ocr adapter. Callers own preprocessing (LayoutOcr / VisionLoop binarize the
+/// crop first); this class only converts the BGRA buffer to a SoftwareBitmap in memory —
+/// no temp PNG, no disk I/O on the vision tick.
+/// </summary>
 internal sealed class WindowsOcrEngine : IOcrReader
 {
     private readonly OcrEngine? _engine = OcrEngine.TryCreateFromUserProfileLanguages();
-    private bool _loggedFailure;
+    private readonly HashSet<string> _loggedFailures = [];
 
     public string Recognize(RgbImage image) => RecognizeFrame(image).Text;
 
@@ -24,30 +28,26 @@ internal sealed class WindowsOcrEngine : IOcrReader
 
         if (image.Width < 8 || image.Height < 8)
             return new OcrFrameResult();
-        return RecognizeAsync(OcrPreprocess.ForOcr(image)).GetAwaiter().GetResult();
+        return RecognizeAsync(image).GetAwaiter().GetResult();
     }
 
     private async Task<OcrFrameResult> RecognizeAsync(RgbImage image)
     {
-        var path = Path.Combine(Path.GetTempPath(), "bloxswaps-ocr-" + Guid.NewGuid().ToString("N") + ".png");
         try
         {
-            image.SavePng(path);
-            var file = await StorageFile.GetFileFromPathAsync(path);
-            using var stream = await file.OpenAsync(Windows.Storage.FileAccessMode.Read);
-            var decoder = await BitmapDecoder.CreateAsync(stream);
-            using var bitmap = await decoder.GetSoftwareBitmapAsync();
+            using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(
+                image.Bgra.AsBuffer(),
+                BitmapPixelFormat.Bgra8,
+                image.Width,
+                image.Height,
+                BitmapAlphaMode.Premultiplied);
             var result = await _engine!.RecognizeAsync(bitmap);
             return ToFrame(result, image.Width, image.Height);
         }
         catch (Exception ex)
         {
-            LogOnce(ex.Message);
+            LogOnce(ex.GetType().Name + ": " + ex.Message);
             return new OcrFrameResult();
-        }
-        finally
-        {
-            try { File.Delete(path); } catch { /* ignore */ }
         }
     }
 
@@ -79,11 +79,15 @@ internal sealed class WindowsOcrEngine : IOcrReader
         };
     }
 
+    /// <summary>Each distinct failure message logs once (capped) — not "first error ever wins".</summary>
     private void LogOnce(string message)
     {
-        if (_loggedFailure)
-            return;
-        _loggedFailure = true;
+        lock (_loggedFailures)
+        {
+            if (_loggedFailures.Count >= 8 || !_loggedFailures.Add(message))
+                return;
+        }
+
         Console.WriteLine("[ocr] " + message);
     }
 }
