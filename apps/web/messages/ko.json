@@ -776,7 +776,7 @@
         "ARTICLE_BADGE": "게시물",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "관련 게시물 이미지",
         "AUTHOR_BIO_LABEL": "작성자:",
-        "AUTHOR_BIO_VIEW_PROFILE": "모든 기사 보기"
+        "CATEGORIES_LABEL": "카테고리 둘러보기"
       },
       "PREVIEW_MODE": {
         "TITLE": "미리보기 모드 사용 중",

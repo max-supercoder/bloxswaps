@@ -776,7 +776,7 @@
         "ARTICLE_BADGE": "Статья",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Изображение связанного поста",
         "AUTHOR_BIO_LABEL": "Автор:",
-        "AUTHOR_BIO_VIEW_PROFILE": "Просмотреть все статьи"
+        "CATEGORIES_LABEL": "Просмотреть категории"
       },
       "PREVIEW_MODE": {
         "TITLE": "Режим предварительного просмотра активен",

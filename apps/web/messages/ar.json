@@ -776,7 +776,7 @@
         "ARTICLE_BADGE": "مقال",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "صورة المقال ذي الصلة",
         "AUTHOR_BIO_LABEL": "كتبه",
-        "AUTHOR_BIO_VIEW_PROFILE": "عرض جميع المقالات"
+        "CATEGORIES_LABEL": "تصفح الفئات"
       },
       "PREVIEW_MODE": {
         "TITLE": "وضع المعاينة نشط",

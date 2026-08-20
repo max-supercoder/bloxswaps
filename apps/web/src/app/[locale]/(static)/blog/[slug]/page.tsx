@@ -17,6 +17,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import AlsoRead from "../_components/AlsoRead";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
+import CategoryDropdown from "../_components/CategoryDropdown";
 import GooglePreferredSource from "../_components/GooglePreferredSource";
 import { TableOfContents } from "../_components/TableOfContents";
 import {
@@ -26,6 +27,7 @@ import {
 import {
   type BlogPost,
   getAllBlogPosts,
+  getAllCategories,
   getBlogPost,
   getCategory,
   getRelatedPosts,
@@ -181,10 +183,22 @@ export default async function BlogPostPage({
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
   const { title, body, authors, category, excerpt, publishedAt } = post;
 
-  const [localisedCategory, relatedPosts] = await Promise.all([
+  const [localisedCategory, relatedPosts, allCategories] = await Promise.all([
     getCategory(category.slug, locale),
     getRelatedPosts(category.slug, slug, locale),
+    getAllCategories(locale),
   ]);
+
+  // Lets a reader jump to another game's articles without going back to the index. Sorted in the
+  // reader's own locale, since the names are translated.
+  const categoryOptions = allCategories
+    .map((item) => ({
+      slug: item.slug,
+      title: item.name,
+      href: `/${localePrefix}blog/category/${item.slug}`,
+      iconUrl: item.iconUrl,
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title, locale));
 
   const tContent = await getTranslations({
     locale,
@@ -438,10 +452,20 @@ export default async function BlogPostPage({
                   <CmsBanner key={banner.id} banner={banner} />
                 ))}
 
-                {/* The only links into the tag pages. Without them each one is an orphan that
-                    only the sitemap knows about. */}
-                {post.tags.length > 0 && (
+                {/* The category switcher, plus the only links into the tag pages — without those
+                    each tag is an orphan that only the sitemap knows about. */}
+                {(categoryOptions.length > 0 || post.tags.length > 0) && (
                   <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-blueGrey/20 pt-6">
+                    <CategoryDropdown
+                      activeHref={`/${localePrefix}blog/category/${category.slug}`}
+                      activeSlug={category.slug}
+                      activeTitle={
+                        localisedCategory?.name ??
+                        tBreadcrumbs("UNTITLED_CATEGORY")
+                      }
+                      categories={categoryOptions}
+                      label={tContent("CATEGORIES_LABEL")}
+                    />
                     {post.tags.map((tag) => (
                       <Link
                         key={tag.id}

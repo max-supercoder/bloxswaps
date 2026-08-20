@@ -776,7 +776,7 @@
         "ARTICLE_BADGE": "記事",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "関連記事の画像",
         "AUTHOR_BIO_LABEL": "執筆：",
-        "AUTHOR_BIO_VIEW_PROFILE": "すべての記事を表示"
+        "CATEGORIES_LABEL": "カテゴリを閲覧する"
       },
       "PREVIEW_MODE": {
         "TITLE": "プレビューモードが有効です",

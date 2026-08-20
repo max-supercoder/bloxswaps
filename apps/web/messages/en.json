@@ -776,7 +776,7 @@
         "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image",
         "AUTHOR_BIO_LABEL": "Written by",
-        "AUTHOR_BIO_VIEW_PROFILE": "View all articles"
+        "CATEGORIES_LABEL": "Browse categories"
       },
       "PREVIEW_MODE": {
         "TITLE": "Preview Mode Active",
